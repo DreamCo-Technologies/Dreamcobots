@@ -126,6 +126,11 @@ export async function saveCommunicationTwinSettings(
       target: communicationTwinSettingsTable.ownerId,
       set: { settings, updatedAt: new Date() },
     });
+    await tx.insert(communicationTwinAuditEvents).values({
+      ownerId, deviceId: null, action: "settings_update", channel: "messaging",
+      contactId: "owner-settings", decision: "allowed",
+      reason: "Owner updated communication permissions and style preferences.",
+    });
     const now = new Date();
     const permittedContactIds = settings.contacts
       .filter((contact) => contact.canRead || contact.canSend)
@@ -281,6 +286,11 @@ export async function revokeMobileBridgeDevice(ownerId: string, deviceId: string
       eq(mobileBridgeDevices.deviceId, safeDeviceId),
     )).returning({ deviceId: mobileBridgeDevices.deviceId });
     if (!row) return false;
+    await tx.insert(communicationTwinAuditEvents).values({
+      ownerId, deviceId: safeDeviceId, action: "device_revoke", channel: "messaging",
+      contactId: `device:${safeDeviceId}`, decision: "blocked",
+      reason: "Owner revoked the mobile bridge device registration.",
+    });
     await tx.update(mobileBridgeContactMappings).set({ revokedAt: now }).where(and(
       eq(mobileBridgeContactMappings.ownerId, ownerId),
       eq(mobileBridgeContactMappings.deviceId, safeDeviceId),
@@ -361,6 +371,13 @@ export async function revokeMobileBridgeContactMapping(
       eq(mobileBridgeContactMappings.contactId, contactId),
       isNull(mobileBridgeContactMappings.revokedAt),
     )).returning({ id: mobileBridgeContactMappings.id });
+    if (row) {
+      await tx.insert(communicationTwinAuditEvents).values({
+        ownerId, deviceId, action: "contact_revoke", channel: "messaging",
+        contactId, decision: "blocked",
+        reason: "Owner revoked the provider-to-Buddy contact mapping.",
+      });
+    }
     return Boolean(row);
   });
 }
@@ -643,6 +660,18 @@ export async function updateCommunicationTwinDraftBody(
       eq(communicationTwinDrafts.status, "pending_approval"),
       gt(communicationTwinDrafts.expiresAt, new Date()),
     )).returning({ draftId: communicationTwinDrafts.draftId });
+    if (row) {
+      const [draft] = await tx.select({ deviceId: communicationTwinDrafts.deviceId, contactId: communicationTwinDrafts.contactId, channel: communicationTwinDrafts.channel })
+        .from(communicationTwinDrafts).where(and(
+          eq(communicationTwinDrafts.ownerId, ownerId),
+          eq(communicationTwinDrafts.draftId, safeDraftId),
+        )).limit(1);
+      if (draft) await tx.insert(communicationTwinAuditEvents).values({
+        ownerId, deviceId: draft.deviceId, action: "draft_edit",
+        channel: draft.channel, contactId: draft.contactId,
+        decision: "draft_only", reason: "Owner edited the generated draft before approval.",
+      });
+    }
     return Boolean(row);
   });
 }
@@ -671,6 +700,18 @@ export async function rejectCommunicationTwinDraft(ownerId: string, draftId: str
       eq(communicationTwinDrafts.draftId, safeDraftId),
       eq(communicationTwinDrafts.status, "pending_approval"),
     )).returning({ draftId: communicationTwinDrafts.draftId });
+    if (row) {
+      const [draft] = await tx.select({ deviceId: communicationTwinDrafts.deviceId, contactId: communicationTwinDrafts.contactId, channel: communicationTwinDrafts.channel })
+        .from(communicationTwinDrafts).where(and(
+          eq(communicationTwinDrafts.ownerId, ownerId),
+          eq(communicationTwinDrafts.draftId, safeDraftId),
+        )).limit(1);
+      if (draft) await tx.insert(communicationTwinAuditEvents).values({
+        ownerId, deviceId: draft.deviceId, action: "draft_reject",
+        channel: draft.channel, contactId: draft.contactId,
+        decision: "blocked", reason: "Owner rejected the generated draft.",
+      });
+    }
     return Boolean(row);
   });
 }
