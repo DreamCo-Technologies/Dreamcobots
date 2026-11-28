@@ -40,18 +40,22 @@ async function withOwner<T>(ownerId: string, operation: (tx: OwnerTx) => Promise
   });
 }
 
-function mappingKey(): Buffer {
-  const encoded = process.env.BUDDY_CONTACT_MAPPING_ENCRYPTION_KEY ?? "";
+function communicationEncryptionKey(): Buffer {
+  const encoded = process.env.BUDDY_COMMUNICATION_ENCRYPTION_KEY ?? "";
   if (!/^[A-Za-z0-9_-]{43}$/.test(encoded)) {
-    throw new Error("BUDDY_CONTACT_MAPPING_ENCRYPTION_KEY must be a 32-byte base64url secret.");
+    throw new Error("BUDDY_COMMUNICATION_ENCRYPTION_KEY must be a 32-byte base64url secret.");
   }
   const key = Buffer.from(encoded, "base64url");
-  if (key.length !== 32) throw new Error("BUDDY_CONTACT_MAPPING_ENCRYPTION_KEY must decode to exactly 32 bytes.");
+  if (key.length !== 32) throw new Error("BUDDY_COMMUNICATION_ENCRYPTION_KEY must decode to exactly 32 bytes.");
   return key;
 }
 
+function derivePurposeKey(masterKey: Buffer, purpose: string): Buffer {
+  return createHmac("sha256", masterKey).update(purpose).digest();
+}
+
 function providerContactHash(ownerId: string, deviceId: string, providerContactId: string, key: Buffer): string {
-  const indexKey = createHmac("sha256", key).update("buddy-mobile-contact-index-v1").digest();
+  const indexKey = derivePurposeKey(key, "buddy-mobile-contact-index-v1");
   return createHmac("sha256", indexKey)
     .update(ownerId).update("\0").update(deviceId).update("\0").update(providerContactId)
     .digest("hex");
@@ -59,7 +63,7 @@ function providerContactHash(ownerId: string, deviceId: string, providerContactI
 
 function encryptProviderContactId(value: string, key: Buffer) {
   const iv = randomBytes(12);
-  const cipher = createCipheriv("aes-256-gcm", key, iv);
+  const cipher = createCipheriv("aes-256-gcm", derivePurposeKey(key, "buddy-mobile-contact-encryption-v1"), iv);
   const ciphertext = Buffer.concat([cipher.update(value, "utf8"), cipher.final()]);
   return {
     ciphertext: ciphertext.toString("base64url"),
@@ -71,7 +75,31 @@ function encryptProviderContactId(value: string, key: Buffer) {
 function decryptProviderContactId(
   ciphertext: string, iv: string, tag: string, key: Buffer,
 ): string {
-  const decipher = createDecipheriv("aes-256-gcm", key, Buffer.from(iv, "base64url"));
+  const decipher = createDecipheriv("aes-256-gcm", derivePurposeKey(key, "buddy-mobile-contact-encryption-v1"), Buffer.from(iv, "base64url"));
+  decipher.setAuthTag(Buffer.from(tag, "base64url"));
+  return Buffer.concat([
+    decipher.update(Buffer.from(ciphertext, "base64url")),
+    decipher.final(),
+  ]).toString("utf8");
+}
+
+function encryptDraftBody(value: string, masterKey: Buffer) {
+  const iv = randomBytes(12);
+  const cipher = createCipheriv("aes-256-gcm", derivePurposeKey(masterKey, "buddy-communication-draft-v1"), iv);
+  const ciphertext = Buffer.concat([cipher.update(value, "utf8"), cipher.final()]);
+  return {
+    ciphertext: ciphertext.toString("base64url"),
+    iv: iv.toString("base64url"),
+    tag: cipher.getAuthTag().toString("base64url"),
+  };
+}
+
+function decryptDraftBody(ciphertext: string, iv: string, tag: string, masterKey: Buffer): string {
+  const decipher = createDecipheriv(
+    "aes-256-gcm",
+    derivePurposeKey(masterKey, "buddy-communication-draft-v1"),
+    Buffer.from(iv, "base64url"),
+  );
   decipher.setAuthTag(Buffer.from(tag, "base64url"));
   return Buffer.concat([
     decipher.update(Buffer.from(ciphertext, "base64url")),
@@ -227,7 +255,7 @@ export async function saveMobileBridgeContactMapping(input: {
   if (!permission || (!permission.canRead && !permission.canSend)) {
     throw new Error("The contact needs explicit read or send permission before provider mapping.");
   }
-  const key = mappingKey();
+  const key = communicationEncryptionKey();
   const hash = providerContactHash(ownerId, deviceId, providerId, key);
   const encrypted = encryptProviderContactId(providerId, key);
   await withOwner(ownerId, async (tx) => {
@@ -258,7 +286,7 @@ export async function saveMobileBridgeContactMapping(input: {
 export async function resolveMobileContactId(input: {
   ownerId: string; deviceId: string; providerContactId: string;
 }) {
-  const key = mappingKey();
+  const key = communicationEncryptionKey();
   const hash = providerContactHash(input.ownerId, input.deviceId, input.providerContactId, key);
   return withOwner(input.ownerId, async (tx) => {
     const [row] = await tx.select({ contactId: mobileBridgeContactMappings.contactId })
@@ -275,7 +303,7 @@ export async function resolveMobileContactId(input: {
 export async function resolveMobileProviderContactId(input: {
   ownerId: string; deviceId: string; contactId: string;
 }) {
-  const key = mappingKey();
+  const key = communicationEncryptionKey();
   const [row] = await withOwner(input.ownerId, async (tx) => tx.select()
     .from(mobileBridgeContactMappings).where(and(
       eq(mobileBridgeContactMappings.ownerId, input.ownerId),
@@ -355,13 +383,18 @@ export async function createCommunicationTwinDraft(input: {
   channel: "sms" | "messaging"; draftBody: string; expiresAt?: Date;
 }) {
   const draftBody = z.string().trim().min(1).max(12_000).parse(input.draftBody);
+  const encryptedDraft = encryptDraftBody(draftBody, communicationEncryptionKey());
   const draftId = randomUUID();
   return withOwner(input.ownerId, async (tx) => {
     const [created] = await tx.insert(communicationTwinDrafts).values({
       ownerId: input.ownerId, draftId, deviceId: input.deviceId,
       messageId: z.string().trim().min(1).max(200).parse(input.messageId),
       contactId: contactIdSchema.parse(input.contactId),
-      channel: input.channel, draftBody, status: "pending_approval",
+      channel: input.channel,
+      draftBodyCiphertext: encryptedDraft.ciphertext,
+      draftBodyIv: encryptedDraft.iv,
+      draftBodyTag: encryptedDraft.tag,
+      status: "pending_approval",
       expiresAt: input.expiresAt ?? new Date(Date.now() + 7 * 24 * 60 * 60 * 1000),
     }).onConflictDoNothing({
       target: [
@@ -383,31 +416,40 @@ export async function createCommunicationTwinDraft(input: {
 
 export async function listCommunicationTwinDrafts(ownerId: string, limit = 50) {
   const safeLimit = z.number().int().min(1).max(100).parse(limit);
-  return withOwner(ownerId, async (tx) => tx.select({
-    draftId: communicationTwinDrafts.draftId,
-    deviceId: communicationTwinDrafts.deviceId,
-    messageId: communicationTwinDrafts.messageId,
-    contactId: communicationTwinDrafts.contactId,
-    channel: communicationTwinDrafts.channel,
-    draftBody: communicationTwinDrafts.draftBody,
-    status: communicationTwinDrafts.status,
-    expiresAt: communicationTwinDrafts.expiresAt,
-    createdAt: communicationTwinDrafts.createdAt,
-    updatedAt: communicationTwinDrafts.updatedAt,
-  }).from(communicationTwinDrafts).where(and(
-    eq(communicationTwinDrafts.ownerId, ownerId),
-    gt(communicationTwinDrafts.expiresAt, new Date()),
-  )).orderBy(desc(communicationTwinDrafts.createdAt)).limit(safeLimit));
+  const key = communicationEncryptionKey();
+  return withOwner(ownerId, async (tx) => {
+    const rows = await tx.select().from(communicationTwinDrafts).where(and(
+      eq(communicationTwinDrafts.ownerId, ownerId),
+      gt(communicationTwinDrafts.expiresAt, new Date()),
+    )).orderBy(desc(communicationTwinDrafts.createdAt)).limit(safeLimit);
+    return rows.map((row) => ({
+      draftId: row.draftId,
+      deviceId: row.deviceId,
+      messageId: row.messageId,
+      contactId: row.contactId,
+      channel: row.channel,
+      draftBody: decryptDraftBody(row.draftBodyCiphertext, row.draftBodyIv, row.draftBodyTag, key),
+      status: row.status,
+      expiresAt: row.expiresAt,
+      createdAt: row.createdAt,
+      updatedAt: row.updatedAt,
+    }));
+  });
 }
 
 export async function getCommunicationTwinDraft(ownerId: string, draftId: string) {
   const safeDraftId = draftIdSchema.parse(draftId);
+  const key = communicationEncryptionKey();
   return withOwner(ownerId, async (tx) => {
     const [row] = await tx.select().from(communicationTwinDrafts).where(and(
       eq(communicationTwinDrafts.ownerId, ownerId),
       eq(communicationTwinDrafts.draftId, safeDraftId),
     )).limit(1);
-    return row;
+    if (!row) return undefined;
+    return {
+      ...row,
+      draftBody: decryptDraftBody(row.draftBodyCiphertext, row.draftBodyIv, row.draftBodyTag, key),
+    };
   });
 }
 
@@ -479,9 +521,13 @@ export async function updateCommunicationTwinDraftBody(
 ) {
   const safeDraftId = draftIdSchema.parse(draftId);
   const safeBody = z.string().trim().min(1).max(12_000).parse(draftBody);
+  const encryptedDraft = encryptDraftBody(safeBody, communicationEncryptionKey());
   return withOwner(ownerId, async (tx) => {
     const [row] = await tx.update(communicationTwinDrafts).set({
-      draftBody: safeBody, updatedAt: new Date(),
+      draftBodyCiphertext: encryptedDraft.ciphertext,
+      draftBodyIv: encryptedDraft.iv,
+      draftBodyTag: encryptedDraft.tag,
+      updatedAt: new Date(),
     }).where(and(
       eq(communicationTwinDrafts.ownerId, ownerId),
       eq(communicationTwinDrafts.draftId, safeDraftId),
