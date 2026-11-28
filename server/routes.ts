@@ -81,6 +81,7 @@ import {
   resetCommunicationTwinDraftSendClaim,
   resolveMobileContactId,
   resolveMobileProviderContactId,
+  revokeMobileBridgeContactMapping,
   revokeMobileBridgeDevice,
   saveCommunicationTwinSettings,
   saveMobileBridgeContactMapping,
@@ -1873,6 +1874,17 @@ export async function registerRoutes(
       if (/BUDDY_COMMUNICATION_ENCRYPTION_KEY/i.test(message)) return res.status(503).json({ error: message });
       return res.status(400).json({ error: message });
     }
+  });
+
+  app.delete("/api/buddy/mobile-bridge/registrations/:deviceId/contact-mappings/:contactId", leadEngineRateLimit, async (req, res) => {
+    const identity = leadEngineIdentity(req, res);
+    if (!identity) return;
+    if (!leadEngineSameOrigin(req)) return res.status(403).json({ error: "Same-origin request required." });
+    const revoked = await revokeMobileBridgeContactMapping(
+      identity.ownerId, req.params.deviceId, req.params.contactId,
+    );
+    if (!revoked) return res.status(404).json({ error: "Active provider contact mapping not found." });
+    res.status(204).end();
   });
 
   app.get("/api/buddy/mobile-bridge/readiness", leadEngineRateLimit, async (req, res) => {
