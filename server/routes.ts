@@ -1983,13 +1983,20 @@ export async function registerRoutes(
 
     const claimed = await claimCommunicationTwinDraftForSend(identity.ownerId, draft.draftId);
     if (!claimed) return res.status(409).json({ error: "Draft is already being sent or is no longer pending." });
+    const liveRegistration = await getMobileBridgeDevice(identity.ownerId, draft.deviceId);
+    const liveSettings = await getCommunicationTwinSettings(identity.ownerId);
+    if (!liveRegistration || !liveRegistration.enabled || !liveRegistration.sourceConsentGranted ||
+        liveRegistration.secretReference !== registration.secretReference || !liveSettings.sourceConsentGranted) {
+      await resetCommunicationTwinDraftSendClaim(identity.ownerId, draft.draftId);
+      return res.status(409).json({ error: "Device or owner consent changed before the send could be dispatched." });
+    }
     try {
-      const transport = registration.platform === "ios"
+      const transport = liveRegistration.platform === "ios"
         ? new BlueBubblesMacRelayTransport(webhook)
         : new AndroidCompanionTransport(webhook);
       const result = await sendMobileMessage({
-        registration,
-        settings,
+        registration: liveRegistration,
+        settings: liveSettings,
         transport,
         action: "send",
         contactId: draft.contactId,
