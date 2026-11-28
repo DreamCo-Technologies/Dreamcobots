@@ -30,18 +30,44 @@ Buddy Personal Communication Twin is a governed communications capability inside
 5. Financial, credential, contractual, medical, and legal content is blocked from autonomous handling.
 6. AI disclosure and a human takeover path are mandatory for voice workflows.
 
-## Provider integration sequence
+## Implemented server workflow
 
-1. Connect OAuth through the existing connection center; request least-privilege scopes.
-2. Verify provider webhook signatures and replay protection.
-3. Normalize provider events into an internal envelope with provider IDs, timestamps, channel, and contact identity.
-4. Resolve contact permissions before retrieving content or generating a draft.
-5. Reuse the existing communication behavior profile for style guidance.
-6. Generate a draft and store it using the existing approved storage boundary.
-7. Require owner approval before invoking a send adapter.
-8. Record a content-free audit event and provider delivery receipt.
+The backend now includes owner-authenticated settings and device-management routes, a durable PostgreSQL replay store, encrypted provider-contact mappings, encrypted generated drafts, and a generic signed HTTPS relay adapter.
 
-No provider adapter, credential, webhook endpoint, external send, or voice call is enabled by this foundation.
+1. Authenticate the owner with the existing verified OAuth session.
+2. Save owner communication permissions and the approved communication-style profile.
+3. Register an iOS or Android relay with an environment-variable secret reference; the secret value is never stored in the database.
+4. Map provider contact IDs to Buddy contact IDs. Provider IDs are HMAC-indexed and AES-256-GCM encrypted at rest.
+5. Verify the signed raw webhook body, timestamp, owner/device registration, source consent, contact permissions, and atomic replay claim.
+6. Process the inbound body in memory to generate a draft using the owner's communication profile. The raw inbound body is not persisted or used for model training.
+7. Store only the generated draft, encrypted at rest, with a seven-day expiry.
+8. Require a separate authenticated, same-origin owner action for every outbound send. Sends use an idempotency key; uncertain relay outcomes are marked delivery_unknown and are never retried automatically.
+9. Record content-free audit events and provider acceptance receipts.
+
+### Implemented API surface
+
+- GET/PUT /api/buddy/communication-twin/settings
+- GET/POST /api/buddy/mobile-bridge/registrations
+- DELETE /api/buddy/mobile-bridge/registrations/:deviceId
+- POST /api/buddy/mobile-bridge/registrations/:deviceId/contact-mappings
+- DELETE /api/buddy/mobile-bridge/registrations/:deviceId/contact-mappings/:contactId
+- GET /api/buddy/mobile-bridge/readiness
+- POST /api/buddy/mobile-bridge/:ownerId/:deviceId/webhook
+- GET/PATCH /api/buddy/mobile-bridge/drafts
+- POST /api/buddy/mobile-bridge/drafts/:draftId/reject
+- POST /api/buddy/mobile-bridge/drafts/:draftId/send
+
+Management routes require verified OAuth identity and same-origin mutations. The inbound webhook is unauthenticated at the session layer but requires the registered device's HMAC signature and a durable replay claim.
+
+### Required deployment configuration
+
+- Apply migrations/0003_buddy_communication_twin.sql before enabling the routes.
+- Set BUDDY_COMMUNICATION_ENCRYPTION_KEY to a dedicated 32-byte base64url secret. It encrypts provider contact IDs and generated drafts using purpose-derived AES-256-GCM keys.
+- Set BUDDY_IOS_RELAY_URL and/or BUDDY_ANDROID_RELAY_URL to owner-controlled HTTPS relay endpoints.
+- Configure the matching BUDDY_IOS_RELAY_SECRET / BUDDY_ANDROID_RELAY_SECRET (or another approved environment reference) with at least 32 random bytes.
+- Keep AUTH_SESSION_SECRET and DATABASE_URL configured. Never place secret values in browser storage, request bodies, or the database.
+
+The generic relay adapter is implemented, but no native iOS Mac relay, Android companion package, Gmail adapter, Microsoft Graph adapter, carrier-SMS gateway, or voice provider is bundled or automatically connected by this backend.
 
 ## Data and privacy rules
 
@@ -50,26 +76,31 @@ No provider adapter, credential, webhook endpoint, external send, or voice call 
 - Minimize content, redact secrets, and prefer derived preference summaries over raw transcript retention.
 - Do not use communication data for model training or fine-tuning without a separate, source-specific rights and owner authorization workflow.
 - Support export, correction, revocation, and deletion through the existing privacy controls.
-- Encrypt provider tokens and never expose them to prompts, logs, or browser clients.
+- Encrypt provider contact identifiers and generated draft bodies at rest; store only secret references, never provider secret values.
+- Raw inbound message bodies are processed ephemerally and are not written to database rows or audit logs.
+- Generated drafts expire after seven days and are hidden from normal listing after expiry. A scheduled physical-deletion job and owner-wide deletion workflow remain outstanding.
+- Keep encryption keys in a managed secret store, restrict access, and plan an explicit key-rotation procedure.
 
-## Production gates not satisfied by this foundation
+## Production gates still outstanding
 
-- Provider OAuth scopes and account ownership verification.
-- Gmail / Microsoft Graph adapter implementation and verified webhook handling.
-- SMS provider registration, opt-in/opt-out handling, and delivery receipts.
-- Local messaging bridge packaging and device authorization.
-- Voice provider selection, voice-clone rights verification, jurisdiction-aware disclosure/recording policy, and human escalation.
-- Durable contact permissions and revocation propagation.
-- Secret redaction, retention/deletion jobs, encryption review, rate limits, abuse monitoring, and incident response.
-- Staging end-to-end tests using dedicated test accounts and numbers.
-- Security review and owner acceptance before any autonomous operation.
+- Apply and verify the PostgreSQL migration in a staging database with RLS tests under the actual application database role.
+- Build, sign, install, and security-review the owner-controlled BlueBubbles Mac relay and Android companion packages; complete device pairing and recovery UX.
+- Add participant consent, contact opt-in/opt-out, and revocation UX. Owner consent alone is not proof of participant consent.
+- Add scheduled physical deletion for expired drafts/replay events and a verified owner-wide export/deletion workflow.
+- Implement key rotation and recovery for BUDDY_COMMUNICATION_ENCRYPTION_KEY; a lost key makes encrypted contact mappings and drafts unreadable.
+- Add provider delivery-receipt callbacks and an owner reconciliation screen for delivery_unknown outcomes.
+- Add abuse monitoring, per-device quotas, operational alerting, incident response, and privacy/security review.
+- Run staging end-to-end tests with dedicated owner-controlled devices and numbers.
+- Obtain owner acceptance before enabling any production device or external send.
+
+No autonomous reply, call answering, voice cloning, or background send is enabled by these routes.
 
 ## Validation
 
 Run:
 
 ```bash
-node --import tsx --test tests/communication-twin.test.ts
+node --import tsx --test tests/communication-twin.test.ts tests/communication-twin-storage-contract.test.mjs
 npm run check
 ```
 
