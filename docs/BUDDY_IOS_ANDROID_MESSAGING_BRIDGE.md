@@ -27,7 +27,7 @@ Use an owner-installed Buddy Android companion or approved gateway. Grant only t
 ## Production integration gates still outstanding
 1. Implement, sign, install, and security-review the iOS Mac relay and Android companion packages; complete device pairing and recovery UX.
 2. Add participant-consent, opt-in/opt-out, and contact revocation UX; owner consent is not participant consent.
-3. Add scheduled physical deletion for expired drafts/replay records and a verified owner export/deletion workflow.
+3. Add a scheduled cleanup job for expired drafts/replay records; owner export and explicit owner-wide deletion endpoints are implemented.
 4. Implement encryption-key rotation and recovery; lost keys make contact mappings and drafts unreadable.
 5. Add provider delivery-receipt callbacks and an owner reconciliation view for delivery_unknown outcomes.
 6. Store relay secrets in a managed vault or OS keychain, rotate/revoke on unlink, and complete abuse monitoring and incident response.
