@@ -15,8 +15,10 @@ async function main() {
     .filter((name) => /^\d+_[a-z0-9_-]+\.sql$/i.test(name))
     .sort();
 
+  const client = await pool.connect();
   try {
-    await pool.query(`
+    await client.query("SELECT pg_advisory_lock(20261128, 3)");
+    await client.query(`
       CREATE TABLE IF NOT EXISTS dreamco_schema_migrations (
         name TEXT PRIMARY KEY,
         checksum TEXT NOT NULL,
@@ -27,7 +29,7 @@ async function main() {
     for (const name of files) {
       const contents = readFileSync(join(migrationsDir, name), "utf8");
       const checksum = createHash("sha256").update(contents).digest("hex");
-      const existing = await pool.query(
+      const existing = await client.query(
         "SELECT checksum FROM dreamco_schema_migrations WHERE name = $1",
         [name],
       );
@@ -38,9 +40,8 @@ async function main() {
         continue;
       }
 
-      const client = await pool.connect();
+      await client.query("BEGIN");
       try {
-        await client.query("BEGIN");
         await client.query(contents);
         await client.query(
           "INSERT INTO dreamco_schema_migrations (name, checksum) VALUES ($1, $2)",
@@ -51,11 +52,11 @@ async function main() {
       } catch (error) {
         await client.query("ROLLBACK").catch(() => undefined);
         throw error;
-      } finally {
-        client.release();
       }
     }
   } finally {
+    await client.query("SELECT pg_advisory_unlock(20261128, 3)").catch(() => undefined);
+    client.release();
     await pool.end();
   }
 }
