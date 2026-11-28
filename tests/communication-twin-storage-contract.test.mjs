@@ -120,6 +120,8 @@ test("SQL migrations run transactionally and reject changed applied files", asyn
   assert.match(runner, /BEGIN/);
   assert.match(runner, /COMMIT/);
   assert.match(runner, /ROLLBACK/);
+  assert.match(runner, /pg_advisory_lock/);
+  assert.match(runner, /pg_advisory_unlock/);
   assert.match(packageJson, /"prestart": "npm run db:migrate"/);
   assert.match(packageJson, /"db:migrate": "node tools\/apply-sql-migrations\.mjs"/);
 });
