@@ -110,3 +110,16 @@ test("expired drafts are purged on access and owners can export or delete their 
   assert.match(routes, /exportCommunicationTwinData/);
   assert.match(routes, /deleteCommunicationTwinData/);
 });
+
+test("SQL migrations run transactionally and reject changed applied files", async () => {
+  const runner = await read("../tools/apply-sql-migrations.mjs");
+  const packageJson = await read("../package.json");
+  assert.match(runner, /dreamco_schema_migrations/);
+  assert.match(runner, /createHash\("sha256"\)/);
+  assert.match(runner, /Applied migration checksum changed/);
+  assert.match(runner, /BEGIN/);
+  assert.match(runner, /COMMIT/);
+  assert.match(runner, /ROLLBACK/);
+  assert.match(packageJson, /"prestart": "npm run db:migrate"/);
+  assert.match(packageJson, /"db:migrate": "node tools\/apply-sql-migrations\.mjs"/);
+});
