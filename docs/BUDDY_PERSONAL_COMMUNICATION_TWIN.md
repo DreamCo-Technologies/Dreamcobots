@@ -78,7 +78,7 @@ The generic relay adapter is implemented, but no native iOS Mac relay, Android c
 - Support export, correction, revocation, and deletion through the existing privacy controls.
 - Encrypt provider contact identifiers and generated draft bodies at rest; store only secret references, never provider secret values.
 - Raw inbound message bodies are processed ephemerally and are not written to database rows or audit logs.
-- Generated drafts expire after seven days and are hidden from normal listing after expiry. A scheduled physical-deletion job and owner-wide deletion workflow remain outstanding.
+- Generated drafts expire after seven days and are hidden from normal listing after expiry. Expired drafts are physically removed when the owner lists drafts or a new inbound draft is created. An independent scheduled cleanup job remains outstanding. Owner export and explicit owner-wide deletion endpoints are implemented.
 - Keep encryption keys in a managed secret store, restrict access, and plan an explicit key-rotation procedure.
 
 ## Production gates still outstanding
@@ -86,7 +86,7 @@ The generic relay adapter is implemented, but no native iOS Mac relay, Android c
 - Apply and verify the PostgreSQL migration in a staging database with RLS tests under the actual application database role.
 - Build, sign, install, and security-review the owner-controlled BlueBubbles Mac relay and Android companion packages; complete device pairing and recovery UX.
 - Add participant consent, contact opt-in/opt-out, and revocation UX. Owner consent alone is not proof of participant consent.
-- Add scheduled physical deletion for expired drafts/replay events and a verified owner-wide export/deletion workflow.
+- Add a scheduled cleanup job for expired drafts/replay events; owner export and explicit owner-wide deletion endpoints are implemented.
 - Implement key rotation and recovery for BUDDY_COMMUNICATION_ENCRYPTION_KEY; a lost key makes encrypted contact mappings and drafts unreadable.
 - Add provider delivery-receipt callbacks and an owner reconciliation screen for delivery_unknown outcomes.
 - Add abuse monitoring, per-device quotas, operational alerting, incident response, and privacy/security review.
