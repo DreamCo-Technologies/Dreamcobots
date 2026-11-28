@@ -30,7 +30,7 @@ test("owner settings include an explicit communication style profile", () => {
     ...baseSettings,
     communicationProfile: {
       ...baseSettings.communicationProfile,
-      traits: { ...baseSettings.communicationProfile.traits, warmth: "warm" },
+      traits: { ...baseSettings.communicationProfile.traits, warmth: 0.8 },
     },
   });
   assert.equal(customized.communicationProfile.traits.warmth, "warm");
