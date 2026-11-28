@@ -421,7 +421,15 @@ export async function createCommunicationTwinDraft(input: {
         communicationTwinDrafts.messageId,
       ],
     }).returning();
-    if (created) return created;
+    if (created) {
+      await tx.insert(communicationTwinAuditEvents).values({
+        ownerId: input.ownerId, deviceId: input.deviceId,
+        action: "draft", channel: input.channel, contactId: input.contactId,
+        decision: "draft_only",
+        reason: "Signed inbound message was processed ephemerally; generated draft awaits explicit owner approval.",
+      });
+      return created;
+    }
     const [existing] = await tx.select().from(communicationTwinDrafts).where(and(
       eq(communicationTwinDrafts.ownerId, input.ownerId),
       eq(communicationTwinDrafts.deviceId, input.deviceId),
@@ -508,6 +516,12 @@ export async function completeCommunicationTwinDraftSend(input: {
         mobileBridgeDeliveryReceipts.deviceId,
         mobileBridgeDeliveryReceipts.idempotencyKey,
       ],
+    });
+    await tx.insert(communicationTwinAuditEvents).values({
+      ownerId: input.ownerId, deviceId: draft.deviceId,
+      action: "send", channel: draft.channel, contactId: draft.contactId,
+      decision: "allowed",
+      reason: "Owner explicitly approved this draft; relay accepted the idempotent send.",
     });
     const [updated] = await tx.update(communicationTwinDrafts).set({
       status: "sent", updatedAt: new Date(),
