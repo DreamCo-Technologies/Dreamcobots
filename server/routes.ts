@@ -50,7 +50,6 @@ import {
   getFleetRuntimeRegistry,
 } from "./fleet-runtime";
 import { outboundAdapterReadiness, SecureJsonWebhookAdapter } from "./outbound-adapters";
-import { buildCommunicationPlan } from "./communication-behavior";
 import {
   assessCommunicationAction,
   communicationTwinSettingsSchema,
@@ -1875,7 +1874,7 @@ export async function registerRoutes(
     const identity = leadEngineIdentity(req, res);
     if (!identity) return;
     if (!leadEngineSameOrigin(req)) return res.status(403).json({ error: "Same-origin request required." });
-    const revoked = await revokeMobileBridgeDevice(identity.ownerId, req.params.deviceId);
+    const revoked = await revokeMobileBridgeDevice(identity.ownerId, req.params.deviceId as string);
     if (!revoked) return res.status(404).json({ error: "Device registration not found." });
     res.status(204).end();
   });
@@ -1891,7 +1890,7 @@ export async function registerRoutes(
       }).strict().parse(req.body);
       const result = await saveMobileBridgeContactMapping({
         ownerId: identity.ownerId,
-        deviceId: req.params.deviceId,
+        deviceId: req.params.deviceId as string,
         ...input,
       });
       res.status(201).json(result);
@@ -1908,7 +1907,7 @@ export async function registerRoutes(
     if (!identity) return;
     if (!leadEngineSameOrigin(req)) return res.status(403).json({ error: "Same-origin request required." });
     const revoked = await revokeMobileBridgeContactMapping(
-      identity.ownerId, req.params.deviceId, req.params.contactId,
+      identity.ownerId, req.params.deviceId as string, req.params.contactId as string,
     );
     if (!revoked) return res.status(404).json({ error: "Active provider contact mapping not found." });
     res.status(204).end();
@@ -1965,7 +1964,7 @@ export async function registerRoutes(
     if (!communicationEncryptionKeyConfigured) return res.status(503).json({ error: "Communication encryption key is not configured." });
     try {
       const body = z.object({ draftBody: z.string().trim().min(1).max(12_000) }).strict().parse(req.body);
-      const updated = await updateCommunicationTwinDraftBody(identity.ownerId, req.params.draftId, body.draftBody);
+      const updated = await updateCommunicationTwinDraftBody(identity.ownerId, req.params.draftId as string, body.draftBody);
       if (!updated) return res.status(409).json({ error: "Only unexpired drafts awaiting owner approval can be edited." });
       res.json({ updated: true });
     } catch (error) {
@@ -1978,7 +1977,7 @@ export async function registerRoutes(
     const identity = leadEngineIdentity(req, res);
     if (!identity) return;
     if (!leadEngineSameOrigin(req)) return res.status(403).json({ error: "Same-origin request required." });
-    const rejected = await rejectCommunicationTwinDraft(identity.ownerId, req.params.draftId);
+    const rejected = await rejectCommunicationTwinDraft(identity.ownerId, req.params.draftId as string);
     if (!rejected) return res.status(409).json({ error: "Only a pending draft can be rejected." });
     res.json({ rejected: true });
   });
@@ -1991,7 +1990,7 @@ export async function registerRoutes(
     const approval = z.object({ explicitOwnerApproval: z.literal(true) }).strict().safeParse(req.body);
     if (!approval.success) return res.status(400).json({ error: "Explicit owner approval is required for every send." });
 
-    const draft = await getCommunicationTwinDraft(identity.ownerId, req.params.draftId);
+    const draft = await getCommunicationTwinDraft(identity.ownerId, req.params.draftId as string);
     if (!draft || draft.status !== "pending_approval" || draft.expiresAt <= new Date()) {
       return res.status(404).json({ error: "Pending communication draft not found or expired." });
     }
@@ -2102,8 +2101,8 @@ export async function registerRoutes(
       return res.status(413).json({ error: "Signed webhook body must be a raw JSON buffer no larger than 32 KB." });
     }
     if (!communicationEncryptionKeyConfigured) return res.status(503).json({ error: "Communication encryption key is not configured." });
-    const ownerId = req.params.ownerId;
-    const deviceId = req.params.deviceId;
+    const ownerId = req.params.ownerId as string;
+    const deviceId = req.params.deviceId as string;
     let eventId = "";
     let messageId = "";
     const rawBody = req.rawBody.toString("utf8");
@@ -2242,7 +2241,7 @@ export async function registerRoutes(
     const identity = leadEngineIdentity(req, res);
     if (!identity) return;
     try {
-      const record = await getLeadEngineRecord(identity.ownerId, req.params.leadId);
+      const record = await getLeadEngineRecord(identity.ownerId, req.params.leadId as string);
       if (!record) return res.status(404).json({ error: "Lead not found." });
       res.json(record);
     } catch (error) {
@@ -2256,7 +2255,7 @@ export async function registerRoutes(
     if (!identity) return;
     if (!leadEngineSameOrigin(req)) return res.status(403).json({ error: "Same-origin request required." });
     try {
-      res.status(201).json(await approveLeadConversion(identity.ownerId, req.params.leadId));
+      res.status(201).json(await approveLeadConversion(identity.ownerId, req.params.leadId as string));
     } catch (error) {
       if (error instanceof z.ZodError) return res.status(400).json(zodValidationError(error));
       if (error instanceof Error && error.message === "lead_engine_record_not_found") {
@@ -2274,7 +2273,7 @@ export async function registerRoutes(
     if (!identity) return;
     try {
       const limit = req.query.limit === undefined ? 100 : Number(req.query.limit);
-      res.json(await listLeadEngineActivities(identity.ownerId, req.params.leadId, limit));
+      res.json(await listLeadEngineActivities(identity.ownerId, req.params.leadId as string, limit));
     } catch (error) {
       if (error instanceof z.ZodError) return res.status(400).json(zodValidationError(error));
       throw error;
@@ -2286,7 +2285,7 @@ export async function registerRoutes(
     if (!identity) return;
     if (!leadEngineSameOrigin(req)) return res.status(403).json({ error: "Same-origin request required." });
     try {
-      const activity = await appendLeadEngineActivity(identity.ownerId, req.params.leadId, req.body);
+      const activity = await appendLeadEngineActivity(identity.ownerId, req.params.leadId as string, req.body);
       res.status(201).json(activity);
     } catch (error) {
       if (error instanceof z.ZodError) return res.status(400).json(zodValidationError(error));
