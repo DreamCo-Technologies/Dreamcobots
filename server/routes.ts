@@ -1985,6 +1985,10 @@ export async function registerRoutes(
       });
       if (!result.sent) {
         await resetCommunicationTwinDraftSendClaim(identity.ownerId, draft.draftId);
+        await appendCommunicationTwinAudit(identity.ownerId, draft.deviceId, {
+          action: "send", channel: mobileChannelSchema.parse(draft.channel),
+          contactId: draft.contactId, decision: "blocked", reason: result.reason,
+        }).catch(() => undefined);
         return res.status(409).json({ error: result.reason, status: result.status });
       }
       await completeCommunicationTwinDraftSend({
@@ -1992,11 +1996,6 @@ export async function registerRoutes(
         draftId: draft.draftId,
         providerMessageId: result.providerMessageId,
         idempotencyKey: `buddy-mobile-draft:${draft.draftId}`,
-      });
-      await appendCommunicationTwinAudit(identity.ownerId, draft.deviceId, {
-        action: "send", channel: mobileChannelSchema.parse(draft.channel),
-        contactId: draft.contactId, decision: "allowed",
-        reason: "Owner explicitly approved this draft; relay accepted the idempotent send.",
       });
       res.json({ sent: true, providerMessageId: result.providerMessageId, messageContentStored: false });
     } catch (error) {
@@ -2106,10 +2105,6 @@ export async function registerRoutes(
         channel: accepted.channel, draftBody,
       });
       persistedDraft = true;
-      await appendCommunicationTwinAudit(ownerId, deviceId, {
-        action: "draft", channel: accepted.channel, contactId: accepted.contactId,
-        decision: "draft_only", reason: "Signed inbound message was processed ephemerally; generated draft awaits explicit owner approval.",
-      });
       res.status(202).json({
         accepted: true, draftId: draft.draftId, requiresOwnerApproval: true,
         rawMessageRetained: false, modelTrainingAuthorized: false,
