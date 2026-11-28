@@ -485,6 +485,10 @@ export async function createCommunicationTwinDraft(input: {
   const encryptedDraft = encryptDraftBody(draftBody, communicationEncryptionKey());
   const draftId = randomUUID();
   return withOwner(input.ownerId, async (tx) => {
+    await tx.delete(communicationTwinDrafts).where(and(
+      eq(communicationTwinDrafts.ownerId, input.ownerId),
+      lt(communicationTwinDrafts.expiresAt, new Date()),
+    ));
     const [created] = await tx.insert(communicationTwinDrafts).values({
       ownerId: input.ownerId, draftId, deviceId: input.deviceId,
       messageId: z.string().trim().min(1).max(200).parse(input.messageId),
@@ -525,6 +529,11 @@ export async function listCommunicationTwinDrafts(ownerId: string, limit = 50) {
   const safeLimit = z.number().int().min(1).max(100).parse(limit);
   const key = communicationEncryptionKey();
   return withOwner(ownerId, async (tx) => {
+    const now = new Date();
+    await tx.delete(communicationTwinDrafts).where(and(
+      eq(communicationTwinDrafts.ownerId, ownerId),
+      lt(communicationTwinDrafts.expiresAt, now),
+    ));
     const rows = await tx.select().from(communicationTwinDrafts).where(and(
       eq(communicationTwinDrafts.ownerId, ownerId),
       gt(communicationTwinDrafts.expiresAt, new Date()),
@@ -687,6 +696,79 @@ export async function resetCommunicationTwinDraftSendClaim(ownerId: string, draf
       eq(communicationTwinDrafts.status, "sending"),
     )).returning({ draftId: communicationTwinDrafts.draftId });
     return Boolean(row);
+  });
+}
+
+export async function listCommunicationTwinAuditEvents(ownerId: string, limit = 100) {
+  const safeLimit = z.number().int().min(1).max(250).parse(limit);
+  return withOwner(ownerId, async (tx) => tx.select({
+    deviceId: communicationTwinAuditEvents.deviceId,
+    action: communicationTwinAuditEvents.action,
+    channel: communicationTwinAuditEvents.channel,
+    contactId: communicationTwinAuditEvents.contactId,
+    decision: communicationTwinAuditEvents.decision,
+    reason: communicationTwinAuditEvents.reason,
+    createdAt: communicationTwinAuditEvents.createdAt,
+  }).from(communicationTwinAuditEvents)
+    .where(eq(communicationTwinAuditEvents.ownerId, ownerId))
+    .orderBy(desc(communicationTwinAuditEvents.createdAt)).limit(safeLimit));
+}
+
+export async function listMobileBridgeContactMappings(ownerId: string) {
+  return withOwner(ownerId, async (tx) => tx.select({
+    deviceId: mobileBridgeContactMappings.deviceId,
+    providerContactHash: mobileBridgeContactMappings.providerContactHash,
+    contactId: mobileBridgeContactMappings.contactId,
+    revokedAt: mobileBridgeContactMappings.revokedAt,
+    createdAt: mobileBridgeContactMappings.createdAt,
+  }).from(mobileBridgeContactMappings)
+    .where(eq(mobileBridgeContactMappings.ownerId, ownerId))
+    .orderBy(desc(mobileBridgeContactMappings.createdAt)));
+}
+
+export async function listMobileBridgeDeliveryReceipts(ownerId: string, limit = 100) {
+  const safeLimit = z.number().int().min(1).max(250).parse(limit);
+  return withOwner(ownerId, async (tx) => tx.select({
+    deviceId: mobileBridgeDeliveryReceipts.deviceId,
+    idempotencyKey: mobileBridgeDeliveryReceipts.idempotencyKey,
+    providerMessageId: mobileBridgeDeliveryReceipts.providerMessageId,
+    contactId: mobileBridgeDeliveryReceipts.contactId,
+    channel: mobileBridgeDeliveryReceipts.channel,
+    status: mobileBridgeDeliveryReceipts.status,
+    createdAt: mobileBridgeDeliveryReceipts.createdAt,
+  }).from(mobileBridgeDeliveryReceipts)
+    .where(eq(mobileBridgeDeliveryReceipts.ownerId, ownerId))
+    .orderBy(desc(mobileBridgeDeliveryReceipts.createdAt)).limit(safeLimit));
+}
+
+export async function exportCommunicationTwinData(ownerId: string) {
+  const [settings, devices, mappings, drafts, auditEvents, deliveryReceipts] = await Promise.all([
+    getCommunicationTwinSettings(ownerId),
+    listMobileBridgeDevices(ownerId),
+    listMobileBridgeContactMappings(ownerId),
+    listCommunicationTwinDrafts(ownerId, 100),
+    listCommunicationTwinAuditEvents(ownerId, 250),
+    listMobileBridgeDeliveryReceipts(ownerId, 250),
+  ]);
+  return {
+    schemaVersion: 1,
+    exportedAt: new Date().toISOString(),
+    rawInboundMessagesIncluded: false,
+    providerContactIdsIncluded: false,
+    settings, devices, mappings, drafts, auditEvents, deliveryReceipts,
+  };
+}
+
+export async function deleteCommunicationTwinData(ownerId: string) {
+  return withOwner(ownerId, async (tx) => {
+    await tx.delete(communicationTwinDrafts).where(eq(communicationTwinDrafts.ownerId, ownerId));
+    await tx.delete(mobileBridgeDeliveryReceipts).where(eq(mobileBridgeDeliveryReceipts.ownerId, ownerId));
+    await tx.delete(mobileBridgeReplayEvents).where(eq(mobileBridgeReplayEvents.ownerId, ownerId));
+    await tx.delete(mobileBridgeContactMappings).where(eq(mobileBridgeContactMappings.ownerId, ownerId));
+    await tx.delete(mobileBridgeDevices).where(eq(mobileBridgeDevices.ownerId, ownerId));
+    await tx.delete(communicationTwinAuditEvents).where(eq(communicationTwinAuditEvents.ownerId, ownerId));
+    await tx.delete(communicationTwinSettingsTable).where(eq(communicationTwinSettingsTable.ownerId, ownerId));
+    return { deleted: true as const };
   });
 }
 
