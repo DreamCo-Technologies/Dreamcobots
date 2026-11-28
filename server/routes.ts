@@ -1792,6 +1792,8 @@ export async function registerRoutes(
     standardHeaders: "draft-8",
     legacyHeaders: false,
   });
+  const communicationEncryptionKeyConfigured =
+    /^[A-Za-z0-9_-]{43}$/.test(process.env.BUDDY_COMMUNICATION_ENCRYPTION_KEY ?? "");
 
   app.get("/api/buddy/communication-twin/settings", leadEngineRateLimit, async (req, res) => {
     const identity = leadEngineIdentity(req, res);
@@ -1895,7 +1897,7 @@ export async function registerRoutes(
     res.json({
       ...mobileBridgeReadiness(registrations),
       productionConfiguration: {
-        contactMappingEncryptionKeyConfigured: /^[A-Za-z0-9_-]{43}$/.test(process.env.BUDDY_COMMUNICATION_ENCRYPTION_KEY ?? ""),
+        communicationEncryptionKeyConfigured,
         iosRelayConfigured: Boolean(process.env.BUDDY_IOS_RELAY_URL),
         androidRelayConfigured: Boolean(process.env.BUDDY_ANDROID_RELAY_URL),
         durableReplayStore: "postgresql",
@@ -1907,6 +1909,7 @@ export async function registerRoutes(
   app.get("/api/buddy/mobile-bridge/drafts", leadEngineRateLimit, async (req, res) => {
     const identity = leadEngineIdentity(req, res);
     if (!identity) return;
+    if (!communicationEncryptionKeyConfigured) return res.status(503).json({ error: "Communication encryption key is not configured." });
     const limit = req.query.limit === undefined ? 50 : Number(req.query.limit);
     try {
       res.setHeader("Cache-Control", "no-store");
@@ -1921,6 +1924,7 @@ export async function registerRoutes(
     const identity = leadEngineIdentity(req, res);
     if (!identity) return;
     if (!leadEngineSameOrigin(req)) return res.status(403).json({ error: "Same-origin request required." });
+    if (!communicationEncryptionKeyConfigured) return res.status(503).json({ error: "Communication encryption key is not configured." });
     try {
       const body = z.object({ draftBody: z.string().trim().min(1).max(12_000) }).strict().parse(req.body);
       const updated = await updateCommunicationTwinDraftBody(identity.ownerId, req.params.draftId, body.draftBody);
@@ -1945,6 +1949,7 @@ export async function registerRoutes(
     const identity = leadEngineIdentity(req, res);
     if (!identity) return;
     if (!leadEngineSameOrigin(req)) return res.status(403).json({ error: "Same-origin request required." });
+    if (!communicationEncryptionKeyConfigured) return res.status(503).json({ error: "Communication encryption key is not configured." });
     const approval = z.object({ explicitOwnerApproval: z.literal(true) }).strict().safeParse(req.body);
     if (!approval.success) return res.status(400).json({ error: "Explicit owner approval is required for every send." });
 
@@ -2028,6 +2033,7 @@ export async function registerRoutes(
     if (!Buffer.isBuffer(req.rawBody) || req.rawBody.byteLength > 32 * 1024) {
       return res.status(413).json({ error: "Signed webhook body must be a raw JSON buffer no larger than 32 KB." });
     }
+    if (!communicationEncryptionKeyConfigured) return res.status(503).json({ error: "Communication encryption key is not configured." });
     const ownerId = req.params.ownerId;
     const deviceId = req.params.deviceId;
     let eventId = "";
@@ -2048,18 +2054,23 @@ export async function registerRoutes(
     }
     const settings = await getCommunicationTwinSettings(ownerId);
     const replayStore = new PostgresMobileReplayClaimStore(ownerId, deviceId);
-    const accepted = await acceptInboundMobileMessage({
-      rawBody,
-      headers: {
-        timestamp: req.header("x-buddy-timestamp") ?? "",
-        signature: req.header("x-buddy-signature") ?? "",
-      },
-      registration,
-      settings,
-      secret,
-      replayStore,
-      resolveContactId: resolveMobileContactId,
-    });
+    let accepted: Awaited<ReturnType<typeof acceptInboundMobileMessage>>;
+    try {
+      accepted = await acceptInboundMobileMessage({
+        rawBody,
+        headers: {
+          timestamp: req.header("x-buddy-timestamp") ?? "",
+          signature: req.header("x-buddy-signature") ?? "",
+        },
+        registration,
+        settings,
+        secret,
+        replayStore,
+        resolveContactId: resolveMobileContactId,
+      });
+    } catch {
+      return res.status(503).json({ accepted: false, error: "Signed webhook could not be validated or mapped; retry after bridge configuration is repaired." });
+    }
     if (!accepted.accepted) {
       const status = accepted.status === "duplicate" ? 409
         : accepted.reason.includes("signature") ? 401 : 403;
