@@ -73,6 +73,9 @@ test("management routes require OAuth identity and same-origin mutations", async
   assert.match(routes, /\/api\/buddy\/mobile-bridge\/registrations/);
   assert.match(routes, /\/contact-mappings/);
   assert.match(routes, /revokeMobileBridgeContactMapping/);
+  assert.match(routes, /\/api\/buddy\/communication-twin\/export/);
+  assert.match(routes, /DELETE_COMMUNICATION_TWIN_DATA/);
+  assert.match(routes, /\/api\/buddy\/mobile-bridge\/audit/);
 });
 
 test("outbound sends require explicit owner approval and idempotency", async () => {
@@ -94,4 +97,16 @@ test("revoking owner consent disables devices and revokes contact mappings", asy
   assert.match(storage, /revokedAt: now/);
   assert.match(storage, /revokeMobileBridgeDevice/);
   assert.match(storage, /revokeMobileBridgeContactMapping/);
+});
+
+test("expired drafts are purged on access and owners can export or delete their data", async () => {
+  const storage = await read("../server/communication-twin-storage.ts");
+  const routes = await read("../server/routes.ts");
+  assert.match(storage, /tx\.delete\(communicationTwinDrafts\)/);
+  assert.match(storage, /exportCommunicationTwinData/);
+  assert.match(storage, /deleteCommunicationTwinData/);
+  assert.match(storage, /rawInboundMessagesIncluded: false/);
+  assert.match(routes, /DELETE_COMMUNICATION_TWIN_DATA/);
+  assert.match(routes, /exportCommunicationTwinData/);
+  assert.match(routes, /deleteCommunicationTwinData/);
 });
