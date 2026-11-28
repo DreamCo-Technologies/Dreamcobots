@@ -1962,6 +1962,15 @@ export async function registerRoutes(
       return res.status(409).json({ error: "The associated device bridge is disabled or lacks owner consent." });
     }
     const settings = await getCommunicationTwinSettings(identity.ownerId);
+    let providerContactId: string | undefined;
+    try {
+      providerContactId = await resolveMobileProviderContactId({
+        ownerId: identity.ownerId, deviceId: draft.deviceId, contactId: draft.contactId,
+      });
+    } catch {
+      return res.status(503).json({ error: "Encrypted provider contact mapping is unavailable; no send was attempted." });
+    }
+    if (!providerContactId) return res.status(409).json({ error: "No active provider mapping exists for this permitted contact." });
     const endpoint = registration.platform === "ios"
       ? process.env.BUDDY_IOS_RELAY_URL
       : process.env.BUDDY_ANDROID_RELAY_URL;
@@ -1986,9 +1995,23 @@ export async function registerRoutes(
     const liveRegistration = await getMobileBridgeDevice(identity.ownerId, draft.deviceId);
     const liveSettings = await getCommunicationTwinSettings(identity.ownerId);
     if (!liveRegistration || !liveRegistration.enabled || !liveRegistration.sourceConsentGranted ||
-        liveRegistration.secretReference !== registration.secretReference || !liveSettings.sourceConsentGranted) {
+        liveRegistration.secretReference !== registration.secretReference ||
+        liveRegistration.platform !== registration.platform || liveRegistration.provider !== registration.provider ||
+        !liveSettings.sourceConsentGranted) {
       await resetCommunicationTwinDraftSendClaim(identity.ownerId, draft.draftId);
       return res.status(409).json({ error: "Device or owner consent changed before the send could be dispatched." });
+    }
+    try {
+      providerContactId = await resolveMobileProviderContactId({
+        ownerId: identity.ownerId, deviceId: draft.deviceId, contactId: draft.contactId,
+      });
+    } catch {
+      await resetCommunicationTwinDraftSendClaim(identity.ownerId, draft.draftId);
+      return res.status(503).json({ error: "Encrypted provider contact mapping became unavailable; no send was attempted." });
+    }
+    if (!providerContactId) {
+      await resetCommunicationTwinDraftSendClaim(identity.ownerId, draft.draftId);
+      return res.status(409).json({ error: "The provider contact mapping was revoked before dispatch." });
     }
     try {
       const transport = liveRegistration.platform === "ios"
@@ -2000,7 +2023,7 @@ export async function registerRoutes(
         transport,
         action: "send",
         contactId: draft.contactId,
-        resolveProviderContactId: resolveMobileProviderContactId,
+        resolveProviderContactId: async () => providerContactId,
         channel: mobileChannelSchema.parse(draft.channel),
         body: draft.draftBody,
         idempotencyKey: `buddy-mobile-draft:${draft.draftId}`,
