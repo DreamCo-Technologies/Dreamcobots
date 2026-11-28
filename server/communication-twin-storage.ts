@@ -1,7 +1,7 @@
 import {
   createCipheriv, createDecipheriv, createHmac, randomBytes, randomUUID,
 } from "node:crypto";
-import { and, desc, eq, gt, lt, sql } from "drizzle-orm";
+import { and, desc, eq, gt, isNull, lt, notInArray, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "./db";
 import {
@@ -126,10 +126,39 @@ export async function saveCommunicationTwinSettings(
       target: communicationTwinSettingsTable.ownerId,
       set: { settings, updatedAt: new Date() },
     });
-    if (!settings.sourceConsentGranted) {
+    const now = new Date();
+    const permittedContactIds = settings.contacts
+      .filter((contact) => contact.canRead || contact.canSend)
+      .map((contact) => contact.contactId);
+    const devices = await tx.select().from(mobileBridgeDevices)
+      .where(eq(mobileBridgeDevices.ownerId, ownerId));
+    for (const device of devices) {
+      const priorAllowed = Array.isArray(device.allowedContactIds)
+        ? device.allowedContactIds.filter((value): value is string => typeof value === "string")
+        : [];
+      const nextAllowed = settings.sourceConsentGranted
+        ? priorAllowed.filter((contactId) => permittedContactIds.includes(contactId))
+        : [];
       await tx.update(mobileBridgeDevices).set({
-        enabled: false, sourceConsentGranted: false, updatedAt: new Date(),
-      }).where(eq(mobileBridgeDevices.ownerId, ownerId));
+        allowedContactIds: nextAllowed,
+        enabled: Boolean(settings.sourceConsentGranted && device.enabled && nextAllowed.length),
+        sourceConsentGranted: Boolean(settings.sourceConsentGranted && device.sourceConsentGranted),
+        updatedAt: now,
+      }).where(and(
+        eq(mobileBridgeDevices.ownerId, ownerId),
+        eq(mobileBridgeDevices.deviceId, device.deviceId),
+      ));
+      const mappingScope = and(
+        eq(mobileBridgeContactMappings.ownerId, ownerId),
+        eq(mobileBridgeContactMappings.deviceId, device.deviceId),
+        isNull(mobileBridgeContactMappings.revokedAt),
+      );
+      if (nextAllowed.length) {
+        await tx.update(mobileBridgeContactMappings).set({ revokedAt: now })
+          .where(and(mappingScope, notInArray(mobileBridgeContactMappings.contactId, nextAllowed)));
+      } else {
+        await tx.update(mobileBridgeContactMappings).set({ revokedAt: now }).where(mappingScope);
+      }
     }
   });
   return settings;
@@ -299,6 +328,22 @@ export async function saveMobileBridgeContactMapping(input: {
     });
   });
   return { mapped: true as const, deviceId, contactId, providerContactStoredEncrypted: true as const };
+}
+
+export async function revokeMobileBridgeContactMapping(
+  ownerId: string, deviceId: string, contactId: string,
+) {
+  return withOwner(ownerId, async (tx) => {
+    const [row] = await tx.update(mobileBridgeContactMappings).set({
+      revokedAt: new Date(),
+    }).where(and(
+      eq(mobileBridgeContactMappings.ownerId, ownerId),
+      eq(mobileBridgeContactMappings.deviceId, deviceId),
+      eq(mobileBridgeContactMappings.contactId, contactId),
+      isNull(mobileBridgeContactMappings.revokedAt),
+    )).returning({ id: mobileBridgeContactMappings.id });
+    return Boolean(row);
+  });
 }
 
 export async function resolveMobileContactId(input: {
