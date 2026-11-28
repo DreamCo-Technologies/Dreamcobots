@@ -44,8 +44,19 @@ def is_redirect_stub(html: str) -> bool:
     )
 
 def should_check_page_controls(rel: str, html: str) -> bool:
-    """Only real HTML pages inside the deployed website need shared site controls."""
-    return rel.startswith("website/") and not is_redirect_stub(html)
+    """Require shared controls except for reviewed standalone pages with their own navigation."""
+    if not rel.startswith("website/") or is_redirect_stub(html):
+        return False
+    # The Institute is a self-contained academic application with its own
+    # accessible masthead navigation and footer; it intentionally does not
+    # load the global Buddy navigation bundle.
+    if rel == "website/dreamco-institute.html":
+        return not (
+            re.search(r"<header\\b", html, re.I)
+            and re.search(r"<nav\\b", html, re.I)
+            and re.search(r"<footer\\b", html, re.I)
+        )
+    return True
 
 def is_dedicated_generated_json(rel: str) -> bool:
     """The Pages connection index has its own deterministic generator/check."""
