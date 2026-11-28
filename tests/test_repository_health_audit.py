@@ -27,6 +27,14 @@ class RedirectCompatibilityPageTests(unittest.TestCase):
         html = '<html><head><meta http-equiv="refresh" content="0; url=buddy.html"></head></html>'
         self.assertFalse(should_check_page_controls("website/index.html", html))
 
+    def test_institute_standalone_app_uses_its_own_accessible_navigation(self):
+        html = '<header><nav aria-label="Institute navigation"></nav></header><main></main><footer></footer>'
+        self.assertFalse(should_check_page_controls("website/dreamco-institute.html", html))
+
+    def test_institute_exemption_fails_closed_if_custom_navigation_is_removed(self):
+        html = '<main><h1>Institute</h1></main>'
+        self.assertTrue(should_check_page_controls("website/dreamco-institute.html", html))
+
     def test_real_page_is_not_misclassified_as_redirect_stub(self):
         html = '<html><body><nav><a href="home.html">Home</a></nav><main><h1>Page</h1></main></body></html>'
         self.assertFalse(is_redirect_stub(html))
