@@ -52,9 +52,9 @@ def should_check_page_controls(rel: str, html: str) -> bool:
     # load the global Buddy navigation bundle.
     if rel == "website/dreamco-institute.html":
         return not (
-            re.search(r"<header\\b", html, re.I)
-            and re.search(r"<nav\\b", html, re.I)
-            and re.search(r"<footer\\b", html, re.I)
+            re.search(r"<header\b", html, re.I)
+            and re.search(r"<nav\b", html, re.I)
+            and re.search(r"<footer\b", html, re.I)
         )
     return True
 
