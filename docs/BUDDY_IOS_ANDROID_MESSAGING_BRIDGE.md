@@ -8,22 +8,31 @@ Use an owner-installed Buddy Android companion or approved gateway. Grant only t
 
 ## Shared security contract
 - HMAC-SHA256 signs `timestampSeconds.rawRequestBody`; reject stale signatures (five-minute default).
-- Event IDs are replay-protected. The included bounded in-memory store is for tests/development only and fails closed when full; production must inject a durable atomic replay store.
-- Device ID, platform, provider, source consent, and owner/contact permissions are checked before Buddy receives message content. Provider contact IDs are resolved to Buddy contact IDs by a server-side mapping callback; the webhook payload cannot nominate its own internal contact ID.
+- Event IDs are replay-protected by an atomic PostgreSQL unique-key claim in the server route. The bounded in-memory store remains only for isolated unit tests and local development.
+- Device ID, platform, provider, owner source consent, and owner/contact permissions are checked before Buddy receives message content. Provider contact IDs are HMAC-indexed and AES-256-GCM encrypted at rest, then resolved to Buddy contact IDs server-side; the webhook payload cannot nominate its own internal contact ID.
 - Unknown and non-allowlisted contacts are denied.
-- Inbound message bodies are returned for ephemeral processing and are not persisted by this module.
+- Inbound message bodies are processed in memory to create an owner-review draft and are never stored as raw message rows. Generated drafts are AES-256-GCM encrypted at rest and expire after seven days.
 - Outbound messages reuse the communication-twin policy. Draft-only is the default; sends require explicit approval. Autonomous replies require allowlisted-routine mode, explicit contact permissions, and a low-stakes classification.
 - High-impact financial, credential, contractual, medical, and legal content is blocked from autonomous replies.
-- Transport is dependency-injected. The webhook transport sends only to configured HTTPS relay endpoints and uses secret references; it does not connect to a real phone until the relay is installed, enrolled, and configured.
+- Transport is dependency-injected. The webhook transport sends only to configured HTTPS relay endpoints and uses secret references; it does not connect to a real phone until the native relay is installed, enrolled, and configured.
+- Every outbound send requires a verified owner session, same-origin request, explicit approval, contact permission, and an idempotency key. An uncertain relay result is marked delivery_unknown and is not retried automatically.
+- PostgreSQL owner RLS protects settings, devices, contact mappings, replay claims, drafts, audit events, and delivery receipts. Audit events are append-only for updates and contain no message body.
 
-## Production integration gates
-1. Implement and sign the iOS Mac relay and Android companion packages.
-2. Add owner-authenticated device enrollment, revocation, and durable contact identity mapping.
-3. Replace the in-memory replay store with a durable unique-key store and atomic claim.
-4. Add webhook body-size limits, rate limits, redacted audit receipts, and provider delivery reconciliation.
-5. Store relay secrets in an OS keychain or managed vault and rotate/revoke on unlink.
-6. Complete permission UX, participant-consent guidance, retention/deletion workflows, and security review.
-7. Test with dedicated owner-controlled devices and numbers before enabling production delivery.
+## Implemented backend routes and deployment requirements
+- Owner-authenticated settings, device registration/revocation, contact mapping/revocation, draft listing/edit/reject, and explicit-approval send endpoints are implemented under /api/buddy.
+- The inbound signed webhook route enforces a 32 KB body limit, per-IP rate limiting, HMAC timestamp verification, owner/device binding, contact permission checks, and durable replay claims.
+- Apply migrations/0003_buddy_communication_twin.sql before using the database-backed routes.
+- Configure BUDDY_COMMUNICATION_ENCRYPTION_KEY as a dedicated 32-byte base64url secret, plus BUDDY_IOS_RELAY_URL / BUDDY_ANDROID_RELAY_URL and their referenced 32-byte webhook secrets.
+
+## Production integration gates still outstanding
+1. Implement, sign, install, and security-review the iOS Mac relay and Android companion packages; complete device pairing and recovery UX.
+2. Add participant-consent, opt-in/opt-out, and contact revocation UX; owner consent is not participant consent.
+3. Add scheduled physical deletion for expired drafts/replay records and a verified owner export/deletion workflow.
+4. Implement encryption-key rotation and recovery; lost keys make contact mappings and drafts unreadable.
+5. Add provider delivery-receipt callbacks and an owner reconciliation view for delivery_unknown outcomes.
+6. Store relay secrets in a managed vault or OS keychain, rotate/revoke on unlink, and complete abuse monitoring and incident response.
+7. Run staging end-to-end tests with dedicated owner-controlled devices and numbers before enabling production delivery.
+8. Complete security review and owner acceptance. No autonomous reply, call answering, or voice cloning is enabled.
 
 ## Validation
 ```bash
