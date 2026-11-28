@@ -23,6 +23,19 @@ const baseSettings = communicationTwinSettingsSchema.parse({
 
 const consent = { sourceConsentGranted: true };
 
+test("owner settings include an explicit communication style profile", () => {
+  assert.ok(baseSettings.communicationProfile);
+  assert.ok(baseSettings.communicationProfile.traits);
+  const customized = communicationTwinSettingsSchema.parse({
+    ...baseSettings,
+    communicationProfile: {
+      ...baseSettings.communicationProfile,
+      traits: { ...baseSettings.communicationProfile.traits, warmth: "warm" },
+    },
+  });
+  assert.equal(customized.communicationProfile.traits.warmth, "warm");
+});
+
 test("default mode allows drafting but never silently sends", () => {
   const draft = assessCommunicationAction({
     action: "draft", channel: "email", contactId: "contact-1", ...consent,
