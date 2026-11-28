@@ -54,14 +54,12 @@ import { buildCommunicationPlan } from "./communication-behavior";
 import {
   assessCommunicationAction,
   communicationTwinSettingsSchema,
-  type CommunicationTwinSettings,
 } from "./communication-twin";
 import {
   acceptInboundMobileMessage,
   AndroidCompanionTransport,
   BlueBubblesMacRelayTransport,
   mobileBridgeReadiness,
-  mobileBridgeRegistrationSchema,
   mobileChannelSchema,
   sendMobileMessage,
 } from "./mobile-messaging-bridge";
@@ -81,7 +79,6 @@ import {
   registerMobileBridgeDevice,
   rejectCommunicationTwinDraft,
   resetCommunicationTwinDraftSendClaim,
-  releaseMobileReplayEvent,
   resolveMobileContactId,
   resolveMobileProviderContactId,
   revokeMobileBridgeDevice,
@@ -1841,7 +1838,7 @@ export async function registerRoutes(
     } catch (error) {
       if (error instanceof z.ZodError) return res.status(400).json(zodValidationError(error));
       const message = error instanceof Error ? error.message : "Device registration failed.";
-      if (/secret|BUDDY_CONTACT_MAPPING_ENCRYPTION_KEY/i.test(message)) return res.status(503).json({ error: message });
+      if (/secret|BUDDY_COMMUNICATION_ENCRYPTION_KEY/i.test(message)) return res.status(503).json({ error: message });
       return res.status(400).json({ error: message });
     }
   });
@@ -1873,7 +1870,7 @@ export async function registerRoutes(
     } catch (error) {
       if (error instanceof z.ZodError) return res.status(400).json(zodValidationError(error));
       const message = error instanceof Error ? error.message : "Contact mapping failed.";
-      if (/BUDDY_CONTACT_MAPPING_ENCRYPTION_KEY/i.test(message)) return res.status(503).json({ error: message });
+      if (/BUDDY_COMMUNICATION_ENCRYPTION_KEY/i.test(message)) return res.status(503).json({ error: message });
       return res.status(400).json({ error: message });
     }
   });
@@ -1886,7 +1883,7 @@ export async function registerRoutes(
     res.json({
       ...mobileBridgeReadiness(registrations),
       productionConfiguration: {
-        contactMappingEncryptionKeyConfigured: /^[A-Za-z0-9_-]{43}$/.test(process.env.BUDDY_CONTACT_MAPPING_ENCRYPTION_KEY ?? ""),
+        contactMappingEncryptionKeyConfigured: /^[A-Za-z0-9_-]{43}$/.test(process.env.BUDDY_COMMUNICATION_ENCRYPTION_KEY ?? ""),
         iosRelayConfigured: Boolean(process.env.BUDDY_IOS_RELAY_URL),
         androidRelayConfigured: Boolean(process.env.BUDDY_ANDROID_RELAY_URL),
         durableReplayStore: "postgresql",
