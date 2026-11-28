@@ -68,9 +68,12 @@ import {
   claimCommunicationTwinDraftForSend,
   completeCommunicationTwinDraftSend,
   createCommunicationTwinDraft,
+  deleteCommunicationTwinData,
+  exportCommunicationTwinData,
   getCommunicationTwinDraft,
   getCommunicationTwinSettings,
   getMobileBridgeDevice,
+  listCommunicationTwinAuditEvents,
   listCommunicationTwinDrafts,
   listMobileBridgeDevices,
   listMobileBridgeRegistrations,
@@ -1816,6 +1819,28 @@ export async function registerRoutes(
     }
   });
 
+  app.get("/api/buddy/communication-twin/export", leadEngineRateLimit, async (req, res) => {
+    const identity = leadEngineIdentity(req, res);
+    if (!identity) return;
+    if (!communicationEncryptionKeyConfigured) return res.status(503).json({ error: "Communication encryption key is not configured." });
+    res.setHeader("Cache-Control", "no-store");
+    res.json(await exportCommunicationTwinData(identity.ownerId));
+  });
+
+  app.delete("/api/buddy/communication-twin/data", leadEngineRateLimit, async (req, res) => {
+    const identity = leadEngineIdentity(req, res);
+    if (!identity) return;
+    if (!leadEngineSameOrigin(req)) return res.status(403).json({ error: "Same-origin request required." });
+    const confirmation = z.object({
+      confirm: z.literal("DELETE_COMMUNICATION_TWIN_DATA"),
+    }).strict().safeParse(req.body);
+    if (!confirmation.success) {
+      return res.status(400).json({ error: "Explicit confirmation is required to delete all communication twin data." });
+    }
+    await deleteCommunicationTwinData(identity.ownerId);
+    res.status(204).end();
+  });
+
   app.get("/api/buddy/mobile-bridge/registrations", leadEngineRateLimit, async (req, res) => {
     const identity = leadEngineIdentity(req, res);
     if (!identity) return;
@@ -1904,6 +1929,19 @@ export async function registerRoutes(
         ownerAuthentication: "verified_oauth_session",
       },
     });
+  });
+
+  app.get("/api/buddy/mobile-bridge/audit", leadEngineRateLimit, async (req, res) => {
+    const identity = leadEngineIdentity(req, res);
+    if (!identity) return;
+    const limit = req.query.limit === undefined ? 100 : Number(req.query.limit);
+    try {
+      res.setHeader("Cache-Control", "no-store");
+      res.json({ events: await listCommunicationTwinAuditEvents(identity.ownerId, limit) });
+    } catch (error) {
+      if (error instanceof z.ZodError) return res.status(400).json(zodValidationError(error));
+      throw error;
+    }
   });
 
   app.get("/api/buddy/mobile-bridge/drafts", leadEngineRateLimit, async (req, res) => {
