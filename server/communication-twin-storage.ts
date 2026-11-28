@@ -228,6 +228,9 @@ export async function registerMobileBridgeDevice(ownerId: string, input: unknown
   if (registration.enabled && (!registration.sourceConsentGranted || !settings.sourceConsentGranted)) {
     throw new Error("Owner source consent must be explicitly enabled before activating a device bridge.");
   }
+  if (registration.enabled && registration.allowedContactIds.length === 0) {
+    throw new Error("At least one explicitly permitted contact is required before enabling a device bridge.");
+  }
   if (registration.allowedContactIds.some((id) => !settings.contacts.some((contact) => contact.contactId === id))) {
     throw new Error("Every device-allowed contact must exist in the owner's communication permission list.");
   }
@@ -270,13 +273,29 @@ export async function registerMobileBridgeDevice(ownerId: string, input: unknown
 export async function revokeMobileBridgeDevice(ownerId: string, deviceId: string) {
   const safeDeviceId = deviceIdSchema.parse(deviceId);
   return withOwner(ownerId, async (tx) => {
+    const now = new Date();
     const [row] = await tx.update(mobileBridgeDevices).set({
-      enabled: false, sourceConsentGranted: false, revokedAt: new Date(), updatedAt: new Date(),
+      enabled: false, sourceConsentGranted: false, revokedAt: now, updatedAt: now,
     }).where(and(
       eq(mobileBridgeDevices.ownerId, ownerId),
       eq(mobileBridgeDevices.deviceId, safeDeviceId),
     )).returning({ deviceId: mobileBridgeDevices.deviceId });
-    return Boolean(row);
+    if (!row) return false;
+    await tx.update(mobileBridgeContactMappings).set({ revokedAt: now }).where(and(
+      eq(mobileBridgeContactMappings.ownerId, ownerId),
+      eq(mobileBridgeContactMappings.deviceId, safeDeviceId),
+      isNull(mobileBridgeContactMappings.revokedAt),
+    ));
+    await tx.delete(mobileBridgeReplayEvents).where(and(
+      eq(mobileBridgeReplayEvents.ownerId, ownerId),
+      eq(mobileBridgeReplayEvents.deviceId, safeDeviceId),
+    ));
+    await tx.update(communicationTwinDrafts).set({ status: "rejected", updatedAt: now }).where(and(
+      eq(communicationTwinDrafts.ownerId, ownerId),
+      eq(communicationTwinDrafts.deviceId, safeDeviceId),
+      eq(communicationTwinDrafts.status, "pending_approval"),
+    ));
+    return true;
   });
 }
 
@@ -527,6 +546,19 @@ export async function getCommunicationTwinDraft(ownerId: string, draftId: string
 export async function claimCommunicationTwinDraftForSend(ownerId: string, draftId: string) {
   const safeDraftId = draftIdSchema.parse(draftId);
   return withOwner(ownerId, async (tx) => {
+    const [draft] = await tx.select().from(communicationTwinDrafts).where(and(
+      eq(communicationTwinDrafts.ownerId, ownerId),
+      eq(communicationTwinDrafts.draftId, safeDraftId),
+      eq(communicationTwinDrafts.status, "pending_approval"),
+      gt(communicationTwinDrafts.expiresAt, new Date()),
+    )).limit(1);
+    if (!draft) return undefined;
+    const [device] = await tx.select({ enabled: mobileBridgeDevices.enabled, sourceConsentGranted: mobileBridgeDevices.sourceConsentGranted, revokedAt: mobileBridgeDevices.revokedAt })
+      .from(mobileBridgeDevices).where(and(
+        eq(mobileBridgeDevices.ownerId, ownerId),
+        eq(mobileBridgeDevices.deviceId, draft.deviceId),
+      )).limit(1);
+    if (!device?.enabled || !device.sourceConsentGranted || device.revokedAt) return undefined;
     const [row] = await tx.update(communicationTwinDrafts).set({
       status: "sending", updatedAt: new Date(),
     }).where(and(
