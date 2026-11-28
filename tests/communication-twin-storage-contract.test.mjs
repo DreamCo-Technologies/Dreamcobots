@@ -84,13 +84,14 @@ test("outbound sends require explicit owner approval and idempotency", async () 
   assert.match(routes, /BUDDY_ANDROID_RELAY_URL/);
   assert.match(routes, /buddy-mobile-draft:/);
   assert.match(routes, /delivery_unknown/);
-  assert.match(storage, /communication_twin_delivery_owner_device_idempotency_uq/);
+  assert.match(storage, /mobileBridgeDeliveryReceipts/);
+  assert.match(storage, /onConflictDoNothing/);
 });
 
 test("revoking owner consent disables devices and revokes contact mappings", async () => {
   const storage = await read("../server/communication-twin-storage.ts");
-  assert.match(storage, /if \(!settings\.sourceConsentGranted\)/);
-  assert.match(storage, /enabled: Boolean\(settings\.sourceConsentGranted/);
+  assert.match(storage, /enabled: Boolean\(settings\.sourceConsentGranted && device\.enabled && nextAllowed\.length\)/);
+  assert.match(storage, /revokedAt: now/);
   assert.match(storage, /revokeMobileBridgeDevice/);
   assert.match(storage, /revokeMobileBridgeContactMapping/);
 });
