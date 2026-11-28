@@ -126,6 +126,11 @@ export async function saveCommunicationTwinSettings(
       target: communicationTwinSettingsTable.ownerId,
       set: { settings, updatedAt: new Date() },
     });
+    if (!settings.sourceConsentGranted) {
+      await tx.update(mobileBridgeDevices).set({
+        enabled: false, sourceConsentGranted: false, updatedAt: new Date(),
+      }).where(eq(mobileBridgeDevices.ownerId, ownerId));
+    }
   });
   return settings;
 }
@@ -191,10 +196,20 @@ export async function registerMobileBridgeDevice(ownerId: string, input: unknown
     }
   }
   const settings = await getCommunicationTwinSettings(ownerId);
+  if (registration.enabled && (!registration.sourceConsentGranted || !settings.sourceConsentGranted)) {
+    throw new Error("Owner source consent must be explicitly enabled before activating a device bridge.");
+  }
   if (registration.allowedContactIds.some((id) => !settings.contacts.some((contact) => contact.contactId === id))) {
     throw new Error("Every device-allowed contact must exist in the owner's communication permission list.");
   }
   await withOwner(ownerId, async (tx) => {
+    const [existing] = await tx.select().from(mobileBridgeDevices).where(and(
+      eq(mobileBridgeDevices.ownerId, ownerId),
+      eq(mobileBridgeDevices.deviceId, registration.deviceId),
+    )).limit(1);
+    if (existing?.revokedAt) {
+      throw new Error("A revoked device ID cannot be reactivated; enroll the device with a new ID.");
+    }
     await tx.insert(mobileBridgeDevices).values({
       ownerId,
       deviceId: registration.deviceId,
@@ -251,6 +266,9 @@ export async function saveMobileBridgeContactMapping(input: {
     throw new Error("The contact is not allowlisted for this device.");
   }
   const settings = await getCommunicationTwinSettings(ownerId);
+  if (!settings.sourceConsentGranted) {
+    throw new Error("Owner source consent must be active before mapping a provider contact.");
+  }
   const permission = settings.contacts.find((item) => item.contactId === contactId);
   if (!permission || (!permission.canRead && !permission.canSend)) {
     throw new Error("The contact needs explicit read or send permission before provider mapping.");
