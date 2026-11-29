@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import hashlib
+import json
 import unittest
 
 from tools.build_ai_college_task_routing import build_manifest
@@ -121,7 +123,7 @@ class AICollageGraduationEvidenceTests(unittest.TestCase):
 
     def test_capstone_requires_three_other_canonical_divisions(self):
         manifest = _manifest()
-        evidence = _evidence(manifest["course_id"])
+        evidence = _evidence(manifest)
         evidence["cross_division_capstone"]["delegated_divisions"] = ["DreamAIInfra", "DreamRealEstate"]
         result = validate_evidence(
             manifest,
