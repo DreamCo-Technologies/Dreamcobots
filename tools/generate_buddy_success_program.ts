@@ -69,7 +69,11 @@ const SKIP_DIRS = new Set([
   "test-results",
   "tmp",
 ]);
-const SKIP_FILES = new Set(["package-lock.json"]);
+const SKIP_FILES = new Set(["package-lock.json", "build_all_65_courses.py", "test_build_all_65_courses.py", "PROPOSED_65_LANE_CURRICULUM_GENERATOR.md", "proposed-65-lane-curriculum.json"]);
+
+export function isResourceInventorySource(entry: string) {
+  return !SKIP_FILES.has(entry) && TEXT_EXTENSIONS.has(extname(entry).toLowerCase());
+}
 const URL_PATTERN = /https:\/\/[a-z0-9][a-z0-9.-]*(?::\d+)?(?:\/[A-Za-z0-9._~:/?#[\]@!$&'()*+,;=%-]*)?/gi;
 
 type Fleet = {
@@ -90,7 +94,7 @@ function walk(path: string, files: string[] = []) {
     if (stat.isDirectory()) {
       if (full === resolve(ROOT, "config", "generated") || full === resolve(ROOT, "website", "data")) continue;
       walk(full, files);
-    } else if (TEXT_EXTENSIONS.has(extname(entry).toLowerCase()) && stat.size <= 2_000_000) {
+    } else if (isResourceInventorySource(entry) && stat.size <= 2_000_000) {
       files.push(full);
     }
   }
