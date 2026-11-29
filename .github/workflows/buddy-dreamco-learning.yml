@@ -26,11 +26,40 @@ jobs:
           python-version: "3.11"
       - name: Compile and test repository ingestion
         run: |
-          python -m compileall -q tools/buddy_repo_learning.py
+          python -m compileall -q tools/buddy_repo_learning.py buddy/learning/buddy_knowledge_router.py buddy/fleet_runtime/router.py
           python -m unittest discover -s tests -p 'test_buddy_repo_learning.py' -v
-  learn:
+          python -m unittest discover -s tests -p 'test_buddy_knowledge_router.py' -v
+          python -m unittest discover -s tests -p 'test_buddy_fleet_internal_bootcamp_routing.py' -v
+  index:
     if: github.event_name != 'pull_request'
-    # Required reviewers plus the environment secret below form the training approval gate.
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Test and build the DreamCo repository index
+        run: |
+          python -m unittest discover -s tests -p 'test_buddy_repo_learning.py' -v
+          mkdir -p .buddy-learning/run
+          python tools/buddy_repo_learning.py ingest --db .buddy-learning/run/index.sqlite --commit "$GITHUB_SHA" > .buddy-learning/run/ingestion.json
+          python tools/buddy_repo_learning.py dataset --db .buddy-learning/run/index.sqlite --out .buddy-learning/run/dreamco-repository.jsonl --commit "$GITHUB_SHA" > .buddy-learning/run/dataset.json
+      - name: Retain versioned repository index and dataset
+        uses: actions/upload-artifact@v4
+        with:
+          name: buddy-repository-source
+          path: |
+            .buddy-learning/run/index.sqlite
+            .buddy-learning/run/ingestion.json
+            .buddy-learning/run/dataset.json
+            .buddy-learning/run/dreamco-repository.jsonl
+          retention-days: 30
+  train:
+    if: github.event_name != 'pull_request'
+    needs: index
     environment: buddy-training-approval
     runs-on: ubuntu-latest
     timeout-minutes: 35
@@ -45,21 +74,17 @@ jobs:
         env:
           BUDDY_TRAINING_APPROVAL: ${{ secrets.BUDDY_TRAINING_APPROVAL }}
         run: |
-          test "$BUDDY_TRAINING_APPROVAL" = "APPROVED" || { echo "Set the environment secret BUDDY_TRAINING_APPROVAL=APPROVED after configuring required reviewers."; exit 1; }
-      - name: Install CPU dependencies
+          test "$BUDDY_TRAINING_APPROVAL" = "APPROVED" || { echo "Configure required reviewers and environment secret BUDDY_TRAINING_APPROVAL=APPROVED."; exit 1; }
+      - name: Download exact source index and dataset
+        uses: actions/download-artifact@v4
+        with:
+          name: buddy-repository-source
+          path: .buddy-learning/run
+      - name: Install CPU training dependencies
         run: |
           python -m pip install --upgrade pip
           python -m pip install "torch==2.6.0" "cryptography>=44,<46"
-      - name: Test ingestion and retrieval
-        run: python -m unittest discover -s tests -p 'test_buddy_repo_learning.py' -v
-      - name: Ingest allowlisted repository sources
-        run: |
-          mkdir -p .buddy-learning/run
-          python tools/buddy_repo_learning.py ingest --db .buddy-learning/run/index.sqlite --commit "$GITHUB_SHA" > .buddy-learning/run/ingestion.json
-      - name: Build original DreamCo dataset
-        run: |
-          python tools/buddy_repo_learning.py dataset --db .buddy-learning/run/index.sqlite --out .buddy-learning/run/dreamco-repository.jsonl --commit "$GITHUB_SHA" > .buddy-learning/run/dataset.json
-      - name: Sign dataset manifest using ephemeral Ed25519 key
+      - name: Sign dataset manifest and run ticket with ephemeral Ed25519 key
         run: |
           python tools/buddy_repo_learning.py authorize \
             --dataset .buddy-learning/run/dreamco-repository.jsonl \
@@ -69,22 +94,18 @@ jobs:
             --public-key .buddy-learning/run/public.pem \
             --commit "$GITHUB_SHA" --run-id "$GITHUB_RUN_ID" \
             --approver "Protected environment approval"
-      - name: Verify signature, dataset bytes and run ticket
+      - name: Verify signed manifest, teacher ledger and run ticket
         run: |
           python tools/buddy_repo_learning.py verify --manifest .buddy-learning/run/manifest.json --signature .buddy-learning/run/manifest.sig --public-key .buddy-learning/run/public.pem
           rm -f .buddy-learning/run/ephemeral-private.pem
-      - name: Train and independently evaluate held-out split
+      - name: Train and independently evaluate isolated holdout
         run: |
           python tools/buddy_repo_learning.py train --manifest .buddy-learning/run/manifest.json --signature .buddy-learning/run/manifest.sig --public-key .buddy-learning/run/public.pem --artifacts .buddy-learning/artifacts --epochs 3
-      - name: Upload index, signed data, checkpoint and benchmark
+      - name: Upload signed authorization, checkpoint and benchmark
         uses: actions/upload-artifact@v4
         with:
-          name: buddy-dreamco-learning
+          name: buddy-dreamco-trained-checkpoint
           path: |
-            .buddy-learning/run/index.sqlite
-            .buddy-learning/run/ingestion.json
-            .buddy-learning/run/dataset.json
-            .buddy-learning/run/dreamco-repository.jsonl
             .buddy-learning/run/manifest.json
             .buddy-learning/run/manifest.sig
             .buddy-learning/run/run-ticket.json
