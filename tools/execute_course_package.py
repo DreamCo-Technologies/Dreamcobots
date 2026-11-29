@@ -1,6 +1,6 @@
 """Execute a preflight-passed course package on an explicitly approved GPU worker."""
 from __future__ import annotations
-import argparse,json,os,re,subprocess,sys
+import argparse,json,os,re,subprocess,sys,shutil
 from pathlib import Path
 
 def execute(package_path:Path, ticket:str, max_cost:float, approved:bool, output:Path)->dict:
@@ -25,7 +25,20 @@ def execute(package_path:Path, ticket:str, max_cost:float, approved:bool, output
     command=[ticket if item=="<approved-run-ticket>" else item for item in command]
     output.mkdir(parents=True,exist_ok=True)
     result=subprocess.run(command,capture_output=True,text=True,check=False,timeout=int(float(budget["max_wall_hours"])*3600))
+    final_checkpoint=None
+    checkpoint_copy=None
+    if result.returncode==0:
+        try:
+            final_payload=json.loads([line for line in result.stdout.splitlines() if line.strip()][-1])
+            final_checkpoint=final_payload.get("final_checkpoint")
+            if final_checkpoint and Path(final_checkpoint).is_dir():
+                checkpoint_copy=output/"checkpoint"
+                shutil.copytree(final_checkpoint,checkpoint_copy,dirs_exist_ok=True)
+        except (ValueError,IndexError,OSError):
+            final_checkpoint=None
     summary={"schema":"dreamco.gpu_training_execution.v1","package_id":package.get("package_id"),"run_ticket":ticket,
+             "final_checkpoint_path":str(final_checkpoint) if final_checkpoint else None,
+             "downloadable_checkpoint_copy":str(checkpoint_copy) if checkpoint_copy else None,
              "returncode":result.returncode,"command":command,"stdout_tail":result.stdout[-12000:],
              "stderr_tail":result.stderr[-12000:],"training_process_started":True,"training_succeeded":result.returncode==0,"checkpoint_verification":"PENDING_INDEPENDENT_ARTIFACT_INSPECTION",
              "worker_cuda_device":torch.cuda.get_device_name(0),"approved_max_cost_usd":max_cost,
