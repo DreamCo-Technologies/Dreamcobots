@@ -445,8 +445,14 @@ export function writeBuddySuccessProgram({ check = false } = {}) {
   ] as const;
   if (check) {
     for (const [path, expected] of outputs) {
-      if (!existsSync(path) || readFileSync(path, "utf8") !== expected) {
-        throw new Error(`${relative(ROOT, path)} is stale; regenerate the Buddy success program`);
+      const actual = existsSync(path) ? readFileSync(path, "utf8") : "";
+      if (actual !== expected) {
+        let offset = 0;
+        while (offset < expected.length && offset < actual.length && expected[offset] === actual[offset]) offset += 1;
+        const start = Math.max(0, offset - 120);
+        const expectedExcerpt = expected.slice(start, offset + 240);
+        const actualExcerpt = actual.slice(start, offset + 240);
+        throw new Error(`${relative(ROOT, path)} is stale; first difference at byte ${offset}; expected=${JSON.stringify(expectedExcerpt)}; actual=${JSON.stringify(actualExcerpt)}`);
       }
     }
   } else {
