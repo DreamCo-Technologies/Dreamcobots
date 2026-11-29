@@ -92,7 +92,7 @@ Explain limitations and safety boundaries</textarea></label>
    const file=event.target.files && event.target.files[0]; if(!file) return;
    try {
      const data=JSON.parse(await file.text());
-     const allowed=["queued","preflight","running","evaluating","completed","failed","cancelled"];
+     const allowed=["queued","preflight","running","saving_artifacts","evaluating","completed","failed","cancelled"];
      const status=String(data.status || "unknown");
      byId("run-progress").textContent = JSON.stringify({
        run_id:data.run_id || null,status,known_status:allowed.includes(status),
