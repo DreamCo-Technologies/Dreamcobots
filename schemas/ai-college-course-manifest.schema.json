@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dreamco.example/schemas/ai-college-course-manifest.schema.json",
+  "title": "DreamCo AI College Course Manifest",
+  "type": "object",
+  "required": ["schema", "course_id", "lane_id", "canonical_name", "license_status", "task_pipeline", "graduation_gate", "cross_division_capstone", "course_status"],
+  "properties": {
+    "schema": {"const": "dreamco.ai_college_course_manifest.v1"},
+    "course_id": {"type": "string", "minLength": 1},
+    "lane_id": {"type": "integer", "minimum": 1, "maximum": 65},
+    "canonical_name": {"type": "string", "minLength": 1},
+    "license_status": {"const": "PROVENANCE_REVIEW_REQUIRED"},
+    "task_pipeline": {
+      "type": "object",
+      "required": ["tier_1_ai", "tier_2_robot", "tier_3_swarm_collaboration", "tier_4_human_mandatory"],
+      "properties": {
+        "tier_1_ai": {"$ref": "#/$defs/tier"},
+        "tier_2_robot": {"$ref": "#/$defs/tier"},
+        "tier_3_swarm_collaboration": {"$ref": "#/$defs/tier"},
+        "tier_4_human_mandatory": {"$ref": "#/$defs/tier"}
+      },
+      "additionalProperties": false
+    },
+    "graduation_gate": {
+      "type": "object",
+      "required": ["status", "sandbox_test_required", "holdout_test_required", "human_review_required"],
+      "properties": {
+        "status": {"enum": ["blocked_pending_task_mapping", "blocked_pending_evidence", "eligible_for_review"]},
+        "sandbox_test_required": {"const": true},
+        "holdout_test_required": {"const": true},
+        "human_review_required": {"const": true}
+      }
+    },
+    "cross_division_capstone": {
+      "type": "object",
+      "required": ["minimum_external_divisions", "requires_real_delegation", "requires_integration_evidence"],
+      "properties": {
+        "minimum_external_divisions": {"const": 3},
+        "requires_real_delegation": {"const": true},
+        "requires_integration_evidence": {"const": true}
+      }
+    },
+    "course_status": {"enum": ["DRAFT", "TASK_MAPPING_PENDING", "EVIDENCE_PENDING", "READY_FOR_HUMAN_REVIEW"]}
+  },
+  "$defs": {
+    "tier": {
+      "type": "object",
+      "required": ["status", "tasks", "not_applicable_rationale"],
+      "properties": {
+        "status": {"enum": ["pending", "ready", "not_applicable"]},
+        "tasks": {"type": "array", "items": {
+          "type": "object",
+          "required": ["task_id", "title", "source", "execution_controls"],
+          "properties": {
+            "task_id": {"type": "string", "minLength": 1},
+            "title": {"type": "string", "minLength": 1},
+            "source": {
+              "type": "object",
+              "required": ["system", "version", "record_id", "occupation_code", "source_url", "rights_review_status"],
+              "properties": {
+                "system": {"type": "string", "minLength": 1},
+                "version": {"type": "string", "minLength": 1},
+                "record_id": {"type": "string", "minLength": 1},
+                "occupation_code": {"type": "string", "minLength": 1},
+                "source_url": {"type": "string", "format": "uri"},
+                "rights_review_status": {"enum": ["pending", "reviewed", "denied"]}
+              }
+            },
+            "execution_controls": {"type": "object"}
+          }
+        }},
+        "not_applicable_rationale": {"type": ["string", "null"]}
+      }
+    }
+  },
+  "additionalProperties": true
+}
