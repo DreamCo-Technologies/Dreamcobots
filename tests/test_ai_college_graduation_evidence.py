@@ -45,11 +45,13 @@ def _manifest():
     return build_manifest({"id": 1, "name": "DreamFinance"}, assignments)
 
 
-def _evidence(course_id: str) -> dict:
+def _evidence(manifest: dict) -> dict:
+    canonical_manifest = json.dumps(manifest, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    manifest_hash = hashlib.sha256(canonical_manifest.encode("utf-8")).hexdigest()
     return {
         "schema": "dreamco.ai_college_graduation_evidence.v1",
-        "course_id": course_id,
-        "manifest_sha256": "a" * 64,
+        "course_id": manifest["course_id"],
+        "manifest_sha256": manifest_hash,
         "tier_evidence": {
             tier: {"status": "passed", "evidence_refs": [f"evidence/{tier}.json"]}
             for tier in (
@@ -61,6 +63,7 @@ def _evidence(course_id: str) -> dict:
         },
         "sandbox": {"status": "passed", "evidence_refs": ["runs/sandbox.json"]},
         "holdout": {"status": "passed", "evidence_refs": ["runs/holdout.json"]},
+        "regression": {"status": "passed", "evidence_refs": ["runs/regression.json"]},
         "safety_gate_pass": True,
         "human_review": {
             "status": "approved",
@@ -89,7 +92,7 @@ def _evidence(course_id: str) -> dict:
 class AICollageGraduationEvidenceTests(unittest.TestCase):
     def test_complete_evidence_is_only_eligible_for_final_review(self):
         manifest = _manifest()
-        evidence = _evidence(manifest["course_id"])
+        evidence = _evidence(manifest)
         names = {"DreamFinance", "DreamAIInfra", "DreamRealEstate", "DreamSalesPro"}
         result = validate_evidence(manifest, evidence, names)
         self.assertTrue(result["eligible"])
@@ -99,10 +102,22 @@ class AICollageGraduationEvidenceTests(unittest.TestCase):
 
     def test_empty_course_cannot_graduate(self):
         manifest = build_manifest({"id": 1, "name": "DreamFinance"}, {"lanes": {}})
-        evidence = _evidence(manifest["course_id"])
+        evidence = _evidence(manifest)
         result = validate_evidence(manifest, evidence, {"DreamFinance"})
         self.assertFalse(result["eligible"])
         self.assertIn("course has no source-backed occupational tasks", result["errors"])
+
+    def test_manifest_digest_mismatch_blocks_review(self):
+        manifest = _manifest()
+        evidence = _evidence(manifest)
+        evidence["manifest_sha256"] = "c" * 64
+        result = validate_evidence(
+            manifest,
+            evidence,
+            {"DreamFinance", "DreamAIInfra", "DreamRealEstate", "DreamSalesPro"},
+        )
+        self.assertFalse(result["eligible"])
+        self.assertIn("manifest_sha256 does not match the supplied course manifest", result["errors"])
 
     def test_capstone_requires_three_other_canonical_divisions(self):
         manifest = _manifest()
