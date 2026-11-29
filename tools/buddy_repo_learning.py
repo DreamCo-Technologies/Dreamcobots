@@ -19,7 +19,7 @@ def policy_load(path=POLICY):
  return p
 def allowed(rel,p):
  q=Path(rel)
- return (not q.is_absolute() and ".." not in q.parts and q.name.lower() not in {".env",".env.local",".env.production","secrets.json","credentials"} and not any(x.lower() in DENY|{"private","customer_exports","user_uploads"} for x in q.parts) and bool(q.parts) and q.parts[0] in p["include_roots"] and q.suffix.lower() in EXTS)
+ return (not q.is_absolute() and ".." not in q.parts and q.name.lower() not in {".env",".env.local",".env.production","secrets.json","credentials"} and not any(x.lower() in DENY|{"private","customer_exports","user_uploads"} for x in q.parts) and bool(q.parts) and (len(q.parts)==1 or q.parts[0] in p["include_roots"]) and q.suffix.lower() in EXTS)
 def scrub(text):
  return "\n".join("[REDACTED: potential credential or personal identifier]" if any(x.search(line) for x in SECRET+PII) else line for line in text.splitlines()).strip()
 def make_chunks(text,size,overlap):
