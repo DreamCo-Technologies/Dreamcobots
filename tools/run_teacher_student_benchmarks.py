@@ -57,6 +57,6 @@ def main():
     if not key: raise PermissionError("benchmark API key environment variable is not set")
     rows=load_authorized_holdout(a.manifest,a.signature,a.public_key)
     report=run_comparison(rows,{"url":a.student_url,"model":a.student_model},{"url":a.teacher_url,"model":a.teacher_model},key)
-    a.out.parent.mkdir(parents=True,exist_ok=True); a.out.write_text(json.dumps(report,indent=2)+"\\n")
+    a.out.parent.mkdir(parents=True,exist_ok=True); a.out.write_text(json.dumps(report,indent=2)+"\n")
     print(json.dumps({"examples":report["examples"],"student_score":report["student_mean_score"],"teacher_score":report["teacher_mean_score"],"delta":report["delta_student_minus_teacher"]}))
 if __name__=="__main__": main()
