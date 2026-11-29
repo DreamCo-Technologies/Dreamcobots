@@ -191,6 +191,9 @@ def _rows(track: dict, data: dict, root: Path = ROOT, *, include_blueprint: bool
                     "rights_mode": "metadata_discovery_only_no_download_no_execution",
                 })
         return rows
+    if parser == "global_programming_language_catalog":
+        from buddy.learning.programming_language_registry import curriculum_rows
+        return curriculum_rows(root)
     if parser == "benchmark_guides":
         task_registry = _read(root / "config/buddy-benchmark-task-registry.json")
         programs = data.get("programs", [])
