@@ -40,8 +40,9 @@ def test_deploy_mode_checks_every_triggered_claim_change_without_soak_artifact()
 
 def test_operational_model_foundry_dashboard_does_not_force_frontier_claim_certification():
     data = yaml.load(WORKFLOW.read_text(encoding="utf-8"), Loader=yaml.BaseLoader)
-    scope_script = data["jobs"]["claim-surface-scope"]["steps"][0]["run"]
+    scope_step = next(step for step in data["jobs"]["claim-surface-scope"]["steps"] if step.get("id") == "scope")
+    scope_script = scope_step["run"]
     assert "website/model-foundry.html)" in scope_script
     page = (ROOT / "website/model-foundry.html").read_text(encoding="utf-8")
     assert "models assumed certified by this dashboard" in page
-    assert "does not certify a model" in page
+    assert "A checkpoint is not automatically sellable" in page
