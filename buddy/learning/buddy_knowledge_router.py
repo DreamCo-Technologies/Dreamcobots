@@ -329,7 +329,7 @@ def route_buddy_learning_query(
     # Repository retrieval is the fallback after approved guides and Bootcamp
     # lessons. This preserves the curriculum route for course requests.
     alpha_tokens = [token for token in _tokens(normalized_query) if any(char.isalpha() for char in token)]
-    has_numeric_reference = bool(re.search(r"\\d", normalized_query))
+    has_numeric_reference = bool(re.search(r"\d", normalized_query))
     if alpha_tokens and (len(alpha_tokens) > 1 or not has_numeric_reference):
         repository_matches = _repository_source_matches(normalized_query, root, limit)
         if repository_matches:
