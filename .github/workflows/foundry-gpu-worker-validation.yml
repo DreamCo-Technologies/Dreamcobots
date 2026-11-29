@@ -21,7 +21,7 @@ concurrency:
 
 jobs:
   validate-worker:
-    runs-on: [self-hosted, linux, x64, dreamco-gpu]
+    runs-on: [self-hosted, linux, x64, gpu]
     timeout-minutes: 20
     steps:
       - name: Validate run authorization envelope
