@@ -49,14 +49,27 @@ def search(db,query,limit=8):
  c=sqlite3.connect(db); c.row_factory=sqlite3.Row
  rows=c.execute("SELECT path,start_line,end_line,content_hash,commit_sha,snippet(chunks,5,'[',']',' … ',18) excerpt,bm25(chunks) score FROM chunks WHERE chunks MATCH ? ORDER BY score LIMIT ?",(query,limit)).fetchall(); c.close()
  return [{"citation":f"{r['path']}#L{r['start_line']}-L{r['end_line']}","commit":r["commit_sha"],"excerpt":r["excerpt"],"sha256":r["content_hash"]} for r in rows]
+def split_name(record_id):
+ bucket=int(hashlib.sha256(record_id.encode("utf-8")).hexdigest()[:8],16)%100
+ return "train" if bucket<90 else "validation" if bucket<95 else "holdout"
+def source_group_split(source_path):
+ bucket=int(hashlib.sha256(source_path.encode("utf-8")).hexdigest()[:8],16)%100
+ return "train" if bucket<90 else "validation" if bucket<95 else "holdout"
+def grouped_record_id(commit,source_path,first_line,chunk_hash,target_split):
+ nonce=0
+ while True:
+  candidate=digest(f"{commit}:{source_path}:{first_line}:{chunk_hash}:{nonce}".encode())
+  if split_name(candidate)==target_split: return candidate
+  nonce+=1
 def dataset(db,out,commit,policy_path=POLICY):
  p=policy_load(policy_path); c=sqlite3.connect(db); rows=c.execute("SELECT path,start_line,end_line,content_hash,body FROM chunks ORDER BY path,start_line").fetchall(); c.close()
  out.parent.mkdir(parents=True,exist_ok=True); n=0
  with out.open("w",encoding="utf-8") as w:
   for rel,first,last,h,body in rows:
    if not allowed(rel,p): continue
-   task=digest(f"{commit}:{rel}:{first}:{h}".encode())
-   w.write(json.dumps({"task_id":task,"text":body,"source_path":rel,"start_line":first,"end_line":last,"source_commit":commit,"source_sha256":h,"rights_scope":"DREAMCO_ORIGINAL_REPOSITORY"},ensure_ascii=False)+"\n"); n+=1
+   group_split=source_group_split(rel)
+   task=grouped_record_id(commit,rel,first,h,group_split)
+   w.write(json.dumps({"task_id":task,"text":body,"source_path":rel,"start_line":first,"end_line":last,"source_commit":commit,"source_sha256":h,"source_group_split":group_split,"rights_scope":"DREAMCO_ORIGINAL_REPOSITORY"},ensure_ascii=False)+"\n"); n+=1
  if n<p["minimum_training_records"]: raise ValueError(f"not enough approved repository chunks: {n}")
  return {"records":n,"sha256":sha_file(out)}
 def canonical(v): return json.dumps(v,sort_keys=True,separators=(",",":"),ensure_ascii=False).encode()
