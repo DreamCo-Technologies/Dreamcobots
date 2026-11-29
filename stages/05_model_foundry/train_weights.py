@@ -204,7 +204,11 @@ def _load_model(recipe: dict[str, Any], tokenizer, checkpoint: Path | None = Non
             model_id, revision=revision, trust_remote_code=False,
             use_safetensors=True, torch_dtype="auto", **quantized_kwargs,
         )
-        if len(tokenizer) != base_model.get_input_embeddings().weight.shape[0]:
+        if recipe.get("architecture", {}).get("adapter") == "qlora":
+            if len(tokenizer) != base_model.get_input_embeddings().weight.shape[0]:
+                raise ValueError("QLoRA requires the tokenizer vocabulary to match the pinned base model exactly")
+            base_model = prepare_qlora_model(base_model, recipe)
+        elif len(tokenizer) != base_model.get_input_embeddings().weight.shape[0]:
             base_model.resize_token_embeddings(len(tokenizer), mean_resizing=True)
         from peft import PeftModel
         model = PeftModel.from_pretrained(base_model, checkpoint, is_trainable=True)
