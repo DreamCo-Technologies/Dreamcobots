@@ -19,6 +19,19 @@ The builder reads `config/masterbot-65-registry.json`, `config/generated/masterb
 
 The generated 65 course shells intentionally mark empty tiers as `pending`. Missing data is not evidence that a tier is unnecessary. A future assignment-schema extension may mark a tier `not_applicable` only with a documented rationale and reviewer.
 
+## O*NET task ingestion
+
+O*NET 31.0 publishes a downloadable Task Statements dataset with occupation code, occupation title, task ID, task statement, task type, update date and domain source. The official database license is CC BY 4.0. DreamCo's importer preserves those source fields, the exact database version, a SHA-256 digest of the imported source file, and the required USDOL/ETA attribution.
+
+Obtain the official O*NET 31.0 Task Statements CSV from [the O*NET database download page](https://www.onetcenter.org/database.html), then run:
+
+```bash
+python tools/import_onet_task_statements.py --input /path/to/Task\ Statements.csv --version 31.0
+python -m unittest tests.test_import_onet_task_statements -v
+```
+
+The importer writes reviewable JSONL candidates to `stages/02_curriculum/onet_task_candidates.jsonl`. It does not assign a DreamCo lane or execution tier. Candidate mappings remain pending and are not training-eligible until separate mapping, privacy, rights and training-policy review. The importer rejects missing source columns and duplicate occupation/task identifiers. A SHA-256 digest is an integrity check, not a cryptographic signature.
+
 ## Generate and test
 
 ```bash
