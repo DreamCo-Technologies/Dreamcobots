@@ -76,7 +76,12 @@ class GlobalLanguageCatalogTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             index = build(Path(tmp))
             self.assertEqual(index["language_count"], load_catalog()["language_count"])
-            self.assertEqual(index["lesson_count"], index["language_count"] * 5)
+            self.assertEqual(index["language_lesson_count"], index["language_count"] * 5)
+            self.assertGreaterEqual(index["task_lesson_count"], 20)
+            task_course = json.loads((Path(tmp) / "task-selection.json").read_text())
+            self.assertGreaterEqual(len(task_course["lessons"]), 20)
+            self.assertFalse(task_course["mastery"])
+            self.assertEqual(index["lesson_count"], index["language_lesson_count"] + index["task_lesson_count"])
             self.assertEqual(index["status"], "generated_curriculum_not_evidence_of_study_or_mastery")
             sample = json.loads((Path(tmp) / "python.json").read_text())
             self.assertEqual(sample["status"], "queued_not_studied")
