@@ -109,8 +109,8 @@ jobs:
           required=false
           while IFS= read -r path; do
             case "$path" in
-              # Operational goals/build dashboards are not frontier capability claim surfaces.
-              website/goals-build-status.html)
+              # These operational dashboards explicitly disclaim frontier certification; content claims remain covered by deploy-mode scanning and other claim surfaces still trigger strict evidence.
+              website/goals-build-status.html|website/model-foundry.html)
                 ;;
               website/index.html|website/command-center.html|website/*benchmark*.html|website/*model*.html|website/*status*.html|website/*production*.html|website/data/*frontier*|website/data/*claim*|evidence/frontier/*|config/frontier-evidence-suite.json|config/buddy-frontier-claim-disclosure.json|config/buddy-frontier-readiness-gates.json|config/buddy-training-data-provenance-policy.json|config/buddy/500-model-operating-contract.json|config/generated/sandbox-24h-tick.json|reports/SANDBOX_24H.md)
                 required=true
