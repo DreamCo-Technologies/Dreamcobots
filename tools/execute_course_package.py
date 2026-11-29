@@ -16,7 +16,7 @@ def execute(package_path:Path, ticket:str, max_cost:float, approved:bool, output
     if not torch.cuda.is_available(): raise RuntimeError("registered worker has no available CUDA device")
     command=list(package.get("execution_command_template",[]))
     if not command or "<approved-run-ticket>" not in command: raise ValueError("package lacks the expected explicit execution command")
-    if len(command)<4 or not command[1].replace("\\\\","/").endswith("stages/05_model_foundry/train_weights.py"):
+    if len(command)<4 or not Path(command[1]).as_posix().endswith("stages/05_model_foundry/train_weights.py"):
         raise ValueError("course package does not target the approved Foundry trainer")
     if not all(flag in command for flag in ("--execute","--authorize-weight-updates","--authorization-reference")):
         raise PermissionError("course package execution command is missing explicit weight-update authorization flags")
@@ -37,5 +37,5 @@ def execute(package_path:Path, ticket:str, max_cost:float, approved:bool, output
 def main():
     p=argparse.ArgumentParser(); p.add_argument("--package",type=Path,required=True); p.add_argument("--ticket-env",required=True); p.add_argument("--max-cost-env",required=True); p.add_argument("--approval-env",required=True); p.add_argument("--out",type=Path,required=True)
     a=p.parse_args(); ticket=os.environ.get(a.ticket_env,""); max_cost=float(os.environ.get(a.max_cost_env,"-1")); approved=os.environ.get(a.approval_env,"").lower()=="true"
-    result=execute(a.package,ticket,max_cost,approved,a.out); print(json.dumps({"returncode":result["returncode"],"training_started":result["training_started"]}))
+    result=execute(a.package,ticket,max_cost,approved,a.out); print(json.dumps({"returncode":result["returncode"],"training_process_started":result["training_process_started"],"training_succeeded":result["training_succeeded"]}))
 if __name__=="__main__": main()
