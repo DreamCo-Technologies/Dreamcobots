@@ -4,7 +4,8 @@
 
 - Provider-neutral GPU offer selection using VRAM, throughput, hourly price, maximum runtime and explicit job budget.
 - A plan-only scheduler. It never creates cloud resources or starts a worker.
-- Synthetic-data acceptance filters for explicit training permission, teacher-output rights, privacy approval, quality, division mapping, secrets/PII, duplicates and contamination.
+- A synthetic candidate generator that verifies a signed teacher-output-rights attestation and signed source-data manifest, generates from pinned teacher revisions, and leaves privacy review pending for a human reviewer.
+- Synthetic-data acceptance filters for explicit training permission, teacher-output rights, privacy approval, quality, division mapping, secrets/PII, duplicates and contamination; an optional contamination hash index can be supplied.
 - Deterministic category-mixture construction.
 - Reusable KL-logit, hidden-feature MSE, group-relative advantage and clipped GRPO policy objectives.
 - An on-policy rollout collector that samples student responses, evaluates grouped rewards, computes teacher KL on student-generated sequences, and exposes an optimizer-step function gated on run-ticket and teacher-rights evidence references.
@@ -15,7 +16,7 @@ The included scheduler selects an offer from a supplied inventory. It is not clo
 
 ## Synthetic data
 
-Generation is an upstream service and must record teacher/model revision, prompt-template hash, generation run ID and explicit teacher-output training permission. The filter does not grant rights; it only accepts rows already marked as approved by the authoritative signed-manifest workflow. Holdouts must remain in a separate signed manifest.
+Generation is an upstream service and must record teacher/model revision, prompt-template hash, generation run ID and explicit teacher-output training permission. The generator requires a signed source-data manifest plus a separate Ed25519 teacher-output-rights attestation pinned to a 40-character model revision. Generated records are candidates, not approved training rows: automated secret/PII scanning is recorded, but human privacy review remains pending. The filter does not grant rights; it only accepts rows already approved by the authoritative signed-manifest workflow. Holdouts must remain in a separate signed manifest.
 
 ## Distillation methods
 
@@ -29,3 +30,7 @@ The loss primitives are not a claim that an end-to-end on-policy or GRPO run has
 ## Actual execution gates
 
 A real run requires an approved signed dataset and teacher-output rights; pinned model/tokenizer revisions; a GPU worker and storage; a signed run ticket; a strict USD cap; protected holdouts; and an independent evaluator. No run, checkpoint, or commercial release is successful until its artifacts and evaluation evidence are independently checked.
+
+## Optional QLoRA dependencies
+
+Install stages/05_model_foundry/requirements-qlora.txt only on a supported Linux CUDA GPU worker. The standard Foundry requirements intentionally do not force-install bitsandbytes on CPU-only development machines. See examples/qlora-runtime-config.example.json for the recipe runtime configuration.
