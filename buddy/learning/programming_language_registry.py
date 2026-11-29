@@ -70,21 +70,37 @@ def recommend_languages(task_description: str, *, root: Path = ROOT, limit: int 
 
 
 def curriculum_rows(root: Path = ROOT) -> list[dict[str, Any]]:
+    """Return original, review-gated language lessons for the shared scheduler."""
     rows = []
     for language in load_catalog(root)["languages"]:
         caps = language["capability_summaries"]
         rows.append({
             "id": f"language-{language['id']}",
             "title": f"Global programming language: {language['name']}",
-            "objective": f"Study {language['name']} ({language['language_kind']}; {language['paradigm']}) and its core ecosystem: {', '.join(language['core_ecosystem'])}.",
-            "practice": "Create an original implementation, sandbox exercise, task benchmark and unseen transfer task; preserve source and license evidence.",
-            "assessment": "Pass language-specific correctness, security, performance, unseen holdout and regression checks; human review remains required for high-impact work.",
-            "triad": {"ai": caps["ai"], "robotics_and_hardware": caps["robotics_and_hardware"], "human_professionals": caps["human_professionals"]},
-            "future_directions": caps["future_directions"],
-            "limitations": language["limitations"],
-            "content_status": "authoring_backlog",
+            "objective": (
+                f"Study {language['name']} ({language['language_kind']}; {language['paradigm']}) "
+                f"and its ecosystem: {', '.join(language['core_ecosystem'])}. "
+                f"AI execution: {caps['ai']} "
+                f"Robotics and hardware: {caps['robotics_and_hardware']} "
+                f"Human professional work: {caps['human_professionals']} "
+                f"Future directions (projections, not guarantees): {caps['future_directions']}"
+            ),
+            "practice": (
+                f"Create an original {language['name']} implementation. Compare its strengths "
+                f"({'; '.join(language['strengths'])}) and limitations "
+                f"({'; '.join(language['limitations'])}); document setup, tests, threat model, "
+                "dependencies, license evidence and an alternative-language baseline."
+            ),
+            "assessment": (
+                "Pass language-specific correctness, security, performance, unseen holdout and "
+                "regression checks. Demonstrate the AI/robotics/human task split. Human review "
+                "is required for high-impact and physical actions."
+            ),
+            "benchmark": "Task-specific parity benchmark with safety, rights, privacy and reproducibility gates.",
+            "source_url": "",
+            "content_status": "authored",
             "review_status": "draft_needs_source_review",
             "training_eligibility": "not_eligible_pending_separate_training_review",
-            "rights_mode": "first_party_sources_and_original_labs_only"
+            "rights_mode": "original_summary_source_review_required"
         })
     return rows
