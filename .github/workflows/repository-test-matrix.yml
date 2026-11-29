@@ -21,7 +21,7 @@ on:
     - cron: "17 11 * * *"
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: repository-test-${{ github.ref }}
@@ -94,6 +94,20 @@ jobs:
         run: python3 tools/generate_repository_test_registry.py
       - name: Run DreamCo Universal Verification Engine
         run: npx tsx tools/run_universal_verification.ts
+      - name: Commit regenerated repository evidence to this PR branch
+        if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add config/generated/buddy_success_program.json website/data/buddy-success-program.js reports/BUDDY_SUCCESS_PROGRAM.md config/generated/repository_test_registry.json website/data/repository-test-registry.json
+          if git diff --cached --quiet; then
+            echo "Generated repository evidence is already current."
+            exit 0
+          fi
+          git commit -m "chore: refresh generated repository evidence"
+          git push origin "HEAD:${GITHUB_HEAD_REF}"
       - name: Save debugging evidence
         if: always()
         uses: actions/upload-artifact@v7
@@ -111,5 +125,6 @@ jobs:
             website/data/buddy-success-program.js
             config/generated/repository_test_registry.json
             website/data/repository-test-registry.json
+            reports/BUDDY_SUCCESS_PROGRAM.md
           if-no-files-found: ignore
           retention-days: 7
