@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import shutil
 from pathlib import Path
@@ -374,6 +375,7 @@ def execute_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, Any],
                   tokenizer_path: Path, shard_dir: Path | None, checkpoint: Path | None,
                   output: Path, shard_payload: dict[str, Any] | None = None) -> Path:
     torch, _, AutoModelForCausalLM, AutoTokenizer, _, _, Trainer, _ = _load_runtime()
+    from transformers import TrainerCallback
     tokenizer = AutoTokenizer.from_pretrained(tokenizer_path, trust_remote_code=False)
     model = _load_model(recipe, tokenizer, checkpoint, manifest)
     adapter = recipe.get("architecture", {}).get("adapter")
@@ -481,12 +483,64 @@ def execute_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, Any],
             model=model, args=args, train_dataset=HFDataset.from_list(pairs),
             processing_class=tokenizer,
         )
-    trainer.train()
-    trainer.save_model(str(output))
-    tokenizer.save_pretrained(output)
-    tokenizer_manifest_source = tokenizer_path / "foundry-tokenizer-manifest.json"
-    if tokenizer_manifest_source.is_file():
-        shutil.copy2(tokenizer_manifest_source, output / tokenizer_manifest_source.name)
+    class FoundryProgressCallback(TrainerCallback):
+        def __init__(self):
+            self.last_progress = 0
+
+        def write_status(self, status, progress, state=None, *, weights_updated=False):
+            run_id = os.getenv("GITHUB_RUN_ID")
+            repository = os.getenv("GITHUB_REPOSITORY")
+            global_step = int(getattr(state, "global_step", 0) or 0) if state else 0
+            max_steps = int(getattr(state, "max_steps", 0) or 0) if state else 0
+            payload = {
+                "schema": "dreamco.foundry.training_progress.v1",
+                "run_id": run_id,
+                "run_url": f"https://github.com/{repository}/actions/runs/{run_id}" if repository and run_id else None,
+                "model_id": recipe.get("run_name"),
+                "division_id": recipe.get("division_id"),
+                "stage": stage,
+                "status": status,
+                "progress_percent": max(0, min(100, int(progress))),
+                "global_step": global_step,
+                "max_steps": max_steps,
+                "training_started": status in {"running", "saving_artifacts", "completed"} or global_step > 0,
+                "weights_updated": bool(weights_updated),
+                "independent_verification": "NOT_YET_ATTESTED",
+            }
+            self.output = output
+            self.output.mkdir(parents=True, exist_ok=True)
+            target = self.output / "run-status.json"
+            temporary = self.output / "run-status.json.tmp"
+            temporary.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+            temporary.replace(target)
+
+        def on_train_begin(self, args, state, control, **kwargs):
+            self.write_status("running", 0, state)
+            return control
+
+        def on_step_end(self, args, state, control, **kwargs):
+            maximum = max(int(getattr(state, "max_steps", 0) or 0), 1)
+            current = int(getattr(state, "global_step", 0) or 0)
+            self.last_progress = min(90, int(current / maximum * 90))
+            self.write_status("running", self.last_progress, state)
+            return control
+
+        def on_train_end(self, args, state, control, **kwargs):
+            self.write_status("saving_artifacts", 96, state)
+            return control
+
+    progress_callback = FoundryProgressCallback()
+    trainer.add_callback(progress_callback)
+    try:
+        trainer.train()
+        trainer.save_model(str(output))
+        tokenizer.save_pretrained(output)
+        tokenizer_manifest_source = tokenizer_path / "foundry-tokenizer-manifest.json"
+        if tokenizer_manifest_source.is_file():
+            shutil.copy2(tokenizer_manifest_source, output / tokenizer_manifest_source.name)
+    except Exception:
+        progress_callback.write_status("failed", progress_callback.last_progress, weights_updated=False)
+        raise
     summary = {
         "schema": "dreamco.foundry.checkpoint.v1",
         "stage": stage,
@@ -511,6 +565,8 @@ def execute_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, Any],
         "weight_updates_started": True,
     }
     (output / "checkpoint_manifest.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    weights_present = any(output.glob("*.safetensors")) or (output / "pytorch_model.bin").is_file()
+    progress_callback.write_status("completed", 100, weights_updated=weights_present)
     return output
 
 
@@ -641,7 +697,10 @@ def main():
     ).hexdigest()
 
     active = args.input_checkpoint
-    if stages[0] in {"sft", "dpo"} and active is None:
+    if stages[0] == "sft" and active is None and recipe.get("mode") != "scratch":
+        # Open-weight SFT/QLoRA may start directly from the pinned, authorized base model.
+        active = None
+    elif stages[0] in {"sft", "dpo"} and active is None:
         previous = "pretrain" if stages[0] == "sft" else "sft"
         candidate = Path(recipe["artifact_dir"]) / "checkpoints" / previous
         if candidate.exists():

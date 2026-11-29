@@ -15,7 +15,9 @@ packing:
   shard_size_tokens: 5000000
   dtype: uint32
 architecture:
-  adapter: lora
+  adapter: qlora
+  quant_type: nf4
+  double_quant: true
   rank: 16
   alpha: 32
   dropout: 0.05
