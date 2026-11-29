@@ -1,40 +1,90 @@
 {
   "schema": "dreamco.repository_health_audit.v1",
-  "generated_at": "2026-11-29T09:30:53.863306+00:00",
+  "generated_at": "2026-11-29T18:14:11.259141+00:00",
   "repository": "DreamCo-Technologies/Dreamcobots",
-  "commit_sha": "a27cf9d073a864005a1baadb2d95ed4579640948",
-  "workflow_run_id": "46247752134",
+  "commit_sha": "920deaf86068cd010044c3e237c6c105f873a479",
+  "workflow_run_id": "46294041955",
   "mode": "read_only_static_inventory",
   "counts": {
-    "tracked_files": 6429,
-    "json_files": 1632,
-    "python_files": 1444,
-    "html_files": 300,
-    "workflow_files": 230
+    "tracked_files": 6448,
+    "json_files": 1633,
+    "python_files": 1447,
+    "html_files": 301,
+    "workflow_files": 234
   },
   "pull_requests": {
     "available": true,
     "count": 37,
-    "draft_count": 16,
-    "ready_count": 21,
+    "draft_count": 14,
+    "ready_count": 23,
     "items": [
       {
-        "number": 18896,
-        "title": "Repair existing Foundry CI fixtures and dependencies",
+        "number": 18909,
+        "title": "Add four-tier AI College task routing and fail-closed course manifests",
         "draft": true,
-        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/18896",
-        "updated_at": "2026-11-29T09:16:10Z",
-        "head_sha": "c8499e06b7335aacec7ef6190ec8618b7f042c5f",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/18909",
+        "updated_at": "2026-11-29T18:14:05Z",
+        "head_sha": "423348fb235beb7d703ef82f2315183801a655b4",
         "mergeable": null,
         "mergeable_state": null
       },
       {
-        "number": 18893,
-        "title": "Require signed run tickets in all Model Foundry training entrypoints",
+        "number": 18907,
+        "title": "Rebase governed Model Foundry training stack onto current main",
+        "draft": false,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/18907",
+        "updated_at": "2026-11-29T18:12:16Z",
+        "head_sha": "93698dbd709164e678216dbaca00dd656f7df704",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 18908,
+        "title": "Keep proposed curriculum files out of Buddy resource inventory",
         "draft": true,
-        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/18893",
-        "updated_at": "2026-11-29T09:13:06Z",
-        "head_sha": "f0d912d3458c42c6f3aca3c98d22159bad4938e2",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/18908",
+        "updated_at": "2026-11-29T18:01:53Z",
+        "head_sha": "f1f604a9b9bcb4fc7a39bd087914e6824cf94e69",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 18911,
+        "title": "Add science and medicine ingestion plus mandatory Buddy collaboration matrix",
+        "draft": true,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/18911",
+        "updated_at": "2026-11-29T18:00:03Z",
+        "head_sha": "9253afe47cb865fd1cebe27be1a8668a8a02320d",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 18897,
+        "title": "Add protected GPU workflow for ticketed Buddy weight training",
+        "draft": true,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/18897",
+        "updated_at": "2026-11-29T17:23:20Z",
+        "head_sha": "1da3a5ae13e7acbbb1f91539d6dc75f68933a0bf",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 18896,
+        "title": "Repair existing Foundry CI fixtures and dependencies",
+        "draft": false,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/18896",
+        "updated_at": "2026-11-29T17:23:18Z",
+        "head_sha": "912e4ccae4f101ea14a84471f84423e99deff2cb",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 18887,
+        "title": "Add GPU scheduling, QLoRA and distillation control plane",
+        "draft": false,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/18887",
+        "updated_at": "2026-11-29T13:55:02Z",
+        "head_sha": "c2eec50bc321639ad49d11ecb32252acc3bf661c",
         "mergeable": null,
         "mergeable_state": null
       },
@@ -45,56 +95,6 @@
         "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/18211",
         "updated_at": "2026-11-29T09:12:29Z",
         "head_sha": "1fde25619b128d2bd40abf7df572627f269d88a6",
-        "mergeable": null,
-        "mergeable_state": null
-      },
-      {
-        "number": 18898,
-        "title": "fix(pages): repair Bootcamp resource links rejected by public-site preflight",
-        "draft": true,
-        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/18898",
-        "updated_at": "2026-11-29T06:15:27Z",
-        "head_sha": "8f649a233a6db9cc7ff8eaa20b15db7ca25ed784",
-        "mergeable": null,
-        "mergeable_state": null
-      },
-      {
-        "number": 18897,
-        "title": "Add protected GPU workflow for ticketed Buddy weight training",
-        "draft": true,
-        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/18897",
-        "updated_at": "2026-11-29T04:16:49Z",
-        "head_sha": "5189a2268e2f02218114e6f72189c0163d2b2d11",
-        "mergeable": null,
-        "mergeable_state": null
-      },
-      {
-        "number": 18895,
-        "title": "Add protected workflow for ticketed Foundry tokenizer and packing",
-        "draft": true,
-        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/18895",
-        "updated_at": "2026-11-29T04:16:04Z",
-        "head_sha": "6562f53ca48db6dfe54421ca3fc3bf81dafb68a4",
-        "mergeable": null,
-        "mergeable_state": null
-      },
-      {
-        "number": 18894,
-        "title": "Add explicit-key issuer for short-lived Foundry run tickets",
-        "draft": true,
-        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/18894",
-        "updated_at": "2026-11-29T04:15:05Z",
-        "head_sha": "476397932e6c896a5f2f31e19b454d998837b59c",
-        "mergeable": null,
-        "mergeable_state": null
-      },
-      {
-        "number": 18887,
-        "title": "Add GPU scheduling, QLoRA and distillation control plane",
-        "draft": false,
-        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/18887",
-        "updated_at": "2026-11-29T01:50:39Z",
-        "head_sha": "c2eec50bc321639ad49d11ecb32252acc3bf661c",
         "mergeable": null,
         "mergeable_state": null
       },
@@ -539,17 +539,10 @@
     ]
   },
   "finding_counts": {
-    "critical": 1,
+    "critical": 0,
     "warning": 0
   },
-  "findings": [
-    {
-      "severity": "critical",
-      "code": "page_controls_disconnected",
-      "path": "website/model-foundry.html",
-      "message": "HTML page does not load nav.js, desk-chrome.js, or repository-actions.js."
-    }
-  ],
+  "findings": [],
   "limitations": [
     "Static checks do not prove runtime integrations work.",
     "This five-minute job does not run the entire expensive test suite by default.",
