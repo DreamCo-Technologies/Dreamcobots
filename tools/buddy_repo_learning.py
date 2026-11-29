@@ -77,7 +77,16 @@ def dataset(db,out,commit,policy_path=POLICY):
    if not allowed(rel,p): continue
    group_split=source_group_split(rel)
    task=grouped_record_id(commit,rel,first,h,group_split)
-   w.write(json.dumps({"task_id":task,"text":body,"source_path":rel,"start_line":first,"end_line":last,"source_commit":commit,"source_sha256":h,"source_group_split":group_split,"rights_scope":"DREAMCO_ORIGINAL_REPOSITORY"},ensure_ascii=False)+"\n"); n+=1
+   citation=f"{rel}#L{first}-L{last}"
+   record={"task_id":task,"title":f"DreamCo source: {rel}","text":body,"content":body,
+    "messages":[
+     {"role":"system","content":"You are Buddy studying first-party DreamCo source material. Preserve technical meaning, do not invent details, and cite the provided source path and line range when answering."},
+     {"role":"user","content":f"Study this authorized DreamCo repository excerpt from {citation}. Retain its exact technical facts and implementation context."},
+     {"role":"assistant","content":body}],
+    "source_path":rel,"source_citation":citation,"start_line":first,"end_line":last,
+    "source_commit":commit,"source_sha256":h,"source_group_split":group_split,
+    "rights_scope":"DREAMCO_ORIGINAL_REPOSITORY"}
+   w.write(json.dumps(record,ensure_ascii=False)+"\n"); n+=1
  if n<p["minimum_training_records"]: raise ValueError(f"not enough approved repository chunks: {n}")
  return {"records":n,"sha256":sha_file(out)}
 def canonical(v): return json.dumps(v,sort_keys=True,separators=(",",":"),ensure_ascii=False).encode()
