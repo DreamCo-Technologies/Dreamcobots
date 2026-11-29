@@ -251,11 +251,6 @@ jobs:
             --output "$WEIGHT_ARTIFACT_DIR/evaluation/candidate.json" "${EVAL_ARGS[@]}"
           if [ -n "$BASELINE_CHECKPOINT_PATH" ]; then
             test -d "$BASELINE_CHECKPOINT_PATH"
-            python stages/05_model_foundry/run_holdout_eval.py \
-              --manifest "$MANIFEST" --signature "$RUNNER_TEMP/dreamco-foundry/source.sig" \
-              --public-key "$RUNNER_TEMP/dreamco-foundry/policy-public.pem" \
-              --checkpoint "$BASELINE_CHECKPOINT_PATH" --tokenizer "$PREPARATION_DIR/tokenizer" \
-              --output "$WEIGHT_ARTIFACT_DIR/evaluation/baseline.json"
             python - "$BASELINE_CHECKPOINT_PATH" "$CANDIDATE_CHECKPOINT" <<'PY'
             import json, sys
             from pathlib import Path
@@ -264,12 +259,31 @@ jobs:
             if baseline.get("tokenizer_sha256") != candidate.get("tokenizer_sha256"):
                 raise SystemExit("Baseline and candidate must use the same pinned tokenizer")
             PY
+            python stages/05_model_foundry/run_holdout_eval.py \
+              --manifest "$MANIFEST" --signature "$RUNNER_TEMP/dreamco-foundry/source.sig" \
+              --public-key "$RUNNER_TEMP/dreamco-foundry/policy-public.pem" \
+              --checkpoint "$BASELINE_CHECKPOINT_PATH" --tokenizer "$PREPARATION_DIR/tokenizer" \
+              --output "$WEIGHT_ARTIFACT_DIR/evaluation/baseline.json"
             python stages/05_model_foundry/eval_holdout.py \
               --manifest "$MANIFEST" --signature "$RUNNER_TEMP/dreamco-foundry/source.sig" \
               --public-key "$RUNNER_TEMP/dreamco-foundry/policy-public.pem" \
               --baseline "$WEIGHT_ARTIFACT_DIR/evaluation/baseline.json" \
               --candidate "$WEIGHT_ARTIFACT_DIR/evaluation/candidate.json" \
-              --output "$WEIGHT_ARTIFACT_DIR/evaluation/promotion-report.json"
+              --output "$WEIGHT_ARTIFACT_DIR/evaluation/holdout-comparison.json"
+            python - <<'PY'
+            import json, os
+            from pathlib import Path
+            root = Path(os.environ["WEIGHT_ARTIFACT_DIR"]) / "evaluation"
+            comparison = json.loads((root / "holdout-comparison.json").read_text(encoding="utf-8"))
+            (root / "promotion-status.json").write_text(json.dumps({
+                "schema": "dreamco.foundry.promotion_status.v1",
+                "promotion_eligible": False,
+                "status": "blocked",
+                "holdout_comparison": comparison,
+                "reason": "A signed independent teacher/student benchmark attestation is still required; holdout comparison alone cannot authorize promotion.",
+                "independent_verification": "NOT_YET_ATTESTED"
+            }, indent=2) + "\n", encoding="utf-8")
+            PY
           else
             python - <<'PY'
             import json, os
