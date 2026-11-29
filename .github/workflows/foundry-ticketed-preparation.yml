@@ -11,6 +11,14 @@ on:
         description: DreamCo division ID
         required: true
         type: string
+      recipe_path:
+        description: Exact Foundry recipe to prepare
+        required: true
+        type: choice
+        options:
+          - stages/05_model_foundry/recipes/scratch_45m_division.yaml
+          - stages/05_model_foundry/recipes/open_weight_cpt_sft.yaml
+          - stages/05_model_foundry/recipes/open_weight_qlora_sft.yaml
       backbone_id:
         description: Exact backbone ID
         required: true
@@ -47,6 +55,7 @@ jobs:
       ARTIFACT_DIR: artifacts/foundry/ticketed-preparation/${{ github.run_id }}
       MODEL_ID: ${{ inputs.model_id }}
       DIVISION_ID: ${{ inputs.division_id }}
+      RECIPE_PATH: ${{ inputs.recipe_path }}
       BACKBONE_ID: ${{ inputs.backbone_id }}
       BACKBONE_REVISION: ${{ inputs.backbone_revision }}
       MAX_TOKEN_BUDGET: ${{ inputs.max_token_budget }}
@@ -98,6 +107,57 @@ jobs:
           PY
           python -m py_compile stages/05_model_foundry/run_ticket.py stages/05_model_foundry/issue_run_ticket.py stages/05_model_foundry/train_tokenizer.py stages/05_model_foundry/pack_tokens.py
           python -m unittest discover -s tests -p 'test_foundry_run_ticket*.py' -v
+      - name: Pin the selected recipe and record preparation provenance
+        run: |
+          python - <<'PY'
+          import hashlib
+          import json
+          import os
+          import re
+          from pathlib import Path
+          import yaml
+
+          recipe_path = Path(os.environ["RECIPE_PATH"])
+          recipe = yaml.safe_load(recipe_path.read_text(encoding="utf-8"))
+          if recipe.get("run_name") != os.environ["MODEL_ID"]:
+              raise SystemExit("model_id must exactly match the selected recipe run_name")
+          if recipe.get("division_id") != os.environ["DIVISION_ID"]:
+              raise SystemExit("division_id must exactly match the selected recipe")
+          revision = os.environ["BACKBONE_REVISION"]
+          if not re.fullmatch(r"[0-9a-f]{40}", revision):
+              raise SystemExit("backbone_revision must be an exact 40-character commit SHA")
+          if recipe.get("mode") == "scratch":
+              if revision != os.environ["GITHUB_SHA"]:
+                  raise SystemExit("scratch backbone_revision must equal the checked-out source commit")
+          else:
+              base = recipe.get("base_model") or {}
+              if base.get("id") != os.environ["BACKBONE_ID"]:
+                  raise SystemExit("backbone_id must match the recipe base_model.id")
+              base["revision"] = revision
+              recipe["base_model"] = base
+
+          artifact_dir = Path(os.environ["ARTIFACT_DIR"])
+          artifact_dir.mkdir(parents=True, exist_ok=True)
+          pinned = Path(os.environ["RUNNER_TEMP"]) / "dreamco-foundry" / "recipe.yaml"
+          pinned.write_text(yaml.safe_dump(recipe, sort_keys=False), encoding="utf-8")
+          (artifact_dir / "recipe.yaml").write_bytes(pinned.read_bytes())
+          metadata = {
+              "schema": "dreamco.foundry.preparation.v1",
+              "recipe_path": str(recipe_path),
+              "recipe_sha256": hashlib.sha256(pinned.read_bytes()).hexdigest(),
+              "source_commit_sha": os.environ["GITHUB_SHA"],
+              "source_manifest_sha256": hashlib.sha256(Path(os.environ["MANIFEST"]).read_bytes()).hexdigest(),
+              "model_id": os.environ["MODEL_ID"],
+              "division_id": os.environ["DIVISION_ID"],
+              "backbone_id": os.environ["BACKBONE_ID"],
+              "backbone_revision": revision,
+              "max_token_budget": int(os.environ["MAX_TOKEN_BUDGET"]),
+              "tokenizer_mode": recipe.get("tokenizer", {}).get("mode", "scratch"),
+              "sequence_length": int(recipe.get("packing", {}).get("sequence_length", 1024)),
+              "shard_size_tokens": int(recipe.get("packing", {}).get("shard_size_tokens", 5000000)),
+          }
+          (artifact_dir / "preparation-metadata.json").write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
+          PY
       - name: Issue operation-specific short-lived tickets
         run: |
           python stages/05_model_foundry/issue_run_ticket.py \
@@ -118,11 +178,18 @@ jobs:
             --approval-reference "$APPROVAL_REFERENCE"
       - name: Train tokenizer under its signed ticket
         run: |
-          VOCAB=$(python -c 'import yaml; print(yaml.safe_load(open("stages/05_model_foundry/recipes/scratch_45m_division.yaml"))["tokenizer"]["vocab_size"])')
+          RECIPE_FILE="$RUNNER_TEMP/dreamco-foundry/recipe.yaml"
+          MODE=$(python -c 'import yaml,sys; print(yaml.safe_load(open(sys.argv[1]))["tokenizer"].get("mode", "scratch"))' "$RECIPE_FILE")
+          VOCAB=$(python -c 'import yaml,sys; print(yaml.safe_load(open(sys.argv[1]))["tokenizer"].get("vocab_size", 16384))' "$RECIPE_FILE")
+          TOKENIZER_ARGS=()
+          if [ "$MODE" = "extend" ]; then
+            TOKENIZER_ARGS=(--base-model "$BACKBONE_ID" --base-revision "$BACKBONE_REVISION")
+          fi
           python stages/05_model_foundry/train_tokenizer.py \
             --manifest "$MANIFEST" --signature "$RUNNER_TEMP/dreamco-foundry/source.sig" \
             --public-key "$RUNNER_TEMP/dreamco-foundry/policy-public.pem" \
-            --output "$ARTIFACT_DIR/tokenizer" --vocab-size "$VOCAB" \
+            --output "$ARTIFACT_DIR/tokenizer" --mode "$MODE" --vocab-size "$VOCAB" \
+            "${TOKENIZER_ARGS[@]}" \
             --run-ticket "$RUNNER_TEMP/dreamco-foundry/tokenizer-ticket.json" \
             --run-ticket-signature "$RUNNER_TEMP/dreamco-foundry/tokenizer-ticket.sig" \
             --run-ticket-public-key "$RUNNER_TEMP/dreamco-foundry/run-ticket-public.pem" \
@@ -131,12 +198,14 @@ jobs:
             --backbone-revision "$BACKBONE_REVISION" --max-token-budget "$MAX_TOKEN_BUDGET"
       - name: Pack train and validation shards under a separate ticket
         run: |
-          SEQ=$(python -c 'import yaml; print(yaml.safe_load(open("stages/05_model_foundry/recipes/scratch_45m_division.yaml"))["packing"]["sequence_length"])')
+          RECIPE_FILE="$RUNNER_TEMP/dreamco-foundry/recipe.yaml"
+          SEQ=$(python -c 'import yaml,sys; print(yaml.safe_load(open(sys.argv[1]))["packing"]["sequence_length"])' "$RECIPE_FILE")
+          SHARD_SIZE=$(python -c 'import yaml,sys; print(yaml.safe_load(open(sys.argv[1]))["packing"].get("shard_size_tokens", 5000000))' "$RECIPE_FILE")
           python stages/05_model_foundry/pack_tokens.py \
             --manifest "$MANIFEST" --signature "$RUNNER_TEMP/dreamco-foundry/source.sig" \
             --public-key "$RUNNER_TEMP/dreamco-foundry/policy-public.pem" \
             --tokenizer "$ARTIFACT_DIR/tokenizer" --output "$ARTIFACT_DIR/token_shards" \
-            --sequence-length "$SEQ" \
+            --sequence-length "$SEQ" --shard-size-tokens "$SHARD_SIZE" \
             --run-ticket "$RUNNER_TEMP/dreamco-foundry/packing-ticket.json" \
             --run-ticket-signature "$RUNNER_TEMP/dreamco-foundry/packing-ticket.sig" \
             --run-ticket-public-key "$RUNNER_TEMP/dreamco-foundry/run-ticket-public.pem" \
