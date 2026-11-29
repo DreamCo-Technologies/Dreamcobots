@@ -103,4 +103,61 @@ def curriculum_rows(root: Path = ROOT) -> list[dict[str, Any]]:
             "training_eligibility": "not_eligible_pending_separate_training_review",
             "rights_mode": "original_summary_source_review_required"
         })
+    task_catalog_path = root / "config/buddy-language-task-selection-curriculum.json"
+    if task_catalog_path.is_file():
+        task_catalog = json.loads(task_catalog_path.read_text(encoding="utf-8"))
+        if task_catalog.get("schema") != "dreamco.buddy_language_task_selection_curriculum.v1":
+            raise ValueError("unsupported language task-selection curriculum")
+        for task in task_catalog.get("task_families", []):
+            task_id, language_ids, rationale = task
+            rows.append({
+                "id": f"language-task-{task_id}",
+                "title": f"Language selection lab: {task_id.replace('_', ' ').title()}",
+                "objective": (
+                    f"Choose among {', '.join(language_ids)} for {task_id.replace('_', ' ')}. "
+                    f"Decision rationale: {rationale} "
+                    "Compare task correctness, safety, supported platform, ecosystem, measured performance, "
+                    "team skill, lifecycle cost and maintainability."
+                ),
+                "practice": (
+                    "Build equivalent small implementations or adapters where feasible. Pin source and dependency "
+                    "versions, record hardware/compiler/runtime, run correctness and security checks, and document "
+                    "why rejected alternatives are unsuitable for this task."
+                ),
+                "assessment": (
+                    "Pass an equivalent-task benchmark, unseen holdout and regression suite. No language is "
+                    "declared a winner without reproducible measurements and safety/rights review."
+                ),
+                "benchmark": "Task-specific language parity benchmark with quality, latency, memory, cost and safety gates.",
+                "source_url": "",
+                "content_status": "authored",
+                "review_status": "draft_needs_source_review",
+                "training_eligibility": "not_eligible_pending_separate_training_review",
+                "rights_mode": "original_lesson_source_review_required"
+            })
+        clone = task_catalog.get("clone_repository_lessons", {})
+        rows.append({
+            "id": "language-repository-cloning-and-benchmark-labs",
+            "title": clone.get("title", "Repository cloning, provenance and benchmark labs"),
+            "objective": (
+                "Learn when to clone, fork, mirror, vendor or reference a repository; evaluate license, provenance, "
+                "maintenance, security, commit identity and the difference between source access and reuse rights. "
+                + "; ".join(clone.get("objectives", []))
+            ),
+            "practice": (
+                "Design a read-only, pinned reference mirror and an isolated benchmark adapter. Record commit SHA, "
+                "license, retrieval time, dependency lockfile and security review. Do not run clone scripts or "
+                "workflows automatically. Metrics: " + ", ".join(clone.get("efficiency_metrics", []))
+            ),
+            "assessment": (
+                "Demonstrate a reproducible comparison, clean-room sandbox, provenance record and explicit approval "
+                "for any redistribution, package execution or hardware test. Cloning alone grants no rights."
+            ),
+            "benchmark": "Repository provenance, sandbox isolation and reproducible benchmark acceptance suite.",
+            "source_url": "",
+            "content_status": "authored",
+            "review_status": "draft_needs_source_review",
+            "training_eligibility": "not_eligible_pending_separate_training_review",
+            "rights_mode": "no_clone_execution_or_redistribution_authorized_by_lesson"
+        })
     return rows
