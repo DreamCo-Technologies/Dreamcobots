@@ -374,6 +374,10 @@ def execute_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, Any],
     adapter = recipe.get("architecture", {}).get("adapter")
     if adapter in {"lora", "qlora"} and stage in {"pretrain", "sft", "dpo"} and not hasattr(model, "peft_config"):
         if adapter == "qlora":
+            try:
+                from .qlora_support import prepare_qlora_model
+            except ImportError:
+                from qlora_support import prepare_qlora_model
             model = prepare_qlora_model(model, recipe)
         try:
             from peft import LoraConfig, get_peft_model
