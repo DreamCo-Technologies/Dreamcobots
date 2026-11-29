@@ -16,7 +16,7 @@ The included scheduler selects an offer from a supplied inventory. It is not clo
 
 ## Synthetic data
 
-The generator records teacher/model revision, prompt-template hash, generation run ID and explicit teacher-output training permission. It requires a signed source-data manifest plus a separate Ed25519 teacher-output-rights attestation pinned to a 40-character model revision. Generated records are candidates, not approved training rows: automated secret/PII scanning is recorded, but human privacy review remains pending. The filter does not grant rights; it only accepts rows already approved by the authoritative signed-manifest workflow. Holdouts must remain in a separate signed manifest.
+The generator records teacher/model revision, prompt-template hash, generation run ID and explicit teacher-output training permission, and enforces a maximum generated-record count to bound compute use. It requires a signed source-data manifest plus a separate Ed25519 teacher-output-rights attestation pinned to a 40-character model revision. Generated records are candidates, not approved training rows: automated secret/PII scanning is recorded, but human privacy review remains pending. The filter does not grant rights; it only accepts rows already approved by the authoritative signed-manifest workflow. Holdouts must remain in a separate signed manifest.
 
 ## Distillation methods
 
