@@ -105,7 +105,7 @@ def complete(prompt: str, profile: dict[str, Any], offline: Callable[[], str],
     if learning_route is not None:
         result["learning_route"] = learning_route
     if learning_route is not None and learning_route.get("route") == "internal_repository_source":
-        result["text"] = "DreamCo repository evidence (live model unavailable):\\n" + (repository_evidence_text or "")
+        result["text"] = "DreamCo repository evidence (live model unavailable):\n" + (repository_evidence_text or "")
         result["mode"] = "internal_repository_evidence"
         result["source_citations"] = learning_route.get("source_citations", [])
     return result
