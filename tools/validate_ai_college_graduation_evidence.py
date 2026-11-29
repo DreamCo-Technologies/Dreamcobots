@@ -141,12 +141,15 @@ def main() -> int:
     parser.add_argument("--manifest", required=True, type=Path)
     parser.add_argument("--evidence", required=True, type=Path)
     parser.add_argument("--registry", type=Path, default=Path("config/masterbot-65-registry.json"))
+    parser.add_argument("--domain-registry", type=Path, default=Path("config/generated/division-reconciliation.json"))
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     manifest = json.loads(args.manifest.read_text(encoding="utf-8"))
     evidence = json.loads(args.evidence.read_text(encoding="utf-8"))
     registry = json.loads(args.registry.read_text(encoding="utf-8"))
     names = {row["name"] for row in registry.get("divisions", []) if isinstance(row, dict) and _nonempty(row.get("name"))}
+    domain_registry = json.loads(args.domain_registry.read_text(encoding="utf-8"))
+    names.update(row["name"] for row in domain_registry.get("domain_divisions", []) if isinstance(row, dict) and _nonempty(row.get("name")))
     report = validate_evidence(manifest, evidence, names)
     rendered = json.dumps(report, indent=2)
     if args.output:
