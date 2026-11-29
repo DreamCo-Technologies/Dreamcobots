@@ -4,6 +4,7 @@ import unittest
 from pathlib import Path
 
 from buddy.learning import programming_language_registry as registry
+from buddy.learning.programming_language_registry import curriculum_rows
 from tools.build_buddy_global_language_bootcamp import load_catalog, lesson_rows, build
 
 
@@ -50,6 +51,18 @@ class GlobalLanguageCatalogTests(unittest.TestCase):
         self.assertEqual(registry.get_language("Python")["id"], "python")
         self.assertTrue(registry.search_capabilities("GPU inference robotics"))
         self.assertTrue(registry.recommend_languages("native low latency systems") )
+
+    def test_shared_scheduler_rows_include_all_three_execution_lanes(self):
+        rows = curriculum_rows()
+        self.assertEqual(len(rows), load_catalog()["language_count"])
+        for row in rows:
+            self.assertIn("AI execution:", row["objective"])
+            self.assertIn("Robotics and hardware:", row["objective"])
+            self.assertIn("Human professional work:", row["objective"])
+            self.assertEqual(row["content_status"], "authored")
+            self.assertEqual(row["review_status"], "draft_needs_source_review")
+            self.assertEqual(row["training_eligibility"], "not_eligible_pending_separate_training_review")
+            self.assertEqual(row["source_url"], "")
 
     def test_builder_emits_queued_courses_not_mastery(self):
         with tempfile.TemporaryDirectory() as tmp:
