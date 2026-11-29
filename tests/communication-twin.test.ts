@@ -204,5 +204,6 @@ test("empty owner settings resolve the communication profile schema defaults", (
   const settings = communicationTwinSettingsSchema.parse({});
   assert.ok(settings.communicationProfile);
   assert.ok(settings.communicationProfile.traits);
-  assert.equal(typeof settings.communicationProfile.traits.warmth, "number");
+  assert.equal(settings.communicationProfile.adaptSlang, true);
+  assert.equal(settings.communicationProfile.retainBehaviorHistory, false);
 });
