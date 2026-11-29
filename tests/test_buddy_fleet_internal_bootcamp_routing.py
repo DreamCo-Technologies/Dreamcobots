@@ -31,6 +31,23 @@ class FleetInternalBootcampRoutingTests(unittest.TestCase):
         self.assertIsNone(result["model"])
         self.assertEqual(result["learning_route"], route)
 
+    def test_repository_source_route_returns_citations_without_live_model(self):
+        route = {
+            "route": "internal_repository_source",
+            "repository_matches": [{
+                "citation": "buddy/fleet_runtime/router.py#L10-L42",
+                "commit": "a" * 40,
+                "sha256": "b" * 64,
+                "excerpt": "Internal-first repository retrieval evidence.",
+            }],
+            "source_citations": ["buddy/fleet_runtime/router.py#L10-L42"],
+        }
+        with patch("buddy.learning.buddy_knowledge_router.route_buddy_learning_query", return_value=route):
+            result = complete_learning("Explain the DreamCo code architecture", {}, lambda: "offline")
+        self.assertEqual(result["mode"], "internal_repository_evidence")
+        self.assertIn("buddy/fleet_runtime/router.py#L10-L42", result["text"])
+        self.assertEqual(result["source_citations"], route["source_citations"])
+
     def test_learning_gap_does_not_call_live_model_without_explicit_fallback(self):
         route = {"route": "internal_knowledge_gap", "knowledge_gap": {"status": "internal_knowledge_gap"}}
         with patch("buddy.learning.buddy_knowledge_router.route_buddy_learning_query", return_value=route):
