@@ -67,7 +67,7 @@ def lesson_rows(language: dict[str, Any]) -> list[dict[str, Any]]:
          "practice": "Produce an original artifact, isolated tests, a task-specific benchmark, an unseen transfer task and regression evidence.",
          "triad": {"ai": caps["ai"], "robotics_and_hardware": caps["robotics_and_hardware"], "human_professionals": caps["human_professionals"]},
          "human_review_required_for_hardware_or_high_impact_actions": True},
-        {"id": f"{base}-05-task-fit-and-usefulness", "level": "applied_practice",
+        {"id": f"{base}-05-task-fit-and-usefulness", "level": "task_fit_and_usefulness",
          "title": f"When to use {language['name']}: task fit, usefulness and alternatives",
          "objective": f"Identify where {language['name']} is useful, where it is a poor fit, and how it compares with alternatives. Strengths: {'; '.join(language['strengths'])}. Limitations: {'; '.join(language['limitations'])}.",
          "practice": "Select a real task, map required platform/runtime/ecosystem constraints, propose at least two alternatives, and design an equivalent-task benchmark measuring correctness, security, latency, throughput, memory, cost and maintainability.",
