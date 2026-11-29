@@ -2,7 +2,7 @@
 
 ## Purpose
 
-This contract extends the existing 65-lane course generator with explicit execution responsibility. It does not replace the canonical MasterBot registry, the 45-domain university map, the 55-profile occupational catalog, or the existing six-module course builder.
+This contract extends the canonical 65-lane MasterBot registry with explicit execution responsibility: 45 canonical domain lanes (IDs 1–45) plus 20 shared platform lanes (IDs 46–65). The repository also reconciles 55 domain portfolios by promoting ten supplemental portfolios; those ten remain separate from the canonical 45-domain/20-platform MasterBot registry and are not silently relabeled as MasterBots. The contract does not replace the existing 55-domain curriculum builder or six-module course system.
 
 ## Ordered execution model
 
@@ -15,7 +15,7 @@ A task is routed by its actual execution responsibility, not by a blanket assump
 
 ## Source-backed occupational mapping
 
-The builder reads the canonical `config/masterbot-65-registry.json` and an optional `config/ai-college-task-assignments.json`. Each assigned task must include a source system, pinned source version, source record ID, occupation code, source URL and rights-review state. O*NET is the preferred occupational backbone, but task statements are never fabricated when a mapping is absent.
+The builder reads `config/masterbot-65-registry.json`, `config/generated/masterbot-55-domain-crosswalk.json`, and `config/ai-college-task-assignments.json`. The assignment scaffold contains all 65 lane IDs with four empty task arrays; this makes missing task coverage visible rather than pretending it is complete. The current crosswalk has 45 proposed exact-name domain matches and ten unresolved supplemental portfolios. Proposed matches remain unapproved until an owner review is recorded. IDs 46–65 are explicitly labeled shared platform lanes. Each assigned task must include a source system, pinned source version, source record ID, occupation code, source URL and rights-review state. O*NET is the preferred occupational backbone, but task statements are never fabricated when a mapping is absent.
 
 The generated 65 course shells intentionally mark empty tiers as `pending`. Missing data is not evidence that a tier is unnecessary. A future assignment-schema extension may mark a tier `not_applicable` only with a documented rationale and reviewer.
 
@@ -26,7 +26,7 @@ python tools/build_ai_college_task_routing.py
 python -m unittest tests.test_build_ai_college_task_routing -v
 ```
 
-Output defaults to `stages/02_curriculum/ai_college_manifests/`. The generator does not commit generated files, start model training, or claim graduation. It reports task-mapping gaps and rejects malformed source records or missing execution controls.
+Output defaults to `stages/02_curriculum/ai_college_manifests/`. The generator reports 45 domain lanes, 20 shared platform lanes, proposed mapping counts, and task-mapping gaps. It does not commit generated files, start model training, or claim graduation. It rejects malformed source records or missing execution controls.
 
 ## Graduation
 
