@@ -69,7 +69,7 @@ const SKIP_DIRS = new Set([
   "test-results",
   "tmp",
 ]);
-const SKIP_FILES = new Set(["package-lock.json", "build_all_65_courses.py", "test_build_all_65_courses.py", "PROPOSED_65_LANE_CURRICULUM_GENERATOR.md", "proposed-65-lane-curriculum.json"]);
+const SKIP_FILES = new Set(["package-lock.json", "build_all_65_courses.py", "test_build_all_65_courses.py", "PROPOSED_65_LANE_CURRICULUM_GENERATOR.md", "proposed-65-lane-curriculum.json", "generate_buddy_success_program.test.ts"]);
 
 export function isResourceInventorySource(entry: string) {
   return !SKIP_FILES.has(entry) && TEXT_EXTENSIONS.has(extname(entry).toLowerCase());
