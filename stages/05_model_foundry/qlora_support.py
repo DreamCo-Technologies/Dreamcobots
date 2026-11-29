@@ -15,7 +15,7 @@ def qlora_loading_kwargs(recipe, torch):
              bnb_4bit_quant_type=str(arch.get("quant_type","nf4")),
              bnb_4bit_use_double_quant=bool(arch.get("double_quant",True)),
              bnb_4bit_compute_dtype=dtype),
-            "device_map":"auto","torch_dtype":dtype}
+            "device_map":"auto"}
 
 def prepare_qlora_model(model, recipe):
     if recipe.get("architecture",{}).get("adapter")!="qlora": return model
