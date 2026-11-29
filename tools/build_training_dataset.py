@@ -10,12 +10,13 @@ from collections import Counter
 from pathlib import Path
 from typing import Any
 
-REQUIRED = ("record_id","prompt","response","division_id","source_kind","source_ref","rights_status","training_permission")
+REQUIRED = ("record_id","prompt","response","division_id","source_kind","source_ref","rights_status","training_permission","rights_evidence_ref","approved_by","source_sha256")
 def sha256(path:Path)->str: return hashlib.sha256(path.read_bytes()).hexdigest()
 def validate_record(row:dict[str,Any])->list[str]:
     errors=[f"missing_{k}" for k in REQUIRED if row.get(k) in (None,"")]
     if row.get("source_kind") not in {"dreamco_original","approved_contributor","licensed","synthetic"}: errors.append("invalid_source_kind")
-    if row.get("rights_status")!="APPROVED" or row.get("training_permission")!="GRANTED": errors.append("rights_not_approved")
+    if row.get("rights_status")!="APPROVED" or row.get("training_permission")!="GRANTED" or row.get("ai_training_allowed") is not True: errors.append("rights_not_approved")
+    if row.get("source_sha256") and (len(str(row["source_sha256"]))!=64 or any(ch not in "0123456789abcdef" for ch in str(row["source_sha256"]).lower())): errors.append("invalid_source_sha256")
     if not isinstance(row.get("division_id"),int) or not 1<=row.get("division_id",0)<=65: errors.append("invalid_division_id")
     if row.get("source_kind")=="synthetic":
         for k in ("teacher_model_id","teacher_output_rights_ref","generator_version","quality_review"):
@@ -38,15 +39,24 @@ def compile_mixture(input_path:Path, output_path:Path, *, division_id:int|None=N
     by_kind={k:[r for r in accepted if r["source_kind"]==k] for k in weights}
     available={k:len(v) for k,v in by_kind.items()}
     if not any(available.values()): raise ValueError("no approved training records remain after filtering")
-    # Normalize requested mixture over categories with data, then deterministic sample without replacement.
-    active={k:v for k,v in weights.items() if available[k]}
+    # Preserve representation from every available source category, then use deterministic weighted resampling.
+    active={k:v for k,v in weights.items() if available[k] and v>0}
+    if not active: raise ValueError("no available source category has a positive mixture weight")
     total_weight=sum(active.values()); active={k:v/total_weight for k,v in active.items()}
-    target=len(accepted); quotas={k:int(target*v) for k,v in active.items()}
-    remainder=target-sum(quotas.values())
-    for k in sorted(active,key=lambda x:(-(target*active[x]-quotas[x]),x))[:remainder]: quotas[k]+=1
+    target=max(len(accepted),len(active)); raw={k:target*v for k,v in active.items()}
+    quotas={k:max(1,int(raw[k])) for k in active}
+    while sum(quotas.values())>target:
+        candidates=[k for k in quotas if quotas[k]>1]
+        if not candidates: break
+        chosen=min(candidates,key=lambda k:(raw[k]-int(raw[k]),active[k],k)); quotas[chosen]-=1
+    while sum(quotas.values())<target:
+        chosen=max(active,key=lambda k:(raw[k]-int(raw[k]),active[k],k)); quotas[chosen]+=1; raw[chosen]=int(raw[chosen])
     rng=random.Random(seed); selected=[]
     for k in active:
-        pool=by_kind[k][:]; rng.shuffle(pool); selected.extend(pool[:min(quotas[k],len(pool))])
+        pool=by_kind[k][:]; rng.shuffle(pool)
+        draws=rng.choices(pool,k=quotas[k])
+        for draw_index,row in enumerate(draws):
+            selected.append({**row,"_mixture_draw_index":draw_index})
     rng.shuffle(selected)
     output_path.parent.mkdir(parents=True,exist_ok=True)
     with output_path.open("w",encoding="utf-8") as f:
