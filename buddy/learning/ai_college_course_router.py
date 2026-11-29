@@ -7,6 +7,7 @@ or award mastery.
 from __future__ import annotations
 
 import hashlib
+import json
 from pathlib import Path
 from typing import Iterable, Any
 
@@ -48,6 +49,33 @@ def load_ai_college_courses(root: Path = ROOT) -> list[dict[str, Any]]:
     assignments = load_assignments(assignments_path)
     crosswalk = load_domain_crosswalk(crosswalk_path) if crosswalk_path.is_file() else {}
     return [build_manifest(lane, assignments, crosswalk) for lane in lanes]
+
+
+def onet_task_index_status(root: Path = ROOT) -> dict[str, Any]:
+    """Summarize the imported task index without treating it as approved lane assignments."""
+    path = root / "data/onet/onet-task-index.json"
+    if not path.is_file():
+        return {
+            "available": False,
+            "complete": False,
+            "task_count": 0,
+            "release": None,
+            "source_file_sha256": None,
+        }
+    document = json.loads(path.read_text(encoding="utf-8"))
+    tasks = document.get("tasks", [])
+    inventory = document.get("inventory", {})
+    source = document.get("source", {})
+    return {
+        "available": True,
+        "complete": inventory.get("complete") is True,
+        "task_count": len(tasks) if isinstance(tasks, list) else 0,
+        "release": source.get("version"),
+        "source_file_sha256": source.get("source_file_sha256"),
+        "lane_assignments_approved": False,
+        "execution_tier_assignments_approved": False,
+        "training_eligible": False,
+    }
 
 
 def resources_for_masterbot(masterbot: str, root: Path = ROOT) -> list[Resource]:
@@ -96,6 +124,7 @@ def plan_next_for_masterbot(
         "lane_role": course["lane_role"],
         "domain_mapping": course["domain_mapping"],
         "task_pipeline": course["task_pipeline"],
+        "onet_task_index": onet_task_index_status(root),
         "course_status": course["course_status"],
         "graduation_gate": course["graduation_gate"],
         "required_authoring_methods": list(AUTHORING_METHODS),
