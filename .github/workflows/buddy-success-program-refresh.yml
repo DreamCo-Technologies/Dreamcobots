@@ -25,6 +25,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Regenerate canonical bot fleet catalog before inventory snapshot
+        run: npx tsx tools/generate_bot_fleet_catalog.ts
       - name: Generate current Buddy Success artifacts
         run: npx tsx tools/generate_buddy_success_program.ts
       - name: Commit refreshed generated outputs to this PR branch
