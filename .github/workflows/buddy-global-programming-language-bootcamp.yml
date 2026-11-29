@@ -4,7 +4,9 @@ on:
   pull_request:
     paths:
       - "config/buddy-global-programming-language-catalog.json"
+      - "config/buddy-language-task-selection-curriculum.json"
       - "config/buddy-global-programming-language-catalog.schema.json"
+      - "config/buddy-language-task-selection-curriculum.json"
       - "buddy/learning/programming_language_registry.py"
       - "tools/build_buddy_global_language_bootcamp.py"
       - "tests/test_buddy_global_programming_language_bootcamp.py"
@@ -39,7 +41,7 @@ jobs:
       - name: Generate course manifests
         run: python tools/build_buddy_global_language_bootcamp.py
       - name: Check generated course count
-        run: python -c "import json; d=json.load(open('data/buddy-global-language-bootcamp/index.json')); assert d['lesson_count']==d['language_count']*4"
+        run: python -c "import json; d=json.load(open('data/buddy-global-language-bootcamp/index.json')); assert d['lesson_count']==d['language_count']*5"
       - name: Upload generated curriculum
         uses: actions/upload-artifact@v4
         with:
