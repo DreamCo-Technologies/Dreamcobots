@@ -223,9 +223,9 @@ class FoundryGuardrailTests(unittest.TestCase):
             (folder / "adapter_model.safetensors").write_bytes(b"weights")
             expected = hashlib.sha256()
             expected.update(b"adapter_model.safetensors")
-            expected.update(b"\\0")
+            expected.update(b"\0")
             expected.update(b"weights")
-            expected.update(b"\\0")
+            expected.update(b"\0")
             self.assertEqual(MERGE_MODULE.safetensors_digest(folder), expected.hexdigest())
 
     def test_scratch_model_parameter_target_is_enforced(self):
