@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import shutil
 from pathlib import Path
@@ -490,6 +491,43 @@ def execute_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, Any],
             model=model, args=args, train_dataset=HFDataset.from_list(pairs),
             processing_class=tokenizer,
         )
+    from transformers import TrainerCallback
+
+    class FoundryProgressCallback(TrainerCallback):
+        def __init__(self):
+            self.status_path = output / "run-status.json"
+
+        def write_status(self, status: str, progress: int, state=None, *, weights_updated=False):
+            payload = {
+                "schema": "dreamco.foundry.run_status.v1",
+                "run_id": os.getenv("GITHUB_RUN_ID"),
+                "stage": stage,
+                "division_id": recipe.get("division_id"),
+                "status": status,
+                "progress_percent": max(0, min(100, int(progress))),
+                "global_step": int(getattr(state, "global_step", 0) or 0),
+                "max_steps": int(getattr(state, "max_steps", 0) or 0),
+                "training_started": True,
+                "weights_updated": bool(weights_updated),
+                "independent_verification": "NOT_YET_ATTESTED",
+            }
+            temporary = self.status_path.with_suffix(".tmp")
+            temporary.write_text(json.dumps(payload, indent=2) + "\\n", encoding="utf-8")
+            temporary.replace(self.status_path)
+
+        def on_train_begin(self, args, state, control, **kwargs):
+            self.write_status("running", 0, state)
+
+        def on_step_end(self, args, state, control, **kwargs):
+            maximum = max(int(getattr(state, "max_steps", 0) or 0), 1)
+            progress = min(95, int(int(state.global_step) / maximum * 95))
+            self.write_status("running", progress, state)
+
+        def on_train_end(self, args, state, control, **kwargs):
+            self.write_status("saving_artifacts", 96, state)
+
+    progress_callback = FoundryProgressCallback()
+    trainer.add_callback(progress_callback)
     trainer.train()
     trainer.save_model(str(output))
     tokenizer.save_pretrained(output)
@@ -520,6 +558,7 @@ def execute_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, Any],
         "weight_updates_started": True,
     }
     (output / "checkpoint_manifest.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    progress_callback.write_status("completed", 100, weights_updated=True)
     return output
 
 
