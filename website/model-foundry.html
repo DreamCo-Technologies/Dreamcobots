@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Model Foundry | DreamCo</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="nav-placeholder"></div>
+  <script src="nav.js"></script>
+  <main class="container">
+    <h1>Buddy Model Foundry</h1>
+    <p>Governed workflows for preparing authorized training data, validating run tickets, scheduling compute, evaluating model changes, and registering checkpoints.</p>
+    <section class="card">
+      <h2>Training lifecycle</h2>
+      <ol>
+        <li>Register a source and verify ownership, license, provenance, and permitted use.</li>
+        <li>Build a dataset manifest, apply privacy filters, and validate the signed manifest.</li>
+        <li>Prepare a run ticket with an explicit method, resource budget, worker requirements, and approval.</li>
+        <li>Run the selected training job on an eligible worker. CPU preflight is not GPU training.</li>
+        <li>Evaluate the candidate against an independent holdout benchmark and compare it with the baseline.</li>
+        <li>Register the checkpoint only when its provenance, evaluation, and release gates pass.</li>
+      </ol>
+    </section>
+    <section class="card">
+      <h2>Methods and evidence boundaries</h2>
+      <p>The repository includes first-run paths for supervised fine-tuning, LoRA, DPO with verified preference pairs, and packed-token continued pretraining. QLoRA requires successful CUDA-worker validation. Distillation and GRPO components must not be treated as complete end-to-end training until their runners, tests, and independent evaluations pass.</p>
+      <p>A queued or skipped GPU job is not a training run. A preflight result is not a checkpoint. A checkpoint is not a quality improvement unless an independent evaluation demonstrates it.</p>
+    </section>
+    <section class="card">
+      <h2>Compute and approval</h2>
+      <p>GPU work must use an approved run ticket, an eligible worker, explicit cost limits, and recorded job results. No paid compute is started by browsing this page. No live training is started merely by preparing a dataset or exporting a plan.</p>
+    </section>
+    <section class="card">
+      <h2>Repository implementation references</h2>
+      <ul>
+        <li><a href="https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/docs/FOUNDRY_RUN_TICKETS.md">Run ticket contract</a></li>
+        <li><a href="https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/docs/CUSTOM_COURSE_TO_MODEL.md">Course-to-model workflow</a></li>
+        <li><a href="https://github.com/DreamCo-Technologies/Dreamcobots/tree/main/stages/05_model_foundry">Training and evaluation stages</a></li>
+        <li><a href="https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/docs/DREAMCO_UNIVERSAL_BOT_LEARNING_FOUNDRY.md">Universal learning Foundry architecture</a></li>
+      </ul>
+    </section>
+    <p><a href="buddy-bootcamp.html">Back to Buddy Bootcamp</a> · <a href="models.html">Model catalog</a> · <a href="test-center.html">Repository Test Center</a></p>
+  </main>
+</body>
+</html>
