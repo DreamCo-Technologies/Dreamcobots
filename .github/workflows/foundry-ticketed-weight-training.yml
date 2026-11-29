@@ -1,0 +1,189 @@
+name: DreamCo Ticketed Model Weight Training
+
+on:
+  workflow_dispatch:
+    inputs:
+      preparation_run_id:
+        description: GitHub Actions run ID that produced the signed tokenizer and shards
+        required: true
+        type: string
+      source_commit_sha:
+        description: Exact 40-character commit used for the preparation artifact
+        required: true
+        type: string
+      recipe_path:
+        description: Foundry training recipe in the source commit
+        required: true
+        default: stages/05_model_foundry/recipes/scratch_45m_division.yaml
+        type: string
+      model_id:
+        description: Exact target model ID
+        required: true
+        type: string
+      division_id:
+        description: DreamCo division ID
+        required: true
+        type: string
+      backbone_id:
+        description: Exact backbone ID
+        required: true
+        type: string
+      backbone_revision:
+        description: Exact 40-character backbone revision
+        required: true
+        type: string
+      max_token_budget:
+        description: Maximum training tokens authorized by the run ticket
+        required: true
+        default: "2000000"
+        type: string
+      approval_reference:
+        description: Change-control reference approved by the protected environment reviewer
+        required: true
+        type: string
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: dreamco-ticketed-weight-training
+  cancel-in-progress: false
+
+jobs:
+  train:
+    # Configure required reviewers and disable bypass on this environment.
+    environment: foundry-training-approval
+    runs-on: [self-hosted, linux, x64, dreamco-gpu-worker]
+    timeout-minutes: 240
+    env:
+      MANIFEST: data/clean_room/authorization_manifest.json
+      PREPARATION_DIR: .buddy-preparation
+      RECIPE: ${{ inputs.recipe_path }}
+      MODEL_ID: ${{ inputs.model_id }}
+      DIVISION_ID: ${{ inputs.division_id }}
+      BACKBONE_ID: ${{ inputs.backbone_id }}
+      BACKBONE_REVISION: ${{ inputs.backbone_revision }}
+      MAX_TOKEN_BUDGET: ${{ inputs.max_token_budget }}
+      APPROVAL_REFERENCE: ${{ inputs.approval_reference }}
+      SOURCE_COMMIT_SHA: ${{ inputs.source_commit_sha }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.source_commit_sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install Foundry training dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r stages/05_model_foundry/requirements-foundry.txt
+          python -m pip install "cryptography>=44,<46" "PyYAML>=6,<7"
+      - name: Download the exact preparation artifact
+        uses: actions/download-artifact@v4
+        with:
+          name: dreamco-foundry-ticketed-preparation-${{ inputs.preparation_run_id }}
+          run-id: ${{ inputs.preparation_run_id }}
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
+          path: .buddy-preparation
+      - name: Provision source and run-ticket verification keys
+        env:
+          SOURCE_SIGNATURE_B64: ${{ secrets.DREAMCO_SOURCE_MANIFEST_SIGNATURE_B64 }}
+          POLICY_PUBLIC_KEY_PEM: ${{ secrets.DREAMCO_POLICY_PUBLIC_KEY_PEM }}
+          RUN_TICKET_PRIVATE_KEY_PEM: ${{ secrets.DREAMCO_RUN_TICKET_PRIVATE_KEY_PEM }}
+          RUN_TICKET_PUBLIC_KEY_PEM: ${{ secrets.DREAMCO_RUN_TICKET_PUBLIC_KEY_PEM }}
+        run: |
+          test -n "$SOURCE_SIGNATURE_B64"
+          test -n "$POLICY_PUBLIC_KEY_PEM"
+          test -n "$RUN_TICKET_PRIVATE_KEY_PEM"
+          test -n "$RUN_TICKET_PUBLIC_KEY_PEM"
+          mkdir -p "$RUNNER_TEMP/dreamco-foundry"
+          printf '%s' "$SOURCE_SIGNATURE_B64" | base64 --decode > "$RUNNER_TEMP/dreamco-foundry/source.sig"
+          printf '%s' "$POLICY_PUBLIC_KEY_PEM" > "$RUNNER_TEMP/dreamco-foundry/policy-public.pem"
+          printf '%s' "$RUN_TICKET_PRIVATE_KEY_PEM" > "$RUNNER_TEMP/dreamco-foundry/run-ticket-private.pem"
+          printf '%s' "$RUN_TICKET_PUBLIC_KEY_PEM" > "$RUNNER_TEMP/dreamco-foundry/run-ticket-public.pem"
+          chmod 600 "$RUNNER_TEMP/dreamco-foundry/run-ticket-private.pem"
+      - name: Verify preparation tickets, signed source and shard manifest
+        run: |
+          python - <<'PY'
+          import importlib
+          import os
+          from pathlib import Path
+          root = Path(os.environ["RUNNER_TEMP"]) / "dreamco-foundry"
+          prep = Path(os.environ["PREPARATION_DIR"])
+          verify = importlib.import_module("stages.05_model_foundry.run_ticket").verify_run_ticket
+          policy = Path("config/buddy-teacher-permissions.json")
+          source = Path(os.environ["MANIFEST"])
+          source_sig = root / "source.sig"
+          source_pub = root / "policy-public.pem"
+          ticket_pub = root / "run-ticket-public.pem"
+          for mode, stem in (("tokenizer_build", "tokenizer"), ("token_packing", "packing")):
+              verify(
+                  prep / f"{stem}-ticket.json", prep / f"{stem}-ticket.sig",
+                  ticket_pub, source, policy,
+                  expected_run_mode=mode,
+                  expected_model_id=os.environ["MODEL_ID"],
+                  expected_division_id=os.environ["DIVISION_ID"],
+                  expected_backbone_id=os.environ["BACKBONE_ID"],
+                  expected_backbone_revision=os.environ["BACKBONE_REVISION"],
+                  expected_commit_sha=os.environ["SOURCE_COMMIT_SHA"],
+                  max_token_budget=int(os.environ["MAX_TOKEN_BUDGET"]),
+              )
+          guardrails = importlib.import_module("stages.05_model_foundry.guardrails")
+          guardrails.verify_signed_shard_manifest(
+              prep / "token_shards" / "manifest.json",
+              prep / "token_shards" / "manifest.sig",
+              source, source_sig, source_pub,
+              shard_public_key_path=ticket_pub,
+          )
+          PY
+      - name: Issue the one-time weight-training ticket
+        run: |
+          python stages/05_model_foundry/issue_run_ticket.py \
+            --manifest "$MANIFEST" --private-key "$RUNNER_TEMP/dreamco-foundry/run-ticket-private.pem" \
+            --output-ticket "$RUNNER_TEMP/dreamco-foundry/weight-ticket.json" \
+            --output-signature "$RUNNER_TEMP/dreamco-foundry/weight-ticket.sig" \
+            --commit-sha "$SOURCE_COMMIT_SHA" --model-id "$MODEL_ID" \
+            --division-id "$DIVISION_ID" --backbone-id "$BACKBONE_ID" \
+            --backbone-revision "$BACKBONE_REVISION" --run-mode weight_training \
+            --max-token-budget "$MAX_TOKEN_BUDGET" --approval-reference "$APPROVAL_REFERENCE"
+      - name: Require the dedicated GPU worker
+        run: |
+          python - <<'PY'
+          import torch
+          if not torch.cuda.is_available():
+              raise SystemExit("This job requires the configured dreamco-gpu-worker CUDA device.")
+          print(torch.cuda.get_device_name(0))
+          PY
+      - name: Train weights under the signed run ticket
+        run: |
+          python stages/05_model_foundry/train_weights.py \
+            --stage pretrain --manifest "$MANIFEST" \
+            --signature "$RUNNER_TEMP/dreamco-foundry/source.sig" \
+            --public-key "$RUNNER_TEMP/dreamco-foundry/policy-public.pem" \
+            --recipe "$RECIPE" --tokenizer "$PREPARATION_DIR/tokenizer" \
+            --token-shards "$PREPARATION_DIR/token_shards" \
+            --shard-manifest "$PREPARATION_DIR/token_shards/manifest.json" \
+            --shard-signature "$PREPARATION_DIR/token_shards/manifest.sig" \
+            --shard-public-key "$RUNNER_TEMP/dreamco-foundry/run-ticket-public.pem" \
+            --run-ticket "$RUNNER_TEMP/dreamco-foundry/weight-ticket.json" \
+            --run-ticket-signature "$RUNNER_TEMP/dreamco-foundry/weight-ticket.sig" \
+            --run-ticket-public-key "$RUNNER_TEMP/dreamco-foundry/run-ticket-public.pem" \
+            --expected-commit-sha "$SOURCE_COMMIT_SHA" --model-id "$MODEL_ID" \
+            --division-id "$DIVISION_ID" --backbone-id "$BACKBONE_ID" \
+            --backbone-revision "$BACKBONE_REVISION" --max-token-budget "$MAX_TOKEN_BUDGET" \
+            --execute --authorize-weight-updates \
+            --authorization-reference "$APPROVAL_REFERENCE" \
+            --output "artifacts/foundry/weights/${{ github.run_id }}/checkpoint"
+      - name: Upload checkpoint and signed run evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: dreamco-foundry-weight-checkpoint-${{ github.run_id }}
+          path: |
+            artifacts/foundry/weights/${{ github.run_id }}/
+            ${{ runner.temp }}/dreamco-foundry/weight-ticket.json
+            ${{ runner.temp }}/dreamco-foundry/weight-ticket.sig
+          if-no-files-found: error
+          retention-days: 30
