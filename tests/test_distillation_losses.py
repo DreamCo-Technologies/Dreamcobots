@@ -19,6 +19,14 @@ if torch is not None:
         def test_group_advantages_center_to_zero(self):
             rewards=torch.tensor([[1.,2.,3.],[2.,2.,2.]])
             self.assertTrue(torch.allclose(module.grpo_group_advantages(rewards).mean(1),torch.zeros(2),atol=1e-6))
+        def test_clipped_grpo_policy_loss_has_finite_gradients(self):
+            new=torch.tensor([[[-0.2,-0.3],[-0.1,-0.4]]],requires_grad=True)
+            old=torch.tensor([[[-0.25,-0.35],[-0.15,-0.45]]])
+            advantages=torch.tensor([[1.0,-1.0]])
+            loss=module.grpo_clipped_policy_loss(new,old,advantages)
+            loss.backward()
+            self.assertTrue(torch.isfinite(loss))
+            self.assertTrue(torch.isfinite(new.grad).all())
 else:
     class DistillationLossTests(unittest.TestCase):
         def test_torch_is_optional_for_cpu_only_foundry_suite(self):
