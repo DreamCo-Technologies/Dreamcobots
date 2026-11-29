@@ -5,12 +5,8 @@ import { resolve } from "node:path";
 import { createOpenAIProviderClient } from "./openaiConfig";
 import type { ChatCompletionMessageParam } from "openai/resources/chat/completions";
 import { z } from "zod";
+import { singleRouteParam } from "./route-params";
 
-function singleRouteParam(value: string | string[] | undefined): string {
-  if (typeof value === "string") return value;
-  if (Array.isArray(value) && value.length === 1 && typeof value[0] === "string") return value[0];
-  return "";
-}
 import { sql } from "drizzle-orm";
 import multer from "multer";
 import { rateLimit } from "express-rate-limit";
