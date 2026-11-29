@@ -23,6 +23,14 @@ class SchedulerTests(unittest.TestCase):
         with self.assertRaises(PermissionError): scheduler.plan_job(job,self.offers)
     def test_rejects_budget_overrun(self):
         with self.assertRaises(RuntimeError): scheduler.plan_job({**self.job,"budget_usd":1},self.offers)
+    def test_queue_respects_priority_and_finite_worker_slots(self):
+        offer={"provider":"gpu-cloud","instance_type":"gpu-24gb","hourly_usd":2,"vram_gb":24,"relative_throughput":1,"available":True,"slots":1}
+        jobs=[{**self.job,"job_id":"low","priority":1},{**self.job,"job_id":"high","priority":10}]
+        plan=scheduler.plan_queue(jobs,[offer])
+        self.assertEqual([item["job_id"] for item in plan["scheduled_jobs"]],["high","low"])
+        self.assertEqual(plan["scheduled_jobs"][0]["start_after_hours"],0.0)
+        self.assertEqual(plan["scheduled_jobs"][1]["start_after_hours"],2.0)
+        self.assertFalse(plan["training_started"])
 
 class SyntheticPipelineTests(unittest.TestCase):
     def row(self,**kw):
