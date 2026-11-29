@@ -40,8 +40,8 @@ def build_mixture(rows:list[dict[str,Any]],weights:dict[str,float],*,seed:int=42
         output.extend(group[i%len(group)] for i in range(quota))
     rng.shuffle(output); return output
 def main():
-    p=argparse.ArgumentParser(description=__doc__); p.add_argument("--input",type=Path,required=True); p.add_argument("--output",type=Path,required=True); p.add_argument("--division-id",type=int); p.add_argument("--min-quality",type=float,default=.75); p.add_argument("--seed",type=int,default=42); p.add_argument("--weights-json",default='{"lesson":0.5,"verified_trajectory":0.3,"synthetic_exercise":0.2}'); a=p.parse_args()
-    records=[json.loads(x) for x in a.input.read_text().splitlines() if x.strip()]; accepted,counts=filter_records(records,min_quality=a.min_quality)
+    p=argparse.ArgumentParser(description=__doc__); p.add_argument("--input",type=Path,required=True); p.add_argument("--output",type=Path,required=True); p.add_argument("--division-id",type=int); p.add_argument("--min-quality",type=float,default=.75); p.add_argument("--seed",type=int,default=42); p.add_argument("--contamination-hashes",type=Path); p.add_argument("--weights-json",default='{"lesson":0.5,"verified_trajectory":0.3,"synthetic_exercise":0.2}'); a=p.parse_args()
+    records=[json.loads(x) for x in a.input.read_text().splitlines() if x.strip()]; blocked=set(a.contamination_hashes.read_text().splitlines()) if a.contamination_hashes else set(); accepted,counts=filter_records(records,min_quality=a.min_quality,contamination_hashes=blocked)
     if a.division_id is not None: accepted=[r for r in accepted if r["division_id"]==a.division_id]
     mixture=build_mixture(accepted,json.loads(a.weights_json),seed=a.seed); a.output.parent.mkdir(parents=True,exist_ok=True)
     with a.output.open("w",encoding="utf-8") as f:
