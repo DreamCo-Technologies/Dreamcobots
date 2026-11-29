@@ -2,10 +2,10 @@ name: Buddy DreamCo Repository Learning
 on:
   workflow_dispatch:
   pull_request:
-    paths: ["docs/**","config/**","examples/**","framework/**","stages/**","tools/**","tests/**","website/**","bots/**","App_bots/**","shared/**","server/**"]
+    paths: ["docs/**","config/**","examples/**","framework/**","stages/**","tools/**","tests/**","website/**","bots/**","App_bots/**","shared/**","server/**",".github/workflows/**"]
   push:
     branches: [main]
-    paths: ["docs/**","config/**","examples/**","framework/**","stages/**","tools/**","tests/**","website/**","bots/**","App_bots/**","shared/**","server/**"]
+    paths: ["docs/**","config/**","examples/**","framework/**","stages/**","tools/**","tests/**","website/**","bots/**","App_bots/**","shared/**","server/**",".github/workflows/**"]
   schedule:
     - cron: "23 7 * * 1"
 permissions:
