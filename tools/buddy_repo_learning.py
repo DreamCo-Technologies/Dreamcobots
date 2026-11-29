@@ -6,6 +6,7 @@ ROOT=Path(__file__).resolve().parents[1]; POLICY=ROOT/"config/buddy-repo-learnin
 EXTS={".md",".rst",".txt",".py",".ts",".tsx",".js",".jsx",".json",".yaml",".yml",".toml",".html",".css",".sql"}
 DENY={".git",".venv","venv","node_modules","__pycache__","dist","build",".next","coverage",".cache"}
 SECRET=[re.compile(r'(?i)(api[_-]?key|access[_-]?token|client[_-]?secret|password)\s*[:=]\s*[\'"][^\'"]{8,}'),re.compile(r"-----BEGIN (?:RSA |OPENSSH |EC )?PRIVATE KEY-----"),re.compile(r"\bgh[pousr]_[A-Za-z0-9]{20,}\b"),re.compile(r"\bsk-[A-Za-z0-9_-]{20,}\b")]
+PII=[re.compile(r"\b[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}\b",re.I),re.compile(r"\b\d{3}-\d{2}-\d{4}\b"),re.compile(r"(?<!\d)(?:\+?1[-. ]?)?\(?\d{3}\)?[-. ]\d{3}[-. ]\d{4}(?!\d)")]
 def digest(b): return hashlib.sha256(b).hexdigest()
 def sha_file(p):
  h=hashlib.sha256()
@@ -35,7 +36,11 @@ def ingest(repo,db,commit,policy_path=POLICY):
  c.execute("CREATE VIRTUAL TABLE chunks USING fts5(path UNINDEXED,start_line UNINDEXED,end_line UNINDEXED,content_hash UNINDEXED,commit_sha UNINDEXED,body,tokenize='unicode61')")
  nf=nc=0
  for f in sorted(repo.rglob("*")):
-  if not f.is_file(): continue
+  if f.is_symlink() or not f.is_file(): continue
+  try:
+   f.resolve().relative_to(repo.resolve())
+  except ValueError:
+   continue
   rel=f.relative_to(repo).as_posix()
   if not allowed(rel,p) or f.stat().st_size>p["max_file_bytes"]: continue
   text=scrub(f.read_text(encoding="utf-8",errors="replace"))
@@ -46,8 +51,11 @@ def ingest(repo,db,commit,policy_path=POLICY):
  meta={"schema":"dreamco.buddy_repo_index.v1","commit_sha":commit,"files_indexed":nf,"chunks_indexed":nc,"policy_sha256":sha_file(policy_path)}
  c.executemany("INSERT INTO metadata VALUES(?,?)",[(k,json.dumps(v)) for k,v in meta.items()]); c.commit(); c.close(); return meta
 def search(db,query,limit=8):
+ terms=re.findall(r"[A-Za-z0-9_]+",query)
+ if not terms: return []
+ fts_query=" OR ".join('"'+term.replace('"','""')+'"' for term in terms[:32])
  c=sqlite3.connect(db); c.row_factory=sqlite3.Row
- rows=c.execute("SELECT path,start_line,end_line,content_hash,commit_sha,snippet(chunks,5,'[',']',' … ',18) excerpt,bm25(chunks) score FROM chunks WHERE chunks MATCH ? ORDER BY score LIMIT ?",(query,limit)).fetchall(); c.close()
+ rows=c.execute("SELECT path,start_line,end_line,content_hash,commit_sha,snippet(chunks,5,'[',']',' … ',18) excerpt,bm25(chunks) score FROM chunks WHERE chunks MATCH ? ORDER BY score LIMIT ?",(fts_query,limit)).fetchall(); c.close()
  return [{"citation":f"{r['path']}#L{r['start_line']}-L{r['end_line']}","commit":r["commit_sha"],"excerpt":r["excerpt"],"sha256":r["content_hash"]} for r in rows]
 def split_name(record_id):
  bucket=int(hashlib.sha256(record_id.encode("utf-8")).hexdigest()[:8],16)%100
