@@ -75,6 +75,25 @@ jobs:
         run: python tools/build_buddy_division_curricula.py --write
       - name: Validate all 55 division artifacts and manifest
         run: python tools/build_buddy_division_curricula.py --check
+      - name: Validate AI College JSON contracts
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          paths = [
+              "config/ai-college-task-assignments.json",
+              "config/ai-college-task-routing-policy.json",
+              "config/generated/masterbot-55-domain-crosswalk.json",
+              "config/masterbot-65-registry.json",
+              "schemas/ai-college-course-manifest.schema.json",
+              "schemas/ai-college-graduation-evidence.schema.json",
+              "schemas/onet-task-candidate.schema.json",
+              "schemas/onet-task-index.schema.json",
+          ]
+          for name in paths:
+              json.loads(Path(name).read_text(encoding="utf-8"))
+          print(f"Validated {len(paths)} JSON contract files.")
+          PY
       - name: Run curriculum and workflow contracts
         run: |
           python -m unittest tests.test_buddy_division_curriculum_builder
