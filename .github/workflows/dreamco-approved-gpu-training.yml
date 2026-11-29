@@ -1,0 +1,59 @@
+name: DreamCo Approved GPU Training
+on:
+  workflow_dispatch:
+    inputs:
+      package_path:
+        description: Repository-relative path to a preflight-passed course-package.json
+        required: true
+        type: string
+      run_ticket:
+        description: Approved run ticket from the signed authorization process
+        required: true
+        type: string
+      max_cost_usd:
+        description: Hard maximum cost approved for this run
+        required: true
+        type: number
+      training_approved:
+        description: Explicitly authorize optimizer steps on the registered GPU worker
+        required: true
+        type: boolean
+        default: false
+permissions:
+  contents: read
+concurrency:
+  group: dreamco-gpu-training
+  cancel-in-progress: false
+jobs:
+  train:
+    if: ${{ inputs.training_approved == true }}
+    runs-on: [self-hosted, linux, x64, gpu, dreamco-gpu]
+    timeout-minutes: 720
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install pinned Foundry dependencies
+        run: python -m pip install -r stages/05_model_foundry/requirements-foundry.txt
+      - name: Verify CUDA worker
+        run: |
+          nvidia-smi
+          python -c "import torch; assert torch.cuda.is_available(), 'CUDA is required'; print(torch.cuda.get_device_name(0))"
+      - name: Execute approved training package
+        env:
+          DREAMCO_RUN_TICKET: ${{ inputs.run_ticket }}
+          DREAMCO_MAX_COST_USD: ${{ inputs.max_cost_usd }}
+          DREAMCO_TRAINING_APPROVED: ${{ inputs.training_approved }}
+        run: |
+          python tools/execute_course_package.py --package "${{ inputs.package_path }}" --ticket-env DREAMCO_RUN_TICKET --max-cost-env DREAMCO_MAX_COST_USD --approval-env DREAMCO_TRAINING_APPROVED --out artifacts/foundry-run
+      - name: Upload checkpoint and run evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dreamco-foundry-${{ github.run_id }}
+          path: |
+            artifacts/foundry-run/
+            artifacts/**/checkpoints/
+          if-no-files-found: warn
+          retention-days: 30

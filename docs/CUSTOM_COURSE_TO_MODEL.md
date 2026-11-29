@@ -27,9 +27,9 @@ Buddy Bootcamp already contains the signed-manifest Foundry trainer. This workfl
 | DPO | Existing trainer; strict lab-evidence requirements |
 | Continued pretraining | Existing packed-token stage with signed shard manifests |
 | Teacher demonstrations | Can be converted to verified SFT trajectories when output rights are explicit |
-| QLoRA | Not enabled in the current first-run runner |
-| Logit/feature/attention KD | Not implemented by this bridge |
-| On-policy distillation / GRPO | Not implemented by this bridge |
+| QLoRA | CUDA-guarded 4-bit NF4/PEFT path added; requires compatible GPU worker validation |
+| Logit/feature KD | Reusable loss primitives added; complete teacher/student training loop pending |
+| On-policy distillation / GRPO | Group-relative and clipped policy-loss primitives added; signed rollout generation/reward runner pending |
 | From-scratch 45M/65-model pretraining | Research lane only; compute and dataset volume must be provisioned and measured |
 
 Do not represent planned methods as executable capabilities until there is a runner, tests, and benchmark evidence.
@@ -43,7 +43,7 @@ Do not represent planned methods as executable capabilities until there is a run
 - L4 Release candidate: reproducible checkpoint, public benchmark, private holdout attestation, cost/latency, model card and rollback.
 - L5 Commercial: redistribution rights, independent signoff, support policy and human commercial approval.
 
-The machine-readable requirements live in config/buddy-model-ladder-frontier-gap.json.
+The machine-readable requirements live in config/buddy-model-ladder-frontier-gap.json. The interactive browser dashboard is at website/model-foundry.html; GPU queue, synthetic data and benchmark tooling are documented in docs/GPU_TRAINING_FACTORY.md and docs/ADVANCED_BENCHMARKING.md.
 
 ## Important boundaries
 

@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>DreamCo Model Foundry</title>
+<style>
+:root{color-scheme:dark;--bg:#101522;--panel:#192235;--line:#33425c;--text:#eef3fb;--muted:#a9b7cc;--accent:#7db5ff;--ok:#6bd6a2;--warn:#ffd27a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,sans-serif}main{max-width:1100px;margin:auto;padding:28px 18px 60px}h1,h2{line-height:1.2}h1{font-size:clamp(2rem,5vw,3.2rem);margin-bottom:8px}h2{font-size:1.25rem}p,.muted{color:var(--muted)}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin:18px 0}.field{display:grid;gap:6px;margin:12px 0}label{font-weight:600}input,select,textarea{width:100%;background:#0e1727;color:var(--text);border:1px solid var(--line);border-radius:8px;padding:10px;font:inherit}textarea{min-height:92px}button,.linkbtn{border:0;border-radius:9px;padding:11px 15px;background:var(--accent);color:#081321;font-weight:700;cursor:pointer}button.secondary{background:#2a3a55;color:var(--text)}.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.status{padding:12px;border-radius:9px;background:#101a2b;border:1px solid var(--line);margin-top:12px}.ok{color:var(--ok)}.warn{color:var(--warn)}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#0b1220;padding:12px;border-radius:8px;color:#d5e5ff}.hidden{display:none}a{color:var(--accent)}.metric{font-size:1.7rem;font-weight:800}.pill{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:3px 9px;color:var(--muted);font-size:.82rem}
+</style></head><body><main>
+<p class="pill">BUDDY BOOTCAMP · MODEL FOUNDRY</p><h1>Turn approved courses into specialist models</h1>
+<p>Build a course request, prepare a signed training package, monitor an approved GPU run, and inspect downloadable run evidence. The dashboard never grants data rights or starts training from this page.</p>
+<div class="grid">
+<section class="panel"><h2>1 · Course package builder</h2>
+<div class="field"><label for="course">Course title</label><input id="course" placeholder="e.g. DreamFinance: Cash-flow analysis"></div>
+<div class="field"><label for="courseid">Course ID</label><input id="courseid" placeholder="dreamfinance-cashflow-101"></div>
+<div class="field"><label for="division">MasterBot division</label><select id="division"></select></div>
+<div class="field"><label for="objectives">Learning objectives (one per line)</label><textarea id="objectives" placeholder="Analyze a cash-flow statement&#10;Explain working-capital risk"></textarea></div>
+<div class="field"><label for="stage">Training stage</label><select id="stage"><option value="sft">Supervised fine-tuning (SFT)</option><option value="dpo">Preference optimization (DPO)</option><option value="pretrain">Continued pretraining</option><option value="all">All enabled stages</option></select></div>
+<div class="field"><label for="recipe">Worker-visible recipe path</label><input id="recipe" placeholder="/mnt/dreamco/recipes/division.json"></div>
+<div class="field"><label for="tokenizer">Worker-visible tokenizer directory</label><input id="tokenizer" placeholder="/mnt/dreamco/tokenizers/base"></div>
+<div class="field"><label for="manifest">Signed dataset manifest path</label><input id="manifest" placeholder="/mnt/dreamco/approved/manifest.json"></div>
+<div class="field"><label for="signature">Manifest signature path</label><input id="signature" placeholder="/mnt/dreamco/approved/manifest.sig"></div>
+<div class="field"><label for="publickey">Trusted policy public key path</label><input id="publickey" placeholder="/mnt/dreamco/keys/policy.pub"></div>
+<div class="field"><label for="rights">Rights review ticket</label><input id="rights" placeholder="RIGHTS-APPROVAL-123"></div>
+<div class="field"><label for="reviewer">Rights reviewer identity</label><input id="reviewer" placeholder="reviewer identity"></div>
+<div class="grid">
+<div class="field"><label for="cost">Maximum cost (USD)</label><input id="cost" type="number" min="0" step=".01" value="25"></div>
+<div class="field"><label for="hours">Maximum wall time (hours)</label><input id="hours" type="number" min=".1" step=".1" value="3"></div>
+</div>
+<div class="field"><label for="gpu">Requested accelerator</label><input id="gpu" value="NVIDIA GPU (worker must be provisioned)"></div>
+<div class="actions"><button id="build">Download course request JSON</button><button class="secondary" id="copycmd">Copy export command</button></div>
+<div id="buildstatus" class="status" aria-live="polite">Complete the fields to prepare a request. Paths must exist on the worker; this browser does not upload or authorize datasets.</div>
+</section>
+<section class="panel"><h2>2 · GPU run progress</h2>
+<p>After a protected manual workflow dispatch, enter its GitHub Actions run ID to retrieve actual status and artifact links.</p>
+<div class="field"><label for="runid">GitHub Actions run ID</label><input id="runid" inputmode="numeric" placeholder="e.g. 1234567890"></div>
+<div class="actions"><button id="watch">Check run</button><button class="secondary" id="stop">Stop polling</button></div>
+<div id="runstatus" class="status" aria-live="polite">No run selected. No training is running because of this dashboard.</div>
+<div id="artifacts"></div>
+</section>
+<section class="panel"><h2>3 · Teacher / student results</h2>
+<p>Load a benchmark JSON report produced by the signed holdout evaluator. The page displays recorded results; it does not certify a model.</p>
+<div class="field"><label for="benchmark">Benchmark report JSON</label><input id="benchmark" type="file" accept="application/json,.json"></div>
+<div id="benchstatus" class="status">No benchmark report loaded.</div>
+</section>
+</div>
+<section class="panel"><h2>4 · Release gates</h2><div class="grid">
+<div><div class="metric">65</div><div class="muted">division model lanes defined</div></div>
+<div><div class="metric">0</div><div class="muted">models assumed certified by this dashboard</div></div>
+<div><div class="metric">100%</div><div class="muted">training requires explicit run approval</div></div>
+</div><p class="warn">A checkpoint is not automatically sellable. Require signed data rights, base-model redistribution rights, independent holdout and safety results, model card, deployment/rollback evidence, and human commercial approval.</p></section>
+<footer class="muted">DreamCo Technologies · <a href="https://github.com/DreamCo-Technologies/Dreamcobots">Repository</a> · <a href="https://github.com/DreamCo-Technologies/Dreamcobots/actions/workflows/dreamco-approved-gpu-training.yml">Approved GPU workflow</a> · <a href="../docs/GPU_TRAINING_FACTORY.md">GPU factory guide</a></footer>
+</main>
+<script>
+const divisions=["DreamFinance","DreamRealEstate","DreamSalesPro","DreamAIInfra","DreamRetail","DreamProServices","DreamData","DreamGlobal","DreamAutomation","DreamEmpire","DreamContent","DreamTrade","DreamFlow","DreamMarket","CommandCore","GameTitan","DreamInfluence","DreamDecision","DreamOps","DreamPlanetary","DreamEntFinance","DreamCustIntel","DreamLegal","DreamCyber","DreamHealth","DreamEducation","DreamConstruction","DreamTransport","DreamFood","DreamScience","DreamArts","DreamProtection","DreamAgriculture","DreamMaintenance","DreamProduction","DreamSocial","DreamAdmin","DreamCrypto","DreamPayments","DreamBizLaunch","DreamCodeLab","DreamLoans","DreamPersonalCare","DreamMilitary","DreamAgents","DreamResearch","DreamBenchmark","DreamKnowledge","DreamEvolution","DreamIntegration","DreamReason","DreamWorld","DreamVision","DreamVoice","DreamHuman","DreamSecurity","DreamProduct","DreamOperations","DreamStrategy","DreamExperiment","DreamSimulation","DreamDiscovery","DreamQuality","DreamResource","DreamFuture"];
+const division=document.querySelector("#division"); divisions.forEach((name,i)=>{const o=document.createElement("option");o.value=String(i+1);o.textContent=(i+1)+". "+name;division.append(o)});
+const val=id=>document.getElementById(id).value.trim();
+let poller=null;
+function requestObject(){
+ const objectives=val("objectives").split(/\n+/).map(x=>x.trim()).filter(Boolean);
+ if(!val("course")||!val("courseid")||!objectives.length) throw Error("Course title, course ID and at least one learning objective are required.");
+ for(const id of ["recipe","tokenizer","manifest","signature","publickey","rights","reviewer","gpu"]) if(!val(id)) throw Error("Please complete "+id+".");
+ const cost=Number(val("cost")),hours=Number(val("hours"));if(!Number.isFinite(cost)||cost<0||!Number.isFinite(hours)||hours<=0) throw Error("Enter a valid non-negative cost ceiling and positive time limit.");
+ return {schema:"dreamco.trainable_course_package_request.v1",course:{course_id:val("courseid"),title:val("course"),division_id:Number(division.value),learning_objectives:objectives},training:{stage:val("stage"),recipe:val("recipe"),tokenizer:val("tokenizer")},inputs:{manifest:val("manifest"),signature:val("signature"),public_key:val("publickey")},compute_budget:{max_cost_usd:cost,max_wall_hours:hours,accelerator:val("gpu")},rights_review:{review_ticket:val("rights"),reviewer:val("reviewer"),training_permission:"APPROVED_BY_SIGNED_DATASET_MANIFEST"}};
+}
+document.querySelector("#build").onclick=()=>{try{const obj=requestObject();const blob=new Blob([JSON.stringify(obj,null,2)+"\n"],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download=obj.course.course_id+".request.json";a.click();URL.revokeObjectURL(a.href);document.querySelector("#buildstatus").textContent="Request JSON created. Run the signed-manifest preflight CLI on the worker before any training."; }catch(e){document.querySelector("#buildstatus").textContent=e.message;}};
+document.querySelector("#copycmd").onclick=async()=>{try{const obj=requestObject();const command="python tools/export_trainable_course.py --request "+obj.course.course_id+".request.json --out artifacts/course-packages/"+obj.course.course_id;await navigator.clipboard.writeText(command);document.querySelector("#buildstatus").textContent="Export command copied. The CLI performs cryptographic preflight; no training starts."; }catch(e){document.querySelector("#buildstatus").textContent=e.message;}};
+async function checkRun(){
+ const id=val("runid");if(!/^\d+$/.test(id)) throw Error("Enter a numeric GitHub Actions run ID.");
+ const url="https://api.github.com/repos/DreamCo-Technologies/Dreamcobots/actions/runs/"+id;
+ const response=await fetch(url,{headers:{Accept:"application/vnd.github+json"}});if(!response.ok) throw Error("GitHub run lookup failed ("+response.status+"). The run may be private or the ID may be incorrect.");
+ const run=await response.json();document.querySelector("#runstatus").innerHTML="<strong>"+run.name+"</strong><br>State: "+run.status+" · Conclusion: "+(run.conclusion||"pending")+"<br>Branch: "+run.head_branch+"<br>Updated: "+run.updated_at+"<br><a target=\"_blank\" rel=\"noopener\" href=\""+run.html_url+"\">Open run details and logs</a>";
+ if(run.status==="completed"&&poller){clearInterval(poller);poller=null;}
+}
+document.querySelector("#watch").onclick=async()=>{try{await checkRun();if(poller)clearInterval(poller);poller=setInterval(()=>checkRun().catch(e=>document.querySelector("#runstatus").textContent=e.message),20000);}catch(e){document.querySelector("#runstatus").textContent=e.message;}};
+document.querySelector("#stop").onclick=()=>{if(poller)clearInterval(poller);poller=null;document.querySelector("#runstatus").textContent+=" Polling stopped.";};
+document.querySelector("#benchmark").onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const r=JSON.parse(await file.text());document.querySelector("#benchstatus").innerHTML="<div class=\"metric\">"+Number(r.student_mean_score).toFixed(3)+"</div>Student mean score<br>Teacher: "+Number(r.teacher_mean_score).toFixed(3)+"<br>Delta: "+Number(r.delta_student_minus_teacher).toFixed(3)+"<br>Examples: "+r.examples+"<br>Recommendation: "+r.promotion_recommendation+"<p class=\"muted\">"+(r.limitations||[]).join(" · ")+"</p>";}catch(err){document.querySelector("#benchstatus").textContent="Invalid benchmark report: "+err.message;}};
+</script></body></html>
