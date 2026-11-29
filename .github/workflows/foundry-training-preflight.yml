@@ -14,6 +14,7 @@ on:
         options:
           - scratch_45m_division
           - open_weight_cpt_sft
+          - open_weight_qlora_sft
       base_model_revision:
         description: Reviewed 40-character model commit SHA (open-weight recipe only)
         required: false
@@ -84,6 +85,9 @@ jobs:
         run: |
           grep -v '^torch' stages/05_model_foundry/requirements-foundry.txt > /tmp/foundry-requirements.txt
           python -m pip install --disable-pip-version-check -r /tmp/foundry-requirements.txt
+          if [ "$RECIPE" = "open_weight_qlora_sft" ]; then
+            python -m pip install --disable-pip-version-check -r stages/05_model_foundry/requirements-qlora.txt
+          fi
       - name: Prepare recipe and validate signed cache policy
         id: cache-policy
         shell: bash
@@ -125,6 +129,8 @@ jobs:
           DATA="$FOUNDRY_DATA_DIR"
           RECIPE_FILE="stages/05_model_foundry/recipes/$RECIPE.yaml"
           ARTIFACT_DIR="$(python -c 'import yaml,sys; print(yaml.safe_load(open(sys.argv[1]))["artifact_dir"])' "$RECIPE_FILE")"
+          FINAL_STAGE="dpo"
+          if [ "$RECIPE" = "open_weight_qlora_sft" ]; then FINAL_STAGE="sft"; fi
           mkdir -p "$ARTIFACT_DIR"
           if [ "$RECIPE" != "scratch_45m_division" ]; then
             test -n "$BASE_MODEL_REVISION"
@@ -176,7 +182,7 @@ jobs:
           fi
           python -m stages.05_model_foundry.run_holdout_eval \
             --manifest "$DATA/manifest.json" --signature "$DATA/manifest.sig" \
-            --public-key "$DATA/policy-public.pem" --checkpoint "$ARTIFACT_DIR/checkpoints/dpo" \
+            --public-key "$DATA/policy-public.pem" --checkpoint "$ARTIFACT_DIR/checkpoints/$FINAL_STAGE" \
             --tokenizer "$ARTIFACT_DIR/tokenizer" --output "$ARTIFACT_DIR/evaluation/candidate.json" \
             "${EVAL_ARGS[@]}"
           if [ -n "$BASELINE_CHECKPOINT_PATH" ] && [ -d "$BASELINE_CHECKPOINT_PATH" ]; then
