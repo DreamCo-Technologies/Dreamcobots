@@ -1,0 +1,143 @@
+name: DreamCo Foundry Ticketed Tokenizer and Packing
+
+on:
+  workflow_dispatch:
+    inputs:
+      model_id:
+        description: Exact target model ID
+        required: true
+        type: string
+      division_id:
+        description: DreamCo division ID
+        required: true
+        type: string
+      backbone_id:
+        description: Exact backbone ID
+        required: true
+        type: string
+      backbone_revision:
+        description: Exact 40-character backbone revision
+        required: true
+        type: string
+      max_token_budget:
+        description: Maximum tokens authorized by the ticket
+        required: true
+        default: "2000000"
+        type: string
+      approval_reference:
+        description: Change-control reference approved by the protected environment reviewer
+        required: true
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dreamco-foundry-ticketed-preparation
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    # Configure required reviewers and disable bypass for this environment.
+    environment: foundry-training-approval
+    runs-on: [self-hosted, linux, x64, dreamco-rootless-sandbox]
+    timeout-minutes: 60
+    env:
+      MANIFEST: data/clean_room/authorization_manifest.json
+      ARTIFACT_DIR: artifacts/foundry/ticketed-preparation/${{ github.run_id }}
+      MODEL_ID: ${{ inputs.model_id }}
+      DIVISION_ID: ${{ inputs.division_id }}
+      BACKBONE_ID: ${{ inputs.backbone_id }}
+      BACKBONE_REVISION: ${{ inputs.backbone_revision }}
+      MAX_TOKEN_BUDGET: ${{ inputs.max_token_budget }}
+      APPROVAL_REFERENCE: ${{ inputs.approval_reference }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install tokenizer and signature dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "cryptography>=44,<46" "numpy>=1.26,<3" "tokenizers>=0.21,<1" "transformers>=4.48,<5"
+      - name: Provision source-manifest verification and run-ticket keys
+        env:
+          SOURCE_SIGNATURE_B64: ${{ secrets.DREAMCO_SOURCE_MANIFEST_SIGNATURE_B64 }}
+          POLICY_PUBLIC_KEY_PEM: ${{ secrets.DREAMCO_POLICY_PUBLIC_KEY_PEM }}
+          RUN_TICKET_PRIVATE_KEY_PEM: ${{ secrets.DREAMCO_RUN_TICKET_PRIVATE_KEY_PEM }}
+          RUN_TICKET_PUBLIC_KEY_PEM: ${{ secrets.DREAMCO_RUN_TICKET_PUBLIC_KEY_PEM }}
+        run: |
+          test -n "$SOURCE_SIGNATURE_B64"
+          test -n "$POLICY_PUBLIC_KEY_PEM"
+          test -n "$RUN_TICKET_PRIVATE_KEY_PEM"
+          test -n "$RUN_TICKET_PUBLIC_KEY_PEM"
+          mkdir -p "$RUNNER_TEMP/dreamco-foundry"
+          printf '%s' "$SOURCE_SIGNATURE_B64" | base64 --decode > "$RUNNER_TEMP/dreamco-foundry/source.sig"
+          printf '%s' "$POLICY_PUBLIC_KEY_PEM" > "$RUNNER_TEMP/dreamco-foundry/policy-public.pem"
+          printf '%s' "$RUN_TICKET_PRIVATE_KEY_PEM" > "$RUNNER_TEMP/dreamco-foundry/run-ticket-private.pem"
+          printf '%s' "$RUN_TICKET_PUBLIC_KEY_PEM" > "$RUNNER_TEMP/dreamco-foundry/run-ticket-public.pem"
+          chmod 600 "$RUNNER_TEMP/dreamco-foundry/run-ticket-private.pem"
+          test -s "$RUNNER_TEMP/dreamco-foundry/source.sig"
+          test -s "$RUNNER_TEMP/dreamco-foundry/policy-public.pem"
+      - name: Verify the signed source authorization manifest
+        run: |
+          python -c 'from pathlib import Path; from stages.05_model_foundry.guardrails import verify_signed_manifest; verify_signed_manifest(Path("'"$MANIFEST"'"), Path("'"$RUNNER_TEMP"'/dreamco-foundry/source.sig"), Path("'"$RUNNER_TEMP"'/dreamco-foundry/policy-public.pem"), verify_dataset_hashes=True)'
+      - name: Issue operation-specific short-lived tickets
+        run: |
+          python stages/05_model_foundry/issue_run_ticket.py \
+            --manifest "$MANIFEST" --private-key "$RUNNER_TEMP/dreamco-foundry/run-ticket-private.pem" \
+            --output-ticket "$RUNNER_TEMP/dreamco-foundry/tokenizer-ticket.json" \
+            --output-signature "$RUNNER_TEMP/dreamco-foundry/tokenizer-ticket.sig" \
+            --commit-sha "$GITHUB_SHA" --model-id "$MODEL_ID" --division-id "$DIVISION_ID" \
+            --backbone-id "$BACKBONE_ID" --backbone-revision "$BACKBONE_REVISION" \
+            --run-mode tokenizer_build --max-token-budget "$MAX_TOKEN_BUDGET" \
+            --approval-reference "$APPROVAL_REFERENCE"
+          python stages/05_model_foundry/issue_run_ticket.py \
+            --manifest "$MANIFEST" --private-key "$RUNNER_TEMP/dreamco-foundry/run-ticket-private.pem" \
+            --output-ticket "$RUNNER_TEMP/dreamco-foundry/packing-ticket.json" \
+            --output-signature "$RUNNER_TEMP/dreamco-foundry/packing-ticket.sig" \
+            --commit-sha "$GITHUB_SHA" --model-id "$MODEL_ID" --division-id "$DIVISION_ID" \
+            --backbone-id "$BACKBONE_ID" --backbone-revision "$BACKBONE_REVISION" \
+            --run-mode token_packing --max-token-budget "$MAX_TOKEN_BUDGET" \
+            --approval-reference "$APPROVAL_REFERENCE"
+      - name: Train tokenizer under its signed ticket
+        run: |
+          VOCAB=$(python -c 'import yaml; print(yaml.safe_load(open("stages/05_model_foundry/recipes/scratch_45m_division.yaml"))["tokenizer"]["vocab_size"])')
+          python stages/05_model_foundry/train_tokenizer.py \
+            --manifest "$MANIFEST" --signature "$RUNNER_TEMP/dreamco-foundry/source.sig" \
+            --public-key "$RUNNER_TEMP/dreamco-foundry/policy-public.pem" \
+            --output "$ARTIFACT_DIR/tokenizer" --vocab-size "$VOCAB" \
+            --run-ticket "$RUNNER_TEMP/dreamco-foundry/tokenizer-ticket.json" \
+            --run-ticket-signature "$RUNNER_TEMP/dreamco-foundry/tokenizer-ticket.sig" \
+            --run-ticket-public-key "$RUNNER_TEMP/dreamco-foundry/run-ticket-public.pem" \
+            --expected-commit-sha "$GITHUB_SHA" --model-id "$MODEL_ID" \
+            --division-id "$DIVISION_ID" --backbone-id "$BACKBONE_ID" \
+            --backbone-revision "$BACKBONE_REVISION" --max-token-budget "$MAX_TOKEN_BUDGET"
+      - name: Pack train and validation shards under a separate ticket
+        run: |
+          SEQ=$(python -c 'import yaml; print(yaml.safe_load(open("stages/05_model_foundry/recipes/scratch_45m_division.yaml"))["packing"]["sequence_length"])')
+          python stages/05_model_foundry/pack_tokens.py \
+            --manifest "$MANIFEST" --signature "$RUNNER_TEMP/dreamco-foundry/source.sig" \
+            --public-key "$RUNNER_TEMP/dreamco-foundry/policy-public.pem" \
+            --tokenizer "$ARTIFACT_DIR/tokenizer" --output "$ARTIFACT_DIR/token_shards" \
+            --sequence-length "$SEQ" \
+            --run-ticket "$RUNNER_TEMP/dreamco-foundry/packing-ticket.json" \
+            --run-ticket-signature "$RUNNER_TEMP/dreamco-foundry/packing-ticket.sig" \
+            --run-ticket-public-key "$RUNNER_TEMP/dreamco-foundry/run-ticket-public.pem" \
+            --expected-commit-sha "$GITHUB_SHA" --model-id "$MODEL_ID" \
+            --division-id "$DIVISION_ID" --backbone-id "$BACKBONE_ID" \
+            --backbone-revision "$BACKBONE_REVISION" --max-token-budget "$MAX_TOKEN_BUDGET"
+      - name: Upload ticketed tokenizer and token shards
+        uses: actions/upload-artifact@v4
+        with:
+          name: dreamco-foundry-ticketed-preparation-${{ github.run_id }}
+          path: |
+            artifacts/foundry/ticketed-preparation/${{ github.run_id }}/
+            ${{ runner.temp }}/dreamco-foundry/tokenizer-ticket.json
+            ${{ runner.temp }}/dreamco-foundry/tokenizer-ticket.sig
+            ${{ runner.temp }}/dreamco-foundry/packing-ticket.json
+            ${{ runner.temp }}/dreamco-foundry/packing-ticket.sig
+          if-no-files-found: error
+          retention-days: 30
