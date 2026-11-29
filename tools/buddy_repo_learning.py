@@ -47,7 +47,7 @@ def ingest(repo,db,commit,policy_path=POLICY):
  c.executemany("INSERT INTO metadata VALUES(?,?)",[(k,json.dumps(v)) for k,v in meta.items()]); c.commit(); c.close(); return meta
 def search(db,query,limit=8):
  # Treat user text as literal FTS tokens, never as raw FTS5 syntax.
- tokens=re.findall(r"[^\\W_]+",str(query),flags=re.UNICODE)
+ tokens=re.findall(r"[^\W_]+",str(query),flags=re.UNICODE)
  if not tokens or limit < 1: return []
  expression=" AND ".join('"' + token.replace('"','""') + '"' for token in tokens)
  c=sqlite3.connect(db); c.row_factory=sqlite3.Row
