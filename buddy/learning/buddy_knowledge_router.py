@@ -8,6 +8,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import sqlite3
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -189,7 +190,6 @@ def _repository_source_matches(query: str, root: Path, limit: int) -> list[dict[
             ).stdout.strip()
         except (OSError, subprocess.SubprocessError):
             commit = "workspace"
-        import sqlite3
         refresh = not index_path.is_file() or commit == "workspace"
         if not refresh:
             with sqlite3.connect(index_path) as connection:
