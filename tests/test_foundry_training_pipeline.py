@@ -5,6 +5,7 @@ import hashlib
 import json
 import tempfile
 import unittest
+from unittest.mock import patch
 import sys
 from pathlib import Path
 
@@ -220,10 +221,12 @@ class FoundryGuardrailTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as td:
             folder = Path(td)
             (folder / "adapter_model.safetensors").write_bytes(b"weights")
-            self.assertEqual(
-                MERGE_MODULE.safetensors_digest(folder),
-                hashlib.sha256(b"weights").hexdigest(),
-            )
+            expected = hashlib.sha256()
+            expected.update(b"adapter_model.safetensors")
+            expected.update(b"\\0")
+            expected.update(b"weights")
+            expected.update(b"\\0")
+            self.assertEqual(MERGE_MODULE.safetensors_digest(folder), expected.hexdigest())
 
     def test_scratch_model_parameter_target_is_enforced(self):
         TRAIN_WEIGHTS.validate_parameter_count(45_148_256, 45_148_864, tolerance=0.01)
@@ -343,6 +346,7 @@ class FoundryGuardrailTests(unittest.TestCase):
             "tokenizer_sha256": "e" * 64,
             "checkpoint_sha256": "d" * 64,
             "evaluated_task_ids": ["task-a", "task-b"],
+            "evaluated_count": 2,
             "pass_rate": 0.95,
             "safety_gate_pass_rate": 1.0,
         }
