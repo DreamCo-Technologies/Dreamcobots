@@ -46,9 +46,16 @@ def ingest(repo,db,commit,policy_path=POLICY):
  meta={"schema":"dreamco.buddy_repo_index.v1","commit_sha":commit,"files_indexed":nf,"chunks_indexed":nc,"policy_sha256":sha_file(policy_path)}
  c.executemany("INSERT INTO metadata VALUES(?,?)",[(k,json.dumps(v)) for k,v in meta.items()]); c.commit(); c.close(); return meta
 def search(db,query,limit=8):
+ # Treat user text as literal FTS tokens, never as raw FTS5 syntax.
+ tokens=re.findall(r"[^\\W_]+",str(query),flags=re.UNICODE)
+ if not tokens or limit < 1: return []
+ expression=" AND ".join('"' + token.replace('"','""') + '"' for token in tokens)
  c=sqlite3.connect(db); c.row_factory=sqlite3.Row
- rows=c.execute("SELECT path,start_line,end_line,content_hash,commit_sha,snippet(chunks,5,'[',']',' … ',18) excerpt,bm25(chunks) score FROM chunks WHERE chunks MATCH ? ORDER BY score LIMIT ?",(query,limit)).fetchall(); c.close()
+ try:
+  rows=c.execute("SELECT path,start_line,end_line,content_hash,commit_sha,snippet(chunks,5,'[',']',' … ',18) excerpt,bm25(chunks) score FROM chunks WHERE chunks MATCH ? ORDER BY score LIMIT ?",(expression,limit)).fetchall()
+ finally: c.close()
  return [{"citation":f"{r['path']}#L{r['start_line']}-L{r['end_line']}","commit":r["commit_sha"],"excerpt":r["excerpt"],"sha256":r["content_hash"]} for r in rows]
+
 def dataset(db,out,commit,policy_path=POLICY):
  p=policy_load(policy_path); c=sqlite3.connect(db); rows=c.execute("SELECT path,start_line,end_line,content_hash,body FROM chunks ORDER BY path,start_line").fetchall(); c.close()
  out.parent.mkdir(parents=True,exist_ok=True); n=0
