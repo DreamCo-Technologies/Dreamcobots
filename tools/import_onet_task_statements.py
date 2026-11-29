@@ -76,7 +76,7 @@ def import_tasks(input_path: Path, output_path: Path, version: str = "31.0") -> 
             record = {
                 "schema": "dreamco.onet_task_candidate.v1",
                 "task_id": task_id,
-                "title": title,
+                "title": task_text,
                 "task_statement": task_text,
                 "task_type": (row.get("Task Type") or "").strip() or None,
                 "source": {
