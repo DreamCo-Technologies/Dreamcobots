@@ -42,12 +42,13 @@ def sha256_file(path: Path) -> str:
     return digest.hexdigest()
 
 
-def import_tasks(input_path: Path, output_path: Path, version: str = "31.0") -> dict[str, Any]:
+def import_tasks(input_path: Path, output_path: Path, version: str = "31.0", index_output: Path | None = None, expected_count: int = 18838) -> dict[str, Any]:
     if not version.strip():
         raise ValueError("O*NET database version must be specified")
     source_hash = sha256_file(input_path)
     output_path.parent.mkdir(parents=True, exist_ok=True)
     seen: set[tuple[str, str]] = set()
+    index_tasks: list[dict[str, Any]] = []
     imported = 0
     skipped = 0
 
@@ -112,7 +113,10 @@ def import_tasks(input_path: Path, output_path: Path, version: str = "31.0") -> 
         "source_url": SOURCE_URL,
         "license": "CC BY 4.0",
         "output_file": str(output_path),
+        "index_file": str(index_path),
+        "expected_task_count": expected_count,
         "imported_task_count": imported,
+        "index_complete": index_document["inventory"]["complete"],
         "skipped_incomplete_row_count": skipped,
         "duplicate_policy": "fail_closed",
         "execution_tier_assignment_count": 0,
@@ -130,8 +134,10 @@ def main() -> int:
         default=Path("stages/02_curriculum/onet_task_candidates.jsonl"),
     )
     parser.add_argument("--version", default="31.0")
+    parser.add_argument("--index-output", type=Path, default=Path("data/onet/onet-task-index.json"))
+    parser.add_argument("--expected-count", type=int, default=18838)
     args = parser.parse_args()
-    report = import_tasks(args.input, args.output, args.version)
+    report = import_tasks(args.input, args.output, args.version, args.index_output, args.expected_count)
     print(json.dumps(report, indent=2))
     return 0
 
