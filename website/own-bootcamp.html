@@ -28,9 +28,10 @@
     </form>
     <section class="card" id="course-to-model">
       <h2>Custom course → trainable model</h2>
+      <p><a href="model-foundry.html">Open the interactive Model Foundry workspace</a> to export a division-specific request and import an actual worker status artifact.</p>
       <p>Turn a rights-cleared course into a real model-training package. The Foundry can run signed-manifest preflight for SFT, LoRA, DPO, and packed-token continued pretraining. Training requires an approved GPU run ticket; exporting a package does not update weights.</p>
       <p><a href="../docs/CUSTOM_COURSE_TO_MODEL.md">Open the course-to-model training guide</a> · <a href="../examples/trainable-course-package.request.example.json">View the training request template</a> · <a href="../config/buddy-model-ladder-frontier-gap.json">View the model ladder and frontier-gap checklist</a></p>
-      <p>Teacher demonstrations can be used only when their training rights are explicit and the trajectories pass verification. QLoRA, logit-level distillation, on-policy distillation, and GRPO are not yet enabled by this first-run bridge.</p>
+      <p>Teacher demonstrations require explicit teacher-output rights. The Foundry now includes opt-in 4-bit QLoRA for approved CUDA workers, KL-logit and hidden-feature loss primitives, GRPO objective primitives, a budget-aware GPU offer planner, synthetic-data filters, and a signed-holdout teacher/student benchmark runner. On-policy rollout collection and end-to-end GRPO orchestration still require an approved evaluator and worker integration.</p>
     </section>
     <section class="card">
       <h2>Still missing for a frontier model</h2>
