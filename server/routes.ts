@@ -5,6 +5,12 @@ import { resolve } from "node:path";
 import { createOpenAIProviderClient } from "./openaiConfig";
 import type { ChatCompletionMessageParam } from "openai/resources/chat/completions";
 import { z } from "zod";
+
+function singleRouteParam(value: string | string[] | undefined): string {
+  if (typeof value === "string") return value;
+  if (Array.isArray(value) && value.length === 1 && typeof value[0] === "string") return value[0];
+  return "";
+}
 import { sql } from "drizzle-orm";
 import multer from "multer";
 import { rateLimit } from "express-rate-limit";
@@ -50,7 +56,6 @@ import {
   getFleetRuntimeRegistry,
 } from "./fleet-runtime";
 import { outboundAdapterReadiness, SecureJsonWebhookAdapter } from "./outbound-adapters";
-import { buildCommunicationPlan } from "./communication-behavior";
 import {
   assessCommunicationAction,
   communicationTwinSettingsSchema,
@@ -864,7 +869,7 @@ export async function registerRoutes(
   });
 
   app.get("/api/fleet/runtime/:slug/health", (req, res) => {
-    const runtime = getFleetRuntimeRegistry().get(req.params.slug);
+    const runtime = getFleetRuntimeRegistry().get(singleRouteParam(req.params.slug));
     if (!runtime) return res.status(404).json({ message: "Bot runtime not found" });
     res.setHeader("Cache-Control", "no-store");
     res.json(runtime.health());
@@ -872,7 +877,7 @@ export async function registerRoutes(
 
   app.post("/api/fleet/runtime/:slug/execute", (req, res) => {
     try {
-      const runtime = getFleetRuntimeRegistry().get(req.params.slug);
+      const runtime = getFleetRuntimeRegistry().get(singleRouteParam(req.params.slug));
       if (!runtime) return res.status(404).json({ message: "Bot runtime not found" });
       const request = fleetExecutionRequestSchema.parse(req.body);
       const result = runtime.execute(request);
@@ -885,7 +890,7 @@ export async function registerRoutes(
 
   app.post("/api/fleet/runtime/:slug/test-capability", (req, res) => {
     try {
-      const runtime = getFleetRuntimeRegistry().get(req.params.slug);
+      const runtime = getFleetRuntimeRegistry().get(singleRouteParam(req.params.slug));
       if (!runtime) return res.status(404).json({ message: "Bot runtime not found" });
       const request = capabilityTestRequestSchema.parse(req.body);
       const result = runtime.testCapability(request.capability);
@@ -1132,7 +1137,7 @@ export async function registerRoutes(
   });
 
   app.delete("/api/harness/suites/:id", (req, res) => {
-    const idx = harnessSuites.findIndex(s => s.id === req.params.id);
+    const idx = harnessSuites.findIndex(s => s.id === singleRouteParam(req.params.id));
     if (idx === -1) return res.status(404).json({ error: "Suite not found" });
     harnessSuites.splice(idx, 1);
     res.json({ success: true });
@@ -1238,7 +1243,7 @@ export async function registerRoutes(
   });
 
   app.patch("/api/governance/rules/:id", (req, res) => {
-    const idx = governanceRules.findIndex(r => r.id === req.params.id);
+    const idx = governanceRules.findIndex(r => r.id === singleRouteParam(req.params.id));
     if (idx === -1) return res.status(404).json({ error: "Rule not found" });
     const { enabled } = req.body ?? {};
     if (typeof enabled === "boolean") governanceRules[idx].enabled = enabled;
@@ -1246,7 +1251,7 @@ export async function registerRoutes(
   });
 
   app.delete("/api/governance/rules/:id", (req, res) => {
-    const idx = governanceRules.findIndex(r => r.id === req.params.id);
+    const idx = governanceRules.findIndex(r => r.id === singleRouteParam(req.params.id));
     if (idx === -1) return res.status(404).json({ error: "Rule not found" });
     governanceRules.splice(idx, 1);
     res.json({ success: true });
@@ -1606,7 +1611,7 @@ export async function registerRoutes(
   });
 
   app.delete("/api/buddy/memory/:id", (req, res) => {
-    const idx = buddyMemory.findIndex(m => m.id === req.params.id);
+    const idx = buddyMemory.findIndex(m => m.id === singleRouteParam(req.params.id));
     if (idx < 0) return res.status(404).json({ error: "Memory not found" });
     buddyMemory.splice(idx, 1);
     res.json({ deleted: true });
@@ -1733,7 +1738,7 @@ export async function registerRoutes(
     try {
       const path = resolve(process.cwd(), "config", "master_bot_registry.json");
       const catalog = JSON.parse(readFileSync(path, "utf8"));
-      const bot = catalog.bots?.find((candidate: any) => candidate.identity?.slug === req.params.slug);
+      const bot = catalog.bots?.find((candidate: any) => candidate.identity?.slug === singleRouteParam(req.params.slug));
       if (!bot) return res.status(404).json({ error: "Bot lead system not found." });
       res.json({
         identity: bot.identity,
@@ -1875,7 +1880,7 @@ export async function registerRoutes(
     const identity = leadEngineIdentity(req, res);
     if (!identity) return;
     if (!leadEngineSameOrigin(req)) return res.status(403).json({ error: "Same-origin request required." });
-    const revoked = await revokeMobileBridgeDevice(identity.ownerId, req.params.deviceId);
+    const revoked = await revokeMobileBridgeDevice(identity.ownerId, singleRouteParam(req.params.deviceId));
     if (!revoked) return res.status(404).json({ error: "Device registration not found." });
     res.status(204).end();
   });
@@ -1891,7 +1896,7 @@ export async function registerRoutes(
       }).strict().parse(req.body);
       const result = await saveMobileBridgeContactMapping({
         ownerId: identity.ownerId,
-        deviceId: req.params.deviceId,
+        deviceId: singleRouteParam(req.params.deviceId),
         ...input,
       });
       res.status(201).json(result);
@@ -1908,7 +1913,7 @@ export async function registerRoutes(
     if (!identity) return;
     if (!leadEngineSameOrigin(req)) return res.status(403).json({ error: "Same-origin request required." });
     const revoked = await revokeMobileBridgeContactMapping(
-      identity.ownerId, req.params.deviceId, req.params.contactId,
+      identity.ownerId, singleRouteParam(req.params.deviceId), singleRouteParam(req.params.contactId),
     );
     if (!revoked) return res.status(404).json({ error: "Active provider contact mapping not found." });
     res.status(204).end();
@@ -1965,7 +1970,7 @@ export async function registerRoutes(
     if (!communicationEncryptionKeyConfigured) return res.status(503).json({ error: "Communication encryption key is not configured." });
     try {
       const body = z.object({ draftBody: z.string().trim().min(1).max(12_000) }).strict().parse(req.body);
-      const updated = await updateCommunicationTwinDraftBody(identity.ownerId, req.params.draftId, body.draftBody);
+      const updated = await updateCommunicationTwinDraftBody(identity.ownerId, singleRouteParam(req.params.draftId), body.draftBody);
       if (!updated) return res.status(409).json({ error: "Only unexpired drafts awaiting owner approval can be edited." });
       res.json({ updated: true });
     } catch (error) {
@@ -1978,7 +1983,7 @@ export async function registerRoutes(
     const identity = leadEngineIdentity(req, res);
     if (!identity) return;
     if (!leadEngineSameOrigin(req)) return res.status(403).json({ error: "Same-origin request required." });
-    const rejected = await rejectCommunicationTwinDraft(identity.ownerId, req.params.draftId);
+    const rejected = await rejectCommunicationTwinDraft(identity.ownerId, singleRouteParam(req.params.draftId));
     if (!rejected) return res.status(409).json({ error: "Only a pending draft can be rejected." });
     res.json({ rejected: true });
   });
@@ -1991,7 +1996,7 @@ export async function registerRoutes(
     const approval = z.object({ explicitOwnerApproval: z.literal(true) }).strict().safeParse(req.body);
     if (!approval.success) return res.status(400).json({ error: "Explicit owner approval is required for every send." });
 
-    const draft = await getCommunicationTwinDraft(identity.ownerId, req.params.draftId);
+    const draft = await getCommunicationTwinDraft(identity.ownerId, singleRouteParam(req.params.draftId));
     if (!draft || draft.status !== "pending_approval" || draft.expiresAt <= new Date()) {
       return res.status(404).json({ error: "Pending communication draft not found or expired." });
     }
@@ -2102,8 +2107,8 @@ export async function registerRoutes(
       return res.status(413).json({ error: "Signed webhook body must be a raw JSON buffer no larger than 32 KB." });
     }
     if (!communicationEncryptionKeyConfigured) return res.status(503).json({ error: "Communication encryption key is not configured." });
-    const ownerId = req.params.ownerId;
-    const deviceId = req.params.deviceId;
+    const ownerId = singleRouteParam(req.params.ownerId);
+    const deviceId = singleRouteParam(req.params.deviceId);
     let eventId = "";
     let messageId = "";
     const rawBody = req.rawBody.toString("utf8");
@@ -2242,7 +2247,7 @@ export async function registerRoutes(
     const identity = leadEngineIdentity(req, res);
     if (!identity) return;
     try {
-      const record = await getLeadEngineRecord(identity.ownerId, req.params.leadId);
+      const record = await getLeadEngineRecord(identity.ownerId, singleRouteParam(req.params.leadId));
       if (!record) return res.status(404).json({ error: "Lead not found." });
       res.json(record);
     } catch (error) {
@@ -2256,7 +2261,7 @@ export async function registerRoutes(
     if (!identity) return;
     if (!leadEngineSameOrigin(req)) return res.status(403).json({ error: "Same-origin request required." });
     try {
-      res.status(201).json(await approveLeadConversion(identity.ownerId, req.params.leadId));
+      res.status(201).json(await approveLeadConversion(identity.ownerId, singleRouteParam(req.params.leadId)));
     } catch (error) {
       if (error instanceof z.ZodError) return res.status(400).json(zodValidationError(error));
       if (error instanceof Error && error.message === "lead_engine_record_not_found") {
@@ -2274,7 +2279,7 @@ export async function registerRoutes(
     if (!identity) return;
     try {
       const limit = req.query.limit === undefined ? 100 : Number(req.query.limit);
-      res.json(await listLeadEngineActivities(identity.ownerId, req.params.leadId, limit));
+      res.json(await listLeadEngineActivities(identity.ownerId, singleRouteParam(req.params.leadId), limit));
     } catch (error) {
       if (error instanceof z.ZodError) return res.status(400).json(zodValidationError(error));
       throw error;
@@ -2286,7 +2291,7 @@ export async function registerRoutes(
     if (!identity) return;
     if (!leadEngineSameOrigin(req)) return res.status(403).json({ error: "Same-origin request required." });
     try {
-      const activity = await appendLeadEngineActivity(identity.ownerId, req.params.leadId, req.body);
+      const activity = await appendLeadEngineActivity(identity.ownerId, singleRouteParam(req.params.leadId), req.body);
       res.status(201).json(activity);
     } catch (error) {
       if (error instanceof z.ZodError) return res.status(400).json(zodValidationError(error));
@@ -2359,13 +2364,13 @@ export async function registerRoutes(
   });
 
   app.get(api.bots.byDivision.path, async (req, res) => {
-    const division = req.params.division;
+    const division = singleRouteParam(req.params.division);
     const bots = await storage.listBotsByDivision(division);
     res.json(bots);
   });
 
   app.get("/api/bots/:id", async (req, res) => {
-    const id = Number(req.params.id);
+    const id = Number(singleRouteParam(req.params.id));
     if (isNaN(id)) return res.status(400).json({ message: "Invalid bot ID" });
     const bot = await storage.getBotProfileById(id);
     if (!bot) return res.status(404).json({ message: "Bot not found" });
@@ -2385,7 +2390,7 @@ export async function registerRoutes(
   };
 
   app.patch("/api/bots/:id/controls", async (req, res) => {
-    const id = Number(req.params.id);
+    const id = Number(singleRouteParam(req.params.id));
     if (isNaN(id)) return res.status(400).json({ message: "Invalid bot ID" });
     try {
       const parsed = botControlsSchema.parse(req.body);
@@ -2425,7 +2430,7 @@ export async function registerRoutes(
   });
 
   app.put(api.bots.update.path, async (req, res) => {
-    const id = Number(req.params.id);
+    const id = Number(singleRouteParam(req.params.id));
     try {
       const updates = api.bots.update.input.parse(req.body);
       const updated = await storage.updateBotProfile(id, updates);
@@ -2440,7 +2445,7 @@ export async function registerRoutes(
   });
 
   app.post(api.bots.setDefault.path, async (req, res) => {
-    const id = Number(req.params.id);
+    const id = Number(singleRouteParam(req.params.id));
     const updated = await storage.setDefaultBotProfile(id);
     if (!updated) return res.status(404).json({ message: "Bot not found" });
     res.json(updated);
@@ -2552,7 +2557,7 @@ export async function registerRoutes(
   });
 
   app.get(api.conversations.get.path, async (req, res) => {
-    const id = Number(req.params.id);
+    const id = Number(singleRouteParam(req.params.id));
     const conv = await storage.getConversation(id);
     if (!conv) return res.status(404).json({ message: "Conversation not found" });
     const msgs = await storage.getMessages(id);
@@ -2574,7 +2579,7 @@ export async function registerRoutes(
   });
 
   app.delete(api.conversations.delete.path, async (req, res) => {
-    const id = Number(req.params.id);
+    const id = Number(singleRouteParam(req.params.id));
     const conv = await storage.getConversation(id);
     if (!conv) return res.status(404).json({ message: "Conversation not found" });
     await storage.deleteConversation(id);
@@ -2582,7 +2587,7 @@ export async function registerRoutes(
   });
 
   app.post(api.conversations.createMessage.path, async (req, res) => {
-    const conversationId = Number(req.params.id);
+    const conversationId = Number(singleRouteParam(req.params.id));
     const conv = await storage.getConversation(conversationId);
     if (!conv) return res.status(404).json({ message: "Conversation not found" });
 
@@ -2630,7 +2635,7 @@ export async function registerRoutes(
 
   // Streaming SSE
   app.post(api.conversations.stream.path, async (req, res) => {
-    const conversationId = Number(req.params.id);
+    const conversationId = Number(singleRouteParam(req.params.id));
     const conv = await storage.getConversation(conversationId);
     if (!conv) return res.status(404).json({ message: "Conversation not found" });
 
@@ -2735,7 +2740,7 @@ export async function registerRoutes(
   });
 
   app.put(api.tasks.update.path, async (req, res) => {
-    const id = Number(req.params.id);
+    const id = Number(singleRouteParam(req.params.id));
     try {
       const updates = api.tasks.update.input.parse(req.body);
       const task = await storage.updateTask(id, updates as any);
@@ -2750,7 +2755,7 @@ export async function registerRoutes(
   });
 
   app.delete(api.tasks.delete.path, async (req, res) => {
-    const id = Number(req.params.id);
+    const id = Number(singleRouteParam(req.params.id));
     const tasks = await storage.listTasks();
     const exists = tasks.some((t) => t.id === id);
     if (!exists) return res.status(404).json({ message: "Task not found" });
@@ -2759,7 +2764,7 @@ export async function registerRoutes(
   });
 
   app.post(api.tasks.run.path, async (req, res) => {
-    const id = Number(req.params.id);
+    const id = Number(singleRouteParam(req.params.id));
     const body = api.tasks.run.input?.safeParse(req.body);
     const dryRun = body?.success ? Boolean(body.data?.dryRun) : false;
 
@@ -2773,7 +2778,7 @@ export async function registerRoutes(
   });
 
   app.get(api.tasks.runs.path, async (req, res) => {
-    const id = Number(req.params.id);
+    const id = Number(singleRouteParam(req.params.id));
     const tasks = await storage.listTasks();
     const exists = tasks.some((t) => t.id === id);
     if (!exists) return res.status(404).json({ message: "Task not found" });
@@ -2817,14 +2822,14 @@ export async function registerRoutes(
   });
 
   app.get(api.empire.settings.get.path, async (req, res) => {
-    const key = req.params.key;
+    const key = singleRouteParam(req.params.key);
     const setting = await storage.getSetting(key);
     if (!setting) return res.status(404).json({ message: "Setting not found" });
     res.json(setting);
   });
 
   app.put(api.empire.settings.set.path, async (req, res) => {
-    const key = req.params.key;
+    const key = singleRouteParam(req.params.key);
     const { value } = req.body;
     const setting = await storage.upsertSetting(key, value);
     res.json(setting);
@@ -2837,7 +2842,7 @@ export async function registerRoutes(
   });
 
   app.get("/api/metrics/bot/:botId", async (req, res) => {
-    const botId = Number(req.params.botId);
+    const botId = Number(singleRouteParam(req.params.botId));
     const metrics = await storage.listBotMetrics(botId);
     res.json(metrics);
   });
@@ -2871,7 +2876,7 @@ export async function registerRoutes(
   });
 
   app.put("/api/errors/:id/resolve", async (req, res) => {
-    const id = Number(req.params.id);
+    const id = Number(singleRouteParam(req.params.id));
     const resolved = await storage.resolveError(id);
     if (!resolved) return res.status(404).json({ message: "Error not found" });
     res.json(resolved);
@@ -2918,7 +2923,7 @@ export async function registerRoutes(
   });
 
   app.put("/api/alerts/:id/toggle", async (req, res) => {
-    const id = Number(req.params.id);
+    const id = Number(singleRouteParam(req.params.id));
     const { enabled } = req.body;
     const rule = await storage.toggleAlertRule(id, enabled);
     if (!rule) return res.status(404).json({ message: "Alert rule not found" });
@@ -2961,7 +2966,7 @@ export async function registerRoutes(
   });
 
   app.get("/api/deals/:id", async (req, res) => {
-    const id = Number(req.params.id);
+    const id = Number(singleRouteParam(req.params.id));
     if (isNaN(id)) return res.status(400).json({ message: "Invalid deal ID" });
     const deal = await storage.getDeal(id);
     if (!deal) return res.status(404).json({ message: "Deal not found" });
@@ -3022,7 +3027,7 @@ export async function registerRoutes(
   });
 
   app.delete("/api/deals/:id", async (req, res) => {
-    const id = Number(req.params.id);
+    const id = Number(singleRouteParam(req.params.id));
     if (isNaN(id)) return res.status(400).json({ message: "Invalid deal ID" });
     const deal = await storage.getDeal(id);
     if (!deal) return res.status(404).json({ message: "Deal not found" });
@@ -3056,7 +3061,7 @@ export async function registerRoutes(
   });
 
   app.patch("/api/debug/events/:id/resolve", async (req, res) => {
-    const id = Number(req.params.id);
+    const id = Number(singleRouteParam(req.params.id));
     const { resolution } = req.body;
     const updated = await storage.resolveDebugEvent(id, resolution || "Resolved");
     if (!updated) return res.status(404).json({ message: "Event not found" });
@@ -3085,14 +3090,14 @@ export async function registerRoutes(
   });
 
   app.patch("/api/debug/auto-fixes/:id/apply", async (req, res) => {
-    const id = Number(req.params.id);
+    const id = Number(singleRouteParam(req.params.id));
     const applied = await storage.applyAutoFix(id);
     if (!applied) return res.status(404).json({ message: "Fix not found" });
     res.json(applied);
   });
 
   app.patch("/api/debug/auto-fixes/:id/reject", async (req, res) => {
-    const id = Number(req.params.id);
+    const id = Number(singleRouteParam(req.params.id));
     const rejected = await storage.rejectAutoFix(id);
     if (!rejected) return res.status(404).json({ message: "Fix not found" });
     res.json(rejected);
@@ -3116,7 +3121,7 @@ export async function registerRoutes(
   });
 
   app.patch("/api/debug/revenue-leaks/:id/resolve", async (req, res) => {
-    const id = Number(req.params.id);
+    const id = Number(singleRouteParam(req.params.id));
     const { notes } = req.body;
     const resolved = await storage.resolveRevenueLeak(id, notes || "Resolved");
     if (!resolved) return res.status(404).json({ message: "Revenue leak not found" });
@@ -3141,7 +3146,7 @@ export async function registerRoutes(
   });
 
   app.patch("/api/debug/security-scans/:id/remediate", async (req, res) => {
-    const id = Number(req.params.id);
+    const id = Number(singleRouteParam(req.params.id));
     const { mitigation } = req.body;
     const remediated = await storage.remediateSecurityScan(id, mitigation || "Remediated");
     if (!remediated) return res.status(404).json({ message: "Scan not found" });
@@ -3258,7 +3263,7 @@ export async function registerRoutes(
   });
 
   app.get("/api/formulas/:id", async (req, res) => {
-    const id = Number(req.params.id);
+    const id = Number(singleRouteParam(req.params.id));
     if (isNaN(id)) return res.status(400).json({ message: "Invalid formula ID" });
     const formula = await storage.getFormula(id);
     if (!formula) return res.status(404).json({ message: "Formula not found" });
@@ -3277,7 +3282,7 @@ export async function registerRoutes(
   });
 
   app.patch("/api/formulas/:id", async (req, res) => {
-    const id = Number(req.params.id);
+    const id = Number(singleRouteParam(req.params.id));
     if (isNaN(id)) return res.status(400).json({ message: "Invalid formula ID" });
     const existing = await storage.getFormula(id);
     if (!existing) return res.status(404).json({ message: "Formula not found" });
@@ -3286,7 +3291,7 @@ export async function registerRoutes(
   });
 
   app.delete("/api/formulas/:id", async (req, res) => {
-    const id = Number(req.params.id);
+    const id = Number(singleRouteParam(req.params.id));
     if (isNaN(id)) return res.status(400).json({ message: "Invalid formula ID" });
     const existing = await storage.getFormula(id);
     if (!existing) return res.status(404).json({ message: "Formula not found" });
@@ -4457,7 +4462,7 @@ Any improvements or fixes (optional, 1-2 bullet points max)`;
   });
 
   app.patch("/api/platform-connections/:id", async (req, res) => {
-    const id = parseInt(req.params.id);
+    const id = parseInt(singleRouteParam(req.params.id));
     if (!Number.isInteger(id) || id < 1) return res.status(400).json({ error: "Invalid connection id" });
     const parsed = connectionStatusUpdateSchema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json(zodValidationError(parsed.error));
@@ -4467,7 +4472,7 @@ Any improvements or fixes (optional, 1-2 bullet points max)`;
   });
 
   app.delete("/api/platform-connections/:id", async (req, res) => {
-    const id = parseInt(req.params.id);
+    const id = parseInt(singleRouteParam(req.params.id));
     if (!Number.isInteger(id) || id < 1) return res.status(400).json({ error: "Invalid connection id" });
     await storage.deletePlatformConnection(id);
     res.json({ success: true, providerRevocationRequired: true });
@@ -4537,48 +4542,48 @@ Any improvements or fixes (optional, 1-2 bullet points max)`;
   });
 
   app.patch("/api/plugins/:id", async (req, res) => {
-    const id = parseInt(req.params.id);
+    const id = parseInt(singleRouteParam(req.params.id));
     const plugin = await storage.updatePlugin(id, req.body);
     if (!plugin) return res.status(404).json({ error: "Plugin not found" });
     res.json(plugin);
   });
 
   app.post("/api/plugins/:id/download", async (req, res) => {
-    const id = parseInt(req.params.id);
+    const id = parseInt(singleRouteParam(req.params.id));
     const plugin = await storage.incrementPluginDownloads(id);
     if (!plugin) return res.status(404).json({ error: "Plugin not found" });
     res.json(plugin);
   });
 
   app.post("/api/plugins/:id/install", async (req, res) => {
-    const id = parseInt(req.params.id);
+    const id = parseInt(singleRouteParam(req.params.id));
     const plugin = await storage.updatePlugin(id, { installed: true });
     if (!plugin) return res.status(404).json({ error: "Plugin not found" });
     res.json(plugin);
   });
 
   app.post("/api/plugins/:id/uninstall", async (req, res) => {
-    const id = parseInt(req.params.id);
+    const id = parseInt(singleRouteParam(req.params.id));
     const plugin = await storage.updatePlugin(id, { installed: false });
     if (!plugin) return res.status(404).json({ error: "Plugin not found" });
     res.json(plugin);
   });
 
   app.delete("/api/plugins/:id", async (req, res) => {
-    const id = parseInt(req.params.id);
+    const id = parseInt(singleRouteParam(req.params.id));
     await storage.deletePlugin(id);
     res.json({ success: true });
   });
 
   // ===== BOT MEMORY =====
   app.get("/api/bots/:botId/memory", async (req, res) => {
-    const botId = parseInt(req.params.botId);
+    const botId = parseInt(singleRouteParam(req.params.botId));
     const memories = await storage.listBotMemory(botId);
     res.json(memories);
   });
 
   app.post("/api/bots/:botId/memory", async (req, res) => {
-    const botId = parseInt(req.params.botId);
+    const botId = parseInt(singleRouteParam(req.params.botId));
     const parsed = insertBotMemorySchema.safeParse({ ...req.body, botId });
     if (!parsed.success) return res.status(400).json(zodValidationError(parsed.error));
     const mem = await storage.createBotMemory(parsed.data);
@@ -4586,7 +4591,7 @@ Any improvements or fixes (optional, 1-2 bullet points max)`;
   });
 
   app.delete("/api/bots/:botId/memory/:memId", async (req, res) => {
-    const memId = parseInt(req.params.memId);
+    const memId = parseInt(singleRouteParam(req.params.memId));
     await storage.deleteBotMemory(memId);
     res.json({ success: true });
   });
@@ -4621,7 +4626,7 @@ Any improvements or fixes (optional, 1-2 bullet points max)`;
   });
 
   app.delete("/api/snapshots/:id", async (req, res) => {
-    const id = parseInt(req.params.id);
+    const id = parseInt(singleRouteParam(req.params.id));
     await storage.deleteSystemSnapshot(id);
     res.json({ success: true });
   });
@@ -4943,7 +4948,7 @@ Return ONLY valid JSON with this exact shape:
 
   app.post("/api/tasks/:id/restart", async (req, res) => {
     try {
-      const id = Number(req.params.id);
+      const id = Number(singleRouteParam(req.params.id));
       const updated = await storage.updateTask(id, { status: "pending" });
       if (!updated) return res.status(404).json({ error: "Task not found" });
       res.json({ success: true, task: updated });
