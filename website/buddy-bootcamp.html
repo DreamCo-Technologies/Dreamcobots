@@ -10,8 +10,67 @@
 <script>
 document.querySelectorAll(".actions-review a").forEach((link) => link.addEventListener("click", () => { document.getElementById("security-status").textContent = link.textContent + " selected. Score not measured."; }));
 </script>
-<section class="panel" id="model-foundry"><h2>Custom course → model foundry</h2><p>Move beyond learning paths: export a custom course into a signed-data, rights-checked training package, run Foundry preflight, and—after separate human compute approval—train an actual checkpoint. The same factory supports division-specialist lanes across the canonical 65.</p><p><a href="own-bootcamp.html#course-to-model">Build a trainable course</a> · <a href="../docs/CUSTOM_COURSE_TO_MODEL.md">Training workflow</a> · <a href="../config/buddy-model-ladder-frontier-gap.json">Model ladder and frontier gaps</a></p><p>Current first-run methods: SFT, LoRA, DPO with verified preference pairs, and signed packed-token continued pretraining. This does not yet enable QLoRA, logit-level distillation, on-policy distillation, or GRPO.</p></section>
+<section class="panel" id="model-foundry"><h2>Custom course → model foundry</h2><p>Move beyond learning paths: export a custom course into a signed-data, rights-checked training package, run Foundry preflight, and—after separate human compute approval—train an actual checkpoint. The same factory supports division-specialist lanes across the canonical 65.</p><p><a href="model-foundry.html">Open interactive Model Foundry</a> · <a href="https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/docs/GPU_TRAINING_FACTORY.md">GPU worker and cost-scheduling guide</a> · <a href="own-bootcamp.html#course-to-model">Build a trainable course</a> · <a href="https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/docs/CUSTOM_COURSE_TO_MODEL.md">Training workflow</a> · <a href="https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/config/buddy-model-ladder-frontier-gap.json">Model ladder and frontier gaps</a></p><p>Current weight-training methods: SFT, LoRA, QLoRA (CUDA worker validation pending), DPO with verified preference pairs, and signed packed-token continued pretraining. Logit/feature distillation and GRPO loss primitives are available; full teacher/student and on-policy rollout training still require an end-to-end runner and independent tests.</p></section>
 <section class="panel"><h2>Dataset Profile Builder</h2><p>Define a learning goal, source mix, rights review, privacy boundaries, and compute limits. Export a profile without starting training.</p><a href="./dataset-profile-builder.html">Open Dataset Profile Builder</a></section>
+
+<section class="panel" id="bootcamp-resources">
+  <h2>Choose resources for this bootcamp</h2>
+  <p>Browse the categorized DreamCo resource catalog, choose what you want to study, and export your own learning plan. Resource selection does not connect accounts, grant data rights, or start model training.</p>
+  <div class="field"><label for="bootcamp-resource-search">Search resources</label><input id="bootcamp-resource-search" type="search" placeholder="Search by topic, tool, or provider"></div>
+  <div class="field"><label for="bootcamp-resource-category">Filter by category</label><select id="bootcamp-resource-category"><option value="all">All categories</option></select></div>
+  <p id="bootcamp-resource-summary" aria-live="polite">Loading categorized resources…</p>
+  <div class="actions-review">
+    <button class="btn btn-outline" id="bootcamp-select-visible" type="button">Select visible resources</button>
+    <button class="btn btn-outline" id="bootcamp-clear-selection" type="button">Clear selection</button>
+    <button class="btn btn-primary" id="bootcamp-export-resources" type="button">Download my resource selection</button>
+  </div>
+  <div id="bootcamp-resource-list" class="grid" style="margin-top:14px"></div>
+  <button class="btn btn-outline" id="bootcamp-resource-more" type="button" hidden>Show more resources</button>
+  <h3>Add a resource you use</h3>
+  <p>Custom links are stored in this browser only and remain unverified references until separately reviewed. Do not enter passwords, API keys, or private URLs.</p>
+  <div class="field"><label for="bootcamp-custom-name">Resource name</label><input id="bootcamp-custom-name" maxlength="100" placeholder="A tool, course, or reference"></div>
+  <div class="field"><label for="bootcamp-custom-url">Public HTTPS URL</label><input id="bootcamp-custom-url" type="url" placeholder="https://example.com/"></div>
+  <div class="field"><label for="bootcamp-custom-category">Category</label><select id="bootcamp-custom-category"><option value="">Choose a category</option></select></div>
+  <button class="btn btn-outline" id="bootcamp-add-custom" type="button">Add my resource</button>
+  <h3>Export a learning plan</h3>
+  <div class="field"><label for="bootcamp-goals">Learning goals (one per line)</label><textarea id="bootcamp-goals" rows="3" placeholder="Build a customer support workflow"></textarea></div>
+  <div class="field"><label for="bootcamp-benchmarks">Benchmark IDs (comma separated)</label><input id="bootcamp-benchmarks" placeholder="support-response-quality, privacy-boundary-check"></div>
+  <button class="btn btn-primary" id="bootcamp-export-plan" type="button">Download my bootcamp plan</button>
+  <p id="bootcamp-plan-status" aria-live="polite">No plan exported yet.</p>
+</section>
+<section class="panel" id="clean-room-reconstruction">
+  <h2>Authorized software reconstruction lab</h2>
+  <p>Use a clean-room process only for a target you own or are explicitly authorized to analyze. This creates a review plan; it does not clone, install, or execute third-party source code.</p>
+  <form id="reconstruction-form">
+    <div class="field"><label for="reconstruction-target">Authorized public HTTPS target</label><input id="reconstruction-target" type="url" placeholder="https://your-authorized-project.example/"></div>
+    <label><input id="reconstruction-owner-authorized" type="checkbox"> I own the target or have authorization</label>
+    <label><input id="reconstruction-clean-room" type="checkbox"> I will implement original code from an independently written behavior specification</label>
+    <label><input id="reconstruction-rea-reviewed" type="checkbox"> I have reviewed REA's current code, license, dependencies, and security</label>
+    <p>Select at least two distinct customizations and write at least 30 characters describing your original differentiator.</p>
+    <label><input type="checkbox" name="customization" value="different_user_experience"> Different user experience</label>
+    <label><input type="checkbox" name="customization" value="different_workflow"> Different workflow</label>
+    <label><input type="checkbox" name="customization" value="different_data_model"> Different data model</label>
+    <label><input type="checkbox" name="customization" value="different_integrations"> Different integrations</label>
+    <div class="field"><label for="reconstruction-differentiator">Original differentiator (at least 30 characters)</label><textarea id="reconstruction-differentiator" minlength="30" maxlength="1000"></textarea></div>
+    <button class="btn btn-outline" type="submit">Create clean-room review plan</button>
+  </form>
+  <p id="reconstruction-status" aria-live="polite">No reconstruction plan created.</p>
+</section>
+<section class="panel" id="dataset-study">
+  <h2>Study a dataset with Buddy</h2>
+  <p>Review a dataset's schema, license, provenance, privacy risks, quality, and intended use before creating an original learning guide.</p>
+  <p>Use <code>buddy_discover_hf_dataset.py</code> to discover metadata and <code>buddy_study_dataset.py</code> to create an approved study record. These are separate from model-weight training.</p>
+  <p>Private training, shared-fleet training, and publication each require separate permissions. User-created data remains user-owned unless a separate agreement says otherwise.</p>
+  <a href="dataset-profile-builder.html">Open the dataset study workspace</a>
+</section>
+<section class="panel" id="research-benchmark-integration">
+  <h2>Research findings, benchmarks, and learning points</h2>
+  <p>Verified code-tracking failures produce reverse-engineering plans that can be reviewed and turned into original lessons.</p>
+  <p>Only verified repeated benchmark mastery can earn non-cash learning points. These points are learning records, not money, tokens, or financial rewards.</p>
+  <p>These learning activities do not start runs, change weights, execute source code, or transfer financial tokens.</p>
+  <a href="https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/docs/BUDDY_RESEARCH_BENCHMARK_TOKEN_INTEGRATION.md">Read BUDDY_RESEARCH_BENCHMARK_TOKEN_INTEGRATION.md</a>
+</section>
+
 
 <section class="panel" id="dreamco-investigation-planner">
   <h2>Prepare a DreamCo investigation plan in this browser</h2>
@@ -34,5 +93,6 @@ document.querySelectorAll(".actions-review a").forEach((link) => link.addEventLi
   <p id="dreamco-investigation-status" aria-live="polite">No target was connected and no test ran.</p>
 </section>
 
-</main><script src="dreamco-investigation-planner.js" defer></script>
+</main><script src="buddy-bootcamp-resource-picker.js" defer></script>
+<script src="dreamco-investigation-planner.js" defer></script>
 </body></html>
