@@ -41,9 +41,6 @@ def collect_on_policy_batch(*, student, teacher, tokenizer, prompts:list[str],
     steps=min(completion.shape[1],len(generated.scores))
     sequences=sequences[:,:prompt_ids.shape[1]+steps]
     completion=completion[:,:steps]
-    student.train(student_was_training)
-    if tokenizer.pad_token_id is None and tokenizer.eos_token_id is None:
-        raise ValueError("tokenizer must define pad_token_id or eos_token_id")
     old_logits=torch.stack(generated.scores[:steps],dim=1).float()
     old_logp=F.log_softmax(old_logits,dim=-1).gather(-1,completion.unsqueeze(-1)).squeeze(-1).detach()
     completion_mask=torch.ones_like(completion,dtype=torch.long)
@@ -70,6 +67,7 @@ def collect_on_policy_batch(*, student, teacher, tokenizer, prompts:list[str],
     advantages=grpo_group_advantages(rewards)
     policy=grpo_clipped_policy_loss(new_logp.view(len(prompts),group_size,steps),old_logp.view(len(prompts),group_size,steps),advantages,mask=mask.view(len(prompts),group_size,steps))
     loss=kl_weight*kl+policy_weight*policy
+    student.train(student_was_training)
     return {"loss":loss,"kl_loss":kl.detach(),"grpo_policy_loss":policy.detach(),"mean_reward":rewards.mean().detach(),"responses":decoded,"rewards":rewards.detach()}
 
 
@@ -79,7 +77,7 @@ def train_on_policy_step(*, student, teacher, tokenizer, prompts, reward_fn,
                           max_new_tokens:int=128, temperature:float=1.0,
                           kl_weight:float=1.0, policy_weight:float=1.0,
                           max_grad_norm:float=1.0):
-    if not authorization_reference.strip() or not teacher_rights_evidence_id.strip():
+    if not isinstance(authorization_reference,str) or not authorization_reference.strip() or not isinstance(teacher_rights_evidence_id,str) or not teacher_rights_evidence_id.strip():
         raise PermissionError("on-policy optimizer steps require an approved run ticket and teacher-output rights evidence reference")
     student.train(); optimizer.zero_grad(set_to_none=True)
     result=collect_on_policy_batch(student=student,teacher=teacher,tokenizer=tokenizer,
