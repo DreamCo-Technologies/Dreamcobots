@@ -26,8 +26,8 @@ jobs:
     steps:
       - name: Validate run authorization envelope
         env:
-          RUN_TICKET: \${{ inputs.run_ticket }}
-          BUDGET_USD: \${{ inputs.budget_usd }}
+          RUN_TICKET: ${{ inputs.run_ticket }}
+          BUDGET_USD: ${{ inputs.budget_usd }}
         run: |
           set -euo pipefail
           test -n "$RUN_TICKET"
