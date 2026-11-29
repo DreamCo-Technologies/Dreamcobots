@@ -32,6 +32,11 @@ on:
         description: Exact 40-character backbone revision
         required: true
         type: string
+      baseline_checkpoint_path:
+        description: Optional approved baseline checkpoint path on the protected GPU worker
+        required: false
+        default: ""
+        type: string
       max_token_budget:
         description: Maximum training tokens authorized by the run ticket
         required: true
@@ -67,6 +72,8 @@ jobs:
       MAX_TOKEN_BUDGET: ${{ inputs.max_token_budget }}
       APPROVAL_REFERENCE: ${{ inputs.approval_reference }}
       SOURCE_COMMIT_SHA: ${{ inputs.source_commit_sha }}
+      BASELINE_CHECKPOINT_PATH: ${{ inputs.baseline_checkpoint_path }}
+      WEIGHT_ARTIFACT_DIR: artifacts/foundry/weights/${{ github.run_id }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -88,6 +95,44 @@ jobs:
           github-token: ${{ github.token }}
           repository: ${{ github.repository }}
           path: .buddy-preparation
+      - name: Verify pinned preparation recipe and provenance
+        run: |
+          python - <<'PY'
+          import hashlib
+          import json
+          import os
+          from pathlib import Path
+
+          prep = Path(os.environ["PREPARATION_DIR"])
+          metadata = json.loads((prep / "preparation-metadata.json").read_text(encoding="utf-8"))
+          recipe = prep / "recipe.yaml"
+          expected = {
+              "source_commit_sha": os.environ["SOURCE_COMMIT_SHA"],
+              "recipe_path": os.environ["RECIPE"],
+              "model_id": os.environ["MODEL_ID"],
+              "division_id": os.environ["DIVISION_ID"],
+              "backbone_id": os.environ["BACKBONE_ID"],
+              "backbone_revision": os.environ["BACKBONE_REVISION"],
+              "max_token_budget": int(os.environ["MAX_TOKEN_BUDGET"]),
+          }
+          for key, value in expected.items():
+              if metadata.get(key) != value:
+                  raise SystemExit(f"Preparation metadata mismatch for {key}")
+          if hashlib.sha256(recipe.read_bytes()).hexdigest() != metadata.get("recipe_sha256"):
+              raise SystemExit("Pinned recipe digest does not match preparation metadata")
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env:
+              env.write(f"RECIPE={recipe.resolve()}\\n")
+          PY
+      - name: Install optional QLoRA runtime dependencies
+        run: |
+          if python - "$PREPARATION_DIR/recipe.yaml" <<'PY'
+          import sys, yaml
+          recipe = yaml.safe_load(open(sys.argv[1], encoding="utf-8"))
+          raise SystemExit(0 if recipe.get("architecture", {}).get("adapter") == "qlora" else 1)
+          PY
+          then
+            python -m pip install -r stages/05_model_foundry/requirements-qlora.txt
+          fi
       - name: Provision source and run-ticket verification keys
         env:
           SOURCE_SIGNATURE_B64: ${{ secrets.DREAMCO_SOURCE_MANIFEST_SIGNATURE_B64 }}
@@ -160,7 +205,7 @@ jobs:
       - name: Train weights under the signed run ticket
         run: |
           python stages/05_model_foundry/train_weights.py \
-            --stage pretrain --manifest "$MANIFEST" \
+            --stage all --manifest "$MANIFEST" \
             --signature "$RUNNER_TEMP/dreamco-foundry/source.sig" \
             --public-key "$RUNNER_TEMP/dreamco-foundry/policy-public.pem" \
             --recipe "$RECIPE" --tokenizer "$PREPARATION_DIR/tokenizer" \
@@ -176,7 +221,69 @@ jobs:
             --backbone-revision "$BACKBONE_REVISION" --max-token-budget "$MAX_TOKEN_BUDGET" \
             --execute --authorize-weight-updates \
             --authorization-reference "$APPROVAL_REFERENCE" \
-            --output "artifacts/foundry/weights/${{ github.run_id }}/checkpoint"
+            --output "$WEIGHT_ARTIFACT_DIR/checkpoint"
+      - name: Evaluate candidate on signed holdout and gate promotion
+        run: |
+          mkdir -p "$WEIGHT_ARTIFACT_DIR/evaluation"
+          python - <<'PY'
+          import os
+          import yaml
+          from pathlib import Path
+          recipe = yaml.safe_load(Path(os.environ["RECIPE"]).read_text(encoding="utf-8"))
+          enabled = [name for name in ("pretrain", "sft", "dpo") if recipe.get(name, {}).get("enabled", True)]
+          if not enabled:
+              raise SystemExit("Selected recipe has no enabled training stages")
+          checkpoint = Path(os.environ["WEIGHT_ARTIFACT_DIR"]) / "checkpoint"
+          if len(enabled) > 1:
+              checkpoint = checkpoint / enabled[-1]
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env:
+              env.write(f"CANDIDATE_CHECKPOINT={checkpoint.resolve()}\\n")
+              env.write(f"RECIPE_MODE={recipe.get('mode', 'scratch')}\\n")
+          PY
+          EVAL_ARGS=()
+          if [ "$RECIPE_MODE" != "scratch" ]; then
+            EVAL_ARGS=(--base-model "$BACKBONE_ID" --base-revision "$BACKBONE_REVISION")
+          fi
+          python stages/05_model_foundry/run_holdout_eval.py \
+            --manifest "$MANIFEST" --signature "$RUNNER_TEMP/dreamco-foundry/source.sig" \
+            --public-key "$RUNNER_TEMP/dreamco-foundry/policy-public.pem" \
+            --checkpoint "$CANDIDATE_CHECKPOINT" --tokenizer "$PREPARATION_DIR/tokenizer" \
+            --output "$WEIGHT_ARTIFACT_DIR/evaluation/candidate.json" "${EVAL_ARGS[@]}"
+          if [ -n "$BASELINE_CHECKPOINT_PATH" ]; then
+            test -d "$BASELINE_CHECKPOINT_PATH"
+            python stages/05_model_foundry/run_holdout_eval.py \
+              --manifest "$MANIFEST" --signature "$RUNNER_TEMP/dreamco-foundry/source.sig" \
+              --public-key "$RUNNER_TEMP/dreamco-foundry/policy-public.pem" \
+              --checkpoint "$BASELINE_CHECKPOINT_PATH" --tokenizer "$PREPARATION_DIR/tokenizer" \
+              --output "$WEIGHT_ARTIFACT_DIR/evaluation/baseline.json"
+            python - "$BASELINE_CHECKPOINT_PATH" "$CANDIDATE_CHECKPOINT" <<'PY'
+            import json, sys
+            from pathlib import Path
+            baseline = json.loads((Path(sys.argv[1]) / "checkpoint_manifest.json").read_text(encoding="utf-8"))
+            candidate = json.loads((Path(sys.argv[2]) / "checkpoint_manifest.json").read_text(encoding="utf-8"))
+            if baseline.get("tokenizer_sha256") != candidate.get("tokenizer_sha256"):
+                raise SystemExit("Baseline and candidate must use the same pinned tokenizer")
+            PY
+            python stages/05_model_foundry/eval_holdout.py \
+              --manifest "$MANIFEST" --signature "$RUNNER_TEMP/dreamco-foundry/source.sig" \
+              --public-key "$RUNNER_TEMP/dreamco-foundry/policy-public.pem" \
+              --baseline "$WEIGHT_ARTIFACT_DIR/evaluation/baseline.json" \
+              --candidate "$WEIGHT_ARTIFACT_DIR/evaluation/candidate.json" \
+              --output "$WEIGHT_ARTIFACT_DIR/evaluation/promotion-report.json"
+          else
+            python - <<'PY'
+            import json, os
+            from pathlib import Path
+            path = Path(os.environ["WEIGHT_ARTIFACT_DIR"]) / "evaluation" / "promotion-status.json"
+            path.write_text(json.dumps({
+                "schema": "dreamco.foundry.promotion_status.v1",
+                "promotion_eligible": False,
+                "status": "blocked",
+                "reason": "No approved baseline checkpoint was supplied; candidate holdout results are informational only.",
+                "independent_verification": "NOT_YET_ATTESTED"
+            }, indent=2) + "\\n", encoding="utf-8")
+            PY
+          fi
       - name: Upload checkpoint and signed run evidence
         uses: actions/upload-artifact@v4
         with:
