@@ -68,72 +68,80 @@ def import_tasks(
     imported = 0
     skipped = 0
 
-    with input_path.open("r", encoding="utf-8-sig", newline="") as source, output_path.open(
-        "w", encoding="utf-8"
-    ) as target:
-        reader = csv.DictReader(source)
-        headers = set(reader.fieldnames or [])
-        missing = [column for column in REQUIRED_COLUMNS if column not in headers]
-        if missing:
-            raise ValueError(f"O*NET task CSV is missing required columns: {', '.join(missing)}")
+    if output_path.resolve() == index_path.resolve():
+        raise ValueError("JSONL candidates and Buddy index must use different output paths")
+    temp_output_path = output_path.with_name(output_path.name + ".tmp")
+    try:
+        with input_path.open("r", encoding="utf-8-sig", newline="") as source, temp_output_path.open(
+            "w", encoding="utf-8"
+        ) as target:
+            reader = csv.DictReader(source)
+            headers = set(reader.fieldnames or [])
+            missing = [column for column in REQUIRED_COLUMNS if column not in headers]
+            if missing:
+                raise ValueError(f"O*NET task CSV is missing required columns: {', '.join(missing)}")
 
-        for line_number, row in enumerate(reader, start=2):
-            occupation_code = (row.get("O*NET-SOC Code") or "").strip()
-            task_id = (row.get("Task ID") or "").strip()
-            occupation_title = (row.get("Title") or "").strip()
-            task_text = (row.get("Task") or "").strip()
-            if not occupation_code or not task_id or not occupation_title or not task_text:
-                skipped += 1
-                continue
-            key = (occupation_code, task_id)
-            if key in seen:
-                raise ValueError(f"Duplicate occupation/task identifier at CSV line {line_number}: {key}")
-            seen.add(key)
+            for line_number, row in enumerate(reader, start=2):
+                occupation_code = (row.get("O*NET-SOC Code") or "").strip()
+                task_id = (row.get("Task ID") or "").strip()
+                occupation_title = (row.get("Title") or "").strip()
+                task_text = (row.get("Task") or "").strip()
+                if not occupation_code or not task_id or not occupation_title or not task_text:
+                    skipped += 1
+                    continue
+                key = (occupation_code, task_id)
+                if key in seen:
+                    raise ValueError(f"Duplicate occupation/task identifier at CSV line {line_number}: {key}")
+                seen.add(key)
 
-            task_type = (row.get("Task Type") or "").strip() or None
-            source_record = {
-                "system": "O*NET Database",
-                "version": version,
-                "record_id": task_id,
-                "occupation_code": occupation_code,
-                "occupation_title": occupation_title,
-                "source_url": SOURCE_URL,
-                "task_statements_download_url": TASK_CSV_URL,
-                "license_url": LICENSE_URL,
-                "license": "CC BY 4.0",
-                "rights_review_status": "approved",
-                "source_file_sha256": source_hash,
-                "source_domain": (row.get("Domain Source") or "").strip() or None,
-                "source_updated": (row.get("Date") or "").strip() or None,
-                "attribution": ATTRIBUTION.format(version=version),
-            }
-            dreamco_mapping = {
-                "masterbot_lane_id": None,
-                "execution_tier": None,
-                "mapping_status": "pending_domain_and_tier_review",
-                "training_eligible": False,
-            }
-            candidate = {
-                "schema": "dreamco.onet_task_candidate.v1",
-                "task_id": task_id,
-                "title": task_text,
-                "task_statement": task_text,
-                "task_type": task_type,
-                "source": source_record,
-                "dreamco_mapping": dreamco_mapping,
-            }
-            target.write(json.dumps(candidate, ensure_ascii=False) + "\n")
-            index_tasks.append({
-                "occupation_code": occupation_code,
-                "occupation_title": occupation_title,
-                "task_id": task_id,
-                "task_statement": task_text,
-                "task_type": task_type,
-                "onet_release": version,
-                "source_record": source_record,
-                "dreamco_mapping": dreamco_mapping,
-            })
-            imported += 1
+                task_type = (row.get("Task Type") or "").strip() or None
+                source_record = {
+                    "system": "O*NET Database",
+                    "version": version,
+                    "record_id": task_id,
+                    "occupation_code": occupation_code,
+                    "occupation_title": occupation_title,
+                    "source_url": SOURCE_URL,
+                    "task_statements_download_url": TASK_CSV_URL,
+                    "license_url": LICENSE_URL,
+                    "license": "CC BY 4.0",
+                    "rights_review_status": "approved",
+                    "source_file_sha256": source_hash,
+                    "source_domain": (row.get("Domain Source") or "").strip() or None,
+                    "source_updated": (row.get("Date") or "").strip() or None,
+                    "attribution": ATTRIBUTION.format(version=version),
+                }
+                dreamco_mapping = {
+                    "masterbot_lane_id": None,
+                    "execution_tier": None,
+                    "mapping_status": "pending_domain_and_tier_review",
+                    "training_eligible": False,
+                }
+                candidate = {
+                    "schema": "dreamco.onet_task_candidate.v1",
+                    "task_id": task_id,
+                    "title": task_text,
+                    "task_statement": task_text,
+                    "task_type": task_type,
+                    "source": source_record,
+                    "dreamco_mapping": dreamco_mapping,
+                }
+                target.write(json.dumps(candidate, ensure_ascii=False) + "\\n")
+                index_tasks.append({
+                    "occupation_code": occupation_code,
+                    "occupation_title": occupation_title,
+                    "task_id": task_id,
+                    "task_statement": task_text,
+                    "task_type": task_type,
+                    "onet_release": version,
+                    "source_record": source_record,
+                    "dreamco_mapping": dreamco_mapping,
+                })
+                imported += 1
+    except Exception:
+        temp_output_path.unlink(missing_ok=True)
+        raise
+    temp_output_path.replace(output_path)
 
     index_complete = imported == expected_count and skipped == 0
     index_document = {
