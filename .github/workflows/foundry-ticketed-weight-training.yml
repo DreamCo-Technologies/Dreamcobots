@@ -222,9 +222,8 @@ jobs:
             --execute --authorize-weight-updates \
             --authorization-reference "$APPROVAL_REFERENCE" \
             --output "$WEIGHT_ARTIFACT_DIR/checkpoint"
-      - name: Evaluate candidate on signed holdout and gate promotion
+      - name: Resolve final checkpoint path from the selected recipe
         run: |
-          mkdir -p "$WEIGHT_ARTIFACT_DIR/evaluation"
           python - <<'PY'
           import os
           import yaml
@@ -237,9 +236,12 @@ jobs:
           if len(enabled) > 1:
               checkpoint = checkpoint / enabled[-1]
           with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env:
-              env.write(f"CANDIDATE_CHECKPOINT={checkpoint.resolve()}\n")
-              env.write(f"RECIPE_MODE={recipe.get('mode', 'scratch')}\n")
+              env.write(f"CANDIDATE_CHECKPOINT={checkpoint.resolve()}\\n")
+              env.write(f"RECIPE_MODE={recipe.get('mode', 'scratch')}\\n")
           PY
+      - name: Evaluate candidate on signed holdout and gate promotion
+        run: |
+          mkdir -p "$WEIGHT_ARTIFACT_DIR/evaluation"
           EVAL_ARGS=()
           if [ "$RECIPE_MODE" != "scratch" ]; then
             EVAL_ARGS=(--base-model "$BACKBONE_ID" --base-revision "$BACKBONE_REVISION")
