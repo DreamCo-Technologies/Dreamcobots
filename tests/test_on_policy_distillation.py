@@ -29,12 +29,15 @@ if torch is not None:
         def forward(self,input_ids,attention_mask):
             encoded=torch.nn.functional.one_hot(input_ids,num_classes=8).float()
             return SimpleNamespace(logits=self.projection(encoded))
+    class FakeBatch(dict):
+        def to(self,device):
+            return FakeBatch({key:value.to(device) for key,value in self.items()})
     class FakeTokenizer:
         pad_token_id=0
         eos_token_id=0
         def __call__(self,prompts,**kwargs):
             ids=torch.tensor([[1,2] for _ in prompts])
-            return {"input_ids":ids,"attention_mask":torch.ones_like(ids)}
+            return FakeBatch({"input_ids":ids,"attention_mask":torch.ones_like(ids)})
         def batch_decode(self,tokens,skip_special_tokens=True):
             return ["good" if index%2==0 else "bad" for index in range(len(tokens))]
     class OnPolicyDistillationTests(unittest.TestCase):
