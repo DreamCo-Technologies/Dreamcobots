@@ -8,6 +8,7 @@ from __future__ import annotations
 import hashlib
 import json
 import re
+import sqlite3
 from functools import lru_cache
 from pathlib import Path
 from typing import Any
@@ -189,9 +190,8 @@ def _repository_source_matches(query: str, root: Path, limit: int) -> list[dict[
             ).stdout.strip()
         except (OSError, subprocess.SubprocessError):
             commit = "workspace"
-        refresh = not index_path.is_file()
+        refresh = not index_path.is_file() or commit == "workspace"
         if not refresh:
-            import sqlite3
             with sqlite3.connect(index_path) as connection:
                 row = connection.execute("SELECT value FROM metadata WHERE key='commit_sha'").fetchone()
             indexed_commit = json.loads(row[0]) if row else None
@@ -199,7 +199,7 @@ def _repository_source_matches(query: str, root: Path, limit: int) -> list[dict[
         if refresh:
             ingest(repo_root, index_path, commit)
         return search(index_path, query, limit)
-    except (OSError, ValueError, RuntimeError, PermissionError, ImportError):
+    except (OSError, ValueError, RuntimeError, PermissionError, ImportError, sqlite3.Error):
         return []
 
 
@@ -227,6 +227,31 @@ def route_buddy_learning_query(
     guide_matches = library.get("matches", [])
     seed_matches = library.get("seed_candidate_matches", [])
 
+    # Prioritize source evidence for code and architecture questions.
+    repository_intent = bool(_tokens(normalized_query) & {
+        "code", "architecture", "repository", "file", "function", "workflow",
+        "implementation", "class", "module", "source", "bug", "error", "test",
+        "commit", "github", "python", "typescript", "javascript", "router",
+        "handler", "endpoint", "schema", "api", "pull", "request", "ci",
+    })
+    repository_matches = _repository_source_matches(normalized_query, root, limit) if repository_intent else []
+    if repository_matches:
+        return {
+            "schema": "dreamco.buddy_internal_first_learning_route.v1",
+            "query": normalized_query,
+            "route": "internal_repository_source",
+            "answer_source": "dreamco_first_party_repository_fts",
+            "repository_matches": repository_matches,
+            "source_citations": [row["citation"] for row in repository_matches],
+            "guide_matches": [],
+            "guide_documents": [],
+            "course_lessons": [],
+            "knowledge_gap": None,
+            "external_discovery_performed": False,
+            "external_model_routing_performed": False,
+            "mastery_awarded": False,
+        }
+
     # Approved internal guides are authoritative and must short-circuit course
     # matching; this avoids unnecessary work and preserves internal-first order.
     if guide_matches:
@@ -241,25 +266,6 @@ def route_buddy_learning_query(
             "answer_source": "dreamco_approved_library_guides",
             "guide_matches": guide_matches,
             "guide_documents": guide_documents,
-            "course_lessons": [],
-            "knowledge_gap": None,
-            "external_discovery_performed": False,
-            "external_model_routing_performed": False,
-            "mastery_awarded": False,
-        }
-
-    # Search DreamCo's own source tree after approved guides and before curriculum gaps.
-    repository_matches = _repository_source_matches(normalized_query, root, limit)
-    if repository_matches:
-        return {
-            "schema": "dreamco.buddy_internal_first_learning_route.v1",
-            "query": normalized_query,
-            "route": "internal_repository_source",
-            "answer_source": "dreamco_first_party_repository_fts",
-            "repository_matches": repository_matches,
-            "source_citations": [row["citation"] for row in repository_matches],
-            "guide_matches": [],
-            "guide_documents": [],
             "course_lessons": [],
             "knowledge_gap": None,
             "external_discovery_performed": False,
@@ -305,7 +311,7 @@ def route_buddy_learning_query(
                 "study_required": True,
                 "candidate_verification_required": True,
                 "next_action": (
-                    "Ask the user before external research; after approval, verify the candidate against "
+                    "do not route learners to external course websites. Ask the user before external research; after approval, verify the candidate against "
                     "authoritative first-party sources, pin its exact version, review license and rights, "
                     "then author and assess an original study guide."
                 ),
@@ -373,6 +379,6 @@ def route_buddy_learning_query(
         "external_discovery_requires_explicit_opt_in": True,
         "external_discovery_performed": False,
         "external_model_routing_performed": False,
-        "next_action": "Ask the user before external research; then verify first-party sources, version and rights, draft an original guide, and review and assess it.",
+        "next_action": "do not route learners to external course websites. Ask the user before external research; then verify first-party sources, version and rights, draft an original guide, and review and assess it.",
         "mastery_awarded": False,
     }

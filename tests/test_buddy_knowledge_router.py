@@ -27,6 +27,26 @@ class BuddyKnowledgeRouterTests(unittest.TestCase):
         self.assertFalse(route["mastery_awarded"])
 
 
+    def test_code_architecture_query_returns_repository_sources_with_citations(self):
+        matches = [{
+            "citation": "buddy/fleet_runtime/router.py#L10-L42",
+            "commit": "a" * 40,
+            "excerpt": "Buddy routes approved internal knowledge before model calls.",
+            "sha256": "b" * 64,
+        }]
+        with patch(
+            "buddy.learning.buddy_knowledge_router.search_internal_library_knowledge",
+            return_value={"matches": [], "seed_candidate_matches": [], "knowledge_gap": None},
+        ), patch(
+            "buddy.learning.buddy_knowledge_router._repository_source_matches",
+            return_value=matches,
+        ):
+            route = route_buddy_learning_query("Explain the Buddy code architecture and router implementation")
+        self.assertEqual(route["route"], "internal_repository_source")
+        self.assertEqual(route["source_citations"], ["buddy/fleet_runtime/router.py#L10-L42"])
+        self.assertEqual(route["repository_matches"], matches)
+        self.assertFalse(route["external_model_routing_performed"])
+
     def test_external_provider_tracks_are_not_exposed_to_learner_routes(self):
         route = route_buddy_learning_query("Hugging Face FreeCodeCamp O*NET course materials", limit=25)
         external_tracks = {
