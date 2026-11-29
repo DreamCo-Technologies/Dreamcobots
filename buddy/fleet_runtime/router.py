@@ -47,7 +47,28 @@ def complete(prompt: str, profile: dict[str, Any], offline: Callable[[], str],
                 "model": None,
                 "learning_route": learning_route,
             }
-        if profile.get("allow_external_learning_fallback") is not True:
+        repository_evidence_text = None
+        if learning_route["route"] == "internal_repository_source":
+            matches = learning_route.get("repository_matches", [])
+            repository_evidence_text = "\n\n".join(
+                f"Source: {row['citation']} (commit {row['commit']}, SHA-256 {row['sha256']})\n{row['excerpt']}"
+                for row in matches
+            )
+            prompt = (
+                "Answer the user's question using the following first-party DreamCo repository evidence. "
+                "Do not invent implementation details. Cite every material repository claim with the exact "
+                "source path and line range. If the evidence is insufficient, say what is missing.\n\n"
+                f"Question: {prompt}\n\nDreamCo repository evidence:\n{repository_evidence_text}"
+            )
+            if profile.get("mode") == "offline_only" or not live_enabled(env):
+                return {
+                    "text": "DreamCo repository evidence (no live model call):\n" + repository_evidence_text,
+                    "mode": "internal_repository_evidence",
+                    "model": None,
+                    "source_citations": learning_route.get("source_citations", []),
+                    "learning_route": learning_route,
+                }
+        if learning_route["route"] != "internal_repository_source" and profile.get("allow_external_learning_fallback") is not True:
             return {
                 "text": offline(),
                 "mode": "offline_deterministic",
@@ -72,6 +93,8 @@ def complete(prompt: str, profile: dict[str, Any], offline: Callable[[], str],
                 result = {"text": text, "mode": "live_model", "model": response.get("model", "unknown")}
                 if learning_route is not None:
                     result["learning_route"] = learning_route
+                if learning_route is not None and learning_route.get("route") == "internal_repository_source":
+                    result["source_citations"] = learning_route.get("source_citations", [])
                 return result
             fallback_reason = "empty_live_response"
         except Exception as exc:  # pragma: no cover - requires network + key
@@ -81,6 +104,10 @@ def complete(prompt: str, profile: dict[str, Any], offline: Callable[[], str],
     result = {"text": offline(), "mode": "offline_deterministic", "model": None, "fallback_reason": fallback_reason}
     if learning_route is not None:
         result["learning_route"] = learning_route
+    if learning_route is not None and learning_route.get("route") == "internal_repository_source":
+        result["text"] = "DreamCo repository evidence (live model unavailable):\\n" + (repository_evidence_text or "")
+        result["mode"] = "internal_repository_evidence"
+        result["source_citations"] = learning_route.get("source_citations", [])
     return result
 
 

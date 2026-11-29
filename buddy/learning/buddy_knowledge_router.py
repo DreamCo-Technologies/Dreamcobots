@@ -175,6 +175,34 @@ def _course_matches(
     return matches[:limit]
 
 
+def _repository_source_matches(query: str, root: Path, limit: int) -> list[dict[str, Any]]:
+    """Search a local, credential-scrubbed FTS index of first-party repository files."""
+    try:
+        import subprocess
+        from tools.buddy_repo_learning import ingest, search
+        repo_root = root.resolve()
+        index_path = repo_root / ".dreamco" / "buddy-repository-index.sqlite"
+        try:
+            commit = subprocess.run(
+                ["git", "-C", str(repo_root), "rev-parse", "HEAD"],
+                check=True, capture_output=True, text=True, timeout=5,
+            ).stdout.strip()
+        except (OSError, subprocess.SubprocessError):
+            commit = "workspace"
+        refresh = not index_path.is_file()
+        if not refresh:
+            import sqlite3
+            with sqlite3.connect(index_path) as connection:
+                row = connection.execute("SELECT value FROM metadata WHERE key='commit_sha'").fetchone()
+            indexed_commit = json.loads(row[0]) if row else None
+            refresh = indexed_commit != commit
+        if refresh:
+            ingest(repo_root, index_path, commit)
+        return search(index_path, query, limit)
+    except (OSError, ValueError, RuntimeError, PermissionError, ImportError):
+        return []
+
+
 def route_buddy_learning_query(
     query: str,
     *,
@@ -213,6 +241,25 @@ def route_buddy_learning_query(
             "answer_source": "dreamco_approved_library_guides",
             "guide_matches": guide_matches,
             "guide_documents": guide_documents,
+            "course_lessons": [],
+            "knowledge_gap": None,
+            "external_discovery_performed": False,
+            "external_model_routing_performed": False,
+            "mastery_awarded": False,
+        }
+
+    # Search DreamCo's own source tree after approved guides and before curriculum gaps.
+    repository_matches = _repository_source_matches(normalized_query, root, limit)
+    if repository_matches:
+        return {
+            "schema": "dreamco.buddy_internal_first_learning_route.v1",
+            "query": normalized_query,
+            "route": "internal_repository_source",
+            "answer_source": "dreamco_first_party_repository_fts",
+            "repository_matches": repository_matches,
+            "source_citations": [row["citation"] for row in repository_matches],
+            "guide_matches": [],
+            "guide_documents": [],
             "course_lessons": [],
             "knowledge_gap": None,
             "external_discovery_performed": False,
