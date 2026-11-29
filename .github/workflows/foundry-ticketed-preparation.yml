@@ -152,15 +152,16 @@ jobs:
             --public-key "$RUNNER_TEMP/dreamco-foundry/policy-public.pem" \
             --private-key "$RUNNER_TEMP/dreamco-foundry/run-ticket-private.pem" \
             --signature-output "$ARTIFACT_DIR/token_shards/manifest.sig"
+      - name: Collect ticket evidence with prepared artifacts
+        run: |
+          cp "$RUNNER_TEMP/dreamco-foundry/tokenizer-ticket.json" "$ARTIFACT_DIR/tokenizer-ticket.json"
+          cp "$RUNNER_TEMP/dreamco-foundry/tokenizer-ticket.sig" "$ARTIFACT_DIR/tokenizer-ticket.sig"
+          cp "$RUNNER_TEMP/dreamco-foundry/packing-ticket.json" "$ARTIFACT_DIR/packing-ticket.json"
+          cp "$RUNNER_TEMP/dreamco-foundry/packing-ticket.sig" "$ARTIFACT_DIR/packing-ticket.sig"
       - name: Upload ticketed tokenizer and token shards
         uses: actions/upload-artifact@v4
         with:
           name: dreamco-foundry-ticketed-preparation-${{ github.run_id }}
-          path: |
-            artifacts/foundry/ticketed-preparation/${{ github.run_id }}/
-            ${{ runner.temp }}/dreamco-foundry/tokenizer-ticket.json
-            ${{ runner.temp }}/dreamco-foundry/tokenizer-ticket.sig
-            ${{ runner.temp }}/dreamco-foundry/packing-ticket.json
-            ${{ runner.temp }}/dreamco-foundry/packing-ticket.sig
+          path: artifacts/foundry/ticketed-preparation/${{ github.run_id }}/
           if-no-files-found: error
           retention-days: 30
