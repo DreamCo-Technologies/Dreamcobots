@@ -248,25 +248,6 @@ def route_buddy_learning_query(
             "mastery_awarded": False,
         }
 
-    # Search DreamCo's own source tree after approved guides and before curriculum gaps.
-    repository_matches = _repository_source_matches(normalized_query, root, limit)
-    if repository_matches:
-        return {
-            "schema": "dreamco.buddy_internal_first_learning_route.v1",
-            "query": normalized_query,
-            "route": "internal_repository_source",
-            "answer_source": "dreamco_first_party_repository_fts",
-            "repository_matches": repository_matches,
-            "source_citations": [row["citation"] for row in repository_matches],
-            "guide_matches": [],
-            "guide_documents": [],
-            "course_lessons": [],
-            "knowledge_gap": None,
-            "external_discovery_performed": False,
-            "external_model_routing_performed": False,
-            "mastery_awarded": False,
-        }
-
     # Exact seed candidates must be resolved against the full internal lesson
     # catalog, not hidden by the normal result limit.
     exact_candidate_ids = _exact_seed_candidate_ids(normalized_query, root)
@@ -344,6 +325,29 @@ def route_buddy_learning_query(
             ),
             "mastery_awarded": False,
         }
+
+    # Repository retrieval is the fallback after approved guides and Bootcamp
+    # lessons. This preserves the curriculum route for course requests.
+    alpha_tokens = [token for token in _tokens(normalized_query) if any(char.isalpha() for char in token)]
+    has_numeric_reference = bool(re.search(r"\\d", normalized_query))
+    if alpha_tokens and (len(alpha_tokens) > 1 or not has_numeric_reference):
+        repository_matches = _repository_source_matches(normalized_query, root, limit)
+        if repository_matches:
+            return {
+                "schema": "dreamco.buddy_internal_first_learning_route.v1",
+                "query": normalized_query,
+                "route": "internal_repository_source",
+                "answer_source": "dreamco_first_party_repository_fts",
+                "repository_matches": repository_matches,
+                "source_citations": [row["citation"] for row in repository_matches],
+                "guide_matches": [],
+                "guide_documents": [],
+                "course_lessons": [],
+                "knowledge_gap": None,
+                "external_discovery_performed": False,
+                "external_model_routing_performed": False,
+                "mastery_awarded": False,
+            }
 
     gap = library.get("knowledge_gap") or {
         "status": "internal_knowledge_gap",
