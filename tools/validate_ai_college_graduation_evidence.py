@@ -49,6 +49,13 @@ def validate_evidence(
         errors.append("evidence course_id does not match manifest")
     if not _valid_sha256(evidence.get("manifest_sha256")):
         errors.append("manifest_sha256 must be a 64-character SHA-256 digest")
+    else:
+        canonical_manifest = json.dumps(manifest, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+        actual_manifest_hash = hashlib.sha256(canonical_manifest.encode("utf-8")).hexdigest()
+        if evidence.get("manifest_sha256") != actual_manifest_hash:
+            errors.append("manifest_sha256 does not match the supplied course manifest")
+    if manifest.get("task_validation_errors"):
+        errors.append("manifest contains task validation errors")
 
     pipeline = manifest.get("task_pipeline", {})
     for tier in TIERS:
@@ -57,11 +64,15 @@ def validate_evidence(
         tier_evidence = evidence.get("tier_evidence", {}).get(tier, {})
         status = tier_evidence.get("status")
         if status == "passed":
+            if not tasks:
+                errors.append(f"{tier}: an empty tier cannot be marked passed")
             if not _has_evidence(tier_evidence.get("evidence_refs")):
                 errors.append(f"{tier}: passed status requires evidence_refs")
             if tasks and tier_manifest.get("status") != "ready":
                 errors.append(f"{tier}: manifest tasks are not validated and ready")
         elif status == "not_applicable":
+            if tasks:
+                errors.append(f"{tier}: mapped tasks cannot be marked not_applicable")
             if not _nonempty(tier_evidence.get("rationale")) or not _nonempty(tier_evidence.get("reviewer_id")):
                 errors.append(f"{tier}: not_applicable requires rationale and reviewer_id")
         else:
@@ -80,7 +91,7 @@ def validate_evidence(
             if source.get("rights_review_status") != "approved":
                 errors.append(f"{tier}: task {task.get('task_id', 'unknown')} lacks approved source rights")
 
-    for key in ("sandbox", "holdout"):
+    for key in ("sandbox", "holdout", "regression"):
         result = evidence.get(key, {})
         if result.get("status") != "passed" or not _has_evidence(result.get("evidence_refs")):
             errors.append(f"{key}: independent passing evidence is required")
