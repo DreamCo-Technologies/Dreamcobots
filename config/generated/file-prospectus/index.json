@@ -14,12 +14,12 @@
   "tests",
   "readiness"
  ],
- "files": 5853,
+ "files": 6359,
  "purpose_sources": {
-  "auto-summary": 1198,
-  "docstring": 678,
-  "header": 3707,
-  "readme": 270
+  "auto-summary": 1325,
+  "docstring": 879,
+  "header": 3881,
+  "readme": 274
  },
  "shards": [
   {
@@ -40,7 +40,7 @@
   {
    "name": "artifacts",
    "url": "artifacts.json",
-   "files": 2
+   "files": 4
   },
   {
    "name": "attached_assets",
@@ -50,6 +50,11 @@
   {
    "name": "automation-tools",
    "url": "automation-tools.json",
+   "files": 1
+  },
+  {
+   "name": "baselines",
+   "url": "baselines.json",
    "files": 1
   },
   {
@@ -65,12 +70,12 @@
   {
    "name": "buddy",
    "url": "buddy.json",
-   "files": 327
+   "files": 376
   },
   {
    "name": "buddy_os",
    "url": "buddy_os.json",
-   "files": 131
+   "files": 132
   },
   {
    "name": "capabilities",
@@ -95,12 +100,17 @@
   {
    "name": "config",
    "url": "config.json",
-   "files": 566
+   "files": 610
+  },
+  {
+   "name": "contracts",
+   "url": "contracts.json",
+   "files": 7
   },
   {
    "name": "data",
    "url": "data.json",
-   "files": 56
+   "files": 63
   },
   {
    "name": "database",
@@ -110,7 +120,7 @@
   {
    "name": "docs",
    "url": "docs.json",
-   "files": 349
+   "files": 403
   },
   {
    "name": "dreamco_platform",
@@ -123,9 +133,19 @@
    "files": 28
   },
   {
+   "name": "evals",
+   "url": "evals.json",
+   "files": 2
+  },
+  {
    "name": "evidence",
    "url": "evidence.json",
    "files": 16
+  },
+  {
+   "name": "examples",
+   "url": "examples.json",
+   "files": 1
   },
   {
    "name": "foundry",
@@ -140,7 +160,7 @@
   {
    "name": "github",
    "url": "github.json",
-   "files": 221
+   "files": 251
   },
   {
    "name": "governance",
@@ -170,7 +190,7 @@
   {
    "name": "migrations",
    "url": "migrations.json",
-   "files": 1
+   "files": 3
   },
   {
    "name": "models",
@@ -200,22 +220,27 @@
   {
    "name": "reports",
    "url": "reports.json",
-   "files": 112
+   "files": 120
+  },
+  {
+   "name": "reverse_engineer",
+   "url": "reverse_engineer.json",
+   "files": 10
   },
   {
    "name": "root",
    "url": "root.json",
-   "files": 94
+   "files": 100
   },
   {
    "name": "runtime",
    "url": "runtime.json",
-   "files": 2
+   "files": 5
   },
   {
    "name": "schemas",
    "url": "schemas.json",
-   "files": 18
+   "files": 19
   },
   {
    "name": "script",
@@ -225,12 +250,12 @@
   {
    "name": "scripts",
    "url": "scripts.json",
-   "files": 3
+   "files": 10
   },
   {
    "name": "server",
    "url": "server.json",
-   "files": 66
+   "files": 71
   },
   {
    "name": "settings",
@@ -241,6 +266,11 @@
    "name": "shared",
    "url": "shared.json",
    "files": 42
+  },
+  {
+   "name": "stages",
+   "url": "stages.json",
+   "files": 72
   },
   {
    "name": "study_packs",
@@ -260,23 +290,24 @@
   {
    "name": "tests",
    "url": "tests.json",
-   "files": 498
+   "files": 625
   },
   {
    "name": "tools",
    "url": "tools.json",
-   "files": 361
+   "files": 413
   },
   {
    "name": "website",
    "url": "website.json",
-   "files": 658
+   "files": 673
   }
  ],
  "enums": {
   "type": [
    "css",
    "csv",
+   "dockerfile",
    "extensionless",
    "html",
    "image",
@@ -289,8 +320,11 @@
    "manifest/package.json",
    "manifest/requirements-buddy-gpt.txt",
    "manifest/requirements-buddy-learning.txt",
+   "manifest/requirements-foundry-training.txt",
+   "manifest/requirements-foundry.txt",
    "manifest/requirements-hf-learning.txt",
    "manifest/requirements-media.txt",
+   "manifest/requirements-reverse-engineer.txt",
    "manifest/requirements-tools.txt",
    "manifest/requirements.md",
    "manifest/requirements.txt",
@@ -358,6 +392,7 @@
    "Web client",
    "artifacts",
    "automation-tools",
+   "baselines",
    "bot:3d-asset-mgr",
    "bot:5s-audit-tool",
    "bot:ab-testing-bot",
@@ -1480,6 +1515,7 @@
    "bot:zoning-compliance",
    "bots",
    "clients",
+   "contracts",
    "database",
    "division:CommandCore",
    "division:Dream3D",
@@ -1538,14 +1574,18 @@
    "division:DreamTravel",
    "division:GameTitan",
    "division:MasterbotProfilesExcluded",
+   "evals",
+   "examples",
    "governance",
    "integration",
    "licenses",
    "migrations",
    "models",
+   "reverse_engineer",
    "script",
    "scripts",
    "settings",
+   "stages",
    "team"
   ],
   "owner_source": [
@@ -1553,24 +1593,24 @@
    "manifest"
   ],
   "readiness": [
-   "12/12 bots TESTED",
-   "13/13 bots TESTED",
-   "146/146 bots TESTED",
-   "16/16 bots TESTED",
-   "18/18 bots TESTED",
-   "19/19 bots TESTED",
-   "20/20 bots TESTED",
-   "21/21 bots TESTED",
-   "23/23 bots TESTED",
-   "25/25 bots TESTED",
-   "26/26 bots TESTED",
-   "30/30 bots TESTED",
-   "33/33 bots TESTED",
-   "37/37 bots TESTED",
-   "4/4 bots TESTED",
-   "5/5 bots TESTED",
+   "0/12 bots TESTED",
+   "0/13 bots TESTED",
+   "0/146 bots TESTED",
+   "0/16 bots TESTED",
+   "0/18 bots TESTED",
+   "0/19 bots TESTED",
+   "0/20 bots TESTED",
+   "0/21 bots TESTED",
+   "0/23 bots TESTED",
+   "0/25 bots TESTED",
+   "0/26 bots TESTED",
+   "0/30 bots TESTED",
+   "0/33 bots TESTED",
+   "0/37 bots TESTED",
+   "0/4 bots TESTED",
+   "0/5 bots TESTED",
    "CONFIGURED (static checks; runtime unknown)",
-   "TESTED",
+   "IMPLEMENTED",
    "folder broken",
    "folder partial",
    "folder placeholder",
