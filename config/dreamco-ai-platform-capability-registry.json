@@ -1,0 +1,382 @@
+{
+  "schema": "dreamco.ai_platform_capability_registry.v1",
+  "version": "1.0.0",
+  "title": "DreamCo Provider-Neutral AI Hub and Model Engineering Platform",
+  "status": "architecture_registered_implementation_and_live_proofs_pending",
+  "purpose": "Define the DreamCo-owned model and dataset hub, optional external-provider connections, model engineering toolchain, public trust and community surfaces, and measurable performance program.",
+  "product_principles": [
+    "DreamCo owns its first-party registry, metadata, provenance, permissions, evaluations, and customer experience.",
+    "External providers are optional adapters selected by the customer; no single provider is mandatory.",
+    "A provider catalog entry is not a live connection, and a connection is not proof of successful model execution.",
+    "Customers retain ownership and control of their credentials, data, models, and provider choices subject to applicable third-party terms.",
+    "DreamCo must support both DreamCo-native model workflows and user-selected external workflows.",
+    "Competitive claims require independent, reproducible, task-specific benchmarks against named baselines."
+  ],
+  "provider_neutral_hub": {
+    "status": "architecture_defined_live_service_pending",
+    "canonical_owner": "DreamCo",
+    "entities": [
+      "models_and_model_revisions",
+      "datasets_and_dataset_revisions",
+      "spaces_apps_and_demo_revisions",
+      "inference_endpoints_and_deployments",
+      "training_jobs_and_experiments",
+      "tokenizers_and_chat_templates",
+      "adapters_and_checkpoints",
+      "benchmark_suites_and_results",
+      "collections_and_projects",
+      "organizations_and_access_policies"
+    ],
+    "required_capabilities": [
+      "search_and_discovery",
+      "model_dataset_and_app_cards",
+      "revision_pinning_and_immutable_references",
+      "upload_download_and_artifact_storage",
+      "private_public_and_gated_access",
+      "organizations_teams_roles_and_permissions",
+      "endpoint_creation_scaling_and_shutdown",
+      "training_job_submission_and_monitoring",
+      "webhooks_events_and_audit_logs",
+      "artifact_hashing_signing_and_verification",
+      "export_import_and_provider_migration",
+      "usage_cost_and_quota_visibility"
+    ],
+    "api_and_sdk_contract": {
+      "dreamco_first_party_api": true,
+      "python_client": true,
+      "cli": true,
+      "typed_sdk_contracts": true,
+      "openapi_documentation": true,
+      "provider_adapter_interface": true,
+      "customer_owned_credentials": true,
+      "secrets_server_side_only": true
+    }
+  },
+  "external_provider_adapters": [
+    {
+      "id": "hugging_face",
+      "label": "Hugging Face Hub",
+      "status": "reference_cataloged_connection_not_proven",
+      "capabilities": [
+        "models",
+        "datasets",
+        "spaces",
+        "revisions",
+        "inference_endpoints",
+        "collections",
+        "organizations"
+      ],
+      "official_url": "https://huggingface.co/docs/hub"
+    },
+    {
+      "id": "openai",
+      "label": "OpenAI",
+      "status": "provider_adapter_requires_configuration",
+      "capabilities": [
+        "models",
+        "inference",
+        "embeddings",
+        "fine_tuning_where_supported"
+      ],
+      "official_url": "https://platform.openai.com/docs"
+    },
+    {
+      "id": "anthropic",
+      "label": "Anthropic",
+      "status": "provider_adapter_requires_configuration",
+      "capabilities": [
+        "models",
+        "inference"
+      ],
+      "official_url": "https://docs.anthropic.com/"
+    },
+    {
+      "id": "google_vertex_ai",
+      "label": "Google Vertex AI",
+      "status": "provider_adapter_requires_configuration",
+      "capabilities": [
+        "models",
+        "training",
+        "deployment"
+      ],
+      "official_url": "https://cloud.google.com/vertex-ai/docs"
+    },
+    {
+      "id": "aws_sagemaker",
+      "label": "AWS SageMaker",
+      "status": "provider_adapter_requires_configuration",
+      "capabilities": [
+        "training",
+        "deployment",
+        "model_registry"
+      ],
+      "official_url": "https://docs.aws.amazon.com/sagemaker/"
+    },
+    {
+      "id": "azure_machine_learning",
+      "label": "Azure Machine Learning",
+      "status": "provider_adapter_requires_configuration",
+      "capabilities": [
+        "training",
+        "deployment",
+        "model_registry"
+      ],
+      "official_url": "https://learn.microsoft.com/azure/machine-learning/"
+    },
+    {
+      "id": "ollama",
+      "label": "Ollama",
+      "status": "local_runtime_adapter_requires_testing",
+      "capabilities": [
+        "local_inference",
+        "model_packaging"
+      ],
+      "official_url": "https://docs.ollama.com/"
+    },
+    {
+      "id": "vllm",
+      "label": "vLLM",
+      "status": "serving_adapter_requires_testing",
+      "capabilities": [
+        "high_throughput_inference",
+        "openai_compatible_serving"
+      ],
+      "official_url": "https://docs.vllm.ai/"
+    },
+    {
+      "id": "custom_openai_compatible",
+      "label": "Custom OpenAI-compatible provider",
+      "status": "adapter_contract_required",
+      "capabilities": [
+        "customer_configured_inference"
+      ],
+      "official_url": "https://platform.openai.com/docs/api-reference"
+    }
+  ],
+  "model_engineering_toolchain": [
+    {
+      "id": "transformers",
+      "label": "Transformers",
+      "role": "model architectures, loading, training and inference",
+      "official_url": "https://huggingface.co/docs/transformers",
+      "status": "curriculum_and_integration_verification_required"
+    },
+    {
+      "id": "trl",
+      "label": "TRL and reinforcement learning",
+      "role": "SFT, preference optimization, reward modeling and supported RL workflows",
+      "official_url": "https://huggingface.co/docs/trl",
+      "status": "curriculum_and_sandbox_verification_required"
+    },
+    {
+      "id": "tokenizers",
+      "label": "Fast Tokenizers",
+      "role": "fast tokenization, training, serialization and reproducible preprocessing",
+      "official_url": "https://huggingface.co/docs/tokenizers",
+      "status": "curriculum_and_performance_benchmarks_required"
+    },
+    {
+      "id": "safetensors",
+      "label": "Safetensors",
+      "role": "tensor-weight serialization and safer artifact loading; pair with hashes, signatures and provenance",
+      "official_url": "https://huggingface.co/docs/safetensors",
+      "status": "preferred_format_reference_security_verification_required"
+    },
+    {
+      "id": "huggingface_hub_python",
+      "label": "Hugging Face Hub Python client",
+      "role": "optional external Hub access for models, datasets, Spaces and endpoint workflows",
+      "official_url": "https://huggingface.co/docs/huggingface_hub",
+      "status": "optional_adapter_connection_not_proven"
+    },
+    {
+      "id": "diffusers",
+      "label": "Diffusers",
+      "role": "diffusion model pipelines, training and inference where supported",
+      "official_url": "https://huggingface.co/docs/diffusers",
+      "status": "curriculum_and_sandbox_verification_required"
+    },
+    {
+      "id": "pytorch",
+      "label": "PyTorch",
+      "role": "tensor, model, training and deployment foundations",
+      "official_url": "https://pytorch.org/docs/stable/index.html",
+      "status": "curriculum_and_runtime_verification_required"
+    }
+  ],
+  "research_and_production_optimization": {
+    "status": "requirements_defined_benchmarks_pending",
+    "research": [
+      "reproducible experiment configuration, seeds, datasets and model revisions",
+      "ablation studies and controlled baseline comparisons",
+      "profiling of compute, memory, data loading and communication bottlenecks",
+      "hyperparameter and architecture experiments with bounded budgets",
+      "research notebooks and experiment tracking linked to immutable artifacts"
+    ],
+    "production": [
+      "latency and throughput optimization",
+      "batching, caching and concurrency controls",
+      "quantization and memory optimization with quality checks",
+      "GPU utilization, scheduling and autoscaling",
+      "reliability, observability, rate limits and graceful degradation",
+      "cost per request, token, training step and completed job",
+      "rollback, canary releases and model/version compatibility"
+    ],
+    "rule": "Every optimization must report quality, safety, latency, throughput, memory, reliability and cost tradeoffs against a pinned baseline."
+  },
+  "speed_test_program": {
+    "status": "specification_only_no_live_measurements",
+    "metrics": [
+      "network_upload_mbps",
+      "network_download_mbps",
+      "network_round_trip_latency_ms",
+      "api_p50_p95_p99_latency_ms",
+      "time_to_first_token_ms",
+      "generated_tokens_per_second",
+      "inference_requests_per_second",
+      "training_examples_per_second",
+      "tokenization_documents_per_second",
+      "dataset_upload_download_mbps",
+      "endpoint_cold_start_seconds",
+      "job_queue_wait_seconds"
+    ],
+    "requirements": [
+      "show region, timestamp, units, sample count and test conditions",
+      "separate network speed from model inference and training performance",
+      "run consent-based tests with clear data and privacy disclosures",
+      "never fabricate or extrapolate live results",
+      "compare like-for-like hardware, model, precision, batch and prompt conditions"
+    ]
+  },
+  "customer_and_public_surfaces": [
+    {
+      "id": "brand_assets",
+      "label": "Brand assets",
+      "purpose": "approved logos, brand guidelines, press kit and downloadable assets",
+      "status": "requirements_registered"
+    },
+    {
+      "id": "careers",
+      "label": "Careers",
+      "purpose": "DreamCo roles, application instructions and accessible opportunity listings",
+      "status": "requirements_registered"
+    },
+    {
+      "id": "privacy",
+      "label": "Privacy",
+      "purpose": "plain-language privacy notice, data handling, retention, consent and rights",
+      "status": "requirements_registered"
+    },
+    {
+      "id": "press",
+      "label": "Press",
+      "purpose": "company background, media contact route and approved announcements",
+      "status": "requirements_registered"
+    },
+    {
+      "id": "terms",
+      "label": "Terms of service",
+      "purpose": "product terms, acceptable use, customer responsibilities and service limits",
+      "status": "requirements_registered"
+    },
+    {
+      "id": "learn",
+      "label": "Learn",
+      "purpose": "Bootcamp, courses, tutorials and guided learning paths",
+      "status": "existing_curriculum_linkage_required"
+    },
+    {
+      "id": "documentation",
+      "label": "Documentation",
+      "purpose": "product, API, SDK, model and integration documentation",
+      "status": "requirements_registered"
+    },
+    {
+      "id": "blog",
+      "label": "Blog",
+      "purpose": "product updates, engineering notes and research publications",
+      "status": "requirements_registered"
+    },
+    {
+      "id": "forums",
+      "label": "Forums",
+      "purpose": "community questions, peer support and moderation",
+      "status": "requirements_registered"
+    },
+    {
+      "id": "service_status",
+      "label": "Service status",
+      "purpose": "live component health, incidents and history backed by monitoring",
+      "status": "requirements_registered"
+    },
+    {
+      "id": "speed_test",
+      "label": "Speed test",
+      "purpose": "transparent network, API, inference and training performance tests",
+      "status": "specification_only"
+    },
+    {
+      "id": "github",
+      "label": "GitHub",
+      "purpose": "source code, issues and release collaboration",
+      "status": "link_target_requires_owner_confirmation"
+    },
+    {
+      "id": "x_twitter",
+      "label": "X/Twitter",
+      "purpose": "public updates and community communication",
+      "status": "link_target_requires_owner_confirmation"
+    },
+    {
+      "id": "linkedin",
+      "label": "LinkedIn",
+      "purpose": "company and career presence",
+      "status": "link_target_requires_owner_confirmation"
+    },
+    {
+      "id": "discord",
+      "label": "Discord",
+      "purpose": "community discussion and support",
+      "status": "link_target_requires_owner_confirmation"
+    }
+  ],
+  "security_and_trust_gates": [
+    "provider tokens stored in managed secrets storage and never exposed to browser clients",
+    "least-privilege scopes, explicit connection consent and revocation",
+    "tenant isolation for models, datasets, endpoints and training jobs",
+    "license, consent, privacy and provenance review before ingestion or training",
+    "safetensors preference does not replace artifact hashes, signatures, scanning or trusted provenance",
+    "isolate untrusted model code and custom Spaces; do not execute on catalog discovery",
+    "human approval for paid resources, external publication and consequential actions",
+    "separate public uptime status from private security and customer incident details"
+  ],
+  "competitive_claim_policy": {
+    "current_claim": "DreamCo intends to build a competitive provider-neutral AI model platform; parity or superiority is not yet established by this registry.",
+    "proof_required": [
+      "named competitor and exact model or service revision",
+      "task-specific benchmark with disclosed dataset and license",
+      "frozen prompts, settings, hardware and evaluation protocol",
+      "at least three repeated runs where stochastic variation matters",
+      "quality, safety, latency, throughput, memory and cost results",
+      "independent review and published limitations"
+    ],
+    "prohibited_claims": [
+      "state_of_the_art",
+      "beats_all_providers",
+      "frontier_parity",
+      "production_ready"
+    ],
+    "unless_supported_by": "current reproducible independent evidence"
+  },
+  "implementation_sequence": [
+    "define canonical model, dataset, Space, endpoint, training-run and evaluation records",
+    "ship DreamCo Hub API and Python client for first-party records and artifacts",
+    "add Hugging Face as an optional, permission-scoped adapter",
+    "add additional providers through the same adapter contract",
+    "integrate Transformers, TRL, Tokenizers, Safetensors, Diffusers and PyTorch into sandboxed workflows",
+    "build research and production optimization benchmarks",
+    "implement the speed test with transparent conditions and privacy controls",
+    "publish public trust, learning, documentation, community and careers surfaces",
+    "verify each feature through integration tests and live evidence before promotion"
+  ]
+}
