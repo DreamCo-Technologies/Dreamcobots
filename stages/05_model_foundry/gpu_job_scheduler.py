@@ -56,7 +56,11 @@ def plan_queue(jobs: list[dict[str, Any]], offers: list[dict[str, Any]]) -> dict
     scheduled, unscheduled = [], []
     for job in ordered:
         # Reuse the single-job validator for required fields and authorization.
-        plan_job(job, offers)
+        try:
+            plan_job(job, offers)
+        except RuntimeError:
+            unscheduled.append({"job_id": str(job.get("job_id", "")), "reason": "no offer meets the per-job VRAM, runtime, and budget caps"})
+            continue
         hours = float(job["estimated_hours"])
         budget = min(float(job["budget_usd"]), float(job["max_cost_usd"]))
         cap = float(job["max_runtime_hours"])
