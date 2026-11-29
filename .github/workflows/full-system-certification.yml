@@ -195,6 +195,12 @@ jobs:
       - name: Smoke-test built production runtime
         run: python3 tools/smoke_production_runtime.py
 
+      - name: Final Buddy success program refresh after all production evidence
+        run: node --import tsx tools/generate_buddy_success_program.ts
+
+      - name: Final repository test registry reconciliation after all production evidence
+        run: python3 tools/generate_repository_test_registry.py
+
       - name: Run full production verification
         run: npx tsx tools/run_universal_verification.ts --production
 
@@ -280,6 +286,11 @@ jobs:
             reports/BOT_FLEET_E2E.md
             website/data/bot-fleet-e2e.json
             website/data/buddy-capability-certifications.js
+            config/generated/buddy_success_program.json
+            website/data/buddy-success-program.js
+            config/generated/repository_test_registry.json
+            website/data/repository-test-registry.json
+            reports/BUDDY_SUCCESS_PROGRAM.md
             website/data/bot-capability-tests/
           if-no-files-found: warn
           retention-days: 21

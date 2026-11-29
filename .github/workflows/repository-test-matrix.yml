@@ -20,8 +20,9 @@ on:
   schedule:
     - cron: "17 11 * * *"
 
+# Check the actual PR head so generated repository evidence can be safely committed back.
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: repository-test-${{ github.ref }}
@@ -33,6 +34,8 @@ jobs:
     timeout-minutes: 60
     steps:
       - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event.pull_request.head.ref || github.ref }}
       - uses: actions/setup-node@v7
         with:
           node-version: 22
@@ -84,14 +87,38 @@ jobs:
           python3 tools/refresh_buddy_technology_radar.py --project
           python3 tools/refresh_buddy_technology_radar.py --check
           python3 -m unittest tests.test_buddy_technology_radar
-      - name: Final repository test registry reconciliation
-        run: python3 tools/generate_repository_test_registry.py
       - name: Validate Buddy self-authoring Bootcamp curriculum contracts
         run: python3 -m unittest tests.test_buddy_self_bootcamp tests.test_bootcamp_discovery -v
       - name: Test production certification truth rules
         run: python3 -m unittest tests.test_production_readiness_gate -v
+      - name: Final Buddy success program refresh after all generated evidence
+        run: node --import tsx tools/generate_buddy_success_program.ts
+      - name: Final repository test registry reconciliation after all generated evidence
+        run: python3 tools/generate_repository_test_registry.py
       - name: Run DreamCo Universal Verification Engine
         run: npx tsx tools/run_universal_verification.ts
+      - name: Commit regenerated repository registry to this PR branch
+        if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add config/generated/repository_test_registry.json website/data/repository-test-registry.json
+          if git diff --cached --quiet; then
+            echo "Repository test registry is already current."
+            exit 0
+          fi
+          git commit -m "chore: refresh generated repository test registry"
+          for attempt in 1 2 3; do
+            git fetch origin "${GITHUB_HEAD_REF}"
+            git rebase FETCH_HEAD
+            if git push origin "HEAD:${GITHUB_HEAD_REF}"; then
+              exit 0
+            fi
+          done
+          echo "Could not update the PR branch after three safe rebase attempts."
+          exit 1
       - name: Save debugging evidence
         if: always()
         uses: actions/upload-artifact@v7
@@ -105,5 +132,10 @@ jobs:
             config/generated/actions-health-report.json
             config/generated/bot-division-placement-audit.json
             config/generated/bot-accounting-placement-audit.json
+            config/generated/buddy_success_program.json
+            website/data/buddy-success-program.js
+            config/generated/repository_test_registry.json
+            website/data/repository-test-registry.json
+            reports/BUDDY_SUCCESS_PROGRAM.md
           if-no-files-found: ignore
           retention-days: 7

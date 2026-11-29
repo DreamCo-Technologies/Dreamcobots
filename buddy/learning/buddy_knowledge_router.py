@@ -227,31 +227,6 @@ def route_buddy_learning_query(
     guide_matches = library.get("matches", [])
     seed_matches = library.get("seed_candidate_matches", [])
 
-    # Prioritize source evidence for code and architecture questions.
-    repository_intent = bool(_tokens(normalized_query) & {
-        "code", "architecture", "repository", "file", "function", "workflow",
-        "implementation", "class", "module", "source", "bug", "error", "test",
-        "commit", "github", "python", "typescript", "javascript", "router",
-        "handler", "endpoint", "schema", "api", "pull", "request", "ci",
-    })
-    repository_matches = _repository_source_matches(normalized_query, root, limit) if repository_intent else []
-    if repository_matches:
-        return {
-            "schema": "dreamco.buddy_internal_first_learning_route.v1",
-            "query": normalized_query,
-            "route": "internal_repository_source",
-            "answer_source": "dreamco_first_party_repository_fts",
-            "repository_matches": repository_matches,
-            "source_citations": [row["citation"] for row in repository_matches],
-            "guide_matches": [],
-            "guide_documents": [],
-            "course_lessons": [],
-            "knowledge_gap": None,
-            "external_discovery_performed": False,
-            "external_model_routing_performed": False,
-            "mastery_awarded": False,
-        }
-
     # Approved internal guides are authoritative and must short-circuit course
     # matching; this avoids unnecessary work and preserves internal-first order.
     if guide_matches:
@@ -266,6 +241,33 @@ def route_buddy_learning_query(
             "answer_source": "dreamco_approved_library_guides",
             "guide_matches": guide_matches,
             "guide_documents": guide_documents,
+            "course_lessons": [],
+            "knowledge_gap": None,
+            "external_discovery_performed": False,
+            "external_model_routing_performed": False,
+            "mastery_awarded": False,
+        }
+
+    # Prioritize source evidence for code and architecture questions.
+    alpha_tokens = [token for token in _tokens(normalized_query) if any(char.isalpha() for char in token)]
+    has_numeric_reference = bool(re.search(r"\d", normalized_query))
+    repository_intent = bool(_tokens(normalized_query) & {
+        "code", "architecture", "repository", "file", "function", "workflow",
+        "implementation", "class", "module", "source", "bug", "error", "test",
+        "commit", "github", "python", "typescript", "javascript", "router",
+        "handler", "endpoint", "schema", "api", "pull", "request", "ci",
+    }) and not (has_numeric_reference and len(alpha_tokens) < 2)
+    repository_matches = _repository_source_matches(normalized_query, root, limit) if repository_intent else []
+    if repository_matches:
+        return {
+            "schema": "dreamco.buddy_internal_first_learning_route.v1",
+            "query": normalized_query,
+            "route": "internal_repository_source",
+            "answer_source": "dreamco_first_party_repository_fts",
+            "repository_matches": repository_matches,
+            "source_citations": [row["citation"] for row in repository_matches],
+            "guide_matches": [],
+            "guide_documents": [],
             "course_lessons": [],
             "knowledge_gap": None,
             "external_discovery_performed": False,
@@ -344,7 +346,7 @@ def route_buddy_learning_query(
             "external_model_routing_performed": False,
             "study_required": True,
             "next_action": (
-                "Study the repository-local supporting guide and complete the original practice. "
+                "do not route learners to external course websites. Study the repository-local supporting guide and complete the original practice. "
                 "If it does not cover the requested lesson, ask the user before external research; "
                 "then verify a first-party source, release and rights before drafting an original guide."
             ),

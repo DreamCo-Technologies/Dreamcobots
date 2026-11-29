@@ -1,0 +1,65 @@
+name: Foundry Distillation and Data-Control CPU Tests
+
+on:
+  pull_request:
+    paths:
+      - "stages/05_model_foundry/**"
+      - "tests/test_distillation_losses.py"
+      - "tests/test_foundry_benchmark_runner.py"
+      - "tests/test_foundry_gpu_data_control.py"
+      - "tests/test_independent_benchmark_verification.py"
+      - "tests/test_on_policy_distillation.py"
+      - "tests/test_synthetic_data_generator.py"
+      - ".github/workflows/foundry-distillation-cpu-tests.yml"
+  push:
+    branches: ["**"]
+    paths:
+      - "stages/05_model_foundry/**"
+      - "tests/test_distillation_losses.py"
+      - "tests/test_foundry_benchmark_runner.py"
+      - "tests/test_foundry_gpu_data_control.py"
+      - "tests/test_independent_benchmark_verification.py"
+      - "tests/test_on_policy_distillation.py"
+      - "tests/test_synthetic_data_generator.py"
+      - ".github/workflows/foundry-distillation-cpu-tests.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  data-control-and-benchmark-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install lightweight Foundry test dependencies
+        run: python -m pip install "cryptography>=44,<46" "numpy>=1.26,<3" "PyYAML>=6,<7"
+      - name: Compile Foundry modules
+        run: python -m compileall -q stages/05_model_foundry
+      - name: Test scheduler, synthetic-data, benchmark and independent-verification controls
+        run: |
+          python -m unittest discover -s tests -p 'test_foundry_benchmark_runner.py' -v
+          python -m unittest discover -s tests -p 'test_foundry_gpu_data_control.py' -v
+          python -m unittest discover -s tests -p 'test_independent_benchmark_verification.py' -v
+          python -m unittest discover -s tests -p 'test_synthetic_data_generator.py' -v
+
+  distillation-loss-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install CPU-only PyTorch and test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install torch==2.5.1+cpu --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install "numpy>=1.26,<3"
+      - name: Test logit/feature distillation and on-policy GRPO steps
+        run: |
+          python -m unittest discover -s tests -p 'test_distillation_losses.py' -v
+          python -m unittest discover -s tests -p 'test_on_policy_distillation.py' -v

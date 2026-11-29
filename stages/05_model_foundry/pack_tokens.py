@@ -7,6 +7,11 @@ try:
 except ImportError:
     from guardrails import assert_training_split, iter_authorized_records, verify_signed_manifest
 
+try:
+    from .run_ticket import verify_run_ticket
+except ImportError:
+    from run_ticket import verify_run_ticket
+
 def _record_text(row):
     text = row.get("content") or row.get("text") or row.get("title", "")
     if row.get("messages"):
@@ -74,6 +79,15 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--sequence-length", type=int, default=1024)
     parser.add_argument("--shard-size-tokens", type=int, default=5_000_000)
+    parser.add_argument("--run-ticket", type=Path, required=True)
+    parser.add_argument("--run-ticket-signature", type=Path, required=True)
+    parser.add_argument("--run-ticket-public-key", type=Path, required=True)
+    parser.add_argument("--expected-commit-sha", required=True)
+    parser.add_argument("--model-id", required=True)
+    parser.add_argument("--division-id", required=True)
+    parser.add_argument("--backbone-id", required=True)
+    parser.add_argument("--backbone-revision", required=True)
+    parser.add_argument("--max-token-budget", type=int, required=True)
     args = parser.parse_args()
     if args.sequence_length < 8:
         raise ValueError("sequence length must be >= 8")
@@ -83,6 +97,14 @@ def main():
     import numpy as np  # noqa: F401
     from transformers import AutoTokenizer
     manifest = verify_signed_manifest(args.manifest, args.signature, args.public_key, verify_dataset_hashes=False)
+    verify_run_ticket(
+        args.run_ticket, args.run_ticket_signature, args.run_ticket_public_key,
+        args.manifest, Path(__file__).resolve().parents[2] / "config" / "buddy-teacher-permissions.json",
+        expected_run_mode="token_packing", expected_model_id=args.model_id,
+        expected_division_id=args.division_id, expected_backbone_id=args.backbone_id,
+        expected_backbone_revision=args.backbone_revision,
+        expected_commit_sha=args.expected_commit_sha, max_token_budget=args.max_token_budget,
+    )
     tokenizer = AutoTokenizer.from_pretrained(args.tokenizer, trust_remote_code=False)
     if tokenizer.eos_token_id is None:
         raise ValueError("tokenizer must define EOS")

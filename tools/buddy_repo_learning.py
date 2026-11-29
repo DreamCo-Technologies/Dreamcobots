@@ -51,11 +51,14 @@ def ingest(repo,db,commit,policy_path=POLICY):
  meta={"schema":"dreamco.buddy_repo_index.v1","commit_sha":commit,"files_indexed":nf,"chunks_indexed":nc,"policy_sha256":sha_file(policy_path)}
  c.executemany("INSERT INTO metadata VALUES(?,?)",[(k,json.dumps(v)) for k,v in meta.items()]); c.commit(); c.close(); return meta
 def search(db,query,limit=8):
- terms=re.findall(r"[A-Za-z0-9_]+",query)
- if not terms: return []
- fts_query=" OR ".join('"'+term.replace('"','""')+'"' for term in terms[:32])
+ tokens=re.findall(r"[^\W_]+",str(query),flags=re.UNICODE)
+ if not tokens or limit < 1: return []
+ fts_query=" OR ".join('"' + term.replace('"','""') + '"' for term in tokens[:32])
  c=sqlite3.connect(db); c.row_factory=sqlite3.Row
- rows=c.execute("SELECT path,start_line,end_line,content_hash,commit_sha,snippet(chunks,5,'[',']',' … ',18) excerpt,bm25(chunks) score FROM chunks WHERE chunks MATCH ? ORDER BY score LIMIT ?",(fts_query,limit)).fetchall(); c.close()
+ try:
+  rows=c.execute("SELECT path,start_line,end_line,content_hash,commit_sha,snippet(chunks,5,'[',']',' … ',18) excerpt,bm25(chunks) score FROM chunks WHERE chunks MATCH ? ORDER BY score LIMIT ?",(fts_query,limit)).fetchall()
+ finally:
+  c.close()
  return [{"citation":f"{r['path']}#L{r['start_line']}-L{r['end_line']}","commit":r["commit_sha"],"excerpt":r["excerpt"],"sha256":r["content_hash"]} for r in rows]
 def split_name(record_id):
  bucket=int(hashlib.sha256(record_id.encode("utf-8")).hexdigest()[:8],16)%100

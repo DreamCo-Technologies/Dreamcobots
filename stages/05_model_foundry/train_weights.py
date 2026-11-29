@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import shutil
 from pathlib import Path
@@ -18,6 +19,11 @@ try:
     from .guardrails import assert_training_split, iter_authorized_records, require_model_authorization, verify_signed_manifest, verify_signed_shard_manifest
 except ImportError:  # direct script invocation from this directory
     from guardrails import assert_training_split, iter_authorized_records, require_model_authorization, verify_signed_manifest, verify_signed_shard_manifest
+
+try:
+    from .run_ticket import verify_run_ticket
+except ImportError:
+    from run_ticket import verify_run_ticket
 
 
 
@@ -369,6 +375,7 @@ def execute_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, Any],
                   tokenizer_path: Path, shard_dir: Path | None, checkpoint: Path | None,
                   output: Path, shard_payload: dict[str, Any] | None = None) -> Path:
     torch, _, AutoModelForCausalLM, AutoTokenizer, _, _, Trainer, _ = _load_runtime()
+    from transformers import TrainerCallback
     tokenizer = AutoTokenizer.from_pretrained(tokenizer_path, trust_remote_code=False)
     model = _load_model(recipe, tokenizer, checkpoint, manifest)
     adapter = recipe.get("architecture", {}).get("adapter")
@@ -476,12 +483,64 @@ def execute_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, Any],
             model=model, args=args, train_dataset=HFDataset.from_list(pairs),
             processing_class=tokenizer,
         )
-    trainer.train()
-    trainer.save_model(str(output))
-    tokenizer.save_pretrained(output)
-    tokenizer_manifest_source = tokenizer_path / "foundry-tokenizer-manifest.json"
-    if tokenizer_manifest_source.is_file():
-        shutil.copy2(tokenizer_manifest_source, output / tokenizer_manifest_source.name)
+    class FoundryProgressCallback(TrainerCallback):
+        def __init__(self):
+            self.last_progress = 0
+
+        def write_status(self, status, progress, state=None, *, weights_updated=False):
+            run_id = os.getenv("GITHUB_RUN_ID")
+            repository = os.getenv("GITHUB_REPOSITORY")
+            global_step = int(getattr(state, "global_step", 0) or 0) if state else 0
+            max_steps = int(getattr(state, "max_steps", 0) or 0) if state else 0
+            payload = {
+                "schema": "dreamco.foundry.training_progress.v1",
+                "run_id": run_id,
+                "run_url": f"https://github.com/{repository}/actions/runs/{run_id}" if repository and run_id else None,
+                "model_id": recipe.get("run_name"),
+                "division_id": recipe.get("division_id"),
+                "stage": stage,
+                "status": status,
+                "progress_percent": max(0, min(100, int(progress))),
+                "global_step": global_step,
+                "max_steps": max_steps,
+                "training_started": status in {"running", "saving_artifacts", "completed"} or global_step > 0,
+                "weights_updated": bool(weights_updated),
+                "independent_verification": "NOT_YET_ATTESTED",
+            }
+            self.output = output
+            self.output.mkdir(parents=True, exist_ok=True)
+            target = self.output / "run-status.json"
+            temporary = self.output / "run-status.json.tmp"
+            temporary.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+            temporary.replace(target)
+
+        def on_train_begin(self, args, state, control, **kwargs):
+            self.write_status("running", 0, state)
+            return control
+
+        def on_step_end(self, args, state, control, **kwargs):
+            maximum = max(int(getattr(state, "max_steps", 0) or 0), 1)
+            current = int(getattr(state, "global_step", 0) or 0)
+            self.last_progress = min(90, int(current / maximum * 90))
+            self.write_status("running", self.last_progress, state)
+            return control
+
+        def on_train_end(self, args, state, control, **kwargs):
+            self.write_status("saving_artifacts", 96, state)
+            return control
+
+    progress_callback = FoundryProgressCallback()
+    trainer.add_callback(progress_callback)
+    try:
+        trainer.train()
+        trainer.save_model(str(output))
+        tokenizer.save_pretrained(output)
+        tokenizer_manifest_source = tokenizer_path / "foundry-tokenizer-manifest.json"
+        if tokenizer_manifest_source.is_file():
+            shutil.copy2(tokenizer_manifest_source, output / tokenizer_manifest_source.name)
+    except Exception:
+        progress_callback.write_status("failed", progress_callback.last_progress, weights_updated=False)
+        raise
     summary = {
         "schema": "dreamco.foundry.checkpoint.v1",
         "stage": stage,
@@ -506,6 +565,8 @@ def execute_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, Any],
         "weight_updates_started": True,
     }
     (output / "checkpoint_manifest.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    weights_present = any(output.glob("*.safetensors")) or (output / "pytorch_model.bin").is_file()
+    progress_callback.write_status("completed", 100, weights_updated=weights_present)
     return output
 
 
@@ -520,15 +581,44 @@ def main():
     parser.add_argument("--token-shards", type=Path)
     parser.add_argument("--shard-manifest", type=Path)
     parser.add_argument("--shard-signature", type=Path)
+    parser.add_argument("--shard-public-key", type=Path)
     parser.add_argument("--input-checkpoint", type=Path)
     parser.add_argument("--output", type=Path)
     parser.add_argument("--execute", action="store_true", help="actually run optimizer steps")
     parser.add_argument("--authorize-weight-updates", action="store_true")
     parser.add_argument("--authorization-reference")
+    parser.add_argument("--run-ticket", type=Path, required=True)
+    parser.add_argument("--run-ticket-signature", type=Path, required=True)
+    parser.add_argument("--run-ticket-public-key", type=Path, required=True)
+    parser.add_argument("--expected-commit-sha", required=True)
+    parser.add_argument("--model-id", required=True)
+    parser.add_argument("--division-id", required=True)
+    parser.add_argument("--backbone-id", required=True)
+    parser.add_argument("--backbone-revision", required=True)
+    parser.add_argument("--max-token-budget", type=int, required=True)
     args = parser.parse_args()
 
     recipe = load_recipe(args.recipe)
+    if recipe.get("run_name") != args.model_id:
+        raise PermissionError("run-ticket model ID must match the Foundry recipe run_name")
+    if recipe.get("division_id") != args.division_id:
+        raise PermissionError("run-ticket division ID must match the Foundry recipe division_id")
+    if recipe.get("mode") == "scratch":
+        if args.backbone_id != "dreamco-scratch-llama" or args.backbone_revision != args.expected_commit_sha:
+            raise PermissionError("scratch run tickets must bind the DreamCo scratch backbone and exact source commit")
+    else:
+        recipe_base = recipe.get("base_model", {})
+        if args.backbone_id != recipe_base.get("id") or args.backbone_revision != recipe_base.get("revision"):
+            raise PermissionError("run-ticket backbone binding must match the recipe's exact base model")
     manifest = verify_signed_manifest(args.manifest, args.signature, args.public_key, verify_dataset_hashes=False)
+    verify_run_ticket(
+        args.run_ticket, args.run_ticket_signature, args.run_ticket_public_key,
+        args.manifest, Path(__file__).resolve().parents[2] / "config" / "buddy-teacher-permissions.json",
+        expected_run_mode="weight_training", expected_model_id=args.model_id,
+        expected_division_id=args.division_id, expected_backbone_id=args.backbone_id,
+        expected_backbone_revision=args.backbone_revision,
+        expected_commit_sha=args.expected_commit_sha, max_token_budget=args.max_token_budget,
+    )
     manifest["_recipe_sha256"] = hashlib.sha256(args.recipe.read_bytes()).hexdigest()
     manifest["_tokenizer_sha256"] = tokenizer_digest(args.tokenizer)
     manifest["_shard_manifest_sha256"] = (
@@ -563,7 +653,8 @@ def main():
         if not args.shard_manifest or not args.shard_signature or not args.token_shards:
             raise PermissionError("pretraining requires a policy-signed shard manifest and --token-shards directory")
         shard_payload = verify_signed_shard_manifest(
-            args.shard_manifest, args.shard_signature, args.manifest, args.signature, args.public_key
+            args.shard_manifest, args.shard_signature, args.manifest, args.signature, args.public_key,
+            shard_public_key_path=args.shard_public_key,
         )
         if shard_payload.get("sequence_length") != int(recipe["packing"]["sequence_length"]):
             raise ValueError("signed token-shard sequence_length does not match the selected training recipe")
@@ -578,6 +669,9 @@ def main():
         all_shard_entries = list(train_entries or []) + list(validation_entries or [])
         if not train_entries:
             raise ValueError("signed shard manifest has no train shard")
+        total_train_tokens = sum(int(item.get("tokens", 0)) for item in train_entries)
+        if total_train_tokens > args.max_token_budget:
+            raise PermissionError("signed training shards exceed the run-ticket token budget")
         shard_limit = int(recipe["packing"].get("shard_size_tokens", 5_000_000))
         if int(shard_payload.get("shard_size_tokens", 0)) != shard_limit:
             raise ValueError("signed shard manifest shard_size_tokens does not match the recipe")
@@ -603,7 +697,10 @@ def main():
     ).hexdigest()
 
     active = args.input_checkpoint
-    if stages[0] in {"sft", "dpo"} and active is None:
+    if stages[0] == "sft" and active is None and recipe.get("mode") != "scratch":
+        # Open-weight SFT/QLoRA may start directly from the pinned, authorized base model.
+        active = None
+    elif stages[0] in {"sft", "dpo"} and active is None:
         previous = "pretrain" if stages[0] == "sft" else "sft"
         candidate = Path(recipe["artifact_dir"]) / "checkpoints" / previous
         if candidate.exists():
