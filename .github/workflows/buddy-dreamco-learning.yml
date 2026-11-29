@@ -1,6 +1,8 @@
 name: Buddy DreamCo Repository Learning
 on:
   workflow_dispatch:
+  pull_request:
+    paths: ["docs/**","config/**","examples/**","framework/**","stages/**","tools/**","tests/**","website/**","bots/**","App_bots/**","shared/**","server/**"]
   push:
     branches: [main]
     paths: ["docs/**","config/**","examples/**","framework/**","stages/**","tools/**","tests/**","website/**","bots/**","App_bots/**","shared/**","server/**"]
@@ -12,9 +14,23 @@ concurrency:
   group: buddy-dreamco-learning
   cancel-in-progress: false
 jobs:
+  validate:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile and test repository ingestion
+        run: |
+          python -m compileall -q tools/buddy_repo_learning.py
+          python -m unittest discover -s tests -p 'test_buddy_repo_learning.py' -v
   learn:
-    # Configure this GitHub Environment with required reviewers before use.
-    # CPU-only: no GPU/cloud resources are provisioned.
+    if: github.event_name != 'pull_request'
+    # Required reviewers plus the environment secret below form the training approval gate.
     environment: buddy-training-approval
     runs-on: ubuntu-latest
     timeout-minutes: 35
@@ -25,6 +41,11 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: Require explicit repository training approval
+        env:
+          BUDDY_TRAINING_APPROVAL: ${{ secrets.BUDDY_TRAINING_APPROVAL }}
+        run: |
+          test "$BUDDY_TRAINING_APPROVAL" = "APPROVED" || { echo "Set the environment secret BUDDY_TRAINING_APPROVAL=APPROVED after configuring required reviewers."; exit 1; }
       - name: Install CPU dependencies
         run: |
           python -m pip install --upgrade pip
@@ -47,8 +68,8 @@ jobs:
             --private-key .buddy-learning/run/ephemeral-private.pem \
             --public-key .buddy-learning/run/public.pem \
             --commit "$GITHUB_SHA" --run-id "$GITHUB_RUN_ID" \
-            --approver "GitHub protected environment: buddy-training-approval"
-      - name: Verify signature and dataset bytes
+            --approver "Protected environment approval"
+      - name: Verify signature, dataset bytes and run ticket
         run: |
           python tools/buddy_repo_learning.py verify --manifest .buddy-learning/run/manifest.json --signature .buddy-learning/run/manifest.sig --public-key .buddy-learning/run/public.pem
           rm -f .buddy-learning/run/ephemeral-private.pem
@@ -66,6 +87,8 @@ jobs:
             .buddy-learning/run/dreamco-repository.jsonl
             .buddy-learning/run/manifest.json
             .buddy-learning/run/manifest.sig
+            .buddy-learning/run/run-ticket.json
+            .buddy-learning/run/run-ticket.sig
             .buddy-learning/run/public.pem
             .buddy-learning/artifacts/**
           retention-days: 30
