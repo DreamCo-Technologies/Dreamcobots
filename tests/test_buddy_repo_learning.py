@@ -24,7 +24,7 @@ class BuddyRepoLearningTests(unittest.TestCase):
   from cryptography.hazmat.primitives.serialization import load_pem_private_key
   with tempfile.TemporaryDirectory() as d:
    root=Path(d); data=root/"dreamco-repository.jsonl"
-   data.write_text(json.dumps({"task_id":"a"*64,"text":"DreamCo repository lesson"})+"\\n")
+   data.write_text(json.dumps({"task_id":"a"*64,"text":"DreamCo repository lesson"})+"\n")
    manifest=root/"manifest.json"; sig=root/"manifest.sig"; private=root/"private.pem"; public=root/"public.pem"
    authorize(data,manifest,sig,private,public,"a"*40,"run-123","approved reviewer")
    self.assertTrue(verify(manifest,sig,public)["verified"])
@@ -32,7 +32,7 @@ class BuddyRepoLearningTests(unittest.TestCase):
    payload=json.loads(ticket.read_text()); payload["expires_at"]=1
    ticket.write_text(json.dumps(payload))
    key=load_pem_private_key(private.read_bytes(),password=None)
-   ticket_sig.write_text(base64.b64encode(key.sign(canonical(payload))).decode()+"\\n")
+   ticket_sig.write_text(base64.b64encode(key.sign(canonical(payload))).decode()+"\n")
    with self.assertRaises(PermissionError):
     verify(manifest,sig,public)
  def test_ingest_retrieval_and_dataset(self):
