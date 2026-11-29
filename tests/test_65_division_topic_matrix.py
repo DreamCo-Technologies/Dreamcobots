@@ -33,6 +33,13 @@ class DivisionTopicMatrixTests(unittest.TestCase):
                 self.assertGreater(topic["proposed_primary_masterbot"]["id"], 0)
                 self.assertTrue(topic["review_status"] == "OWNER_REVIEW_REQUIRED")
 
+    def test_shared_topics_have_no_false_primary_division_owner(self):
+        for topic in self.matrix["topic_routes"]:
+            if topic["route_type"] == "shared_backbone":
+                self.assertIsNone(topic["proposed_primary_masterbot"])
+                self.assertEqual(topic["proposed_collaborators"], [])
+                self.assertEqual(len(topic["shared_recipient_masterbot_ids"]), 65)
+
     def test_no_route_is_training_approved(self):
         self.assertEqual(self.matrix["counts"]["training_approved_routes"], 0)
         for division in self.matrix["division_routes"]:
