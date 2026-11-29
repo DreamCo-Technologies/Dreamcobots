@@ -1,3 +1,4 @@
+# Independent report attestations are exercised in test_independent_benchmark_verification.py.
 """Offline tests for signed-data guardrails and train/validation/holdout isolation."""
 import importlib.util
 import importlib
