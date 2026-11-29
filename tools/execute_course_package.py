@@ -16,13 +16,18 @@ def execute(package_path:Path, ticket:str, max_cost:float, approved:bool, output
     if not torch.cuda.is_available(): raise RuntimeError("registered worker has no available CUDA device")
     command=list(package.get("execution_command_template",[]))
     if not command or "<approved-run-ticket>" not in command: raise ValueError("package lacks the expected explicit execution command")
-    command=[sys.executable if item==command[0] else item for item in command]
+    if len(command)<4 or not command[1].replace("\\\\","/").endswith("stages/05_model_foundry/train_weights.py"):
+        raise ValueError("course package does not target the approved Foundry trainer")
+    if not all(flag in command for flag in ("--execute","--authorize-weight-updates","--authorization-reference")):
+        raise PermissionError("course package execution command is missing explicit weight-update authorization flags")
+    command[0]=sys.executable
+    command[1]=str(Path(__file__).resolve().parents[1]/"stages/05_model_foundry/train_weights.py")
     command=[ticket if item=="<approved-run-ticket>" else item for item in command]
     output.mkdir(parents=True,exist_ok=True)
     result=subprocess.run(command,capture_output=True,text=True,check=False,timeout=int(float(budget["max_wall_hours"])*3600))
     summary={"schema":"dreamco.gpu_training_execution.v1","package_id":package.get("package_id"),"run_ticket":ticket,
              "returncode":result.returncode,"command":command,"stdout_tail":result.stdout[-12000:],
-             "stderr_tail":result.stderr[-12000:],"training_started":result.returncode==0,
+             "stderr_tail":result.stderr[-12000:],"training_process_started":True,"training_succeeded":result.returncode==0,"checkpoint_verification":"PENDING_INDEPENDENT_ARTIFACT_INSPECTION",
              "worker_cuda_device":torch.cuda.get_device_name(0),"approved_max_cost_usd":max_cost,
              "package_cost_ceiling_usd":budget["max_cost_usd"]}
     (output/"execution-summary.json").write_text(json.dumps(summary,indent=2)+"\n",encoding="utf-8")
