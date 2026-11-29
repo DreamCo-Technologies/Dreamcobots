@@ -459,6 +459,14 @@ class FoundryGuardrailTests(unittest.TestCase):
             public_path.write_bytes(private.public_key().public_bytes(
                 Encoding.PEM, PublicFormat.SubjectPublicKeyInfo
             ))
+            shard_private = Ed25519PrivateKey.generate()
+            shard_private_path, shard_public_path = root / "shard-private.pem", root / "shard-public.pem"
+            shard_private_path.write_bytes(shard_private.private_bytes(
+                Encoding.PEM, PrivateFormat.PKCS8, NoEncryption()
+            ))
+            shard_public_path.write_bytes(shard_private.public_key().public_bytes(
+                Encoding.PEM, PublicFormat.SubjectPublicKeyInfo
+            ))
             task_id = next(f"signer-{i}" for i in range(10000)
                            if GUARDRAILS.split_bucket(f"signer-{i}") < 90)
             holdout_id = next(f"holdout-{i}" for i in range(10000)
@@ -549,11 +557,12 @@ class FoundryGuardrailTests(unittest.TestCase):
             shard_manifest.write_text(json.dumps(shard_payload), encoding="utf-8")
             with patch("sys.argv", ["sign_token_shards", "--shard-manifest", str(shard_manifest),
                     "--source-manifest", str(manifest), "--source-signature", str(signature),
-                    "--public-key", str(public_path), "--private-key", str(private_path),
+                    "--public-key", str(public_path), "--private-key", str(shard_private_path),
                     "--signature-output", str(shard_signature)]):
                 SIGN_SHARDS.main()
             verified_shards = GUARDRAILS.verify_signed_shard_manifest(
-                shard_manifest, shard_signature, manifest, signature, public_path
+                shard_manifest, shard_signature, manifest, signature, public_path,
+                shard_public_key_path=shard_public_path,
             )
             self.assertEqual(verified_shards["train"]["_resolved_path"], str(shard.resolve()))
             self.assertEqual(verified_shards["train"]["_resolved_index_path"], str(shard_index.resolve()))
