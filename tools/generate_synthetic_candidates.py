@@ -13,8 +13,8 @@ def generate(input_path:Path,output_path:Path,*,endpoint:str,model:str,api_key:s
     for n,line in enumerate(input_path.read_text(encoding="utf-8").splitlines(),1):
         if not line.strip(): continue
         seed=json.loads(line)
-        if seed.get("rights_status")!="APPROVED" or seed.get("training_permission")!="GRANTED" or not seed.get("source_ref"):
-            rejected.append({"line":n,"reason":"seed lacks approved rights, training permission, or provenance"}); continue
+        if seed.get("rights_status")!="APPROVED" or seed.get("training_permission")!="GRANTED" or not seed.get("source_ref") or not isinstance(seed.get("division_id"),int) or not 1<=seed.get("division_id",0)<=65:
+            rejected.append({"line":n,"reason":"seed lacks approved rights, training permission, provenance, or valid division"}); continue
         if len(out)>=limit: break
         prompt=("Create one original educational example and answer based only on this approved DreamCo source. "
                 "Do not quote large passages; preserve factual meaning and include a concise explanation.\n\n"
