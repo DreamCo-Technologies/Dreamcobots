@@ -125,3 +125,13 @@ test("SQL migrations run transactionally and reject changed applied files", asyn
   assert.match(packageJson, /"prestart": "npm run db:migrate"/);
   assert.match(packageJson, /"db:migrate": "node tools\/apply-sql-migrations\.mjs"/);
 });
+
+test("communication route parameters use the single-value fail-closed normalizer", async () => {
+  const routes = await read("../server/routes.ts");
+  const helper = await read("../server/route-params.ts");
+  assert.match(routes, /import \{ singleRouteParam \} from "\.\/route-params"/);
+  assert.match(routes, /singleRouteParam\(req\.params\.deviceId\)/);
+  assert.match(routes, /singleRouteParam\(req\.params\.leadId\)/);
+  assert.match(helper, /value\.length === 1/);
+  assert.match(helper, /return ""/);
+});

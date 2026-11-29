@@ -605,7 +605,8 @@
     },
     {
       "sources": [
-        "server/routes.ts"
+        "server/routes.ts",
+        "server/route-params.ts"
       ],
       "tests": [
         "tests/lead-engine-storage-contract.test.mjs",
@@ -614,7 +615,9 @@
         "tests/buddy-learning-lab-page.test.mjs",
         "tests/supplemental-fleet.test.ts",
         "tests/fleet-runtime.test.ts",
-        "tests/bot-seed-registry.test.ts"
+        "tests/bot-seed-registry.test.ts",
+        "tests/communication-twin-storage-contract.test.mjs",
+        "tests/route-params.test.ts"
       ],
       "reason": "Lead Engine CRM routes, OAuth owner identity, same-origin writes, and Buddy readiness discovery."
     }

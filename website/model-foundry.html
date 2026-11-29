@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DreamCo Model Foundry</title><link rel="stylesheet" href="styles.css">
+<style>
+.foundry-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:1rem}.foundry-grid label{display:block;font-weight:600;margin:.6rem 0}.foundry-grid input,.foundry-grid select,.foundry-grid textarea{display:block;width:100%;padding:.65rem;margin-top:.25rem}.foundry-step{padding:.8rem;border:1px solid #8885;border-radius:.6rem;margin:.4rem 0}.foundry-muted{opacity:.75}.foundry-status{font-family:monospace;white-space:pre-wrap}
+</style>
+</head>
+<body><div id="nav-placeholder"></div><script src="nav.js"></script>
+<main class="container">
+<h1>DreamCo Model Foundry</h1>
+<p>Build a course-to-model request for any of the 65 specialist divisions. Exporting a request does not grant data rights, provision a GPU, or start training. Foundry preflight and an approved run ticket are required before optimizer steps.</p>
+<section class="card">
+<h2>1. Define your course and division</h2>
+<form id="foundry-form">
+<div class="foundry-grid">
+<label>Course title<input id="course-title" required value="New specialist course"></label>
+<label>Course ID<input id="course-id" required value="course-specialist-001"></label>
+<label>Division ID (1–65)<input id="division-id" type="number" min="1" max="65" required></label>
+<label>Training stage<select id="stage"><option value="sft">SFT</option><option value="dpo">DPO (verified preference pairs)</option><option value="pretrain">Continued pretraining (signed token shards)</option><option value="all">All enabled stages</option></select></label>
+<label>Learning objectives (one per line)<textarea id="objectives" rows="4" required>Teach core domain concepts
+Solve realistic division tasks
+Explain limitations and safety boundaries</textarea></label>
+<label>Recipe path<input id="recipe" required placeholder="./recipes/division-sft.json"></label>
+<label>Tokenizer path<input id="tokenizer" required placeholder="./models/approved-base/tokenizer"></label>
+<label>Input checkpoint (optional)<input id="checkpoint" placeholder="./artifacts/checkpoints/base"></label>
+<label>Signed dataset manifest<input id="manifest" required placeholder="./approved-data/manifest.json"></label>
+<label>Manifest signature<input id="signature" required placeholder="./approved-data/manifest.sig"></label>
+<label>Trusted policy public key<input id="public-key" required placeholder="./policy/training-policy-ed25519.pub"></label>
+<label>Maximum cost (USD)<input id="budget" type="number" min="0.01" step="0.01" required value="10"></label>
+<label>Maximum wall time (hours)<input id="hours" type="number" min="0.1" step="0.1" required value="2"></label>
+<label>GPU memory required (GB)<input id="vram" type="number" min="1" step="1" required value="24"></label>
+<label>Accelerator preference<input id="accelerator" required value="NVIDIA GPU"></label>
+<label>Rights review ticket<input id="rights-ticket" required placeholder="Approved rights review ticket"></label>
+<label>Rights reviewer ID<input id="reviewer" required placeholder="Approver identity"></label>
+</div>
+<p><strong>Important:</strong> the rights fields are references only. The Foundry verifies the cryptographic signature and the policy-approved dataset manifest. Typing “approved” here cannot grant rights.</p>
+<button class="btn btn-primary" type="submit">Export course training request</button>
+</form>
+<p id="export-status" class="foundry-status" aria-live="polite">No request exported.</p>
+</section>
+<section class="card">
+<h2>2. Track a real run</h2>
+<p class="foundry-muted">Import a run-status JSON artifact produced by a configured worker. This page does not invent progress; it displays only statuses present in the imported record.</p>
+<label>Import run-status JSON<input id="status-file" type="file" accept="application/json,.json"></label>
+<div id="run-progress" class="foundry-status">No worker status artifact loaded.</div>
+<div id="run-artifacts"></div>
+</section>
+<section class="card">
+<h2>3. Model release gates</h2>
+<div id="release-gates">
+<div class="foundry-step">Request exported — <strong>not training</strong></div>
+<div class="foundry-step">Signed manifest verified — <strong>pending Foundry preflight</strong></div>
+<div class="foundry-step">GPU worker and budget approved — <strong>pending</strong></div>
+<div class="foundry-step">Training checkpoint and hashes — <strong>not produced</strong></div>
+<div class="foundry-step">Teacher/student benchmark — <strong>not run</strong></div>
+<div class="foundry-step">Independent verification and commercial release — <strong>blocked until evidence passes</strong></div>
+</div>
+<p><a href="https://github.com/DreamCo-Technologies/Dreamcobots/blob/feat%2Ffoundry-gpu-distillation-control-plane/docs/CUSTOM_COURSE_TO_MODEL.md">Course-to-model guide</a> · <a href="https://github.com/DreamCo-Technologies/Dreamcobots/blob/feat%2Ffoundry-gpu-distillation-control-plane/docs/FOUNDRY_GPU_AND_DISTILLATION.md">GPU, data and distillation control plane</a> · <a href="https://github.com/DreamCo-Technologies/Dreamcobots/blob/feat%2Ffoundry-gpu-distillation-control-plane/config/buddy-model-ladder-frontier-gap.json">Model ladder</a></p>
+</section>
+</main>
+<script>
+(() => {
+ const byId = id => document.getElementById(id);
+ const value = id => byId(id).value.trim();
+ byId("foundry-form").addEventListener("submit", event => {
+   event.preventDefault();
+   const division = Number(value("division-id"));
+   const budget = Number(value("budget"));
+   const hours = Number(value("hours"));
+   const vram = Number(value("vram"));
+   if (!Number.isInteger(division) || division < 1 || division > 65 || budget <= 0 || hours <= 0 || vram <= 0) {
+     byId("export-status").textContent = "Invalid division or compute budget."; return;
+   }
+   const objectives = value("objectives").split(/\r?\n/).map(x => x.trim()).filter(Boolean);
+   if (!objectives.length) { byId("export-status").textContent = "Add at least one learning objective."; return; }
+   const request = {
+     schema:"dreamco.trainable_course_package_request.v1",
+     course:{course_id:value("course-id"),title:value("course-title"),division_id:division,learning_objectives:objectives},
+     training:{stage:value("stage"),recipe:value("recipe"),tokenizer:value("tokenizer"),input_checkpoint:value("checkpoint") || null},
+     inputs:{manifest:value("manifest"),signature:value("signature"),public_key:value("public-key"),token_shards:null,shard_manifest:null,shard_signature:null},
+     compute_budget:{max_cost_usd:budget,max_wall_hours:hours,accelerator:value("accelerator"),max_gpu_memory_gb:vram},
+     rights_review:{review_ticket:value("rights-ticket"),reviewer:value("reviewer"),training_permission:"APPROVED_BY_SIGNED_DATASET_MANIFEST"}
+   };
+   const blob = new Blob([JSON.stringify(request,null,2)+"\n"],{type:"application/json"});
+   const url = URL.createObjectURL(blob); const a = document.createElement("a");
+   a.href=url; a.download=request.course.course_id+".trainable-course-request.json"; a.click(); URL.revokeObjectURL(url);
+   byId("export-status").textContent = "Request exported. This is a request artifact only: training_started=false; weights_updated=false; GPU provisioning has not started.";
+ });
+ byId("status-file").addEventListener("change", async event => {
+   const file=event.target.files && event.target.files[0]; if(!file) return;
+   try {
+     const data=JSON.parse(await file.text());
+     const allowed=["queued","preflight","running","saving_artifacts","evaluating","completed","failed","cancelled"];
+     const status=String(data.status || "unknown");
+     byId("run-progress").textContent = JSON.stringify({
+       run_id:data.run_id || null,status,known_status:allowed.includes(status),
+       stage:data.stage || null,progress_percent:Number.isFinite(data.progress_percent)?data.progress_percent:null,
+       training_started:data.training_started === true,weights_updated:data.weights_updated === true,
+       independent_verification:data.independent_verification || "NOT_RECORDED"
+     },null,2);
+     const container=byId("run-artifacts"); container.replaceChildren();
+     (Array.isArray(data.artifacts)?data.artifacts:[]).forEach(item => {
+       if (!item || typeof item.url!=="string" || !/^https:\/\//.test(item.url)) return;
+       const link=document.createElement("a"); link.href=item.url; link.textContent=String(item.name || "Run artifact"); link.rel="noopener noreferrer"; container.append(link,document.createElement("br"));
+     });
+   } catch(error) { byId("run-progress").textContent="Could not read a valid run-status JSON: "+error.message; }
+ });
+})();
+</script>
+</body></html>

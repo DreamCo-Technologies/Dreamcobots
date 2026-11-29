@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import os
 import re
 import shutil
 from pathlib import Path
@@ -189,6 +190,30 @@ def validate_parameter_count(actual: int, target: int, tolerance: float = 0.01) 
 
 def _load_model(recipe: dict[str, Any], tokenizer, checkpoint: Path | None = None, manifest: dict[str, Any] | None = None):
     torch, _, AutoModelForCausalLM, _, LlamaConfig, LlamaForCausalLM, _, _ = _load_runtime()
+    runtime = recipe.get("runtime", {})
+    quantization = runtime.get("quantization", "none")
+    load_kwargs = {"trust_remote_code": False, "use_safetensors": True, "torch_dtype": "auto"}
+    if quantization not in {"none", "4bit"}:
+        raise ValueError("runtime.quantization must be 'none' or '4bit'")
+    if quantization == "4bit":
+        if recipe.get("mode") == "scratch" or recipe.get("architecture", {}).get("adapter") != "lora":
+            raise ValueError("4-bit QLoRA requires an open-weight base model and architecture.adapter='lora'")
+        if not torch.cuda.is_available():
+            raise RuntimeError("QLoRA requires a CUDA GPU worker; CPU fallback is not supported")
+        try:
+            from transformers import BitsAndBytesConfig
+        except ImportError as exc:
+            raise RuntimeError("QLoRA requires a Transformers build with BitsAndBytesConfig and bitsandbytes") from exc
+        compute_dtype = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
+        load_kwargs.update({
+            "quantization_config": BitsAndBytesConfig(
+                load_in_4bit=True,
+                bnb_4bit_quant_type=str(runtime.get("bnb_4bit_quant_type", "nf4")),
+                bnb_4bit_use_double_quant=bool(runtime.get("bnb_4bit_use_double_quant", True)),
+                bnb_4bit_compute_dtype=compute_dtype,
+            ),
+            "device_map": "auto",
+        })
     if checkpoint and (checkpoint / "adapter_config.json").exists():
         base = recipe.get("base_model", {})
         model_id, revision = base.get("id"), base.get("revision")
@@ -196,8 +221,7 @@ def _load_model(recipe: dict[str, Any], tokenizer, checkpoint: Path | None = Non
             raise PermissionError("loading a LoRA checkpoint requires the pinned base model revision")
         require_model_authorization(manifest or {}, model_id, revision)
         base_model = AutoModelForCausalLM.from_pretrained(
-            model_id, revision=revision, trust_remote_code=False,
-            use_safetensors=True, torch_dtype="auto",
+            model_id, revision=revision, **load_kwargs,
         )
         if len(tokenizer) != base_model.get_input_embeddings().weight.shape[0]:
             base_model.resize_token_embeddings(len(tokenizer), mean_resizing=True)
@@ -234,8 +258,7 @@ def _load_model(recipe: dict[str, Any], tokenizer, checkpoint: Path | None = Non
             raise PermissionError("open-weight base model requires an exact 40-character reviewed commit SHA")
         require_model_authorization(manifest or {}, model_id, revision)
         model = AutoModelForCausalLM.from_pretrained(
-            model_id, revision=revision, trust_remote_code=False,
-            use_safetensors=True, torch_dtype="auto",
+            model_id, revision=revision, **load_kwargs,
         )
         if len(tokenizer) != model.get_input_embeddings().weight.shape[0]:
             model.resize_token_embeddings(len(tokenizer), mean_resizing=True)
@@ -382,6 +405,15 @@ def execute_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, Any],
                 "embed_tokens": trainable_token_ids,
                 "lm_head": trainable_token_ids,
             }
+        if getattr(model, "is_loaded_in_4bit", False):
+            try:
+                from peft import prepare_model_for_kbit_training
+            except ImportError as exc:
+                raise RuntimeError("QLoRA requires PEFT prepare_model_for_kbit_training") from exc
+            model = prepare_model_for_kbit_training(
+                model,
+                use_gradient_checkpointing=bool(recipe.get("runtime", {}).get("gradient_checkpointing", True)),
+            )
         try:
             lora_config = LoraConfig(**lora_kwargs)
         except TypeError as exc:
@@ -459,9 +491,64 @@ def execute_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, Any],
             model=model, args=args, train_dataset=HFDataset.from_list(pairs),
             processing_class=tokenizer,
         )
-    trainer.train()
-    trainer.save_model(str(output))
-    tokenizer.save_pretrained(output)
+    from transformers import TrainerCallback
+
+    class FoundryProgressCallback(TrainerCallback):
+        def __init__(self):
+            self.status_path = output / "run-status.json"
+
+        def write_status(self, status: str, progress: int, state=None, *, weights_updated=False):
+            payload = {
+                "schema": "dreamco.foundry.run_status.v1",
+                "run_id": os.getenv("GITHUB_RUN_ID"),
+                "run_url": (
+                    f"{os.getenv('GITHUB_SERVER_URL', 'https://github.com')}/"
+                    f"{os.getenv('GITHUB_REPOSITORY', '')}/actions/runs/{os.getenv('GITHUB_RUN_ID', '')}"
+                    if os.getenv("GITHUB_RUN_ID") and os.getenv("GITHUB_REPOSITORY") else None
+                ),
+                "artifacts": ([
+                    {
+                        "name": "Training checkpoint and progress artifacts",
+                        "url": (
+                            f"{os.getenv('GITHUB_SERVER_URL', 'https://github.com')}/"
+                            f"{os.getenv('GITHUB_REPOSITORY')}/actions/runs/{os.getenv('GITHUB_RUN_ID')}"
+                        ),
+                    }
+                ] if os.getenv("GITHUB_RUN_ID") and os.getenv("GITHUB_REPOSITORY") else []),
+                "stage": stage,
+                "division_id": recipe.get("division_id"),
+                "status": status,
+                "progress_percent": max(0, min(100, int(progress))),
+                "global_step": int(getattr(state, "global_step", 0) or 0),
+                "max_steps": int(getattr(state, "max_steps", 0) or 0),
+                "training_started": True,
+                "weights_updated": bool(weights_updated),
+                "independent_verification": "NOT_YET_ATTESTED",
+            }
+            temporary = self.status_path.with_suffix(".tmp")
+            temporary.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+            temporary.replace(self.status_path)
+
+        def on_train_begin(self, args, state, control, **kwargs):
+            self.write_status("running", 0, state)
+
+        def on_step_end(self, args, state, control, **kwargs):
+            maximum = max(int(getattr(state, "max_steps", 0) or 0), 1)
+            progress = min(95, int(int(state.global_step) / maximum * 95))
+            self.write_status("running", progress, state)
+
+        def on_train_end(self, args, state, control, **kwargs):
+            self.write_status("saving_artifacts", 96, state)
+
+    progress_callback = FoundryProgressCallback()
+    trainer.add_callback(progress_callback)
+    try:
+        trainer.train()
+        trainer.save_model(str(output))
+        tokenizer.save_pretrained(output)
+    except Exception:
+        progress_callback.write_status("failed", 0, weights_updated=False)
+        raise
     tokenizer_manifest_source = tokenizer_path / "foundry-tokenizer-manifest.json"
     if tokenizer_manifest_source.is_file():
         shutil.copy2(tokenizer_manifest_source, output / tokenizer_manifest_source.name)
@@ -489,6 +576,7 @@ def execute_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, Any],
         "weight_updates_started": True,
     }
     (output / "checkpoint_manifest.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    progress_callback.write_status("completed", 100, weights_updated=True)
     return output
 
 
@@ -591,6 +679,10 @@ def main():
         candidate = Path(recipe["artifact_dir"]) / "checkpoints" / previous
         if candidate.exists():
             active = candidate
+        elif stages[0] == "sft" and recipe.get("mode") != "scratch":
+            # Open-weight SFT-only recipes may attach a fresh adapter directly to
+            # the pinned, signed-authorized base model without a CPT checkpoint.
+            active = None
         else:
             raise ValueError(f"{stages[0]} requires --input-checkpoint or an existing {previous} checkpoint")
     for stage in stages:

@@ -152,7 +152,7 @@ export function buildLeadStagePlan(input: LeadEngineRecord): LeadStagePlan {
   const qualification = qualifyLead(lead);
   const currentIndex = STAGE_ORDER.indexOf(lead.stage);
   const suppressed = lead.suppressionStatus !== "active";
-  const permissioned = lead.consentBasis !== "none" && Boolean(lead.consentEvidenceRef);
+  const permissioned = hasCurrentLeadConsent(lead);
   const canConvert = permissioned &&
     !suppressed &&
     qualification.tier === "hot" &&
