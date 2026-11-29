@@ -1,0 +1,34 @@
+schema: dreamco.foundry.recipe.v1
+run_name: buddy-openweight-qlora-sft-v1
+division_id: ALL-65-DIVISIONS
+artifact_dir: artifacts/foundry/buddy-openweight-qlora-sft-v1
+mode: fine_tune
+base_model:
+  id: Qwen/Qwen2.5-Coder-1.5B
+  revision: PIN_A_COMMIT_SHA_BEFORE_USE
+  license_review_required: true
+tokenizer:
+  mode: extend
+  mean_initialize_new_embeddings: true
+packing:
+  sequence_length: 2048
+  shard_size_tokens: 5000000
+  dtype: uint32
+architecture:
+  adapter: lora
+  rank: 16
+  alpha: 32
+  dropout: 0.05
+  use_dora: false
+runtime:
+  quantization: 4bit
+  bnb_4bit_quant_type: nf4
+  bnb_4bit_use_double_quant: true
+  optimizer: adamw_torch
+  gradient_checkpointing: true
+  torch_compile: false
+  dataloader_num_workers: 2
+pretrain: {enabled: false}
+sft: {enabled: true, epochs: 2, learning_rate: 0.000015, assistant_and_tool_loss_only: true, batch_size: 1, grad_accum_steps: 16}
+dpo: {enabled: false}
+evaluation: {validation_buckets: [90, 91, 92, 93, 94], holdout_buckets: [95, 96, 97, 98, 99], promotion_requires_no_regression: true}
