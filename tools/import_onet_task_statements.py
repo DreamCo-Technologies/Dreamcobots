@@ -1,0 +1,140 @@
+#!/usr/bin/env python3
+"""Import an authorized O*NET Task Statements CSV into a reviewable JSONL catalog.
+
+This tool does not assign execution tiers, authorize model training, or claim
+that occupational tasks are mapped to DreamCo divisions. It preserves source
+identifiers and attribution so a later reviewed mapping stage can use them.
+"""
+from __future__ import annotations
+
+import argparse
+import csv
+import hashlib
+import json
+from pathlib import Path
+from typing import Any
+
+REQUIRED_COLUMNS = (
+    "O*NET-SOC Code",
+    "Title",
+    "Task ID",
+    "Task",
+    "Task Type",
+    "Date",
+    "Domain Source",
+)
+SOURCE_URL = "https://www.onetcenter.org/database.html"
+LICENSE_URL = "https://www.onetcenter.org/license_db.html"
+ATTRIBUTION = (
+    "This record includes information from the O*NET {version} Database by "
+    "the U.S. Department of Labor, Employment and Training Administration "
+    "(USDOL/ETA). Used under the CC BY 4.0 license. O*NET® is a trademark "
+    "of USDOL/ETA. DreamCo has normalized the record for internal task mapping; "
+    "USDOL/ETA has not approved, endorsed, or tested DreamCo's modifications."
+)
+
+
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def import_tasks(input_path: Path, output_path: Path, version: str = "31.0") -> dict[str, Any]:
+    if not version.strip():
+        raise ValueError("O*NET database version must be specified")
+    source_hash = sha256_file(input_path)
+    output_path.parent.mkdir(parents=True, exist_ok=True)
+    seen: set[tuple[str, str]] = set()
+    imported = 0
+    skipped = 0
+
+    with input_path.open("r", encoding="utf-8-sig", newline="") as source, output_path.open(
+        "w", encoding="utf-8"
+    ) as target:
+        reader = csv.DictReader(source)
+        headers = set(reader.fieldnames or [])
+        missing = [column for column in REQUIRED_COLUMNS if column not in headers]
+        if missing:
+            raise ValueError(f"O*NET task CSV is missing required columns: {', '.join(missing)}")
+
+        for line_number, row in enumerate(reader, start=2):
+            occupation_code = (row.get("O*NET-SOC Code") or "").strip()
+            task_id = (row.get("Task ID") or "").strip()
+            title = (row.get("Title") or "").strip()
+            task_text = (row.get("Task") or "").strip()
+            if not occupation_code or not task_id or not title or not task_text:
+                skipped += 1
+                continue
+            key = (occupation_code, task_id)
+            if key in seen:
+                raise ValueError(f"Duplicate occupation/task identifier at CSV line {line_number}: {key}")
+            seen.add(key)
+
+            record = {
+                "schema": "dreamco.onet_task_candidate.v1",
+                "task_id": task_id,
+                "title": title,
+                "task_statement": task_text,
+                "task_type": (row.get("Task Type") or "").strip() or None,
+                "source": {
+                    "system": "O*NET Database",
+                    "version": version,
+                    "record_id": task_id,
+                    "occupation_code": occupation_code,
+                    "occupation_title": title,
+                    "source_url": SOURCE_URL,
+                    "license_url": LICENSE_URL,
+                    "license": "CC BY 4.0",
+                    "rights_review_status": "approved",
+                    "source_file_sha256": source_hash,
+                    "source_domain": (row.get("Domain Source") or "").strip() or None,
+                    "source_updated": (row.get("Date") or "").strip() or None,
+                    "attribution": ATTRIBUTION.format(version=version),
+                },
+                "dreamco_mapping": {
+                    "masterbot_lane_id": None,
+                    "execution_tier": None,
+                    "mapping_status": "pending_domain_and_tier_review",
+                    "training_eligible": False,
+                },
+            }
+            target.write(json.dumps(record, ensure_ascii=False) + "\n")
+            imported += 1
+
+    return {
+        "schema": "dreamco.onet_task_import_report.v1",
+        "source_version": version,
+        "source_file": str(input_path),
+        "source_file_sha256": source_hash,
+        "source_url": SOURCE_URL,
+        "license": "CC BY 4.0",
+        "output_file": str(output_path),
+        "imported_task_count": imported,
+        "skipped_incomplete_row_count": skipped,
+        "duplicate_policy": "fail_closed",
+        "execution_tier_assignment_count": 0,
+        "training_eligible_count": 0,
+        "graduation_claimed": False,
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--input", required=True, type=Path, help="Authorized O*NET Task Statements CSV")
+    parser.add_argument(
+        "--output",
+        type=Path,
+        default=Path("stages/02_curriculum/onet_task_candidates.jsonl"),
+    )
+    parser.add_argument("--version", default="31.0")
+    args = parser.parse_args()
+    report = import_tasks(args.input, args.output, args.version)
+    print(json.dumps(report, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
