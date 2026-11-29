@@ -10,3 +10,5 @@ numpy>=1.26,<3
 cryptography>=43,<47
 safetensors>=0.4,<1
 accelerate>=1,<2
+# Optional CUDA 4-bit QLoRA backend (install only on supported Linux GPU workers).
+bitsandbytes>=0.45,<1
