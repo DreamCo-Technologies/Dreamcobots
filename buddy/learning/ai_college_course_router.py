@@ -61,6 +61,9 @@ def onet_task_index_status(root: Path = ROOT) -> dict[str, Any]:
             "task_count": 0,
             "release": None,
             "source_file_sha256": None,
+            "lane_assignments_approved": False,
+            "execution_tier_assignments_approved": False,
+            "training_eligible": False,
         }
     document = json.loads(path.read_text(encoding="utf-8"))
     tasks = document.get("tasks", [])
