@@ -53,7 +53,14 @@ python -m unittest tests.test_ai_college_course_router -v
 
 ## Graduation
 
-Course generation is not graduation. `tools/validate_ai_college_graduation_evidence.py` checks a course manifest against `schemas/ai-college-graduation-evidence.schema.json`. It requires source-backed tasks, all four tier decisions, sandbox and unseen holdout passes, a passing safety gate, qualified human approval, completed reverse-engineering/distillation/vibe-coding labs, a real authorized distillation run and checkpoint hash, and a capstone delegated to at least three other canonical divisions with integration evidence. The validator can return only `ELIGIBLE_FOR_FINAL_GRADUATION_REVIEW` or `BLOCKED`; it never awards graduation or authorizes training. Graduation remains blocked until task mappings are reviewed, sandbox tests pass, unseen holdout and regression tests pass, required physical safety evidence is present, and human sign-off is recorded for mandatory human tasks. Master's-level capstones require real delegation to at least three other divisions and retained integration evidence.
+Course generation is not graduation. `tools/validate_ai_college_graduation_evidence.py` checks a course manifest against `schemas/ai-college-graduation-evidence.schema.json`. It verifies the exact manifest SHA-256 and requires source-backed tasks, all four tier decisions, sandbox, unseen holdout and regression passes, a passing safety gate, qualified human approval, completed reverse-engineering/distillation/vibe-coding labs, a real authorized distillation run and checkpoint hash, and a capstone delegated to at least three other canonical divisions with integration evidence. The validator can return only `ELIGIBLE_FOR_FINAL_GRADUATION_REVIEW` or `BLOCKED`; it never awards graduation or authorizes training.
+
+Run it with:
+
+```bash
+python tools/validate_ai_college_graduation_evidence.py --manifest path/to/course.json --evidence path/to/evidence.json
+python -m unittest tests.test_ai_college_graduation_evidence -v
+``` Graduation remains blocked until task mappings are reviewed, sandbox tests pass, unseen holdout and regression tests pass, required physical safety evidence is present, and human sign-off is recorded for mandatory human tasks. Master's-level capstones require real delegation to at least three other divisions and retained integration evidence.
 
 ## Training and IP controls
 
