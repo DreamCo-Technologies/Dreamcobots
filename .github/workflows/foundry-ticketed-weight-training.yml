@@ -236,8 +236,8 @@ jobs:
           if len(enabled) > 1:
               checkpoint = checkpoint / enabled[-1]
           with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env:
-              env.write(f"CANDIDATE_CHECKPOINT={checkpoint.resolve()}\\n")
-              env.write(f"RECIPE_MODE={recipe.get('mode', 'scratch')}\\n")
+              env.write(f"CANDIDATE_CHECKPOINT={checkpoint.resolve()}\n")
+              env.write(f"RECIPE_MODE={recipe.get('mode', 'scratch')}\n")
           PY
       - name: Evaluate candidate on signed holdout and gate promotion
         run: |
