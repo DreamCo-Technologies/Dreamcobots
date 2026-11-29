@@ -143,6 +143,15 @@ jobs:
             --expected-commit-sha "$GITHUB_SHA" --model-id "$MODEL_ID" \
             --division-id "$DIVISION_ID" --backbone-id "$BACKBONE_ID" \
             --backbone-revision "$BACKBONE_REVISION" --max-token-budget "$MAX_TOKEN_BUDGET"
+      - name: Sign token-shard manifest with the protected run-ticket key
+        run: |
+          python stages/01_policy_gate/sign_token_shards.py \
+            --shard-manifest "$ARTIFACT_DIR/token_shards/manifest.json" \
+            --source-manifest "$MANIFEST" \
+            --source-signature "$RUNNER_TEMP/dreamco-foundry/source.sig" \
+            --public-key "$RUNNER_TEMP/dreamco-foundry/policy-public.pem" \
+            --private-key "$RUNNER_TEMP/dreamco-foundry/run-ticket-private.pem" \
+            --signature-output "$ARTIFACT_DIR/token_shards/manifest.sig"
       - name: Upload ticketed tokenizer and token shards
         uses: actions/upload-artifact@v4
         with:
