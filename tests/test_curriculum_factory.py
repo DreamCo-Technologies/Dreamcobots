@@ -66,6 +66,11 @@ def guide():
 
 
 class CurriculumFactoryTests(unittest.TestCase):
+    def test_missing_capability_matrix_is_rejected(self):
+        draft = guide()
+        draft.pop("capability_matrix")
+        self.assertIn("missing:capability_matrix", factory.validate_guide(draft))
+
     def test_eightgram_gate_passes_independent_draft_and_marks_review_required(self):
         refs = ["This unrelated reference explains a different concept with separate wording and examples for learners."]
         result = factory.build_guide(
