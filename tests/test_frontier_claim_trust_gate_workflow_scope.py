@@ -36,3 +36,12 @@ def test_deploy_mode_checks_every_triggered_claim_change_without_soak_artifact()
     strict_names = [step.get("name", "") for step in strict_steps]
     assert "Restore latest successful 24-hour sandbox evidence" in strict_names
     assert "Strict require-all-gates (hard-fail until claimable)" in strict_names
+
+
+def test_operational_model_foundry_dashboard_does_not_force_frontier_claim_certification():
+    data = yaml.load(WORKFLOW.read_text(encoding="utf-8"), Loader=yaml.BaseLoader)
+    scope_script = data["jobs"]["claim-surface-scope"]["steps"][0]["run"]
+    assert "website/model-foundry.html)" in scope_script
+    page = (ROOT / "website/model-foundry.html").read_text(encoding="utf-8")
+    assert "models assumed certified by this dashboard" in page
+    assert "does not certify a model" in page
