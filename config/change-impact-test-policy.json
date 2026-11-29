@@ -617,6 +617,16 @@
         "tests/bot-seed-registry.test.ts"
       ],
       "reason": "Lead Engine CRM routes, OAuth owner identity, same-origin writes, and Buddy readiness discovery."
+    },
+    {
+      "sources": [
+        "server/routes.ts",
+        "server/route-params.ts"
+      ],
+      "tests": [
+        "tests/communication-twin-storage-contract.test.mjs",
+        "tests/route-params.test.ts"
+      ]
     }
   ],
   "evidence_rules": {
