@@ -3,7 +3,7 @@
   "$id": "https://dreamco.example/schemas/ai-college-course-manifest.schema.json",
   "title": "DreamCo AI College Course Manifest",
   "type": "object",
-  "required": ["schema", "course_id", "lane_id", "canonical_name", "license_status", "task_pipeline", "graduation_gate", "cross_division_capstone", "course_status"],
+  "required": ["schema", "course_id", "lane_id", "canonical_name", "lane_role", "domain_mapping", "license_status", "task_pipeline", "graduation_gate", "cross_division_capstone", "course_status"],
   "properties": {
     "schema": {"const": "dreamco.ai_college_course_manifest.v1"},
     "course_id": {"type": "string", "minLength": 1},
@@ -76,7 +76,7 @@
                 "record_id": {"type": "string", "minLength": 1},
                 "occupation_code": {"type": "string", "minLength": 1},
                 "source_url": {"type": "string", "format": "uri"},
-                "rights_review_status": {"enum": ["pending", "reviewed", "denied"]}
+                "rights_review_status": {"enum": ["pending", "approved", "denied"]}
               }
             },
             "execution_controls": {"type": "object"}
