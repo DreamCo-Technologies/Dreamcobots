@@ -21,3 +21,19 @@ A ticket is only as trustworthy as the key and approval process that issues it. 
 ## Current scope
 
 This change implements verification and CLI enforcement. Workflow ticket issuance and invocation updates are tracked separately so existing scheduled Foundry jobs are not silently broken or allowed to train without the new approval gate. No GPU provisioning, paid cloud job, or automatic checkpoint promotion is performed here.
+
+
+## Signed shard handoff and weight training
+
+The ticketed preparation workflow signs the token-shard manifest with the protected run-ticket Ed25519 key after validating it against the source dataset manifest. The weight trainer verifies the source manifest with the source-policy public key and the shard manifest with the separate run-ticket public key. This separation avoids requiring the long-lived source-manifest signing private key on the training runner.
+
+The protected weight-training workflow:
+1. downloads a specific preparation artifact by Actions run ID;
+2. checks that tokenizer and packing tickets match the requested source commit, model, division, backbone and token budget;
+3. verifies the shard manifest and every shard hash;
+4. issues a separate `weight_training` ticket after environment approval;
+5. requires the configured `dreamco-gpu-worker` runner to expose CUDA;
+6. enforces the signed token budget against the total packed training shard tokens before optimizer steps;
+7. uploads the checkpoint and ticket evidence without automatic promotion.
+
+For the scratch 45M recipe, the ticket model ID must equal the recipe `run_name`, the division ID must equal recipe `division_id`, the backbone ID must be `dreamco-scratch-llama`, and the backbone revision must equal the exact source commit SHA. For a pretrained backbone, the ticket backbone ID and revision must match the recipe's pinned base-model ID and revision.
