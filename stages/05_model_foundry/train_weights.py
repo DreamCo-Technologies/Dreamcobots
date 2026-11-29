@@ -189,6 +189,11 @@ def validate_parameter_count(actual: int, target: int, tolerance: float = 0.01) 
 
 def _load_model(recipe: dict[str, Any], tokenizer, checkpoint: Path | None = None, manifest: dict[str, Any] | None = None):
     torch, _, AutoModelForCausalLM, _, LlamaConfig, LlamaForCausalLM, _, _ = _load_runtime()
+    try:
+        from .qlora_support import qlora_loading_kwargs, prepare_qlora_model
+    except ImportError:
+        from qlora_support import qlora_loading_kwargs, prepare_qlora_model
+    quantized_kwargs = qlora_loading_kwargs(recipe, torch)
     if checkpoint and (checkpoint / "adapter_config.json").exists():
         base = recipe.get("base_model", {})
         model_id, revision = base.get("id"), base.get("revision")
@@ -197,7 +202,7 @@ def _load_model(recipe: dict[str, Any], tokenizer, checkpoint: Path | None = Non
         require_model_authorization(manifest or {}, model_id, revision)
         base_model = AutoModelForCausalLM.from_pretrained(
             model_id, revision=revision, trust_remote_code=False,
-            use_safetensors=True, torch_dtype="auto",
+            use_safetensors=True, torch_dtype="auto", **quantized_kwargs,
         )
         if len(tokenizer) != base_model.get_input_embeddings().weight.shape[0]:
             base_model.resize_token_embeddings(len(tokenizer), mean_resizing=True)
@@ -235,7 +240,7 @@ def _load_model(recipe: dict[str, Any], tokenizer, checkpoint: Path | None = Non
         require_model_authorization(manifest or {}, model_id, revision)
         model = AutoModelForCausalLM.from_pretrained(
             model_id, revision=revision, trust_remote_code=False,
-            use_safetensors=True, torch_dtype="auto",
+            use_safetensors=True, torch_dtype="auto", **quantized_kwargs,
         )
         if len(tokenizer) != model.get_input_embeddings().weight.shape[0]:
             model.resize_token_embeddings(len(tokenizer), mean_resizing=True)
@@ -361,7 +366,9 @@ def execute_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, Any],
     tokenizer = AutoTokenizer.from_pretrained(tokenizer_path, trust_remote_code=False)
     model = _load_model(recipe, tokenizer, checkpoint, manifest)
     adapter = recipe.get("architecture", {}).get("adapter")
-    if adapter == "lora" and stage in {"pretrain", "sft", "dpo"} and not hasattr(model, "peft_config"):
+    if adapter in {"lora", "qlora"} and stage in {"pretrain", "sft", "dpo"} and not hasattr(model, "peft_config"):
+        if adapter == "qlora":
+            model = prepare_qlora_model(model, recipe)
         try:
             from peft import LoraConfig, get_peft_model
         except ImportError as exc:
