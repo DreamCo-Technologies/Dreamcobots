@@ -1,0 +1,60 @@
+name: Refresh Buddy Success generated artifacts
+on:
+  pull_request:
+    paths:
+      - "tools/generate_buddy_success_program.ts"
+      - "shared/buddy-success-contract.ts"
+      - "shared/division-production-contract.ts"
+      - "shared/model-benchmark-targets.ts"
+      - "config/generated/bots.catalog.json"
+      - "config/buddy-connector-registry.json"
+      - "config/generated/ai_organization_intelligence.json"
+      - ".github/workflows/buddy-success-program-refresh.yml"
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: buddy-success-refresh-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  refresh-and-upload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.head_ref }}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Run governed suite before Buddy Success inventory snapshot
+        run: npm run test:governed
+      - name: Regenerate canonical bot fleet catalog before inventory snapshot
+        run: npx tsx tools/generate_bot_fleet_catalog.ts
+      - name: Generate current Buddy Success artifacts
+        run: npx tsx tools/generate_buddy_success_program.ts
+      - name: Commit refreshed generated outputs to this PR branch
+        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add config/generated/buddy_success_program.json website/data/buddy-success-program.js reports/BUDDY_SUCCESS_PROGRAM.md
+          if git diff --cached --quiet; then
+            echo "Generated Buddy Success outputs are already current."
+            exit 0
+          fi
+          git commit -m "chore: refresh Buddy Success generated artifacts"
+          git push origin "HEAD:${HEAD_REF}"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: buddy-success-generated-artifacts
+          path: |
+            config/generated/buddy_success_program.json
+            website/data/buddy-success-program.js
+            reports/BUDDY_SUCCESS_PROGRAM.md
+          if-no-files-found: error
+          retention-days: 14

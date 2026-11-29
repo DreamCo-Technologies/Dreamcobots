@@ -8,6 +8,7 @@ test("curriculum generator support files do not pollute public resource inventor
     "test_build_all_65_courses.py",
     "PROPOSED_65_LANE_CURRICULUM_GENERATOR.md",
     "proposed-65-lane-curriculum.json",
+    "generate_buddy_success_program.test.ts",
   ]) {
     assert.equal(isResourceInventorySource(name), false, name);
   }
