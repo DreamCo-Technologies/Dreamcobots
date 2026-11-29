@@ -69,7 +69,7 @@ def main():
     adapter_hash=safetensors_digest(a.adapter)
     provenance_ok = (
         checkpoint_manifest.get("schema")=="dreamco.foundry.checkpoint.v1"
-        and checkpoint_manifest.get("stage")=="dpo"
+        and checkpoint_manifest.get("stage") in {"sft", "dpo"}
         and checkpoint_manifest.get("checkpoint_sha256")==adapter_hash
         and checkpoint_manifest.get("source_manifest_sha256")==sha256_file(a.manifest)
         and checkpoint_manifest.get("base_model_id")==a.base_model
