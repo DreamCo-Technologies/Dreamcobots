@@ -5,11 +5,11 @@ from pathlib import Path
 from typing import Any
 
 def plan_job(job: dict[str, Any], offers: list[dict[str, Any]]) -> dict[str, Any]:
-    required=("job_id","division_id","estimated_hours","min_vram_gb","budget_usd","max_cost_usd","max_runtime_hours","authorization_reference")
+    if not isinstance(job.get("authorization_reference"),str) or not job["authorization_reference"].strip():
+        raise PermissionError("a non-empty approved run authorization reference is required")
+    required=("job_id","division_id","estimated_hours","min_vram_gb","budget_usd","max_cost_usd","max_runtime_hours")
     missing=[key for key in required if job.get(key) in (None,"")]
     if missing: raise ValueError(f"job is missing required fields: {', '.join(missing)}")
-    if not isinstance(job["authorization_reference"],str) or not job["authorization_reference"].strip():
-        raise PermissionError("a non-empty approved run authorization reference is required")
     hours,budget,cap,vram=map(float,(job["estimated_hours"],min(float(job["budget_usd"]),float(job["max_cost_usd"])),job["max_runtime_hours"],job["min_vram_gb"]))
     if min(hours,budget,cap,vram)<=0: raise ValueError("hours, budgets, runtime cap, and VRAM must be positive")
     if hours>cap: raise PermissionError("estimated runtime exceeds the job's maximum runtime")
