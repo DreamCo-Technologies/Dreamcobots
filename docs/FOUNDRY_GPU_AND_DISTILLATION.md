@@ -2,7 +2,7 @@
 
 ## Implemented foundations
 
-- Provider-neutral GPU offer selection using VRAM, throughput, hourly price, maximum runtime and explicit job budget.
+- Provider-neutral GPU offer selection and priority-ordered queue scheduling using finite worker slots, VRAM, throughput, hourly price, deadlines, maximum runtime and explicit per-job budget.
 - A plan-only scheduler. It never creates cloud resources or starts a worker.
 - A synthetic candidate generator that verifies a signed teacher-output-rights attestation and signed source-data manifest, generates from pinned teacher revisions, and leaves privacy review pending for a human reviewer.
 - Synthetic-data acceptance filters for explicit training permission, teacher-output rights, privacy approval, quality, division mapping, secrets/PII, duplicates and contamination; an optional contamination hash index can be supplied.
