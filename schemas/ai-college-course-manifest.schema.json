@@ -9,6 +9,19 @@
     "course_id": {"type": "string", "minLength": 1},
     "lane_id": {"type": "integer", "minimum": 1, "maximum": 65},
     "canonical_name": {"type": "string", "minLength": 1},
+    "lane_role": {"enum": ["domain_division", "shared_platform_masterbot"]},
+    "domain_mapping": {
+      "type": "object",
+      "required": ["domain_id", "domain_name", "mapping_status", "owner_review_required", "owner_approval"],
+      "properties": {
+        "domain_id": {"type": ["string", "null"]},
+        "domain_name": {"type": ["string", "null"]},
+        "mapping_status": {"type": "string", "minLength": 1},
+        "owner_review_required": {"type": "boolean"},
+        "owner_approval": {"type": ["boolean", "null"]}
+      },
+      "additionalProperties": false
+    },
     "license_status": {"const": "PROVENANCE_REVIEW_REQUIRED"},
     "task_pipeline": {
       "type": "object",
