@@ -189,6 +189,30 @@ def validate_parameter_count(actual: int, target: int, tolerance: float = 0.01) 
 
 def _load_model(recipe: dict[str, Any], tokenizer, checkpoint: Path | None = None, manifest: dict[str, Any] | None = None):
     torch, _, AutoModelForCausalLM, _, LlamaConfig, LlamaForCausalLM, _, _ = _load_runtime()
+    runtime = recipe.get("runtime", {})
+    quantization = runtime.get("quantization", "none")
+    load_kwargs = {"trust_remote_code": False, "use_safetensors": True, "torch_dtype": "auto"}
+    if quantization not in {"none", "4bit"}:
+        raise ValueError("runtime.quantization must be 'none' or '4bit'")
+    if quantization == "4bit":
+        if recipe.get("mode") == "scratch" or recipe.get("architecture", {}).get("adapter") != "lora":
+            raise ValueError("4-bit QLoRA requires an open-weight base model and architecture.adapter='lora'")
+        if not torch.cuda.is_available():
+            raise RuntimeError("QLoRA requires a CUDA GPU worker; CPU fallback is not supported")
+        try:
+            from transformers import BitsAndBytesConfig
+        except ImportError as exc:
+            raise RuntimeError("QLoRA requires a Transformers build with BitsAndBytesConfig and bitsandbytes") from exc
+        compute_dtype = torch.bfloat16 if torch.cuda.is_bf16_supported() else torch.float16
+        load_kwargs.update({
+            "quantization_config": BitsAndBytesConfig(
+                load_in_4bit=True,
+                bnb_4bit_quant_type=str(runtime.get("bnb_4bit_quant_type", "nf4")),
+                bnb_4bit_use_double_quant=bool(runtime.get("bnb_4bit_use_double_quant", True)),
+                bnb_4bit_compute_dtype=compute_dtype,
+            ),
+            "device_map": "auto",
+        })
     if checkpoint and (checkpoint / "adapter_config.json").exists():
         base = recipe.get("base_model", {})
         model_id, revision = base.get("id"), base.get("revision")
@@ -382,6 +406,15 @@ def execute_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, Any],
                 "embed_tokens": trainable_token_ids,
                 "lm_head": trainable_token_ids,
             }
+        if getattr(model, "is_loaded_in_4bit", False):
+            try:
+                from peft import prepare_model_for_kbit_training
+            except ImportError as exc:
+                raise RuntimeError("QLoRA requires PEFT prepare_model_for_kbit_training") from exc
+            model = prepare_model_for_kbit_training(
+                model,
+                use_gradient_checkpointing=bool(recipe.get("runtime", {}).get("gradient_checkpointing", True)),
+            )
         try:
             lora_config = LoraConfig(**lora_kwargs)
         except TypeError as exc:
