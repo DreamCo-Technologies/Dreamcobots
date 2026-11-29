@@ -95,8 +95,13 @@ def build(output_dir: Path = DEFAULT_OUTPUT) -> dict[str, Any]:
         }
         (output_dir / f"{language['id']}.json").write_text(
             json.dumps(course, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        course_path = output_dir / f"{language['id']}.json"
+        try:
+            display_path = str(course_path.relative_to(ROOT))
+        except ValueError:
+            display_path = str(course_path)
         courses.append({"language_id": language["id"], "language": language["name"],
-                        "path": str((output_dir / f"{language['id']}.json").relative_to(ROOT)),
+                        "path": display_path,
                         "lesson_count": len(course["lessons"]), "status": course["status"]})
     index = {
         "schema": "dreamco.buddy_global_language_bootcamp_index.v1",
