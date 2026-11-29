@@ -16,6 +16,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 DEFAULT_REGISTRY = ROOT / "config/masterbot-65-registry.json"
 DEFAULT_ASSIGNMENTS = ROOT / "config/ai-college-task-assignments.json"
+DEFAULT_DOMAIN_CROSSWALK = ROOT / "config/generated/masterbot-55-domain-crosswalk.json"
 DEFAULT_OUTPUT = ROOT / "stages/02_curriculum/ai_college_manifests"
 TIERS = (
     "tier_1_ai",
@@ -53,6 +54,27 @@ def load_registry(path: Path = DEFAULT_REGISTRY) -> list[dict[str, Any]]:
     if set(by_id) != set(range(1, 66)):
         raise ValueError("Canonical registry must cover every lane ID from 1 through 65")
     return [by_id[i] for i in range(1, 66)]
+
+
+def load_domain_crosswalk(path: Path = DEFAULT_DOMAIN_CROSSWALK) -> dict[int, dict[str, Any]]:
+    """Load proposed domain-to-MasterBot matches without treating them as approved."""
+    data = read_json(path)
+    rows = data.get("domains")
+    if not isinstance(rows, list):
+        raise ValueError("Domain crosswalk must contain a domains list")
+    matches: dict[int, dict[str, Any]] = {}
+    for row in rows:
+        if not isinstance(row, dict):
+            raise ValueError("Each domain crosswalk row must be an object")
+        lane_id = row.get("masterbot_id")
+        if lane_id is None:
+            continue
+        if not isinstance(lane_id, int) or not 1 <= lane_id <= 45:
+            raise ValueError(f"Domain crosswalk contains invalid canonical domain lane: {lane_id}")
+        if lane_id in matches:
+            raise ValueError(f"Multiple domain mappings target MasterBot lane {lane_id}")
+        matches[lane_id] = row
+    return matches
 
 
 def load_assignments(path: Path) -> dict[str, Any]:
@@ -112,8 +134,12 @@ def validate_task(task: dict[str, Any], tier: str) -> list[str]:
     return errors
 
 
-def build_manifest(lane: dict[str, Any], assignments: dict[str, Any]) -> dict[str, Any]:
+def build_manifest(lane: dict[str, Any], assignments: dict[str, Any], domain_crosswalk: dict[int, dict[str, Any]] | None = None) -> dict[str, Any]:
     lane_id = lane["id"]
+    mapping = (domain_crosswalk or {}).get(lane_id)
+    lane_type = "domain_division" if lane_id <= 45 else "shared_platform_masterbot"
+    if mapping and mapping.get("masterbot_name") != lane.get("name"):
+        raise ValueError(f"Domain crosswalk name mismatch for canonical lane {lane_id}")
     lane_tasks = assignments.get("lanes", {}).get(str(lane_id), {})
     if not isinstance(lane_tasks, dict):
         raise ValueError(f"Assignments for lane {lane_id} must be an object")
@@ -152,7 +178,16 @@ def build_manifest(lane: dict[str, Any], assignments: dict[str, Any]) -> dict[st
         "course_id": f"COL-{lane_id:02d}-{slug(lane['name'])}",
         "lane_id": lane_id,
         "canonical_name": lane["name"],
-        "lane_role": lane.get("role", "canonical_masterbot_lane"),
+        "lane_role": lane_type,
+        "domain_mapping": {
+            "domain_id": mapping.get("domain_id") if mapping else None,
+            "domain_name": mapping.get("domain_name") if mapping else None,
+            "mapping_status": mapping.get("mapping_status") if mapping else (
+                "shared_platform_lane_no_primary_domain" if lane_id > 45 else "unresolved"
+            ),
+            "owner_review_required": bool(mapping and mapping.get("review_required", True)),
+            "owner_approval": mapping.get("owner_approval") if mapping else None
+        },
         "license_status": "PROVENANCE_REVIEW_REQUIRED",
         "task_pipeline": pipeline,
         "task_validation_errors": errors,
@@ -203,14 +238,16 @@ def generate(
     registry_path: Path = DEFAULT_REGISTRY,
     assignments_path: Path = DEFAULT_ASSIGNMENTS,
     output_dir: Path = DEFAULT_OUTPUT,
+    crosswalk_path: Path = DEFAULT_DOMAIN_CROSSWALK,
 ) -> dict[str, Any]:
     lanes = load_registry(registry_path)
     assignments = load_assignments(assignments_path)
+    domain_crosswalk = load_domain_crosswalk(crosswalk_path) if crosswalk_path.exists() else {}
     output_dir.mkdir(parents=True, exist_ok=True)
     entries = []
     invalid = 0
     for lane in lanes:
-        manifest = build_manifest(lane, assignments)
+        manifest = build_manifest(lane, assignments, domain_crosswalk)
         if manifest["task_validation_errors"]:
             invalid += 1
         target = output_dir / f"{lane['id']:02d}_{slug(lane['name'])}.json"
@@ -226,6 +263,10 @@ def generate(
         "schema": "dreamco.ai_college_generation_report.v1",
         "canonical_lane_count": len(lanes),
         "generated_manifest_count": len(entries),
+        "domain_division_lane_count": sum(1 for lane in lanes if lane["id"] <= 45),
+        "shared_platform_lane_count": sum(1 for lane in lanes if lane["id"] > 45),
+        "proposed_domain_mapping_count": len(domain_crosswalk),
+        "domain_mappings_owner_approved": sum(1 for row in domain_crosswalk.values() if row.get("owner_approval") is True),
         "lanes_with_validation_errors": invalid,
         "task_assignment_file_present": assignments_path.exists(),
         "graduation_claimed": False,
@@ -242,8 +283,9 @@ def main() -> int:
     parser.add_argument("--registry", type=Path, default=DEFAULT_REGISTRY)
     parser.add_argument("--assignments", type=Path, default=DEFAULT_ASSIGNMENTS)
     parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT)
+    parser.add_argument("--crosswalk", type=Path, default=DEFAULT_DOMAIN_CROSSWALK)
     args = parser.parse_args()
-    report = generate(args.registry, args.assignments, args.output_dir)
+    report = generate(args.registry, args.assignments, args.output_dir, args.crosswalk)
     print(json.dumps({key: value for key, value in report.items() if key != "entries"}, indent=2))
     return 1 if report["lanes_with_validation_errors"] else 0
 
