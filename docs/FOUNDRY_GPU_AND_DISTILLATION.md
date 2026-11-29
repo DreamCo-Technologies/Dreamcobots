@@ -7,6 +7,7 @@
 - Synthetic-data acceptance filters for explicit training permission, teacher-output rights, privacy approval, quality, division mapping, secrets/PII, duplicates and contamination.
 - Deterministic category-mixture construction.
 - Reusable KL-logit, hidden-feature MSE, group-relative advantage and clipped GRPO policy objectives.
+- An on-policy rollout collector that samples student responses, evaluates grouped rewards, computes teacher KL on student-generated sequences, and exposes an optimizer-step function gated on run-ticket and teacher-rights evidence references.
 
 ## GPU worker contract
 
