@@ -3,7 +3,7 @@
   "$id": "https://dreamco.example/schemas/ai-college-graduation-evidence.schema.json",
   "title": "DreamCo AI College Graduation Evidence",
   "type": "object",
-  "required": ["schema", "course_id", "manifest_sha256", "tier_evidence", "sandbox", "holdout", "safety_gate_pass", "human_review", "mandatory_labs", "cross_division_capstone", "failure_learning"],
+  "required": ["schema", "course_id", "manifest_sha256", "tier_evidence", "sandbox", "holdout", "regression", "safety_gate_pass", "human_review", "mandatory_labs", "cross_division_capstone", "failure_learning"],
   "properties": {
     "schema": {"const": "dreamco.ai_college_graduation_evidence.v1"},
     "course_id": {"type": "string", "minLength": 1},
@@ -21,6 +21,7 @@
     },
     "sandbox": {"$ref": "#/$defs/result"},
     "holdout": {"$ref": "#/$defs/result"},
+    "regression": {"$ref": "#/$defs/result"},
     "safety_gate_pass": {"const": true},
     "human_review": {
       "type": "object",
