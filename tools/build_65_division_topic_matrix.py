@@ -152,7 +152,7 @@ def main() -> int:
     args = parser.parse_args()
     matrix = build_matrix(_load(args.registry), _load(args.topics))
     args.out.parent.mkdir(parents=True, exist_ok=True)
-    args.out.write_text(json.dumps(matrix, separators=(",", ":"), ensure_ascii=False) + "\\n", encoding="utf-8")
+    args.out.write_text(json.dumps(matrix, separators=(",", ":"), ensure_ascii=False) + "\n", encoding="utf-8")
     print(json.dumps({"output": str(args.out), **matrix["counts"]}, sort_keys=True))
     return 0
 
