@@ -135,7 +135,7 @@ class AICollageGraduationEvidenceTests(unittest.TestCase):
 
     def test_distillation_requires_separate_rights_and_checkpoint_evidence(self):
         manifest = _manifest()
-        evidence = _evidence(manifest["course_id"])
+        evidence = _evidence(manifest)
         evidence["mandatory_labs"]["model_distillation"]["training_rights_approved"] = False
         evidence["mandatory_labs"]["model_distillation"]["checkpoint_sha256"] = "not-a-hash"
         result = validate_evidence(
