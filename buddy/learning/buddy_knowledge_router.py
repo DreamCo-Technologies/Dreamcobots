@@ -189,9 +189,9 @@ def _repository_source_matches(query: str, root: Path, limit: int) -> list[dict[
             ).stdout.strip()
         except (OSError, subprocess.SubprocessError):
             commit = "workspace"
-        refresh = not index_path.is_file()
+        import sqlite3
+        refresh = not index_path.is_file() or commit == "workspace"
         if not refresh:
-            import sqlite3
             with sqlite3.connect(index_path) as connection:
                 row = connection.execute("SELECT value FROM metadata WHERE key='commit_sha'").fetchone()
             indexed_commit = json.loads(row[0]) if row else None
@@ -199,7 +199,7 @@ def _repository_source_matches(query: str, root: Path, limit: int) -> list[dict[
         if refresh:
             ingest(repo_root, index_path, commit)
         return search(index_path, query, limit)
-    except (OSError, ValueError, RuntimeError, PermissionError, ImportError):
+    except (OSError, ValueError, RuntimeError, PermissionError, ImportError, sqlite3.Error):
         return []
 
 
@@ -248,8 +248,15 @@ def route_buddy_learning_query(
             "mastery_awarded": False,
         }
 
-    # Search DreamCo's own source tree after approved guides and before curriculum gaps.
-    repository_matches = _repository_source_matches(normalized_query, root, limit)
+    # Search the source tree for code/architecture questions without displacing
+    # normal curriculum routing for general learning questions.
+    repository_intent = bool(_tokens(normalized_query) & {
+        "code", "architecture", "repository", "file", "function", "workflow",
+        "implementation", "class", "module", "source", "bug", "error", "test",
+        "commit", "github", "python", "typescript", "javascript", "router",
+        "handler", "endpoint", "schema", "api", "pull", "request", "ci",
+    })
+    repository_matches = _repository_source_matches(normalized_query, root, limit) if repository_intent else []
     if repository_matches:
         return {
             "schema": "dreamco.buddy_internal_first_learning_route.v1",
