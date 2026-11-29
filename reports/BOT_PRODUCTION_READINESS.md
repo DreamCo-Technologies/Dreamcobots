@@ -1,15 +1,15 @@
 # Bot Production Readiness
 
-Generated: `2026-11-22T14:34:17.196958+00:00`
+Generated: `2026-11-29T15:32:47.333130+00:00`
 Mode: **apply**
 
 ## Summary
 
-- Divisions scanned: **56**
-- Bots scanned: **1101**
+- Divisions scanned: **57**
+- Bots scanned: **1120**
 - Fields filled: **0**
 - Markdown profiles created: **0**
-- Markdown profiles updated: **1101**
+- Markdown profiles updated: **1120**
 - Division totals fixed: **0**
 - Bots missing required fields (before fill): **0**
 - Bots marked production_ready=true: **0**
@@ -29,6 +29,7 @@ Profile completeness is not runtime production. production_ready requires adapte
 ## Division counts
 
 - **CommandCore**: 13 bots (App_bots/CommandCore.json)
+- **Dream3D**: 19 bots (App_bots/Dream3D.json)
 - **DreamAIInfra**: 25 bots (App_bots/DreamAIInfra.json)
 - **DreamAdmin**: 21 bots (App_bots/DreamAdmin.json)
 - **DreamAffiliate**: 5 bots (App_bots/DreamAffiliate.json)
