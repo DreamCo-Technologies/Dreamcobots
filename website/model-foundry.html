@@ -72,5 +72,7 @@ async function checkRun(){
 document.querySelector("#watch").onclick=async()=>{try{await checkRun();if(poller)clearInterval(poller);poller=setInterval(()=>checkRun().catch(e=>document.querySelector("#runstatus").textContent=e.message),20000);}catch(e){document.querySelector("#runstatus").textContent=e.message;}};
 document.querySelector("#stop").onclick=()=>{if(poller)clearInterval(poller);poller=null;document.querySelector("#runstatus").textContent+=" Polling stopped.";};
 document.querySelector("#benchmark").onchange=async e=>{const file=e.target.files[0];if(!file)return;try{const r=JSON.parse(await file.text());document.querySelector("#benchstatus").innerHTML="<div class=\"metric\">"+Number(r.student_mean_score).toFixed(3)+"</div>Student mean score<br>Teacher: "+Number(r.teacher_mean_score).toFixed(3)+"<br>Delta: "+Number(r.delta_student_minus_teacher).toFixed(3)+"<br>Examples: "+r.examples+"<br>Recommendation: "+r.promotion_recommendation+"<p class=\"muted\">"+(r.limitations||[]).join(" · ")+"</p>";}catch(err){document.querySelector("#benchstatus").textContent="Invalid benchmark report: "+err.message;}};
-</script><script src="repository-actions.js" data-repository-actions="true" defer></script>
+</script><script src="nav.js" defer></script>
+<script src="desk-chrome.js" defer></script>
+<script src="repository-actions.js" data-repository-actions="true" defer></script>
 </body></html>
