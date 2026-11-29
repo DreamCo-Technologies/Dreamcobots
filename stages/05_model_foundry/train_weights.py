@@ -508,6 +508,7 @@ def main():
     parser.add_argument("--token-shards", type=Path)
     parser.add_argument("--shard-manifest", type=Path)
     parser.add_argument("--shard-signature", type=Path)
+    parser.add_argument("--shard-public-key", type=Path)
     parser.add_argument("--input-checkpoint", type=Path)
     parser.add_argument("--output", type=Path)
     parser.add_argument("--execute", action="store_true", help="actually run optimizer steps")
@@ -568,7 +569,8 @@ def main():
         if not args.shard_manifest or not args.shard_signature or not args.token_shards:
             raise PermissionError("pretraining requires a policy-signed shard manifest and --token-shards directory")
         shard_payload = verify_signed_shard_manifest(
-            args.shard_manifest, args.shard_signature, args.manifest, args.signature, args.public_key
+            args.shard_manifest, args.shard_signature, args.manifest, args.signature, args.public_key,
+            shard_public_key_path=args.shard_public_key,
         )
         if shard_payload.get("sequence_length") != int(recipe["packing"]["sequence_length"]):
             raise ValueError("signed token-shard sequence_length does not match the selected training recipe")
@@ -583,6 +585,9 @@ def main():
         all_shard_entries = list(train_entries or []) + list(validation_entries or [])
         if not train_entries:
             raise ValueError("signed shard manifest has no train shard")
+        total_train_tokens = sum(int(item.get("tokens", 0)) for item in train_entries)
+        if total_train_tokens > args.max_token_budget:
+            raise PermissionError("signed training shards exceed the run-ticket token budget")
         shard_limit = int(recipe["packing"].get("shard_size_tokens", 5_000_000))
         if int(shard_payload.get("shard_size_tokens", 0)) != shard_limit:
             raise ValueError("signed shard manifest shard_size_tokens does not match the recipe")
