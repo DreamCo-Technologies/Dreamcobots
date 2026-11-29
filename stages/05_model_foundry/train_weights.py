@@ -512,7 +512,7 @@ def execute_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, Any],
                 "independent_verification": "NOT_YET_ATTESTED",
             }
             temporary = self.status_path.with_suffix(".tmp")
-            temporary.write_text(json.dumps(payload, indent=2) + "\\n", encoding="utf-8")
+            temporary.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
             temporary.replace(self.status_path)
 
         def on_train_begin(self, args, state, control, **kwargs):
@@ -528,9 +528,13 @@ def execute_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, Any],
 
     progress_callback = FoundryProgressCallback()
     trainer.add_callback(progress_callback)
-    trainer.train()
-    trainer.save_model(str(output))
-    tokenizer.save_pretrained(output)
+    try:
+        trainer.train()
+        trainer.save_model(str(output))
+        tokenizer.save_pretrained(output)
+    except Exception:
+        progress_callback.write_status("failed", 0, weights_updated=False)
+        raise
     tokenizer_manifest_source = tokenizer_path / "foundry-tokenizer-manifest.json"
     if tokenizer_manifest_source.is_file():
         shutil.copy2(tokenizer_manifest_source, output / tokenizer_manifest_source.name)
