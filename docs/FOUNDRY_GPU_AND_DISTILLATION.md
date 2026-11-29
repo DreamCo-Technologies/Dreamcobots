@@ -25,7 +25,7 @@ The generator records teacher/model revision, prompt-template hash, generation r
 - On-policy: collect student-generated rollouts, score them with an approved evaluator, and compute teacher/student token-level KL on those rollouts.
 - GRPO: normalize rewards within each prompt's sampled response group and apply a clipped policy objective.
 
-The loss primitives are not a claim that an end-to-end on-policy or GRPO run has executed. A rollout collector, reward/evaluator policy, teacher-output rights, and authorized GPU run remain required.
+The on-policy module implements rollout collection and an optimizer step, but it has not been run against a real teacher/student pair. A policy-approved reward/evaluator, verified teacher-output rights, an authorized GPU worker, and independent evaluation remain required.
 
 ## Actual execution gates
 
