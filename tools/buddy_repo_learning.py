@@ -80,10 +80,15 @@ def verify(manifest,sig,pub):
  key=load_pem_public_key(pub.read_bytes()); payload=json.loads(ticket.read_text())
  key.verify(base64.b64decode(tsig.read_text().strip(),validate=True),canonical(payload))
  ledger=ROOT/"config/buddy-teacher-permissions.json"
+ teacher_policy=json.loads(ledger.read_text())
+ if teacher_policy.get("schema")!="dreamco.buddy_teacher_permissions.v1" or teacher_policy.get("default")!="DENY" or teacher_policy.get("approved_teachers")!=[]: raise PermissionError("repository-only training requires a default-deny teacher ledger with no teacher grants")
  if payload.get("schema")!="dreamco.foundry.run_ticket.v1" or payload.get("git_commit_sha")!=m.get("source_commit") or payload.get("manifest_sha256")!=sha_file(manifest) or payload.get("teacher_policy_sha256")!=sha_file(ledger): raise PermissionError("run ticket binding mismatch")
- if payload.get("expires_at",0)<=int(time.time()) or payload.get("issued_at",0)>int(time.time())+60: raise PermissionError("run ticket expired or not yet valid")
- if payload.get("target_model_id")!="buddy-repo-lm-char-gru-64" or payload.get("division_id")!="buddy-core" or payload.get("backbone_revision")!=m.get("source_commit"): raise PermissionError("run ticket target binding mismatch")
- return {"verified":True,"manifest_sha256":m["_source_manifest_sha256"],"ticket_sha256":sha_file(ticket),"dataset_count":len(m["datasets"])}
+ issued=payload.get("issued_at",0); expires=payload.get("expires_at",0)
+ if not isinstance(issued,int) or not isinstance(expires,int) or expires<=int(time.time()) or issued>int(time.time())+60 or expires-issued>43200: raise PermissionError("run ticket expired, malformed or outside maximum TTL")
+ if payload.get("target_model_id")!="buddy-repo-lm-char-gru-64" or payload.get("division_id")!="buddy-core" or payload.get("backbone_id")!="dreamco-cpu-gru-v1" or payload.get("backbone_revision")!=m.get("source_commit") or payload.get("run_mode")!="repository_domain_adaptation": raise PermissionError("run ticket target binding mismatch")
+ if payload.get("approved_teacher_ids")!=[] or not isinstance(payload.get("max_token_budget"),int) or not 0<payload["max_token_budget"]<=2000000: raise PermissionError("run ticket teacher scope or token budget invalid")
+ if payload.get("approval_reference")!=m.get("approval_reference"): raise PermissionError("run ticket approval reference mismatch")
+ return {"verified":True,"manifest_sha256":m["_source_manifest_sha256"],"ticket_sha256":sha_file(ticket),"dataset_count":len(m["datasets"]),"target_model_id":payload["target_model_id"]}
 def train(manifest,sig,pub,artifacts,epochs=3):
  import torch
  from torch import nn
@@ -97,6 +102,8 @@ def train(manifest,sig,pub,artifacts,epochs=3):
  ids={ch:i for i,ch in enumerate(vocab)}
  def enc(s): return torch.tensor([ids[ch] for ch in s],dtype=torch.long)
  xtr,xho=enc(a),enc(b); seq=96
+ ticket=json.loads(manifest.with_name("run-ticket.json").read_text())
+ if len(xtr)+len(xho)>ticket["max_token_budget"]: raise PermissionError("repository training exceeds signed run-ticket token budget")
  if len(xtr)<=seq+1 or len(xho)<=seq+1: raise ValueError("insufficient characters in train or holdout split")
  torch.manual_seed(20261129)
  class Net(nn.Module):
