@@ -56,6 +56,21 @@ jobs:
           python -m unittest discover -s tests -p 'test_synthetic_data_generator.py' -v
       - name: Run Bootcamp completion tests
         run: python -m unittest discover -s tests -p 'test_bootcamp_completion_stages.py' -v
+  distillation-cpu-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install CPU-only PyTorch
+        run: python -m pip install --disable-pip-version-check "torch==2.5.1+cpu" --index-url https://download.pytorch.org/whl/cpu
+      - name: Exercise distillation losses and on-policy optimizer step
+        run: |
+          python -m unittest discover -s tests -p 'test_distillation_losses.py' -v
+          python -m unittest discover -s tests -p 'test_on_policy_distillation.py' -v
+
   gpu-training:
     if: github.event_name == 'workflow_dispatch' && vars.DREAMCO_GPU_RUNNER_ENABLED == 'true'
     runs-on: [self-hosted, linux, x64, gpu]
