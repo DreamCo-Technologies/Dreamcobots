@@ -43,9 +43,9 @@ def verify_signed_manifest(manifest_path: Path, signature_path: Path, public_key
     if manifest.get("schema") != SCHEMA:
         raise ValueError(f"manifest schema must be {SCHEMA}")
     signature = base64.b64decode(signature_path.read_text(encoding="ascii").strip(), validate=True)
-    key = load_pem_public_key(public_key_path.read_bytes())
+    key = load_pem_public_key(trusted_shard_key_path.read_bytes())
     if not isinstance(key, Ed25519PublicKey):
-        raise ValueError("trusted policy key must be Ed25519")
+        raise ValueError("trusted shard-signing key must be Ed25519")
     key.verify(signature, canonical_json(manifest))
     entries = manifest.get("datasets")
     if not isinstance(entries, list) or not entries:
@@ -231,12 +231,14 @@ def validate_shard_payload(payload: dict, root: Path, source_manifest_path: Path
 
 def verify_signed_shard_manifest(shard_manifest_path: Path, shard_signature_path: Path,
                                   source_manifest_path: Path, source_signature_path: Path,
-                                  public_key_path: Path) -> dict:
-    """Verify source authorization, Ed25519 shard signature, and shard bytes."""
+                                  public_key_path: Path,
+                                  shard_public_key_path: Path | None = None) -> dict:
+    """Verify source authorization and a separately trusted Ed25519 shard signature."""
     verify_signed_manifest(
         source_manifest_path, source_signature_path, public_key_path,
         verify_dataset_hashes=False
     )
+    trusted_shard_key_path = shard_public_key_path or public_key_path
     try:
         from cryptography.hazmat.primitives.serialization import load_pem_public_key
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
