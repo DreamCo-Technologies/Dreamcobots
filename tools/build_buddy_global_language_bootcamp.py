@@ -149,7 +149,7 @@ def build(output_dir: Path = DEFAULT_OUTPUT) -> dict[str, Any]:
         "default_architecture": task_catalog.get("default_architecture", [])
     }
     (output_dir / "task-selection.json").write_text(
-        json.dumps(task_course, indent=2, ensure_ascii=False) + "\\n", encoding="utf-8")
+        json.dumps(task_course, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     index = {
         "schema": "dreamco.buddy_global_language_bootcamp_index.v1",
         "catalog": "config/buddy-global-programming-language-catalog.json",
