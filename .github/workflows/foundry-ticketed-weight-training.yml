@@ -121,7 +121,7 @@ jobs:
           if hashlib.sha256(recipe.read_bytes()).hexdigest() != metadata.get("recipe_sha256"):
               raise SystemExit("Pinned recipe digest does not match preparation metadata")
           with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env:
-              env.write(f"RECIPE={recipe.resolve()}\\n")
+              env.write(f"RECIPE={recipe.resolve()}\n")
           PY
       - name: Install optional QLoRA runtime dependencies
         run: |
@@ -237,8 +237,8 @@ jobs:
           if len(enabled) > 1:
               checkpoint = checkpoint / enabled[-1]
           with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env:
-              env.write(f"CANDIDATE_CHECKPOINT={checkpoint.resolve()}\\n")
-              env.write(f"RECIPE_MODE={recipe.get('mode', 'scratch')}\\n")
+              env.write(f"CANDIDATE_CHECKPOINT={checkpoint.resolve()}\n")
+              env.write(f"RECIPE_MODE={recipe.get('mode', 'scratch')}\n")
           PY
           EVAL_ARGS=()
           if [ "$RECIPE_MODE" != "scratch" ]; then
@@ -281,7 +281,7 @@ jobs:
                 "status": "blocked",
                 "reason": "No approved baseline checkpoint was supplied; candidate holdout results are informational only.",
                 "independent_verification": "NOT_YET_ATTESTED"
-            }, indent=2) + "\\n", encoding="utf-8")
+            }, indent=2) + "\n", encoding="utf-8")
             PY
           fi
       - name: Upload checkpoint and signed run evidence
