@@ -2,10 +2,10 @@ name: Buddy DreamCo Repository Learning
 on:
   workflow_dispatch:
   pull_request:
-    paths: ["docs/**","config/**","examples/**","framework/**","stages/**","tools/**","tests/**","website/**","bots/**","App_bots/**","shared/**","server/**",".github/workflows/**"]
+    paths: ["docs/**","config/**","examples/**","framework/**","stages/**","tools/**","tests/**","website/**","bots/**","App_bots/**","shared/**","server/**","buddy/**","dreamco_platform/**","client/**","src/**","app/**","apps/**","packages/**","lib/**","divisions/**","scripts/**",".github/workflows/**","*.md","*.py","*.json","*.yaml","*.yml","*.ts","*.js","*.toml"]
   push:
     branches: [main]
-    paths: ["docs/**","config/**","examples/**","framework/**","stages/**","tools/**","tests/**","website/**","bots/**","App_bots/**","shared/**","server/**",".github/workflows/**"]
+    paths: ["docs/**","config/**","examples/**","framework/**","stages/**","tools/**","tests/**","website/**","bots/**","App_bots/**","shared/**","server/**","buddy/**","dreamco_platform/**","client/**","src/**","app/**","apps/**","packages/**","lib/**","divisions/**","scripts/**",".github/workflows/**","*.md","*.py","*.json","*.yaml","*.yml","*.ts","*.js","*.toml"]
   schedule:
     - cron: "23 7 * * 1"
 permissions:
