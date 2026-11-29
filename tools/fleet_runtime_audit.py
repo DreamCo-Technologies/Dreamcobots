@@ -404,6 +404,14 @@ def python_checks(folder: str, timeout: int, skip_tests: bool) -> dict[str, Any]
         result["tests"] = parse_pytest(res)
     elif tests:
         result["tests"] = {"ran": False, "reason": "skipped (--skip-folder-tests)"}
+    tests_result = result.get("tests") or {}
+    result["python_tests_fully_run"] = bool(
+        tests_result.get("ran") is True
+        and not tests_result.get("timeout")
+        and tests_result.get("failed", 0) == 0
+        and tests_result.get("errors", 0) == 0
+        and not result.get("deferred_tests")
+    )
     return result
 
 
