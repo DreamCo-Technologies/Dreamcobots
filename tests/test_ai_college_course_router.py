@@ -72,6 +72,31 @@ class AIColllegeCourseRouterTests(unittest.TestCase):
             self.assertFalse(plan["paid_compute_authorized"])
             self.assertEqual(plan["required_authoring_methods"], list(AUTHORING_METHODS))
             self.assertEqual(plan["course_status"], "TASK_MAPPING_PENDING")
+            self.assertFalse(plan["onet_task_index"]["available"])
+            self.assertFalse(plan["onet_task_index"]["training_eligible"] if "training_eligible" in plan["onet_task_index"] else False)
+
+    def test_complete_onet_index_is_visible_but_not_auto_assigned(self):
+        import json
+        with tempfile.TemporaryDirectory() as tmp:
+            root = self._root(Path(tmp))
+            index = root / "data/onet/onet-task-index.json"
+            index.parent.mkdir(parents=True)
+            index.write_text(json.dumps({
+                "source": {"version": "31.0", "source_file_sha256": "a" * 64},
+                "inventory": {"complete": True},
+                "tasks": [{"task_id": "1"}, {"task_id": "2"}],
+            }), encoding="utf-8")
+            plan = plan_next_for_masterbot(
+                "Lane1",
+                [Capability(name="task mapping", category="ai_college_course_authoring")],
+                root,
+            )
+            self.assertTrue(plan["onet_task_index"]["available"])
+            self.assertTrue(plan["onet_task_index"]["complete"])
+            self.assertEqual(plan["onet_task_index"]["task_count"], 2)
+            self.assertFalse(plan["onet_task_index"]["lane_assignments_approved"])
+            self.assertFalse(plan["onet_task_index"]["execution_tier_assignments_approved"])
+            self.assertFalse(plan["onet_task_index"]["training_eligible"])
 
     def test_unknown_masterbot_is_rejected(self):
         with tempfile.TemporaryDirectory() as tmp:
