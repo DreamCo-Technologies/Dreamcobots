@@ -35,7 +35,7 @@ jobs:
       - name: Validate JSON and schema contract
         run: python -c "import json; d=json.load(open('config/buddy-global-programming-language-catalog.json')); s=json.load(open('config/buddy-global-programming-language-catalog.schema.json')); assert d['language_count']==len(d['languages']); assert d['schema']==s['properties']['schema']['const']"
       - name: Run catalog and runtime tests
-        run: python -m unittest tests.test_buddy_global_programming_language_bootcamp -v
+        run: python -m unittest discover -s tests -p "test_buddy_global_programming_language_bootcamp.py" -v
       - name: Generate course manifests
         run: python tools/build_buddy_global_language_bootcamp.py
       - name: Check generated course count
