@@ -84,12 +84,14 @@ jobs:
           python3 tools/refresh_buddy_technology_radar.py --project
           python3 tools/refresh_buddy_technology_radar.py --check
           python3 -m unittest tests.test_buddy_technology_radar
-      - name: Final repository test registry reconciliation
-        run: python3 tools/generate_repository_test_registry.py
       - name: Validate Buddy self-authoring Bootcamp curriculum contracts
         run: python3 -m unittest tests.test_buddy_self_bootcamp tests.test_bootcamp_discovery -v
       - name: Test production certification truth rules
         run: python3 -m unittest tests.test_production_readiness_gate -v
+      - name: Final Buddy success program refresh after all generated evidence
+        run: node --import tsx tools/generate_buddy_success_program.ts
+      - name: Final repository test registry reconciliation after all generated evidence
+        run: python3 tools/generate_repository_test_registry.py
       - name: Run DreamCo Universal Verification Engine
         run: npx tsx tools/run_universal_verification.ts
       - name: Save debugging evidence
@@ -105,5 +107,9 @@ jobs:
             config/generated/actions-health-report.json
             config/generated/bot-division-placement-audit.json
             config/generated/bot-accounting-placement-audit.json
+            config/generated/buddy_success_program.json
+            website/data/buddy-success-program.js
+            config/generated/repository_test_registry.json
+            website/data/repository-test-registry.json
           if-no-files-found: ignore
           retention-days: 7
