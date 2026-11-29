@@ -50,7 +50,7 @@ def compile_mixture(input_path:Path, output_path:Path, *, division_id:int|None=N
     rng.shuffle(selected)
     output_path.parent.mkdir(parents=True,exist_ok=True)
     with output_path.open("w",encoding="utf-8") as f:
-        for row in selected: f.write(json.dumps(row,ensure_ascii=False,sort_keys=True)+"\\n")
+        for row in selected: f.write(json.dumps(row,ensure_ascii=False,sort_keys=True)+"\n")
     counts=Counter(r["source_kind"] for r in selected)
     return {"schema":"dreamco.filtered_training_dataset.v1","input_sha256":sha256(input_path),"output_sha256":sha256(output_path),
             "division_id":division_id,"input_records":sum(available.values()),"accepted_records":len(accepted),
@@ -61,6 +61,6 @@ def compile_mixture(input_path:Path, output_path:Path, *, division_id:int|None=N
 def main():
     p=argparse.ArgumentParser(); p.add_argument("--input",type=Path,required=True); p.add_argument("--output",type=Path,required=True); p.add_argument("--division-id",type=int); p.add_argument("--seed",type=int,default=42)
     a=p.parse_args(); report=compile_mixture(a.input,a.output,division_id=a.division_id,seed=a.seed)
-    report_path=a.output.with_suffix(a.output.suffix+".report.json"); report_path.write_text(json.dumps(report,indent=2)+"\\n")
+    report_path=a.output.with_suffix(a.output.suffix+".report.json"); report_path.write_text(json.dumps(report,indent=2)+"\n")
     print(json.dumps({"output":str(a.output),"records":report["output_records"],"rejected":report["rejected_records"],"report":str(report_path)}))
 if __name__=="__main__": main()
