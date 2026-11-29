@@ -1,0 +1,38 @@
+{
+  "schema": "dreamco.trainable_course_package_request.v1",
+  "course": {
+    "course_id": "course-example-python",
+    "title": "Example Python Course",
+    "division_id": null,
+    "learning_objectives": [
+      "Write correct Python functions",
+      "Test edge cases",
+      "Explain complexity and limitations"
+    ]
+  },
+  "training": {
+    "stage": "sft",
+    "recipe": "./recipes/approved-course-sft.json",
+    "tokenizer": "./models/approved-base/tokenizer",
+    "input_checkpoint": null
+  },
+  "inputs": {
+    "manifest": "./approved-data/manifest.json",
+    "signature": "./approved-data/manifest.sig",
+    "public_key": "./policy/training-policy-ed25519.pub",
+    "token_shards": null,
+    "shard_manifest": null,
+    "shard_signature": null
+  },
+  "compute_budget": {
+    "max_cost_usd": 50,
+    "max_wall_hours": 4,
+    "accelerator": "approved NVIDIA GPU runner",
+    "max_gpu_memory_gb": 24
+  },
+  "rights_review": {
+    "review_ticket": "REPLACE_WITH_APPROVED_TICKET",
+    "reviewer": "REPLACE_WITH_APPROVER_ID",
+    "training_permission": "APPROVED_BY_SIGNED_DATASET_MANIFEST"
+  }
+}
