@@ -171,10 +171,10 @@ test("provider transports deliver only through configured HTTPS relay adapters",
   );
   const payload: MobileOutboundPayload = {
     deviceId: "device-1", contactId: "contact-1", providerContactId: "provider-contact-1",
-    channel: "sms", body: "Approved test message", idempotencyKey: "mobile-outbound-1",
+    channel: "messaging", body: "Approved test message", idempotencyKey: "mobile-outbound-1",
   };
   const iosResult = await new BlueBubblesMacRelayTransport(iosWebhook).send(payload);
-  const androidResult = await new AndroidCompanionTransport(androidWebhook).send(payload);
+  const androidResult = await new AndroidCompanionTransport(androidWebhook).send({ ...payload, channel: "sms" });
   assert.equal(iosResult.providerMessageId, "relay-accepted");
   assert.equal(androidResult.providerMessageId, "relay-accepted");
   assert.equal(JSON.parse(requests[0].body).provider, "bluebubbles_mac_relay");

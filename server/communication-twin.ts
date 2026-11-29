@@ -24,7 +24,14 @@ export const communicationTwinSettingsSchema = z.object({
   aiDisclosureEnabled: z.boolean().default(true),
   humanTakeoverEnabled: z.literal(true).default(true),
   contacts: z.array(communicationContactPermissionSchema).default([]),
-  communicationProfile: communicationProfileSchema.default({}),
+  communicationProfile: communicationProfileSchema.default({
+    traits: {},
+    selfReportDimensions: {},
+    adaptSlang: true,
+    voiceCueAdaptation: false,
+    voiceCueConsent: false,
+    retainBehaviorHistory: false,
+  }),
 }).strict().superRefine((settings, ctx) => {
   const ids = settings.contacts.map((contact) => contact.contactId);
   if (new Set(ids).size !== ids.length) {

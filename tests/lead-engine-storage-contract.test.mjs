@@ -79,7 +79,7 @@ test("conversion requires a persisted owner approval event that ordinary activit
   const publicActivitySchema = storage.slice(storage.indexOf("const activitySchema"), storage.indexOf("export type LeadEngineActivityInput"));
   assert.doesNotMatch(publicActivitySchema, /conversion_approved/);
   assert.match(routes, /records\/:leadId\/approve-conversion/);
-  assert.match(routes, /approveLeadConversion\(identity\.ownerId, req\.params\.leadId\)/);
+  assert.match(routes, /approveLeadConversion\(identity\.ownerId, req\.params\.leadId(?: as string)?\)/);
 });
 
 test("nurture and conversion require timestamped, current, channel-specific consent", () => {
