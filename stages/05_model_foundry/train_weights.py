@@ -526,6 +526,17 @@ def main():
     args = parser.parse_args()
 
     recipe = load_recipe(args.recipe)
+    if recipe.get("run_name") != args.model_id:
+        raise PermissionError("run-ticket model ID must match the Foundry recipe run_name")
+    if recipe.get("division_id") != args.division_id:
+        raise PermissionError("run-ticket division ID must match the Foundry recipe division_id")
+    if recipe.get("mode") == "scratch":
+        if args.backbone_id != "dreamco-scratch-llama" or args.backbone_revision != args.expected_commit_sha:
+            raise PermissionError("scratch run tickets must bind the DreamCo scratch backbone and exact source commit")
+    else:
+        recipe_base = recipe.get("base_model", {})
+        if args.backbone_id != recipe_base.get("id") or args.backbone_revision != recipe_base.get("revision"):
+            raise PermissionError("run-ticket backbone binding must match the recipe's exact base model")
     manifest = verify_signed_manifest(args.manifest, args.signature, args.public_key, verify_dataset_hashes=False)
     verify_run_ticket(
         args.run_ticket, args.run_ticket_signature, args.run_ticket_public_key,
