@@ -118,7 +118,7 @@
       "https://www.python.org/"
     ]
   },
-  "language_count": 114,
+  "language_count": 121,
   "languages": [
     {
       "id": "python",
@@ -4077,6 +4077,266 @@
       "division_candidates": [
         "DreamRobotics",
         "DreamProduction"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "plpgsql",
+      "name": "PL/pgSQL",
+      "language_kind": "database_and_query",
+      "paradigm": "procedural SQL extension",
+      "core_ecosystem": [
+        "PostgreSQL",
+        "PL/pgSQL",
+        "pgTAP"
+      ],
+      "capability_summaries": {
+        "ai": "AI systems use it to implement bounded database-side procedures, validation, triggers and transactional business logic close to relational data.",
+        "robotics_and_hardware": "Robotics platforms may use it to store and process fleet telemetry and maintenance records; it is not an embedded controller language.",
+        "human_professionals": "Database engineers and backend developers use it for transaction-safe stored procedures, data integrity rules and operational reporting.",
+        "future_directions": "Future use will follow PostgreSQL ecosystem evolution, stronger observability, safer migrations and database-native automation."
+      },
+      "strengths": [
+        "PostgreSQL procedural language",
+        "domain-specific ecosystem",
+        "integration with established tooling"
+      ],
+      "limitations": [
+        "not a universal general-purpose application language",
+        "platform and vendor support must be verified",
+        "safety, schema or interoperability constraints require validation"
+      ],
+      "division_candidates": [
+        "DreamCodeLab",
+        "DreamRobotics",
+        "DreamProduction",
+        "DreamData"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "metal-shading-language",
+      "name": "Metal Shading Language",
+      "language_kind": "shader_and_gpu",
+      "paradigm": "Apple GPU shading and compute language",
+      "core_ecosystem": "AI software can use it for Apple-GPU compute kernels, image processing and selected on-device inference operations when supported by the framework.",
+      "capability_summaries": {
+        "ai": "Robotics edge devices in the Apple ecosystem may use it for GPU-accelerated vision or visualization, not direct actuator control.",
+        "robotics_and_hardware": "Graphics, platform and performance engineers use it to optimize rendering and compute workloads on Apple hardware.",
+        "human_professionals": "Potential growth follows Apple silicon, on-device AI and graphics/compute API evolution; portability remains Apple-specific."
+      },
+      "strengths": [
+        [
+          "Metal",
+          "Metal Performance Shaders",
+          "Apple GPU tooling"
+        ],
+        "domain-specific ecosystem",
+        "integration with established tooling"
+      ],
+      "limitations": [
+        "not a universal general-purpose application language",
+        "platform and vendor support must be verified",
+        "safety, schema or interoperability constraints require validation"
+      ],
+      "division_candidates": [
+        "DreamCodeLab",
+        "DreamRobotics",
+        "DreamProduction",
+        "DreamData"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "markdown",
+      "name": "Markdown",
+      "language_kind": "markup_and_document",
+      "paradigm": "lightweight document markup",
+      "core_ecosystem": "AI agents use it to author structured documentation, reports, learning materials and human-readable plans; it is not an executable application language.",
+      "capability_summaries": {
+        "ai": "Robotics teams use it for operator manuals, runbooks, maintenance procedures and experiment records.",
+        "robotics_and_hardware": "Technical writers, developers, researchers and operators use it for version-controlled documentation.",
+        "human_professionals": "Future use includes richer structured docs, docs-as-code, AI-assisted authoring and traceable technical knowledge."
+      },
+      "strengths": [
+        [
+          "CommonMark",
+          "GitHub Flavored Markdown",
+          "MDX"
+        ],
+        "domain-specific ecosystem",
+        "integration with established tooling"
+      ],
+      "limitations": [
+        "not a universal general-purpose application language",
+        "platform and vendor support must be verified",
+        "safety, schema or interoperability constraints require validation"
+      ],
+      "division_candidates": [
+        "DreamCodeLab",
+        "DreamRobotics",
+        "DreamProduction",
+        "DreamData"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "xml",
+      "name": "XML",
+      "language_kind": "markup_and_document",
+      "paradigm": "structured markup and data interchange",
+      "core_ecosystem": "AI systems parse and generate structured enterprise, scientific and configuration documents with schema validation.",
+      "capability_summaries": {
+        "ai": "Robotics and industrial systems may exchange configuration, descriptions and telemetry through XML-based formats such as device and robot descriptions.",
+        "robotics_and_hardware": "Enterprise integrators, technical publishers and systems engineers use XML for interoperable structured documents and legacy data exchange.",
+        "human_professionals": "XML will remain important in established enterprise, publishing, scientific and industrial ecosystems while JSON and binary formats dominate many newer APIs."
+      },
+      "strengths": [
+        [
+          "XML Schema",
+          "XPath",
+          "XSLT",
+          "SAX",
+          "DOM"
+        ],
+        "domain-specific ecosystem",
+        "integration with established tooling"
+      ],
+      "limitations": [
+        "not a universal general-purpose application language",
+        "platform and vendor support must be verified",
+        "safety, schema or interoperability constraints require validation"
+      ],
+      "division_candidates": [
+        "DreamCodeLab",
+        "DreamRobotics",
+        "DreamProduction",
+        "DreamData"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "plc-languages",
+      "name": "PLC Languages",
+      "language_kind": "robotics_and_machine_instruction",
+      "paradigm": "industrial programmable-logic-controller language family",
+      "core_ecosystem": [
+        "IEC 61131-3",
+        "PLCopen",
+        "Structured Text",
+        "Ladder Diagram",
+        "Function Block Diagram"
+      ],
+      "capability_summaries": {
+        "ai": "AI software can draft, review and test PLC logic offline, generate documentation and detect unsafe patterns only under engineering review.",
+        "robotics_and_hardware": "Industrial controllers use PLC languages for deterministic sequencing, interlocks, machine I/O and process control on qualified hardware.",
+        "human_professionals": "Controls engineers and technicians design, commission, troubleshoot and validate industrial automation systems.",
+        "future_directions": "Future direction includes interoperable industrial data, digital twins, safety analytics and human-supervised AI assistance; certified controls remain governed by standards and site procedures."
+      },
+      "strengths": [
+        "IEC 61131-3 family",
+        "domain-specific ecosystem",
+        "integration with established tooling"
+      ],
+      "limitations": [
+        "not a universal general-purpose application language",
+        "platform and vendor support must be verified",
+        "safety, schema or interoperability constraints require validation"
+      ],
+      "division_candidates": [
+        "DreamCodeLab",
+        "DreamRobotics",
+        "DreamProduction",
+        "DreamData"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "ladder-logic",
+      "name": "Ladder Logic",
+      "language_kind": "robotics_and_machine_instruction",
+      "paradigm": "graphical PLC control language",
+      "core_ecosystem": [
+        "IEC 61131-3",
+        "PLCopen",
+        "Vendor PLC IDEs"
+      ],
+      "capability_summaries": {
+        "ai": "AI can explain, document and statically inspect ladder diagrams and generate test cases from approved specifications.",
+        "robotics_and_hardware": "PLCs use ladder logic for relay-like control, sequencing, interlocks and industrial machine I/O; execution requires qualified controller validation.",
+        "human_professionals": "Controls technicians and automation engineers read, maintain and commission ladder programs.",
+        "future_directions": "Future use includes digital-twin validation, improved diagnostics and safer AI-assisted maintenance; never infer safety certification from generated logic."
+      },
+      "strengths": [
+        "IEC 61131-3 Ladder Diagram",
+        "domain-specific ecosystem",
+        "integration with established tooling"
+      ],
+      "limitations": [
+        "not a universal general-purpose application language",
+        "platform and vendor support must be verified",
+        "safety, schema or interoperability constraints require validation"
+      ],
+      "division_candidates": [
+        "DreamCodeLab",
+        "DreamRobotics",
+        "DreamProduction",
+        "DreamData"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "structured-text",
+      "name": "Structured Text",
+      "language_kind": "robotics_and_machine_instruction",
+      "paradigm": "high-level IEC 61131-3 PLC language",
+      "core_ecosystem": [
+        "IEC 61131-3",
+        "PLCopen",
+        "Vendor PLC IDEs"
+      ],
+      "capability_summaries": {
+        "ai": "AI can draft bounded control algorithms, data transformations and test harnesses for engineer-reviewed PLC projects.",
+        "robotics_and_hardware": "Industrial PLCs use structured text for state machines, calculations, motion coordination and process automation within validated scan-time and safety limits.",
+        "human_professionals": "Controls engineers use it for readable, maintainable logic and reusable function blocks.",
+        "future_directions": "Future direction includes formal verification, digital-twin testing and interoperable industrial automation; qualified engineering sign-off remains mandatory."
+      },
+      "strengths": [
+        "IEC 61131-3 Structured Text",
+        "domain-specific ecosystem",
+        "integration with established tooling"
+      ],
+      "limitations": [
+        "not a universal general-purpose application language",
+        "platform and vendor support must be verified",
+        "safety, schema or interoperability constraints require validation"
+      ],
+      "division_candidates": [
+        "DreamCodeLab",
+        "DreamRobotics",
+        "DreamProduction",
+        "DreamData"
       ],
       "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
       "capability_evidence_status": "catalog_summary_unverified_for_mastery",
