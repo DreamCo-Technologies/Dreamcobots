@@ -17,7 +17,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[2]
 POLICY_GATE_PATH = ROOT / "stages" / "01_policy_gate" / "policy_gate.py"
 CATALOG_SYNC_PATH = ROOT / "stages" / "00_catalog_sync" / "catalog_sync.py"
-REQUIRED = ("guide_id", "title", "learning_objectives", "lesson", "practice_lab", "assessment", "safety_notes")
+REQUIRED = ("guide_id", "title", "learning_objectives", "lesson", "practice_lab", "assessment", "safety_notes", "capability_matrix")
 HEX_64 = re.compile(r"^[a-f0-9]{64}$")
 TOKEN_RE = re.compile(r"[a-z0-9_]+")
 
@@ -35,6 +35,16 @@ def _load_catalog_sync():
     spec = importlib.util.spec_from_file_location("dreamco_stage00_catalog_sync", CATALOG_SYNC_PATH)
     if spec is None or spec.loader is None:
         raise RuntimeError("Stage 00 catalog sync module could not be loaded")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def _load_capability_matrix():
+    path = ROOT / "stages" / "02_curriculum" / "capability_matrix.py"
+    spec = importlib.util.spec_from_file_location("dreamco_capability_matrix", path)
+    if spec is None or spec.loader is None:
+        raise RuntimeError("capability matrix contract could not be loaded")
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)
     return module
@@ -82,6 +92,8 @@ def validate_guide(guide: dict[str, Any]) -> list[str]:
             or any(not isinstance(item, str) or not item.strip() for item in guide[key])
         ):
             errors.append(f"invalid:{key}")
+    if "capability_matrix" in guide:
+        errors.extend(_load_capability_matrix().validate_capability_matrix(guide["capability_matrix"]))
     if "division_id" in guide and (
         not isinstance(guide["division_id"], int) or isinstance(guide["division_id"], bool)
         or not 1 <= guide["division_id"] <= 65

@@ -17,6 +17,23 @@ on:
       - "tests/test_commandcore_bootcamp_smoke.py"
       - "tools/build_buddy_division_curricula.py"
       - "tools/smoke_commandcore_bootcamp.py"
+      - "tools/build_ai_college_task_routing.py"
+      - "tools/import_onet_task_statements.py"
+      - "tools/validate_ai_college_graduation_evidence.py"
+      - "buddy/learning/ai_college_course_router.py"
+      - "config/ai-college-task-assignments.json"
+      - "config/ai-college-task-routing-policy.json"
+      - "config/generated/masterbot-55-domain-crosswalk.json"
+      - "config/masterbot-65-registry.json"
+      - "schemas/ai-college-course-manifest.schema.json"
+      - "schemas/ai-college-graduation-evidence.schema.json"
+      - "schemas/onet-task-candidate.schema.json"
+      - "schemas/onet-task-index.schema.json"
+      - "tests/test_build_ai_college_task_routing.py"
+      - "tests/test_import_onet_task_statements.py"
+      - "tests/test_ai_college_course_router.py"
+      - "tests/test_ai_college_graduation_evidence.py"
+      - "tests/test_buddy_course_track_registry.py"
   push:
     branches: [main]
     paths:
@@ -58,10 +75,44 @@ jobs:
         run: python tools/build_buddy_division_curricula.py --write
       - name: Validate all 55 division artifacts and manifest
         run: python tools/build_buddy_division_curricula.py --check
+      - name: Validate AI College JSON contracts
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          paths = [
+              "config/ai-college-task-assignments.json",
+              "config/ai-college-task-routing-policy.json",
+              "config/generated/masterbot-55-domain-crosswalk.json",
+              "config/masterbot-65-registry.json",
+              "schemas/ai-college-course-manifest.schema.json",
+              "schemas/ai-college-graduation-evidence.schema.json",
+              "schemas/onet-task-candidate.schema.json",
+              "schemas/onet-task-index.schema.json",
+          ]
+          for name in paths:
+              json.loads(Path(name).read_text(encoding="utf-8"))
+          print(f"Validated {len(paths)} JSON contract files.")
+          PY
       - name: Run curriculum and workflow contracts
         run: |
           python -m unittest tests.test_buddy_division_curriculum_builder
           python -m pytest -q tests/test_buddy_bootcamp_model_kits_workflow.py
+          python -m unittest tests.test_build_ai_college_task_routing tests.test_import_onet_task_statements tests.test_ai_college_course_router tests.test_ai_college_graduation_evidence tests.test_buddy_course_track_registry -v
+      - name: Generate and verify 65 four-tier AI College course shells
+        run: |
+          python tools/build_ai_college_task_routing.py --output-dir "$RUNNER_TEMP/ai-college-manifests"
+          python - "$RUNNER_TEMP/ai-college-manifests/generation_report.json" <<'PY'
+          import json, sys
+          report = json.load(open(sys.argv[1], encoding="utf-8"))
+          assert report["generated_manifest_count"] == 65, report
+          assert report["domain_division_lane_count"] == 45, report
+          assert report["shared_platform_lane_count"] == 20, report
+          assert report["proposed_domain_mapping_count"] == 45, report
+          assert report["unresolved_supplemental_domain_count"] == 10, report
+          assert report["graduation_claimed"] is False, report
+          print(json.dumps({k: v for k, v in report.items() if k != "entries"}, indent=2))
+          PY
       - name: Run CommandCore end-to-end Bootcamp routing smoke
         run: python tools/smoke_commandcore_bootcamp.py
       - name: Upload generated curriculum evidence

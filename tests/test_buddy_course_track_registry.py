@@ -7,6 +7,7 @@ from buddy.learning.course_track_registry import (
     plan_next_for_division,
     resources_for_division,
     resources_for_masterbot,
+    _rows,
 )
 from buddy.learning.study_resource_scheduler import Capability
 
@@ -238,6 +239,44 @@ class BuddyCourseTrackRegistryTests(unittest.TestCase):
         self.assertFalse(any(resource.name == lesson.title
                              for resource in resources_for_division("DreamAIInfra")
                              for lesson in lessons))
+
+    def test_imported_onet_task_index_routes_as_unapproved_authoring_backlog(self):
+        import json
+        import tempfile
+        from pathlib import Path
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            index_path = root / "data/onet/onet-task-index.json"
+            index_path.parent.mkdir(parents=True)
+            index_path.write_text(json.dumps({
+                "schema": "dreamco.onet_task_index.v1",
+                "source": {"official_download_url": "https://www.onetcenter.org/database.html"},
+                "inventory": {"complete": True},
+                "tasks": [{
+                    "occupation_code": "15-1252.00",
+                    "occupation_title": "Software Developers",
+                    "task_id": "12345",
+                    "task_statement": "Analyze user needs.",
+                    "onet_release": "31.0",
+                }],
+            }), encoding="utf-8")
+            track = {
+                "parser": "onet",
+                "task_index_path": "data/onet/onet-task-index.json",
+                "source_url": "https://www.onetcenter.org/database.html",
+                "guide": "docs/BUDDY_AI_COLLEGE_TRAINING_STANDARD.md",
+                "rights": "official_taxonomy_attribution_and_release_pin",
+            }
+            rows = _rows(track, {"subject_inventory": []}, root)
+            self.assertEqual(len(rows), 1)
+            self.assertEqual(rows[0]["content_status"], "authoring_backlog")
+            self.assertEqual(rows[0]["review_status"], "draft_needs_owner_review")
+            self.assertEqual(
+                rows[0]["training_eligibility"],
+                "not_eligible_pending_separate_training_review",
+            )
+            self.assertIn("Analyze user needs.", rows[0]["title"])
 
     def test_unknown_division_is_rejected(self):
         with self.assertRaises(ValueError):

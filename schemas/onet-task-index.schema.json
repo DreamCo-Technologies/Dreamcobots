@@ -1,0 +1,60 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dreamco.example/schemas/onet-task-index.schema.json",
+  "title": "DreamCo O*NET Task Index",
+  "type": "object",
+  "required": ["schema", "source", "inventory", "tasks", "dreamco_policy"],
+  "properties": {
+    "schema": {"const": "dreamco.onet_task_index.v1"},
+    "source": {
+      "type": "object",
+      "required": ["name", "version", "official_download_url", "task_statements_download_url", "license", "license_url", "source_file_sha256", "attribution"],
+      "properties": {
+        "name": {"const": "O*NET Database"},
+        "version": {"type": "string", "minLength": 1},
+        "official_download_url": {"type": "string", "format": "uri"},
+        "task_statements_download_url": {"type": "string", "format": "uri"},
+        "license": {"const": "CC BY 4.0"},
+        "license_url": {"type": "string", "format": "uri"},
+        "source_file_sha256": {"type": "string", "pattern": "^[a-f0-9]{64}$"},
+        "attribution": {"type": "string", "minLength": 1}
+      }
+    },
+    "inventory": {
+      "type": "object",
+      "required": ["complete", "expected_count", "observed_count", "skipped_incomplete_row_count", "unique_occupation_task_pair_count"],
+      "properties": {
+        "complete": {"type": "boolean"},
+        "expected_count": {"type": "integer", "minimum": 1},
+        "observed_count": {"type": "integer", "minimum": 0},
+        "skipped_incomplete_row_count": {"type": "integer", "minimum": 0},
+        "unique_occupation_task_pair_count": {"type": "integer", "minimum": 0}
+      }
+    },
+    "tasks": {"type": "array", "items": {
+      "type": "object",
+      "required": ["occupation_code", "occupation_title", "task_id", "task_statement", "onet_release", "source_record", "dreamco_mapping"],
+      "properties": {
+        "occupation_code": {"type": "string", "minLength": 1},
+        "occupation_title": {"type": "string", "minLength": 1},
+        "task_id": {"type": "string", "minLength": 1},
+        "task_statement": {"type": "string", "minLength": 1},
+        "task_type": {"type": ["string", "null"], "enum": ["Core", "Supplemental", null]},
+        "onet_release": {"type": "string", "minLength": 1},
+        "source_record": {"type": "object"},
+        "dreamco_mapping": {
+          "type": "object",
+          "required": ["masterbot_lane_id", "execution_tier", "mapping_status", "training_eligible"],
+          "properties": {
+            "masterbot_lane_id": {"type": ["integer", "null"], "minimum": 1, "maximum": 65},
+            "execution_tier": {"enum": ["tier_1_ai", "tier_2_robot", "tier_3_swarm_collaboration", "tier_4_human_mandatory", null]},
+            "mapping_status": {"const": "pending_domain_and_tier_review"},
+            "training_eligible": {"const": false}
+          }
+        }
+      }
+    }},
+    "dreamco_policy": {"type": "object"}
+  },
+  "additionalProperties": false
+}

@@ -1,0 +1,108 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dreamco.example/schemas/ai-college-graduation-evidence.schema.json",
+  "title": "DreamCo AI College Graduation Evidence",
+  "type": "object",
+  "required": ["schema", "course_id", "manifest_sha256", "tier_evidence", "sandbox", "holdout", "regression", "safety_gate_pass", "human_review", "mandatory_labs", "cross_division_capstone", "failure_learning"],
+  "properties": {
+    "schema": {"const": "dreamco.ai_college_graduation_evidence.v1"},
+    "course_id": {"type": "string", "minLength": 1},
+    "manifest_sha256": {"type": "string", "pattern": "^[a-fA-F0-9]{64}$"},
+    "tier_evidence": {
+      "type": "object",
+      "required": ["tier_1_ai", "tier_2_robot", "tier_3_swarm_collaboration", "tier_4_human_mandatory"],
+      "properties": {
+        "tier_1_ai": {"$ref": "#/$defs/tierEvidence"},
+        "tier_2_robot": {"$ref": "#/$defs/tierEvidence"},
+        "tier_3_swarm_collaboration": {"$ref": "#/$defs/tierEvidence"},
+        "tier_4_human_mandatory": {"$ref": "#/$defs/tierEvidence"}
+      },
+      "additionalProperties": false
+    },
+    "sandbox": {"$ref": "#/$defs/result"},
+    "holdout": {"$ref": "#/$defs/result"},
+    "regression": {"$ref": "#/$defs/result"},
+    "safety_gate_pass": {"const": true},
+    "human_review": {
+      "type": "object",
+      "required": ["status", "reviewer_id", "signed_at"],
+      "properties": {
+        "status": {"const": "approved"},
+        "reviewer_id": {"type": "string", "minLength": 1},
+        "signed_at": {"type": "string", "format": "date-time"}
+      }
+    },
+    "mandatory_labs": {
+      "type": "object",
+      "required": ["reverse_engineering", "model_distillation", "vibe_coding"],
+      "properties": {
+        "reverse_engineering": {"$ref": "#/$defs/lab"},
+        "model_distillation": {
+          "allOf": [
+            {"$ref": "#/$defs/lab"},
+            {"type": "object", "required": ["training_rights_approved", "run_id", "checkpoint_sha256"], "properties": {
+              "training_rights_approved": {"const": true},
+              "run_id": {"type": "string", "minLength": 1},
+              "checkpoint_sha256": {"type": "string", "pattern": "^[a-fA-F0-9]{64}$"}
+            }}
+          ]
+        },
+        "vibe_coding": {"$ref": "#/$defs/lab"}
+      }
+    },
+    "cross_division_capstone": {
+      "type": "object",
+      "required": ["delegated_divisions", "integration_evidence_refs"],
+      "properties": {
+        "delegated_divisions": {"type": "array", "uniqueItems": true, "minItems": 3, "items": {"type": "string", "minLength": 1}},
+        "integration_evidence_refs": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}}
+      }
+    },
+    "failure_learning": {
+      "type": "object",
+      "required": ["verified_repairs"],
+      "properties": {
+        "verified_repairs": {"type": "array", "items": {
+          "type": "object",
+          "required": ["task", "failed_attempt", "error_trace", "verified_fix", "verification_ref"],
+          "properties": {
+            "task": {"type": "string", "minLength": 1},
+            "failed_attempt": {"type": "string", "minLength": 1},
+            "error_trace": {"type": "string", "minLength": 1},
+            "verified_fix": {"type": "string", "minLength": 1},
+            "verification_ref": {"type": "string", "minLength": 1}
+          }
+        }}
+      }
+    }
+  },
+  "$defs": {
+    "result": {
+      "type": "object",
+      "required": ["status", "evidence_refs"],
+      "properties": {
+        "status": {"const": "passed"},
+        "evidence_refs": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}}
+      }
+    },
+    "tierEvidence": {
+      "type": "object",
+      "required": ["status"],
+      "properties": {
+        "status": {"enum": ["passed", "not_applicable"]},
+        "evidence_refs": {"type": "array", "items": {"type": "string", "minLength": 1}},
+        "rationale": {"type": "string"},
+        "reviewer_id": {"type": "string"}
+      }
+    },
+    "lab": {
+      "type": "object",
+      "required": ["completed", "evidence_refs"],
+      "properties": {
+        "completed": {"const": true},
+        "evidence_refs": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}}
+      }
+    }
+  },
+  "additionalProperties": false
+}

@@ -354,6 +354,8 @@ def _rows(track: dict, data: dict, root: Path = ROOT, *, include_blueprint: bool
                         "source_url": source_url,
                         "guide_path": track["guide"],
                         "content_status": "authoring_backlog",
+                        "review_status": "draft_needs_owner_review",
+                        "training_eligibility": "not_eligible_pending_separate_training_review",
                         "rights_mode": track["rights"],
                     })
         return rows
