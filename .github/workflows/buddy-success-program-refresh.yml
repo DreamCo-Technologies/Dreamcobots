@@ -19,7 +19,7 @@ concurrency:
 jobs:
   refresh-and-upload:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:
@@ -28,13 +28,22 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
       - run: npm ci
-      - name: Run governed suite before Buddy Success inventory snapshot
-        run: npm run test:governed
-      - name: Regenerate canonical bot fleet catalog before inventory snapshot
+      - name: Regenerate canonical fleet catalog and supplemental portfolio shards
         run: npx tsx tools/generate_bot_fleet_catalog.ts
+      - name: Regenerate DreamSearch from the current fleet catalog
+        run: npx tsx tools/generate_dreamco_search_index.ts
+      - name: Regenerate Buddy learning graph and public-safe copy
+        run: python3 tools/build_buddy_learning_os_connection_graph.py
       - name: Generate current Buddy Success artifacts
         run: npx tsx tools/generate_buddy_success_program.ts
+      - name: Verify generated outputs and governed tests
+        run: |
+          npm run buddy:success
+          npm run test:governed
       - name: Commit refreshed generated outputs to this PR branch
         if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
         env:
@@ -42,12 +51,12 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add config/generated/buddy_success_program.json website/data/buddy-success-program.js reports/BUDDY_SUCCESS_PROGRAM.md
+          git add config/generated/bots.catalog.json config/generated/buddy-learning-os-connections.json website/data/bot-fleet/ website/data/dreamco-search-index.js website/data/buddy-learning-os-connections.json config/generated/buddy_success_program.json website/data/buddy-success-program.js reports/BUDDY_SUCCESS_PROGRAM.md
           if git diff --cached --quiet; then
-            echo "Generated Buddy Success outputs are already current."
+            echo "Generated outputs are already current."
             exit 0
           fi
-          git commit -m "chore: refresh Buddy Success generated artifacts"
+          git commit -m "chore: refresh governed fleet and Buddy Success artifacts"
           git push origin "HEAD:${HEAD_REF}"
       - uses: actions/upload-artifact@v4
         with:
