@@ -33,4 +33,4 @@ A real run requires an approved signed dataset and teacher-output rights; pinned
 
 ## Optional QLoRA dependencies
 
-Install stages/05_model_foundry/requirements-qlora.txt only on a supported Linux CUDA GPU worker. The standard Foundry requirements intentionally do not force-install bitsandbytes on CPU-only development machines. See examples/qlora-runtime-config.example.json for the recipe runtime configuration.
+The standard Foundry requirements intentionally do not force-install bitsandbytes on CPU-only development machines. The manual Foundry GPU workflow installs stages/05_model_foundry/requirements-qlora.txt only for the open_weight_qlora_sft recipe. See stages/05_model_foundry/recipes/open_weight_qlora_sft.yaml and examples/qlora-runtime-config.example.json for the runtime configuration.
