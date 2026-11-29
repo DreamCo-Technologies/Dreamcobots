@@ -106,7 +106,7 @@ def validate_task(task: dict[str, Any], tier: str) -> list[str]:
     for key in ("system", "version", "record_id", "occupation_code", "source_url", "rights_review_status"):
         if not isinstance(source.get(key), str) or not source.get(key, "").strip():
             errors.append(f"source missing or invalid {key}")
-    if source.get("rights_review_status") != "reviewed":
+    if source.get("rights_review_status") != "approved":
         errors.append("source rights review is not approved")
 
     controls = task.get("execution_controls", {})
@@ -185,7 +185,7 @@ def build_manifest(lane: dict[str, Any], assignments: dict[str, Any], domain_cro
             "mapping_status": mapping.get("mapping_status") if mapping else (
                 "shared_platform_lane_no_primary_domain" if lane_id > 45 else "unresolved"
             ),
-            "owner_review_required": bool(mapping and mapping.get("review_required", True)),
+            "owner_review_required": bool(mapping.get("review_required", True)) if mapping else lane_id <= 45,
             "owner_approval": mapping.get("owner_approval") if mapping else None
         },
         "license_status": "PROVENANCE_REVIEW_REQUIRED",
@@ -243,6 +243,8 @@ def generate(
     lanes = load_registry(registry_path)
     assignments = load_assignments(assignments_path)
     domain_crosswalk = load_domain_crosswalk(crosswalk_path) if crosswalk_path.exists() else {}
+    crosswalk_rows = read_json(crosswalk_path).get("domains", []) if crosswalk_path.exists() else []
+    unresolved_supplemental_domains = sum(1 for row in crosswalk_rows if isinstance(row, dict) and row.get("mapping_status") == "unresolved")
     output_dir.mkdir(parents=True, exist_ok=True)
     entries = []
     invalid = 0
@@ -266,6 +268,7 @@ def generate(
         "domain_division_lane_count": sum(1 for lane in lanes if lane["id"] <= 45),
         "shared_platform_lane_count": sum(1 for lane in lanes if lane["id"] > 45),
         "proposed_domain_mapping_count": len(domain_crosswalk),
+        "unresolved_supplemental_domain_count": unresolved_supplemental_domains,
         "domain_mappings_owner_approved": sum(1 for row in domain_crosswalk.values() if row.get("owner_approval") is True),
         "lanes_with_validation_errors": invalid,
         "task_assignment_file_present": assignments_path.exists(),
