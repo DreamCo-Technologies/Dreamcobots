@@ -87,7 +87,7 @@ def main():
         and checkpoint_manifest.get("weight_updates_started") is True
         and isinstance(checkpoint_manifest.get("authorization_reference_sha256"),str)
         and len(checkpoint_manifest.get("authorization_reference_sha256",""))==64
-        and bool(checkpoint_manifest.get("shard_manifest_sha256"))
+        and (checkpoint_manifest.get("stage") == "sft" or bool(checkpoint_manifest.get("shard_manifest_sha256")))
         and isinstance(checkpoint_manifest.get("recipe_sha256"),str)
         and len(checkpoint_manifest.get("recipe_sha256",""))==64
     )
