@@ -8,7 +8,15 @@ from __future__ import annotations
 import argparse, hashlib, json, time, urllib.request
 from pathlib import Path
 from typing import Any
-from stages_05_model_foundry_compat import load_authorized_holdout
+import sys
+sys.path.insert(0,str(Path(__file__).resolve().parents[1]/"stages/05_model_foundry"))
+from guardrails import verify_signed_manifest, iter_authorized_records
+
+def load_authorized_holdout(manifest_path,signature_path,public_key_path):
+    manifest=verify_signed_manifest(manifest_path,signature_path,public_key_path,verify_dataset_hashes=False)
+    rows=list(iter_authorized_records(manifest,categories={"holdout_benchmarks"},splits={"holdout"}))
+    if not rows: raise ValueError("signed manifest contains no holdout benchmark rows")
+    return rows
 
 def call_endpoint(base_url:str,api_key:str,model:str,prompt:str,timeout:int=90)->tuple[str,float]:
     payload=json.dumps({"model":model,"messages":[{"role":"user","content":prompt}],"temperature":0}).encode()
