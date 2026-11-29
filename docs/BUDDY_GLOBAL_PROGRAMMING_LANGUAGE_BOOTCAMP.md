@@ -22,12 +22,15 @@ The language profile describes possible capabilities; it does not prove that a s
 
 ## Buddy learning path
 
-Each language receives four original course modules:
+Each language receives five original course modules:
 
 1. Foundations: syntax, paradigm, runtime, memory model and core concepts.
 2. Applied practice: libraries, package management, toolchains and a small working project.
 3. Advanced specialization: architecture, performance, security, limitations and future directions.
 4. Mastery and transfer: AI/robotics/human task partition, sandbox, task benchmark, unseen holdout and regression.
+5. Task fit and usefulness: when the language is a good choice, when it is not, and how to compare it fairly with alternatives.
+
+The shared scheduler also receives task-selection lessons for AI/ML, inference, agents, APIs, web/mobile, data, robotics, embedded systems, safety-critical control, GPU, cloud, security, games, legacy modernization and other task families. A dedicated repository lesson teaches clone/fork/mirror decisions, commit pinning, provenance, licenses, sandboxing and benchmark reuse.
 
 Run:
 
@@ -56,3 +59,11 @@ Downloaded or user-supplied code is untrusted. Isolate execution, deny network a
 - `mastered`: reserved for evidence-backed promotion after sandbox, target, holdout, regression and required review.
 
 Suggested division candidates are recommendations only. The canonical 55-division crosswalk and 65-MasterBot registry remain authoritative.
+
+## Recommended Buddy language stack by task
+
+The task-selection curriculum in `config/buddy-language-task-selection-curriculum.json` is the operational starting point. In brief: Python for AI/data orchestration; TypeScript for web and typed application integration; Rust for safe systems services; C++ for performance-critical inference, vision and robotics; C for firmware and low-level interfaces; Swift for Apple-native software; Kotlin for Android; SQL for relational data; Go for compact cloud services; R/Julia for specialized statistics and numerical work; CUDA C++/Metal/WGSL/HLSL/GLSL for target-specific accelerator and graphics work; HCL/YAML/shell for infrastructure and automation. These are candidate defaults, not universal winners.
+
+## Clone repositories to learn and benchmark responsibly
+
+The clone-repository lesson recommends a curated, pinned set of upstream repositories, not indiscriminate cloning. Each reference must record its canonical URL, license, owner, commit SHA, retrieval time, dependency lockfile and security review. Cloning does not grant redistribution or training rights. Untrusted build scripts and workflows are never auto-executed. Prefer a single canonical implementation plus isolated benchmark adapters over many duplicate forks. Start with official upstream projects for PyTorch, Transformers, JAX, TensorFlow, Rust, Go, CPython, LLVM, TypeScript, Node.js, ROS 2, PX4, ArduPilot, PostgreSQL, DuckDB and Spark, after review.
