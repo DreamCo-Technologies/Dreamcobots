@@ -149,6 +149,25 @@ def build(profiles: list[dict[str, Any]], hf: dict[str, Any], fcc: dict[str, Any
     government = government or {}
     college_domains = college.get("knowledge_domains", college.get("domains", []))
     source_families = college.get("source_families", [])
+    model_lane_learning_map = college.get("model_lane_learning_map", {})
+    human_ai_robot_capability_taxonomy = college.get("human_ai_robot_capability_taxonomy", {})
+    model_lanes = model_lane_learning_map.get("lanes", [])
+    if model_lanes:
+        lane_names = [row.get("division_name") for row in model_lanes]
+        lane_ids = [row.get("registry_id") for row in model_lanes]
+        valid_domain_ids = {row.get("id") for row in college_domains}
+        valid_source_ids = {row.get("id") for row in source_families}
+        if len(model_lanes) != model_lane_learning_map.get("registry_count"):
+            raise ValueError("Model-lane map count does not match its declared registry count")
+        if len(set(lane_names)) != len(lane_names) or len(set(lane_ids)) != len(lane_ids):
+            raise ValueError("Model-lane map contains duplicate division names or registry IDs")
+        for lane in model_lanes:
+            unknown_domains = set(lane.get("primary_domains", []) + lane.get("supporting_domains", [])) - valid_domain_ids
+            unknown_sources = set(lane.get("eligible_source_family_ids", [])) - valid_source_ids
+            if unknown_domains:
+                raise ValueError(f"Unknown university domains for {lane.get('division_name')}: {sorted(unknown_domains)}")
+            if unknown_sources:
+                raise ValueError(f"Unknown source families for {lane.get('division_name')}: {sorted(unknown_sources)}")
     academic_structure = college.get("academic_structure", {})
     instructional_model = college.get("instructional_model", {})
     names = {row["division"] for row in profiles}
@@ -429,6 +448,9 @@ def build(profiles: list[dict[str, Any]], hf: dict[str, Any], fcc: dict[str, Any
             "freecodecamp_catalog_videos": len(fcc_videos),
             "freecodecamp_inventory_status": fcc_catalog.get("inventory_status", "not_loaded"),
             "college_domains": len(college_domains), "college_courses": len(course_catalog), "source_families": len(source_families),
+            "model_lanes": len(model_lanes), "model_lanes_with_primary_domains": sum(bool(x.get("primary_domains")) for x in model_lanes),
+            "human_ai_robot_actor_categories": len(human_ai_robot_capability_taxonomy.get("actors", [])),
+            "human_ai_robot_collaboration_patterns": len(human_ai_robot_capability_taxonomy.get("collaboration_patterns", [])),
             "onet_occupations": len(occupations), "onet_task_statements": len(task_rows),
             "venture_and_workforce_tracks": len(venture_rows),
             "divisions_with_venture_tracks": sum(bool(x["venture_and_workforce_tracks"]) for x in divisions),
@@ -476,7 +498,11 @@ def build(profiles: list[dict[str, Any]], hf: dict[str, Any], fcc: dict[str, Any
             "instructional_model": instructional_model, "scope_policy": college.get("scope_policy", {}),
             "world_class_benchmark_framework": college.get("world_class_benchmark_framework", {}),
             "knowledge_expansion_protocol": college.get("knowledge_expansion_protocol", {}),
-            "parallel_learning_policy": college.get("parallel_learning_policy", {})},
+            "parallel_learning_policy": college.get("parallel_learning_policy", {}),
+            "model_lane_learning_map": model_lane_learning_map,
+            "human_ai_robot_capability_taxonomy": human_ai_robot_capability_taxonomy},
+        "model_lane_learning_map": model_lane_learning_map,
+        "human_ai_robot_capability_taxonomy": human_ai_robot_capability_taxonomy,
         "source_family_routes": source_family_routes,
         "agent_capability_catalog": college.get("agent_capability_matrix", AGENT_CAPABILITY_CATALOG),
         "onet_task_routes": task_rows,
