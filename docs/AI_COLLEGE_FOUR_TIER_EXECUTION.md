@@ -41,6 +41,16 @@ python -m unittest tests.test_build_ai_college_task_routing -v
 
 Output defaults to `stages/02_curriculum/ai_college_manifests/`. The generator reports 45 domain lanes, 20 shared platform lanes, proposed mapping counts, and task-mapping gaps. It does not commit generated files, start model training, or claim graduation. It rejects malformed source records or missing execution controls.
 
+## Buddy scheduler integration
+
+`buddy/learning/ai_college_course_router.py` exposes each canonical course shell as an authoring resource through the existing `study_resource_scheduler`. Use `resources_for_masterbot(name)` to retrieve a lane's course-authoring work or `plan_next_for_masterbot(name, capability_gaps)` to create a reviewable plan. The returned status is `queued_for_course_authoring`; it is not a completed lesson, study attempt, training run or mastery result. The adapter explicitly keeps model-weight training and paid compute authorization false.
+
+Run its contract tests with:
+
+```bash
+python -m unittest tests.test_ai_college_course_router -v
+```
+
 ## Graduation
 
 Course generation is not graduation. Graduation remains blocked until task mappings are reviewed, sandbox tests pass, unseen holdout and regression tests pass, required physical safety evidence is present, and human sign-off is recorded for mandatory human tasks. Master's-level capstones require real delegation to at least three other divisions and retained integration evidence.
