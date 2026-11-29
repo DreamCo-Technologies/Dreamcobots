@@ -227,29 +227,7 @@ def route_buddy_learning_query(
     guide_matches = library.get("matches", [])
     seed_matches = library.get("seed_candidate_matches", [])
 
-    # Approved internal guides are authoritative and must short-circuit course
-    # matching; this avoids unnecessary work and preserves internal-first order.
-    if guide_matches:
-        guide_documents = []
-        for match in guide_matches:
-            guide_path = root / str(match["guide_path"])
-            guide_documents.append(json.loads(guide_path.read_text(encoding="utf-8")))
-        return {
-            "schema": "dreamco.buddy_internal_first_learning_route.v1",
-            "query": normalized_query,
-            "route": "internal_approved_guide",
-            "answer_source": "dreamco_approved_library_guides",
-            "guide_matches": guide_matches,
-            "guide_documents": guide_documents,
-            "course_lessons": [],
-            "knowledge_gap": None,
-            "external_discovery_performed": False,
-            "external_model_routing_performed": False,
-            "mastery_awarded": False,
-        }
-
-    # Search the source tree for code/architecture questions without displacing
-    # normal curriculum routing for general learning questions.
+    # Prioritize source evidence for code and architecture questions.
     repository_intent = bool(_tokens(normalized_query) & {
         "code", "architecture", "repository", "file", "function", "workflow",
         "implementation", "class", "module", "source", "bug", "error", "test",
@@ -267,6 +245,27 @@ def route_buddy_learning_query(
             "source_citations": [row["citation"] for row in repository_matches],
             "guide_matches": [],
             "guide_documents": [],
+            "course_lessons": [],
+            "knowledge_gap": None,
+            "external_discovery_performed": False,
+            "external_model_routing_performed": False,
+            "mastery_awarded": False,
+        }
+
+    # Approved internal guides are authoritative and must short-circuit course
+    # matching; this avoids unnecessary work and preserves internal-first order.
+    if guide_matches:
+        guide_documents = []
+        for match in guide_matches:
+            guide_path = root / str(match["guide_path"])
+            guide_documents.append(json.loads(guide_path.read_text(encoding="utf-8")))
+        return {
+            "schema": "dreamco.buddy_internal_first_learning_route.v1",
+            "query": normalized_query,
+            "route": "internal_approved_guide",
+            "answer_source": "dreamco_approved_library_guides",
+            "guide_matches": guide_matches,
+            "guide_documents": guide_documents,
             "course_lessons": [],
             "knowledge_gap": None,
             "external_discovery_performed": False,
