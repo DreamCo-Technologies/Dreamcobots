@@ -1,0 +1,127 @@
+{
+  "schema": "dreamco.division_model_productization.v1",
+  "version": "1.0.0",
+  "purpose": "Define a repeatable, rights-safe path for every canonical MasterBot division to become an independently trainable, evaluable, packageable, deployable, and commercializable specialist model.",
+  "canonical_registry": "config/masterbot-65-registry.json",
+  "training_factory": "config/dreamco-first-party-training-factory.json",
+  "default_architecture": {
+    "strategy": "shared_foundation_plus_isolated_specialist_adapter",
+    "foundation_model": "selected_per_training_run_after_license_and_capability_review",
+    "adapter_methods": [
+      "LoRA",
+      "QLoRA_when_runner_support_is_verified",
+      "full_finetune_when_compute_approved"
+    ],
+    "independent_model_option": "A division may graduate to a standalone model when its workload, data rights, compute budget, and evaluation justify it.",
+    "modalities": "Route vision, audio, video, image generation, speech, and robotics to modality-capable specialist models/tools; do not imply a text-only adapter gains those abilities."
+  },
+  "lifecycle": [
+    "DISCOVERED",
+    "CURRICULUM_MAPPED",
+    "DATA_READY",
+    "TRAINING_QUEUED",
+    "TRAINED_CANDIDATE",
+    "EVALUATED",
+    "CERTIFIED_INTERNAL",
+    "PACKAGED",
+    "COMMERCIAL_REVIEW",
+    "SELLABLE",
+    "SUSPENDED",
+    "RETIRED"
+  ],
+  "required_capabilities_per_division": [
+    "division_domain_instruction_following",
+    "domain_knowledge_retrieval",
+    "structured_output_and_tool_use",
+    "workflow_execution",
+    "error_detection_and_recovery",
+    "privacy_and_security",
+    "domain_specific_safety",
+    "uncertainty_and_escalation",
+    "benchmark_reporting",
+    "versioned_memory_and_feedback"
+  ],
+  "sellable_gate": {
+    "all_required": true,
+    "checks": [
+      "canonical_division_owner_verified",
+      "training_dataset_provenance_complete",
+      "commercial_training_rights_verified",
+      "base_model_license_allows_intended_distribution",
+      "contributor_and_customer_rights_verified",
+      "privacy_and_secret_scan_passed",
+      "immutable_train_validation_holdout_splits_recorded",
+      "training_run_reproducible_and_checkpoint_hash_recorded",
+      "independent_domain_benchmark_passed",
+      "unseen_holdout_benchmark_passed",
+      "security_and_prompt_injection_tests_passed",
+      "domain_safety_and_escalation_tests_passed",
+      "model_card_and_limitations_published",
+      "deployment_and_rollback_tested",
+      "support_and_version_policy_defined",
+      "commercial_terms_and_ip_review_approved"
+    ],
+    "default_status": "NOT_SELLABLE",
+    "no_auto_promotion": true
+  },
+  "commercial_offers": [
+    {
+      "id": "hosted_api",
+      "label": "Hosted specialist API",
+      "asset": "managed inference endpoint",
+      "buyer_value": "Pay for usage or subscription access",
+      "distribution_requires": "DreamCo controls serving rights and has a production endpoint"
+    },
+    {
+      "id": "private_deployment",
+      "label": "Private deployment",
+      "asset": "customer-isolated deployment package",
+      "buyer_value": "Dedicated or private environment",
+      "distribution_requires": "Deployment, security, support, and model license review"
+    },
+    {
+      "id": "licensed_weights",
+      "label": "Licensed model weights",
+      "asset": "base model plus division adapter or standalone checkpoint",
+      "buyer_value": "Customer-hosted inference",
+      "distribution_requires": "All base-model, dataset, contributor, and derivative-weight rights permit redistribution"
+    },
+    {
+      "id": "enterprise_customization",
+      "label": "Enterprise customization",
+      "asset": "customer-specific adapter, tools, and evaluation report",
+      "buyer_value": "Specialized workflow improvement",
+      "distribution_requires": "Signed scope, customer-data instructions, retention rules, and explicit training permission"
+    },
+    {
+      "id": "evaluation_service",
+      "label": "Benchmark and certification service",
+      "asset": "reproducible evaluation report and remediation plan",
+      "buyer_value": "Independent capability evidence",
+      "distribution_requires": "Benchmark rights, test isolation, and transparent scoring methodology"
+    }
+  ],
+  "revenue_policy": {
+    "pricing": "Set per model and offer after compute, hosting, support, licensing, and market research; do not hard-code unsupported prices.",
+    "customer_data_default": "NO_TRAINING_WITHOUT_EXPLICIT_WRITTEN_PERMISSION",
+    "customer_weights_default": "CUSTOMER_OWNERSHIP_OR_LICENSE_DEFINED_IN_CONTRACT",
+    "dreamco_ip": "DreamCo retains only rights expressly granted by contributors and contracts; third-party licenses remain in force.",
+    "claims": "Never claim frontier parity, certification, or sellability without recorded benchmark and rights evidence."
+  },
+  "monitoring": {
+    "required_metrics": [
+      "task_success_rate",
+      "holdout_score",
+      "safety_pass_rate",
+      "hallucination_or_unsupported_claim_rate",
+      "latency",
+      "throughput",
+      "inference_cost",
+      "training_cost",
+      "drift",
+      "regression_rate"
+    ],
+    "feedback_policy": "Production feedback is quarantined, privacy-reviewed, deduplicated, and rights-checked before becoming training data.",
+    "promotion": "A new checkpoint must beat the current champion on pre-registered holdouts without safety, privacy, or regression failures."
+  }
+}
