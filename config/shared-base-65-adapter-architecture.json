@@ -1,0 +1,94 @@
+{
+  "schema": "dreamco.shared_base_division_adapter_architecture.v1",
+  "version": "1.0.0",
+  "status": "PROPOSED_OWNER_REVIEW_REQUIRED_NOT_TRAINED",
+  "objective": "Train one randomly initialized shared 45M-parameter text/code backbone, then specialize it with 65 isolated division adapters, retrieval indexes, permissions, benchmarks and release records.",
+  "backbone": {
+    "model_id": "dreamco/shared-core-45m",
+    "initialization": "random",
+    "target_parameter_count": 45000000,
+    "verified_parameter_count": null,
+    "tokenizer": {
+      "strategy": "shared_byte_level_or_pinned_tokenizer",
+      "revision": null,
+      "sha256": null
+    },
+    "training_corpus_scope": "approved shared-core records only",
+    "checkpoint_state": "NOT_TRAINED"
+  },
+  "division_adapters": {
+    "count": 65,
+    "adapter_method": "LoRA_or_QLoRA_after_hardware_benchmark",
+    "per_division": {
+      "unique_adapter_id": true,
+      "unique_dataset_scope": true,
+      "unique_retrieval_index": true,
+      "unique_permissions": true,
+      "unique_benchmark_suite": true,
+      "unique_holdout": true,
+      "unique_checkpoint_lineage": true,
+      "unique_model_card": true,
+      "unique_release_record": true
+    },
+    "adapter_parameter_count": "measured_per_run_not_assumed",
+    "inference_parameter_count": "base_parameters_plus_active_adapter_parameters",
+    "note": "A 45M base plus an adapter is not exactly a 45M total-parameter model. Report base, adapter, active and total parameter counts separately."
+  },
+  "curriculum": {
+    "topic_catalog": "config/dreamco-100-topic-curriculum.json",
+    "matrix_generator": "tools/build_65_division_topic_matrix.py",
+    "generated_matrix": "config/generated/65-division-100-topic-matrix.json",
+    "shared_backbone_topics": "Topics 1-32 and 91-100; exact sampling mix must be benchmarked.",
+    "division_topics": "Topics 33-90 routed to specialist divisions; all assignments remain owner-review suggestions until approved."
+  },
+  "rights_and_privacy": {
+    "training_requires": "exact dataset version, content hash, owner/creator, license evidence, explicit AI-training permission, commercial-model-use permission, derivative-model permission, privacy review and approved division IDs",
+    "unknown_rights": "BLOCK",
+    "noncommercial_or_incompatible_license": "BLOCK_COMMERCIAL_TRAINING",
+    "attribution_and_share_alike": "preserve_and_honor; CC-BY-SA is not equivalent to unrestricted proprietary-only ownership",
+    "holdout": "private holdouts never enter training, tuning, tokenizer fitting or synthetic generation"
+  },
+  "compute": {
+    "github_actions_role": [
+      "planning",
+      "manifest_validation",
+      "tokenization_smoke_tests",
+      "small adapter jobs only when measured resource limits permit",
+      "checkpoint integrity",
+      "evaluation orchestration"
+    ],
+    "heavy_training": "owner-controlled GPU runner or approved low-cost GPU provider",
+    "max_job_seconds": 21600,
+    "checkpoint_resume": true,
+    "concurrency": "bounded fair-share; no platform-limit evasion",
+    "paid_compute": "requires separate explicit budget approval"
+  },
+  "training": {
+    "backbone_pretraining": "separate research run; no fixed token target until tokenizer, corpus quality, hardware throughput and validation loss are measured",
+    "adapter_training": "per-division supervised fine-tuning / LoRA; separate data and held-out evaluation",
+    "preference_optimization": "only reviewed preference pairs with separate rights and safety checks",
+    "training_trace": "record task, input provenance, target provenance, concise solution summary, tool results and test outcomes; do not persist private chain-of-thought"
+  },
+  "promotion": {
+    "required": [
+      "checkpoint hashes",
+      "config and code revision",
+      "dataset/split hashes",
+      "base and adapter lineage",
+      "measured parameter counts",
+      "reproducible training log",
+      "general regression",
+      "division benchmark",
+      "private holdout pass",
+      "safety/privacy/license pass",
+      "independent review"
+    ],
+    "automatic_production_promotion": false,
+    "missing_evidence": "BLOCK"
+  },
+  "compatibility": {
+    "existing_65_model_identities": "preserve stable per-division IDs and endpoint scopes; represent shared backbone as immutable base reference plus adapter artifacts",
+    "existing_45m_blueprint": "do not overwrite existing independent 45,038,208-parameter artifact contract; shared-base-plus-adapter is a distinct architecture version and requires owner review"
+  },
+  "truth": "This file is an architecture proposal and does not prove data authorization, GPU availability, completed training, checkpoint existence, benchmark gains, or production readiness."
+}
