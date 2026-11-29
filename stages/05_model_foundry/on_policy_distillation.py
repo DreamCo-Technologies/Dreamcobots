@@ -26,6 +26,8 @@ def collect_on_policy_batch(*, student, teacher, tokenizer, prompts:list[str],
     encoded=tokenizer(prompts,padding=True,truncation=True,return_tensors="pt").to(device)
     prompt_ids=encoded["input_ids"].repeat_interleave(group_size,dim=0)
     prompt_mask=encoded["attention_mask"].repeat_interleave(group_size,dim=0)
+    if tokenizer.pad_token_id is None and tokenizer.eos_token_id is None:
+        raise ValueError("tokenizer must define pad_token_id or eos_token_id")
     student_was_training=student.training
     student.eval(); teacher.eval()
     with torch.no_grad():
@@ -34,8 +36,6 @@ def collect_on_policy_batch(*, student, teacher, tokenizer, prompts:list[str],
             max_new_tokens=max_new_tokens,pad_token_id=(tokenizer.pad_token_id if tokenizer.pad_token_id is not None else tokenizer.eos_token_id),
             eos_token_id=tokenizer.eos_token_id,return_dict_in_generate=True,output_scores=True)
     sequences=generated.sequences
-    if tokenizer.pad_token_id is None and tokenizer.eos_token_id is None:
-        raise ValueError("tokenizer must define pad_token_id or eos_token_id")
     completion=sequences[:,prompt_ids.shape[1]:]
     if completion.shape[1]==0 or not generated.scores: raise RuntimeError("student generated no completion tokens")
     steps=min(completion.shape[1],len(generated.scores))
@@ -50,11 +50,12 @@ def collect_on_policy_batch(*, student, teacher, tokenizer, prompts:list[str],
         completion_mask=completion_mask.masked_fill(after_eos,0)
     full_mask=torch.cat([prompt_mask,completion_mask],dim=1)
     with torch.no_grad():
-        teacher_out=teacher(input_ids=sequences,attention_mask=full_mask)
+        teacher_device=next(teacher.parameters()).device
+        teacher_out=teacher(input_ids=sequences.to(teacher_device),attention_mask=full_mask.to(teacher_device))
     student_out=student(input_ids=sequences,attention_mask=full_mask)
     start=prompt_ids.shape[1]-1
     student_logits=student_out.logits[:,start:start+steps,:]
-    teacher_logits=teacher_out.logits[:,start:start+steps,:]
+    teacher_logits=teacher_out.logits[:,start:start+steps,:].to(student_logits.device)
     mask=completion_mask[:,:steps]
     kl=logits_kl_loss(student_logits,teacher_logits,temperature=temperature,attention_mask=mask)
     new_logp=F.log_softmax(student_logits.float()/temperature,dim=-1).gather(-1,completion.unsqueeze(-1)).squeeze(-1)
