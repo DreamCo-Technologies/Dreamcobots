@@ -20,7 +20,7 @@ class CrossRuntimeContractTests(unittest.TestCase):
 
     def test_candidate_paths_are_explicit_and_complete(self):
         data = json.loads(json.dumps(self.data))
-        data["implementations"][1]["tracked_paths"].remove("core-c/CMakeLists.txt")
+        data["implementations"][1]["tracked_paths"].remove("runtime-c/CMakeLists.txt")
         self.assertTrue(any("apple-c is missing required tracked paths" in error for error in validate(data)))
 
     def test_competition_includes_all_three_candidates(self):
