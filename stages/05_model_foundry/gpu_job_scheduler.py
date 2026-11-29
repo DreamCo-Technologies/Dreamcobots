@@ -119,5 +119,5 @@ def main():
     else:
         job=json.loads(a.job.read_text())
         result=plan_job(job,offers)
-    a.output.parent.mkdir(parents=True,exist_ok=True); a.output.write_text(json.dumps(result,indent=2)+"\\n"); print(json.dumps(result,sort_keys=True))
+    a.output.parent.mkdir(parents=True,exist_ok=True); a.output.write_text(json.dumps(result,indent=2)+"\n"); print(json.dumps(result,sort_keys=True))
 if __name__=="__main__": main()
