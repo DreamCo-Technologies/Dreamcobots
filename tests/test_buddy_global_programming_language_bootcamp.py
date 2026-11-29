@@ -41,7 +41,7 @@ class GlobalLanguageCatalogTests(unittest.TestCase):
         row = load_catalog()["languages"][0]
         lessons = lesson_rows(row)
         self.assertEqual([x["level"] for x in lessons], [
-            "foundations", "applied_practice", "advanced_specialization", "mastery_and_transfer", "applied_practice"
+            "foundations", "applied_practice", "advanced_specialization", "mastery_and_transfer", "task_fit_and_usefulness"
         ])
         self.assertEqual(set(lessons[0]["triad"]), {
             "ai", "robotics_and_hardware", "human_professionals"
@@ -57,7 +57,9 @@ class GlobalLanguageCatalogTests(unittest.TestCase):
         self.assertGreater(len(rows), load_catalog()["language_count"])
         self.assertIn("language-repository-cloning-and-benchmark-labs", {row["id"] for row in rows})
         self.assertTrue(any(row["id"].startswith("language-task-") for row in rows))
-        for row in rows:
+        language_rows = [row for row in rows if row["id"].startswith("language-") and not row["id"].startswith("language-task-")]
+        self.assertEqual(len(language_rows), load_catalog()["language_count"])
+        for row in language_rows:
             self.assertIn("AI execution:", row["objective"])
             self.assertIn("Robotics and hardware:", row["objective"])
             self.assertIn("Human professional work:", row["objective"])
@@ -65,6 +67,10 @@ class GlobalLanguageCatalogTests(unittest.TestCase):
             self.assertEqual(row["review_status"], "draft_needs_source_review")
             self.assertEqual(row["training_eligibility"], "not_eligible_pending_separate_training_review")
             self.assertEqual(row["source_url"], "")
+        for row in rows:
+            self.assertEqual(row["content_status"], "authored")
+            self.assertEqual(row["review_status"], "draft_needs_source_review")
+            self.assertEqual(row["training_eligibility"], "not_eligible_pending_separate_training_review")
 
     def test_builder_emits_queued_courses_not_mastery(self):
         with tempfile.TemporaryDirectory() as tmp:
