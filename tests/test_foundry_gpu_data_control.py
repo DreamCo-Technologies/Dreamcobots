@@ -32,8 +32,8 @@ class SyntheticPipelineTests(unittest.TestCase):
         rows,counts=pipeline.filter_records([self.row(),self.row(id="2",training_permission=False)])
         self.assertEqual(len(rows),1); self.assertEqual(counts["rights_not_approved"],1)
     def test_rejects_pii_and_duplicates(self):
-        rows,counts=pipeline.filter_records([self.row(response="Email me at person@example.com"),self.row(id="2")])
-        self.assertEqual(len(rows),1); self.assertEqual(counts["secret_or_personal_data"],1)
+        rows,counts=pipeline.filter_records([self.row(response="Email me at person@example.com"),self.row(id="2"),self.row(id="3")])
+        self.assertEqual(len(rows),1); self.assertEqual(counts["secret_or_personal_data"],1); self.assertEqual(counts["duplicate"],1)
     def test_mixture_is_deterministic(self):
         rows=[self.row(category="lesson"),self.row(id="2",category="exercise")]
         a=pipeline.build_mixture(rows,{"lesson":0.5,"exercise":0.5},seed=9)
