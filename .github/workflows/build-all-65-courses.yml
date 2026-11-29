@@ -19,7 +19,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: proposed-65-curriculum-\${{ github.ref }}
+  group: proposed-65-curriculum-${{ github.ref }}
   cancel-in-progress: true
 jobs:
   build-and-validate:
@@ -36,7 +36,7 @@ jobs:
         run: python tools/build_all_65_courses.py --output-dir "$RUNNER_TEMP/dreamco-65-course-manifests"
       - name: Validate generated output
         env:
-          OUTPUT_DIR: \${{ runner.temp }}/dreamco-65-course-manifests
+          OUTPUT_DIR: ${{ runner.temp }}/dreamco-65-course-manifests
         run: |
           python - <<'PY'
           import json, os
@@ -54,6 +54,6 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: dreamco-proposed-65-course-manifests
-          path: \${{ runner.temp }}/dreamco-65-course-manifests/
+          path: ${{ runner.temp }}/dreamco-65-course-manifests/
           if-no-files-found: error
           retention-days: 30
