@@ -10,7 +10,7 @@ The repository worker indexes allowlisted first-party DreamCo files into SQLite 
 6. \`train\` trains a small CPU GRU baseline on deterministic train records and evaluates on the isolated holdout split.
 
 ## Protection
-Configure GitHub Environment \`buddy-training-approval\` with required reviewers and set its \`BUDDY_TRAINING_APPROVAL\` secret to \`APPROVED\` before training can run. Repository indexing runs independently even when the training approval secret is absent. The workflow uses GitHub-hosted CPU only and does not provision external GPU resources. The ephemeral key proves integrity for that run, not a permanent organizational trust root. The public key and signed manifest are retained as evidence; the private key is deleted before training.
+The workflow runs on GitHub-hosted CPU only and does not provision external GPU resources. The DreamCo repository owner has explicitly approved learning from original repository material in this project request. If the buddy-training-approval GitHub Environment is configured with required reviewers, GitHub will pause the training job for that review; otherwise the signed, time-bound run ticket remains the machine-enforced authorization gate. The ephemeral key proves integrity for that run, not a permanent organizational trust root. The public key and signed manifest are retained as evidence; the private key is deleted before training.
 
 ## Honest scope
 The first checkpoint is an experimental repository-language baseline, not a replacement for Buddy's general foundation model. The held-out benchmark measures next-character prediction on DreamCo repository text only; it does not certify reasoning, code correctness, safety or production readiness. The checkpoint is never automatically promoted.
