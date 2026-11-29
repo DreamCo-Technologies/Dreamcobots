@@ -29,6 +29,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
+      - name: Run governed suite before Buddy Success inventory snapshot
+        run: npm run test:governed
       - name: Regenerate canonical bot fleet catalog before inventory snapshot
         run: npx tsx tools/generate_bot_fleet_catalog.ts
       - name: Generate current Buddy Success artifacts
