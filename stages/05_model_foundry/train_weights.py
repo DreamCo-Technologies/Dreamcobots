@@ -220,8 +220,7 @@ def _load_model(recipe: dict[str, Any], tokenizer, checkpoint: Path | None = Non
             raise PermissionError("loading a LoRA checkpoint requires the pinned base model revision")
         require_model_authorization(manifest or {}, model_id, revision)
         base_model = AutoModelForCausalLM.from_pretrained(
-            model_id, revision=revision, trust_remote_code=False,
-            use_safetensors=True, torch_dtype="auto",
+            model_id, revision=revision, **load_kwargs,
         )
         if len(tokenizer) != base_model.get_input_embeddings().weight.shape[0]:
             base_model.resize_token_embeddings(len(tokenizer), mean_resizing=True)
@@ -258,8 +257,7 @@ def _load_model(recipe: dict[str, Any], tokenizer, checkpoint: Path | None = Non
             raise PermissionError("open-weight base model requires an exact 40-character reviewed commit SHA")
         require_model_authorization(manifest or {}, model_id, revision)
         model = AutoModelForCausalLM.from_pretrained(
-            model_id, revision=revision, trust_remote_code=False,
-            use_safetensors=True, torch_dtype="auto",
+            model_id, revision=revision, **load_kwargs,
         )
         if len(tokenizer) != model.get_input_embeddings().weight.shape[0]:
             model.resize_token_embeddings(len(tokenizer), mean_resizing=True)
