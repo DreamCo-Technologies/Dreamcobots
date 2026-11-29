@@ -23,6 +23,19 @@ class DivisionModelMarketplaceTests(unittest.TestCase):
         self.assertEqual(plan["coverage"]["unique_product_ids"], 65)
         self.assertEqual(len({row["primary_owner"] for row in plan["products"]}), 65)
         self.assertTrue(all(row["trainability_status"].startswith("TRAINABLE") for row in plan["products"]))
+        self.assertEqual(plan["coverage"]["task_families_per_division"], 37)
+        self.assertEqual(plan["coverage"]["division_task_assignments"], 65 * 37)
+
+    def test_specialists_inherit_their_existing_domain_routes_and_task_maps(self):
+        plan = build_productization_plan(self.registry, self.policy)
+        finance = next(row for row in plan["products"] if row["division_name"] == "DreamFinance")
+        real_estate = next(row for row in plan["products"] if row["division_name"] == "DreamRealEstate")
+        self.assertTrue(any(route["domain_id"] == "accounting-and-finance"
+                            for route in finance["university_domain_routes"]))
+        self.assertTrue(any(route["domain_id"] == "real-estate-and-property"
+                            for route in real_estate["university_domain_routes"]))
+        self.assertEqual(len(finance["task_families"]), 37)
+        self.assertNotEqual(finance["taxonomy_discovery_lane"], real_estate["taxonomy_discovery_lane"])
 
     def test_all_products_start_not_trained_not_certified_and_not_sellable(self):
         plan = build_productization_plan(self.registry, self.policy)
