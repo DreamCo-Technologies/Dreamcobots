@@ -1,6 +1,6 @@
 {
   "schema": "dreamco.model_capability_parity_bootcamp.v1",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "title": "DreamCo Model Capability and Ownership Bootcamp",
   "status": "curriculum_defined_runtime_and_capability_proofs_pending",
   "purpose": "Teach learners to evaluate model claims, reproduce useful capabilities, build model-powered products, and produce an independently evaluated model package.",
@@ -424,6 +424,189 @@
       ],
       "default_training_scope": "dreamco_internal_bootcamp_models_and_evaluations",
       "customer_model_training": "A customer's course content may be used for that customer's model only within the permissions and settings the customer selects; it is not pooled into DreamCo shared training by default."
+    }
+  },
+  "space_subject_catalog": {
+    "schema": "dreamco.spaces_subject_catalog.v1",
+    "status": "subject_scope_registered_course_authoring_and_runtime_proofs_pending",
+    "source": "Owner-read labels from Hugging Face Spaces during the 2026-11-29 conversation; category inventory only.",
+    "purpose": "Define the AI subject areas Buddy must learn to explain, build, test, and teach in DreamCo Bootcamp. Do not treat a Space listing as permission to copy or train on its content.",
+    "captured_labels_verbatim": [
+      "Pai bot",
+      "Image generation",
+      "Video generation",
+      "Ritchie",
+      "Text generation",
+      "Language translation",
+      "Speech synthesis",
+      "3D modeling",
+      "Music generation",
+      "Object detection",
+      "Text analyst",
+      "Image editing",
+      "Code generation",
+      "Question and answering",
+      "Data visualization",
+      "Voice cloning",
+      "Background removal",
+      "Image upscaling",
+      "OCR",
+      "Document analysis",
+      "Visual question answering",
+      "Image captioning",
+      "Chatbots",
+      "Sentiment analysis",
+      "Text summarization",
+      "Medical imaging",
+      "Financial analysis",
+      "Game AI",
+      "Model benchmarking",
+      "Fine tuning tools",
+      "Dataset creation",
+      "Pose estimation",
+      "Face recognition",
+      "Anatomy detection",
+      "Remediation systems",
+      "Character animation",
+      "Style transfer",
+      "Agent environment"
+    ],
+    "unresolved_labels": [
+      {
+        "label": "Pai bot",
+        "status": "owner_confirmation_needed",
+        "note": "Preserve exact spoken label; likely a bot-related category, but do not silently rename it."
+      },
+      {
+        "label": "Ritchie",
+        "status": "owner_confirmation_needed",
+        "note": "Meaning unclear from the spoken list; preserve until clarified."
+      },
+      {
+        "label": "Agent environment",
+        "status": "included_as_agent_environments",
+        "note": "Interpreted as agent environments; confirm if the source label meant a more specific category."
+      }
+    ],
+    "subject_families": [
+      {
+        "id": "language_text_and_assistants",
+        "label": "Language, text and assistants",
+        "subjects": [
+          "Text generation",
+          "Language translation",
+          "Text analysis (spoken as 'Text analyst')",
+          "Question answering (spoken as 'Question and answering')",
+          "Chatbots",
+          "Sentiment analysis",
+          "Text summarization",
+          "OCR",
+          "Document analysis",
+          "AI bots (provisional mapping for 'Pai bot')"
+        ]
+      },
+      {
+        "id": "image_and_vision",
+        "label": "Image and computer vision",
+        "subjects": [
+          "Image generation",
+          "Image editing",
+          "Object detection",
+          "Background removal",
+          "Image upscaling",
+          "Visual question answering",
+          "Image captioning",
+          "Pose estimation",
+          "Face recognition",
+          "Anatomy detection",
+          "Style transfer",
+          "Medical imaging"
+        ]
+      },
+      {
+        "id": "audio_speech_and_music",
+        "label": "Audio, speech and music",
+        "subjects": [
+          "Speech synthesis",
+          "Voice cloning",
+          "Music generation"
+        ]
+      },
+      {
+        "id": "video",
+        "label": "Video",
+        "subjects": [
+          "Video generation"
+        ]
+      },
+      {
+        "id": "three_d_animation_and_games",
+        "label": "3D, animation and games",
+        "subjects": [
+          "3D modeling",
+          "Character animation",
+          "Game AI"
+        ]
+      },
+      {
+        "id": "software_and_remediation",
+        "label": "Software and remediation systems",
+        "subjects": [
+          "Code generation",
+          "Remediation systems"
+        ]
+      },
+      {
+        "id": "data_and_professional_analysis",
+        "label": "Data and professional analysis",
+        "subjects": [
+          "Data visualization",
+          "Financial analysis"
+        ]
+      },
+      {
+        "id": "model_engineering",
+        "label": "Model engineering and evaluation",
+        "subjects": [
+          "Dataset creation",
+          "Fine-tuning tools",
+          "Model benchmarking"
+        ]
+      },
+      {
+        "id": "agent_environments",
+        "label": "Agent environments",
+        "subjects": [
+          "Agent environment"
+        ]
+      }
+    ],
+    "per_subject_course_requirements": [
+      "beginner_friendly_explanation_and_use_cases",
+      "prerequisites_and_foundations",
+      "architectures_algorithms_and_model_types",
+      "data_creation_quality_provenance_and_rights",
+      "model_tool_and_provider_selection",
+      "hands_on_sandbox_build_lab",
+      "evaluation_benchmarks_and_failure_modes",
+      "privacy_safety_and_domain_limits",
+      "deployment_cost_performance_and_maintenance",
+      "original_exercises_capstone_and_assessment"
+    ],
+    "mastery_requirements": [
+      "reviewed_original_course_material",
+      "reproducible_practical_assessment",
+      "unseen_transfer_assessment",
+      "rights_and_safety_gates",
+      "regression_test_and_evidence_record"
+    ],
+    "policy": {
+      "subject_listing_is_not_training_authorization": true,
+      "spaces_metadata_is_not_space_content_or_model_weights": true,
+      "no_automatic_download_or_execution": true,
+      "no_weight_training_without_explicit_rights_and_approval": true,
+      "preserve_third_party_license_and_attribution": true,
+      "distinguish_model_capability_from_api_tool_or_retrieval": true
     }
   }
 }
