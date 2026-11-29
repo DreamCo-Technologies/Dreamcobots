@@ -60,6 +60,7 @@ def guide():
         "practice_lab": "Build a small inventory using a list of dictionaries and test lookup, insertion, and update operations.",
         "assessment": "Given three inventory operations, select a suitable structure and explain the time and clarity tradeoffs.",
         "safety_notes": ["Use synthetic data and never place credentials in the exercise."],
+        "capability_matrix": factory._load_capability_matrix().default_capability_matrix(),
         "owner_review_status": "draft",
     }
 
