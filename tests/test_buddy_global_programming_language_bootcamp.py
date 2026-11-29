@@ -57,7 +57,8 @@ class GlobalLanguageCatalogTests(unittest.TestCase):
         self.assertGreater(len(rows), load_catalog()["language_count"])
         self.assertIn("language-repository-cloning-and-benchmark-labs", {row["id"] for row in rows})
         self.assertTrue(any(row["id"].startswith("language-task-") for row in rows))
-        language_rows = [row for row in rows if row["id"].startswith("language-") and not row["id"].startswith("language-task-")]
+        language_ids = {f"language-{language['id']}" for language in load_catalog()["languages"]}
+        language_rows = [row for row in rows if row["id"] in language_ids]
         self.assertEqual(len(language_rows), load_catalog()["language_count"])
         for row in language_rows:
             self.assertIn("AI execution:", row["objective"])
