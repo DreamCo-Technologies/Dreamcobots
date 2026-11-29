@@ -45,7 +45,7 @@ class DivisionModelMarketplaceTests(unittest.TestCase):
             "commercial_terms_and_ip_review_approved",
         ):
             self.assertIn(required, checks)
-        self.assertFalse(self.policy["sellable_gate"]["no_auto_promotion"])
+        self.assertTrue(self.policy["sellable_gate"]["no_auto_promotion"])
 
     def test_rejects_incomplete_or_duplicate_division_registry(self):
         bad = json.loads(json.dumps(self.registry))
