@@ -47,7 +47,11 @@ jobs:
           print("Foundry recipes valid")
           PY
       - name: Run offline guardrail tests
-        run: python -m unittest discover -s tests -p 'test_foundry_training_pipeline.py' -v
+        run: |
+          python -m unittest discover -s tests -p 'test_foundry_training_pipeline.py' -v
+          python -m unittest discover -s tests -p 'test_foundry_gpu_data_control.py' -v
+          python -m unittest discover -s tests -p 'test_distillation_losses.py' -v
+          python -m unittest discover -s tests -p 'test_on_policy_distillation.py' -v
       - name: Run Bootcamp completion tests
         run: python -m unittest discover -s tests -p 'test_bootcamp_completion_stages.py' -v
   gpu-training:
