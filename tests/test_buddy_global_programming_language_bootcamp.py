@@ -1,0 +1,66 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from buddy.learning import programming_language_registry as registry
+from tools.build_buddy_global_language_bootcamp import load_catalog, lesson_rows, build
+
+
+class GlobalLanguageCatalogTests(unittest.TestCase):
+    def test_catalog_has_unique_ids_and_count(self):
+        data = load_catalog()
+        ids = [row["id"] for row in data["languages"]]
+        self.assertEqual(len(ids), len(set(ids)))
+        self.assertEqual(data["language_count"], len(ids))
+        self.assertGreaterEqual(len(ids), 50)
+
+    def test_every_language_has_ai_robot_human_and_future_summaries(self):
+        for row in load_catalog()["languages"]:
+            self.assertEqual(
+                set(row["capability_summaries"]),
+                {"ai", "robotics_and_hardware", "human_professionals", "future_directions"},
+            )
+            for summary in row["capability_summaries"].values():
+                self.assertGreaterEqual(len(summary), 20)
+
+    def test_markup_and_query_languages_are_not_mislabeled_general_purpose(self):
+        data = {row["id"]: row for row in load_catalog()["languages"]}
+        self.assertEqual(data["html"]["language_kind"], "markup")
+        self.assertEqual(data["css"]["language_kind"], "stylesheet")
+        self.assertEqual(data["sql"]["language_kind"], "query")
+        self.assertEqual(data["wasm"]["language_kind"], "portable_runtime")
+
+    def test_catalog_never_grants_training_or_mastery(self):
+        for row in load_catalog()["languages"]:
+            self.assertEqual(row["training_eligibility"], "not_authorized_by_catalog_entry")
+            self.assertEqual(row["capability_evidence_status"], "catalog_summary_unverified_for_mastery")
+
+    def test_four_lesson_levels_and_triad(self):
+        row = load_catalog()["languages"][0]
+        lessons = lesson_rows(row)
+        self.assertEqual([x["level"] for x in lessons], [
+            "foundations", "applied_practice", "advanced_specialization", "mastery_and_transfer"
+        ])
+        self.assertEqual(set(lessons[0]["triad"]), {
+            "ai", "robotics_and_hardware", "human_professionals"
+        })
+
+    def test_runtime_lookup_and_search(self):
+        self.assertEqual(registry.get_language("Python")["id"], "python")
+        self.assertTrue(registry.search_capabilities("GPU inference robotics"))
+        self.assertTrue(registry.recommend_languages("native low latency systems") )
+
+    def test_builder_emits_queued_courses_not_mastery(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            index = build(Path(tmp))
+            self.assertEqual(index["language_count"], load_catalog()["language_count"])
+            self.assertEqual(index["lesson_count"], index["language_count"] * 4)
+            self.assertEqual(index["status"], "generated_curriculum_not_evidence_of_study_or_mastery")
+            sample = json.loads((Path(tmp) / "python.json").read_text())
+            self.assertEqual(sample["status"], "queued_not_studied")
+            self.assertFalse(sample["mastery"])
+
+
+if __name__ == "__main__":
+    unittest.main()
