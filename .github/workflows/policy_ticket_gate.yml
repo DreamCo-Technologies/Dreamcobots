@@ -1,0 +1,86 @@
+name: Policy Gate & Authorized Run Ticket
+
+on:
+  workflow_dispatch:
+    inputs:
+      manifest_path:
+        description: Path to the pre-approved signed dataset manifest
+        required: true
+        default: artifacts/manifests/dataset_manifest.json
+      target_model_id:
+        description: Exact backbone or specialist adapter ID
+        required: true
+      division_id:
+        description: Canonical division ID (01-65)
+        required: true
+      backbone_id:
+        description: Exact backbone ID and revision identifier
+        required: true
+      run_mode:
+        description: Authorized training mode
+        required: true
+        type: choice
+        options: [sft, lora_adapter, qlora, pretrain, dpo, distill, grpo]
+      max_token_budget:
+        description: Hard token ceiling for this run
+        required: true
+      approval_ref:
+        description: Human-approved policy/run ticket reference
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  issue-ticket:
+    runs-on: ubuntu-latest
+    environment: dreamco-training-approval
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install policy-gate crypto dependency
+        run: python -m pip install 'cryptography>=42,<47'
+      - name: Verify signed manifest and teacher ledger; issue run ticket
+        env:
+          PRIVATE_KEY_PEM: ${{ secrets.DREAMCO_ED25519_PRIVATE_KEY_PEM }}
+          PUBLIC_KEY_PEM: ${{ secrets.DREAMCO_ED25519_PUBLIC_KEY_PEM }}
+          MANIFEST_PATH: ${{ inputs.manifest_path }}
+          TARGET_MODEL_ID: ${{ inputs.target_model_id }}
+          DIVISION_ID: ${{ inputs.division_id }}
+          BACKBONE_ID: ${{ inputs.backbone_id }}
+          RUN_MODE: ${{ inputs.run_mode }}
+          MAX_TOKEN_BUDGET: ${{ inputs.max_token_budget }}
+          APPROVAL_REF: ${{ inputs.approval_ref }}
+          GITHUB_SHA: ${{ github.sha }}
+        run: |
+          set -euo pipefail
+          test -n "$PRIVATE_KEY_PEM"
+          test -n "$PUBLIC_KEY_PEM"
+          install -d -m 700 "$RUNNER_TEMP/dreamco-policy"
+          printf '%s' "$PRIVATE_KEY_PEM" > "$RUNNER_TEMP/dreamco-policy/private.pem"
+          printf '%s' "$PUBLIC_KEY_PEM" > "$RUNNER_TEMP/dreamco-policy/public.pem"
+          chmod 600 "$RUNNER_TEMP/dreamco-policy/private.pem"
+          python -m stages.01_policy_gate.run_ticket \
+            --manifest "$MANIFEST_PATH" \
+            --manifest-public-key "$RUNNER_TEMP/dreamco-policy/public.pem" \
+            --private-key "$RUNNER_TEMP/dreamco-policy/private.pem" \
+            --commit "$GITHUB_SHA" \
+            --target-model-id "$TARGET_MODEL_ID" \
+            --division-id "$DIVISION_ID" \
+            --backbone-id "$BACKBONE_ID" \
+            --run-mode "$RUN_MODE" \
+            --teacher-id human_curated_dreamco_faculty \
+            --max-token-budget "$MAX_TOKEN_BUDGET" \
+            --approval-ref "$APPROVAL_REF" \
+            --output artifacts/tickets/authorized_run_ticket.json
+          rm -f "$RUNNER_TEMP/dreamco-policy/private.pem"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: authorized-run-ticket-${{ github.run_id }}
+          path: artifacts/tickets/authorized_run_ticket.json
+          retention-days: 1
+          if-no-files-found: error
