@@ -22,7 +22,7 @@ def estimate_job(job: dict[str, Any], provider: str) -> dict[str, Any]:
     hours=float(job.get("estimated_gpu_hours", 0))
     if not math.isfinite(hours) or hours <= 0: raise ValueError("estimated_gpu_hours must be positive")
     disk=float(job.get("storage_gb", 0)); days=float(job.get("storage_days", 0))
-    if min(disk, days) < 0: raise ValueError("storage estimates cannot be negative")
+    if not math.isfinite(disk) or not math.isfinite(days) or min(disk, days) < 0: raise ValueError("storage estimates must be finite and non-negative")
     rate=PROVIDERS[provider]["gpu_hour_usd"]
     storage=PROVIDERS[provider]["storage_gb_month_usd"]*disk*days/30
     subtotal=hours*rate+storage
@@ -48,7 +48,7 @@ def plan_queue(jobs: list[dict[str,Any]], *, provider: str, budget_usd: float,
             blocked.append({"job_id":jid,"reason":"rights or signed dataset manifest not verified"}); continue
         estimate=estimate_job(job,provider)
         ceiling=float(job.get("max_cost_usd",-1))
-        if ceiling < 0 or estimate["estimated_total_usd"] > ceiling:
+        if not math.isfinite(ceiling) or ceiling < 0 or estimate["estimated_total_usd"] > ceiling:
             blocked.append({"job_id":jid,"reason":"estimated cost exceeds job ceiling","estimate":estimate,"job_ceiling_usd":ceiling}); continue
         planned.append({**job,"priority_score":PRIORITY.get(job.get("class"),10), "estimate":estimate})
     planned.sort(key=lambda x:(-x["priority_score"],x.get("created_at",""),x["job_id"]))
