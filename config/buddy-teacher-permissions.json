@@ -1,0 +1,10 @@
+{
+  "schema": "dreamco.buddy_teacher_permissions.v1",
+  "version": "1.0.0",
+  "default": "DENY",
+  "approved_teachers": [],
+  "blocked_teachers": [
+    "*"
+  ],
+  "policy": "This repository-only baseline uses no teacher model outputs. Teacher-generated examples and distillation remain denied until an individually reviewed provider/model/version grant is added with explicit commercial training and distillation rights."
+}

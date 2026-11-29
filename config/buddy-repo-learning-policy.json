@@ -1,0 +1,40 @@
+{
+  "schema": "dreamco.buddy_repo_learning_policy.v1",
+  "version": "1.0.0",
+  "training_enabled": true,
+  "include_roots": [
+    "docs",
+    "config",
+    "examples",
+    "framework",
+    "stages",
+    "tools",
+    "tests",
+    "website",
+    "bots",
+    "App_bots",
+    "shared",
+    "server"
+  ],
+  "max_file_bytes": 500000,
+  "chunk_lines": 48,
+  "chunk_overlap": 8,
+  "minimum_training_records": 20,
+  "source_policy": "DreamCo repository owner-authorized source files only; external datasets, customer exports, user uploads and connected-account data excluded.",
+  "excluded_content": [
+    "credentials",
+    "private keys",
+    "environment files",
+    "customer exports",
+    "user uploads",
+    "binary files",
+    "generated dependencies"
+  ],
+  "training_controls": {
+    "requires_protected_environment_approval": true,
+    "requires_signed_ed25519_manifest": true,
+    "requires_dataset_sha256_verification": true,
+    "holdout_isolation": "deterministic hash split; evaluation-only",
+    "production_promotion": "disabled pending separate model review"
+  }
+}
