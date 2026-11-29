@@ -87,14 +87,15 @@ def build_matrix(registry: dict[str, Any], curriculum: dict[str, Any]) -> dict[s
             "domain_id": domain,
             "phase": topic["phase"],
             "route_type": route_type,
-            "proposed_primary_masterbot": {
+            "proposed_primary_masterbot": None if route_type == "shared_backbone" else {
                 "id": primary,
                 "name": division_by_id[primary]["name"],
             },
-            "proposed_collaborators": [
+            "proposed_collaborators": [] if route_type == "shared_backbone" else [
                 {"id": item, "name": division_by_id[item]["name"]}
                 for item in secondary
             ],
+            "shared_recipient_masterbot_ids": list(ids) if route_type == "shared_backbone" else [],
             "all_65_receive_shared_topic": route_type == "shared_backbone",
             "review_status": "OWNER_REVIEW_REQUIRED",
             "training_approved": False,
