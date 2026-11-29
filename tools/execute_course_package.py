@@ -25,7 +25,7 @@ def execute(package_path:Path, ticket:str, max_cost:float, approved:bool, output
              "stderr_tail":result.stderr[-12000:],"training_started":result.returncode==0,
              "worker_cuda_device":torch.cuda.get_device_name(0),"approved_max_cost_usd":max_cost,
              "package_cost_ceiling_usd":budget["max_cost_usd"]}
-    (output/"execution-summary.json").write_text(json.dumps(summary,indent=2)+"\\n",encoding="utf-8")
+    (output/"execution-summary.json").write_text(json.dumps(summary,indent=2)+"\n",encoding="utf-8")
     if result.returncode: raise RuntimeError("Foundry training failed; see execution-summary.json")
     return summary
 
