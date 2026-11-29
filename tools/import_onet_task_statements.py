@@ -126,7 +126,7 @@ def import_tasks(
                     "source": source_record,
                     "dreamco_mapping": dreamco_mapping,
                 }
-                target.write(json.dumps(candidate, ensure_ascii=False) + "\\n")
+                target.write(json.dumps(candidate, ensure_ascii=False) + "\n")
                 index_tasks.append({
                     "occupation_code": occupation_code,
                     "occupation_title": occupation_title,
@@ -171,10 +171,12 @@ def import_tasks(
             "mastery_claimed": False,
         },
     }
-    index_path.write_text(
+    temp_index_path = index_path.with_name(index_path.name + ".tmp")
+    temp_index_path.write_text(
         json.dumps(index_document, ensure_ascii=False, indent=2) + "\n",
         encoding="utf-8",
     )
+    temp_index_path.replace(index_path)
 
     return {
         "schema": "dreamco.onet_task_import_report.v1",
