@@ -24,7 +24,7 @@ def example_source():
         "record_id": "TASK-EXAMPLE-001",
         "occupation_code": "15-1252.00",
         "source_url": "https://www.onetonline.org/",
-        "rights_review_status": "reviewed",
+        "rights_review_status": "approved",
     }
 
 
@@ -46,6 +46,7 @@ class AITaskRoutingTests(unittest.TestCase):
         self.assertEqual(manifest["cross_division_capstone"]["minimum_external_divisions"], 3)
         self.assertEqual(manifest["lane_role"], "domain_division")
         self.assertEqual(manifest["domain_mapping"]["mapping_status"], "unresolved")
+        self.assertTrue(manifest["domain_mapping"]["owner_review_required"])
 
     def test_proposed_domain_mapping_is_not_auto_approved(self):
         mapping = {
