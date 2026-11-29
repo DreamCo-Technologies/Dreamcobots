@@ -30,7 +30,7 @@ python tools/import_onet_task_statements.py --input /path/to/Task\ Statements.cs
 python -m unittest tests.test_import_onet_task_statements -v
 ```
 
-The importer writes reviewable JSONL candidates to `stages/02_curriculum/onet_task_candidates.jsonl`. It does not assign a DreamCo lane or execution tier. Candidate mappings remain pending and are not training-eligible until separate mapping, privacy, rights and training-policy review. The importer rejects missing source columns and duplicate occupation/task identifiers. A SHA-256 digest is an integrity check, not a cryptographic signature.
+The importer writes reviewable JSONL candidates to `stages/02_curriculum/onet_task_candidates.jsonl` and a Buddy-compatible index to `data/onet/onet-task-index.json`. The index matches the existing O*NET parser in `buddy/learning/course_track_registry.py`; that adapter exposes imported task records only as `authoring_backlog` items, with owner review required and model-training eligibility disabled. The index is marked complete only when the imported row count matches the expected count for the pinned release (18,838 for the current O*NET 31.0 Task Statements file) and no incomplete rows were skipped. It does not assign a DreamCo lane or execution tier. Candidate mappings remain pending until separate lane, tier, privacy, rights and training-policy review. The importer rejects missing source columns and duplicate occupation/task identifiers. A SHA-256 digest is an integrity check, not a cryptographic signature.
 
 ## Generate and test
 
