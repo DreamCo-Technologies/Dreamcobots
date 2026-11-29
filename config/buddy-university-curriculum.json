@@ -1,6 +1,6 @@
 {
   "schema": "dreamco.buddy_university_curriculum.v1",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "title": "DreamCo Buddy University",
   "purpose": "A versioned, source-grounded, cross-disciplinary learning system for Buddy. Hugging Face and freeCodeCamp are important inputs, not the boundaries of the curriculum.",
   "scope_policy": {
@@ -763,6 +763,18 @@
       "scope": "case studies, forums, postmortems, practical discussions and practitioner experience",
       "refresh": "weekly",
       "boundary": "unverified anecdotes are not authoritative facts or automatically training-cleared"
+    },
+    {
+      "id": "dreamco-verified-project-history",
+      "scope": "DreamCo-owned repository changes, verified pull requests, CI results, software releases, original books, documented product decisions and approved project postmortems",
+      "refresh": "on_verified_repository_or_project_change",
+      "boundary": "Only authorized and verified DreamCo work is eligible; redact secrets, personal data and customer-confidential material; preserve contributor agreements and source provenance."
+    },
+    {
+      "id": "dreamco-sandbox-experiment-results",
+      "scope": "Reproducible sandbox exercises, simulations, synthetic tasks, benchmark outcomes, failure-and-repair trajectories and approved human review feedback",
+      "refresh": "after_each_eligible_experiment_or_benchmark",
+      "boundary": "Label synthetic and real-world evidence separately; pin environment and versions; keep benchmark holdouts isolated; failed or unverified results cannot be promoted as facts or training targets."
     }
   ],
   "governance": {
@@ -939,7 +951,7 @@
   },
   "division_study_path_standard": {
     "daily_target": 5,
-    "shared_core": "All 55 canonical domain divisions receive shared foundation lessons and diagnostics; specialist lessons are routed only where evidence supports relevance.",
+    "shared_core": "All 65 canonical MasterBot model lanes receive the shared foundation curriculum; the 55 detailed domain profiles are a separate occupational-route catalog.",
     "per_source_sequence": [
       "source and rights verification",
       "teacher explanation and original summary",
@@ -970,7 +982,8 @@
       "timestamp",
       "next_action"
     ],
-    "mastery": "Repeated independent performance, unseen transfer, a practical artifact or capstone, delayed retention and no critical safety or rights failures. Reading or summary completion alone is not mastery."
+    "mastery": "Repeated independent performance, unseen transfer, a practical artifact or capstone, delayed retention and no critical safety or rights failures. Reading or summary completion alone is not mastery.",
+    "model_lane_count": 65
   },
   "quality_benchmarks": {
     "compare_against": [
@@ -1104,13 +1117,2455 @@
     "no_coverage_shortcut": "A new topic remains visible in the global subject registry even if it has no division owner or no authorized source. It is never silently discarded or marked covered."
   },
   "parallel_learning_policy": {
-    "division_coverage": "All 55 domain divisions may begin diagnostics, shared foundations, rights-cleared study and assessment in parallel.",
+    "division_coverage": "All 65 canonical MasterBot model lanes receive shared foundations, rights-cleared study, sandbox practice and assessments in parallel when resources permit. The 55 detailed domain profiles remain a distinct occupational mapping layer.",
     "daily_target_per_division": 5,
-    "logical_parallel_division_lanes": 55,
+    "logical_parallel_division_lanes": 65,
     "runtime_concurrency": "Schedule up to all eligible divisions concurrently when actual worker capacity, source rights, evaluator availability and budget allow; otherwise use a fair priority queue without starving divisions.",
-    "model_weight_training": "Separate per-MasterBot queue. Zero jobs start until each asset has explicit training permission, privacy review, approved dataset manifest, compute allocation, baseline/holdout plan and rollback checkpoint.",
+    "model_weight_training": "Actual weight training is a separate approved job; parallel study or CI planning does not change weights.",
     "shared_foundations": "Teach shared-core material once as an owned course package and assign the same versioned asset to all 55 divisions; track each division's independent attempts and evidence separately.",
     "resource_safety": "Never equate a 55-lane logical schedule with 55 available GPUs or continuous 100-percent utilization. Respect CPU/GPU memory, rate limits, compute budgets and daily caps.",
-    "fairness": "Use prerequisites, measured capability gaps, recency, expected learning gain and aging queue time; reserve rotation slots for every division."
+    "fairness": "Use prerequisites, measured capability gaps, recency, expected learning gain and aging queue time; reserve rotation slots for every division.",
+    "model_lane_registry_path": "config/masterbot-65-registry.json"
+  },
+  "model_lane_learning_map": {
+    "schema": "dreamco.masterbot_65_learning_map.v1",
+    "registry_path": "config/masterbot-65-registry.json",
+    "registry_count": 65,
+    "mapping_policy": "All 65 model lanes receive the shared university core and a reviewed specialist/cross-cutting learning route. Domain mapping is a proposal until a division owner approves it. The 55 detailed occupational profiles remain a separate catalog and do not limit the 65 model lanes.",
+    "lane_learning_sequence": [
+      "shared_core_diagnostic",
+      "primary_domain_foundations",
+      "specialist_capability_lessons",
+      "rights_cleared_source_study",
+      "sandbox_practice",
+      "O_NET_task_simulation",
+      "unseen_transfer_assessment",
+      "independent_capstone",
+      "remediation_and_spaced_review"
+    ],
+    "eligible_source_family_ids": [
+      "hugging-face",
+      "freecodecamp",
+      "onet",
+      "official-documentation",
+      "open-source-repositories",
+      "open-academic-research",
+      "government-and-public-data",
+      "professional-standards",
+      "community-practice",
+      "dreamco-verified-project-history",
+      "dreamco-sandbox-experiment-results"
+    ],
+    "source_relevance_policy": "All 11 source families may be considered. Select only sources relevant to the lane's domains and tasks; apply source-specific rights review before study, summarization, redistribution, or weight training.",
+    "training_policy": {
+      "study_is_not_weight_training": true,
+      "actual_weight_change_requires_approved_training_job": true,
+      "rights_cleared_data_and_base_model_license_required": true,
+      "tokenized_pretraining_requires_asset_level_training_permission": true,
+      "fine_tuning_requires_owner_approval_and_budget": true,
+      "checkpoints_require_hashes_and_independent_holdout_evaluation": true,
+      "no_frontier_parity_claim_without_independent_benchmarks": true
+    },
+    "lanes": [
+      {
+        "registry_id": 1,
+        "division_name": "DreamFinance",
+        "lane_type": "specialist",
+        "primary_domains": [
+          "accounting-and-finance"
+        ],
+        "supporting_domains": [
+          "personal-finance-and-wealth-literacy"
+        ],
+        "capability_focus": [
+          "financial analysis",
+          "bookkeeping",
+          "cash-flow planning",
+          "risk literacy"
+        ],
+        "onet_task_focus": [
+          "bookkeeping",
+          "financial analysis",
+          "budget preparation"
+        ],
+        "eligible_source_family_ids": [
+          "hugging-face",
+          "freecodecamp",
+          "onet",
+          "official-documentation",
+          "open-source-repositories",
+          "open-academic-research",
+          "government-and-public-data",
+          "professional-standards",
+          "community-practice"
+        ],
+        "mapping_status": "suggested_requires_division_owner_review",
+        "training_status": "curriculum_route_defined_not_training_evidence"
+      },
+      {
+        "registry_id": 2,
+        "division_name": "DreamRealEstate",
+        "lane_type": "specialist",
+        "primary_domains": [
+          "real-estate-and-property"
+        ],
+        "supporting_domains": [
+          "business-and-management"
+        ],
+        "capability_focus": [
+          "property analysis",
+          "leasing operations",
+          "property management",
+          "real-estate marketing"
+        ],
+        "onet_task_focus": [
+          "property management",
+          "real-estate sales",
+          "property maintenance"
+        ],
+        "eligible_source_family_ids": [
+          "hugging-face",
+          "freecodecamp",
+          "onet",
+          "official-documentation",
+          "open-source-repositories",
+          "open-academic-research",
+          "government-and-public-data",
+          "professional-standards",
+          "community-practice"
+        ],
+        "mapping_status": "suggested_requires_division_owner_review",
+        "training_status": "curriculum_route_defined_not_training_evidence"
+      },
+      {
+        "registry_id": 3,
+        "division_name": "DreamSalesPro",
+        "lane_type": "specialist",
+        "primary_domains": [
+          "sales-and-marketing"
+        ],
+        "supporting_domains": [
+          "communications-and-languages"
+        ],
+        "capability_focus": [
+          "lead qualification",
+          "CRM",
+          "proposal writing",
+          "negotiation preparation"
+        ],
+        "onet_task_focus": [
+          "prospecting",
+          "customer service",
+          "sales presentations"
+        ],
+        "eligible_source_family_ids": [
+          "hugging-face",
+          "freecodecamp",
+          "onet",
+          "official-documentation",
+          "open-source-repositories",
+          "open-academic-research",
+          "government-and-public-data",
+          "professional-standards",
+          "community-practice"
+        ],
+        "mapping_status": "suggested_requires_division_owner_review",
+        "training_status": "curriculum_route_defined_not_training_evidence"
+      },
+      {
+        "registry_id": 4,
+        "division_name": "DreamAIInfra",
+        "lane_type": "specialist",
+        "primary_domains": [
+          "artificial-intelligence"
+        ],
+        "supporting_domains": [
+          "cloud-and-infrastructure",
+          "computer-science"
+        ],
+        "capability_focus": [
+          "model training",
+          "inference",
+          "GPU scheduling",
+          "MLOps",
+          "model evaluation"
+        ],
+        "onet_task_focus": [
+          "software development",
+          "systems administration",
+          "data engineering"
+        ],
+        "eligible_source_family_ids": [
+          "hugging-face",
+          "freecodecamp",
+          "onet",
+          "official-documentation",
+          "open-source-repositories",
+          "open-academic-research",
+          "government-and-public-data",
+          "professional-standards",
+          "community-practice"
+        ],
+        "mapping_status": "suggested_requires_division_owner_review",
+        "training_status": "curriculum_route_defined_not_training_evidence"
+      },
+      {
+        "registry_id": 5,
+        "division_name": "DreamRetail",
+        "lane_type": "specialist",
+        "primary_domains": [
+          "commerce-and-ecommerce"
+        ],
+        "supporting_domains": [
+          "business-and-management"
+        ],
+        "capability_focus": [
+          "merchandising",
+          "inventory",
+          "store operations",
+          "customer experience"
+        ],
+        "onet_task_focus": [
+          "inventory management",
+          "retail sales",
+          "customer assistance"
+        ],
+        "eligible_source_family_ids": [
+          "hugging-face",
+          "freecodecamp",
+          "onet",
+          "official-documentation",
+          "open-source-repositories",
+          "open-academic-research",
+          "government-and-public-data",
+          "professional-standards",
+          "community-practice"
+        ],
+        "mapping_status": "suggested_requires_division_owner_review",
+        "training_status": "curriculum_route_defined_not_training_evidence"
+      },
+      {
+        "registry_id": 6,
+        "division_name": "DreamProServices",
+        "lane_type": "specialist",
+        "primary_domains": [
+          "business-and-management"
+        ],
+        "supporting_domains": [
+          "workforce-and-careers"
+        ],
+        "capability_focus": [
+          "consulting",
+          "service delivery",
+          "client onboarding",
+          "quality assurance"
+        ],
+        "onet_task_focus": [
+          "project coordination",
+          "customer service",
+          "business consulting"
+        ],
+        "eligible_source_family_ids": [
+          "hugging-face",
+          "freecodecamp",
+          "onet",
+          "official-documentation",
+          "open-source-repositories",
+          "open-academic-research",
+          "government-and-public-data",
+          "professional-standards",
+          "community-practice"
+        ],
+        "mapping_status": "suggested_requires_division_owner_review",
+        "training_status": "curriculum_route_defined_not_training_evidence"
+      },
+      {
+        "registry_id": 7,
+        "division_name": "DreamData",
+        "lane_type": "specialist",
+        "primary_domains": [
+          "data-and-information"
+        ],
+        "supporting_domains": [
+          "formal-sciences"
+        ],
+        "capability_focus": [
+          "SQL",
+          "data engineering",
+          "analytics",
+          "data quality",
+          "knowledge graphs"
+        ],
+        "onet_task_focus": [
+          "data analysis",
+          "database administration",
+          "reporting"
+        ],
+        "eligible_source_family_ids": [
+          "hugging-face",
+          "freecodecamp",
+          "onet",
+          "official-documentation",
+          "open-source-repositories",
+          "open-academic-research",
+          "government-and-public-data",
+          "professional-standards",
+          "community-practice"
+        ],
+        "mapping_status": "suggested_requires_division_owner_review",
+        "training_status": "curriculum_route_defined_not_training_evidence"
+      },
+      {
+        "registry_id": 8,
+        "division_name": "DreamGlobal",
+        "lane_type": "specialist",
+        "primary_domains": [
+          "communications-and-languages"
+        ],
+        "supporting_domains": [
+          "social-sciences"
+        ],
+        "capability_focus": [
+          "translation",
+          "localization",
+          "cross-cultural communication",
+          "international operations"
+        ],
+        "onet_task_focus": [
+          "translation",
+          "customer communication",
+          "international business"
+        ],
+        "eligible_source_family_ids": [
+          "hugging-face",
+          "freecodecamp",
+          "onet",
+          "official-documentation",
+          "open-source-repositories",
+          "open-academic-research",
+          "government-and-public-data",
+          "professional-standards",
+          "community-practice"
+        ],
+        "mapping_status": "suggested_requires_division_owner_review",
+        "training_status": "curriculum_route_defined_not_training_evidence"
+      },
+      {
+        "registry_id": 9,
+        "division_name": "DreamAutomation",
+        "lane_type": "specialist",
+        "primary_domains": [
+          "software-engineering"
+        ],
+        "supporting_domains": [
+          "computer-science"
+        ],
+        "capability_focus": [
+          "workflow design",
+          "API integration",
+          "event processing",
+          "retries",
+          "automation testing"
+        ],
+        "onet_task_focus": [
+          "workflow analysis",
+          "systems integration",
+          "process improvement"
+        ],
+        "eligible_source_family_ids": [
+          "hugging-face",
+          "freecodecamp",
+          "onet",
+          "official-documentation",
+          "open-source-repositories",
+          "open-academic-research",
+          "government-and-public-data",
+          "professional-standards",
+          "community-practice"
+        ],
+        "mapping_status": "suggested_requires_division_owner_review",
+        "training_status": "curriculum_route_defined_not_training_evidence"
+      },
+      {
+        "registry_id": 10,
+        "division_name": "DreamEmpire",
+        "lane_type": "specialist",
+        "primary_domains": [
+          "business-and-management"
+        ],
+        "supporting_domains": [
+          "workforce-and-careers"
+        ],
+        "capability_focus": [
+          "enterprise strategy",
+          "leadership",
+          "governance",
+          "portfolio management"
+        ],
+        "onet_task_focus": [
+          "business planning",
+          "management analysis",
+          "executive coordination"
+        ],
+        "eligible_source_family_ids": [
+          "hugging-face",
+          "freecodecamp",
+          "onet",
+          "official-documentation",
+          "open-source-repositories",
+          "open-academic-research",
+          "government-and-public-data",
+          "professional-standards",
+          "community-practice"
+        ],
+        "mapping_status": "suggested_requires_division_owner_review",
+        "training_status": "curriculum_route_defined_not_training_evidence"
+      },
+      {
+        "registry_id": 11,
+        "division_name": "DreamContent",
+        "lane_type": "specialist",
+        "primary_domains": [
+          "film-and-digital-media"
+        ],
+        "supporting_domains": [
+          "communications-and-languages"
+        ],
+        "capability_focus": [
+          "writing",
+          "video production",
+          "audio production",
+          "publishing",
+          "content operations"
+        ],
+        "onet_task_focus": [
+          "content production",
+          "editing",
+          "communications"
+        ],
+        "eligible_source_family_ids": [
+          "hugging-face",
+          "freecodecamp",
+          "onet",
+          "official-documentation",
+          "open-source-repositories",
+          "open-academic-research",
+          "government-and-public-data",
+          "professional-standards",
+          "community-practice"
+        ],
+        "mapping_status": "suggested_requires_division_owner_review",
+        "training_status": "curriculum_route_defined_not_training_evidence"
+      },
+      {
+        "registry_id": 12,
+        "division_name": "DreamTrade",
+        "lane_type": "specialist",
+        "primary_domains": [
+          "accounting-and-finance"
+        ],
+        "supporting_domains": [
+          "commerce-and-ecommerce"
+        ],
+        "capability_focus": [
+          "market analysis",
+          "trade operations",
+          "pricing",
+          "risk controls"
+        ],
+        "onet_task_focus": [
+          "market research",
+          "trade documentation",
+          "procurement"
+        ],
+        "eligible_source_family_ids": [
+          "hugging-face",
+          "freecodecamp",
+          "onet",
+          "official-documentation",
+          "open-source-repositories",
+          "open-academic-research",
+          "government-and-public-data",
+          "professional-standards",
+          "community-practice"
+        ],
+        "mapping_status": "suggested_requires_division_owner_review",
+        "training_status": "curriculum_route_defined_not_training_evidence"
+      },
+      {
+        "registry_id": 13,
+        "division_name": "DreamFlow",
+        "lane_type": "specialist",
+        "primary_domains": [
+          "cloud-and-infrastructure"
+        ],
+        "supporting_domains": [
+          "software-engineering"
+        ],
+        "capability_focus": [
+          "process orchestration",
+          "queues",
+          "schedulers",
+          "observability",
+          "recovery"
+        ],
+        "onet_task_focus": [
+          "systems operations",
+          "workflow coordination",
+          "IT operations"
+        ],
+        "eligible_source_family_ids": [
+          "hugging-face",
+          "freecodecamp",
+          "onet",
+          "official-documentation",
+          "open-source-repositories",
+          "open-academic-research",
+          "government-and-public-data",
+          "professional-standards",
+          "community-practice"
+        ],
+        "mapping_status": "suggested_requires_division_owner_review",
+        "training_status": "curriculum_route_defined_not_training_evidence"
+      },
+      {
+        "registry_id": 14,
+        "division_name": "DreamMarket",
+        "lane_type": "specialist",
+        "primary_domains": [
+          "sales-and-marketing"
+        ],
+        "supporting_domains": [
+          "commerce-and-ecommerce"
+        ],
+        "capability_focus": [
+          "market research",
+          "SEO",
+          "advertising",
+          "growth",
+          "pricing"
+        ],
+        "onet_task_focus": [
+          "market research",
+          "marketing campaigns",
+          "sales analytics"
+        ],
+        "eligible_source_family_ids": [
+          "hugging-face",
+          "freecodecamp",
+          "onet",
+          "official-documentation",
+          "open-source-repositories",
+          "open-academic-research",
+          "government-and-public-data",
+          "professional-standards",
+          "community-practice"
+        ],
+        "mapping_status": "suggested_requires_division_owner_review",
+        "training_status": "curriculum_route_defined_not_training_evidence"
+      },
+      {
+        "registry_id": 15,
+        "division_name": "CommandCore",
+        "lane_type": "orchestrator",
+        "primary_domains": [
+          "artificial-intelligence"
+        ],
+        "supporting_domains": [
+          "software-engineering",
+          "education-and-learning-sciences"
+        ],
+        "capability_focus": [
+          "planning",
+          "delegation",
+          "approval gates",
+          "memory governance",
+          "evidence orchestration"
+        ],
+        "onet_task_focus": [
+          "project coordination",
+          "operations analysis",
+          "knowledge management"
+        ],
+        "eligible_source_family_ids": [
+          "hugging-face",
+          "freecodecamp",
+          "onet",
+          "official-documentation",
+          "open-source-repositories",
+          "open-academic-research",
+          "government-and-public-data",
+          "professional-standards",
+          "community-practice"
+        ],
+        "mapping_status": "suggested_requires_division_owner_review",
+        "training_status": "curriculum_route_defined_not_training_evidence"
+      },
+      {
+        "registry_id": 16,
+        "division_name": "GameTitan",
+        "lane_type": "specialist",
+        "primary_domains": [
+          "computer-science"
+        ],
+        "supporting_domains": [
+          "visual-and-performing-arts"
+        ],
+        "capability_focus": [
+          "game AI",
+          "simulation",
+          "interactive systems",
+          "3D workflows"
+        ],
+        "onet_task_focus": [
+          "game development",
+          "simulation design",
+          "digital media production"
+        ],
+        "eligible_source_family_ids": [
+          "hugging-face",
+          "freecodecamp",
+          "onet",
+          "official-documentation",
+          "open-source-repositories",
+          "open-academic-research",
+          "government-and-public-data",
+          "professional-standards",
+          "community-practice"
+        ],
+        "mapping_status": "suggested_requires_division_owner_review",
+        "training_status": "curriculum_route_defined_not_training_evidence"
+      },
+      {
+        "registry_id": 17,
+        "division_name": "DreamInfluence",
+        "lane_type": "specialist",
+        "primary_domains": [
+          "communications-and-languages"
+        ],
+        "supporting_domains": [
+          "sales-and-marketing"
+        ],
+        "capability_focus": [
+          "public communication",
+          "audience research",
+          "partnerships",
+          "brand strategy"
+        ],
+        "onet_task_focus": [
+          "public relations",
+          "marketing communication",
+          "partnership development"
+        ],
+        "eligible_source_family_ids": [
+          "hugging-face",
+          "freecodecamp",
+          "onet",
+          "official-documentation",
+          "open-source-repositories",
+          "open-academic-research",
+          "government-and-public-data",
+          "professional-standards",
+          "community-practice"
+        ],
+        "mapping_status": "suggested_requires_division_owner_review",
+        "training_status": "curriculum_route_defined_not_training_evidence"
+      },
+      {
+        "registry_id": 18,
+        "division_name": "DreamDecision",
+        "lane_type": "specialist",
+        "primary_domains": [
+          "formal-sciences"
+        ],
+        "supporting_domains": [
+          "business-and-management",
+          "social-sciences"
+        ],
+        "capability_focus": [
+          "decision analysis",
+          "forecasting",
+          "optimization",
+          "risk comparison"
+        ],
+        "onet_task_focus": [
+          "management analysis",
+          "operations research",
+          "policy analysis"
+        ],
+        "eligible_source_family_ids": [
+          "hugging-face",
+          "freecodecamp",
+          "onet",
+          "official-documentation",
+          "open-source-repositories",
+          "open-academic-research",
+          "government-and-public-data",
+          "professional-standards",
+          "community-practice"
+        ],
+        "mapping_status": "suggested_requires_division_owner_review",
+        "training_status": "curriculum_route_defined_not_training_evidence"
+      },
+      {
+        "registry_id": 19,
+        "division_name": "DreamOps",
+        "lane_type": "specialist",
+        "primary_domains": [
+          "business-and-management"
+        ],
+        "supporting_domains": [
+          "cloud-and-infrastructure"
+        ],
+        "capability_focus": [
+          "operations management",
+          "SRE",
+          "incident response",
+          "service metrics"
+        ],
+        "onet_task_focus": [
+          "operations management",
+          "IT service management",
+          "quality control"
+        ],
+        "eligible_source_family_ids": [
+          "hugging-face",
+          "freecodecamp",
+          "onet",
+          "official-documentation",
+          "open-source-repositories",
+          "open-academic-research",
+          "government-and-public-data",
+          "professional-standards",
+          "community-practice"
+        ],
+        "mapping_status": "suggested_requires_division_owner_review",
+        "training_status": "curriculum_route_defined_not_training_evidence"
+      },
+      {
+        "registry_id": 20,
+        "division_name": "DreamPlanetary",
+        "lane_type": "specialist",
+        "primary_domains": [
+          "earth-and-space-sciences"
+        ],
+        "supporting_domains": [
+          "environment-and-sustainability"
+        ],
+        "capability_focus": [
+          "geospatial analysis",
+          "climate literacy",
+          "earth observation",
+          "environmental monitoring"
+        ],
+        "onet_task_focus": [
+          "environmental analysis",
+          "geospatial data analysis",
+          "field operations"
+        ],
+        "eligible_source_family_ids": [
+          "hugging-face",
+          "freecodecamp",
+          "onet",
+          "official-documentation",
+          "open-source-repositories",
+          "open-academic-research",
+          "government-and-public-data",
+          "professional-standards",
+          "community-practice"
+        ],
+        "mapping_status": "suggested_requires_division_owner_review",
+        "training_status": "curriculum_route_defined_not_training_evidence"
+      },
+      {
+        "registry_id": 21,
+        "division_name": "DreamEntFinance",
+        "lane_type": "specialist",
+        "primary_domains": [
+          "accounting-and-finance"
+        ],
+        "supporting_domains": [
+          "business-and-management"
+        ],
+        "capability_focus": [
+          "enterprise finance",
+          "financial controls",
+          "capital planning",
+          "risk management"
+        ],
+        "onet_task_focus": [
+          "financial management",
+          "accounting",
+          "business analysis"
+        ],
+        "eligible_source_family_ids": [
+          "hugging-face",
+          "freecodecamp",
+          "onet",
+          "official-documentation",
+          "open-source-repositories",
+          "open-academic-research",
+          "government-and-public-data",
+          "professional-standards",
+          "community-practice"
+        ],
+        "mapping_status": "suggested_requires_division_owner_review",
+        "training_status": "curriculum_route_defined_not_training_evidence"
+      },
+      {
+        "registry_id": 22,
+        "division_name": "DreamCustIntel",
+        "lane_type": "specialist",
+        "primary_domains": [
+          "business-and-management"
+        ],
+        "supporting_domains": [
+          "social-sciences",
+          "data-and-information"
+        ],
+        "capability_focus": [
+          "customer research",
+          "feedback analysis",
+          "retention",
+          "service personalization"
+        ],
+        "onet_task_focus": [
+          "customer service analysis",
+          "market research",
+          "customer success"
+        ],
+        "eligible_source_family_ids": [
+          "hugging-face",
+          "freecodecamp",
+          "onet",
+          "official-documentation",
+          "open-source-repositories",
+          "open-academic-research",
+          "government-and-public-data",
+          "professional-standards",
+          "community-practice"
+        ],
+        "mapping_status": "suggested_requires_division_owner_review",
+        "training_status": "curriculum_route_defined_not_training_evidence"
+      },
+      {
+        "registry_id": 23,
+        "division_name": "DreamLegal",
+        "lane_type": "specialist",
+        "primary_domains": [
+          "law-and-governance"
+        ],
+        "supporting_domains": [
+          "ethics-and-responsible-practice"
+        ],
+        "capability_focus": [
+          "legal information research",
+          "contract workflows",
+          "compliance",
+          "policy analysis"
+        ],
+        "onet_task_focus": [
+          "legal administration",
+          "compliance analysis",
+          "records management"
+        ],
+        "eligible_source_family_ids": [
+          "hugging-face",
+          "freecodecamp",
+          "onet",
+          "official-documentation",
+          "open-source-repositories",
+          "open-academic-research",
+          "government-and-public-data",
+          "professional-standards",
+          "community-practice"
+        ],
+        "mapping_status": "suggested_requires_division_owner_review",
+        "training_status": "curriculum_route_defined_not_training_evidence"
+      },
+      {
+        "registry_id": 24,
+        "division_name": "DreamCyber",
+        "lane_type": "specialist",
+        "primary_domains": [
+          "cybersecurity"
+        ],
+        "supporting_domains": [
+          "computer-science"
+        ],
+        "capability_focus": [
+          "threat modeling",
+          "identity security",
+          "secure software",
+          "incident response"
+        ],
+        "onet_task_focus": [
+          "cybersecurity analysis",
+          "incident response",
+          "security administration"
+        ],
+        "eligible_source_family_ids": [
+          "hugging-face",
+          "freecodecamp",
+          "onet",
+          "official-documentation",
+          "open-source-repositories",
+          "open-academic-research",
+          "government-and-public-data",
+          "professional-standards",
+          "community-practice"
+        ],
+        "mapping_status": "suggested_requires_division_owner_review",
+        "training_status": "curriculum_route_defined_not_training_evidence"
+      },
+      {
+        "registry_id": 25,
+        "division_name": "DreamHealth",
+        "lane_type": "specialist",
+        "primary_domains": [
+          "health-and-medicine"
+        ],
+        "supporting_domains": [
+          "biology-and-life-sciences"
+        ],
+        "capability_focus": [
+          "health information",
+          "clinical workflow support",
+          "public health",
+          "health informatics"
+        ],
+        "onet_task_focus": [
+          "health information management",
+          "health education",
+          "healthcare operations"
+        ],
+        "eligible_source_family_ids": [
+          "hugging-face",
+          "freecodecamp",
+          "onet",
+          "official-documentation",
+          "open-source-repositories",
+          "open-academic-research",
+          "government-and-public-data",
+          "professional-standards",
+          "community-practice"
+        ],
+        "mapping_status": "suggested_requires_division_owner_review",
+        "training_status": "curriculum_route_defined_not_training_evidence"
+      },
+      {
+        "registry_id": 26,
+        "division_name": "DreamEducation",
+        "lane_type": "specialist",
+        "primary_domains": [
+          "education-and-learning-sciences"
+        ],
+        "supporting_domains": [
+          "humanities"
+        ],
+        "capability_focus": [
+          "instructional design",
+          "tutoring",
+          "assessment",
+          "curriculum",
+          "learning science"
+        ],
+        "onet_task_focus": [
+          "instructional support",
+          "training delivery",
+          "education administration"
+        ],
+        "eligible_source_family_ids": [
+          "hugging-face",
+          "freecodecamp",
+          "onet",
+          "official-documentation",
+          "open-source-repositories",
+          "open-academic-research",
+          "government-and-public-data",
+          "professional-standards",
+          "community-practice"
+        ],
+        "mapping_status": "suggested_requires_division_owner_review",
+        "training_status": "curriculum_route_defined_not_training_evidence"
+      },
+      {
+        "registry_id": 27,
+        "division_name": "DreamConstruction",
+        "lane_type": "specialist",
+        "primary_domains": [
+          "construction-and-skilled-trades"
+        ],
+        "supporting_domains": [
+          "engineering"
+        ],
+        "capability_focus": [
+          "estimating",
+          "project scheduling",
+          "construction documentation",
+          "safety planning"
+        ],
+        "onet_task_focus": [
+          "construction estimating",
+          "project coordination",
+          "building inspection support"
+        ],
+        "eligible_source_family_ids": [
+          "hugging-face",
+          "freecodecamp",
+          "onet",
+          "official-documentation",
+          "open-source-repositories",
+          "open-academic-research",
+          "government-and-public-data",
+          "professional-standards",
+          "community-practice"
+        ],
+        "mapping_status": "suggested_requires_division_owner_review",
+        "training_status": "curriculum_route_defined_not_training_evidence"
+      },
+      {
+        "registry_id": 28,
+        "division_name": "DreamTransport",
+        "lane_type": "specialist",
+        "primary_domains": [
+          "transportation-and-logistics"
+        ],
+        "supporting_domains": [
+          "engineering"
+        ],
+        "capability_focus": [
+          "fleet operations",
+          "routing",
+          "dispatch",
+          "logistics",
+          "maintenance planning"
+        ],
+        "onet_task_focus": [
+          "dispatching",
+          "logistics coordination",
+          "fleet management"
+        ],
+        "eligible_source_family_ids": [
+          "hugging-face",
+          "freecodecamp",
+          "onet",
+          "official-documentation",
+          "open-source-repositories",
+          "open-academic-research",
+          "government-and-public-data",
+          "professional-standards",
+          "community-practice"
+        ],
+        "mapping_status": "suggested_requires_division_owner_review",
+        "training_status": "curriculum_route_defined_not_training_evidence"
+      },
+      {
+        "registry_id": 29,
+        "division_name": "DreamFood",
+        "lane_type": "specialist",
+        "primary_domains": [
+          "agriculture-and-food-systems"
+        ],
+        "supporting_domains": [
+          "hospitality-and-travel"
+        ],
+        "capability_focus": [
+          "food systems",
+          "food safety",
+          "nutrition literacy",
+          "hospitality operations"
+        ],
+        "onet_task_focus": [
+          "food service",
+          "food safety inspection support",
+          "hospitality operations"
+        ],
+        "eligible_source_family_ids": [
+          "hugging-face",
+          "freecodecamp",
+          "onet",
+          "official-documentation",
+          "open-source-repositories",
+          "open-academic-research",
+          "government-and-public-data",
+          "professional-standards",
+          "community-practice"
+        ],
+        "mapping_status": "suggested_requires_division_owner_review",
+        "training_status": "curriculum_route_defined_not_training_evidence"
+      },
+      {
+        "registry_id": 30,
+        "division_name": "DreamScience",
+        "lane_type": "specialist",
+        "primary_domains": [
+          "formal-sciences"
+        ],
+        "supporting_domains": [
+          "research-and-scientific-method"
+        ],
+        "capability_focus": [
+          "scientific method",
+          "mathematics",
+          "statistics",
+          "experimental design"
+        ],
+        "onet_task_focus": [
+          "research assistance",
+          "statistical analysis",
+          "laboratory documentation"
+        ],
+        "eligible_source_family_ids": [
+          "hugging-face",
+          "freecodecamp",
+          "onet",
+          "official-documentation",
+          "open-source-repositories",
+          "open-academic-research",
+          "government-and-public-data",
+          "professional-standards",
+          "community-practice"
+        ],
+        "mapping_status": "suggested_requires_division_owner_review",
+        "training_status": "curriculum_route_defined_not_training_evidence"
+      },
+      {
+        "registry_id": 31,
+        "division_name": "DreamArts",
+        "lane_type": "specialist",
+        "primary_domains": [
+          "visual-and-performing-arts"
+        ],
+        "supporting_domains": [
+          "design-and-user-experience"
+        ],
+        "capability_focus": [
+          "visual design",
+          "creative production",
+          "animation",
+          "photography",
+          "rights management"
+        ],
+        "onet_task_focus": [
+          "graphic design",
+          "creative production",
+          "arts administration"
+        ],
+        "eligible_source_family_ids": [
+          "hugging-face",
+          "freecodecamp",
+          "onet",
+          "official-documentation",
+          "open-source-repositories",
+          "open-academic-research",
+          "government-and-public-data",
+          "professional-standards",
+          "community-practice"
+        ],
+        "mapping_status": "suggested_requires_division_owner_review",
+        "training_status": "curriculum_route_defined_not_training_evidence"
+      },
+      {
+        "registry_id": 32,
+        "division_name": "DreamProtection",
+        "lane_type": "specialist",
+        "primary_domains": [
+          "cybersecurity"
+        ],
+        "supporting_domains": [
+          "law-and-governance",
+          "ethics-and-responsible-practice"
+        ],
+        "capability_focus": [
+          "safety engineering",
+          "risk assessment",
+          "defensive security",
+          "emergency readiness"
+        ],
+        "onet_task_focus": [
+          "safety inspection",
+          "risk analysis",
+          "security operations"
+        ],
+        "eligible_source_family_ids": [
+          "hugging-face",
+          "freecodecamp",
+          "onet",
+          "official-documentation",
+          "open-source-repositories",
+          "open-academic-research",
+          "government-and-public-data",
+          "professional-standards",
+          "community-practice"
+        ],
+        "mapping_status": "suggested_requires_division_owner_review",
+        "training_status": "curriculum_route_defined_not_training_evidence"
+      },
+      {
+        "registry_id": 33,
+        "division_name": "DreamAgriculture",
+        "lane_type": "specialist",
+        "primary_domains": [
+          "agriculture-and-food-systems"
+        ],
+        "supporting_domains": [
+          "environment-and-sustainability"
+        ],
+        "capability_focus": [
+          "crop planning",
+          "soil science",
+          "livestock operations",
+          "agricultural technology"
+        ],
+        "onet_task_focus": [
+          "crop production",
+          "farm management",
+          "agricultural equipment operation"
+        ],
+        "eligible_source_family_ids": [
+          "hugging-face",
+          "freecodecamp",
+          "onet",
+          "official-documentation",
+          "open-source-repositories",
+          "open-academic-research",
+          "government-and-public-data",
+          "professional-standards",
+          "community-practice"
+        ],
+        "mapping_status": "suggested_requires_division_owner_review",
+        "training_status": "curriculum_route_defined_not_training_evidence"
+      },
+      {
+        "registry_id": 34,
+        "division_name": "DreamMaintenance",
+        "lane_type": "specialist",
+        "primary_domains": [
+          "engineering"
+        ],
+        "supporting_domains": [
+          "construction-and-skilled-trades"
+        ],
+        "capability_focus": [
+          "preventive maintenance",
+          "diagnostics",
+          "asset management",
+          "work orders"
+        ],
+        "onet_task_focus": [
+          "equipment maintenance",
+          "facilities maintenance",
+          "repair planning"
+        ],
+        "eligible_source_family_ids": [
+          "hugging-face",
+          "freecodecamp",
+          "onet",
+          "official-documentation",
+          "open-source-repositories",
+          "open-academic-research",
+          "government-and-public-data",
+          "professional-standards",
+          "community-practice"
+        ],
+        "mapping_status": "suggested_requires_division_owner_review",
+        "training_status": "curriculum_route_defined_not_training_evidence"
+      },
+      {
+        "registry_id": 35,
+        "division_name": "DreamProduction",
+        "lane_type": "specialist",
+        "primary_domains": [
+          "manufacturing-and-quality"
+        ],
+        "supporting_domains": [
+          "engineering"
+        ],
+        "capability_focus": [
+          "manufacturing systems",
+          "process control",
+          "quality management",
+          "industrial automation"
+        ],
+        "onet_task_focus": [
+          "production planning",
+          "quality inspection",
+          "manufacturing operations"
+        ],
+        "eligible_source_family_ids": [
+          "hugging-face",
+          "freecodecamp",
+          "onet",
+          "official-documentation",
+          "open-source-repositories",
+          "open-academic-research",
+          "government-and-public-data",
+          "professional-standards",
+          "community-practice"
+        ],
+        "mapping_status": "suggested_requires_division_owner_review",
+        "training_status": "curriculum_route_defined_not_training_evidence"
+      },
+      {
+        "registry_id": 36,
+        "division_name": "DreamSocial",
+        "lane_type": "specialist",
+        "primary_domains": [
+          "social-sciences"
+        ],
+        "supporting_domains": [
+          "nonprofit-and-community-services"
+        ],
+        "capability_focus": [
+          "community needs",
+          "human services navigation",
+          "program operations",
+          "accessibility"
+        ],
+        "onet_task_focus": [
+          "community service navigation",
+          "case management support",
+          "program coordination"
+        ],
+        "eligible_source_family_ids": [
+          "hugging-face",
+          "freecodecamp",
+          "onet",
+          "official-documentation",
+          "open-source-repositories",
+          "open-academic-research",
+          "government-and-public-data",
+          "professional-standards",
+          "community-practice"
+        ],
+        "mapping_status": "suggested_requires_division_owner_review",
+        "training_status": "curriculum_route_defined_not_training_evidence"
+      },
+      {
+        "registry_id": 37,
+        "division_name": "DreamAdmin",
+        "lane_type": "specialist",
+        "primary_domains": [
+          "business-and-management"
+        ],
+        "supporting_domains": [
+          "communications-and-languages"
+        ],
+        "capability_focus": [
+          "records",
+          "scheduling",
+          "correspondence",
+          "office systems",
+          "document workflows"
+        ],
+        "onet_task_focus": [
+          "administrative support",
+          "records management",
+          "scheduling"
+        ],
+        "eligible_source_family_ids": [
+          "hugging-face",
+          "freecodecamp",
+          "onet",
+          "official-documentation",
+          "open-source-repositories",
+          "open-academic-research",
+          "government-and-public-data",
+          "professional-standards",
+          "community-practice"
+        ],
+        "mapping_status": "suggested_requires_division_owner_review",
+        "training_status": "curriculum_route_defined_not_training_evidence"
+      },
+      {
+        "registry_id": 38,
+        "division_name": "DreamCrypto",
+        "lane_type": "specialist",
+        "primary_domains": [
+          "accounting-and-finance"
+        ],
+        "supporting_domains": [
+          "computer-science",
+          "cybersecurity"
+        ],
+        "capability_focus": [
+          "digital asset literacy",
+          "wallet safety",
+          "cryptography",
+          "risk analysis"
+        ],
+        "onet_task_focus": [
+          "financial analysis",
+          "security analysis",
+          "software development"
+        ],
+        "eligible_source_family_ids": [
+          "hugging-face",
+          "freecodecamp",
+          "onet",
+          "official-documentation",
+          "open-source-repositories",
+          "open-academic-research",
+          "government-and-public-data",
+          "professional-standards",
+          "community-practice"
+        ],
+        "mapping_status": "suggested_requires_division_owner_review",
+        "training_status": "curriculum_route_defined_not_training_evidence"
+      },
+      {
+        "registry_id": 39,
+        "division_name": "DreamPayments",
+        "lane_type": "specialist",
+        "primary_domains": [
+          "accounting-and-finance"
+        ],
+        "supporting_domains": [
+          "commerce-and-ecommerce"
+        ],
+        "capability_focus": [
+          "payment systems",
+          "billing",
+          "reconciliation",
+          "fraud controls"
+        ],
+        "onet_task_focus": [
+          "payment processing",
+          "account reconciliation",
+          "billing support"
+        ],
+        "eligible_source_family_ids": [
+          "hugging-face",
+          "freecodecamp",
+          "onet",
+          "official-documentation",
+          "open-source-repositories",
+          "open-academic-research",
+          "government-and-public-data",
+          "professional-standards",
+          "community-practice"
+        ],
+        "mapping_status": "suggested_requires_division_owner_review",
+        "training_status": "curriculum_route_defined_not_training_evidence"
+      },
+      {
+        "registry_id": 40,
+        "division_name": "DreamBizLaunch",
+        "lane_type": "specialist",
+        "primary_domains": [
+          "business-and-management"
+        ],
+        "supporting_domains": [
+          "sales-and-marketing"
+        ],
+        "capability_focus": [
+          "business validation",
+          "offer design",
+          "startup operations",
+          "go-to-market planning"
+        ],
+        "onet_task_focus": [
+          "business development",
+          "market research",
+          "business operations"
+        ],
+        "eligible_source_family_ids": [
+          "hugging-face",
+          "freecodecamp",
+          "onet",
+          "official-documentation",
+          "open-source-repositories",
+          "open-academic-research",
+          "government-and-public-data",
+          "professional-standards",
+          "community-practice"
+        ],
+        "mapping_status": "suggested_requires_division_owner_review",
+        "training_status": "curriculum_route_defined_not_training_evidence"
+      },
+      {
+        "registry_id": 41,
+        "division_name": "DreamCodeLab",
+        "lane_type": "specialist",
+        "primary_domains": [
+          "computer-science"
+        ],
+        "supporting_domains": [
+          "software-engineering"
+        ],
+        "capability_focus": [
+          "programming",
+          "software architecture",
+          "testing",
+          "debugging",
+          "deployment"
+        ],
+        "onet_task_focus": [
+          "software development",
+          "quality assurance",
+          "systems analysis"
+        ],
+        "eligible_source_family_ids": [
+          "hugging-face",
+          "freecodecamp",
+          "onet",
+          "official-documentation",
+          "open-source-repositories",
+          "open-academic-research",
+          "government-and-public-data",
+          "professional-standards",
+          "community-practice"
+        ],
+        "mapping_status": "suggested_requires_division_owner_review",
+        "training_status": "curriculum_route_defined_not_training_evidence"
+      },
+      {
+        "registry_id": 42,
+        "division_name": "DreamLoans",
+        "lane_type": "specialist",
+        "primary_domains": [
+          "accounting-and-finance"
+        ],
+        "supporting_domains": [
+          "personal-finance-and-wealth-literacy"
+        ],
+        "capability_focus": [
+          "lending concepts",
+          "credit literacy",
+          "loan operations",
+          "underwriting support"
+        ],
+        "onet_task_focus": [
+          "loan processing",
+          "credit analysis",
+          "financial customer service"
+        ],
+        "eligible_source_family_ids": [
+          "hugging-face",
+          "freecodecamp",
+          "onet",
+          "official-documentation",
+          "open-source-repositories",
+          "open-academic-research",
+          "government-and-public-data",
+          "professional-standards",
+          "community-practice"
+        ],
+        "mapping_status": "suggested_requires_division_owner_review",
+        "training_status": "curriculum_route_defined_not_training_evidence"
+      },
+      {
+        "registry_id": 43,
+        "division_name": "DreamPersonalCare",
+        "lane_type": "specialist",
+        "primary_domains": [
+          "health-and-medicine"
+        ],
+        "supporting_domains": [
+          "sports-and-fitness"
+        ],
+        "capability_focus": [
+          "wellness education",
+          "fitness science",
+          "coaching support",
+          "behavior change"
+        ],
+        "onet_task_focus": [
+          "fitness instruction",
+          "wellness coaching support",
+          "customer education"
+        ],
+        "eligible_source_family_ids": [
+          "hugging-face",
+          "freecodecamp",
+          "onet",
+          "official-documentation",
+          "open-source-repositories",
+          "open-academic-research",
+          "government-and-public-data",
+          "professional-standards",
+          "community-practice"
+        ],
+        "mapping_status": "suggested_requires_division_owner_review",
+        "training_status": "curriculum_route_defined_not_training_evidence"
+      },
+      {
+        "registry_id": 44,
+        "division_name": "DreamMilitary",
+        "lane_type": "specialist",
+        "primary_domains": [
+          "engineering"
+        ],
+        "supporting_domains": [
+          "government-and-public-service",
+          "cybersecurity"
+        ],
+        "capability_focus": [
+          "defense systems literacy",
+          "logistics",
+          "maintenance",
+          "public-sector governance"
+        ],
+        "onet_task_focus": [
+          "logistics planning",
+          "equipment maintenance",
+          "cyber defense"
+        ],
+        "eligible_source_family_ids": [
+          "hugging-face",
+          "freecodecamp",
+          "onet",
+          "official-documentation",
+          "open-source-repositories",
+          "open-academic-research",
+          "government-and-public-data",
+          "professional-standards",
+          "community-practice"
+        ],
+        "mapping_status": "suggested_requires_division_owner_review",
+        "training_status": "curriculum_route_defined_not_training_evidence"
+      },
+      {
+        "registry_id": 45,
+        "division_name": "DreamAgents",
+        "lane_type": "specialist",
+        "primary_domains": [
+          "artificial-intelligence"
+        ],
+        "supporting_domains": [
+          "software-engineering"
+        ],
+        "capability_focus": [
+          "agent architecture",
+          "tool calling",
+          "multi-agent systems",
+          "evaluation",
+          "permissions"
+        ],
+        "onet_task_focus": [
+          "software development",
+          "workflow analysis",
+          "systems integration"
+        ],
+        "eligible_source_family_ids": [
+          "hugging-face",
+          "freecodecamp",
+          "onet",
+          "official-documentation",
+          "open-source-repositories",
+          "open-academic-research",
+          "government-and-public-data",
+          "professional-standards",
+          "community-practice"
+        ],
+        "mapping_status": "suggested_requires_division_owner_review",
+        "training_status": "curriculum_route_defined_not_training_evidence"
+      },
+      {
+        "registry_id": 46,
+        "division_name": "DreamResearch",
+        "lane_type": "cross_cutting",
+        "primary_domains": [
+          "research-and-scientific-method"
+        ],
+        "supporting_domains": [
+          "formal-sciences"
+        ],
+        "capability_focus": [
+          "literature review",
+          "research design",
+          "reproducibility",
+          "evidence synthesis"
+        ],
+        "onet_task_focus": [
+          "research analysis",
+          "technical writing",
+          "statistical analysis"
+        ],
+        "eligible_source_family_ids": [
+          "hugging-face",
+          "freecodecamp",
+          "onet",
+          "official-documentation",
+          "open-source-repositories",
+          "open-academic-research",
+          "government-and-public-data",
+          "professional-standards",
+          "community-practice"
+        ],
+        "mapping_status": "suggested_requires_division_owner_review",
+        "training_status": "curriculum_route_defined_not_training_evidence"
+      },
+      {
+        "registry_id": 47,
+        "division_name": "DreamBenchmark",
+        "lane_type": "cross_cutting",
+        "primary_domains": [
+          "formal-sciences"
+        ],
+        "supporting_domains": [
+          "education-and-learning-sciences"
+        ],
+        "capability_focus": [
+          "benchmark design",
+          "measurement",
+          "evaluation science",
+          "calibration"
+        ],
+        "onet_task_focus": [
+          "quality assurance",
+          "assessment design",
+          "data analysis"
+        ],
+        "eligible_source_family_ids": [
+          "hugging-face",
+          "freecodecamp",
+          "onet",
+          "official-documentation",
+          "open-source-repositories",
+          "open-academic-research",
+          "government-and-public-data",
+          "professional-standards",
+          "community-practice"
+        ],
+        "mapping_status": "suggested_requires_division_owner_review",
+        "training_status": "curriculum_route_defined_not_training_evidence"
+      },
+      {
+        "registry_id": 48,
+        "division_name": "DreamKnowledge",
+        "lane_type": "cross_cutting",
+        "primary_domains": [
+          "humanities"
+        ],
+        "supporting_domains": [
+          "education-and-learning-sciences",
+          "data-and-information"
+        ],
+        "capability_focus": [
+          "knowledge organization",
+          "writing",
+          "information retrieval",
+          "knowledge graphs"
+        ],
+        "onet_task_focus": [
+          "technical writing",
+          "library information services",
+          "knowledge management"
+        ],
+        "eligible_source_family_ids": [
+          "hugging-face",
+          "freecodecamp",
+          "onet",
+          "official-documentation",
+          "open-source-repositories",
+          "open-academic-research",
+          "government-and-public-data",
+          "professional-standards",
+          "community-practice"
+        ],
+        "mapping_status": "suggested_requires_division_owner_review",
+        "training_status": "curriculum_route_defined_not_training_evidence"
+      },
+      {
+        "registry_id": 49,
+        "division_name": "DreamEvolution",
+        "lane_type": "cross_cutting",
+        "primary_domains": [
+          "artificial-intelligence"
+        ],
+        "supporting_domains": [
+          "biology-and-life-sciences",
+          "emerging-and-cross-disciplinary"
+        ],
+        "capability_focus": [
+          "model improvement",
+          "learning science",
+          "evolutionary methods",
+          "continual learning"
+        ],
+        "onet_task_focus": [
+          "research and development",
+          "data analysis",
+          "software development"
+        ],
+        "eligible_source_family_ids": [
+          "hugging-face",
+          "freecodecamp",
+          "onet",
+          "official-documentation",
+          "open-source-repositories",
+          "open-academic-research",
+          "government-and-public-data",
+          "professional-standards",
+          "community-practice"
+        ],
+        "mapping_status": "suggested_requires_division_owner_review",
+        "training_status": "curriculum_route_defined_not_training_evidence"
+      },
+      {
+        "registry_id": 50,
+        "division_name": "DreamIntegration",
+        "lane_type": "cross_cutting",
+        "primary_domains": [
+          "software-engineering"
+        ],
+        "supporting_domains": [
+          "cloud-and-infrastructure"
+        ],
+        "capability_focus": [
+          "API integration",
+          "identity federation",
+          "data exchange",
+          "MCP",
+          "reliability"
+        ],
+        "onet_task_focus": [
+          "systems integration",
+          "software development",
+          "IT operations"
+        ],
+        "eligible_source_family_ids": [
+          "hugging-face",
+          "freecodecamp",
+          "onet",
+          "official-documentation",
+          "open-source-repositories",
+          "open-academic-research",
+          "government-and-public-data",
+          "professional-standards",
+          "community-practice"
+        ],
+        "mapping_status": "suggested_requires_division_owner_review",
+        "training_status": "curriculum_route_defined_not_training_evidence"
+      },
+      {
+        "registry_id": 51,
+        "division_name": "DreamReason",
+        "lane_type": "cross_cutting",
+        "primary_domains": [
+          "formal-sciences"
+        ],
+        "supporting_domains": [
+          "computer-science"
+        ],
+        "capability_focus": [
+          "logic",
+          "mathematics",
+          "reasoning",
+          "planning",
+          "formal verification"
+        ],
+        "onet_task_focus": [
+          "operations research",
+          "software analysis",
+          "research analysis"
+        ],
+        "eligible_source_family_ids": [
+          "hugging-face",
+          "freecodecamp",
+          "onet",
+          "official-documentation",
+          "open-source-repositories",
+          "open-academic-research",
+          "government-and-public-data",
+          "professional-standards",
+          "community-practice"
+        ],
+        "mapping_status": "suggested_requires_division_owner_review",
+        "training_status": "curriculum_route_defined_not_training_evidence"
+      },
+      {
+        "registry_id": 52,
+        "division_name": "DreamWorld",
+        "lane_type": "cross_cutting",
+        "primary_domains": [
+          "earth-and-space-sciences"
+        ],
+        "supporting_domains": [
+          "social-sciences",
+          "visual-and-performing-arts"
+        ],
+        "capability_focus": [
+          "world modeling",
+          "geography",
+          "simulation",
+          "cultural systems"
+        ],
+        "onet_task_focus": [
+          "geospatial analysis",
+          "simulation design",
+          "research"
+        ],
+        "eligible_source_family_ids": [
+          "hugging-face",
+          "freecodecamp",
+          "onet",
+          "official-documentation",
+          "open-source-repositories",
+          "open-academic-research",
+          "government-and-public-data",
+          "professional-standards",
+          "community-practice"
+        ],
+        "mapping_status": "suggested_requires_division_owner_review",
+        "training_status": "curriculum_route_defined_not_training_evidence"
+      },
+      {
+        "registry_id": 53,
+        "division_name": "DreamVision",
+        "lane_type": "cross_cutting",
+        "primary_domains": [
+          "artificial-intelligence"
+        ],
+        "supporting_domains": [
+          "visual-and-performing-arts"
+        ],
+        "capability_focus": [
+          "computer vision",
+          "image understanding",
+          "image generation",
+          "visual quality"
+        ],
+        "onet_task_focus": [
+          "image analysis",
+          "visual design",
+          "computer vision engineering"
+        ],
+        "eligible_source_family_ids": [
+          "hugging-face",
+          "freecodecamp",
+          "onet",
+          "official-documentation",
+          "open-source-repositories",
+          "open-academic-research",
+          "government-and-public-data",
+          "professional-standards",
+          "community-practice"
+        ],
+        "mapping_status": "suggested_requires_division_owner_review",
+        "training_status": "curriculum_route_defined_not_training_evidence"
+      },
+      {
+        "registry_id": 54,
+        "division_name": "DreamVoice",
+        "lane_type": "cross_cutting",
+        "primary_domains": [
+          "music-and-audio"
+        ],
+        "supporting_domains": [
+          "communications-and-languages"
+        ],
+        "capability_focus": [
+          "speech processing",
+          "audio understanding",
+          "voice interfaces",
+          "accessibility"
+        ],
+        "onet_task_focus": [
+          "audio production",
+          "transcription",
+          "language services"
+        ],
+        "eligible_source_family_ids": [
+          "hugging-face",
+          "freecodecamp",
+          "onet",
+          "official-documentation",
+          "open-source-repositories",
+          "open-academic-research",
+          "government-and-public-data",
+          "professional-standards",
+          "community-practice"
+        ],
+        "mapping_status": "suggested_requires_division_owner_review",
+        "training_status": "curriculum_route_defined_not_training_evidence"
+      },
+      {
+        "registry_id": 55,
+        "division_name": "DreamHuman",
+        "lane_type": "cross_cutting",
+        "primary_domains": [
+          "mental-and-behavioral-sciences"
+        ],
+        "supporting_domains": [
+          "humanities",
+          "ethics-and-responsible-practice"
+        ],
+        "capability_focus": [
+          "human factors",
+          "behavioral science",
+          "communication",
+          "human-centered design"
+        ],
+        "onet_task_focus": [
+          "user research",
+          "training",
+          "community services"
+        ],
+        "eligible_source_family_ids": [
+          "hugging-face",
+          "freecodecamp",
+          "onet",
+          "official-documentation",
+          "open-source-repositories",
+          "open-academic-research",
+          "government-and-public-data",
+          "professional-standards",
+          "community-practice"
+        ],
+        "mapping_status": "suggested_requires_division_owner_review",
+        "training_status": "curriculum_route_defined_not_training_evidence"
+      },
+      {
+        "registry_id": 56,
+        "division_name": "DreamSecurity",
+        "lane_type": "cross_cutting",
+        "primary_domains": [
+          "cybersecurity"
+        ],
+        "supporting_domains": [
+          "law-and-governance"
+        ],
+        "capability_focus": [
+          "security governance",
+          "privacy",
+          "access control",
+          "compliance",
+          "incident management"
+        ],
+        "onet_task_focus": [
+          "security administration",
+          "compliance analysis",
+          "risk assessment"
+        ],
+        "eligible_source_family_ids": [
+          "hugging-face",
+          "freecodecamp",
+          "onet",
+          "official-documentation",
+          "open-source-repositories",
+          "open-academic-research",
+          "government-and-public-data",
+          "professional-standards",
+          "community-practice"
+        ],
+        "mapping_status": "suggested_requires_division_owner_review",
+        "training_status": "curriculum_route_defined_not_training_evidence"
+      },
+      {
+        "registry_id": 57,
+        "division_name": "DreamProduct",
+        "lane_type": "cross_cutting",
+        "primary_domains": [
+          "business-and-management"
+        ],
+        "supporting_domains": [
+          "design-and-user-experience"
+        ],
+        "capability_focus": [
+          "product discovery",
+          "UX research",
+          "roadmaps",
+          "product analytics"
+        ],
+        "onet_task_focus": [
+          "product management",
+          "user research",
+          "business analysis"
+        ],
+        "eligible_source_family_ids": [
+          "hugging-face",
+          "freecodecamp",
+          "onet",
+          "official-documentation",
+          "open-source-repositories",
+          "open-academic-research",
+          "government-and-public-data",
+          "professional-standards",
+          "community-practice"
+        ],
+        "mapping_status": "suggested_requires_division_owner_review",
+        "training_status": "curriculum_route_defined_not_training_evidence"
+      },
+      {
+        "registry_id": 58,
+        "division_name": "DreamOperations",
+        "lane_type": "cross_cutting",
+        "primary_domains": [
+          "business-and-management"
+        ],
+        "supporting_domains": [
+          "engineering"
+        ],
+        "capability_focus": [
+          "process engineering",
+          "service operations",
+          "quality systems",
+          "resource planning"
+        ],
+        "onet_task_focus": [
+          "operations analysis",
+          "process improvement",
+          "production planning"
+        ],
+        "eligible_source_family_ids": [
+          "hugging-face",
+          "freecodecamp",
+          "onet",
+          "official-documentation",
+          "open-source-repositories",
+          "open-academic-research",
+          "government-and-public-data",
+          "professional-standards",
+          "community-practice"
+        ],
+        "mapping_status": "suggested_requires_division_owner_review",
+        "training_status": "curriculum_route_defined_not_training_evidence"
+      },
+      {
+        "registry_id": 59,
+        "division_name": "DreamStrategy",
+        "lane_type": "cross_cutting",
+        "primary_domains": [
+          "business-and-management"
+        ],
+        "supporting_domains": [
+          "formal-sciences"
+        ],
+        "capability_focus": [
+          "strategic planning",
+          "scenario analysis",
+          "portfolio decisions",
+          "unit economics"
+        ],
+        "onet_task_focus": [
+          "management analysis",
+          "business planning",
+          "operations research"
+        ],
+        "eligible_source_family_ids": [
+          "hugging-face",
+          "freecodecamp",
+          "onet",
+          "official-documentation",
+          "open-source-repositories",
+          "open-academic-research",
+          "government-and-public-data",
+          "professional-standards",
+          "community-practice"
+        ],
+        "mapping_status": "suggested_requires_division_owner_review",
+        "training_status": "curriculum_route_defined_not_training_evidence"
+      },
+      {
+        "registry_id": 60,
+        "division_name": "DreamExperiment",
+        "lane_type": "cross_cutting",
+        "primary_domains": [
+          "research-and-scientific-method"
+        ],
+        "supporting_domains": [
+          "formal-sciences"
+        ],
+        "capability_focus": [
+          "experimental design",
+          "hypothesis testing",
+          "A/B testing",
+          "reproducibility"
+        ],
+        "onet_task_focus": [
+          "research design",
+          "statistical analysis",
+          "quality assurance"
+        ],
+        "eligible_source_family_ids": [
+          "hugging-face",
+          "freecodecamp",
+          "onet",
+          "official-documentation",
+          "open-source-repositories",
+          "open-academic-research",
+          "government-and-public-data",
+          "professional-standards",
+          "community-practice"
+        ],
+        "mapping_status": "suggested_requires_division_owner_review",
+        "training_status": "curriculum_route_defined_not_training_evidence"
+      },
+      {
+        "registry_id": 61,
+        "division_name": "DreamSimulation",
+        "lane_type": "cross_cutting",
+        "primary_domains": [
+          "computer-science"
+        ],
+        "supporting_domains": [
+          "engineering",
+          "physics"
+        ],
+        "capability_focus": [
+          "simulation engineering",
+          "digital twins",
+          "control systems",
+          "scenario modeling"
+        ],
+        "onet_task_focus": [
+          "simulation development",
+          "engineering analysis",
+          "systems modeling"
+        ],
+        "eligible_source_family_ids": [
+          "hugging-face",
+          "freecodecamp",
+          "onet",
+          "official-documentation",
+          "open-source-repositories",
+          "open-academic-research",
+          "government-and-public-data",
+          "professional-standards",
+          "community-practice"
+        ],
+        "mapping_status": "suggested_requires_division_owner_review",
+        "training_status": "curriculum_route_defined_not_training_evidence"
+      },
+      {
+        "registry_id": 62,
+        "division_name": "DreamDiscovery",
+        "lane_type": "cross_cutting",
+        "primary_domains": [
+          "research-and-scientific-method"
+        ],
+        "supporting_domains": [
+          "artificial-intelligence"
+        ],
+        "capability_focus": [
+          "knowledge discovery",
+          "source discovery",
+          "hypothesis generation",
+          "technology scanning"
+        ],
+        "onet_task_focus": [
+          "research analysis",
+          "market research",
+          "data analysis"
+        ],
+        "eligible_source_family_ids": [
+          "hugging-face",
+          "freecodecamp",
+          "onet",
+          "official-documentation",
+          "open-source-repositories",
+          "open-academic-research",
+          "government-and-public-data",
+          "professional-standards",
+          "community-practice"
+        ],
+        "mapping_status": "suggested_requires_division_owner_review",
+        "training_status": "curriculum_route_defined_not_training_evidence"
+      },
+      {
+        "registry_id": 63,
+        "division_name": "DreamQuality",
+        "lane_type": "cross_cutting",
+        "primary_domains": [
+          "manufacturing-and-quality"
+        ],
+        "supporting_domains": [
+          "software-engineering"
+        ],
+        "capability_focus": [
+          "quality assurance",
+          "testing",
+          "reliability",
+          "continuous improvement"
+        ],
+        "onet_task_focus": [
+          "quality inspection",
+          "software testing",
+          "process auditing"
+        ],
+        "eligible_source_family_ids": [
+          "hugging-face",
+          "freecodecamp",
+          "onet",
+          "official-documentation",
+          "open-source-repositories",
+          "open-academic-research",
+          "government-and-public-data",
+          "professional-standards",
+          "community-practice"
+        ],
+        "mapping_status": "suggested_requires_division_owner_review",
+        "training_status": "curriculum_route_defined_not_training_evidence"
+      },
+      {
+        "registry_id": 64,
+        "division_name": "DreamResource",
+        "lane_type": "cross_cutting",
+        "primary_domains": [
+          "cloud-and-infrastructure"
+        ],
+        "supporting_domains": [
+          "environment-and-sustainability",
+          "business-and-management"
+        ],
+        "capability_focus": [
+          "resource allocation",
+          "compute efficiency",
+          "energy literacy",
+          "cost optimization"
+        ],
+        "onet_task_focus": [
+          "resource planning",
+          "capacity planning",
+          "energy management"
+        ],
+        "eligible_source_family_ids": [
+          "hugging-face",
+          "freecodecamp",
+          "onet",
+          "official-documentation",
+          "open-source-repositories",
+          "open-academic-research",
+          "government-and-public-data",
+          "professional-standards",
+          "community-practice"
+        ],
+        "mapping_status": "suggested_requires_division_owner_review",
+        "training_status": "curriculum_route_defined_not_training_evidence"
+      },
+      {
+        "registry_id": 65,
+        "division_name": "DreamFuture",
+        "lane_type": "cross_cutting",
+        "primary_domains": [
+          "emerging-and-cross-disciplinary"
+        ],
+        "supporting_domains": [
+          "ethics-and-responsible-practice"
+        ],
+        "capability_focus": [
+          "foresight",
+          "emerging technologies",
+          "interdisciplinary research",
+          "responsible innovation"
+        ],
+        "onet_task_focus": [
+          "technology research",
+          "strategic planning",
+          "policy analysis"
+        ],
+        "eligible_source_family_ids": [
+          "hugging-face",
+          "freecodecamp",
+          "onet",
+          "official-documentation",
+          "open-source-repositories",
+          "open-academic-research",
+          "government-and-public-data",
+          "professional-standards",
+          "community-practice"
+        ],
+        "mapping_status": "suggested_requires_division_owner_review",
+        "training_status": "curriculum_route_defined_not_training_evidence"
+      }
+    ]
+  },
+  "human_ai_robot_capability_taxonomy": {
+    "schema": "dreamco.human_ai_robot_work_map.v1",
+    "purpose": "DreamCo's original task classification for deciding what humans, AI systems and robots do separately and together.",
+    "actors": [
+      {
+        "id": "human",
+        "description": "People retain accountability, consent, values, judgment, relationship-building, skilled contextual work and authority-sensitive decisions.",
+        "strengths": [
+          "ethical and contextual judgment",
+          "accountability and consent",
+          "care and relationship-building",
+          "creative direction and goal setting",
+          "licensed or regulated professional decisions",
+          "physical work requiring human dexterity or contextual safety judgment"
+        ],
+        "limits": [
+          "fatigue and attention limits",
+          "limited scale for repetitive information processing",
+          "need accessible tools and clear workflows"
+        ]
+      },
+      {
+        "id": "ai",
+        "description": "AI systems assist with information processing, language, prediction, software, research and planning within explicit permissions.",
+        "strengths": [
+          "research and source comparison",
+          "summarization and translation",
+          "data analysis and pattern detection",
+          "drafting and software assistance",
+          "planning and scenario simulation",
+          "multimodal perception and generation when supported"
+        ],
+        "limits": [
+          "can be wrong or overconfident",
+          "does not own decisions or consent",
+          "must not invent evidence or bypass access controls",
+          "requires rights-cleared data and independent evaluation"
+        ]
+      },
+      {
+        "id": "robot",
+        "description": "Robots and automated physical systems perform bounded actions in the physical world using sensors, controls and verified safety constraints.",
+        "strengths": [
+          "repetitive precision movement",
+          "inspection and sensing",
+          "material handling and manipulation",
+          "navigation in mapped and controlled environments",
+          "hazardous or strenuous work where certified systems and safeguards exist"
+        ],
+        "limits": [
+          "hardware and environment constraints",
+          "physical safety and maintenance requirements",
+          "must stop or hand off when perception or control confidence is insufficient"
+        ]
+      }
+    ],
+    "collaboration_patterns": [
+      {
+        "id": "human_directed_ai_assistance",
+        "sequence": [
+          "human defines goal and constraints",
+          "AI researches and proposes options",
+          "human reviews and approves",
+          "AI records evidence and next steps"
+        ]
+      },
+      {
+        "id": "human_ai_robot_workflow",
+        "sequence": [
+          "human defines task and safety boundary",
+          "AI plans and checks the procedure",
+          "robot performs only approved physical steps",
+          "sensors report execution evidence",
+          "human validates outcome and handles exceptions"
+        ]
+      },
+      {
+        "id": "human_led_professional_work",
+        "sequence": [
+          "human retains professional authority",
+          "AI assists with documentation and analysis",
+          "robot assists only within approved scope",
+          "human signs off and remains accountable"
+        ]
+      }
+    ],
+    "assignment_rules": [
+      "Classify each task as cognitive, physical, relational, regulated, safety-critical or mixed.",
+      "Keep final accountability and authority-sensitive decisions with qualified humans.",
+      "Do not assign a robot a physical action without validated perception, safety limits, emergency stop and human escalation.",
+      "Do not assign AI a task without source, privacy, security and rights boundaries.",
+      "Use collaboration when the task benefits from both machine scale and human judgment.",
+      "Record task owner, permissions, inputs, outputs, acceptance tests and escalation path."
+    ]
   }
 }

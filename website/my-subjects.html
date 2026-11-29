@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Read, customize, and export original DreamCo subjects and categories.">
+  <title>My DreamCo Subjects | DreamCo</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .subjects-shell{max-width:1180px;margin:0 auto;padding:28px 18px 64px}
+    .subjects-lead{max-width:820px;color:var(--text2)}
+    .subjects-grid{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(280px,.7fr);gap:18px;margin-top:22px}
+    .subjects-panel{background:var(--card);border:1px solid var(--border2);border-radius:14px;padding:18px;min-width:0}
+    .subjects-list{display:grid;gap:9px;margin-top:14px}
+    .subject-item{border:1px solid var(--border2);border-radius:10px;padding:12px;background:var(--bg2)}
+    .subject-item h3{margin:0 0 5px;font-size:1rem}
+    .subject-meta{font-size:.75rem;color:var(--text2)}
+    .subject-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+    .subjects-form{display:grid;gap:10px}
+    .subjects-form label{display:grid;gap:5px;font-size:.84rem;font-weight:600}
+    .subjects-form input,.subjects-form textarea,.subjects-form select{width:100%;padding:10px;border:1px solid var(--border2);border-radius:8px;background:var(--bg2);color:var(--text);font:inherit}
+    .subjects-form textarea{min-height:76px;resize:vertical}
+    .subjects-buttons{display:flex;gap:8px;flex-wrap:wrap}
+    .subjects-buttons button,.subject-actions button,.subjects-link{border:1px solid var(--border2);border-radius:8px;padding:9px 12px;background:var(--bg2);color:var(--text);cursor:pointer;text-decoration:none;font:inherit}
+    .subjects-buttons .primary{background:var(--primary);color:white;border-color:var(--primary)}
+    .subjects-status{padding:10px;border-radius:8px;background:var(--bg2);color:var(--text2);font-size:.84rem}
+    .subjects-status.error{color:var(--red)}
+    .subject-chip{display:inline-block;margin:5px 5px 0 0;padding:3px 8px;border:1px solid var(--border2);border-radius:99px;font-size:.72rem;color:var(--text2)}
+    .subjects-note{font-size:.78rem;color:var(--text2);line-height:1.5}
+    @media(max-width:760px){.subjects-grid{grid-template-columns:1fr}}
+  </style>
+</head>
+<body>
+  <div id="nav-placeholder"></div>
+  <main class="subjects-shell">
+    <p class="actions-kicker">DreamCo University · Owner-controlled curriculum</p>
+    <h1>My DreamCo Subjects &amp; Categories</h1>
+    <p class="subjects-lead">Browse the existing DreamCo category library, create your own subjects, write your own explanations, add subcategories, and define what humans, AI, and robots do separately or together.</p>
+    <p class="subjects-note">Your custom drafts are saved in this browser only. Export your library JSON to back it up or submit it for inclusion in the shared DreamCo repository. This static page does not upload or publish your edits.</p>
+    <div id="subjects-status" class="subjects-status" role="status" aria-live="polite">Loading the existing DreamCo category catalogs…</div>
+    <div class="subjects-grid">
+      <section class="subjects-panel" aria-labelledby="existing-heading">
+        <h2 id="existing-heading">Existing DreamCo categories</h2>
+        <label class="subjects-form"> <span>Search the catalog</span><input id="catalog-search" type="search" placeholder="Search subjects, categories, and descriptions"></label>
+        <div id="catalog-list" class="subjects-list"></div>
+      </section>
+      <section class="subjects-panel" aria-labelledby="custom-heading">
+        <h2 id="custom-heading">My custom subjects</h2>
+        <p class="subjects-note">Create or edit original categories. Your work stays separate from the canonical catalogs until you export and approve a repository change.</p>
+        <form id="subject-form" class="subjects-form">
+          <input id="subject-id" type="hidden">
+          <label>Subject or category name<input id="subject-name" maxlength="120" required placeholder="Example: AI-Powered Business Operations"></label>
+          <label>Your explanation<textarea id="subject-description" maxlength="2000" required placeholder="Explain what this subject teaches in your own words."></textarea></label>
+          <label>Subcategories (one per line)<textarea id="subject-subcategories" maxlength="5000" placeholder="Business workflow design&#10;Inventory automation&#10;Customer operations"></textarea></label>
+          <label>Human responsibilities and strengths<textarea id="subject-human" maxlength="2000" placeholder="What should people do or remain accountable for?"></textarea></label>
+          <label>AI responsibilities and strengths<textarea id="subject-ai" maxlength="2000" placeholder="What can AI systems help accomplish?"></textarea></label>
+          <label>Robot responsibilities and strengths<textarea id="subject-robot" maxlength="2000" placeholder="What physical tasks can robots perform safely?"></textarea></label>
+          <label>Human + AI + robot collaboration<textarea id="subject-together" maxlength="2000" placeholder="How should the participants work together?"></textarea></label>
+          <div class="subjects-buttons">
+            <button class="primary" type="submit">Save my subject</button>
+            <button type="button" id="reset-form">Clear form</button>
+          </div>
+        </form>
+        <div class="subjects-buttons" style="margin-top:16px">
+          <button type="button" id="export-library">Export my library JSON</button>
+          <button type="button" id="import-library">Import library JSON</button>
+          <input id="import-file" type="file" accept="application/json,.json" hidden>
+        </div>
+        <div id="custom-list" class="subjects-list"></div>
+      </section>
+    </div>
+    <p><a class="subjects-link" href="category-systems.html">Return to the full Category Systems catalog</a></p>
+  </main>
+  <script src="nav.js"></script>
+  <script type="module" src="my-subjects.js"></script>
+</body>
+</html>
