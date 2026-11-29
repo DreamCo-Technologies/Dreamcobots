@@ -622,6 +622,10 @@ def main():
         candidate = Path(recipe["artifact_dir"]) / "checkpoints" / previous
         if candidate.exists():
             active = candidate
+        elif stages[0] == "sft" and recipe.get("mode") != "scratch":
+            # Open-weight SFT-only recipes may attach a fresh adapter directly to
+            # the pinned, signed-authorized base model without a CPT checkpoint.
+            active = None
         else:
             raise ValueError(f"{stages[0]} requires --input-checkpoint or an existing {previous} checkpoint")
     for stage in stages:
