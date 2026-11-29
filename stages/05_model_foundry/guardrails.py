@@ -43,9 +43,9 @@ def verify_signed_manifest(manifest_path: Path, signature_path: Path, public_key
     if manifest.get("schema") != SCHEMA:
         raise ValueError(f"manifest schema must be {SCHEMA}")
     signature = base64.b64decode(signature_path.read_text(encoding="ascii").strip(), validate=True)
-    key = load_pem_public_key(trusted_shard_key_path.read_bytes())
+    key = load_pem_public_key(public_key_path.read_bytes())
     if not isinstance(key, Ed25519PublicKey):
-        raise ValueError("trusted shard-signing key must be Ed25519")
+        raise ValueError("trusted policy key must be Ed25519")
     key.verify(signature, canonical_json(manifest))
     entries = manifest.get("datasets")
     if not isinstance(entries, list) or not entries:
@@ -245,9 +245,9 @@ def verify_signed_shard_manifest(shard_manifest_path: Path, shard_signature_path
     except ImportError as exc:
         raise RuntimeError("Install cryptography to verify foundry signatures") from exc
     payload = json.loads(shard_manifest_path.read_text(encoding="utf-8"))
-    key = load_pem_public_key(public_key_path.read_bytes())
+    key = load_pem_public_key(trusted_shard_key_path.read_bytes())
     if not isinstance(key, Ed25519PublicKey):
-        raise ValueError("trusted policy key must be Ed25519")
+        raise ValueError("trusted shard-signing key must be Ed25519")
     signature = base64.b64decode(shard_signature_path.read_text(encoding="ascii").strip(), validate=True)
     key.verify(signature, canonical_json(payload))
     return validate_shard_payload(
