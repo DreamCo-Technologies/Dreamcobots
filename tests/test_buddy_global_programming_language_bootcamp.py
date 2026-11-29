@@ -37,11 +37,11 @@ class GlobalLanguageCatalogTests(unittest.TestCase):
             self.assertEqual(row["training_eligibility"], "not_authorized_by_catalog_entry")
             self.assertEqual(row["capability_evidence_status"], "catalog_summary_unverified_for_mastery")
 
-    def test_four_lesson_levels_and_triad(self):
+    def test_five_lesson_levels_and_triad(self):
         row = load_catalog()["languages"][0]
         lessons = lesson_rows(row)
         self.assertEqual([x["level"] for x in lessons], [
-            "foundations", "applied_practice", "advanced_specialization", "mastery_and_transfer"
+            "foundations", "applied_practice", "advanced_specialization", "mastery_and_transfer", "applied_practice"
         ])
         self.assertEqual(set(lessons[0]["triad"]), {
             "ai", "robotics_and_hardware", "human_professionals"
@@ -54,7 +54,9 @@ class GlobalLanguageCatalogTests(unittest.TestCase):
 
     def test_shared_scheduler_rows_include_all_three_execution_lanes(self):
         rows = curriculum_rows()
-        self.assertEqual(len(rows), load_catalog()["language_count"])
+        self.assertGreater(len(rows), load_catalog()["language_count"])
+        self.assertIn("language-repository-cloning-and-benchmark-labs", {row["id"] for row in rows})
+        self.assertTrue(any(row["id"].startswith("language-task-") for row in rows))
         for row in rows:
             self.assertIn("AI execution:", row["objective"])
             self.assertIn("Robotics and hardware:", row["objective"])
@@ -68,7 +70,7 @@ class GlobalLanguageCatalogTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             index = build(Path(tmp))
             self.assertEqual(index["language_count"], load_catalog()["language_count"])
-            self.assertEqual(index["lesson_count"], index["language_count"] * 4)
+            self.assertEqual(index["lesson_count"], index["language_count"] * 5)
             self.assertEqual(index["status"], "generated_curriculum_not_evidence_of_study_or_mastery")
             sample = json.loads((Path(tmp) / "python.json").read_text())
             self.assertEqual(sample["status"], "queued_not_studied")
