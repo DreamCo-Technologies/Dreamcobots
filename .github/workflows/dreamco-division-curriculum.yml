@@ -19,17 +19,20 @@ on:
       - "tools/smoke_commandcore_bootcamp.py"
       - "tools/build_ai_college_task_routing.py"
       - "tools/import_onet_task_statements.py"
+      - "tools/validate_ai_college_graduation_evidence.py"
       - "buddy/learning/ai_college_course_router.py"
       - "config/ai-college-task-assignments.json"
       - "config/ai-college-task-routing-policy.json"
       - "config/generated/masterbot-55-domain-crosswalk.json"
       - "config/masterbot-65-registry.json"
       - "schemas/ai-college-course-manifest.schema.json"
+      - "schemas/ai-college-graduation-evidence.schema.json"
       - "schemas/onet-task-candidate.schema.json"
       - "schemas/onet-task-index.schema.json"
       - "tests/test_build_ai_college_task_routing.py"
       - "tests/test_import_onet_task_statements.py"
       - "tests/test_ai_college_course_router.py"
+      - "tests/test_ai_college_graduation_evidence.py"
       - "tests/test_buddy_course_track_registry.py"
   push:
     branches: [main]
@@ -76,7 +79,7 @@ jobs:
         run: |
           python -m unittest tests.test_buddy_division_curriculum_builder
           python -m pytest -q tests/test_buddy_bootcamp_model_kits_workflow.py
-          python -m unittest tests.test_build_ai_college_task_routing tests.test_import_onet_task_statements tests.test_ai_college_course_router tests.test_buddy_course_track_registry -v
+          python -m unittest tests.test_build_ai_college_task_routing tests.test_import_onet_task_statements tests.test_ai_college_course_router tests.test_ai_college_graduation_evidence tests.test_buddy_course_track_registry -v
       - name: Generate and verify 65 four-tier AI College course shells
         run: |
           python tools/build_ai_college_task_routing.py --output-dir "$RUNNER_TEMP/ai-college-manifests"
