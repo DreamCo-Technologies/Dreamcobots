@@ -11,6 +11,8 @@ import re
 from pathlib import Path
 from typing import Any
 
+from tools.build_dreamco_training_factory import FILES as FACTORY_FILES, _load, build_factory_plan
+
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = ROOT / "config/masterbot-65-registry.json"
 POLICY = ROOT / "config/division-model-productization.json"
@@ -24,7 +26,7 @@ def slugify(value: str) -> str:
     return re.sub(r"[^a-z0-9]+", "-", value.lower()).strip("-")
 
 
-def build_productization_plan(registry: dict[str, Any], policy: dict[str, Any]) -> dict[str, Any]:
+def build_productization_plan(registry: dict[str, Any], policy: dict[str, Any], factory_plan: dict[str, Any] | None = None) -> dict[str, Any]:
     divisions = registry.get("divisions", [])
     ids = [int(item["id"]) for item in divisions]
     names = [item["name"] for item in divisions]
@@ -42,11 +44,18 @@ def build_productization_plan(registry: dict[str, Any], policy: dict[str, Any]) 
     offers = policy.get("commercial_offers", [])
     if len(offers) < 3 or len({x.get("id") for x in offers}) != len(offers):
         raise ValueError("commercial offer catalog must contain uniquely identified offers")
+    if factory_plan is None:
+        factory_configs = {name: _load(path) for name, path in FACTORY_FILES.items()}
+        factory_plan = build_factory_plan(factory_configs)
+    factory_lanes = {int(row["masterbot_id"]): row for row in factory_plan.get("lanes", [])}
+    if set(factory_lanes) != set(ids):
+        raise ValueError("training factory must provide exactly one specialization lane for every canonical division")
     products = []
     for division in sorted(divisions, key=lambda item: int(item["id"])):
         division_id = int(division["id"])
         name = division["name"]
         slug = slugify(name)
+        lane = factory_lanes[division_id]
         products.append({
             "division_id": division_id,
             "division_name": name,
@@ -56,7 +65,14 @@ def build_productization_plan(registry: dict[str, Any], policy: dict[str, Any]) 
             "training_lane": f"dreamco-owned-lane-{division_id:03d}",
             "primary_owner": name,
             "secondary_collaboration": "Use collaborator links; never duplicate primary ownership.",
-            "specialization_source": "Canonical division name plus owner-approved curriculum, task taxonomy, and capability benchmark mapping.",
+            "specialization_source": "Canonical registry identity plus the existing division-specific Hugging Face taxonomy route, University domain crosswalk, capability packs, and owner-approved task mapping.",
+            "taxonomy_discovery_lane": lane["taxonomy_discovery_lane"],
+            "capability_pack_ids": lane.get("capability_pack_ids", []),
+            "university_domain_id": lane.get("university_domain_id"),
+            "university_domain_routes": lane.get("university_domain_routes", []),
+            "university_course_ids": lane.get("university_course_ids", []),
+            "resource_readiness": lane.get("resource_readiness", "UNKNOWN"),
+            "task_families": lane.get("task_families", []),
             "required_capabilities": policy.get("required_capabilities_per_division", []),
             "architecture": policy.get("default_architecture", {}),
             "lifecycle_state": "DISCOVERED",
@@ -94,6 +110,8 @@ def build_productization_plan(registry: dict[str, Any], policy: dict[str, Any]) 
         "coverage": {
             "canonical_divisions": len(products),
             "trainable_product_lanes": len(products),
+            "division_task_assignments": sum(len(row["task_families"]) for row in products),
+            "task_families_per_division": len(products[0]["task_families"]) if products else 0,
             "unique_product_ids": len({x["product_id"] for x in products}),
             "commercial_offer_types": len(offers),
             "sellability_gate_checks": len(checks)
