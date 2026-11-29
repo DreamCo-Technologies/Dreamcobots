@@ -44,6 +44,33 @@ class AITaskRoutingTests(unittest.TestCase):
             ["tier_1_ai", "tier_2_robot", "tier_3_swarm_collaboration", "tier_4_human_mandatory"],
         )
         self.assertEqual(manifest["cross_division_capstone"]["minimum_external_divisions"], 3)
+        self.assertEqual(manifest["lane_role"], "domain_division")
+        self.assertEqual(manifest["domain_mapping"]["mapping_status"], "unresolved")
+
+    def test_proposed_domain_mapping_is_not_auto_approved(self):
+        mapping = {
+            1: {
+                "domain_id": "example",
+                "domain_name": "ExampleDivision",
+                "masterbot_name": "ExampleDivision",
+                "mapping_status": "proposed_exact_name_match",
+                "review_required": True,
+                "owner_approval": None,
+            }
+        }
+        manifest = build_manifest(example_lane(), {"lanes": {}}, mapping)
+        self.assertEqual(manifest["domain_mapping"]["mapping_status"], "proposed_exact_name_match")
+        self.assertIsNone(manifest["domain_mapping"]["owner_approval"])
+        self.assertTrue(manifest["domain_mapping"]["owner_review_required"])
+
+    def test_shared_platform_lane_is_not_mislabeled_as_domain(self):
+        lane = {"id": 46, "name": "DreamResearch"}
+        manifest = build_manifest(lane, {"lanes": {}})
+        self.assertEqual(manifest["lane_role"], "shared_platform_masterbot")
+        self.assertEqual(
+            manifest["domain_mapping"]["mapping_status"],
+            "shared_platform_lane_no_primary_domain",
+        )
 
     def test_human_mandatory_task_cannot_be_automated(self):
         task = {
@@ -107,8 +134,10 @@ class AITaskRoutingTests(unittest.TestCase):
                 ]}),
                 encoding="utf-8",
             )
-            report = generate(registry_path, root / "missing-assignments.json", output)
+            report = generate(registry_path, root / "missing-assignments.json", output, root / "missing-crosswalk.json")
             self.assertEqual(report["generated_manifest_count"], 65)
+            self.assertEqual(report["domain_division_lane_count"], 45)
+            self.assertEqual(report["shared_platform_lane_count"], 20)
             self.assertFalse(report["graduation_claimed"])
             self.assertEqual(len(list(output.glob("*.json"))), 66)
 
