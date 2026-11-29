@@ -1,0 +1,171 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dreamco.example/schemas/trainable-course-package.v1.json",
+  "title": "DreamCo Trainable Course Package Request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "course",
+    "training",
+    "inputs",
+    "compute_budget",
+    "rights_review"
+  ],
+  "properties": {
+    "schema": {
+      "const": "dreamco.trainable_course_package_request.v1"
+    },
+    "course": {
+      "type": "object",
+      "required": [
+        "course_id",
+        "title",
+        "learning_objectives"
+      ],
+      "properties": {
+        "course_id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "type": "string",
+          "minLength": 1
+        },
+        "division_id": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 1,
+          "maximum": 65
+        },
+        "learning_objectives": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "training": {
+      "type": "object",
+      "required": [
+        "stage",
+        "recipe",
+        "tokenizer"
+      ],
+      "properties": {
+        "stage": {
+          "enum": [
+            "sft",
+            "dpo",
+            "pretrain",
+            "all"
+          ]
+        },
+        "recipe": {
+          "type": "string"
+        },
+        "tokenizer": {
+          "type": "string"
+        },
+        "input_checkpoint": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "inputs": {
+      "type": "object",
+      "required": [
+        "manifest",
+        "signature",
+        "public_key"
+      ],
+      "properties": {
+        "manifest": {
+          "type": "string"
+        },
+        "signature": {
+          "type": "string"
+        },
+        "public_key": {
+          "type": "string"
+        },
+        "token_shards": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "shard_manifest": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "shard_signature": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      }
+    },
+    "compute_budget": {
+      "type": "object",
+      "required": [
+        "max_cost_usd",
+        "max_wall_hours",
+        "accelerator"
+      ],
+      "properties": {
+        "max_cost_usd": {
+          "type": "number",
+          "minimum": 0
+        },
+        "max_wall_hours": {
+          "type": "number",
+          "exclusiveMinimum": 0
+        },
+        "accelerator": {
+          "type": "string",
+          "minLength": 1
+        },
+        "max_gpu_memory_gb": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "exclusiveMinimum": 0
+        }
+      }
+    },
+    "rights_review": {
+      "type": "object",
+      "required": [
+        "review_ticket",
+        "reviewer",
+        "training_permission"
+      ],
+      "properties": {
+        "review_ticket": {
+          "type": "string",
+          "minLength": 1
+        },
+        "reviewer": {
+          "type": "string",
+          "minLength": 1
+        },
+        "training_permission": {
+          "const": "APPROVED_BY_SIGNED_DATASET_MANIFEST"
+        }
+      }
+    }
+  }
+}
