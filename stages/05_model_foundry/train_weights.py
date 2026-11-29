@@ -19,6 +19,11 @@ try:
 except ImportError:  # direct script invocation from this directory
     from guardrails import assert_training_split, iter_authorized_records, require_model_authorization, verify_signed_manifest, verify_signed_shard_manifest
 
+try:
+    from .run_ticket import verify_run_ticket
+except ImportError:
+    from run_ticket import verify_run_ticket
+
 
 
 def tokenizer_digest(path: Path) -> str:
@@ -520,15 +525,44 @@ def main():
     parser.add_argument("--token-shards", type=Path)
     parser.add_argument("--shard-manifest", type=Path)
     parser.add_argument("--shard-signature", type=Path)
+    parser.add_argument("--shard-public-key", type=Path)
     parser.add_argument("--input-checkpoint", type=Path)
     parser.add_argument("--output", type=Path)
     parser.add_argument("--execute", action="store_true", help="actually run optimizer steps")
     parser.add_argument("--authorize-weight-updates", action="store_true")
     parser.add_argument("--authorization-reference")
+    parser.add_argument("--run-ticket", type=Path, required=True)
+    parser.add_argument("--run-ticket-signature", type=Path, required=True)
+    parser.add_argument("--run-ticket-public-key", type=Path, required=True)
+    parser.add_argument("--expected-commit-sha", required=True)
+    parser.add_argument("--model-id", required=True)
+    parser.add_argument("--division-id", required=True)
+    parser.add_argument("--backbone-id", required=True)
+    parser.add_argument("--backbone-revision", required=True)
+    parser.add_argument("--max-token-budget", type=int, required=True)
     args = parser.parse_args()
 
     recipe = load_recipe(args.recipe)
+    if recipe.get("run_name") != args.model_id:
+        raise PermissionError("run-ticket model ID must match the Foundry recipe run_name")
+    if recipe.get("division_id") != args.division_id:
+        raise PermissionError("run-ticket division ID must match the Foundry recipe division_id")
+    if recipe.get("mode") == "scratch":
+        if args.backbone_id != "dreamco-scratch-llama" or args.backbone_revision != args.expected_commit_sha:
+            raise PermissionError("scratch run tickets must bind the DreamCo scratch backbone and exact source commit")
+    else:
+        recipe_base = recipe.get("base_model", {})
+        if args.backbone_id != recipe_base.get("id") or args.backbone_revision != recipe_base.get("revision"):
+            raise PermissionError("run-ticket backbone binding must match the recipe's exact base model")
     manifest = verify_signed_manifest(args.manifest, args.signature, args.public_key, verify_dataset_hashes=False)
+    verify_run_ticket(
+        args.run_ticket, args.run_ticket_signature, args.run_ticket_public_key,
+        args.manifest, Path(__file__).resolve().parents[2] / "config" / "buddy-teacher-permissions.json",
+        expected_run_mode="weight_training", expected_model_id=args.model_id,
+        expected_division_id=args.division_id, expected_backbone_id=args.backbone_id,
+        expected_backbone_revision=args.backbone_revision,
+        expected_commit_sha=args.expected_commit_sha, max_token_budget=args.max_token_budget,
+    )
     manifest["_recipe_sha256"] = hashlib.sha256(args.recipe.read_bytes()).hexdigest()
     manifest["_tokenizer_sha256"] = tokenizer_digest(args.tokenizer)
     manifest["_shard_manifest_sha256"] = (
@@ -563,7 +597,8 @@ def main():
         if not args.shard_manifest or not args.shard_signature or not args.token_shards:
             raise PermissionError("pretraining requires a policy-signed shard manifest and --token-shards directory")
         shard_payload = verify_signed_shard_manifest(
-            args.shard_manifest, args.shard_signature, args.manifest, args.signature, args.public_key
+            args.shard_manifest, args.shard_signature, args.manifest, args.signature, args.public_key,
+            shard_public_key_path=args.shard_public_key,
         )
         if shard_payload.get("sequence_length") != int(recipe["packing"]["sequence_length"]):
             raise ValueError("signed token-shard sequence_length does not match the selected training recipe")
@@ -578,6 +613,9 @@ def main():
         all_shard_entries = list(train_entries or []) + list(validation_entries or [])
         if not train_entries:
             raise ValueError("signed shard manifest has no train shard")
+        total_train_tokens = sum(int(item.get("tokens", 0)) for item in train_entries)
+        if total_train_tokens > args.max_token_budget:
+            raise PermissionError("signed training shards exceed the run-ticket token budget")
         shard_limit = int(recipe["packing"].get("shard_size_tokens", 5_000_000))
         if int(shard_payload.get("shard_size_tokens", 0)) != shard_limit:
             raise ValueError("signed shard manifest shard_size_tokens does not match the recipe")

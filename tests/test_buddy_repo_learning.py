@@ -43,4 +43,15 @@ class BuddyRepoLearningTests(unittest.TestCase):
    self.assertTrue(search(db,"What's the Buddy architecture API?")); out=root/"dataset.jsonl"
    result=dataset(db,out,"a"*40,pol); self.assertGreater(result["records"],0)
    self.assertEqual(json.loads(out.read_text().splitlines()[0])["rights_scope"],"DREAMCO_ORIGINAL_REPOSITORY")
+
+ def test_search_quotes_user_terms_instead_of_parsing_fts_operators(self):
+  with tempfile.TemporaryDirectory() as d:
+   root=Path(d); (root/"docs").mkdir()
+   (root/"docs"/"guide.md").write_text("Aware OR syntax is treated as literal text.\\n")
+   pol=root/"policy.json"; pol.write_text(json.dumps(POLICY)); db=root/"index.sqlite"
+   ingest(root,db,"b"*40,pol)
+   matches=search(db,"aware OR")
+   self.assertTrue(matches)
+   self.assertIn("guide.md",matches[0]["citation"])
+
 if __name__=="__main__": unittest.main()

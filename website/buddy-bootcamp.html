@@ -71,5 +71,28 @@ document.querySelectorAll(".actions-review a").forEach((link) => link.addEventLi
   <a href="https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/docs/BUDDY_RESEARCH_BENCHMARK_TOKEN_INTEGRATION.md">Read BUDDY_RESEARCH_BENCHMARK_TOKEN_INTEGRATION.md</a>
 </section>
 
+
+<section class="panel" id="dreamco-investigation-planner">
+  <h2>Prepare a DreamCo investigation plan in this browser</h2>
+  <p>Use this planner only for targets you own or have written permission to assess. It creates a local plan and does not connect to a target, run tests, execute code, or grant access.</p>
+  <form id="dreamco-investigation-form">
+    <div class="field"><label for="dreamco-target-kind">Target type</label><select id="dreamco-target-kind" required><option value="">Choose an authorized target type</option></select></div>
+    <div class="field"><label for="dreamco-target-reference">Local path or credential-free HTTPS URL</label><input id="dreamco-target-reference" required placeholder="https://github.com/your-authorized/repository"></div>
+    <div class="field"><label for="dreamco-target-revision">Immutable revision or content hash</label><input id="dreamco-target-revision" placeholder="Full commit SHA or content hash"></div>
+    <div class="field"><label for="dreamco-target-scope">Specific written permission and scope (at least 20 characters)</label><textarea id="dreamco-target-scope" minlength="20" required></textarea></div>
+    <label><input id="dreamco-target-authorized" type="checkbox" required> I have written permission or own this target and am authorized to assess it.</label>
+    <p>Choose at least two original customizations.</p>
+    <label><input type="checkbox" name="dreamco-customization" value="different_user_experience"> Different user experience</label>
+    <label><input type="checkbox" name="dreamco-customization" value="different_workflow"> Different workflow</label>
+    <label><input type="checkbox" name="dreamco-customization" value="different_data_model"> Different data model</label>
+    <label><input type="checkbox" name="dreamco-customization" value="different_integrations"> Different integrations</label>
+    <div class="field"><label for="dreamco-target-differentiator">Original differentiator (at least 30 characters)</label><textarea id="dreamco-target-differentiator" minlength="30" maxlength="1000" required></textarea></div>
+    <label><input id="dreamco-plan-run-intent" type="checkbox"> Request a future isolated test plan (does not execute it)</label>
+    <button class="btn btn-primary" type="submit">Prepare investigation plan</button>
+  </form>
+  <p id="dreamco-investigation-status" aria-live="polite">No target was connected and no test ran.</p>
+</section>
+
 </main><script src="buddy-bootcamp-resource-picker.js" defer></script>
+<script src="dreamco-investigation-planner.js" defer></script>
 </body></html>
