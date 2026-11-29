@@ -501,6 +501,20 @@ def execute_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, Any],
             payload = {
                 "schema": "dreamco.foundry.run_status.v1",
                 "run_id": os.getenv("GITHUB_RUN_ID"),
+                "run_url": (
+                    f"{os.getenv('GITHUB_SERVER_URL', 'https://github.com')}/"
+                    f"{os.getenv('GITHUB_REPOSITORY', '')}/actions/runs/{os.getenv('GITHUB_RUN_ID', '')}"
+                    if os.getenv("GITHUB_RUN_ID") and os.getenv("GITHUB_REPOSITORY") else None
+                ),
+                "artifacts": ([
+                    {
+                        "name": "Training checkpoint and progress artifacts",
+                        "url": (
+                            f"{os.getenv('GITHUB_SERVER_URL', 'https://github.com')}/"
+                            f"{os.getenv('GITHUB_REPOSITORY')}/actions/runs/{os.getenv('GITHUB_RUN_ID')}"
+                        ),
+                    }
+                ] if os.getenv("GITHUB_RUN_ID") and os.getenv("GITHUB_REPOSITORY") else []),
                 "stage": stage,
                 "division_id": recipe.get("division_id"),
                 "status": status,
