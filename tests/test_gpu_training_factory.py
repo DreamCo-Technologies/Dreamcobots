@@ -26,7 +26,7 @@ class GPUQueueTests(unittest.TestCase):
           {"record_id":"3","prompt":"Prompt","response":"Unapproved text long enough","division_id":2,"source_kind":"licensed","source_ref":"x","rights_status":"PENDING","training_permission":"NOT_GRANTED"}]
         with tempfile.TemporaryDirectory() as d:
             inp=Path(d)/"in.jsonl"; out=Path(d)/"out.jsonl"
-            inp.write_text("\\n".join(json.dumps(x) for x in rows)+"\\n")
+            inp.write_text("\n".join(json.dumps(x) for x in rows)+"\n")
             report=compile_mixture(inp,out,division_id=2)
             self.assertEqual(report["output_records"],2); self.assertEqual(report["rejected_records"],1)
             self.assertEqual(len(out.read_text().splitlines()),2)
