@@ -7,7 +7,10 @@ from __future__ import annotations
 from typing import Callable
 import torch
 import torch.nn.functional as F
-from distillation_losses import grpo_group_advantages, grpo_clipped_policy_loss, logits_kl_loss
+try:
+    from .distillation_losses import grpo_group_advantages, grpo_clipped_policy_loss, logits_kl_loss
+except ImportError:
+    from distillation_losses import grpo_group_advantages, grpo_clipped_policy_loss, logits_kl_loss
 
 
 def collect_on_policy_batch(*, student, teacher, tokenizer, prompts:list[str],
@@ -28,6 +31,8 @@ def collect_on_policy_batch(*, student, teacher, tokenizer, prompts:list[str],
             max_new_tokens=max_new_tokens,pad_token_id=tokenizer.pad_token_id,
             eos_token_id=tokenizer.eos_token_id,return_dict_in_generate=True,output_scores=True)
     sequences=generated.sequences
+    if tokenizer.pad_token_id is None and tokenizer.eos_token_id is None:
+        raise ValueError("tokenizer must define pad_token_id or eos_token_id")
     completion=sequences[:,prompt_ids.shape[1]:]
     if completion.shape[1]==0 or not generated.scores: raise RuntimeError("student generated no completion tokens")
     steps=min(completion.shape[1],len(generated.scores))
@@ -44,11 +49,11 @@ def collect_on_policy_batch(*, student, teacher, tokenizer, prompts:list[str],
         teacher_out=teacher(input_ids=sequences,attention_mask=full_mask)
     student_out=student(input_ids=sequences,attention_mask=full_mask)
     start=prompt_ids.shape[1]-1
-    student_logits=student_out.logits[:,start:start+steps,:]/temperature
-    teacher_logits=teacher_out.logits[:,start:start+steps,:]/temperature
+    student_logits=student_out.logits[:,start:start+steps,:]
+    teacher_logits=teacher_out.logits[:,start:start+steps,:]
     mask=completion_mask[:,:steps]
-    kl=logits_kl_loss(student_logits,teacher_logits,temperature=1.0,attention_mask=mask)
-    new_logp=F.log_softmax(student_logits.float(),dim=-1).gather(-1,completion.unsqueeze(-1)).squeeze(-1)
+    kl=logits_kl_loss(student_logits,teacher_logits,temperature=temperature,attention_mask=mask)
+    new_logp=F.log_softmax(student_logits.float()/temperature,dim=-1).gather(-1,completion.unsqueeze(-1)).squeeze(-1)
     decoded=tokenizer.batch_decode(completion,skip_special_tokens=True)
     repeated_prompts=[prompt for prompt in prompts for _ in range(group_size)]
     rewards=torch.tensor([float(reward_fn(p,r)) for p,r in zip(repeated_prompts,decoded)],device=device,dtype=torch.float32).view(len(prompts),group_size)
