@@ -69,7 +69,7 @@ const SKIP_DIRS = new Set([
   "test-results",
   "tmp",
 ]);
-const SKIP_FILES = new Set(["package-lock.json", "build_all_65_courses.py", "test_build_all_65_courses.py", "PROPOSED_65_LANE_CURRICULUM_GENERATOR.md"]);
+const SKIP_FILES = new Set(["package-lock.json", "build_all_65_courses.py", "test_build_all_65_courses.py", "PROPOSED_65_LANE_CURRICULUM_GENERATOR.md", "proposed-65-lane-curriculum.json"]);
 const URL_PATTERN = /https:\/\/[a-z0-9][a-z0-9.-]*(?::\d+)?(?:\/[A-Za-z0-9._~:/?#[\]@!$&'()*+,;=%-]*)?/gi;
 
 type Fleet = {
