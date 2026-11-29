@@ -44,8 +44,8 @@ def main():
     p.add_argument("--source-manifest",type=Path,required=True); p.add_argument("--source-signature",type=Path,required=True); p.add_argument("--public-key",type=Path,required=True)
     p.add_argument("--teacher-rights",type=Path,required=True); p.add_argument("--teacher-rights-signature",type=Path,required=True)
     p.add_argument("--quality-evaluator",required=True,help="Reviewed module:function returning a quality score in [0,1]")
-    p.add_argument("--division-id",type=int,required=True); p.add_argument("--output",type=Path,required=True); p.add_argument("--max-new-tokens",type=int,default=256); a=p.parse_args()
-    if not 1<=a.division_id<=65 or a.max_new_tokens<1: raise ValueError("invalid division or generation length")
+    p.add_argument("--division-id",type=int,required=True); p.add_argument("--output",type=Path,required=True); p.add_argument("--max-new-tokens",type=int,default=256); p.add_argument("--max-records",type=int,default=100); a=p.parse_args()
+    if not 1<=a.division_id<=65 or a.max_new_tokens<1 or a.max_records<1: raise ValueError("invalid division, generation length, or max-records budget")
     rights=verify_teacher_rights(a.teacher_rights,a.teacher_rights_signature,a.public_key)
     manifest=verify_signed_manifest(a.source_manifest,a.source_signature,a.public_key,verify_dataset_hashes=True)
     rows=list(iter_authorized_records(manifest,categories={"study_guides","verified_trajectories"},splits={"train"}))
@@ -64,6 +64,7 @@ def main():
     a.output.parent.mkdir(parents=True,exist_ok=True); count=0
     with a.output.open("w",encoding="utf-8") as out:
         for source in rows:
+            if count >= a.max_records: break
             prompt=str(source.get("prompt") or source.get("title") or "").strip()
             if not prompt or EMAIL.search(prompt) or PHONE.search(prompt) or SECRET.search(prompt): continue
             batch=tokenizer(prompt,return_tensors="pt",truncation=True,max_length=2048).to(model.device)
