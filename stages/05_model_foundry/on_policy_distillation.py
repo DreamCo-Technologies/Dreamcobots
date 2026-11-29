@@ -20,15 +20,18 @@ def collect_on_policy_batch(*, student, teacher, tokenizer, prompts:list[str],
     if not prompts or group_size<2 or max_new_tokens<1 or temperature<=0:
         raise ValueError("prompts, group_size >= 2, max_new_tokens and temperature are required")
     if not callable(reward_fn): raise TypeError("an approved reward/evaluator function is required")
+    if any(not isinstance(prompt,str) or not prompt.strip() for prompt in prompts):
+        raise ValueError("every prompt must be a non-empty string")
     device=next(student.parameters()).device
     encoded=tokenizer(prompts,padding=True,truncation=True,return_tensors="pt").to(device)
     prompt_ids=encoded["input_ids"].repeat_interleave(group_size,dim=0)
     prompt_mask=encoded["attention_mask"].repeat_interleave(group_size,dim=0)
+    student_was_training=student.training
     student.eval(); teacher.eval()
     with torch.no_grad():
         generated=student.generate(input_ids=prompt_ids,attention_mask=prompt_mask,
             do_sample=True,temperature=temperature,num_return_sequences=1,
-            max_new_tokens=max_new_tokens,pad_token_id=tokenizer.pad_token_id,
+            max_new_tokens=max_new_tokens,pad_token_id=(tokenizer.pad_token_id if tokenizer.pad_token_id is not None else tokenizer.eos_token_id),
             eos_token_id=tokenizer.eos_token_id,return_dict_in_generate=True,output_scores=True)
     sequences=generated.sequences
     if tokenizer.pad_token_id is None and tokenizer.eos_token_id is None:
@@ -36,7 +39,11 @@ def collect_on_policy_batch(*, student, teacher, tokenizer, prompts:list[str],
     completion=sequences[:,prompt_ids.shape[1]:]
     if completion.shape[1]==0 or not generated.scores: raise RuntimeError("student generated no completion tokens")
     steps=min(completion.shape[1],len(generated.scores))
+    sequences=sequences[:,:prompt_ids.shape[1]+steps]
     completion=completion[:,:steps]
+    student.train(student_was_training)
+    if tokenizer.pad_token_id is None and tokenizer.eos_token_id is None:
+        raise ValueError("tokenizer must define pad_token_id or eos_token_id")
     old_logits=torch.stack(generated.scores[:steps],dim=1).float()
     old_logp=F.log_softmax(old_logits,dim=-1).gather(-1,completion.unsqueeze(-1)).squeeze(-1).detach()
     completion_mask=torch.ones_like(completion,dtype=torch.long)
@@ -56,7 +63,10 @@ def collect_on_policy_batch(*, student, teacher, tokenizer, prompts:list[str],
     new_logp=F.log_softmax(student_logits.float()/temperature,dim=-1).gather(-1,completion.unsqueeze(-1)).squeeze(-1)
     decoded=tokenizer.batch_decode(completion,skip_special_tokens=True)
     repeated_prompts=[prompt for prompt in prompts for _ in range(group_size)]
-    rewards=torch.tensor([float(reward_fn(p,r)) for p,r in zip(repeated_prompts,decoded)],device=device,dtype=torch.float32).view(len(prompts),group_size)
+    reward_values=[float(reward_fn(p,r)) for p,r in zip(repeated_prompts,decoded)]
+    if any(not torch.isfinite(torch.tensor(value)) for value in reward_values):
+        raise ValueError("reward evaluator returned a non-finite score")
+    rewards=torch.tensor(reward_values,device=device,dtype=torch.float32).view(len(prompts),group_size)
     advantages=grpo_group_advantages(rewards)
     policy=grpo_clipped_policy_loss(new_logp.view(len(prompts),group_size,steps),old_logp.view(len(prompts),group_size,steps),advantages,mask=mask.view(len(prompts),group_size,steps))
     loss=kl_weight*kl+policy_weight*policy
