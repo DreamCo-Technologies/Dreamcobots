@@ -76,7 +76,7 @@ def curriculum_rows(root: Path = ROOT) -> list[dict[str, Any]]:
         rows.append({
             "id": f"language-{language['id']}",
             "title": f"Global programming language: {language['name']}",
-            "objective": f"Study {language['name']} ({language['language_kind']}; {language['paradigm}) and its core ecosystem: {', '.join(language['core_ecosystem'])}.",
+            "objective": f"Study {language['name']} ({language['language_kind']}; {language['paradigm']}) and its core ecosystem: {', '.join(language['core_ecosystem'])}.",
             "practice": "Create an original implementation, sandbox exercise, task benchmark and unseen transfer task; preserve source and license evidence.",
             "assessment": "Pass language-specific correctness, security, performance, unseen holdout and regression checks; human review remains required for high-impact work.",
             "triad": {"ai": caps["ai"], "robotics_and_hardware": caps["robotics_and_hardware"], "human_professionals": caps["human_professionals"]},
