@@ -31,6 +31,6 @@ Open `website/model-foundry.html` from the published Bootcamp site. It builds a 
 ## What is not yet completed
 - Cloud account/worker creation and registration (requires DreamCo cloud account permissions and budget approval).
 - Full advanced distillation/on-policy GRPO training loop and rollout evaluator.
-- QLoRA runner integration and GPU hardware validation.
+- QLoRA GPU hardware compatibility validation on a provisioned worker.
 - A live end-to-end training run and independent benchmark result.
-- Interactive browser training dashboard with live worker events and downloadable checkpoint artifacts.
+- Buddy live-chat retrieval integration for the signed repository index; dashboard polls GitHub Actions and links to downloadable run artifacts.
