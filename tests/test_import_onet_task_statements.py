@@ -29,10 +29,16 @@ class ONetTaskImportTests(unittest.TestCase):
                 "Date": "08/2026",
                 "Domain Source": "Incumbent",
             }])
-            report = import_tasks(source, output, "31.0")
+            index = root / "data/onet-task-index.json"
+            report = import_tasks(source, output, "31.0", index, expected_count=1)
             import json
             record = json.loads(output.read_text(encoding="utf-8").splitlines()[0])
             self.assertEqual(report["imported_task_count"], 1)
+            self.assertTrue(report["index_complete"])
+            index_doc = json.loads(index.read_text(encoding="utf-8"))
+            self.assertTrue(index_doc["inventory"]["complete"])
+            self.assertEqual(index_doc["tasks"][0]["task_id"], "12345")
+            self.assertEqual(index_doc["tasks"][0]["onet_release"], "31.0")
             self.assertEqual(record["source"]["license"], "CC BY 4.0")
             self.assertEqual(record["source"]["rights_review_status"], "approved")
             self.assertEqual(record["source"]["occupation_code"], "15-1252.00")
