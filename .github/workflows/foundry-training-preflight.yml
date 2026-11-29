@@ -52,6 +52,8 @@ jobs:
           python -m unittest discover -s tests -p 'test_foundry_gpu_data_control.py' -v
           python -m unittest discover -s tests -p 'test_distillation_losses.py' -v
           python -m unittest discover -s tests -p 'test_on_policy_distillation.py' -v
+          python -m unittest discover -s tests -p 'test_foundry_benchmark_runner.py' -v
+          python -m unittest discover -s tests -p 'test_synthetic_data_generator.py' -v
       - name: Run Bootcamp completion tests
         run: python -m unittest discover -s tests -p 'test_bootcamp_completion_stages.py' -v
   gpu-training:
