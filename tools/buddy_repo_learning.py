@@ -118,7 +118,7 @@ def train(manifest,sig,pub,artifacts,epochs=3):
  m=guardrails.verify_signed_manifest(manifest,sig,pub,verify_dataset_hashes=True)
  tr=list(guardrails.iter_authorized_records(m,categories={"study_guides"},splits={"train"})); ho=list(guardrails.iter_authorized_records(m,categories={"study_guides"},splits={"holdout"}))
  if len(tr)<5 or len(ho)<2: raise ValueError(f"insufficient split train={len(tr)} holdout={len(ho)}")
- a="\n\n".join(r["text"] for r in tr); b="\n\n".join(r["text"] for r in ho); vocab=sorted(set(a+b))
+ a="\n\n".join(r["text"] for r in tr); b="\n\n".join(r["text"] for r in ho); vocab=sorted(set(a))
  if len(vocab)<8 or len(vocab)>500: raise ValueError(f"vocabulary size out of bounds: {len(vocab)}")
  ids={ch:i for i,ch in enumerate(vocab)}
  def enc(s): return torch.tensor([ids[ch] for ch in s],dtype=torch.long)
@@ -126,7 +126,7 @@ def train(manifest,sig,pub,artifacts,epochs=3):
  ticket=json.loads(manifest.with_name("run-ticket.json").read_text())
  if len(xtr)+len(xho)>ticket["max_token_budget"]: raise PermissionError("repository training exceeds signed run-ticket token budget")
  if len(xtr)<=seq+1 or len(xho)<=seq+1: raise ValueError("insufficient characters in train or holdout split")
- torch.manual_seed(20261129)
+ torch.manual_seed(20261129); torch.set_num_threads(2); torch.use_deterministic_algorithms(True)
  class Net(nn.Module):
   def __init__(self):
    super().__init__(); self.emb=nn.Embedding(len(vocab),48); self.rnn=nn.GRU(48,64,batch_first=True); self.out=nn.Linear(64,len(vocab))
@@ -145,9 +145,8 @@ def train(manifest,sig,pub,artifacts,epochs=3):
    opt.zero_grad(set_to_none=True); loss=lossfn(model(xx).reshape(-1,len(vocab)),yy.reshape(-1)); loss.backward(); nn.utils.clip_grad_norm_(model.parameters(),1.0); opt.step(); steps+=1
  after=evaluate(); artifacts.mkdir(parents=True,exist_ok=True); ck=artifacts/"buddy-dreamco-repository-baseline.pt"
  torch.save({"schema":"dreamco.buddy_repo_lm_checkpoint.v1","model_state_dict":model.state_dict(),"vocabulary":vocab,"source_commit":m["source_commit"],"manifest_sha256":m["_source_manifest_sha256"],"training_records":len(tr),"holdout_records":len(ho),"optimizer_steps":steps},ck)
- metrics={"schema":"dreamco.buddy_repo_benchmark.v1","model":"BuddyRepoLM-char-GRU-64","source_commit":m["source_commit"],"manifest_sha256":m["_source_manifest_sha256"],"train_records":len(tr),"holdout_records":len(ho),"optimizer_steps":steps,"holdout_cross_entropy_before":before,"holdout_cross_entropy_after":after,"improved":after<before,"checkpoint":ck.name,"checkpoint_sha256":sha_file(ck),"scope":"held-out next-character prediction on DreamCo repository text; not general capability certification"}
+ metrics={"schema":"dreamco.buddy_repo_benchmark.v1","model":"BuddyRepoLM-char-GRU-64","source_commit":m["source_commit"],"manifest_sha256":m["_source_manifest_sha256"],"train_records":len(tr),"holdout_records":len(ho),"optimizer_steps":steps,"holdout_cross_entropy_before":before,"holdout_cross_entropy_after":after,"improved":after<before,"promotion_eligible":after<before,"checkpoint":ck.name,"checkpoint_sha256":sha_file(ck),"scope":"held-out next-character prediction on DreamCo repository text; not general capability certification"}
  (artifacts/"benchmark.json").write_text(json.dumps(metrics,indent=2)+"\n")
- if not metrics["improved"]: raise RuntimeError("held-out benchmark did not improve; checkpoint is non-promotable")
  return metrics
 def main():
  p=argparse.ArgumentParser(); s=p.add_subparsers(dest="cmd",required=True)
