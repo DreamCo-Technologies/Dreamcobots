@@ -25,6 +25,9 @@ The PR also adds reusable logit-KL and feature-matching losses, group-relative a
 ## Independent evaluation and artifact release
 Every run should produce a checkpoint hash, exact source manifest/recipe/tokenizer/base-model revisions, training authorization reference, cost/runtime metrics, and a benchmark report. Benchmark prompts and private holdouts must be split and signed separately from training data. Compare the student and teacher on the same frozen examples and report accuracy/task success, safety, unsupported-claim rate, latency, throughput, and cost. Do not auto-promote on a single aggregate score; require no critical safety regression and owner review.
 
+## Interactive course-to-model dashboard
+Open `website/model-foundry.html` from the published Bootcamp site. It builds a downloadable course request JSON, copies the preflight command, polls a real GitHub Actions run ID for status, and displays imported teacher/student benchmark reports. GitHub Actions stores checkpoint/run evidence as downloadable workflow artifacts. The dashboard does not upload private datasets, create signatures, or start training itself.
+
 ## What is not yet completed
 - Cloud account/worker creation and registration (requires DreamCo cloud account permissions and budget approval).
 - Full advanced distillation/on-policy GRPO training loop and rollout evaluator.
