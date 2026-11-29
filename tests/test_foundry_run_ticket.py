@@ -9,7 +9,10 @@ from pathlib import Path
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
 from cryptography.hazmat.primitives.serialization import Encoding, PrivateFormat, NoEncryption, PublicFormat
 
-import importlib\nRUN_TICKET = importlib.import_module("stages.05_model_foundry.run_ticket")\ncanonical_json = RUN_TICKET.canonical_json\nverify_run_ticket = RUN_TICKET.verify_run_ticket
+import importlib
+RUN_TICKET = importlib.import_module("stages.05_model_foundry.run_ticket")
+canonical_json = RUN_TICKET.canonical_json
+verify_run_ticket = RUN_TICKET.verify_run_ticket
 
 
 class RunTicketTests(unittest.TestCase):
