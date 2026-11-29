@@ -110,11 +110,53 @@ def build(output_dir: Path = DEFAULT_OUTPUT) -> dict[str, Any]:
         courses.append({"language_id": language["id"], "language": language["name"],
                         "path": display_path,
                         "lesson_count": len(course["lessons"]), "status": course["status"]})
+    task_catalog_path = ROOT / "config/buddy-language-task-selection-curriculum.json"
+    task_catalog = json.loads(task_catalog_path.read_text(encoding="utf-8"))
+    if task_catalog.get("schema") != "dreamco.buddy_language_task_selection_curriculum.v1":
+        raise ValueError("unsupported language task-selection curriculum")
+    task_lessons = []
+    for task_id, language_ids, rationale in task_catalog.get("task_families", []):
+        task_lessons.append({
+            "id": f"task-{task_id}",
+            "level": "task_selection_and_usefulness",
+            "title": f"Choose languages for {task_id.replace('_', ' ')}",
+            "recommended_languages": language_ids,
+            "objective": rationale,
+            "practice": "Build equivalent implementations or adapters where feasible; pin versions and record platform, compiler, runtime, hardware, permissions and dependencies.",
+            "assessment": "Pass correctness, security, latency, memory, cost, unseen holdout and regression checks. Recommendations are not measured winners.",
+            "status": "queued_not_studied",
+            "mastery": False
+        })
+    clone = task_catalog.get("clone_repository_lessons", {})
+    task_lessons.append({
+        "id": "repository-cloning-and-benchmark-labs",
+        "level": "repository_engineering",
+        "title": clone.get("title", "Repository cloning and benchmark labs"),
+        "objectives": clone.get("objectives", []),
+        "policy": clone.get("policy", []),
+        "suggested_repo_families": clone.get("suggested_repo_families", []),
+        "efficiency_metrics": clone.get("efficiency_metrics", []),
+        "assessment": "Demonstrate pinned provenance, license review, isolated sandbox and reproducible benchmark adapters.",
+        "status": "queued_not_studied",
+        "mastery": False
+    })
+    task_course = {
+        "schema": "dreamco.buddy_language_task_selection_course.v1",
+        "status": "queued_not_studied",
+        "mastery": False,
+        "lessons": task_lessons,
+        "selection_policy": task_catalog.get("selection_policy", {}),
+        "default_architecture": task_catalog.get("default_architecture", [])
+    }
+    (output_dir / "task-selection.json").write_text(
+        json.dumps(task_course, indent=2, ensure_ascii=False) + "\\n", encoding="utf-8")
     index = {
         "schema": "dreamco.buddy_global_language_bootcamp_index.v1",
         "catalog": "config/buddy-global-programming-language-catalog.json",
         "language_count": len(courses),
-        "lesson_count": sum(row["lesson_count"] for row in courses),
+        "language_lesson_count": sum(row["lesson_count"] for row in courses),
+        "task_lesson_count": len(task_lessons),
+        "lesson_count": sum(row["lesson_count"] for row in courses) + len(task_lessons),
         "courses": courses,
         "status": "generated_curriculum_not_evidence_of_study_or_mastery",
         "shared_scope": "all_55_canonical_divisions_and_65_masterbot_lanes",
