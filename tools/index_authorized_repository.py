@@ -32,7 +32,9 @@ def build_index(root:Path,policy_path:Path,out_dir:Path,approval_ticket:str,sign
         raise PermissionError("repository indexing approval ticket does not match policy")
     if not signing_key_path.is_file(): raise PermissionError("Ed25519 index signing key is required")
     from cryptography.hazmat.primitives.serialization import load_pem_private_key
+    from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
     key=load_pem_private_key(signing_key_path.read_bytes(),password=None)
+    if not isinstance(key,Ed25519PrivateKey): raise ValueError("repository index signer must be an Ed25519 private key")
     commit=git(root,"rev-parse","HEAD")
     tracked=git(root,"ls-files","-z").split("\0")
     out_dir.mkdir(parents=True,exist_ok=True)
