@@ -47,6 +47,8 @@ jobs:
         run: python -m compileall -q buddy/learning/model_foundry.py tools/build_division_training_matrix.py tools/train_buddy_division_model.py tools/build_model_release_candidate.py
       - name: Verify Buddy tokenizer curriculum and study-guide coverage
         run: python3 -m unittest tests.test_buddy_tokenizer_training_curriculum -v
+      - name: Test evidence-gated Hugging Face task router
+        run: python3 -m unittest tests.test_hf_task_router -v
       - name: Test Model Foundry rights gate and parallel division planner
         run: python -m unittest discover -s tests -p "test_model_foundry.py" -v
       - name: Validate pretrained model store catalog and publication gates
@@ -110,11 +112,27 @@ jobs:
             exit 0
           fi
           git commit -m "chore: refresh generated repository test registry"
+
+          # The verification generators leave reports and projections in the
+          # disposable runner workspace. Stash those outputs so they do not
+          # block the rebase of the generated-registry commit.
+          STASHED=0
+          if [ -n "$(git status --porcelain)" ]; then
+            git stash push --include-untracked -m "repository-test-matrix generated evidence"
+            STASHED=1
+          fi
+
           for attempt in 1 2 3; do
             git fetch origin "${GITHUB_HEAD_REF}"
-            git rebase FETCH_HEAD
-            if git push origin "HEAD:${GITHUB_HEAD_REF}"; then
-              exit 0
+            if git rebase FETCH_HEAD; then
+              if git push origin "HEAD:${GITHUB_HEAD_REF}"; then
+                if [ "$STASHED" = "1" ]; then
+                  git stash pop
+                fi
+                exit 0
+              fi
+            else
+              git rebase --abort || true
             fi
           done
           echo "Could not update the PR branch after three safe rebase attempts."
