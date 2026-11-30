@@ -44,6 +44,34 @@
     "unknown_task_policy": "preserve_for_review_then_reject_execution",
     "human_approval_required_for": ["gated_model_access", "new_license_class", "production_deployment", "paid_endpoint"]
   },
+  "model_record_contract": {
+    "required_fields": [
+      "model_id",
+      "backend",
+      "revision",
+      "sha256",
+      "license_id",
+      "license_status",
+      "license_evidence",
+      "artifact_verification",
+      "benchmark_evidence",
+      "lifecycle_state",
+      "supported_task_ids",
+      "privacy_tiers"
+    ],
+    "license_evidence_fields": ["evidence_uri", "reviewed_at", "reviewed_by"],
+    "artifact_verification_fields": ["status", "sha256", "evidence_uri", "verified_at"],
+    "benchmark_evidence_fields": ["run_id", "evidence_uri"],
+    "local_transformers_additional_fields": ["local_path", "artifact_files"],
+    "custom_adapter_additional_fields": ["adapter_id"],
+    "endpoint_additional_fields": ["endpoint_secret_ref"],
+    "notes": [
+      "Every model revision must be pinned to an immutable 40-character commit SHA.",
+      "The top-level SHA-256 is the approved artifact-set digest recorded by the verifier.",
+      "Local Transformers models additionally require a per-file SHA-256 manifest checked at route time.",
+      "License and benchmark evidence must point to inspectable records."
+    ]
+  },
   "task_family_defaults": {
     "natural_language_processing": ["transformers_local", "openai_compatible_endpoint", "custom_adapter"],
     "computer_vision": ["transformers_local", "custom_adapter"],
