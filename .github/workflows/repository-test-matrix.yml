@@ -43,6 +43,10 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
+      - name: Validate all 14 specialist manifests and Buddy integration contracts
+        run: |
+          python tools/validate_specialist_repository_catalog.py --remote
+          python -m unittest discover -s tests -p "test_specialist_repository_catalog.py" -v
       - name: Compile DreamCo Model Foundry source and entry points
         run: python -m compileall -q buddy/learning/model_foundry.py tools/build_division_training_matrix.py tools/train_buddy_division_model.py tools/build_model_release_candidate.py
       - name: Verify Buddy tokenizer curriculum and study-guide coverage
