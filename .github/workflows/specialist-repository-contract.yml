@@ -21,6 +21,8 @@ permissions:
 jobs:
   validate:
     runs-on: ubuntu-latest
+    env:
+      DREAMCO_SPECIALIST_READ_TOKEN: ${{ secrets.DREAMCO_SPECIALIST_READ_TOKEN }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -28,3 +30,6 @@ jobs:
           python-version: "3.12"
       - run: python tools/validate_specialist_repository_catalog.py
       - run: python -m unittest discover -s tests -p "test_specialist_repository_catalog.py" -v
+      - name: Verify live private and public specialist manifests and contracts
+        if: ${{ env.DREAMCO_SPECIALIST_READ_TOKEN != '' }}
+        run: python tools/validate_specialist_repository_catalog.py --remote
