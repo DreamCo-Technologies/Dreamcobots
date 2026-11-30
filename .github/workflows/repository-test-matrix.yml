@@ -49,6 +49,8 @@ jobs:
         run: python3 -m unittest tests.test_buddy_tokenizer_training_curriculum -v
       - name: Test evidence-gated Hugging Face task router
         run: python3 -m unittest tests.test_hf_task_router -v
+      - name: Validate Buddy Module 13 operating systems curriculum
+        run: python3 -m unittest tests.test_operating_systems_curriculum -v
       - name: Test Model Foundry rights gate and parallel division planner
         run: python -m unittest discover -s tests -p "test_model_foundry.py" -v
       - name: Validate pretrained model store catalog and publication gates
