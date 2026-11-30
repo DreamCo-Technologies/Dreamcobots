@@ -1,14 +1,20 @@
 """Read-only discovery and validation for external DreamCo specialist repositories."""
 from __future__ import annotations
+
+import base64
 import json
 from pathlib import Path
 from typing import Any
+from urllib.error import URLError
+from urllib.parse import quote
+from urllib.request import Request, urlopen
 
 ROOT = Path(__file__).resolve().parents[2]
 DEFAULT_CATALOG = ROOT / "config" / "specialist-repository-catalog.json"
+GITHUB_API = "https://api.github.com"
 
 class CatalogError(ValueError):
-    """Raised when the specialist repository catalog violates its contract."""
+    """Raised when a specialist repository catalog or manifest violates its contract."""
 
 def load_catalog(path: str | Path | None = None) -> dict[str, Any]:
     source = Path(path) if path is not None else DEFAULT_CATALOG
@@ -28,10 +34,12 @@ def validate_catalog(payload: dict[str, Any]) -> None:
     names: set[str] = set()
     capabilities: set[str] = set()
     for row in rows:
-        for key in ("repository", "repository_name", "language", "domain", "manifest_path", "pull_request", "readiness", "execution_policy"):
+        for key in ("repository", "repository_name", "language", "domain", "manifest_path", "pull_request", "readiness", "execution_policy", "review_branch"):
             if not isinstance(row.get(key), str) or not row[key].strip():
                 raise CatalogError(f"repository entry is missing {key}")
         name = row["repository_name"]
+        if row["repository"] != f"DreamCo-Technologies/{name}":
+            raise CatalogError(f"{name} has a repository owner/name mismatch")
         if name in names:
             raise CatalogError(f"duplicate repository: {name}")
         names.add(name)
@@ -60,3 +68,51 @@ def list_capabilities(path: str | Path | None = None) -> list[dict[str, str]]:
 def get_repository(repository_name: str, path: str | Path | None = None) -> dict[str, Any] | None:
     catalog = load_catalog(path)
     return next((row for row in catalog["repositories"] if row["repository_name"] == repository_name), None)
+
+def validate_remote_manifest(row: dict[str, Any], manifest: dict[str, Any]) -> None:
+    expected_repository = row["repository"]
+    if manifest.get("repository") != expected_repository:
+        raise CatalogError(f"manifest repository mismatch for {row['repository_name']}")
+    if manifest.get("schema_version") not in {"1.0", "1.1"}:
+        raise CatalogError(f"unsupported manifest schema for {row['repository_name']}")
+    if manifest.get("capability_ids") != row["capability_ids"]:
+        raise CatalogError(f"capability contract mismatch for {row['repository_name']}")
+    if manifest.get("status") not in {"foundation", "validated", "production_ready"}:
+        raise CatalogError(f"unknown implementation status for {row['repository_name']}")
+    integration = manifest.get("buddy_integration", {})
+    if not isinstance(integration, dict):
+        raise CatalogError(f"invalid Buddy integration contract for {row['repository_name']}")
+    if "explicit opt-in" not in integration.get("execution_mode", ""):
+        raise CatalogError(f"explicit execution approval missing for {row['repository_name']}")
+    if "none" not in integration.get("credentials", ""):
+        raise CatalogError(f"implicit credentials are not permitted for {row['repository_name']}")
+
+def fetch_repository_manifest(repository_name: str, ref: str | None = None,
+                              catalog_path: str | Path | None = None) -> dict[str, Any]:
+    """Fetch one allowlisted public manifest over HTTPS; never executes repository code."""
+    row = get_repository(repository_name, catalog_path)
+    if row is None:
+        raise CatalogError(f"repository is not allowlisted: {repository_name}")
+    selected_ref = ref or row["review_branch"]
+    if selected_ref != row["review_branch"] and not (
+        len(selected_ref) == 40 and all(ch in "0123456789abcdefABCDEF" for ch in selected_ref)
+    ):
+        raise CatalogError("ref must be the catalogued review branch or an immutable commit SHA")
+    url = (f"{GITHUB_API}/repos/{row['repository']}/contents/"
+           f"{quote(row['manifest_path'], safe='')}?ref={quote(selected_ref, safe='')}")
+    request = Request(url, headers={
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "DreamCo-Buddy-Specialist-Registry",
+        "X-GitHub-Api-Version": "2022-11-28",
+    })
+    try:
+        with urlopen(request, timeout=8) as response:
+            content = json.loads(response.read().decode("utf-8"))
+        if content.get("encoding") != "base64":
+            raise CatalogError(f"unexpected manifest encoding for {repository_name}")
+        manifest_text = base64.b64decode(content["content"]).decode("utf-8")
+        manifest = json.loads(manifest_text)
+    except (OSError, URLError, KeyError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise CatalogError(f"unable to fetch manifest for {repository_name}: {exc}") from exc
+    validate_remote_manifest(row, manifest)
+    return manifest
