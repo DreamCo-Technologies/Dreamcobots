@@ -36,6 +36,21 @@ def approved_model(**overrides):
         "sha256": "b" * 64,
         "license_id": "apache-2.0",
         "license_status": "approved",
+        "license_evidence": {
+            "evidence_uri": "evidence://license-review-001",
+            "reviewed_at": "2026-11-30T00:00:00Z",
+            "reviewed_by": "dreamco-license-review",
+        },
+        "artifact_verification": {
+            "status": "verified",
+            "sha256": "b" * 64,
+            "evidence_uri": "evidence://artifact-check-001",
+            "verified_at": "2026-11-30T00:00:00Z",
+        },
+        "benchmark_evidence": {
+            "run_id": "benchmark-001",
+            "evidence_uri": "evidence://benchmark-001",
+        },
         "lifecycle_state": "approved",
         "supported_task_ids": ["text-classification"],
         "privacy_tiers": ["private", "restricted"],
