@@ -20,6 +20,8 @@ class SpecialistCatalogTests(unittest.TestCase):
         rows = list_capabilities()
         self.assertEqual(len(rows), 14)
         self.assertEqual(len({row["capability_id"] for row in rows}), 14)
+        self.assertIn("ROS 2", get_repository("dreamco-robotics")["supported_languages"])
+        self.assertIn("CUDA", get_repository("dreamco-gpu-compute")["supported_languages"])
 
     def test_lookup_returns_review_state_not_false_readiness(self):
         row = get_repository("dreamco-robotics")
