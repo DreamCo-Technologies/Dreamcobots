@@ -60,7 +60,7 @@ def validate_catalog(payload: dict[str, Any]) -> None:
         if "no_credentials" not in row["execution_policy"]:
             raise CatalogError(f"{name} must explicitly prohibit implicit credentials")
 
-def list_capabilities(path: str | Path | None = None) -> list[dict[str, str]]:
+def list_capabilities(path: str | Path | None = None) -> list[dict[str, Any]]:
     catalog = load_catalog(path)
     return [
         {"repository": row["repository"], "repository_name": row["repository_name"],
