@@ -1,0 +1,289 @@
+{
+  "schema": "dreamco.specialist_repository_catalog.v1",
+  "catalog_version": "1.0.0",
+  "canonical_repository": "DreamCo-Technologies/Dreamcobots",
+  "purpose": "Machine-readable inventory and Buddy discovery contract for the 14 Grok-created specialist repositories. Catalog presence is not proof of runtime readiness.",
+  "default_execution_policy": "read_only_discovery_then_explicit_adapter_approval",
+  "repositories": [
+    {
+      "repository": "DreamCo-Technologies/dreamco-rust-runtime",
+      "repository_name": "dreamco-rust-runtime",
+      "language": "Rust",
+      "domain": "Safe systems runtime and task lifecycle",
+      "capability_ids": [
+        "runtime.rust.task_lifecycle"
+      ],
+      "manifest_path": "dreamco-repo.json",
+      "review_branch": "codex/operational-foundation-2026-11-30",
+      "pull_request": "https://github.com/DreamCo-Technologies/dreamco-rust-runtime/pull/1",
+      "readiness": "review_pending",
+      "execution_policy": "no_credentials_no_external_writes_no_autonomous_hardware_or_production_actions",
+      "evidence_required": [
+        "pull_request_ci",
+        "domain_unit_tests",
+        "integration_contract_review",
+        "approved_commit_sha"
+      ]
+    },
+    {
+      "repository": "DreamCo-Technologies/dreamco-cpp-inference",
+      "repository_name": "dreamco-cpp-inference",
+      "language": "C++",
+      "domain": "Portable CPU inference primitives and model input validation",
+      "capability_ids": [
+        "inference.cpp.cpu_primitives"
+      ],
+      "manifest_path": "dreamco-repo.json",
+      "review_branch": "codex/operational-foundation-2026-11-30",
+      "pull_request": "https://github.com/DreamCo-Technologies/dreamco-cpp-inference/pull/1",
+      "readiness": "review_pending",
+      "execution_policy": "no_credentials_no_external_writes_no_autonomous_hardware_or_production_actions",
+      "evidence_required": [
+        "pull_request_ci",
+        "domain_unit_tests",
+        "integration_contract_review",
+        "approved_commit_sha"
+      ]
+    },
+    {
+      "repository": "DreamCo-Technologies/dreamco-c-embedded",
+      "repository_name": "dreamco-c-embedded",
+      "language": "C",
+      "domain": "Memory-bounded embedded runtime utilities",
+      "capability_ids": [
+        "embedded.c.ring_buffer"
+      ],
+      "manifest_path": "dreamco-repo.json",
+      "review_branch": "codex/operational-foundation-2026-11-30",
+      "pull_request": "https://github.com/DreamCo-Technologies/dreamco-c-embedded/pull/1",
+      "readiness": "review_pending",
+      "execution_policy": "no_credentials_no_external_writes_no_autonomous_hardware_or_production_actions",
+      "evidence_required": [
+        "pull_request_ci",
+        "domain_unit_tests",
+        "integration_contract_review",
+        "approved_commit_sha"
+      ]
+    },
+    {
+      "repository": "DreamCo-Technologies/dreamco-swift-platform",
+      "repository_name": "dreamco-swift-platform",
+      "language": "Swift",
+      "domain": "Apple platform capability and resource-safety adapters",
+      "capability_ids": [
+        "apple.swift.device_safety"
+      ],
+      "manifest_path": "dreamco-repo.json",
+      "review_branch": "codex/operational-foundation-2026-11-30",
+      "pull_request": "https://github.com/DreamCo-Technologies/dreamco-swift-platform/pull/1",
+      "readiness": "review_pending",
+      "execution_policy": "no_credentials_no_external_writes_no_autonomous_hardware_or_production_actions",
+      "evidence_required": [
+        "pull_request_ci",
+        "domain_unit_tests",
+        "integration_contract_review",
+        "approved_commit_sha"
+      ]
+    },
+    {
+      "repository": "DreamCo-Technologies/dreamco-kotlin-android",
+      "repository_name": "dreamco-kotlin-android",
+      "language": "Kotlin/JVM",
+      "domain": "Android-ready device capability and lifecycle policy core",
+      "capability_ids": [
+        "android.kotlin.device_policy"
+      ],
+      "manifest_path": "dreamco-repo.json",
+      "review_branch": "codex/operational-foundation-2026-11-30",
+      "pull_request": "https://github.com/DreamCo-Technologies/dreamco-kotlin-android/pull/1",
+      "readiness": "review_pending",
+      "execution_policy": "no_credentials_no_external_writes_no_autonomous_hardware_or_production_actions",
+      "evidence_required": [
+        "pull_request_ci",
+        "domain_unit_tests",
+        "integration_contract_review",
+        "approved_commit_sha"
+      ]
+    },
+    {
+      "repository": "DreamCo-Technologies/dreamco-go-cloud",
+      "repository_name": "dreamco-go-cloud",
+      "language": "Go",
+      "domain": "Cloud health and capability discovery API",
+      "capability_ids": [
+        "cloud.go.health_api"
+      ],
+      "manifest_path": "dreamco-repo.json",
+      "review_branch": "codex/operational-foundation-2026-11-30",
+      "pull_request": "https://github.com/DreamCo-Technologies/dreamco-go-cloud/pull/1",
+      "readiness": "review_pending",
+      "execution_policy": "no_credentials_no_external_writes_no_autonomous_hardware_or_production_actions",
+      "evidence_required": [
+        "pull_request_ci",
+        "domain_unit_tests",
+        "integration_contract_review",
+        "approved_commit_sha"
+      ]
+    },
+    {
+      "repository": "DreamCo-Technologies/dreamco-data-science",
+      "repository_name": "dreamco-data-science",
+      "language": "Python",
+      "domain": "Dataset validation and reproducible descriptive analytics",
+      "capability_ids": [
+        "data_science.python.dataset_quality"
+      ],
+      "manifest_path": "dreamco-repo.json",
+      "review_branch": "codex/operational-foundation-2026-11-30",
+      "pull_request": "https://github.com/DreamCo-Technologies/dreamco-data-science/pull/1",
+      "readiness": "review_pending",
+      "execution_policy": "no_credentials_no_external_writes_no_autonomous_hardware_or_production_actions",
+      "evidence_required": [
+        "pull_request_ci",
+        "domain_unit_tests",
+        "integration_contract_review",
+        "approved_commit_sha"
+      ]
+    },
+    {
+      "repository": "DreamCo-Technologies/dreamco-robotics",
+      "repository_name": "dreamco-robotics",
+      "language": "Python",
+      "domain": "Offline robotics kinematics and motion safety simulation",
+      "capability_ids": [
+        "robotics.python.kinematics_simulation"
+      ],
+      "manifest_path": "dreamco-repo.json",
+      "review_branch": "codex/operational-foundation-2026-11-30",
+      "pull_request": "https://github.com/DreamCo-Technologies/dreamco-robotics/pull/1",
+      "readiness": "review_pending",
+      "execution_policy": "no_credentials_no_external_writes_no_autonomous_hardware_or_production_actions",
+      "evidence_required": [
+        "pull_request_ci",
+        "domain_unit_tests",
+        "integration_contract_review",
+        "approved_commit_sha"
+      ]
+    },
+    {
+      "repository": "DreamCo-Technologies/dreamco-gpu-compute",
+      "repository_name": "dreamco-gpu-compute",
+      "language": "Python",
+      "domain": "Compute backend selection with deterministic CPU fallback",
+      "capability_ids": [
+        "gpu.python.backend_selection"
+      ],
+      "manifest_path": "dreamco-repo.json",
+      "review_branch": "codex/operational-foundation-2026-11-30",
+      "pull_request": "https://github.com/DreamCo-Technologies/dreamco-gpu-compute/pull/1",
+      "readiness": "review_pending",
+      "execution_policy": "no_credentials_no_external_writes_no_autonomous_hardware_or_production_actions",
+      "evidence_required": [
+        "pull_request_ci",
+        "domain_unit_tests",
+        "integration_contract_review",
+        "approved_commit_sha"
+      ]
+    },
+    {
+      "repository": "DreamCo-Technologies/dreamco-devops-infrastructure",
+      "repository_name": "dreamco-devops-infrastructure",
+      "language": "Python",
+      "domain": "Infrastructure configuration validation and deployment guardrails",
+      "capability_ids": [
+        "devops.python.release_guardrails"
+      ],
+      "manifest_path": "dreamco-repo.json",
+      "review_branch": "codex/operational-foundation-2026-11-30",
+      "pull_request": "https://github.com/DreamCo-Technologies/dreamco-devops-infrastructure/pull/1",
+      "readiness": "review_pending",
+      "execution_policy": "no_credentials_no_external_writes_no_autonomous_hardware_or_production_actions",
+      "evidence_required": [
+        "pull_request_ci",
+        "domain_unit_tests",
+        "integration_contract_review",
+        "approved_commit_sha"
+      ]
+    },
+    {
+      "repository": "DreamCo-Technologies/dreamco-security-engineering",
+      "repository_name": "dreamco-security-engineering",
+      "language": "Python",
+      "domain": "Defensive security policy checks and secret-safe logging",
+      "capability_ids": [
+        "security.python.secret_redaction"
+      ],
+      "manifest_path": "dreamco-repo.json",
+      "review_branch": "codex/operational-foundation-2026-11-30",
+      "pull_request": "https://github.com/DreamCo-Technologies/dreamco-security-engineering/pull/1",
+      "readiness": "review_pending",
+      "execution_policy": "no_credentials_no_external_writes_no_autonomous_hardware_or_production_actions",
+      "evidence_required": [
+        "pull_request_ci",
+        "domain_unit_tests",
+        "integration_contract_review",
+        "approved_commit_sha"
+      ]
+    },
+    {
+      "repository": "DreamCo-Technologies/dreamco-industrial-automation",
+      "repository_name": "dreamco-industrial-automation",
+      "language": "Python",
+      "domain": "Offline PLC-style state machine and safety interlocks",
+      "capability_ids": [
+        "industrial.python.plc_interlocks"
+      ],
+      "manifest_path": "dreamco-repo.json",
+      "review_branch": "codex/operational-foundation-2026-11-30",
+      "pull_request": "https://github.com/DreamCo-Technologies/dreamco-industrial-automation/pull/1",
+      "readiness": "review_pending",
+      "execution_policy": "no_credentials_no_external_writes_no_autonomous_hardware_or_production_actions",
+      "evidence_required": [
+        "pull_request_ci",
+        "domain_unit_tests",
+        "integration_contract_review",
+        "approved_commit_sha"
+      ]
+    },
+    {
+      "repository": "DreamCo-Technologies/dreamco-game-simulation",
+      "repository_name": "dreamco-game-simulation",
+      "language": "Python",
+      "domain": "Deterministic fixed-step game simulation core",
+      "capability_ids": [
+        "games.python.fixed_step_world"
+      ],
+      "manifest_path": "dreamco-repo.json",
+      "review_branch": "codex/operational-foundation-2026-11-30",
+      "pull_request": "https://github.com/DreamCo-Technologies/dreamco-game-simulation/pull/1",
+      "readiness": "review_pending",
+      "execution_policy": "no_credentials_no_external_writes_no_autonomous_hardware_or_production_actions",
+      "evidence_required": [
+        "pull_request_ci",
+        "domain_unit_tests",
+        "integration_contract_review",
+        "approved_commit_sha"
+      ]
+    },
+    {
+      "repository": "DreamCo-Technologies/dreamco-language-labs",
+      "repository_name": "dreamco-language-labs",
+      "language": "Python",
+      "domain": "Safe expression language parser and evaluator",
+      "capability_ids": [
+        "language.python.safe_expression_eval"
+      ],
+      "manifest_path": "dreamco-repo.json",
+      "review_branch": "codex/operational-foundation-2026-11-30",
+      "pull_request": "https://github.com/DreamCo-Technologies/dreamco-language-labs/pull/1",
+      "readiness": "review_pending",
+      "execution_policy": "no_credentials_no_external_writes_no_autonomous_hardware_or_production_actions",
+      "evidence_required": [
+        "pull_request_ci",
+        "domain_unit_tests",
+        "integration_contract_review",
+        "approved_commit_sha"
+      ]
+    }
+  ]
+}

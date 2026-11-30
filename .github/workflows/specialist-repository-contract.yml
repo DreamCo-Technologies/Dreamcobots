@@ -1,0 +1,30 @@
+name: Specialist Repository Contract
+on:
+  push:
+    branches: [main]
+    paths:
+      - "config/specialist-repository-catalog.json"
+      - "buddy_os/repository_federation/**"
+      - "tests/test_specialist_repository_catalog.py"
+      - "tools/validate_specialist_repository_catalog.py"
+      - ".github/workflows/specialist-repository-contract.yml"
+  pull_request:
+    paths:
+      - "config/specialist-repository-catalog.json"
+      - "buddy_os/repository_federation/**"
+      - "tests/test_specialist_repository_catalog.py"
+      - "tools/validate_specialist_repository_catalog.py"
+      - ".github/workflows/specialist-repository-contract.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python tools/validate_specialist_repository_catalog.py
+      - run: python -m unittest discover -s tests -p "test_specialist_repository_catalog.py" -v
