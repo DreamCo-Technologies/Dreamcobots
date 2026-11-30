@@ -1,0 +1,198 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "schema": "dreamco.bootcamp_global_study_source_policy.v1",
+  "status": "foundation_policy_requires_runtime_adapters_and_tests",
+  "purpose": "Define rights-aware, provenance-preserving source intake and study outputs for DreamCo Bootcamp specialist lanes.",
+  "source_kinds": [
+    {
+      "id": "open_textbook",
+      "description": "Openly licensed or public-domain textbooks and educational books",
+      "required_metadata": [
+        "title",
+        "authors",
+        "publisher",
+        "edition",
+        "source_url",
+        "license_id",
+        "license_url",
+        "retrieved_at",
+        "content_hash"
+      ],
+      "default_ingestion": "authorized_full_text"
+    },
+    {
+      "id": "licensed_textbook",
+      "description": "Commercial or restricted textbooks with documented permission",
+      "required_metadata": [
+        "title",
+        "authors",
+        "publisher",
+        "edition",
+        "source_url",
+        "permission_record_id",
+        "permitted_uses",
+        "retrieved_at",
+        "content_hash"
+      ],
+      "default_ingestion": "metadata_and_permitted_excerpt_only"
+    },
+    {
+      "id": "encyclopedia",
+      "description": "Encyclopedias and reference works with source-specific rights",
+      "required_metadata": [
+        "title",
+        "publisher",
+        "edition_or_revision",
+        "source_url",
+        "license_or_permission",
+        "retrieved_at"
+      ],
+      "default_ingestion": "rights_checked"
+    },
+    {
+      "id": "wikimedia",
+      "description": "Wikipedia and other Wikimedia project content",
+      "required_metadata": [
+        "project",
+        "page_title",
+        "revision_id",
+        "source_url",
+        "license_id",
+        "attribution",
+        "retrieved_at"
+      ],
+      "default_ingestion": "revision_pinned_with_attribution"
+    },
+    {
+      "id": "open_course",
+      "description": "Open courses, lectures, exercises, and course notes",
+      "required_metadata": [
+        "provider",
+        "course_id",
+        "source_url",
+        "license_or_terms",
+        "retrieved_at"
+      ],
+      "default_ingestion": "authorized_material_only"
+    },
+    {
+      "id": "official_documentation",
+      "description": "Official language, framework, API, SDK, platform, and tool documentation",
+      "required_metadata": [
+        "publisher",
+        "product_id",
+        "version",
+        "source_url",
+        "terms_url",
+        "retrieved_at"
+      ],
+      "default_ingestion": "metadata_and_permitted_content"
+    },
+    {
+      "id": "software_repository",
+      "description": "Discoverable source repositories and code examples",
+      "required_metadata": [
+        "repository_url",
+        "revision",
+        "license_id_or_unknown",
+        "owner",
+        "retrieved_at",
+        "content_hash"
+      ],
+      "default_ingestion": "metadata_first_no_execution"
+    },
+    {
+      "id": "package_registry",
+      "description": "Packages and libraries from approved registries",
+      "required_metadata": [
+        "registry_id",
+        "package_name",
+        "version",
+        "package_url",
+        "license_id_or_unknown",
+        "retrieved_at"
+      ],
+      "default_ingestion": "metadata_first_no_install"
+    }
+  ],
+  "rights_states": [
+    "unknown",
+    "metadata_only",
+    "link_only",
+    "authorized_excerpt",
+    "authorized_full_text",
+    "open_license_attribution_required",
+    "open_license_share_alike_required",
+    "permission_verified",
+    "blocked"
+  ],
+  "default_deny_rules": [
+    "Do not ingest full text or code when rights are unknown or disallow the intended use.",
+    "Do not train model weights on source material unless the training right is explicitly recorded.",
+    "Do not treat public accessibility as permission to copy, redistribute, or train.",
+    "Do not execute third-party repository code during catalog ingestion.",
+    "Do not ingest secrets, credentials, personal data, or private customer code without explicit authorization and controls."
+  ],
+  "study_outputs": [
+    "original_human_friendly_summary",
+    "structured_concepts_and_definitions",
+    "chapter_or_topic_outline",
+    "practical_examples",
+    "human_exercises",
+    "robot_and_ai_use_cases",
+    "human_ai_collaboration_exercises",
+    "glossary",
+    "source_citations_and_provenance",
+    "assessment_questions",
+    "benchmark_tasks",
+    "unresolved_questions_and_coverage_gaps"
+  ],
+  "specialization": {
+    "canonical_lane_sources": [
+      "config/masterbot-65-registry.json",
+      "config/generated/masterbot-55-domain-crosswalk.json"
+    ],
+    "routing": "Route subject material only to reviewed specialist ownership; shared foundational material may be assigned to multiple lanes with explicit crosswalk entries.",
+    "no_assumed_coverage": true,
+    "mastery_requires": "Repeated assessment and independent benchmark evidence; ingestion or summarization alone is not mastery."
+  },
+  "learning_stages": [
+    "discover",
+    "rights_review",
+    "metadata_capture",
+    "retrieve_authorized_content",
+    "extract",
+    "summarize_originally",
+    "map_to_capabilities",
+    "assign_specialist_lanes",
+    "practice_in_sandbox",
+    "assess",
+    "benchmark",
+    "review",
+    "publish_to_knowledge_library"
+  ],
+  "evidence_required": [
+    "source_revision_or_version",
+    "license_or_permission_record",
+    "content_hash",
+    "processing_manifest",
+    "lane_assignments",
+    "coverage_report",
+    "assessment_results",
+    "benchmark_report",
+    "review_status"
+  ],
+  "globalization": {
+    "canonical_language_and_tool_ids": true,
+    "localized_descriptions": true,
+    "preserve_original_source_language": true,
+    "record_region_availability_and_legal_constraints": true,
+    "track_translation_provenance": true
+  },
+  "completion_rules": {
+    "source_complete": "Every expected chapter, page range, section, or source unit is accounted for, including explicitly marked unavailable material.",
+    "lane_complete": "All required source units are studied and assessed for the lane; gaps remain visible.",
+    "model_learning_complete": "Only claim weight learning after an authorized run produces a checkpoint and independent holdout evaluation.",
+    "catalog_never_claims_universal_completeness": true
+  }
+}
