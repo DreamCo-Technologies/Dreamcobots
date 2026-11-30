@@ -34,7 +34,7 @@ def validate_catalog(payload: dict[str, Any]) -> None:
     names: set[str] = set()
     capabilities: set[str] = set()
     for row in rows:
-        for key in ("repository", "repository_name", "language", "domain", "manifest_path", "pull_request", "readiness", "execution_policy", "review_branch"):
+        for key in ("repository", "repository_name", "language", "domain", "manifest_path", "pull_request", "readiness", "execution_policy", "review_branch", "planned_scope"):
             if not isinstance(row.get(key), str) or not row[key].strip():
                 raise CatalogError(f"repository entry is missing {key}")
         name = row["repository_name"]
@@ -50,6 +50,9 @@ def validate_catalog(payload: dict[str, Any]) -> None:
             if not isinstance(capability, str) or not capability or capability in capabilities:
                 raise CatalogError(f"invalid or duplicate capability id: {capability}")
             capabilities.add(capability)
+        supported = row.get("supported_languages")
+        if not isinstance(supported, list) or not supported or any(not isinstance(item, str) or not item.strip() for item in supported):
+            raise CatalogError(f"{name} must declare supported languages and platform technologies")
         if row["manifest_path"] != "dreamco-repo.json":
             raise CatalogError(f"{name} uses an unsupported manifest path")
         if row["readiness"] not in {"review_pending", "validated", "blocked", "production_ready"}:
@@ -61,7 +64,7 @@ def list_capabilities(path: str | Path | None = None) -> list[dict[str, str]]:
     catalog = load_catalog(path)
     return [
         {"repository": row["repository"], "repository_name": row["repository_name"],
-         "capability_id": capability, "domain": row["domain"], "readiness": row["readiness"]}
+         "capability_id": capability, "domain": row["domain"], "planned_scope": row["planned_scope"], "supported_languages": row["supported_languages"], "readiness": row["readiness"]}
         for row in catalog["repositories"] for capability in row["capability_ids"]
     ]
 
