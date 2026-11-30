@@ -80,6 +80,10 @@ class SpecialistCatalogTests(unittest.TestCase):
         contract["safety"]["hardware_access"] = "allow"
         with self.assertRaises(CatalogError):
             validate_remote_contract(row, contract)
+        contract["safety"]["hardware_access"] = "deny_by_default"
+        contract["discovery"] = None
+        with self.assertRaises(CatalogError):
+            validate_remote_contract(row, contract)
 
     def test_remote_contract_fetch_is_allowlisted_and_validated(self):
         row = get_repository("dreamco-game-simulation")
