@@ -110,13 +110,24 @@ jobs:
             exit 0
           fi
           git commit -m "chore: refresh generated repository test registry"
+          # Keep the generated test/report files in the primary worktree for artifact upload.
+          # Rebase and push the registry commit from an isolated, clean worktree.
+          push_worktree="${RUNNER_TEMP}/repository-test-registry-push"
+          git worktree add --detach "$push_worktree" HEAD
           for attempt in 1 2 3; do
-            git fetch origin "${GITHUB_HEAD_REF}"
-            git rebase FETCH_HEAD
-            if git push origin "HEAD:${GITHUB_HEAD_REF}"; then
+            git -C "$push_worktree" fetch origin "${GITHUB_HEAD_REF}"
+            if ! git -C "$push_worktree" rebase FETCH_HEAD; then
+              git -C "$push_worktree" rebase --abort || true
+              echo "Registry commit could not be rebased cleanly; leaving the PR branch unchanged."
+              git worktree remove --force "$push_worktree"
+              exit 1
+            fi
+            if git -C "$push_worktree" push origin "HEAD:${GITHUB_HEAD_REF}"; then
+              git worktree remove --force "$push_worktree"
               exit 0
             fi
           done
+          git worktree remove --force "$push_worktree"
           echo "Could not update the PR branch after three safe rebase attempts."
           exit 1
       - name: Save debugging evidence
