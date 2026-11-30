@@ -23,7 +23,12 @@
         "domain_unit_tests",
         "integration_contract_review",
         "approved_commit_sha"
-      ]
+      ],
+      "supported_languages": [
+        "Rust",
+        "WebAssembly"
+      ],
+      "planned_scope": "Safe systems runtime and task lifecycle"
     },
     {
       "repository": "DreamCo-Technologies/dreamco-cpp-inference",
@@ -43,7 +48,12 @@
         "domain_unit_tests",
         "integration_contract_review",
         "approved_commit_sha"
-      ]
+      ],
+      "supported_languages": [
+        "C++",
+        "CUDA"
+      ],
+      "planned_scope": "Portable CPU inference primitives and model input validation"
     },
     {
       "repository": "DreamCo-Technologies/dreamco-c-embedded",
@@ -63,7 +73,11 @@
         "domain_unit_tests",
         "integration_contract_review",
         "approved_commit_sha"
-      ]
+      ],
+      "supported_languages": [
+        "C"
+      ],
+      "planned_scope": "Memory-bounded embedded runtime utilities"
     },
     {
       "repository": "DreamCo-Technologies/dreamco-swift-platform",
@@ -83,7 +97,14 @@
         "domain_unit_tests",
         "integration_contract_review",
         "approved_commit_sha"
-      ]
+      ],
+      "supported_languages": [
+        "Swift",
+        "SwiftUI",
+        "Core ML",
+        "Metal"
+      ],
+      "planned_scope": "Apple platform capability and resource-safety adapters"
     },
     {
       "repository": "DreamCo-Technologies/dreamco-kotlin-android",
@@ -103,7 +124,12 @@
         "domain_unit_tests",
         "integration_contract_review",
         "approved_commit_sha"
-      ]
+      ],
+      "supported_languages": [
+        "Kotlin",
+        "Jetpack Compose"
+      ],
+      "planned_scope": "Android-ready device capability and lifecycle policy core"
     },
     {
       "repository": "DreamCo-Technologies/dreamco-go-cloud",
@@ -123,7 +149,13 @@
         "domain_unit_tests",
         "integration_contract_review",
         "approved_commit_sha"
-      ]
+      ],
+      "supported_languages": [
+        "Go",
+        "REST",
+        "gRPC"
+      ],
+      "planned_scope": "Cloud health and capability discovery API"
     },
     {
       "repository": "DreamCo-Technologies/dreamco-data-science",
@@ -143,7 +175,15 @@
         "domain_unit_tests",
         "integration_contract_review",
         "approved_commit_sha"
-      ]
+      ],
+      "supported_languages": [
+        "Python",
+        "SQL",
+        "R",
+        "Julia",
+        "Scala"
+      ],
+      "planned_scope": "Dataset validation and reproducible descriptive analytics"
     },
     {
       "repository": "DreamCo-Technologies/dreamco-robotics",
@@ -163,7 +203,13 @@
         "domain_unit_tests",
         "integration_contract_review",
         "approved_commit_sha"
-      ]
+      ],
+      "supported_languages": [
+        "Python",
+        "ROS 2",
+        "C++"
+      ],
+      "planned_scope": "Offline robotics kinematics and motion safety simulation"
     },
     {
       "repository": "DreamCo-Technologies/dreamco-gpu-compute",
@@ -183,7 +229,15 @@
         "domain_unit_tests",
         "integration_contract_review",
         "approved_commit_sha"
-      ]
+      ],
+      "supported_languages": [
+        "Python",
+        "CUDA",
+        "Metal",
+        "OpenCL",
+        "WebGPU"
+      ],
+      "planned_scope": "Compute backend selection with deterministic CPU fallback"
     },
     {
       "repository": "DreamCo-Technologies/dreamco-devops-infrastructure",
@@ -203,7 +257,14 @@
         "domain_unit_tests",
         "integration_contract_review",
         "approved_commit_sha"
-      ]
+      ],
+      "supported_languages": [
+        "Python",
+        "Terraform",
+        "Docker",
+        "Kubernetes"
+      ],
+      "planned_scope": "Infrastructure configuration validation and deployment guardrails"
     },
     {
       "repository": "DreamCo-Technologies/dreamco-security-engineering",
@@ -223,7 +284,14 @@
         "domain_unit_tests",
         "integration_contract_review",
         "approved_commit_sha"
-      ]
+      ],
+      "supported_languages": [
+        "Python",
+        "Static Analysis",
+        "SBOM",
+        "Supply Chain Security"
+      ],
+      "planned_scope": "Defensive security policy checks and secret-safe logging"
     },
     {
       "repository": "DreamCo-Technologies/dreamco-industrial-automation",
@@ -243,7 +311,14 @@
         "domain_unit_tests",
         "integration_contract_review",
         "approved_commit_sha"
-      ]
+      ],
+      "supported_languages": [
+        "Python",
+        "Structured Text",
+        "Ladder Logic",
+        "Industrial Protocols"
+      ],
+      "planned_scope": "Offline PLC-style state machine and safety interlocks"
     },
     {
       "repository": "DreamCo-Technologies/dreamco-game-simulation",
@@ -263,7 +338,15 @@
         "domain_unit_tests",
         "integration_contract_review",
         "approved_commit_sha"
-      ]
+      ],
+      "supported_languages": [
+        "C++",
+        "C#",
+        "GDScript",
+        "Lua",
+        "Python"
+      ],
+      "planned_scope": "Deterministic fixed-step game simulation core"
     },
     {
       "repository": "DreamCo-Technologies/dreamco-language-labs",
@@ -283,7 +366,24 @@
         "domain_unit_tests",
         "integration_contract_review",
         "approved_commit_sha"
-      ]
+      ],
+      "supported_languages": [
+        "Python",
+        "Rust",
+        "Go",
+        "Swift",
+        "Kotlin",
+        "C",
+        "C++",
+        "SQL",
+        "R",
+        "Julia",
+        "Scala",
+        "C#",
+        "GDScript",
+        "Lua"
+      ],
+      "planned_scope": "Safe expression language parser and evaluator"
     }
   ]
 }
