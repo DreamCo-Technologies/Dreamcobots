@@ -119,3 +119,70 @@ def fetch_repository_manifest(repository_name: str, ref: str | None = None,
         raise CatalogError(f"unable to fetch manifest for {repository_name}: {exc}") from exc
     validate_remote_manifest(row, manifest)
     return manifest
+
+
+def validate_remote_contract(row: dict[str, Any], contract: dict[str, Any]) -> None:
+    """Validate a specialist's declared Buddy contract without executing its code."""
+    expected_id = row["capability_ids"][0]
+    if contract.get("contract_version") != "1.0.0":
+        raise CatalogError(f"unsupported integration contract version for {row['repository_name']}")
+    if contract.get("contract_status") != "specification_only":
+        raise CatalogError(f"unreviewed executable contract state for {row['repository_name']}")
+    if contract.get("repository") != row["repository"]:
+        raise CatalogError(f"integration contract repository mismatch for {row['repository_name']}")
+    if contract.get("coordinator") != "DreamCo-Technologies/Dreamcobots":
+        raise CatalogError(f"unexpected coordinator for {row['repository_name']}")
+    if contract.get("capability_id") != expected_id:
+        raise CatalogError(f"integration capability mismatch for {row['repository_name']}")
+    discovery = contract.get("discovery", {})
+    invocation = contract.get("invocation", {})
+    safety = contract.get("safety", {})
+    if discovery.get("mode") != "read_only_manifest" or discovery.get("code_execution_during_discovery") is not False:
+        raise CatalogError(f"unsafe discovery policy for {row['repository_name']}")
+    if invocation.get("adapter_required") is not True or invocation.get("executable_adapter_available") is not False:
+        raise CatalogError(f"contract must not imply an executable adapter for {row['repository_name']}")
+    if invocation.get("approval") != "explicit_per_invocation":
+        raise CatalogError(f"explicit per-invocation approval missing for {row['repository_name']}")
+    for key in ("credentials", "network_access", "hardware_access", "production_writes"):
+        if safety.get(key) not in {"none_by_default", "deny_by_default"}:
+            raise CatalogError(f"unsafe {key} policy for {row['repository_name']}")
+    if contract.get("readiness") != "review_pending":
+        raise CatalogError(f"contract readiness must remain review_pending for {row['repository_name']}")
+
+def fetch_repository_contract(repository_name: str, ref: str | None = None,
+                               catalog_path: str | Path | None = None) -> dict[str, Any]:
+    """Fetch and validate the allowlisted JSON contract; this never executes code."""
+    row = get_repository(repository_name, catalog_path)
+    if row is None:
+        raise CatalogError(f"repository is not allowlisted: {repository_name}")
+    selected_ref = ref or row["review_branch"]
+    if selected_ref != row["review_branch"] and not (
+        len(selected_ref) == 40 and all(ch in "0123456789abcdefABCDEF" for ch in selected_ref)
+    ):
+        raise CatalogError("ref must be the catalogued review branch or an immutable commit SHA")
+    url = (f"{GITHUB_API}/repos/{row['repository']}/contents/"
+           f"contracts/buddy-integration.json?ref={quote(selected_ref, safe='')}")
+    request = Request(url, headers={
+        "Accept": "application/vnd.github+json",
+        "User-Agent": "DreamCo-Buddy-Specialist-Registry",
+        "X-GitHub-Api-Version": "2022-11-28",
+    })
+    try:
+        with urlopen(request, timeout=8) as response:
+            content = json.loads(response.read().decode("utf-8"))
+        if content.get("encoding") != "base64":
+            raise CatalogError(f"unexpected contract encoding for {repository_name}")
+        contract_text = base64.b64decode(content["content"]).decode("utf-8")
+        contract = json.loads(contract_text)
+    except (OSError, URLError, KeyError, UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise CatalogError(f"unable to fetch integration contract for {repository_name}: {exc}") from exc
+    validate_remote_contract(row, contract)
+    return contract
+
+def validate_all_remote_specialists(catalog_path: str | Path | None = None) -> dict[str, int]:
+    """Verify each allowlisted manifest and integration contract at its review branch."""
+    rows = load_catalog(catalog_path)["repositories"]
+    for row in rows:
+        validate_remote_manifest(row, fetch_repository_manifest(row["repository_name"], catalog_path=catalog_path))
+        fetch_repository_contract(row["repository_name"], catalog_path=catalog_path)
+    return {"repositories": len(rows), "manifests": len(rows), "contracts": len(rows)}
