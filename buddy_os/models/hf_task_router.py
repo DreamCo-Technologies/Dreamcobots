@@ -104,6 +104,24 @@ class HuggingFaceTaskRouter:
             return False
         if not SHA256.fullmatch(str(model.get("sha256", ""))):
             return False
+        license_evidence = model.get("license_evidence", {})
+        artifact_evidence = model.get("artifact_verification", {})
+        benchmark_evidence = model.get("benchmark_evidence", {})
+        if not isinstance(license_evidence, dict) or not all(
+            license_evidence.get(key) for key in ("evidence_uri", "reviewed_at", "reviewed_by")
+        ):
+            return False
+        if not isinstance(artifact_evidence, dict) or (
+            artifact_evidence.get("status") != "verified"
+            or artifact_evidence.get("sha256") != model.get("sha256")
+            or not artifact_evidence.get("evidence_uri")
+            or not artifact_evidence.get("verified_at")
+        ):
+            return False
+        if not isinstance(benchmark_evidence, dict) or not all(
+            benchmark_evidence.get(key) for key in ("run_id", "evidence_uri")
+        ):
+            return False
         if req.privacy_tier not in model.get("privacy_tiers", []):
             return False
         if req.allowed_backends and model.get("backend") not in req.allowed_backends:
@@ -157,9 +175,28 @@ class HuggingFaceTaskRouter:
                 f"Task '{task_id}' has no documented pipeline tag; it requires a custom adapter."
             )
         if backend == "transformers_local":
-            local_path = Path(str(chosen.get("local_path", "")))
+            local_path = Path(str(chosen.get("local_path", ""))).resolve()
             if not local_path.is_dir():
                 raise RoutingError("Local model path is missing; automatic downloads are disabled.")
+            artifact_files = chosen.get("artifact_files", [])
+            if not artifact_files:
+                raise RoutingError("Local model requires a per-file SHA-256 artifact manifest.")
+            for artifact in artifact_files:
+                if not isinstance(artifact, dict) or not artifact.get("path"):
+                    raise RoutingError("Malformed local artifact manifest entry.")
+                artifact_path = (local_path / str(artifact["path"])).resolve()
+                if local_path not in artifact_path.parents or not artifact_path.is_file():
+                    raise RoutingError("Artifact manifest path escapes model directory or is missing.")
+                if not SHA256.fullmatch(str(artifact.get("sha256", ""))):
+                    raise RoutingError("Artifact manifest contains an invalid SHA-256 digest.")
+                if sha256_file(artifact_path) != artifact["sha256"]:
+                    raise RoutingError(f"Local model artifact checksum mismatch: {artifact['path']}")
+        if backend == "custom_adapter" and not chosen.get("adapter_id"):
+            raise RoutingError("Custom adapter model requires adapter_id.")
+        if backend == "openai_compatible_endpoint":
+            secret_ref = str(chosen.get("endpoint_secret_ref", ""))
+            if not secret_ref.startswith(("vault://", "env://", "gh-secret://")):
+                raise RoutingError("Endpoint credentials must be secret references, never plaintext.")
         return {
             "task_id": task_id,
             "task_family": task.get("family"),
