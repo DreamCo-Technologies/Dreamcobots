@@ -134,9 +134,11 @@ def validate_remote_contract(row: dict[str, Any], contract: dict[str, Any]) -> N
         raise CatalogError(f"unexpected coordinator for {row['repository_name']}")
     if contract.get("capability_id") != expected_id:
         raise CatalogError(f"integration capability mismatch for {row['repository_name']}")
-    discovery = contract.get("discovery", {})
-    invocation = contract.get("invocation", {})
-    safety = contract.get("safety", {})
+    discovery = contract.get("discovery")
+    invocation = contract.get("invocation")
+    safety = contract.get("safety")
+    if not all(isinstance(value, dict) for value in (discovery, invocation, safety)):
+        raise CatalogError(f"malformed discovery, invocation, or safety section for {row['repository_name']}")
     if discovery.get("mode") != "read_only_manifest" or discovery.get("code_execution_during_discovery") is not False:
         raise CatalogError(f"unsafe discovery policy for {row['repository_name']}")
     if invocation.get("adapter_required") is not True or invocation.get("executable_adapter_available") is not False:
