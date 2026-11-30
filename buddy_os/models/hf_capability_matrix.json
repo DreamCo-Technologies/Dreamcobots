@@ -1,0 +1,55 @@
+{
+  "schema": "dreamco.huggingface_capability_runtime_matrix.v1",
+  "status": "operational_router_contract_model_inventory_required",
+  "purpose": "Runtime routing contract layered on the canonical Hugging Face task taxonomy.",
+  "canonical_taxonomy": "config/huggingface-task-taxonomy.json",
+  "model_inventory": "buddy_os/models/hf_approved_models.json",
+  "truth_contract": {
+    "taxonomy_entry_does_not_mean_model_available": true,
+    "model_discovery_does_not_mean_license_approved": true,
+    "downloaded_weights_do_not_mean_verified": true,
+    "registered_route_does_not_mean_execution_passed": true,
+    "no_automatic_model_download": true,
+    "no_unreviewed_remote_code": true
+  },
+  "execution_profiles": {
+    "transformers_local": {
+      "description": "Pinned local Hugging Face Transformers pipeline; local_files_only and trust_remote_code=false.",
+      "requires": ["local_path", "pinned_revision", "sha256", "approved_license", "approved_lifecycle"],
+      "supports_dynamic_pipeline_tag": true,
+      "network_downloads": false
+    },
+    "openai_compatible_endpoint": {
+      "description": "Separately implemented authenticated endpoint adapter; credentials resolved only by secret manager.",
+      "requires": ["endpoint_secret_ref", "pinned_model_identity", "approved_license", "approved_lifecycle"],
+      "supports_dynamic_pipeline_tag": false,
+      "network_downloads": false
+    },
+    "custom_adapter": {
+      "description": "Task-specific adapter for architectures or runtimes not covered by a standard Transformers pipeline.",
+      "requires": ["adapter_id", "pinned_revision", "sha256", "approved_license", "approved_lifecycle"],
+      "supports_dynamic_pipeline_tag": false,
+      "network_downloads": false
+    }
+  },
+  "routing_policy": {
+    "default_privacy_tier": "private",
+    "allowed_lifecycle_states": ["approved", "deployed"],
+    "allowed_license_statuses": ["approved"],
+    "require_pinned_revision": true,
+    "require_sha256": true,
+    "require_task_explicitly_supported": true,
+    "rank_by": ["benchmark_score_desc", "reliability_score_desc", "latency_ms_asc", "cost_per_1k_tokens_asc"],
+    "fail_closed_on_no_candidate": true,
+    "unknown_task_policy": "preserve_for_review_then_reject_execution",
+    "human_approval_required_for": ["gated_model_access", "new_license_class", "production_deployment", "paid_endpoint"]
+  },
+  "task_family_defaults": {
+    "natural_language_processing": ["transformers_local", "openai_compatible_endpoint", "custom_adapter"],
+    "computer_vision": ["transformers_local", "custom_adapter"],
+    "audio": ["transformers_local", "custom_adapter"],
+    "multimodal": ["transformers_local", "custom_adapter", "openai_compatible_endpoint"],
+    "tabular": ["custom_adapter"],
+    "reinforcement_learning": ["custom_adapter"]
+  }
+}
