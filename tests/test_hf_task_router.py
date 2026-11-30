@@ -1,12 +1,14 @@
+"""Standard-library tests for Buddy's evidence-gated Hugging Face router."""
 import json
+import tempfile
+import unittest
 from pathlib import Path
-
-import pytest
 
 from buddy_os.models.hf_task_router import (
     HuggingFaceTaskRouter,
     RouteRequirements,
     RoutingError,
+    sha256_file,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -66,42 +68,58 @@ def approved_model(**overrides):
     return model
 
 
-def test_unknown_hub_tasks_are_preserved_for_review(tmp_path):
-    router = build_router(tmp_path, [])
-    assert router.unknown_tasks(["text-classification", "new-hub-task"]) == ["new-hub-task"]
-    with pytest.raises(RoutingError, match="Unknown task"):
-        router.select_model("new-hub-task")
+class HuggingFaceTaskRouterTests(unittest.TestCase):
+    def setUp(self):
+        self.tempdir = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tempdir.cleanup)
+        self.root = Path(self.tempdir.name)
 
-
-def test_unapproved_or_unpinned_models_cannot_route(tmp_path):
-    bad = approved_model(license_status="unknown")
-    router = build_router(tmp_path, [bad])
-    with pytest.raises(RoutingError, match="No approved"):
-        router.select_model("text-classification")
-
-
-def test_privacy_and_resource_constraints_are_enforced(tmp_path):
-    router = build_router(tmp_path, [approved_model()])
-    with pytest.raises(RoutingError, match="No approved"):
-        router.select_model(
-            "text-classification",
-            RouteRequirements(privacy_tier="local_airgapped"),
+    def test_unknown_hub_tasks_are_preserved_for_review(self):
+        router = build_router(self.root, [])
+        self.assertEqual(
+            router.unknown_tasks(["text-classification", "new-hub-task"]),
+            ["new-hub-task"],
         )
-    with pytest.raises(RoutingError, match="No approved"):
-        router.select_model(
-            "text-classification",
-            RouteRequirements(max_vram_gb=0.0, min_context_tokens=16000),
-        )
+        with self.assertRaisesRegex(RoutingError, "Unknown task"):
+            router.select_model("new-hub-task")
+
+    def test_unapproved_or_unpinned_models_cannot_route(self):
+        router = build_router(self.root, [approved_model(license_status="unknown")])
+        with self.assertRaisesRegex(RoutingError, "No approved"):
+            router.select_model("text-classification")
+        router = build_router(self.root, [approved_model(revision="mutable-tag")])
+        with self.assertRaisesRegex(RoutingError, "No approved"):
+            router.select_model("text-classification")
+
+    def test_privacy_and_resource_constraints_are_enforced(self):
+        router = build_router(self.root, [approved_model()])
+        with self.assertRaisesRegex(RoutingError, "No approved"):
+            router.select_model(
+                "text-classification",
+                RouteRequirements(privacy_tier="local_airgapped"),
+            )
+        with self.assertRaisesRegex(RoutingError, "No approved"):
+            router.select_model(
+                "text-classification",
+                RouteRequirements(max_vram_gb=0.0, min_context_tokens=16000),
+            )
+
+    def test_approved_model_produces_route_plan_but_not_execution_claim(self):
+        router = build_router(self.root, [approved_model()])
+        route = router.select_model("text-classification")
+        self.assertEqual(route["model"]["model_id"], "dreamco/test-classifier")
+        self.assertEqual(route["status"], "routable_not_yet_executed")
+
+    def test_execution_requires_registered_executor(self):
+        router = build_router(self.root, [approved_model()])
+        with self.assertRaisesRegex(RoutingError, "No executor"):
+            router.execute("text-classification", {"inputs": "hello"})
+
+    def test_local_artifact_digest_helper(self):
+        artifact = self.root / "weights.bin"
+        artifact.write_bytes(b"dreamco-test-artifact")
+        self.assertEqual(len(sha256_file(artifact)), 64)
 
 
-def test_approved_model_produces_route_plan_but_not_execution_claim(tmp_path):
-    router = build_router(tmp_path, [approved_model()])
-    route = router.select_model("text-classification")
-    assert route["model"]["model_id"] == "dreamco/test-classifier"
-    assert route["status"] == "routable_not_yet_executed"
-
-
-def test_execution_requires_registered_executor(tmp_path):
-    router = build_router(tmp_path, [approved_model()])
-    with pytest.raises(RoutingError, match="No executor"):
-        router.execute("text-classification", {"inputs": "hello"})
+if __name__ == "__main__":
+    unittest.main()
