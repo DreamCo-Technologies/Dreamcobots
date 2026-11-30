@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import base64
 import json
+import os
 from pathlib import Path
 from typing import Any
 from urllib.error import URLError
@@ -107,6 +108,7 @@ def fetch_repository_manifest(repository_name: str, ref: str | None = None,
         "Accept": "application/vnd.github+json",
         "User-Agent": "DreamCo-Buddy-Specialist-Registry",
         "X-GitHub-Api-Version": "2022-11-28",
+        **({"Authorization": f"Bearer {os.environ['DREAMCO_SPECIALIST_READ_TOKEN']}"} if os.environ.get("DREAMCO_SPECIALIST_READ_TOKEN") else {}),
     })
     try:
         with urlopen(request, timeout=8) as response:
@@ -168,6 +170,7 @@ def fetch_repository_contract(repository_name: str, ref: str | None = None,
         "Accept": "application/vnd.github+json",
         "User-Agent": "DreamCo-Buddy-Specialist-Registry",
         "X-GitHub-Api-Version": "2022-11-28",
+        **({"Authorization": f"Bearer {os.environ['DREAMCO_SPECIALIST_READ_TOKEN']}"} if os.environ.get("DREAMCO_SPECIALIST_READ_TOKEN") else {}),
     })
     try:
         with urlopen(request, timeout=8) as response:
@@ -182,7 +185,9 @@ def fetch_repository_contract(repository_name: str, ref: str | None = None,
     return contract
 
 def validate_all_remote_specialists(catalog_path: str | Path | None = None) -> dict[str, int]:
-    """Verify each allowlisted manifest and integration contract at its review branch."""
+    """Verify private/public manifests with a read-only token covering all 14 repositories."""
+    if not os.environ.get("DREAMCO_SPECIALIST_READ_TOKEN"):
+        raise CatalogError("remote verification requires DREAMCO_SPECIALIST_READ_TOKEN with contents:read access to all 14 specialist repositories")
     rows = load_catalog(catalog_path)["repositories"]
     for row in rows:
         validate_remote_manifest(row, fetch_repository_manifest(row["repository_name"], catalog_path=catalog_path))
