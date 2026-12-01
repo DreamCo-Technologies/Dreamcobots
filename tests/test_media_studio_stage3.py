@@ -73,6 +73,27 @@ class Stage3ContractTests(unittest.TestCase):
         control = DIRECTOR._load_control_plane()
         self.assertTrue(callable(control.authorize_render_assets))
 
+
+    def test_project_scoped_stage1_vault_supplies_verified_cast_embeddings(self):
+        class VaultStub:
+            def __init__(self):
+                self.calls = []
+            def load_verified_embeddings(self, identity_id, project_id, device="cpu"):
+                self.calls.append((identity_id, project_id, device))
+                return {"identity_id": identity_id, "identity_type": "self",
+                        "face_emb": object(), "voice_emb": object()}
+        vault = VaultStub()
+        with tempfile.TemporaryDirectory() as folder:
+            engine = DIRECTOR.BuddyDirectorEngine(
+                consent_vault=vault, project_id="project-1", music=object(), voice=object(),
+                image=object(), video=object(), lip_sync=object(), output_dir=folder)
+            plan = DIRECTOR.ScenePlan("scene-vault", "movie", "prompt", "dialogue",
+                                      ("identity-1",), "identity-1", "orchestral")
+            with self.assertRaises(PermissionError):
+                engine.produce_scene(plan, rights_manifest=[], model_records=[],
+                                     license_evidence_root=folder)
+        self.assertEqual(vault.calls, [("identity-1", "project-1", "cpu")])
+
     def test_synthetic_cast_does_not_require_biometric_enrollment(self):
         with tempfile.TemporaryDirectory() as folder:
             engine = DIRECTOR.BuddyDirectorEngine(
