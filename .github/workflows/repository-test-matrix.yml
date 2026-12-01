@@ -109,15 +109,41 @@ jobs:
             echo "Repository test registry is already current."
             exit 0
           fi
-          git commit -m "chore: refresh generated repository test registry"
+          # Keep generated reports and untracked evidence in the primary workspace.
+          # Commit only the two registry projections from a clean temporary worktree.
+          tmp_root="$(mktemp -d)"
+          cleanup() {
+            if [ -d "$tmp_root/worktree" ]; then
+              git worktree remove --force "$tmp_root/worktree" || true
+            fi
+            rm -rf "$tmp_root"
+          }
+          trap cleanup EXIT
+
           for attempt in 1 2 3; do
             git fetch origin "${GITHUB_HEAD_REF}"
-            git rebase FETCH_HEAD
-            if git push origin "HEAD:${GITHUB_HEAD_REF}"; then
+            base_sha="$(git rev-parse FETCH_HEAD)"
+            git worktree add --detach "$tmp_root/worktree" "$base_sha"
+
+            mkdir -p "$tmp_root/worktree/config/generated" "$tmp_root/worktree/website/data"
+            cp config/generated/repository_test_registry.json "$tmp_root/worktree/config/generated/repository_test_registry.json"
+            cp website/data/repository-test-registry.json "$tmp_root/worktree/website/data/repository-test-registry.json"
+
+            git -C "$tmp_root/worktree" add config/generated/repository_test_registry.json website/data/repository-test-registry.json
+            if git -C "$tmp_root/worktree" diff --cached --quiet; then
+              echo "Remote repository test registry is already current."
               exit 0
             fi
+
+            git -C "$tmp_root/worktree" -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "chore: refresh generated repository test registry"
+            if git -C "$tmp_root/worktree" push origin "HEAD:refs/heads/${GITHUB_HEAD_REF}"; then
+              exit 0
+            fi
+
+            git worktree remove --force "$tmp_root/worktree"
           done
-          echo "Could not update the PR branch after three safe rebase attempts."
+
+          echo "Could not update the PR branch after three safe worktree push attempts."
           exit 1
       - name: Save debugging evidence
         if: always()
