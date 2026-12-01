@@ -42,7 +42,7 @@ costs depending on the environment.
 Install the optional local API dependencies, then start the loopback dashboard:
 
 ```bash
-python -m pip install fastapi uvicorn httpx pytest
+python -m pip install -r requirements-buddy-os.txt pytest
 PYTHONPATH=. uvicorn buddy_os.server.app:app --reload --host 127.0.0.1 --port 8000
 ```
 
