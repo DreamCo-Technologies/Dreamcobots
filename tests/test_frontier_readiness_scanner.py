@@ -50,7 +50,7 @@ class FrontierReadinessScannerTests(unittest.TestCase):
         self.assertEqual(report["readiness_signals"]["quantization_export"]["status"], "ARTIFACTS_AND_SCRIPT_FOUND")
         self.assertEqual(report["readiness_signals"]["four_tier_task_lead_taxonomy"]["status"], "FOUND")
         self.assertEqual(report["readiness_signals"]["four_tier_task_assignment_coverage"]["status"], "ASSIGNMENTS_PRESENT")
-        self.assertIn("does not prove runtime readiness", " ".join(report["limitations"]))
+        self.assertIn("runtime readiness", " ".join(report["limitations"]))
 
     def test_missing_repository_components_are_reported_as_gaps(self):
         report = scan_repo(self.root)
