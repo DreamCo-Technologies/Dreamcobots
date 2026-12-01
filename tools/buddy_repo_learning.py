@@ -159,7 +159,7 @@ def train(manifest,sig,pub,artifacts,epochs=3):
  for _ in range(max(1,min(int(epochs),5))):
   for i in range(0,len(xtr)-seq-1,seq):
    xx=xtr[i:i+seq].unsqueeze(0); yy=xtr[i+1:i+seq+1].unsqueeze(0)
-   opt.zero_grad(set_to_none=True); loss=lossfn(model(xx).reshape(-1,len(vocab)),yy.reshape(-1)); loss.backward(); nn.utils.clip_grad_norm_(model.parameters(),1.0); opt.step(); steps+=1
+   opt.zero_grad(set_to_none=True); loss=lossfn(model(xx).reshape(-1,vocab_size),yy.reshape(-1)); loss.backward(); nn.utils.clip_grad_norm_(model.parameters(),1.0); opt.step(); steps+=1
  after=evaluate(); artifacts.mkdir(parents=True,exist_ok=True); ck=artifacts/"buddy-dreamco-repository-baseline.pt"
  torch.save({"schema":"dreamco.buddy_repo_lm_checkpoint.v1","model_state_dict":model.state_dict(),"vocabulary":vocab,"unknown_token_id":0,"source_commit":m["source_commit"],"manifest_sha256":m["_source_manifest_sha256"],"training_records":len(tr),"holdout_records":len(ho),"holdout_unknown_character_count":sum(ch not in ids for ch in b),"optimizer_steps":steps},ck)
  metrics={"schema":"dreamco.buddy_repo_benchmark.v1","model":"BuddyRepoLM-char-GRU-64","source_commit":m["source_commit"],"manifest_sha256":m["_source_manifest_sha256"],"train_records":len(tr),"holdout_records":len(ho),"optimizer_steps":steps,"holdout_cross_entropy_before":before,"holdout_cross_entropy_after":after,"improved":after<before,"promotion_eligible":after<before,"checkpoint":ck.name,"checkpoint_sha256":sha_file(ck),"scope":"held-out next-character prediction on DreamCo repository text; not general capability certification"}
