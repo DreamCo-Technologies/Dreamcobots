@@ -61,7 +61,10 @@ def verify_receipt(receipt: dict[str, Any], signing_key: str | bytes | None = No
     """Verify receipt integrity and, when available, its HMAC authenticity."""
     body = dict(receipt)
     digest = body.pop("receipt_sha256", None)
-    signature = body.pop("signature", None)
+    signature = body.get("signature")
+    # The signature field is canonicalized as null before hashing; the actual
+    # signature authenticates the resulting digest.
+    body["signature"] = None
     if not isinstance(digest, str) or not hmac.compare_digest(hashlib.sha256(canonical_json(body)).hexdigest(), digest):
         return False
     if receipt.get("signature_status") == "SIGNED":
