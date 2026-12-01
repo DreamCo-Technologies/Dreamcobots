@@ -187,6 +187,8 @@ def write_dataset(root: Path, output: Path, manifest_path: Path, owner_approved:
         "rights_status": "dreamco_generated_internal" if owner_approved else "pending_owner_attestation",
         "cryptographic_signature": "not_present",
         "holdout_policy": "three reserved prompt families per division; no template family overlap with train",
+        "holdout_scope": "template_generalization_only_shared_source_metadata_not_independent_subject_matter_holdout",
+        "certification_limit": "A synthetic routing baseline PASS does not certify Bootcamp mastery, factual expertise, or production readiness.",
         "truth_boundary": "Synthetic division-routing classification data only; not Bootcamp subject-matter knowledge, factual mastery, or a neural model update.",
     }
     manifest_file.parent.mkdir(parents=True, exist_ok=True)
