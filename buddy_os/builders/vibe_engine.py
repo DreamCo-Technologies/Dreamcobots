@@ -168,7 +168,24 @@ class BuddyVibeEngine:
             "This is a planning starter, not a verified schematic or netlist. "
             "No component ratings, safety approvals, ERC, or PCB checks are implied.\n",
             encoding="utf-8")
-        return ["bom.csv", "circuit_notes.md"], f"Review {shlex.quote(str(root / 'bom.csv'))} and create a KiCad schematic before ERC."
+        (root / "circuit_bom.py").write_text(
+            '"""Unverified hardware planning BOM; validate every part before use."""\n'
+            "COMPONENTS = [\n"
+            "    {'reference': 'U1', 'part': 'MCU_PLACEHOLDER', 'quantity': 1},\n"
+            "    {'reference': 'J1', 'part': 'CONNECTOR_PLACEHOLDER', 'quantity': 1},\n"
+            "    {'reference': 'C1', 'part': 'CAPACITOR_PLACEHOLDER', 'quantity': 2},\n"
+            "]\n",
+            encoding="utf-8")
+        (root / "INVENTION_DISCLOSURE.md").write_text(
+            f"# Invention Disclosure Draft: {req.project_name}\n\n"
+            f"## Concept\n{req.vibe_prompt}\n\n"
+            "## Status and limitations\n"
+            "This is an automatically generated disclosure template, not legal advice, "
+            "a patentability opinion, a novelty search, or a verified engineering design. "
+            "Add inventor details, dates, drawings, test records, prior-art review, and "
+            "counsel-approved claims before relying on this document.\n",
+            encoding="utf-8")
+        return ["bom.csv", "circuit_notes.md", "circuit_bom.py", "INVENTION_DISCLOSURE.md"], f"Review {shlex.quote(str(root / 'bom.csv'))} and create a KiCad schematic before ERC."
 
     def _game(self, root: Path, req: VibeBuildRequest) -> tuple[list[str], str]:
         (root / "project.godot").write_text(
