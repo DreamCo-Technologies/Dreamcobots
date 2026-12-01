@@ -29,6 +29,18 @@ class RepositoryDependencyAuditTest(unittest.TestCase):
         for module in ("argparse", "json", "pathlib", "sysconfig", "unittest"):
             self.assertIn(module, roots)
 
+    def test_nested_repository_packages_are_recognized_as_local_imports(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            package = root / "media_studio" / "training"
+            package.mkdir(parents=True)
+            (package / "__init__.py").write_text("")
+            (package / "train.py").write_text("VALUE = 1\n")
+            with patch.object(checker, "ROOT", root):
+                roots = checker.local_python_roots()
+            self.assertIn("media_studio", roots)
+            self.assertIn("training", roots)
+
     def test_repository_dependency_audit_passes(self) -> None:
         result = audit_dependencies()
         self.assertTrue(result["ok"], result["errors"])
