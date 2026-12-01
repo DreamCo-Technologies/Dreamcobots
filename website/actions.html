@@ -36,12 +36,14 @@ fetch("data/frontier-readiness.json").then((response) => {
   const signals = report.readiness_signals || {};
   const assignment = signals.four_tier_task_assignment_coverage || {};
   const onet = signals.onet_task_inventory || {};
+  const onetCoverage = signals.onet_task_assignment_coverage || {};
   const quant = signals.quantization_export || {};
   const checkpoints = signals.checkpoint_inventory || {};
   const curriculum = signals.curriculum_coverage || {};
   const rows = [
     ["Four-tier task assignments", assignment.status || "unknown", Object.values(assignment.assignments_by_tier || {}).reduce((sum, count) => sum + Number(count || 0), 0) + " assigned tasks across " + (assignment.lane_count ?? "unknown") + " lanes"],
     ["O*NET task index", onet.task_index_status || onet.status || "unknown", (onet.task_statement_rows_declared ?? "unknown") + " declared task-statement rows"],
+    ["O*NET task assignment coverage", onetCoverage.status || "unknown", (onetCoverage.assigned_task_count ?? 0) + " assigned · " + (onetCoverage.pending_task_count ?? "unknown") + " pending · " + (onetCoverage.task_index_count ?? 0) + " indexed"],
     ["GGUF / ONNX export", quant.status || "unknown", "GGUF: " + (quant.gguf_count ?? 0) + " · ONNX: " + (quant.onnx_count ?? 0)],
     ["Tracked model checkpoints", checkpoints.status || "unknown", "Safetensors: " + (checkpoints.safetensors ?? 0) + " · other weights: " + (checkpoints.other_weight_files ?? 0)],
     ["College domains", String(curriculum.college_domain_count ?? "unknown"), "O*NET subjects: " + (curriculum.onet_subject_inventory_count ?? "unknown") + " · O*NET content areas: " + (curriculum.onet_content_model_area_count ?? "unknown")],
