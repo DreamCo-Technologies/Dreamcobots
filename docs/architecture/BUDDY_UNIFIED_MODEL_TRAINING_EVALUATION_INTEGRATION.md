@@ -356,3 +356,37 @@ python tools/scan_frontier_readiness.py --strict
 ```
 
 The scanner deliberately accepts DreamCo's actual canonical paths, reports partial and empty states, and distinguishes file presence from runtime proof. It must never mark a capability production-ready solely because a file or workflow exists.
+
+
+## 15. Specialist repository federation
+
+The organization repository inventory exposed fourteen named specialist repositories. At the time of inspection, none contained the requested `.dreamco/capability.json`; their recursive Git trees were only one or two entries each, so the existence of a repository did not establish an executable specialist runtime.
+
+Manifest-only draft PRs were opened in all fourteen repositories:
+
+| Specialist repository | Manifest PR |
+|---|---|
+| game simulation | [#2](https://github.com/DreamCo-Technologies/dreamco-game-simulation/pull/2) |
+| Rust runtime | [#2](https://github.com/DreamCo-Technologies/dreamco-rust-runtime/pull/2) |
+| C++ inference | [#2](https://github.com/DreamCo-Technologies/dreamco-cpp-inference/pull/2) |
+| Embedded C | [#2](https://github.com/DreamCo-Technologies/dreamco-c-embedded/pull/2) |
+| Swift platform | [#2](https://github.com/DreamCo-Technologies/dreamco-swift-platform/pull/2) |
+| Kotlin Android | [#2](https://github.com/DreamCo-Technologies/dreamco-kotlin-android/pull/2) |
+| Go cloud | [#2](https://github.com/DreamCo-Technologies/dreamco-go-cloud/pull/2) |
+| Data science | [#2](https://github.com/DreamCo-Technologies/dreamco-data-science/pull/2) |
+| Robotics | [#2](https://github.com/DreamCo-Technologies/dreamco-robotics/pull/2) |
+| GPU compute | [#2](https://github.com/DreamCo-Technologies/dreamco-gpu-compute/pull/2) |
+| DevOps infrastructure | [#2](https://github.com/DreamCo-Technologies/dreamco-devops-infrastructure/pull/2) |
+| Security engineering | [#2](https://github.com/DreamCo-Technologies/dreamco-security-engineering/pull/2) |
+| Industrial automation | [#2](https://github.com/DreamCo-Technologies/dreamco-industrial-automation/pull/2) |
+| Language labs | [#2](https://github.com/DreamCo-Technologies/dreamco-language-labs/pull/2) |
+
+The manifests deliberately say `catalogued`, `not_verified`, and `runtime_verified=false`. They define Buddy as the single orchestrator, prohibit specialist-local orchestration, and leave entrypoints and operations empty until real implementations and contract tests exist. These PRs do not create runtime code or imply that the repositories are already functional.
+
+The primary repository now contains:
+- `.dreamco/capability.json` for the CommandCore/Buddy federation surface;
+- `schemas/specialist-capability-manifest.schema.json` for the shared contract;
+- `config/specialist-repository-registry.json` as the canonical list of the fourteen specialists and their manifest PRs;
+- `tests/test_specialist_repository_registry.py` for count, ownership, and no-duplicate-orchestration invariants.
+
+The Actions page will display the manifest PRs and keep runtime verification visibly separate from catalog registration. The next step after these manifest PRs merge is to implement each specialist's bounded entrypoint and run the same task/result contract suite against it.
