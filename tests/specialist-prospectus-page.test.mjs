@@ -41,10 +41,10 @@ test('specialist matching is deterministic and supports direct division links', 
 });
 
 test('every generated division gets a prospectus, roster, and questionnaire', () => {
-  assert.equal(divisions.summary.registered_divisions, 56);
+  assert.equal(divisions.summary.registered_divisions, 65);
   assert.equal(divisions.items.length, fleetE2E.summary.divisionsTested);
   assert.deepEqual(divisions.items.map((division) => division.name).sort(), fleetE2E.divisions.map((division) => division.division).sort());
-  assert.equal(fleet.divisions.length + fleet.supplemental_divisions.length, 56);
+  assert.equal(fleet.divisions.length + fleet.supplemental_divisions.length, 65);
   assert.ok(divisions.items.every((division) => division.bot_ids.length > 0 && division.evidence_refs.length > 0));
   assert.match(divisionsHtml, /id="division-summary"/);
   assert.match(divisionsHtml, /id="division-search"/);
