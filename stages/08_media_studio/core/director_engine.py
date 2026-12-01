@@ -11,6 +11,7 @@ import hashlib
 import importlib.util
 import json
 import re
+import sys
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any, Mapping, Protocol
@@ -63,6 +64,7 @@ def _load_control_plane():
     if spec is None or spec.loader is None:
         raise DirectorError("media_control_plane_unavailable")
     module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
     spec.loader.exec_module(module)
     return module
 
@@ -83,8 +85,10 @@ class BuddyDirectorEngine:
         path = Path(value)
         if not path.is_absolute():
             path = self.output_dir / path
+        if path.is_symlink():
+            raise DirectorError(f"{label}_symlink_output_blocked")
         path = path.resolve()
-        if self.output_dir not in path.parents or not path.is_file() or path.is_symlink():
+        if self.output_dir not in path.parents or not path.is_file():
             raise DirectorError(f"{label}_must_be_a_regular_file_inside_output_dir")
         return path
 
