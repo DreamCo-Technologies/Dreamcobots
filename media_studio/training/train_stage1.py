@@ -12,7 +12,7 @@ import torchaudio
 from torch.utils.data import Dataset,DataLoader
 
 from engines.voice_synth import VoiceFlowAcousticModel
-from engines.identity_encoder import SpeakerTimbreEncoder
+from engines.identity_encoder import SpeakerTimbreEncoder, ArcFaceMarginHead
 
 
 class SpeechDataset(Dataset):
@@ -53,19 +53,24 @@ def train(args):
     loader=DataLoader(ds,batch_size=args.batch_size,shuffle=True,drop_last=True)
     if len(loader)==0: raise RuntimeError("Dataset is smaller than one full batch.")
     speaker=SpeakerTimbreEncoder().to(device); acoustic=VoiceFlowAcousticModel().to(device)
-    opt=torch.optim.AdamW(list(speaker.parameters())+list(acoustic.parameters()),lr=args.lr)
+    speaker_head=ArcFaceMarginHead(256, len(ds.speakers)).to(device)
+    trainable=list(speaker.parameters())+list(acoustic.parameters())+list(speaker_head.parameters())
+    opt=torch.optim.AdamW(trainable,lr=args.lr)
     out=Path(args.checkpoint_dir); out.mkdir(parents=True,exist_ok=True)
     for epoch in range(1,args.epochs+1):
-        speaker.train(); acoustic.train(); total=0.0
-        for wav,mel,tokens,f0,_labels in loader:
-            wav,mel,tokens,f0=[x.to(device) for x in (wav,mel,tokens,f0)]
+        speaker.train(); acoustic.train(); speaker_head.train(); total=0.0
+        for wav,mel,tokens,f0,labels in loader:
+            wav,mel,tokens,f0,labels=[x.to(device) for x in (wav,mel,tokens,f0,labels)]
             emb=speaker(wav)
-            loss=acoustic.compute_cfm_loss(mel,tokens,emb,f0)
+            acoustic_loss=acoustic.compute_cfm_loss(mel,tokens,emb,f0)
+            speaker_loss=F.cross_entropy(speaker_head(emb,labels),labels)
+            loss=acoustic_loss + 0.1 * speaker_loss
             opt.zero_grad(set_to_none=True); loss.backward()
-            torch.nn.utils.clip_grad_norm_(list(speaker.parameters())+list(acoustic.parameters()),1.0)
+            torch.nn.utils.clip_grad_norm_(trainable,1.0)
             opt.step(); total+=loss.item()
         avg=total/len(loader)
         torch.save({"epoch":epoch,"speaker_encoder":speaker.state_dict(),
+                    "speaker_head":speaker_head.state_dict(),
                     "acoustic_model":acoustic.state_dict(),"loss":avg,
                     "dataset_items":len(ds),"speaker_count":len(ds.speakers),
                     "status":"research_checkpoint_not_production_certification"},
