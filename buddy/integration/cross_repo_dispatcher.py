@@ -13,21 +13,21 @@ import urllib.request
 from typing import Any
 
 
-DIVISION_TO_SPECIALIST_REPO = {
-    "17_dream_software": "DreamCo-Technologies/dreamco-rust-runtime",
-    "18_dream_robotics": "DreamCo-Technologies/dreamco-robotics",
-    "19_dream_artificial_intelligence": "DreamCo-Technologies/dreamco-cpp-inference",
-    "20_dream_data_science": "DreamCo-Technologies/dreamco-data-science",
-    "21_dream_cybersecurity": "DreamCo-Technologies/dreamco-security-engineering",
-    "28_dream_manufacturing": "DreamCo-Technologies/dreamco-industrial-automation",
-    "34_dream_communication": "DreamCo-Technologies/dreamco-language-labs",
-    "37_dream_gaming": "DreamCo-Technologies/dreamco-game-simulation",
-    "15_dream_engineering": "DreamCo-Technologies/dreamco-c-embedded",
-    "16_dream_technology": "DreamCo-Technologies/dreamco-go-cloud",
-    "39_dream_design": "DreamCo-Technologies/dreamco-swift-platform",
-    "06_dream_commerce": "DreamCo-Technologies/dreamco-kotlin-android",
-    "58_dream_operations": "DreamCo-Technologies/dreamco-devops-infrastructure",
-    "64_dream_resource": "DreamCo-Technologies/dreamco-gpu-compute",
+CAPABILITY_TO_SPECIALIST_REPO = {
+    "runtime.rust.task_lifecycle": "DreamCo-Technologies/dreamco-rust-runtime",
+    "inference.cpp.cpu_primitives": "DreamCo-Technologies/dreamco-cpp-inference",
+    "embedded.c.ring_buffer": "DreamCo-Technologies/dreamco-c-embedded",
+    "apple.swift.device_safety": "DreamCo-Technologies/dreamco-swift-platform",
+    "android.kotlin.device_policy": "DreamCo-Technologies/dreamco-kotlin-android",
+    "cloud.go.health_api": "DreamCo-Technologies/dreamco-go-cloud",
+    "data_science.python.dataset_quality": "DreamCo-Technologies/dreamco-data-science",
+    "robotics.python.kinematics_simulation": "DreamCo-Technologies/dreamco-robotics",
+    "gpu.python.backend_selection": "DreamCo-Technologies/dreamco-gpu-compute",
+    "devops.python.release_guardrails": "DreamCo-Technologies/dreamco-devops-infrastructure",
+    "security.python.secret_redaction": "DreamCo-Technologies/dreamco-security-engineering",
+    "industrial.python.plc_interlocks": "DreamCo-Technologies/dreamco-industrial-automation",
+    "games.python.fixed_step_world": "DreamCo-Technologies/dreamco-game-simulation",
+    "language.python.safe_expression_eval": "DreamCo-Technologies/dreamco-language-labs",
 }
 _TASK_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$")
 
@@ -37,29 +37,29 @@ class CrossRepoMCPDispatcher:
         self.github_token = github_token or os.getenv("DREAMCO_DISPATCH_TOKEN")
         self.allow_remote = allow_remote
 
-    def resolve_target_repo(self, division_id: str) -> str | None:
-        return DIVISION_TO_SPECIALIST_REPO.get(division_id)
+    def resolve_target_repo(self, capability_id: str) -> str | None:
+        return CAPABILITY_TO_SPECIALIST_REPO.get(capability_id)
 
-    def build_mission_payload(self, division_id: str, task_id: str, objective: str,
+    def build_mission_payload(self, capability_id: str, task_id: str, objective: str,
                               context: dict[str, Any] | None = None) -> dict[str, Any]:
         if not _TASK_ID.fullmatch(task_id):
             raise ValueError("task_id contains unsupported characters or exceeds 128 characters")
         if not objective.strip() or len(objective) > 8000:
             raise ValueError("objective must contain 1..8000 characters")
-        target = self.resolve_target_repo(division_id)
+        target = self.resolve_target_repo(capability_id)
         if target is None:
-            raise ValueError(f"division has no approved specialist repository: {division_id}")
+            raise ValueError(f"capability has no approved specialist repository: {capability_id}")
         return {
-            "source_division": division_id,
+            "capability_id": capability_id,
             "target_repository": target,
             "task_id": task_id,
             "objective": objective,
             "context": context or {},
         }
 
-    def dispatch_workflow(self, division_id: str, task_id: str, objective: str,
+    def dispatch_workflow(self, capability_id: str, task_id: str, objective: str,
                           context: dict[str, Any] | None = None) -> dict[str, Any]:
-        payload = self.build_mission_payload(division_id, task_id, objective, context)
+        payload = self.build_mission_payload(capability_id, task_id, objective, context)
         if not self.allow_remote:
             return {"dispatched": False, "mode": "dry_run_not_authorized", "target_repo": payload["target_repository"], "payload": payload}
         if not self.github_token:
