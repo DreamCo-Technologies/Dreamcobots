@@ -45,6 +45,7 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
 
 concurrency:
   group: dreamco-auto-ingest-mastery-${{ github.ref }}
@@ -58,6 +59,8 @@ jobs:
     steps:
       - name: Check out Dreamcobots
         uses: actions/checkout@v7
+        with:
+          persist-credentials: false
 
       - name: Set up Python
         uses: actions/setup-python@v7
@@ -139,9 +142,15 @@ jobs:
           print(json.dumps(report, indent=2))
           PY
 
-      - name: Commit intake and training-plan evidence
-        if: github.event_name == "push" || github.event_name == "workflow_dispatch"
+      - name: Open an evidence update PR (never push generated evidence to main)
+        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          set -euo pipefail
+          BRANCH="automation/buddy-auto-ingest-${GITHUB_RUN_ID}"
+          git switch -c "$BRANCH"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add evidence/auto-ingest/summary.json evidence/buddy_fast_track_mastery.json config/generated/division-training-plan.json
@@ -156,8 +165,11 @@ jobs:
             exit 0
           fi
           git commit -m "chore(mastery): refresh rights-aware intake evidence"
-          git push origin "HEAD:${GITHUB_REF_NAME}"
-
+          AUTH="$(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)"
+          git -c http.https://github.com/.extraheader="AUTHORIZATION: basic $AUTH" push origin "$BRANCH"
+          gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$BRANCH" \
+            --title "chore(mastery): refresh rights-aware Buddy intake evidence" \
+            --body "Automated evidence refresh. Review rights provenance, independent holdout results, and generated diffs before merging. This workflow never pushes generated changes directly to main and never certifies neural mastery."
       - name: Upload intake manifest and mastery evidence
         if: always()
         uses: actions/upload-artifact@v6
