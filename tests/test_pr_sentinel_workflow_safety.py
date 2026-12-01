@@ -27,7 +27,7 @@ class PRSentinelWorkflowSafetyTests(unittest.TestCase):
         self.assertIn("workflow_dispatch:", workflow)
         self.assertIn("contents: write", workflow)
         self.assertIn("inputs.branch", workflow)
-        self.assertIn("push only the selected PR branch", workflow)
+        self.assertIn("Push only the selected PR branch", workflow)
         self.assertIn("main_push", script)
         self.assertIn("DEFERRED_TO_PULL_REQUEST_CI", script)
         self.assertNotIn("pytest", script)
