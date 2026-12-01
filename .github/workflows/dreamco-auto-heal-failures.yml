@@ -16,7 +16,7 @@ permissions:
   issues: write
 
 concurrency:
-  group: dreamco-auto-heal-\${{ github.event.workflow_run.head_branch }}
+  group: dreamco-auto-heal-${{ github.event.workflow_run.head_branch }}
   cancel-in-progress: false
 
 jobs:
@@ -43,8 +43,8 @@ jobs:
       - run: python -m pip install --disable-pip-version-check ruff
       - name: Fetch and verify the exact same-repository PR branch
         env:
-          TARGET_BRANCH: \${{ github.event.workflow_run.head_branch }}
-          EXPECTED_SHA: \${{ github.event.workflow_run.head_sha }}
+          TARGET_BRANCH: ${{ github.event.workflow_run.head_branch }}
+          EXPECTED_SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
           set -euo pipefail
           if [[ "$TARGET_BRANCH" == "main" || ! "$TARGET_BRANCH" =~ ^[A-Za-z0-9._/-]+$ ]]; then
@@ -60,28 +60,28 @@ jobs:
           fi
       - name: Apply conflict-free main update and Ruff-only fixes
         env:
-          TARGET_BRANCH: \${{ github.event.workflow_run.head_branch }}
+          TARGET_BRANCH: ${{ github.event.workflow_run.head_branch }}
         run: |
           set -euo pipefail
           python scripts/repo_auto_healer.py --repo-path "$RUNNER_TEMP/dreamco-auto-heal" --branch "$TARGET_BRANCH" --apply | tee "$RUNNER_TEMP/repair-report.json"
       - name: Push only the verified PR branch
         env:
-          TARGET_BRANCH: \${{ github.event.workflow_run.head_branch }}
+          TARGET_BRANCH: ${{ github.event.workflow_run.head_branch }}
         run: git -C "$RUNNER_TEMP/dreamco-auto-heal" push origin "HEAD:$TARGET_BRANCH"
       - name: Dispatch read-only validation workflows for the repaired branch
         env:
-          GH_TOKEN: \${{ github.token }}
-          TARGET_BRANCH: \${{ github.event.workflow_run.head_branch }}
+          GH_TOKEN: ${{ github.token }}
+          TARGET_BRANCH: ${{ github.event.workflow_run.head_branch }}
         run: |
           set -euo pipefail
           gh workflow run repository-test-matrix.yml --repo "$GITHUB_REPOSITORY" --ref "$TARGET_BRANCH"
           gh workflow run fleet-runtime-truth.yml --repo "$GITHUB_REPOSITORY" --ref "$TARGET_BRANCH"
       - name: Report automatic repair attempt on the originating PR
         env:
-          GH_TOKEN: \${{ github.token }}
-          PR_NUMBER: \${{ github.event.workflow_run.pull_requests[0].number }}
-          FAILED_RUN: \${{ github.event.workflow_run.id }}
-          TARGET_BRANCH: \${{ github.event.workflow_run.head_branch }}
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.workflow_run.pull_requests[0].number }}
+          FAILED_RUN: ${{ github.event.workflow_run.id }}
+          TARGET_BRANCH: ${{ github.event.workflow_run.head_branch }}
         run: |
           gh pr comment "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --body "DreamCo automatic healer processed failed run #$FAILED_RUN for branch \`$TARGET_BRANCH\`. It only merged main when conflict-free and applied Ruff to changed Python files. Project tests were not executed with write credentials; validation was dispatched separately. Check the latest Repository Test Matrix and Fleet runtime truth runs. Conflicts or non-mechanical failures still require human repair."
 
@@ -107,8 +107,8 @@ jobs:
       - run: python -m pip install --disable-pip-version-check ruff
       - name: Prepare isolated main-repair branch
         env:
-          FAILED_SHA: \${{ github.event.workflow_run.head_sha }}
-          REPAIR_BRANCH: healer/main-repair-\${{ github.event.workflow_run.id }}
+          FAILED_SHA: ${{ github.event.workflow_run.head_sha }}
+          REPAIR_BRANCH: healer/main-repair-${{ github.event.workflow_run.id }}
         run: |
           set -euo pipefail
           git fetch origin main "$FAILED_SHA"
@@ -121,42 +121,43 @@ jobs:
       - name: Apply mechanical Ruff fixes only
         id: repair
         env:
-          REPAIR_BRANCH: healer/main-repair-\${{ github.event.workflow_run.id }}
+          REPAIR_BRANCH: healer/main-repair-${{ github.event.workflow_run.id }}
         run: |
           set -euo pipefail
+          cd "$RUNNER_TEMP/dreamco-main-repair"
           mapfile -t FILES < "$RUNNER_TEMP/changed-python.txt"
           EXISTING=()
-          for file in "\${FILES[@]}"; do
+          for file in "${FILES[@]}"; do
             if [[ -f "$RUNNER_TEMP/dreamco-main-repair/$file" ]]; then EXISTING+=("$file"); fi
           done
-          if [[ "\${#EXISTING[@]}" -eq 0 ]]; then
+          if [[ "${#EXISTING[@]}" -eq 0 ]]; then
             echo "No changed Python files remain in current main; no repair PR needed."
             exit 0
           fi
           set +e
-          ruff check --fix "\${EXISTING[@]}" --output-format concise
+          ruff check --fix "${EXISTING[@]}" --output-format concise
           LINT_STATUS=$?
           set -e
           if [[ "$LINT_STATUS" -gt 1 ]]; then
             echo "Ruff failed before producing a safe repair."
             exit "$LINT_STATUS"
           fi
-          ruff format "\${EXISTING[@]}"
+          ruff format "${EXISTING[@]}"
           git -C "$RUNNER_TEMP/dreamco-main-repair" diff --check
           if git -C "$RUNNER_TEMP/dreamco-main-repair" diff --quiet; then
             echo "No mechanical Ruff changes found; no repair PR will be opened."
             exit 0
           fi
-          git -C "$RUNNER_TEMP/dreamco-main-repair" add -- "\${EXISTING[@]}"
+          git -C "$RUNNER_TEMP/dreamco-main-repair" add -- "${EXISTING[@]}"
           git -C "$RUNNER_TEMP/dreamco-main-repair" -c user.name="dreamco-healer[bot]" -c user.email="healer-bot@users.noreply.github.com" commit -m "fix(healer): apply mechanical Ruff repair for main"
           git -C "$RUNNER_TEMP/dreamco-main-repair" push origin "HEAD:$REPAIR_BRANCH"
           echo "changed=true" >> "$GITHUB_OUTPUT"
       - name: Open a repair PR instead of changing main
         if: steps.repair.outputs.changed == 'true'
         env:
-          GH_TOKEN: \${{ github.token }}
-          REPAIR_BRANCH: healer/main-repair-\${{ github.event.workflow_run.id }}
-          FAILED_RUN: \${{ github.event.workflow_run.id }}
+          GH_TOKEN: ${{ github.token }}
+          REPAIR_BRANCH: healer/main-repair-${{ github.event.workflow_run.id }}
+          FAILED_RUN: ${{ github.event.workflow_run.id }}
         run: |
           set -euo pipefail
           gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$REPAIR_BRANCH" \
