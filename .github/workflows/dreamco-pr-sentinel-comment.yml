@@ -26,9 +26,9 @@ jobs:
         uses: actions/download-artifact@v4
         with:
           name: dreamco-pr-sentinel-report
-          run-id: \${{ github.event.workflow_run.id }}
-          github-token: \${{ github.token }}
-          repository: \${{ github.repository }}
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+          repository: ${{ github.repository }}
           path: artifacts/pr-sentinel
       - name: Upsert one PR review comment
         uses: actions/github-script@v7
