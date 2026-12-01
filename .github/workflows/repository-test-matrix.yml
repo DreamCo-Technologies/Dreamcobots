@@ -47,8 +47,12 @@ jobs:
         run: python -m compileall -q buddy/learning/model_foundry.py tools/build_division_training_matrix.py tools/train_buddy_division_model.py tools/build_model_release_candidate.py
       - name: Test frontier readiness inventory scanner
         run: python -m unittest discover -s tests -p 'test_frontier_readiness_scanner.py' -v
+      - name: Test specialist repository federation registry
+        run: python -m unittest discover -s tests -p 'test_specialist_repository_registry.py' -v
       - name: Refresh public-safe frontier readiness data for Actions page
-        run: python tools/scan_frontier_readiness.py --output website/data/frontier-readiness.json
+        run: python tools/scan_frontier_readiness.py --output website/data/frontier-readiness.json website/data/specialist-repository-registry.json
+      - name: Publish specialist federation registry for Actions page
+        run: cp config/specialist-repository-registry.json website/data/specialist-repository-registry.json
       - name: Verify Buddy tokenizer curriculum and study-guide coverage
         run: python3 -m unittest tests.test_buddy_tokenizer_training_curriculum -v
       - name: Test Model Foundry rights gate and parallel division planner
@@ -160,6 +164,7 @@ jobs:
             config/generated/repository_test_registry.json
             website/data/repository-test-registry.json
             website/data/frontier-readiness.json
+            website/data/specialist-repository-registry.json
             reports/BUDDY_SUCCESS_PROGRAM.md
           if-no-files-found: ignore
           retention-days: 7
