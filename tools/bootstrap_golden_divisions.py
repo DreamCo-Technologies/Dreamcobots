@@ -174,11 +174,20 @@ def bootstrap(registry_path: Path, output_dir: Path, *, apply: bool = False) -> 
     rows = data.get("divisions") if isinstance(data, dict) else None
     if not isinstance(rows, list) or data.get("canonical_count") != 65 or len(rows) != 65:
         raise ValueError("canonical MasterBot registry must contain exactly 65 declared divisions")
-    ids = [row.get("id") for row in rows if isinstance(row, dict)]
-    names = [row.get("name") for row in rows if isinstance(row, dict)]
-    if len(ids) != 65 or sorted(ids) != list(range(1, 66)) or len(set(names)) != 65:
+    if not all(isinstance(row, dict) for row in rows):
+        raise ValueError("every canonical registry division must be an object")
+    ids = [row.get("id") for row in rows]
+    names = [row.get("name") for row in rows]
+    if (
+        any(not isinstance(value, int) or isinstance(value, bool) for value in ids)
+        or any(not isinstance(value, str) or not value.strip() for value in names)
+        or sorted(ids) != list(range(1, 66))
+        or len(set(names)) != 65
+    ):
         raise ValueError("canonical registry IDs and names must be unique and contiguous from 1 to 65")
 
+    if output_dir.exists() and output_dir.is_symlink():
+        raise ValueError("output directory must not be a symlink")
     root = output_dir.resolve()
     root.mkdir(parents=True, exist_ok=True) if apply else None
     created: list[str] = []
@@ -190,10 +199,22 @@ def bootstrap(registry_path: Path, output_dir: Path, *, apply: bool = False) -> 
         if folder.exists() and folder.is_symlink():
             conflicts.append(f"{folder}: symlinked division folder is not permitted")
             continue
+        if folder.exists() and not folder.is_dir():
+            conflicts.append(f"{folder}: existing path is not a directory; left untouched")
+            continue
         files = render_files(row["id"], row["name"])
         for relative, content in files.items():
             target = folder / relative
             planned.append(str(target))
+            parents = [target.parent, *target.parent.parents]
+            if any(parent != root and parent.is_symlink() for parent in parents):
+                conflicts.append(f"{target}: symlinked parent path is not permitted; left untouched")
+                continue
+            try:
+                target.resolve(strict=False).relative_to(root)
+            except ValueError:
+                conflicts.append(f"{target}: path escapes output directory; left untouched")
+                continue
             if target.exists() or target.is_symlink():
                 if target.is_symlink() or not target.is_file():
                     conflicts.append(f"{target}: existing path is not a regular file; left untouched")
