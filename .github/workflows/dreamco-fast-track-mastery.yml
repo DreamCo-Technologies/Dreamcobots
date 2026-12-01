@@ -1,0 +1,87 @@
+name: DreamCo Fast Track Knowledge Index
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "scripts/fast_track_mastery.py"
+      - "tests/test_fast_track_mastery.py"
+      - "docs/FAST_TRACK_MASTERY.md"
+      - "data/curriculum/**"
+      - "data/ai_college/**"
+      - "data/ai_college_deep/**"
+      - "data/omni_learning/**"
+      - "config/**"
+      - "evidence/**"
+      - "resources/**"
+      - "data/resources/**"
+      - "data/resource_routes/**"
+      - "data/211/**"
+  push:
+    branches: [main]
+    paths:
+      - "scripts/fast_track_mastery.py"
+      - "tests/test_fast_track_mastery.py"
+      - "data/curriculum/**"
+      - "data/ai_college/**"
+      - "data/ai_college_deep/**"
+      - "data/omni_learning/**"
+      - "config/**"
+      - "evidence/**"
+      - "resources/**"
+      - "data/resources/**"
+      - "data/resource_routes/**"
+      - "data/211/**"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dreamco-fast-track-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  index-and-evaluate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Compile and test the pipeline
+        run: |
+          python -m py_compile scripts/fast_track_mastery.py
+          python -m unittest discover -s tests -p test_fast_track_mastery.py
+
+      - name: Build index and evaluate routing heads
+        shell: bash
+        run: |
+          set +e
+          python scripts/fast_track_mastery.py --minimum-holdout 20
+          result=$?
+          set -e
+          if [ "$result" -eq 2 ]; then
+            echo "::error::Source ingestion failed; inspect parse_errors in the evidence artifact."
+            exit 2
+          fi
+          if [ "$result" -eq 1 ]; then
+            echo "::warning::Index generated, but one or more routing heads are NOT_CERTIFIED. This is not Bootcamp mastery."
+          fi
+
+      - name: Upload index and certification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dreamco-fast-track-index-${{ github.run_id }}
+          path: |
+            artifacts/fast_track_brain/
+            evidence/buddy_fast_track_mastery.json
+          if-no-files-found: warn
+          retention-days: 14
