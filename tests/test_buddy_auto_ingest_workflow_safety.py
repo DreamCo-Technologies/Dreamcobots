@@ -17,6 +17,8 @@ def test_auto_ingest_never_pushes_generated_changes_directly_to_main():
 
 def test_auto_ingest_pr_trigger_does_not_run_the_writeback_step():
     workflow = (ROOT / ".github/workflows/dreamco_auto_ingest_and_mastery.yml").read_text(encoding="utf-8")
+    triggers = workflow.split("permissions:", 1)[0]
+    assert "  pull_request:" not in triggers
     step = workflow.split("Open an evidence update PR (never push generated evidence to main)", 1)[1]
     condition = step.splitlines()[1].strip()
     assert "github.event_name == 'push'" in condition
