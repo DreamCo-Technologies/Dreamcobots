@@ -390,3 +390,6 @@ The primary repository now contains:
 - `tests/test_specialist_repository_registry.py` for count, ownership, and no-duplicate-orchestration invariants.
 
 The Actions page will display the manifest PRs and keep runtime verification visibly separate from catalog registration. The next step after these manifest PRs merge is to implement each specialist's bounded entrypoint and run the same task/result contract suite against it.
+
+
+The readiness scanner also compares the generated O*NET task index with the assignment file using the pair `(occupation_code, task_id)` versus `(source.occupation_code, source.record_id)`. It reports pending, unknown, duplicate, identity-invalid, rights-unapproved, and missing-execution-control assignments. The existing `tools/build_ai_college_task_routing.py` is intentionally fail-closed: it requires source-backed assignments and does not invent task statements or silently treat empty tiers as not applicable.
