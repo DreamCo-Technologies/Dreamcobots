@@ -20,9 +20,9 @@ on:
   schedule:
     - cron: "17 11 * * *"
 
-# Check the actual PR head so generated repository evidence can be safely committed back.
+# Validate the actual PR head without writing generated artifacts back to contributor branches.
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: repository-test-${{ github.ref }}
@@ -50,7 +50,7 @@ jobs:
       - name: Test Model Foundry rights gate and parallel division planner
         run: python -m unittest discover -s tests -p "test_model_foundry.py" -v
       - name: Test explicit local 25M trainer authorization gates
-        run: python -m unittest tests.test_buddy_training_gate tests.test_train_original_25m -v
+        run: python3 -m unittest tests.test_buddy_training_gate tests.test_train_original_25m -v
       - name: Validate pretrained model store catalog and publication gates
         run: python tools/validate_pretrained_model_catalog.py --check && python -m unittest tests.test_pretrained_model_catalog -v
       - name: Test evidence-linked model release candidate gates
@@ -99,45 +99,10 @@ jobs:
         run: python3 tools/generate_repository_test_registry.py
       - name: Run DreamCo Universal Verification Engine
         run: npx tsx tools/run_universal_verification.ts
-      - name: Commit regenerated repository registry to this PR branch
-        if: success() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Keep generated repository registry as inspectable CI evidence
         run: |
-          set -euo pipefail
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add config/generated/repository_test_registry.json website/data/repository-test-registry.json
-          if git diff --cached --quiet; then
-            echo "Repository test registry is already current."
-            exit 0
-          fi
-          git commit -m "chore: refresh generated repository test registry"
-          STASHED=0
-          if ! git diff --quiet || [[ -n "$(git ls-files --others --exclude-standard)" ]]; then
-            git stash push --include-untracked -m "preserve non-registry generated evidence"
-            STASHED=1
-          fi
-          PUSHED=0
-          for attempt in 1 2 3; do
-            git fetch origin "${GITHUB_HEAD_REF}"
-            if ! git rebase FETCH_HEAD; then
-              git rebase --abort || true
-              echo "Branch moved with conflicting changes; leaving for human review."
-              exit 1
-            fi
-            if git push origin "HEAD:${GITHUB_HEAD_REF}"; then
-              PUSHED=1
-              break
-            fi
-          done
-          if [[ "$PUSHED" -ne 1 ]]; then
-            echo "Could not update the PR branch after three safe rebase attempts."
-            exit 1
-          fi
-          if [[ "$STASHED" -eq 1 ]]; then
-            git stash pop
-          fi
+          git status --short config/generated/repository_test_registry.json website/data/repository-test-registry.json
+          echo "Generated registry changes remain in the workflow artifact; CI does not push to PR branches."
       - name: Save debugging evidence
         if: always()
         uses: actions/upload-artifact@v7
