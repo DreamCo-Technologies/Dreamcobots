@@ -1,0 +1,43 @@
+name: DreamCo PR Sentinel
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited, ready_for_review]
+
+permissions:
+  contents: read
+  pull-requests: read
+  issues: read
+
+concurrency:
+  group: dreamco-pr-sentinel-\${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  policy-review:
+    name: DreamCo PR Sentinel policy review
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out trusted default-branch reviewer code
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 1
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Inspect PR metadata and diff without executing PR code
+        env:
+          GH_TOKEN: \${{ github.token }}
+          GITHUB_REPOSITORY: \${{ github.repository }}
+        run: python scripts/pr_review_sentinel.py --event-file "\${{ github.event_path }}"
+      - name: Upload review report
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: dreamco-pr-sentinel-report
+          path: artifacts/pr-sentinel/
+          if-no-files-found: warn
+          retention-days: 14
