@@ -277,7 +277,7 @@ jobs:
           for token in required:
               if token not in html:
                   raise SystemExit(f"Buddy public page missing SEO element: {token}")
-          match = re.search(r'<script type="application/ld\\+json">\\s*(.*?)\\s*</script>', html, re.S)
+          match = re.search(r'<script type="application/ld\+json">\s*(.*?)\s*</script>', html, re.S)
           if not match:
               raise SystemExit("Buddy public page has no JSON-LD structured data block")
           json.loads(match.group(1))
