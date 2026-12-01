@@ -1,0 +1,7 @@
+# Buddy OS local API runtime and API-test dependencies
+# FastAPI supplies Starlette and Pydantic transitively; Pydantic is declared
+# directly because Buddy's request models import it explicitly.
+fastapi>=0.115,<1
+pydantic>=2.8,<3
+uvicorn[standard]>=0.30,<1
+httpx>=0.27,<1
