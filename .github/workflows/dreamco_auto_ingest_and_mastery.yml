@@ -14,6 +14,11 @@ on:
       - "config/masterbot-65-registry.json"
       - "tools/build_buddy_auto_ingest_manifest.py"
       - "scripts/fast_track_mastery.py"
+      - "scripts/watch_youtube_urls.py"
+      - "scripts/poll_youtube_rss.py"
+      - "tests/test_youtube_watchers.py"
+      - "videos/youtube_feeds.json"
+      - "videos/youtube_urls.txt"
       - "tests/test_fast_track_mastery.py"
       - "tools/build_division_training_matrix.py"
       - "resources/**"
@@ -27,6 +32,8 @@ on:
       - "config/**"
       - "buddy/learning/model_foundry.py"
       - ".github/workflows/dreamco_auto_ingest_and_mastery.yml"
+  schedule:
+    - cron: '0 3 * * *'
   workflow_dispatch:
 
 permissions:
@@ -60,15 +67,24 @@ jobs:
           scripts/fast_track_mastery.py
           tools/build_division_training_matrix.py
           buddy/learning/model_foundry.py
+          scripts/watch_youtube_urls.py
+          scripts/poll_youtube_rss.py
 
       - name: Test rights-aware intake inventory
         run: |
           python -m unittest tests.test_buddy_auto_ingest_manifest -v
           python -m unittest tests.test_buddy_auto_ingest_workflow_safety -v
+          python -m unittest tests.test_youtube_watchers -v
           python -m unittest discover -s tests -p "test_fast_track_mastery.py" -v
 
       - name: Test Model Foundry authorization and dataset gates
         run: python -m unittest discover -s tests -p "test_model_foundry.py" -v
+
+      - name: Validate manual YouTube URL queue (metadata only)
+        run: python scripts/watch_youtube_urls.py --root . --output evidence/youtube/manual_queue.json
+
+      - name: Poll configured official YouTube RSS feeds (metadata only)
+        run: python scripts/poll_youtube_rss.py --root . --output evidence/youtube/rss_discovery.json
 
       - name: Inventory new books, lessons, transcripts and YouTube URL queue
         run: |
@@ -140,7 +156,7 @@ jobs:
           git switch -c "$BRANCH"
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add evidence/auto-ingest/summary.json evidence/buddy_fast_track_mastery.json config/generated/division-training-plan.json
+          git add evidence/auto-ingest/summary.json evidence/buddy_fast_track_mastery.json config/generated/division-training-plan.json evidence/youtube/manual_queue.json evidence/youtube/rss_discovery.json
           git add -f artifacts/fast_track_brain/knowledge_index.jsonl
           if [[ "${{ steps.fast_track.outputs.exit_code }}" == "0" ]]; then
             git add -f artifacts/fast_track_brain/buddy_router_model.json
@@ -169,5 +185,7 @@ jobs:
             artifacts/fast_track_brain/knowledge_index.jsonl
             artifacts/fast_track_brain/buddy_router_model.json
             evidence/buddy_fast_track_mastery.json
+            evidence/youtube/manual_queue.json
+            evidence/youtube/rss_discovery.json
           if-no-files-found: warn
           retention-days: 30
