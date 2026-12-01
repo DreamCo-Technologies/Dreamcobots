@@ -293,6 +293,82 @@ def scan_repo(root: Path) -> dict:
             "O*NET task-index refresh is defined but the first verified generated task-index snapshot is still pending."
         )
 
+    task_index_path = root / "data/onet/onet-task-index.json"
+    assignment_path = root / "config/ai-college-task-assignments.json"
+    task_coverage = {
+        "status": "TASK_INDEX_NOT_GENERATED",
+        "task_index_count": 0,
+        "assigned_task_count": 0,
+        "pending_task_count": None,
+        "unknown_assignment_count": 0,
+        "duplicate_assignment_count": 0,
+        "invalid_assignment_identity_count": 0,
+        "coverage_percent": None,
+        "index_complete": False,
+    }
+    if task_index_path.is_file():
+        try:
+            index_data = json.loads(task_index_path.read_text(encoding="utf-8"))
+            indexed_tasks = index_data.get("tasks", [])
+            indexed_keys = {
+                (str(row.get("occupation_code", "")).strip(), str(row.get("task_id", "")).strip())
+                for row in indexed_tasks if isinstance(row, dict)
+                and str(row.get("occupation_code", "")).strip()
+                and str(row.get("task_id", "")).strip()
+            } if isinstance(indexed_tasks, list) else set()
+            assigned_keys = set()
+            assignment_count = 0
+            duplicate_count = 0
+            invalid_identity_count = 0
+            if assignment_path.is_file():
+                assignment_data = json.loads(assignment_path.read_text(encoding="utf-8"))
+                lanes = assignment_data.get("lanes", {})
+                if isinstance(lanes, dict):
+                    for lane in lanes.values():
+                        if not isinstance(lane, dict):
+                            continue
+                        for tier in tier_ids:
+                            tasks = lane.get(tier, [])
+                            if not isinstance(tasks, list):
+                                continue
+                            for task in tasks:
+                                assignment_count += 1
+                                source = task.get("source", {}) if isinstance(task, dict) else {}
+                                identity = (
+                                    str(source.get("occupation_code", "")).strip(),
+                                    str(source.get("record_id", "")).strip(),
+                                ) if isinstance(source, dict) else ("", "")
+                                if not identity[0] or not identity[1]:
+                                    invalid_identity_count += 1
+                                    continue
+                                if identity in assigned_keys:
+                                    duplicate_count += 1
+                                assigned_keys.add(identity)
+            unknown_count = len(assigned_keys - indexed_keys)
+            pending_count = len(indexed_keys - assigned_keys)
+            coverage_percent = round((len(assigned_keys & indexed_keys) / len(indexed_keys)) * 100, 2) if indexed_keys else 0.0
+            index_complete = bool((index_data.get("inventory") or {}).get("complete"))
+            task_coverage.update({
+                "status": "COMPLETE" if indexed_keys and pending_count == 0 and unknown_count == 0
+                          and duplicate_count == 0 and invalid_identity_count == 0 and index_complete
+                          else "PARTIAL_OR_REVIEW_REQUIRED" if indexed_keys else "EMPTY_TASK_INDEX",
+                "task_index_count": len(indexed_keys),
+                "assigned_task_count": len(assigned_keys & indexed_keys),
+                "pending_task_count": pending_count,
+                "unknown_assignment_count": unknown_count,
+                "duplicate_assignment_count": duplicate_count,
+                "invalid_assignment_identity_count": invalid_identity_count,
+                "coverage_percent": coverage_percent,
+                "index_complete": index_complete,
+            })
+        except (OSError, ValueError, TypeError):
+            task_coverage["status"] = "INVALID_TASK_INDEX_OR_ASSIGNMENTS"
+    report["readiness_signals"]["onet_task_assignment_coverage"] = task_coverage
+    if task_coverage["status"] != "COMPLETE":
+        report["frontier_gaps"].append(
+            "O*NET task-level four-tier assignment coverage is not complete; indexed tasks must be mapped with source identity, rights approval, execution controls, and review evidence."
+        )
+
     curriculum_summary = {
         "college_domain_count": None,
         "onet_subject_inventory_count": None,
