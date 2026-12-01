@@ -55,7 +55,7 @@ class BuddyEvidenceLedger:
             raise ValueError(f"receipt missing required fields: {missing}")
         if len(str(data["receipt_sha256"])) != 64:
             raise ValueError("receipt_sha256 must be a 64-character SHA-256 digest")
-        with self._connect() as conn:
+        with closing(self._connect()) as conn, conn:
             conn.execute("""
                 INSERT INTO execution_receipts (
                     receipt_sha256, task_id, division_number, division_id, division_name,
@@ -73,7 +73,7 @@ class BuddyEvidenceLedger:
     def fetch_weak_trajectories(self, min_score: float = 0.90, limit: int = 50) -> list[dict[str, Any]]:
         if not 0 <= min_score <= 1 or limit < 1:
             raise ValueError("min_score must be in [0,1] and limit must be positive")
-        with self._connect() as conn:
+        with closing(self._connect()) as conn, conn:
             conn.row_factory = sqlite3.Row
             rows = conn.execute("""
                 SELECT * FROM execution_receipts
