@@ -42,6 +42,10 @@ class RuntimeTests(unittest.TestCase):
         receipt = DemoDivision().run_mission(MissionRequest("task-4", "ledger test", granted_permissions=("read:workspace", "execute:sandbox")))
         with tempfile.TemporaryDirectory() as tmp:
             ledger = BuddyEvidenceLedger(Path(tmp) / "evidence.db")
+            tampered = dict(receipt.__dict__)
+            tampered["quality_score"] = 0.2
+            with self.assertRaisesRegex(ValueError, "SHA-256"):
+                ledger.record_receipt(tampered)
             ledger.record_receipt(receipt)
             self.assertEqual(ledger.fetch_weak_trajectories(), [])
             with self.assertRaises(Exception):
