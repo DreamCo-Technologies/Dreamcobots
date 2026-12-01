@@ -40,8 +40,8 @@ class MusicAdapter(Protocol):
 
 
 class VoiceAdapter(Protocol):
-    def synthesize(self, *, text: str, identity_id: str, music: Mapping[str, Any],
-                   output_dir: Path) -> str | Path: ...
+    def synthesize(self, *, text: str, identity_id: str, speaker_embedding: Any,
+                   music: Mapping[str, Any], output_dir: Path) -> str | Path: ...
 
 
 class ImageAdapter(Protocol):
@@ -72,10 +72,15 @@ def _load_control_plane():
 class BuddyDirectorEngine:
     """Runs only after exact-file consent, asset rights, and model-license checks pass."""
 
-    def __init__(self, *, consent_registry: ConsentRegistry, music: MusicAdapter,
-                 voice: VoiceAdapter, image: ImageAdapter, video: VideoAdapter,
-                 lip_sync: LipSyncAdapter, output_dir: str | Path):
+    def __init__(self, *, consent_registry: ConsentRegistry | None = None, consent_vault: Any = None,
+                 project_id: str | None = None, music: MusicAdapter, voice: VoiceAdapter,
+                 image: ImageAdapter, video: VideoAdapter, lip_sync: LipSyncAdapter,
+                 output_dir: str | Path):
+        if consent_registry is None and consent_vault is None:
+            raise DirectorError("a_consent_registry_or_project_scoped_consent_vault_is_required")
         self.consent_registry = consent_registry
+        self.consent_vault = consent_vault
+        self.project_id = project_id
         self.music, self.voice, self.image = music, voice, image
         self.video, self.lip_sync = video, lip_sync
         self.output_dir = Path(output_dir).resolve()
@@ -100,9 +105,10 @@ class BuddyDirectorEngine:
                 digest.update(chunk)
         return digest.hexdigest()
 
-    def produce_scene(self, plan: ScenePlan, *, cast_profiles: Mapping[str, Mapping[str, Any]],
+    def produce_scene(self, plan: ScenePlan, *, cast_profiles: Mapping[str, Mapping[str, Any]] | None = None,
                       rights_manifest: list[Mapping[str, Any]], model_records: list[Mapping[str, Any]],
-                      license_evidence_root: str | Path, purpose: str = "commercial_render") -> dict[str, Any]:
+                      license_evidence_root: str | Path, project_id: str | None = None,
+                      purpose: str = "commercial_render") -> dict[str, Any]:
         if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,100}", plan.scene_id):
             raise DirectorError("invalid_scene_id")
         if plan.mode not in {"movie", "commercial", "music_video"}:
@@ -117,18 +123,35 @@ class BuddyDirectorEngine:
             raise DirectorError("bpm_must_be_positive")
 
         cast: dict[str, Mapping[str, Any]] = {}
+        supplied_profiles = cast_profiles or {}
+        vault_project = project_id or self.project_id
+        if self.consent_vault is not None and not vault_project:
+            raise DirectorError("project_id_is_required_for_project_scoped_consent_vault")
         for identity_id in plan.cast_identity_ids:
-            profile = cast_profiles.get(identity_id)
-            if not isinstance(profile, Mapping):
-                raise DirectorError(f"missing_cast_profile:{identity_id}")
-            if profile.get("subject_type") == "real_person":
-                image_ref, voice_ref = profile.get("image_reference"), profile.get("voice_reference")
-                if not image_ref or not voice_ref:
-                    raise DirectorError("real_person_requires_exact_image_and_voice_references")
-                self.consent_registry.require(image_ref, "image", purpose)
-                self.consent_registry.require(voice_ref, "voice", purpose)
-            elif profile.get("subject_type") != "synthetic":
-                raise DirectorError("cast_subject_type_must_be_real_person_or_synthetic")
+            supplied = supplied_profiles.get(identity_id, {})
+            if self.consent_vault is not None:
+                try:
+                    verified = self.consent_vault.load_verified_embeddings(
+                        identity_id, vault_project, device="cpu")
+                except Exception as exc:
+                    raise DirectorError(f"consent_vault_rejected_identity:{identity_id}:{exc}") from exc
+                if verified.get("face_emb") is None or verified.get("voice_emb") is None:
+                    raise DirectorError(f"verified_identity_missing_required_face_or_voice_embedding:{identity_id}")
+                identity_type = verified.get("identity_type")
+                subject_type = "synthetic" if identity_type == "synthetic" else "real_person"
+                profile = {**dict(supplied), **dict(verified), "subject_type": subject_type}
+            else:
+                profile = supplied
+                if not isinstance(profile, Mapping):
+                    raise DirectorError(f"missing_cast_profile:{identity_id}")
+                if profile.get("subject_type") == "real_person":
+                    image_ref, voice_ref = profile.get("image_reference"), profile.get("voice_reference")
+                    if not image_ref or not voice_ref:
+                        raise DirectorError("real_person_requires_exact_image_and_voice_references")
+                    self.consent_registry.require(image_ref, "image", purpose)
+                    self.consent_registry.require(voice_ref, "voice", purpose)
+                elif profile.get("subject_type") != "synthetic":
+                    raise DirectorError("cast_subject_type_must_be_real_person_or_synthetic")
             cast[identity_id] = profile
 
         control = _load_control_plane()
@@ -139,8 +162,10 @@ class BuddyDirectorEngine:
                                           lyrics=plan.lyrics_or_dialogue, output_dir=self.output_dir)
         if not isinstance(music_result, Mapping):
             raise DirectorError("music_adapter_must_return_a_manifest")
+        lead_profile = cast[plan.lead_vocalist_id]
         audio = self._output_file(self.voice.synthesize(text=plan.lyrics_or_dialogue,
-            identity_id=plan.lead_vocalist_id, music=music_result, output_dir=self.output_dir), "audio")
+            identity_id=plan.lead_vocalist_id, speaker_embedding=lead_profile.get("voice_emb"),
+            music=music_result, output_dir=self.output_dir), "audio")
         keyframe = self._output_file(self.image.generate(prompt=plan.prompt_text, cast=cast,
             output_dir=self.output_dir), "keyframe")
         raw_video = self._output_file(self.video.animate(image=keyframe, audio=audio,
