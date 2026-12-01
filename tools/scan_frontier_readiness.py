@@ -116,7 +116,7 @@ def scan_repo(root: Path) -> dict:
     file_set = set(files)
     report = {
         "schema": "dreamco.frontier_readiness_scan.v1",
-        "root": str(root),
+        "root": root.name,
         "file_count": len(files),
         "missing_directories": [],
         "capability_status": {},
