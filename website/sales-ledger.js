@@ -57,7 +57,6 @@
         const sales = Array.isArray(payload.sales) ? payload.sales : [];
         const settled = sales.filter((row) => row.payment_status === "settled");
         const pending = sales.filter((row) => ["pending", "not_created"].includes(row.payment_status));
-        const sum = (rows) => rows.reduce((total, row) => total + Number(row.total_amount_minor || 0), 0);
         const byCurrency = (rows) => {
           const totals = new Map();
           for (const row of rows) {
