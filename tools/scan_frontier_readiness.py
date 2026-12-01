@@ -30,10 +30,11 @@ CAPABILITY_GROUPS = {
         "buddy_os/assets/digital_asset_registry.py",
     ],
     "rights_and_zero_cost_guard": [
-        "framework/dreamco_source_learning/pipeline.py",
-        "governance",
-        "buddy/models/provider_runtime.py",
-        "buddy/models/native_provider_runtime.py",
+        "buddy/content/rights.py",
+        "server/data-rights-policy.ts",
+        "config/buddy-source-rights-manifest.json",
+        "config/buddy-deployment-cost-policy.json",
+        "tools/check_deployment_cost_policy.py",
     ],
     "tokenizer_and_weights": [
         "stages/05_model_foundry/train_tokenizer.py",
@@ -202,10 +203,10 @@ def scan_repo(root: Path) -> dict:
     }
 
     taxonomy_candidates = [
-        "config/universal_task_capability_contract.json",
-        "config/dreamco-universal-capability-taxonomy.json",
-        "config/universal-capability-domains.json",
-        "stages/02_curriculum/capability_collaboration_matrix.schema.json",
+        "config/ai-college-task-routing-policy.json",
+        "config/ai-college-task-assignments.json",
+        "schemas/onet-task-index.schema.json",
+        "tools/build_ai_college_task_routing.py",
     ]
     taxonomy_text = ""
     taxonomy_found = []
@@ -217,12 +218,67 @@ def scan_repo(root: Path) -> dict:
                 taxonomy_text += path.read_text(encoding="utf-8", errors="replace")
             except OSError:
                 pass
-    present_labels = [label for label in TASK_LEAD_LABELS if label in taxonomy_text]
+    tier_ids = (
+        "tier_1_ai",
+        "tier_2_robot",
+        "tier_3_swarm_collaboration",
+        "tier_4_human_mandatory",
+    )
+    present_tiers = [tier for tier in tier_ids if tier in taxonomy_text]
     report["readiness_signals"]["four_tier_task_lead_taxonomy"] = {
-        "status": "FOUND" if len(present_labels) == len(TASK_LEAD_LABELS) else ("PARTIAL" if present_labels else "MISSING"),
-        "labels_found": present_labels,
+        "status": "FOUND" if len(present_tiers) == len(tier_ids) else ("PARTIAL" if present_tiers else "MISSING"),
+        "tier_ids_found": present_tiers,
         "candidate_manifests": taxonomy_found,
+        "note": "These are the repository's current four execution tiers; they are not literal [AI_LEAD]/[ROBOT_LEAD] tags.",
     }
+
+    assignment_path = root / "config/ai-college-task-assignments.json"
+    assignment_summary = {
+        "status": "MISSING",
+        "lane_count": 0,
+        "assignments_by_tier": {tier: 0 for tier in tier_ids},
+    }
+    if assignment_path.is_file():
+        try:
+            assignment_data = json.loads(assignment_path.read_text(encoding="utf-8"))
+            lanes = assignment_data.get("lanes", {})
+            assignment_summary["lane_count"] = len(lanes) if isinstance(lanes, dict) else 0
+            for tier in tier_ids:
+                assignment_summary["assignments_by_tier"][tier] = sum(
+                    len(value.get(tier, []))
+                    for value in lanes.values()
+                    if isinstance(value, dict) and isinstance(value.get(tier, []), list)
+                ) if isinstance(lanes, dict) else 0
+            total_assignments = sum(assignment_summary["assignments_by_tier"].values())
+            assignment_summary["status"] = "ASSIGNMENTS_PRESENT" if total_assignments else "POLICY_DEFINED_ASSIGNMENTS_EMPTY"
+        except (OSError, ValueError, TypeError):
+            assignment_summary["status"] = "INVALID_ASSIGNMENT_FILE"
+    report["readiness_signals"]["four_tier_task_assignment_coverage"] = assignment_summary
+    if assignment_summary["status"] == "POLICY_DEFINED_ASSIGNMENTS_EMPTY":
+        report["frontier_gaps"].append(
+            f"Four-tier task routing policy exists, but {assignment_summary['lane_count']} lanes have zero assigned tasks."
+        )
+
+    onet_path = root / "config/buddy-onet-content-model-curriculum.json"
+    onet_summary = {"status": "MISSING", "task_statement_rows_declared": None, "task_index_status": None}
+    if onet_path.is_file():
+        try:
+            onet_data = json.loads(onet_path.read_text(encoding="utf-8"))
+            source_rows = onet_data.get("source_files", [])
+            task_rows = next((item.get("rows") for item in source_rows
+                              if isinstance(item, dict) and item.get("name") == "Task Statements"), None)
+            onet_summary = {
+                "status": "CURRICULUM_DEFINED",
+                "task_statement_rows_declared": task_rows,
+                "task_index_status": (onet_data.get("task_index") or {}).get("status"),
+            }
+        except (OSError, ValueError, TypeError):
+            onet_summary["status"] = "INVALID_CURRICULUM_FILE"
+    report["readiness_signals"]["onet_task_inventory"] = onet_summary
+    if onet_summary.get("task_index_status") == "refresh_pipeline_defined_awaiting_first_verified_generated_snapshot":
+        report["frontier_gaps"].append(
+            "O*NET task-index refresh is defined but the first verified generated task-index snapshot is still pending."
+        )
 
     report["readiness_signals"]["checkpoint_inventory"] = {
         "status": "FOUND" if any(artifacts.values()) else "NO_CHECKPOINT_FILES_TRACKED",
