@@ -58,10 +58,17 @@
         const settled = sales.filter((row) => row.payment_status === "settled");
         const pending = sales.filter((row) => ["pending", "not_created"].includes(row.payment_status));
         const sum = (rows) => rows.reduce((total, row) => total + Number(row.total_amount_minor || 0), 0);
-        const currency = settled[0]?.currency || pending[0]?.currency || "USD";
+        const byCurrency = (rows) => {
+          const totals = new Map();
+          for (const row of rows) {
+            const currency = String(row.currency || "USD").trim().toUpperCase();
+            totals.set(currency, (totals.get(currency) || 0) + Number(row.total_amount_minor || 0));
+          }
+          return [...totals.entries()].map(([currency, amount]) => money(amount, currency)).join(" · ") || "—";
+        };
         const metrics = [
-          ["Settled payments", money(sum(settled), currency)],
-          ["Pending / unconfirmed", money(sum(pending), currency)],
+          ["Settled payments", byCurrency(settled)],
+          ["Pending / unconfirmed", byCurrency(pending)],
           ["Recorded packets", String(sales.length)]
         ];
         for (const [label, value] of metrics) {
