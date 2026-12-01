@@ -3417,6 +3417,26 @@ export async function registerRoutes(
     }
   });
 
+  app.get("/api/sales/ledger", async (req, res) => {
+    if (!billingOwnerAuthorized(req)) {
+      return res.status(401).json({ error: "Owner billing token required" });
+    }
+    try {
+      const result = await db.execute(sql`
+        SELECT id, merchant_id, action_type, customer, currency,
+               subtotal_minor, tax_amount_minor, total_amount_minor,
+               processor_fee_amount_minor, provider, approval_status,
+               payment_status, payment_url, created_at
+        FROM sales_action_packets
+        ORDER BY created_at DESC
+        LIMIT 100
+      `);
+      return res.json({ sales: result.rows, source: "verified_sales_action_ledger" });
+    } catch (error) {
+      return res.status(503).json({ error: "Sales ledger is unavailable. Confirm the sales-processing migration has been applied." });
+    }
+  });
+
   // Governed merchant sales workflow. Preview never contacts a payment provider.
   app.post("/api/sales/packets/preview", async (req, res) => {
     if (!billingOwnerAuthorized(req)) {
