@@ -48,3 +48,40 @@ def test_media_assembler_does_not_fake_success_when_codec_missing(tmp_path,monke
     mux=NativeMediaAssembler(target_size=(32,32),fps=12)
     with pytest.raises(MediaExportError,match="native_mp4_export_failed"): mux.export_mp4(torch.zeros(2,3,32,32),torch.zeros(1,2400),tmp_path/"bad.mp4")
     assert not (tmp_path/"bad.mp4").exists() and not (tmp_path/"bad.partial.mp4").exists()
+
+
+def test_stage2_3_dataset_requires_real_ordered_video_clips_and_music(tmp_path):
+    from training.train_visual_music import LocalVisualMusicDataset
+    from torchvision.io import write_png
+    images=tmp_path/"images"; images.mkdir()
+    music=tmp_path/"music"/"hiphop"; music.mkdir(parents=True)
+    rights={"training_use_approved":True,"license":"test-fixture","consent_record":"test-consent"}
+    for index in range(8):
+        image_path=images/f"frame_{index:02d}.png"
+        write_png(torch.full((3,32,32),index,dtype=torch.uint8),str(image_path))
+        image_path.with_suffix(".json").write_text(json.dumps({
+            "source_name":"fixture.mp4","source_sha256":"a"*64,"frame_index":index,
+            "prompt":"test video frame","rights":rights
+        }),encoding="utf-8")
+    audio_path=music/"beat.wav"
+    torchaudio.save(str(audio_path),torch.randn(1,24_000)*.03,24_000)
+    audio_path.with_suffix(".json").write_text(json.dumps({
+        "description":"instrumental test beat","bpm_estimate":120.0,"rights":rights
+    }),encoding="utf-8")
+    dataset=LocalVisualMusicDataset(str(images),str(tmp_path/"music"),mel_frames=32)
+    sample=dataset[0]
+    assert sample[1].shape==(8,3,256,256)
+    assert sample[3].shape==(32,80)
+    assert sample[5].item()==0
+
+
+def test_music_composer_contract_shapes():
+    from engines.music_composer import GENRE_MAP,MultiGenreMusicComposer
+    model=MultiGenreMusicComposer(hidden_dim=32).eval()
+    with torch.no_grad():
+        mel,f0=model(torch.randn(2,12,80),torch.rand(2),
+                     torch.full((2,),GENRE_MAP["rock"]),
+                     torch.full((2,),120.0),torch.randint(0,256,(2,16)))
+    assert mel.shape==(2,12,80)
+    assert f0.shape==(2,12)
+    assert torch.isfinite(mel).all() and torch.isfinite(f0).all()
