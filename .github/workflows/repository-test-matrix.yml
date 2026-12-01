@@ -100,7 +100,7 @@ jobs:
       - name: Commit regenerated repository registry to this PR branch
         if: success() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
         env:
-          GITHUB_TOKEN: \${{ secrets.GITHUB_TOKEN }}
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
@@ -118,13 +118,13 @@ jobs:
           fi
           PUSHED=0
           for attempt in 1 2 3; do
-            git fetch origin "\${GITHUB_HEAD_REF}"
+            git fetch origin "${GITHUB_HEAD_REF}"
             if ! git rebase FETCH_HEAD; then
               git rebase --abort || true
               echo "Branch moved with conflicting changes; leaving for human review."
               exit 1
             fi
-            if git push origin "HEAD:\${GITHUB_HEAD_REF}"; then
+            if git push origin "HEAD:${GITHUB_HEAD_REF}"; then
               PUSHED=1
               break
             fi
