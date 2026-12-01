@@ -15,6 +15,8 @@ Generated metadata retains the source SHA-256, rights record, and transformation
 
 ## Stage 2/3 training
 
+Device selection prefers CUDA, then Apple Metal Performance Shaders (MPS) when available, then CPU. Use the --cpu flag to force CPU. MPS operator coverage varies by PyTorch/torchaudio version; validate a small run on the target Mac before starting a long training job.
+
 After a separate dataset review has approved the generated manifest and each source's training rights, run:
 
     python media_studio/training/train_visual_music.py --image-dir data/train_images --music-dir data/train_music --checkpoint-dir checkpoints/stage2_3 --epochs 10 --batch-size 2
