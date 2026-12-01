@@ -89,7 +89,7 @@ To generate into a temporary or review directory:
 
     python tools/bootstrap_golden_divisions.py --apply --output-dir /path/to/review/divisions
 
-The bootstrapper never overwrites existing regular files, rejects symlinked paths, and reports conflicts for human review. Generated templates are baseline scaffolding only and must not advertise domain capabilities that have no implementation. The CI workflow generates all 65 folders in a temporary directory and runs the strict layout audit against that output; it does not write 65 unreviewed folders into the source tree.
+The bootstrapper never overwrites existing regular files, rejects symlinked paths, and reports conflicts for human review. Generated templates are baseline scaffolding only and must not advertise domain capabilities that have no implementation. The CI workflow generates all 65 folders in a temporary directory, runs the generated division contract tests, and applies the strict layout audit to that output; it does not write 65 unreviewed folders into the source tree.
 
 ## CI acceptance
 
