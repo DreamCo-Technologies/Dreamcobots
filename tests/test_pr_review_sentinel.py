@@ -15,5 +15,5 @@ def test_sensitive_paths_are_blocked_but_examples_are_allowed():
 
 def test_secret_scanner_detects_common_tokens_without_echoing_values():
     assert secret_findings("token = ghp_" + "a" * 36)
-    assert secret_findings("-----BEGIN PRIVATE KEY-----")
+    assert secret_findings("-----BEGIN " + "PRIVATE KEY-----")
     assert secret_findings("ordinary documentation with no credentials") == []
