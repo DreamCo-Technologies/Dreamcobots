@@ -3,7 +3,7 @@ import json
 import tempfile
 import unittest
 from pathlib import Path
-from scripts.fast_track_mastery import FastTrackMasteryEngine
+from scripts.fast_track_mastery import FastTrackMasteryEngine, SOURCE_DIRS
 
 
 class FastTrackMasteryTests(unittest.TestCase):
@@ -20,6 +20,28 @@ class FastTrackMasteryTests(unittest.TestCase):
         target = self.root / path
         target.parent.mkdir(parents=True, exist_ok=True)
         target.write_text("".join(json.dumps(row, sort_keys=True) + "\n" for row in rows), encoding="utf-8")
+
+    def test_default_sources_include_repository_drop_folders(self):
+        for folder in ("books", "videos", "transcripts", "bootcamp", "curriculum"):
+            self.assertIn(folder, SOURCE_DIRS)
+
+    def test_unknown_rights_content_is_omitted_from_persisted_public_index(self):
+        self.write_rows("books/guide.jsonl", [
+            {"title": "unknown guide", "content": "copyrighted source text", "split": "retrieval_only"}
+        ])
+        engine = FastTrackMasteryEngine(self.root, ("books",))
+        engine.ingest()
+        engine.train()
+        output_dir = self.root / "artifacts/fast_track_brain"
+        evidence_path = self.root / "evidence/mastery.json"
+        engine.write_outputs(output_dir, evidence_path, engine.certify(minimum_holdout=1))
+        indexed = json.loads((output_dir / "knowledge_index.jsonl").read_text(encoding="utf-8").splitlines()[0])
+        self.assertEqual(indexed["rights_status"], "unknown")
+        self.assertFalse(indexed["training_eligible"])
+        self.assertTrue(indexed["content_omitted"])
+        self.assertNotIn("text", indexed)
+        self.assertNotIn("payload", indexed)
+        self.assertEqual(len(indexed["content_sha256"]), 64)
 
     def test_deduplicates_and_preserves_source_provenance(self):
         row = {"prompt": "alpha operations task", "target_route": "alpha",
