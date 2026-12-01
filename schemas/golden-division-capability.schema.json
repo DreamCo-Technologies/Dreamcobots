@@ -1,0 +1,38 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dreamco.example/schemas/golden-division-capability.schema.json",
+  "title": "DreamCo Golden Division Capability Manifest",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "division_id", "division_number", "division_name", "owner_repo", "lifecycle_stage", "capabilities", "forbidden_actions", "required_permissions", "entrypoint", "evidence"],
+  "properties": {
+    "schema_version": { "const": "1.0.0" },
+    "division_id": { "type": "string", "pattern": "^[0-9]{3}_[a-z0-9_]+$" },
+    "division_number": { "type": "integer", "minimum": 1, "maximum": 65 },
+    "division_name": { "type": "string", "minLength": 1 },
+    "owner_repo": { "const": "DreamCo-Technologies/Dreamcobots" },
+    "specialist_repo": { "type": ["string", "null"], "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$" },
+    "lifecycle_stage": { "enum": ["DISCOVERED", "CONFIGURED", "IMPLEMENTED", "REPOSITORY_TESTED", "SANDBOX_VERIFIED", "INTEGRATION_VERIFIED", "LIVE_VERIFIED", "PRODUCTION_READY"] },
+    "onet_tags": { "type": "array", "items": { "type": "string" }, "default": [] },
+    "capabilities": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+    "forbidden_actions": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+    "required_permissions": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+    "entrypoint": { "const": "src.engine:DivisionEngine" },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["result", "verifier", "verifier_version", "commit_sha", "receipt_sha256", "timestamp_utc"],
+        "properties": {
+          "result": { "const": "PASS" },
+          "verifier": { "type": "string", "minLength": 1 },
+          "verifier_version": { "type": "string", "minLength": 1 },
+          "commit_sha": { "type": "string", "pattern": "^[0-9a-f]{40}$" },
+          "receipt_sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+          "timestamp_utc": { "type": "string", "minLength": 20 }
+        }
+      }
+    }
+  }
+}
