@@ -1,0 +1,30 @@
+{
+  "schema_version": "1.0.0",
+  "registry_id": "dreamco.universal_model_families",
+  "policy": {
+    "unknown_families": "require_new_adapter_and_tests",
+    "training_requires": ["signed_dataset_manifest", "rights_approval", "signed_run_ticket", "compute_budget_approval", "isolated_holdout", "independent_evaluation"],
+    "never_infer_training_from_blueprint": true,
+    "never_claim_unverified_export": true
+  },
+  "families": [
+    {"id":"causal_llm","label":"Causal language models","modalities":["text","code","tool_calls"],"architectures":["decoder_transformer","gqa","moe_decoder"],"adapter":"stages/05_model_foundry/train_weights.py","adapter_status":"repository_runner_present","training_methods":["pretraining","sft","lora","qlora","dpo"],"candidate_exports":["safetensors"],"specialist":"dreamco-language-labs"},
+    {"id":"encoder_embedding","label":"Encoder and embedding models","modalities":["text"],"architectures":["bert","roberta","modernbert","dual_encoder","cross_encoder"],"adapter":null,"adapter_status":"adapter_required","training_methods":["contrastive","masked_language_modeling","classification","reranking"],"candidate_exports":["safetensors","onnx"],"specialist":"dreamco-data-science"},
+    {"id":"seq2seq","label":"Sequence-to-sequence models","modalities":["text"],"architectures":["t5","bart","encoder_decoder_transformer"],"adapter":null,"adapter_status":"adapter_required","training_methods":["pretraining","sft","translation","summarization"],"candidate_exports":["safetensors","onnx"],"specialist":"dreamco-language-labs"},
+    {"id":"state_space","label":"State-space and recurrent sequence models","modalities":["text","sequence","telemetry"],"architectures":["mamba","rwkv","ssm","linear_attention"],"adapter":null,"adapter_status":"adapter_required","training_methods":["pretraining","sft","sequence_modeling"],"candidate_exports":["safetensors","onnx","native_runtime"],"specialist":"dreamco-rust-runtime"},
+    {"id":"vision","label":"Vision models","modalities":["image","video_frames"],"architectures":["vit","convnext","swin","resnet"],"adapter":null,"adapter_status":"adapter_required","training_methods":["pretraining","classification","detection","segmentation"],"candidate_exports":["safetensors","onnx","coreml","tensorrt"],"specialist":"dreamco-gpu-compute"},
+    {"id":"multimodal","label":"Vision-language and multimodal models","modalities":["text","image","video","structured"],"architectures":["clip","vlm","cross_modal_transformer"],"adapter":null,"adapter_status":"adapter_required","training_methods":["contrastive","sft","alignment"],"candidate_exports":["safetensors","onnx"],"specialist":"dreamco-gpu-compute"},
+    {"id":"audio_speech","label":"Audio and speech models","modalities":["audio","text"],"architectures":["whisper","conformer","ctc","codec","vocoder"],"adapter":null,"adapter_status":"adapter_required","training_methods":["asr","tts","audio_classification","alignment"],"candidate_exports":["safetensors","onnx","native_runtime"],"specialist":"dreamco-c-embedded"},
+    {"id":"diffusion","label":"Diffusion and generative media models","modalities":["image","video","latent"],"architectures":["unet_diffusion","dit","flow_matching"],"adapter":null,"adapter_status":"adapter_required","training_methods":["pretraining","finetuning","lora","control"],"candidate_exports":["safetensors","onnx"],"specialist":"dreamco-game-simulation"},
+    {"id":"tabular_time_series","label":"Tabular and time-series models","modalities":["tabular","time_series"],"architectures":["mlp","xgboost","lightgbm","tft","transformer"],"adapter":null,"adapter_status":"adapter_required","training_methods":["classification","regression","forecasting"],"candidate_exports":["onnx","native_runtime","model_specific"],"specialist":"dreamco-data-science"},
+    {"id":"reinforcement_learning","label":"Reinforcement-learning and control policies","modalities":["state","action","trajectory"],"architectures":["dqn","ppo","sac","td3","actor_critic"],"adapter":null,"adapter_status":"adapter_required","training_methods":["offline_rl","online_rl","imitation_learning"],"candidate_exports":["onnx","native_runtime"],"specialist":"dreamco-robotics"},
+    {"id":"graph","label":"Graph neural networks","modalities":["graph","node_features","edges"],"architectures":["gcn","gat","graphsage","gnn"],"adapter":null,"adapter_status":"adapter_required","training_methods":["node_classification","link_prediction","graph_generation"],"candidate_exports":["safetensors","onnx"],"specialist":"dreamco-data-science"},
+    {"id":"recommender","label":"Recommendation and retrieval rankers","modalities":["user_item","events","text"],"architectures":["two_tower","wide_deep","deep_fm","sequence_ranker"],"adapter":null,"adapter_status":"adapter_required","training_methods":["retrieval","ranking","recommendation"],"candidate_exports":["onnx","native_runtime"],"specialist":"dreamco-data-science"}
+  ],
+  "extension_contract": {
+    "required_adapter_interface": ["validate_spec", "preflight_data", "estimate_resources", "train", "evaluate", "export", "write_model_card"],
+    "required_tests": ["unit", "smoke", "determinism", "checkpoint_round_trip", "holdout_isolation", "license_and_provenance", "resource_limit"],
+    "required_evidence": ["source_revision", "recipe_hash", "dataset_manifest_hash", "run_ticket_id", "hardware", "cost", "duration", "checkpoint_hash", "evaluation_report_hash"],
+    "promotion": "blocked_until_all_required_evidence_and_human_approval"
+  }
+}
