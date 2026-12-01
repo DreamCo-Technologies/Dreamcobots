@@ -48,14 +48,25 @@ def training_allowed(record: dict[str, Any]) -> bool:
     return rights_status(record) in APPROVED or str(record.get("license", "")).strip().casefold() == "dreamco_generated_internal"
 
 
-def route_label(record: dict[str, Any]) -> str | None:
-    for key in ROUTE_KEYS:
+def route_labels(record: dict[str, Any]) -> dict[str, str]:
+    """Build independent targets for each routing dimension present in a record."""
+    labels: dict[str, str] = {}
+    for head, key in (
+        ("execution_mode", "execution_mode"), ("division", "division"),
+        ("college", "college"), ("specialist_repo", "specialist_repo"),
+        ("primary_route", "target_route"), ("route", "route"),
+        ("destination", "destination"),
+    ):
         value = record.get(key)
         if isinstance(value, list):
             value = value[0] if value else None
         if isinstance(value, str) and value.strip():
-            return f"{key}:{value.strip()}"
-    return None
+            labels[head] = value.strip()
+    if "specialist_repo" not in labels:
+        repos = record.get("target_repos")
+        if isinstance(repos, list) and repos and isinstance(repos[0], str):
+            labels["specialist_repo"] = repos[0].strip()
+    return labels
 
 
 def record_text(record: dict[str, Any], label: str | None = None) -> str:
@@ -140,9 +151,9 @@ class FastTrackMasteryEngine:
         self.records = {}
         self.inverted = defaultdict(list)
         self.parse_errors = []
-        self.train_rows = []
-        self.holdout_rows = []
-        self.router = NaiveBayesRouter()
+        self.train_rows = defaultdict(list)
+        self.holdout_rows = defaultdict(list)
+        self.routers = {}
         self.restricted_count = 0
         self.unknown_rights_count = 0
 
@@ -192,26 +203,32 @@ class FastTrackMasteryEngine:
         eligible = training_allowed(row)
         if not eligible:
             self.unknown_rights_count += 1
-        label = route_label(row)
-        text = record_text(row, label)
+        labels = route_labels(row)
+        text = record_text(row)
         split = str(row.get("split", "retrieval_only")).strip().casefold()
         if split not in {"train", "holdout"}:
             split = "retrieval_only"
         entry = {
             "uid": uid, "source_files": [source], "split": split,
             "rights_status": rights, "training_eligible": eligible,
-            "target_route": label, "text": text, "payload": row,
+            "target_routes": labels, "text": text, "payload": row,
         }
         self.records[uid] = entry
         for token in set(tokens(text)):
             self.inverted[token].append(uid)
-        if label and eligible and split == "train":
-            self.train_rows.append((text, label))
-        elif label and eligible and split == "holdout":
-            self.holdout_rows.append((text, label))
+        if eligible and split == "train":
+            for head, label in labels.items():
+                self.train_rows[head].append((record_text(row, f"{head}:{label}"), label))
+        elif eligible and split == "holdout":
+            for head, label in labels.items():
+                self.holdout_rows[head].append((record_text(row, f"{head}:{label}"), label))
 
     def train(self):
-        self.router.fit(self.train_rows)
+        self.routers = {}
+        for head, rows in self.train_rows.items():
+            router = NaiveBayesRouter()
+            router.fit(rows)
+            self.routers[head] = router
 
     def retrieve(self, query, limit=5):
         terms = tokens(query)
@@ -241,31 +258,45 @@ class FastTrackMasteryEngine:
                  "payload": self.records[uid]["payload"]} for uid in ranked]
 
     def certify(self, threshold=1.0, minimum_holdout=20):
-        correct = sum(self.router.predict(text) == expected
-                      for text, expected in self.holdout_rows)
-        tested = len(self.holdout_rows)
-        accuracy = correct / tested if tested else None
         failures = []
+        per_head = {}
+        for head in sorted(set(self.routers) | set(self.holdout_rows)):
+            router = self.routers.get(head, NaiveBayesRouter())
+            rows = self.holdout_rows.get(head, [])
+            tested = len(rows)
+            correct = sum(router.predict(text) == expected for text, expected in rows)
+            accuracy = correct / tested if tested else None
+            head_failures = []
+            if tested < minimum_holdout:
+                head_failures.append("insufficient_independent_holdout")
+            if len(router.class_docs) < 2:
+                head_failures.append("fewer_than_two_trained_routes")
+            if accuracy is None or accuracy < threshold:
+                head_failures.append("holdout_accuracy_below_threshold")
+            per_head[head] = {
+                "training_records": router.total_docs,
+                "trained_routes": len(router.class_docs),
+                "holdout_records": tested,
+                "holdout_correct": correct,
+                "holdout_accuracy": accuracy,
+                "failure_reasons": head_failures,
+            }
+            failures.extend(f"{head}:{reason}" for reason in head_failures)
+        if not per_head:
+            failures.append("no_routing_dimensions_found")
         if self.parse_errors:
             failures.append("source_parse_errors")
-        if tested < minimum_holdout:
-            failures.append("insufficient_independent_holdout")
-        if len(self.router.class_docs) < 2:
-            failures.append("fewer_than_two_trained_routes")
-        if accuracy is None or accuracy < threshold:
-            failures.append("holdout_accuracy_below_threshold")
         return {
             "status": "PASS" if not failures else "NOT_CERTIFIED",
-            "scope": "lexical_router_holdout_only",
-            "router_algorithm": "multinomial_naive_bayes",
+            "scope": "multi_head_lexical_router_holdout_only",
+            "router_algorithm": "multinomial_naive_bayes_per_route_dimension",
             "router_maturity": "baseline_not_neural",
-            "training_records": self.router.total_docs,
-            "trained_routes": len(self.router.class_docs),
-            "holdout_records": tested,
-            "holdout_correct": correct,
-            "holdout_accuracy": accuracy,
+            "routing_dimensions": per_head,
+            "training_records": sum(router.total_docs for router in self.routers.values()),
+            "trained_routes": sum(len(router.class_docs) for router in self.routers.values()),
+            "holdout_records": sum(len(rows) for rows in self.holdout_rows.values()),
             "required_accuracy": threshold,
-            "minimum_holdout_records": minimum_holdout,
+            "minimum_holdout_records_per_dimension": minimum_holdout,
             "retrieval_index_records": len(self.records),
             "unique_vocabulary_tokens": len(self.inverted),
             "restricted_records_excluded": self.restricted_count,
@@ -284,10 +315,14 @@ class FastTrackMasteryEngine:
                 row = self.records[uid]
                 handle.write(json.dumps({key: row[key] for key in (
                     "uid", "source_files", "split", "rights_status",
-                    "training_eligible", "target_route", "text", "payload"
+                    "training_eligible", "target_routes", "text", "payload"
                 )}, ensure_ascii=False, sort_keys=True) + "\n")
         (output_dir / "buddy_router_model.json").write_text(
-            json.dumps(self.router.export(), ensure_ascii=False, indent=2, sort_keys=True) + "\n",
+            json.dumps({
+                "algorithm": "multi_head_naive_bayes",
+                "maturity": "baseline_not_neural",
+                "heads": {head: router.export() for head, router in sorted(self.routers.items())},
+            }, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
             encoding="utf-8")
         evidence_path.parent.mkdir(parents=True, exist_ok=True)
         evidence_path.write_text(json.dumps(report, ensure_ascii=False, indent=2, sort_keys=True) + "\n",
