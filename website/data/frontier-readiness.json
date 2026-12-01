@@ -1,55 +1,200 @@
 {
-  "schema": "dreamco.frontier_readiness_scan.v1",
-  "status": "initial_repository_audit_snapshot_pending_ci_refresh",
-  "root": "Dreamcobots",
+  "capability_status": {
+    "capability_manifests": {
+      "expected": [
+        ".dreamco/capability.json",
+        "capabilities",
+        "buddy/autonomy/pr_capability_manifest.json",
+        "buddy_os/assets/digital_asset_registry.py"
+      ],
+      "matched_files_or_directories": [
+        ".dreamco/capability.json",
+        "buddy/autonomy/pr_capability_manifest.json",
+        "buddy_os/assets/digital_asset_registry.py",
+        "capabilities/image_clone.capability.json",
+        "capabilities/media_cloning/image_clone.capability.json",
+        "capabilities/media_cloning/voice_clone.capability.json",
+        "capabilities/voice_clone.capability.json"
+      ],
+      "status": "FOUND"
+    },
+    "holdout_graduation_gate": {
+      "expected": [
+        "buddy/datasets/private_holdout_runner.py",
+        "tools/validate_ai_college_graduation_evidence.py"
+      ],
+      "matched_files_or_directories": [
+        "buddy/datasets/private_holdout_runner.py",
+        "tools/validate_ai_college_graduation_evidence.py"
+      ],
+      "status": "FOUND"
+    },
+    "rights_and_zero_cost_guard": {
+      "expected": [
+        "buddy/content/rights.py",
+        "server/data-rights-policy.ts",
+        "config/buddy-source-rights-manifest.json",
+        "config/buddy-deployment-cost-policy.json",
+        "tools/check_deployment_cost_policy.py"
+      ],
+      "matched_files_or_directories": [
+        "buddy/content/rights.py",
+        "config/buddy-deployment-cost-policy.json",
+        "config/buddy-source-rights-manifest.json",
+        "server/data-rights-policy.ts",
+        "tools/check_deployment_cost_policy.py"
+      ],
+      "status": "FOUND"
+    },
+    "self_play_alignment": {
+      "expected": [
+        "stages/05_model_foundry/generate_self_play_pairs.py",
+        "stages/05_model_foundry/generate_self_play_rollouts.py"
+      ],
+      "matched_files_or_directories": [
+        "stages/05_model_foundry/generate_self_play_pairs.py",
+        "stages/05_model_foundry/generate_self_play_rollouts.py"
+      ],
+      "status": "FOUND"
+    },
+    "tokenizer_and_weights": {
+      "expected": [
+        "stages/05_model_foundry/train_tokenizer.py",
+        "stages/05_model_foundry/pack_tokens.py",
+        "stages/05_model_foundry/train_weights.py"
+      ],
+      "matched_files_or_directories": [
+        "stages/05_model_foundry/train_tokenizer.py",
+        "stages/05_model_foundry/pack_tokens.py",
+        "stages/05_model_foundry/train_weights.py"
+      ],
+      "status": "FOUND"
+    }
+  },
+  "file_count": 6506,
+  "frontier_gaps": [
+    "No GGUF/ONNX export script or exported artifact detected in this checkout.",
+    "Four-tier task routing policy exists, but 65 lanes have zero assigned tasks.",
+    "O*NET task-index refresh is defined but the first verified generated task-index snapshot is still pending.",
+    "The inspected canonical curriculum manifests do not explicitly verify eight universal departments and six technical training tiers."
+  ],
+  "limitations": [
+    "This scan checks repository inventory, not whether code executes correctly.",
+    "A model artifact's presence does not prove quality, license eligibility, or production readiness.",
+    "External specialist repositories and private artifact stores are outside this checkout."
+  ],
+  "missing_directories": [],
+  "model_artifacts": {
+    "gguf": [],
+    "onnx": [],
+    "other_weights": [],
+    "safetensors": []
+  },
   "readiness_signals": {
+    "checkpoint_inventory": {
+      "gguf": 0,
+      "onnx": 0,
+      "other_weight_files": 0,
+      "safetensors": 0,
+      "status": "NO_CHECKPOINT_FILES_TRACKED"
+    },
+    "curriculum_coverage": {
+      "college_domain_count": 34,
+      "onet_content_model_area_count": 6,
+      "onet_subject_inventory_count": 31,
+      "requested_eight_departments_and_six_technical_tiers": "NOT_EXPLICITLY_VERIFIED",
+      "technical_tier_count": null,
+      "universal_department_count": null
+    },
     "four_tier_task_assignment_coverage": {
-      "status": "POLICY_DEFINED_ASSIGNMENTS_EMPTY",
-      "lane_count": 65,
       "assignments_by_tier": {
         "tier_1_ai": 0,
         "tier_2_robot": 0,
         "tier_3_swarm_collaboration": 0,
         "tier_4_human_mandatory": 0
-      }
+      },
+      "lane_count": 65,
+      "status": "POLICY_DEFINED_ASSIGNMENTS_EMPTY"
+    },
+    "four_tier_task_lead_taxonomy": {
+      "candidate_manifests": [
+        "config/ai-college-task-routing-policy.json",
+        "config/ai-college-task-assignments.json",
+        "schemas/onet-task-index.schema.json",
+        "tools/build_ai_college_task_routing.py"
+      ],
+      "note": "These are the repository's current four execution tiers; they are not literal [AI_LEAD]/[ROBOT_LEAD] tags.",
+      "status": "FOUND",
+      "tier_ids_found": [
+        "tier_1_ai",
+        "tier_2_robot",
+        "tier_3_swarm_collaboration",
+        "tier_4_human_mandatory"
+      ]
+    },
+    "holdout_inventory": {
+      "match_count": 5,
+      "matched_paths": [
+        ".github/workflows/dreamco-private-holdout-benchmark.yml",
+        "buddy/datasets/private_holdout_jobs.py",
+        "buddy/datasets/private_holdout_runner.py",
+        "eval/edu_benchmark/SET7_COURSE_MASTERY_FLOORS_AND_HOLDOUT_POLICY.md",
+        "tests/test_buddy_private_holdout_benchmark.py"
+      ],
+      "status": "FOUND"
     },
     "onet_task_inventory": {
       "status": "CURRICULUM_DEFINED",
-      "task_statement_rows_declared": 18838,
-      "task_index_status": "refresh_pipeline_defined_awaiting_first_verified_generated_snapshot"
+      "task_index_status": "refresh_pipeline_defined_awaiting_first_verified_generated_snapshot",
+      "task_statement_rows_declared": 18838
     },
     "quantization_export": {
-      "status": "NO_REPOSITORY_EVIDENCE",
       "export_scripts": [],
       "gguf_count": 0,
-      "onnx_count": 0
-    },
-    "checkpoint_inventory": {
-      "status": "NO_CHECKPOINT_FILES_TRACKED",
-      "gguf": 0,
-      "onnx": 0,
-      "safetensors": 0,
-      "other_weight_files": 0
-    },
-    "curriculum_coverage": {
-      "college_domain_count": 34,
-      "onet_subject_inventory_count": 31,
-      "onet_content_model_area_count": 6,
-      "universal_department_count": null,
-      "technical_tier_count": null,
-      "requested_eight_departments_and_six_technical_tiers": "NOT_EXPLICITLY_VERIFIED"
+      "onnx_count": 0,
+      "status": "NO_REPOSITORY_EVIDENCE"
     }
   },
-  "frontier_gaps": [
-    "Four-tier task routing policy exists, but 65 lanes have zero assigned tasks.",
-    "O*NET task-index refresh is defined but the first verified generated task-index snapshot is still pending.",
-    "No GGUF/ONNX export script or exported artifact detected in this checkout.",
-    "No tracked model checkpoint files detected in the inspected Git tree.",
-    "The inspected canonical curriculum manifests do not explicitly verify eight universal departments and six technical training tiers."
-  ],
-  "limitations": [
-    "Initial summary from repository file inspection; the CI scanner will replace this file with its complete report.",
-    "File presence is inventory evidence only and does not prove runtime readiness.",
-    "External artifact stores are not included in this repository snapshot."
-  ]
+  "root": "Dreamcobots",
+  "schema": "dreamco.frontier_readiness_scan.v1",
+  "workflow_coverage": {
+    "Buddy Bootcamp Scheduled Curriculum Refresh": {
+      "expected_paths": [
+        ".github/workflows/buddy-bootcamp-curriculum-refresh.yml"
+      ],
+      "matched_files": [
+        ".github/workflows/buddy-bootcamp-curriculum-refresh.yml"
+      ],
+      "status": "FOUND"
+    },
+    "DreamCo 500-Model Benchmark System": {
+      "expected_paths": [
+        ".github/workflows/benchmark_500_matrix.yml",
+        ".github/workflows/buddy-500-model-governance.yml"
+      ],
+      "matched_files": [
+        ".github/workflows/benchmark_500_matrix.yml",
+        ".github/workflows/buddy-500-model-governance.yml"
+      ],
+      "status": "FOUND"
+    },
+    "Frontier Claim Trust Gate": {
+      "expected_paths": [
+        ".github/workflows/frontier-claim-trust-gate.yml"
+      ],
+      "matched_files": [
+        ".github/workflows/frontier-claim-trust-gate.yml"
+      ],
+      "status": "FOUND"
+    },
+    "Repository Test Matrix": {
+      "expected_paths": [
+        ".github/workflows/repository-test-matrix.yml"
+      ],
+      "matched_files": [
+        ".github/workflows/repository-test-matrix.yml"
+      ],
+      "status": "FOUND"
+    }
+  }
 }
