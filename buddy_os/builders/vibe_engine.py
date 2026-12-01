@@ -39,7 +39,21 @@ class VibeBuildArtifact:
 
 
 def _safe_slug(value: str) -> str:
-    slug = re.sub(r"[^a-z0-9]+", "-", value.lower()).strip("-")
+    """Validate a user-supplied name before deriving a filesystem component.
+
+    Do not silently sanitize path traversal or absolute-path input: reject it so
+    callers can distinguish invalid requests from harmless display-name cleanup.
+    """
+    if not isinstance(value, str):
+        raise ValueError("project_name must be a string")
+    raw = value.strip()
+    if not raw or raw in {".", ".."}:
+        raise ValueError("project_name must contain letters or digits")
+    if any(ord(char) < 32 or ord(char) == 127 for char in raw):
+        raise ValueError("project_name cannot contain control characters")
+    if "/" in raw or "\\" in raw or Path(raw).is_absolute():
+        raise ValueError("project_name cannot contain path separators or be absolute")
+    slug = re.sub(r"[^a-z0-9]+", "-", raw.lower()).strip("-")
     if not slug or slug in {".", ".."}:
         raise ValueError("project_name must contain letters or digits")
     return slug[:64]
