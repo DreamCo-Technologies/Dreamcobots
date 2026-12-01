@@ -30,7 +30,7 @@ jobs:
           python -m stages.00_catalog_sync.catalog_sync --source freecodecamp=https://www.youtube.com/@freecodecamp
       - name: Verify append-only JSONL ledger
         run: |
-          python -c 'import json; from pathlib import Path; p=Path("data/manifests/source_catalog.jsonl"); rows=[json.loads(x) for x in p.read_text().splitlines() if x.strip()]; keys=[(r["source_id"],r["video_id"],r["content_sha256"]) for r in rows]; assert len(keys)==len(set(keys)), "duplicate identical ledger records"; assert all(len(r["content_sha256"])==64 and r["transcript_status"]=="NOT_FETCHED" for r in rows)'
+          python -c 'import json; from pathlib import Path; p=Path("data/manifests/source_catalog.jsonl"); rows=[json.loads(x) for x in p.read_text().splitlines() if x.strip()]; keys=[(r["source_id"],r["video_id"],r["metadata_sha256"]) for r in rows]; assert len(keys)==len(set(keys)), "duplicate identical ledger records"; assert all(len(r["metadata_sha256"])==64 and r["transcript_status"]=="NOT_FETCHED" for r in rows)'
       - name: Open catalog refresh PR
         uses: peter-evans/create-pull-request@v7
         with:
