@@ -8,6 +8,8 @@ from pathlib import Path
 import sqlite3
 from typing import Any
 
+from buddy.runtime.revolutionary_division import verify_receipt_hash
+
 
 class BuddyEvidenceLedger:
     def __init__(self, db_path: str | Path = "artifacts/telemetry/buddy_evidence.db") -> None:
@@ -55,6 +57,8 @@ class BuddyEvidenceLedger:
             raise ValueError(f"receipt missing required fields: {missing}")
         if len(str(data["receipt_sha256"])) != 64:
             raise ValueError("receipt_sha256 must be a 64-character SHA-256 digest")
+        if not verify_receipt_hash(data):
+            raise ValueError("receipt SHA-256 does not match its canonical payload")
         with closing(self._connect()) as conn, conn:
             conn.execute("""
                 INSERT INTO execution_receipts (
