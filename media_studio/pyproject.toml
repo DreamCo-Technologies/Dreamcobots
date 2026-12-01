@@ -9,6 +9,9 @@ description = "Self-hosted PyTorch multimodal media engine foundation"
 requires-python = ">=3.10"
 dependencies = ["torch>=2.2", "torchaudio>=2.2"]
 
+[project.optional-dependencies]
+media = ["torchvision>=0.17", "av>=12"]
+
 [tool.setuptools.packages.find]
 where = ["."]
 include = ["core*", "engines*", "training*"]
