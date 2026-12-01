@@ -19,7 +19,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Check out trusted default-branch reviewer code
+      - name: Check out PR revision for read-only policy scan
         uses: actions/checkout@v7
         with:
           fetch-depth: 1
