@@ -3505,7 +3505,7 @@ export async function registerRoutes(
           lineItems.push({
             price_data: {
               currency: packet.currency.toLowerCase(),
-              product_data: { name: "Sales tax" },
+              product_data: { name: "Sales tax", metadata: { sku: "sales-tax" } },
               unit_amount: packet.taxAmountMinor,
             },
             quantity: 1,
