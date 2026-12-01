@@ -45,3 +45,8 @@ Sources:
 ## Cost and approval rules
 
 A public standard GitHub runner may be free, but no workflow may assume all storage, private-repository usage, external downloads, or future compute is free. The auto-ingest workflow inventories source metadata; it does not download YouTube captions, train neural weights, or infer training permission from public availability. Generated evidence is proposed through a PR rather than pushed directly to main.
+
+
+## Tier 2 implementation status
+
+Tier 2 is a planning target, not an implemented or measured DreamCo training run yet. This PR does not contain a pinned, rights-cleared pretrained base checkpoint or a verified LoRA/QLoRA architecture adapter. The separate 25M experiment trains from random initialization; it is not LoRA. Do not report the 45–120 minute target as achieved until a real adapter run records its base-model revision, license, dataset authorization, hardware, elapsed time, checkpoints and independent holdout result.
