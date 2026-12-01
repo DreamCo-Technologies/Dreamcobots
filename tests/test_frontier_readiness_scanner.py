@@ -39,14 +39,17 @@ class FrontierReadinessScannerTests(unittest.TestCase):
         self.touch(".github/workflows/buddy-bootcamp-curriculum-refresh.yml")
         self.touch("tools/export_gguf.py")
         self.touch("artifacts/demo/model.gguf")
-        self.touch("config/universal_task_capability_contract.json",
-                   "[AI_LEAD] [ROBOT_LEAD] [HUMAN_LEAD] [COLLABORATIVE]")
+        self.touch("config/ai-college-task-routing-policy.json",
+                   "tier_1_ai tier_2_robot tier_3_swarm_collaboration tier_4_human_mandatory")
+        self.touch("config/ai-college-task-assignments.json",
+                   '{"lanes":{"1":{"tier_1_ai":["task-1"],"tier_2_robot":[],"tier_3_swarm_collaboration":[],"tier_4_human_mandatory":[]}}}')
 
         report = scan_repo(self.root)
         self.assertEqual(report["capability_status"]["tokenizer_and_weights"]["status"], "FOUND")
         self.assertEqual(report["workflow_coverage"]["Repository Test Matrix"]["status"], "FOUND")
         self.assertEqual(report["readiness_signals"]["quantization_export"]["status"], "ARTIFACTS_AND_SCRIPT_FOUND")
         self.assertEqual(report["readiness_signals"]["four_tier_task_lead_taxonomy"]["status"], "FOUND")
+        self.assertEqual(report["readiness_signals"]["four_tier_task_assignment_coverage"]["status"], "ASSIGNMENTS_PRESENT")
         self.assertIn("runtime", " ".join(report["limitations"]))
 
     def test_missing_repository_components_are_reported_as_gaps(self):
@@ -55,6 +58,18 @@ class FrontierReadinessScannerTests(unittest.TestCase):
         self.assertEqual(report["capability_status"]["tokenizer_and_weights"]["status"], "MISSING")
         self.assertEqual(report["readiness_signals"]["checkpoint_inventory"]["status"], "NO_CHECKPOINT_FILES_TRACKED")
         self.assertTrue(report["frontier_gaps"])
+
+    def test_empty_four_tier_assignment_matrix_is_reported(self):
+        self.touch("config/ai-college-task-routing-policy.json",
+                   "tier_1_ai tier_2_robot tier_3_swarm_collaboration tier_4_human_mandatory")
+        self.touch("config/ai-college-task-assignments.json",
+                   '{"lanes":{"1":{"tier_1_ai":[],"tier_2_robot":[],"tier_3_swarm_collaboration":[],"tier_4_human_mandatory":[]}}}')
+        report = scan_repo(self.root)
+        self.assertEqual(
+            report["readiness_signals"]["four_tier_task_assignment_coverage"]["status"],
+            "POLICY_DEFINED_ASSIGNMENTS_EMPTY",
+        )
+        self.assertTrue(any("zero assigned tasks" in gap for gap in report["frontier_gaps"]))
 
     def test_large_vendor_directories_are_excluded(self):
         self.touch("node_modules/vendor/model.gguf")
