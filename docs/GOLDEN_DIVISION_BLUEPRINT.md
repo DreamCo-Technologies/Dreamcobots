@@ -73,9 +73,23 @@ DISCOVERED → CONFIGURED → IMPLEMENTED → REPOSITORY_TESTED → SANDBOX_VERI
 
 No skipped stage, fabricated receipt, or self-authored manifest flag can promote a division.
 
-## Bootstrap safety
+## Shared baseline runtime and bootstrap
 
-A future bootstrap operation must be deterministic, dry-run by default, and create missing files only. It must never overwrite existing files, silently rename folders, rewrite a specialist implementation, or downgrade existing evidence. Conflicts are reported for human review. Generated templates are baseline scaffolding only and must not advertise domain capabilities that have no implementation.
+The shared baseline runtime is buddy/runtime/golden_division.py. It validates the declared I/O contract, supports a process-local deterministic idempotency key, emits canonical SHA-256 receipts, and adds HMAC-SHA256 authenticity when DREAMCO_RECEIPT_HMAC_KEY is configured. Unsigned receipts remain explicitly marked UNSIGNED. The health check returns BASELINE_ONLY; unimplemented domain actions return NOT_IMPLEMENTED. Neither result certifies a domain capability.
+
+The bootstrapper is tools/bootstrap_golden_divisions.py. It is dry-run by default:
+
+    python tools/bootstrap_golden_divisions.py
+
+To create only missing files:
+
+    python tools/bootstrap_golden_divisions.py --apply
+
+To generate into a temporary or review directory:
+
+    python tools/bootstrap_golden_divisions.py --apply --output-dir /path/to/review/divisions
+
+The bootstrapper never overwrites existing regular files, rejects symlinked paths, and reports conflicts for human review. Generated templates are baseline scaffolding only and must not advertise domain capabilities that have no implementation. The CI workflow generates all 65 folders in a temporary directory and runs the strict layout audit against that output; it does not write 65 unreviewed folders into the source tree.
 
 ## CI acceptance
 
