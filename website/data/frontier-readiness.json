@@ -76,8 +76,8 @@
     "No GGUF/ONNX export script or exported artifact detected in this checkout.",
     "Four-tier task routing policy exists, but 65 lanes have zero assigned tasks.",
     "O*NET task-index refresh is defined but the first verified generated task-index snapshot is still pending.",
-    "Eight universal departments and six technical tiers are now explicitly defined, but domain crosswalks, lessons, labs, and independent assessments still need coverage evidence and owner review.",
-    "O*NET task-level four-tier assignment coverage is not complete; indexed tasks must be mapped with source identity, rights approval, execution controls, and review evidence."
+    "O*NET task-level four-tier assignment coverage is not complete; indexed tasks must be mapped with source identity, rights approval, execution controls, and review evidence.",
+    "Eight universal departments and six technical tiers are now explicitly defined, but domain crosswalks, lessons, labs, and independent assessments still need coverage evidence and owner review."
   ],
   "limitations": [
     "This scan checks repository inventory, not whether code executes correctly.",
@@ -146,6 +146,19 @@
       ],
       "status": "FOUND"
     },
+    "onet_task_assignment_coverage": {
+      "assigned_task_count": 0,
+      "coverage_percent": null,
+      "duplicate_assignment_count": 0,
+      "execution_controls_missing_count": 0,
+      "index_complete": false,
+      "invalid_assignment_identity_count": 0,
+      "pending_task_count": null,
+      "rights_unapproved_count": 0,
+      "status": "TASK_INDEX_NOT_GENERATED",
+      "task_index_count": 0,
+      "unknown_assignment_count": 0
+    },
     "onet_task_inventory": {
       "status": "CURRICULUM_DEFINED",
       "task_index_status": "refresh_pipeline_defined_awaiting_first_verified_generated_snapshot",
@@ -156,17 +169,6 @@
       "gguf_count": 0,
       "onnx_count": 0,
       "status": "NO_REPOSITORY_EVIDENCE"
-    },
-    "onet_task_assignment_coverage": {
-      "status": "TASK_INDEX_NOT_GENERATED",
-      "task_index_count": 0,
-      "assigned_task_count": 0,
-      "pending_task_count": null,
-      "unknown_assignment_count": 0,
-      "duplicate_assignment_count": 0,
-      "invalid_assignment_identity_count": 0,
-      "coverage_percent": null,
-      "index_complete": false
     }
   },
   "root": "Dreamcobots",
