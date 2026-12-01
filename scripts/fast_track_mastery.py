@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Any
 
 SOURCE_DIRS = (
+    "books", "videos", "transcripts", "bootcamp", "curriculum",
     "data/curriculum", "data/ai_college", "data/ai_college_deep",
     "data/omni_learning", "config", "evidence", "resources",
     "resources/211", "data/resources", "data/resource_routes", "data/211",
@@ -313,10 +314,22 @@ class FastTrackMasteryEngine:
         with (output_dir / "knowledge_index.jsonl").open("w", encoding="utf-8") as handle:
             for uid in sorted(self.records):
                 row = self.records[uid]
-                handle.write(json.dumps({key: row[key] for key in (
-                    "uid", "source_files", "split", "rights_status",
-                    "training_eligible", "target_routes", "text", "payload"
-                )}, ensure_ascii=False, sort_keys=True) + "\n")
+                # Keep retrieval text in memory for this run. Persist content only
+                # when the record carries an explicit training-eligible rights tag.
+                safe_row = {
+                    "uid": uid,
+                    "content_sha256": uid,
+                    "source_files": row["source_files"],
+                    "split": row["split"],
+                    "rights_status": row["rights_status"],
+                    "training_eligible": row["training_eligible"],
+                    "target_routes": row["target_routes"],
+                }
+                if row["training_eligible"]:
+                    safe_row.update({"text": row["text"], "payload": row["payload"]})
+                else:
+                    safe_row["content_omitted"] = True
+                handle.write(json.dumps(safe_row, ensure_ascii=False, sort_keys=True) + "\n")
         (output_dir / "buddy_router_model.json").write_text(
             json.dumps({
                 "algorithm": "multi_head_naive_bayes",
