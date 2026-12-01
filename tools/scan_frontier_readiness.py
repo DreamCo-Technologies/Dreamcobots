@@ -319,16 +319,31 @@ def scan_repo(root: Path) -> dict:
             areas = onet_data.get("content_model_areas", [])
             curriculum_summary["onet_subject_inventory_count"] = len(subjects) if isinstance(subjects, list) else None
             curriculum_summary["onet_content_model_area_count"] = len(areas) if isinstance(areas, list) else None
-            technical_tiers = onet_data.get("technical_tiers")
-            if isinstance(technical_tiers, list):
-                curriculum_summary["technical_tier_count"] = len(technical_tiers)
         except (OSError, ValueError, TypeError):
             pass
+    department_tier_path = root / "config/buddy-universal-departments-and-technical-tiers.json"
+    curriculum_summary["universal_department_manifest_status"] = "MISSING"
+    curriculum_summary["technical_tier_manifest_status"] = "MISSING"
+    if department_tier_path.is_file():
+        try:
+            department_tier_data = json.loads(department_tier_path.read_text(encoding="utf-8"))
+            departments = department_tier_data.get("universal_departments", [])
+            technical_tiers = department_tier_data.get("technical_tiers", [])
+            curriculum_summary["universal_department_count"] = len(departments) if isinstance(departments, list) else None
+            curriculum_summary["technical_tier_count"] = len(technical_tiers) if isinstance(technical_tiers, list) else None
+            curriculum_summary["universal_department_manifest_status"] = department_tier_data.get("status", "present")
+            curriculum_summary["technical_tier_manifest_status"] = department_tier_data.get("status", "present")
+        except (OSError, ValueError, TypeError):
+            curriculum_summary["universal_department_manifest_status"] = "INVALID"
+            curriculum_summary["technical_tier_manifest_status"] = "INVALID"
     if curriculum_summary["universal_department_count"] == 8 and curriculum_summary["technical_tier_count"] == 6:
-        curriculum_summary["requested_eight_departments_and_six_technical_tiers"] = "COUNTS_MATCH_REQUIRES_CONTENT_VALIDATION"
+        curriculum_summary["requested_eight_departments_and_six_technical_tiers"] = "MANIFEST_DEFINED_OWNER_REVIEW_AND_COVERAGE_PENDING"
+        report["frontier_gaps"].append(
+            "Eight universal departments and six technical tiers are now explicitly defined, but domain crosswalks, lessons, labs, and independent assessments still need coverage evidence and owner review."
+        )
     else:
         report["frontier_gaps"].append(
-            "The inspected canonical curriculum manifests do not explicitly verify eight universal departments and six technical training tiers."
+            "The canonical curriculum manifest does not yet verify the requested eight universal departments and six technical training tiers."
         )
     report["readiness_signals"]["curriculum_coverage"] = curriculum_summary
 
