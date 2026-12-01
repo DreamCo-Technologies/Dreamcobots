@@ -98,15 +98,21 @@ def _matches_group(root: Path, files: list[str], targets: Iterable[str]) -> list
     file_set = set(files)
     matches: list[str] = []
     for target in targets:
-        if target in {"capabilities", "governance"}:
+        if target == "capabilities":
+            manifest_files = [
+                path for path in files
+                if path.startswith("capabilities/") and path.endswith(".capability.json")
+            ]
+            matches.extend(manifest_files)
+            if not manifest_files and (root / target).is_dir():
+                matches.append("capabilities/ (directory only)")
+            continue
+        if target == "governance":
             if (root / target).is_dir():
                 matches.append(target + "/")
             continue
         if target in file_set:
             matches.append(target)
-            continue
-        if target == "capabilities":
-            matches.extend(path for path in files if path.startswith("capabilities/") and path.endswith(".capability.json"))
     return sorted(set(matches))
 
 
