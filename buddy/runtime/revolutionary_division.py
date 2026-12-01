@@ -23,7 +23,7 @@ class MissionRequest:
     task_id: str
     objective: str
     context: dict[str, Any] = field(default_factory=dict)
-    granted_permissions: tuple[str, ...] = ("read:workspace", "execute:sandbox")
+    granted_permissions: tuple[str, ...] = ()
     max_retries: int = 2
     min_quality_score: float = 0.85
 
