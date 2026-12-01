@@ -19,6 +19,11 @@ import { FORMULA_LIBRARY } from "@shared/formula-library";
 import { buildEnhancedSystemPrompt } from "@shared/tool-belt";
 import { getUncachableStripeClient, getStripePublishableKey } from "./stripeClient";
 import { billingOwnerAuthorized } from "./billing-auth";
+import {
+  createSalesActionPacket,
+  assertSalesPacketApproval,
+  type SalesActionPacket,
+} from "./sales-processing-policy";
 import { getLocalTestEntitlement } from "./local-test-entitlement";
 import { db } from "./db";
 import { batchProcessWithSSE } from "./provider_integrations/batch";
@@ -3409,6 +3414,147 @@ export async function registerRoutes(
         source: "unavailable",
         error: "Billing catalog is not configured on this server.",
       });
+    }
+  });
+
+  // Governed merchant sales workflow. Preview never contacts a payment provider.
+  app.post("/api/sales/packets/preview", async (req, res) => {
+    if (!billingOwnerAuthorized(req)) {
+      return res.status(401).json({ error: "Owner billing token required" });
+    }
+    try {
+      const packet = createSalesActionPacket(req.body);
+      await db.execute(sql`
+        INSERT INTO sales_action_packets (
+          id, merchant_id, action_type, provider, customer, line_items, currency,
+          subtotal_minor, tax_amount_minor, total_amount_minor,
+          processor_fee_amount_minor, processor_fee_basis, approval_digest,
+          approval_status, payment_status, packet
+        ) VALUES (
+          ${packet.packetId}::uuid, ${packet.merchantId}, ${packet.actionType},
+          ${packet.provider}, ${JSON.stringify(packet.customer)}::jsonb,
+          ${JSON.stringify(packet.lineItems)}::jsonb, ${packet.currency},
+          ${packet.subtotalMinor}, ${packet.taxAmountMinor}, ${packet.totalAmountMinor},
+          ${packet.processorFeeAmountMinor}, ${packet.processorFeeBasis},
+          ${packet.approvalDigest}, 'pending_owner_approval', 'not_created',
+          ${JSON.stringify(packet)}::jsonb
+        )
+      `);
+      return res.status(201).json({ packet, executionStarted: false });
+    } catch (error) {
+      if (error instanceof z.ZodError) return res.status(400).json(zodValidationError(error));
+      return res.status(400).json({ error: error instanceof Error ? error.message : "Sales preview failed." });
+    }
+  });
+
+  // Approval is bound to the exact preview digest and a separately authenticated owner.
+  app.post("/api/sales/packets/:packetId/approve-and-send", async (req, res) => {
+    if (!billingOwnerAuthorized(req)) {
+      return res.status(401).json({ error: "Owner billing token required" });
+    }
+    const approvalSchema = z.object({
+      approvalDigest: z.string().regex(/^[a-f0-9]{64}$/),
+    }).strict();
+    try {
+      const { approvalDigest } = approvalSchema.parse(req.body);
+      const selected = await db.execute(sql`
+        SELECT packet, approval_status
+        FROM sales_action_packets
+        WHERE id = ${req.params.packetId}::uuid
+        LIMIT 1
+      `);
+      const row = selected.rows[0] as { packet: SalesActionPacket; approval_status: string } | undefined;
+      if (!row) return res.status(404).json({ error: "Sales packet not found." });
+      if (row.approval_status !== "pending_owner_approval") {
+        return res.status(409).json({ error: "Sales packet is no longer awaiting approval." });
+      }
+      const packet = row.packet;
+      assertSalesPacketApproval(packet, approvalDigest);
+      if (packet.actionType !== "generate_payment_link") {
+        return res.status(409).json({ error: "This action type is preview-only in this release; no provider action was attempted." });
+      }
+      if (packet.provider !== "stripe") {
+        return res.status(501).json({ error: "The selected provider adapter is not configured for live sales execution." });
+      }
+      if (!packet.customer.email) {
+        return res.status(400).json({ error: "A customer email is required for the initial Stripe payment-link workflow." });
+      }
+
+      const claimed = await db.execute(sql`
+        UPDATE sales_action_packets
+        SET approval_status = 'execution_in_progress', updated_at = NOW()
+        WHERE id = ${packet.packetId}::uuid AND approval_status = 'pending_owner_approval'
+        RETURNING id
+      `);
+      if (claimed.rows.length !== 1) {
+        return res.status(409).json({ error: "This packet was already approved or claimed." });
+      }
+
+      try {
+        const stripe = await getUncachableStripeClient();
+        const baseUrl = `${req.protocol}://${req.get("host")}`;
+        const lineItems = packet.lineItems.map((item) => ({
+          price_data: {
+            currency: packet.currency.toLowerCase(),
+            product_data: { name: item.description, metadata: { sku: item.sku } },
+            unit_amount: item.unitPriceMinor,
+          },
+          quantity: item.quantity,
+        }));
+        if (packet.taxAmountMinor > 0) {
+          lineItems.push({
+            price_data: {
+              currency: packet.currency.toLowerCase(),
+              product_data: { name: "Sales tax" },
+              unit_amount: packet.taxAmountMinor,
+            },
+            quantity: 1,
+          });
+        }
+        const session = await stripe.checkout.sessions.create({
+          mode: "payment",
+          customer_email: packet.customer.email,
+          line_items: lineItems,
+          metadata: { sale_packet_id: packet.packetId, merchant_id: packet.merchantId },
+          payment_intent_data: {
+            metadata: { sale_packet_id: packet.packetId, merchant_id: packet.merchantId },
+          },
+          success_url: `${baseUrl}/payments.html?status=processing&packet=${packet.packetId}`,
+          cancel_url: `${baseUrl}/payments.html?status=canceled&packet=${packet.packetId}`,
+        }, { idempotencyKey: `dreamco-sales-${packet.packetId}` });
+
+        await db.execute(sql`
+          UPDATE sales_action_packets
+          SET approval_status = 'payment_link_created',
+              payment_status = 'pending',
+              provider_reference = ${session.id},
+              payment_url = ${session.url},
+              updated_at = NOW()
+          WHERE id = ${packet.packetId}::uuid
+        `);
+        await db.execute(sql`
+          INSERT INTO sales_action_events (packet_id, provider, provider_event_id, event_type, event_status, amount_minor, currency, evidence)
+          VALUES (${packet.packetId}::uuid, 'stripe', ${`created:${session.id}`}, 'checkout.session.created', 'pending', ${packet.totalAmountMinor}, ${packet.currency}, ${JSON.stringify({ sessionId: session.id, approvalDigest })}::jsonb)
+          ON CONFLICT (provider_event_id) DO NOTHING
+        `);
+        return res.status(201).json({
+          packetId: packet.packetId,
+          approvalStatus: "payment_link_created",
+          paymentStatus: "pending",
+          paymentUrl: session.url,
+          message: "Payment link created after owner approval. Revenue remains pending until a verified provider webhook confirms payment.",
+        });
+      } catch (error) {
+        await db.execute(sql`
+          UPDATE sales_action_packets
+          SET approval_status = 'execution_failed', updated_at = NOW()
+          WHERE id = ${packet.packetId}::uuid AND approval_status = 'execution_in_progress'
+        `);
+        throw error;
+      }
+    } catch (error) {
+      if (error instanceof z.ZodError) return res.status(400).json(zodValidationError(error));
+      return res.status(400).json({ error: error instanceof Error ? error.message : "Sales approval failed." });
     }
   });
 
