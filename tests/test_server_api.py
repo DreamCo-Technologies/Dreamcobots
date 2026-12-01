@@ -69,7 +69,7 @@ def test_download_returns_not_found_for_missing_project(client: TestClient) -> N
 
 
 def test_download_refuses_symlinked_project_file(client: TestClient) -> None:
-    project = server_app.BUILDS_ROOT / "software" / "safe_project"
+    project = server_app.BUILDS_ROOT / "software" / "safe-project"
     project.mkdir(parents=True)
     outside = project.parent / "outside.txt"
     outside.write_text("must not be exported", encoding="utf-8")
@@ -79,7 +79,7 @@ def test_download_refuses_symlinked_project_file(client: TestClient) -> None:
 
 
 def test_download_excludes_secret_files(client: TestClient) -> None:
-    project = server_app.BUILDS_ROOT / "software" / "safe_project"
+    project = server_app.BUILDS_ROOT / "software" / "safe-project"
     project.mkdir(parents=True)
     (project / "README.md").write_text("safe", encoding="utf-8")
     (project / ".env").write_text("API_KEY=do-not-export", encoding="utf-8")
