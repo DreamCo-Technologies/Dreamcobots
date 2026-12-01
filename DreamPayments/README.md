@@ -35,3 +35,16 @@ DreamPayments may support authorized government payment collection, invoicing, g
 ## Go-live rule
 
 Real-money capability requires an approved processor/acquirer/PayFac partner, compliant merchant onboarding, tokenization, secrets management, PCI-scoped architecture, authorization controls, audit logging, monitoring, dispute/refund procedures, and successful sandbox/live certification where applicable.
+
+## Governed merchant sales workflow
+
+The initial sales-packet contract is `contracts/sales-action-packet.schema.json`; runtime validation and digest-bound approval live in `server/sales-processing-policy.ts`.
+
+- `POST /api/sales/packets/preview` requires the owner billing token and stores a pending preview. It does not call a payment provider.
+- `POST /api/sales/packets/:packetId/approve-and-send` requires the same owner authentication plus the exact preview digest. The first live adapter currently supports Stripe payment links only.
+- `GET /api/sales/ledger` returns owner-authenticated packet and settlement state.
+- A signed Stripe webhook can mark a packet settled only when the provider-reported amount and currency match the stored packet. A browser redirect is never settlement evidence.
+- Processor fee amounts are merchant-configured estimates with an explicit basis; they are not represented as guaranteed final processor fees.
+- Quotes, invoice creation, manual sale recording, refunds, and Square execution remain preview-only / not implemented until their separate adapters, persistence rules, and tests are added.
+
+Run focused contract tests with `npm run test:sales-processing`. Apply the additive migration `migrations/20261130_sales_processing.sql` through the existing migration runner before enabling the API routes.
