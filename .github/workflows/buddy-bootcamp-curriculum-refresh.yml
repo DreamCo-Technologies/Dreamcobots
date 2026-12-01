@@ -76,6 +76,8 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
       - name: Propose generated metadata and curriculum through a pull request
+        id: create_pr
+        continue-on-error: true
         uses: peter-evans/create-pull-request@v7
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
@@ -93,3 +95,15 @@ jobs:
             The catalog sync verifies the upstream expected count before marking inventory complete.
             No video/audio/transcript payloads are downloaded. No model training or weight updates occur.
             Weekly transcript readiness is reported separately; a blocked report is not evidence of evaluation.
+      - name: Report manual review when automated PR creation is blocked
+        if: steps.create_pr.outcome == 'failure'
+        run: |
+          {
+            echo "## Curriculum refresh proposal needs manual PR creation"
+            echo ""
+            echo "The catalog, division queues, routes, and curriculum checks completed, and the generated branch was pushed."
+            echo "The pull-request action failed. Inspect this run's logs; the current repository policy has previously rejected PR creation by GITHUB_TOKEN."
+            echo "To restore automatic PR creation, an owner must enable the repository Actions setting that allows GitHub Actions to create pull requests, or configure an approved dedicated automation token."
+            echo "No training or weight update was started."
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "::warning::Generated curriculum branch was pushed, but automated pull-request creation failed. Manual review is required."
