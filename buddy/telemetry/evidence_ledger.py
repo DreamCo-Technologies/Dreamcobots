@@ -1,6 +1,7 @@
 """Local SQLite telemetry ledger for immutable Buddy execution receipts."""
 from __future__ import annotations
 
+from contextlib import closing
 from dataclasses import asdict
 import json
 from pathlib import Path
@@ -21,7 +22,7 @@ class BuddyEvidenceLedger:
         return connection
 
     def _initialize(self) -> None:
-        with self._connect() as conn:
+        with closing(self._connect()) as conn, conn:
             conn.execute("""
                 CREATE TABLE IF NOT EXISTS execution_receipts (
                     receipt_sha256 TEXT PRIMARY KEY,
