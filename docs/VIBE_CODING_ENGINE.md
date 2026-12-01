@@ -35,3 +35,37 @@ print(artifact.workspace_path, artifact.evidence_sha256)
 The engine uses Python's standard library for generation and does not call paid
 APIs. Toolchain installation, runner usage, storage, and compute may still incur
 costs depending on the environment.
+
+
+## Local dashboard and ZIP export
+
+Install the optional local API dependencies, then start the loopback dashboard:
+
+```bash
+python -m pip install fastapi uvicorn httpx pytest
+PYTHONPATH=. uvicorn buddy_os.server.app:app --reload --host 127.0.0.1 --port 8000
+```
+
+Open `http://127.0.0.1:8000`. The Vibe Coding Studio sends project requests to
+`POST /api/vibe/build` and displays a **Download Project .ZIP Bundle** link
+when scaffolding succeeds. The response includes a download URL in this form:
+
+```text
+/api/vibe/download/{domain}/{project_slug}
+```
+
+The archive is assembled in memory. Export validates the domain and project
+slug, checks resolved-path containment, rejects symlinks, excludes common
+credential/key files, and enforces file-count and uncompressed-size limits.
+Project folders are local workspaces; do not place secrets in them.
+
+Run the focused tests with:
+
+```bash
+PYTHONPATH=. pytest tests/test_vibe_engine.py tests/test_server_api.py -v
+```
+
+The local API intentionally does not duplicate mission dispatch, SQLite fleet
+telemetry, or the production orchestration runtime. Those capabilities remain
+owned by the existing DreamCo runtime and require their own integration
+contracts and evidence.
