@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DreamCo Specialist Repository Registry",
+  "type": "object",
+  "required": ["catalog_version", "owner", "repositories"],
+  "properties": {
+    "catalog_version": {"type": "string"},
+    "owner": {"const": "DreamCo-Technologies"},
+    "repositories": {
+      "type": "array",
+      "minItems": 14,
+      "items": {
+        "type": "object",
+        "required": ["name", "github_url", "manifest_path", "domain", "state", "default_branch"],
+        "properties": {
+          "name": {"type": "string"},
+          "github_url": {"type": "string", "format": "uri"},
+          "manifest_path": {"type": "string"},
+          "domain": {"type": "string"},
+          "state": {"enum": ["discovered", "manifest_missing", "configured", "connected", "authorized", "healthy", "sandbox-verified", "production-verified"]},
+          "default_branch": {"type": ["string", "null"]}
+        }
+      }
+    }
+  }
+}
