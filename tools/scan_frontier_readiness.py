@@ -295,6 +295,12 @@ def scan_repo(root: Path) -> dict:
 
     task_index_path = root / "data/onet/onet-task-index.json"
     assignment_path = root / "config/ai-college-task-assignments.json"
+    task_tier_ids = (
+        "tier_1_ai",
+        "tier_2_robot",
+        "tier_3_swarm_collaboration",
+        "tier_4_human_mandatory",
+    )
     task_coverage = {
         "status": "TASK_INDEX_NOT_GENERATED",
         "task_index_count": 0,
@@ -327,7 +333,7 @@ def scan_repo(root: Path) -> dict:
                     for lane in lanes.values():
                         if not isinstance(lane, dict):
                             continue
-                        for tier in tier_ids:
+                        for tier in task_tier_ids:
                             tasks = lane.get(tier, [])
                             if not isinstance(tasks, list):
                                 continue
