@@ -169,10 +169,22 @@ jobs:
           fi
           git commit -m "chore(mastery): refresh rights-aware intake evidence"
           AUTH="$(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)"
-          git -c http.https://github.com/.extraheader="AUTHORIZATION: basic $AUTH" push origin "$BRANCH"
-          gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$BRANCH" \
-            --title "chore(mastery): refresh rights-aware Buddy intake evidence" \
-            --body "Automated evidence refresh. Review rights provenance, independent holdout results, and generated diffs before merging. This workflow never pushes generated changes directly to main and never certifies neural mastery."
+          if ! git -c http.https://github.com/.extraheader="AUTHORIZATION: basic $AUTH" push origin "$BRANCH"; then
+            echo "::warning::Generated evidence is available as a workflow artifact, but the repository token cannot push the review branch."
+            mkdir -p evidence/auto-ingest
+            printf '%s\n' '{"status":"BLOCKED_BRANCH_PUSH_PERMISSION","branch_created":false,"evidence_artifact_uploaded":true,"main_modified":false}' > evidence/auto-ingest/pr-creation-status.json
+            exit 0
+          fi
+          if ! gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$BRANCH" \
+            --title "chore(mastery): refresh rights-aware intake evidence" \
+            --body "Automated evidence refresh. Review rights provenance, independent holdout results, and generated diffs before merging. This workflow never pushes generated changes directly to main and never certifies neural mastery."; then
+            echo "::warning::The review branch was pushed, but repository policy blocked PR creation with GITHUB_TOKEN. Open a PR for branch $BRANCH."
+            mkdir -p evidence/auto-ingest
+            printf '%s\n' '{"status":"BLOCKED_PULL_REQUEST_CREATION_PERMISSION","branch_created":true,"pull_request_created":false,"main_modified":false}' > evidence/auto-ingest/pr-creation-status.json
+          else
+            mkdir -p evidence/auto-ingest
+            printf '%s\n' '{"status":"PULL_REQUEST_CREATED","branch_created":true,"pull_request_created":true,"main_modified":false}' > evidence/auto-ingest/pr-creation-status.json
+          fi
       - name: Upload intake manifest and mastery evidence
         if: always()
         uses: actions/upload-artifact@v6
@@ -181,6 +193,7 @@ jobs:
           path: |
             artifacts/buddy-auto-ingest/manifest.json
             evidence/auto-ingest/summary.json
+            evidence/auto-ingest/pr-creation-status.json
             config/generated/division-training-plan.json
             artifacts/fast_track_brain/knowledge_index.jsonl
             artifacts/fast_track_brain/buddy_router_model.json
