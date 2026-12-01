@@ -334,13 +334,13 @@ A repository-tree and source-file inspection found the following. These are inve
 | Four-tier task assignments | `config/ai-college-task-assignments.json` contains 65 lane entries, but all four tier arrays are empty across those lanes | Critical gap: no task assignment coverage is currently evidenced by this matrix |
 | O*NET | Curriculum declares 18,838 task-statement rows; 31 subject inventory entries; task index status says first verified generated snapshot is pending | Source curriculum is defined, but the generated task index and task-level assignment coverage are not complete |
 | College domains | `config/buddy-college-curriculum.json` defines 34 domains | This is not evidence of exactly eight universal departments |
-| Technical tiers | The inspected curriculum declares six O*NET content-model areas, not six technical training tiers | The requested six technical tiers need an explicit canonical manifest and coverage audit |
+| Universal departments / technical tiers | This PR adds `config/buddy-universal-departments-and-technical-tiers.json` with the eight schools and six technical tiers | Domain crosswalks, lessons, labs, assessments, and owner review remain pending |
 
 ### 13.1 Immediate blockers
 
 1. Populate the four-tier task assignments from authorized, source-backed O*NET task records. Preserve unmapped tasks as visible pending work; do not infer labels from occupation names.
 2. Generate and verify the O*NET task index from the pinned official release; compare generated record counts and hashes to source manifests.
-3. Define the requested eight universal departments and six technical training tiers in one canonical, versioned manifest, or map them explicitly to an existing approved taxonomy.
+3. Complete the new eight-department / six-technical-tier manifest by mapping all 34 existing college domains, 31 O*NET subject areas, approved datasets, and freeCodeCamp labs into the canonical schools/tiers, then add lesson, lab, and holdout assessment evidence.
 4. Implement a GGUF/ONNX export pipeline with license checks, reproducible quantization metadata, and hardware-specific benchmark evidence.
 5. Reconcile the Repository Test Matrix's generated-registry commit step. The observed failure occurred after its registry commit, when `git rebase FETCH_HEAD` failed because other generated workspace changes remained unstaged. The workflow change in this PR stashes that workspace before rebasing and restores it after the push.
 6. Scheduled Bootcamp refresh run [#46527673651](https://github.com/DreamCo-Technologies/Dreamcobots/actions/runs/46527673651) failed only at the final pull-request creation step. The generated branch was pushed, but GitHub rejected the built-in token with `GitHub Actions is not permitted to create or approve pull requests`. The catalog, division queues, source routes, and curriculum test steps completed before that failure. The workflow change in this PR now records the manual-review requirement as a warning rather than hiding the failure; automatic PR creation still requires an owner to enable the repository setting or configure an approved dedicated token.
