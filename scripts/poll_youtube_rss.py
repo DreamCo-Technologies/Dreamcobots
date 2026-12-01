@@ -12,7 +12,6 @@ import re
 import urllib.error
 import urllib.request
 import xml.etree.ElementTree as ET
-from datetime import datetime, timezone
 from pathlib import Path
 from urllib.parse import parse_qs, urlparse
 
@@ -118,7 +117,6 @@ def build_discovery(config: dict, fetcher=fetch_feed_video_urls) -> dict:
                 errors.append({"feed": name, "error": str(exc)[:300]})
     return {
         "schema": "dreamco.youtube_rss_discovery.v1",
-        "generated_at": datetime.now(timezone.utc).isoformat(),
         "feed_count": len(feeds),
         "video_count": len(videos),
         "error_count": len(errors),
