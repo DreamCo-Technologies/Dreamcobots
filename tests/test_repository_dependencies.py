@@ -38,6 +38,11 @@ class RepositoryDependencyAuditTest(unittest.TestCase):
         self.assertIn("requirements-tools.txt", manifests)
         self.assertIn("openpyxl", roots)
 
+    def test_buddy_os_runtime_dependencies_are_declared(self) -> None:
+        roots, manifests = declared_python_roots()
+        self.assertIn("requirements-buddy-os.txt", manifests)
+        self.assertTrue({"fastapi", "pydantic", "uvicorn", "httpx"}.issubset(roots))
+
 
 if __name__ == "__main__":
     unittest.main()
