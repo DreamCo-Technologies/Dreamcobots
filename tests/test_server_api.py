@@ -90,3 +90,20 @@ def test_download_excludes_secret_files(client: TestClient) -> None:
         names = bundle.namelist()
         assert "safe_project/README.md" in names
         assert all(".env" not in name and not name.endswith(".pem") for name in names)
+
+
+def test_build_rejects_unknown_domain(client: TestClient) -> None:
+    response = client.post(
+        "/api/vibe/build",
+        json={"project_name": "Demo", "domain": "unknown", "vibe_prompt": "test"},
+    )
+    assert response.status_code == 400
+
+
+def test_download_enforces_archive_size_limit(client: TestClient, monkeypatch: pytest.MonkeyPatch) -> None:
+    project = server_app.BUILDS_ROOT / "software" / "limited-project"
+    project.mkdir(parents=True)
+    (project / "README.md").write_text("larger than one byte", encoding="utf-8")
+    monkeypatch.setattr(server_app, "MAX_ARCHIVE_BYTES", 1)
+    response = client.get("/api/vibe/download/software/limited_project")
+    assert response.status_code == 413
