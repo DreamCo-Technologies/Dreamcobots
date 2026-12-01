@@ -105,7 +105,13 @@ export function assertSalesPacketApproval(packet: SalesActionPacket, suppliedDig
   if (packet.approvalStatus !== "pending_owner_approval" || packet.executionAllowed !== false) {
     throw new Error("Sales packet is not awaiting owner approval.");
   }
-  if (!/^[a-f0-9]{64}$/.test(suppliedDigest) || suppliedDigest !== packet.approvalDigest) {
+  const { approvalDigest, createdAt, disclosures, ...digestInput } = packet;
+  const recomputedDigest = digestPayload(digestInput);
+  if (
+    !/^[a-f0-9]{64}$/.test(suppliedDigest)
+    || suppliedDigest !== approvalDigest
+    || approvalDigest !== recomputedDigest
+  ) {
     throw new Error("Approval digest does not match the exact previewed sales packet.");
   }
   if (packet.processorFeeAmountMinor === null || packet.processorFeeBasis === null) {
