@@ -1,0 +1,47 @@
+name: Golden Division Blueprint Gate
+
+on:
+  pull_request:
+    paths:
+      - "config/masterbot-65-registry.json"
+      - "config/divisions/**"
+      - "divisions/**"
+      - "tools/audit_golden_divisions.py"
+      - "schemas/golden-division-*.schema.json"
+      - "tests/test_golden_division_blueprint.py"
+      - "docs/GOLDEN_DIVISION_BLUEPRINT.md"
+      - ".github/workflows/golden-division-blueprint.yml"
+  push:
+    branches: [main]
+    paths:
+      - "config/masterbot-65-registry.json"
+      - "config/divisions/**"
+      - "divisions/**"
+      - "tools/audit_golden_divisions.py"
+      - "schemas/golden-division-*.schema.json"
+      - "tests/test_golden_division_blueprint.py"
+      - "docs/GOLDEN_DIVISION_BLUEPRINT.md"
+      - ".github/workflows/golden-division-blueprint.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: golden-division-blueprint-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  audit:
+    name: Validate canonical division identities and provisioned contracts
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Audit registry, existing manifests, and provisioned folders
+        run: python tools/audit_golden_divisions.py
+      - name: Test fail-closed lifecycle and layout rules
+        run: python -m unittest discover -s tests -p 'test_golden_division_blueprint.py' -v
