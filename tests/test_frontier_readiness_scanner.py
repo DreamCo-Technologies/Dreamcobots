@@ -95,7 +95,8 @@ class FrontierReadinessScannerTests(unittest.TestCase):
                 "1": {
                     "tier_1_ai": [{
                         "task_id": "onet:11-1011.00:1",
-                        "source": {"occupation_code": "11-1011.00", "record_id": "1"},
+                        "source": {"occupation_code": "11-1011.00", "record_id": "1", "rights_review_status": "approved"},
+                        "execution_controls": {"execution_mode": "digital", "external_side_effects": False},
                     }],
                     "tier_2_robot": [],
                     "tier_3_swarm_collaboration": [],
@@ -111,6 +112,8 @@ class FrontierReadinessScannerTests(unittest.TestCase):
         self.assertEqual(coverage["assigned_task_count"], 1)
         self.assertEqual(coverage["pending_task_count"], 1)
         self.assertEqual(coverage["coverage_percent"], 50.0)
+        self.assertEqual(coverage["rights_unapproved_count"], 0)
+        self.assertEqual(coverage["execution_controls_missing_count"], 0)
 
     def test_large_vendor_directories_are_excluded(self):
         self.touch("node_modules/vendor/model.gguf")
