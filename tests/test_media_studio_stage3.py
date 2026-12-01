@@ -61,13 +61,17 @@ class Stage3ContractTests(unittest.TestCase):
                                       ("person-1",), "person-1", "orchestral")
             profile = {"person-1": {"subject_type": "real_person",
                                     "image_reference": "face.png", "voice_reference": "voice.wav"}}
-            with self.assertRaises(DIRECTOR.DirectorError):
+            with self.assertRaises(PermissionError):
                 engine.produce_scene(plan, cast_profiles=profile, rights_manifest=[],
                     model_records=[], license_evidence_root=folder)
             self.assertEqual(consent.calls, [
                 ("face.png", "image", "commercial_render"),
                 ("voice.wav", "voice", "commercial_render"),
             ])
+
+    def test_control_plane_module_loads_with_dataclass_registration(self):
+        control = DIRECTOR._load_control_plane()
+        self.assertTrue(callable(control.authorize_render_assets))
 
     def test_synthetic_cast_does_not_require_biometric_enrollment(self):
         with tempfile.TemporaryDirectory() as folder:
@@ -76,7 +80,7 @@ class Stage3ContractTests(unittest.TestCase):
                 video=object(), lip_sync=object(), output_dir=folder)
             plan = DIRECTOR.ScenePlan("scene-3", "movie", "prompt", "dialogue",
                                       ("synthetic-1",), "synthetic-1", "orchestral")
-            with self.assertRaises(DIRECTOR.DirectorError):
+            with self.assertRaises(PermissionError):
                 engine.produce_scene(plan, cast_profiles={"synthetic-1": {"subject_type": "synthetic"}},
                     rights_manifest=[], model_records=[], license_evidence_root=folder)
             self.assertEqual(engine.consent_registry.calls, [])
