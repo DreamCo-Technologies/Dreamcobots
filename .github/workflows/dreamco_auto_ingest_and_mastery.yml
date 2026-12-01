@@ -82,7 +82,7 @@ jobs:
               "certification_status": "blocked_pending_rights_cleared_private_data_and_explicit_training_authorization",
               "next_gate": "Use the protected Model Foundry training workflow only after a rights-cleared private dataset, signed manifest, approved training profile, and explicit run authorization are present."
           })
-          summary.write_text(json.dumps(report, indent=2) + "\\n", encoding="utf-8")
+          summary.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
           print(json.dumps(report, indent=2))
           PY
 
