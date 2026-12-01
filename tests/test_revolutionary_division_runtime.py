@@ -20,7 +20,7 @@ class DemoDivision(RevolutionaryDivisionBase):
 
 class RuntimeTests(unittest.TestCase):
     def test_receipt_hash_and_quality(self):
-        receipt = DemoDivision().run_mission(MissionRequest("task-1", "Plan a safe robot task"))
+        receipt = DemoDivision().run_mission(MissionRequest("task-1", "Plan a safe robot task", granted_permissions=("read:workspace", "execute:sandbox")))
         self.assertEqual(receipt.status, "VERIFIED")
         self.assertGreaterEqual(receipt.quality_score, 0.85)
         self.assertTrue(verify_receipt_hash(receipt))
@@ -34,12 +34,12 @@ class RuntimeTests(unittest.TestCase):
         class WeakDivision(DemoDivision):
             def synthesize_deliverable(self, req, plan):
                 return {"artifacts": [], "verification_checks": {"schema_valid": False}}
-        receipt = WeakDivision().run_mission(MissionRequest("task-3", "weak output"))
+        receipt = WeakDivision().run_mission(MissionRequest("task-3", "weak output", granted_permissions=("read:workspace", "execute:sandbox")))
         self.assertEqual(receipt.status, "DEGRADED")
         self.assertFalse(verify_receipt_hash({**receipt.__dict__, "quality_score": 0.99}))
 
     def test_ledger_is_append_only_and_returns_weak_trajectories(self):
-        receipt = DemoDivision().run_mission(MissionRequest("task-4", "ledger test"))
+        receipt = DemoDivision().run_mission(MissionRequest("task-4", "ledger test", granted_permissions=("read:workspace", "execute:sandbox")))
         with tempfile.TemporaryDirectory() as tmp:
             ledger = BuddyEvidenceLedger(Path(tmp) / "evidence.db")
             ledger.record_receipt(receipt)
@@ -59,7 +59,7 @@ class RuntimeTests(unittest.TestCase):
                     raise ConnectionError("temporary transport failure")
                 return super().synthesize_deliverable(req, plan)
         engine = FlakyDivision()
-        receipt = engine.run_mission(MissionRequest("task-retry", "retry safely", max_retries=1))
+        receipt = engine.run_mission(MissionRequest("task-retry", "retry safely", granted_permissions=("read:workspace", "execute:sandbox"), max_retries=1))
         self.assertEqual(engine.calls, 2)
         self.assertEqual(receipt.status, "VERIFIED")
 
@@ -68,7 +68,7 @@ class RuntimeTests(unittest.TestCase):
             def synthesize_deliverable(self, req, plan):
                 raise TimeoutError("temporary timeout")
         engine = BrokenDivision(circuit_breaker_threshold=2)
-        req = MissionRequest("task-breaker", "trip the breaker", max_retries=0)
+        req = MissionRequest("task-breaker", "trip the breaker", granted_permissions=("read:workspace", "execute:sandbox"), max_retries=0)
         with self.assertRaises(TimeoutError):
             engine.run_mission(req)
         with self.assertRaises(RuntimeError):
