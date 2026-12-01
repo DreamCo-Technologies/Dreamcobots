@@ -47,6 +47,36 @@ class RuntimeTests(unittest.TestCase):
             with self.assertRaises(Exception):
                 ledger.record_receipt(receipt)
 
+
+    def test_transient_failure_retries_then_succeeds(self):
+        class FlakyDivision(DemoDivision):
+            def __init__(self):
+                super().__init__()
+                self.calls = 0
+            def synthesize_deliverable(self, req, plan):
+                self.calls += 1
+                if self.calls == 1:
+                    raise ConnectionError("temporary transport failure")
+                return super().synthesize_deliverable(req, plan)
+        engine = FlakyDivision()
+        receipt = engine.run_mission(MissionRequest("task-retry", "retry safely", max_retries=1))
+        self.assertEqual(engine.calls, 2)
+        self.assertEqual(receipt.status, "VERIFIED")
+
+    def test_repeated_transient_failures_open_circuit(self):
+        class BrokenDivision(DemoDivision):
+            def synthesize_deliverable(self, req, plan):
+                raise TimeoutError("temporary timeout")
+        engine = BrokenDivision(circuit_breaker_threshold=2)
+        req = MissionRequest("task-breaker", "trip the breaker", max_retries=0)
+        with self.assertRaises(TimeoutError):
+            engine.run_mission(req)
+        with self.assertRaises(RuntimeError):
+            engine.run_mission(req)
+        self.assertTrue(engine.circuit_open)
+        with self.assertRaisesRegex(RuntimeError, "circuit breaker is OPEN"):
+            engine.run_mission(req)
+
     def test_dispatch_is_dry_run_without_explicit_authorization(self):
         dispatcher = CrossRepoMCPDispatcher(github_token="not-used", allow_remote=False)
         result = dispatcher.dispatch_workflow("18_dream_robotics", "task-5", "test mission")
