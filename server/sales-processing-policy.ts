@@ -106,6 +106,8 @@ export function assertSalesPacketApproval(packet: SalesActionPacket, suppliedDig
     throw new Error("Sales packet is not awaiting owner approval.");
   }
   const { approvalDigest, createdAt, disclosures, ...digestInput } = packet;
+  void createdAt;
+  void disclosures;
   const recomputedDigest = digestPayload(digestInput);
   if (
     !/^[a-f0-9]{64}$/.test(suppliedDigest)
