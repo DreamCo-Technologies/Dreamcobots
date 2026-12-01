@@ -1,0 +1,86 @@
+"""CPU-only safety and integration-contract tests for Stage 3 orchestration."""
+from __future__ import annotations
+
+import importlib.util
+import tempfile
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+STAGE = ROOT / "stages" / "08_media_studio"
+
+
+def load_module(name: str, path: Path):
+    spec = importlib.util.spec_from_file_location(name, path)
+    if spec is None or spec.loader is None:
+        raise RuntimeError(f"cannot_load:{path}")
+    module = importlib.util.module_from_spec(spec)
+    import sys
+    sys.modules[name] = module
+    spec.loader.exec_module(module)
+    return module
+
+
+DIRECTOR = load_module("dreamco_media_stage3_director", STAGE / "core" / "director_engine.py")
+
+
+class ConsentStub:
+    def __init__(self):
+        self.calls = []
+
+    def require(self, reference, kind, purpose):
+        self.calls.append((str(reference), kind, purpose))
+        return object()
+
+
+class Stage3ContractTests(unittest.TestCase):
+    def test_scene_plan_requires_lead_in_cast_before_adapters(self):
+        class Never:
+            def compose(self, **kwargs):
+                raise AssertionError("must not run")
+        with tempfile.TemporaryDirectory() as folder:
+            engine = DIRECTOR.BuddyDirectorEngine(
+                consent_registry=ConsentStub(), music=Never(), voice=Never(), image=Never(),
+                video=Never(), lip_sync=Never(), output_dir=folder)
+            plan = DIRECTOR.ScenePlan("scene-1", "movie", "prompt", "dialogue",
+                                      ("cast-a",), "not-in-cast", "orchestral")
+            with self.assertRaisesRegex(DIRECTOR.DirectorError, "lead_vocalist_must_be_in_cast"):
+                engine.produce_scene(plan, cast_profiles={}, rights_manifest=[],
+                    model_records=[], license_evidence_root=folder)
+
+    def test_real_person_requires_exact_image_and_voice_consent(self):
+        class Never:
+            def compose(self, **kwargs):
+                raise AssertionError("must not run")
+        consent = ConsentStub()
+        with tempfile.TemporaryDirectory() as folder:
+            engine = DIRECTOR.BuddyDirectorEngine(
+                consent_registry=consent, music=Never(), voice=Never(), image=Never(),
+                video=Never(), lip_sync=Never(), output_dir=folder)
+            plan = DIRECTOR.ScenePlan("scene-2", "movie", "prompt", "dialogue",
+                                      ("person-1",), "person-1", "orchestral")
+            profile = {"person-1": {"subject_type": "real_person",
+                                    "image_reference": "face.png", "voice_reference": "voice.wav"}}
+            with self.assertRaises(DIRECTOR.DirectorError):
+                engine.produce_scene(plan, cast_profiles=profile, rights_manifest=[],
+                    model_records=[], license_evidence_root=folder)
+            self.assertEqual(consent.calls, [
+                ("face.png", "image", "commercial_render"),
+                ("voice.wav", "voice", "commercial_render"),
+            ])
+
+    def test_synthetic_cast_does_not_require_biometric_enrollment(self):
+        with tempfile.TemporaryDirectory() as folder:
+            engine = DIRECTOR.BuddyDirectorEngine(
+                consent_registry=ConsentStub(), music=object(), voice=object(), image=object(),
+                video=object(), lip_sync=object(), output_dir=folder)
+            plan = DIRECTOR.ScenePlan("scene-3", "movie", "prompt", "dialogue",
+                                      ("synthetic-1",), "synthetic-1", "orchestral")
+            with self.assertRaises(DIRECTOR.DirectorError):
+                engine.produce_scene(plan, cast_profiles={"synthetic-1": {"subject_type": "synthetic"}},
+                    rights_manifest=[], model_records=[], license_evidence_root=folder)
+            self.assertEqual(engine.consent_registry.calls, [])
+
+
+if __name__ == "__main__":
+    unittest.main()
