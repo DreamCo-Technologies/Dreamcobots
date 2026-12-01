@@ -13,6 +13,7 @@
     { href: 'repository-guide.html', label: '📚 Start Here' },
     { href: 'markdown-audit.html', label: '📝 Markdown Audit' },
     { href: 'buddy.html', label: '🧠 Buddy Bot' },
+    { href: 'buddy-capabilities.html', label: 'Public Buddy overview' },
     { href: 'own-bootcamp.html', label: '🥾 Bootcamp' },
     { href: 'distill-course.html', label: 'Distill course' },
     { href: 'mastery-30.html', label: '30-day mastery' },
