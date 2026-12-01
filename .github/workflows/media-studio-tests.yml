@@ -29,7 +29,15 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install --index-url https://download.pytorch.org/whl/cpu torch torchaudio
           python -m pip install pytest
-          python -m pip install -e ./media_studio
+          python -m pip install -e './media_studio[media]'
+      - name: Compile dataset, checkpoint, and training modules
+        run: |
+          python -m py_compile \
+            media_studio/training/prepare_datasets.py \
+            media_studio/training/train_visual_music.py \
+            media_studio/core/checkpoint_loader.py \
+            media_studio/core/media_assembler.py \
+            media_studio/engines/music_composer.py
       - name: Run media studio contract tests
         env:
           DREAMCO_VAULT_KEY: "ci-only-test-key-with-more-than-32-bytes"
