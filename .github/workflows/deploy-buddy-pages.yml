@@ -281,7 +281,16 @@ jobs:
           if not match:
               raise SystemExit("Buddy public page has no JSON-LD structured data block")
           json.loads(match.group(1))
-          print(f"Validated {len(urls)} sitemap URLs, robots.txt, Buddy canonical metadata, JSON-LD, and llms.txt.")
+          buddy_html = (root / "buddy.html").read_text(encoding="utf-8")
+          for token in (
+              '<meta name="robots" content="index,follow',
+              f'<link rel="canonical" href="{base}/buddy.html">',
+              'application/ld+json',
+              'Buddy by DreamCo Technologies'
+          ):
+              if token not in buddy_html:
+                  raise SystemExit(f"Buddy home page missing SEO element: {token}")
+          print(f"Validated {len(urls)} sitemap URLs, robots.txt, Buddy overview and home canonical metadata, JSON-LD, and llms.txt.")
           PY
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v6
