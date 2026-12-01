@@ -89,7 +89,7 @@ jobs:
           FAILED_RUN: ${{ github.event.workflow_run.id }}
           TARGET_BRANCH: ${{ github.event.workflow_run.head_branch }}
         run: |
-          gh pr comment "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --body "DreamCo automatic healer processed failed run #$FAILED_RUN for branch \`$TARGET_BRANCH\`. It only merged main when conflict-free and applied Ruff to changed Python files. Project tests were not executed with write credentials; validation was dispatched separately. Check the latest Repository Test Matrix and Fleet runtime truth runs. Conflicts or non-mechanical failures still require human repair."
+          gh pr comment "$PR_NUMBER" --repo "$GITHUB_REPOSITORY" --body "DreamCo automatic healer attempted a restricted repair for failed run #$FAILED_RUN on branch \`$TARGET_BRANCH\`. It only permits conflict-free main updates and Ruff-only changes. It never pushes to main or executes project tests with write credentials. Check this workflow run to see whether a repair was applied; conflicts and non-mechanical failures require human review."
 
   open-main-repair-pr:
     if: >-
