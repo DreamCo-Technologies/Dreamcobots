@@ -1,0 +1,25 @@
+# Buddy Fault-Tolerant Division Runtime
+
+**Status:** implementation foundation; not a production certification.
+
+## Canonical identity and scope
+
+The 65 MasterBot identities remain defined by `config/masterbot-65-registry.json`. This runtime is shared infrastructure; it does not generate replacement division directories, rewrite canonical identity, or set lifecycle states to `PRODUCTION_READY`.
+
+## Execution contract
+
+A division implements `RevolutionaryDivisionBase.synthesize_deliverable` and returns structured `artifacts` plus boolean `verification_checks`. The base class enforces explicit permissions, produces a plan, critiques structure, and hashes a canonical receipt. The receipt hash is tamper-evident, not proof of sender identity or a digital signature.
+
+Transient transport failures may be retried. Deterministic quality failures are returned as `DEGRADED`, not retried until they appear to pass. Repeated failures open the in-process circuit breaker. A future shared breaker must persist state and coordinate across workers.
+
+## Evidence ledger
+
+`BuddyEvidenceLedger` stores receipts in local SQLite with WAL mode, uniqueness on receipt hash, indexes, request metadata, and dispatch status. It is local telemetry, not a substitute for a server-side append-only audit service or signed remote attestations. Training ingestion must independently re-check rights, provenance, deduplication, split isolation, and holdout exclusion.
+
+## Cross-repository dispatch
+
+Remote dispatch is opt-in (`allow_remote=True`) and requires `DREAMCO_DISPATCH_TOKEN`. The dispatcher uses the GitHub REST API host and a fixed allowlist. A successful HTTP 204 means GitHub accepted the event; it does not mean the specialist workflow passed. Receiver workflows and callback verification are a separate rollout phase.
+
+## Promotion policy
+
+No manifest is marked production-ready by code generation. Production readiness requires repository tests, integration tests, sandbox evidence, live health checks, rollback evidence, independent review, and the existing division release evidence gate.
