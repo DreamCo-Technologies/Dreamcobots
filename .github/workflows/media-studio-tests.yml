@@ -29,7 +29,7 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install --index-url https://download.pytorch.org/whl/cpu torch torchaudio
           python -m pip install pytest
-          python -m pip install -e ./media_studio
+          python -m pip install -e './media_studio[media]'
       - name: Run media studio contract tests
         env:
           DREAMCO_VAULT_KEY: "ci-only-test-key-with-more-than-32-bytes"
