@@ -42,7 +42,7 @@ costs depending on the environment.
 Install the optional local API dependencies, then start the loopback dashboard:
 
 ```bash
-python -m pip install -r requirements-buddy-os.txt pytest
+python -m pip install fastapi uvicorn httpx pytest
 PYTHONPATH=. uvicorn buddy_os.server.app:app --reload --host 127.0.0.1 --port 8000
 ```
 
@@ -65,7 +65,17 @@ Run the focused tests with:
 PYTHONPATH=. pytest tests/test_vibe_engine.py tests/test_server_api.py -v
 ```
 
-The local API intentionally does not duplicate mission dispatch, SQLite fleet
-telemetry, or the production orchestration runtime. Those capabilities remain
-owned by the existing DreamCo runtime and require their own integration
-contracts and evidence.
+The dashboard also exposes:
+- `GET /api/health`: local API and existing fleet-manifest availability (not a production certification).
+- `POST /api/missions/dispatch`: routes to a policy-allowed bot through
+  `buddy.fleet_runtime.FleetExecutor`. It accepts only `read_only` or
+  `sandbox` action levels, disables live model calls, and refuses a division
+  when no runnable bot is available.
+- `GET /api/receipts`: reads the local SQLite execution receipt ledger.
+
+Mission dispatch reuses the existing governed fleet runtime; it does not
+create a second dispatcher or use an untrusted pickle router. Receipts store
+task identity, status, latency, output digest, and runtime evidence reference,
+not raw task context or credentials. Their SHA-256 digest is integrity
+evidence, not a digital signature. A successful sandbox run is not a live
+external action or production certification.
