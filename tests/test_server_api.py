@@ -107,3 +107,84 @@ def test_download_enforces_archive_size_limit(client: TestClient, monkeypatch: p
     monkeypatch.setattr(server_app, "MAX_ARCHIVE_BYTES", 1)
     response = client.get("/api/vibe/download/software/limited_project")
     assert response.status_code == 413
+
+
+def test_mission_dispatch_uses_governed_runtime_and_persists_receipt(
+    client: TestClient, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    class FakeExecutor:
+        bots = {"demo-bot": {}}
+
+        def __init__(self, env=None):
+            assert env == {}
+
+        def manifest(self, slug: str) -> dict:
+            assert slug == "demo-bot"
+            return {"division": "DreamScience", "run_policy": "allowed"}
+
+        def run(self, slug: str, task: dict, *, stamp: bool = False) -> dict:
+            assert slug == "demo-bot"
+            assert task["action_level"] == "sandbox"
+            assert stamp is True
+            return {
+                "status": "ok",
+                "mode": "offline_deterministic",
+                "division": "DreamScience",
+                "result": {"summary": "sandbox result"},
+                "evidence": {"run_id": "test-evidence"},
+                "live_external_action_taken": False,
+            }
+
+    monkeypatch.setattr(server_app, "FleetExecutor", FakeExecutor)
+    monkeypatch.setattr(server_app, "DB_PATH", tmp_path / "telemetry" / "receipts.db")
+    response = client.post(
+        "/api/missions/dispatch",
+        json={
+            "task_id": "test-mission-1",
+            "objective": "Prepare a science research outline",
+            "target_division_id": "DreamScience",
+        },
+    )
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["routed_bot"] == "demo-bot"
+    assert payload["routed_division"] == "DreamScience"
+    assert payload["status"] == "ok"
+    assert payload["live_external_action_taken"] is False
+    assert len(payload["receipt_sha256"]) == 64
+
+    receipts = client.get("/api/receipts?limit=5")
+    assert receipts.status_code == 200
+    rows = receipts.json()
+    assert len(rows) == 1
+    assert rows[0]["task_id"] == "test-mission-1"
+    assert rows[0]["receipt_sha256"] == payload["receipt_sha256"]
+
+
+def test_mission_dispatch_refuses_division_without_runnable_bot(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    class EmptyExecutor:
+        bots = {"spec-only": {}}
+
+        def __init__(self, env=None):
+            pass
+
+        def manifest(self, slug: str) -> dict:
+            return {"division": "DreamScience", "run_policy": "spec_only"}
+
+    monkeypatch.setattr(server_app, "FleetExecutor", EmptyExecutor)
+    response = client.post(
+        "/api/missions/dispatch",
+        json={"objective": "Prepare a science research outline", "target_division_id": "DreamScience"},
+    )
+    assert response.status_code == 409
+    assert "No mission was executed" in response.json()["detail"]
+
+
+def test_mission_dispatch_rejects_live_action_level(client: TestClient) -> None:
+    response = client.post(
+        "/api/missions/dispatch",
+        json={"objective": "Prepare a science research outline", "action_level": "live"},
+    )
+    assert response.status_code == 422
