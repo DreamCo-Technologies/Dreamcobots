@@ -84,7 +84,8 @@ class LocalVisualMusicDataset(Dataset):
         return image,clip_images,encode_text(prompt,32,512),mel,f0,torch.tensor(genre),torch.tensor(bpm),encode_text(description,64,256)
 
 def train_visual_and_music(args):
-    device=torch.device("cuda" if torch.cuda.is_available() and not args.cpu else "cpu")
+    mps_available = hasattr(torch.backends, "mps") and torch.backends.mps.is_available()
+    device=torch.device("cuda" if torch.cuda.is_available() and not args.cpu else "mps" if mps_available and not args.cpu else "cpu")
     dataset=LocalVisualMusicDataset(args.image_dir,args.music_dir)
     loader=DataLoader(dataset,batch_size=args.batch_size,shuffle=True,drop_last=False)
     image_vae=ImageLatentVAE().to(device); image_dit=MultiSubjectImageDiT().to(device)
