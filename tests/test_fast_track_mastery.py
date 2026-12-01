@@ -41,8 +41,8 @@ class FastTrackMasteryTests(unittest.TestCase):
         engine = FastTrackMasteryEngine(self.root, ("data/curriculum",))
         engine.ingest()
         engine.train()
-        self.assertEqual(engine.router.total_docs, 2)
-        self.assertEqual(len(engine.holdout_rows), 2)
+        self.assertEqual(engine.routers["primary_route"].total_docs, 2)
+        self.assertEqual(len(engine.holdout_rows["primary_route"]), 2)
 
     def test_unknown_rights_are_indexed_but_not_trained(self):
         self.write_rows("resources/unknown.jsonl", [
@@ -51,7 +51,7 @@ class FastTrackMasteryTests(unittest.TestCase):
         engine = FastTrackMasteryEngine(self.root, ("resources",))
         engine.ingest()
         engine.train()
-        self.assertEqual(engine.router.total_docs, 0)
+        self.assertEqual(sum(router.total_docs for router in engine.routers.values()), 0)
         self.assertEqual(engine.unknown_rights_count, 1)
         self.assertTrue(engine.retrieve("housing resource"))
 
@@ -62,6 +62,30 @@ class FastTrackMasteryTests(unittest.TestCase):
         engine = FastTrackMasteryEngine(self.root, ("resources",))
         self.assertEqual(engine.ingest(), 0)
         self.assertEqual(engine.restricted_count, 1)
+
+
+    def test_trains_separate_execution_mode_and_division_heads(self):
+        rows = []
+        for split in ("train", "holdout"):
+            for division, mode, prompt in (
+                ("North", "AI_LEAD", "analyse software service"),
+                ("South", "HUMAN_LEAD", "inspect physical facility"),
+            ):
+                rows.append({
+                    "prompt": prompt,
+                    "division": division,
+                    "execution_mode": mode,
+                    "split": split,
+                    "license": "DREAMCO_GENERATED_INTERNAL",
+                })
+        self.write_rows("data/curriculum/multihead.jsonl", rows)
+        engine = FastTrackMasteryEngine(self.root, ("data/curriculum",))
+        engine.ingest()
+        engine.train()
+        self.assertIn("execution_mode", engine.routers)
+        self.assertIn("division", engine.routers)
+        self.assertEqual(len(engine.holdout_rows["execution_mode"]), 2)
+        self.assertEqual(len(engine.holdout_rows["division"]), 2)
 
     def test_certification_fails_closed_without_holdout(self):
         self.write_rows("data/curriculum/train.jsonl", [
