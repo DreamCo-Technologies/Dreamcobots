@@ -1,8 +1,14 @@
 import base64, json, tempfile, unittest
 from pathlib import Path
-from tools.buddy_repo_learning import allowed, make_chunks, scrub, ingest, search, dataset, source_group_split, grouped_record_id, split_name, authorize, verify, canonical
+from tools.buddy_repo_learning import allowed, make_chunks, scrub, ingest, search, dataset, source_group_split, grouped_record_id, split_name, authorize, verify, canonical, build_character_vocabulary, encode_characters
 POLICY={"schema":"dreamco.buddy_repo_learning_policy.v1","training_enabled":True,"include_roots":["docs","tools"],"max_file_bytes":100000,"chunk_lines":3,"chunk_overlap":1,"minimum_training_records":1}
 class BuddyRepoLearningTests(unittest.TestCase):
+ def test_holdout_only_characters_use_reserved_unknown_token(self):
+  vocabulary, token_ids = build_character_vocabulary("Buddy learns from approved source text.")
+  encoded = encode_characters("Buddy 📅", token_ids)
+  self.assertNotIn("📅", vocabulary)
+  self.assertEqual(encoded[-1], 0)
+  self.assertGreater(encoded[0], 0)
  def test_path_allowlist(self):
   self.assertTrue(allowed("docs/guide.md",POLICY)); self.assertFalse(allowed("../secrets.md",POLICY))
   self.assertFalse(allowed("docs/.env",POLICY)); self.assertFalse(allowed("node_modules/pkg/index.js",POLICY))
