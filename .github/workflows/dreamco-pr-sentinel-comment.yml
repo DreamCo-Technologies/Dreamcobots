@@ -22,6 +22,7 @@ jobs:
         with:
           ref: main
           fetch-depth: 1
+          persist-credentials: false
       - name: Download report from completed Sentinel run
         uses: actions/download-artifact@v4
         with:
@@ -41,7 +42,7 @@ jobs:
             if (!pr) core.setFailed('No associated pull request; refusing to guess a target.');
             const marker = '<!-- dreamco-pr-sentinel-report -->';
             const report = fs.readFileSync(process.env.REPORT_PATH, 'utf8').slice(0, 12000);
-            const body = marker + '\\n' + report;
+            const body = marker + '\n' + report;
             const comments = await github.paginate(github.rest.issues.listComments, {
               owner: context.repo.owner, repo: context.repo.repo, issue_number: pr, per_page: 100
             });
