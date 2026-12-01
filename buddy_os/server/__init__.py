@@ -1,1 +1,1 @@
-"""Local Buddy OS API package."""\n
+"""Local Buddy OS API package."""
