@@ -273,3 +273,86 @@ These are repository observations, not claims of full completion:
 The system is integrated only when code, contracts, tests, workflow evidence, and runtime evidence agree. Documentation, catalogs, open PRs, green unrelated workflows, or model counts alone do not establish that the system works.
 
 Preserve existing history and user intent. Prefer shared reusable infrastructure. Fix root causes. Keep approval boundaries. Never fabricate test results, model availability, training runs, benchmark scores, or production readiness.
+
+
+## 12. Frontier competitiveness and teacher-student routing extension
+
+The following capabilities extend the integration contract and must use the same evidence, rights, and approval system.
+
+### 12.1 Routing matrix
+
+| Request family | Preferred route | Escalation condition |
+|---|---|---|
+| Complex planning, multi-step reasoning, ambiguous architecture | Verified frontier model | Keep frontier when the open candidate misses task-quality or safety floors |
+| Large-context ingestion | Exact model with verified context fit; otherwise retrieval/chunking | Escalate only when retrieval coverage or answer quality fails |
+| Cross-file refactors and difficult debugging | Frontier or independently verified specialist coder | Escalate when tests, static checks, or review evidence fail |
+| Routine code edits, unit tests, boilerplate | Approved coding specialist/open model | Escalate on failed tests, low confidence, or schema violations |
+| Extraction, classification, formatting | Small open-weight model with constrained schema | Escalate on invalid output or task-specific quality failure |
+| Summaries, query rewriting, high-volume subtasks | Approved distilled/small model | Escalate on unsupported claims, missing citations, or quality failure |
+
+A token threshold such as 32k–64k is a routing signal, not a universal boundary. The router must use the exact model's published/verified context limit, actual prompt budget, reserved output tokens, and task-specific retrieval performance.
+
+### 12.2 Teacher-student data flywheel
+
+1. **Shadow and escalate:** run a cheaper candidate only when its privacy, context, quality, and safety constraints are satisfied. Escalate to a verified teacher when validators fail or uncertainty crosses a task-specific threshold.
+2. **Capture eligible traces:** retain task envelopes, explicit teacher-provided explanations where permitted, structured tool-call proposals/results, verifier outcomes, test logs, citations, and concise decision summaries. Do not collect hidden chain-of-thought or private internal reasoning. Do not assume provider outputs may be stored or used for training.
+3. **Rights and privacy gate:** check provider terms, dataset licenses, user consent, tenant boundaries, retention, redaction, and commercial-training permissions before any trace enters a training candidate set.
+4. **Build student data:** deduplicate, remove secrets/PII, preserve provenance, create hard negatives, and isolate validation and locked holdout sets.
+5. **Train and compare:** run approved SFT or preference/distillation methods against a pinned base model. Evaluate task quality, tool correctness, schema validity, safety, latency, cost, and regression on independent holdouts.
+6. **Shift traffic gradually:** update routing policy only after independent evaluation and explicit promotion approval. Use canary traffic, rollback thresholds, and a recorded policy version.
+
+A teacher trace, a successful answer, a synthetic example, or a training checkpoint is not automatically eligible for commercial training or production routing.
+
+### 12.3 Edge and compact-model readiness
+
+- Add exporter adapters for GGUF and ONNX only where the source model license, architecture, tokenizer, and runtime support them.
+- Record quantization method, bit width, calibration dataset rights, hardware, runtime version, model hash, and quality delta.
+- Benchmark cold start, warm latency, p50/p95, memory, throughput, power where measurable, and task accuracy on declared target hardware.
+- Treat sub-10ms CPU/edge inference as a measured target for a specific workload and hardware profile, not a parameter-count guarantee.
+- Keep exported weights out of Git unless the repository's artifact policy explicitly permits the size, license, and provenance. Prefer the approved artifact store and publish signed manifests/hashes.
+
+### 12.4 Specialist repository federation
+
+CommandCore and specialist repositories should publish versioned capability manifests that identify owner, capability IDs, contract/schema versions, runtime endpoint or package, supported operations, dependencies, permissions, data classes, cost model, test evidence, release revision, and rollback version.
+
+Buddy remains the orchestrator. Specialist repositories own their implementation and tests; the main repository owns the canonical federation contract, compatibility checks, policy, and aggregate evidence. Do not duplicate orchestration logic across repositories.
+
+## 13. Evidence-based readiness snapshot (2026-12-01)
+
+A repository-tree and source-file inspection found the following. These are inventory facts, not production certifications:
+
+| Area | Observed evidence | Readiness implication |
+|---|---|---|
+| Capability manifests | `capabilities/*.capability.json` exists; `buddy_os/assets/digital_asset_registry.py` exists | Use the existing manifest layout; a mandatory `.dreamco/capability.json` would be a false-negative requirement |
+| Rights/cost controls | Rights modules, provider data policy, deployment cost policy and cost-policy checker exist | Connect and test these controls; do not create a parallel generic rights pipeline |
+| Weight training | Tokenizer, token packing, weight training and self-play modules exist under `stages/05_model_foundry/` | The provided root-level file expectations must be adapted to actual module paths |
+| Holdout/graduation | Private holdout runner and AI College graduation evidence validator exist | The gate implementation exists, but task coverage and verified graduation evidence remain separate |
+| Workflows | Repository Test Matrix, Frontier Claim Trust Gate, 500-model benchmark and scheduled Bootcamp refresh workflows exist | Workflow file presence does not prove recent successful execution |
+| Model exports | No `.gguf`, `.onnx`, `.safetensors`, `.pt`, `.pth`, or `.ckpt` model files were found in the inspected Git tree | No committed checkpoint/export artifacts were evidenced in this repository snapshot; private artifact stores were not inspected |
+| Quantization | No GGUF/ONNX export script or exported GGUF/ONNX artifact was detected by the repository path inventory | Add and test a rights-aware export path before claiming edge readiness |
+| Four-tier policy | Four execution tiers are defined in `config/ai-college-task-routing-policy.json` | The policy taxonomy exists |
+| Four-tier task assignments | `config/ai-college-task-assignments.json` contains 65 lane entries, but all four tier arrays are empty across those lanes | Critical gap: no task assignment coverage is currently evidenced by this matrix |
+| O*NET | Curriculum declares 18,838 task-statement rows; 31 subject inventory entries; task index status says first verified generated snapshot is pending | Source curriculum is defined, but the generated task index and task-level assignment coverage are not complete |
+| College domains | `config/buddy-college-curriculum.json` defines 34 domains | This is not evidence of exactly eight universal departments |
+| Technical tiers | The inspected curriculum declares six O*NET content-model areas, not six technical training tiers | The requested six technical tiers need an explicit canonical manifest and coverage audit |
+
+### 13.1 Immediate blockers
+
+1. Populate the four-tier task assignments from authorized, source-backed O*NET task records. Preserve unmapped tasks as visible pending work; do not infer labels from occupation names.
+2. Generate and verify the O*NET task index from the pinned official release; compare generated record counts and hashes to source manifests.
+3. Define the requested eight universal departments and six technical training tiers in one canonical, versioned manifest, or map them explicitly to an existing approved taxonomy.
+4. Implement a GGUF/ONNX export pipeline with license checks, reproducible quantization metadata, and hardware-specific benchmark evidence.
+5. Reconcile the Repository Test Matrix's generated-registry commit step. The observed failure occurred after its registry commit, when `git rebase FETCH_HEAD` failed because other generated workspace changes remained unstaged. The workflow change in this PR stashes that workspace before rebasing and restores it after the push.
+6. Inspect the scheduled Bootcamp refresh's actual workflow run history before declaring it healthy. The latest 100 repository workflow runs inspected for this snapshot did not include a run with that workflow name; this is not proof that it has never run.
+
+## 14. Readiness scanner
+
+Run the inventory-only scanner from the repository root:
+
+```bash
+python tools/scan_frontier_readiness.py
+python tools/scan_frontier_readiness.py --output reports/frontier-readiness.json
+python tools/scan_frontier_readiness.py --strict
+```
+
+The scanner deliberately accepts DreamCo's actual canonical paths, reports partial and empty states, and distinguishes file presence from runtime proof. It must never mark a capability production-ready solely because a file or workflow exists.
