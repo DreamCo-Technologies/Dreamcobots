@@ -63,6 +63,13 @@ def _record_receipt(record: dict) -> str:
                 timestamp_utc TEXT NOT NULL, receipt_json TEXT NOT NULL
             )"""
         )
+        existing_columns = {
+            row[1] for row in connection.execute("PRAGMA table_info(execution_receipts)").fetchall()
+        }
+        if "receipt_json" not in existing_columns:
+            connection.execute(
+                "ALTER TABLE execution_receipts ADD COLUMN receipt_json TEXT NOT NULL DEFAULT '{}'"
+            )
         connection.execute(
             """INSERT OR REPLACE INTO execution_receipts
             (receipt_sha256, task_id, division_id, division_name, status,
@@ -147,7 +154,8 @@ def dispatch_mission(payload: MissionDispatchPayload) -> dict:
             "status": str(result.get("status") or "unknown"), "mode": result.get("mode"),
             "latency_ms": latency_ms, "timestamp_utc": timestamp,
             "live_external_action_taken": bool(result.get("live_external_action_taken", False)),
-            "runtime_result": result,
+            "output_sha256": sha256(json.dumps(result.get("result"), sort_keys=True, default=str).encode("utf-8")).hexdigest(),
+            "runtime_evidence_run_id": (result.get("evidence") or {}).get("run_id"),
         }
         receipt_sha256 = _record_receipt(record)
         return {
@@ -159,7 +167,7 @@ def dispatch_mission(payload: MissionDispatchPayload) -> dict:
         }
     except HTTPException:
         raise
-    except (ValueError, KeyError, OSError) as exc:
+    except Exception as exc:
         raise HTTPException(status_code=503, detail=f"Fleet runtime unavailable: {type(exc).__name__}") from exc
 
 
