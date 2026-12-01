@@ -43,6 +43,10 @@ class FrontierReadinessScannerTests(unittest.TestCase):
                    "tier_1_ai tier_2_robot tier_3_swarm_collaboration tier_4_human_mandatory")
         self.touch("config/ai-college-task-assignments.json",
                    '{"lanes":{"1":{"tier_1_ai":["task-1"],"tier_2_robot":[],"tier_3_swarm_collaboration":[],"tier_4_human_mandatory":[]}}}')
+        self.touch("config/buddy-universal-departments-and-technical-tiers.json",
+                   json.dumps({"status": "catalogued_owner_review_and_coverage_pending",
+                               "universal_departments": [{} for _ in range(8)],
+                               "technical_tiers": [{} for _ in range(6)]}))
 
         report = scan_repo(self.root)
         self.assertEqual(report["capability_status"]["tokenizer_and_weights"]["status"], "FOUND")
@@ -50,6 +54,10 @@ class FrontierReadinessScannerTests(unittest.TestCase):
         self.assertEqual(report["readiness_signals"]["quantization_export"]["status"], "ARTIFACTS_AND_SCRIPT_FOUND")
         self.assertEqual(report["readiness_signals"]["four_tier_task_lead_taxonomy"]["status"], "FOUND")
         self.assertEqual(report["readiness_signals"]["four_tier_task_assignment_coverage"]["status"], "ASSIGNMENTS_PRESENT")
+        self.assertEqual(report["readiness_signals"]["curriculum_coverage"]["universal_department_count"], 8)
+        self.assertEqual(report["readiness_signals"]["curriculum_coverage"]["technical_tier_count"], 6)
+        self.assertEqual(report["readiness_signals"]["curriculum_coverage"]["requested_eight_departments_and_six_technical_tiers"],
+                         "MANIFEST_DEFINED_OWNER_REVIEW_AND_COVERAGE_PENDING")
         self.assertIn("not whether code executes correctly", " ".join(report["limitations"]))
 
     def test_missing_repository_components_are_reported_as_gaps(self):
