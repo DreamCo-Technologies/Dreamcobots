@@ -1,0 +1,56 @@
+{
+  "schema": "dreamco.specialist_capability_manifest.v1",
+  "manifest_version": "1.0.0",
+  "repository": "DreamCo-Technologies/Dreamcobots",
+  "name": "CommandCore",
+  "capability_id": "dreamco.commandcore",
+  "domain": "central_orchestration",
+  "summary": "Central DreamCo command and capability federation surface. Buddy OS owns task planning, policy, approvals, routing, and delegation; specialists expose bounded capabilities without duplicating orchestration.",
+  "status": "catalogued",
+  "implementation_status": "not_verified",
+  "integration": {
+    "orchestrator": "DreamCo-Technologies/Dreamcobots",
+    "orchestrator_component": "Buddy OS / CommandCore",
+    "orchestration_owner": "Dreamcobots",
+    "local_orchestration": false,
+    "routing_contract": "dreamco.specialist_task.v1",
+    "result_contract": "dreamco.specialist_result.v1",
+    "contract_status": "pending",
+    "entrypoints": [
+      "App_bots/CommandCore.json",
+      "buddy_os/"
+    ],
+    "supported_operations": [
+      "capability discovery",
+      "task planning",
+      "policy evaluation",
+      "specialist delegation",
+      "evidence aggregation"
+    ]
+  },
+  "capabilities": [
+    {
+      "id": "dreamco.commandcore",
+      "description": "Coordinate specialist capabilities through Buddy OS contracts and governed routing.",
+      "status": "catalogued",
+      "evidence_refs": [
+        "App_bots/CommandCore.json",
+        "SYSTEM_ARCHITECTURE.md"
+      ]
+    }
+  ],
+  "security": {
+    "data_classification": "policy_defined_per_task",
+    "policy_check_required": true,
+    "secrets": "never_commit_or_return_to_orchestrator",
+    "external_side_effects": "disabled_until_explicit_approval",
+    "paid_execution": "disabled_without_per_request_approval"
+  },
+  "verification": {
+    "runtime_verified": false,
+    "tests": [],
+    "benchmarks": [],
+    "last_verified_commit": null
+  },
+  "notes": "Federation contract scaffold. Existing CommandCore and Buddy OS source is present, but this manifest does not certify the cross-repository runtime or specialist execution."
+}
