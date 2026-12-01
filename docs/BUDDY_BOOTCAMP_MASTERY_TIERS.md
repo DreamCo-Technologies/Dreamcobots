@@ -26,7 +26,7 @@ The current Fast Track implementation is a per-dimension Multinomial Naive Bayes
 
 ## GitHub runner reality
 
-Current GitHub documentation lists standard public-repository Ubuntu runners at 4 vCPU and 16 GB RAM. Standard private-repository Ubuntu runners are listed at 2 vCPU and 8 GB RAM. GitHub-hosted jobs have a 6-hour maximum execution time. Standard runners are free and unlimited for public repositories; private repository use draws on included compute and can be billed beyond the allowance. Artifact/cache storage and account policy also matter.
+Current GitHub documentation lists standard public-repository Ubuntu runners at 4 vCPU and 16 GB RAM. Standard private-repository Ubuntu runners are listed at 2 vCPU and 8 GB RAM. GitHub-hosted jobs have a 6-hour maximum execution time. Standard runners are free and unlimited for public repositories; private repository use draws on included compute and can be billed beyond the allowance. GitHub Free currently lists 500 MB of artifact storage and 10 GB of cache storage per repository; check the account's current plan and usage before retaining large checkpoints. Public standard-runner compute is free, but artifact storage is a separate limit.
 
 Sources:
 - https://docs.github.com/en/actions/how-tos/write-workflows/choose-where-workflows-run/choose-the-runner-for-a-job
