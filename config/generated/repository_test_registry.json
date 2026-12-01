@@ -23,7 +23,7 @@
     ".nix": 1,
     ".npz": 2,
     ".png": 7,
-    ".py": 1476,
+    ".py": 1477,
     ".selfplay": 1,
     ".sh": 6,
     ".sql": 4,
@@ -54,7 +54,7 @@
     "reference_asset": 153,
     "server_source": 36,
     "shared_contract": 43,
-    "test": 656,
+    "test": 657,
     "web_asset": 186,
     "web_page": 241,
     "workflow": 239
@@ -1603,7 +1603,7 @@
       "suite_id": "github"
     },
     {
-      "bytes": 7235,
+      "bytes": 7397,
       "kind": "workflow",
       "path": ".github/workflows/repository-test-matrix.yml",
       "suite_id": "open-source-lab"
@@ -27217,7 +27217,7 @@
       "suite_id": "bot-fleet"
     },
     {
-      "bytes": 3037,
+      "bytes": 3038,
       "kind": "test",
       "path": "tests/buddy-bootcamp-resource-picker.test.mjs",
       "suite_id": "repository-contracts"
@@ -27835,7 +27835,7 @@
       "suite_id": "repository-contracts"
     },
     {
-      "bytes": 3806,
+      "bytes": 3883,
       "kind": "test",
       "path": "tests/specialist-prospectus-page.test.mjs",
       "suite_id": "repository-contracts"
@@ -30808,6 +30808,12 @@
       "bytes": 886,
       "kind": "test",
       "path": "tests/test_train_my_agent_backend_guard.py",
+      "suite_id": "repository-contracts"
+    },
+    {
+      "bytes": 2388,
+      "kind": "test",
+      "path": "tests/test_train_original_25m.py",
       "suite_id": "repository-contracts"
     },
     {
@@ -39111,7 +39117,7 @@
     "results_must_distinguish_contract_from_live_e2e": true,
     "test_data": "synthetic_or_owner_authorized"
   },
-  "scan_id": "c3f7549a9a27d2d46e59f218",
+  "scan_id": "a31116c28f97f487745a900c",
   "schema": "dreamco.repository_test_registry.v1",
   "suites": [
     {
@@ -39743,13 +39749,13 @@
     "bot_sources": 1207,
     "credential_required_suites": 2,
     "duplicate_route_keys": 1,
-    "files_scanned": 6022,
+    "files_scanned": 6023,
     "literal_api_routes": 268,
     "locally_testable_suites": 25,
     "platform_modules": 31,
     "provider_adapters": 17,
     "shared_route_contracts": 22,
-    "test_files": 656,
+    "test_files": 657,
     "test_suites": 27,
     "web_pages": 241,
     "workflows": 239
