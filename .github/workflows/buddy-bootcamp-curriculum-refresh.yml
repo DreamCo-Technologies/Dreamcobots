@@ -76,6 +76,8 @@ jobs:
           if-no-files-found: warn
           retention-days: 14
       - name: Propose generated metadata and curriculum through a pull request
+        id: propose_curriculum_pr
+        continue-on-error: true
         uses: peter-evans/create-pull-request@v7
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
@@ -93,3 +95,9 @@ jobs:
             The catalog sync verifies the upstream expected count before marking inventory complete.
             No video/audio/transcript payloads are downloaded. No model training or weight updates occur.
             Weekly transcript readiness is reported separately; a blocked report is not evidence of evaluation.
+
+      - name: Report manual PR handoff if repository policy blocks automation
+        if: steps.propose_curriculum_pr.outcome == 'failure'
+        run: |
+          echo "::warning::Curriculum artifacts were generated, but repository policy blocked GITHUB_TOKEN PR creation. Review branch: automation/buddy-bootcamp-curriculum."
+          echo "PR creation was blocked by repository Actions policy. Review branch: automation/buddy-bootcamp-curriculum" >> "$GITHUB_STEP_SUMMARY"
