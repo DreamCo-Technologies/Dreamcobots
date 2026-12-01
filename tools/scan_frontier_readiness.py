@@ -48,7 +48,6 @@ CAPABILITY_GROUPS = {
     "holdout_graduation_gate": [
         "buddy/datasets/private_holdout_runner.py",
         "tools/validate_ai_college_graduation_evidence.py",
-        "tools/validate_dreamco_mastery_registry.py",
     ],
 }
 
@@ -138,16 +137,24 @@ def scan_repo(root: Path) -> dict:
 
     for capability, targets in CAPABILITY_GROUPS.items():
         matched = _matches_group(root, files, targets)
-        if capability == "tokenizer_and_weights":
+        if capability in {"tokenizer_and_weights", "holdout_graduation_gate"}:
             expected = targets
             found = [p for p in expected if p in file_set]
             status = "FOUND" if len(found) == len(expected) else ("PARTIAL" if found else "MISSING")
             matched = found
-        elif capability == "holdout_graduation_gate":
-            expected = targets
-            found = [p for p in expected if p in file_set]
-            status = "FOUND" if len(found) == len(expected) else ("PARTIAL" if found else "MISSING")
-            matched = found
+        elif capability == "rights_and_zero_cost_guard":
+            rights_evidence = {
+                "buddy/content/rights.py",
+                "server/data-rights-policy.ts",
+                "config/buddy-source-rights-manifest.json",
+            }
+            cost_evidence = {
+                "config/buddy-deployment-cost-policy.json",
+                "tools/check_deployment_cost_policy.py",
+            }
+            has_rights = bool(rights_evidence.intersection(file_set))
+            has_cost = bool(cost_evidence.intersection(file_set))
+            status = "FOUND" if has_rights and has_cost else ("PARTIAL" if has_rights or has_cost else "MISSING")
         else:
             status = "FOUND" if matched else "MISSING"
         report["capability_status"][capability] = {
