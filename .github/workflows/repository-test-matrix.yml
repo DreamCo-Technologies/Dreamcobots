@@ -110,6 +110,10 @@ jobs:
             exit 0
           fi
           git commit -m "chore: refresh generated repository test registry"
+          # Other generators in this job intentionally leave review artifacts in
+          # the workspace. Stash those unrelated outputs before rebasing the
+          # dedicated registry commit onto the latest PR head.
+          git stash push --include-untracked -m "preserve unrelated verification outputs"
           for attempt in 1 2 3; do
             git fetch origin "${GITHUB_HEAD_REF}"
             git rebase FETCH_HEAD
