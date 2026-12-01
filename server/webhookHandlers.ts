@@ -48,16 +48,21 @@ export class WebhookHandlers {
       `);
       const sale = selected.rows[0] as { id: string; total_amount_minor: number | string; currency: string } | undefined;
       if (sale) {
-        const matches = paid
-          && Number(sale.total_amount_minor) === amount
+        const amountMatches = Number(sale.total_amount_minor) === amount
           && String(sale.currency).trim().toUpperCase() === currency;
+        const matches = paid && amountMatches;
+        const eventStatus = matches
+          ? 'verified_payment'
+          : !paid && amountMatches
+            ? 'awaiting_payment'
+            : 'reconciliation_exception';
         await db.execute(sql`
           INSERT INTO sales_action_events (
             packet_id, provider, provider_event_id, event_type, event_status,
             amount_minor, currency, livemode, evidence
           ) VALUES (
             ${packetId}::uuid, 'stripe', ${event.id}, ${event.type},
-            ${matches ? 'verified_payment' : 'reconciliation_exception'},
+            ${eventStatus},
             ${Number.isFinite(amount) ? amount : null}, ${currency || null},
             ${event.livemode}, ${JSON.stringify({ stripeObjectId: object.id, paid, eventCreated: event.created })}::jsonb
           )
@@ -71,7 +76,7 @@ export class WebhookHandlers {
             WHERE id = ${packetId}::uuid
               AND payment_status IN ('pending', 'settled')
           `);
-        } else {
+        } else if (eventStatus === 'reconciliation_exception') {
           await db.execute(sql`
             UPDATE sales_action_packets
             SET payment_status = 'reconciliation_exception', updated_at = NOW()
