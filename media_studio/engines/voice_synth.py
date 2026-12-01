@@ -1,5 +1,8 @@
 """Conditional flow acoustic model and compact neural vocoder prototype."""
 import math
+import hashlib
+from pathlib import Path
+from typing import Mapping
 import torch
 import torch.nn as nn
 import torch.nn.functional as F
@@ -38,6 +41,7 @@ class VoiceFlowAcousticModel(nn.Module):
         self.in_proj=nn.Linear(n_mels+hidden_dim,hidden_dim)
         self.blocks=nn.ModuleList([FlowBlock(hidden_dim) for _ in range(4)])
         self.out=nn.Linear(hidden_dim,n_mels)
+        self._verified_checkpoint_sha256 = None
     def forward(self,x_t,t,tokens,speaker_emb,f0):
         length=x_t.size(1)
         text=F.interpolate(self.text(tokens).transpose(1,2),size=length,mode="linear",align_corners=False).transpose(1,2)
@@ -46,6 +50,43 @@ class VoiceFlowAcousticModel(nn.Module):
         h=self.in_proj(torch.cat([x_t,text+pitch],dim=-1))
         for block in self.blocks: h=block(h,cond)
         return self.out(h)
+    def load_verified_checkpoint(self, path, expected_sha256: str) -> str:
+        """Load this acoustic model from a hash-verified Stage 1 checkpoint."""
+        checkpoint = Path(path)
+        if not checkpoint.is_file():
+            raise FileNotFoundError(checkpoint)
+        digest = hashlib.sha256(checkpoint.read_bytes()).hexdigest()
+        if digest.lower() != expected_sha256.lower():
+            raise ValueError("checkpoint_sha256_mismatch")
+        payload = torch.load(checkpoint, map_location="cpu", weights_only=True)
+        state = payload.get("acoustic_model", payload.get("state_dict", payload)) if isinstance(payload, Mapping) else payload
+        if not isinstance(state, Mapping):
+            raise ValueError("checkpoint_must_contain_a_state_dict")
+        self.load_state_dict(state, strict=True)
+        self._verified_checkpoint_sha256 = digest
+        return digest
+
+    @torch.no_grad()
+    def synthesize_mel(self, text_tokens, speaker_emb, f0_contour, steps: int = 12):
+        """Run flow integration only with trained, hash-verified acoustic weights."""
+        if self._verified_checkpoint_sha256 is None:
+            raise RuntimeError("voice_synthesis_blocked: load a trained, hash-verified Stage 1 checkpoint first")
+        if text_tokens.ndim != 2 or text_tokens.size(1) < 1:
+            raise ValueError("text_tokens must have shape (batch, token_count)")
+        if speaker_emb.ndim != 2 or speaker_emb.size(0) != text_tokens.size(0):
+            raise ValueError("speaker_emb batch must match text_tokens")
+        if f0_contour.ndim != 2 or f0_contour.size(0) != text_tokens.size(0):
+            raise ValueError("f0_contour must have shape (batch, frames)")
+        if steps < 1:
+            raise ValueError("steps must be positive")
+        batch, frames = f0_contour.shape
+        x = torch.randn(batch, frames, self.n_mels, device=f0_contour.device, dtype=f0_contour.dtype)
+        dt = 1.0 / steps
+        for index in range(steps):
+            t = torch.full((batch,), index * dt, device=x.device, dtype=x.dtype)
+            x = x + self.forward(x, t, text_tokens, speaker_emb, f0_contour) * dt
+        return x
+
     def compute_cfm_loss(self,target_mel,tokens,speaker_emb,f0):
         b=target_mel.size(0); t=torch.rand(b,device=target_mel.device); noise=torch.randn_like(target_mel)
         tv=t[:,None,None]; xt=(1-tv)*noise+tv*target_mel
