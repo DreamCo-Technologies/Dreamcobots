@@ -47,6 +47,8 @@ jobs:
         run: python -m compileall -q buddy/learning/model_foundry.py tools/build_division_training_matrix.py tools/train_buddy_division_model.py tools/build_model_release_candidate.py
       - name: Test frontier readiness inventory scanner
         run: python -m unittest discover -s tests -p 'test_frontier_readiness_scanner.py' -v
+      - name: Refresh public-safe frontier readiness data for Actions page
+        run: python tools/scan_frontier_readiness.py --output website/data/frontier-readiness.json
       - name: Verify Buddy tokenizer curriculum and study-guide coverage
         run: python3 -m unittest tests.test_buddy_tokenizer_training_curriculum -v
       - name: Test Model Foundry rights gate and parallel division planner
@@ -106,7 +108,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add config/generated/repository_test_registry.json website/data/repository-test-registry.json
+          git add config/generated/repository_test_registry.json website/data/repository-test-registry.json website/data/frontier-readiness.json
           if git diff --cached --quiet; then
             echo "Repository test registry is already current."
             exit 0
@@ -157,6 +159,7 @@ jobs:
             website/data/buddy-success-program.js
             config/generated/repository_test_registry.json
             website/data/repository-test-registry.json
+            website/data/frontier-readiness.json
             reports/BUDDY_SUCCESS_PROGRAM.md
           if-no-files-found: ignore
           retention-days: 7
