@@ -1,0 +1,475 @@
+{
+  "schema": "dreamco.buddy_language_task_selection_curriculum.v1",
+  "title": "Buddy Language Selection by Task, Usefulness, Execution Lane and Repository Strategy",
+  "status": "authored_lesson_drafts_source_review_required",
+  "selection_policy": {
+    "principle": "Choose the best eligible language for the specific task, not a universal winner.",
+    "ranking_order": [
+      "task_correctness_and_domain_fit",
+      "safety_and_security",
+      "supported_platform_and_hardware",
+      "ecosystem_and_maintenance",
+      "measured_latency_throughput_and_memory",
+      "developer_productivity_and_team_skill",
+      "total_cost_and_operational_complexity",
+      "portability_and_long_term_maintainability"
+    ],
+    "evidence": "Recommendations remain candidates until equivalent task packets, dataset hashes, compute budgets, hardware cohorts, compiler/runtime versions and holdouts are benchmarked.",
+    "architecture": "Prefer a small number of well-supported primary languages plus specialist languages at measured boundaries; avoid rewriting working systems merely to increase language count."
+  },
+  "default_architecture": [
+    {
+      "component": "Buddy orchestration, APIs, integrations and automation",
+      "languages": [
+        "Python",
+        "TypeScript"
+      ],
+      "why": "Python for AI/data and orchestration ecosystem; TypeScript for web control planes, typed APIs and full-stack interfaces."
+    },
+    {
+      "component": "High-performance runtime, inference kernels and native extensions",
+      "languages": [
+        "Rust",
+        "C++",
+        "C"
+      ],
+      "why": "Rust for memory-safe systems services; C++ for mature inference, vision and robotics ecosystems; C for small firmware and stable low-level interfaces."
+    },
+    {
+      "component": "Apple-native client and local device integrations",
+      "languages": [
+        "Swift"
+      ],
+      "why": "Native Apple platform APIs, application lifecycle, performance and device integration."
+    },
+    {
+      "component": "Android-native clients",
+      "languages": [
+        "Kotlin"
+      ],
+      "why": "Android platform APIs, app architecture and modern native development."
+    },
+    {
+      "component": "Web frontend and interactive dashboard",
+      "languages": [
+        "TypeScript",
+        "JavaScript",
+        "HTML",
+        "CSS"
+      ],
+      "why": "Browser-native ecosystem; TypeScript improves large-application contracts while HTML/CSS remain the presentation foundation."
+    },
+    {
+      "component": "Data engineering, analytics and scientific workloads",
+      "languages": [
+        "Python",
+        "SQL",
+        "R",
+        "Julia"
+      ],
+      "why": "Python for broad pipelines, SQL for data operations, R for statistical reporting and Julia for numerical simulation where benchmarks justify it."
+    },
+    {
+      "component": "Cloud infrastructure and reproducible environments",
+      "languages": [
+        "HCL",
+        "YAML",
+        "Bash",
+        "PowerShell"
+      ],
+      "why": "Declarative infrastructure, workflow configuration and platform-native administration; validate every generated change before apply."
+    },
+    {
+      "component": "Embedded robotics and real-time device control",
+      "languages": [
+        "C",
+        "C++",
+        "Rust"
+      ],
+      "why": "Choose against the exact MCU/RTOS, vendor SDK, latency, certification and safety constraints; Python is generally supervisory/prototyping rather than hard-real-time motor control."
+    },
+    {
+      "component": "GPU and accelerator kernels",
+      "languages": [
+        "CUDA C++",
+        "OpenCL C",
+        "Metal Shading Language",
+        "WGSL",
+        "Mojo"
+      ],
+      "why": "Select by target hardware, supported toolchain, portability and measured kernel performance; Mojo remains an emerging option requiring maturity checks."
+    },
+    {
+      "component": "Database schemas, queries and migrations",
+      "languages": [
+        "SQL",
+        "PL/pgSQL"
+      ],
+      "why": "SQL for portable relational operations; procedural extensions only when database-local logic is justified and tested."
+    }
+  ],
+  "task_families": [
+    [
+      "ai_model_training_and_finetuning",
+      [
+        "Python",
+        "C++",
+        "CUDA C++",
+        "Rust"
+      ],
+      "Python leads for model/data ecosystems; C++/CUDA for measured kernels and runtime hot paths; Rust for safe serving infrastructure."
+    ],
+    [
+      "llm_inference_and_serving",
+      [
+        "Python",
+        "C++",
+        "Rust",
+        "CUDA C++"
+      ],
+      "Python for orchestration and evaluation; C++/CUDA for optimized engines; Rust for reliable concurrent services."
+    ],
+    [
+      "agent_orchestration_and_tool_use",
+      [
+        "Python",
+        "TypeScript"
+      ],
+      "Python for AI libraries and workflows; TypeScript for typed app integrations and user-facing orchestration."
+    ],
+    [
+      "backend_apis_and_microservices",
+      [
+        "TypeScript",
+        "Python",
+        "Go",
+        "Java",
+        "C#",
+        "Rust"
+      ],
+      "Choose by existing stack, latency, concurrency, hiring and deployment support; avoid splitting a small service unnecessarily."
+    ],
+    [
+      "web_frontend_and_dashboard",
+      [
+        "TypeScript",
+        "JavaScript",
+        "HTML",
+        "CSS"
+      ],
+      "TypeScript for application logic; HTML/CSS for structure and styling; JavaScript for browser runtime compatibility."
+    ],
+    [
+      "mobile_apple_apps",
+      [
+        "Swift"
+      ],
+      "Use Swift and Apple SDKs for native iOS/macOS features; bridge to shared services through stable APIs."
+    ],
+    [
+      "mobile_android_apps",
+      [
+        "Kotlin",
+        "Java"
+      ],
+      "Kotlin is the default for new Android work; Java remains useful for existing Android and JVM systems."
+    ],
+    [
+      "cross_platform_mobile",
+      [
+        "Dart",
+        "TypeScript",
+        "C#"
+      ],
+      "Choose Flutter, web-based or .NET ecosystems based on device API coverage, accessibility and performance tests."
+    ],
+    [
+      "database_queries_and_reporting",
+      [
+        "SQL",
+        "PL/pgSQL",
+        "Python",
+        "R"
+      ],
+      "SQL is primary for relational retrieval and transformations; use procedural SQL sparingly; Python/R for downstream analysis."
+    ],
+    [
+      "data_pipelines_and_etl",
+      [
+        "Python",
+        "SQL",
+        "Scala",
+        "Java",
+        "Go"
+      ],
+      "Python/SQL for broad analytics; Scala/Java for Spark/JVM ecosystems; Go for compact high-throughput services."
+    ],
+    [
+      "statistics_and_biomedical_research",
+      [
+        "R",
+        "Python",
+        "Julia",
+        "MATLAB"
+      ],
+      "R excels in statistical workflows; Python in general ML; Julia in numerical computing; MATLAB where licensed toolboxes and validated workflows are established."
+    ],
+    [
+      "scientific_simulation_and_optimization",
+      [
+        "Julia",
+        "Python",
+        "C++",
+        "Fortran",
+        "MATLAB"
+      ],
+      "Benchmark numerical kernels and solver ecosystems; preserve validated domain-specific code where replacement risk is high."
+    ],
+    [
+      "robotics_ros2_perception_and_planning",
+      [
+        "C++",
+        "Python",
+        "Rust"
+      ],
+      "C++ is common for performance-sensitive ROS 2 nodes; Python for research and orchestration; Rust where middleware and device support are mature."
+    ],
+    [
+      "microcontroller_firmware_and_drivers",
+      [
+        "C",
+        "C++",
+        "Rust",
+        "Assembly"
+      ],
+      "Vendor SDK, memory limits, interrupts, certification and toolchain support determine the winner; assembly only for narrow justified routines."
+    ],
+    [
+      "safety_critical_real_time_control",
+      [
+        "C",
+        "C++",
+        "Ada",
+        "Rust"
+      ],
+      "Use only qualified toolchains and safety engineering; language choice alone never establishes real-time or safety certification."
+    ],
+    [
+      "computer_vision_and_image_processing",
+      [
+        "C++",
+        "Python",
+        "CUDA C++"
+      ],
+      "Python for experimentation; C++ for deployed vision pipelines; GPU kernels only after profiling."
+    ],
+    [
+      "game_engines_and_simulation",
+      [
+        "C++",
+        "C#",
+        "GDScript",
+        "Lua"
+      ],
+      "Match the engine and deployment platform; profile simulation and rendering rather than assuming one language is faster."
+    ],
+    [
+      "security_tools_and_system_utilities",
+      [
+        "Rust",
+        "Go",
+        "C",
+        "Python",
+        "PowerShell",
+        "Bash"
+      ],
+      "Rust/Go for deployable utilities; C for low-level interfaces; Python and shell for analysis and automation with strict input handling."
+    ],
+    [
+      "cloud_infrastructure_and_devops",
+      [
+        "HCL",
+        "Go",
+        "Python",
+        "Bash",
+        "PowerShell",
+        "YAML"
+      ],
+      "HCL for infrastructure declarations; Go/Python for tools; shell for bounded automation; YAML is configuration, not general application logic."
+    ],
+    [
+      "browser_automation_and_testing",
+      [
+        "TypeScript",
+        "JavaScript",
+        "Python"
+      ],
+      "Choose the browser automation ecosystem already supported by the project; tests must use controlled fixtures and isolated accounts."
+    ],
+    [
+      "blockchain_and_smart_contracts",
+      [
+        "Solidity",
+        "Rust",
+        "Move"
+      ],
+      "Platform and formal verification tooling govern the choice; independent audits and adversarial tests are mandatory."
+    ],
+    [
+      "gpu_graphics_and_shaders",
+      [
+        "HLSL",
+        "GLSL",
+        "WGSL",
+        "Metal Shading Language",
+        "CUDA C++"
+      ],
+      "Select the graphics/compute API and target device first, then benchmark equivalent workloads."
+    ],
+    [
+      "enterprise_jvm_systems",
+      [
+        "Java",
+        "Kotlin",
+        "Scala"
+      ],
+      "Java for mature enterprise systems; Kotlin for concise JVM/Android work; Scala where its ecosystem and team justify it."
+    ],
+    [
+      "windows_enterprise_automation",
+      [
+        "PowerShell",
+        "C#",
+        "Python"
+      ],
+      "PowerShell for native administration; C# for Windows/.NET services; Python for portable orchestration."
+    ],
+    [
+      "legacy_systems_and_interoperability",
+      [
+        "COBOL",
+        "Fortran",
+        "C",
+        "Java",
+        "Python"
+      ],
+      "Preserve business-critical semantics, test parity and migrate incrementally; do not rewrite solely for novelty."
+    ],
+    [
+      "documentation_and_configuration",
+      [
+        "Markdown",
+        "YAML",
+        "JSON",
+        "TOML",
+        "XML"
+      ],
+      "Use structured formats for configuration and schemas; validate them against schemas and keep secrets out of source."
+    ],
+    [
+      "machine_tooling_and_robot_instructions",
+      [
+        "G-code",
+        "PLC languages",
+        "Ladder Logic",
+        "Structured Text"
+      ],
+      "Only generate device-specific instructions within validated machine envelopes, with simulation, interlocks and human sign-off."
+    ]
+  ],
+  "clone_repository_lessons": {
+    "title": "Clone repositories safely to improve Buddy's engineering efficiency",
+    "objectives": [
+      "Distinguish clone, fork, mirror, vendored dependency and upstream contribution.",
+      "Use small curated reference repositories rather than cloning the entire public internet.",
+      "Pin commit hashes, tags, licenses, provenance, security advisories and build instructions.",
+      "Maintain isolated benchmark fixtures for competing implementations and preserve reproducibility.",
+      "Keep private DreamCo code, credentials, user data and proprietary training data out of public clones."
+    ],
+    "policy": [
+      "Cloning is not proof of permission to redistribute, train on, or commercially reuse code.",
+      "Prefer upstream package managers, official SDKs, submodules or pinned dependencies over copying source.",
+      "Use read-only mirrors for reference; contribute fixes upstream when appropriate.",
+      "Run untrusted code in disposable sandboxes with network/filesystem disabled by default.",
+      "Record repository URL, owner, license, commit SHA, retrieval time, dependency lockfile and review status.",
+      "Never automatically execute install scripts, workflows, containers or build hooks from a clone.",
+      "Avoid duplicate repos that fork the same purpose without a measured reason; use a single canonical implementation and benchmark adapters."
+    ],
+    "suggested_repo_families": [
+      {
+        "purpose": "AI model and ML frameworks",
+        "examples": [
+          "pytorch/pytorch",
+          "huggingface/transformers",
+          "jax-ml/jax",
+          "tensorflow/tensorflow"
+        ],
+        "use": "Study official architecture and build adapter-level benchmarks; do not copy model or dataset assets without rights review."
+      },
+      {
+        "purpose": "Systems languages and runtimes",
+        "examples": [
+          "rust-lang/rust",
+          "golang/go",
+          "python/cpython",
+          "llvm/llvm-project"
+        ],
+        "use": "Use upstream source for language/runtime behavior and compiler/toolchain tests."
+      },
+      {
+        "purpose": "Web platform",
+        "examples": [
+          "microsoft/TypeScript",
+          "nodejs/node",
+          "denoland/deno"
+        ],
+        "use": "Compare runtime and type-system behavior with pinned, equivalent tasks."
+      },
+      {
+        "purpose": "Robotics",
+        "examples": [
+          "ros2/ros2",
+          "PX4/PX4-Autopilot",
+          "ArduPilot/ardupilot"
+        ],
+        "use": "Use simulation and software-in-the-loop first; hardware testing needs a separately approved safety plan."
+      },
+      {
+        "purpose": "Database and data systems",
+        "examples": [
+          "postgres/postgres",
+          "duckdb/duckdb",
+          "apache/spark"
+        ],
+        "use": "Build query and pipeline benchmarks with identical datasets and explain plans."
+      }
+    ],
+    "efficiency_metrics": [
+      "task_success_rate",
+      "correctness_and_regression_rate",
+      "latency_p50_p95",
+      "throughput",
+      "peak_memory",
+      "cpu_gpu_energy_if_measurable",
+      "build_time",
+      "dependency_and_security_risk",
+      "license_and_operational_cost",
+      "portability"
+    ],
+    "completion_status": "lesson_draft_not_permission_to_clone_or_execute"
+  },
+  "lesson_requirements": [
+    "learning_objectives",
+    "why_language_is_useful",
+    "ai_software_capabilities",
+    "robotics_hardware_capabilities",
+    "human_professional_capabilities",
+    "recommended_languages_and_rationale",
+    "alternatives_and_tradeoffs",
+    "original_exercise",
+    "sandbox_assessment",
+    "unseen_holdout",
+    "regression_check",
+    "source_and_license_review"
+  ]
+}

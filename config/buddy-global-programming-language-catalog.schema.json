@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dreamco.ai/schemas/buddy-global-programming-language-catalog.schema.json",
+  "title": "Buddy Global Programming Language Catalog",
+  "type": "object",
+  "required": [
+    "schema",
+    "title",
+    "version",
+    "scope",
+    "required_profile_dimensions",
+    "categories",
+    "division_scope",
+    "learning_contract",
+    "comparison_contract",
+    "safety",
+    "sources",
+    "language_count",
+    "languages"
+  ],
+  "properties": {
+    "schema": {
+      "const": "dreamco.buddy_global_programming_language_catalog.v1"
+    },
+    "version": {
+      "type": "string"
+    },
+    "language_count": {
+      "type": "integer",
+      "minimum": 1
+    },
+    "languages": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "language_kind",
+          "paradigm",
+          "core_ecosystem",
+          "capability_summaries",
+          "strengths",
+          "limitations",
+          "division_candidates",
+          "division_routing_status",
+          "capability_evidence_status",
+          "source_review_status",
+          "training_eligibility"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9_-]*$"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "language_kind": {
+            "type": "string"
+          },
+          "paradigm": {
+            "type": "string"
+          },
+          "core_ecosystem": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string"
+            }
+          },
+          "capability_summaries": {
+            "type": "object",
+            "required": [
+              "ai",
+              "robotics_and_hardware",
+              "human_professionals",
+              "future_directions"
+            ],
+            "properties": {
+              "ai": {
+                "type": "string",
+                "minLength": 20
+              },
+              "robotics_and_hardware": {
+                "type": "string",
+                "minLength": 20
+              },
+              "human_professionals": {
+                "type": "string",
+                "minLength": 20
+              },
+              "future_directions": {
+                "type": "string",
+                "minLength": 20
+              }
+            }
+          },
+          "strengths": {
+            "type": "array",
+            "minItems": 1
+          },
+          "limitations": {
+            "type": "array",
+            "minItems": 1
+          },
+          "division_candidates": {
+            "type": "array"
+          },
+          "division_routing_status": {
+            "const": "recommendation_only_requires_canonical_crosswalk_review"
+          },
+          "capability_evidence_status": {
+            "type": "string"
+          },
+          "source_review_status": {
+            "type": "string"
+          },
+          "training_eligibility": {
+            "const": "not_authorized_by_catalog_entry"
+          }
+        }
+      }
+    }
+  },
+  "additionalProperties": true
+}

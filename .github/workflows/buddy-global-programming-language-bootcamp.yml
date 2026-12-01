@@ -1,0 +1,50 @@
+name: Buddy Global Programming Language Bootcamp
+
+on:
+  pull_request:
+    paths:
+      - "config/buddy-global-programming-language-catalog.json"
+      - "config/buddy-language-task-selection-curriculum.json"
+      - "config/buddy-language-task-selection-curriculum.schema.json"
+      - "config/buddy-global-programming-language-catalog.schema.json"
+      - "buddy/learning/programming_language_registry.py"
+      - "tools/build_buddy_global_language_bootcamp.py"
+      - "tests/test_buddy_global_programming_language_bootcamp.py"
+      - ".github/workflows/buddy-global-programming-language-bootcamp.yml"
+  push:
+    branches: [main]
+    paths:
+      - "config/buddy-global-programming-language-catalog.json"
+      - "config/buddy-language-task-selection-curriculum.json"
+      - "config/buddy-global-programming-language-catalog.schema.json"
+      - "buddy/learning/programming_language_registry.py"
+      - "tools/build_buddy_global_language_bootcamp.py"
+      - "tests/test_buddy_global_programming_language_bootcamp.py"
+      - ".github/workflows/buddy-global-programming-language-bootcamp.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-catalog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate JSON and schema contract
+        run: python -c "import json; d=json.load(open('config/buddy-global-programming-language-catalog.json')); s=json.load(open('config/buddy-global-programming-language-catalog.schema.json')); assert d['language_count']==len(d['languages']); assert d['schema']==s['properties']['schema']['const']; t=json.load(open('config/buddy-language-task-selection-curriculum.json')); ts=json.load(open('config/buddy-language-task-selection-curriculum.schema.json')); assert t['schema']==ts['properties']['schema']['const']; assert len(t['task_families'])>=20; assert len(t['default_architecture'])>=5"
+      - name: Run catalog and runtime tests
+        run: python -m unittest discover -s tests -p "test_buddy_global_programming_language_bootcamp.py" -v
+      - name: Generate course manifests
+        run: python tools/build_buddy_global_language_bootcamp.py
+      - name: Check generated course count
+        run: python -c "import json; d=json.load(open('data/buddy-global-language-bootcamp/index.json')); assert d['language_lesson_count']==d['language_count']*5; assert d['lesson_count']==d['language_lesson_count']+d['task_lesson_count']; assert d['task_lesson_count']>=20; t=json.load(open('data/buddy-global-language-bootcamp/task-selection.json')); assert len(t['lessons'])==d['task_lesson_count']"
+      - name: Upload generated curriculum
+        uses: actions/upload-artifact@v4
+        with:
+          name: buddy-global-programming-language-curriculum
+          path: data/buddy-global-language-bootcamp/

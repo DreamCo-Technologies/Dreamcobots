@@ -191,6 +191,9 @@ def _rows(track: dict, data: dict, root: Path = ROOT, *, include_blueprint: bool
                     "rights_mode": "metadata_discovery_only_no_download_no_execution",
                 })
         return rows
+    if parser == "global_programming_language_catalog":
+        from buddy.learning.programming_language_registry import curriculum_rows
+        return curriculum_rows(root)
     if parser == "benchmark_guides":
         task_registry = _read(root / "config/buddy-benchmark-task-registry.json")
         programs = data.get("programs", [])
@@ -683,11 +686,13 @@ def resources_for_division(division: str, root: Path = ROOT) -> list[Resource]:
                           "complete_project", "run_independent_benchmark", "record_evidence",
                           "trigger_targeted_retraining"))
         for lesson in load_course_lessons(root)
-        if lesson.track_id == "dreamco-division-specialist"
-        and lesson.content_status == "authored"
+        if lesson.content_status == "authored"
         and lesson.learner_visible
         and not lesson.source_url
-        and division in lesson.division_targets
+        and (
+            (lesson.track_id == "dreamco-division-specialist" and division in lesson.division_targets)
+            or lesson.delivery == "shared_elective_all_55_and_65"
+        )
     ]
 
 

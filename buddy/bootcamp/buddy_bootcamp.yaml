@@ -24,6 +24,7 @@ tracks:
   - huggingface_full_learning_map
   - freecodecamp_complete_video_catalog
   - universal_software_libraries_and_frameworks
+  - global_programming_languages_and_execution_intelligence
 stages:
   - diagnose
   - select_resource
@@ -50,6 +51,29 @@ rules:
   course_track_runtime_adapter: buddy.learning.course_track_registry
   original_study_guide_template: buddy/bootcamp/templates/study-guide-template.md
 learning_sources:
+  - id: global_programming_languages
+    name: Global Programming Languages & Execution Intelligence
+    curriculum: config/buddy-global-programming-language-catalog.json
+    guide_schema: config/buddy-global-programming-language-catalog.schema.json
+    guide_standard: docs/BUDDY_GLOBAL_PROGRAMMING_LANGUAGE_BOOTCAMP.md
+    runtime_adapter: buddy.learning.programming_language_registry
+    scheduler: buddy.learning.course_track_registry
+    catalog_scope: programming_languages_query_languages_markup_shell_hardware_shaders_and_specialized_technical_languages
+    applies_to: all_55_canonical_divisions_and_65_masterbot_lanes
+    specialty_routing: recommendation_only_reviewed_crosswalk_authoritative
+    course_builder: tools/build_buddy_global_language_bootcamp.py
+    course_output: data/buddy-global-language-bootcamp/
+    course_levels: [foundations, applied_practice, advanced_specialization, mastery_and_transfer]
+    triad_lanes: [ai_autonomous_software, robotics_and_hardware, human_professional]
+    course_completion_default: queued_not_studied
+    course_mastery_default: false
+    source_review_required: true
+    rights_review_required: true
+    sandbox_required_for_untrusted_code: true
+    package_downloads_and_execution: prohibited_by_catalog
+    hardware_actions_require_human_approval: true
+    model_weight_training_requires_explicit_approval: true
+    mastery_evidence_required: [original_lesson_review, sandbox_exercise, targeted_benchmark, unseen_holdout, regression, human_review_for_high_impact]
   - id: universal_software_libraries
     name: Universal software library and framework catalog
     curriculum: config/buddy-universal-library-curriculum.json

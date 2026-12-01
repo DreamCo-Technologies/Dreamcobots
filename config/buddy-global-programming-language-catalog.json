@@ -1,0 +1,4347 @@
+{
+  "schema": "dreamco.buddy_global_programming_language_catalog.v1",
+  "title": "Buddy Global Programming Languages, Technical Languages and Execution Capabilities",
+  "version": "1.0.0",
+  "status": "seed_catalog_expansion_and_review_required",
+  "scope": {
+    "purpose": "A living registry of programming languages, query and schema languages, markup, shell, hardware-description, shader, machine-instruction and specialized technical languages. Catalog coverage is intentionally expandable and does not claim every language ever created.",
+    "coverage_policy": "No finite worldwide completeness claim. Discover additional languages and dialects from authoritative standards bodies, language foundations, vendor documentation, compiler projects and maintained registries.",
+    "distinguish_language_kinds": true,
+    "all_55_divisions_shared_foundations": true,
+    "all_65_masterbot_lanes_shared_foundations": true,
+    "division_specialty_routing": "recommendation_only_existing_reviewed_crosswalk_is_authoritative"
+  },
+  "required_profile_dimensions": [
+    "identity_and_language_kind",
+    "paradigm_and_execution_model",
+    "core_libraries_frameworks_sdks_and_toolchains",
+    "ai_capabilities",
+    "robotics_hardware_capabilities",
+    "human_professional_capabilities",
+    "current_industry_uses",
+    "future_directions_labeled_as_projections",
+    "strengths",
+    "limitations_and_failure_modes",
+    "security_and_safety_constraints",
+    "learning_path",
+    "benchmark_and_competitor_evidence",
+    "source_provenance_and_version_review"
+  ],
+  "categories": [
+    "general_purpose",
+    "systems",
+    "web",
+    "enterprise_backend",
+    "mobile_native",
+    "cross_platform_ui",
+    "data_and_science",
+    "database_and_query",
+    "shell_and_automation",
+    "functional_and_logic",
+    "hardware_description",
+    "shader_and_gpu",
+    "smart_contract",
+    "configuration_and_schema",
+    "markup_and_document",
+    "specialized_and_legacy",
+    "visual_and_educational",
+    "robotics_and_machine_instruction"
+  ],
+  "division_scope": {
+    "canonical_divisions": 55,
+    "masterbot_lanes": 65,
+    "shared_foundation_access": true,
+    "specialty_assignment": "Use config/generated/masterbot-55-domain-crosswalk.json and config/masterbot-65-registry.json. Suggested division_candidates are discoverability hints only and never reassign ownership."
+  },
+  "learning_contract": {
+    "course_levels": [
+      "foundations",
+      "applied_practice",
+      "advanced_specialization",
+      "mastery_and_transfer"
+    ],
+    "triad_lanes": [
+      "ai_autonomous_software",
+      "robotics_and_hardware",
+      "human_professional"
+    ],
+    "required_learning_evidence": [
+      "original_lesson_review",
+      "sandbox_exercise",
+      "targeted_benchmark",
+      "unseen_holdout",
+      "regression",
+      "human_review_for_high_impact"
+    ],
+    "completion_default": "queued_not_studied",
+    "mastery_default": false
+  },
+  "comparison_contract": {
+    "compare_only_equivalent_task_packets": true,
+    "match_dataset_hash": true,
+    "match_model_and_tokenizer_revisions_when_applicable": true,
+    "match_compute_budget": true,
+    "record_hardware_os_compiler_runtime": true,
+    "separate_incomparable_hardware_cohorts": true,
+    "safety_rights_privacy_and_reproducibility_are_hard_gates": true,
+    "choose_best_eligible_language_per_task": true,
+    "no_universal_language_winner": true
+  },
+  "safety": {
+    "catalog_does_not_authorize_code_execution": true,
+    "catalog_does_not_authorize_downloads": true,
+    "catalog_does_not_grant_content_or_training_rights": true,
+    "untrusted_code_quarantined": true,
+    "network_and_filesystem_denied_by_default": true,
+    "hardware_actions_require_human_approved_safety_envelope": true,
+    "high_impact_or_irreversible_actions_require_human_approval": true,
+    "model_weight_training_requires_separate_explicit_approval": true,
+    "license_and_source_provenance_required": true
+  },
+  "sources": {
+    "review_method": "First-party language documentation, official standards, compiler/toolchain documentation, official package registries and maintained project documentation must be pinned and reviewed before claims are promoted.",
+    "starter_references": [
+      "https://www.iso.org/",
+      "https://www.ecma-international.org/",
+      "https://www.ietf.org/standards/",
+      "https://www.w3.org/",
+      "https://developer.mozilla.org/",
+      "https://github.com/",
+      "https://pypi.org/",
+      "https://www.npmjs.com/",
+      "https://crates.io/",
+      "https://pkg.go.dev/",
+      "https://central.sonatype.com/",
+      "https://www.nuget.org/",
+      "https://swift.org/",
+      "https://www.rust-lang.org/",
+      "https://www.python.org/"
+    ]
+  },
+  "language_count": 121,
+  "languages": [
+    {
+      "id": "python",
+      "name": "Python",
+      "language_kind": "general_purpose",
+      "paradigm": "dynamic multi-paradigm",
+      "core_ecosystem": [
+        "CPython",
+        "PyTorch",
+        "TensorFlow",
+        "JAX",
+        "Transformers",
+        "Tokenizers",
+        "NumPy",
+        "Pandas",
+        "Polars",
+        "SciPy",
+        "scikit-learn",
+        "FastAPI",
+        "Ray"
+      ],
+      "capability_summaries": {
+        "ai": "Builds training pipelines, model orchestration, evaluation harnesses, data preparation, APIs and automation; excels at experimentation and integration.",
+        "robotics_and_hardware": "Runs AI workloads on edge computers and robotics middleware through ROS 2 bindings; coordinates perception, planning and telemetry but is not itself a hard-real-time motor-control guarantee.",
+        "human_professionals": "Data scientists, researchers, backend engineers, analysts and automation specialists prototype, analyze, integrate and productionize workflows.",
+        "future_directions": "More capable compiler/runtime options, specialized accelerators, on-device inference, agentic workflows and stronger typed/performance tooling will expand Python's role while native kernels handle hot paths."
+      },
+      "strengths": [
+        "AI/ML ecosystem breadth",
+        "rapid prototyping",
+        "data engineering"
+      ],
+      "limitations": [
+        "interpreter overhead",
+        "dependency and environment complexity",
+        "not ideal for hard real-time"
+      ],
+      "division_candidates": [
+        "DreamAIInfra",
+        "DreamData",
+        "DreamScience",
+        "DreamAgents",
+        "DreamAutomation"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "r",
+      "name": "R",
+      "language_kind": "domain_specific_general",
+      "paradigm": "statistical and functional",
+      "core_ecosystem": [
+        "tidyverse",
+        "ggplot2",
+        "dplyr",
+        "data.table",
+        "Shiny",
+        "caret",
+        "tidymodels",
+        "Bioconductor"
+      ],
+      "capability_summaries": {
+        "ai": "Performs statistical analysis, experimental design, visualization, epidemiology and bioinformatics; AI can generate reproducible analyses and model diagnostics.",
+        "robotics_and_hardware": "Analyzes sensor and fleet datasets offline or at supervisory level; rarely serves as direct embedded robot-control language.",
+        "human_professionals": "Statisticians, biostatisticians, epidemiologists and researchers use it for inference, reporting and reproducible research.",
+        "future_directions": "Growing role in clinical analytics, causal inference, genomics, reproducible science and interoperable data products."
+      },
+      "strengths": [
+        "statistics",
+        "visualization",
+        "biomedical ecosystem"
+      ],
+      "limitations": [
+        "less common for general application backends",
+        "deployment packaging can be specialized"
+      ],
+      "division_candidates": [
+        "DreamScience",
+        "DreamHealth",
+        "DreamData"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "julia",
+      "name": "Julia",
+      "language_kind": "general_purpose",
+      "paradigm": "multiple dispatch scientific",
+      "core_ecosystem": [
+        "Julia Base",
+        "DifferentialEquations.jl",
+        "Flux.jl",
+        "JuMP.jl",
+        "DataFrames.jl",
+        "Plots.jl",
+        "CUDA.jl"
+      ],
+      "capability_summaries": {
+        "ai": "Solves numerical optimization, simulation, differentiable programming and scientific ML; AI can generate high-performance numerical experiments.",
+        "robotics_and_hardware": "Models robot dynamics, control policies and digital twins; hardware deployment depends on supported targets and runtime constraints.",
+        "human_professionals": "Scientists, applied mathematicians and engineers build numerical models and optimization systems.",
+        "future_directions": "Potential growth in differentiable simulation, scientific AI, energy systems, computational biology and GPU computing."
+      },
+      "strengths": [
+        "numerical performance",
+        "multiple dispatch",
+        "scientific computing"
+      ],
+      "limitations": [
+        "smaller ecosystem than Python/JavaScript",
+        "compile latency and deployment considerations"
+      ],
+      "division_candidates": [
+        "DreamScience",
+        "DreamRobotics",
+        "DreamProduction"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "mojo",
+      "name": "Mojo",
+      "language_kind": "specialized",
+      "paradigm": "systems and AI accelerator",
+      "core_ecosystem": [
+        "Modular MAX",
+        "SIMD",
+        "Tensor",
+        "GPU programming tools"
+      ],
+      "capability_summaries": {
+        "ai": "Targets performance-critical AI kernels and accelerator programming while retaining Python-like ergonomics.",
+        "robotics_and_hardware": "Could support low-latency perception kernels on supported edge accelerators; robotics use depends on device/runtime availability.",
+        "human_professionals": "AI systems engineers and performance specialists write optimized kernels and bridge high-level models to hardware.",
+        "future_directions": "May grow in heterogeneous AI compute and kernel optimization if ecosystem, portability and tooling mature."
+      },
+      "strengths": [
+        "AI-kernel focus",
+        "Python-oriented syntax"
+      ],
+      "limitations": [
+        "young ecosystem",
+        "portability and production maturity must be verified"
+      ],
+      "division_candidates": [
+        "DreamAIInfra",
+        "DreamRobotics"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "c",
+      "name": "C",
+      "language_kind": "systems",
+      "paradigm": "procedural low-level",
+      "core_ecosystem": [
+        "libc",
+        "POSIX APIs",
+        "SQLite",
+        "OpenSSL",
+        "zlib",
+        "libuv",
+        "CMSIS"
+      ],
+      "capability_summaries": {
+        "ai": "Builds runtimes, interpreters, inference kernels, parsers, embedded libraries and highly controlled native components.",
+        "robotics_and_hardware": "Runs firmware, sensor drivers, microcontroller control loops and safety-bounded embedded components; actual hard-real-time suitability depends on platform and engineering.",
+        "human_professionals": "Systems programmers, firmware engineers and infrastructure developers build portable native components and inspect memory/resource behavior.",
+        "future_directions": "Remains foundational for edge AI, IoT, automotive, medical devices, operating systems and hardware-near compute."
+      },
+      "strengths": [
+        "small runtime footprint",
+        "portability",
+        "direct memory and hardware access"
+      ],
+      "limitations": [
+        "manual memory safety burden",
+        "unsafe concurrency and undefined behavior risks"
+      ],
+      "division_candidates": [
+        "DreamCodeLab",
+        "DreamAIInfra",
+        "DreamRobotics",
+        "DreamProduction"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "cpp",
+      "name": "C++",
+      "language_kind": "systems",
+      "paradigm": "multi-paradigm compiled",
+      "core_ecosystem": [
+        "STL",
+        "Boost",
+        "Eigen",
+        "OpenCV",
+        "LLVM",
+        "CUDA C++",
+        "oneTBB",
+        "ROS 2",
+        "llama.cpp"
+      ],
+      "capability_summaries": {
+        "ai": "Implements high-performance inference engines, computer vision, simulation, graphics and performance-critical model serving.",
+        "robotics_and_hardware": "Powers robotics perception, SLAM, planning, simulation and actuator interfaces; safety and real-time constraints require system-level validation.",
+        "human_professionals": "Game, robotics, simulation, finance and infrastructure engineers use it for performance-critical products.",
+        "future_directions": "Continued relevance in AI inference, autonomous systems, digital twins, high-performance simulation and heterogeneous compute."
+      },
+      "strengths": [
+        "performance",
+        "mature ecosystem",
+        "hardware access"
+      ],
+      "limitations": [
+        "complexity",
+        "memory and concurrency hazards",
+        "longer development cycles"
+      ],
+      "division_candidates": [
+        "DreamCodeLab",
+        "DreamAIInfra",
+        "DreamRobotics",
+        "GameTitan"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "rust",
+      "name": "Rust",
+      "language_kind": "systems",
+      "paradigm": "memory-safe compiled multi-paradigm",
+      "core_ecosystem": [
+        "Cargo",
+        "Tokio",
+        "Serde",
+        "Rayon",
+        "Axum",
+        "Candle",
+        "Burn",
+        "Embassy",
+        "wasm-bindgen"
+      ],
+      "capability_summaries": {
+        "ai": "Builds secure high-throughput services, inference runtimes, tokenizers, parsers and sandbox components; AI can use strong types and compiler feedback to reduce classes of defects.",
+        "robotics_and_hardware": "Useful for reliable embedded controllers, robotics infrastructure and edge services; MCU and real-time suitability must be verified per target.",
+        "human_professionals": "Systems and platform engineers build secure services, CLIs, networking and low-level components.",
+        "future_directions": "Likely expansion in secure infrastructure, embedded systems, WebAssembly, AI serving and memory-safe replacements for C/C++ components."
+      },
+      "strengths": [
+        "memory safety without GC",
+        "performance",
+        "strong tooling"
+      ],
+      "limitations": [
+        "learning curve",
+        "ecosystem gaps in some domains",
+        "unsafe blocks still require review"
+      ],
+      "division_candidates": [
+        "DreamCodeLab",
+        "DreamCyber",
+        "DreamAIInfra",
+        "DreamRobotics"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "go",
+      "name": "Go",
+      "language_kind": "systems_backend",
+      "paradigm": "compiled concurrent",
+      "core_ecosystem": [
+        "standard library",
+        "net/http",
+        "gRPC-Go",
+        "Gin",
+        "Fiber",
+        "Cobra",
+        "client-go"
+      ],
+      "capability_summaries": {
+        "ai": "Builds cloud services, distributed workers, APIs, controllers and deployment tooling; AI can generate typed service contracts and concurrency tests.",
+        "robotics_and_hardware": "Coordinates robot fleet services, telemetry, remote management and device gateways; not typically used for low-level motor loops.",
+        "human_professionals": "Cloud, SRE, backend and platform engineers build maintainable networked services.",
+        "future_directions": "Continued use in cloud-native infrastructure, edge orchestration, secure control planes and AI agent backends."
+      },
+      "strengths": [
+        "simple concurrency",
+        "fast builds",
+        "deployment simplicity"
+      ],
+      "limitations": [
+        "less suitable for GPU kernels or low-level real-time control",
+        "generics and abstractions differ from other ecosystems"
+      ],
+      "division_candidates": [
+        "DreamCodeLab",
+        "DreamAIInfra",
+        "DreamAutomation",
+        "DreamTransport"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "zig",
+      "name": "Zig",
+      "language_kind": "systems",
+      "paradigm": "manual-memory compiled",
+      "core_ecosystem": [
+        "Zig standard library",
+        "C interoperability",
+        "build system",
+        "LLVM backends"
+      ],
+      "capability_summaries": {
+        "ai": "Builds small native tools, runtimes, allocators and C replacements; AI can generate explicit memory-managed components and cross-compilation builds.",
+        "robotics_and_hardware": "Can target embedded and edge systems where supported; device support and safety qualification require validation.",
+        "human_professionals": "Systems engineers use it for cross-platform native software and C interop.",
+        "future_directions": "May grow in toolchains, embedded software and reproducible cross-compilation if ecosystem matures."
+      },
+      "strengths": [
+        "explicit control",
+        "C interop",
+        "cross-compilation"
+      ],
+      "limitations": [
+        "young ecosystem",
+        "smaller package and vendor support"
+      ],
+      "division_candidates": [
+        "DreamCodeLab",
+        "DreamRobotics"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "javascript",
+      "name": "JavaScript",
+      "language_kind": "web",
+      "paradigm": "dynamic event-driven",
+      "core_ecosystem": [
+        "Node.js",
+        "Deno",
+        "Bun",
+        "React",
+        "Vue",
+        "Svelte",
+        "Express",
+        "Three.js",
+        "D3.js",
+        "Playwright"
+      ],
+      "capability_summaries": {
+        "ai": "Builds browser agents, web apps, server APIs, interactive tools, automation and visualization; AI can create end-to-end web experiences and test them.",
+        "robotics_and_hardware": "Drives browser-based robot dashboards, teleoperation interfaces and digital-twin visualization; hardware control must be mediated by safe services.",
+        "human_professionals": "Frontend and full-stack developers build interactive products and web experiences.",
+        "future_directions": "Expands with browser AI, local inference, WebGPU, edge runtimes, spatial interfaces and agentic web applications."
+      },
+      "strengths": [
+        "ubiquitous browser runtime",
+        "large ecosystem",
+        "rapid UI development"
+      ],
+      "limitations": [
+        "runtime variability",
+        "supply-chain risk",
+        "not a direct hard-real-time language"
+      ],
+      "division_candidates": [
+        "DreamCodeLab",
+        "DreamContent",
+        "DreamAutomation",
+        "Dream3D"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "typescript",
+      "name": "TypeScript",
+      "language_kind": "web",
+      "paradigm": "typed JavaScript",
+      "core_ecosystem": [
+        "TypeScript",
+        "Node.js",
+        "React",
+        "Next.js",
+        "NestJS",
+        "Zod",
+        "tRPC",
+        "Prisma",
+        "TanStack Query",
+        "Playwright"
+      ],
+      "capability_summaries": {
+        "ai": "Builds type-safe web platforms, agent interfaces, API contracts and large application codebases; AI benefits from static feedback and generated schemas.",
+        "robotics_and_hardware": "Creates reliable operator consoles, fleet dashboards and simulation interfaces; actual robot control is delegated to authenticated backend/ROS bridges.",
+        "human_professionals": "Product engineers, frontend/backend developers and teams building maintainable web applications.",
+        "future_directions": "Likely to remain central for AI-native SaaS, browser agents, typed API ecosystems and cross-platform interfaces."
+      },
+      "strengths": [
+        "static checking",
+        "large web ecosystem",
+        "developer tooling"
+      ],
+      "limitations": [
+        "types are erased at runtime",
+        "does not replace runtime validation or backend security"
+      ],
+      "division_candidates": [
+        "DreamCodeLab",
+        "DreamAgents",
+        "DreamAutomation"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "html",
+      "name": "HTML",
+      "language_kind": "markup",
+      "paradigm": "web document markup",
+      "core_ecosystem": [
+        "HTML Living Standard",
+        "DOM",
+        "ARIA",
+        "Web Components"
+      ],
+      "capability_summaries": {
+        "ai": "Defines semantic structure for AI-generated web pages, forms, documents and accessible interfaces; not a general-purpose computation language.",
+        "robotics_and_hardware": "Displays robot status, instructions and safety information in browser interfaces; cannot directly control actuators.",
+        "human_professionals": "Designers and developers structure accessible documents and web application interfaces.",
+        "future_directions": "Evolves with semantic web features, accessibility, declarative UI and browser-native capabilities."
+      },
+      "strengths": [
+        "universal web structure",
+        "semantic accessibility"
+      ],
+      "limitations": [
+        "not a general-purpose programming language",
+        "behavior requires scripting and platform APIs"
+      ],
+      "division_candidates": [
+        "DreamCodeLab",
+        "DreamArts",
+        "DreamContent"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "css",
+      "name": "CSS",
+      "language_kind": "stylesheet",
+      "paradigm": "declarative styling",
+      "core_ecosystem": [
+        "CSS Grid",
+        "Flexbox",
+        "Custom Properties",
+        "Sass",
+        "PostCSS",
+        "Tailwind CSS"
+      ],
+      "capability_summaries": {
+        "ai": "Styles AI-generated interfaces, dashboards, responsive layouts and data visualizations; AI can generate design systems and test responsive states.",
+        "robotics_and_hardware": "Styles human-machine interfaces and control-room displays; visual clarity and accessibility matter, but CSS has no physical control authority.",
+        "human_professionals": "Designers and frontend engineers express layout, visual hierarchy, motion and responsive behavior.",
+        "future_directions": "Growth in container queries, design tokens, advanced layout, motion and spatial interface styling."
+      },
+      "strengths": [
+        "responsive design",
+        "separation of presentation"
+      ],
+      "limitations": [
+        "not a general-purpose programming language",
+        "browser differences and accessibility pitfalls"
+      ],
+      "division_candidates": [
+        "DreamCodeLab",
+        "DreamArts",
+        "DreamContent"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "wasm",
+      "name": "WebAssembly",
+      "language_kind": "portable_runtime",
+      "paradigm": "portable bytecode target",
+      "core_ecosystem": [
+        "WASI",
+        "wasm-bindgen",
+        "Emscripten",
+        "Wasmtime",
+        "Wasmer",
+        "Component Model"
+      ],
+      "capability_summaries": {
+        "ai": "Runs compiled modules in browser and server sandboxes; enables portable AI preprocessing, plugins and high-performance application components.",
+        "robotics_and_hardware": "Can host portable edge modules and simulation components; physical I/O still needs explicitly granted host interfaces.",
+        "human_professionals": "Developers ship sandboxed cross-language modules and reuse C/C++/Rust code across platforms.",
+        "future_directions": "Potential growth in portable plugins, edge compute, secure extension systems and AI tool execution."
+      },
+      "strengths": [
+        "portable sandboxed execution",
+        "multi-language compilation target"
+      ],
+      "limitations": [
+        "not a source language in the usual sense",
+        "host APIs and runtime support constrain capabilities"
+      ],
+      "division_candidates": [
+        "DreamCodeLab",
+        "DreamCyber",
+        "DreamAIInfra"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "java",
+      "name": "Java",
+      "language_kind": "enterprise_jvm",
+      "paradigm": "object-oriented and functional",
+      "core_ecosystem": [
+        "JDK",
+        "Spring Boot",
+        "Hibernate",
+        "Kafka",
+        "Spark",
+        "Netty",
+        "JUnit"
+      ],
+      "capability_summaries": {
+        "ai": "Builds enterprise systems, large-scale services, data processing and JVM AI applications; AI can scaffold robust APIs and distributed workflows.",
+        "robotics_and_hardware": "Used in Android apps, fleet management and industrial integration layers; not typically low-level motor firmware.",
+        "human_professionals": "Enterprise developers, Android engineers and platform teams build long-lived systems.",
+        "future_directions": "Continues in cloud-native enterprise, Android, streaming, financial infrastructure and AI service integration."
+      },
+      "strengths": [
+        "mature ecosystem",
+        "portability",
+        "JVM performance"
+      ],
+      "limitations": [
+        "memory footprint",
+        "verbosity in some patterns",
+        "JVM not suited to all embedded targets"
+      ],
+      "division_candidates": [
+        "DreamCodeLab",
+        "DreamAIInfra",
+        "DreamData"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "csharp",
+      "name": "C#",
+      "language_kind": "enterprise_dotnet",
+      "paradigm": "managed multi-paradigm",
+      "core_ecosystem": [
+        ".NET",
+        "ASP.NET Core",
+        "Entity Framework Core",
+        "SignalR",
+        "ML.NET",
+        "Unity"
+      ],
+      "capability_summaries": {
+        "ai": "Builds enterprise applications, APIs, automation, analytics and AI-integrated products; AI can generate strongly typed services and test suites.",
+        "robotics_and_hardware": "Supports Unity simulation, industrial HMIs and robotics integration through vendor SDKs and network interfaces.",
+        "human_professionals": "Microsoft ecosystem developers, enterprise engineers and game developers use it for business and interactive software.",
+        "future_directions": "Potential growth in cross-platform .NET, AI agents, industrial digital twins and cloud-native applications."
+      },
+      "strengths": [
+        "productive tooling",
+        "strong type system",
+        "enterprise and Unity ecosystem"
+      ],
+      "limitations": [
+        "runtime and platform dependency choices",
+        "native hardware access may need interop"
+      ],
+      "division_candidates": [
+        "DreamCodeLab",
+        "GameTitan",
+        "DreamProduction"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "kotlin",
+      "name": "Kotlin",
+      "language_kind": "jvm_mobile",
+      "paradigm": "statically typed multi-paradigm",
+      "core_ecosystem": [
+        "Kotlin Coroutines",
+        "Ktor",
+        "Jetpack Compose",
+        "Android SDK",
+        "Koin",
+        "Exposed"
+      ],
+      "capability_summaries": {
+        "ai": "Builds Android apps, backend services and concise JVM tooling; AI can generate safe app flows and coroutine-based services.",
+        "robotics_and_hardware": "Supports Android-based robot operator apps and device configuration; low-level control requires a dedicated hardware layer.",
+        "human_professionals": "Android and backend developers create mobile and server software.",
+        "future_directions": "Expands through Kotlin Multiplatform, shared business logic and AI-powered mobile applications."
+      },
+      "strengths": [
+        "concise syntax",
+        "null safety",
+        "Android integration"
+      ],
+      "limitations": [
+        "JVM/native interop complexity",
+        "smaller ecosystem outside core areas"
+      ],
+      "division_candidates": [
+        "DreamCodeLab",
+        "DreamAutomation"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "scala",
+      "name": "Scala",
+      "language_kind": "jvm_data",
+      "paradigm": "functional and object-oriented",
+      "core_ecosystem": [
+        "Apache Spark",
+        "Akka",
+        "Cats",
+        "ZIO",
+        "http4s"
+      ],
+      "capability_summaries": {
+        "ai": "Builds large-scale data pipelines, streaming systems and functional services; AI can author transformations and distributed processing jobs.",
+        "robotics_and_hardware": "Analyzes robotics fleet telemetry and industrial event streams; rarely runs directly on robots.",
+        "human_professionals": "Data platform and backend engineers work with distributed data and typed functional systems.",
+        "future_directions": "Future use in large data platforms, streaming analytics and type-safe distributed services."
+      },
+      "strengths": [
+        "functional abstractions",
+        "JVM ecosystem",
+        "Spark"
+      ],
+      "limitations": [
+        "steeper learning curve",
+        "complex build and version ecosystem"
+      ],
+      "division_candidates": [
+        "DreamData",
+        "DreamAIInfra"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "php",
+      "name": "PHP",
+      "language_kind": "web_backend",
+      "paradigm": "server-side scripting",
+      "core_ecosystem": [
+        "Laravel",
+        "Symfony",
+        "Composer",
+        "WordPress",
+        "PHPUnit"
+      ],
+      "capability_summaries": {
+        "ai": "Builds websites, commerce systems, CMS platforms, APIs and business automation; AI can create plugins, storefronts and integrations.",
+        "robotics_and_hardware": "Supports web control panels for equipment and fleet services, not physical actuation directly.",
+        "human_professionals": "Web agencies, CMS developers and commerce engineers maintain and extend production websites.",
+        "future_directions": "Continues in web commerce, content platforms, API modernization and managed hosting ecosystems."
+      },
+      "strengths": [
+        "mature web ecosystem",
+        "deployment availability",
+        "CMS reach"
+      ],
+      "limitations": [
+        "legacy code variation",
+        "runtime security and version management"
+      ],
+      "division_candidates": [
+        "DreamCodeLab",
+        "DreamAffiliate",
+        "DreamContent"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "ruby",
+      "name": "Ruby",
+      "language_kind": "web_backend",
+      "paradigm": "dynamic object-oriented",
+      "core_ecosystem": [
+        "Ruby on Rails",
+        "Rack",
+        "Sidekiq",
+        "RSpec",
+        "Hanami"
+      ],
+      "capability_summaries": {
+        "ai": "Rapidly builds web products, APIs, background jobs and internal tools; AI can scaffold CRUD workflows and test behavior.",
+        "robotics_and_hardware": "Can build web-based monitoring and orchestration services around robot systems, not low-level control.",
+        "human_professionals": "Product teams and web developers use it for rapid delivery and maintainable business applications.",
+        "future_directions": "Continued relevance in SaaS, automation and developer productivity where Rails ecosystems fit."
+      },
+      "strengths": [
+        "developer ergonomics",
+        "Rails productivity"
+      ],
+      "limitations": [
+        "runtime throughput for some workloads",
+        "smaller AI/ML ecosystem"
+      ],
+      "division_candidates": [
+        "DreamCodeLab",
+        "DreamAutomation"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "swift",
+      "name": "Swift",
+      "language_kind": "mobile_native",
+      "paradigm": "statically typed compiled",
+      "core_ecosystem": [
+        "Swift Standard Library",
+        "SwiftUI",
+        "Combine",
+        "Core ML",
+        "Vision",
+        "Metal",
+        "Swift Package Manager"
+      ],
+      "capability_summaries": {
+        "ai": "Builds native Apple applications, on-device AI, app integrations and performance-sensitive client software; AI can create SwiftUI interfaces and Core ML pipelines.",
+        "robotics_and_hardware": "Supports Apple-device robot dashboards, AR/spatial interfaces and edge inference on Apple hardware; hardware actuation requires supported external controllers.",
+        "human_professionals": "Apple platform developers build iOS, macOS, watchOS, tvOS and visionOS apps.",
+        "future_directions": "Potential growth in private on-device AI, spatial computing, Apple silicon acceleration and cross-device automation."
+      },
+      "strengths": [
+        "native Apple integration",
+        "strong type safety",
+        "performance"
+      ],
+      "limitations": [
+        "Apple-platform focus",
+        "smaller server and general robotics ecosystem"
+      ],
+      "division_candidates": [
+        "DreamCodeLab",
+        "DreamAIInfra",
+        "DreamRobotics"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "objective-c",
+      "name": "Objective-C",
+      "language_kind": "mobile_native",
+      "paradigm": "C object messaging",
+      "core_ecosystem": [
+        "Foundation",
+        "AppKit",
+        "UIKit",
+        "Core Foundation",
+        "Cocoa"
+      ],
+      "capability_summaries": {
+        "ai": "Maintains and extends legacy Apple applications and interoperates with C/C++ and system frameworks.",
+        "robotics_and_hardware": "Supports legacy device interfaces and Apple platform bridges; hardware control is indirect and platform-specific.",
+        "human_professionals": "Apple engineers maintain mature apps, frameworks and mixed Swift/Objective-C codebases.",
+        "future_directions": "Remains important for long-lived Apple systems and migration/interoperability during Swift adoption."
+      },
+      "strengths": [
+        "deep Apple framework access",
+        "C interoperability"
+      ],
+      "limitations": [
+        "legacy syntax",
+        "new development often favors Swift"
+      ],
+      "division_candidates": [
+        "DreamCodeLab"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "dart",
+      "name": "Dart",
+      "language_kind": "cross_platform_ui",
+      "paradigm": "object-oriented asynchronous",
+      "core_ecosystem": [
+        "Flutter",
+        "Riverpod",
+        "Dio",
+        "Isolates",
+        "dart:ffi"
+      ],
+      "capability_summaries": {
+        "ai": "Builds cross-platform mobile, desktop and web UIs; AI can generate shared interfaces and app logic.",
+        "robotics_and_hardware": "Creates robot operator tablets and fleet control interfaces; actual robot commands must pass through safe APIs.",
+        "human_professionals": "Mobile and UI developers build cross-platform applications.",
+        "future_directions": "Continued use in multi-platform UI, embedded displays and rapid app delivery."
+      },
+      "strengths": [
+        "Flutter integration",
+        "single codebase UI"
+      ],
+      "limitations": [
+        "smaller systems/ML ecosystem",
+        "platform-specific integrations may require native code"
+      ],
+      "division_candidates": [
+        "DreamCodeLab",
+        "DreamAutomation"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "objective-c++",
+      "name": "Objective-C++",
+      "language_kind": "interop",
+      "paradigm": "C++ and Objective-C interoperability",
+      "core_ecosystem": [
+        "Clang",
+        "Foundation",
+        "Cocoa",
+        "C++ standard library"
+      ],
+      "capability_summaries": {
+        "ai": "Bridges C++ engines with Apple frameworks and supports mixed legacy/native application modules.",
+        "robotics_and_hardware": "Can connect high-performance C++ robotics or simulation libraries to Apple operator interfaces.",
+        "human_professionals": "Apple and native systems engineers maintain mixed-language codebases.",
+        "future_directions": "Useful for incremental migrations and native performance integrations."
+      },
+      "strengths": [
+        "interop across ecosystems"
+      ],
+      "limitations": [
+        "complex build and ownership boundaries",
+        "specialized maintenance"
+      ],
+      "division_candidates": [
+        "DreamCodeLab",
+        "DreamRobotics"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "sql",
+      "name": "SQL",
+      "language_kind": "query",
+      "paradigm": "declarative relational query",
+      "core_ecosystem": [
+        "PostgreSQL",
+        "MySQL",
+        "SQLite",
+        "SQL Server",
+        "Oracle Database",
+        "DuckDB",
+        "pgvector"
+      ],
+      "capability_summaries": {
+        "ai": "Queries, transforms and governs structured data; AI can draft queries, migrations and analytics, but must validate semantics, permissions and execution plans.",
+        "robotics_and_hardware": "Stores and analyzes sensor, fleet and industrial telemetry; edge devices may buffer to SQLite before synchronization.",
+        "human_professionals": "Analysts, data engineers, DBAs and application developers manage relational data and reporting.",
+        "future_directions": "Expands with vector search, lakehouse engines, streaming SQL, governance and AI-assisted data operations."
+      },
+      "strengths": [
+        "standardized relational querying",
+        "transactional integrity"
+      ],
+      "limitations": [
+        "dialect differences",
+        "unsafe queries and poor indexing can harm systems"
+      ],
+      "division_candidates": [
+        "DreamData",
+        "DreamAIInfra",
+        "DreamScience"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "graphql",
+      "name": "GraphQL",
+      "language_kind": "api_query",
+      "paradigm": "typed graph query language",
+      "core_ecosystem": [
+        "Apollo",
+        "Relay",
+        "GraphQL Yoga",
+        "Hasura",
+        "Strawberry",
+        "gql"
+      ],
+      "capability_summaries": {
+        "ai": "Defines client-selected API data contracts and reduces over/under-fetching; AI can generate schemas and typed clients.",
+        "robotics_and_hardware": "Provides structured data APIs for robot dashboards and fleet apps; physical control remains behind authorization and safety services.",
+        "human_professionals": "API engineers design schemas, resolvers and client integration contracts.",
+        "future_directions": "Potential growth in federated APIs, typed agent tools and unified data access."
+      },
+      "strengths": [
+        "typed schema",
+        "flexible client queries"
+      ],
+      "limitations": [
+        "N+1 performance risks",
+        "authorization must be enforced per resolver"
+      ],
+      "division_candidates": [
+        "DreamCodeLab",
+        "DreamData",
+        "DreamAgents"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "cypher",
+      "name": "Cypher",
+      "language_kind": "graph_query",
+      "paradigm": "declarative graph query",
+      "core_ecosystem": [
+        "Neo4j",
+        "Memgraph",
+        "Cypher procedures",
+        "Graph Data Science"
+      ],
+      "capability_summaries": {
+        "ai": "Queries knowledge graphs, relationships, provenance and recommendation structures; AI can retrieve and reason over linked entities.",
+        "robotics_and_hardware": "Models robot fleets, component dependencies and spatial/mission relationships; not a control language.",
+        "human_professionals": "Data architects and analysts model connected data and graph algorithms.",
+        "future_directions": "Growing relevance in knowledge graphs, digital twins, supply-chain lineage and agent memory."
+      },
+      "strengths": [
+        "relationship traversal",
+        "expressive graph patterns"
+      ],
+      "limitations": [
+        "vendor dialect differences",
+        "graph modeling and scale require care"
+      ],
+      "division_candidates": [
+        "DreamData",
+        "DreamAgents",
+        "DreamAIInfra"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "sparql",
+      "name": "SPARQL",
+      "language_kind": "semantic_query",
+      "paradigm": "RDF graph query",
+      "core_ecosystem": [
+        "Apache Jena",
+        "RDF4J",
+        "Oxigraph",
+        "GraphDB"
+      ],
+      "capability_summaries": {
+        "ai": "Retrieves linked data and ontologies for knowledge integration, semantic search and provenance.",
+        "robotics_and_hardware": "Can query semantic maps, equipment ontologies and linked robotics knowledge; not real-time control.",
+        "human_professionals": "Knowledge engineers and researchers integrate linked open data and semantic models.",
+        "future_directions": "Potential role in interoperable knowledge graphs, scientific data and machine-readable public information."
+      },
+      "strengths": [
+        "semantic web interoperability",
+        "ontology queries"
+      ],
+      "limitations": [
+        "specialized adoption",
+        "RDF modeling complexity"
+      ],
+      "division_candidates": [
+        "DreamData",
+        "DreamScience"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "bash",
+      "name": "Bash",
+      "language_kind": "shell",
+      "paradigm": "command scripting",
+      "core_ecosystem": [
+        "GNU coreutils",
+        "grep",
+        "awk",
+        "sed",
+        "jq",
+        "find",
+        "git"
+      ],
+      "capability_summaries": {
+        "ai": "Automates builds, file processing, test pipelines and developer workflows; AI can generate scripts but must account for quoting, errors and destructive commands.",
+        "robotics_and_hardware": "Bootstraps Linux edge computers, starts services and gathers device logs; must not bypass device safety controls.",
+        "human_professionals": "Developers and administrators automate repeatable operations and system maintenance.",
+        "future_directions": "Continues in CI/CD, cloud operations, reproducible environments and AI-agent toolchains."
+      },
+      "strengths": [
+        "ubiquitous Unix automation",
+        "composable tools"
+      ],
+      "limitations": [
+        "quoting pitfalls",
+        "unsafe destructive commands",
+        "limited data structures"
+      ],
+      "division_candidates": [
+        "DreamAIInfra",
+        "DreamAutomation",
+        "DreamOps"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "powershell",
+      "name": "PowerShell",
+      "language_kind": "shell",
+      "paradigm": "object pipeline scripting",
+      "core_ecosystem": [
+        "PowerShell modules",
+        "PSReadLine",
+        "Pester",
+        "Microsoft Graph SDK",
+        "Az"
+      ],
+      "capability_summaries": {
+        "ai": "Automates Windows, Microsoft 365, Azure and enterprise administration; AI can generate inventory and remediation scripts with approval gates.",
+        "robotics_and_hardware": "Manages Windows-based industrial workstations and device fleets; not a direct embedded control language.",
+        "human_professionals": "IT administrators, cloud engineers and security operations teams automate Windows estates.",
+        "future_directions": "Expands in cloud governance, cross-platform administration and infrastructure-as-code workflows."
+      },
+      "strengths": [
+        "object pipeline",
+        "Windows administration integration"
+      ],
+      "limitations": [
+        "privileged commands can be destructive",
+        "module and platform differences"
+      ],
+      "division_candidates": [
+        "DreamAIInfra",
+        "DreamCyber",
+        "DreamAutomation"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "zsh",
+      "name": "Zsh",
+      "language_kind": "shell",
+      "paradigm": "interactive shell scripting",
+      "core_ecosystem": [
+        "zsh builtins",
+        "Oh My Zsh",
+        "zinit",
+        "fzf"
+      ],
+      "capability_summaries": {
+        "ai": "Automates developer workstations and interactive command workflows; AI can compose repeatable scripts and shell helpers.",
+        "robotics_and_hardware": "Can launch and monitor local edge services from Unix workstations; not a device-control runtime.",
+        "human_professionals": "Developers and administrators use it for terminal productivity.",
+        "future_directions": "Likely persists as a developer shell with richer completion and AI-assisted command workflows."
+      },
+      "strengths": [
+        "interactive completion",
+        "shell productivity"
+      ],
+      "limitations": [
+        "portability differences",
+        "shell scripting safety issues"
+      ],
+      "division_candidates": [
+        "DreamAIInfra",
+        "DreamAutomation"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "lua",
+      "name": "Lua",
+      "language_kind": "embedded_scripting",
+      "paradigm": "lightweight embeddable scripting",
+      "core_ecosystem": [
+        "LuaJIT",
+        "LuaRocks",
+        "OpenResty",
+        "LÖVE",
+        "Neovim API"
+      ],
+      "capability_summaries": {
+        "ai": "Embeds business rules, plugins, game logic and lightweight extension scripting; AI can generate sandboxed domain scripts.",
+        "robotics_and_hardware": "Runs embedded behavior and game/simulation logic on constrained hosts when supported; not a universal safety controller.",
+        "human_professionals": "Game developers, tool authors and platform engineers extend host applications.",
+        "future_directions": "Continues in games, embedded extensions, network gateways and configurable AI tool environments."
+      },
+      "strengths": [
+        "small footprint",
+        "embeddability"
+      ],
+      "limitations": [
+        "small standard ecosystem",
+        "host-specific API dependence"
+      ],
+      "division_candidates": [
+        "GameTitan",
+        "DreamRobotics",
+        "DreamCodeLab"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "solidity",
+      "name": "Solidity",
+      "language_kind": "smart_contract",
+      "paradigm": "contract-oriented compiled to EVM",
+      "core_ecosystem": [
+        "OpenZeppelin",
+        "Foundry",
+        "Hardhat",
+        "ethers.js",
+        "web3.py"
+      ],
+      "capability_summaries": {
+        "ai": "Authors blockchain contracts and automated verification tests; AI can analyze patterns but cannot establish contract safety without audits and adversarial testing.",
+        "robotics_and_hardware": "No general robotics role; can anchor provenance or machine-to-machine payment records, not safe physical control.",
+        "human_professionals": "Smart-contract developers implement token, escrow and decentralized application logic.",
+        "future_directions": "Potential uses in tokenized assets, verifiable automation and machine commerce, subject to legal, security and adoption limits."
+      },
+      "strengths": [
+        "EVM ecosystem",
+        "composable contracts"
+      ],
+      "limitations": [
+        "irreversible bugs",
+        "audit burden",
+        "chain and legal risks"
+      ],
+      "division_candidates": [
+        "DreamTrade",
+        "DreamLegal"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "vyper",
+      "name": "Vyper",
+      "language_kind": "smart_contract",
+      "paradigm": "Python-inspired contract language",
+      "core_ecosystem": [
+        "Vyper compiler",
+        "Titanoboa",
+        "ApeWorX"
+      ],
+      "capability_summaries": {
+        "ai": "Builds constrained EVM contracts with a readability-oriented design; AI can generate tests and inspect invariants.",
+        "robotics_and_hardware": "No direct physical-control role; possible auditable coordination records only.",
+        "human_professionals": "Blockchain engineers build simpler EVM contract systems and formalize invariants.",
+        "future_directions": "May remain a niche option for security-focused contract development."
+      },
+      "strengths": [
+        "restricted language surface",
+        "readability"
+      ],
+      "limitations": [
+        "smaller ecosystem",
+        "still requires audits and chain expertise"
+      ],
+      "division_candidates": [
+        "DreamTrade",
+        "DreamLegal"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "move",
+      "name": "Move",
+      "language_kind": "smart_contract",
+      "paradigm": "resource-oriented bytecode language",
+      "core_ecosystem": [
+        "Move VM",
+        "Aptos SDK",
+        "Sui SDK",
+        "Move Prover"
+      ],
+      "capability_summaries": {
+        "ai": "Builds resource-oriented smart contracts and asset logic; AI can generate invariant tests and verification specifications.",
+        "robotics_and_hardware": "Potential use for device identity or supply-chain attestations, never physical safety control.",
+        "human_professionals": "Blockchain engineers develop asset-centric on-chain applications.",
+        "future_directions": "Future depends on Move-based ecosystem adoption and formal verification tooling."
+      },
+      "strengths": [
+        "resource safety model",
+        "formal verification potential"
+      ],
+      "limitations": [
+        "ecosystem-specific variants",
+        "limited general-purpose use"
+      ],
+      "division_candidates": [
+        "DreamTrade",
+        "DreamData"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "haskell",
+      "name": "Haskell",
+      "language_kind": "functional",
+      "paradigm": "pure functional lazy",
+      "core_ecosystem": [
+        "GHC",
+        "Cabal",
+        "Stack",
+        "QuickCheck",
+        "Servant",
+        "Hakyll"
+      ],
+      "capability_summaries": {
+        "ai": "Builds compilers, typed transformations, formal models and dependable services; AI can generate property-based specifications.",
+        "robotics_and_hardware": "Useful for formal models and offline planning tools; not a common embedded hardware runtime.",
+        "human_professionals": "Language researchers and engineers use it for type-driven design and correctness-focused software.",
+        "future_directions": "Continued niche importance in formal methods, compilers, financial systems and verified software."
+      },
+      "strengths": [
+        "strong type system",
+        "purity",
+        "property testing"
+      ],
+      "limitations": [
+        "learning curve",
+        "smaller mainstream hiring and ecosystem"
+      ],
+      "division_candidates": [
+        "DreamCodeLab",
+        "DreamScience",
+        "DreamCyber"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "elixir",
+      "name": "Elixir",
+      "language_kind": "functional_distributed",
+      "paradigm": "functional BEAM",
+      "core_ecosystem": [
+        "Phoenix",
+        "OTP",
+        "Ecto",
+        "Broadway",
+        "Nx"
+      ],
+      "capability_summaries": {
+        "ai": "Builds fault-tolerant concurrent services, real-time systems and distributed applications; AI can create resilient process supervision trees.",
+        "robotics_and_hardware": "Coordinates fleets, device messaging and telemetry through reliable services; not a deterministic actuator loop by default.",
+        "human_professionals": "Backend engineers build real-time apps and highly available distributed services.",
+        "future_directions": "Potential growth in resilient agent orchestration, IoT messaging and real-time collaboration."
+      },
+      "strengths": [
+        "concurrency",
+        "fault tolerance",
+        "hot upgrades"
+      ],
+      "limitations": [
+        "not suited to compute-heavy kernels without native integration"
+      ],
+      "division_candidates": [
+        "DreamAIInfra",
+        "DreamAutomation",
+        "DreamTransport"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "erlang",
+      "name": "Erlang",
+      "language_kind": "functional_distributed",
+      "paradigm": "actor-based concurrent",
+      "core_ecosystem": [
+        "OTP",
+        "BEAM",
+        "Mnesia",
+        "RabbitMQ"
+      ],
+      "capability_summaries": {
+        "ai": "Builds telecom-grade fault-tolerant messaging and distributed services; AI can design supervision and recovery patterns.",
+        "robotics_and_hardware": "Useful for reliable telemetry and fleet coordination gateways, not direct low-level actuation.",
+        "human_professionals": "Telecom and distributed-systems engineers build highly available services.",
+        "future_directions": "Continues in telecom, messaging, IoT coordination and systems requiring resilience."
+      },
+      "strengths": [
+        "fault tolerance",
+        "concurrency",
+        "distribution"
+      ],
+      "limitations": [
+        "specialized talent pool",
+        "compute-heavy workloads need native components"
+      ],
+      "division_candidates": [
+        "DreamAIInfra",
+        "DreamTransport"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "clojure",
+      "name": "Clojure",
+      "language_kind": "functional_jvm",
+      "paradigm": "Lisp functional JVM",
+      "core_ecosystem": [
+        "Clojure core",
+        "Babashka",
+        "Datomic",
+        "Reagent",
+        "Integrant"
+      ],
+      "capability_summaries": {
+        "ai": "Builds data-oriented services, REPL-driven automation and rule systems; AI can generate composable transformations.",
+        "robotics_and_hardware": "Can model and coordinate robot workflows at service level; not direct hardware control.",
+        "human_professionals": "Developers build data-centric applications and flexible backend systems.",
+        "future_directions": "Potential niche growth in data-oriented automation and AI orchestration."
+      },
+      "strengths": [
+        "data structures",
+        "interactive development",
+        "JVM interop"
+      ],
+      "limitations": [
+        "smaller mainstream ecosystem",
+        "Lisp learning curve"
+      ],
+      "division_candidates": [
+        "DreamData",
+        "DreamAgents"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "fsharp",
+      "name": "F#",
+      "language_kind": "functional_dotnet",
+      "paradigm": "typed functional-first",
+      "core_ecosystem": [
+        ".NET",
+        "FSharp.Core",
+        "Giraffe",
+        "FsCheck",
+        "FSharp.Data"
+      ],
+      "capability_summaries": {
+        "ai": "Builds typed data transformations, domain models and analytics; AI can encode business invariants and test them.",
+        "robotics_and_hardware": "Useful for planning and supervisory systems integrated with .NET, not typical motor firmware.",
+        "human_professionals": "Enterprise and quantitative developers use it for robust domain logic.",
+        "future_directions": "Potential in typed business automation, data products and correctness-focused .NET services."
+      },
+      "strengths": [
+        "type inference",
+        "functional modeling",
+        "interop"
+      ],
+      "limitations": [
+        "smaller ecosystem than C#"
+      ],
+      "division_candidates": [
+        "DreamCodeLab",
+        "DreamData"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "ocaml",
+      "name": "OCaml",
+      "language_kind": "functional",
+      "paradigm": "typed functional compiled",
+      "core_ecosystem": [
+        "Dune",
+        "opam",
+        "Jane Street Core",
+        "Lwt",
+        "Coq ecosystem"
+      ],
+      "capability_summaries": {
+        "ai": "Builds compilers, static analysis, symbolic tools and performance-conscious functional applications.",
+        "robotics_and_hardware": "Useful in formal planning or analysis software, rarely deployed directly on robots.",
+        "human_professionals": "Compiler, finance and formal-methods engineers build reliable typed systems.",
+        "future_directions": "Continued role in compilers, verification, language tooling and specialized finance."
+      },
+      "strengths": [
+        "type system",
+        "native performance",
+        "compiler ecosystem"
+      ],
+      "limitations": [
+        "specialized community",
+        "fewer general libraries"
+      ],
+      "division_candidates": [
+        "DreamCodeLab",
+        "DreamCyber",
+        "DreamScience"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "nim",
+      "name": "Nim",
+      "language_kind": "systems",
+      "paradigm": "compiled multi-paradigm",
+      "core_ecosystem": [
+        "Nim standard library",
+        "Nimble",
+        "Chronos",
+        "nimpy"
+      ],
+      "capability_summaries": {
+        "ai": "Builds efficient native utilities and services with Python-like syntax; AI can produce compact native tooling.",
+        "robotics_and_hardware": "Can target selected embedded/edge systems and integrate C libraries; device support must be validated.",
+        "human_professionals": "Systems developers use it for small native tools and C interoperability.",
+        "future_directions": "Could grow in tooling and embedded niches if ecosystem adoption expands."
+      },
+      "strengths": [
+        "native compilation",
+        "C interop",
+        "expressive syntax"
+      ],
+      "limitations": [
+        "smaller ecosystem and hiring pool"
+      ],
+      "division_candidates": [
+        "DreamCodeLab",
+        "DreamRobotics"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "d",
+      "name": "D",
+      "language_kind": "systems",
+      "paradigm": "compiled multi-paradigm",
+      "core_ecosystem": [
+        "Phobos",
+        "DUB",
+        "Vibe.d",
+        "Mir"
+      ],
+      "capability_summaries": {
+        "ai": "Builds native systems, data processing and application services; AI can use contracts and metaprogramming for efficient code.",
+        "robotics_and_hardware": "Potential for simulation and edge software through native execution; limited mainstream robotics adoption.",
+        "human_professionals": "Systems programmers use it for native tools and performance-oriented services.",
+        "future_directions": "Niche future in systems modernization and native tooling."
+      },
+      "strengths": [
+        "native speed",
+        "metaprogramming",
+        "garbage collection optional"
+      ],
+      "limitations": [
+        "smaller ecosystem",
+        "adoption varies"
+      ],
+      "division_candidates": [
+        "DreamCodeLab",
+        "DreamScience"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "crystal",
+      "name": "Crystal",
+      "language_kind": "web_backend",
+      "paradigm": "Ruby-like compiled",
+      "core_ecosystem": [
+        "Kemal",
+        "Lucky",
+        " shards",
+        "Crystal standard library"
+      ],
+      "capability_summaries": {
+        "ai": "Builds compiled web services and command-line tools with Ruby-like syntax; AI can scaffold APIs and typed data structures.",
+        "robotics_and_hardware": "Could host edge gateways or monitoring APIs, not common direct robot control.",
+        "human_professionals": "Developers seeking concise compiled backend tools use it.",
+        "future_directions": "Future depends on ecosystem and production adoption."
+      },
+      "strengths": [
+        "Ruby-like syntax",
+        "native compilation"
+      ],
+      "limitations": [
+        "smaller ecosystem",
+        "platform support varies"
+      ],
+      "division_candidates": [
+        "DreamCodeLab",
+        "DreamAutomation"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "perl",
+      "name": "Perl",
+      "language_kind": "scripting",
+      "paradigm": "text processing dynamic",
+      "core_ecosystem": [
+        "CPAN",
+        "DBI",
+        "Mojolicious",
+        "Dancer2",
+        "Regex"
+      ],
+      "capability_summaries": {
+        "ai": "Processes text, logs, bioinformatics data and legacy automation; AI can write parsers and migration tools.",
+        "robotics_and_hardware": "Analyzes device logs and telemetry exports, not a common robot runtime.",
+        "human_professionals": "Sysadmins, bioinformaticians and maintainers use it for text-heavy workflows.",
+        "future_directions": "Continues in legacy infrastructure, bioinformatics and text automation."
+      },
+      "strengths": [
+        "regular expressions",
+        "CPAN breadth",
+        "text processing"
+      ],
+      "limitations": [
+        "legacy code maintainability",
+        "less common for new services"
+      ],
+      "division_candidates": [
+        "DreamData",
+        "DreamScience",
+        "DreamOps"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "fortran",
+      "name": "Fortran",
+      "language_kind": "scientific",
+      "paradigm": "compiled numerical",
+      "core_ecosystem": [
+        "BLAS",
+        "LAPACK",
+        "MPI",
+        "OpenMP",
+        "HDF5",
+        "PETSc"
+      ],
+      "capability_summaries": {
+        "ai": "Runs numerical simulation, weather, physics, chemistry and HPC workloads; AI can modernize code and build scientific kernels.",
+        "robotics_and_hardware": "Models robot dynamics, fluids and materials offline; direct embedded control is uncommon.",
+        "human_professionals": "Scientists and HPC engineers maintain simulation and numerical models.",
+        "future_directions": "Remains vital in climate modeling, aerospace, computational science and supercomputing."
+      },
+      "strengths": [
+        "numerical performance",
+        "legacy scientific libraries"
+      ],
+      "limitations": [
+        "less suited to general web/mobile apps",
+        "legacy interoperability complexity"
+      ],
+      "division_candidates": [
+        "DreamScience",
+        "DreamProduction",
+        "DreamTransport"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "matlab",
+      "name": "MATLAB",
+      "language_kind": "technical_computing",
+      "paradigm": "proprietary numerical language",
+      "core_ecosystem": [
+        "Simulink",
+        "MATLAB Toolboxes",
+        "Stateflow",
+        "Robotics System Toolbox",
+        "Deep Learning Toolbox"
+      ],
+      "capability_summaries": {
+        "ai": "Builds numerical models, signal processing, optimization, control design and ML prototypes.",
+        "robotics_and_hardware": "Designs and simulates robot controllers, sensor fusion and control systems; deployment and certification depend on toolchain and hardware.",
+        "human_professionals": "Engineers and researchers prototype algorithms, analyze data and generate production code where licensed.",
+        "future_directions": "Future role in model-based engineering, digital twins, autonomous systems and industrial control."
+      },
+      "strengths": [
+        "integrated engineering toolchain",
+        "simulation",
+        "visualization"
+      ],
+      "limitations": [
+        "commercial licensing",
+        "deployment constraints",
+        "vendor ecosystem"
+      ],
+      "division_candidates": [
+        "DreamScience",
+        "DreamRobotics",
+        "DreamProduction"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "octave",
+      "name": "GNU Octave",
+      "language_kind": "technical_computing",
+      "paradigm": "open numerical scripting",
+      "core_ecosystem": [
+        "Octave Forge",
+        "BLAS",
+        "LAPACK"
+      ],
+      "capability_summaries": {
+        "ai": "Performs numerical analysis and MATLAB-compatible research workflows; AI can port and validate scripts.",
+        "robotics_and_hardware": "Supports offline simulation and analysis of robot data; not typical direct control runtime.",
+        "human_professionals": "Researchers and educators use open numerical tools for teaching and prototyping.",
+        "future_directions": "Useful open alternative for numerical education and reproducible research."
+      },
+      "strengths": [
+        "open source",
+        "MATLAB-like workflows"
+      ],
+      "limitations": [
+        "compatibility gaps",
+        "smaller toolbox ecosystem"
+      ],
+      "division_candidates": [
+        "DreamScience",
+        "DreamEducation"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "cobol",
+      "name": "COBOL",
+      "language_kind": "enterprise_legacy",
+      "paradigm": "business data procedural",
+      "core_ecosystem": [
+        "IBM Enterprise COBOL",
+        "GnuCOBOL",
+        "CICS",
+        "DB2"
+      ],
+      "capability_summaries": {
+        "ai": "Maintains and modernizes transaction-processing systems; AI can explain legacy logic, generate tests and support migration.",
+        "robotics_and_hardware": "No typical robotics role; may support enterprise inventory, billing and logistics backends connected to physical operations.",
+        "human_professionals": "Banking, insurance, government and enterprise teams maintain mission-critical records systems.",
+        "future_directions": "Modernization, interoperability and AI-assisted legacy transformation remain important."
+      },
+      "strengths": [
+        "transactional legacy footprint",
+        "business record processing"
+      ],
+      "limitations": [
+        "legacy skills gap",
+        "modern integration complexity"
+      ],
+      "division_candidates": [
+        "DreamFinance",
+        "DreamAdmin",
+        "DreamLegal"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "ada",
+      "name": "Ada",
+      "language_kind": "safety_critical",
+      "paradigm": "strongly typed compiled",
+      "core_ecosystem": [
+        "GNAT",
+        "SPARK",
+        "AdaCore tools",
+        "Ravenscar"
+      ],
+      "capability_summaries": {
+        "ai": "Builds verifiable safety-critical software and formalized systems; AI can draft code and proof obligations but cannot replace independent assurance.",
+        "robotics_and_hardware": "Used in selected aerospace, defense, rail and embedded control contexts; certification and hazard analysis are mandatory.",
+        "human_professionals": "Safety-critical software engineers design, verify and certify systems under domain standards.",
+        "future_directions": "Continues in high-assurance aviation, defense, rail, space and infrastructure systems."
+      },
+      "strengths": [
+        "strong typing",
+        "concurrency model",
+        "formal verification ecosystem"
+      ],
+      "limitations": [
+        "specialized workforce",
+        "domain-specific certification burden"
+      ],
+      "division_candidates": [
+        "DreamRobotics",
+        "DreamTransport",
+        "DreamProtection"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "assembly",
+      "name": "Assembly",
+      "language_kind": "low_level",
+      "paradigm": "processor-specific symbolic machine code",
+      "core_ecosystem": [
+        "NASM",
+        "GNU Assembler",
+        "LLVM integrated assembler",
+        "Keil tools"
+      ],
+      "capability_summaries": {
+        "ai": "Optimizes tiny routines, reverse engineers binaries and studies compiler output; AI can explain instructions and propose micro-optimizations.",
+        "robotics_and_hardware": "Implements boot code, firmware and timing-critical device routines on specific CPU architectures.",
+        "human_professionals": "Embedded, compiler and security engineers inspect hardware-level behavior.",
+        "future_directions": "Remains necessary for boot, firmware, exploit analysis and architecture-specific optimization."
+      },
+      "strengths": [
+        "maximum hardware control",
+        "small code footprint"
+      ],
+      "limitations": [
+        "architecture-specific",
+        "hard to maintain",
+        "security and safety risks"
+      ],
+      "division_candidates": [
+        "DreamRobotics",
+        "DreamCyber",
+        "DreamAIInfra"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "verilog",
+      "name": "Verilog",
+      "language_kind": "hardware_description",
+      "paradigm": "digital hardware description",
+      "core_ecosystem": [
+        "Icarus Verilog",
+        "Verilator",
+        "Vivado",
+        "Quartus"
+      ],
+      "capability_summaries": {
+        "ai": "Describes and verifies digital circuits and accelerators; AI can generate RTL candidates and testbenches for simulation.",
+        "robotics_and_hardware": "Defines FPGA logic for sensor processing, motor-control interfaces and custom edge accelerators; physical validation is essential.",
+        "human_professionals": "Hardware engineers design, simulate and verify digital circuits.",
+        "future_directions": "Growing relevance in custom AI accelerators, edge compute and open silicon."
+      },
+      "strengths": [
+        "hardware modeling",
+        "simulation and synthesis ecosystem"
+      ],
+      "limitations": [
+        "requires hardware verification expertise",
+        "not software application code"
+      ],
+      "division_candidates": [
+        "DreamRobotics",
+        "DreamProduction"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "systemverilog",
+      "name": "SystemVerilog",
+      "language_kind": "hardware_description",
+      "paradigm": "hardware verification and design",
+      "core_ecosystem": [
+        "UVM",
+        "Verilator",
+        "Questa",
+        "VCS",
+        "Vivado"
+      ],
+      "capability_summaries": {
+        "ai": "Models hardware and creates constrained-random verification; AI can draft assertions, testbenches and coverage plans.",
+        "robotics_and_hardware": "Verifies FPGA/ASIC logic used in robotics and industrial controllers; not a robot application language.",
+        "human_professionals": "ASIC/FPGA verification engineers design and verify digital systems.",
+        "future_directions": "Increasing importance for AI accelerators, safety hardware and complex SoCs."
+      },
+      "strengths": [
+        "assertions and verification",
+        "rich RTL features"
+      ],
+      "limitations": [
+        "high verification complexity",
+        "specialized toolchains"
+      ],
+      "division_candidates": [
+        "DreamRobotics",
+        "DreamProduction"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "vhdl",
+      "name": "VHDL",
+      "language_kind": "hardware_description",
+      "paradigm": "strongly typed hardware description",
+      "core_ecosystem": [
+        "GHDL",
+        "OSVVM",
+        "Vivado",
+        "Quartus"
+      ],
+      "capability_summaries": {
+        "ai": "Specifies and verifies FPGA/ASIC logic; AI can generate test scenarios and assist formal checking.",
+        "robotics_and_hardware": "Implements deterministic hardware datapaths and control logic for embedded robotics and industrial equipment.",
+        "human_professionals": "Digital hardware engineers develop FPGA and aerospace/industrial logic.",
+        "future_directions": "Remains relevant in aerospace, defense, industrial control and high-reliability FPGA systems."
+      },
+      "strengths": [
+        "strong typing",
+        "hardware modeling"
+      ],
+      "limitations": [
+        "verbose syntax",
+        "specialized hardware expertise"
+      ],
+      "division_candidates": [
+        "DreamRobotics",
+        "DreamProduction"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "graphql_sdl",
+      "name": "GraphQL SDL",
+      "language_kind": "schema_definition",
+      "paradigm": "declarative API schema",
+      "core_ecosystem": [
+        "GraphQL SDL",
+        "Apollo Federation",
+        "GraphQL Code Generator"
+      ],
+      "capability_summaries": {
+        "ai": "Defines API types and contracts that AI can inspect, generate and validate.",
+        "robotics_and_hardware": "Specifies data interfaces for robotics dashboards and digital twins; not physical command execution.",
+        "human_professionals": "API architects define stable interfaces across client and server teams.",
+        "future_directions": "Potential role in typed tool APIs and federated enterprise data."
+      },
+      "strengths": [
+        "explicit schema",
+        "client/server contract"
+      ],
+      "limitations": [
+        "schema alone does not enforce authorization or resolver correctness"
+      ],
+      "division_candidates": [
+        "DreamCodeLab",
+        "DreamData"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "protobuf",
+      "name": "Protocol Buffers",
+      "language_kind": "interface_definition",
+      "paradigm": "schema and serialization IDL",
+      "core_ecosystem": [
+        "protoc",
+        "gRPC",
+        "Buf",
+        "Connect"
+      ],
+      "capability_summaries": {
+        "ai": "Defines compact typed messages and service contracts for agents, microservices and distributed AI components.",
+        "robotics_and_hardware": "Transmits robot telemetry and command messages between services; safety checks remain in command receivers.",
+        "human_professionals": "Distributed-systems engineers define interoperable APIs and versioned messages.",
+        "future_directions": "Continues in service meshes, edge fleets and cross-language AI systems."
+      },
+      "strengths": [
+        "compact serialization",
+        "multi-language code generation"
+      ],
+      "limitations": [
+        "schema evolution needs discipline",
+        "not a standalone programming language"
+      ],
+      "division_candidates": [
+        "DreamCodeLab",
+        "DreamAIInfra",
+        "DreamRobotics"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "regex",
+      "name": "Regular Expressions",
+      "language_kind": "pattern_language",
+      "paradigm": "formal pattern notation",
+      "core_ecosystem": [
+        "PCRE2",
+        "RE2",
+        "Oniguruma",
+        "Python re"
+      ],
+      "capability_summaries": {
+        "ai": "Extracts and validates structured text, logs and documents; AI can generate patterns and adversarial tests.",
+        "robotics_and_hardware": "Parses bounded telemetry strings and device logs; complex patterns should not run in real-time safety loops.",
+        "human_professionals": "Developers, analysts and security engineers use patterns for text processing and validation.",
+        "future_directions": "Continues in data extraction, security detection and document automation."
+      },
+      "strengths": [
+        "compact text matching",
+        "broad language support"
+      ],
+      "limitations": [
+        "catastrophic backtracking risk in some engines",
+        "not a full parser"
+      ],
+      "division_candidates": [
+        "DreamData",
+        "DreamCyber"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "json",
+      "name": "JSON",
+      "language_kind": "data_serialization",
+      "paradigm": "structured data notation",
+      "core_ecosystem": [
+        "JSON Schema",
+        "jq",
+        "RapidJSON",
+        "Jackson",
+        "System.Text.Json"
+      ],
+      "capability_summaries": {
+        "ai": "Exchanges structured prompts, tool calls, model outputs and configuration; AI can generate schemas and validate payloads.",
+        "robotics_and_hardware": "Carries device configuration and telemetry across services; bounded schemas and validation are essential.",
+        "human_professionals": "Developers and analysts exchange structured application data.",
+        "future_directions": "Continues as a common interchange format for APIs, agents and configuration."
+      },
+      "strengths": [
+        "interoperability",
+        "human-readable"
+      ],
+      "limitations": [
+        "no comments or native schema semantics",
+        "weak typing unless validated"
+      ],
+      "division_candidates": [
+        "DreamCodeLab",
+        "DreamData",
+        "DreamAgents"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "yaml",
+      "name": "YAML",
+      "language_kind": "configuration",
+      "paradigm": "human-readable data serialization",
+      "core_ecosystem": [
+        "PyYAML",
+        "ruamel.yaml",
+        "yq",
+        "Kubernetes manifests"
+      ],
+      "capability_summaries": {
+        "ai": "Configures pipelines, agent policies and infrastructure; AI can draft manifests but should validate schemas and prevent unsafe overrides.",
+        "robotics_and_hardware": "Configures device and fleet deployments; configuration changes require signed review and safe rollout.",
+        "human_professionals": "DevOps, platform and application teams maintain readable configuration.",
+        "future_directions": "Continues in infrastructure, CI/CD, model and agent configuration."
+      },
+      "strengths": [
+        "readability",
+        "common DevOps use"
+      ],
+      "limitations": [
+        "indentation sensitivity",
+        "parser differences and unsafe deserialization risks"
+      ],
+      "division_candidates": [
+        "DreamAIInfra",
+        "DreamAutomation"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "toml",
+      "name": "TOML",
+      "language_kind": "configuration",
+      "paradigm": "typed configuration notation",
+      "core_ecosystem": [
+        "tomllib",
+        "tomlkit",
+        "Cargo manifests",
+        "Poetry"
+      ],
+      "capability_summaries": {
+        "ai": "Stores deterministic application, build and package configuration; AI can generate structured settings.",
+        "robotics_and_hardware": "Configures edge software packages and local services; not runtime control itself.",
+        "human_professionals": "Developers and tool authors manage explicit project settings.",
+        "future_directions": "Continues in reproducible builds and language package configuration."
+      },
+      "strengths": [
+        "clear typed values",
+        "simple parsing"
+      ],
+      "limitations": [
+        "less suitable for complex nested configuration than some alternatives"
+      ],
+      "division_candidates": [
+        "DreamCodeLab",
+        "DreamAIInfra"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "nix",
+      "name": "Nix",
+      "language_kind": "configuration_build",
+      "paradigm": "functional package and build language",
+      "core_ecosystem": [
+        "Nixpkgs",
+        "Nix Flakes",
+        "NixOS",
+        "Hydra"
+      ],
+      "capability_summaries": {
+        "ai": "Creates reproducible development and build environments; AI can specify pinned toolchains and reproducible CI.",
+        "robotics_and_hardware": "Builds reproducible software images for edge robots and industrial computers; hardware compatibility still needs testing.",
+        "human_professionals": "Platform engineers manage hermetic builds and deployment environments.",
+        "future_directions": "Potentially greater use in reproducible AI research, software supply-chain security and fleet image management."
+      },
+      "strengths": [
+        "reproducibility",
+        "declarative environments"
+      ],
+      "limitations": [
+        "learning curve",
+        "store and build model complexity"
+      ],
+      "division_candidates": [
+        "DreamAIInfra",
+        "DreamCyber"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "hcl",
+      "name": "HCL",
+      "language_kind": "infrastructure_as_code",
+      "paradigm": "declarative configuration",
+      "core_ecosystem": [
+        "Terraform",
+        "OpenTofu",
+        "Packer",
+        "Waypoint"
+      ],
+      "capability_summaries": {
+        "ai": "Defines cloud and infrastructure resources; AI can propose plans and drift checks but must not apply destructive changes autonomously.",
+        "robotics_and_hardware": "Provisions cloud/edge infrastructure for robotics fleets and simulation platforms; no direct robot actuation.",
+        "human_professionals": "Cloud and platform engineers manage infrastructure lifecycle.",
+        "future_directions": "Continues in policy-driven cloud, hybrid edge and infrastructure automation."
+      },
+      "strengths": [
+        "declarative infrastructure",
+        "provider ecosystem"
+      ],
+      "limitations": [
+        "state management and provider risks",
+        "not general-purpose application code"
+      ],
+      "division_candidates": [
+        "DreamAIInfra",
+        "DreamAutomation"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "awk",
+      "name": "AWK",
+      "language_kind": "text_processing",
+      "paradigm": "pattern-action scripting",
+      "core_ecosystem": [
+        "POSIX awk",
+        "gawk",
+        "mawk"
+      ],
+      "capability_summaries": {
+        "ai": "Processes structured text, log summaries and ETL streams; AI can author compact filters and transformations.",
+        "robotics_and_hardware": "Extracts and summarizes device logs after collection; not suitable for control loops.",
+        "human_professionals": "Administrators and data engineers use it for shell pipelines and text analysis.",
+        "future_directions": "Continues as lightweight Unix automation and log processing."
+      },
+      "strengths": [
+        "small and composable",
+        "fast text processing"
+      ],
+      "limitations": [
+        "not intended for large application architectures"
+      ],
+      "division_candidates": [
+        "DreamData",
+        "DreamOps"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "tcl",
+      "name": "Tcl",
+      "language_kind": "scripting",
+      "paradigm": "embeddable dynamic scripting",
+      "core_ecosystem": [
+        "Tk",
+        "Expect",
+        "NSF",
+        "EDA tool APIs"
+      ],
+      "capability_summaries": {
+        "ai": "Automates tools, test rigs and legacy engineering workflows; AI can orchestrate repetitive GUI and CLI tasks.",
+        "robotics_and_hardware": "Used in selected hardware test automation and EDA tool scripting; not general robot firmware.",
+        "human_professionals": "Test engineers and hardware developers automate specialized workflows.",
+        "future_directions": "Remains in EDA, test automation and legacy embedded tooling."
+      },
+      "strengths": [
+        "embeddability",
+        "tool automation"
+      ],
+      "limitations": [
+        "niche ecosystem",
+        "less common for new general software"
+      ],
+      "division_candidates": [
+        "DreamProduction",
+        "DreamRobotics"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "groovy",
+      "name": "Groovy",
+      "language_kind": "jvm_scripting",
+      "paradigm": "dynamic JVM language",
+      "core_ecosystem": [
+        "Gradle",
+        "Jenkins Pipeline",
+        "Spock",
+        "Grails"
+      ],
+      "capability_summaries": {
+        "ai": "Automates JVM builds, CI pipelines and scripting; AI can generate build logic and test DSLs.",
+        "robotics_and_hardware": "Coordinates deployment pipelines for robotics software; no direct device control.",
+        "human_professionals": "Build and release engineers maintain JVM automation and test systems.",
+        "future_directions": "Continues in JVM build tooling and enterprise automation."
+      },
+      "strengths": [
+        "JVM interoperability",
+        "DSL authoring"
+      ],
+      "limitations": [
+        "dynamic behavior and build script complexity"
+      ],
+      "division_candidates": [
+        "DreamAIInfra",
+        "DreamAutomation"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "powershell_dsc",
+      "name": "PowerShell DSC",
+      "language_kind": "configuration_dsl",
+      "paradigm": "declarative configuration DSL",
+      "core_ecosystem": [
+        "PSDesiredStateConfiguration",
+        "Azure Machine Configuration"
+      ],
+      "capability_summaries": {
+        "ai": "Defines desired Windows system state and remediation; AI can draft configuration but requires drift and change validation.",
+        "robotics_and_hardware": "Maintains consistent Windows-based operator stations and gateways.",
+        "human_professionals": "IT and platform teams enforce configuration baselines.",
+        "future_directions": "Potential growth in policy-driven fleet configuration."
+      },
+      "strengths": [
+        "declarative state management"
+      ],
+      "limitations": [
+        "Windows-focused",
+        "not general-purpose programming"
+      ],
+      "division_candidates": [
+        "DreamAIInfra",
+        "DreamCyber"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "elm",
+      "name": "Elm",
+      "language_kind": "web_frontend",
+      "paradigm": "pure functional frontend",
+      "core_ecosystem": [
+        "Elm core",
+        "elm-ui",
+        "elm-test"
+      ],
+      "capability_summaries": {
+        "ai": "Builds reliable browser interfaces with explicit state and type-driven error prevention; AI can generate pure UI logic.",
+        "robotics_and_hardware": "Creates stable robot dashboards and operator displays; no direct hardware control.",
+        "human_professionals": "Frontend developers build maintainable web interfaces.",
+        "future_directions": "Niche role in correctness-focused web applications and UI education."
+      },
+      "strengths": [
+        "strong compile-time guarantees",
+        "no runtime exceptions from ordinary code"
+      ],
+      "limitations": [
+        "small ecosystem",
+        "limited platform integration"
+      ],
+      "division_candidates": [
+        "DreamCodeLab",
+        "DreamArts"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "reasonml",
+      "name": "ReScript",
+      "language_kind": "web_frontend",
+      "paradigm": "typed functional JavaScript",
+      "core_ecosystem": [
+        "ReScript compiler",
+        "Belt",
+        "React bindings"
+      ],
+      "capability_summaries": {
+        "ai": "Builds type-safe JavaScript applications and data transformations; AI can leverage compiler feedback.",
+        "robotics_and_hardware": "Could implement robust operator UIs; hardware access remains external.",
+        "human_professionals": "Frontend developers build typed browser applications.",
+        "future_directions": "Potential in typed JS alternatives and functional UI engineering."
+      },
+      "strengths": [
+        "type safety",
+        "JS interop"
+      ],
+      "limitations": [
+        "smaller ecosystem"
+      ],
+      "division_candidates": [
+        "DreamCodeLab"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "purescript",
+      "name": "PureScript",
+      "language_kind": "functional_web",
+      "paradigm": "pure functional typed",
+      "core_ecosystem": [
+        "Spago",
+        "Halogen",
+        "Effect"
+      ],
+      "capability_summaries": {
+        "ai": "Builds typed functional web applications and pure business logic; AI can generate testable transformations.",
+        "robotics_and_hardware": "Supports planning and operator UI logic, not direct robot control.",
+        "human_professionals": "Functional programmers build web applications with strong type guarantees.",
+        "future_directions": "Niche future in correctness-oriented web software and typed functional systems."
+      },
+      "strengths": [
+        "type safety",
+        "functional purity"
+      ],
+      "limitations": [
+        "smaller community and package ecosystem"
+      ],
+      "division_candidates": [
+        "DreamCodeLab"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "prolog",
+      "name": "Prolog",
+      "language_kind": "logic",
+      "paradigm": "declarative logic programming",
+      "core_ecosystem": [
+        "SWI-Prolog",
+        "SICStus",
+        "Tau Prolog"
+      ],
+      "capability_summaries": {
+        "ai": "Performs rule-based reasoning, symbolic search, constraint logic and knowledge representation; AI can encode explicit rules and query them.",
+        "robotics_and_hardware": "Can model planning constraints and robot task rules in simulation; safety-critical actuation requires separate verified control.",
+        "human_professionals": "Researchers and knowledge engineers build expert systems and symbolic models.",
+        "future_directions": "Potential in neuro-symbolic AI, explainable rules and constraint reasoning."
+      },
+      "strengths": [
+        "symbolic reasoning",
+        "logical inference"
+      ],
+      "limitations": [
+        "search-space explosion",
+        "not ideal for general application UI/backend"
+      ],
+      "division_candidates": [
+        "DreamAgents",
+        "DreamScience"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "smalltalk",
+      "name": "Smalltalk",
+      "language_kind": "object_oriented",
+      "paradigm": "message-passing object system",
+      "core_ecosystem": [
+        "Pharo",
+        "Squeak",
+        "VisualWorks"
+      ],
+      "capability_summaries": {
+        "ai": "Supports live object modeling, interactive debugging and reflective environments; AI can explore domain models.",
+        "robotics_and_hardware": "Can prototype simulation and supervisory control concepts; limited direct hardware ecosystem.",
+        "human_professionals": "Researchers and developers use it for object-oriented design and live systems.",
+        "future_directions": "Niche value in education, reflective systems and domain modeling."
+      },
+      "strengths": [
+        "live development",
+        "uniform object model"
+      ],
+      "limitations": [
+        "small ecosystem",
+        "limited mainstream deployment"
+      ],
+      "division_candidates": [
+        "DreamEducation",
+        "DreamCodeLab"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "scheme",
+      "name": "Scheme",
+      "language_kind": "functional",
+      "paradigm": "minimal Lisp dialect",
+      "core_ecosystem": [
+        "Racket",
+        "Chez Scheme",
+        "Guile",
+        "Chicken"
+      ],
+      "capability_summaries": {
+        "ai": "Teaches interpreters, macros, symbolic computation and language design; AI can generate small interpreters and proof exercises.",
+        "robotics_and_hardware": "Useful for simulation scripting and research prototypes where embedded runtime support exists.",
+        "human_professionals": "Educators and language researchers study abstraction, interpreters and functional programming.",
+        "future_directions": "Continued use in programming-language education and embedded DSLs."
+      },
+      "strengths": [
+        "small core",
+        "metaprogramming",
+        "education"
+      ],
+      "limitations": [
+        "limited mainstream production ecosystem"
+      ],
+      "division_candidates": [
+        "DreamEducation",
+        "DreamCodeLab"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "racket",
+      "name": "Racket",
+      "language_kind": "language_research",
+      "paradigm": "Lisp-family language platform",
+      "core_ecosystem": [
+        "Racket libraries",
+        "Redex",
+        "Typed Racket",
+        "Scribble"
+      ],
+      "capability_summaries": {
+        "ai": "Builds DSLs, interpreters, language tools and teaching environments; AI can synthesize language prototypes.",
+        "robotics_and_hardware": "Can define domain-specific simulation languages; not a common embedded robot runtime.",
+        "human_professionals": "Educators and language designers build curricula, DSLs and research tools.",
+        "future_directions": "Potential in language-oriented programming, DSLs and computational education."
+      },
+      "strengths": [
+        "language design tools",
+        "teaching support"
+      ],
+      "limitations": [
+        "niche production adoption"
+      ],
+      "division_candidates": [
+        "DreamEducation",
+        "DreamCodeLab"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "abap",
+      "name": "ABAP",
+      "language_kind": "enterprise_domain",
+      "paradigm": "SAP enterprise language",
+      "core_ecosystem": [
+        "ABAP Platform",
+        "ABAP CDS",
+        "SAP BTP",
+        "RAP"
+      ],
+      "capability_summaries": {
+        "ai": "Automates SAP business processes, ERP data and enterprise workflows; AI can explain legacy code and create governed extensions.",
+        "robotics_and_hardware": "Integrates manufacturing, warehouse and fleet processes with enterprise systems; not physical control.",
+        "human_professionals": "SAP developers and enterprise analysts implement ERP extensions and business logic.",
+        "future_directions": "Future tied to SAP cloud modernization, embedded analytics and AI-assisted enterprise processes."
+      },
+      "strengths": [
+        "deep SAP integration",
+        "enterprise process fit"
+      ],
+      "limitations": [
+        "SAP platform dependency",
+        "specialized expertise"
+      ],
+      "division_candidates": [
+        "DreamProduction",
+        "DreamTransport",
+        "DreamFinance",
+        "DreamAdmin"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "apex",
+      "name": "Apex",
+      "language_kind": "enterprise_domain",
+      "paradigm": "Salesforce object-oriented",
+      "core_ecosystem": [
+        "Salesforce Platform",
+        "SOQL",
+        "Lightning",
+        "Apex Test"
+      ],
+      "capability_summaries": {
+        "ai": "Automates CRM workflows, business rules and integrations; AI can build governed sales/service extensions.",
+        "robotics_and_hardware": "Can coordinate service dispatch and asset records through Salesforce APIs, not physical robot actuation.",
+        "human_professionals": "Salesforce developers customize CRM and enterprise workflows.",
+        "future_directions": "Expands with CRM automation and AI agent integrations."
+      },
+      "strengths": [
+        "native Salesforce integration",
+        "transactional platform"
+      ],
+      "limitations": [
+        "platform governor limits",
+        "vendor dependence"
+      ],
+      "division_candidates": [
+        "DreamSalesPro",
+        "DreamSocial",
+        "DreamAdmin"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "plsql",
+      "name": "PL/SQL",
+      "language_kind": "database_procedural",
+      "paradigm": "Oracle procedural SQL",
+      "core_ecosystem": [
+        "Oracle Database",
+        "DBMS packages",
+        "SQL Developer"
+      ],
+      "capability_summaries": {
+        "ai": "Implements stored procedures, transactional logic and database automation; AI can analyze query plans and generate tests.",
+        "robotics_and_hardware": "Supports manufacturing, inventory and telemetry backend processing; not direct hardware control.",
+        "human_professionals": "Database developers and enterprise teams maintain Oracle applications.",
+        "future_directions": "Continues in enterprise modernization and database-resident workflows."
+      },
+      "strengths": [
+        "close database integration",
+        "transaction support"
+      ],
+      "limitations": [
+        "Oracle-specific",
+        "business logic can become tightly coupled"
+      ],
+      "division_candidates": [
+        "DreamData",
+        "DreamFinance",
+        "DreamProduction"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "tsql",
+      "name": "T-SQL",
+      "language_kind": "database_procedural",
+      "paradigm": "SQL Server procedural",
+      "core_ecosystem": [
+        "SQL Server",
+        "SSMS",
+        "SQL Agent",
+        "SQL Server Integration Services"
+      ],
+      "capability_summaries": {
+        "ai": "Builds database procedures, reporting and ETL within Microsoft data platforms; AI can generate and optimize queries.",
+        "robotics_and_hardware": "Stores and analyzes production and fleet data in enterprise systems.",
+        "human_professionals": "DBAs, BI developers and data engineers use it for Microsoft estates.",
+        "future_directions": "Continues in cloud database, analytics and enterprise automation."
+      },
+      "strengths": [
+        "Microsoft data stack integration"
+      ],
+      "limitations": [
+        "dialect-specific",
+        "query tuning and permissions require expertise"
+      ],
+      "division_candidates": [
+        "DreamData",
+        "DreamFinance"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "kusto",
+      "name": "Kusto Query Language",
+      "language_kind": "analytics_query",
+      "paradigm": "columnar analytics query",
+      "core_ecosystem": [
+        "Azure Data Explorer",
+        "Microsoft Sentinel",
+        "Kusto SDK"
+      ],
+      "capability_summaries": {
+        "ai": "Analyzes high-volume telemetry, logs and security events; AI can compose exploratory queries and alert logic.",
+        "robotics_and_hardware": "Analyzes robot fleet telemetry and industrial event streams at scale.",
+        "human_professionals": "SRE, security and data analysts investigate operational datasets.",
+        "future_directions": "Growing use in observability, security analytics and fleet operations."
+      },
+      "strengths": [
+        "fast columnar analytics",
+        "time-series focus"
+      ],
+      "limitations": [
+        "specialized ecosystem",
+        "not transactional SQL"
+      ],
+      "division_candidates": [
+        "DreamData",
+        "DreamCyber",
+        "DreamTransport"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "pig",
+      "name": "Apache Pig Latin",
+      "language_kind": "dataflow",
+      "paradigm": "dataflow scripting",
+      "core_ecosystem": [
+        "Apache Pig",
+        "Hadoop"
+      ],
+      "capability_summaries": {
+        "ai": "Expresses large batch data transformations in Hadoop environments; AI can help maintain legacy pipelines.",
+        "robotics_and_hardware": "Processes archived sensor and industrial data offline.",
+        "human_professionals": "Data engineers maintain legacy Hadoop ETL pipelines.",
+        "future_directions": "Mostly legacy; migration and interoperability are likely future roles."
+      },
+      "strengths": [
+        "high-level batch data flow"
+      ],
+      "limitations": [
+        "legacy ecosystem",
+        "Spark/modern SQL often preferred"
+      ],
+      "division_candidates": [
+        "DreamData"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "pyspark",
+      "name": "PySpark",
+      "language_kind": "data_api",
+      "paradigm": "Python API for Spark",
+      "core_ecosystem": [
+        "Apache Spark",
+        "Spark SQL",
+        "MLlib",
+        "Delta Lake"
+      ],
+      "capability_summaries": {
+        "ai": "Processes distributed data, ETL and ML features; AI can author transformations and distributed tests.",
+        "robotics_and_hardware": "Analyzes fleet and factory telemetry at distributed scale, usually in backend data systems.",
+        "human_professionals": "Data engineers and scientists build big-data pipelines.",
+        "future_directions": "Continues in lakehouse analytics, AI feature engineering and large-scale data processing."
+      },
+      "strengths": [
+        "distributed processing",
+        "Python accessibility"
+      ],
+      "limitations": [
+        "cluster complexity",
+        "serialization and shuffle performance"
+      ],
+      "division_candidates": [
+        "DreamData",
+        "DreamScience",
+        "DreamAIInfra"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "gdscript",
+      "name": "GDScript",
+      "language_kind": "game_scripting",
+      "paradigm": "Python-like game scripting",
+      "core_ecosystem": [
+        "Godot Engine",
+        "Godot signals",
+        "GDExtension"
+      ],
+      "capability_summaries": {
+        "ai": "Builds gameplay logic, UI and rapid prototypes; AI can generate scenes and test logic.",
+        "robotics_and_hardware": "Runs simulated robot worlds and educational robotics games; not physical robot control.",
+        "human_professionals": "Indie game developers and educators build interactive experiences.",
+        "future_directions": "Potential in open-source game development and simulation-based training."
+      },
+      "strengths": [
+        "Godot-native",
+        "fast iteration"
+      ],
+      "limitations": [
+        "Godot-specific ecosystem",
+        "less general-purpose"
+      ],
+      "division_candidates": [
+        "GameTitan",
+        "DreamEducation",
+        "DreamRobotics"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "glsl",
+      "name": "GLSL",
+      "language_kind": "shader",
+      "paradigm": "graphics shading language",
+      "core_ecosystem": [
+        "OpenGL",
+        "Vulkan GLSL",
+        "ShaderToy"
+      ],
+      "capability_summaries": {
+        "ai": "Creates GPU shaders for visualization, image processing and selected compute tasks; AI can draft and optimize shader code.",
+        "robotics_and_hardware": "Renders sensor overlays, point clouds and simulation scenes; compute shaders can accelerate perception stages.",
+        "human_professionals": "Graphics and simulation engineers create visual effects and GPU pipelines.",
+        "future_directions": "Expands with real-time rendering, scientific visualization and GPU compute."
+      },
+      "strengths": [
+        "GPU parallelism",
+        "graphics integration"
+      ],
+      "limitations": [
+        "GPU debugging complexity",
+        "platform/API variation"
+      ],
+      "division_candidates": [
+        "Dream3D",
+        "GameTitan",
+        "DreamRobotics"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "hlsl",
+      "name": "HLSL",
+      "language_kind": "shader",
+      "paradigm": "GPU shading",
+      "core_ecosystem": [
+        "Direct3D",
+        "DXC",
+        "Unreal Engine"
+      ],
+      "capability_summaries": {
+        "ai": "Builds GPU graphics and compute shaders for Windows/Xbox and supported engines; AI can generate rendering kernels.",
+        "robotics_and_hardware": "Visualizes robotic digital twins and simulation environments; compute shaders may assist image operations.",
+        "human_professionals": "Graphics engineers develop real-time rendering pipelines.",
+        "future_directions": "Future in real-time simulation, AI-enhanced rendering and GPU compute."
+      },
+      "strengths": [
+        "DirectX integration",
+        "mature engine support"
+      ],
+      "limitations": [
+        "platform-specific",
+        "GPU performance tuning required"
+      ],
+      "division_candidates": [
+        "Dream3D",
+        "GameTitan"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "wgsl",
+      "name": "WGSL",
+      "language_kind": "shader",
+      "paradigm": "WebGPU shading",
+      "core_ecosystem": [
+        "WebGPU",
+        "Dawn",
+        "wgpu"
+      ],
+      "capability_summaries": {
+        "ai": "Runs graphics and compute workloads in browser-compatible GPU environments; AI can create portable web visualization kernels.",
+        "robotics_and_hardware": "Enables browser digital twins, robot sensor visualizations and selected GPU compute in operator tools.",
+        "human_professionals": "Web graphics engineers build GPU-accelerated browser applications.",
+        "future_directions": "Potential growth in browser AI, simulation and portable GPU computing."
+      },
+      "strengths": [
+        "web GPU portability",
+        "validated shader model"
+      ],
+      "limitations": [
+        "browser/device support variability",
+        "young ecosystem"
+      ],
+      "division_candidates": [
+        "Dream3D",
+        "DreamCodeLab",
+        "DreamRobotics"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "gcode",
+      "name": "G-code",
+      "language_kind": "machine_instruction",
+      "paradigm": "CNC and additive manufacturing instruction",
+      "core_ecosystem": [
+        "LinuxCNC",
+        "GRBL",
+        "Marlin",
+        "RepRapFirmware"
+      ],
+      "capability_summaries": {
+        "ai": "AI can generate toolpaths and inspect manufacturing instructions only after machine-specific simulation and human review.",
+        "robotics_and_hardware": "Directly instructs CNC machines, 3D printers and selected manufacturing equipment; unsafe output can cause physical damage.",
+        "human_professionals": "Machinists and manufacturing engineers set work offsets, tooling, feeds, speeds and verify setup.",
+        "future_directions": "Future in adaptive manufacturing, digital twins and AI-assisted CAM with strict machine safety interlocks."
+      },
+      "strengths": [
+        "direct machine operation format",
+        "widely used in CNC/3D printing"
+      ],
+      "limitations": [
+        "machine dialects differ",
+        "unsafe commands can cause injury or damage"
+      ],
+      "division_candidates": [
+        "DreamProduction",
+        "DreamRobotics"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "robotics",
+      "name": "ROS 2 interfaces",
+      "language_kind": "robotics_middleware",
+      "paradigm": "message and interface definitions",
+      "core_ecosystem": [
+        "ROS 2",
+        "DDS",
+        "rclcpp",
+        "rclpy",
+        "ros2_control",
+        "Gazebo"
+      ],
+      "capability_summaries": {
+        "ai": "AI can create nodes, message contracts, simulations and diagnostics; real robot commands require validated nodes and safety supervision.",
+        "robotics_and_hardware": "Connects sensors, controllers, planners and robot hardware through distributed messages; safety-rated systems remain independent.",
+        "human_professionals": "Robotics engineers integrate hardware, middleware, perception and control systems.",
+        "future_directions": "Expands with autonomous mobile robots, digital twins, multi-robot coordination and embodied AI."
+      },
+      "strengths": [
+        "robotics ecosystem",
+        "language interoperability",
+        "simulation"
+      ],
+      "limitations": [
+        "middleware is not a safety certification",
+        "deployment and timing are system-specific"
+      ],
+      "division_candidates": [
+        "DreamRobotics",
+        "DreamProduction",
+        "DreamTransport"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "sqlpl",
+      "name": "PL/SQL and procedural SQL family",
+      "language_kind": "database_procedural",
+      "paradigm": "database vendor procedural extensions",
+      "core_ecosystem": [
+        "Oracle PL/SQL",
+        "PostgreSQL PL/pgSQL",
+        "MySQL stored programs"
+      ],
+      "capability_summaries": {
+        "ai": "Encodes transactional procedures and data validation close to the database; AI can generate migration and test scaffolds.",
+        "robotics_and_hardware": "Supports data services for production and fleet systems, not direct physical control.",
+        "human_professionals": "DBAs and data engineers implement database-side business rules.",
+        "future_directions": "Continues in data governance, transaction automation and modernization."
+      },
+      "strengths": [
+        "database proximity",
+        "transactional semantics"
+      ],
+      "limitations": [
+        "vendor-specific syntax",
+        "logic can become hard to migrate"
+      ],
+      "division_candidates": [
+        "DreamData"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "fortran77",
+      "name": "Fortran 77 and legacy variants",
+      "language_kind": "scientific_legacy",
+      "paradigm": "procedural numerical",
+      "core_ecosystem": [
+        "BLAS",
+        "LAPACK",
+        "MPI",
+        "legacy compiler suites"
+      ],
+      "capability_summaries": {
+        "ai": "Maintains long-lived numerical models and scientific simulation code; AI can explain and test modernization patches.",
+        "robotics_and_hardware": "Used in offline simulation of physical systems rather than robot control loops.",
+        "human_professionals": "HPC teams maintain scientific models and migrate legacy applications.",
+        "future_directions": "AI-assisted modernization keeps critical scientific code usable."
+      },
+      "strengths": [
+        "proven numerical libraries"
+      ],
+      "limitations": [
+        "legacy standards and compiler differences"
+      ],
+      "division_candidates": [
+        "DreamScience"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "brainfuck",
+      "name": "Brainfuck",
+      "language_kind": "esoteric",
+      "paradigm": "minimal esoteric",
+      "core_ecosystem": [
+        "interpreters",
+        "esolang toolchains"
+      ],
+      "capability_summaries": {
+        "ai": "Useful for teaching language theory and testing AI's ability to reason about constrained interpreters; not a production AI stack.",
+        "robotics_and_hardware": "No practical robotics use beyond esoteric interpreter demonstrations.",
+        "human_professionals": "Educators and language enthusiasts study computational minimalism.",
+        "future_directions": "Future value is educational and experimental rather than mainstream industry."
+      },
+      "strengths": [
+        "tiny language definition",
+        "computability demonstrations"
+      ],
+      "limitations": [
+        "not practical for ordinary software"
+      ],
+      "division_candidates": [
+        "DreamEducation"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "scratch",
+      "name": "Scratch",
+      "language_kind": "visual_education",
+      "paradigm": "block-based visual programming",
+      "core_ecosystem": [
+        "Scratch editor",
+        "Scratch extensions",
+        "micro:bit extensions"
+      ],
+      "capability_summaries": {
+        "ai": "AI can teach sequencing, events, loops and computational thinking through generated projects.",
+        "robotics_and_hardware": "Can teach simple robotics and sensor logic through supported hardware extensions; safety depends on the physical kit.",
+        "human_professionals": "Children, educators and beginners build interactive stories, games and simple device projects.",
+        "future_directions": "Continues in accessible computing education and beginner robotics."
+      },
+      "strengths": [
+        "low barrier to entry",
+        "visual learning"
+      ],
+      "limitations": [
+        "limited for production systems",
+        "extension/hardware limits"
+      ],
+      "division_candidates": [
+        "DreamEducation",
+        "DreamRobotics"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "blockly",
+      "name": "Blockly",
+      "language_kind": "visual_education",
+      "paradigm": "visual block programming framework",
+      "core_ecosystem": [
+        "Blockly core",
+        "Blockly generators",
+        "Google blockly integrations"
+      ],
+      "capability_summaries": {
+        "ai": "AI can generate visual coding exercises and convert blocks into supported target languages.",
+        "robotics_and_hardware": "Can create educational robot programming interfaces where hardware integrations exist.",
+        "human_professionals": "Educators and product teams build domain-specific visual programming tools.",
+        "future_directions": "Future in no-code/low-code learning, robotics education and safe task composition."
+      },
+      "strengths": [
+        "visual abstraction",
+        "code generation"
+      ],
+      "limitations": [
+        "generated code depends on target backend",
+        "not a standalone general language"
+      ],
+      "division_candidates": [
+        "DreamEducation",
+        "DreamRobotics"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "labview",
+      "name": "LabVIEW",
+      "language_kind": "technical_visual",
+      "paradigm": "graphical dataflow language",
+      "core_ecosystem": [
+        "NI-DAQmx",
+        "NI-VISA",
+        "LabVIEW FPGA",
+        "TestStand"
+      ],
+      "capability_summaries": {
+        "ai": "Automates measurement, test, instrument control and data acquisition; AI can generate test sequences and analyze results.",
+        "robotics_and_hardware": "Connects sensors, test rigs, robotics and industrial equipment through supported drivers; physical safety and hardware validation required.",
+        "human_professionals": "Test, controls and research engineers build measurement and automation systems.",
+        "future_directions": "Potential in smart manufacturing, automated test, digital twins and research instrumentation."
+      },
+      "strengths": [
+        "instrument integration",
+        "visual dataflow",
+        "test automation"
+      ],
+      "limitations": [
+        "commercial licensing",
+        "vendor ecosystem and graphical source management"
+      ],
+      "division_candidates": [
+        "DreamProduction",
+        "DreamRobotics",
+        "DreamScience"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "stata",
+      "name": "Stata",
+      "language_kind": "statistical",
+      "paradigm": "statistical command language",
+      "core_ecosystem": [
+        "Stata official commands",
+        "Mata",
+        "ado packages"
+      ],
+      "capability_summaries": {
+        "ai": "Performs econometrics, survey analysis, causal inference and reproducible statistical workflows; AI can draft do-files and diagnostics.",
+        "robotics_and_hardware": "Analyzes robotics workforce, safety and operations datasets rather than controlling hardware.",
+        "human_professionals": "Economists, epidemiologists and policy researchers conduct statistical analysis.",
+        "future_directions": "Continues in policy evaluation, health research and applied econometrics."
+      },
+      "strengths": [
+        "statistical workflows",
+        "reproducible analysis"
+      ],
+      "limitations": [
+        "commercial license",
+        "specialized rather than general programming"
+      ],
+      "division_candidates": [
+        "DreamScience",
+        "DreamData"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "sas",
+      "name": "SAS",
+      "language_kind": "statistical_enterprise",
+      "paradigm": "data and statistical language",
+      "core_ecosystem": [
+        "SAS Base",
+        "SAS/STAT",
+        "SAS Viya",
+        "PROC SQL"
+      ],
+      "capability_summaries": {
+        "ai": "Runs enterprise analytics, regulated reporting and statistical modeling; AI can generate validated procedures and audit trails.",
+        "robotics_and_hardware": "Analyzes manufacturing quality, healthcare and fleet records; not direct robot control.",
+        "human_professionals": "Biostatisticians, actuaries and enterprise data teams use it for governed analytics.",
+        "future_directions": "Future in regulated analytics, cloud modernization and AI-assisted statistical workflows."
+      },
+      "strengths": [
+        "regulated enterprise footprint",
+        "analytics breadth"
+      ],
+      "limitations": [
+        "commercial licensing",
+        "specialized ecosystem"
+      ],
+      "division_candidates": [
+        "DreamScience",
+        "DreamHealth",
+        "DreamFinance"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "vba",
+      "name": "VBA",
+      "language_kind": "office_automation",
+      "paradigm": "Office macro language",
+      "core_ecosystem": [
+        "Excel Object Model",
+        "Access",
+        "Office Scripts interoperability"
+      ],
+      "capability_summaries": {
+        "ai": "Automates spreadsheets, reports and legacy office workflows; AI can generate macros but must guard against malicious macro execution.",
+        "robotics_and_hardware": "Can create operator spreadsheets and reporting tools for maintenance schedules; not physical control.",
+        "human_professionals": "Office power users and analysts automate business reporting and repetitive tasks.",
+        "future_directions": "Likely role in legacy automation and gradual migration to managed APIs and scripts."
+      },
+      "strengths": [
+        "ubiquitous Office integration",
+        "rapid automation"
+      ],
+      "limitations": [
+        "legacy security risk",
+        "Windows/Office dependence"
+      ],
+      "division_candidates": [
+        "DreamAdmin",
+        "DreamFinance",
+        "DreamData"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "applescript",
+      "name": "AppleScript",
+      "language_kind": "desktop_automation",
+      "paradigm": "Apple event scripting",
+      "core_ecosystem": [
+        "System Events",
+        "Shortcuts",
+        "JXA bridges"
+      ],
+      "capability_summaries": {
+        "ai": "Automates macOS applications and desktop workflows where app scripting interfaces exist; AI can compose UI automation but must verify side effects.",
+        "robotics_and_hardware": "Can operate desktop control stations and simulation apps; not robot firmware or safety control.",
+        "human_professionals": "Mac administrators and creative professionals automate application workflows.",
+        "future_directions": "Future use may shift toward Shortcuts, APIs and privacy-controlled agent desktop automation."
+      },
+      "strengths": [
+        "native macOS automation"
+      ],
+      "limitations": [
+        "limited app support",
+        "fragile UI automation and permission prompts"
+      ],
+      "division_candidates": [
+        "DreamAutomation",
+        "DreamArts"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "j",
+      "name": "J",
+      "language_kind": "array",
+      "paradigm": "array-oriented tacit",
+      "core_ecosystem": [
+        "J base system",
+        "JHS",
+        "J packages"
+      ],
+      "capability_summaries": {
+        "ai": "Performs concise array programming, statistics and mathematical transformations; AI can explore compact functional formulations.",
+        "robotics_and_hardware": "Useful for offline mathematical models and telemetry analysis; rare for deployed robotics.",
+        "human_professionals": "Quantitative analysts and array-language enthusiasts use it for compact computation.",
+        "future_directions": "Niche future in mathematical computing and language research."
+      },
+      "strengths": [
+        "array operations",
+        "concise notation"
+      ],
+      "limitations": [
+        "steep notation",
+        "small ecosystem"
+      ],
+      "division_candidates": [
+        "DreamScience"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "apl",
+      "name": "APL",
+      "language_kind": "array",
+      "paradigm": "array-oriented symbolic",
+      "core_ecosystem": [
+        "Dyalog APL",
+        "GNU APL",
+        "BQN ecosystem"
+      ],
+      "capability_summaries": {
+        "ai": "Expresses dense array transformations and financial/analytical computations; AI can generate and explain array idioms.",
+        "robotics_and_hardware": "Can analyze multidimensional sensor data offline; not a typical embedded controller.",
+        "human_professionals": "Quantitative and data specialists use it for compact array computation.",
+        "future_directions": "Niche in finance, analytics and array-language research."
+      },
+      "strengths": [
+        "powerful array primitives",
+        "concise expression"
+      ],
+      "limitations": [
+        "unfamiliar symbols",
+        "specialized ecosystem"
+      ],
+      "division_candidates": [
+        "DreamScience",
+        "DreamData"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "bqn",
+      "name": "BQN",
+      "language_kind": "array",
+      "paradigm": "array-oriented",
+      "core_ecosystem": [
+        "BQN interpreter",
+        "CBQN"
+      ],
+      "capability_summaries": {
+        "ai": "Explores array computation and algorithmic transformations; AI can reason about concise array programs.",
+        "robotics_and_hardware": "Primarily educational/research use for sensor-array mathematics, not production robot control.",
+        "human_professionals": "Language researchers and array-programming enthusiasts study its algebraic model.",
+        "future_directions": "Future mainly in language research and computational education."
+      },
+      "strengths": [
+        "compact array model"
+      ],
+      "limitations": [
+        "young niche ecosystem"
+      ],
+      "division_candidates": [
+        "DreamScience",
+        "DreamEducation"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "rexx",
+      "name": "REXX",
+      "language_kind": "scripting",
+      "paradigm": "procedural scripting",
+      "core_ecosystem": [
+        "Regina REXX",
+        "IBM z/OS REXX"
+      ],
+      "capability_summaries": {
+        "ai": "Automates enterprise mainframe and legacy workflows; AI can document and modernize scripts.",
+        "robotics_and_hardware": "No typical direct robotics role; may automate enterprise logistics backends.",
+        "human_professionals": "Mainframe and enterprise administrators maintain operational scripts.",
+        "future_directions": "Continues in mainframe modernization and automation."
+      },
+      "strengths": [
+        "simple scripting",
+        "mainframe integration"
+      ],
+      "limitations": [
+        "legacy and specialized adoption"
+      ],
+      "division_candidates": [
+        "DreamAdmin",
+        "DreamFinance"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "sas_sql",
+      "name": "SAS SQL",
+      "language_kind": "query",
+      "paradigm": "embedded relational query dialect",
+      "core_ecosystem": [
+        "PROC SQL",
+        "SAS Viya"
+      ],
+      "capability_summaries": {
+        "ai": "Queries and transforms enterprise analytics datasets in SAS workflows; AI can draft analysis queries.",
+        "robotics_and_hardware": "Processes equipment datasets in enterprise analytics, not real-time robot control.",
+        "human_professionals": "SAS analysts use SQL-like operations in statistical workflows.",
+        "future_directions": "Continues as part of regulated analytics stacks."
+      },
+      "strengths": [
+        "integrated SAS analytics"
+      ],
+      "limitations": [
+        "not a standalone general-purpose language"
+      ],
+      "division_candidates": [
+        "DreamData",
+        "DreamScience"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "julia_dsl",
+      "name": "JuMP",
+      "language_kind": "optimization_dsl",
+      "paradigm": "mathematical optimization modeling DSL",
+      "core_ecosystem": [
+        "JuMP.jl",
+        "HiGHS",
+        "Ipopt",
+        "Gurobi integration"
+      ],
+      "capability_summaries": {
+        "ai": "Defines optimization models for scheduling, routing, resource allocation and planning; AI can formulate candidate models for validation.",
+        "robotics_and_hardware": "Optimizes fleet routes, robot task assignments and production schedules offline or supervisory level.",
+        "human_professionals": "Operations researchers and industrial engineers model constrained decisions.",
+        "future_directions": "Growth in energy, logistics, manufacturing and AI-driven optimization."
+      },
+      "strengths": [
+        "expressive optimization models",
+        "solver ecosystem"
+      ],
+      "limitations": [
+        "solver licensing and modeling assumptions matter"
+      ],
+      "division_candidates": [
+        "DreamTransport",
+        "DreamProduction",
+        "DreamScience"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "qml",
+      "name": "Q#",
+      "language_kind": "quantum",
+      "paradigm": "quantum algorithm language",
+      "core_ecosystem": [
+        "QDK",
+        "Azure Quantum",
+        "QIR"
+      ],
+      "capability_summaries": {
+        "ai": "Expresses quantum algorithms and hybrid quantum-classical workflows; AI can explore circuits and verify simulations.",
+        "robotics_and_hardware": "No direct current robot-control role; future research may include optimization and sensing subproblems.",
+        "human_professionals": "Quantum researchers and algorithm engineers develop circuits and hybrid workflows.",
+        "future_directions": "Future depends on hardware error rates, fault tolerance and practical advantage."
+      },
+      "strengths": [
+        "quantum-specific abstractions",
+        "hybrid workflows"
+      ],
+      "limitations": [
+        "hardware limitations",
+        "no general quantum advantage"
+      ],
+      "division_candidates": [
+        "DreamScience"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "cuda",
+      "name": "CUDA C++",
+      "language_kind": "gpu_parallel",
+      "paradigm": "GPU parallel programming model",
+      "core_ecosystem": [
+        "CUDA Toolkit",
+        "cuBLAS",
+        "cuDNN",
+        "TensorRT",
+        "Thrust"
+      ],
+      "capability_summaries": {
+        "ai": "Runs massively parallel AI training, inference and scientific kernels; AI can tune kernels and validate numerical equivalence.",
+        "robotics_and_hardware": "Accelerates robot vision, point clouds, simulation and edge inference on supported NVIDIA hardware.",
+        "human_professionals": "GPU and AI engineers optimize kernels and data movement.",
+        "future_directions": "Likely growth in robotics perception, scientific AI and accelerated computing."
+      },
+      "strengths": [
+        "GPU ecosystem",
+        "high performance"
+      ],
+      "limitations": [
+        "NVIDIA hardware dependence",
+        "complex concurrency and memory model"
+      ],
+      "division_candidates": [
+        "DreamAIInfra",
+        "DreamRobotics",
+        "DreamScience"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "opencl",
+      "name": "OpenCL C",
+      "language_kind": "gpu_parallel",
+      "paradigm": "heterogeneous parallel compute",
+      "core_ecosystem": [
+        "OpenCL",
+        "clFFT",
+        "clBLAS",
+        "SYCL interoperability"
+      ],
+      "capability_summaries": {
+        "ai": "Runs parallel kernels across supported CPUs, GPUs and accelerators; AI can build portable compute experiments.",
+        "robotics_and_hardware": "Accelerates selected vision and signal workloads on supported embedded and industrial hardware.",
+        "human_professionals": "Heterogeneous-compute engineers build cross-vendor kernels.",
+        "future_directions": "Continues where cross-vendor portability and legacy accelerator support matter."
+      },
+      "strengths": [
+        "cross-vendor model"
+      ],
+      "limitations": [
+        "platform support uneven",
+        "ecosystem momentum varies"
+      ],
+      "division_candidates": [
+        "DreamAIInfra",
+        "DreamRobotics"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "sycl",
+      "name": "SYCL",
+      "language_kind": "gpu_parallel",
+      "paradigm": "C++ heterogeneous programming",
+      "core_ecosystem": [
+        "oneAPI DPC++",
+        "AdaptiveCpp",
+        "Open SYCL"
+      ],
+      "capability_summaries": {
+        "ai": "Expresses portable heterogeneous compute for AI, simulation and scientific workloads.",
+        "robotics_and_hardware": "Can accelerate robotics and industrial perception across supported accelerators.",
+        "human_professionals": "C++ and HPC engineers target diverse compute hardware.",
+        "future_directions": "Potential growth with heterogeneous AI hardware and open accelerator programming."
+      },
+      "strengths": [
+        "C++ ecosystem",
+        "heterogeneous abstraction"
+      ],
+      "limitations": [
+        "compiler and device support differences"
+      ],
+      "division_candidates": [
+        "DreamAIInfra",
+        "DreamScience",
+        "DreamRobotics"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "eiffel",
+      "name": "Eiffel",
+      "language_kind": "object_oriented",
+      "paradigm": "contract-based object oriented",
+      "core_ecosystem": [
+        "EiffelStudio",
+        "EiffelBase"
+      ],
+      "capability_summaries": {
+        "ai": "Teaches design by contract and invariant-driven software; AI can generate pre/postconditions and tests.",
+        "robotics_and_hardware": "Can model dependable supervisory systems; limited mainstream robotics ecosystem.",
+        "human_professionals": "Engineers use it for correctness-oriented software and education.",
+        "future_directions": "Niche in software assurance and contract-based design."
+      },
+      "strengths": [
+        "design by contract",
+        "invariant modeling"
+      ],
+      "limitations": [
+        "small ecosystem and adoption"
+      ],
+      "division_candidates": [
+        "DreamEducation",
+        "DreamCodeLab"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "pony",
+      "name": "Pony",
+      "language_kind": "systems",
+      "paradigm": "actor-based memory-safe",
+      "core_ecosystem": [
+        "Pony standard library",
+        "ponyc"
+      ],
+      "capability_summaries": {
+        "ai": "Builds concurrent systems with capability-based memory safety; AI can generate actor protocols.",
+        "robotics_and_hardware": "Could coordinate high-concurrency device services where runtime support fits; not a standard robotics stack.",
+        "human_professionals": "Systems engineers explore safe actor concurrency.",
+        "future_directions": "Potential niche in secure concurrent systems."
+      },
+      "strengths": [
+        "actor model",
+        "capability security"
+      ],
+      "limitations": [
+        "small ecosystem",
+        "limited libraries"
+      ],
+      "division_candidates": [
+        "DreamAIInfra",
+        "DreamCyber"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "v",
+      "name": "V",
+      "language_kind": "systems",
+      "paradigm": "compiled systems",
+      "core_ecosystem": [
+        "V standard library",
+        "vpm"
+      ],
+      "capability_summaries": {
+        "ai": "Builds compact native applications and tools; AI can generate straightforward compiled services.",
+        "robotics_and_hardware": "Could support lightweight edge tools where device and library support is verified.",
+        "human_professionals": "Systems developers use it for simple native programs.",
+        "future_directions": "Future adoption depends on language maturity and ecosystem growth."
+      },
+      "strengths": [
+        "simple syntax",
+        "native builds"
+      ],
+      "limitations": [
+        "smaller ecosystem and maturity"
+      ],
+      "division_candidates": [
+        "DreamCodeLab"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "carbon",
+      "name": "Carbon",
+      "language_kind": "systems_research",
+      "paradigm": "C++ interoperability experimental",
+      "core_ecosystem": [
+        "Carbon toolchain",
+        "LLVM"
+      ],
+      "capability_summaries": {
+        "ai": "Explores a potential successor/interoperability path for C++; AI can study migration and language design.",
+        "robotics_and_hardware": "Potential future native components if ecosystem matures; no production robotics assumption.",
+        "human_professionals": "Systems engineers and language researchers evaluate C++ modernization.",
+        "future_directions": "Future is uncertain and depends on design, governance and adoption."
+      },
+      "strengths": [
+        "interop goals",
+        "modern language design"
+      ],
+      "limitations": [
+        "experimental status",
+        "not a production default"
+      ],
+      "division_candidates": [
+        "DreamCodeLab",
+        "DreamAIInfra"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "vale",
+      "name": "Vale",
+      "language_kind": "systems_research",
+      "paradigm": "ownership-oriented systems",
+      "core_ecosystem": [
+        "Vale compiler",
+        "Vale runtime"
+      ],
+      "capability_summaries": {
+        "ai": "Researches memory safety and performance through ownership-oriented systems programming; AI can explore novel memory models.",
+        "robotics_and_hardware": "Potential future embedded/systems applications only after compiler and target maturity.",
+        "human_professionals": "Language researchers and systems developers evaluate memory-safe native designs.",
+        "future_directions": "Experimental research into safe high-performance systems."
+      },
+      "strengths": [
+        "memory safety research"
+      ],
+      "limitations": [
+        "experimental ecosystem"
+      ],
+      "division_candidates": [
+        "DreamCodeLab"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "red",
+      "name": "Red",
+      "language_kind": "general_purpose",
+      "paradigm": "homoiconic multi-paradigm",
+      "core_ecosystem": [
+        "Red runtime",
+        "Red/System"
+      ],
+      "capability_summaries": {
+        "ai": "Builds compact native and DSL applications; AI can explore metaprogramming and cross-platform prototypes.",
+        "robotics_and_hardware": "Potential for small edge tools where runtime and hardware compatibility are demonstrated.",
+        "human_professionals": "Developers use it for compact applications and language experimentation.",
+        "future_directions": "Niche future in DSLs and compact native applications."
+      },
+      "strengths": [
+        "compact runtime vision",
+        "DSL potential"
+      ],
+      "limitations": [
+        "small ecosystem and adoption"
+      ],
+      "division_candidates": [
+        "DreamCodeLab"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "factor",
+      "name": "Factor",
+      "language_kind": "concatenative",
+      "paradigm": "stack-based concatenative",
+      "core_ecosystem": [
+        "Factor VM",
+        "Factor libraries"
+      ],
+      "capability_summaries": {
+        "ai": "Explores stack-based composition, language implementation and compact automation; AI can reason about concatenative pipelines.",
+        "robotics_and_hardware": "No mainstream robot-control role; possible embedded DSL research.",
+        "human_professionals": "Language researchers and enthusiasts build tools and study stack languages.",
+        "future_directions": "Niche educational and language research applications."
+      },
+      "strengths": [
+        "compositional model",
+        "interactive environment"
+      ],
+      "limitations": [
+        "small ecosystem",
+        "unfamiliar programming model"
+      ],
+      "division_candidates": [
+        "DreamEducation"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "forth",
+      "name": "Forth",
+      "language_kind": "embedded",
+      "paradigm": "stack-based procedural",
+      "core_ecosystem": [
+        "Gforth",
+        "Mecrisp",
+        "embedded Forth systems"
+      ],
+      "capability_summaries": {
+        "ai": "Builds compact interpreters and low-level control utilities; AI can generate stack programs and hardware tests.",
+        "robotics_and_hardware": "Used in selected embedded systems, bootloaders and constrained device control; safety and target-specific validation essential.",
+        "human_professionals": "Embedded engineers use it for small-footprint firmware and interactive hardware development.",
+        "future_directions": "Continues in niche embedded, boot and instrumentation systems."
+      },
+      "strengths": [
+        "tiny footprint",
+        "interactive low-level control"
+      ],
+      "limitations": [
+        "small ecosystem",
+        "stack discipline can be difficult"
+      ],
+      "division_candidates": [
+        "DreamRobotics",
+        "DreamProduction"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "plpgsql",
+      "name": "PL/pgSQL",
+      "language_kind": "database_and_query",
+      "paradigm": "procedural SQL extension",
+      "core_ecosystem": [
+        "PostgreSQL",
+        "PL/pgSQL",
+        "pgTAP"
+      ],
+      "capability_summaries": {
+        "ai": "AI systems use it to implement bounded database-side procedures, validation, triggers and transactional business logic close to relational data.",
+        "robotics_and_hardware": "Robotics platforms may use it to store and process fleet telemetry and maintenance records; it is not an embedded controller language.",
+        "human_professionals": "Database engineers and backend developers use it for transaction-safe stored procedures, data integrity rules and operational reporting.",
+        "future_directions": "Future use will follow PostgreSQL ecosystem evolution, stronger observability, safer migrations and database-native automation."
+      },
+      "strengths": [
+        "PostgreSQL procedural language",
+        "domain-specific ecosystem",
+        "integration with established tooling"
+      ],
+      "limitations": [
+        "not a universal general-purpose application language",
+        "platform and vendor support must be verified",
+        "safety, schema or interoperability constraints require validation"
+      ],
+      "division_candidates": [
+        "DreamCodeLab",
+        "DreamRobotics",
+        "DreamProduction",
+        "DreamData"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "metal-shading-language",
+      "name": "Metal Shading Language",
+      "language_kind": "shader_and_gpu",
+      "paradigm": "Apple GPU shading and compute language",
+      "core_ecosystem": "AI software can use it for Apple-GPU compute kernels, image processing and selected on-device inference operations when supported by the framework.",
+      "capability_summaries": {
+        "ai": "Robotics edge devices in the Apple ecosystem may use it for GPU-accelerated vision or visualization, not direct actuator control.",
+        "robotics_and_hardware": "Graphics, platform and performance engineers use it to optimize rendering and compute workloads on Apple hardware.",
+        "human_professionals": "Potential growth follows Apple silicon, on-device AI and graphics/compute API evolution; portability remains Apple-specific."
+      },
+      "strengths": [
+        [
+          "Metal",
+          "Metal Performance Shaders",
+          "Apple GPU tooling"
+        ],
+        "domain-specific ecosystem",
+        "integration with established tooling"
+      ],
+      "limitations": [
+        "not a universal general-purpose application language",
+        "platform and vendor support must be verified",
+        "safety, schema or interoperability constraints require validation"
+      ],
+      "division_candidates": [
+        "DreamCodeLab",
+        "DreamRobotics",
+        "DreamProduction",
+        "DreamData"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "markdown",
+      "name": "Markdown",
+      "language_kind": "markup_and_document",
+      "paradigm": "lightweight document markup",
+      "core_ecosystem": "AI agents use it to author structured documentation, reports, learning materials and human-readable plans; it is not an executable application language.",
+      "capability_summaries": {
+        "ai": "Robotics teams use it for operator manuals, runbooks, maintenance procedures and experiment records.",
+        "robotics_and_hardware": "Technical writers, developers, researchers and operators use it for version-controlled documentation.",
+        "human_professionals": "Future use includes richer structured docs, docs-as-code, AI-assisted authoring and traceable technical knowledge."
+      },
+      "strengths": [
+        [
+          "CommonMark",
+          "GitHub Flavored Markdown",
+          "MDX"
+        ],
+        "domain-specific ecosystem",
+        "integration with established tooling"
+      ],
+      "limitations": [
+        "not a universal general-purpose application language",
+        "platform and vendor support must be verified",
+        "safety, schema or interoperability constraints require validation"
+      ],
+      "division_candidates": [
+        "DreamCodeLab",
+        "DreamRobotics",
+        "DreamProduction",
+        "DreamData"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "xml",
+      "name": "XML",
+      "language_kind": "markup_and_document",
+      "paradigm": "structured markup and data interchange",
+      "core_ecosystem": "AI systems parse and generate structured enterprise, scientific and configuration documents with schema validation.",
+      "capability_summaries": {
+        "ai": "Robotics and industrial systems may exchange configuration, descriptions and telemetry through XML-based formats such as device and robot descriptions.",
+        "robotics_and_hardware": "Enterprise integrators, technical publishers and systems engineers use XML for interoperable structured documents and legacy data exchange.",
+        "human_professionals": "XML will remain important in established enterprise, publishing, scientific and industrial ecosystems while JSON and binary formats dominate many newer APIs."
+      },
+      "strengths": [
+        [
+          "XML Schema",
+          "XPath",
+          "XSLT",
+          "SAX",
+          "DOM"
+        ],
+        "domain-specific ecosystem",
+        "integration with established tooling"
+      ],
+      "limitations": [
+        "not a universal general-purpose application language",
+        "platform and vendor support must be verified",
+        "safety, schema or interoperability constraints require validation"
+      ],
+      "division_candidates": [
+        "DreamCodeLab",
+        "DreamRobotics",
+        "DreamProduction",
+        "DreamData"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "plc-languages",
+      "name": "PLC Languages",
+      "language_kind": "robotics_and_machine_instruction",
+      "paradigm": "industrial programmable-logic-controller language family",
+      "core_ecosystem": [
+        "IEC 61131-3",
+        "PLCopen",
+        "Structured Text",
+        "Ladder Diagram",
+        "Function Block Diagram"
+      ],
+      "capability_summaries": {
+        "ai": "AI software can draft, review and test PLC logic offline, generate documentation and detect unsafe patterns only under engineering review.",
+        "robotics_and_hardware": "Industrial controllers use PLC languages for deterministic sequencing, interlocks, machine I/O and process control on qualified hardware.",
+        "human_professionals": "Controls engineers and technicians design, commission, troubleshoot and validate industrial automation systems.",
+        "future_directions": "Future direction includes interoperable industrial data, digital twins, safety analytics and human-supervised AI assistance; certified controls remain governed by standards and site procedures."
+      },
+      "strengths": [
+        "IEC 61131-3 family",
+        "domain-specific ecosystem",
+        "integration with established tooling"
+      ],
+      "limitations": [
+        "not a universal general-purpose application language",
+        "platform and vendor support must be verified",
+        "safety, schema or interoperability constraints require validation"
+      ],
+      "division_candidates": [
+        "DreamCodeLab",
+        "DreamRobotics",
+        "DreamProduction",
+        "DreamData"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "ladder-logic",
+      "name": "Ladder Logic",
+      "language_kind": "robotics_and_machine_instruction",
+      "paradigm": "graphical PLC control language",
+      "core_ecosystem": [
+        "IEC 61131-3",
+        "PLCopen",
+        "Vendor PLC IDEs"
+      ],
+      "capability_summaries": {
+        "ai": "AI can explain, document and statically inspect ladder diagrams and generate test cases from approved specifications.",
+        "robotics_and_hardware": "PLCs use ladder logic for relay-like control, sequencing, interlocks and industrial machine I/O; execution requires qualified controller validation.",
+        "human_professionals": "Controls technicians and automation engineers read, maintain and commission ladder programs.",
+        "future_directions": "Future use includes digital-twin validation, improved diagnostics and safer AI-assisted maintenance; never infer safety certification from generated logic."
+      },
+      "strengths": [
+        "IEC 61131-3 Ladder Diagram",
+        "domain-specific ecosystem",
+        "integration with established tooling"
+      ],
+      "limitations": [
+        "not a universal general-purpose application language",
+        "platform and vendor support must be verified",
+        "safety, schema or interoperability constraints require validation"
+      ],
+      "division_candidates": [
+        "DreamCodeLab",
+        "DreamRobotics",
+        "DreamProduction",
+        "DreamData"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    },
+    {
+      "id": "structured-text",
+      "name": "Structured Text",
+      "language_kind": "robotics_and_machine_instruction",
+      "paradigm": "high-level IEC 61131-3 PLC language",
+      "core_ecosystem": [
+        "IEC 61131-3",
+        "PLCopen",
+        "Vendor PLC IDEs"
+      ],
+      "capability_summaries": {
+        "ai": "AI can draft bounded control algorithms, data transformations and test harnesses for engineer-reviewed PLC projects.",
+        "robotics_and_hardware": "Industrial PLCs use structured text for state machines, calculations, motion coordination and process automation within validated scan-time and safety limits.",
+        "human_professionals": "Controls engineers use it for readable, maintainable logic and reusable function blocks.",
+        "future_directions": "Future direction includes formal verification, digital-twin testing and interoperable industrial automation; qualified engineering sign-off remains mandatory."
+      },
+      "strengths": [
+        "IEC 61131-3 Structured Text",
+        "domain-specific ecosystem",
+        "integration with established tooling"
+      ],
+      "limitations": [
+        "not a universal general-purpose application language",
+        "platform and vendor support must be verified",
+        "safety, schema or interoperability constraints require validation"
+      ],
+      "division_candidates": [
+        "DreamCodeLab",
+        "DreamRobotics",
+        "DreamProduction",
+        "DreamData"
+      ],
+      "division_routing_status": "recommendation_only_requires_canonical_crosswalk_review",
+      "capability_evidence_status": "catalog_summary_unverified_for_mastery",
+      "source_review_status": "first_party_source_review_required",
+      "training_eligibility": "not_authorized_by_catalog_entry"
+    }
+  ]
+}

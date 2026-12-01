@@ -1,0 +1,383 @@
+{
+  "schema": "dreamco.multi_repository_language_engineering_plan.v1",
+  "status": "proposed_repository_topology_existing_repositories_verified_new_repositories_not_yet_created",
+  "principle": "Each repository owns one deployable product or cohesive engineering domain, not one repository per syntax or tiny language. Related languages can coexist when they share a runtime, hardware target or release lifecycle.",
+  "canonical_or_existing_repositories": [
+    {
+      "repository": "DreamCo-Technologies/Dreamcobots",
+      "status": "existing_verified",
+      "role": "Canonical Buddy orchestrator, Bootcamp, division routing, curriculum manifests, language selector, repository registry, policy and certification gates.",
+      "primary_languages": [
+        "Python",
+        "TypeScript",
+        "SQL"
+      ],
+      "owns": [
+        "Buddy orchestration contracts",
+        "language recommendation engine",
+        "shared curriculum",
+        "repository inventory",
+        "benchmark policy and evidence registry"
+      ],
+      "must_not_duplicate": [
+        "AI model training runtimes",
+        "native mobile apps",
+        "device firmware"
+      ]
+    },
+    {
+      "repository": "DreamCo-Technologies/Ai-bots",
+      "status": "existing_verified",
+      "role": "AI model adapters, agent runtimes, training/evaluation harnesses and inference integrations.",
+      "primary_languages": [
+        "Python",
+        "C++",
+        "CUDA C++"
+      ],
+      "owns": [
+        "model adapters",
+        "dataset and evaluation adapters",
+        "training recipes",
+        "inference integration",
+        "AI safety evaluation"
+      ],
+      "must_not_duplicate": [
+        "canonical Buddy orchestration and division registry"
+      ]
+    },
+    {
+      "repository": "DreamCo-Technologies/Dreamco",
+      "status": "existing_verified",
+      "role": "Core DreamCo product platform, shared backend services and public platform integrations.",
+      "primary_languages": [
+        "TypeScript",
+        "Python",
+        "Go",
+        "SQL"
+      ],
+      "owns": [
+        "platform APIs",
+        "identity and tenant boundaries",
+        "integration contracts",
+        "shared service SDKs"
+      ],
+      "must_not_duplicate": [
+        "Buddy's canonical learning registry"
+      ]
+    },
+    {
+      "repository": "DreamCo-Technologies/DreamCo-Command-Center",
+      "status": "existing_verified",
+      "role": "Web command center and operator dashboard.",
+      "primary_languages": [
+        "TypeScript",
+        "JavaScript",
+        "HTML",
+        "CSS"
+      ],
+      "owns": [
+        "web UI",
+        "operator workflows",
+        "telemetry presentation",
+        "admin experience"
+      ],
+      "must_not_duplicate": [
+        "backend domain ownership"
+      ]
+    },
+    {
+      "repository": "DreamCo-Technologies/demo-repository",
+      "status": "existing_private_repo_verified_role_unconfirmed",
+      "role": "Private sandbox candidate; do not repurpose until its current owner and contents are reviewed.",
+      "primary_languages": [],
+      "owns": [],
+      "must_not_duplicate": []
+    }
+  ],
+  "proposed_new_repositories": [
+    {
+      "name": "dreamco-rust-runtime",
+      "purpose": "Memory-safe high-performance system services, sandbox workers and secure plugin runtime.",
+      "languages": [
+        "Rust"
+      ],
+      "priority": "high"
+    },
+    {
+      "name": "dreamco-cpp-inference",
+      "purpose": "Native inference, computer vision, performance-critical kernels and runtime adapters.",
+      "languages": [
+        "C++",
+        "CUDA C++"
+      ],
+      "priority": "high"
+    },
+    {
+      "name": "dreamco-c-embedded",
+      "purpose": "Portable embedded libraries, MCU firmware examples, drivers and hardware abstraction layers.",
+      "languages": [
+        "C",
+        "Assembly"
+      ],
+      "priority": "high"
+    },
+    {
+      "name": "dreamco-swift-platform",
+      "purpose": "Native Apple clients, local inference integrations and Apple device APIs.",
+      "languages": [
+        "Swift"
+      ],
+      "priority": "medium"
+    },
+    {
+      "name": "dreamco-kotlin-android",
+      "purpose": "Native Android application and device integration.",
+      "languages": [
+        "Kotlin",
+        "Java"
+      ],
+      "priority": "medium"
+    },
+    {
+      "name": "dreamco-go-cloud",
+      "purpose": "Cloud control-plane services, concurrency-heavy APIs and infrastructure utilities.",
+      "languages": [
+        "Go"
+      ],
+      "priority": "medium"
+    },
+    {
+      "name": "dreamco-data-science",
+      "purpose": "Analytics, scientific computing, data pipelines, statistical validation and numerical benchmarks.",
+      "languages": [
+        "Python",
+        "SQL",
+        "R",
+        "Julia",
+        "Scala",
+        "Fortran",
+        "MATLAB"
+      ],
+      "priority": "medium"
+    },
+    {
+      "name": "dreamco-robotics",
+      "purpose": "ROS 2, simulation, autonomy, perception, planning and hardware-in-the-loop interfaces.",
+      "languages": [
+        "C++",
+        "Python",
+        "Rust"
+      ],
+      "priority": "high"
+    },
+    {
+      "name": "dreamco-gpu-compute",
+      "purpose": "GPU kernels and shader/compute portability experiments with per-vendor benchmark suites.",
+      "languages": [
+        "CUDA C++",
+        "Metal Shading Language",
+        "OpenCL C",
+        "WGSL",
+        "HLSL",
+        "GLSL"
+      ],
+      "priority": "medium"
+    },
+    {
+      "name": "dreamco-devops-infrastructure",
+      "purpose": "Reproducible infrastructure, CI templates, release automation and deployment tooling.",
+      "languages": [
+        "HCL",
+        "YAML",
+        "Bash",
+        "PowerShell",
+        "Go",
+        "Python"
+      ],
+      "priority": "medium"
+    },
+    {
+      "name": "dreamco-security-engineering",
+      "purpose": "Secure coding labs, static analysis, dependency scanning, threat models and reproducible security tests.",
+      "languages": [
+        "Rust",
+        "Go",
+        "Python",
+        "C",
+        "PowerShell",
+        "Bash"
+      ],
+      "priority": "high"
+    },
+    {
+      "name": "dreamco-industrial-automation",
+      "purpose": "PLC, industrial control, machine simulation and safety-engineering test fixtures.",
+      "languages": [
+        "Structured Text",
+        "Ladder Logic",
+        "PLC languages",
+        "C",
+        "C++"
+      ],
+      "priority": "medium"
+    },
+    {
+      "name": "dreamco-game-simulation",
+      "purpose": "Interactive simulation, digital twins, game-engine experiments and synthetic test environments.",
+      "languages": [
+        "C++",
+        "C#",
+        "GDScript",
+        "Lua"
+      ],
+      "priority": "low"
+    },
+    {
+      "name": "dreamco-language-labs",
+      "purpose": "Language-specific teaching exercises, compiler/toolchain comparisons and conformance fixtures for less common or emerging languages.",
+      "languages": [
+        "Java",
+        "C#",
+        "Ruby",
+        "PHP",
+        "Elixir",
+        "Erlang",
+        "Haskell",
+        "OCaml",
+        "F#",
+        "Clojure",
+        "Dart",
+        "Zig",
+        "Mojo",
+        "Solidity",
+        "Move",
+        "COBOL",
+        "Fortran"
+      ],
+      "priority": "low"
+    }
+  ],
+  "ownership_rules": [
+    "One canonical owner for every production service and public API contract.",
+    "Do not create one repository for every individual language when several languages belong to one product or runtime.",
+    "Each repository has an explicit CODEOWNERS file, README, license decision, security policy, contribution guide and versioned architecture decision records.",
+    "All repos use signed or pinned dependency versions, reproducible builds, SBOM generation, secret scanning, dependency scanning and least-privilege CI permissions.",
+    "Untrusted external repositories are read-only references by default; clone, build, install, workflow execution and network access occur only in isolated sandboxes.",
+    "Buddy consumes versioned OpenAPI, protobuf, JSON Schema or other explicit contracts rather than importing private internals across repositories.",
+    "No repository is considered production-ready until tests, threat model, provenance, rollback, observability and owner review are complete."
+  ],
+  "integration_plan": [
+    {
+      "phase": "0_inventory",
+      "deliverables": [
+        "Inventory all five existing repositories",
+        "Review private demo-repository before reuse",
+        "Map current code and workflows to proposed ownership",
+        "Record existing duplicate services and API contracts"
+      ],
+      "gate": "No files moved until ownership and dependencies are mapped."
+    },
+    {
+      "phase": "1_foundations",
+      "deliverables": [
+        "Publish shared repository template",
+        "Define versioned API and event contracts",
+        "Create central repository registry in Dreamcobots",
+        "Establish common CI, security, provenance and release standards"
+      ],
+      "gate": "Template passes security and CI validation."
+    },
+    {
+      "phase": "2_first_three",
+      "deliverables": [
+        "Prioritize Rust runtime, C++ inference and C embedded repositories",
+        "Create minimal service boundaries and contract tests",
+        "Add adapters to existing Dreamcobots and Ai-bots"
+      ],
+      "gate": "No duplicate orchestration; each service has a measured reason to exist."
+    },
+    {
+      "phase": "3_platforms",
+      "deliverables": [
+        "Swift and Kotlin clients",
+        "Go cloud services",
+        "Data science and analytics repository"
+      ],
+      "gate": "API compatibility, privacy and platform tests pass."
+    },
+    {
+      "phase": "4_specialists",
+      "deliverables": [
+        "Robotics and simulation",
+        "GPU compute",
+        "Security engineering",
+        "DevOps and industrial automation"
+      ],
+      "gate": "Hardware simulation and sandboxed test evidence; no physical deployment by default."
+    },
+    {
+      "phase": "5_benchmark_and_scale",
+      "deliverables": [
+        "Equivalent-task benchmark adapters",
+        "Cross-repository regression matrix",
+        "Performance/cost/security dashboard",
+        "Release compatibility matrix"
+      ],
+      "gate": "Holdout tests, reproducibility and rollback verified."
+    }
+  ],
+  "repo_standard": {
+    "required_files": [
+      "README.md",
+      "LICENSE (selected after rights review)",
+      "SECURITY.md",
+      "CONTRIBUTING.md",
+      "CODEOWNERS",
+      "CHANGELOG.md",
+      ".gitignore",
+      "SBOM generation workflow",
+      "dependency lockfiles",
+      "architecture/decisions/"
+    ],
+    "ci": [
+      "format and lint",
+      "unit tests",
+      "integration contract tests",
+      "static analysis",
+      "secret scanning",
+      "dependency and license review",
+      "SBOM artifact",
+      "reproducible build check"
+    ],
+    "release": [
+      "semantic versioning",
+      "signed release artifacts where supported",
+      "changelog",
+      "migration guide",
+      "compatibility declaration",
+      "rollback instructions"
+    ]
+  },
+  "benchmark_metrics": [
+    "correctness",
+    "task_success_rate",
+    "latency_p50_p95",
+    "throughput",
+    "peak_memory",
+    "cpu_gpu_energy_when_measurable",
+    "build_and_test_time",
+    "security_findings",
+    "license_and_dependency_risk",
+    "operational_cost",
+    "portability",
+    "maintainability"
+  ],
+  "non_goals": [
+    "No automatic cloning of every repository on GitHub.",
+    "No automatic execution of untrusted code.",
+    "No copying or redistribution without rights review.",
+    "No training on third-party code or datasets without verified rights and policy approval.",
+    "No physical robot or industrial controller operation without a separate safety case and explicit approval.",
+    "No mass splitting into hundreds of repositories without clear ownership and maintenance capacity."
+  ]
+}
