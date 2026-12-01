@@ -41,8 +41,41 @@ def test_rejects_empty_prompt(tmp_path: Path):
         )
 
 
-def test_project_name_cannot_escape_output_root(tmp_path: Path):
+@pytest.mark.parametrize(
+    "project_name",
+    [
+        "../../escape",
+        "../escape",
+        "folder/escape",
+        r"folder\\escape",
+        "/absolute/escape",
+        r"C:\\absolute\\escape",
+        "..",
+        ".",
+        "",
+    ],
+)
+def test_rejects_unsafe_project_names(tmp_path: Path, project_name: str):
     with pytest.raises(ValueError):
         BuddyVibeEngine(tmp_path).build(
-            VibeBuildRequest("../../escape", "software", "prototype")
+            VibeBuildRequest(project_name, "software", "prototype")
+        )
+
+
+def test_rejects_control_characters_in_project_name(tmp_path: Path):
+    with pytest.raises(ValueError):
+        BuddyVibeEngine(tmp_path).build(
+            VibeBuildRequest("bad\nname", "software", "prototype")
+        )
+
+
+def test_existing_symlink_cannot_escape_output_root(tmp_path: Path):
+    outside = tmp_path.parent / "vibe-engine-outside"
+    outside.mkdir(exist_ok=True)
+    root = tmp_path / "workspace"
+    root.mkdir()
+    (root / "software").symlink_to(outside, target_is_directory=True)
+    with pytest.raises(ValueError):
+        BuddyVibeEngine(root).build(
+            VibeBuildRequest("safe-name", "software", "prototype")
         )
