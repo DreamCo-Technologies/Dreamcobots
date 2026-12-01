@@ -27,20 +27,6 @@ on:
       - "config/**"
       - "buddy/learning/model_foundry.py"
       - ".github/workflows/dreamco_auto_ingest_and_mastery.yml"
-  pull_request:
-    paths:
-      - "books/**"
-      - "videos/**"
-      - "transcripts/**"
-      - "bootcamp/**"
-      - "curriculum/**"
-      - "data/**"
-      - "config/authorized-training-datasets/manifest.json"
-      - "config/masterbot-65-registry.json"
-      - "tools/build_buddy_auto_ingest_manifest.py"
-      - "tools/build_division_training_matrix.py"
-      - "buddy/learning/model_foundry.py"
-      - ".github/workflows/dreamco_auto_ingest_and_mastery.yml"
   workflow_dispatch:
 
 permissions:
