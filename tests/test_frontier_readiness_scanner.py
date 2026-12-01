@@ -80,6 +80,38 @@ class FrontierReadinessScannerTests(unittest.TestCase):
         )
         self.assertTrue(any("zero assigned tasks" in gap for gap in report["frontier_gaps"]))
 
+    def test_reports_partial_onet_task_assignment_coverage(self):
+        self.touch("data/onet/onet-task-index.json", json.dumps({
+            "schema": "dreamco.buddy_onet_task_index.v1",
+            "inventory": {"complete": True},
+            "tasks": [
+                {"occupation_code": "11-1011.00", "task_id": "1"},
+                {"occupation_code": "11-1011.00", "task_id": "2"},
+            ],
+        }))
+        assignment = {
+            "schema": "dreamco.ai_college_task_assignments.v1",
+            "lanes": {
+                "1": {
+                    "tier_1_ai": [{
+                        "task_id": "onet:11-1011.00:1",
+                        "source": {"occupation_code": "11-1011.00", "record_id": "1"},
+                    }],
+                    "tier_2_robot": [],
+                    "tier_3_swarm_collaboration": [],
+                    "tier_4_human_mandatory": [],
+                }
+            },
+        }
+        self.touch("config/ai-college-task-assignments.json", json.dumps(assignment))
+        report = scan_repo(self.root)
+        coverage = report["readiness_signals"]["onet_task_assignment_coverage"]
+        self.assertEqual(coverage["status"], "PARTIAL_OR_REVIEW_REQUIRED")
+        self.assertEqual(coverage["task_index_count"], 2)
+        self.assertEqual(coverage["assigned_task_count"], 1)
+        self.assertEqual(coverage["pending_task_count"], 1)
+        self.assertEqual(coverage["coverage_percent"], 50.0)
+
     def test_large_vendor_directories_are_excluded(self):
         self.touch("node_modules/vendor/model.gguf")
         self.touch("buddy/readme.md")
