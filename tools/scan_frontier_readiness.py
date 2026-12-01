@@ -309,6 +309,8 @@ def scan_repo(root: Path) -> dict:
         "unknown_assignment_count": 0,
         "duplicate_assignment_count": 0,
         "invalid_assignment_identity_count": 0,
+        "rights_unapproved_count": 0,
+        "execution_controls_missing_count": 0,
         "coverage_percent": None,
         "index_complete": False,
     }
@@ -326,6 +328,8 @@ def scan_repo(root: Path) -> dict:
             assignment_count = 0
             duplicate_count = 0
             invalid_identity_count = 0
+            rights_unapproved_count = 0
+            execution_controls_missing_count = 0
             if assignment_path.is_file():
                 assignment_data = json.loads(assignment_path.read_text(encoding="utf-8"))
                 lanes = assignment_data.get("lanes", {})
@@ -347,6 +351,11 @@ def scan_repo(root: Path) -> dict:
                                 if not identity[0] or not identity[1]:
                                     invalid_identity_count += 1
                                     continue
+                                if source.get("rights_review_status") != "approved":
+                                    rights_unapproved_count += 1
+                                controls = task.get("execution_controls") if isinstance(task, dict) else None
+                                if not isinstance(controls, dict) or not controls:
+                                    execution_controls_missing_count += 1
                                 if identity in assigned_keys:
                                     duplicate_count += 1
                                 assigned_keys.add(identity)
@@ -356,7 +365,8 @@ def scan_repo(root: Path) -> dict:
             index_complete = bool((index_data.get("inventory") or {}).get("complete"))
             task_coverage.update({
                 "status": "COMPLETE" if indexed_keys and pending_count == 0 and unknown_count == 0
-                          and duplicate_count == 0 and invalid_identity_count == 0 and index_complete
+                          and duplicate_count == 0 and invalid_identity_count == 0
+                          and rights_unapproved_count == 0 and execution_controls_missing_count == 0 and index_complete
                           else "PARTIAL_OR_REVIEW_REQUIRED" if indexed_keys else "EMPTY_TASK_INDEX",
                 "task_index_count": len(indexed_keys),
                 "assigned_task_count": len(assigned_keys & indexed_keys),
@@ -364,6 +374,8 @@ def scan_repo(root: Path) -> dict:
                 "unknown_assignment_count": unknown_count,
                 "duplicate_assignment_count": duplicate_count,
                 "invalid_assignment_identity_count": invalid_identity_count,
+                "rights_unapproved_count": rights_unapproved_count,
+                "execution_controls_missing_count": execution_controls_missing_count,
                 "coverage_percent": coverage_percent,
                 "index_complete": index_complete,
             })
