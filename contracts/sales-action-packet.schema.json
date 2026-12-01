@@ -6,20 +6,20 @@
   "additionalProperties": false,
   "required": [
     "schema",
-    "packet_id",
-    "merchant_id",
-    "action_type",
+    "packetId",
+    "merchantId",
+    "actionType",
     "customer",
-    "line_items",
+    "lineItems",
     "currency",
-    "subtotal_minor",
-    "tax_amount_minor",
-    "total_amount_minor",
+    "subtotalMinor",
+    "taxAmountMinor",
+    "totalAmountMinor",
     "provider",
-    "approval_status",
-    "payment_status",
-    "execution_allowed",
-    "created_at"
+    "approvalStatus",
+    "paymentStatus",
+    "executionAllowed",
+    "createdAt"
   ],
   "properties": {
     "schema": {
@@ -65,7 +65,7 @@
       "anyOf": [
         {
           "required": [
-            "customer_id"
+            "customerId"
           ]
         },
         {
@@ -86,7 +86,7 @@
           "sku",
           "description",
           "quantity",
-          "unit_price_minor"
+          "unitPriceMinor"
         ],
         "properties": {
           "sku": {
