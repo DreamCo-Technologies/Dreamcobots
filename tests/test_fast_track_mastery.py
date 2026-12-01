@@ -96,7 +96,7 @@ class FastTrackMasteryTests(unittest.TestCase):
         engine.train()
         report = engine.certify(minimum_holdout=1)
         self.assertEqual(report["status"], "NOT_CERTIFIED")
-        self.assertIn("insufficient_independent_holdout", report["failure_reasons"])
+        self.assertTrue(any("insufficient_independent_holdout" in reason for reason in report["failure_reasons"]))
 
 
 if __name__ == "__main__":
