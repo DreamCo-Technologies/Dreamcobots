@@ -1,0 +1,55 @@
+{
+  "schema": "dreamco.frontier_readiness_scan.v1",
+  "status": "initial_repository_audit_snapshot_pending_ci_refresh",
+  "root": "Dreamcobots",
+  "readiness_signals": {
+    "four_tier_task_assignment_coverage": {
+      "status": "POLICY_DEFINED_ASSIGNMENTS_EMPTY",
+      "lane_count": 65,
+      "assignments_by_tier": {
+        "tier_1_ai": 0,
+        "tier_2_robot": 0,
+        "tier_3_swarm_collaboration": 0,
+        "tier_4_human_mandatory": 0
+      }
+    },
+    "onet_task_inventory": {
+      "status": "CURRICULUM_DEFINED",
+      "task_statement_rows_declared": 18838,
+      "task_index_status": "refresh_pipeline_defined_awaiting_first_verified_generated_snapshot"
+    },
+    "quantization_export": {
+      "status": "NO_REPOSITORY_EVIDENCE",
+      "export_scripts": [],
+      "gguf_count": 0,
+      "onnx_count": 0
+    },
+    "checkpoint_inventory": {
+      "status": "NO_CHECKPOINT_FILES_TRACKED",
+      "gguf": 0,
+      "onnx": 0,
+      "safetensors": 0,
+      "other_weight_files": 0
+    },
+    "curriculum_coverage": {
+      "college_domain_count": 34,
+      "onet_subject_inventory_count": 31,
+      "onet_content_model_area_count": 6,
+      "universal_department_count": null,
+      "technical_tier_count": null,
+      "requested_eight_departments_and_six_technical_tiers": "NOT_EXPLICITLY_VERIFIED"
+    }
+  },
+  "frontier_gaps": [
+    "Four-tier task routing policy exists, but 65 lanes have zero assigned tasks.",
+    "O*NET task-index refresh is defined but the first verified generated task-index snapshot is still pending.",
+    "No GGUF/ONNX export script or exported artifact detected in this checkout.",
+    "No tracked model checkpoint files detected in the inspected Git tree.",
+    "The inspected canonical curriculum manifests do not explicitly verify eight universal departments and six technical training tiers."
+  ],
+  "limitations": [
+    "Initial summary from repository file inspection; the CI scanner will replace this file with its complete report.",
+    "File presence is inventory evidence only and does not prove runtime readiness.",
+    "External artifact stores are not included in this repository snapshot."
+  ]
+}
