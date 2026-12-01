@@ -50,7 +50,7 @@ jobs:
       - name: Test specialist repository federation registry
         run: python -m unittest discover -s tests -p 'test_specialist_repository_registry.py' -v
       - name: Refresh public-safe frontier readiness data for Actions page
-        run: python tools/scan_frontier_readiness.py --output website/data/frontier-readiness.json website/data/specialist-repository-registry.json
+        run: python tools/scan_frontier_readiness.py --output website/data/frontier-readiness.json
       - name: Publish specialist federation registry for Actions page
         run: cp config/specialist-repository-registry.json website/data/specialist-repository-registry.json
       - name: Verify Buddy tokenizer curriculum and study-guide coverage
