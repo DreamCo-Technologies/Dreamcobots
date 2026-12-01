@@ -287,6 +287,45 @@ def scan_repo(root: Path) -> dict:
             "O*NET task-index refresh is defined but the first verified generated task-index snapshot is still pending."
         )
 
+    curriculum_summary = {
+        "college_domain_count": None,
+        "onet_subject_inventory_count": None,
+        "onet_content_model_area_count": None,
+        "universal_department_count": None,
+        "technical_tier_count": None,
+        "requested_eight_departments_and_six_technical_tiers": "NOT_EXPLICITLY_VERIFIED",
+    }
+    college_path = root / "config/buddy-college-curriculum.json"
+    if college_path.is_file():
+        try:
+            college_data = json.loads(college_path.read_text(encoding="utf-8"))
+            domains = college_data.get("domains", [])
+            curriculum_summary["college_domain_count"] = len(domains) if isinstance(domains, list) else None
+            departments = college_data.get("universal_departments", college_data.get("departments"))
+            if isinstance(departments, list):
+                curriculum_summary["universal_department_count"] = len(departments)
+        except (OSError, ValueError, TypeError):
+            pass
+    if onet_path.is_file():
+        try:
+            onet_data = json.loads(onet_path.read_text(encoding="utf-8"))
+            subjects = onet_data.get("subject_inventory", [])
+            areas = onet_data.get("content_model_areas", [])
+            curriculum_summary["onet_subject_inventory_count"] = len(subjects) if isinstance(subjects, list) else None
+            curriculum_summary["onet_content_model_area_count"] = len(areas) if isinstance(areas, list) else None
+            technical_tiers = onet_data.get("technical_tiers")
+            if isinstance(technical_tiers, list):
+                curriculum_summary["technical_tier_count"] = len(technical_tiers)
+        except (OSError, ValueError, TypeError):
+            pass
+    if curriculum_summary["universal_department_count"] == 8 and curriculum_summary["technical_tier_count"] == 6:
+        curriculum_summary["requested_eight_departments_and_six_technical_tiers"] = "COUNTS_MATCH_REQUIRES_CONTENT_VALIDATION"
+    else:
+        report["frontier_gaps"].append(
+            "The inspected canonical curriculum manifests do not explicitly verify eight universal departments and six technical training tiers."
+        )
+    report["readiness_signals"]["curriculum_coverage"] = curriculum_summary
+
     report["readiness_signals"]["checkpoint_inventory"] = {
         "status": "FOUND" if any(artifacts.values()) else "NO_CHECKPOINT_FILES_TRACKED",
         "gguf": len(artifacts["gguf"]),
