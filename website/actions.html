@@ -45,7 +45,7 @@ fetch("data/frontier-readiness.json").then((response) => {
     ["GGUF / ONNX export", quant.status || "unknown", "GGUF: " + (quant.gguf_count ?? 0) + " · ONNX: " + (quant.onnx_count ?? 0)],
     ["Tracked model checkpoints", checkpoints.status || "unknown", "Safetensors: " + (checkpoints.safetensors ?? 0) + " · other weights: " + (checkpoints.other_weight_files ?? 0)],
     ["College domains", String(curriculum.college_domain_count ?? "unknown"), "O*NET subjects: " + (curriculum.onet_subject_inventory_count ?? "unknown") + " · O*NET content areas: " + (curriculum.onet_content_model_area_count ?? "unknown")],
-    ["Eight departments / six technical tiers", curriculum.requested_eight_departments_and_six_technical_tiers || "not verified", "Requires an explicit canonical manifest"]
+    ["Eight departments / six technical tiers", curriculum.requested_eight_departments_and_six_technical_tiers || "not verified", "Schools: " + (curriculum.universal_department_count ?? "unknown") + " · technical tiers: " + (curriculum.technical_tier_count ?? "unknown")]
   ];
   const list = document.createElement("ul");
   for (const [label, status, detail] of rows) {
