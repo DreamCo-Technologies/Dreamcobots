@@ -25,3 +25,20 @@ A holdout pass certifies only each available routing head in the tested lexical 
 The script indexes text-based files already present in the repository. It does not download or transcribe videos, books, PDFs, or model weights. Media and document extraction should be implemented as separate adapters with provenance and rights checks.
 
 A zero-dollar result is not guaranteed. GitHub Actions usage may consume included plan quotas or incur charges depending on account and runner configuration. The evidence records cost as unmeasured instead of assuming $0.00.
+
+
+## First-party synthetic router data (new)
+
+The generator reads the canonical 55-division reconciliation and the canonical TypeScript division profiles. It creates 15 deterministic routing prompts per division (825 total): 12 training templates and 3 reserved holdout templates. The holdout prompt families do not overlap with the training prompt families, but both are derived from the same canonical division metadata. This is a synthetic template-generalization test, not an independent subject-matter exam.
+
+Run without authorization to create pending data:
+
+    python tools/generate_synthetic_router_data.py
+
+Only after explicit owner approval, pass the opt-in flag:
+
+    python tools/generate_synthetic_router_data.py --owner-approved
+
+Without that flag, all records are marked pending owner attestation and are excluded from training. The workflow-dispatch input defaults to false. The manifest records source hashes and explicitly states that no cryptographic signature is present.
+
+A PASS on this dataset is only a synthetic division-routing baseline. It does not demonstrate knowledge of all division subject matter, Bootcamp completion, neural-weight training, or production readiness.
