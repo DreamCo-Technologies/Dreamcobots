@@ -13,7 +13,18 @@ on:
       - "config/authorized-training-datasets/manifest.json"
       - "config/masterbot-65-registry.json"
       - "tools/build_buddy_auto_ingest_manifest.py"
+      - "scripts/fast_track_mastery.py"
+      - "tests/test_fast_track_mastery.py"
       - "tools/build_division_training_matrix.py"
+      - "resources/**"
+      - "data/resources/**"
+      - "data/resource_routes/**"
+      - "data/211/**"
+      - "data/ai_college/**"
+      - "data/ai_college_deep/**"
+      - "data/omni_learning/**"
+      - "evidence/**"
+      - "config/**"
       - "buddy/learning/model_foundry.py"
       - ".github/workflows/dreamco_auto_ingest_and_mastery.yml"
   pull_request:
@@ -57,11 +68,14 @@ jobs:
         run: >-
           python -m compileall -q
           tools/build_buddy_auto_ingest_manifest.py
+          scripts/fast_track_mastery.py
           tools/build_division_training_matrix.py
           buddy/learning/model_foundry.py
 
       - name: Test rights-aware intake inventory
-        run: python -m unittest tests.test_buddy_auto_ingest_manifest -v
+        run: |
+          python -m unittest tests.test_buddy_auto_ingest_manifest -v
+          python -m unittest discover -s tests -p "test_fast_track_mastery.py" -v
 
       - name: Test Model Foundry authorization and dataset gates
         run: python -m unittest discover -s tests -p "test_model_foundry.py" -v
@@ -79,6 +93,23 @@ jobs:
             --registry config/masterbot-65-registry.json \
             --out config/generated/division-training-plan.json
 
+      - name: Build Buddy knowledge index and evaluate routing baseline
+        id: fast_track
+        shell: bash
+        run: |
+          set +e
+          python scripts/fast_track_mastery.py --minimum-holdout 20
+          result=$?
+          set -e
+          echo "exit_code=$result" >> "$GITHUB_OUTPUT"
+          if [ "$result" -eq 2 ]; then
+            echo "::error::Fast-track ingestion failed; inspect parse_errors in the mastery evidence."
+            exit 2
+          fi
+          if [ "$result" -eq 1 ]; then
+            echo "::warning::The knowledge index was generated, but the routing baseline is NOT_CERTIFIED. No router model will be committed."
+          fi
+
       - name: Record the training and mastery boundary
         run: |
           python - <<'PY'
@@ -88,13 +119,18 @@ jobs:
           summary = Path("evidence/auto-ingest/summary.json")
           report = json.loads(summary.read_text(encoding="utf-8"))
           plan = json.loads(Path("config/generated/division-training-plan.json").read_text(encoding="utf-8"))
+          mastery = json.loads(Path("evidence/buddy_fast_track_mastery.json").read_text(encoding="utf-8"))
           report.update({
               "eligible_divisions": plan["eligible_divisions"],
               "blocked_divisions": plan["blocked_divisions"],
-              "weight_training_started": False,
-              "router_weights_committed": False,
-              "certification_status": "blocked_pending_rights_cleared_private_data_and_explicit_training_authorization",
-              "next_gate": "Use the protected Model Foundry training workflow only after a rights-cleared private dataset, signed manifest, approved training profile, and explicit run authorization are present."
+              "knowledge_index_records": mastery["retrieval_index_records"],
+              "routing_training_records": mastery["training_records"],
+              "routing_holdout_records": mastery["holdout_records"],
+              "routing_baseline_status": mastery["status"],
+              "router_model_committed": mastery["status"] == "PASS",
+              "neural_weights_updated": False,
+              "certification_status": mastery["status"],
+              "next_gate": "Only rights-eligible labelled records fit the CPU routing baseline. Neural weight training remains behind the signed private-data Model Foundry run-ticket and approval gates."
           })
           summary.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
           print(json.dumps(report, indent=2))
@@ -105,7 +141,13 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add evidence/auto-ingest/summary.json config/generated/division-training-plan.json
+          git add evidence/auto-ingest/summary.json evidence/buddy_fast_track_mastery.json config/generated/division-training-plan.json
+          git add -f artifacts/fast_track_brain/knowledge_index.jsonl
+          if [[ "${{ steps.fast_track.outputs.exit_code }}" == "0" ]]; then
+            git add -f artifacts/fast_track_brain/buddy_router_model.json
+          else
+            echo "Router baseline is NOT_CERTIFIED; model artifact will not be committed."
+          fi
           if git diff --cached --quiet; then
             echo "Intake and training-plan evidence is already current."
             exit 0
@@ -122,5 +164,8 @@ jobs:
             artifacts/buddy-auto-ingest/manifest.json
             evidence/auto-ingest/summary.json
             config/generated/division-training-plan.json
+            artifacts/fast_track_brain/knowledge_index.jsonl
+            artifacts/fast_track_brain/buddy_router_model.json
+            evidence/buddy_fast_track_mastery.json
           if-no-files-found: warn
           retention-days: 30
