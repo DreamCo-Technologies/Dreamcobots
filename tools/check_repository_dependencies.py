@@ -45,6 +45,11 @@ def python_files() -> list[Path]:
 def local_python_roots() -> set[str]:
     roots = {path.stem for path in ROOT.glob("*.py")}
     roots.update(path.name for path in ROOT.iterdir() if path.is_dir() and not path.name.startswith("."))
+    # Nested packages are importable roots too (for example media_studio/training).
+    for init_file in ROOT.rglob("__init__.py"):
+        parts = init_file.relative_to(ROOT).parts
+        if not any(part in SKIPPED_ROOTS for part in parts):
+            roots.add(init_file.parent.name)
     roots.update(path.stem for path in python_files())
     return roots
 
