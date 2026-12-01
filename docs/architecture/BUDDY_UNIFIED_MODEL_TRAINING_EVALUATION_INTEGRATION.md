@@ -343,7 +343,7 @@ A repository-tree and source-file inspection found the following. These are inve
 3. Define the requested eight universal departments and six technical training tiers in one canonical, versioned manifest, or map them explicitly to an existing approved taxonomy.
 4. Implement a GGUF/ONNX export pipeline with license checks, reproducible quantization metadata, and hardware-specific benchmark evidence.
 5. Reconcile the Repository Test Matrix's generated-registry commit step. The observed failure occurred after its registry commit, when `git rebase FETCH_HEAD` failed because other generated workspace changes remained unstaged. The workflow change in this PR stashes that workspace before rebasing and restores it after the push.
-6. Inspect the scheduled Bootcamp refresh's actual workflow run history before declaring it healthy. The latest 100 repository workflow runs inspected for this snapshot did not include a run with that workflow name; this is not proof that it has never run.
+6. Scheduled Bootcamp refresh run [#46527673651](https://github.com/DreamCo-Technologies/Dreamcobots/actions/runs/46527673651) failed only at the final pull-request creation step. The generated branch was pushed, but GitHub rejected the built-in token with `GitHub Actions is not permitted to create or approve pull requests`. The catalog, division queues, source routes, and curriculum test steps completed before that failure. The workflow change in this PR now records the manual-review requirement as a warning rather than hiding the failure; automatic PR creation still requires an owner to enable the repository setting or configure an approved dedicated token.
 
 ## 14. Readiness scanner
 
