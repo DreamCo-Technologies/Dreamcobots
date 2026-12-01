@@ -1,0 +1,68 @@
+"""Tests for the repository inventory-only frontier readiness scanner."""
+from __future__ import annotations
+
+import tempfile
+import unittest
+from pathlib import Path
+
+from tools.scan_frontier_readiness import scan_repo
+
+
+class FrontierReadinessScannerTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name)
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def touch(self, relative: str, content: str = "") -> None:
+        path = self.root / relative
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(content, encoding="utf-8")
+
+    def test_reports_existing_repository_layout_without_claiming_runtime_readiness(self):
+        for directory in ("buddy", "buddy_os", "framework", "schemas", "benchmarks", "evidence", ".github/workflows"):
+            (self.root / directory).mkdir(parents=True, exist_ok=True)
+        self.touch("capabilities/demo.capability.json", "{}")
+        self.touch("buddy_os/assets/digital_asset_registry.py")
+        self.touch("buddy/models/provider_runtime.py")
+        self.touch("stages/05_model_foundry/train_tokenizer.py")
+        self.touch("stages/05_model_foundry/pack_tokens.py")
+        self.touch("stages/05_model_foundry/train_weights.py")
+        self.touch("stages/05_model_foundry/generate_self_play_pairs.py")
+        self.touch("buddy/datasets/private_holdout_runner.py")
+        self.touch("tools/validate_ai_college_graduation_evidence.py")
+        self.touch(".github/workflows/repository-test-matrix.yml")
+        self.touch(".github/workflows/frontier-claim-trust-gate.yml")
+        self.touch(".github/workflows/benchmark_500_matrix.yml")
+        self.touch(".github/workflows/buddy-bootcamp-curriculum-refresh.yml")
+        self.touch("tools/export_gguf.py")
+        self.touch("artifacts/demo/model.gguf")
+        self.touch("config/universal_task_capability_contract.json",
+                   "[AI_LEAD] [ROBOT_LEAD] [HUMAN_LEAD] [COLLABORATIVE]")
+
+        report = scan_repo(self.root)
+        self.assertEqual(report["capability_status"]["tokenizer_and_weights"]["status"], "FOUND")
+        self.assertEqual(report["workflow_coverage"]["Repository Test Matrix"]["status"], "FOUND")
+        self.assertEqual(report["readiness_signals"]["quantization_export"]["status"], "ARTIFACTS_AND_SCRIPT_FOUND")
+        self.assertEqual(report["readiness_signals"]["four_tier_task_lead_taxonomy"]["status"], "FOUND")
+        self.assertIn("runtime", " ".join(report["limitations"]))
+
+    def test_missing_repository_components_are_reported_as_gaps(self):
+        report = scan_repo(self.root)
+        self.assertEqual(report["file_count"], 0)
+        self.assertEqual(report["capability_status"]["tokenizer_and_weights"]["status"], "MISSING")
+        self.assertEqual(report["readiness_signals"]["checkpoint_inventory"]["status"], "NO_CHECKPOINT_FILES_TRACKED")
+        self.assertTrue(report["frontier_gaps"])
+
+    def test_large_vendor_directories_are_excluded(self):
+        self.touch("node_modules/vendor/model.gguf")
+        self.touch("buddy/readme.md")
+        report = scan_repo(self.root)
+        self.assertEqual(report["file_count"], 1)
+        self.assertEqual(report["model_artifacts"]["gguf"], [])
+
+
+if __name__ == "__main__":
+    unittest.main()
