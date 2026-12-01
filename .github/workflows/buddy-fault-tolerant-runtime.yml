@@ -6,6 +6,9 @@ on:
       - "buddy/telemetry/evidence_ledger.py"
       - "buddy/integration/cross_repo_dispatcher.py"
       - "tests/test_revolutionary_division_runtime.py"
+      - "scripts/generate_weights_curriculum.py"
+      - "data/curriculum/model_weights_mastery.jsonl"
+      - "tests/test_weights_curriculum.py"
       - ".github/workflows/buddy-fault-tolerant-runtime.yml"
   push:
     branches: [main]
@@ -26,6 +29,8 @@ jobs:
         with:
           python-version: "3.11"
       - name: Compile runtime modules
-        run: python -m py_compile buddy/runtime/revolutionary_division.py buddy/telemetry/evidence_ledger.py buddy/integration/cross_repo_dispatcher.py
+        run: python -m py_compile buddy/runtime/revolutionary_division.py buddy/telemetry/evidence_ledger.py buddy/integration/cross_repo_dispatcher.py scripts/generate_weights_curriculum.py
       - name: Run deterministic runtime and ledger tests
         run: python -m unittest discover -s tests -p 'test_revolutionary_division_runtime.py' -v
+      - name: Run model weights curriculum tests
+        run: python -m unittest discover -s tests -p 'test_weights_curriculum.py' -v
