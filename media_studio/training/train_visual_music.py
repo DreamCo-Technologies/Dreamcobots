@@ -26,7 +26,7 @@ class LocalVisualMusicDataset(Dataset):
     def __init__(self,image_dir="data/train_images",music_dir="data/train_music",sample_rate=24000,mel_frames=240):
         self.sample_rate=sample_rate; self.mel_frames=mel_frames
         self.mel_transform=torchaudio.transforms.MelSpectrogram(sample_rate=sample_rate,n_fft=1024,hop_length=256,n_mels=80)
-        self.images=[]; self.tracks=[]
+        self.images=[]; self.tracks=[]; video_sources={}
         root=Path(image_dir)
         if root.exists():
             for path in sorted(root.glob("*.png"))+sorted(root.glob("*.jpg"))+sorted(root.glob("*.jpeg")):
@@ -37,6 +37,8 @@ class LocalVisualMusicDataset(Dataset):
                 prompt=str(data.get("prompt","")).strip()
                 if not prompt: raise RuntimeError(f"image prompt missing: {path.name}")
                 self.images.append((path,prompt))
+                if str(data.get("source_name","")).lower().endswith((".mp4",".mov",".avi",".mkv")):
+                    video_sources.setdefault(str(data.get("source_sha256","")),[]).append((int(data.get("frame_index",-1)),path))
         music=Path(music_dir)
         if music.exists():
             for genre_dir in sorted(p for p in music.iterdir() if p.is_dir()):
@@ -50,13 +52,26 @@ class LocalVisualMusicDataset(Dataset):
                     description=str(data.get("description","")).strip()
                     if not description: raise RuntimeError(f"music description missing: {path.name}")
                     self.tracks.append((path,GENRE_MAP[genre],description,float(data.get("bpm_estimate",115.0))))
-        if not self.images or not self.tracks:
-            raise RuntimeError("Stage 2/3 training requires at least one rights-approved image and one rights-approved music segment; no synthetic fallback is permitted.")
+        self.video_clips=[]
+        for source_hash, frames in video_sources.items():
+            ordered=sorted((frame,path) for frame,path in frames if frame>=0)
+            for offset in range(0,len(ordered)-7,8):
+                group=ordered[offset:offset+8]
+                if len(group)==8 and len({frame for frame,_ in group})==8:
+                    self.video_clips.append([path for _,path in group])
+        if not self.images or not self.tracks or not self.video_clips:
+            raise RuntimeError("Stage 2/3 training requires rights-approved images, music segments, and at least eight video keyframes from one source; no synthetic fallback is permitted.")
     def __len__(self): return max(len(self.images),len(self.tracks))
     def __getitem__(self,index):
         image_path,prompt=self.images[index%len(self.images)]
         image=tvio.read_image(str(image_path),mode=tvio.ImageReadMode.RGB).float()/127.5-1.0
         image=F.interpolate(image.unsqueeze(0),size=(256,256),mode="bilinear",align_corners=False).squeeze(0)
+        clip_paths=self.video_clips[index%len(self.video_clips)]
+        clip_images=[]
+        for frame_path in clip_paths:
+            frame=tvio.read_image(str(frame_path),mode=tvio.ImageReadMode.RGB).float()/127.5-1.0
+            clip_images.append(F.interpolate(frame.unsqueeze(0),size=(256,256),mode="bilinear",align_corners=False).squeeze(0))
+        clip_images=torch.stack(clip_images)
         music_path,genre,description,bpm=self.tracks[index%len(self.tracks)]
         wav,sr=torchaudio.load(str(music_path)); wav=wav.mean(0)
         if sr!=self.sample_rate: wav=torchaudio.functional.resample(wav,sr,self.sample_rate)
@@ -66,7 +81,7 @@ class LocalVisualMusicDataset(Dataset):
         mel=torch.log(self.mel_transform(wav).clamp_min(1e-5)).transpose(0,1)[:self.mel_frames]
         bins=torch.linspace(80,520,80)
         f0=(torch.softmax(mel,dim=-1)*bins).sum(-1)
-        return image,encode_text(prompt,32,512),mel,f0,torch.tensor(genre),torch.tensor(bpm),encode_text(description,64,256)
+        return image,clip_images,encode_text(prompt,32,512),mel,f0,torch.tensor(genre),torch.tensor(bpm),encode_text(description,64,256)
 
 def train_visual_and_music(args):
     device=torch.device("cuda" if torch.cuda.is_available() and not args.cpu else "cpu")
@@ -81,8 +96,8 @@ def train_visual_and_music(args):
     for epoch in range(1,args.epochs+1):
         for model in modules: model.train()
         total=0.0
-        for image,prompt,mel,f0,genre,bpm,lyrics in loader:
-            image=image.to(device); prompt=prompt.to(device); mel=mel.to(device); f0=f0.to(device)
+        for image,clip_images,prompt,mel,f0,genre,bpm,lyrics in loader:
+            image=image.to(device); clip_images=clip_images.to(device); prompt=prompt.to(device); mel=mel.to(device); f0=f0.to(device)
             genre=genre.to(device); bpm=bpm.to(device); lyrics=lyrics.to(device); batch=image.size(0)
             optimizer.zero_grad(set_to_none=True)
             latent=image_vae.encode(image); reconstructed=image_vae.decode(latent)
@@ -94,11 +109,12 @@ def train_visual_and_music(args):
             neutral_identity=torch.zeros(batch,1,512,device=device)
             pred=image_dit(zt,t,prompt,neutral_identity)
             loss_image=F.mse_loss(pred,latent.detach()-noise)
-            clean_clip=latent.detach().unsqueeze(1).expand(-1,8,-1,-1,-1).contiguous()
-            t_video=torch.rand(batch,device=device); video_noise=torch.randn_like(clean_clip)
-            video_t=(1-t_video[:,None,None,None,None])*video_noise+t_video[:,None,None,None,None]*clean_clip
-            pred_video=video_dit(video_t,t_video,latent.detach())
-            loss_video=F.mse_loss(pred_video,clean_clip-video_noise)
+            clip_latent=image_vae.encode(clip_images.reshape(batch*8,3,256,256)).reshape(batch,8,4,32,32).detach()
+            keyframe_latent=clip_latent[:,0]
+            t_video=torch.rand(batch,device=device); video_noise=torch.randn_like(clip_latent)
+            video_t=(1-t_video[:,None,None,None,None])*video_noise+t_video[:,None,None,None,None]*clip_latent
+            pred_video=video_dit(video_t,t_video,keyframe_latent)
+            loss_video=F.mse_loss(pred_video,clip_latent-video_noise)
             face=F.interpolate(image,size=(128,128),mode="bilinear",align_corners=False)
             masked=face.clone(); masked[:,:,64:,:]=0
             mel_window=mel[:,:16,:].transpose(1,2)
