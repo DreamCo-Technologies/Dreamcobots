@@ -22,9 +22,9 @@
     "ai_organization_records": 296,
     "alliance_directory_members": 196,
     "dynamic_model_discovery_sources": 20,
-    "referenced_resource_hosts": 1147,
+    "referenced_resource_hosts": 1150,
     "verified_live_resource_hosts": 0,
-    "source_files_scanned_for_resources": 5411,
+    "source_files_scanned_for_resources": 5429,
     "robot_division_archetypes": 45
   },
   "questionnaire": [
@@ -5281,7 +5281,7 @@
     "secure_key_intake": "authenticated_loopback_to_macos_keychain"
   },
   "resource_inventory": {
-    "source_files_scanned": 5411,
+    "source_files_scanned": 5429,
     "resources": [
       {
         "id": "resource-12ca17b49af22894",
@@ -5719,6 +5719,15 @@
         "id": "resource-5f8bf8e9ec22bd1e",
         "host": "api.example.test",
         "mention_count": 8,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
+        "id": "resource-ba1f869db800596e",
+        "host": "api.fda.gov",
+        "mention_count": 1,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -8337,7 +8346,7 @@
       {
         "id": "resource-2a09814e364e8870",
         "host": "dreamco.example",
-        "mention_count": 14,
+        "mention_count": 18,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -9471,7 +9480,7 @@
       {
         "id": "resource-11d6a89894efa93b",
         "host": "json-schema.org",
-        "mention_count": 63,
+        "mention_count": 67,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -10623,7 +10632,7 @@
       {
         "id": "resource-2689a466fb48d0f4",
         "host": "openstax.org",
-        "mention_count": 1,
+        "mention_count": 2,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -11083,6 +11092,15 @@
         "id": "resource-75c5f478b8eabe83",
         "host": "pub.dev",
         "mention_count": 2,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
+        "id": "resource-b041572253f47cbb",
+        "host": "pubchem.ncbi.nlm.nih.gov",
+        "mention_count": 1,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -14511,7 +14529,7 @@
       {
         "id": "resource-aaeae207232ddfdb",
         "host": "www.onetcenter.org",
-        "mention_count": 397,
+        "mention_count": 404,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -15582,6 +15600,15 @@
       {
         "id": "resource-2cac582a7ca717ec",
         "host": "your-provider.example",
+        "mention_count": 1,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
+        "id": "resource-12f2fc0dfa796917",
+        "host": "youtu.be",
         "mention_count": 1,
         "status": "reference_only",
         "verified_live": false,
