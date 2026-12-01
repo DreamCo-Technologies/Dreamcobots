@@ -1,0 +1,55 @@
+name: DreamCo PR Branch Healer
+
+on:
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: Existing same-repository PR branch to update (never main)
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dreamco-pr-healer-\${{ inputs.branch }}
+  cancel-in-progress: false
+
+jobs:
+  repair:
+    if: \${{ inputs.branch != 'main' && !startsWith(inputs.branch, 'dependabot/') }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out trusted default branch
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: true
+      - name: Set up Python and Ruff
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: python -m pip install --disable-pip-version-check ruff
+      - name: Validate target and create isolated worktree
+        env:
+          TARGET_BRANCH: \${{ inputs.branch }}
+        run: |
+          set -euo pipefail
+          if [[ "$TARGET_BRANCH" == "main" || ! "$TARGET_BRANCH" =~ ^[A-Za-z0-9._/-]+$ ]]; then
+            echo "Refusing invalid or protected target branch."
+            exit 1
+          fi
+          git fetch origin main "$TARGET_BRANCH"
+          git worktree add -b "$TARGET_BRANCH" "$RUNNER_TEMP/dreamco-heal" "origin/$TARGET_BRANCH"
+      - name: Apply restricted repairs (no project code execution)
+        env:
+          TARGET_BRANCH: \${{ inputs.branch }}
+        run: |
+          set -euo pipefail
+          python scripts/repo_auto_healer.py --repo-path "$RUNNER_TEMP/dreamco-heal" --branch "$TARGET_BRANCH" --apply
+      - name: Push only the selected PR branch
+        env:
+          TARGET_BRANCH: \${{ inputs.branch }}
+        run: git -C "$RUNNER_TEMP/dreamco-heal" push origin "HEAD:$TARGET_BRANCH"
