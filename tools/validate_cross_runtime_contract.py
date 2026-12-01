@@ -8,16 +8,16 @@ from pathlib import Path
 CONTRACT = Path(__file__).resolve().parents[1] / "config" / "cross-runtime-contract.json"
 REQUIRED_IMPLEMENTATIONS = {
     ("DreamCo-Technologies/Dreamcobots", "python"): "python-reference",
-    ("ireanjordan24/dreamcobots", "c"): "apple-c",
+    ("ireanjordan24/Dreamcobots-Grok-Revolutionary", "c"): "apple-c",
     ("ireanjordan24/dreamcobots", "swift"): "apple-swift",
 }
 REQUIRED_PATHS = {
     "python-reference": {"buddy/", "bots/", "tests/", "config/"},
     "apple-c": {
-        "core-c/CMakeLists.txt",
-        "core-c/include/dreamco_runtime.h",
-        "core-c/src/dreamco_runtime.c",
-        "core-c/tests/",
+        "runtime-c/CMakeLists.txt",
+        "runtime-c/include/dreamco_competition.h",
+        "runtime-c/src/competition.c",
+        "runtime-c/tests/",
     },
     "apple-swift": {
         "dreamco/ContentView.swift",
