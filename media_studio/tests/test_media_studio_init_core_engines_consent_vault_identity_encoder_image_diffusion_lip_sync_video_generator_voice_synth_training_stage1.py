@@ -3,13 +3,25 @@
 The filename intentionally names the source modules covered below so the
 repository's path-token audit can associate these tests with the changed code.
 """
+import importlib.util
+import sys
+from pathlib import Path
+
 import torch
 import pytest
 
 from core.consent_vault import ConsentVault, ConsentVaultError
 from engines.identity_encoder import FaceIdentityEncoder, SpeakerTimbreEncoder
 from engines.voice_synth import VoiceFlowAcousticModel, NeuralHiFiVocoder
-from training.train_stage1 import SpeechDataset
+
+_training_path = Path(__file__).resolve().parents[1] / "training" / "train_stage1.py"
+_training_spec = importlib.util.spec_from_file_location("media_studio_stage1_training", _training_path)
+if _training_spec is None or _training_spec.loader is None:
+    raise RuntimeError("could_not_load_stage1_training_entrypoint")
+_training_module = importlib.util.module_from_spec(_training_spec)
+sys.modules[_training_spec.name] = _training_module
+_training_spec.loader.exec_module(_training_module)
+SpeechDataset = _training_module.SpeechDataset
 
 
 def test_media_studio_init_core_engines_consent_vault_identity_encoder_image_diffusion_lip_sync_video_generator_voice_synth_training_stage1():
