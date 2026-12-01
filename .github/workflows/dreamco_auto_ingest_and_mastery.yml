@@ -1,0 +1,112 @@
+name: DreamCo Auto-Ingest & Fast-Track Mastery
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "books/**"
+      - "videos/**"
+      - "transcripts/**"
+      - "bootcamp/**"
+      - "curriculum/**"
+      - "data/**"
+      - "config/authorized-training-datasets/manifest.json"
+      - "config/masterbot-65-registry.json"
+      - "tools/build_buddy_auto_ingest_manifest.py"
+      - "tools/build_division_training_matrix.py"
+      - "buddy/learning/model_foundry.py"
+      - ".github/workflows/dreamco_auto_ingest_and_mastery.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dreamco-auto-ingest-mastery-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  intake-plan-and-verify:
+    if: github.repository == "DreamCo-Technologies/Dreamcobots"
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out Dreamcobots
+        uses: actions/checkout@v7
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Compile intake and Model Foundry code
+        run: >-
+          python -m compileall -q
+          tools/build_buddy_auto_ingest_manifest.py
+          tools/build_division_training_matrix.py
+          buddy/learning/model_foundry.py
+
+      - name: Test rights-aware intake inventory
+        run: python -m unittest tests.test_buddy_auto_ingest_manifest -v
+
+      - name: Test Model Foundry authorization and dataset gates
+        run: python -m unittest discover -s tests -p "test_model_foundry.py" -v
+
+      - name: Inventory new books, lessons, transcripts and YouTube URL queue
+        run: |
+          python tools/build_buddy_auto_ingest_manifest.py \
+            --summary-out evidence/auto-ingest/summary.json \
+            --manifest-out artifacts/buddy-auto-ingest/manifest.json
+
+      - name: Build the 65-division authorized training plan
+        run: |
+          python tools/build_division_training_matrix.py \
+            --manifest config/authorized-training-datasets/manifest.json \
+            --registry config/masterbot-65-registry.json \
+            --out config/generated/division-training-plan.json
+
+      - name: Record the training and mastery boundary
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          summary = Path("evidence/auto-ingest/summary.json")
+          report = json.loads(summary.read_text(encoding="utf-8"))
+          plan = json.loads(Path("config/generated/division-training-plan.json").read_text(encoding="utf-8"))
+          report.update({
+              "eligible_divisions": plan["eligible_divisions"],
+              "blocked_divisions": plan["blocked_divisions"],
+              "weight_training_started": False,
+              "router_weights_committed": False,
+              "certification_status": "blocked_pending_rights_cleared_private_data_and_explicit_training_authorization",
+              "next_gate": "Use the protected Model Foundry training workflow only after a rights-cleared private dataset, signed manifest, approved training profile, and explicit run authorization are present."
+          })
+          summary.write_text(json.dumps(report, indent=2) + "\\n", encoding="utf-8")
+          print(json.dumps(report, indent=2))
+          PY
+
+      - name: Commit intake and training-plan evidence
+        if: github.event_name == "push" || github.event_name == "workflow_dispatch"
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add evidence/auto-ingest/summary.json config/generated/division-training-plan.json
+          if git diff --cached --quiet; then
+            echo "Intake and training-plan evidence is already current."
+            exit 0
+          fi
+          git commit -m "chore(mastery): refresh rights-aware intake evidence"
+          git push origin "HEAD:${GITHUB_REF_NAME}"
+
+      - name: Upload intake manifest and mastery evidence
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: buddy-auto-ingest-mastery-${{ github.run_id }}
+          path: |
+            artifacts/buddy-auto-ingest/manifest.json
+            evidence/auto-ingest/summary.json
+            config/generated/division-training-plan.json
+          if-no-files-found: warn
+          retention-days: 30
