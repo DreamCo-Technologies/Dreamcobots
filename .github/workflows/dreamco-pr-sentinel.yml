@@ -10,7 +10,7 @@ permissions:
   issues: read
 
 concurrency:
-  group: dreamco-pr-sentinel-\${{ github.event.pull_request.number }}
+  group: dreamco-pr-sentinel-${{ github.event.pull_request.number }}
   cancel-in-progress: true
 
 jobs:
@@ -29,9 +29,9 @@ jobs:
           python-version: "3.12"
       - name: Inspect PR metadata and diff without executing PR code
         env:
-          GH_TOKEN: \${{ github.token }}
-          GITHUB_REPOSITORY: \${{ github.repository }}
-        run: python scripts/pr_review_sentinel.py --event-file "\${{ github.event_path }}"
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: python scripts/pr_review_sentinel.py
       - name: Upload review report
         if: always()
         uses: actions/upload-artifact@v7
