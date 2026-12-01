@@ -19,8 +19,11 @@ def main() -> int:
     repo, branch = Path(args.repo_path).resolve(), args.branch
     if branch == "main" or not re.fullmatch(r"[A-Za-z0-9._/-]{1,180}", branch):
         parser.error("A valid non-main branch name is required.")
-    if git(repo, "rev-parse", "--git-dir").returncode:
+    if git(repo, "rev-parse", "--git-dir", check=False).returncode:
         parser.error("--repo-path must be a Git working tree.")
+    current_branch = git(repo, "branch", "--show-current").stdout.strip()
+    if current_branch != branch:
+        parser.error(f"Checked-out branch {current_branch!r} does not match requested branch {branch!r}.")
     if git(repo, "status", "--porcelain").stdout.strip():
         parser.error("Refusing to operate on a dirty working tree.")
     report = {
