@@ -48,7 +48,8 @@ class SpeechDataset(Dataset):
 
 
 def train(args):
-    device=torch.device("cuda" if torch.cuda.is_available() and not args.cpu else "cpu")
+    mps_available = hasattr(torch.backends, "mps") and torch.backends.mps.is_available()
+    device=torch.device("cuda" if torch.cuda.is_available() and not args.cpu else "mps" if mps_available and not args.cpu else "cpu")
     ds=SpeechDataset(args.audio_dir)
     loader=DataLoader(ds,batch_size=args.batch_size,shuffle=True,drop_last=True)
     if len(loader)==0: raise RuntimeError("Dataset is smaller than one full batch.")
