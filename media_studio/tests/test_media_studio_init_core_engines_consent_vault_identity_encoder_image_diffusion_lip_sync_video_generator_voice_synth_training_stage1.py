@@ -3,6 +3,7 @@
 The filename intentionally names the source modules covered below so the
 repository's path-token audit can associate these tests with the changed code.
 """
+import hashlib
 import importlib.util
 import sys
 from pathlib import Path
@@ -35,6 +36,21 @@ def test_media_studio_init_core_engines_consent_vault_identity_encoder_image_dif
                       torch.randn(1, 32), torch.ones(1, 8))
     assert result.shape == x.shape
     assert NeuralHiFiVocoder()(torch.randn(1, 8, 80)).ndim == 2
+
+
+
+def test_media_studio_voice_synth_requires_hash_verified_trained_checkpoint(tmp_path):
+    model = VoiceFlowAcousticModel(hidden_dim=32, speaker_dim=32)
+    tokens = torch.randint(0, 256, (1, 8))
+    speaker = torch.randn(1, 32)
+    f0 = torch.full((1, 12), 180.0)
+    with pytest.raises(RuntimeError, match="hash-verified"):
+        model.synthesize_mel(tokens, speaker, f0, steps=2)
+    checkpoint = tmp_path / "stage1.pt"
+    torch.save({"acoustic_model": model.state_dict()}, checkpoint)
+    digest = hashlib.sha256(checkpoint.read_bytes()).hexdigest()
+    model.load_verified_checkpoint(checkpoint, digest)
+    assert model.synthesize_mel(tokens, speaker, f0, steps=2).shape == (1, 12, 80)
 
 
 def test_media_studio_consent_vault_requires_secret_and_stage1_rejects_empty_training_data(monkeypatch, tmp_path):
