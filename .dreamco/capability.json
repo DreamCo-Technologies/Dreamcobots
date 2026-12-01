@@ -1,0 +1,12 @@
+{
+  "schema_version": "2.1.0",
+  "repository": "DreamCo-Technologies/Dreamcobots",
+  "role": "CENTRAL_ORCHESTRATOR_AND_REGISTRY",
+  "maturity_state": "development",
+  "license": "DREAMCO_GENERATED_INTERNAL",
+  "capabilities": ["curriculum_generation", "specialist_repository_discovery", "schema_validation", "holdout_split_validation", "evidence_generation"],
+  "contracts": {
+    "curriculum_schema": "schemas/curriculum.schema.json",
+    "specialist_registry_schema": "schemas/specialist_registry.schema.json"
+  }
+}
