@@ -6,14 +6,23 @@ execute generated code, dispatch production missions, or certify designs.
 from __future__ import annotations
 
 from dataclasses import asdict
+from datetime import datetime, timezone
+from hashlib import sha256
 from io import BytesIO
+import json
 from pathlib import Path
 import re
+import sqlite3
+import time
+import uuid
 import zipfile
 
 from fastapi import FastAPI, HTTPException
 from fastapi.responses import HTMLResponse, StreamingResponse
 from pydantic import BaseModel, Field
+
+from buddy.fleet_runtime.executor import FleetExecutor
+from buddy.fleet_runtime.semantic_router import route_candidates
 
 from buddy_os.builders.vibe_engine import BuddyVibeEngine, DOMAINS, VibeBuildRequest
 
@@ -24,10 +33,134 @@ app = FastAPI(
 )
 
 BUILDS_ROOT = Path("workspace/builds")
+DB_PATH = Path("artifacts/telemetry/buddy_evidence.db")
 MAX_ARCHIVE_FILES = 1000
 MAX_ARCHIVE_BYTES = 50 * 1024 * 1024
 PUBLIC_SLUG_RE = re.compile(r"^[a-z0-9_]{1,64}$")
 SECRET_NAMES = {".git", ".aws", ".ssh", "id_rsa", "id_ed25519"}
+
+
+class MissionDispatchPayload(BaseModel):
+    task_id: str = Field(default_factory=lambda: f"web-{uuid.uuid4().hex}", min_length=1, max_length=128)
+    objective: str = Field(min_length=3, max_length=8000)
+    target_division_id: str | None = Field(default=None, min_length=1, max_length=128)
+    bot_slug: str | None = Field(default=None, min_length=1, max_length=128)
+    context: dict = Field(default_factory=dict)
+    action_level: str = Field(default="sandbox", pattern="^(read_only|sandbox)$")
+
+
+def _record_receipt(record: dict) -> str:
+    """Persist one local runtime receipt; the digest is integrity evidence, not a signature."""
+    canonical = json.dumps(record, sort_keys=True, separators=(",", ":"), ensure_ascii=False, default=str)
+    receipt_sha256 = sha256(canonical.encode("utf-8")).hexdigest()
+    DB_PATH.parent.mkdir(parents=True, exist_ok=True)
+    with sqlite3.connect(DB_PATH) as connection:
+        connection.execute(
+            """CREATE TABLE IF NOT EXISTS execution_receipts (
+                receipt_sha256 TEXT PRIMARY KEY, task_id TEXT NOT NULL,
+                division_id TEXT, division_name TEXT, status TEXT NOT NULL,
+                quality_score REAL, latency_ms REAL NOT NULL, target_repo TEXT,
+                timestamp_utc TEXT NOT NULL, receipt_json TEXT NOT NULL
+            )"""
+        )
+        connection.execute(
+            """INSERT OR REPLACE INTO execution_receipts
+            (receipt_sha256, task_id, division_id, division_name, status,
+             quality_score, latency_ms, target_repo, timestamp_utc, receipt_json)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)""",
+            (receipt_sha256, record["task_id"], record.get("division_id"),
+             record.get("division_name"), record["status"], None, record["latency_ms"],
+             "DreamCo-Technologies/Dreamcobots", record["timestamp_utc"], canonical),
+        )
+    return receipt_sha256
+
+
+@app.get("/api/receipts")
+def get_recent_receipts(limit: int = 25) -> list[dict]:
+    safe_limit = max(1, min(int(limit), 100))
+    if not DB_PATH.exists():
+        return []
+    with sqlite3.connect(DB_PATH) as connection:
+        connection.row_factory = sqlite3.Row
+        try:
+            rows = connection.execute(
+                """SELECT receipt_sha256, task_id, division_id, division_name, status,
+                          quality_score, latency_ms, target_repo, timestamp_utc
+                   FROM execution_receipts ORDER BY timestamp_utc DESC LIMIT ?""",
+                (safe_limit,),
+            ).fetchall()
+        except sqlite3.OperationalError:
+            return []
+    return [dict(row) for row in rows]
+
+
+@app.post("/api/missions/dispatch")
+def dispatch_mission(payload: MissionDispatchPayload) -> dict:
+    """Run one policy-allowed bot task through the existing offline fleet runtime."""
+    try:
+        executor = FleetExecutor(env={})  # Disable live model calls in this local API.
+        if payload.bot_slug:
+            candidates = [payload.bot_slug]
+        elif payload.target_division_id:
+            candidates = sorted(
+                slug for slug in executor.bots
+                if executor.manifest(slug).get("division") == payload.target_division_id
+            )
+        else:
+            ranked = route_candidates(payload.objective, top_k=10)
+            candidates = [
+                row["bot_id"][6:] for row in ranked["candidates"]
+                if row.get("source_kind") == "canonical_fleet"
+                and row.get("bot_id", "").startswith("FLEET_")
+            ]
+
+        selected = None
+        for slug in candidates:
+            if slug not in executor.bots:
+                continue
+            manifest = executor.manifest(slug)
+            if payload.target_division_id and manifest.get("division") != payload.target_division_id:
+                continue
+            if manifest.get("run_policy") == "allowed":
+                selected = slug
+                break
+        if selected is None:
+            raise HTTPException(
+                status_code=409,
+                detail="No runnable, policy-allowed bot was found. No mission was executed.",
+            )
+
+        manifest = executor.manifest(selected)
+        started = time.perf_counter()
+        result = executor.run(
+            selected,
+            {"objective": payload.objective, "input": payload.context,
+             "action_level": payload.action_level, "task_id": payload.task_id},
+            stamp=True,
+        )
+        latency_ms = round((time.perf_counter() - started) * 1000, 2)
+        timestamp = datetime.now(timezone.utc).isoformat()
+        division_id = str(result.get("division") or manifest.get("division") or "")
+        record = {
+            "task_id": payload.task_id, "bot_slug": selected,
+            "division_id": division_id, "division_name": division_id,
+            "status": str(result.get("status") or "unknown"), "mode": result.get("mode"),
+            "latency_ms": latency_ms, "timestamp_utc": timestamp,
+            "live_external_action_taken": bool(result.get("live_external_action_taken", False)),
+            "runtime_result": result,
+        }
+        receipt_sha256 = _record_receipt(record)
+        return {
+            "routed_division": division_id, "routed_bot": selected,
+            "status": record["status"], "mode": record["mode"],
+            "latency_ms": latency_ms, "receipt_sha256": receipt_sha256,
+            "live_external_action_taken": record["live_external_action_taken"],
+            "result": result.get("result"), "evidence": result.get("evidence"),
+        }
+    except HTTPException:
+        raise
+    except (ValueError, KeyError, OSError) as exc:
+        raise HTTPException(status_code=503, detail=f"Fleet runtime unavailable: {type(exc).__name__}") from exc
 
 
 class VibeBuildPayload(BaseModel):
@@ -60,8 +193,23 @@ def _is_sensitive_path(path: Path) -> bool:
 
 
 @app.get("/api/health")
-def get_system_health() -> dict[str, str]:
-    return {"status": "LOCAL_API_READY", "service": "buddy-vibe-studio"}
+def get_system_health() -> dict:
+    try:
+        runtime = FleetExecutor(env={})
+        runtime_state = "AVAILABLE"
+        bot_count = len(runtime.bots)
+    except Exception:
+        runtime_state = "UNAVAILABLE"
+        bot_count = 0
+    return {
+        "status": "LOCAL_API_READY",
+        "service": "buddy-vibe-studio",
+        "fleet_runtime": runtime_state,
+        "registered_bot_manifests": bot_count,
+        "live_model_calls_enabled": False,
+        "production_readiness": "NOT_CERTIFIED_BY_LOCAL_API",
+        "timestamp_utc": datetime.now(timezone.utc).isoformat(),
+    }
 
 
 @app.post("/api/vibe/build")
