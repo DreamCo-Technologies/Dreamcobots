@@ -1,0 +1,198 @@
+{
+  "schema": "dreamco.ai_college_universal_departments_and_technical_tiers.v1",
+  "version": "1.0.0",
+  "status": "catalogued_owner_review_and_coverage_pending",
+  "purpose": "Canonical curriculum scope for Buddy AI College: eight universal schools plus six technical tiers. This manifest defines coverage targets; it does not claim that every course, task, lab, or mastery assessment is already complete.",
+  "universal_departments": [
+    {
+      "id": "computing_and_artificial_intelligence",
+      "name": "Computing and Artificial Intelligence",
+      "domain_mapping_status": "pending"
+    },
+    {
+      "id": "formal_and_physical_sciences",
+      "name": "Formal and Physical Sciences",
+      "domain_mapping_status": "pending"
+    },
+    {
+      "id": "engineering_and_skilled_trades",
+      "name": "Engineering and Skilled Trades",
+      "domain_mapping_status": "pending"
+    },
+    {
+      "id": "medicine_and_life_sciences",
+      "name": "Medicine and Life Sciences",
+      "domain_mapping_status": "pending"
+    },
+    {
+      "id": "business_and_economics",
+      "name": "Business and Economics",
+      "domain_mapping_status": "pending"
+    },
+    {
+      "id": "humanities_and_arts",
+      "name": "Humanities and Arts",
+      "domain_mapping_status": "pending"
+    },
+    {
+      "id": "social_sciences",
+      "name": "Social Sciences",
+      "domain_mapping_status": "pending"
+    },
+    {
+      "id": "agriculture_and_environment",
+      "name": "Agriculture and Environment",
+      "domain_mapping_status": "pending"
+    }
+  ],
+  "technical_tiers": [
+    {
+      "id": "electronics_and_silicon_hardware",
+      "name": "Electronics and Silicon Hardware",
+      "scope": [
+        "electronics",
+        "PCB design",
+        "semiconductors",
+        "Verilog",
+        "VHDL",
+        "ARM",
+        "RISC-V"
+      ]
+    },
+    {
+      "id": "embedded_systems_and_firmware",
+      "name": "Embedded Systems and Firmware",
+      "scope": [
+        "embedded C",
+        "embedded C++",
+        "Rust",
+        "Assembly",
+        "RTOS",
+        "device drivers",
+        "I2C",
+        "SPI",
+        "CAN"
+      ]
+    },
+    {
+      "id": "operating_systems_and_networking",
+      "name": "Operating Systems and Networking",
+      "scope": [
+        "Linux",
+        "kernel concepts",
+        "memory",
+        "concurrency",
+        "TCP/IP",
+        "DNS",
+        "routing",
+        "containers",
+        "Kubernetes"
+      ]
+    },
+    {
+      "id": "core_programming_and_algorithms",
+      "name": "Core Programming and Algorithms",
+      "scope": [
+        "Python",
+        "JavaScript",
+        "TypeScript",
+        "Go",
+        "Java",
+        "C#",
+        "SQL",
+        "algorithms",
+        "data structures"
+      ]
+    },
+    {
+      "id": "full_stack_and_cloud_applications",
+      "name": "Full-Stack and Cloud Applications",
+      "scope": [
+        "React",
+        "Next.js",
+        "Node.js",
+        "FastAPI",
+        "PostgreSQL",
+        "Redis",
+        "GraphQL",
+        "REST"
+      ]
+    },
+    {
+      "id": "robotics_and_cyber_physical_ai",
+      "name": "Robotics and Cyber-Physical AI",
+      "scope": [
+        "ROS 2",
+        "kinematics",
+        "SLAM",
+        "computer vision",
+        "Gazebo",
+        "physical safety and human handoffs"
+      ]
+    }
+  ],
+  "competency_progression": {
+    "levels_count": 6,
+    "progression": "awareness_to_mastery",
+    "level_labels_status": "not_explicitly_enumerated_in_this_manifest"
+  },
+  "required_curriculum_contract": {
+    "for_each_department_and_technical_tier": [
+      "domain taxonomy and ground truth",
+      "real-world task decomposition",
+      "tools, APIs, and execution methods",
+      "limitations, safety boundaries, and human/robot/AI handoffs",
+      "practice labs and applied projects",
+      "capstone verification and independent assessment"
+    ],
+    "for_each_language_or_technology_profile": [
+      "foundations and execution model",
+      "libraries and tooling",
+      "advanced applications, limitations, and future uses",
+      "AI, robotics, and human-professional capstone"
+    ]
+  },
+  "task_routing": {
+    "policy_ref": "config/ai-college-task-routing-policy.json",
+    "assignment_ref": "config/ai-college-task-assignments.json",
+    "required_tiers": [
+      "tier_1_ai",
+      "tier_2_robot",
+      "tier_3_swarm_collaboration",
+      "tier_4_human_mandatory"
+    ],
+    "assignment_status": "source_backed_task_mapping_pending"
+  },
+  "source_integrations": [
+    {
+      "name": "O*NET",
+      "manifest_ref": "config/buddy-onet-content-model-curriculum.json",
+      "use": "occupation and task ground truth",
+      "rights_review_required": true
+    },
+    {
+      "name": "Hugging Face",
+      "manifest_ref": "config/huggingface-capability-packs.json",
+      "use": "approved datasets, models, and training resources",
+      "rights_review_required": true
+    },
+    {
+      "name": "freeCodeCamp",
+      "manifest_ref": "buddy/bootcamp/sources/freecodecamp/catalog.json",
+      "use": "permissioned coding lessons and labs",
+      "rights_review_required": true
+    }
+  ],
+  "existing_curriculum_refs": [
+    "config/buddy-college-curriculum.json",
+    "config/buddy-onet-content-model-curriculum.json",
+    "config/dreamco-division-curricula-manifest.json"
+  ],
+  "coverage_policy": {
+    "mapping_to_existing_34_college_domains": "required",
+    "course_and_lesson_coverage": "not_yet_verified",
+    "practical_lab_coverage": "not_yet_verified",
+    "holdout_assessment_coverage": "not_yet_verified",
+    "owner_review_required": true
+  }
+}
