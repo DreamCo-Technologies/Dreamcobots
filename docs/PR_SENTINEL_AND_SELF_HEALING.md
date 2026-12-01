@@ -32,3 +32,15 @@ A separate workflow publishes one updatable report comment after the Sentinel wo
 The scripts use Python's standard library; Ruff is installed for the manual healer job. GitHub-hosted runner minutes, artifact storage and organization plan limits still apply. Free usage is not guaranteed for every account or workload.
 
 The Sentinel is a policy gate, not a complete secret scanner or static-analysis replacement. Enable GitHub secret scanning and push protection or a maintained scanner where available. Branch protection and required checks must use exact check names emitted by successful runs.
+
+
+## Automatic failure recovery
+
+The automatic failure workflow listens only to completed failures from the named DreamCo PR/repository validation workflows.
+
+- Same-repository PR failures may receive a conflict-free main merge and Ruff-only changes on the exact PR branch SHA.
+- If the PR branch has advanced since the failed run, the healer skips the stale repair.
+- After a safe branch update, it dispatches the Repository Test Matrix and Fleet runtime truth workflows on that branch.
+- A failure on main may produce a separate Ruff-only repair PR for Python files changed by the failing commit. The workflow never pushes to main.
+- The automatic worker does not execute project tests while holding write credentials. Non-mechanical test failures, missing dependencies, rights failures, semantic conflicts and ambiguous repairs remain human-reviewed.
+- The manual workflow_dispatch healer remains available for an owner-selected PR branch.
