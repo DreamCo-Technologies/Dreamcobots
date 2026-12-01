@@ -34,6 +34,10 @@ class PRSentinelWorkflowSafetyTests(unittest.TestCase):
         self.assertIn("gh workflow run fleet-runtime-truth.yml", workflow)
         self.assertNotIn("git push origin main", workflow)
         self.assertIn("head_branch == 'main'", workflow)
+        self.assertIn("EXPECTED_SHA", workflow)
+        self.assertIn("PR branch advanced since the failed run", workflow)
+        self.assertIn("ruff check --fix", workflow)
+        self.assertIn("persist-credentials: true", workflow)
 
     def test_healer_is_manual_non_main_and_never_executes_project_tests_with_write_token(self):
         workflow = (ROOT / ".github/workflows/dreamco-pr-branch-healer.yml").read_text(encoding="utf-8")
