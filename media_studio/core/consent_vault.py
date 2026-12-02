@@ -61,7 +61,8 @@ class ConsentVault:
             CREATE TABLE IF NOT EXISTS invites(
               token_hash TEXT PRIMARY KEY, requester_id TEXT NOT NULL,
               project_id TEXT NOT NULL, expires_at REAL NOT NULL,
-              redeemed_at REAL, redeemed_by TEXT
+              redeemed_at REAL, redeemed_by TEXT,
+              signature TEXT NOT NULL DEFAULT ''
             );
             CREATE TABLE IF NOT EXISTS identities(
               identity_id TEXT PRIMARY KEY, owner_id TEXT NOT NULL,
@@ -88,6 +89,9 @@ class ConsentVault:
             BEFORE DELETE ON audit_events
             BEGIN SELECT RAISE(ABORT, 'audit_events_are_append_only'); END;
             """)
+            invite_columns = {row[1] for row in db.execute("PRAGMA table_info(invites)").fetchall()}
+            if "signature" not in invite_columns:
+                db.execute("ALTER TABLE invites ADD COLUMN signature TEXT NOT NULL DEFAULT ''")
 
     def _sign(self, payload: str) -> str:
         return hmac.new(self.key, payload.encode("utf-8"), hashlib.sha256).hexdigest()
@@ -142,7 +146,7 @@ class ConsentVault:
                    FROM identities"""
             ).fetchall()
             invites = db.execute(
-                """SELECT token_hash,requester_id,project_id,redeemed_at,redeemed_by FROM invites"""
+                """SELECT token_hash,requester_id,project_id,expires_at,redeemed_at,redeemed_by,signature FROM invites"""
             ).fetchall()
         event_keys = set()
         for sequence, event_type, subject_id, actor_id, project_id, occurred_at, stored_previous, stored_hash in rows:
@@ -190,7 +194,10 @@ class ConsentVault:
                 if not actual or not digest or not hmac.compare_digest(actual, digest):
                     return False
 
-        for token_hash, requester, project, redeemed_at, redeemed_by in invites:
+        for token_hash, requester, project, expires_at, redeemed_at, redeemed_by, signature in invites:
+            fields = [token_hash, requester, project, expires_at, redeemed_at, redeemed_by]
+            if not hmac.compare_digest(self._invite_signature(fields), signature):
+                return False
             if ("invite_created", token_hash, requester, project) not in event_keys:
                 return False
             if redeemed_at is not None and (
@@ -223,17 +230,27 @@ class ConsentVault:
         # Canonical JSON and a domain prefix avoid ambiguous or cross-protocol encodings.
         return self._sign("identity-record:v1:" + json.dumps(fields, separators=(",", ":"), ensure_ascii=False))
 
+    def _invite_signature(self, fields: list) -> str:
+        return self._sign("invite-record:v1:" + json.dumps(fields, separators=(",", ":"), ensure_ascii=False))
+
     def create_friend_invite(self, requester_id: str, project_id: str, ttl_hours: int = 48) -> str:
-        if not requester_id or not project_id or not 1 <= ttl_hours <= 168:
+        if (
+            not requester_id or len(requester_id) > 256
+            or not project_id or len(project_id) > 256
+            or not 1 <= ttl_hours <= 168
+        ):
             raise ValueError("Valid requester, project, and TTL (1–168 hours) are required.")
         token = secrets.token_urlsafe(32)
         digest = hashlib.sha256(token.encode("utf-8")).hexdigest()
         expires_at = time.time() + ttl_hours * 3600
+        fields = [digest, requester_id, project_id, expires_at, None, None]
+        signature = self._invite_signature(fields)
         with self._connect() as db:
             db.execute("BEGIN IMMEDIATE")
             db.execute(
-                "INSERT INTO invites VALUES (?, ?, ?, ?, NULL, NULL)",
-                (digest, requester_id, project_id, expires_at),
+                "INSERT INTO invites (token_hash,requester_id,project_id,expires_at,redeemed_at,redeemed_by,signature) "
+                "VALUES (?, ?, ?, ?, NULL, NULL, ?)",
+                (digest, requester_id, project_id, expires_at, signature),
             )
             self._append_audit_event(db, "invite_created", digest, requester_id, project_id)
         return token
@@ -252,21 +269,33 @@ class ConsentVault:
         face_emb: Optional[torch.Tensor] = None, voice_emb: Optional[torch.Tensor] = None,
         explicit_consent: bool = False,
     ) -> str:
-        if not explicit_consent or not friend_user_id:
+        if not explicit_consent or not friend_user_id or len(friend_user_id) > 256:
             raise PermissionError("The invited friend must authenticate and explicitly consent.")
+        if not token or len(token) > 256:
+            raise PermissionError("Invite is invalid, expired, or already redeemed.")
         digest = hashlib.sha256(token.encode("utf-8")).hexdigest()
         with self._connect() as db:
             db.execute("BEGIN IMMEDIATE")
             row = db.execute(
-                "SELECT project_id, expires_at, redeemed_at FROM invites WHERE token_hash=?",
+                """SELECT requester_id,project_id,expires_at,redeemed_at,redeemed_by,signature
+                   FROM invites WHERE token_hash=?""",
                 (digest,),
             ).fetchone()
-            if row is None or row[2] is not None or row[1] < time.time():
+            if row is None:
                 raise PermissionError("Invite is invalid, expired, or already redeemed.")
-            project_id = row[0]
+            requester_id, project_id, expires_at, redeemed_at, redeemed_by, signature = row
+            original_fields = [digest, requester_id, project_id, expires_at, redeemed_at, redeemed_by]
+            if not hmac.compare_digest(self._invite_signature(original_fields), signature):
+                raise ConsentVaultError("Consent invite record signature mismatch.")
+            if redeemed_at is not None or expires_at < time.time():
+                raise PermissionError("Invite is invalid, expired, or already redeemed.")
+            new_redeemed_at = time.time()
+            new_fields = [digest, requester_id, project_id, expires_at, new_redeemed_at, friend_user_id]
+            new_signature = self._invite_signature(new_fields)
             cur = db.execute(
-                "UPDATE invites SET redeemed_at=?, redeemed_by=? WHERE token_hash=? AND redeemed_at IS NULL",
-                (time.time(), friend_user_id, digest),
+                "UPDATE invites SET redeemed_at=?, redeemed_by=?, signature=? "
+                "WHERE token_hash=? AND redeemed_at IS NULL",
+                (new_redeemed_at, friend_user_id, new_signature, digest),
             )
             if cur.rowcount != 1:
                 raise PermissionError("Invite was concurrently redeemed.")
@@ -276,12 +305,20 @@ class ConsentVault:
         except Exception:
             # Do not permanently consume an invite if identity persistence fails.
             with self._connect() as db:
-                db.execute(
-                    "UPDATE invites SET redeemed_at=NULL, redeemed_by=NULL "
-                    "WHERE token_hash=? AND redeemed_by=?",
+                db.execute("BEGIN IMMEDIATE")
+                row = db.execute(
+                    "SELECT requester_id,project_id,expires_at FROM invites WHERE token_hash=? AND redeemed_by=?",
                     (digest, friend_user_id),
-                )
-                self._append_audit_event(db, "invite_redemption_rolled_back", digest, friend_user_id, project_id)
+                ).fetchone()
+                if row:
+                    requester_id, project_id, expires_at = row
+                    fields = [digest, requester_id, project_id, expires_at, None, None]
+                    db.execute(
+                        "UPDATE invites SET redeemed_at=NULL, redeemed_by=NULL, signature=? "
+                        "WHERE token_hash=? AND redeemed_by=?",
+                        (self._invite_signature(fields), digest, friend_user_id),
+                    )
+                    self._append_audit_event(db, "invite_redemption_rolled_back", digest, friend_user_id, project_id)
             raise
 
     def _store(self, owner_id, project_id, name, kind, face_emb, voice_emb):
