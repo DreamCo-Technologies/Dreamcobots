@@ -12,6 +12,8 @@ import json
 import os
 import re
 import shutil
+import socket
+import sys
 from pathlib import Path
 from typing import Any
 
@@ -25,6 +27,27 @@ try:
 except ImportError:
     from run_ticket import verify_run_ticket
 
+
+
+def network_namespace_isolated(self_namespace: str, init_namespace: str, interfaces: set[str]) -> bool:
+    """Check the Linux network namespace differs from PID 1 and exposes loopback only."""
+    return self_namespace != init_namespace and interfaces == {"lo"}
+
+
+def require_network_namespace_isolation() -> None:
+    """Fail closed unless optimizer execution is inside a dedicated network namespace."""
+    if sys.platform != "linux":
+        raise PermissionError("native recipe v2 optimizer execution requires an isolated Linux network namespace")
+    try:
+        self_namespace = str(Path("/proc/self/ns/net").readlink())
+        init_namespace = str(Path("/proc/1/ns/net").readlink())
+        interfaces = {name for _, name in socket.if_nameindex()}
+    except OSError as exc:
+        raise PermissionError("could not verify the active network namespace") from exc
+    if not network_namespace_isolated(self_namespace, init_namespace, interfaces):
+        raise PermissionError(
+            "optimizer execution requires a network namespace distinct from PID 1 with loopback as its only interface"
+        )
 
 
 def tokenizer_digest(path: Path) -> str:
@@ -723,6 +746,8 @@ def main():
     ).hexdigest()
 
     if backend == "local_torch":
+        if recipe.get("schema") == "dreamco.foundry.recipe.v2":
+            require_network_namespace_isolation()
         if recipe.get("mode") != "scratch":
             raise PermissionError("native local_torch backend currently supports DreamCo scratch recipes only")
         if recipe.get("architecture", {}).get("adapter") in {"lora", "qlora"}:
