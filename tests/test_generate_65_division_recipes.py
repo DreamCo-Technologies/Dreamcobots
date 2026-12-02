@@ -39,7 +39,7 @@ def fixture_policy():
             "final_norm": True,
             "positional_embedding": "rotary_parameter_free",
             "parameter_count_formula": "vocab_size*hidden_size + layers*(4*hidden_size^2 + 3*hidden_size*intermediate_size + norms_per_layer*hidden_size) + (final_norm ? hidden_size : 0)",
-            "parameter_count_method": "formula_only_model_factory_tensor_count_not_yet_measured"
+            "parameter_count_method": "native_model_factory_tensor_count_verified_in_ci"
         },
         "tokenizer": {
             "implementation": "DreamCo native byte-fallback tokenizer",
@@ -79,7 +79,7 @@ class DivisionRecipeTests(unittest.TestCase):
             self.assertFalse(recipe["independent_model_contract"]["shared_trainable_weights"])
             self.assertFalse(recipe["offline_runtime"]["huggingface_dependencies_allowed"])
             self.assertEqual(recipe["offline_runtime"]["training_status"],
-                             "BLOCKED_UNTIL_NATIVE_RUNTIME_AND_LANE_AUTHORIZATION")
+                             "BLOCKED_UNTIL_SIGNED_DATASET_AND_PER_LANE_AUTHORIZATION")
 
     def test_rejects_noncanonical_count_and_duplicate_ids(self):
         registry = fixture_registry()
