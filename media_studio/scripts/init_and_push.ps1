@@ -40,6 +40,19 @@ if (Test-Path ".git") {
     if ($InitialStatus.Count -gt 0) {
         throw "Working tree is not clean. Commit or stash existing changes before running; nothing was staged."
     }
+} else {
+    $ParentRoot = (git -C $Root rev-parse --show-toplevel 2>$null)
+    if ($LASTEXITCODE -eq 0 -and $ParentRoot) {
+        $ParentPrefix = (git -C $Root rev-parse --show-prefix).Trim()
+        if ($LASTEXITCODE -ne 0) { throw "Unable to inspect parent repository path." }
+        if ($ParentPrefix) {
+            $ParentStatus = @(git -C $ParentRoot status --porcelain -- $ParentPrefix)
+            if ($LASTEXITCODE -ne 0) { throw "Unable to inspect parent repository working tree." }
+            if ($ParentStatus.Count -gt 0) {
+                throw "Media Studio has uncommitted changes in its parent repository; commit or stash them before publishing."
+            }
+        }
+    }
 }
 
 Write-Host "=== [2/5] Creating package and local media placeholders ===" -ForegroundColor Cyan
