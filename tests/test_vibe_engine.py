@@ -25,6 +25,9 @@ def test_all_domains_emit_blueprint_and_hash_evidence(tmp_path: Path):
         for name, digest in evidence["files"].items():
             assert hashlib.sha256((root / name).read_bytes()).hexdigest() == digest
         assert result.verification_status == "SCAFFOLDED_NOT_EXTERNALLY_VERIFIED"
+        if domain == "software":
+            assert (root / "README.md").is_file()
+            assert "uvicorn" in (root / "requirements.txt").read_text()
 
 
 def test_rejects_unknown_domain(tmp_path: Path):
