@@ -1,6 +1,7 @@
 import hashlib
 import json
 import tempfile
+import zipfile
 import unittest
 from unittest.mock import patch
 from pathlib import Path
@@ -9,6 +10,7 @@ from businesses.core.productivity_router import BusinessProductivityRouter
 from businesses.core.role_app_synthesizer import RoleAppSynthesizer
 from core.reverse_business_bridge import ReverseBusinessBridge
 from core.youtube_legal_gate import YouTubeLegalComplianceGate
+from tools.dreamco_factory_cli import inspect_drop_target
 
 class BusinessFactoryTests(unittest.TestCase):
     def test_unknown_task_defaults_to_copilot(self):
@@ -49,6 +51,17 @@ class BusinessFactoryTests(unittest.TestCase):
             result = gate.evaluate(video_id="", channel_id="channel", intended_use="MODEL_TRAINING")
         self.assertFalse(result["allowed"])
         self.assertFalse(result["raw_video_download_allowed"])
+
+
+    def test_zip_inspection_lists_paths_without_extracting_contents(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            archive_path = Path(tmp) / "legacy.zip"
+            with zipfile.ZipFile(archive_path, "w") as archive:
+                archive.writestr("exports/orders.csv", "customer_email,amount\nprivate@example.com,50")
+            result = inspect_drop_target(str(archive_path), None)
+            self.assertIn("archive_files", result["inferred_schema"])
+            self.assertNotIn("private@example.com", json.dumps(result))
+            self.assertFalse(result["clean_room_verified"])
 
 if __name__ == "__main__":
     unittest.main()
