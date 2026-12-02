@@ -81,6 +81,12 @@ class ConsentVault:
               previous_hash TEXT NOT NULL,
               event_hash TEXT NOT NULL
             );
+            CREATE TRIGGER IF NOT EXISTS audit_events_no_update
+            BEFORE UPDATE ON audit_events
+            BEGIN SELECT RAISE(ABORT, 'audit_events_are_append_only'); END;
+            CREATE TRIGGER IF NOT EXISTS audit_events_no_delete
+            BEFORE DELETE ON audit_events
+            BEGIN SELECT RAISE(ABORT, 'audit_events_are_append_only'); END;
             """)
 
     def _sign(self, payload: str) -> str:
@@ -166,7 +172,8 @@ class ConsentVault:
         ]
 
     def _identity_signature(self, fields: list) -> str:
-        return self._sign("|".join("" if value is None else str(value) for value in fields))
+        # Canonical JSON avoids ambiguous delimiter-based field encodings.
+        return self._sign(json.dumps(fields, separators=(",", ":"), ensure_ascii=False))
 
     def create_friend_invite(self, requester_id: str, project_id: str, ttl_hours: int = 48) -> str:
         if not requester_id or not project_id or not 1 <= ttl_hours <= 168:
@@ -175,6 +182,7 @@ class ConsentVault:
         digest = hashlib.sha256(token.encode("utf-8")).hexdigest()
         expires_at = time.time() + ttl_hours * 3600
         with self._connect() as db:
+            db.execute("BEGIN IMMEDIATE")
             db.execute(
                 "INSERT INTO invites VALUES (?, ?, ?, ?, NULL, NULL)",
                 (digest, requester_id, project_id, expires_at),
@@ -257,6 +265,7 @@ class ConsentVault:
             )
             signature = self._identity_signature(fields)
             with self._connect() as db:
+                db.execute("BEGIN IMMEDIATE")
                 db.execute(
                     "INSERT INTO identities VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
                     (*fields, signature),
