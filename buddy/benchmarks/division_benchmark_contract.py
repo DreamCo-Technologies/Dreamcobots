@@ -34,7 +34,7 @@ def create_benchmark_plan(masterbot_id:int,model_name:str,model_version:str,
                            weights_sha256:str,training_dataset_sha256:str,
                            holdout_dataset_sha256:str,holdout_rights_evidence:str,
                            evaluation_approval_id:str,base_model_id:str="",base_model_revision:str="",
-                           training_method:str="sft",base_model_license:str="",base_model_license_url:str="",
+                           training_method:str="full_weight_sft",measured_parameter_count:int=0,base_model_license:str="",base_model_license_url:str="",
                            base_model_license_status:str="UNKNOWN",base_model_license_evidence:str="",
                            output_dir:str|Path="artifacts/division-benchmarks",
                            thresholds:dict[str,Any]|None=None)->dict[str,Any]:
@@ -51,7 +51,8 @@ def create_benchmark_plan(masterbot_id:int,model_name:str,model_version:str,
     if not evaluation_approval_id.strip(): raise DivisionBenchmarkError("evaluation_approval_id_required")
     if not base_model_id.strip() or not COMMIT.fullmatch(base_model_revision):
         raise DivisionBenchmarkError("pinned_base_model_id_and_immutable_revision_required")
-    if training_method not in {"sft","lora"}: raise DivisionBenchmarkError("training_method_must_be_sft_or_lora")
+    if training_method not in {"full_weight_sft","continued_pretraining"}: raise DivisionBenchmarkError("benchmark_requires_full_weight_training_method")
+    if isinstance(measured_parameter_count,bool) or measured_parameter_count != 45000000: raise DivisionBenchmarkError("measured_model_parameter_count_must_equal_45000000")
     if not base_model_license.strip() or not base_model_license_url.startswith("https://") or base_model_license_status!="VERIFIED" or not base_model_license_evidence.strip():
         raise DivisionBenchmarkError("verified_base_model_license_url_status_and_evidence_required")
     limits={**DEFAULT_THRESHOLDS,**(thresholds or {})}
@@ -62,7 +63,9 @@ def create_benchmark_plan(masterbot_id:int,model_name:str,model_version:str,
       "holdout_dataset_sha256":holdout_dataset_sha256,"holdout_data_plane":"evaluation_only_holdout",
       "holdout_rights_evidence":holdout_rights_evidence,"evaluation_approval_id":evaluation_approval_id,
       "base_model_id":base_model_id,"base_model_revision":base_model_revision,
-      "training_method":training_method,"base_model_license":base_model_license,
+      "training_method":training_method,"measured_parameter_count":measured_parameter_count,
+      "target_parameter_count":45000000,"trainable_weight_scope":"all_model_parameters",
+      "base_model_license":base_model_license,
       "base_model_license_url":base_model_license_url,"base_model_license_status":base_model_license_status,
       "base_model_license_evidence":base_model_license_evidence,
       "required_suites":list(REQUIRED_SUITES),"required_independent_runs":int(limits["required_independent_runs"]),
