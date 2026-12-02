@@ -454,7 +454,15 @@ def train_local_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, An
     save_file({key: value.detach().cpu().contiguous() for key, value in model.state_dict().items()}, str(output / "model.safetensors"))
     (output / "config.json").write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
     tokenizer.save_pretrained(output)
-    checkpoint_digest = hashlib.sha256((output / "model.safetensors").read_bytes()).hexdigest()
+    digest = hashlib.sha256()
+    for weight_file in sorted(output.glob("*.safetensors"), key=lambda item: item.name):
+        digest.update(weight_file.name.encode("utf-8"))
+        digest.update(b"\\0")
+        with weight_file.open("rb") as stream:
+            for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                digest.update(chunk)
+        digest.update(b"\\0")
+    checkpoint_digest = digest.hexdigest()
     summary = {
         "schema": "dreamco.foundry.checkpoint.v1",
         "backend": "dreamco_native_torch",
