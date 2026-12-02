@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import { readFileSync, readdirSync } from 'node:fs';
 import test from 'node:test';
 
+const actionsPageSource = readFileSync(new URL('../client/src/pages/ActionsPage.tsx', import.meta.url), 'utf8');
 const html = readFileSync(new URL('../website/actions.html', import.meta.url), 'utf8');
 const source = readFileSync(new URL('../website/actions.js', import.meta.url), 'utf8');
 const review = readFileSync(new URL('../website/actions-code-review.js', import.meta.url), 'utf8');
@@ -86,4 +87,30 @@ test('Actions is linked and cached in the GitHub Pages shell', () => {
   assert.match(nav, /actions\.html/);
   assert.match(worker, /\.\/actions\.html/);
   assert.match(worker, /\.\/data\/actions-health-report\.json/);
+});
+
+test('React Actions page presents revenue providers as planning candidates, not guaranteed earnings', () => {
+  const catalog = actionsPageSource.slice(actionsPageSource.indexOf('const REVENUE_INTEGRATIONS'), actionsPageSource.indexOf('function statusBadge'));
+  assert.match(actionsPageSource, /Revenue Integrations/);
+  assert.match(catalog, /purpose:/);
+  assert.doesNotMatch(catalog, /revenue\\s*:/i);
+  assert.doesNotMatch(catalog, /\\$[0-9]/);
+  assert.match(actionsPageSource, /Plan with Buddy/);
+  assert.match(actionsPageSource, /does not connect or authorize the external service/i);
+});
+
+test('Restart All Failed targets only failed tasks and task actions are scoped per task', () => {
+  const failedAction = actionsPageSource.slice(actionsPageSource.indexOf('const restartFailed'), actionsPageSource.indexOf('const restartTask'));
+  assert.match(failedAction, /Promise\\.allSettled/);
+  assert.match(failedAction, /\\/api\\/tasks\\/\\$\\{id\\}\\/restart/);
+  const failedPanel = actionsPageSource.slice(actionsPageSource.indexOf('Restart All Failed'), actionsPageSource.indexOf('GitHub connection status'));
+  assert.match(failedPanel, /restartFailed\\.mutate\\(failedTasks\\.map/);
+  assert.doesNotMatch(failedPanel, /restartAll\\.mutate/);
+  assert.match(failedPanel, />Restart<\\/Button>/);
+  assert.match(actionsPageSource, /activeTaskIds\\.has\\(task\\.id\\)/);
+});
+
+test('All division filters remain available without a fake reset-to-All control', () => {
+  assert.doesNotMatch(actionsPageSource, /divisions\\.slice\\(0,\\s*8\\)/);
+  assert.doesNotMatch(actionsPageSource, /\\+\\{divisions\\.length\\s*-\\s*8\\}\\s*more/);
 });
