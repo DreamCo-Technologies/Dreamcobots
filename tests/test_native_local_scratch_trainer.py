@@ -53,7 +53,7 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
             },
             "tokenizer": {"vocab_size": 268},
             "offline_runtime": {
-                "backend": "native_pytorch_or_apple_mlx",
+                "backend": "native_pytorch",
                 "huggingface_dependencies_allowed": False,
                 "network_access_during_optimizer_steps": False,
             },
