@@ -20,6 +20,15 @@ VALID_DREAMCO_DIVISIONS = {
     "DreamLegal", "DreamArts", "DreamContent", "DreamInfluence", "DreamSocial", "GameTitan",
 }
 
+EXPECTED_SPECIALIST_ASSET_IDS = {
+    "repo_dreamco_game_simulation", "repo_dreamco_rust_runtime", "repo_dreamco_cpp_inference",
+    "repo_dreamco_c_embedded", "repo_dreamco_swift_platform", "repo_dreamco_kotlin_android",
+    "repo_dreamco_go_cloud", "repo_dreamco_data_science", "repo_dreamco_robotics",
+    "repo_dreamco_gpu_compute", "repo_dreamco_devops_infrastructure",
+    "repo_dreamco_security_engineering", "repo_dreamco_industrial_automation",
+    "repo_dreamco_language_labs", "repo_dreamco_media_studio",
+}
+
 class SpecialistRepositoryRegistryTests(unittest.TestCase):
     def test_registry_declares_fifteen_buddy_delegated_specialists(self):
         registry = json.loads((ROOT / "config/specialist-repository-registry.json").read_text(encoding="utf-8"))
@@ -27,6 +36,7 @@ class SpecialistRepositoryRegistryTests(unittest.TestCase):
         self.assertEqual(registry["schema"], "dreamco.specialist_repository_registry.v1")
         self.assertEqual(len(rows), 15)
         self.assertEqual(len({row["repository"] for row in rows}), 15)
+        self.assertEqual({row["asset_id"] for row in rows}, EXPECTED_SPECIALIST_ASSET_IDS)
         self.assertEqual(registry["orchestration"]["owner"], "DreamCo-Technologies/Dreamcobots")
         self.assertTrue(registry["orchestration"]["single_orchestrator"])
         self.assertFalse(registry["orchestration"]["specialist_local_orchestration"])
@@ -34,6 +44,7 @@ class SpecialistRepositoryRegistryTests(unittest.TestCase):
         for row in rows:
             with self.subTest(repository=row["repository"]):
                 self.assertEqual(row["manifest_path"], ".dreamco/capability.json")
+                self.assertTrue(row["asset_id"].startswith("repo_"))
                 self.assertEqual(row["current_state"], "discovered")
                 self.assertFalse(row["runtime_verified"])
                 self.assertFalse(row["local_orchestration"])
