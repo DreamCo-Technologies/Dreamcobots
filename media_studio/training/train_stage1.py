@@ -25,8 +25,23 @@ class SpeechDataset(Dataset):
             for speaker in sorted(p for p in self.root.iterdir() if p.is_dir()):
                 for wav in sorted(speaker.glob("*.wav")):
                     txt=wav.with_suffix(".txt")
-                    if txt.is_file() and txt.read_text(encoding="utf-8").strip():
-                        self.items.append((wav,speaker.name,txt))
+                    meta=wav.with_suffix(".json")
+                    if not txt.is_file() or not txt.read_text(encoding="utf-8").strip():
+                        continue
+                    if not meta.is_file():
+                        raise PermissionError(f"training_rights_metadata_required:{wav.name}")
+                    try:
+                        provenance=json.loads(meta.read_text(encoding="utf-8"))
+                    except (OSError,json.JSONDecodeError) as exc:
+                        raise RuntimeError(f"invalid_training_provenance:{wav.name}") from exc
+                    rights=provenance.get("rights",{})
+                    digest=str(provenance.get("source_sha256",""))
+                    if (rights.get("training_use_approved") is not True
+                            or not str(rights.get("license","")).strip()
+                            or not str(rights.get("consent_record","")).strip()
+                            or len(digest)!=64):
+                        raise PermissionError(f"training_rights_not_approved:{wav.name}")
+                    self.items.append((wav,speaker.name,txt))
         if not self.items: raise RuntimeError("No valid WAV+transcript pairs found; refusing synthetic fallback training.")
         self.speakers={name:i for i,name in enumerate(sorted({x[1] for x in self.items}))}
         if len(self.speakers)<2: raise RuntimeError("Speaker-discriminative training requires at least two speakers.")
