@@ -80,15 +80,22 @@ def _license_key(value: str) -> str:
         "cc-by-sa 4.0": "cc-by-sa-4.0",
         "cc by 3.0": "cc-by-3.0",
         "cc by-sa 3.0": "cc-by-sa-3.0",
+        "cc by-nc 4.0": "cc-by-nc-4.0",
+        "cc by-nc-sa 4.0": "cc-by-nc-sa-4.0",
+        "cc by-nc 3.0": "cc-by-nc-3.0",
+        "cc by-nc-sa 3.0": "cc-by-nc-sa-3.0",
         "public domain": "public-domain",
     }
     return aliases.get(key, key)
 
 
-PERMISSIVE_TRAINING_LICENSES = {
+COMMERCIAL_TRAINING_LICENSES = {
     "mit", "apache-2.0", "bsd-2-clause", "bsd-3-clause", "isc", "0bsd",
     "unlicense", "cc0-1.0", "public-domain", "cc-by-4.0", "cc-by-sa-4.0",
     "cc-by-3.0", "cc-by-sa-3.0",
+}
+NONCOMMERCIAL_TRAINING_LICENSES = {
+    "cc-by-nc-4.0", "cc-by-nc-sa-4.0", "cc-by-nc-3.0", "cc-by-nc-sa-3.0",
 }
 
 
@@ -118,10 +125,13 @@ def evaluate_source(record: SourceRecord, *, commercial_training: bool = True) -
         return PolicyDecision(record.source_id, SourceUse.DISCOVERY_ONLY,
             ("search_results_are_discovery_not_training_grants",
              "fetch_and_review_the_original_source_and_its_license"), ())
-    if not first_party_proprietary and license_key not in PERMISSIVE_TRAINING_LICENSES:
-        return PolicyDecision(record.source_id, SourceUse.BLOCKED,
-                              ("license_not_in_explicit_training_allowlist",), ())
-    if commercial_training and not record.commercial_use:
+    if not first_party_proprietary:
+        allowed = license_key in COMMERCIAL_TRAINING_LICENSES
+        noncommercial_only = license_key in NONCOMMERCIAL_TRAINING_LICENSES
+        if not allowed and not (not commercial_training and noncommercial_only):
+            return PolicyDecision(record.source_id, SourceUse.BLOCKED,
+                                  ("license_not_permitted_for_selected_training_use",), ())
+    if commercial_training and (license_key in NONCOMMERCIAL_TRAINING_LICENSES or not record.commercial_use):
         return PolicyDecision(record.source_id, SourceUse.BLOCKED,
                               ("commercial_training_not_permitted_by_recorded_rights",), ())
 
@@ -151,6 +161,16 @@ def evaluate_source(record: SourceRecord, *, commercial_training: bool = True) -
 
     if first_party_proprietary:
         obligations.append("retain_dreamco_authorship_or_inbound_license_evidence")
+    if license_key in NONCOMMERCIAL_TRAINING_LICENSES:
+        obligations.extend(("noncommercial_training_only",
+            "do_not_use_in_commercial_models_or_commercial_releases"))
+        if "sa" in license_key:
+            if not record.attribution_text.strip() or not record.share_alike_required:
+                reasons.append("noncommercial_share_alike_attribution_missing")
+            if not record.share_alike_review_evidence.startswith("rights-review:"):
+                reasons.append("noncommercial_share_alike_legal_review_missing")
+            if reasons:
+                return PolicyDecision(record.source_id, SourceUse.TRAINING_CANDIDATE, tuple(reasons), ())
     if record.kind is SourceKind.WIKIPEDIA:
         if license_key not in {"cc-by-sa-4.0", "cc-by-sa-3.0"}:
             return PolicyDecision(record.source_id, SourceUse.BLOCKED,
