@@ -11,7 +11,7 @@ from businesses.core.canonical_taxonomy import CanonicalBusinessTaxonomy
 VALID_MODES = {"AI_AUTONOMOUS", "HUMAN_AI_COPILOT", "ROBOT_PHYSICAL", "HUMAN_ONLY"}
 PHYSICAL_HINTS = {"lift", "assemble", "pack", "weld", "deliver", "inspect", "sort", "clean", "move"}
 DIGITAL_HINTS = {"invoice", "schedule", "quote", "data_entry", "report", "triage", "follow_up", "audit"}
-HUMAN_RESERVED_HINTS = {"negotiate", "counsel", "approve", "patient_care", "hire", "terminate"}
+HUMAN_RESERVED_HINTS = {"negotiate", "counsel", "counseling", "approve", "patient", "patient_care", "hire", "terminate"}
 
 def _slug(value: str) -> str:
     return re.sub(r"[^a-z0-9_-]+", "_", value.lower()).strip("_")[:48] or "role"
@@ -34,7 +34,7 @@ class BusinessProductivityRouter:
         elif words & HUMAN_RESERVED_HINTS:
             mode = "HUMAN_ONLY"
             rationale = "Task contains a consequential human judgment or care decision; automation may assist only with permitted preparation."
-        elif words & PHYSICAL_HINTS:
+        elif words & PHYSICAL_HINTS or "inspect_part" in words:
             mode = "ROBOT_PHYSICAL" if robot_capability else "HUMAN_AI_COPILOT"
             rationale = "Physical work detected; robot execution is withheld unless an approved robot capability and safety case are supplied."
         elif words & DIGITAL_HINTS:
@@ -69,18 +69,26 @@ class BusinessProductivityRouter:
         for value in divisions_mapped or []:
             division_resolutions.append(self.taxonomy.resolve_masterbot(value))
         employees = []
+        seen_role_ids = set()
         for role in roles:
             role_id = str(role.get("role_id", "")).strip()
             role_title = str(role.get("role_title", "")).strip()
             if not role_id or not role_title:
                 raise ValueError("Each role requires role_id and role_title")
+            normalized_role_id = _slug(role_id).upper()
+            if normalized_role_id in seen_role_ids:
+                raise ValueError(f"Duplicate role_id after normalization: {normalized_role_id}")
+            seen_role_ids.add(normalized_role_id)
             role_mapping = None
             if role.get("masterbot_id") is not None:
                 role_mapping = self.taxonomy.resolve_masterbot(role["masterbot_id"])
             elif role.get("domain_id"):
                 role_mapping = self.taxonomy.resolve_domain(str(role["domain_id"]))
             tasks = []
-            for index, raw in enumerate(role.get("raw_tasks", role.get("tasks", [])), start=1):
+            raw_tasks = role.get("raw_tasks", role.get("tasks", []))
+            if not isinstance(raw_tasks, list):
+                raise ValueError(f"Tasks for {role_id} must be a list")
+            for index, raw in enumerate(raw_tasks, start=1):
                 item = raw if isinstance(raw, dict) else {"description": str(raw)}
                 description = str(item.get("description", "")).strip()
                 if not description:
@@ -97,8 +105,8 @@ class BusinessProductivityRouter:
                     "description": description,
                     "onet_task_id": onet_task_id,
                     "onet_evidence": onet_evidence,
-                    "frequency": item.get("frequency", "unknown"),
-                    "evidence_status": item.get("evidence_status", "user_supplied"),
+                    "frequency": item.get("frequency", "unknown") if item.get("frequency", "unknown") in {"continuous", "daily", "weekly", "monthly", "ad_hoc", "unknown"} else "unknown",
+                    "evidence_status": item.get("evidence_status", "user_supplied") if item.get("evidence_status", "user_supplied") in {"user_supplied", "source_verified", "inferred_review_required"} else "inferred_review_required",
                     "execution_mode": route["execution_mode"],
                     "execution_rationale": route["execution_rationale"],
                     "division_owner": role_mapping.get("masterbot_id") if role_mapping and role_mapping.get("primary_domain_owner") else None,
@@ -115,7 +123,7 @@ class BusinessProductivityRouter:
                     }
                 })
             employees.append({
-                "role_id": _slug(role_id).upper(),
+                "role_id": normalized_role_id,
                 "role_title": role_title,
                 "onet_soc_code": role.get("onet_soc_code"),
                 "division_mapping": role_mapping,
