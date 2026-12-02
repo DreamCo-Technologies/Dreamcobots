@@ -16,6 +16,7 @@ import secrets
 import sqlite3
 import time
 import uuid
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Callable, Iterable
 
@@ -80,13 +81,21 @@ class ConsentPolicyStore:
         self._liveness_verifier = liveness_verifier
         self._clock = clock
         self._init_db()
+        try:
+            os.chmod(self.db_path, 0o600)
+        except OSError:
+            pass
 
-    def _connect(self) -> sqlite3.Connection:
+    @contextmanager
+    def _connect(self):
         db = sqlite3.connect(self.db_path, timeout=15, isolation_level=None)
         db.row_factory = sqlite3.Row
         db.execute("PRAGMA foreign_keys=ON")
         db.execute("PRAGMA busy_timeout=15000")
-        return db
+        try:
+            yield db
+        finally:
+            db.close()
 
     def _tenant_encryption_key(self, tenant_id: str) -> bytes:
         return hmac.new(self._enc_key, tenant_id.encode("utf-8"), hashlib.sha256).digest()
