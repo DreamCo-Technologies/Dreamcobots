@@ -105,7 +105,12 @@
       "train/validation/test split hashes"
     ],
     "owner_review_required_for_unresolved_mappings": true,
-    "cross_division_raw_dataset_pooling": false
+    "cross_division_raw_dataset_pooling": false,
+    "platform_training_profiles": 20,
+    "training_lanes": 65,
+    "unresolved_masterbot_domain_crosswalks": 20,
+    "platform_profile_owner_review_required": true,
+    "platform_profiles_do_not_auto_approve_training": true
   },
   "evaluation": {
     "required_suites": [
