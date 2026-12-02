@@ -618,10 +618,14 @@ def main():
     parser.add_argument("--run-id", default=os.environ.get("GITHUB_RUN_ID", "local"))
     parser.add_argument("--commit-sha", default=os.environ.get("GITHUB_SHA", "unknown"))
     parser.add_argument("--promotion-evidence")
+    parser.add_argument("--benchmark-plan", action="store_true", help="build the one-shot 65-lane benchmark/holdout/frontier readiness plan")
     parser.add_argument("--compile-markdown", action="store_true", help="run the structured Markdown capability compiler once")
     args = parser.parse_args()
     if args.compile_markdown:
         completed = subprocess.run(ALLOWED_TASKS["markdown_capability_compile"], cwd=ROOT, check=False)
+        return completed.returncode
+    if args.benchmark_plan:
+        completed = subprocess.run(ALLOWED_TASKS["division_contract_benchmark"], cwd=ROOT, check=False)
         return completed.returncode
     if args.promotion_evidence:
         evidence = json.loads(Path(args.promotion_evidence).read_text(encoding="utf-8"))
