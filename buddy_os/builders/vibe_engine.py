@@ -143,8 +143,18 @@ class BuddyVibeEngine:
             "    response = TestClient(app).get('/health')\n"
             "    assert response.status_code == 200\n"
             "    assert response.json() == {'status': 'ok'}\n", encoding="utf-8")
-        (root / "requirements.txt").write_text("fastapi\nhttpx\npytest\n", encoding="utf-8")
-        return ["main.py", "test_main.py", "requirements.txt"], f"pytest {shlex.quote(str(root / 'test_main.py'))}"
+        (root / "requirements.txt").write_text(
+            "fastapi>=0.115,<1.0\nuvicorn[standard]>=0.30,<1.0\nhttpx>=0.27,<1.0\npytest>=8,<10\n",
+            encoding="utf-8")
+        (root / "README.md").write_text(
+            "# Local Vibe App\\n\\n"
+            "Install dependencies with python -m pip install -r requirements.txt.\\n\\n"
+            "Run locally with uvicorn main:app --host 127.0.0.1 --port 8000.\\n"
+            "Run tests with pytest -q.\\n\\n"
+            "This is a starter scaffold, not a production-ready service. Add authentication, authorization, "
+            "data retention, and human approval gates before exposing it.\\n",
+            encoding="utf-8")
+        return ["main.py", "test_main.py", "requirements.txt", "README.md"], "uvicorn main:app --host 127.0.0.1 --port 8000"
 
     def _cad(self, root: Path, req: VibeBuildRequest) -> tuple[list[str], str]:
         (root / "prototype.scad").write_text(
