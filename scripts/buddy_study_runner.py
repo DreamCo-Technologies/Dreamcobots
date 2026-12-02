@@ -164,7 +164,12 @@ def _course_is_fully_reviewed(course: dict[str, Any]) -> bool:
 def list_courses(catalog_dir: Path, root: Path) -> dict[str, Any]:
     catalog, manifest, paths = verify_course_bundle(catalog_dir, root)
     approvals_path = catalog_dir / "course_approvals.json"
-    approvals = load_json(approvals_path) if approvals_path.exists() else {"schema": None, "approvals": {}}
+    if approvals_path.exists():
+        approvals = load_json(approvals_path)
+        if approvals.get("schema") != APPROVAL_SCHEMA or not isinstance(approvals.get("approvals"), dict):
+            raise ValueError("course_approvals.json has an unsupported schema or malformed approvals map.")
+    else:
+        approvals = {"schema": None, "approvals": {}}
     rows = []
     records = approvals.get("approvals", {}) if approvals.get("schema") == APPROVAL_SCHEMA else {}
     for entry in catalog["courses"]:
