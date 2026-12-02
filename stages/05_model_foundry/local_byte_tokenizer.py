@@ -21,8 +21,8 @@ SCHEMA = "dreamco.local_byte_tokenizer.v1"
 class LocalByteTokenizer:
     def __init__(self, vocab_size: int = 32000):
         minimum = len(SPECIAL_TOKENS) + 256
-        if not isinstance(vocab_size, int) or vocab_size < minimum:
-            raise ValueError(f"vocab_size must be at least {minimum}")
+        if not isinstance(vocab_size, int) or vocab_size < minimum or vocab_size > 65536:
+            raise ValueError(f"vocab_size must be between {minimum} and 65536")
         self.vocab_size = vocab_size
         self.special_to_id = {token: index for index, token in enumerate(SPECIAL_TOKENS)}
         self.byte_offset = len(SPECIAL_TOKENS)
