@@ -71,8 +71,7 @@ class OpenSourceKnowledgeVault:
             raise ValueError("Resource metadata is incomplete or exceeds supported bounds.")
         if any(not isinstance(value, str) or len(value) > 120 for value in resource.capabilities):
             raise ValueError("Capabilities must be short strings.")
-        tier, candidate = self.classify_license(resource.spdx_license)
-        if tier == "unverified_or_proprietary_blocked":
+        for flag_name, flag_value in (("license_evidence_verified", resource.license_evidence_verified),\n                                     ("rights_review_passed", resource.rights_review_passed),\n                                     ("training_consent", resource.training_consent)):\n            if type(flag_value) is not bool:\n                raise ValueError(f"{flag_name} must be an explicit boolean attestation.")\n        if resource.content_sha256 and not re.fullmatch(r"[A-Fa-f0-9]{64}", resource.content_sha256):\n            raise ValueError("content_sha256 must be a 64-character SHA-256 digest.")\n        tier, candidate = self.classify_license(resource.spdx_license)\n        if tier == "unverified_or_proprietary_blocked":
             raise PermissionError(f"Fail-closed license gate blocked {resource.name!r} ({resource.spdx_license!r}).")
         if resource.spdx_license in ATTRIBUTION_REVIEW_SPDX and not resource.attribution.strip():
             raise PermissionError("Attribution text is required for this license.")
