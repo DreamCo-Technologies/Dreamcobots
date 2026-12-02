@@ -19,6 +19,7 @@ def make_persona(persona_id: str, name: str, owner: str = "owner-1") -> CustomBu
         cultural_context=CulturalContext(
             self_described_race_ethnicity=("user-described identity",),
             religion_or_worldview="User-defined worldview",
+            sensitive_context_consent=True,
         ),
     )
     return CustomBuddyPersona(
