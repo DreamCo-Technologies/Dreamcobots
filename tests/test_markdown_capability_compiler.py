@@ -33,10 +33,10 @@ class CompilerTests(unittest.TestCase):
 
     def test_extracts_tilde_fences_and_preserves_example_marker(self):
         body = json.dumps(sample())
-        text = "~~~dreamco-capability-json\\n" + body + "\\n~~~"
+        text = "~~~dreamco-capability-json\n" + body + "\n~~~"
         self.assertEqual(extract_specs(text)[0]["capabilityId"], "dreamdata.csv.normalizer")
         example = {"example": True, "capabilityId": "example.not.compiled"}
-        self.assertEqual(extract_specs("~~~dreamco-capability-json\\n" + json.dumps(example) + "\\n~~~"), [example])
+        self.assertEqual(extract_specs("~~~dreamco-capability-json\n" + json.dumps(example) + "\n~~~"), [example])
 
     def test_valid_candidate_never_claims_mastery(self):
         names = {x["name"] for x in load_registry()["divisions"]}
