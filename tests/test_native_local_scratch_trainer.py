@@ -15,9 +15,43 @@ sys.path.insert(0, str(STAGE_DIR))
 spec = importlib.util.spec_from_file_location("dreamco_local_scratch_trainer", STAGE_DIR / "local_scratch_trainer.py")
 module = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(module)
+weights_spec = importlib.util.spec_from_file_location("dreamco_native_train_weights", STAGE_DIR / "train_weights.py")
+weights_module = importlib.util.module_from_spec(weights_spec)
+weights_spec.loader.exec_module(weights_module)
 
 
 class NativeLocalScratchTrainerTests(unittest.TestCase):
+    def test_native_loader_accepts_only_offline_full_weight_recipe_v2(self):
+        recipe = {
+            "schema": "dreamco.foundry.recipe.v2",
+            "status": "RECIPE_ONLY_NATIVE_RUNTIME_PENDING",
+            "run_name": "dreamco/dreamfinance-mini",
+            "model_id": "dreamco/dreamfinance-mini",
+            "mode": "scratch",
+            "artifact_dir": "artifacts/dreamfinance",
+            "architecture": {
+                "parameters_target": 45000000,
+                "parameter_tolerance_fraction": 0.0,
+                "vocab_size": 16384,
+            },
+            "tokenizer": {"vocab_size": 16384},
+            "offline_runtime": {
+                "backend": "native_pytorch_or_apple_mlx",
+                "huggingface_dependencies_allowed": False,
+                "network_access_during_optimizer_steps": False,
+            },
+            "independent_model_contract": {"shared_trainable_weights": False},
+        }
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "recipe.json"
+            path.write_text(json.dumps(recipe), encoding="utf-8")
+            loaded = weights_module.load_recipe(path)
+            self.assertEqual(loaded["schema"], "dreamco.foundry.recipe.v2")
+            recipe["offline_runtime"]["huggingface_dependencies_allowed"] = True
+            path.write_text(json.dumps(recipe), encoding="utf-8")
+            with self.assertRaisesRegex(PermissionError, "prohibits Hugging Face"):
+                weights_module.load_recipe(path)
+
     @classmethod
     def setUpClass(cls):
         cls.torch, cls.nn, cls.functional, cls.Model = module._torch_components()
