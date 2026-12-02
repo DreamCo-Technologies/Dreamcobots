@@ -341,3 +341,60 @@ def test_startup_requires_nonempty_token_audience(tmp_path, monkeypatch):
     with pytest.raises(RuntimeError, match="DREAMCO_TOKEN_AUDIENCE must be a non-empty"):
         with TestClient(create_app()):
             pass
+
+
+
+def test_browser_console_is_served_with_security_headers(client):
+    test_client, _ = client
+    page = test_client.get("/")
+    assert page.status_code == 200
+    assert "DreamCo Media Studio" in page.text
+    assert "consent-ledger operations only" in page.text
+    assert page.headers["cache-control"] == "no-store"
+    assert page.headers["x-content-type-options"] == "nosniff"
+    assert page.headers["x-frame-options"] == "DENY"
+    assert "script-src 'self'" in page.headers["content-security-policy"]
+    script = test_client.get("/assets/app.js")
+    assert script.status_code == 200
+    assert "credentials: \"omit\"" in script.text
+    assert "localStorage" not in script.text
+    assert "sessionStorage" not in script.text
+
+
+def test_unimplemented_media_generation_routes_remain_disabled(client):
+    test_client, _ = client
+    for path in (
+        "/v1/voices/enroll/self",
+        "/v1/voices/enroll/collaborator",
+        "/v1/music/compose",
+        "/v1/avatars/enroll/self",
+        "/v1/projects/storyboard",
+        "/v1/projects/export-bundle",
+    ):
+        response = test_client.post(path, json={})
+        assert response.status_code == 404, path
+
+
+def test_startup_accepts_mounted_secret_files(tmp_path, monkeypatch):
+    private_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    public_path = tmp_path / "identity-public.pem"
+    public_path.write_bytes(
+        private_key.public_key().public_bytes(
+            serialization.Encoding.PEM,
+            serialization.PublicFormat.SubjectPublicKeyInfo,
+        )
+    )
+    vault_path = tmp_path / "vault-key"
+    vault_path.write_text("v" * 64, encoding="utf-8")
+    monkeypatch.setenv("DREAMCO_MEDIA_STUDIO_MODE", "consent-only")
+    monkeypatch.delenv("DREAMCO_VAULT_KEY", raising=False)
+    monkeypatch.setenv("DREAMCO_VAULT_KEY_FILE", str(vault_path))
+    monkeypatch.delenv("DREAMCO_AUTH_PUBLIC_KEY_PEM", raising=False)
+    monkeypatch.setenv("DREAMCO_AUTH_PUBLIC_KEY_FILE", str(public_path))
+    monkeypatch.setenv("DREAMCO_TOKEN_ISSUER", "dreamco-test-issuer")
+    monkeypatch.setenv("DREAMCO_TOKEN_AUDIENCE", "dreamco-media-studio")
+    monkeypatch.setenv("DREAMCO_CONSENT_DB", str(tmp_path / "vault.db"))
+    monkeypatch.setenv("DREAMCO_EMBEDDINGS_DIR", str(tmp_path / "embeddings"))
+    monkeypatch.setenv("DREAMCO_ALLOWED_HOSTS", "testserver,localhost,127.0.0.1")
+    with TestClient(create_app()) as test_client:
+        assert test_client.get("/readyz").status_code == 200
