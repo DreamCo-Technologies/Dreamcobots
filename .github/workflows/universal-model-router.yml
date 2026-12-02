@@ -1,0 +1,35 @@
+name: Universal Model Router Contract
+on:
+  push:
+    branches: [main, "feat/universal-model-foundry-router"]
+    paths:
+      - "config/universal-model-family-registry.json"
+      - "scripts/universal_model_router.py"
+      - "tests/test_universal_model_router.py"
+      - ".github/workflows/universal-model-router.yml"
+  pull_request:
+    branches: [main]
+    paths:
+      - "config/universal-model-family-registry.json"
+      - "scripts/universal_model_router.py"
+      - "tests/test_universal_model_router.py"
+      - ".github/workflows/universal-model-router.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  router-contract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Validate family registry JSON
+        run: python -m json.tool config/universal-model-family-registry.json > /dev/null
+      - name: Run router contract tests
+        run: python -m unittest discover -s tests -p "test_universal_model_router.py" -v
+      - name: Verify plan-only boundary
+        run: |
+          python scripts/universal_model_router.py --family causal_llm > /tmp/causal-plan.json
+          python -c "import json; p=json.load(open('/tmp/causal-plan.json')); assert p['execution']=='not_started'; assert p['truth_boundary']['weights_updated'] is False"
