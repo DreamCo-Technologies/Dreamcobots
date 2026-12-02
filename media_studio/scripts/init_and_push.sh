@@ -41,7 +41,6 @@ REQUIRED_FILES=(
 for file in "${REQUIRED_FILES[@]}"; do
   [[ -f "$file" ]] || { echo "Missing required source file: $file" >&2; exit 1; }
 done
-[[ -d tests ]] || { echo "Missing required tests directory." >&2; exit 1; }
 if [[ -d .git ]]; then
   [[ -n "$(git status --porcelain)" ]] && { echo "Working tree is not clean; commit or stash existing changes before running." >&2; exit 1; }
 elif git -C "$ROOT" rev-parse --show-toplevel >/dev/null 2>&1; then
