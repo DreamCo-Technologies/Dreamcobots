@@ -5,8 +5,11 @@ on:
     paths:
       - "config/specialist-repository-registry.json"
       - "schemas/specialist-capability-manifest.schema.json"
-      - "buddy_os/assets/specialist_repository_registry.py"
+      - "buddy_os/assets/**"
+      - "tools/generate_specialist_manifests.py"
       - "tests/test_specialist_repository_registry.py"
+      - "tests/test_specialist_repository_promotion.py"
+      - "tests/test_specialist_manifest_generator.py"
       - "tests/test_specialist_repository_promotion.py"
       - "media_studio/.dreamco/capability.json"
       - ".github/workflows/specialist-repository-registry.yml"
