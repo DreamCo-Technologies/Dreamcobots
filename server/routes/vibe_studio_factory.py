@@ -22,6 +22,7 @@ async def generate_business_apps(
     company_name: str = Form(...),
     industry: str = Form("General Business"),
     roles_json: str = Form(...),
+    business_context_json: Optional[str] = Form(None),
     description: Optional[str] = Form(None),
     artifact: Optional[UploadFile] = File(None),
     approval_token: str = Header(alias="X-DreamCo-Business-Approval"),
@@ -34,6 +35,11 @@ async def generate_business_apps(
         if len(roles_json.encode("utf-8")) > MAX_ROLES_JSON_BYTES:
             raise HTTPException(status_code=413, detail="Role/task definition exceeds 1 MiB limit")
         roles = json.loads(roles_json)
+        if business_context_json and len(business_context_json.encode("utf-8")) > MAX_ROLES_JSON_BYTES:
+            raise HTTPException(status_code=413, detail="Business knowledge graph exceeds 1 MiB limit")
+        business_context = json.loads(business_context_json) if business_context_json else None
+        if business_context is not None and not isinstance(business_context, dict):
+            raise HTTPException(status_code=422, detail="business_context_json must be a JSON object")
         if not isinstance(roles, list) or not roles or len(roles) > 200 or not all(isinstance(role, dict) for role in roles):
             raise HTTPException(status_code=422, detail="roles_json must be an array of 1-200 role objects")
         for role in roles:
@@ -53,8 +59,10 @@ async def generate_business_apps(
             drop_path.write_bytes(payload)
         result = run_one_step_factory(
             company_name=company_name, industry=industry, roles_json=roles,
-            source_path=str(drop_path) if drop_path else None, description=description
+            source_path=str(drop_path) if drop_path else None, description=description,
+            business_context=business_context
         )
+        result["vibe_jobs"] = json.loads((Path(result["output_folder"]) / "vibe_coding_queue.json").read_text(encoding="utf-8")) if result.get("output_folder") else []
         return result
     except json.JSONDecodeError as exc:
         raise HTTPException(status_code=422, detail="roles_json is not valid JSON") from exc
