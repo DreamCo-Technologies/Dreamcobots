@@ -82,11 +82,33 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Install Foundry training dependencies
+      - name: Install minimal local Foundry dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -r stages/05_model_foundry/requirements-foundry.txt
-          python -m pip install "cryptography>=44,<46" "PyYAML>=6,<7"
+          python -m pip install -r stages/05_model_foundry/requirements-foundry-local.txt
+      - name: Install optional interoperability dependencies only when needed
+        run: |
+          NEED_HF=$(python - <<'PY'
+          import json, os, yaml
+          from pathlib import Path
+          recipe = yaml.safe_load(Path(os.environ["RECIPE"]).read_text(encoding="utf-8"))
+          needs = recipe.get("mode") != "scratch"
+          baseline = os.environ.get("BASELINE_CHECKPOINT_PATH", "").strip()
+          if baseline:
+              config = Path(baseline) / "config.json"
+              if not config.is_file():
+                  needs = True
+              else:
+                  payload = json.loads(config.read_text(encoding="utf-8"))
+                  needs = needs or payload.get("backend") != "dreamco_native_torch"
+          print("1" if needs else "0")
+          PY
+          )
+          if [ "$NEED_HF" = "1" ]; then
+            python -m pip install -r stages/05_model_foundry/requirements-foundry-training.txt
+          else
+            echo "Native scratch path: no Hugging Face packages installed."
+          fi
       - name: Download the exact preparation artifact
         uses: actions/download-artifact@v4
         with:
@@ -128,7 +150,7 @@ jobs:
           if python - "$PREPARATION_DIR/recipe.yaml" <<'PY'
           import sys, yaml
           recipe = yaml.safe_load(open(sys.argv[1], encoding="utf-8"))
-          raise SystemExit(0 if recipe.get("architecture", {}).get("adapter") == "qlora" else 1)
+          raise SystemExit(0 if recipe.get("mode") != "scratch" and recipe.get("architecture", {}).get("adapter") == "qlora" else 1)
           PY
           then
             python -m pip install -r stages/05_model_foundry/requirements-qlora.txt
