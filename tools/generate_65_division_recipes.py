@@ -151,7 +151,13 @@ def build_recipes(registry: dict[str, Any], policy: dict[str, Any]) -> list[dict
                 "layers": architecture["layers"],
                 "attention_heads": architecture["attention_heads"],
                 "intermediate_size": architecture["intermediate_size"],
-                "tie_word_embeddings": architecture["tie_word_embeddings"]
+                "tie_word_embeddings": architecture["tie_word_embeddings"],
+                "attention_bias": architecture["attention_bias"],
+                "mlp_bias": architecture["mlp_bias"],
+                "normalization": architecture["normalization"],
+                "norms_per_layer": architecture["norms_per_layer"],
+                "final_norm": architecture["final_norm"],
+                "positional_embedding": architecture["positional_embedding"]
             },
             "pretrain": {"enabled": True, "epochs": 2, "learning_rate": 0.0006},
             "sft": {"enabled": True, "epochs": 2, "learning_rate": 0.0001},
