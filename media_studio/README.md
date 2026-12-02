@@ -155,3 +155,22 @@ Run the API and Media Studio contract tests with:
 python -m pip install -e "./media_studio[media,server,test]"
 python scripts/cap11_media_server_audit.py
 ```
+
+## Model checkpoint lock verification
+
+The repository includes a verification-only lockfile checker at
+`scripts/fetch_and_verify_weights.py`. It does not download model files. A
+lockfile must pin immutable repository commit revisions, list every required
+file with its byte size and SHA-256 digest, include a signed license-review
+record, and carry an Ed25519 signature. The verifier reads the
+`DREAMCO_WEIGHTS_LOCK_PUBLIC_KEY_PEM` repository Actions variable and checks
+files relative to the lockfile directory. The matching private signing key must
+remain with the authorized owner; never store it in GitHub Actions or the repo.
+The signature proves that the configured key signed the metadata, not that the
+license assessment is legally correct. Review each upstream license separately.
+
+Until a signed lockfile and its public-key variable exist, nightly evidence
+reports model-weight verification as `NOT_EVALUATED`; it does not imply that
+model checkpoints are installed, licensed, or production-ready. Downloading
+weights remains disabled until the model registry and license approvals are
+reviewed and signed.
