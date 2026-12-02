@@ -2,7 +2,7 @@ from __future__ import annotations
 import unittest
 from dreamco_platform.customization import BuddyProfile, CustomMediaIdentity, PersonalityProfile
 from dreamco_platform.customization.persona import AvatarAppearance, CustomBuddyPersona, VoicePreferences
-from integrations.buddy_persona_bridge import BuddyPersonaMediaBridge, PersonaMediaError
+from media_studio.integrations.buddy_persona_bridge import BuddyPersonaMediaBridge, PersonaMediaError
 
 IDENTITY_ID = "id_" + "a" * 32
 
