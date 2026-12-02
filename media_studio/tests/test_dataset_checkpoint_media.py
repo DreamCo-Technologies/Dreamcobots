@@ -55,7 +55,7 @@ def test_stage2_3_dataset_requires_real_ordered_video_clips_and_music(tmp_path):
     from training.train_visual_music import LocalVisualMusicDataset
     from torchvision.io import write_png
     images=tmp_path/"images"; images.mkdir()
-    music=tmp_path/"music"/"hiphop"; music.mkdir(parents=True)
+    music=tmp_path/"music"/"hip_hop"; music.mkdir(parents=True)
     rights={"training_use_approved":True,"license":"test-fixture","consent_record":"test-consent"}
     for index in range(8):
         image_path=images/f"frame_{index:02d}.png"
