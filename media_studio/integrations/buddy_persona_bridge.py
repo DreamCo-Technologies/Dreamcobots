@@ -39,7 +39,9 @@ class BuddyPersonaMediaBridge:
         return identity_id
 
     def resolve_voice_embedding(self, persona: Any, device: str = "cpu") -> Any:
-        identity = persona.profile.custom_media_identity
+        identity = getattr(persona.profile, "custom_media_identity", None)
+        if identity is None:
+            raise PersonaMediaError("This persona has no enrolled real-person media identity.")
         if not identity.voice_use_approved:
             raise PermissionError("This persona has no explicit voice-use approval.")
         if not self.runtime_status.get("stage1_loaded", False):
@@ -52,7 +54,9 @@ class BuddyPersonaMediaBridge:
         return embedding
 
     def resolve_face_embedding(self, persona: Any, device: str = "cpu") -> Any:
-        identity = persona.profile.custom_media_identity
+        identity = getattr(persona.profile, "custom_media_identity", None)
+        if identity is None:
+            raise PersonaMediaError("This persona has no enrolled real-person media identity.")
         if not identity.likeness_use_approved:
             raise PermissionError("This persona has no explicit likeness-use approval.")
         if not self.runtime_status.get("stage2_3_loaded", False):
