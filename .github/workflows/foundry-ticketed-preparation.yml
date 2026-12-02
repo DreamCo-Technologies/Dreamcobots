@@ -64,6 +64,18 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: Validate recipe path is inside the approved Foundry recipe directory
+        run: |
+          python - "$RECIPE_PATH" <<'PY'
+          import sys
+          from pathlib import Path
+          path = Path(sys.argv[1])
+          root = Path("stages/05_model_foundry/recipes")
+          if path.is_absolute() or ".." in path.parts or path.is_symlink() or root not in path.parents:
+              raise SystemExit("recipe_path must be a non-symlink file inside stages/05_model_foundry/recipes")
+          if path.suffix.lower() not in {".json", ".yaml", ".yml"}:
+              raise SystemExit("recipe_path must end in .json, .yaml, or .yml")
+          PY
       - name: Materialize selected generated 65-division recipe when requested
         run: |
           case "$RECIPE_PATH" in
