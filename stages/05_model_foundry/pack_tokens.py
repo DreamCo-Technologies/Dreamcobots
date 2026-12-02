@@ -150,7 +150,7 @@ def main():
     configured_weights = {"study_guides": 60, "verified_trajectories": 25, "general_replay": 15}
     pools = {}
     for category in configured_weights:
-        rows = list(iter_authorized_records(manifest, categories={category}, splits={"train"}))
+        rows = list(iter_authorized_records(manifest, categories={category}, splits={"train"}, division_id=args.division_id))
         if not rows:
             continue
         assert_training_split(rows)
@@ -179,7 +179,7 @@ def main():
     validation_rows = []
     for category in weights:
         validation_rows.extend(iter_authorized_records(
-            manifest, categories={category}, splits={"validation"}
+            manifest, categories={category}, splits={"validation"}, division_id=args.division_id
         ))
     validation_tokens = _token_pool(validation_rows, tokenizer)
     available_validation_sequences = len(validation_tokens) // args.sequence_length
@@ -233,6 +233,7 @@ def main():
 
     report = {
         "schema": "dreamco.foundry.token_shards.v1", "sequence_length": args.sequence_length,
+        "division_id": args.division_id,
         "shard_size_tokens": args.shard_size_tokens,
         "dtype": "uint32", "training_splits": ["train"],
         "validation_splits": ["validation"] if validation_shards else [],
