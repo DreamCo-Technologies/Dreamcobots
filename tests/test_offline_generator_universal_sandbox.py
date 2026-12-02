@@ -44,7 +44,7 @@ class OfflineGeneratorUniversalSandboxTests(unittest.TestCase):
     def test_generator_registry_covers_the_canonical_fleet(self):
         registry = self.factory_module.build_registry()
         self.assertGreaterEqual(registry["bot_count"], 1000)
-        self.assertEqual(registry["generator_count"], 30)
+        self.assertEqual(registry["generator_count"], 31)
         expected = set(registry["generator_ids"])
         for row in registry["fleet_access"]:
             self.assertEqual(set(row["allowed_generators"]), expected)
