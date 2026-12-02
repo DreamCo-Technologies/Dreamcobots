@@ -182,6 +182,7 @@ def _manifest(model_dir):
         "license": "Apache-2.0",
         "model_revision": "a" * 40,
         "tokenizer_revision": "b" * 40,
+        "runtime_revision": "c" * 40,
         "license_review": {
             "review_id": "review-1", "reviewer": "dreamco-owner",
             "reviewed_at": "2026-12-02", "license_url": "https://github.com/OpenMOSS/MOSS-TTS-Nano",
