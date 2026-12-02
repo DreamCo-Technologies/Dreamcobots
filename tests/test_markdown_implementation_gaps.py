@@ -3,9 +3,10 @@ import json
 import subprocess
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
-from tools.audit_markdown_implementation_gaps import analyze_document, candidate_external_paths, candidate_paths, candidate_path_templates, render_report, tracked_markdown
+from tools.audit_markdown_implementation_gaps import analyze_document, build, candidate_external_paths, candidate_paths, candidate_path_templates, render_report, tracked_markdown
 
 ROOT = Path(__file__).resolve().parents[1]
 POLICY = json.loads((ROOT / "config/buddy/markdown-implementation-gap-policy.json").read_text(encoding="utf-8"))
@@ -124,6 +125,36 @@ class MarkdownImplementationGapTests(unittest.TestCase):
             subprocess.run(["git", "add", "."], cwd=root, check=True)
             found = {path.relative_to(root).as_posix() for path in tracked_markdown(root)}
             self.assertEqual(found, {"README.md", "docs/page.mdx"})
+
+
+    def test_build_embeds_structured_capability_compilation_summary(self):
+        compiler = {
+            "schema": "dreamco.markdown_capability_compilation.v1",
+            "canonical_lane_count": 65,
+            "markdown_documents_scanned": 12,
+            "specifications_found": 3,
+            "valid_specifications": 2,
+            "candidate_ready": 1,
+            "specification_only": 1,
+            "errors": [{"source": "docs/bad.md", "error": "invalid JSON"}],
+        }
+        with patch("tools.audit_markdown_implementation_gaps.tracked_markdown", return_value=[]), patch(
+            "tools.audit_markdown_implementation_gaps.compile_repository", return_value=compiler
+        ):
+            data = build(ROOT)
+        summary = data["structured_capability_compilation"]
+        self.assertEqual(summary["canonical_lane_count"], 65)
+        self.assertEqual(summary["valid_specifications"], 2)
+        self.assertEqual(len(summary["errors"]), 1)
+        self.assertFalse(summary["execution_performed"])
+        self.assertFalse(summary["mastery_claimed"])
+
+    def test_generator_factory_registers_the_shared_markdown_compiler(self):
+        factory = json.loads((ROOT / "config/dreamco-generator-factory.json").read_text(encoding="utf-8"))
+        entries = [row for row in factory["generator_types"] if row["id"] == "markdown_capability_compiler"]
+        self.assertEqual(len(entries), 1)
+        self.assertTrue((ROOT / "buddy/builder/markdown_capability_compiler.py").is_file())
+        self.assertTrue(any("explicit dreamco-capability-json" in rule for rule in factory["shared_rules"]))
 
     def test_no_fixed_document_or_reference_ceiling(self):
         self.assertIsNone(POLICY["fixed_document_ceiling"])
