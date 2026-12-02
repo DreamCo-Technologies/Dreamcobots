@@ -9,6 +9,17 @@ on:
       - "tests/test_native_local_scratch_trainer.py"
       - "stages/05_model_foundry/requirements-foundry-local.txt"
       - "stages/05_model_foundry/generate_self_play_rollouts.py"
+      - "stages/05_model_foundry/pack_tokens.py"
+      - "stages/05_model_foundry/run_holdout_eval.py"
+      - "tools/generate_65_division_recipes.py"
+      - "config/division-model-45m-offline-policy.json"
+      - "config/masterbot-65-registry.json"
+      - "tests/test_generate_self_play_rollouts.py"
+      - "tests/test_pack_tokens.py"
+      - "tests/test_run_holdout_eval.py"
+      - "tests/test_generate_65_division_recipes.py"
+      - "tests/test_buddy_success_program_generated_artifact.py"
+      - "website/data/buddy-success-program.js"
       - ".github/workflows/foundry_fast_train.yml"
       - ".github/workflows/foundry-ticketed-preparation.yml"
       - ".github/workflows/foundry-ticketed-weight-training.yml"
@@ -45,6 +56,15 @@ jobs:
       - name: Install minimal local-only Foundry dependencies
         run: python -m pip install -r stages/05_model_foundry/requirements-foundry-local.txt
       - name: Verify local tokenizer and native scratch model
-        run: python -m unittest tests.test_local_byte_tokenizer tests.test_native_local_scratch_trainer -v
+        run: >-
+          python -m unittest
+          tests.test_local_byte_tokenizer
+          tests.test_native_local_scratch_trainer
+          tests.test_generate_self_play_rollouts
+          tests.test_pack_tokens
+          tests.test_run_holdout_eval
+          tests.test_generate_65_division_recipes
+          tests.test_buddy_success_program_generated_artifact
+          -v
       - name: Compile native training modules
         run: python -m py_compile stages/05_model_foundry/local_scratch_trainer.py stages/05_model_foundry/train_weights.py stages/05_model_foundry/train_tokenizer.py stages/05_model_foundry/pack_tokens.py stages/05_model_foundry/run_holdout_eval.py stages/05_model_foundry/generate_self_play_rollouts.py
