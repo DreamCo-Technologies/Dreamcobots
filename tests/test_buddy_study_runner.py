@@ -108,7 +108,7 @@ class BuddyStudyRunnerTests(unittest.TestCase):
                 _inside(root, "../outside-evidence.json", "test evidence")
             outside.unlink(missing_ok=True)
 
-    def test_verified_lab_and_unseen_teach_back_record_mastery(self) -> None:
+    def test_verified_lab_and_teach_back_submission_waits_for_authenticated_review(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
             root = Path(temp)
             catalog_dir = self._bundle(root)
@@ -149,8 +149,8 @@ class BuddyStudyRunnerTests(unittest.TestCase):
             })
             teach_path = root / "evidence" / "teach-back.json"
             write_json(teach_path, {
-                "schema": "DREAMCO-TEACH-BACK-EVIDENCE-v1",
-                "status": "TEACH_BACK_VERIFIED",
+                "schema": "DREAMCO-TEACH-BACK-SUBMISSION-v1",
+                "status": "SUBMITTED",
                 "reviewer_id": "reviewer-1",
                 "unseen_question_id": "unseen-q-001",
                 "course_id": entry["course_id"],
@@ -183,8 +183,9 @@ class BuddyStudyRunnerTests(unittest.TestCase):
                 root=root, catalog_dir=catalog_dir, evidence_path=evidence_path,
                 database_path=root / "private" / "learning.sqlite3",
             )
-            self.assertEqual(result["status"], "TEACH_BACK_VERIFIED")
-            self.assertTrue(result["mastery_awarded"])
+            self.assertEqual(result["status"], "LAB_PASSED_TEACH_BACK_PENDING_AUTHENTICATED_REVIEW")
+            self.assertFalse(result["mastery_awarded"])
+            self.assertEqual(result["teach_back_state"], "PENDING_AUTHENTICATED_REVIEW")
             self.assertFalse(result["model_weight_training_started"])
 
 
