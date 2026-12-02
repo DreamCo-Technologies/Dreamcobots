@@ -17,9 +17,9 @@ from pathlib import Path
 
 
 try:
-    from .guardrails import iter_authorized_records, sha256_file, verify_signed_manifest, require_network_namespace_isolation
+    from .guardrails import iter_authorized_records, sha256_file, verify_signed_manifest, require_network_namespace_isolation, require_division_tokenizer
 except ImportError:
-    from guardrails import iter_authorized_records, sha256_file, verify_signed_manifest, require_network_namespace_isolation
+    from guardrails import iter_authorized_records, sha256_file, verify_signed_manifest, require_network_namespace_isolation, require_division_tokenizer
 
 GRADER_VERSION = "dreamco-rootless-pytest-v1"
 
