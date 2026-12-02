@@ -7,11 +7,19 @@ Install the media dependencies and run from the repository root:
     python -m pip install -e "./media_studio[media]"
     python media_studio/training/prepare_datasets.py --raw-root raw_media --out-root data
 
-Expected inputs are raw_media/voice/<speaker_id>, raw_media/music/<genre>, and raw_media/videos. Every source needs a sibling rights sidecar named <filename>.<extension>.rights.json containing training_use_approved=true, a non-empty license, and a consent_record reference. Voice also requires a matching .txt transcript; music requires a .txt lyrics or description file; video requires a .txt scene description.
+Expected inputs are raw_media/voice/<speaker_id>, raw_media/music/<genre>, and raw_media/videos. Every source needs a sibling rights sidecar named <filename>.<extension>.rights.json containing training_use_approved=true, a non-empty license, and a consent_record reference. Voice also requires a matching .txt transcript, which is copied beside each prepared WAV for the Stage 1 trainer; music requires a .txt lyrics or description file; video requires a .txt scene description.
 
 The preparer normalizes audio to mono/24 kHz, slices non-silent voice and fixed-length music clips, estimates BPM and spectral tags, and extracts video keyframes. It does not treat public availability as training permission. Embedded video audio is not silently promoted into voice training data; extract and review it separately with its own rights and consent record.
 
 Generated metadata retains the source SHA-256, rights record, and transformation details. The dataset manifest status is prepared_not_training_approved. Counts are not training authorization.
+
+## Stage 1 training
+
+After preparing the dataset and confirming at least two distinct speaker folders with reviewed transcripts, run:
+
+    python media_studio/training/train_stage1.py --audio-dir data/train_audio --checkpoint-dir checkpoints/stage1 --epochs 10 --batch-size 8
+
+Stage 1 refuses to train on missing transcripts or fewer than two speakers. Its acoustic/speaker checkpoint is research-only until independently evaluated.
 
 ## Stage 2/3 training
 
