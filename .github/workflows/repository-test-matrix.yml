@@ -91,10 +91,8 @@ jobs:
         run: python3 -m unittest tests.test_buddy_self_bootcamp tests.test_bootcamp_discovery -v
       - name: Test production certification truth rules
         run: python3 -m unittest tests.test_production_readiness_gate -v
-      - name: Validate original 25M trainer authorization gate
-        run: python3 -m unittest discover -s tests -p 'test_buddy_training_gate.py' -v
-      - name: Validate original 25M trainer tokenizer and authorization contract
-        run: python3 -m unittest discover -s tests -p 'test_train_original_25m.py' -v
+      - name: Validate original 25M trainer authorization and tokenizer contract
+        run: python3 -m unittest tests.test_buddy_training_gate tests.test_train_original_25m -v
       - name: Final Buddy success program refresh after all generated evidence
         run: node --import tsx tools/generate_buddy_success_program.ts
       - name: Final repository test registry reconciliation after all generated evidence
