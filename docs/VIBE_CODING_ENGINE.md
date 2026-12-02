@@ -86,3 +86,14 @@ external action or production certification.
 The local Vibe Studio dashboard also exposes the Business Knowledge & Task-to-App Factory. Owner-supplied business graph context and role/task definitions are mapped against the canonical O*NET and MasterBot indexes. The server creates one local Vibe project per role, copies the project files and build evidence into the business bundle, and re-signs the complete manifest. The bundle publisher accepts only a signed receipt and a private GitHub target.
 
 All Vibe outputs remain starter scaffolds with `SCAFFOLDED_NOT_EXTERNALLY_VERIFIED` status. The engine does not run generated code, send external messages, make payments, or actuate robots. Robotics projects are simulation/prototype scaffolds only.
+
+
+## Local installation
+
+Install the declared API, multipart upload, server, and test dependencies:
+```bash
+python -m pip install -r requirements-vibe-studio.txt
+uvicorn buddy_os.server.app:app --host 127.0.0.1 --port 8000
+```
+
+Keep the dashboard bound to localhost unless it is placed behind your authenticated gateway. Configure the business-factory, publisher-approval, build-signing, and GitHub credentials in the server's secret manager; never place these values in source control.
