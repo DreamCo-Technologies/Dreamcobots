@@ -23,6 +23,11 @@ weights_spec.loader.exec_module(weights_module)
 
 
 class NativeLocalScratchTrainerTests(unittest.TestCase):
+    def test_network_namespace_contract_requires_isolated_loopback_only(self):
+        self.assertTrue(weights_module.network_namespace_isolated("net:[100]", "net:[1]", {"lo"}))
+        self.assertFalse(weights_module.network_namespace_isolated("net:[1]", "net:[1]", {"lo"}))
+        self.assertFalse(weights_module.network_namespace_isolated("net:[100]", "net:[1]", {"lo", "eth0"}))
+
     def test_generated_65_division_recipe_loads_in_native_trainer(self):
         from tools.generate_65_division_recipes import build_recipes
         registry = json.loads((ROOT / "config/masterbot-65-registry.json").read_text(encoding="utf-8"))
