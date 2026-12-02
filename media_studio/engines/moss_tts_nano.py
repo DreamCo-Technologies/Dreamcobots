@@ -42,7 +42,10 @@ def verify_model_manifest(
     license_verifier: Callable[[dict], bool] | None,
 ) -> dict:
     """Verify exact local model artifacts and an independent license attestation."""
-    root = Path(models_root).resolve(strict=True)
+    requested_root = Path(models_root)
+    if requested_root.is_symlink():
+        raise ModelArtifactError("model root cannot be a symlink")
+    root = requested_root.resolve(strict=True)
     if not root.is_dir():
         raise ModelArtifactError("model root must be a directory")
     manifest_path = root / "dreamco-model-manifest.json"
@@ -52,6 +55,8 @@ def verify_model_manifest(
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
         raise ModelArtifactError("model manifest cannot be read") from exc
+    if not isinstance(manifest, dict):
+        raise ModelArtifactError("model manifest root must be an object")
 
     if manifest.get("schema_version") != 1:
         raise ModelArtifactError("unsupported model manifest schema")
@@ -74,7 +79,11 @@ def verify_model_manifest(
         raise ModelArtifactError("a recorded license review is required")
     if review.get("commercial_use") is not True:
         raise ModelArtifactError("commercial use is not approved by the model manifest")
-    if license_verifier is None or license_verifier(manifest) is not True:
+    try:
+        attested = license_verifier(manifest) if license_verifier is not None else False
+    except Exception as exc:
+        raise ModelArtifactError("independent model/license attestation failed") from exc
+    if attested is not True:
         raise ModelArtifactError("independent model/license attestation is missing or invalid")
 
     artifacts = manifest.get("artifacts")
@@ -88,7 +97,7 @@ def verify_model_manifest(
         rel, digest, kind = item.get("path"), item.get("sha256"), item.get("kind")
         if not isinstance(rel, str) or not rel or rel in seen:
             raise ModelArtifactError("artifact paths must be unique relative paths")
-        if Path(rel).is_absolute() or ".." in Path(rel).parts:
+        if "\\" in rel or "\x00" in rel or Path(rel).is_absolute() or ".." in Path(rel).parts:
             raise ModelArtifactError("artifact path escapes the model directory")
         if kind not in _REQUIRED_KINDS or not isinstance(digest, str) or not _SHA256.fullmatch(digest):
             raise ModelArtifactError("artifact kind or SHA-256 is invalid")
