@@ -491,8 +491,8 @@ def execute_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, Any],
             data_collator=lambda batch: _collate(batch, tokenizer),
         )
     elif stage == "sft":
-        guide_records = list(iter_authorized_records(manifest, categories={"study_guides"}, splits={"train"}))
-        trajectory_records = list(iter_authorized_records(manifest, categories={"verified_trajectories"}, splits={"train"}))
+        guide_records = list(iter_authorized_records(manifest, categories={"study_guides"}, splits={"train"}, division_id=recipe.get("division_id")))
+        trajectory_records = list(iter_authorized_records(manifest, categories={"verified_trajectories"}, splits={"train"}, division_id=recipe.get("division_id")))
         rows = study_guide_sft_rows(guide_records) + sft_rows(trajectory_records)
         dataset = _sft_dataset(rows, tokenizer, int(recipe.get("sft", {}).get("max_seq_length", 2048)))
         cfg = recipe.get("sft", {})
@@ -501,7 +501,7 @@ def execute_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, Any],
             train_dataset=dataset, data_collator=lambda batch: _collate(batch, tokenizer),
         )
     else:
-        records = list(iter_authorized_records(manifest, categories={"verified_preferences"}, splits={"train"}))
+        records = list(iter_authorized_records(manifest, categories={"verified_preferences"}, splits={"train"}, division_id=recipe.get("division_id")))
         pairs = validated_preferences(records)
         if not pairs:
             raise ValueError("DPO requires chosen LAB_PASSED + TEACH_BACK_VERIFIED and rejected LAB_FAILED pairs")
@@ -691,7 +691,7 @@ def main():
         "dpo": {"verified_preferences"},
     }
     counts = {
-        stage: sum(1 for _ in iter_authorized_records(manifest, categories=categories[stage], splits={"train"}))
+        stage: sum(1 for _ in iter_authorized_records(manifest, categories=categories[stage], splits={"train"}, division_id=args.division_id))
         for stage in stages
     }
     if any(counts[stage] == 0 for stage in stages):
@@ -704,6 +704,8 @@ def main():
             args.shard_manifest, args.shard_signature, args.manifest, args.signature, args.public_key,
             shard_public_key_path=args.shard_public_key,
         )
+        if recipe.get("schema") == "dreamco.foundry.recipe.v2" and shard_payload.get("division_id") != args.division_id:
+            raise PermissionError("signed token-shard manifest division_id does not match the selected lane")
         if shard_payload.get("sequence_length") != int(recipe["packing"]["sequence_length"]):
             raise ValueError("signed token-shard sequence_length does not match the selected training recipe")
         if args.token_shards.resolve() != args.shard_manifest.parent.resolve():
