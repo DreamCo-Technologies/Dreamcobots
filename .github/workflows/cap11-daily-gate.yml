@@ -1,0 +1,95 @@
+name: CAP-11 Media Studio Daily Verification Gate
+
+on:
+  schedule:
+    - cron: "0 2 * * *" # 02:00 UTC; GitHub scheduled workflows use UTC.
+  push:
+    branches: ["main"]
+    paths:
+      - "media_studio/**"
+      - "requirements-media.txt"
+      - "scripts/cap11_media_server_audit.py"
+      - ".github/workflows/cap11-daily-gate.yml"
+  pull_request:
+    paths:
+      - "media_studio/**"
+      - "requirements-media.txt"
+      - "scripts/**"
+      - ".github/workflows/cap11-daily-gate.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  id-token: write
+  attestations: write
+
+concurrency:
+  group: cap11-daily-gate-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  cap11-audit:
+    name: Server Security, Media Contracts & Evidence Attestation
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            media_studio/pyproject.toml
+            requirements-media.txt
+
+      - name: Install system media libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg libsndfile1
+
+      - name: Install Media Studio, API and test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e "./media_studio[media,server,test]"
+
+      - name: Verify pinned model weights when a lockfile is committed
+        shell: bash
+        run: |
+          if [[ -f models/weights_lock.json ]]; then
+            if [[ ! -f scripts/fetch_and_verify_weights.py ]]; then
+              echo "::error::weights_lock.json exists but its verifier is missing"
+              exit 1
+            fi
+            python scripts/fetch_and_verify_weights.py --verify-only --lockfile models/weights_lock.json
+          else
+            echo "No committed weights lockfile; checkpoint availability is NOT_EVALUATED."
+          fi
+
+      - name: Run CAP-11 audit and generate evidence
+        env:
+          PYTHONPATH: .
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python scripts/cap11_media_server_audit.py
+
+      - name: Attest audit evidence
+        if: ${{ always() && hashFiles('evidence/**') != '' }}
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: "evidence/**/*"
+
+      - name: Upload audit evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cap11-media-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/
+          if-no-files-found: warn
+          retention-days: 90
