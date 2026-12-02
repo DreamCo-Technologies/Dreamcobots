@@ -65,6 +65,14 @@ class DivisionRecipeTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             build_recipes(registry, fixture_policy())
 
+    def test_rejects_gapped_or_out_of_range_unique_ids(self):
+        for bad_ids in ([0] + list(range(2, 66)), list(range(1, 65)) + [66]):
+            registry = fixture_registry()
+            for row, division_id in zip(registry["divisions"], bad_ids):
+                row["id"] = division_id
+            with self.assertRaisesRegex(ValueError, "exactly 1..65"):
+                build_recipes(registry, fixture_policy())
+
     def test_generated_files_are_reproducible_and_detect_stale_files(self):
         recipes = build_recipes(fixture_registry(), fixture_policy())
         with tempfile.TemporaryDirectory() as temp:
