@@ -21,6 +21,8 @@ PYTHON_REQUIREMENT_FILES = (
     "requirements-buddy-learning.txt",
     "requirements-media.txt",
     "requirements-hf-learning.txt",
+    "requirements-buddy-os.txt",
+    "requirements-vibe-studio.txt",
     "huggingface/dreamco-router/requirements.txt",
     "study_packs/career_pathways/requirements.txt",
 )
