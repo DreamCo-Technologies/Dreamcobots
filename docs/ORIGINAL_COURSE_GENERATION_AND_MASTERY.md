@@ -66,7 +66,7 @@ Supply an evidence JSON with schema `DREAMCO-BUDDY-COURSE-EVIDENCE-v1`, a learne
 
 The lab artifact must use schema `DREAMCO-SANDBOX-LAB-EVIDENCE-v1`, status `LAB_PASSED`, and match the course hash and sandbox run ID.
 
-The teach-back artifact must use schema `DREAMCO-TEACH-BACK-EVIDENCE-v1`, status `TEACH_BACK_VERIFIED`, and match the course hash, reviewer ID, and unseen question ID.
+The teach-back submission artifact must use schema `DREAMCO-TEACH-BACK-SUBMISSION-v1`, status `SUBMITTED`, and match the course hash, designated reviewer ID, and unseen question ID.
 
 Then run:
 
@@ -79,7 +79,7 @@ python scripts/buddy_study_runner.py \
 
 The runner writes progress through the existing `stages/03_learning_engine/learning_engine.py` SQLite engine. The default local database is `~/.dreamco/private/learner-progress.sqlite3`; its parent directory is restricted to the current user and the database file is set to owner-only permissions on POSIX systems.
 
-A passed lab is required before teach-back can be recorded. A verified teach-back can mark the course attempt as `TEACH_BACK_VERIFIED` in the learning database. This is evidence for that learner/course attempt; it does not authorize model-weight training, certify an entire division, or grant a commercial credential.
+A passed lab is required before teach-back can be recorded. The runner stores the teach-back submission as `PENDING_AUTHENTICATED_REVIEW`; it does not call the LearningEngine's mastery-awarding teach-back method. An authenticated reviewer must independently evaluate the submission before a trusted application can call `LearningEngine.record_teach_back` and set `TEACH_BACK_VERIFIED`. The local runner does not authenticate reviewer identity or verify signatures. A pending score is not mastery evidence, does not authorize model-weight training, does not certify an entire division, and does not grant a commercial credential.
 
 ## Workflow artifacts
 
