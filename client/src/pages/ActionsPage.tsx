@@ -688,7 +688,7 @@ export default function ActionsPage() {
                         <p className="text-[10px] text-muted-foreground">{task.division} · #{task.id}</p>
                       </div>
                       <Button size="sm" variant="outline" className="rounded-lg h-7 border-red-500/30 text-red-400 hover:bg-red-500/10" onClick={() => restartTask.mutate(task.id)} disabled={activeTaskIds.has(task.id) || restartFailed.isPending} data-testid={`restart-failed-${task.id}`}>
-                        <RotateCcw className="h-3 w-3 mr-1" />Restart
+                        {activeTaskIds.has(task.id) ? <Loader2 className="h-3 w-3 mr-1 animate-spin" /> : <RotateCcw className="h-3 w-3 mr-1" />}{activeTaskIds.has(task.id) ? "Restarting" : "Restart"}
                       </Button>
                     </div>
                   ))}
