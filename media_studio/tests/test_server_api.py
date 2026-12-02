@@ -92,7 +92,8 @@ def test_invite_returns_one_time_secret_without_caching(client):
 
 def test_invalid_signature_is_rejected(client):
     test_client, private_key = client
-    token = _token(private_key)[:-1] + ("A" if _token(private_key)[-1] != "A" else "B")
+    token = _token(private_key)
+    token = token[:-1] + ("A" if token[-1] != "A" else "B")
     response = test_client.post(
         "/v1/consent/invites",
         json={"project_id": "project-1"},
@@ -228,6 +229,6 @@ def test_production_mode_fails_closed(tmp_path, monkeypatch):
     monkeypatch.setenv("DREAMCO_CONSENT_DB", str(tmp_path / "vault.db"))
     monkeypatch.setenv("DREAMCO_EMBEDDINGS_DIR", str(tmp_path / "embeddings"))
     application = create_app()
-    with pytest.raises(RuntimeError, match="only DREAMCO_MEDIA_STUDIO_MODE=consent-only"):
+    with pytest.raises(RuntimeError, match="Only DREAMCO_MEDIA_STUDIO_MODE=consent-only"):
         with TestClient(application):
             pass
