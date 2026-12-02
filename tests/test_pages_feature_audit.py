@@ -48,6 +48,20 @@ def test_page_truth_marks_stubs_from_the_audit_on_every_nav_page():
     assert {r["verdict"] for r in audit["rows"]} <= set(apf.VERDICT_RANK)
 
 
+def test_static_sales_pages_do_not_claim_server_only_ledger_is_working():
+    payload = apf.build()
+    rows = {row["page"]: row for row in payload["rows"]}
+    baseline = json.loads((ROOT / "config/bots/pages-feature-baseline.json").read_text())
+    for page in ("payments.html", "revenue.html"):
+        assert rows[page]["verdict"] == "stub"
+        assert baseline["pages"][page] == "stub"
+        assert any(
+            issue["kind"] == "api" and issue["target"] == "/api/sales/ledger"
+            and issue["status"] == "server-only"
+            for issue in rows[page]["issues"]
+        )
+
+
 def test_every_non_working_page_labels_itself():
     audit = json.loads((ROOT / "website/data/pages-feature-audit.json").read_text())
     unlabeled = [r["page"] for r in audit["rows"] if r["verdict"] != "working" and not r["has_page_truth"]]
