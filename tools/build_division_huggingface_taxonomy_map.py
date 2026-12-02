@@ -72,6 +72,13 @@ def build_map(masterbots: dict, crosswalk: dict, hf_packs: dict, taxonomy: dict,
            or row.get("rights_status") != "UNVERIFIED_DISCOVERY_ONLY" or row.get("training_approved") is not False
            for row in platform_rows):
         raise ValueError("platform training profiles must remain owner-reviewed, rights-unverified and not training-approved")
+    if (platform_profiles or {}).get("profile_count") != 20:
+        raise ValueError("platform profile count metadata must be exactly 20")
+    if len({row.get("profile_id") for row in platform_rows}) != 20:
+        raise ValueError("platform profile IDs must be unique")
+    canonical_names = {bot["id"]: bot["name"] for bot in bots}
+    if any(row.get("masterbot_name") != canonical_names.get(row.get("masterbot_id")) for row in platform_rows):
+        raise ValueError("platform profile names must match the canonical MasterBot registry")
 
     pack_ids = {item.get("id") for item in packs}
     task_ids = {item.get("id") for item in tasks}
