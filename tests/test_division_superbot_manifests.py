@@ -43,9 +43,9 @@ class DivisionSuperbotManifestTests(unittest.TestCase):
         }
         self.policy = {
             "status": "PLAN_DEFINED_NOT_EXECUTED",
-            "student_size": {"initial_parameter_target": 25000000},
+            "student_size": {"initial_parameter_target": 45000000},
             "tokenizer": {"default_mode": "shared_per_base_model"},
-            "training": {"strategy": "SFT plus LoRA/QLoRA by default"},
+            "training": {"strategy": "Full-weight SFT or full-weight continued pretraining only; adapter-only methods do not qualify"},
         }
 
     def test_declared_capabilities_are_source_linked_and_not_marked_tested(self):
@@ -85,7 +85,7 @@ class DivisionSuperbotManifestTests(unittest.TestCase):
         self.assertEqual(result["domainProfile"]["serves"], ["traders", "finance teams"])
         self.assertEqual(result["candidateUserJobAreas"][0]["status"], "hypothesis_not_validated")
         self.assertEqual(result["modelTraining"]["status"], "planned")
-        self.assertEqual(result["modelTraining"]["parameterTarget"], 25000000)
+        self.assertEqual(result["modelTraining"]["parameterTarget"], 45000000)
         self.assertEqual(result["modelTraining"]["tokenizerMode"], "shared_per_base_model")
 
     def test_domain_contract_parser_covers_all_canonical_division_profiles(self):
