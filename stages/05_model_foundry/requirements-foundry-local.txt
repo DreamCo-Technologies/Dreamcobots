@@ -1,0 +1,8 @@
+# Minimal, fully local DreamCo scratch-training environment.
+# This file deliberately excludes Transformers, tokenizers, datasets, TRL, PEFT
+# and huggingface_hub. Optional interoperability dependencies live elsewhere.
+torch>=2.4,<3
+numpy>=1.26,<3
+safetensors>=0.4,<1
+cryptography>=43,<47
+PyYAML>=6,<7
