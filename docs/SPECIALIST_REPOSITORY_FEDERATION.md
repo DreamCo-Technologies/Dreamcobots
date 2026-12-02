@@ -2,7 +2,7 @@
 
 ## Source of truth
 
-`config/specialist-repository-registry.json` is the central catalog for the 15 specialist repositories. It maps each repository to one unique capability ID, a domain, a manifest path, owner divisions from the canonical 47-division roster, and per-repository promotion gates.
+`config/specialist-repository-registry.json` is the central catalog for the 15 specialist repositories. It maps each repository to a stable `repo_*` asset ID, one unique capability ID, a domain, a manifest path, owner divisions from the canonical 47-division roster, and per-repository promotion gates. Evidence state is keyed by the stable asset ID; GitHub verification callbacks receive the repository slug.
 
 The 14 non-media specialist repositories have manifest pull requests open but remain `manifest_pr_open` and lifecycle `discovered`. Media Studio is `catalogued` and `discovered`; its standalone GitHub repository has not yet been created. All 15 currently report `runtime_verified: false`.
 
