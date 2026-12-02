@@ -22,6 +22,6 @@ All dependencies, authorized datasets, tokenizer artifacts, and run tickets must
 
 ## Important current boundary
 
-This PR implements the native PyTorch runtime, local tokenizer/packing path, signed manifest and shard verification, per-division recipe generation, ticketed preparation/training workflow contracts, and independent holdout evaluation tooling. It does not provision the protected runner, supply owner-controlled signing keys, approve 65 datasets, issue 65 run tickets, execute the 65 division runs, or certify the models. Generated recipe status remains blocked until native execution and per-lane authorization evidence exist.
+This PR implements the native PyTorch runtime, local tokenizer/packing path, signed manifest and shard verification, per-division recipe generation, ticketed preparation/training workflow contracts, and independent holdout evaluation tooling. It does not provision the protected runner, supply owner-controlled signing keys, approve 65 datasets, issue 65 run tickets, execute the 65 division runs, or certify the models. Generated recipe status now reflects that the native runtime is implemented; each lane remains blocked until a rights-cleared signed dataset, its own run ticket, compute approval, and independent holdout evidence are present.
 
 A 65-model claim is permitted only after 65 independent checkpoint manifests prove their exact parameter counts, distinct weight hashes, division-specific dataset lineage, optimizer updates, and independent holdout results.
