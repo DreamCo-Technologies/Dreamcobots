@@ -20,9 +20,9 @@ on:
   schedule:
     - cron: "17 11 * * *"
 
-# Check the actual PR head so generated repository evidence can be safely committed back.
+# Validate the actual PR head without writing generated artifacts back to contributor branches.
 permissions:
-  contents: write
+  contents: read
 
 concurrency:
   group: repository-test-${{ github.ref }}
@@ -107,55 +107,10 @@ jobs:
         run: python3 tools/generate_repository_test_registry.py
       - name: Run DreamCo Universal Verification Engine
         run: npx tsx tools/run_universal_verification.ts
-      - name: Commit regenerated repository registry to this PR branch
-        if: always() && github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Keep generated repository registry as inspectable CI evidence
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          for path in \
-            config/generated/repository_test_registry.json \
-            website/data/repository-test-registry.json \
-            website/data/frontier-readiness.json \
-            website/data/specialist-repository-registry.json; do
-            if [ -f "$path" ]; then
-              git add "$path"
-            fi
-          done
-          if git diff --cached --quiet; then
-            echo "Repository test registry is already current."
-            exit 0
-          fi
-          git commit -m "chore: refresh generated repository test registry"
-
-          # Generators above intentionally leave other report files changed.
-          # Stash that workspace state so rebase only sees the committed registry.
-          previous_stash="$(git rev-parse -q --verify refs/stash || true)"
-          git stash push --include-untracked -m "preserve repository test matrix generated workspace"
-          current_stash="$(git rev-parse -q --verify refs/stash || true)"
-          stash_created=false
-          if [ -n "$current_stash" ] && [ "$current_stash" != "$previous_stash" ]; then
-            stash_created=true
-          fi
-
-          restore_workspace() {
-            if [ "$stash_created" = true ]; then
-              git stash pop
-            fi
-          }
-
-          for attempt in 1 2 3; do
-            git fetch origin "${GITHUB_HEAD_REF}"
-            git rebase FETCH_HEAD
-            if git push origin "HEAD:${GITHUB_HEAD_REF}"; then
-              restore_workspace
-              exit 0
-            fi
-          done
-          restore_workspace
-          echo "Could not update the PR branch after three safe rebase attempts."
-          exit 1
+          git status --short config/generated/repository_test_registry.json website/data/repository-test-registry.json
+          echo "Generated registry changes remain in the workflow artifact; CI does not push to PR branches."
       - name: Save debugging evidence
         if: always()
         uses: actions/upload-artifact@v7
