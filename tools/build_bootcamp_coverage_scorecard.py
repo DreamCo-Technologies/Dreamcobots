@@ -33,12 +33,12 @@ def _summary(events: list[dict[str, Any]]) -> dict[str, Any]:
     tasks: dict[str, set[str]] = defaultdict(set)
     approved_rights: set[str] = set()
     for event in events:
-        if not event["verified"]:
-            continue
         task_id = event["task_id"]
-        tasks[task_id].update(event["evidence_types"])
-        if event["rights_approved"] and "rights_evidence" in event["evidence_types"]:
-            approved_rights.add(task_id)
+        tasks.setdefault(task_id, set())
+        if event["verified"]:
+            tasks[task_id].update(event["evidence_types"])
+            if event["rights_approved"] and "rights_evidence" in event["evidence_types"]:
+                approved_rights.add(task_id)
     task_ids = set(tasks)
     complete = {
         task_id for task_id, evidence in tasks.items()
@@ -71,7 +71,7 @@ def _verified_event(event: Any, line_number: int, root: Path) -> dict[str, Any]:
     if not isinstance(event["task_id"], str) or not event["task_id"].strip():
         raise ValueError(f"Coverage event on line {line_number} has an empty task_id")
     if not isinstance(event["evidence_types"], list) or any(
-        item not in REQUIRED_FOR_COVERAGE for item in event["evidence_types"]
+        not isinstance(item, str) or item not in REQUIRED_FOR_COVERAGE for item in event["evidence_types"]
     ):
         raise ValueError(f"Coverage event on line {line_number} has invalid evidence_types")
     if type(event["verified"]) is not bool or type(event["rights_approved"]) is not bool:
@@ -101,6 +101,8 @@ def _verified_event(event: Any, line_number: int, root: Path) -> dict[str, Any]:
         artifact = json.loads(artifact_path.read_text(encoding="utf-8"))
     except (UnicodeDecodeError, json.JSONDecodeError) as exc:
         raise ValueError(f"Evidence artifact must be valid JSON on line {line_number}") from exc
+    if not isinstance(artifact, dict):
+        raise ValueError(f"Evidence artifact must be a JSON object on line {line_number}")
     for field in ("category", "task_id", "evidence_types", "rights_approved", "verified", "source_revision"):
         if artifact.get(field) != event[field]:
             raise ValueError(f"Evidence artifact {field} does not match event on line {line_number}")
