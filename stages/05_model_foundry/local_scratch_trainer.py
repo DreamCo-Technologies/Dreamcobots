@@ -366,7 +366,11 @@ def _training_dataset_evidence(manifest: dict[str, Any], stages: list[str], chec
         previous_path = checkpoint / "checkpoint_manifest.json"
         if previous_path.is_file():
             previous = json.loads(previous_path.read_text(encoding="utf-8"))
-            for row in previous.get("training_dataset_entries", []):
+            previous_entries = previous.get("training_dataset_entries", [])
+            previous_digest = hashlib.sha256(json.dumps(previous_entries, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
+            if previous.get("training_dataset_sha256") != previous_digest:
+                raise ValueError("input checkpoint training dataset provenance digest is invalid")
+            for row in previous_entries:
                 existing = entries.get(row["dataset_id"])
                 if existing and existing["sha256"] != row["sha256"]:
                     raise ValueError("training dataset identity changed between staged checkpoints")
@@ -374,7 +378,7 @@ def _training_dataset_evidence(manifest: dict[str, Any], stages: list[str], chec
     ordered = [entries[key] for key in sorted(entries)]
     if not ordered:
         raise ValueError("native scratch checkpoint requires signed training dataset provenance")
-    if any(len(row["sha256"]) != 64 for row in ordered):
+    if any(len(row["sha256"]) != 64 or any(char not in "0123456789abcdef" for char in row["sha256"]) for row in ordered):
         raise ValueError("training dataset provenance contains an invalid SHA-256")
     digest = hashlib.sha256(json.dumps(ordered, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
     return ordered, digest
