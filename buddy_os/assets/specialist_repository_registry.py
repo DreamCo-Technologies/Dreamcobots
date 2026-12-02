@@ -13,7 +13,7 @@ import tempfile
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
-from typing import Any, Mapping
+from typing import Any, Callable, Mapping
 
 SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 DIGEST_RE = re.compile(r"^[0-9a-f]{64}$")
@@ -45,9 +45,11 @@ class SpecialistRepositoryRegistry:
         self,
         catalog_path: str | Path = "config/specialist-repository-registry.json",
         state_path: str | Path = "evidence/specialist-repository-evidence.json",
+        evidence_verifier: Callable[[str, str, Mapping[str, Any]], bool] | None = None,
     ) -> None:
         self.catalog_path = Path(catalog_path)
         self.state_path = Path(state_path)
+        self.evidence_verifier = evidence_verifier
         raw = json.loads(self.catalog_path.read_text(encoding="utf-8"))
         if raw.get("schema") != "dreamco.specialist_repository_registry.v1":
             raise SpecialistRegistryError("unsupported_specialist_registry_schema")
@@ -124,10 +126,11 @@ class SpecialistRepositoryRegistry:
             )
             if set(evidence) - allowed:
                 raise SpecialistRegistryError("persisted_evidence_contains_undeclared_gate")
-            validated = {
-                gate: self._validate_evidence(record, gate)
-                for gate, record in evidence.items()
-            }
+            validated = {}
+            for gate, record in evidence.items():
+                normalized = self._validate_evidence(record, gate)
+                self._verify_external_evidence(repository, gate, normalized)
+                validated[gate] = normalized
             runtime_verified = state.get("runtime_verified", False)
             if not isinstance(runtime_verified, bool):
                 raise SpecialistRegistryError("invalid_persisted_runtime_verified_flag")
@@ -174,6 +177,16 @@ class SpecialistRepositoryRegistry:
             raise SpecialistRegistryError("human_approval_evidence_must_explicitly_record_approval")
         return dict(evidence)
 
+    def _verify_external_evidence(self, repository: str, gate: str, evidence: Mapping[str, Any]) -> None:
+        if self.evidence_verifier is None:
+            raise SpecialistRegistryError("external_evidence_verifier_not_configured")
+        try:
+            verified = self.evidence_verifier(repository, gate, evidence)
+        except Exception as exc:
+            raise SpecialistRegistryError("external_evidence_verification_failed") from exc
+        if verified is not True:
+            raise SpecialistRegistryError("external_evidence_verification_rejected")
+
     def record_evidence(self, repository: str, gate: str, evidence: Mapping[str, Any]) -> None:
         asset = self.assets.get(repository)
         if asset is None:
@@ -183,7 +196,9 @@ class SpecialistRepositoryRegistry:
         )
         if gate not in allowed:
             raise SpecialistRegistryError("evidence_gate_not_declared_for_repository")
-        asset.evidence_log[gate] = self._validate_evidence(evidence, gate)
+        normalized = self._validate_evidence(evidence, gate)
+        self._verify_external_evidence(repository, gate, normalized)
+        asset.evidence_log[gate] = normalized
         self._persist()
 
     def _require_gates(self, asset: SpecialistRepositoryAsset, stage: str, commit_sha: str) -> None:
