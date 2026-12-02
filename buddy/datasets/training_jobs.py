@@ -69,6 +69,8 @@ def create_training_job(dataset_hub: DatasetHub, dataset_id: str, masterbot_id: 
                 or holdout_card.get("training_approved") is not False
                 or holdout_card.get("evaluation_approved") is not True
                 or holdout_card.get("rights_status") != "VERIFIED"
+                or holdout_card.get("privacy_review") != "PASSED"
+                or not str(holdout_card.get("rights_evidence", "")).strip()
                 or int(holdout_card.get("primary_masterbot_id", -1)) != int(masterbot_id)
                 or holdout_card.get("dataset_id") == card.get("dataset_id")
                 or not holdout_card.get("object_path")
