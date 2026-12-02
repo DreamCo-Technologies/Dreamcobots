@@ -86,3 +86,22 @@ def test_music_composer_contract_shapes():
     assert mel.shape==(2,12,80)
     assert f0.shape==(2,12)
     assert torch.isfinite(mel).all() and torch.isfinite(f0).all()
+
+
+def test_model_runtime_loads_only_hash_verified_component_sets(tmp_path):
+    from core.model_runtime import MediaStudioModelRuntime
+    names=("speaker_encoder","acoustic_model","image_vae","image_dit","video_dit","lip_sync","music_composer")
+    source={name:nn.Linear(3,2) for name in names}
+    target={name:nn.Linear(3,2) for name in names}
+    stage1=tmp_path/"stage1.pt"
+    stage23=tmp_path/"stage23.pt"
+    torch.save({name:source[name].state_dict() for name in names[:2]},stage1)
+    torch.save({name:source[name].state_dict() for name in names[2:]},stage23)
+    h1=hashlib.sha256(stage1.read_bytes()).hexdigest()
+    h23=hashlib.sha256(stage23.read_bytes()).hexdigest()
+    runtime=MediaStudioModelRuntime(device="cpu",modules=target,
+        stage1_path=stage1,stage1_sha256=h1,stage2_3_path=stage23,stage2_3_sha256=h23)
+    assert runtime.loaded_checkpoints["stage1_loaded"] is True
+    assert runtime.loaded_checkpoints["stage2_3_loaded"] is True
+    assert runtime.loaded_checkpoints["capabilities"]["voice_waveform_generation"] is False
+    assert runtime.reload_checkpoints()["stage2_3_loaded"] is True
