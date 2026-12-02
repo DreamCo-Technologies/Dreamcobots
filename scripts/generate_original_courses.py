@@ -57,6 +57,24 @@ def validate_taxonomy(taxonomy: Any) -> dict[str, list[str]]:
     pillars = taxonomy.get("pillars")
     if not isinstance(pillars, dict) or set(pillars) != set(EXPECTED_COUNTS):
         raise ValueError("Taxonomy must contain exactly the three canonical pillars.")
+    policy = taxonomy.get("provenance_policy")
+    required_policy_fields = (
+        "authoring_method",
+        "external_source_use",
+        "commercial_release_gate",
+        "course_content_rule",
+    )
+    if not isinstance(policy, dict) or any(
+        not isinstance(policy.get(field), str) or not policy[field].strip()
+        for field in required_policy_fields
+    ):
+        raise ValueError("Taxonomy requires complete provenance and commercial-review safeguards.")
+    if "do not copy" not in policy["external_source_use"].lower():
+        raise ValueError("Taxonomy must prohibit copying third-party course content.")
+    if "legal approval" not in policy["commercial_release_gate"].lower():
+        raise ValueError("Taxonomy must require legal approval before exclusivity claims.")
+    if "100% proprietary" in str(taxonomy.get("ip_ownership", "")).lower():
+        raise ValueError("Taxonomy cannot make an unreviewed exclusive-ownership guarantee.")
     seen_labels: set[str] = set()
     seen_slugs: set[str] = set()
     validated: dict[str, list[str]] = {}
