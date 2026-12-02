@@ -1,5 +1,8 @@
+import json
+import tempfile
 import unittest
-from buddy.datasets.transformers_runner import TrainingExecutionError, validate_job
+from pathlib import Path
+from buddy.datasets.transformers_runner import TrainingExecutionError, validate_job, _load_rows, _hash_tree
 
 
 def valid_job():
@@ -35,6 +38,23 @@ def valid_job():
 
 
 class TransformersRunnerContractTests(unittest.TestCase):
+    def test_training_worker_rejects_private_test_rows(self):
+        with tempfile.TemporaryDirectory() as temp:
+            dataset = Path(temp) / "training.jsonl"
+            dataset.write_text(json.dumps({"split": "test", "masterbot_id": 1, "text": "private"}) + "\\n", encoding="utf-8")
+            with self.assertRaisesRegex(TrainingExecutionError, "private holdout"):
+                _load_rows(dataset)
+
+    def test_artifact_hashing_rejects_symlinks(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp) / "artifacts"
+            root.mkdir()
+            outside = Path(temp) / "outside.txt"
+            outside.write_text("outside", encoding="utf-8")
+            (root / "linked.txt").symlink_to(outside)
+            with self.assertRaisesRegex(TrainingExecutionError, "Symlink artifacts"):
+                _hash_tree(root)
+
     def test_adapter_only_method_is_rejected_before_dataset_access(self):
         job = valid_job()
         job["training_method"] = "lora"
