@@ -135,13 +135,14 @@ class CulturalContext:
     religion_or_worldview: str = ""
     religious_practice_preferences: tuple[str, ...] = ()
     representation_preferences: tuple[str, ...] = ()
+    avatar_appearance_preferences: tuple[str, ...] = ()
     comparative_religion_interest: bool = False
     avoid_assumptions: bool = True
 
     def validate(self) -> None:
         collections = (self.self_described_race_ethnicity, self.cultural_affiliations,
                        self.languages, self.religious_practice_preferences,
-                       self.representation_preferences)
+                       self.representation_preferences, self.avatar_appearance_preferences)
         if any(not isinstance(items, tuple) or any(not isinstance(v, str) or len(v.strip()) > 120 for v in items) for items in collections):
             raise BuddyCustomizationError("Cultural preferences must be short, user-authored text values.")
         if not isinstance(self.locale, str) or len(self.locale) > 80:
@@ -161,6 +162,7 @@ class CulturalContext:
             "religion_or_worldview": self.religion_or_worldview,
             "religious_practice_preferences": list(self.religious_practice_preferences),
             "representation_preferences": list(self.representation_preferences),
+            "avatar_appearance_preferences": list(self.avatar_appearance_preferences),
             "comparative_religion_interest": self.comparative_religion_interest,
             "avoid_assumptions": True,
             "user_authored": True,
