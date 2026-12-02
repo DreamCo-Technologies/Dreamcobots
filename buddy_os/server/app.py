@@ -31,8 +31,10 @@ from server.routes.github_branch_publisher import router as business_publisher_r
 app = FastAPI(
     title="DreamCo Buddy OS — Local Vibe Coding Studio",
     description="Local project scaffolding and safe ZIP export API.",
-    version="1.2.0",
+    version="1.3.0",
 )
+app.include_router(business_factory_router)
+app.include_router(business_publisher_router)
 
 BUILDS_ROOT = Path("workspace/builds")
 DB_PATH = Path("artifacts/telemetry/buddy_evidence.db")
@@ -337,6 +339,25 @@ small{color:#aabbd2}
 <p><small>Generated files are starter artifacts. Download integrity does not certify software, hardware, CAD, game, or robotics safety.</small></p>
 </section>
 </div>
+
+<section class="panel" style="margin-top:18px"><h2>4. Business Knowledge &amp; Employee App Factory</h2>
+<p><small>Map owner-supplied roles/tasks to exact O*NET and approved DreamCo divisions. Generate review-only role apps; no external actions or robot motion are enabled.</small></p>
+<label for="biz-company">Company name</label><input id="biz-company" maxlength="200" placeholder="Company name">
+<label for="biz-industry">Industry</label><input id="biz-industry" maxlength="120" placeholder="Industry">
+<label for="biz-description">Business workflow description</label><textarea id="biz-description" rows="3" maxlength="8000" placeholder="Describe departments, tasks, tools, and bottlenecks"></textarea>
+<label for="biz-roles">Roles and daily tasks (JSON array)</label><textarea id="biz-roles" rows="8" spellcheck="false">[
+  {"role_id":"SERVICE_ADVISOR","role_title":"Service Advisor","onet_soc_code":"49-3023","masterbot_id":45,"raw_tasks":[{"description":"Draft repair estimate","frequency":"daily"}]}
+]</textarea>
+<label for="biz-csv">Optional legacy CSV (max 10 MiB)</label><input id="biz-csv" type="file" accept=".csv">
+<label for="biz-approval">Business factory approval token</label><input id="biz-approval" type="password" autocomplete="off" placeholder="Not stored by this page">
+<button id="biz-generate">Generate employee app scaffolds</button>
+<pre id="biz-output" aria-live="polite">Ready to map business roles and tasks.</pre>
+<div id="biz-publish-panel" style="display:none">
+<label for="biz-publish-approval">Separate GitHub publishing approval token</label><input id="biz-publish-approval" type="password" autocomplete="off" placeholder="Not stored by this page">
+<button id="biz-publish">Publish verified bundle to a DreamCo feature branch and open PR</button>
+<pre id="biz-publish-output" aria-live="polite"></pre>
+</div>
+</section>
 <section class="panel"><h2>3. SQLite execution receipts</h2>
 <button id="refresh-receipts">Refresh telemetry</button>
 <table style="width:100%;border-collapse:collapse;font-size:.85rem"><thead><tr><th>Task</th><th>Division</th><th>Status</th><th>Latency</th><th>SHA-256</th></tr></thead><tbody id="receipts"><tr><td colspan="5">Loading receipts...</td></tr></tbody></table>
@@ -357,4 +378,34 @@ try{const response=await fetch('/api/vibe/build',{method:'POST',headers:{'Conten
 const data=await response.json();if(!response.ok)throw new Error(data.detail||'Project generation failed');output.textContent=JSON.stringify(data,null,2);downloadButton.href=data.download_url;downloadButton.style.display='block';
 }catch(error){output.textContent='Error: '+error.message;}finally{buildButton.disabled=false;}});
 loadReceipts();
+
+const bizGenerate=document.getElementById('biz-generate'),bizOutput=document.getElementById('biz-output');
+let latestBusinessReceipt=null;
+bizGenerate.addEventListener('click',async()=>{
+  bizGenerate.disabled=true;document.getElementById('biz-publish-panel').style.display='none';bizOutput.textContent='Building business knowledge graph and role app scaffolds...';
+  try{
+    const form=new FormData();
+    form.append('company_name',document.getElementById('biz-company').value);
+    form.append('industry',document.getElementById('biz-industry').value||'General Business');
+    form.append('description',document.getElementById('biz-description').value);
+    form.append('roles_json',document.getElementById('biz-roles').value);
+    const csv=document.getElementById('biz-csv').files[0];if(csv)form.append('artifact',csv);
+    const response=await fetch('/api/vibe-studio/generate-business-apps',{method:'POST',headers:{'X-DreamCo-Business-Approval':document.getElementById('biz-approval').value},body:form});
+    const data=await response.json();if(!response.ok)throw new Error(data.detail||'Business app generation failed');
+    latestBusinessReceipt=data;bizOutput.textContent=JSON.stringify(data,null,2);document.getElementById('biz-publish-panel').style.display='block';
+  }catch(error){bizOutput.textContent='Generation blocked: '+error.message;}
+  finally{bizGenerate.disabled=false;}
+});
+document.getElementById('biz-publish').addEventListener('click',async()=>{
+  if(!latestBusinessReceipt)return;
+  const button=document.getElementById('biz-publish'),output=document.getElementById('biz-publish-output');
+  button.disabled=true;output.textContent='Verifying signed manifest and preparing a feature-branch PR...';
+  try{
+    const response=await fetch('/api/github/publish-business-build',{method:'POST',headers:{'Content-Type':'application/json','X-DreamCo-Publish-Approval':document.getElementById('biz-publish-approval').value},body:JSON.stringify({business_id:latestBusinessReceipt.business_id,build_hash:latestBusinessReceipt.build_hash,open_pull_request:true})});
+    const data=await response.json();if(!response.ok)throw new Error(data.detail||'Publishing failed');
+    output.textContent=JSON.stringify(data,null,2);
+  }catch(error){output.textContent='Publishing blocked: '+error.message;}
+  finally{button.disabled=false;}
+});
+
 </script></body></html>"""
