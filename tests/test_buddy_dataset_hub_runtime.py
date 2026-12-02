@@ -98,24 +98,47 @@ class DatasetHubRuntimeTests(unittest.TestCase):
 
     def test_training_manifest_validates_exact_content_and_split_hashes(self):
         with tempfile.TemporaryDirectory() as temp:
-            rows = [
+            root = Path(temp)
+            training_rows = [
                 {"split":"train","masterbot_id":41,"text":"Teach a simple Python loop."},
                 {"split":"validation","masterbot_id":41,"text":"Explain a SQL query."},
-                {"split":"test","masterbot_id":41,"text":"Describe a safe deployment."},
             ]
-            sample = Path(temp) / "splits.jsonl"
-            sample.write_text("".join(json.dumps(row) + "\n" for row in rows), encoding="utf-8")
-            split_manifest = {f"{name}_sha256": _split_hash(rows, name) for name in ("train","validation","test")}
-            hub = DatasetHub(Path(temp) / "hub")
-            card = hub.register({**CARD,"split_manifest":split_manifest},sample)
+            holdout_rows = [
+                {"split":"test","masterbot_id":41,"task_id":"private-1",
+                 "prompt":"Describe a safe deployment.","expected":"Use staged rollout and rollback.",
+                 "metric":"exact_match"},
+            ]
+            training_file = root / "training.jsonl"
+            training_file.write_text("".join(json.dumps(row) + "\n" for row in training_rows), encoding="utf-8")
+            holdout_file = root / "holdout.jsonl"
+            holdout_file.write_text("".join(json.dumps(row) + "\n" for row in holdout_rows), encoding="utf-8")
+            hub = DatasetHub(root / "hub")
+            holdout_card = hub.register_evaluation_holdout({
+                "name":"DreamCo private coding holdout","owner":"DreamCo Technologies",
+                "license":"DREAMCO_INTERNAL_OWNED","license_url":CARD["license_url"],
+                "source_url":CARD["source_url"],"rights_status":"VERIFIED",
+                "rights_evidence":"approved-authorship-holdout:fixture-001",
+                "primary_masterbot_id":41,"data_plane":"evaluation_only_holdout",
+                "holdout":True,"training_approved":False,"evaluation_approved":True,
+                "privacy_review":"PASSED",
+            }, holdout_file)
+            split_manifest = {
+                "train_sha256":_split_hash(training_rows,"train"),
+                "validation_sha256":_split_hash(training_rows,"validation"),
+                "test_sha256":holdout_card["split_manifest"]["test_sha256"],
+            }
+            card = hub.register({**CARD,"split_manifest":split_manifest,
+                                 "private_holdout_dataset_id":holdout_card["dataset_id"]},training_file)
             job = create_training_job(hub,card["dataset_id"],41,"buddy-student",
                 "0123456789abcdef0123456789abcdef01234567","budget-approval-fixture",
                 "apache-2.0","https://example.com/license","VERIFIED","model-license-review-001",
-                output_dir=Path(temp)/"jobs")
+                output_dir=root/"jobs")
             manifest = json.loads(Path(job["manifest_path"]).read_text())
             object_path, checked_rows = validate_job(manifest,"budget-approval-fixture")
             self.assertEqual(object_path.name,Path(card["object_path"]).name)
-            self.assertEqual(len(checked_rows),3)
+            self.assertEqual(len(checked_rows),2)
+            self.assertEqual(job["independent_evaluation"]["dataset_id"],holdout_card["dataset_id"])
+            self.assertFalse(job["independent_evaluation"]["training_worker_receives_holdout_path"])
 
     def test_problem_routes_to_specialist_candidates_without_claiming_mastery(self):
         with tempfile.TemporaryDirectory() as temp:
