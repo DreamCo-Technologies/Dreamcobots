@@ -142,7 +142,7 @@ def validate_release(root: Path, manifest_path: Path, data_root: Path) -> dict[s
         raise ReleaseValidationError("license_provenance_gate_did_not_approve_release_channel")
 
     secret_ref = repo_file(root, request["secret_scan_report_path"], "secret_scan_report")
-    secret_summary = validate_secret_scan(read_json(secret_ref, "secret_scan_report"))
+    secret_summary = validate_secret_scan(json.loads(secret_ref.read_text(encoding="utf-8")))
     add_check(checks, "secret_scan", secret_summary["finding_count"] == 0, secret_summary)
     refs["secret_scan_report"] = {"path": str(secret_ref.relative_to(root)), "sha256": sha256_file(secret_ref)}
     if secret_summary["finding_count"]:
