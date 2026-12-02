@@ -380,6 +380,21 @@ def _training_dataset_evidence(manifest: dict[str, Any], stages: list[str], chec
     return ordered, digest
 
 
+def _checkpoint_bundle_digest(directory: Path) -> str:
+    digest = hashlib.sha256()
+    files = sorted(directory.glob("*.safetensors"), key=lambda item: item.name)
+    if not files:
+        raise FileNotFoundError("checkpoint contains no safetensors weights")
+    for weight_file in files:
+        digest.update(weight_file.name.encode("utf-8"))
+        digest.update(b"\\0")
+        with weight_file.open("rb") as stream:
+            for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                digest.update(chunk)
+        digest.update(b"\\0")
+    return digest.hexdigest()
+
+
 def train_local_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, Any],
                       tokenizer_path: Path, shard_payload: dict[str, Any] | None,
                       checkpoint: Path | None, output: Path) -> Path:
@@ -409,6 +424,14 @@ def train_local_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, An
         if not state_path.is_file() or not config_path.is_file():
             raise FileNotFoundError("native checkpoint requires model.safetensors and config.json")
         prior_config = json.loads(config_path.read_text(encoding="utf-8"))
+        prior_manifest_path = checkpoint / "checkpoint_manifest.json"
+        if not prior_manifest_path.is_file():
+            raise ValueError("native input checkpoint is missing checkpoint_manifest.json")
+        prior_manifest = json.loads(prior_manifest_path.read_text(encoding="utf-8"))
+        if prior_manifest.get("checkpoint_sha256") != _checkpoint_bundle_digest(checkpoint):
+            raise ValueError("native input checkpoint weights do not match its checkpoint manifest")
+        if prior_manifest.get("weights_sha256") != hashlib.sha256(state_path.read_bytes()).hexdigest():
+            raise ValueError("native input checkpoint raw weight hash does not match its manifest")
         if prior_config.get("backend") != "dreamco_native_torch":
             raise ValueError("input checkpoint is not a DreamCo-native local checkpoint")
         architecture_keys = ("vocab_size", "hidden_size", "intermediate_size", "num_hidden_layers", "num_attention_heads", "max_position_embeddings", "rope_theta")
@@ -568,9 +591,15 @@ def load_local_checkpoint(checkpoint: Path, tokenizer_path: Path):
     tokenizer = LocalByteTokenizer.from_pretrained(tokenizer_path)
     config_path = checkpoint / "config.json"
     weights_path = checkpoint / "model.safetensors"
-    if not config_path.is_file() or not weights_path.is_file():
-        raise FileNotFoundError("native checkpoint requires config.json and model.safetensors")
+    manifest_path = checkpoint / "checkpoint_manifest.json"
+    if not config_path.is_file() or not weights_path.is_file() or not manifest_path.is_file():
+        raise FileNotFoundError("native checkpoint requires config.json, model.safetensors and checkpoint_manifest.json")
     config = json.loads(config_path.read_text(encoding="utf-8"))
+    checkpoint_manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    if checkpoint_manifest.get("checkpoint_sha256") != _checkpoint_bundle_digest(checkpoint):
+        raise ValueError("native checkpoint weights do not match checkpoint_manifest.json")
+    if checkpoint_manifest.get("weights_sha256") != hashlib.sha256(weights_path.read_bytes()).hexdigest():
+        raise ValueError("native checkpoint raw weight hash does not match checkpoint_manifest.json")
     if config.get("backend") != "dreamco_native_torch" or config.get("huggingface_dependency") is not False:
         raise ValueError("checkpoint does not attest the DreamCo-native local backend")
     if int(config.get("vocab_size", -1)) != len(tokenizer):
