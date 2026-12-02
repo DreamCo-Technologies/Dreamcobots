@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Buddy Personality & Culture Studio | DreamCo</title>
+<meta name="description" content="Customize Buddy's communication style, language, cultural context, religion and worldview preferences.">
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#151d31;--line:#2a3856;--ink:#eef3ff;--muted:#aab7d0;--accent:#9baaff}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 system-ui,sans-serif}main{max-width:1000px;margin:auto;padding:28px 18px}h1,h2{line-height:1.2}p{color:var(--muted)}.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin:18px 0}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px}label{display:block;font-weight:600;margin:10px 0 4px}input,textarea{width:100%;padding:10px;border-radius:9px;border:1px solid var(--line);background:#0d1426;color:var(--ink)}input[type=range],input[type=checkbox]{width:auto}.notice{border-left:4px solid var(--accent);padding:10px 14px;background:#111a30}button{background:var(--accent);color:#0a1020;border:0;border-radius:10px;padding:12px 18px;font-weight:700}a{color:#bdcaff}
+</style></head><body><main>
+<p><a href="buddy.html">← Buddy home</a></p><h1>Buddy Personality & Culture Studio</h1>
+<p>Shape how Buddy communicates, teaches, and respectfully adapts to the context you choose.</p>
+<div class="notice"><strong>Privacy & respect:</strong> Static, local-only preview. It does not send or save answers to DreamCo. Identity and religion are optional and self-described. Buddy must never infer them from appearance, name, voice, or location.</div>
+<section class="panel"><h2>Personality traits</h2><p>Adjust traits independently. These affect communication—not accuracy, safety, privacy, or consent.</p><div class="grid" id="traits"></div></section>
+<section class="panel"><h2>Culture, identity & language</h2><p>Enter only what you want Buddy to know. Multiple identities and affiliations are supported.</p>
+<div class="grid">
+<div><label for="identity">Self-described race / ethnicity (optional)</label><input id="identity" placeholder="Your words, or leave blank"></div>
+<div><label for="culture">Cultural or community affiliations</label><input id="culture" placeholder="Any community or tradition"></div>
+<div><label for="languages">Languages and dialects</label><input id="languages" placeholder="English, Spanish"></div>
+<div><label for="locale">Preferred locale</label><input id="locale" placeholder="en-US"></div>
+</div><label for="representation">Representation and communication preferences</label><textarea id="representation" rows="2" placeholder="Pronunciation, examples, etiquette, accessibility"></textarea></section>
+<section class="panel"><h2>Religion, spirituality & worldview</h2><p>Any religion, tradition, denomination, philosophy, secular worldview, multiple affiliations, or no affiliation can be entered in your own words.</p>
+<label for="religion">Your religion, tradition, spirituality, or worldview (optional)</label><input id="religion" placeholder="Any tradition or worldview">
+<label for="practice">Practice preferences you want considered</label><textarea id="practice" rows="2" placeholder="Only details you choose to share"></textarea>
+<label><input type="checkbox" id="comparative"> I want balanced comparative-religion and worldview learning</label></section>
+<section class="panel"><h2>Preview & export</h2><p>Generated in this browser only. Export a copy; avoid sensitive details on shared devices.</p><button id="export" type="button">Export profile JSON</button> <button id="preview" type="button">Preview profile</button><pre id="result" style="white-space:pre-wrap;overflow-wrap:anywhere"></pre></section>
+<p>Not connected to account sync or a live Buddy runtime. Server-side persistence requires tested authentication, encryption, deletion, and consent controls.</p>
+</main><script>
+const names=["warmth","directness","curiosity","humor","patience","energy","formality","creativity","initiative","structure","flexibility","detail","brevity","evidence_focus","uncertainty_disclosure","teaching","cultural_humility"];
+const root=document.getElementById("traits");
+for(const name of names){const box=document.createElement("div"),label=document.createElement("label"),input=document.createElement("input"),out=document.createElement("output");label.textContent=name.replaceAll("_"," ");input.type="range";input.min="0";input.max="1";input.step=".05";input.value=["evidence_focus","uncertainty_disclosure","cultural_humility"].includes(name)?".8":".5";input.id="trait-"+name;out.textContent=input.value;input.addEventListener("input",()=>out.textContent=input.value);box.append(label,input,out);root.append(box)}
+function split(id){return document.getElementById(id).value.split(",").map(v=>v.trim()).filter(Boolean)}
+function profile(){const traits={};for(const name of names)traits[name]=Number(document.getElementById("trait-"+name).value);return {schema:"dreamco.user_buddy_profile_preview.v1",personality:{traits},cultural_context:{self_described_race_ethnicity:split("identity"),cultural_affiliations:split("culture"),languages:split("languages"),locale:document.getElementById("locale").value.trim(),religion_or_worldview:document.getElementById("religion").value.trim(),religious_practice_preferences:split("practice"),representation_preferences:split("representation"),comparative_religion_interest:document.getElementById("comparative").checked,avoid_assumptions:true,user_authored:true,identity_inference:false},privacy:{local_only:true,server_sync:false,identity_fields_optional:true}}}
+document.getElementById("preview").addEventListener("click",()=>document.getElementById("result").textContent=JSON.stringify(profile(),null,2));
+document.getElementById("export").addEventListener("click",()=>{const blob=new Blob([JSON.stringify(profile(),null,2)],{type:"application/json"}),url=URL.createObjectURL(blob),a=document.createElement("a");a.href=url;a.download="my-buddy-profile.json";a.click();URL.revokeObjectURL(url);document.getElementById("result").textContent="Profile exported locally. No server upload occurred."});
+</script></body></html>
