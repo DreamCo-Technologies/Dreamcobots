@@ -38,6 +38,7 @@ class SpecialistRepositoryPromotionTests(unittest.TestCase):
         self.registry = SpecialistRepositoryRegistry(
             ROOT / "config/specialist-repository-registry.json",
             self.state,
+            evidence_verifier=lambda repository, gate, record: True,
         )
 
     def test_all_fifteen_catalog_entries_are_unique_and_unverified(self):
@@ -70,7 +71,8 @@ class SpecialistRepositoryPromotionTests(unittest.TestCase):
             media = next(row for row in catalog["specialist_repositories"] if row["repository"] == "dreamco-media-studio")
             media["status"] = "catalogued"
             fixture.write_text(json.dumps(catalog), encoding="utf-8")
-            registry = SpecialistRepositoryRegistry(fixture, Path(directory) / "state.json")
+            verifier = lambda repository, gate, record: True
+            registry = SpecialistRepositoryRegistry(fixture, Path(directory) / "state.json", evidence_verifier=verifier)
 
             sandbox_gates = media["promotion_requirements"]["to_sandbox_verified"]
             for gate in sandbox_gates:
@@ -90,9 +92,17 @@ class SpecialistRepositoryPromotionTests(unittest.TestCase):
             self.assertEqual(promoted.status, "production_verified")
             self.assertTrue(promoted.runtime_verified)
 
-            reloaded = SpecialistRepositoryRegistry(fixture, Path(directory) / "state.json")
+            reloaded = SpecialistRepositoryRegistry(fixture, Path(directory) / "state.json", evidence_verifier=verifier)
             self.assertEqual(reloaded.assets["dreamco-media-studio"].status, "production_verified")
             self.assertEqual(reloaded.assets["dreamco-media-studio"].pinned_commit, VALID_SHA)
+
+    def test_default_registry_fails_closed_without_external_evidence_verifier(self):
+        no_verifier = SpecialistRepositoryRegistry(
+            ROOT / "config/specialist-repository-registry.json",
+            Path(self.temp.name) / "no-verifier.json",
+        )
+        with self.assertRaisesRegex(SpecialistRegistryError, "external_evidence_verifier_not_configured"):
+            no_verifier.record_evidence("dreamco-media-studio", "human_approval_recorded", evidence(approved=True))
 
     def test_wrong_commit_and_unknown_gate_are_rejected(self):
         with self.assertRaisesRegex(SpecialistRegistryError, "not_declared"):
