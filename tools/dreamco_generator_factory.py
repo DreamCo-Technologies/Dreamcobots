@@ -86,9 +86,9 @@ def compile_markdown(repo_root: Path, output_dir: Path | None = None,
         import importlib.util
         compiler_path = Path(__file__).resolve().with_name("markdown_capability_compiler.py")
         spec = importlib.util.spec_from_file_location("dreamco_markdown_capability_compiler", compiler_path)
-        module = importlib.util.module_from_spec(spec)
         if spec is None or spec.loader is None:
             raise RuntimeError("cannot load structured Markdown compiler")
+        module = importlib.util.module_from_spec(spec)
         spec.loader.exec_module(module)
         compile_repository = module.compile_repository
     result = compile_repository(root, output_dir, write)
