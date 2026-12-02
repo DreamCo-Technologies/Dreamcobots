@@ -71,11 +71,20 @@ def test_stage2_3_dataset_requires_real_ordered_video_clips_and_music(tmp_path):
         "description":"instrumental test beat","bpm_estimate":120.0,
         "source_sha256":"b"*64,"rights":rights
     }),encoding="utf-8")
+    unknown_audio=music/"unknown.wav"
+    sf.write(str(unknown_audio),torch.randn(24_000).numpy()*.02,24_000)
+    unknown_audio.with_suffix(".json").write_text(json.dumps({
+        "description":"instrumental beat with no reliable tempo estimate","bpm_estimate":None,
+        "source_sha256":"c"*64,"rights":rights
+    }),encoding="utf-8")
     dataset=LocalVisualMusicDataset(str(images),str(tmp_path/"music"),mel_frames=32)
     sample=dataset[0]
+    unknown_sample=dataset[1]
     assert sample[1].shape==(8,3,256,256)
     assert sample[3].shape==(32,80)
     assert sample[5].item()==0
+    assert sample[6].item()==120.0
+    assert unknown_sample[6].item()==0.0
 
 
 def test_music_composer_contract_shapes():
