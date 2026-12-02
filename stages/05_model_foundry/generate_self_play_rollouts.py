@@ -17,9 +17,9 @@ from pathlib import Path
 
 
 try:
-    from .guardrails import iter_authorized_records, sha256_file, verify_signed_manifest
+    from .guardrails import iter_authorized_records, sha256_file, verify_signed_manifest, require_network_namespace_isolation
 except ImportError:
-    from guardrails import iter_authorized_records, sha256_file, verify_signed_manifest
+    from guardrails import iter_authorized_records, sha256_file, verify_signed_manifest, require_network_namespace_isolation
 
 GRADER_VERSION = "dreamco-rootless-pytest-v1"
 
@@ -97,6 +97,7 @@ def main() -> None:
     p.add_argument("--checkpoint", type=Path, required=True)
     p.add_argument("--tokenizer", type=Path, required=True)
     p.add_argument("--output", type=Path, required=True)
+    p.add_argument("--division-id", required=True)
     p.add_argument("--image", default="dreamco-verifier:local")
     p.add_argument("--num-rollouts", type=int, default=4)
     p.add_argument("--max-tasks", type=int, default=25)
@@ -104,6 +105,8 @@ def main() -> None:
     p.add_argument("--timeout", type=int, default=10)
     p.add_argument("--backend", choices=["auto", "local_torch", "transformers"], default="auto")
     a = p.parse_args()
+    require_network_namespace_isolation()
+    network_isolation_verified = True
     if not 2 <= a.num_rollouts <= 8 or not 1 <= a.max_tasks <= 100:
         raise ValueError("rollouts must be 2..8 and max-tasks 1..100")
     if not 1 <= a.max_new_tokens <= 1024 or not 1 <= a.timeout <= 10:
@@ -118,15 +121,21 @@ def main() -> None:
         config = json.loads(config_path.read_text(encoding="utf-8")) if config_path.is_file() else {}
         backend = "local_torch" if config.get("backend") == "dreamco_native_torch" else "transformers"
     manifest = verify_signed_manifest(a.manifest, a.signature, a.public_key)
+    checkpoint_manifest_path = a.checkpoint / "checkpoint_manifest.json"
+    if not checkpoint_manifest_path.is_file():
+        raise FileNotFoundError("self-play checkpoint is missing checkpoint_manifest.json")
+    checkpoint_manifest = json.loads(checkpoint_manifest_path.read_text(encoding="utf-8"))
+    if checkpoint_manifest.get("division_id") != a.division_id:
+        raise PermissionError("self-play checkpoint division_id does not match the requested lane")
     task_rows = iter_authorized_records(
-        manifest, categories={"verified_trajectories"}, splits={"train"}
+        manifest, categories={"verified_trajectories"}, splits={"train"}, division_id=a.division_id
     )
     if backend == "local_torch":
         try:
             from .local_scratch_trainer import load_local_checkpoint
         except ImportError:
             from local_scratch_trainer import load_local_checkpoint
-        model, tokenizer = load_local_checkpoint(a.checkpoint, a.tokenizer)
+        model, tokenizer = load_local_checkpoint(a.checkpoint, a.tokenizer, expected_division_id=a.division_id)
         device = "mps" if hasattr(torch.backends, "mps") and torch.backends.mps.is_available() else ("cuda" if torch.cuda.is_available() else "cpu")
         model.to(device)
         model.eval()
@@ -264,13 +273,15 @@ def main() -> None:
         )
     summary = {
         "schema": "dreamco.foundry.raw_self_play.v1",
+        "division_id": a.division_id,
         "source_manifest_sha256": sha256_file(a.manifest),
         "checkpoint_sha256": checkpoint_digest(a.checkpoint),
         "records": len(records),
         "grpo_candidate_groups": len(grpo_groups),
         "dpo_candidate_pairs": len(dpo_candidates),
         "sft_candidate_traces": len(sft_candidates),
-        "backend": backend, "network_access": False if backend == "local_torch" else None,
+        "backend": backend, "network_access": "denied" if network_isolation_verified else "not_verified",
+        "network_isolation_verified": network_isolation_verified,
         "huggingface_dependency": False if backend == "local_torch" else None,
         "split": "train_only",
         "holdout_read": False,
