@@ -26,9 +26,12 @@ def load_division_model_registry()->dict[str,Any]:
     if sorted(ids)!=list(range(1,66)) or len(set(names))!=65:
         raise ValueError("division IDs must be 1..65 and names must be unique")
     resources=json.loads(RESOURCE_MAP_PATH.read_text(encoding="utf-8"))
-    routes={int(x["masterbot_id"]):x for x in resources.get("routes",[])}
-    if len(routes)!=65:
-        raise ValueError("resource readiness map must contain 65 unique MasterBot routes")
+    route_rows=resources.get("routes",[])
+    routes={int(x["masterbot_id"]):x for x in route_rows}
+    if len(routes)!=65 or set(routes) != set(range(1,66)):
+        missing=sorted(set(range(1,66))-set(routes))
+        unexpected=sorted(set(routes)-set(range(1,66)))
+        raise ValueError(f"resource readiness routes must map exactly MasterBot IDs 1..65; missing={missing}, unexpected={unexpected}")
     models=[]
     for division in sorted(divisions,key=lambda x:int(x["id"])):
         division_id=int(division["id"])
