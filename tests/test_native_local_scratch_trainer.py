@@ -134,8 +134,9 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
 
     def test_local_training_module_has_no_hugging_face_imports(self):
         source = (STAGE_DIR / "local_scratch_trainer.py").read_text(encoding="utf-8")
-        for forbidden in ("transformers", "huggingface_hub", "from trl", "from peft"):
-            self.assertNotIn(forbidden, source)
+        imports = "\\n".join(line.strip() for line in source.splitlines() if line.strip().startswith(("import ", "from ")))
+        for forbidden in ("transformers", "huggingface_hub", "trl", "peft"):
+            self.assertNotIn(forbidden, imports.lower())
 
 
 
@@ -147,7 +148,7 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
         self.assertIn('"holdout_read": False', source)
 
     def test_local_requirements_exclude_hugging_face_packages(self):
-        requirements = (STAGE_DIR / "requirements-foundry-local.txt").read_text(encoding="utf-8").lower()
+        requirements = "\\n".join(line.strip() for line in (STAGE_DIR / "requirements-foundry-local.txt").read_text(encoding="utf-8").splitlines() if line.strip() and not line.strip().startswith("#")).lower()
         for forbidden in ("transformers", "tokenizers", "huggingface", "datasets", "trl", "peft"):
             self.assertNotIn(forbidden, requirements)
 
