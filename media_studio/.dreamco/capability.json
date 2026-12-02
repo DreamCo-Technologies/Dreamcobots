@@ -31,7 +31,7 @@
       "description": "Prepare local voice, music, and video datasets with source provenance and authorization metadata.",
       "status": "catalogued",
       "evidence_refs": [
-        "media_studio/training/prepare_datasets.py"
+        "training/prepare_datasets.py"
       ]
     },
     {
@@ -39,7 +39,7 @@
       "description": "Load local model checkpoints only after trusted SHA-256 and tensor-schema checks.",
       "status": "catalogued",
       "evidence_refs": [
-        "media_studio/core/checkpoint_loader.py"
+        "core/checkpoint_loader.py"
       ]
     },
     {
@@ -47,7 +47,7 @@
       "description": "Assemble local audiovisual MP4 files with codec and read-back verification.",
       "status": "catalogued",
       "evidence_refs": [
-        "media_studio/core/media_assembler.py"
+        "core/media_assembler.py"
       ]
     }
   ],
@@ -61,7 +61,7 @@
   "verification": {
     "runtime_verified": false,
     "tests": [
-      "media_studio/tests"
+      "tests"
     ],
     "benchmarks": [],
     "last_verified_commit": null
