@@ -126,6 +126,49 @@ class CustomMediaIdentity:
 
 
 @dataclass(frozen=True)
+class CulturalContext:
+    """Optional, user-authored culture, identity, language, and worldview preferences."""
+    self_described_race_ethnicity: tuple[str, ...] = ()
+    cultural_affiliations: tuple[str, ...] = ()
+    languages: tuple[str, ...] = ()
+    locale: str = ""
+    religion_or_worldview: str = ""
+    religious_practice_preferences: tuple[str, ...] = ()
+    representation_preferences: tuple[str, ...] = ()
+    comparative_religion_interest: bool = False
+    avoid_assumptions: bool = True
+
+    def validate(self) -> None:
+        collections = (self.self_described_race_ethnicity, self.cultural_affiliations,
+                       self.languages, self.religious_practice_preferences,
+                       self.representation_preferences)
+        if any(not isinstance(items, tuple) or any(not isinstance(v, str) or len(v.strip()) > 120 for v in items) for items in collections):
+            raise BuddyCustomizationError("Cultural preferences must be short, user-authored text values.")
+        if not isinstance(self.locale, str) or len(self.locale) > 80:
+            raise BuddyCustomizationError("Locale must be at most 80 characters.")
+        if not isinstance(self.religion_or_worldview, str) or len(self.religion_or_worldview) > 160:
+            raise BuddyCustomizationError("Religion or worldview must be at most 160 characters.")
+        if self.avoid_assumptions is not True:
+            raise BuddyCustomizationError("Buddy must not infer identity, religion, or beliefs.")
+
+    def to_dict(self) -> dict[str, Any]:
+        self.validate()
+        return {
+            "self_described_race_ethnicity": list(self.self_described_race_ethnicity),
+            "cultural_affiliations": list(self.cultural_affiliations),
+            "languages": list(self.languages),
+            "locale": self.locale,
+            "religion_or_worldview": self.religion_or_worldview,
+            "religious_practice_preferences": list(self.religious_practice_preferences),
+            "representation_preferences": list(self.representation_preferences),
+            "comparative_religion_interest": self.comparative_religion_interest,
+            "avoid_assumptions": True,
+            "user_authored": True,
+            "identity_inference": False,
+        }
+
+
+@dataclass(frozen=True)
 class BuddyProfile:
     owner_user_id: str
     label: str
