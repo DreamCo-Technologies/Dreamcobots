@@ -11,6 +11,7 @@ from pathlib import Path
 import torch
 import torch.nn.functional as F
 import torchaudio
+import soundfile as sf
 import torchvision.io as tvio
 from torch.utils.data import Dataset,DataLoader
 from engines.image_diffusion import ImageLatentVAE,MultiSubjectImageDiT
@@ -81,7 +82,8 @@ class LocalVisualMusicDataset(Dataset):
             clip_images.append(F.interpolate(frame.unsqueeze(0),size=(256,256),mode="bilinear",align_corners=False).squeeze(0))
         clip_images=torch.stack(clip_images)
         music_path,genre,description,bpm=self.tracks[index%len(self.tracks)]
-        wav,sr=torchaudio.load(str(music_path)); wav=wav.mean(0)
+        samples,sr=sf.read(str(music_path),dtype="float32",always_2d=True)
+        wav=torch.from_numpy(samples.T.copy()).mean(0)
         if sr!=self.sample_rate: wav=torchaudio.functional.resample(wav,sr,self.sample_rate)
         needed=(self.mel_frames-1)*256+1024
         wav=wav[:needed]
