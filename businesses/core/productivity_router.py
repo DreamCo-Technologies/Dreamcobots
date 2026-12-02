@@ -6,6 +6,8 @@ import re
 import uuid
 from typing import Any
 
+from businesses.core.canonical_taxonomy import CanonicalBusinessTaxonomy
+
 VALID_MODES = {"AI_AUTONOMOUS", "HUMAN_AI_COPILOT", "ROBOT_PHYSICAL", "HUMAN_ONLY"}
 PHYSICAL_HINTS = {"lift", "assemble", "pack", "weld", "deliver", "inspect", "sort", "clean", "move"}
 DIGITAL_HINTS = {"invoice", "schedule", "quote", "data_entry", "report", "triage", "follow_up", "audit"}
@@ -16,6 +18,9 @@ def _slug(value: str) -> str:
 
 class BusinessProductivityRouter:
     """Creates a task matrix without inventing O*NET mappings or productivity claims."""
+
+    def __init__(self, taxonomy: CanonicalBusinessTaxonomy | None = None):
+        self.taxonomy = taxonomy or CanonicalBusinessTaxonomy()
 
     def classify_task(self, task: dict[str, Any] | str) -> dict[str, Any]:
         raw = task if isinstance(task, str) else str(task.get("description", ""))
@@ -41,7 +46,6 @@ class BusinessProductivityRouter:
         return {
             "execution_mode": mode,
             "execution_rationale": rationale,
-            "division_owner": (task.get("division_owner") if isinstance(task, dict) else None),
             "collaboration_plan": {
                 "human": "Owns decisions, approvals, exceptions, and safety boundaries.",
                 "ai": "Organizes information, drafts outputs, validates constraints, and records evidence.",
@@ -61,12 +65,20 @@ class BusinessProductivityRouter:
             raise ValueError("company_name and industry are required")
         if not roles:
             raise ValueError("At least one explicitly supplied employee role is required")
+        division_resolutions = []
+        for value in divisions_mapped or []:
+            division_resolutions.append(self.taxonomy.resolve_masterbot(value))
         employees = []
         for role in roles:
             role_id = str(role.get("role_id", "")).strip()
             role_title = str(role.get("role_title", "")).strip()
             if not role_id or not role_title:
                 raise ValueError("Each role requires role_id and role_title")
+            role_mapping = None
+            if role.get("masterbot_id") is not None:
+                role_mapping = self.taxonomy.resolve_masterbot(role["masterbot_id"])
+            elif role.get("domain_id"):
+                role_mapping = self.taxonomy.resolve_domain(str(role["domain_id"]))
             tasks = []
             for index, raw in enumerate(role.get("raw_tasks", role.get("tasks", [])), start=1):
                 item = raw if isinstance(raw, dict) else {"description": str(raw)}
@@ -75,15 +87,22 @@ class BusinessProductivityRouter:
                     continue
                 route = self.classify_task(item)
                 task_key = hashlib.sha256(f"{role_id}|{index}|{description}".encode()).hexdigest()[:12]
+                onet_evidence = None
+                onet_task_id = item.get("onet_task_id")
+                onet_soc_code = item.get("onet_soc_code") or role.get("onet_soc_code")
+                if onet_task_id and onet_soc_code:
+                    onet_evidence = self.taxonomy.lookup_onet_task(str(onet_soc_code), str(onet_task_id))
                 tasks.append({
                     "task_id": f"{_slug(role_id)}_{task_key}",
                     "description": description,
-                    "onet_task_id": item.get("onet_task_id"),
+                    "onet_task_id": onet_task_id,
+                    "onet_evidence": onet_evidence,
                     "frequency": item.get("frequency", "unknown"),
                     "evidence_status": item.get("evidence_status", "user_supplied"),
                     "execution_mode": route["execution_mode"],
                     "execution_rationale": route["execution_rationale"],
-                    "division_owner": route["division_owner"],
+                    "division_owner": role_mapping.get("masterbot_id") if role_mapping else None,
+                    "division_mapping": role_mapping,
                     "productivity_gain_pct": None,
                     "collaboration_plan": route["collaboration_plan"],
                     "app_blueprint": {
@@ -98,6 +117,7 @@ class BusinessProductivityRouter:
                 "role_id": _slug(role_id).upper(),
                 "role_title": role_title,
                 "onet_soc_code": role.get("onet_soc_code"),
+                "division_mapping": role_mapping,
                 "tasks": tasks
             })
         return {
@@ -105,7 +125,7 @@ class BusinessProductivityRouter:
             "business_id": uuid.uuid4().hex,
             "company_name": company_name.strip(),
             "industry": industry.strip(),
-            "divisions_mapped": sorted(set(divisions_mapped or [])),
+            "divisions_mapped": division_resolutions,
             "source_evidence": [],
             "employees": employees
         }
