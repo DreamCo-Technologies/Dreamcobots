@@ -14,7 +14,9 @@
     "tests/",
     "buddy/learning/continuous_learning_controller_test.py",
     "buddy/learning/registered_runner_test.py",
-    "buddy/learning/workflow_benchmark_readiness_test.py"
+    "buddy/learning/workflow_benchmark_readiness_test.py",
+    "media_studio/tests/",
+    "stages/08_media_studio/tests/"
   ],
   "high_risk_path_keywords": [
     "stripe",
@@ -32,7 +34,9 @@
     "release",
     "permission",
     "tenant",
-    "delete"
+    "delete",
+    "consent",
+    "identity"
   ],
   "high_risk_test_aliases": {
     "stripe": [
@@ -126,6 +130,18 @@
       "data",
       "storage",
       "permission"
+    ],
+    "consent": [
+      "consent",
+      "permission",
+      "privacy",
+      "vault"
+    ],
+    "identity": [
+      "identity",
+      "biometric",
+      "consent",
+      "privacy"
     ]
   },
   "skip_markers": [
