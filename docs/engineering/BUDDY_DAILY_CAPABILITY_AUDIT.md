@@ -1,8 +1,9 @@
 # Buddy Daily Capability Audit
 
-The scheduled workflow runs at 08:00 UTC (02:00 Central Standard Time) and can also
-be started manually. GitHub schedules use UTC and do not follow daylight-saving time;
-the run therefore occurs at 03:00 Central Daylight Time during daylight-saving months.
+The scheduled workflow targets **02:00 America/Chicago** every day. GitHub Actions
+schedules use UTC, so the workflow has both the 07:00 UTC and 08:00 UTC schedule
+entries and a timezone gate; only the entry that corresponds to local 02:xx runs
+the audit. A manual `workflow_dispatch` run bypasses the time gate.
 
 ## Current enforced scope
 
