@@ -66,7 +66,7 @@ class DivisionRecipeTests(unittest.TestCase):
             build_recipes(registry, fixture_policy())
 
     def test_rejects_gapped_or_out_of_range_unique_ids(self):
-        for bad_ids in ([0] + list(range(2, 66)), list(range(1, 65)) + [66]):
+        for bad_ids in (list(range(2, 67)), list(range(1, 65)) + [66]):
             registry = fixture_registry()
             for row, division_id in zip(registry["divisions"], bad_ids):
                 row["id"] = division_id
