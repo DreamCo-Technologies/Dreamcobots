@@ -156,7 +156,7 @@ jobs:
   attest-evidence:
     name: Attest successful CAP-11 evidence (non-PR runs only)
     needs: cap11-audit
-    if: ${{ success() && github.event_name != 'pull_request' }}
+    if: ${{ success() && github.ref == 'refs/heads/main' }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
