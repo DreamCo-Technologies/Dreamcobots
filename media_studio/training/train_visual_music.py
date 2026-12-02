@@ -33,7 +33,10 @@ class LocalVisualMusicDataset(Dataset):
                 meta=path.with_suffix(".json")
                 if not meta.is_file(): raise RuntimeError(f"image provenance sidecar missing: {path.name}")
                 data=json.loads(meta.read_text(encoding="utf-8"))
-                if data.get("rights",{}).get("training_use_approved") is not True: raise PermissionError(f"image training rights not approved: {path.name}")
+                rights=data.get("rights",{}); digest=str(data.get("source_sha256",""))
+                if (rights.get("training_use_approved") is not True or not str(rights.get("license","")).strip()
+                        or not str(rights.get("consent_record","")).strip() or len(digest)!=64):
+                    raise PermissionError(f"image training rights/provenance not approved: {path.name}")
                 prompt=str(data.get("prompt","")).strip()
                 if not prompt: raise RuntimeError(f"image prompt missing: {path.name}")
                 self.images.append((path,prompt))
@@ -48,7 +51,10 @@ class LocalVisualMusicDataset(Dataset):
                     meta=path.with_suffix(".json")
                     if not meta.is_file(): raise RuntimeError(f"music provenance sidecar missing: {path.name}")
                     data=json.loads(meta.read_text(encoding="utf-8"))
-                    if data.get("rights",{}).get("training_use_approved") is not True: raise PermissionError(f"music training rights not approved: {path.name}")
+                    rights=data.get("rights",{}); digest=str(data.get("source_sha256",""))
+                    if (rights.get("training_use_approved") is not True or not str(rights.get("license","")).strip()
+                            or not str(rights.get("consent_record","")).strip() or len(digest)!=64):
+                        raise PermissionError(f"music training rights/provenance not approved: {path.name}")
                     description=str(data.get("description","")).strip()
                     if not description: raise RuntimeError(f"music description missing: {path.name}")
                     self.tracks.append((path,GENRE_MAP[genre],description,float(data.get("bpm_estimate",115.0))))
