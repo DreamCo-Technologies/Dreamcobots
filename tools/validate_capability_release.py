@@ -67,6 +67,33 @@ def validate_sbom(sbom: Any) -> dict[str, Any]:
 def add_check(checks: list[dict[str, Any]], name: str, passed: bool, detail: Any) -> None:
     checks.append({"id": name, "status": "pass" if passed else "fail", "detail": detail})
 
+def select_dataset_evidence(dataset_request: dict[str, Any], approved: list[dict[str, Any]]) -> tuple[list[str], list[dict[str, str]], str]:
+    requested = dataset_request.get("dataset_ids")
+    legacy_single = not requested
+    if legacy_single:
+        requested = [dataset_request.get("dataset_id")]
+    if not isinstance(requested, list) or not requested or any(not isinstance(item, str) or not item.strip() for item in requested):
+        raise ReleaseValidationError("dataset_id_or_nonempty_dataset_ids_required")
+    if len(set(requested)) != len(requested):
+        raise ReleaseValidationError("dataset_ids_must_be_unique")
+    dataset_map = {row.get("dataset_id"): row for row in approved}
+    selected = []
+    for dataset_id in sorted(requested):
+        row = dataset_map.get(dataset_id)
+        if row is None:
+            raise ReleaseValidationError(f"selected_dataset_not_rights_approved_or_integrity_verified:{dataset_id}")
+        digest = str(row.get("sha256", "")).lower()
+        if not SHA256.fullmatch(digest):
+            raise ReleaseValidationError(f"selected_dataset_sha256_invalid:{dataset_id}")
+        selected.append({"dataset_id": dataset_id, "sha256": digest})
+    if legacy_single:
+        aggregate = selected[0]["sha256"]
+    else:
+        canonical = json.dumps(selected, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        aggregate = hashlib.sha256(canonical).hexdigest()
+    return sorted(requested), selected, aggregate
+
+
 def validate_release(root: Path, manifest_path: Path, data_root: Path) -> dict[str, Any]:
     root = root.resolve()
     if manifest_path.is_absolute():
@@ -95,13 +122,10 @@ def validate_release(root: Path, manifest_path: Path, data_root: Path) -> dict[s
     dataset_manifest = read_json(dataset_ref, "dataset_manifest")
     from buddy.learning.model_foundry import validate_manifest
     approved = validate_manifest(dataset_manifest, data_root.resolve())
-    dataset_id = request["dataset"]["dataset_id"]
-    dataset = next((row for row in approved if row.get("dataset_id") == dataset_id), None)
-    add_check(checks, "dataset_rights_hash_and_local_evidence", dataset is not None,
-              "selected dataset is rights-approved with verified local files" if dataset else "selected dataset is not in approved training manifest")
+    dataset_ids, selected_datasets, selected_dataset_sha256 = select_dataset_evidence(request["dataset"], approved)
+    add_check(checks, "dataset_rights_hash_and_local_evidence", True,
+              {"selected_dataset_ids": dataset_ids, "verified_local_files": True})
     refs["dataset_manifest"] = {"path": str(dataset_ref.relative_to(root)), "sha256": sha256_file(dataset_ref)}
-    if dataset is None:
-        raise ReleaseValidationError("selected_dataset_not_rights_approved_or_integrity_verified")
 
     # Model candidate and binary hashes reuse the existing model release-candidate format.
     model_ref = repo_file(root, request["model"]["candidate_path"], "model_candidate")
@@ -115,8 +139,8 @@ def validate_release(root: Path, manifest_path: Path, data_root: Path) -> dict[s
     model_ok = (
         integrity.get("checkpoint_sha256") == weights_hash == model.get("weights_sha256")
         and integrity.get("tokenizer_sha256") == tokenizer_hash == model.get("tokenizer_sha256")
-        and model.get("dataset_provenance", {}).get("dataset_id") == dataset_id
-        and model.get("dataset_provenance", {}).get("dataset_sha256") == dataset.get("sha256")
+        and sorted(model.get("dataset_provenance", {}).get("dataset_ids", [model.get("dataset_provenance", {}).get("dataset_id")])) == dataset_ids
+        and model.get("dataset_provenance", {}).get("dataset_sha256") == selected_dataset_sha256
         and model.get("evaluation", {}).get("status") == "PASSED"
         and model.get("evaluation", {}).get("holdout_independent") is True
         and model.get("release_status") == "candidate_requires_human_release_review"
@@ -205,7 +229,9 @@ def validate_release(root: Path, manifest_path: Path, data_root: Path) -> dict[s
         "model_id": model["model_id"],
         "model_version": model["version"],
         "division_id": model["division_id"],
-        "dataset_id": dataset_id,
+        "dataset_id": dataset_ids[0] if len(dataset_ids) == 1 else None,
+        "dataset_ids": dataset_ids,
+        "training_dataset_sha256": selected_dataset_sha256,
         "status": "eligible_for_human_release_review",
         "checks": checks,
         "artifact_refs": refs,
