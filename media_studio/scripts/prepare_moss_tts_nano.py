@@ -11,6 +11,8 @@ import argparse
 import hashlib
 import json
 import re
+import shutil
+import tempfile
 from datetime import datetime
 from pathlib import Path
 
@@ -70,49 +72,60 @@ def main() -> int:
         if not getattr(args, name).strip():
             raise SystemExit(f"--{name.replace('_', '-')} cannot be empty")
 
-    root = args.models_root.expanduser().resolve()
-    root.mkdir(parents=True, exist_ok=True)
-    manifest_path = root / "dreamco-model-manifest.json"
-    if manifest_path.exists() or manifest_path.is_symlink():
-        raise SystemExit("model manifest already exists; use a new model directory for a fresh download")
-    tts_dir = root / "MOSS-TTS-Nano-100M-ONNX"
-    tokenizer_dir = root / "MOSS-Audio-Tokenizer-Nano-ONNX"
-    if (tts_dir.exists() and any(tts_dir.iterdir())) or (tokenizer_dir.exists() and any(tokenizer_dir.iterdir())):
-        raise SystemExit("model destination directories must be empty")
+    root = args.models_root.expanduser().absolute()
+    if root.is_symlink():
+        raise SystemExit("model destination cannot be a symlink")
+    if root.exists() and (not root.is_dir() or any(root.iterdir())):
+        raise SystemExit("model destination must be a new or empty directory")
+    root.parent.mkdir(parents=True, exist_ok=True)
 
     try:
         from huggingface_hub import snapshot_download
     except ImportError as exc:
         raise SystemExit("install the model preparation extra: pip install 'huggingface_hub>=0.25,<1'") from exc
 
-    snapshot_download(repo_id=MODEL_ID, revision=args.tts_revision, local_dir=str(tts_dir))
-    snapshot_download(repo_id=TOKENIZER_ID, revision=args.tokenizer_revision, local_dir=str(tokenizer_dir))
-    artifacts = inventory(tts_dir, "tts") + inventory(tokenizer_dir, "audio_tokenizer")
-    manifest = {
-        "schema_version": 1,
-        "model_id": MODEL_ID,
-        "tokenizer_id": TOKENIZER_ID,
-        "license": "Apache-2.0",
-        "model_revision": args.tts_revision,
-        "tokenizer_revision": args.tokenizer_revision,
-        "runtime_revision": args.runtime_revision,
-        "license_review": {
-            "review_id": args.review_id,
-            "reviewer": args.reviewer,
-            "reviewed_at": args.reviewed_at,
-            "license_url": "https://github.com/OpenMOSS/MOSS-TTS-Nano/blob/main/LICENSE",
-            "commercial_use": bool(args.commercial_use_approved),
-        },
-        "artifacts": artifacts,
-    }
-    temporary = manifest_path.with_suffix(".json.tmp")
-    temporary.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
-    temporary.replace(manifest_path)
+    # Download and validate in a sibling staging directory. A failed or
+    # interrupted download never leaves a half-installed model directory.
+    with tempfile.TemporaryDirectory(prefix=f".{root.name}.download-", dir=root.parent) as temporary:
+        stage = Path(temporary)
+        tts_dir = stage / "MOSS-TTS-Nano-100M-ONNX"
+        tokenizer_dir = stage / "MOSS-Audio-Tokenizer-Nano-ONNX"
+        snapshot_download(repo_id=MODEL_ID, revision=args.tts_revision, local_dir=str(tts_dir))
+        snapshot_download(repo_id=TOKENIZER_ID, revision=args.tokenizer_revision, local_dir=str(tokenizer_dir))
+        artifacts = inventory(tts_dir, "tts") + inventory(tokenizer_dir, "audio_tokenizer")
+        manifest = {
+            "schema_version": 1,
+            "model_id": MODEL_ID,
+            "tokenizer_id": TOKENIZER_ID,
+            "license": "Apache-2.0",
+            "model_revision": args.tts_revision,
+            "tokenizer_revision": args.tokenizer_revision,
+            "runtime_revision": args.runtime_revision,
+            "license_review": {
+                "review_id": args.review_id,
+                "reviewer": args.reviewer,
+                "reviewed_at": args.reviewed_at,
+                "license_url": "https://github.com/OpenMOSS/MOSS-TTS-Nano/blob/main/LICENSE",
+                "commercial_use": bool(args.commercial_use_approved),
+            },
+            "artifacts": artifacts,
+        }
+        manifest_path = stage / "dreamco-model-manifest.json"
+        manifest_path.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+        manifest_path.chmod(0o600)
+        root.mkdir(parents=True, exist_ok=True)
+        try:
+            shutil.move(str(tts_dir), str(root / tts_dir.name))
+            shutil.move(str(tokenizer_dir), str(root / tokenizer_dir.name))
+            shutil.move(str(manifest_path), str(root / manifest_path.name))
+        except Exception:
+            shutil.rmtree(root, ignore_errors=True)
+            raise
+
     print(f"Downloaded {len(artifacts)} model artifacts into {root}")
-    print(f"Manifest: {manifest_path}")
+    print(f"Manifest: {root / 'dreamco-model-manifest.json'}")
     print("Commercial permission is not inferred from this manifest; an independent DreamCo registry attestation is still required.")
     return 0
-
 
 if __name__ == "__main__":
     raise SystemExit(main())
