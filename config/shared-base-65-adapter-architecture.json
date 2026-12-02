@@ -1,8 +1,8 @@
 {
   "schema": "dreamco.shared_base_division_adapter_architecture.v1",
   "version": "1.0.0",
-  "status": "PROPOSED_OWNER_REVIEW_REQUIRED_NOT_TRAINED",
-  "objective": "Train one randomly initialized shared 45M-parameter text/code backbone, then specialize it with 65 isolated division adapters, retrieval indexes, permissions, benchmarks and release records.",
+  "status": "RESEARCH_ONLY_NOT_QUALIFYING_FOR_65_INDEPENDENT_MODELS",
+  "objective": "Optional research experiment only. A shared backbone plus 65 adapters does not satisfy the 65 independently trained full-weight 45M model requirement and must never be counted toward that target.",
   "backbone": {
     "model_id": "dreamco/shared-core-45m",
     "initialization": "random",
@@ -32,7 +32,9 @@
     },
     "adapter_parameter_count": "measured_per_run_not_assumed",
     "inference_parameter_count": "base_parameters_plus_active_adapter_parameters",
-    "note": "A 45M base plus an adapter is not exactly a 45M total-parameter model. Report base, adapter, active and total parameter counts separately."
+    "note": "A 45M base plus an adapter is not exactly a 45M total-parameter model. Report base, adapter, active and total parameter counts separately.",
+    "status": "SUPPLEMENTAL_RESEARCH_ONLY",
+    "qualifies_as_independent_45m_model": false
   },
   "curriculum": {
     "topic_catalog": "config/dreamco-100-topic-curriculum.json",
@@ -53,11 +55,10 @@
       "planning",
       "manifest_validation",
       "tokenization_smoke_tests",
-      "small adapter jobs only when measured resource limits permit",
       "checkpoint integrity",
       "evaluation orchestration"
     ],
-    "heavy_training": "owner-controlled GPU runner or approved low-cost GPU provider",
+    "heavy_training": "Owner-controlled GPU runner or approved low-cost GPU provider; adapter experiments remain supplemental and do not satisfy the 65 full-weight model goal.",
     "max_job_seconds": 21600,
     "checkpoint_resume": true,
     "concurrency": "bounded fair-share; no platform-limit evasion",
@@ -65,7 +66,7 @@
   },
   "training": {
     "backbone_pretraining": "separate research run; no fixed token target until tokenizer, corpus quality, hardware throughput and validation loss are measured",
-    "adapter_training": "per-division supervised fine-tuning / LoRA; separate data and held-out evaluation",
+    "adapter_training": "Optional supplemental research only; never qualifies as an independently trained full-weight 45M division model.",
     "preference_optimization": "only reviewed preference pairs with separate rights and safety checks",
     "training_trace": "record task, input provenance, target provenance, concise solution summary, tool results and test outcomes; do not persist private chain-of-thought"
   },
@@ -87,8 +88,13 @@
     "missing_evidence": "BLOCK"
   },
   "compatibility": {
-    "existing_65_model_identities": "preserve stable per-division IDs and endpoint scopes; represent shared backbone as immutable base reference plus adapter artifacts",
+    "existing_65_model_identities": "Preserve stable per-division IDs and require independently trained full-weight 45M checkpoints; shared backbone plus adapters are a separate research architecture and do not satisfy this contract.",
     "existing_45m_blueprint": "do not overwrite existing independent 45,038,208-parameter artifact contract; shared-base-plus-adapter is a distinct architecture version and requires owner review"
   },
-  "truth": "This file is an architecture proposal and does not prove data authorization, GPU availability, completed training, checkpoint existence, benchmark gains, or production readiness."
+  "truth": "Research proposal only. It does not satisfy the 65 independent full-weight 45M model requirement and proves no data authorization, compute availability, completed training, checkpoint existence, benchmark gains, or production readiness.",
+  "qualification_boundary": {
+    "counts_toward_65_independent_models": false,
+    "reason": "A shared frozen backbone plus division adapters is not an independently trained full-weight 45M model for each division.",
+    "research_use_requires_separate_owner_approval": true
+  }
 }
