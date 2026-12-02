@@ -36,7 +36,7 @@ def test_checkpoint_hash_and_schema(tmp_path):
     assert load_verified_checkpoint(target,path,digest)["status"]=="loaded_verified"
     assert all(torch.equal(a,b) for a,b in zip(source.parameters(),target.parameters()))
     with pytest.raises(CheckpointVerificationError,match="sha256_mismatch"): load_verified_checkpoint(nn.Linear(3,2),path,"0"*64)
-    with pytest.raises(CheckpointVerificationError,match="keys_mismatch"): load_verified_checkpoint(nn.Linear(4,2),path,digest)
+    with pytest.raises(CheckpointVerificationError,match="shape_mismatch"): load_verified_checkpoint(nn.Linear(4,2),path,digest)
 
 def test_media_assembler_rejects_invalid_tensors(tmp_path):
     mux=NativeMediaAssembler(target_size=(32,32),fps=12)
@@ -45,7 +45,7 @@ def test_media_assembler_rejects_invalid_tensors(tmp_path):
 
 def test_media_assembler_does_not_fake_success_when_codec_missing(tmp_path,monkeypatch):
     import core.media_assembler as m
-    monkeypatch.setattr(m.tvio,"write_video",lambda **kwargs: (_ for _ in ()).throw(RuntimeError("codec unavailable")))
+    monkeypatch.setattr(m.av,"open",lambda *args,**kwargs: (_ for _ in ()).throw(RuntimeError("codec unavailable")))
     mux=NativeMediaAssembler(target_size=(32,32),fps=12)
     with pytest.raises(MediaExportError,match="native_mp4_export_failed"): mux.export_mp4(torch.zeros(2,3,32,32),torch.zeros(1,2400),tmp_path/"bad.mp4")
     assert not (tmp_path/"bad.mp4").exists() and not (tmp_path/"bad.partial.mp4").exists()
