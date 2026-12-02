@@ -48,7 +48,8 @@ class YouTubeLegalComplianceGate:
                 "YOUTUBE_TRAINABILITY_PERMITS_DREAMCO" if allowed else "BLOCKED_NO_VERIFIED_TRAINING_PERMISSION"
             )
             # Creative Commons metadata alone is not treated as proof of all rights or training permission.
-            return self._decision(allowed, basis, None if direct else (self.MAX_NON_AUTHORIZED_API_RETENTION_DAYS if allowed else 0),\n                                  trainability.get("expires_at") if allowed and not direct else None)
+            return self._decision(allowed, basis, None if direct else (self.MAX_NON_AUTHORIZED_API_RETENTION_DAYS if allowed else 0),
+                                  trainability.get("expires_at") if allowed and not direct else None)
         # Reference use is not a blanket authorization to extract, retain, transcribe, or train.
         return self._decision(False, "BLOCKED_REFERENCE_CONTENT_EXTRACTION_NOT_AUTHORIZED_BY_THIS_GATE", 0)
 
@@ -57,7 +58,8 @@ class YouTubeLegalComplianceGate:
         result = {
             "allowed": allowed,
             "legal_basis": basis,
-            "retention_days": retention_days,\n            "expires_at": expires_at,
+            "retention_days": retention_days,
+            "expires_at": expires_at,
             "requires_rights_manifest": True,
             "raw_video_download_allowed": False,
             "automated_transcript_extraction_allowed": False,
