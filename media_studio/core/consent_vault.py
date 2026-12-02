@@ -135,13 +135,19 @@ class ConsentVault:
             raise
         return identity_id
 
-    def revoke(self, identity_id: str, actor_user_id: str):
+    def revoke(self, identity_id: str, actor_user_id: str, project_id: Optional[str] = None):
+        """Revoke an identity only for its owner and, when supplied, its exact project."""
         with self._connect() as db:
-            row = db.execute("SELECT owner_id FROM identities WHERE identity_id=?", (identity_id,)).fetchone()
+            row = db.execute(
+                "SELECT owner_id, project_id FROM identities WHERE identity_id=?",
+                (identity_id,),
+            ).fetchone()
             if row is None:
                 raise KeyError(identity_id)
             if row[0] != actor_user_id:
                 raise PermissionError("Only the enrolled identity owner may revoke this consent.")
+            if project_id is not None and row[1] != project_id:
+                raise PermissionError("Identity does not belong to the authorized project.")
             db.execute("UPDATE identities SET status='revoked' WHERE identity_id=?", (identity_id,))
 
     def load_verified_embeddings(self, identity_id: str, project_id: str, device: str = "cpu"):
