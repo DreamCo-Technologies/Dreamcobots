@@ -136,7 +136,7 @@ class DreamCoAssetRegistryExtension(DigitalAssetRegistry):
         for specialist in self.specialist_registry.assets.values():
             self.register(
                 DigitalAsset(
-                    asset_id=f"specialist_repo:{specialist.repository}",
+                    asset_id=f"specialist_repo:{specialist.asset_id}",
                     name=specialist.repository,
                     asset_type="repository",
                     description=f"Specialist domain: {specialist.domain}. Lifecycle: {specialist.current_state}.",
@@ -154,33 +154,33 @@ class DreamCoAssetRegistryExtension(DigitalAssetRegistry):
     def record_evidence(self, repository: str, gate: str, evidence) -> None:
         self.specialist_registry.record_evidence(repository, gate, evidence)
 
-    def mark_configured(self, repository: str, pinned_commit: str) -> SpecialistRepositoryAsset:
-        asset = self.specialist_registry.mark_configured(repository, pinned_commit)
+    def mark_configured(self, asset_id: str, pinned_commit: str) -> SpecialistRepositoryAsset:
+        asset = self.specialist_registry.mark_configured(asset_id, pinned_commit)
         self._sync_specialist_assets()
         return asset
 
-    def mark_connected(self, repository: str, pinned_commit: str) -> SpecialistRepositoryAsset:
-        asset = self.specialist_registry.mark_connected(repository, pinned_commit)
+    def mark_connected(self, asset_id: str, pinned_commit: str) -> SpecialistRepositoryAsset:
+        asset = self.specialist_registry.mark_connected(asset_id, pinned_commit)
         self._sync_specialist_assets()
         return asset
 
-    def mark_authorized(self, repository: str, pinned_commit: str) -> SpecialistRepositoryAsset:
-        asset = self.specialist_registry.mark_authorized(repository, pinned_commit)
+    def mark_authorized(self, asset_id: str, pinned_commit: str) -> SpecialistRepositoryAsset:
+        asset = self.specialist_registry.mark_authorized(asset_id, pinned_commit)
         self._sync_specialist_assets()
         return asset
 
-    def mark_healthy(self, repository: str, pinned_commit: str) -> SpecialistRepositoryAsset:
-        asset = self.specialist_registry.mark_healthy(repository, pinned_commit)
+    def mark_healthy(self, asset_id: str, pinned_commit: str) -> SpecialistRepositoryAsset:
+        asset = self.specialist_registry.mark_healthy(asset_id, pinned_commit)
         self._sync_specialist_assets()
         return asset
 
-    def mark_sandbox_verified(self, repository: str, pinned_commit: str) -> SpecialistRepositoryAsset:
-        asset = self.specialist_registry.mark_sandbox_verified(repository, pinned_commit)
+    def mark_sandbox_verified(self, asset_id: str, pinned_commit: str) -> SpecialistRepositoryAsset:
+        asset = self.specialist_registry.mark_sandbox_verified(asset_id, pinned_commit)
         self._sync_specialist_assets()
         return asset
 
-    def promote_to_production(self, repository: str, pinned_commit: str) -> SpecialistRepositoryAsset:
-        asset = self.specialist_registry.promote_to_production(repository, pinned_commit)
+    def promote_to_production(self, asset_id: str, pinned_commit: str) -> SpecialistRepositoryAsset:
+        asset = self.specialist_registry.promote_to_production(asset_id, pinned_commit)
         self._sync_specialist_assets()
         return asset
 
