@@ -18,6 +18,10 @@ on:
       - "stages/05_model_foundry/local_byte_tokenizer.py"
       - "stages/05_model_foundry/train_weights.py"
       - "tests/test_native_local_scratch_trainer.py"
+      - "stages/05_model_foundry/requirements-foundry-local.txt"
+      - "stages/05_model_foundry/generate_self_play_rollouts.py"
+      - ".github/workflows/foundry_fast_train.yml"
+      - ".github/workflows/foundry-ticketed-weight-training.yml"
   workflow_dispatch:
 
 permissions:
