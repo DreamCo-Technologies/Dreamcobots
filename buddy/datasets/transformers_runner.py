@@ -183,7 +183,7 @@ def execute_job(job_path: str | Path, approval_id: str, output_root: str | Path,
     trainer.save_state()
     if trainer.optimizer is None:
         raise TrainingExecutionError("Optimizer state is unavailable; cannot produce a resumable full-weight training run")
-    optimizer_state_path=output/"optimizer-state.pt"
+    optimizer_state_path=checkpoint_dir/"optimizer-state.pt"
     torch.save(trainer.optimizer.state_dict(),optimizer_state_path)
     optimizer_state_sha256=hashlib.sha256(optimizer_state_path.read_bytes()).hexdigest()
     training_checkpoint_files=_hash_tree(checkpoint_dir)
