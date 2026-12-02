@@ -23,6 +23,21 @@ export DREAMCO_EMBEDDINGS_DIR="$PWD/data/embeddings"
 uvicorn media_studio.server.app:app --host 127.0.0.1 --port 8000
 ```
 
+For container or secret-manager deployments, use mounted secret files instead
+of exporting secret contents into environment variables:
+
+```bash
+export DREAMCO_VAULT_KEY_FILE="/run/secrets/media-studio-vault-key"
+export DREAMCO_AUTH_PUBLIC_KEY_FILE="/run/secrets/identity-public.pem"
+unset DREAMCO_VAULT_KEY DREAMCO_AUTH_PUBLIC_KEY_PEM
+```
+
+Set only one form for each secret (environment value or file path). Secret
+files are size-bounded and read at startup. The included browser consent
+console is served from `/`; it uses only the project-invite and consent-revocation
+routes documented below. It does not provide public invite redemption,
+biometric uploads, media generation, or MP4 export.
+
 Generate the vault key once, before first startup, and store it securely:
 
 ```bash
