@@ -67,7 +67,8 @@ def test_stage2_3_dataset_requires_real_ordered_video_clips_and_music(tmp_path):
     audio_path=music/"beat.wav"
     torchaudio.save(str(audio_path),torch.randn(1,24_000)*.03,24_000)
     audio_path.with_suffix(".json").write_text(json.dumps({
-        "description":"instrumental test beat","bpm_estimate":120.0,"rights":rights
+        "description":"instrumental test beat","bpm_estimate":120.0,
+        "source_sha256":"b"*64,"rights":rights
     }),encoding="utf-8")
     dataset=LocalVisualMusicDataset(str(images),str(tmp_path/"music"),mel_frames=32)
     sample=dataset[0]
@@ -105,3 +106,13 @@ def test_model_runtime_loads_only_hash_verified_component_sets(tmp_path):
     assert runtime.loaded_checkpoints["stage2_3_loaded"] is True
     assert runtime.loaded_checkpoints["capabilities"]["voice_waveform_generation"] is False
     assert runtime.reload_checkpoints()["stage2_3_loaded"] is True
+
+
+def test_stage1_trainer_rejects_audio_without_rights_provenance(tmp_path):
+    from training.train_stage1 import SpeechDataset
+    speaker=tmp_path/"speaker_a"; speaker.mkdir()
+    wav=speaker/"sample.wav"
+    torchaudio.save(str(wav),torch.randn(1,48_000)*.05,24_000)
+    wav.with_suffix(".txt").write_text("fixture transcript",encoding="utf-8")
+    with pytest.raises(PermissionError,match="training_rights_metadata_required"):
+        SpeechDataset(tmp_path)
