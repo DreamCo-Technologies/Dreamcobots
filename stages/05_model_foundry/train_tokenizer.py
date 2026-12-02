@@ -124,7 +124,7 @@ def main():
             vocab_size=args.vocab_size, min_frequency=2, special_tokens=SPECIAL_TOKENS,
             initial_alphabet=pre_tokenizers.ByteLevel.alphabet(),
         )
-        tokenizer.train_from_iterator(corpus(manifest), trainer=trainer)
+        tokenizer.train_from_iterator(corpus(manifest, args.division_id), trainer=trainer)
         hf_tokenizer = PreTrainedTokenizerFast(
             tokenizer_object=tokenizer, unk_token="<|unk|>", pad_token="<|pad|>",
             bos_token="<|bos|>", eos_token="<|eos|>",
@@ -151,7 +151,7 @@ def main():
             special_tokens=SPECIAL_TOKENS,
             initial_alphabet=pre_tokenizers.ByteLevel.alphabet(),
         )
-        domain_tokenizer.train_from_iterator(corpus(manifest), trainer=domain_trainer)
+        domain_tokenizer.train_from_iterator(corpus(manifest, args.division_id), trainer=domain_trainer)
         base_vocab = base_tokenizer.get_vocab()
         added_special_tokens = [token for token in SPECIAL_TOKENS if token not in base_vocab]
         domain_vocab = domain_tokenizer.get_vocab()
