@@ -190,6 +190,8 @@ def build_source_plan(records: Iterable[SourceRecord], *, commercial_training: b
     """Create an auditable plan; it does not download data or start training."""
     decisions = [evaluate_source(item, commercial_training=commercial_training) for item in records]
     ids = [item.source_id for item in decisions]
+    if any(not isinstance(source_id, str) or not source_id.strip() for source_id in ids):
+        raise ValueError("source_id values must be non-empty strings")
     if len(ids) != len(set(ids)):
         raise ValueError("source_id values must be unique")
     return {"schema": "dreamco.bootcamp.source_plan.v1",
