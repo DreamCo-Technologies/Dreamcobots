@@ -27,6 +27,8 @@ def inspect_candidate(candidate: Path) -> dict[str, Any]:
     if not manifest_path.is_file() or manifest_path.is_symlink():
         raise SandboxError("candidate_capability_manifest_missing_or_unsafe")
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    if not isinstance(manifest.get("capabilityId"), str) or not manifest.get("capabilityId") or not isinstance(manifest.get("version"), str):
+        raise SandboxError("candidate_identity_or_version_missing")
     if manifest.get("compiler_status") != "candidate_ready_for_isolated_execution":
         raise SandboxError("candidate_is_not_marked_ready_for_isolated_execution")
     if manifest.get("mastery_claimed") is not False or manifest.get("production_ready") is not False:
@@ -63,6 +65,8 @@ def inspect_candidate(candidate: Path) -> dict[str, Any]:
 def build_docker_command(candidate: Path, image: str) -> list[str]:
     validate_image(image)
     root = candidate.resolve(strict=True)
+    if "," in str(root):
+        raise SandboxError("candidate_path_contains_unsupported_mount_separator")
     return [
         "docker", "run", "--rm", "--pull=never",
         "--network=none", "--read-only",
@@ -79,6 +83,8 @@ def build_docker_command(candidate: Path, image: str) -> list[str]:
 
 def execute(candidate: Path, image: str, approval_reference: str, timeout: int = 180) -> dict[str, Any]:
     validate_image(image)
+    if timeout < 1 or timeout > 900:
+        raise SandboxError("timeout_must_be_between_1_and_900_seconds")
     if not approval_reference.strip():
         raise SandboxError("explicit_approval_reference_required")
     if shutil.which("docker") is None:
@@ -138,7 +144,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         result = execute(args.candidate, args.image, args.approval_reference, args.timeout)
-        if args.evidence.exists():
+        if args.evidence.exists() or args.evidence.is_symlink():
             raise SandboxError("refusing_to_overwrite_existing_execution_evidence")
         args.evidence.parent.mkdir(parents=True, exist_ok=True)
         args.evidence.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
