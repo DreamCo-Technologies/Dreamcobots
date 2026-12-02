@@ -42,7 +42,8 @@ jobs:
         run: |
           python -m py_compile \
             media_studio/engines/moss_tts_nano.py \
-            media_studio/services/voice_studio.py
+            media_studio/services/voice_studio.py \
+            media_studio/scripts/prepare_moss_tts_nano.py
       - name: Run voice security and media contracts
         env:
           PYTHONPATH: media_studio
