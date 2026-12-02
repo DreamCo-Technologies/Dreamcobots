@@ -1,0 +1,46 @@
+# Local datasets and personal media
+raw_media/
+data/
+datasets/
+*.wav
+*.mp3
+*.flac
+*.m4a
+*.mp4
+*.mov
+*.avi
+*.mkv
+
+# Biometric vaults and identity embeddings
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+vault/
+embeddings/
+
+# Trained weights and checkpoints
+checkpoints/
+*.pt
+*.pth
+*.ckpt
+*.safetensors
+
+# Generated artifacts
+outputs/
+artifacts/
+*.log
+
+# Python tooling
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.venv/
+venv/
+.env
+.env.*
+.DS_Store

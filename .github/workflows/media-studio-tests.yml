@@ -27,9 +27,23 @@ jobs:
       - name: Install CPU PyTorch and test dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch torchaudio
-          python -m pip install pytest
-          python -m pip install -e ./media_studio
+          # Install all PyTorch binary packages from the same CPU wheel index.
+          # Mixing a CPU torch wheel with a PyPI torchvision wheel caused
+          # torchvision::nms registration failures during test collection.
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch torchaudio torchvision
+          python -m pip install av soundfile pytest
+          python -m pip install -e ./media_studio --no-deps
+      - name: Compile dataset, checkpoint, and training modules
+        run: |
+          python -m py_compile \
+            media_studio/training/prepare_datasets.py \
+            media_studio/training/train_visual_music.py \
+            media_studio/core/checkpoint_loader.py \
+            media_studio/core/model_runtime.py \
+            media_studio/core/media_assembler.py \
+            media_studio/engines/music_composer.py
+      - name: Validate bootstrap script syntax
+        run: bash -n media_studio/scripts/init_and_push.sh
       - name: Run media studio contract tests
         env:
           DREAMCO_VAULT_KEY: "ci-only-test-key-with-more-than-32-bytes"
