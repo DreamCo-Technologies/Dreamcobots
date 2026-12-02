@@ -116,8 +116,7 @@ class OpenSourceKnowledgeVault:
         # Atomic replacement prevents a partial JSON file if the process stops mid-write.
         with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=self.vault_path.parent, delete=False) as handle:
             json.dump(payload, handle, indent=2, ensure_ascii=False)
-            handle.write("
-")
+            handle.write("\n")
             temp_path = Path(handle.name)
         temp_path.replace(self.vault_path)
         return self.vault_path
