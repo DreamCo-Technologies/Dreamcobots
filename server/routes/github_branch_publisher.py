@@ -52,9 +52,6 @@ def publish_business_build(req: PublishRequest, approval_token: str = Header(ali
     signing_key = os.getenv("DREAMCO_BUILD_SIGNING_KEY")
     if not signing_key:
         raise HTTPException(status_code=503, detail="Build signing is not configured; publishing is disabled")
-    expected_signature = hmac.new(signing_key.encode(), req.build_hash.encode(), hashlib.sha256).hexdigest()
-    if not hmac.compare_digest(str(receipt.get("build_signature") or ""), expected_signature):
-        raise HTTPException(status_code=409, detail="Build signature is missing or invalid")
     manifest = receipt.get("files")
     if not isinstance(manifest, dict) or not manifest:
         raise HTTPException(status_code=400, detail="Missing file manifest")
@@ -77,6 +74,14 @@ def publish_business_build(req: PublishRequest, approval_token: str = Header(ali
     actual_hash = hashlib.sha256(json.dumps(manifest, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
     if actual_hash != req.build_hash:
         raise HTTPException(status_code=409, detail="Manifest hash mismatch")
+    signature_payload = {key: receipt[key] for key in (
+        "status", "business_id", "generated_apps", "vibe_jobs_queued",
+        "files", "build_hash", "execution_enabled"
+    ) if key in receipt}
+    signature_body = json.dumps(signature_payload, sort_keys=True, separators=(",", ":")).encode()
+    expected_signature = hmac.new(signing_key.encode(), signature_body, hashlib.sha256).hexdigest()
+    if not hmac.compare_digest(str(receipt.get("build_signature") or ""), expected_signature):
+        raise HTTPException(status_code=409, detail="Build signature is missing or invalid")
     token = os.getenv("DREAMCO_GITHUB_TOKEN")
     if not token:
         raise HTTPException(status_code=503, detail="GitHub publisher is not configured")
