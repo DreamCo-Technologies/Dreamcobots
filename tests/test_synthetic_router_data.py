@@ -16,6 +16,11 @@ class SyntheticRouterDataTests(unittest.TestCase):
     def setUpClass(cls):
         cls.divisions, cls.profiles, cls.source_hashes = load_canonical_sources(ROOT)
 
+    def test_canonical_profiles_include_commandcore_and_all_55_domains(self):
+        self.assertEqual(len(self.profiles), 55)
+        self.assertIn("CommandCore", self.profiles)
+        self.assertEqual(self.profiles["CommandCore"]["focus_areas"][0], "orchestration")
+
     def test_canonical_registry_generates_825_disjoint_router_tasks(self):
         rows = build_records(self.divisions, self.profiles, owner_approved=False, source_hashes=self.source_hashes)
         self.assertEqual(len(self.divisions), 55)
