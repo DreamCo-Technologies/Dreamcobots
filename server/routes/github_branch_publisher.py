@@ -80,11 +80,16 @@ def publish_business_build(req: PublishRequest, approval_token: str = Header(ali
     token = os.getenv("DREAMCO_GITHUB_TOKEN")
     if not token:
         raise HTTPException(status_code=503, detail="GitHub publisher is not configured")
-    repo = os.getenv("DREAMCO_GITHUB_REPOSITORY", "DreamCo-Technologies/Dreamcobots")
+    repo = os.getenv("DREAMCO_GITHUB_REPOSITORY")
+    if not repo:
+        raise HTTPException(status_code=503, detail="A private GitHub target repository must be configured")
     base = os.getenv("DREAMCO_GITHUB_BASE_BRANCH", "main")
     if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo):
         raise HTTPException(status_code=500, detail="Invalid configured GitHub repository")
     owner, name = repo.split("/", 1)
+    repo_info = _api("GET", f"/repos/{owner}/{name}", token)
+    if repo_info.get("private") is not True:
+        raise HTTPException(status_code=403, detail="Business-specific artifacts may only be published to a private repository")
     ref = _api("GET", f"/repos/{owner}/{name}/git/ref/heads/{base}", token)
     parent_sha = ref["object"]["sha"]
     commit = _api("GET", f"/repos/{owner}/{name}/git/commits/{parent_sha}", token)
