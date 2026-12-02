@@ -25,9 +25,9 @@ class ResearchPermissionTests(unittest.TestCase):
         )
 
     def test_hmac_permit_verifies_and_expires(self):
-        self.assertTrue(self.permit.verify(KEY, now=1001))
-        self.assertFalse(self.permit.verify(KEY + "wrong", now=1001))
-        self.assertFalse(self.permit.verify(KEY, now=1301))
+        self.assertTrue(self.permit.verify(KEY))
+        self.assertFalse(self.permit.verify(KEY + "wrong"))
+        self.assertFalse(self.permit.verify(KEY, now=self.permit.expires_at))
         self.assertTrue(self.permit.authorizes("Qwen coder official docs"))
 
     def test_domain_allowlist_rejects_lookalike_hosts(self):
