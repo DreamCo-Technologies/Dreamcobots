@@ -2,14 +2,14 @@
 
 ## Four-category scorecard
 
-The shared scorecard contract is `config/buddy-bootcamp-coverage-scorecard.schema.json`. Every report separates:
+The shared scorecard contract is `config/buddy-bootcamp-coverage-scorecard.schema.json`; event records follow `config/buddy-bootcamp-coverage-event.schema.json` and are aggregated by `tools/build_bootcamp_coverage_scorecard.py`. Each event points to a JSON evidence artifact and includes its SHA-256; the builder confines evidence paths to the repository, checks the digest, and checks that artifact fields agree with the event. Rights-approved events also require reviewer ID, timestamp and approval reference. The upstream governance system must authenticate reviewer identity—the scorecard builder does not claim to do so. Every report separates:
 
 1. **Software** — code, digital systems, tests and software sandboxes.
 2. **AI** — model/data tasks, inference, evaluation and authorized training workflows.
 3. **Human** — cognitive, interpersonal, professional and physical/sensor-dependent human work.
 4. **Robot** — embodied perception, planning, control, actuation and safety.
 
-Coverage is measured from versioned task/playbook/contract records. A missing denominator is reported as `null` / `not_measured`, never as 0% or 100%. Catalog presence, generated drafts and planned integrations are not completion evidence. The Markdown-to-Code Gap Audit and daily lesson planner should emit the same evidence record shape; this scorecard is a contract, not a claim that those producers are already integrated.
+Coverage is measured from versioned task/playbook/contract records. A missing denominator is reported as `null` / `not_measured`, never as 0% or 100%. Catalog presence, generated drafts and planned integrations are not completion evidence. The daily repository cycle now publishes the scorecard. The Markdown-to-Code Gap Audit and daily lesson planner are not yet proven to emit events automatically; until those producers are wired and tested, missing categories correctly remain `not_measured`.
 
 ## Capability mastery curriculum — Section K addendum
 
