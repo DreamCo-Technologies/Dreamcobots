@@ -308,6 +308,7 @@ class SpecialistRepositoryRegistry:
                 normalized = self._validate_evidence(record, gate)
                 self._verify_external_evidence(repository, gate, normalized)
                 validated[gate] = normalized
+            asset.evidence_log = validated
             runtime_verified = state.get("runtime_verified", False)
             if not isinstance(runtime_verified, bool):
                 raise SpecialistRegistryError("invalid_persisted_runtime_verified_flag")
