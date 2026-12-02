@@ -68,6 +68,16 @@ class SpecialistRepositoryPromotionTests(unittest.TestCase):
         with self.assertRaisesRegex(SpecialistRegistryError, "invalid_lifecycle_transition"):
             self.registry.promote_to_production("repo_dreamco_media_studio", VALID_SHA)
 
+    def test_all_fifteen_block_skipped_lifecycle_and_missing_manifest_evidence(self):
+        for asset_id in self.registry.assets:
+            with self.subTest(asset_id=asset_id):
+                with self.assertRaisesRegex(SpecialistRegistryError, "invalid_lifecycle_transition"):
+                    self.registry.promote_to_production(asset_id, VALID_SHA)
+                with self.assertRaisesRegex(PermissionError, "manifest_schema_valid"):
+                    self.registry.mark_configured(asset_id, VALID_SHA)
+                with self.assertRaisesRegex(SpecialistRegistryError, "immutable_40_hex"):
+                    self.registry.mark_configured(asset_id, "HEAD")
+
     def test_evidence_requires_immutable_sha_digest_and_explicit_approval(self):
         gate = "human_approval_recorded"
         with self.assertRaisesRegex(SpecialistRegistryError, "explicitly_record_approval"):
