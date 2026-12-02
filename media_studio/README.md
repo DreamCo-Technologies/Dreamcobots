@@ -176,3 +176,64 @@ reports model-weight verification as `NOT_EVALUATED`; it does not imply that
 model checkpoints are installed, licensed, or production-ready. Downloading
 weights remains disabled until the model registry and license approvals are
 reviewed and signed.
+
+## Browser consent console
+
+The optional browser console is served from the same FastAPI origin at `/`. It
+supports only the API operations that are currently implemented: checking
+consent-ledger readiness, creating a single-use collaborator invite token, and
+revoking an identity record. The bearer token is held in page memory only; it
+is not written to local or session storage. The console does not create a
+public invite-acceptance link and does not upload voice or face media.
+
+The following remain deliberately unavailable: biometric enrollment,
+collaborator invite redemption, music/video generation, storyboards, commercial
+ownership certificates, and MP4 export. A 404 for those routes is an intentional
+fail-closed boundary, not a missing UI feature.
+
+## Consent-only Docker deployment
+
+This image runs the authenticated consent API only. It uses CPU PyTorch for the
+vault's tensor contract; it does not contain CUDA, FFmpeg, pretrained model
+weights, or media-generation routes. It binds to loopback on the host and runs
+as an unprivileged user with a read-only container filesystem, dropped Linux
+capabilities, mounted secrets, and a persistent local data directory.
+
+Create a stable vault-key file and a public key from the trusted identity
+issuer. Keep the corresponding private signing key with the identity issuer;
+never mount it into this service. The vault key must be backed up securely and
+must not be regenerated on each launch.
+
+Example from the repository root (replace the issuer and secret paths):
+
+```bash
+umask 077
+mkdir -p media_studio/secrets media_studio/data
+openssl rand -hex 32 > media_studio/secrets/vault-key
+# Copy the identity issuer's PUBLIC key to this path; do not generate or copy
+# the issuer's private signing key into the Media Studio host.
+cp /secure/path/identity-public.pem media_studio/secrets/identity-public.pem
+chmod 600 media_studio/secrets/vault-key media_studio/secrets/identity-public.pem
+sudo chown -R 10001:10001 media_studio/data
+chmod 700 media_studio/data
+
+export DREAMCO_VAULT_KEY_FILE_HOST="$PWD/media_studio/secrets/vault-key"
+export DREAMCO_AUTH_PUBLIC_KEY_FILE_HOST="$PWD/media_studio/secrets/identity-public.pem"
+export DREAMCO_TOKEN_ISSUER="https://your-trusted-identity-issuer"
+export DREAMCO_TOKEN_AUDIENCE="dreamco-media-studio"
+docker compose -f media_studio/docker-compose.yml up --build -d
+```
+
+Open `http://127.0.0.1:8000/`. The Compose file publishes no non-loopback
+host interface. The data bind mount must remain writable by UID/GID 10001; on
+systems where `chown` is unavailable, configure an equivalent host-side ACL
+before starting. The container health check uses `/readyz`, so an invalid
+vault or audit chain leaves it unhealthy rather than reporting readiness.
+
+The vault currently uses HMAC for record/audit integrity; HMAC is **not
+encryption at rest**. Protect the host volume with encrypted storage and secure
+backups. The browser console is not an identity provider: users must obtain
+short-lived RS256 tokens from the configured issuer. Do not expose this
+development Compose deployment directly to the public internet. Public
+deployment still requires TLS, a trusted proxy, rate limiting, monitoring,
+backup/restore validation, and a reviewed key-rotation procedure.
