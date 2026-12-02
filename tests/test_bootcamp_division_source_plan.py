@@ -32,6 +32,10 @@ class DivisionSourcePlanTests(unittest.TestCase):
         self.assertEqual(plan["divisions"][0]["approved_source_count"], 1)
         self.assertEqual(plan["divisions"][1]["approved_source_count"], 0)
         self.assertEqual(plan["divisions"][25]["approved_source_count"], 1)
+        evidence = plan["divisions"][0]["sources"][0]
+        self.assertEqual(evidence["content_sha256"], sha256(b"lesson").hexdigest())
+        self.assertEqual(evidence["license_id"], "proprietary")
+        self.assertEqual(evidence["revision_id"], "")
         self.assertFalse(plan["training_started"])
 
     def test_google_discovery_does_not_make_lane_training_eligible(self):
