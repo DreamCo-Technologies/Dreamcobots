@@ -1,0 +1,58 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DreamCo Bootcamp Coverage Evidence Event",
+  "type": "object",
+  "required": [
+    "category",
+    "task_id",
+    "evidence_types",
+    "rights_approved",
+    "verified",
+    "source_revision",
+    "evidence_ref"
+  ],
+  "properties": {
+    "category": {
+      "enum": [
+        "software",
+        "ai",
+        "human",
+        "robot"
+      ]
+    },
+    "task_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "evidence_types": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "playbook",
+          "capability_contract",
+          "sandbox",
+          "target_benchmark",
+          "holdout_benchmark",
+          "regression_benchmark",
+          "rights_evidence"
+        ]
+      }
+    },
+    "rights_approved": {
+      "type": "boolean"
+    },
+    "verified": {
+      "type": "boolean"
+    },
+    "source_revision": {
+      "type": "string",
+      "minLength": 1
+    },
+    "evidence_ref": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "additionalProperties": false
+}
