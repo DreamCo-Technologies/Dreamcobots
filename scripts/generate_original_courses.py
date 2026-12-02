@@ -293,23 +293,21 @@ def generate_course_payload(pillar: str, index: int, category: str) -> dict[str,
     return course
 
 
-def _write_json(path: Path, payload: dict[str, Any], *, overwrite_generated: bool) -> None:
+def _write_json(path: Path, payload: dict[str, Any]) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     if path.exists():
         try:
             existing = json.loads(path.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError) as exc:
             raise FileExistsError(f"Refusing to replace non-JSON file: {path}") from exc
-        if existing.get("generator_id") != GENERATOR_ID and not (
-            existing.get("metadata", {}).get("generator_id") == GENERATOR_ID
-        ):
+        if existing == payload:
+            return
+        if existing.get("generator_id") != GENERATOR_ID:
             raise FileExistsError(f"Refusing to overwrite a file not owned by this generator: {path}")
-        if not overwrite_generated:
-            if existing == payload:
-                return
-            raise FileExistsError(
-                f"Generated file already exists and differs: {path}. Use --overwrite-generated only after review."
-            )
+        raise FileExistsError(
+            f"Refusing to overwrite modified generated output: {path}. "
+            "Use a new output directory and preserve the reviewed version."
+        )
     fd, temporary_name = tempfile.mkstemp(prefix=f".{path.name}.", suffix=".tmp", dir=path.parent)
     try:
         with os.fdopen(fd, "w", encoding="utf-8", newline="\n") as stream:
@@ -326,8 +324,6 @@ def _write_json(path: Path, payload: dict[str, Any], *, overwrite_generated: boo
 def generate_all_courses(
     taxonomy_path: Path,
     output_dir: Path,
-    *,
-    overwrite_generated: bool = False,
 ) -> dict[str, Any]:
     raw_taxonomy = taxonomy_path.read_bytes()
     taxonomy = json.loads(raw_taxonomy.decode("utf-8"))
@@ -341,7 +337,7 @@ def generate_all_courses(
             course = generate_course_payload(pillar, index, category)
             relative_path = Path(pillar) / f"{course['course_id']}.json"
             course_path = output_dir / relative_path
-            _write_json(course_path, course, overwrite_generated=overwrite_generated)
+            _write_json(course_path, course)
             catalog_entries.append({
                 "course_id": course["course_id"],
                 "pillar": pillar,
@@ -374,8 +370,8 @@ def generate_all_courses(
         "verification_scope": "Integrity only; does not establish authorship, licensing, originality, or mastery.",
     }
     manifest["manifest_sha256"] = sha256_bytes(canonical_json(manifest))
-    _write_json(output_dir / "master_course_catalog.json", catalog, overwrite_generated=overwrite_generated)
-    _write_json(output_dir / "provenance_manifest.json", manifest, overwrite_generated=overwrite_generated)
+    _write_json(output_dir / "master_course_catalog.json", catalog)
+    _write_json(output_dir / "provenance_manifest.json", manifest)
     return {
         "status": "SUCCESS",
         "total_courses_generated": len(catalog_entries),
@@ -394,13 +390,8 @@ def main() -> int:
     )
     parser.add_argument("--taxonomy", type=Path, default=Path("data/sources/category_taxonomy.json"))
     parser.add_argument("--out", type=Path, default=Path("bootcamp_courses"))
-    parser.add_argument(
-        "--overwrite-generated",
-        action="store_true",
-        help="Replace only files carrying this generator's ownership marker; never overwrite hand-authored files.",
-    )
     args = parser.parse_args()
-    result = generate_all_courses(args.taxonomy, args.out, overwrite_generated=args.overwrite_generated)
+    result = generate_all_courses(args.taxonomy, args.out)
     print(json.dumps(result, indent=2))
     return 0
 
