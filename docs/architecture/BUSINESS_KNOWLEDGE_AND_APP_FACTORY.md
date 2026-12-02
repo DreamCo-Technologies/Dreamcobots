@@ -20,7 +20,7 @@ Build a company-specific operational model from owner-supplied evidence, map rol
 Provide a JSON array with explicit roles and tasks:
 ```json
 [
-  {"role_id":"SERVICE_ADVISOR","role_title":"Service Advisor","onet_soc_code":"49-3023",
+  {"role_id":"SERVICE_ADVISOR","role_title":"Service Advisor",
    "raw_tasks":[{"description":"Draft a repair estimate","frequency":"daily"}]}
 ]
 ```
