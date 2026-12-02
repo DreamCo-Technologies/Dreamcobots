@@ -56,6 +56,13 @@ const REVENUE_INTEGRATIONS: RevenueIntegration[] = [
 
 const INTEGRATION_CATEGORIES = ["All", ...Array.from(new Set(REVENUE_INTEGRATIONS.map((item) => item.category)))];
 
+const TASK_STAT_STYLES = {
+  blue: { card: "border-blue-500/20 bg-blue-500/5", value: "text-blue-400" },
+  green: { card: "border-green-500/20 bg-green-500/5", value: "text-green-400" },
+  amber: { card: "border-amber-500/20 bg-amber-500/5", value: "text-amber-400" },
+  red: { card: "border-red-500/20 bg-red-500/5", value: "text-red-400" },
+} as const;
+
 function statusBadge(status: string) {
   if (status === "complete") return <Badge className="bg-green-500/15 text-green-400 border-green-500/30 text-[10px]"><CheckCircle2 className="h-3 w-3 mr-1" />Complete</Badge>;
   if (status === "running") return <Badge className="bg-blue-500/15 text-blue-400 border-blue-500/30 text-[10px]"><Loader2 className="h-3 w-3 mr-1 animate-spin" />Running</Badge>;
@@ -402,8 +409,8 @@ export default function ActionsPage() {
                 { label: "Pending", val: tasks.filter(t => t.status === "pending").length, color: "amber" },
                 { label: "Failed", val: tasks.filter(t => t.status === "failed").length, color: "red" },
               ].map(s => (
-                <Card key={s.label} className={cn("buddy-card rounded-2xl border p-4 text-center", `border-${s.color}-500/20 bg-${s.color}-500/5`)}>
-                  <p className={cn("text-2xl font-black", `text-${s.color}-400`)}>{s.val}</p>
+                <Card key={s.label} className={cn("buddy-card rounded-2xl border p-4 text-center", TASK_STAT_STYLES[s.color].card)}>
+                  <p className={cn("text-2xl font-black", TASK_STAT_STYLES[s.color].value)}>{s.val}</p>
                   <p className="text-xs text-muted-foreground mt-1">{s.label}</p>
                 </Card>
               ))}
