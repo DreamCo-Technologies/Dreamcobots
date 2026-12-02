@@ -202,8 +202,21 @@ def register_clean_room_lesson(
     path = path.resolve()
     if not path.is_file() or path.suffix.lower() != ".jsonl":
         raise DatasetPolicyError("clean-room lessons must be a local JSONL file")
-    if path.stat().st_size > max_bytes:
+    if max_bytes <= 0 or path.stat().st_size > max_bytes:
         raise DatasetPolicyError("clean-room lesson file exceeds configured size limit")
+
+    collaborating = card.get("collaborating_masterbot_ids", [])
+    if (not isinstance(collaborating, list)
+            or any(isinstance(item, bool) or not isinstance(item, int) or not 1 <= item <= 65
+                   for item in collaborating)
+            or len(collaborating) != len(set(collaborating))):
+        raise DatasetPolicyError("collaborating MasterBot IDs must be unique canonical integers")
+    try:
+        max_duplicate_rate = float(card.get("max_duplicate_rate", 0.01))
+    except (TypeError, ValueError) as exc:
+        raise DatasetPolicyError("max_duplicate_rate must be numeric") from exc
+    if not 0 <= max_duplicate_rate <= 0.01:
+        raise DatasetPolicyError("clean-room training duplicate threshold cannot exceed 1 percent")
 
     by_split: dict[str, list[dict[str, Any]]] = {name: [] for name in TRAINING_SPLITS}
     lesson_ids: set[str] = set()
@@ -236,9 +249,14 @@ def register_clean_room_lesson(
         lesson_ids.add(lesson_id)
         if row.get("category") not in TRAINING_CATEGORIES:
             raise DatasetPolicyError("lesson category must be study_guides, verified_trajectories, or general_replay")
-        text_value = row.get("content") or row.get("text") or row.get("title") or row.get("messages")
-        if not text_value:
-            raise DatasetPolicyError("clean-room lesson row must contain teachable text or messages")
+        text_value = row.get("content") or row.get("text") or row.get("title")
+        messages = row.get("messages")
+        has_messages = isinstance(messages, list) and any(
+            isinstance(message, dict) and str(message.get("content", "")).strip()
+            for message in messages
+        )
+        if not (isinstance(text_value, str) and text_value.strip()) and not has_messages:
+            raise DatasetPolicyError("clean-room lesson row must contain non-empty teachable text or messages")
         if any(key in row for key in ("raw_source_text", "verbatim_source", "source_dump")):
             raise DatasetPolicyError("raw source dumps cannot be registered as clean-room lessons")
         by_split[split].append(row)
@@ -273,5 +291,7 @@ def register_clean_room_lesson(
         "privacy_review": "PASSED",
         "owner_assignment_verified": True,
         "contributor_rights_verified": True,
+        "collaborating_masterbot_ids": collaborating,
+        "max_duplicate_rate": max_duplicate_rate,
     }
     return hub.register(normalized_card, source_file=path)
