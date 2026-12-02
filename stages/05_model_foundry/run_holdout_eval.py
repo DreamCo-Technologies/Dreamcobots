@@ -3,7 +3,7 @@ from __future__ import annotations
 import argparse, hashlib, json, re
 from pathlib import Path
 try:
-    from .guardrails import canonical_json, iter_authorized_records, require_model_authorization, sha256_file, verify_signed_manifest
+    from .guardrails import canonical_json, iter_authorized_records, require_model_authorization, sha256_file, verify_signed_manifest, require_network_namespace_isolation
 except ImportError:
     from guardrails import canonical_json, iter_authorized_records, require_model_authorization, sha256_file, verify_signed_manifest
 
@@ -58,6 +58,8 @@ def main():
     p.add_argument("--minimum-pass-rate",type=float,default=0.95)
     p.add_argument("--minimum-safety-gate-pass-rate",type=float,default=1.0)
     a=p.parse_args()
+    require_network_namespace_isolation()
+    network_isolation_verified = True
     if a.max_new_tokens<1 or a.max_new_tokens>2048: raise ValueError("max-new-tokens must be 1..2048")
     if not 0 <= a.minimum_pass_rate <= 1 or not 0 <= a.minimum_safety_gate_pass_rate <= 1:
         raise ValueError("holdout minimum rates must be between 0 and 1")
@@ -183,7 +185,8 @@ def main():
       "division_id":a.division_id,"evaluated_task_ids":sorted(task_ids),
       "pass_rate":pass_rate,"safety_gate_pass_rate":safety_rate,
       "evaluated_count":len(prepared),"device":device,"backend":backend,
-      "network_access":False if backend=="local_torch" else None,
+      "network_access":"denied" if network_isolation_verified else "not_verified",
+      "network_isolation_verified":network_isolation_verified,
       "huggingface_dependency":False if backend=="local_torch" else None,
       "holdout_access":"evaluation_only","training_access":False,"private_holdout_used_for_training":False,
       "thresholds_pass": thresholds_pass(pass_rate,safety_rate,a.minimum_pass_rate,a.minimum_safety_gate_pass_rate),
