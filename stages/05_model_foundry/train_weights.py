@@ -573,7 +573,7 @@ def execute_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, Any],
 def main():
     parser = argparse.ArgumentParser(description="DreamCo opt-in PT/CPT, SFT and DPO weight trainer")
     parser.add_argument("--stage", choices=["pretrain", "sft", "dpo", "all"], required=True)
-    parser.add_argument("--backend", choices=["local_torch", "transformers"], default="local_torch", help="native local scratch training is the default; Transformers is optional interoperability")
+    parser.add_argument("--backend", choices=["auto", "local_torch", "transformers"], default="auto", help="native local scratch training is the default; Transformers is optional interoperability")
     parser.add_argument("--manifest", type=Path, required=True)
     parser.add_argument("--signature", type=Path, required=True)
     parser.add_argument("--public-key", type=Path, required=True)
@@ -600,6 +600,7 @@ def main():
     args = parser.parse_args()
 
     recipe = load_recipe(args.recipe)
+    backend = args.backend if args.backend != "auto" else ("local_torch" if recipe.get("mode") == "scratch" else "transformers")
     if recipe.get("run_name") != args.model_id:
         raise PermissionError("run-ticket model ID must match the Foundry recipe run_name")
     if recipe.get("division_id") != args.division_id:
@@ -685,7 +686,7 @@ def main():
             "stages": stages, "authorized_train_records": counts,
             "excluded_splits": ["validation", "holdout"],
             "weight_updates_started": False,
-            "backend": args.backend,
+            "backend": backend,
             "next_step": "Review the signed dataset and recipe, then pass --execute, --authorize-weight-updates and an approval reference.",
         }
         print(json.dumps(summary, sort_keys=True))
@@ -698,7 +699,7 @@ def main():
         args.authorization_reference.strip().encode("utf-8")
     ).hexdigest()
 
-    if args.backend == "local_torch":
+    if backend == "local_torch":
         if recipe.get("mode") != "scratch":
             raise PermissionError("native local_torch backend currently supports DreamCo scratch recipes only")
         if recipe.get("architecture", {}).get("adapter") in {"lora", "qlora"}:
@@ -730,7 +731,7 @@ def main():
         }, sort_keys=True))
         return
 
-    if args.backend != "transformers":
+    if backend != "transformers":
         raise ValueError("unsupported Foundry backend")
 
     active = args.input_checkpoint
