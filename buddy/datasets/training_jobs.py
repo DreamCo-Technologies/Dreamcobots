@@ -50,7 +50,7 @@ def create_training_job(dataset_hub: DatasetHub, dataset_id: str, masterbot_id: 
         raise DatasetPolicyError("tested_commit_sha must be a full immutable Git commit SHA")
     if not model_license.strip() or not model_license_url.startswith("https://") or model_license_status != "VERIFIED" or not model_license_evidence.strip():
         raise DatasetPolicyError("The base model license, HTTPS terms URL, verified status, and evidence reference are required")
-    if training_method not in {"full_weight_sft", "continued_pretraining", "from_scratch_pretraining"}:
+    if training_method not in {"full_weight_sft", "continued_pretraining"}:
         raise DatasetPolicyError("Qualifying runs must train all model weights; LoRA/QLoRA and adapter-only runs are supplemental and do not qualify")
     if not 1 <= int(max_steps) <= 100000:
         raise DatasetPolicyError("max_steps must be between 1 and 100000")
