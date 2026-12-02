@@ -31,7 +31,7 @@ def build_division_source_plan(
         if not isinstance(item, Mapping):
             raise ValueError("each division must be an object")
         division_id = item.get("id")
-        if not isinstance(division_id, int) or division_id in by_id:
+        if isinstance(division_id, bool) or not isinstance(division_id, int) or division_id in by_id:
             raise ValueError("division IDs must be unique integers")
         if not str(item.get("name", "")).strip():
             raise ValueError(f"division {division_id} has no name")
@@ -41,8 +41,19 @@ def build_division_source_plan(
 
     source_list = list(sources)
     source_ids = [source.source_id for source in source_list]
+    if any(not isinstance(source_id, str) or not source_id.strip() for source_id in source_ids):
+        raise ValueError("source_id values must be non-empty strings")
     if len(source_ids) != len(set(source_ids)):
         raise ValueError("source_id values must be unique")
+
+    assignments: dict[str, set[int]] = {}
+    for source_id, target_ids in source_divisions.items():
+        targets = list(target_ids)
+        if len(targets) != len(set(targets)):
+            raise ValueError(f"duplicate division assignment for source {source_id}")
+        if any(isinstance(target, bool) or target not in by_id for target in targets):
+            raise ValueError(f"source {source_id} references an unknown division")
+        assignments[source_id] = set(targets)
 
     decisions = {
         source.source_id: evaluate_source(
@@ -58,12 +69,7 @@ def build_division_source_plan(
     for division_id in range(1, 66):
         division = by_id[division_id]
         assigned: list[dict[str, Any]] = []
-        for source_id, target_ids in source_divisions.items():
-            targets = list(target_ids)
-            if len(targets) != len(set(targets)):
-                raise ValueError(f"duplicate division assignment for source {source_id}")
-            if any(target not in by_id for target in targets):
-                raise ValueError(f"source {source_id} references an unknown division")
+        for source_id, targets in assignments.items():
             if division_id in targets:
                 decision = decisions[source_id]
                 assigned.append({
