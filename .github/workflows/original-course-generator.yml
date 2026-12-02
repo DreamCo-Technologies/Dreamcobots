@@ -26,7 +26,7 @@ jobs:
         with:
           python-version: "3.12"
       - name: Run course generator contract tests
-        run: python -m unittest tests.test_course_generator -v
+        run: python -m unittest tests.test_course_generator tests.test_buddy_study_runner -v
       - name: Generate all 34 review-gated course scaffolds
         run: python scripts/generate_original_courses.py --taxonomy data/sources/category_taxonomy.json --out bootcamp_courses
       - name: Upload generated course catalog and provenance manifest
