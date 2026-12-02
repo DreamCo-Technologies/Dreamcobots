@@ -1,47 +1,51 @@
 from __future__ import annotations
 
-import base64
-import hashlib
-import hmac
-import json
 import time
 
+import jwt
 import pytest
+import torch
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric import rsa
 from fastapi.testclient import TestClient
 
 from media_studio.server.app import create_app
 
 
-def _token(secret_hex: str, *, sub="user-1", tenant="tenant-a", projects=None, scopes=None):
-    now = int(time.time())
-    payload = {
-        "sub": sub,
-        "tenant_id": tenant,
-        "projects": projects or ["project-1"],
-        "scopes": scopes or ["consent:invite", "consent:revoke"],
-        "iss": "dreamco-identity",
-        "aud": "dreamco-media-studio",
-        "iat": now,
-        "exp": now + 300,
-    }
-    raw = json.dumps(payload, separators=(",", ":"), sort_keys=True).encode()
-    encoded = base64.urlsafe_b64encode(raw).decode().rstrip("=")
-    signature = hmac.new(bytes.fromhex(secret_hex), raw, hashlib.sha256).hexdigest()
-    return f"{encoded}.{signature}"
-
-
 @pytest.fixture
 def client(tmp_path, monkeypatch):
-    vault_secret = "a" * 64
-    api_secret = "b" * 64
+    private_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    public_pem = private_key.public_key().public_bytes(
+        serialization.Encoding.PEM,
+        serialization.PublicFormat.SubjectPublicKeyInfo,
+    ).decode("ascii")
     monkeypatch.setenv("DREAMCO_MEDIA_STUDIO_MODE", "consent-only")
-    monkeypatch.setenv("DREAMCO_VAULT_KEY", vault_secret)
-    monkeypatch.setenv("DREAMCO_API_TOKEN_HMAC_HEX", api_secret)
+    monkeypatch.setenv("DREAMCO_VAULT_KEY", "v" * 64)
+    monkeypatch.setenv("DREAMCO_AUTH_PUBLIC_KEY_PEM", public_pem)
+    monkeypatch.setenv("DREAMCO_TOKEN_ISSUER", "dreamco-test-issuer")
+    monkeypatch.setenv("DREAMCO_TOKEN_AUDIENCE", "dreamco-media-studio")
     monkeypatch.setenv("DREAMCO_CONSENT_DB", str(tmp_path / "vault.db"))
     monkeypatch.setenv("DREAMCO_EMBEDDINGS_DIR", str(tmp_path / "embeddings"))
+    monkeypatch.setenv("DREAMCO_ALLOWED_HOSTS", "testserver,localhost,127.0.0.1")
     application = create_app()
     with TestClient(application) as test_client:
-        yield test_client, api_secret
+        yield test_client, private_key
+
+
+def _token(private_key, *, sub="user-1", tenant="tenant-a", projects=None, scopes=None,
+           issuer="dreamco-test-issuer", audience="dreamco-media-studio", expires_in=300):
+    now = int(time.time())
+    claims = {
+        "sub": sub,
+        "tenant_id": tenant,
+        "projects": projects if projects is not None else ["project-1"],
+        "scopes": scopes if scopes is not None else ["consent:invite", "consent:revoke"],
+        "iss": issuer,
+        "aud": audience,
+        "iat": now,
+        "exp": now + expires_in,
+    }
+    return jwt.encode(claims, private_key, algorithm="RS256")
 
 
 def test_liveness_does_not_claim_readiness(client):
@@ -51,14 +55,15 @@ def test_liveness_does_not_claim_readiness(client):
     assert ready.status_code == 200
     assert ready.json()["model_inference_enabled"] is False
     assert ready.json()["production_ready"] is False
+    assert ready.json()["audit_chain_valid"] is True
 
 
 def test_invite_requires_authenticated_scoped_project(client):
-    test_client, secret = client
+    test_client, private_key = client
     missing = test_client.post("/v1/consent/invites", json={"project_id": "project-1"})
     assert missing.status_code == 401
 
-    token = _token(secret, projects=["other-project"])
+    token = _token(private_key, projects=["other-project"])
     denied = test_client.post(
         "/v1/consent/invites",
         json={"project_id": "project-1"},
@@ -69,8 +74,8 @@ def test_invite_requires_authenticated_scoped_project(client):
 
 
 def test_invite_returns_one_time_secret_without_caching(client):
-    test_client, secret = client
-    token = _token(secret)
+    test_client, private_key = client
+    token = _token(private_key)
     response = test_client.post(
         "/v1/consent/invites",
         json={"project_id": "project-1", "ttl_hours": 12},
@@ -82,12 +87,12 @@ def test_invite_returns_one_time_secret_without_caching(client):
     assert len(body["invite_token"]) >= 32
     assert body["delivery"] == "caller_managed"
     assert "invite_url" not in body
+    assert test_client.app.state.vault.verify_audit_chain() is True
 
 
 def test_invalid_signature_is_rejected(client):
-    test_client, secret = client
-    original = _token(secret)
-    token = original[:-1] + ("0" if original[-1] != "0" else "1")
+    test_client, private_key = client
+    token = _token(private_key)[:-1] + ("A" if _token(private_key)[-1] != "A" else "B")
     response = test_client.post(
         "/v1/consent/invites",
         json={"project_id": "project-1"},
@@ -96,10 +101,32 @@ def test_invalid_signature_is_rejected(client):
     assert response.status_code == 401
 
 
+def test_expired_token_is_rejected(client):
+    test_client, private_key = client
+    token = _token(private_key, expires_in=-60)
+    response = test_client.post(
+        "/v1/consent/invites",
+        json={"project_id": "project-1"},
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert response.status_code == 401
+
+
+def test_missing_scope_is_rejected(client):
+    test_client, private_key = client
+    token = _token(private_key, scopes=["consent:read"])
+    response = test_client.post(
+        "/v1/consent/invites",
+        json={"project_id": "project-1"},
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert response.status_code == 403
+    assert response.json()["detail"] == "required_scope_missing"
+
+
 def test_revoke_checks_authenticated_owner_and_tenant_project(client):
-    test_client, secret = client
+    test_client, private_key = client
     vault = test_client.app.state.vault
-    import torch
     identity = vault.enroll_self(
         owner_id="user-1",
         project_id="tenant-a:project-1",
@@ -107,7 +134,7 @@ def test_revoke_checks_authenticated_owner_and_tenant_project(client):
         voice_emb=torch.ones(1, 8),
         explicit_consent=True,
     )
-    token = _token(secret, tenant="tenant-b")
+    token = _token(private_key, tenant="tenant-b")
     response = test_client.post(
         "/v1/consent/revoke",
         json={"project_id": "project-1", "identity_id": identity},
@@ -118,8 +145,7 @@ def test_revoke_checks_authenticated_owner_and_tenant_project(client):
 
 
 def test_revoke_succeeds_only_for_owner_in_project(client):
-    test_client, secret = client
-    import torch
+    test_client, private_key = client
     vault = test_client.app.state.vault
     identity = vault.enroll_self(
         owner_id="user-1",
@@ -128,7 +154,7 @@ def test_revoke_succeeds_only_for_owner_in_project(client):
         voice_emb=torch.ones(1, 8),
         explicit_consent=True,
     )
-    token = _token(secret)
+    token = _token(private_key)
     response = test_client.post(
         "/v1/consent/revoke",
         json={"project_id": "project-1", "identity_id": identity},
@@ -137,14 +163,71 @@ def test_revoke_succeeds_only_for_owner_in_project(client):
     assert response.status_code == 200
     with pytest.raises(PermissionError):
         vault.load_verified_embeddings(identity, "tenant-a:project-1")
+    assert vault.verify_audit_chain() is True
+
+
+def test_revoke_rejects_tampered_identity_record(client):
+    test_client, private_key = client
+    vault = test_client.app.state.vault
+    identity = vault.enroll_self(
+        owner_id="user-1",
+        project_id="tenant-a:project-1",
+        display_name="Owner",
+        voice_emb=torch.ones(1, 8),
+        explicit_consent=True,
+    )
+    with vault._connect() as db:
+        db.execute("UPDATE identities SET owner_id='attacker' WHERE identity_id=?", (identity,))
+    token = _token(private_key)
+    response = test_client.post(
+        "/v1/consent/revoke",
+        json={"project_id": "project-1", "identity_id": identity},
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert response.status_code == 503
+
+
+def test_audit_chain_detects_event_tampering(client):
+    test_client, private_key = client
+    vault = test_client.app.state.vault
+    vault.create_friend_invite("user-1", "tenant-a:project-1")
+    assert vault.verify_audit_chain() is True
+    with vault._connect() as db:
+        db.execute("UPDATE audit_events SET event_type='forged' WHERE sequence=1")
+    assert vault.verify_audit_chain() is False
+    assert test_client.get("/readyz").status_code == 503
+
+
+def test_oversized_request_is_rejected_before_parsing(client):
+    test_client, private_key = client
+    token = _token(private_key)
+    response = test_client.post(
+        "/v1/consent/invites",
+        content=b" " * 70_000,
+        headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
+    )
+    assert response.status_code == 413
 
 
 def test_request_models_reject_extra_fields(client):
-    test_client, secret = client
-    token = _token(secret)
+    test_client, private_key = client
+    token = _token(private_key)
     response = test_client.post(
         "/v1/consent/invites",
         json={"project_id": "project-1", "tenant_id": "attacker"},
         headers={"Authorization": f"Bearer {token}"},
     )
     assert response.status_code == 422
+
+
+def test_production_mode_fails_closed(tmp_path, monkeypatch):
+    monkeypatch.setenv("DREAMCO_MEDIA_STUDIO_MODE", "production")
+    monkeypatch.setenv("DREAMCO_VAULT_KEY", "v" * 64)
+    monkeypatch.setenv("DREAMCO_AUTH_PUBLIC_KEY_PEM", "unused")
+    monkeypatch.setenv("DREAMCO_TOKEN_ISSUER", "issuer")
+    monkeypatch.setenv("DREAMCO_CONSENT_DB", str(tmp_path / "vault.db"))
+    monkeypatch.setenv("DREAMCO_EMBEDDINGS_DIR", str(tmp_path / "embeddings"))
+    application = create_app()
+    with pytest.raises(RuntimeError, match="only DREAMCO_MEDIA_STUDIO_MODE=consent-only"):
+        with TestClient(application):
+            pass
