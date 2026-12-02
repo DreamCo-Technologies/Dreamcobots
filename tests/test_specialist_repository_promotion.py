@@ -75,11 +75,18 @@ class SpecialistRepositoryPromotionTests(unittest.TestCase):
             registry = SpecialistRepositoryRegistry(fixture, Path(directory) / "state.json", evidence_verifier=verifier)
 
             sandbox_gates = media["promotion_requirements"]["to_sandbox_verified"]
-            for gate in sandbox_gates:
+            for gate in sandbox_gates[:-1]:
                 registry.record_evidence("dreamco-media-studio", gate, evidence(approved=(gate == "human_approval_recorded")))
 
             with self.assertRaisesRegex(PermissionError, "missing_evidence_gates"):
                 registry.mark_sandbox_verified("dreamco-media-studio", VALID_SHA)
+
+            final_sandbox_gate = sandbox_gates[-1]
+            registry.record_evidence(
+                "dreamco-media-studio",
+                final_sandbox_gate,
+                evidence(approved=(final_sandbox_gate == "human_approval_recorded")),
+            )
 
             # Fill production gates before promoting; all evidence is pinned to the same commit.
             for gate in media["promotion_requirements"]["to_production_verified"]:
