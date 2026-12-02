@@ -220,13 +220,16 @@ class SpecialistRepositoryRegistry:
         self._persist()
 
     def _require_gates(self, asset: SpecialistRepositoryAsset, stage: str, commit_sha: str) -> None:
-        missing = set(asset.promotion_requirements[stage]) - set(asset.evidence_log)
+        required = asset.promotion_requirements[stage]
+        missing = set(required) - set(asset.evidence_log)
         if missing:
             raise PermissionError(f"missing_evidence_gates:{','.join(sorted(missing))}")
-        mismatched = [
-            gate for gate in asset.promotion_requirements[stage]
-            if asset.evidence_log[gate].get("commit_sha") != commit_sha
-        ]
+        mismatched = []
+        for gate in required:
+            normalized = self._validate_evidence(asset.evidence_log[gate], gate)
+            self._verify_external_evidence(asset.repository, gate, normalized)
+            if normalized["commit_sha"] != commit_sha:
+                mismatched.append(gate)
         if mismatched:
             raise PermissionError(f"evidence_commit_mismatch:{','.join(sorted(mismatched))}")
 
@@ -255,6 +258,7 @@ class SpecialistRepositoryRegistry:
             raise SpecialistRegistryError("production_promotion_requires_immutable_40_hex_commit_sha")
         if asset.pinned_commit != pinned_commit:
             raise SpecialistRegistryError("production_commit_must_match_sandbox_verified_commit")
+        self._require_gates(asset, "to_sandbox_verified", pinned_commit)
         self._require_gates(asset, "to_production_verified", pinned_commit)
         asset.status = "production_verified"
         asset.runtime_verified = True
