@@ -85,7 +85,8 @@ class OpenSourceKnowledgeVault:
             "attribution": resource.attribution, "version_or_commit": resource.version_or_commit,
             "content_sha256": resource.content_sha256, "policy_tier": tier,
             "reuse_candidate": candidate, "training_eligible": training_eligible,
-            "license_evidence_verified": resource.license_evidence_verified,\n            "rights_review_passed": resource.rights_review_passed, "training_consent": resource.training_consent,
+            "license_evidence_verified": resource.license_evidence_verified,
+            "rights_review_passed": resource.rights_review_passed, "training_consent": resource.training_consent,
             "raw_source_content_stored": False, "source_code_executed": False,
             "indexed_at_utc": datetime.now(timezone.utc).isoformat(),
         }
