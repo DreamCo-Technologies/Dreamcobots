@@ -78,20 +78,22 @@ def generate_manifest(generator_id: str, objective: str, bot_slug: str | None, o
 
 
 def compile_markdown(repo_root: Path, output_dir: Path | None = None,
-                    report_path: Path | None = None, write: bool = False) -> dict:
+                    report_path: Path | None = None, write: bool = False, compiler=None) -> dict:
     root = repo_root.resolve()
-    try:
+    if compiler is None:
+        try:
         from .markdown_capability_compiler import compile_repository
-    except ImportError:
-        import importlib.util
-        compiler_path = Path(__file__).resolve().with_name("markdown_capability_compiler.py")
-        spec = importlib.util.spec_from_file_location("dreamco_markdown_capability_compiler", compiler_path)
-        if spec is None or spec.loader is None:
-            raise RuntimeError("cannot load structured Markdown compiler")
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        compile_repository = module.compile_repository
-    result = compile_repository(root, output_dir, write)
+        except ImportError:
+            import importlib.util
+            compiler_path = Path(__file__).resolve().with_name("markdown_capability_compiler.py")
+            spec = importlib.util.spec_from_file_location("dreamco_markdown_capability_compiler", compiler_path)
+            if spec is None or spec.loader is None:
+                raise RuntimeError("cannot load structured Markdown compiler")
+            module = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(module)
+            compile_repository = module.compile_repository
+        compiler = compile_repository
+    result = compiler(root, output_dir, write)
     if report_path is not None:
         target = report_path if report_path.is_absolute() else root / report_path
         target = target.resolve()
