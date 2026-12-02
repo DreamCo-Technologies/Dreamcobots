@@ -41,11 +41,26 @@ jobs:
         with:
           python-version: "3.11"
           cache: pip
-          cache-dependency-path: requirements-foundry.txt
-      - name: Install optional inference dependencies
+          cache-dependency-path: stages/05_model_foundry/requirements-foundry-local.txt
+      - name: Install minimal local Foundry dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -r requirements-foundry.txt 'torch>=2.4,<3'
+          python -m pip install -r stages/05_model_foundry/requirements-foundry-local.txt
+      - name: Install optional interoperability dependencies only for non-native checkpoints
+        run: |
+          BACKEND=$(python - "$CHECKPOINT/config.json" <<'PY'
+          import json, sys
+          from pathlib import Path
+          path = Path(sys.argv[1])
+          config = json.loads(path.read_text(encoding="utf-8")) if path.is_file() else {}
+          print("local_torch" if config.get("backend") == "dreamco_native_torch" else "transformers")
+          PY
+          )
+          if [ "$BACKEND" = "transformers" ]; then
+            python -m pip install -r stages/05_model_foundry/requirements-foundry-training.txt
+          else
+            echo "Native local checkpoint: no Hugging Face packages installed."
+          fi
       - name: Provision signature verification material
         env:
           SOURCE_SIGNATURE_B64: ${{ secrets.DREAMCO_SOURCE_MANIFEST_SIGNATURE_B64 }}
@@ -92,7 +107,7 @@ jobs:
         run: |
           VOCAB=$(python -c 'import yaml,os; print(yaml.safe_load(open(os.environ["RECIPE"]))["tokenizer"]["vocab_size"])')
           SEQ=$(python -c 'import yaml,os; print(yaml.safe_load(open(os.environ["RECIPE"]))["packing"]["sequence_length"])')
-          python stages/05_model_foundry/train_tokenizer.py --manifest "$MANIFEST" --signature "$SIGNATURE" --public-key "$PUBLIC_KEY" --output "${{ steps.hashes.outputs.artifact_dir }}/tokenizer" --vocab-size "$VOCAB"
+          python stages/05_model_foundry/train_tokenizer.py --manifest "$MANIFEST" --signature "$SIGNATURE" --public-key "$PUBLIC_KEY" --output "${{ steps.cache-policy.outputs.artifact_dir }}/tokenizer" --vocab-size "$VOCAB"
           python stages/05_model_foundry/pack_tokens.py --manifest "$MANIFEST" --signature "$SIGNATURE" --public-key "$PUBLIC_KEY" --tokenizer "${{ steps.hashes.outputs.artifact_dir }}/tokenizer" --output "${{ steps.hashes.outputs.artifact_dir }}/token_shards" --sequence-length "$SEQ"
       - name: Generate sandbox-graded TRAIN-only rollouts
         env:
