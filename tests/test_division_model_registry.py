@@ -1,6 +1,9 @@
+import json
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
+import buddy.models.division_model_registry as registry_module
 from buddy.models.division_model_registry import load_division_model_registry,validate_division_model_registry,get_division_model_identity
 from buddy.datasets.training_jobs import create_training_job
 
@@ -20,6 +23,18 @@ class DivisionModelRegistryTests(unittest.TestCase):
   self.assertEqual(len({x["artifacts"]["weights_path"] for x in payload["divisions"]}),65)
   self.assertEqual(len({x["artifacts"]["checkpoints_path"] for x in payload["divisions"]}),65)
   self.assertEqual(len({x["tokenizer"]["artifact_path"] for x in payload["divisions"]}),65)
+ def test_resource_routes_must_cover_exact_canonical_ids(self):
+  with tempfile.TemporaryDirectory() as tmp:
+   root=Path(tmp)
+   registry={"canonical_count":65,"divisions":[{"id":i,"name":f"Division {i}"} for i in range(1,66)]}
+   routes={"routes":[{"masterbot_id":i,"resource_bundle_id":f"bundle-{i}"} for i in range(1,65)] + [{"masterbot_id":66,"resource_bundle_id":"bundle-66"}]}
+   registry_path=root/"registry.json";routes_path=root/"routes.json"
+   registry_path.write_text(json.dumps(registry),encoding="utf-8")
+   routes_path.write_text(json.dumps(routes),encoding="utf-8")
+   with patch.object(registry_module,"REGISTRY_PATH",registry_path), patch.object(registry_module,"RESOURCE_MAP_PATH",routes_path):
+    with self.assertRaisesRegex(ValueError,"exactly MasterBot IDs 1..65"):
+     registry_module.load_division_model_registry()
+
  def test_identity_contains_versioned_artifacts_and_runtime_gate(self):
   model=get_division_model_identity(1)
   self.assertEqual(model["model_name"],"dreamco/dreamfinance-mini")
