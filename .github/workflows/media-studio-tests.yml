@@ -42,8 +42,22 @@ jobs:
             media_studio/core/model_runtime.py \
             media_studio/core/media_assembler.py \
             media_studio/engines/music_composer.py
-      - name: Validate bootstrap script syntax
+      - name: Validate Bash bootstrap script syntax
         run: bash -n media_studio/scripts/init_and_push.sh
+      - name: Validate PowerShell bootstrap script syntax
+        shell: pwsh
+        run: |
+          $tokens = $null
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile(
+            "media_studio/scripts/init_and_push.ps1",
+            [ref]$tokens,
+            [ref]$errors
+          ) | Out-Null
+          if ($errors.Count -gt 0) {
+            $errors | ForEach-Object { Write-Error $_ }
+            exit 1
+          }
       - name: Run media studio contract tests
         env:
           DREAMCO_VAULT_KEY: "ci-only-test-key-with-more-than-32-bytes"
