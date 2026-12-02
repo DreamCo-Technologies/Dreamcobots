@@ -53,9 +53,10 @@ def publish_business_build(req: PublishRequest, approval_token: str = Header(ali
     if not signing_key:
         raise HTTPException(status_code=503, detail="Build signing is not configured; publishing is disabled")
     manifest = receipt.get("files")
-    if not isinstance(manifest, dict) or not manifest:
-        raise HTTPException(status_code=400, detail="Missing file manifest")
+    if not isinstance(manifest, dict) or not manifest or len(manifest) > 500:
+        raise HTTPException(status_code=400, detail="Missing or oversized file manifest")
     files = []
+    total_bytes = 0
     for relative, expected_hash in sorted(manifest.items()):
         rel = Path(relative)
         if rel.is_absolute() or ".." in rel.parts or not re.fullmatch(r"[A-Za-z0-9._/-]+", relative):
@@ -67,6 +68,9 @@ def publish_business_build(req: PublishRequest, approval_token: str = Header(ali
         if folder not in path.parents or not path.is_file():
             raise HTTPException(status_code=400, detail="Manifest file is missing or unsafe")
         content = path.read_bytes()
+        total_bytes += len(content)
+        if total_bytes > 50 * 1024 * 1024:
+            raise HTTPException(status_code=413, detail="Business bundle exceeds 50 MiB publishing limit")
         if hashlib.sha256(content).hexdigest() != expected_hash:
             raise HTTPException(status_code=409, detail=f"File hash mismatch: {relative}")
         files.append((relative, content))
