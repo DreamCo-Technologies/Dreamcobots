@@ -636,6 +636,21 @@
         "tests/route-params.test.ts"
       ],
       "reason": "Lead Engine CRM routes, OAuth owner identity, same-origin writes, and Buddy readiness discovery."
+    },
+    {
+      "sources": [
+        "buddy/runtime/golden_division.py",
+        "tools/audit_golden_divisions.py",
+        "tools/bootstrap_golden_divisions.py",
+        "schemas/golden-division-capability.schema.json",
+        "schemas/golden-division-io-contract.schema.json",
+        ".github/workflows/golden-division-blueprint.yml"
+      ],
+      "tests": [
+        "tests/test_golden_division_blueprint.py",
+        "tests/test_golden_division_runtime.py"
+      ],
+      "reason": "Golden Division capability contracts, safe non-overwriting bootstrap, shared runtime receipts, and 65-lane audit."
     }
   ],
   "evidence_rules": {
