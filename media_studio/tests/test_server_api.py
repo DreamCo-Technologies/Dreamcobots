@@ -113,6 +113,17 @@ def test_expired_token_is_rejected(client):
     assert response.status_code == 401
 
 
+def test_wrong_issuer_is_rejected(client):
+    test_client, private_key = client
+    token = _token(private_key, issuer="attacker-issuer")
+    response = test_client.post(
+        "/v1/consent/invites",
+        json={"project_id": "project-1"},
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert response.status_code == 401
+
+
 def test_missing_scope_is_rejected(client):
     test_client, private_key = client
     token = _token(private_key, scopes=["consent:read"])
@@ -194,6 +205,9 @@ def test_audit_chain_detects_event_tampering(client):
     vault.create_friend_invite("user-1", "tenant-a:project-1")
     assert vault.verify_audit_chain() is True
     with vault._connect() as db:
+        with pytest.raises(Exception, match="audit_events_are_append_only"):
+            db.execute("UPDATE audit_events SET event_type='forged' WHERE sequence=1")
+        db.execute("DROP TRIGGER audit_events_no_update")
         db.execute("UPDATE audit_events SET event_type='forged' WHERE sequence=1")
     assert vault.verify_audit_chain() is False
     assert test_client.get("/readyz").status_code == 503
