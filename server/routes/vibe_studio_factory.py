@@ -34,8 +34,12 @@ async def generate_business_apps(
         if len(roles_json.encode("utf-8")) > MAX_ROLES_JSON_BYTES:
             raise HTTPException(status_code=413, detail="Role/task definition exceeds 1 MiB limit")
         roles = json.loads(roles_json)
-        if not isinstance(roles, list) or not roles:
-            raise HTTPException(status_code=422, detail="roles_json must be a non-empty JSON array")
+        if not isinstance(roles, list) or not roles or len(roles) > 200 or not all(isinstance(role, dict) for role in roles):
+            raise HTTPException(status_code=422, detail="roles_json must be an array of 1-200 role objects")
+        for role in roles:
+            tasks = role.get("raw_tasks", role.get("tasks", []))
+            if not isinstance(tasks, list) or len(tasks) > 1000:
+                raise HTTPException(status_code=422, detail="Each role must contain at most 1,000 task objects")
         drop_path = None
         if artifact and artifact.filename:
             suffix = Path(artifact.filename).suffix.lower()
