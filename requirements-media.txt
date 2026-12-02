@@ -27,8 +27,9 @@ pytest>=8,<10
 # (chatterbox-tts above is MIT) and record its license before shipping.
 # TTS>=0.22,<1
 torchaudio>=2.2,<3
-torchvision>=0.17,<1
+torchvision>=0.29,<1
 av>=12,<20
+torchcodec>=0.16,<1
 librosa>=0.10,<1
 audioseal>=0.1,<1
 mlx>=0.15,<1; sys_platform == "darwin"
