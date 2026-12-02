@@ -30,8 +30,10 @@ jobs:
           python -m stages.00_catalog_sync.catalog_sync --source freecodecamp=https://www.youtube.com/@freecodecamp
       - name: Verify append-only JSONL ledger
         run: |
-          python -c 'import json; from pathlib import Path; p=Path("data/manifests/source_catalog.jsonl"); rows=[json.loads(x) for x in p.read_text().splitlines() if x.strip()]; keys=[(r["source_id"],r["video_id"],r["content_sha256"]) for r in rows]; assert len(keys)==len(set(keys)), "duplicate identical ledger records"; assert all(len(r["content_sha256"])==64 and r["transcript_status"]=="NOT_FETCHED" for r in rows)'
+          python -c 'import json; from pathlib import Path; p=Path("data/manifests/source_catalog.jsonl"); rows=[json.loads(x) for x in p.read_text().splitlines() if x.strip()]; keys=[(r["source_id"],r["video_id"],r["metadata_sha256"]) for r in rows]; assert len(keys)==len(set(keys)), "duplicate identical ledger records"; assert all(len(r["metadata_sha256"])==64 and r["transcript_status"]=="NOT_FETCHED" for r in rows)'
       - name: Open catalog refresh PR
+        id: open_catalog_pr
+        continue-on-error: true
         uses: peter-evans/create-pull-request@v7
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
@@ -50,3 +52,9 @@ jobs:
             - No source is granted transcript or model-training rights by catalog inclusion.
           add-paths: |
             data/manifests/source_catalog.jsonl
+
+      - name: Report manual PR handoff if repository policy blocks automation
+        if: steps.open_catalog_pr.outcome == 'failure'
+        run: |
+          echo "::warning::The metadata ledger branch was prepared, but repository policy blocked GITHUB_TOKEN PR creation. Review branch: automation/bootcamp-source-catalog-refresh."
+          echo "PR creation was blocked by repository Actions policy. Review branch: automation/bootcamp-source-catalog-refresh" >> "$GITHUB_STEP_SUMMARY"

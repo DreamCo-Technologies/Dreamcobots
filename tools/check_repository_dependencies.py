@@ -19,6 +19,7 @@ PYTHON_REQUIREMENT_FILES = (
     "requirements-dev.txt",
     "requirements-tools.txt",
     "requirements-buddy-learning.txt",
+    "requirements-buddy-os.txt",
     "requirements-media.txt",
     "requirements-hf-learning.txt",
     "requirements-buddy-os.txt",

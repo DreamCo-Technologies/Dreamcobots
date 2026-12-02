@@ -3,6 +3,7 @@ import importlib.util
 import json
 import tempfile
 import unittest
+from unittest.mock import patch
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -81,6 +82,15 @@ class RepoSentinelTests(unittest.TestCase):
             scan = ast_tool.scan_duplicate_symbols(root, ["stages", "tools"])
             result = ast_tool.consolidate_exact_duplicates(root, scan["duplicates"], {})
             self.assertEqual(result[0]["status"], "unregistered_owner")
+
+    def test_strict_ast_cli_flag_is_accepted_and_recorded(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            report = Path(tmp) / "sentinel.json"
+            with patch.object(sentinel, "run_sentinel", return_value={"ast": {}, "overall_status": "audit_passed"}):
+                with patch("sys.argv", ["sentinel.py", "--strict-ast", "--report", str(report)]):
+                    self.assertEqual(sentinel.main(), 0)
+            payload = json.loads(report.read_text(encoding="utf-8"))
+            self.assertTrue(payload["ast"]["strict_mode"])
 
     def test_catalog_freshness_marks_missing_and_old_ledgers_stale(self):
         with tempfile.TemporaryDirectory() as tmp:
