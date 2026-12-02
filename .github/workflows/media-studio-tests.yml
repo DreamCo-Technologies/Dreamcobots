@@ -17,7 +17,7 @@ permissions:
 jobs:
   contracts:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 35
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -31,7 +31,8 @@ jobs:
           # Mixing a CPU torch wheel with a PyPI torchvision wheel caused
           # torchvision::nms registration failures during test collection.
           python -m pip install --index-url https://download.pytorch.org/whl/cpu torch torchaudio torchvision
-          python -m pip install av soundfile pytest
+          python -m pip install av soundfile pytest httpx
+          python -m pip install "fastapi>=0.115.0,<1" "uvicorn>=0.30.0,<1" "pydantic>=2.8,<3" "PyJWT[crypto]>=2.9,<3"
           python -m pip install -e ./media_studio --no-deps
       - name: Compile dataset, checkpoint, and training modules
         run: |
