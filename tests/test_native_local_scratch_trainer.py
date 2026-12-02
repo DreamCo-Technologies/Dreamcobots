@@ -81,7 +81,9 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
             tokenizer_path = root / "tokenizer"
             tokenizer.save_pretrained(tokenizer_path)
             shard = root / "train.bin"
+            validation_shard = root / "validation.bin"
             np.asarray([12, 13, 14, 15, 16, 17, 18, 19], dtype=np.uint32).tofile(shard)
+            np.asarray([20, 21, 22, 23, 24, 25, 26, 27], dtype=np.uint32).tofile(validation_shard)
             recipe = {
                 "run_name": "local-smoke", "division_id": "DreamData",
                 "architecture": {"hidden_size": 16, "intermediate_size": 32, "layers": 1, "attention_heads": 4},
@@ -91,7 +93,7 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
             output = root / "checkpoint"
             result = module.train_local_stage(
                 "pretrain", recipe, {}, tokenizer_path,
-                {"train": [{"_resolved_path": str(shard)}], "validation": []},
+                {"train": [{"_resolved_path": str(shard)}], "validation": [{"_resolved_path": str(validation_shard)}]},
                 None, output,
             )
             self.assertTrue((result / "model.safetensors").is_file())
@@ -99,7 +101,13 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
             self.assertEqual(evidence["backend"], "dreamco_native_torch")
             self.assertFalse(evidence["network_access"])
             self.assertFalse(evidence["holdout_used_for_training"])
+            self.assertEqual(evidence["validation_split"], "validation")
+            self.assertTrue(self.torch.isfinite(self.torch.tensor(evidence["validation_loss"])).item())
             self.assertTrue(evidence["weight_updates_started"])
+            evaluator_spec = importlib.util.spec_from_file_location("dreamco_holdout_eval_smoke", STAGE_DIR / "run_holdout_eval.py")
+            evaluator = importlib.util.module_from_spec(evaluator_spec)
+            evaluator_spec.loader.exec_module(evaluator)
+            self.assertEqual(evaluator.checkpoint_digest(result), evidence["checkpoint_sha256"])
 
     def test_holdout_evaluator_has_native_backend_path(self):
         source = (STAGE_DIR / "run_holdout_eval.py").read_text(encoding="utf-8")
