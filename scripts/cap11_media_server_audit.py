@@ -44,9 +44,13 @@ def main() -> int:
     checks: dict[str, dict] = {}
 
     server_dir = ROOT / "media_studio" / "server"
+    weights_verifier = ROOT / "scripts" / "fetch_and_verify_weights.py"
+    sources = sorted(server_dir.rglob("*.py"))
+    if weights_verifier.is_file():
+        sources.append(weights_verifier)
     ast_violations = []
     syntax_errors = []
-    for source in sorted(server_dir.rglob("*.py")):
+    for source in sources:
         try:
             tree = ast.parse(source.read_text(encoding="utf-8"), filename=str(source))
             for node in ast.walk(tree):
@@ -67,7 +71,7 @@ def main() -> int:
     }
 
     compile_result = subprocess.run(
-        [sys.executable, "-m", "compileall", "-q", str(server_dir)],
+        [sys.executable, "-m", "compileall", "-q", str(server_dir), str(weights_verifier)],
         cwd=ROOT, text=True, capture_output=True, timeout=120,
     )
     checks["compileall"] = {
