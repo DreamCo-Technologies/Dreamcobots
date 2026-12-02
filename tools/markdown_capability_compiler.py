@@ -33,7 +33,7 @@ def extract_specs(markdown: str, source_path: str = "<memory>") -> list[dict[str
     specs = []
     for index, match in enumerate(FENCE.finditer(markdown), 1):
         try:
-            spec = json.loads(match.group(1))
+            spec = json.loads(match.group('body'))
         except json.JSONDecodeError as exc:
             raise CompileError(f"{source_path}: capability block {index}: invalid JSON: {exc}") from exc
         if not isinstance(spec, dict):
