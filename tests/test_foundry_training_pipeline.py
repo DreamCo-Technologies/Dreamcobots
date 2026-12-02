@@ -231,8 +231,9 @@ class FoundryGuardrailTests(unittest.TestCase):
                              str((root / "train-00000.bin").resolve()))
             bad_mix = json.loads(json.dumps(payload))
             bad_mix["mix_percent"] = {
-                "study_guides": 60, "verified_trajectories": 25, "general_replay": 15
+                "study_guides": 50, "verified_trajectories": 30, "general_replay": 20
             }
+            bad_mix["excluded_categories"] = []
             with self.assertRaisesRegex(ValueError, "normalized canonical mix"):
                 GUARDRAILS.validate_shard_payload(bad_mix, root, source)
             bad_budget = json.loads(json.dumps(payload))
