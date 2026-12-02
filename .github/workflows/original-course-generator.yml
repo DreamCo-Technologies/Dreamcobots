@@ -32,7 +32,7 @@ jobs:
       - name: Install test runner
         run: python -m pip install --disable-pip-version-check pytest
       - name: Run course generator and Buddy runner contract tests
-        run: pytest -q tests/test_course_generator.py tests/test_buddy_study_runner.py
+        run: pytest -q tests/test_course_generator.py tests/test_buddy_study_runner.py tests/test_bootcamp_coverage_contracts.py
       - name: Generate all 34 review-gated course scaffolds
         run: python scripts/generate_original_courses.py --taxonomy data/sources/category_taxonomy.json --out bootcamp_courses
       - name: Verify Buddy study queue remains review-gated
