@@ -140,6 +140,12 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
             self.assertEqual(evidence["validation_split"], "validation")
             self.assertTrue(self.torch.isfinite(self.torch.tensor(evidence["validation_loss"])).item())
             self.assertTrue(evidence["weight_updates_started"])
+            self.assertGreater(evidence["optimizer_steps"], 0)
+            self.assertNotEqual(evidence["before_weights_sha256"], evidence["after_weights_sha256"])
+            self.assertTrue(np.isfinite(evidence["training_loss"]))
+            optimizer_state = result / "optimizer_state.pt"
+            self.assertTrue(optimizer_state.is_file())
+            self.assertEqual(evidence["optimizer_state_sha256"], hashlib.sha256(optimizer_state.read_bytes()).hexdigest())
             evaluator_spec = importlib.util.spec_from_file_location("dreamco_holdout_eval_smoke", STAGE_DIR / "run_holdout_eval.py")
             evaluator = importlib.util.module_from_spec(evaluator_spec)
             evaluator_spec.loader.exec_module(evaluator)
