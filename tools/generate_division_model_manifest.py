@@ -102,13 +102,16 @@ def build_manifest(registry: dict, source_text: str, policy: dict | None = None)
             },
             "independence_contract": {
                 "division_owned_task_runner": True,
-                "division_owned_trainable_weights_or_adapter": True,
+                "independent_full_weight_model_required": True,
+                "target_parameter_count": 45000000,
+                "all_model_parameters_trainable": True,
+                "adapter_only_is_insufficient": True,
                 "division_owned_checkpoint_and_optimizer_state": True,
                 "division_owned_benchmarks_and_private_holdout": True,
                 "tokenizer_policy": "shared only with the pinned base model unless benchmarked division-specific override is approved",
                 "buddy_is_coordinator_not_hidden_solver": True
             },
-            "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
+            "truth": "Plan only; independent full-weight 45M model required. No base model selected, no weights trained, no checkpoint created, no endpoint deployed."
         })
     git_blob = f"blob {len(source_text.encode('utf-8'))}\0".encode("ascii") + source_text.encode("utf-8")
     policy_text = json.dumps(policy, sort_keys=True, separators=(",", ":")).encode("utf-8")
