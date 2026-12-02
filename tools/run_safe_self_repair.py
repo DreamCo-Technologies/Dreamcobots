@@ -19,6 +19,7 @@ GENERATORS = [
     [sys.executable, "tools/audit_bot_division_placement.py"],
     [sys.executable, "tools/build_resource_sandbox_matrix.py"],
     [sys.executable, "tools/dreamco_generator_factory.py", "registry"],
+    [sys.executable, "tools/dreamco_generator_factory.py", "compile-markdown"],
     [sys.executable, "tools/build_notes_to_code_backlog.py"],
     [sys.executable, "tools/build_github_platform_benchmark.py"],
 ]
