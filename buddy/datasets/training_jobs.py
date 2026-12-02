@@ -50,8 +50,8 @@ def create_training_job(dataset_hub: DatasetHub, dataset_id: str, masterbot_id: 
         raise DatasetPolicyError("tested_commit_sha must be a full immutable Git commit SHA")
     if not model_license.strip() or not model_license_url.startswith("https://") or model_license_status != "VERIFIED" or not model_license_evidence.strip():
         raise DatasetPolicyError("The base model license, HTTPS terms URL, verified status, and evidence reference are required")
-    if training_method not in {"sft", "lora"}:
-        raise DatasetPolicyError("Supported first-run methods are sft and lora")
+    if training_method not in {"sft", "continued_pretraining"}:
+        raise DatasetPolicyError("Qualifying 65-division models require full-weight SFT or continued pretraining; LoRA/QLoRA adapters do not qualify")
     if not 1 <= int(max_steps) <= 100000:
         raise DatasetPolicyError("max_steps must be between 1 and 100000")
     identity = get_division_model_identity(int(masterbot_id))
@@ -64,7 +64,10 @@ def create_training_job(dataset_hub: DatasetHub, dataset_id: str, masterbot_id: 
         "division_model": {"model_name": identity["model_name"], "model_version": identity["model_version"],
             "division_slug": identity["division_slug"], "artifact_root": identity["artifacts"]["root"],
             "tokenizer_strategy": identity["tokenizer"]["strategy"],
-            "database_schema": identity["data"]["database_schema"]},
+            "database_schema": identity["data"]["database_schema"],
+            "parameter_count_target": identity["parameter_count_target"],
+            "training_scope": identity["training_scope"],
+            "adapter_only_qualifies": identity["adapter_only_qualifies"]},
         "base_model_revision": base_model_revision, "tokenizer_revision": tokenizer_revision,
         "tested_commit_sha": tested_commit_sha, "model_license": model_license,
         "model_license_url": model_license_url, "model_license_status": model_license_status,
