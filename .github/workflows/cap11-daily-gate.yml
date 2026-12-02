@@ -53,10 +53,14 @@ jobs:
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends ffmpeg libsndfile1
 
-      - name: Install Media Studio, API and test dependencies
+      - name: Install CPU PyTorch, Media Studio, API and test dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -e "./media_studio[media,server,test]"
+          # Keep torch, torchaudio, and torchvision on the same CPU wheel index.
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch torchaudio torchvision
+          python -m pip install "numpy>=1.26,<3" "scipy>=1.11,<2" "Pillow>=10,<12" av soundfile pytest httpx
+          python -m pip install "fastapi>=0.115.0,<1" "uvicorn>=0.30.0,<1" "pydantic>=2.8,<3" "PyJWT[crypto]>=2.9,<3"
+          python -m pip install -e ./media_studio --no-deps
 
       - name: Verify pinned model weights when a lockfile is committed
         shell: bash
