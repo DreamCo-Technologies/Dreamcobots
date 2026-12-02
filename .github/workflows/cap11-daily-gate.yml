@@ -4,7 +4,7 @@ on:
   schedule:
     - cron: "0 2 * * *" # 02:00 UTC
   push:
-    branches: ["main"]
+    branches: ["main", "feat/media-studio-cap11-secure-api-clean"]
     paths:
       - "media_studio/**"
       - "requirements-media.txt"
@@ -74,6 +74,43 @@ jobs:
           else
             echo "No committed weights lockfile; checkpoint availability is NOT_EVALUATED."
           fi
+
+      - name: Validate browser JavaScript syntax
+        run: node --check media_studio/web/app.js
+
+      - name: Validate Compose configuration without starting services
+        shell: bash
+        run: |
+          tmp_dir="$(mktemp -d)"
+          trap 'rm -rf "$tmp_dir"' EXIT
+          printf '%064d' 0 > "$tmp_dir/vault-key"
+          printf '%s\n' '-----BEGIN PUBLIC KEY-----' 'ZmFrZQ==' '-----END PUBLIC KEY-----' > "$tmp_dir/identity-public.pem"
+          DREAMCO_VAULT_KEY_FILE_HOST="$tmp_dir/vault-key" DREAMCO_AUTH_PUBLIC_KEY_FILE_HOST="$tmp_dir/identity-public.pem" DREAMCO_TOKEN_ISSUER="https://issuer.example.invalid" docker compose -f media_studio/docker-compose.yml config --quiet
+
+      - name: Build and smoke-test the consent-only container
+        shell: bash
+        run: |
+          tmp_dir="$(mktemp -d)"
+          cleanup() {
+            DREAMCO_VAULT_KEY_FILE_HOST="$tmp_dir/vault-key" \
+            DREAMCO_AUTH_PUBLIC_KEY_FILE_HOST="$tmp_dir/identity-public.pem" \
+            DREAMCO_TOKEN_ISSUER="https://issuer.example.invalid" \
+            docker compose -f media_studio/docker-compose.yml down --volumes --remove-orphans || true
+            rm -rf "$tmp_dir" media_studio/data
+          }
+          trap cleanup EXIT
+          openssl rand -hex 32 > "$tmp_dir/vault-key"
+          openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out "$tmp_dir/identity-private.pem"
+          openssl pkey -in "$tmp_dir/identity-private.pem" -pubout -out "$tmp_dir/identity-public.pem"
+          mkdir -p media_studio/data
+          sudo chown -R 10001:10001 media_studio/data
+          chmod 700 media_studio/data
+          export DREAMCO_VAULT_KEY_FILE_HOST="$tmp_dir/vault-key"
+          export DREAMCO_AUTH_PUBLIC_KEY_FILE_HOST="$tmp_dir/identity-public.pem"
+          export DREAMCO_TOKEN_ISSUER="https://issuer.example.invalid"
+          docker compose -f media_studio/docker-compose.yml up --build -d
+          curl --fail --silent --show-error --retry 30 --retry-connrefused --retry-delay 2 http://127.0.0.1:8000/readyz
+          curl --fail --silent --show-error http://127.0.0.1:8000/ | grep -q "consent-ledger operations only"
 
       - name: Run CAP-11 audit and generate evidence
         env:
