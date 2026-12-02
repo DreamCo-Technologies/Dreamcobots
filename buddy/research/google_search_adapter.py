@@ -32,6 +32,8 @@ class GoogleCustomSearchAdapter:
             raise ValueError("timeout_sec must be between 1 and 60 seconds.")
 
     def search(self, query: str, max_results: int = 5) -> list[dict[str, str]]:
+        if not isinstance(query, str) or not query.strip() or len(query) > 500:
+            raise ValueError("query must contain 1 to 500 characters.")
         if self.permit is None or not self.permit.verify(self.signing_key):
             raise PermissionError("A valid, unexpired signed research permit is required.")
         if not self.permit.authorizes(query):
