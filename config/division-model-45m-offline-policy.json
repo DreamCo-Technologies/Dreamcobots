@@ -26,7 +26,8 @@
     "final_norm": true,
     "positional_embedding": "rotary_parameter_free",
     "parameter_count_formula": "vocab_size*hidden_size + layers*(4*hidden_size^2 + 3*hidden_size*intermediate_size + norms_per_layer*hidden_size) + (final_norm ? hidden_size : 0)",
-    "parameter_count_method": "formula_only_model_factory_tensor_count_not_yet_measured"
+    "parameter_count_method": "formula_only_model_factory_tensor_count_not_yet_measured",
+    "sequence_length": 1024
   },
   "independence": {
     "full_model_weights_per_division": true,
@@ -43,7 +44,7 @@
   },
   "tokenizer": {
     "implementation": "DreamCo native local byte-level BPE",
-    "vocab_size": 16384,
+    "vocab_size": 16423,
     "fit_split": "train_only",
     "external_tokenizer_downloads": false,
     "division_owned": true
@@ -94,7 +95,7 @@
     "lane_specific_signed_run_ticket",
     "native_non_huggingface_runtime",
     "network_denied_during_optimizer_steps",
-    "exact_parameter_count_within_tolerance",
+    "exact_parameter_count_equals_45000000",
     "independent_private_holdout_evaluation",
     "checkpoint_and_tokenizer_sha256",
     "cyclonedx_sbom_and_secret_scan",
