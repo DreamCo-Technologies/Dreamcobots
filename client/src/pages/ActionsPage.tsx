@@ -316,6 +316,16 @@ export default function ActionsPage() {
                 <p className="text-sm text-muted-foreground">Bot registry request failed. No empty-state result is being inferred.</p>
                 <Button size="sm" variant="outline" onClick={() => botsQ.refetch()}>Retry bot registry</Button>
               </Card>
+            ) : bots.length === 0 ? (
+              <Card className="buddy-card rounded-2xl border border-border/60 p-8 text-center">
+                <p className="text-sm text-muted-foreground">The bot registry returned no profiles.</p>
+                <Button size="sm" variant="outline" onClick={() => botsQ.refetch()}>Refresh registry</Button>
+              </Card>
+            ) : filteredBots.length === 0 ? (
+              <Card className="buddy-card rounded-2xl border border-border/60 p-8 text-center">
+                <p className="text-sm text-muted-foreground">No bots match the selected division and search.</p>
+                <Button size="sm" variant="outline" onClick={() => { setBotDivision("All"); setBotSearch(""); }}>Clear filters</Button>
+              </Card>
             ) : (
               <>
                 <p className="text-xs text-muted-foreground">{filteredBots.length} bots shown</p>
@@ -426,7 +436,7 @@ export default function ActionsPage() {
             ) : filteredTasks.length === 0 ? (
               <Card className="buddy-card rounded-2xl border border-border/60 p-12 text-center">
                 <ListTodo className="h-8 w-8 text-muted-foreground/40 mx-auto mb-3" />
-                <p className="text-sm text-muted-foreground">No tasks found</p>
+                <p className="text-sm text-muted-foreground">{tasks.length === 0 ? "The Tasks API returned no tasks." : "No tasks match the selected search."}</p>
                 <Link href="/orchestration">
                   <Button className="mt-4 rounded-xl" data-testid="create-task-btn"><Plus className="h-4 w-4 mr-2" />Create Task</Button>
                 </Link>
