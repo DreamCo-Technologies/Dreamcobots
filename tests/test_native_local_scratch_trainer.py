@@ -116,6 +116,7 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
             evaluator = importlib.util.module_from_spec(evaluator_spec)
             evaluator_spec.loader.exec_module(evaluator)
             self.assertEqual(evaluator.checkpoint_digest(result), evidence["checkpoint_sha256"])
+            self.assertEqual(hashlib.sha256((result / "model.safetensors").read_bytes()).hexdigest(), evidence["weights_sha256"])
 
     def test_holdout_evaluator_has_native_backend_path(self):
         source = (STAGE_DIR / "run_holdout_eval.py").read_text(encoding="utf-8")
