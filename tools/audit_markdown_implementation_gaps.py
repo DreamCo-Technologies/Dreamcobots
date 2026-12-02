@@ -7,12 +7,15 @@ import hashlib
 import json
 import re
 import subprocess
+import sys
 from collections import Counter
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from tools.markdown_capability_compiler import compile_repository
 POLICY_PATH = ROOT / "config/buddy/markdown-implementation-gap-policy.json"
 JSON_OUTPUT = ROOT / "config/generated/markdown-implementation-gap-audit.json"
 WEB_OUTPUT = ROOT / "website/data/markdown-implementation-gap-audit.json"
@@ -168,6 +171,20 @@ def build(root: Path = ROOT) -> dict[str, Any]:
         relative = path.relative_to(root).as_posix()
         documents.append(analyze_document(relative, path.read_text(encoding="utf-8", errors="replace"), policy, root))
     counts = Counter(row["gap_status"] for row in documents)
+    capability = compile_repository(root)
+    capability_summary = {
+        "schema": capability["schema"],
+        "canonical_lane_count": capability["canonical_lane_count"],
+        "markdown_documents_scanned": capability["markdown_documents_scanned"],
+        "specifications_found": capability["specifications_found"],
+        "valid_specifications": capability["valid_specifications"],
+        "candidate_ready": capability["candidate_ready"],
+        "specification_only": capability["specification_only"],
+        "errors": capability["errors"],
+        "execution_performed": False,
+        "mastery_claimed": False,
+        "release_authorized": False,
+    }
     return {
         "schema": "dreamco.buddy.markdown_implementation_gap_audit.v1",
         "generated_at": now_iso(),
@@ -177,6 +194,7 @@ def build(root: Path = ROOT) -> dict[str, Any]:
         "documents_with_count_claims": sum(row["count_claim_review_required"] for row in documents),
         "numeric_inventory_claim_count": sum(len(row["numeric_inventory_claims"]) for row in documents),
         "gap_status_counts": dict(sorted(counts.items())),
+        "structured_capability_compilation": capability_summary,
         "documents_with_missing_paths": sum(bool(row["missing_paths"]) for row in documents),
         "documents_with_path_templates": sum(bool(row["path_templates"]) for row in documents),
         "path_template_reference_count": sum(len(row["path_templates"]) for row in documents),
@@ -208,6 +226,16 @@ def render_report(data: dict[str, Any]) -> str:
         f"- Documents with implementation references but no test references: {data['documents_without_test_references']}",
         f"- Documents with inventory count claims: {data['documents_with_count_claims']}",
         f"- Inventory count claims requiring review: {data['numeric_inventory_claim_count']}",
+        "",
+        "## Structured Markdown-to-capability compilation",
+        "",
+        f"- Canonical lanes checked: {data.get('structured_capability_compilation', {}).get('canonical_lane_count', 0)}",
+        f"- Explicit capability specifications: {data.get('structured_capability_compilation', {}).get('specifications_found', 0)}",
+        f"- Valid specifications: {data.get('structured_capability_compilation', {}).get('valid_specifications', 0)}",
+        f"- Candidate bundles with source and tests: {data.get('structured_capability_compilation', {}).get('candidate_ready', 0)}",
+        f"- Specification-only records: {data.get('structured_capability_compilation', {}).get('specification_only', 0)}",
+        f"- Invalid structured blocks: {len(data.get('structured_capability_compilation', {}).get('errors', []))}",
+        "- Execution, mastery and release authorization: Not performed by the compiler.",
         "",
         "## Fixed-count claims requiring review",
         "",
@@ -242,7 +270,9 @@ def render_report(data: dict[str, Any]) -> str:
             "- Execution verified: No; run-specific evidence is required.",
             "",
         ])
-    lines.extend(["## Truth boundary", "", data["truth_boundary"], ""])
+    for error in data.get("structured_capability_compilation", {}).get("errors", []):
+        lines.append(f"- Compiler error: {error.get('source', 'unknown')}: {error.get('error', 'invalid specification')}")
+    lines.extend(["", "## Truth boundary", "", data["truth_boundary"], ""])
     # Keep generated Markdown clean under git diff --check.
     return "\n".join(line.rstrip() for line in lines).rstrip() + "\n"
 
