@@ -10,7 +10,7 @@ requires-python = ">=3.10"
 dependencies = ["torch>=2.2", "torchaudio>=2.2"]
 
 [project.optional-dependencies]
-media = ["torchvision>=0.29", "av>=12", "torchcodec>=0.16"]
+media = ["numpy>=1.26,<3", "torchvision>=0.29", "av>=12", "torchcodec>=0.16"]
 
 [tool.setuptools.packages.find]
 where = ["."]
