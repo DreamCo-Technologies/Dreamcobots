@@ -86,7 +86,8 @@ def test_invite_returns_one_time_secret_without_caching(client):
 
 def test_invalid_signature_is_rejected(client):
     test_client, secret = client
-    token = _token(secret)[:-1] + ("0" if _token(secret)[-1] != "0" else "1")
+    original = _token(secret)
+    token = original[:-1] + ("0" if original[-1] != "0" else "1")
     response = test_client.post(
         "/v1/consent/invites",
         json={"project_id": "project-1"},
@@ -98,15 +99,6 @@ def test_invalid_signature_is_rejected(client):
 def test_revoke_checks_authenticated_owner_and_tenant_project(client):
     test_client, secret = client
     vault = test_client.app.state.vault
-    identity = vault.enroll_self(
-        owner_id="user-1",
-        project_id="tenant-a:project-1",
-        display_name="Owner",
-        voice_emb=None,
-        face_emb=None,
-        explicit_consent=True,
-    ) if False else None
-    # The ledger intentionally refuses an identity without a real embedding.
     import torch
     identity = vault.enroll_self(
         owner_id="user-1",
