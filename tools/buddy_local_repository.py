@@ -77,6 +77,7 @@ def local_check() -> int:
         ([sys.executable, "tools/build_council_bot_career_paths.py"], "career-paths.log"),
         ([sys.executable, "tools/audit_bot_division_placement.py"], "division-placement.log"),
         ([sys.executable, "tools/dreamco_generator_factory.py", "registry"], "generator-registry.log"),
+        ([sys.executable, "tools/dreamco_generator_factory.py", "compile-markdown"], "markdown-capability-compile.log"),
     ]
     code = run_many(commands)
     report_path = LOCAL / "state" / "last-command.json"
