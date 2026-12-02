@@ -310,7 +310,13 @@ export default function ActionsPage() {
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
                 {Array.from({ length: 9 }).map((_, i) => <Skeleton key={i} className="h-24 rounded-2xl" />)}
               </div>
-            ) : (
+            ) : botsQ.isError ? (
+              <Card className="buddy-card rounded-2xl border border-border/60 p-8 text-center space-y-3">
+                <AlertCircle className="h-7 w-7 text-amber-400 mx-auto" />
+                <p className="text-sm text-muted-foreground">Bot registry request failed. No empty-state result is being inferred.</p>
+                <Button size="sm" variant="outline" onClick={() => botsQ.refetch()}>Retry bot registry</Button>
+              </Card>
+            
               <>
                 <p className="text-xs text-muted-foreground">{filteredBots.length} bots shown</p>
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3" data-testid="bots-grid">
@@ -411,7 +417,13 @@ export default function ActionsPage() {
 
             {tasksQ.isLoading ? (
               <div className="space-y-3">{Array.from({ length: 5 }).map((_, i) => <Skeleton key={i} className="h-20 rounded-2xl" />)}</div>
-            ) : filteredTasks.length === 0 ? (
+            ) : tasksQ.isError ? (
+              <Card className="buddy-card rounded-2xl border border-border/60 p-8 text-center space-y-3">
+                <AlertCircle className="h-7 w-7 text-amber-400 mx-auto" />
+                <p className="text-sm text-muted-foreground">Tasks API request failed. No empty-task result is being inferred.</p>
+                <Button size="sm" variant="outline" onClick={() => tasksQ.refetch()}>Retry tasks</Button>
+              </Card>
+            ilteredTasks.length === 0 ? (
               <Card className="buddy-card rounded-2xl border border-border/60 p-12 text-center">
                 <ListTodo className="h-8 w-8 text-muted-foreground/40 mx-auto mb-3" />
                 <p className="text-sm text-muted-foreground">No tasks found</p>
@@ -486,7 +498,7 @@ export default function ActionsPage() {
                   </span>
                   <div>
                     <p className="font-bold">{repoInfo?.name ?? "DreamCo-Technologies/Dreamcobots"}</p>
-                    <p className="text-xs text-muted-foreground">{repoInfo?.description ?? "Loading..."}</p>
+                    <p className="text-xs text-muted-foreground">{repoInfo?.description ?? (githubQ.isLoading ? "Checking GitHub connection..." : githubQ.isError ? "GitHub status request failed" : "Repository status unavailable")}</p>
                     {repoInfo && (
                       <div className="flex items-center gap-3 mt-1">
                         <span className="flex items-center gap-1 text-xs text-muted-foreground"><Star className="h-3 w-3" />{repoInfo.stars}</span>
@@ -515,16 +527,30 @@ export default function ActionsPage() {
                     <span className="font-semibold text-sm">Pull Requests</span>
                     {pulls.length > 0 && <Badge className="text-[10px] bg-primary/15 text-primary border-primary/30">{pulls.length}</Badge>}
                   </div>
-                  <Button variant="ghost" size="icon" className="h-7 w-7 rounded-lg" onClick={() => queryClient.invalidateQueries({ queryKey: ["/api/github/pulls"] })} data-testid="refresh-pulls-btn">
+                  <Button variant="ghost" size="icon" className="h-7 w-7 rounded-lg" onClick={() => pullsQ.refetch()} disabled={pullsQ.isFetching} data-testid="refresh-pulls-btn">
                     <RefreshCw className="h-3.5 w-3.5" />
                   </Button>
                 </div>
                 {pullsQ.isLoading ? (
                   <div className="space-y-2">{Array.from({ length: 3 }).map((_, i) => <Skeleton key={i} className="h-14 rounded-xl" />)}</div>
-                ) : pullsQ.isError || (githubQ.data as any)?.connected === false ? (
+                ) : pullsQ.isError ? (
+                  <div className="text-center py-6 space-y-2">
+                    <AlertCircle className="h-7 w-7 text-amber-400 mx-auto" />
+                    <p className="text-sm text-muted-foreground">Pull request request failed</p>
+                    <Button size="sm" variant="outline" onClick={() => pullsQ.refetch()}>Retry pull requests</Button>
+                  </div>
+                ) : githubQ.isLoading ? (
+                  <p className="text-sm text-muted-foreground text-center py-6">Checking GitHub connection…</p>
+                ) : githubQ.isError ? (
+                  <div className="text-center py-6 space-y-2">
+                    <AlertCircle className="h-7 w-7 text-amber-400 mx-auto" />
+                    <p className="text-sm text-muted-foreground">GitHub connection status unavailable</p>
+                    <Button size="sm" variant="outline" onClick={() => githubQ.refetch()}>Retry connection check</Button>
+                  </div>
+                ) : (githubQ.data as any)?.connected === false ? (
                   <div className="text-center py-6 space-y-2">
                     <Github className="h-7 w-7 text-muted-foreground/40 mx-auto" />
-                    <p className="text-sm text-muted-foreground">GitHub token required</p>
+                    <p className="text-sm text-muted-foreground">GitHub is not connected</p>
                     <p className="text-xs text-muted-foreground">Add GITHUB_TOKEN as a backend secret reference</p>
                   </div>
                 ) : pulls.length === 0 ? (
@@ -535,12 +561,12 @@ export default function ActionsPage() {
                 ) : (
                   <div className="space-y-2">
                     {pulls.map((pr: any) => (
-                      <a key={pr.id} href={pr.url} target="_blank" rel="noreferrer" className="block" data-testid={`pr-${pr.id}`}>
+                      <a key={pr.id} href={pr.url} target="_blank" rel="noreferrer" className="block" data-testid={`pr-${pr.number ?? pr.id}`}>
                         <div className="flex items-start gap-3 p-3 rounded-xl border border-border/50 bg-muted/20 hover:bg-muted/40 transition-colors">
                           <GitPullRequest className={cn("h-4 w-4 mt-0.5 flex-shrink-0", pr.state === "open" ? "text-green-400" : "text-red-400")} />
                           <div className="min-w-0 flex-1">
                             <p className="text-sm font-medium truncate">{pr.title}</p>
-                            <p className="text-[10px] text-muted-foreground">#{pr.id} by {pr.author} · {pr.state}</p>
+                            <p className="text-[10px] text-muted-foreground">#{pr.number ?? pr.id} by {pr.author} · {pr.state}</p>
                           </div>
                           <ExternalLink className="h-3 w-3 text-muted-foreground/50 flex-shrink-0 mt-1" />
                         </div>
@@ -557,14 +583,25 @@ export default function ActionsPage() {
                     <Activity className="h-4 w-4 text-violet-400" />
                     <span className="font-semibold text-sm">Recent Workflow Runs</span>
                   </div>
-                  <a href="https://github.com/DreamCo-Technologies/Dreamcobots/actions" target="_blank" rel="noreferrer">
-                    <Button variant="ghost" size="sm" className="h-7 rounded-lg text-xs" data-testid="view-all-runs-btn"><ExternalLink className="h-3 w-3 mr-1" />View All</Button>
-                  </a>
+                  <div className="flex items-center gap-1">
+                    <Button variant="ghost" size="icon" className="h-7 w-7 rounded-lg" onClick={() => wfQ.refetch()} disabled={wfQ.isFetching} data-testid="refresh-runs-btn"><RefreshCw className="h-3.5 w-3.5" /></Button>
+                    <a href="https://github.com/DreamCo-Technologies/Dreamcobots/actions" target="_blank" rel="noreferrer">
+                      <Button variant="ghost" size="sm" className="h-7 rounded-lg text-xs" data-testid="view-all-runs-btn"><ExternalLink className="h-3 w-3 mr-1" />View All</Button>
+                    </a>
+                  </div>
                 </div>
                 {wfQ.isLoading ? (
                   <div className="space-y-2">{Array.from({ length: 4 }).map((_, i) => <Skeleton key={i} className="h-14 rounded-xl" />)}</div>
+                ) : wfQ.isError ? (
+                  <div className="text-center py-6 space-y-2">
+                    <AlertCircle className="h-7 w-7 text-amber-400 mx-auto" />
+                    <p className="text-sm text-muted-foreground">Workflow runs could not be loaded</p>
+                    <Button size="sm" variant="outline" onClick={() => wfQ.refetch()}>Retry workflow runs</Button>
+                  </div>
+                ) : githubQ.data?.connected === false ? (
+                  <p className="text-sm text-muted-foreground text-center py-6">GitHub is not connected; add a backend token reference to load workflow runs.</p>
                 ) : runs.length === 0 ? (
-                  <p className="text-sm text-muted-foreground text-center py-6">No workflow runs yet — connect GitHub token</p>
+                  <p className="text-sm text-muted-foreground text-center py-6">No workflow runs were returned for this repository.</p>
                 ) : (
                   <div className="space-y-2">
                     {runs.slice(0, 8).map((run: any) => (
@@ -596,12 +633,26 @@ export default function ActionsPage() {
                   <span className="font-semibold text-sm">Repository Files Tracked</span>
                   {repoFiles.length > 0 && <Badge className="text-[10px] bg-amber-500/15 text-amber-400 border-amber-500/30">{repoFiles.length} files</Badge>}
                 </div>
-                <a href="https://github.com/DreamCo-Technologies/Dreamcobots/tree/main" target="_blank" rel="noreferrer">
-                  <Button variant="ghost" size="sm" className="h-7 rounded-lg text-xs" data-testid="browse-repo-btn"><ExternalLink className="h-3 w-3 mr-1" />Browse</Button>
-                </a>
+                <div className="flex items-center gap-1">
+                  <Button variant="ghost" size="icon" className="h-7 w-7 rounded-lg" onClick={() => repoTreeQ.refetch()} disabled={repoTreeQ.isFetching} data-testid="refresh-repo-tree-btn"><RefreshCw className="h-3.5 w-3.5" /></Button>
+                  <a href="https://github.com/DreamCo-Technologies/Dreamcobots/tree/main" target="_blank" rel="noreferrer">
+                    <Button variant="ghost" size="sm" className="h-7 rounded-lg text-xs" data-testid="browse-repo-btn"><ExternalLink className="h-3 w-3 mr-1" />Browse</Button>
+                  </a>
+                </div>
               </div>
               {repoTreeQ.isLoading ? (
                 <div className="space-y-1">{Array.from({ length: 8 }).map((_, i) => <Skeleton key={i} className="h-8 rounded-lg" />)}</div>
+              ) : repoTreeQ.isError ? (
+                <div className="text-center py-6 space-y-2">
+                  <AlertCircle className="h-7 w-7 text-amber-400 mx-auto" />
+                  <p className="text-sm text-muted-foreground">Repository file tree request failed</p>
+                  <Button size="sm" variant="outline" onClick={() => repoTreeQ.refetch()}>Retry file tree</Button>
+                </div>
+              ) : githubQ.data?.connected === false ? (
+                <div className="text-center py-6 space-y-2">
+                  <Github className="h-7 w-7 text-muted-foreground/40 mx-auto" />
+                  <p className="text-sm text-muted-foreground">GitHub is not connected; add a backend token reference to browse files.</p>
+                </div>
               ) : repoFiles.length === 0 ? (
                 <div className="text-center py-6 space-y-2">
                   <FileCode className="h-7 w-7 text-muted-foreground/40 mx-auto" />
@@ -698,22 +749,25 @@ export default function ActionsPage() {
 
             {/* GitHub connection status */}
             <Card className="buddy-card rounded-2xl border border-border/60 p-5">
-              <p className="font-semibold text-sm mb-3 flex items-center gap-2"><Github className="h-4 w-4" />GitHub Connection Status</p>
+              <div className="flex items-center justify-between mb-3">
+                <p className="font-semibold text-sm flex items-center gap-2"><Github className="h-4 w-4" />GitHub Connection Status</p>
+                <Button variant="ghost" size="icon" className="h-7 w-7 rounded-lg" onClick={() => githubQ.refetch()} disabled={githubQ.isFetching} data-testid="refresh-github-status-btn"><RefreshCw className="h-3.5 w-3.5" /></Button>
+              </div>
               <div className="space-y-2">
                 {[
-                  { label: "Repo Access", ok: (githubQ.data as any)?.connected, detail: (githubQ.data as any)?.repo?.name ?? "DreamCo-Technologies/Dreamcobots" },
-                  { label: "GitHub Token", ok: (githubQ.data as any)?.tokenValid !== false && (githubQ.data as any)?.connected, detail: (githubQ.data as any)?.connected ? "Valid" : "Add GITHUB_TOKEN as a backend secret reference" },
-                  { label: "Buddy Bot", ok: !!buddy, detail: buddy ? "Connected — Elite tier" : "Loading..." },
-                  { label: "Tasks API", ok: !tasksQ.isError, detail: `${tasks.length} tasks loaded` },
+                  { label: "Repo Access", ok: (githubQ.data as any)?.connected === true, pending: githubQ.isLoading, detail: githubQ.isLoading ? "Checking connection…" : githubQ.isError ? "Connection status request failed" : (githubQ.data as any)?.repo?.name ?? ((githubQ.data as any)?.connected ? "Connected" : "Not connected") },
+                  { label: "GitHub Token", ok: (githubQ.data as any)?.tokenValid !== false && (githubQ.data as any)?.connected === true, pending: githubQ.isLoading, detail: githubQ.isLoading ? "Checking token…" : githubQ.isError ? "Token status unavailable" : (githubQ.data as any)?.connected ? ((githubQ.data as any)?.tokenValid === false ? "Token rejected" : "Valid") : "Add GITHUB_TOKEN as a backend secret reference" },
+                  { label: "Buddy Bot", ok: !!buddy, pending: botsQ.isLoading, detail: botsQ.isLoading ? "Loading bot registry…" : botsQ.isError ? "Bot registry request failed" : buddy ? "Loaded in registry" : "Buddy bot not found in registry" },
+                  { label: "Tasks API", ok: !tasksQ.isError && !tasksQ.isLoading, pending: tasksQ.isLoading, detail: tasksQ.isLoading ? "Checking tasks…" : tasksQ.isError ? "Tasks request failed" : `${tasks.length} tasks loaded` },
                 ].map(item => (
                   <div key={item.label} className="flex items-center gap-3 p-3 rounded-xl border border-border/50 bg-muted/20">
-                    {item.ok ? <CheckCircle2 className="h-4 w-4 text-green-400 flex-shrink-0" /> : <AlertCircle className="h-4 w-4 text-amber-400 flex-shrink-0" />}
+                    {item.pending ? <Loader2 className="h-4 w-4 text-muted-foreground animate-spin flex-shrink-0" /> : item.ok ? <CheckCircle2 className="h-4 w-4 text-green-400 flex-shrink-0" /> : <AlertCircle className="h-4 w-4 text-amber-400 flex-shrink-0" />}
                     <div className="flex-1">
                       <p className="text-sm font-medium">{item.label}</p>
                       <p className="text-[10px] text-muted-foreground">{item.detail}</p>
                     </div>
                     <Badge className={cn("text-[10px]", item.ok ? "bg-green-500/15 text-green-400 border-green-500/30" : "bg-amber-500/15 text-amber-400 border-amber-500/30")}>
-                      {item.ok ? "OK" : "Fix needed"}
+                      {item.pending ? "Checking" : item.ok ? "OK" : "Fix needed"}
                     </Badge>
                   </div>
                 ))}
