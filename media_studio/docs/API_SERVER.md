@@ -58,7 +58,13 @@ reordering if the triggers are bypassed. Existing identity/invite records must
 have matching audit events and valid record signatures before readiness passes.
 A database administrator able to replace the entire database could still
 truncate the chain; detecting that requires anchoring the latest hash in an
-independent trusted store. The nightly workflow attests evidence files using
+independent trusted store.
+
+Pre-upgrade vaults containing identities or invites without matching audit
+events, or identity signatures from the previous encoding, deliberately fail
+readiness. The service does not silently bless legacy records. Preserve a
+verified backup and key; legacy data needs an explicit owner-reviewed migration
+or re-enrollment before this API can use that ledger. The nightly workflow attests evidence files using
 GitHub artifact attestations. A local SHA-256 manifest is not a digital
 signature.
 
