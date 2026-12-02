@@ -155,13 +155,15 @@ class MossTTSNanoEngine:
                 "--text", text,
                 "--output-audio-path", str(output_path),
             ]
-            environment = os.environ.copy()
-            environment.update({
+            environment = {
+                "PATH": os.environ.get("PATH", ""),
+                "HOME": os.environ.get("HOME", str(work)),
+                "PYTHONNOUSERSITE": "1",
                 "HF_HUB_OFFLINE": "1",
                 "TRANSFORMERS_OFFLINE": "1",
                 "HF_DATASETS_OFFLINE": "1",
                 "HF_HUB_DISABLE_TELEMETRY": "1",
-            })
+            }
             try:
                 result = self.runner(
                     command, cwd=str(self.models_root), env=environment,
