@@ -33,6 +33,19 @@ class SourceRegistryTests(unittest.TestCase):
     def test_hugging_face_is_asset_scoped(self):
         decision = evaluate_source(record(SourceKind.HUGGING_FACE, revision_id="a" * 40))
         self.assertIn("verify_license_for_each_dataset_or_model_revision_not_the_platform", decision.obligations)
+    def test_noncommercial_license_is_never_approved_for_commercial_training(self):
+        item = record(license_id="CC BY-NC 4.0", commercial_use=False)
+        self.assertEqual(evaluate_source(item, commercial_training=False).use,
+                         SourceUse.TRAINING_APPROVED)
+        self.assertEqual(evaluate_source(item, commercial_training=True).use,
+                         SourceUse.BLOCKED)
+
+    def test_attribution_required_for_cc_by_license(self):
+        item = record(license_id="CC BY 4.0", attribution_text="")
+        decision = evaluate_source(item)
+        self.assertEqual(decision.use, SourceUse.TRAINING_CANDIDATE)
+        self.assertIn("required_license_attribution_or_notice_missing", decision.reasons)
+
     def test_unknown_or_non_allowlisted_external_license_is_blocked(self):
         self.assertEqual(evaluate_source(record(SourceKind.OTHER, license_id="Custom License")).use,
                          SourceUse.BLOCKED)
