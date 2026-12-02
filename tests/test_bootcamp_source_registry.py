@@ -36,7 +36,7 @@ class SourceRegistryTests(unittest.TestCase):
     def test_noncommercial_license_is_never_approved_for_commercial_training(self):
         item = record(license_id="CC BY-NC 4.0", commercial_use=False)
         self.assertEqual(evaluate_source(item, commercial_training=False).use,
-                         SourceUse.TRAINING_APPROVED)
+                         SourceUse.TRAINING_CANDIDATE)
         self.assertEqual(evaluate_source(item, commercial_training=True).use,
                          SourceUse.BLOCKED)
 
@@ -72,7 +72,9 @@ class SourceRegistryTests(unittest.TestCase):
         approved = record(SourceKind.WIKIPEDIA, license_id="CC BY-SA 4.0",
                           share_alike_required=True, revision_id="12345",
                           share_alike_review_evidence="rights-review:wikipedia-sa-1")
-        self.assertEqual(evaluate_source(approved).use, SourceUse.TRAINING_APPROVED)
+        self.assertEqual(evaluate_source(approved).use, SourceUse.TRAINING_CANDIDATE)
+        self.assertIn("share_alike_license_requires_separate_dataset_policy_approval",
+                      evaluate_source(approved).reasons)
 
     def test_terms_review_must_be_current_and_timestamped(self):
         stale = record(terms_reviewed_at="2020-01-01T00:00:00Z")
