@@ -26,7 +26,17 @@ def _authorized_training_input(
     spec = json.loads(auth_file.read_text(encoding="utf-8"))
     gate = evaluate_training(spec)
     if not gate["ready_for_review"]:
-        raise PermissionError("training readiness blocked: " + ", ".join(gate["missing"]))
+        missing = set(gate["missing"])
+        if "explicit_training_execution_approval" in missing:
+            raise PermissionError(
+                "training_execution_approved=true is required before training; "
+                + ", ".join(sorted(missing))
+            )
+        if "zero_cost_budget" in missing:
+            raise PermissionError(
+                "zero-cost compute budget is required; " + ", ".join(sorted(missing))
+            )
+        raise PermissionError("training readiness blocked: " + ", ".join(sorted(missing)))
     if spec.get("training_execution_approved") is not True:
         raise PermissionError("separate explicit training_execution_approved=true is required")
     if float(spec.get("max_cost_usd", -1)) != 0.0:
