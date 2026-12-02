@@ -65,7 +65,9 @@ class TrainingJobEvidenceTests(unittest.TestCase):
               "split_manifest":split_manifest,"masterbot_id":1,"model_id":"base/model",
               "division_model":{"model_name":"dreamco/dreamfinance-mini","model_version":"0.1.0",
                 "division_slug":"dreamfinance","artifact_root":"artifacts/division-models/dreamfinance",
-                "database_schema":"dreamco_division_001"}}
+                "database_schema":"dreamco_division_001","target_parameter_count":45000000,
+                "trainable_weight_scope":"all_model_parameters","adapter_only_qualifies":False},
+              "training_config":{"target_parameter_count":45000000,"train_all_parameters":True,"adapter_only":False}}
             with patch("buddy.datasets.transformers_runner.DatasetHub") as hub_cls:
                 hub_cls.return_value.get.return_value=card
                 obj,lane=validate_job(job,"compute-1")
@@ -81,6 +83,15 @@ class TrainingJobEvidenceTests(unittest.TestCase):
                 hub_cls.return_value.get.return_value=card
                 with self.assertRaisesRegex(TrainingExecutionError,"Tokenizer revision"):
                     validate_job(bad,"compute-1")
+
+    def test_validate_job_rejects_adapter_only_training_and_wrong_parameter_contract(self):
+        with tempfile.TemporaryDirectory() as temp:
+            job={"schema":"dreamco.model_training_job.v1","execution_status":"NOT_EXECUTED",
+              "training_method":"lora","division_model":{"target_parameter_count":45000000,
+              "trainable_weight_scope":"all_model_parameters","adapter_only_qualifies":False},
+              "training_config":{"target_parameter_count":45000000,"train_all_parameters":True,"adapter_only":False}}
+            with self.assertRaisesRegex(TrainingExecutionError,"all model weights"):
+                validate_job(job,"compute-1")
 
 if __name__=="__main__":
     unittest.main()
