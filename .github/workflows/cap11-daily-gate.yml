@@ -1,0 +1,150 @@
+name: CAP-11 Media Studio Daily Verification Gate
+
+on:
+  schedule:
+    - cron: "0 2 * * *" # 02:00 UTC
+  push:
+    branches: ["main", "feat/media-studio-secure-api-cap11-gate"]
+    paths:
+      - "media_studio/**"
+      - "requirements-media.txt"
+      - "scripts/cap11_media_server_audit.py"
+      - ".github/workflows/cap11-daily-gate.yml"
+  pull_request:
+    paths:
+      - "media_studio/**"
+      - "requirements-media.txt"
+      - "scripts/**"
+      - ".github/workflows/cap11-daily-gate.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cap11-daily-gate-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  cap11-audit:
+    name: Server Security, Media Contracts & Evidence Attestation
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    permissions:
+      contents: read
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+          cache-dependency-path: |
+            media_studio/pyproject.toml
+            requirements-media.txt
+
+      - name: Install system media libraries
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends ffmpeg libsndfile1
+
+      - name: Install CPU PyTorch, Media Studio, API and test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          # Keep torch, torchaudio, and torchvision on the same CPU wheel index.
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch torchaudio torchvision
+          python -m pip install "numpy>=1.26,<3" "scipy>=1.11,<2" "Pillow>=10,<12" av soundfile pytest httpx
+          python -m pip install "fastapi>=0.115.0,<1" "uvicorn>=0.30.0,<1" "pydantic>=2.8,<3" "PyJWT[crypto]>=2.9,<3" "starlette>=0.40,<2"
+          python -m pip install -e ./media_studio --no-deps
+
+      - name: Verify pinned model weights when a lockfile is committed
+        shell: bash
+        env:
+          DREAMCO_WEIGHTS_LOCK_PUBLIC_KEY_PEM: ${{ vars.DREAMCO_WEIGHTS_LOCK_PUBLIC_KEY_PEM }}
+        run: |
+          if [[ -f models/weights_lock.json ]]; then
+            if [[ ! -f scripts/fetch_and_verify_weights.py ]]; then
+              echo "::error::weights_lock.json exists but its verifier is missing"
+              exit 1
+            fi
+            python scripts/fetch_and_verify_weights.py --verify-only --lockfile models/weights_lock.json
+          else
+            echo "No committed weights lockfile; checkpoint availability is NOT_EVALUATED."
+          fi
+
+      - name: Validate browser JavaScript syntax
+        run: node --check media_studio/web/app.js
+
+      - name: Validate Compose configuration without starting services
+        shell: bash
+        run: |
+          tmp_dir="$(mktemp -d)"
+          trap 'rm -rf "$tmp_dir"' EXIT
+          printf '%064d' 0 > "$tmp_dir/vault-key"
+          printf '%s\n' '-----BEGIN PUBLIC KEY-----' 'ZmFrZQ==' '-----END PUBLIC KEY-----' > "$tmp_dir/identity-public.pem"
+          DREAMCO_VAULT_KEY_FILE_HOST="$tmp_dir/vault-key" DREAMCO_AUTH_PUBLIC_KEY_FILE_HOST="$tmp_dir/identity-public.pem" DREAMCO_TOKEN_ISSUER="https://issuer.example.invalid" docker compose -f media_studio/docker-compose.yml config --quiet
+
+      - name: Run CAP-11 audit and generate evidence
+        env:
+          PYTHONPATH: .
+          PYTHONDONTWRITEBYTECODE: "1"
+        run: python scripts/cap11_media_server_audit.py
+
+      - name: Verify audit summary and evidence manifest
+        if: always()
+        run: |
+          python - <<'PY'
+          import hashlib, json, pathlib, sys
+          summaries = sorted(pathlib.Path("evidence").glob("cap11-*/audit_summary.json"))
+          if not summaries:
+              raise SystemExit("CAP-11 audit summary is missing")
+          summary_path = summaries[-1]
+          summary = json.loads(summary_path.read_text())
+          if summary.get("status") != "PASSED":
+              raise SystemExit("CAP-11 audit did not pass")
+          manifest_path = summary_path.parent / "sha256_manifest.json"
+          if not manifest_path.is_file():
+              raise SystemExit("CAP-11 SHA-256 manifest is missing")
+          manifest = json.loads(manifest_path.read_text())
+          for relative, expected in manifest.get("files", {}).items():
+              path = pathlib.Path(relative)
+              if not path.is_file():
+                  raise SystemExit(f"Evidence file missing: {relative}")
+              actual = hashlib.sha256(path.read_bytes()).hexdigest()
+              if actual != expected:
+                  raise SystemExit(f"Evidence checksum mismatch: {relative}")
+          print(f"Verified {len(manifest.get('files', {}))} evidence file(s)")
+          PY
+
+      - name: Upload audit evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cap11-media-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/
+          if-no-files-found: error
+          retention-days: 90
+
+  attest-evidence:
+    name: Attest successful CAP-11 evidence (non-PR runs only)
+    needs: cap11-audit
+    if: ${{ success() && github.event_name != 'pull_request' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      id-token: write
+      attestations: write
+    steps:
+      - name: Download CAP-11 evidence
+        uses: actions/download-artifact@v4
+        with:
+          name: cap11-media-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/
+
+      - name: Attest verified evidence bundle
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: "evidence/**/*"
