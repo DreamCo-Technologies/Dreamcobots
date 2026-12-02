@@ -1,0 +1,48 @@
+name: DreamCo Media Studio Standalone CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install CPU PyTorch and media dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch torchaudio torchvision
+          python -m pip install av soundfile pytest
+          python -m pip install --editable . --no-deps
+      - name: Validate capability manifest
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          manifest = json.loads(Path(".dreamco/capability.json").read_text(encoding="utf-8"))
+          assert manifest["schema"] == "dreamco.specialist_capability_manifest.v1"
+          assert manifest["status"] == "catalogued"
+          assert manifest["verification"]["runtime_verified"] is False
+          assert manifest["integration"]["local_orchestration"] is False
+          print("Capability manifest is structurally valid and remains unverified.")
+          PY
+      - name: Compile Python package
+        run: python -m compileall -q core engines training scripts
+      - name: Run package tests
+        env:
+          DREAMCO_VAULT_KEY: ci-only-test-key-with-more-than-32-bytes
+        run: python -m pytest tests -q
+      - name: Validate bootstrap scripts
+        shell: bash
+        run: bash -n scripts/init_and_push.sh
