@@ -316,7 +316,7 @@ export default function ActionsPage() {
                 <p className="text-sm text-muted-foreground">Bot registry request failed. No empty-state result is being inferred.</p>
                 <Button size="sm" variant="outline" onClick={() => botsQ.refetch()}>Retry bot registry</Button>
               </Card>
-            
+            ) : (
               <>
                 <p className="text-xs text-muted-foreground">{filteredBots.length} bots shown</p>
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3" data-testid="bots-grid">
@@ -423,7 +423,7 @@ export default function ActionsPage() {
                 <p className="text-sm text-muted-foreground">Tasks API request failed. No empty-task result is being inferred.</p>
                 <Button size="sm" variant="outline" onClick={() => tasksQ.refetch()}>Retry tasks</Button>
               </Card>
-            ilteredTasks.length === 0 ? (
+            ) : filteredTasks.length === 0 ? (
               <Card className="buddy-card rounded-2xl border border-border/60 p-12 text-center">
                 <ListTodo className="h-8 w-8 text-muted-foreground/40 mx-auto mb-3" />
                 <p className="text-sm text-muted-foreground">No tasks found</p>
