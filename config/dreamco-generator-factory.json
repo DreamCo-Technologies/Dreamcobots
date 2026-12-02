@@ -22,7 +22,10 @@
         "canonical lane/contract validation report",
         "reviewable source-and-test candidate bundle",
         "source hashes and compilation evidence"
-      ]
+      ],
+      "execution_mode": "static_markdown_compilation",
+      "requires_explicit_write": true,
+      "executes_generated_code": false
     },
     {
       "id": "api_generator",
