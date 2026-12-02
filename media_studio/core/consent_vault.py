@@ -116,14 +116,18 @@ class ConsentVault:
             "occurred_at": timestamp,
             "previous_hash": previous_hash,
         }
-        event_hash = self._sign(self._canonical_json(event))
+        event_hash = self._sign("audit-event:v1:" + self._canonical_json(event))
         db.execute(
             "INSERT INTO audit_events VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
             (sequence, event_type, subject_id, actor_id, project_id, timestamp, previous_hash, event_hash),
         )
 
     def verify_audit_chain(self) -> bool:
-        """Verify event ordering, links, and HMACs; external anchoring is needed to detect truncation."""
+        """Verify event links, record signatures, and event coverage.
+
+        An independent trusted head anchor is still required to detect deletion of
+        a complete database tail by an attacker with database-file write access.
+        """
         previous_hash = "0" * 64
         expected_sequence = 1
         with self._connect() as db:
@@ -132,6 +136,15 @@ class ConsentVault:
                           occurred_at,previous_hash,event_hash
                    FROM audit_events ORDER BY sequence"""
             ).fetchall()
+            identities = db.execute(
+                """SELECT identity_id,owner_id,project_id,display_name,identity_type,status,
+                          face_path,voice_path,face_sha256,voice_sha256,created_at,signature
+                   FROM identities"""
+            ).fetchall()
+            invites = db.execute(
+                """SELECT token_hash,requester_id,project_id,redeemed_at,redeemed_by FROM invites"""
+            ).fetchall()
+        event_keys = set()
         for sequence, event_type, subject_id, actor_id, project_id, occurred_at, stored_previous, stored_hash in rows:
             if sequence != expected_sequence or not hmac.compare_digest(stored_previous, previous_hash):
                 return False
@@ -144,11 +157,46 @@ class ConsentVault:
                 "occurred_at": occurred_at,
                 "previous_hash": stored_previous,
             }
-            expected_hash = self._sign(self._canonical_json(event))
+            expected_hash = self._sign("audit-event:v1:" + self._canonical_json(event))
             if not hmac.compare_digest(expected_hash, stored_hash):
                 return False
+            event_keys.add((event_type, subject_id, actor_id, project_id))
             previous_hash = stored_hash
             expected_sequence += 1
+
+        for row in identities:
+            identity_id, owner, project, name, kind, status, face_path, voice_path, face_hash, voice_hash, created, signature = row
+            fields = self._identity_fields(
+                identity_id, owner, project, name, kind, status,
+                face_path, voice_path, face_hash, voice_hash, created,
+            )
+            if not hmac.compare_digest(self._identity_signature(fields), signature):
+                return False
+            if ("identity_enrolled", identity_id, owner, project) not in event_keys:
+                return False
+            if status == "revoked" and ("identity_revoked", identity_id, owner, project) not in event_keys:
+                return False
+            if status not in ("verified", "revoked"):
+                return False
+            for path_value, digest in ((face_path, face_hash), (voice_path, voice_hash)):
+                if path_value is None:
+                    if digest is not None:
+                        return False
+                    continue
+                path = Path(path_value).resolve()
+                if path.parent != self.vault_dir.resolve() or not path.is_file():
+                    return False
+                actual = self._file_hash(path)
+                if not actual or not digest or not hmac.compare_digest(actual, digest):
+                    return False
+
+        for token_hash, requester, project, redeemed_at, redeemed_by in invites:
+            if ("invite_created", token_hash, requester, project) not in event_keys:
+                return False
+            if redeemed_at is not None and (
+                not redeemed_by or ("invite_redeemed", token_hash, redeemed_by, project) not in event_keys
+            ):
+                return False
         return True
 
     @staticmethod
@@ -172,8 +220,8 @@ class ConsentVault:
         ]
 
     def _identity_signature(self, fields: list) -> str:
-        # Canonical JSON avoids ambiguous delimiter-based field encodings.
-        return self._sign(json.dumps(fields, separators=(",", ":"), ensure_ascii=False))
+        # Canonical JSON and a domain prefix avoid ambiguous or cross-protocol encodings.
+        return self._sign("identity-record:v1:" + json.dumps(fields, separators=(",", ":"), ensure_ascii=False))
 
     def create_friend_invite(self, requester_id: str, project_id: str, ttl_hours: int = 48) -> str:
         if not requester_id or not project_id or not 1 <= ttl_hours <= 168:
