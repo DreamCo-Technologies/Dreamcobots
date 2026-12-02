@@ -9,6 +9,13 @@ on:
       - "tools/daily_repo_cycle.py"
       - "tests/test_course_generator.py"
       - "tests/test_buddy_study_runner.py"
+      - "tests/test_bootcamp_coverage_contracts.py"
+      - "tests/test_bootcamp_coverage_scorecard.py"
+      - "config/buddy-bootcamp-coverage-scorecard.schema.json"
+      - "config/buddy-bootcamp-coverage-event.schema.json"
+      - "config/buddy-robotics-track.json"
+      - "config/buddy-occupational-playbook.schema.json"
+      - "tools/build_bootcamp_coverage_scorecard.py"
       - ".github/workflows/daily-repo-cycle.yml"
       - ".github/workflows/original-course-generator.yml"
   workflow_dispatch:
@@ -32,7 +39,9 @@ jobs:
       - name: Install test runner
         run: python -m pip install --disable-pip-version-check pytest
       - name: Run course generator and Buddy runner contract tests
-        run: pytest -q tests/test_course_generator.py tests/test_buddy_study_runner.py tests/test_bootcamp_coverage_contracts.py
+        run: pytest -q tests/test_course_generator.py tests/test_buddy_study_runner.py tests/test_bootcamp_coverage_contracts.py tests/test_bootcamp_coverage_scorecard.py
+      - name: Build four-category coverage scorecard (not measured until evidence exists)
+        run: python tools/build_bootcamp_coverage_scorecard.py --events reports/bootcamp-coverage-events.jsonl --output reports/BOOTCAMP_COVERAGE_SCORECARD.json
       - name: Generate all 34 review-gated course scaffolds
         run: python scripts/generate_original_courses.py --taxonomy data/sources/category_taxonomy.json --out bootcamp_courses
       - name: Verify Buddy study queue remains review-gated
@@ -43,5 +52,6 @@ jobs:
           name: dreamco-course-scaffolds
           path: |
             bootcamp_courses/
+            reports/BOOTCAMP_COVERAGE_SCORECARD.json
           if-no-files-found: error
           retention-days: 14
