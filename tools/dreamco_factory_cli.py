@@ -8,6 +8,8 @@ import hmac
 import itertools
 import json
 import os
+import stat
+import zipfile
 from pathlib import Path
 from typing import Any
 
@@ -22,11 +24,31 @@ def inspect_drop_target(source_path: str | None, description: str | None) -> dic
         if not target.exists():
             raise FileNotFoundError(target)
         if target.is_file() and target.suffix.lower() == ".csv":
+            if target.stat().st_size > 50 * 1024 * 1024:
+                raise ValueError("CSV exceeds the 50 MiB local inspection limit")
             with target.open("r", encoding="utf-8-sig", newline="") as stream:
                 rows = list(itertools.islice(csv.DictReader(stream), 25))
             return bridge.reverse_engineer_legacy_workflow(target.name, rows, ["CSV header and field types inferred; owner review required"])
+        if target.is_file() and target.suffix.lower() == ".zip":
+            with zipfile.ZipFile(target) as archive:
+                members = archive.infolist()
+                if len(members) > 500:
+                    raise ValueError("ZIP archive exceeds the 500-entry inspection limit")
+                if sum(member.file_size for member in members) > 50 * 1024 * 1024:
+                    raise ValueError("ZIP archive exceeds the 50 MiB uncompressed inspection limit")
+                names = []
+                for member in members:
+                    name = member.filename.replace("\\\\", "/")
+                    parts = Path(name).parts
+                    if name.startswith("/") or ".." in parts or chr(0) in name:
+                        raise ValueError("ZIP contains an unsafe path")
+                    if stat.S_ISLNK(member.external_attr >> 16):
+                        raise ValueError("ZIP contains a symlink; inspection refused")
+                    if name and not member.is_dir():
+                        names.append(name)
+            return bridge.reverse_engineer_legacy_workflow(target.name, [{"archive_files": sorted(names)}], ["ZIP file inventory only; archive contents were not extracted or executed"])
         if target.is_dir():
-            names = [p.relative_to(target).as_posix() for p in sorted(target.rglob("*")) if p.is_file()][:200]
+            names = sorted(p.relative_to(target).as_posix() for p in itertools.islice(target.rglob("*"), 200) if p.is_file())
             return bridge.reverse_engineer_legacy_workflow(target.name, [{"repository_files": names}], ["File inventory only; source code was not executed or treated as clean-room verified"])
         raise ValueError("Only CSV files and directories are supported in this first version")
     return bridge.reverse_engineer_legacy_workflow("business_description", [{"business_summary": description or ""}], ["Business description supplied by owner; task mapping requires review"])
