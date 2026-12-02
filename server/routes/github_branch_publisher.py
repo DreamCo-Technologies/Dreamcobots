@@ -75,7 +75,7 @@ def publish_business_build(req: PublishRequest, approval_token: str = Header(ali
     if actual_hash != req.build_hash:
         raise HTTPException(status_code=409, detail="Manifest hash mismatch")
     signature_payload = {key: receipt[key] for key in (
-        "status", "business_id", "generated_apps", "vibe_jobs_queued",
+        "status", "business_id", "generated_apps", "vibe_jobs_queued", "vibe_projects",
         "files", "build_hash", "execution_enabled"
     ) if key in receipt}
     signature_body = json.dumps(signature_payload, sort_keys=True, separators=(",", ":")).encode()
