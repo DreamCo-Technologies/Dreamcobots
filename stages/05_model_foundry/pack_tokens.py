@@ -95,7 +95,6 @@ def main():
         raise ValueError("shard size must be at least one complete sequence")
     sequences_per_shard = max(1, args.shard_size_tokens // args.sequence_length)
     import numpy as np  # noqa: F401
-    from transformers import AutoTokenizer
     manifest = verify_signed_manifest(args.manifest, args.signature, args.public_key, verify_dataset_hashes=False)
     verify_run_ticket(
         args.run_ticket, args.run_ticket_signature, args.run_ticket_public_key,
@@ -105,7 +104,20 @@ def main():
         expected_backbone_revision=args.backbone_revision,
         expected_commit_sha=args.expected_commit_sha, max_token_budget=args.max_token_budget,
     )
-    tokenizer = AutoTokenizer.from_pretrained(args.tokenizer, trust_remote_code=False)
+    tokenizer_json = args.tokenizer / "tokenizer.json"
+    tokenizer_schema = json.loads(tokenizer_json.read_text(encoding="utf-8")).get("schema") if tokenizer_json.is_file() else None
+    if tokenizer_schema == "dreamco.local_byte_tokenizer.v1":
+        try:
+            from .local_byte_tokenizer import LocalByteTokenizer
+        except ImportError:
+            from local_byte_tokenizer import LocalByteTokenizer
+        tokenizer = LocalByteTokenizer.from_pretrained(args.tokenizer)
+    else:
+        try:
+            from transformers import AutoTokenizer
+        except ImportError as exc:
+            raise RuntimeError("non-native tokenizer artifact requires optional Transformers; use DreamCo local byte tokenizer for offline packing") from exc
+        tokenizer = AutoTokenizer.from_pretrained(args.tokenizer, trust_remote_code=False)
     if tokenizer.eos_token_id is None:
         raise ValueError("tokenizer must define EOS")
     args.output.mkdir(parents=True, exist_ok=True)
