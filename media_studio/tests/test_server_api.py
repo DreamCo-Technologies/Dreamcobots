@@ -359,6 +359,10 @@ def test_browser_console_is_served_with_security_headers(client):
     assert "credentials: \"omit\"" in script.text
     assert "localStorage" not in script.text
     assert "sessionStorage" not in script.text
+    assert '"/v1/projects/invites"' in script.text
+    assert '"/v1/consent/invites"' not in script.text
+    assert "projects:invite" in page.text
+    assert "consent_granted" in script.text
 
 
 def test_unimplemented_media_generation_routes_remain_disabled(client):
