@@ -121,6 +121,7 @@ def main() -> None:
         config = json.loads(config_path.read_text(encoding="utf-8")) if config_path.is_file() else {}
         backend = "local_torch" if config.get("backend") == "dreamco_native_torch" else "transformers"
     manifest = verify_signed_manifest(a.manifest, a.signature, a.public_key)
+    require_division_tokenizer(a.tokenizer, a.division_id)
     checkpoint_manifest_path = a.checkpoint / "checkpoint_manifest.json"
     if not checkpoint_manifest_path.is_file():
         raise FileNotFoundError("self-play checkpoint is missing checkpoint_manifest.json")
