@@ -11,7 +11,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = ROOT / "config/masterbot-65-registry.json"
 FENCE = re.compile(r"^\x60\x60\x60dreamco-capability-json\s*$\n(.*?)^\x60\x60\x60\s*$", re.MULTILINE | re.DOTALL)
-CAPABILITY_ID = re.compile(r"^[a-z0-9]+(?:\\.[a-z0-9_-]+){2,}$")
+CAPABILITY_ID = re.compile(r"^[a-z0-9]+(?:[.][a-z0-9_-]+){2,}$")
 SEMVER = re.compile(r"^\d+\.\d+\.\d+$")
 ALLOWED_SUFFIXES = {".py", ".js", ".mjs", ".cjs", ".ts", ".tsx", ".json", ".sql"}
 REQUIRED = {"capabilityId", "ownerDivision", "version", "contract", "permissions", "evidence"}
