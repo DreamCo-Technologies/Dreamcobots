@@ -12,6 +12,7 @@ import os
 import secrets
 import sqlite3
 import time
+from contextlib import contextmanager
 from pathlib import Path
 from typing import Optional
 
@@ -37,15 +38,25 @@ class ConsentVault:
             os.chmod(self.vault_dir, 0o700)
         self._init_db()
 
+    @contextmanager
     def _connect(self):
+        """Yield a configured SQLite connection and always commit/close it."""
         conn = sqlite3.connect(self.db_path, timeout=15)
-        conn.execute("PRAGMA foreign_keys=ON")
-        conn.execute("PRAGMA journal_mode=WAL")
-        conn.execute("PRAGMA synchronous=FULL")
-        return conn
+        try:
+            conn.execute("PRAGMA foreign_keys=ON")
+            conn.execute("PRAGMA synchronous=FULL")
+            conn.execute("PRAGMA busy_timeout=15000")
+            yield conn
+            conn.commit()
+        except Exception:
+            conn.rollback()
+            raise
+        finally:
+            conn.close()
 
     def _init_db(self):
         with self._connect() as db:
+            db.execute("PRAGMA journal_mode=WAL")
             db.executescript("""
             CREATE TABLE IF NOT EXISTS invites(
               token_hash TEXT PRIMARY KEY, requester_id TEXT NOT NULL,
@@ -106,6 +117,7 @@ class ConsentVault:
         )
 
     def verify_audit_chain(self) -> bool:
+        """Verify event ordering, links, and HMACs; external anchoring is needed to detect truncation."""
         previous_hash = "0" * 64
         expected_sequence = 1
         with self._connect() as db:
@@ -143,8 +155,9 @@ class ConsentVault:
                 digest.update(chunk)
         return digest.hexdigest()
 
+    @staticmethod
     def _identity_fields(
-        self, identity_id, owner_id, project_id, name, kind, status,
+        identity_id, owner_id, project_id, name, kind, status,
         face_path, voice_path, face_sha256, voice_sha256, created_at,
     ) -> list:
         return [
@@ -202,7 +215,18 @@ class ConsentVault:
             if cur.rowcount != 1:
                 raise PermissionError("Invite was concurrently redeemed.")
             self._append_audit_event(db, "invite_redeemed", digest, friend_user_id, project_id)
-        return self._store(friend_user_id, project_id, display_name, "friend", face_emb, voice_emb)
+        try:
+            return self._store(friend_user_id, project_id, display_name, "friend", face_emb, voice_emb)
+        except Exception:
+            # Do not permanently consume an invite if identity persistence fails.
+            with self._connect() as db:
+                db.execute(
+                    "UPDATE invites SET redeemed_at=NULL, redeemed_by=NULL "
+                    "WHERE token_hash=? AND redeemed_by=?",
+                    (digest, friend_user_id),
+                )
+                self._append_audit_event(db, "invite_redemption_rolled_back", digest, friend_user_id, project_id)
+            raise
 
     def _store(self, owner_id, project_id, name, kind, face_emb, voice_emb):
         if not owner_id or not project_id or not name or (face_emb is None and voice_emb is None):
