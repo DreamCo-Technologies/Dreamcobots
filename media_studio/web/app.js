@@ -33,6 +33,13 @@
     target.textContent = error instanceof Error ? error.message : "Request failed.";
   }
 
+  byId("clearSession").addEventListener("click", () => {
+    byId("accessToken").value = "";
+    lastInviteToken = "";
+    byId("copyInvite").disabled = true;
+    byId("inviteResult").textContent = "Session token and in-memory invite cleared.";
+  });
+
   byId("checkStatus").addEventListener("click", async () => {
     const output = byId("readiness");
     output.textContent = "Checking consent-ledger readiness…";
