@@ -29,6 +29,12 @@ Run:
 python tools/dreamco_factory_cli.py --company "Example Auto" --industry Automotive \
   --roles-json ./roles.json --drop ./repair_orders.csv
 ```
+
+A bounded ZIP archive can also be inventoried without extraction:
+```bash
+python tools/dreamco_factory_cli.py --company "Example Auto" --industry Automotive \
+  --roles-json ./roles.json --drop ./legacy_export.zip
+```
 Generated output is a scaffold, not production software. Review dependencies, authentication, authorization, privacy, retention, threat model, and business rules before use.
 
 ## Vibe Studio and publishing
