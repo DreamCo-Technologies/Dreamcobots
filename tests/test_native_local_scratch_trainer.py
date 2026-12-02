@@ -7,6 +7,8 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from tools.validate_capability_release import select_dataset_evidence
+
 from safetensors.torch import save_file
 
 STAGE_DIR = Path(__file__).resolve().parents[1] / "stages/05_model_foundry"
@@ -111,6 +113,8 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
             evidence = json.loads((result / "checkpoint_manifest.json").read_text(encoding="utf-8"))
             self.assertEqual(evidence["backend"], "dreamco_native_torch")
             self.assertEqual(len(evidence["training_dataset_sha256"]), 64)
+            _, _, release_dataset_hash = select_dataset_evidence({"dataset_ids": ["toy-train"]}, manifest["datasets"])
+            self.assertEqual(evidence["training_dataset_sha256"], release_dataset_hash)
             self.assertFalse(evidence["network_access"])
             self.assertFalse(evidence["holdout_used_for_training"])
             self.assertEqual(evidence["validation_split"], "validation")
