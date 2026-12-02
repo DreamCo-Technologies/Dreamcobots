@@ -38,7 +38,7 @@ class ScopedResearchPermit:
         return hmac.compare_digest(expected, self.signature_hmac_sha256)
 
     def authorizes(self, query: str, *, now: int | None = None) -> bool:
-        if not query.strip() or len(query) > 500:
+        if not isinstance(query, str) or not query.strip() or len(query) > 500:
             return False
         normalized = query.casefold()
         return any(topic.casefold() in normalized for topic in self.topics)
