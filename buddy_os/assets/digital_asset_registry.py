@@ -144,6 +144,7 @@ class DreamCoAssetRegistryExtension(DigitalAssetRegistry):
                     owner="DreamCo-Technologies",
                     license="PROPRIETARY-DREAMCO",
                     capabilities=[specialist.capability_id],
+                    tags=["specialist_repository", *specialist.division_owners],
                     lifecycle=specialist.status,
                     trust_score=0.0,
                     risk_score=0.0,
