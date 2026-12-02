@@ -23,10 +23,10 @@ except ImportError:
 
 SPECIAL_TOKENS = LOCAL_SPECIAL_TOKENS
 
-def corpus(manifest):
+def corpus(manifest, division_id=None):
     """Yield first-seen unique normalized train text to avoid redundant tokenizer work."""
     seen = set()
-    for row in iter_authorized_records(manifest, categories={"study_guides", "verified_trajectories", "general_replay"}, splits={"train"}):
+    for row in iter_authorized_records(manifest, categories={"study_guides", "verified_trajectories", "general_replay"}, splits={"train"}, division_id=division_id):
         fields = [row.get("title", ""), row.get("core_concepts", ""),
                   row.get("worked_examples", ""), row.get("content", "")]
         objectives = row.get("learning_objectives", [])
@@ -84,12 +84,12 @@ def main():
         args.output.mkdir(parents=True, exist_ok=True)
         tokenizer = LocalByteTokenizer(args.vocab_size)
         tokenizer.save_pretrained(args.output)
-        corpus_records = sum(1 for _ in corpus(manifest))
+        corpus_records = sum(1 for _ in corpus(manifest, args.division_id))
         if corpus_records < 1:
             raise ValueError("signed local tokenizer corpus contains no authorized train text")
         metadata = {
             "schema": "dreamco.foundry.tokenizer_artifact.v1", "backend": "dreamco_local_byte",
-            "mode": "scratch", "vocab_size": len(tokenizer),
+            "mode": "scratch", "vocab_size": len(tokenizer), "division_id": args.division_id,
             "source_manifest_sha256": hashlib.sha256(args.manifest.read_bytes()).hexdigest(),
             "training_splits": ["train"], "excluded_splits": ["validation", "holdout"],
             "policy_decisions": sorted({item["policy_decision_id"] for item in manifest["datasets"]}),
