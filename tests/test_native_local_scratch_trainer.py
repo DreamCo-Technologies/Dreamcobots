@@ -132,7 +132,7 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
         tokenizer_module.loader.exec_module(tokenizer_module_obj)
         tokenizer = tokenizer_module_obj.LocalByteTokenizer(300)
         config = self.config()
-        config.update({"backend": "dreamco_native_torch", "huggingface_dependency": False, "network_access": False})
+        config.update({"backend": "dreamco_native_torch", "huggingface_dependency": False, "network_access_policy": "requires_verified_isolated_namespace_for_optimizer_steps"})
         model = self.Model(config)
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
