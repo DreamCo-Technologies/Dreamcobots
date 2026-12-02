@@ -394,6 +394,18 @@ def _checkpoint_bundle_digest(directory: Path) -> str:
     return digest.hexdigest()
 
 
+def _model_state_sha256(model: Any) -> str:
+    import torch
+    digest = hashlib.sha256()
+    for name, tensor in sorted(model.state_dict().items()):
+        value = tensor.detach().cpu().contiguous()
+        digest.update(name.encode("utf-8"))
+        digest.update(str(value.dtype).encode("ascii"))
+        digest.update(str(tuple(value.shape)).encode("ascii"))
+        digest.update(value.reshape(-1).view(torch.uint8).numpy().tobytes())
+    return digest.hexdigest()
+
+
 def train_local_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, Any],
                       tokenizer_path: Path, shard_payload: dict[str, Any] | None,
                       checkpoint: Path | None, output: Path) -> Path:
@@ -440,6 +452,8 @@ def train_local_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, An
             raise ValueError("input checkpoint architecture is incompatible with the current recipe/tokenizer")
         model.load_state_dict(load_file(str(state_path), device="cpu"), strict=True)
 
+    before_weights_sha256 = _model_state_sha256(model)
+    training_losses: list[float] = []
     device = "mps" if hasattr(torch.backends, "mps") and torch.backends.mps.is_available() else ("cuda" if torch.cuda.is_available() else "cpu")
     model.to(device)
     stage_cfg = recipe.get(stage, {})
@@ -492,6 +506,9 @@ def train_local_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, An
                     ref_chosen = _log_probability(reference, chosen, prompts, device)
                     ref_rejected = _log_probability(reference, rejected, prompts, device)
                 loss = -F.logsigmoid(beta * ((policy_chosen - policy_rejected) - (ref_chosen - ref_rejected))).mean()
+                if not torch.isfinite(loss).item():
+                    raise ValueError("DPO loss became non-finite; optimizer update aborted")
+                training_losses.append(float(loss.detach().cpu()))
                 loss.backward()
                 torch.nn.utils.clip_grad_norm_(model.parameters(), float(stage_cfg.get("max_grad_norm", 1.0)))
                 optimizer.step()
@@ -515,7 +532,11 @@ def train_local_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, An
         for epoch in range(epochs):
             for batch_index, batch in enumerate(loader):
                 batch = {key: value.to(device) for key, value in batch.items()}
-                loss = model(batch["input_ids"], batch["labels"])["loss"] / accumulation
+                raw_loss = model(batch["input_ids"], batch["labels"])["loss"]
+                if not torch.isfinite(raw_loss).item():
+                    raise ValueError("training loss became non-finite; optimizer update aborted")
+                training_losses.append(float(raw_loss.detach().cpu()))
+                loss = raw_loss / accumulation
                 loss.backward()
                 if (batch_index + 1) % accumulation == 0:
                     torch.nn.utils.clip_grad_norm_(model.parameters(), float(stage_cfg.get("max_grad_norm", 1.0)))
@@ -544,7 +565,22 @@ def train_local_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, An
                 losses.append(float(model(batch["input_ids"], batch["labels"])["loss"].item()))
         validation_loss = sum(losses) / len(losses) if losses else None
 
+    after_weights_sha256 = _model_state_sha256(model)
+    if step <= 0:
+        raise ValueError("native scratch stage completed without a positive optimizer-step count")
+    if before_weights_sha256 == after_weights_sha256:
+        raise ValueError("native scratch stage did not change any model tensor")
+    if not training_losses or any(not math.isfinite(value) for value in training_losses):
+        raise ValueError("native scratch stage has missing or non-finite training loss evidence")
+    if validation_loss is not None and not math.isfinite(validation_loss):
+        raise ValueError("native scratch validation loss is non-finite")
+    optimizer_state = optimizer.state_dict()
+    if not optimizer_state or not optimizer_state.get("state"):
+        raise ValueError("native scratch stage has no optimizer update state")
     output.mkdir(parents=True, exist_ok=True)
+    optimizer_path = output / "optimizer_state.pt"
+    torch.save(optimizer_state, optimizer_path)
+    optimizer_state_sha256 = hashlib.sha256(optimizer_path.read_bytes()).hexdigest()
     _write_status(output, recipe, stage, "saving_artifacts", step, maximum_steps or max(step, 1))
     save_file({key: value.detach().cpu().contiguous() for key, value in model.state_dict().items()}, str(output / "model.safetensors"))
     (output / "config.json").write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
@@ -576,6 +612,12 @@ def train_local_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, An
         "huggingface_dependency": False, "independent_verification": "NOT_YET_ATTESTED",
         "parameter_count": sum(parameter.numel() for parameter in model.parameters()),
         "parameter_target": target_parameters, "parameter_tolerance": tolerance,
+        "before_weights_sha256": before_weights_sha256,
+        "after_weights_sha256": after_weights_sha256,
+        "optimizer_steps": int(step),
+        "training_loss": sum(training_losses) / len(training_losses),
+        "optimizer_state_path": str(optimizer_path),
+        "optimizer_state_sha256": optimizer_state_sha256,
         "seed": seed,
         "device": device, "validation_loss": validation_loss,
         "validation_split": "validation" if validation_dataset is not None else None,
