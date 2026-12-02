@@ -44,10 +44,12 @@ def main() -> int:
     checks: dict[str, dict] = {}
 
     server_dir = ROOT / "media_studio" / "server"
+    consent_vault = ROOT / "media_studio" / "core" / "consent_vault.py"
     weights_verifier = ROOT / "scripts" / "fetch_and_verify_weights.py"
     sources = sorted(server_dir.rglob("*.py"))
-    if weights_verifier.is_file():
-        sources.append(weights_verifier)
+    for critical_source in (consent_vault, weights_verifier):
+        if critical_source.is_file():
+            sources.append(critical_source)
     ast_violations = []
     syntax_errors = []
     for source in sources:
@@ -71,7 +73,7 @@ def main() -> int:
     }
 
     compile_result = subprocess.run(
-        [sys.executable, "-m", "compileall", "-q", str(server_dir), str(weights_verifier)],
+        [sys.executable, "-m", "compileall", "-q", str(server_dir), str(consent_vault), str(weights_verifier)],
         cwd=ROOT, text=True, capture_output=True, timeout=120,
     )
     checks["compileall"] = {
