@@ -6,6 +6,7 @@ from typing import Any
 import torch
 import torch.nn.functional as F
 import torchaudio
+import soundfile as sf
 import av
 import torchvision.io as tvio
 
@@ -48,7 +49,8 @@ class DreamCoDatasetPreparer:
         return record
 
     def _audio(self, source):
-        wav,sr=torchaudio.load(str(source))
+        samples,sr=sf.read(str(source),dtype="float32",always_2d=True)
+        wav=torch.from_numpy(samples.T.copy())
         if wav.ndim!=2 or not wav.numel(): raise DatasetPreparationError(f"invalid_audio:{source.name}")
         wav=wav.float().mean(0,keepdim=True)
         if sr!=self.sample_rate: wav=torchaudio.functional.resample(wav,sr,self.sample_rate)
@@ -91,7 +93,7 @@ class DreamCoDatasetPreparer:
                     clip=wav[:,start:start+size]
                     if clip.size(1)<size: break
                     if clip.square().mean().sqrt().item()<silence_threshold: continue
-                    stem=f"{digest[:16]}_{index:04d}"; out=target/f"{stem}.wav"; torchaudio.save(str(out),clip,self.sample_rate)
+                    stem=f"{digest[:16]}_{index:04d}"; out=target/f"{stem}.wav"; sf.write(str(out),clip.squeeze(0).numpy(),self.sample_rate)
                     out.with_suffix(".txt").write_text(transcript,encoding="utf-8")
                     self._write(out.with_suffix(".json"),{"source_sha256":digest,"source_name":source.name,"speaker_id":speaker,"transcript":transcript,"tags":self._tags(clip),"rights":rights,"sample_rate":self.sample_rate,"clip_index":index})
                     count+=1
