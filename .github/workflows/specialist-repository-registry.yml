@@ -42,10 +42,7 @@ jobs:
         env:
           PYTHONPATH: .
         run: |
-          python -m unittest -v \
-            tests.test_specialist_repository_registry \
-            tests.test_specialist_repository_promotion \
-            tests.test_specialist_manifest_generator
+          python -m unittest discover -s tests -p "test_specialist_*.py" -v
       - name: Validate Media Studio manifest against shared schema
         run: |
           python - <<'PY'
