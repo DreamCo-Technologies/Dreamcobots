@@ -68,11 +68,13 @@ or re-enrollment before this API can use that ledger. The nightly workflow attes
 GitHub artifact attestations. A local SHA-256 manifest is not a digital
 signature.
 
-The only protected API operations currently available are project-scoped,
-single-use collaborator invite creation and owner/project-scoped consent
-revocation. Invite tokens are returned once with `Cache-Control: no-store`;
-delivery remains the caller's responsibility. There is no public invite
-redemption or biometric enrollment endpoint. Every readiness response reports
+The only protected API operations currently available are project-scoped
+invite issuance at `POST /v1/projects/invites` and owner/project-scoped consent
+revocation at `POST /v1/consent/revoke`. A project invite is not a consent grant:
+it does not authorize voice or likeness use. Invite tokens are returned once
+with `Cache-Control: no-store`; delivery remains the caller's responsibility.
+There is no public invite acceptance, purpose-scoped consent grant, or
+biometric enrollment endpoint yet. Every readiness response reports
 `production_ready: false` and `model_inference_enabled: false`.
 
 Run the API and Media Studio contract tests with:
