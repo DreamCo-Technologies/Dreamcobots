@@ -84,7 +84,8 @@ jobs:
         run: |
           python3 tools/audit_markdown_implementation_gaps.py --write
           python3 tools/audit_markdown_implementation_gaps.py --check
-          python3 -m unittest tests.test_markdown_implementation_gaps tests.test_markdown_gap_audit_workflow_safety
+          python3 -m py_compile tools/markdown_capability_compiler.py tools/dreamco_generator_factory.py tools/audit_markdown_implementation_gaps.py
+          python3 -m unittest tests.test_markdown_implementation_gaps tests.test_markdown_capability_compiler tests.test_offline_generator_universal_sandbox tests.test_markdown_gap_audit_workflow_safety
       - name: Upload generated audit candidate
         uses: actions/upload-artifact@v7
         with:
