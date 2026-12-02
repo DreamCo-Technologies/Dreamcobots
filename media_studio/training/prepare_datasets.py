@@ -269,7 +269,10 @@ class DreamCoDatasetPreparer:
                     if output.is_symlink():
                         raise DatasetPreparationError("refusing_to_overwrite_symlink")
                     sf.write(str(output), clip.squeeze(0).numpy(), self.sample_rate)
-                    output.with_suffix(".txt").write_text(segment["text"], encoding="utf-8")
+                    transcript_output = output.with_suffix(".txt")
+                    if transcript_output.is_symlink():
+                        raise DatasetPreparationError("refusing_to_overwrite_symlink")
+                    transcript_output.write_text(segment["text"], encoding="utf-8")
                     self._write_json(
                         output.with_suffix(".json"),
                         {
