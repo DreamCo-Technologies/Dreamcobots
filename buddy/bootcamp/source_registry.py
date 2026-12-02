@@ -174,25 +174,23 @@ def evaluate_source(record: SourceRecord, *, commercial_training: bool = True) -
     if license_key in NONCOMMERCIAL_TRAINING_LICENSES:
         obligations.extend(("noncommercial_training_only",
             "do_not_use_in_commercial_models_or_commercial_releases"))
-        if "sa" in license_key:
-            if not record.attribution_text.strip() or not record.share_alike_required:
-                reasons.append("noncommercial_share_alike_attribution_missing")
-            if not record.share_alike_review_evidence.startswith("rights-review:"):
-                reasons.append("noncommercial_share_alike_legal_review_missing")
-            if reasons:
-                return PolicyDecision(record.source_id, SourceUse.TRAINING_CANDIDATE, tuple(reasons), ())
+    if license_key in {"cc-by-sa-4.0", "cc-by-sa-3.0",
+                       "cc-by-nc-sa-4.0", "cc-by-nc-sa-3.0"}:
+        if not record.share_alike_required:
+            reasons.append("share_alike_obligation_not_recorded")
+        if not record.share_alike_review_evidence.startswith("rights-review:"):
+            reasons.append("share_alike_legal_review_missing")
+        if reasons:
+            return PolicyDecision(record.source_id, SourceUse.TRAINING_CANDIDATE, tuple(reasons), ())
+        obligations.append("preserve_share_alike_obligations_for_adapted_material")
     if record.kind is SourceKind.WIKIPEDIA:
         if license_key not in {"cc-by-sa-4.0", "cc-by-sa-3.0"}:
             return PolicyDecision(record.source_id, SourceUse.BLOCKED,
                                   ("wikipedia_content_requires_cc_by_sa_terms",), ())
         if not record.attribution_text.strip():
             reasons.append("wikipedia_attribution_missing")
-        if not record.share_alike_required:
-            reasons.append("wikipedia_share_alike_obligation_not_recorded")
         if not record.revision_id.strip():
             reasons.append("wikipedia_revision_id_missing")
-        if not record.share_alike_review_evidence.startswith("rights-review:"):
-            reasons.append("wikipedia_share_alike_legal_review_missing")
         if reasons:
             return PolicyDecision(record.source_id, SourceUse.TRAINING_CANDIDATE, tuple(reasons), ())
         obligations.extend(("retain_author_and_source_attribution",
