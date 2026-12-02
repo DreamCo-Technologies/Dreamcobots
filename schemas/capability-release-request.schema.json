@@ -1,0 +1,42 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dreamco.example/schemas/capability-release-request.schema.json",
+  "title": "DreamCo Capability Release Request",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "release_id", "release_channel", "tested_commit_sha", "dataset", "model", "license_gate_report_path", "secret_scan_report_path", "sbom_path", "benchmark", "independent_attestation", "frontier"],
+  "properties": {
+    "schema": {"const": "dreamco.capability_release_request.v1"},
+    "release_id": {"type": "string", "minLength": 1},
+    "release_channel": {"enum": ["private", "commercial"]},
+    "tested_commit_sha": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "dataset": {
+      "type": "object", "additionalProperties": false,
+      "required": ["manifest_path", "dataset_id"],
+      "properties": {"manifest_path": {"type": "string"}, "dataset_id": {"type": "string"}}
+    },
+    "model": {
+      "type": "object", "additionalProperties": false,
+      "required": ["candidate_path", "checkpoint_path", "tokenizer_path"],
+      "properties": {"candidate_path": {"type": "string"}, "checkpoint_path": {"type": "string"}, "tokenizer_path": {"type": "string"}}
+    },
+    "license_gate_report_path": {"type": "string"},
+    "secret_scan_report_path": {"type": "string"},
+    "sbom_path": {"type": "string"},
+    "benchmark": {
+      "type": "object", "additionalProperties": false,
+      "required": ["plan_path", "evidence_path"],
+      "properties": {"plan_path": {"type": "string"}, "evidence_path": {"type": "string"}}
+    },
+    "independent_attestation": {
+      "type": "object", "additionalProperties": false,
+      "required": ["attestation_path", "signature_path", "public_key_path"],
+      "properties": {"attestation_path": {"type": "string"}, "signature_path": {"type": "string"}, "public_key_path": {"type": "string"}}
+    },
+    "frontier": {
+      "type": "object", "additionalProperties": false,
+      "required": ["bundle_path", "suite_path"],
+      "properties": {"bundle_path": {"type": "string"}, "suite_path": {"type": "string"}}
+    }
+  }
+}
