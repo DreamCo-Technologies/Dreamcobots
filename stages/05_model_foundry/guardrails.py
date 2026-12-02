@@ -152,6 +152,7 @@ def validate_shard_payload(payload: dict, root: Path, source_manifest_path: Path
         raise ValueError("a separate authorized validation shard is required")
     excluded_splits = payload.get("excluded_splits")
     if (not isinstance(excluded_splits, list)
+            or any(not isinstance(item, str) for item in excluded_splits)
             or len(excluded_splits) != len(set(excluded_splits))
             or not {"test", "holdout"}.issubset(set(excluded_splits))):
         raise ValueError("test and private holdout splits must be explicitly excluded")
@@ -204,7 +205,8 @@ def validate_shard_payload(payload: dict, root: Path, source_manifest_path: Path
             raise ValueError(f"at least one {name} shard is required")
         for entry in entries:
             relative = str(entry.get("file", ""))
-            if not relative or Path(relative).is_absolute() or ".." in Path(relative).parts:
+            if (not relative or Path(relative).is_absolute()
+                    or ".." in Path(relative).parts or Path(relative).suffix != ".bin"):
                 raise ValueError(f"invalid {name} shard path")
             bin_candidate = root / relative
             if bin_candidate.is_symlink():
@@ -233,7 +235,7 @@ def validate_shard_payload(payload: dict, root: Path, source_manifest_path: Path
                 raise ValueError(f"{name} shard SHA-256 mismatch")
             index_relative = str(entry.get("index_file", ""))
             if (not index_relative or Path(index_relative).is_absolute()
-                    or ".." in Path(index_relative).parts):
+                    or ".." in Path(index_relative).parts or Path(index_relative).suffix != ".idx"):
                 raise ValueError(f"{name} shard requires a safe relative .idx path")
             index_candidate = root / index_relative
             if index_candidate.is_symlink():
