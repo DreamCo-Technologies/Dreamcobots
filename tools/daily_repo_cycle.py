@@ -24,11 +24,7 @@ GENERATED_COURSES_DIR = ROOT / "reports" / "generated_course_scaffolds"
 def cycle() -> dict:
     courses = catalog()
     review = scan()
-    generated = generate_all_courses(
-        TAXONOMY_PATH,
-        GENERATED_COURSES_DIR,
-        overwrite_generated=True,
-    )
+    generated = generate_all_courses(TAXONOMY_PATH, GENERATED_COURSES_DIR)
     return {
         "scan": review,
         "build": {"status": "planned", "erased": False},
