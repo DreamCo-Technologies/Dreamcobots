@@ -127,7 +127,9 @@ def main(argv: list[str] | None = None) -> int:
     if args.report:
         args.report.parent.mkdir(parents=True, exist_ok=True)
         args.report.write_text(rendered, encoding="utf-8")
-    print(json.dumps({k:v for k,v in result.items() if k != "findings"}, indent=2))
+    summary = {k:v for k,v in result.items() if k != "findings"}
+    summary["high_finding_locations"] = [{"path":x["path"], "line":x["line"], "code":x["code"]} for x in result["findings"] if x["severity"] == "high"]
+    print(json.dumps(summary, indent=2))
     return 0 if result["gate_passed"] else 1
 
 if __name__ == "__main__":
