@@ -14,7 +14,10 @@ import shutil
 from pathlib import Path
 from typing import Any
 
-from .local_byte_tokenizer import LocalByteTokenizer
+try:
+    from .local_byte_tokenizer import LocalByteTokenizer
+except ImportError:
+    from local_byte_tokenizer import LocalByteTokenizer
 
 
 class LocalRMSNorm:
@@ -115,6 +118,8 @@ def _torch_components():
             self.norm = RMSNorm(width)
 
         def forward(self, input_ids, labels=None):
+            if input_ids.shape[1] > int(self.config["max_position_embeddings"]):
+                raise ValueError("sequence length exceeds the configured local context window")
             hidden = self.embed_tokens(input_ids)
             for layer in self.layers:
                 hidden = layer(hidden)
