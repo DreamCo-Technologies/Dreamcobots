@@ -2,7 +2,7 @@ name: CAP-11 Media Studio Daily Verification Gate
 
 on:
   schedule:
-    - cron: "0 2 * * *" # 02:00 UTC; GitHub scheduled workflows use UTC.
+    - cron: "0 2 * * *" # 02:00 UTC
   push:
     branches: ["main"]
     paths:
@@ -20,8 +20,6 @@ on:
 
 permissions:
   contents: read
-  id-token: write
-  attestations: write
 
 concurrency:
   group: cap11-daily-gate-${{ github.ref }}
@@ -79,8 +77,34 @@ jobs:
           PYTHONDONTWRITEBYTECODE: "1"
         run: python scripts/cap11_media_server_audit.py
 
+      - name: Verify audit summary and evidence manifest
+        if: always()
+        run: |
+          python - <<'PY'
+          import hashlib, json, pathlib, sys
+          summaries = sorted(pathlib.Path("evidence").glob("cap11-*/audit_summary.json"))
+          if not summaries:
+              raise SystemExit("CAP-11 audit summary is missing")
+          summary_path = summaries[-1]
+          summary = json.loads(summary_path.read_text())
+          if summary.get("status") != "PASSED":
+              raise SystemExit("CAP-11 audit did not pass")
+          manifest_path = summary_path.parent / "sha256_manifest.json"
+          if not manifest_path.is_file():
+              raise SystemExit("CAP-11 SHA-256 manifest is missing")
+          manifest = json.loads(manifest_path.read_text())
+          for relative, expected in manifest.get("files", {}).items():
+              path = pathlib.Path(relative)
+              if not path.is_file():
+                  raise SystemExit(f"Evidence file missing: {relative}")
+              actual = hashlib.sha256(path.read_bytes()).hexdigest()
+              if actual != expected:
+                  raise SystemExit(f"Evidence checksum mismatch: {relative}")
+          print(f"Verified {len(manifest.get('files', {}))} evidence file(s)")
+          PY
+
       - name: Attest audit evidence
-        if: ${{ always() && hashFiles('evidence/**') != '' }}
+        if: ${{ always() && github.event_name != 'pull_request' && hashFiles('evidence/**') != '' }}
         uses: actions/attest-build-provenance@v2
         with:
           subject-path: "evidence/**/*"
@@ -91,5 +115,5 @@ jobs:
         with:
           name: cap11-media-evidence-${{ github.run_id }}-${{ github.run_attempt }}
           path: evidence/
-          if-no-files-found: warn
+          if-no-files-found: error
           retention-days: 90
