@@ -124,8 +124,8 @@ def wikipedia_article(title: str) -> StagedSource:
         attribution_text=f"{page_title}; contributor: {author}; revision: {revision_id}; {uri}",
         share_alike_required=True, permission_evidence=f"Wikimedia API revision {revision_id}",
         content_sha256=hashlib.sha256(content).hexdigest(),
-        retrieved_at=now, owner_or_author=author,
-        terms_reviewed_at="",
+        retrieved_at=now, owner_or_author=author, revision_id=revision_id,
+        terms_reviewed_at="", share_alike_review_evidence="",
     )
     return StagedSource(record=record, content=content)
 
@@ -134,7 +134,11 @@ def import_local_source(path: str, *, source_id: str, title: str, uri: str,
                         license_id: str, rights_basis: str,
                         commercial_use: bool, redistribution_allowed: bool,
                         permission_evidence: str, terms_reviewed_at: str,
-                        attribution_text: str = "") -> StagedSource:
+                        attribution_text: str = "", owner_or_author: str = "",
+                        revision_id: str = "", access_gated: bool = False,
+                        gated_access_approved: bool = False,
+                        share_alike_required: bool = False,
+                        share_alike_review_evidence: str = "") -> StagedSource:
     """Stage a user-supplied local file; rights are still reviewed independently."""
     candidate = Path(path).expanduser().resolve()
     if not candidate.is_file():
@@ -149,6 +153,10 @@ def import_local_source(path: str, *, source_id: str, title: str, uri: str,
         attribution_text=attribution_text, permission_evidence=permission_evidence,
         content_sha256=hashlib.sha256(content).hexdigest(),
         retrieved_at=datetime.now(timezone.utc).isoformat(),
-        terms_reviewed_at=terms_reviewed_at,
+        terms_reviewed_at=terms_reviewed_at, owner_or_author=owner_or_author,
+        revision_id=revision_id, access_gated=access_gated,
+        gated_access_approved=gated_access_approved,
+        share_alike_required=share_alike_required,
+        share_alike_review_evidence=share_alike_review_evidence,
     )
     return StagedSource(record=record, content=content)
