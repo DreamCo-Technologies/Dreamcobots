@@ -29,10 +29,14 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - name: Run course generator contract tests
-        run: python -m unittest tests.test_course_generator tests.test_buddy_study_runner -v
+      - name: Install test runner
+        run: python -m pip install --disable-pip-version-check pytest
+      - name: Run course generator and Buddy runner contract tests
+        run: pytest -q tests/test_course_generator.py tests/test_buddy_study_runner.py
       - name: Generate all 34 review-gated course scaffolds
         run: python scripts/generate_original_courses.py --taxonomy data/sources/category_taxonomy.json --out bootcamp_courses
+      - name: Verify Buddy study queue remains review-gated
+        run: python scripts/buddy_study_runner.py --root . --catalog-dir bootcamp_courses
       - name: Upload generated course catalog and provenance manifest
         uses: actions/upload-artifact@v4
         with:
