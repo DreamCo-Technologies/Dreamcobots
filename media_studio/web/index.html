@@ -35,8 +35,8 @@
     <p id="readiness" class="status" role="status" aria-live="polite">Readiness not checked.</p>
   </section>
   <section class="panel" aria-labelledby="invite-title">
-    <h2 id="invite-title">Create collaborator invite</h2>
-    <p class="muted">Requires the <code>consent:invite</code> scope and project grant. The token is single-use and returned once. This service does not provide a public redemption page or biometric enrollment endpoint.</p>
+    <h2 id="invite-title">Create project access invite</h2>
+    <p class="muted">Requires the <code>projects:invite</code> scope and project grant. The token is single-use and returned once. This service does not provide a public redemption page or biometric enrollment endpoint.</p>
     <label for="ttlHours">Invite expiry (hours, 1–168)</label>
     <input id="ttlHours" type="number" min="1" max="168" step="1" value="48">
     <button id="createInvite" type="button">Create one-time invite token</button>
