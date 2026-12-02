@@ -9,7 +9,8 @@
     "rights_approved",
     "verified",
     "source_revision",
-    "evidence_ref"
+    "evidence_ref",
+    "evidence_sha256"
   ],
   "properties": {
     "category": {
@@ -52,7 +53,44 @@
     "evidence_ref": {
       "type": "string",
       "minLength": 1
+    },
+    "evidence_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "reviewer_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reviewed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "approval_ref": {
+      "type": "string",
+      "minLength": 1
     }
   },
-  "additionalProperties": false
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "rights_approved": {
+            "const": true
+          }
+        },
+        "required": [
+          "rights_approved"
+        ]
+      },
+      "then": {
+        "required": [
+          "reviewer_id",
+          "reviewed_at",
+          "approval_ref"
+        ]
+      }
+    }
+  ]
 }
