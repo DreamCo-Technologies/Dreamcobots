@@ -60,7 +60,9 @@ class LocalVisualMusicDataset(Dataset):
                         raise PermissionError(f"music training rights/provenance not approved: {path.name}")
                     description=str(data.get("description","")).strip()
                     if not description: raise RuntimeError(f"music description missing: {path.name}")
-                    self.tracks.append((path,GENRE_MAP[genre],description,float(data.get("bpm_estimate",115.0))))
+                    bpm_raw = data.get("bpm_estimate")
+                    bpm_value = float(bpm_raw) if isinstance(bpm_raw, (int, float)) and 65.0 <= float(bpm_raw) <= 180.0 else 0.0
+                    self.tracks.append((path,GENRE_MAP[genre],description,bpm_value))
         self.video_clips=[]
         for source_hash, frames in video_sources.items():
             ordered=sorted((frame,path) for frame,path in frames if frame>=0)
