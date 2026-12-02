@@ -6,11 +6,13 @@ import re
 from pathlib import Path
 from typing import Any
 
+
 def _safe_slug(value: str) -> str:
     slug = re.sub(r"[^a-z0-9_-]+", "_", value.lower()).strip("_")
     if not slug or slug in {".", ".."}:
         raise ValueError("Unsafe role identifier")
     return slug[:64]
+
 
 class RoleAppSynthesizer:
     def __init__(self, output_root: Path):
@@ -33,17 +35,20 @@ class RoleAppSynthesizer:
             if biz_dir not in role_dir.parents:
                 raise ValueError("Role path escaped business directory")
             role_dir.mkdir(parents=True, exist_ok=True)
-            tasks = employee.get("tasks", [])
             safe_tasks = [{
-                "task_id": t["task_id"],
-                "description": t["description"],
-                "execution_mode": t["execution_mode"],
-                "safety_gate": t["app_blueprint"]["safety_gate"]
-            } for t in tasks]
-            source = '''from fastapi import FastAPI, HTTPException
+                "task_id": task["task_id"],
+                "description": task["description"],
+                "execution_mode": task["execution_mode"],
+                "safety_gate": task["app_blueprint"]["safety_gate"]
+            } for task in employee.get("tasks", [])]
+            title = json.dumps(f"{blueprint.get('company_name', 'Business')} - {employee['role_title']}")
+            tasks_json = json.dumps(safe_tasks, ensure_ascii=False)
+            source = f'''from fastapi import FastAPI, HTTPException
 from pydantic import BaseModel, Field
 from typing import Any
 
+APP_TITLE = {title}
+TASKS = {tasks_json}
 app = FastAPI(title=APP_TITLE, description="Generated scaffold: review and configure before use.")
 
 class TaskDraft(BaseModel):
@@ -53,7 +58,7 @@ class TaskDraft(BaseModel):
 
 @app.get("/health")
 def health():
-    return {"status": "scaffold_ready", "execution_enabled": False}
+    return {{"status": "scaffold_ready", "execution_enabled": False}}
 
 @app.get("/tasks")
 def tasks():
@@ -64,21 +69,16 @@ def prepare_task(data: TaskDraft):
     task = next((item for item in TASKS if item["task_id"] == data.task_id), None)
     if task is None:
         raise HTTPException(status_code=404, detail="Unknown task")
-    return {
+    return {{
         "status": "DRAFT_ONLY",
         "execution_enabled": False,
         "requires_policy_review": True,
         "task": task,
         "payload_received": data.payload,
         "human_approval_received": data.approved_by_human
-    }
-
-APP_TITLE = APP_TITLE_VALUE
-TASKS = TASKS_VALUE
-'''.replace("APP_TITLE", "APP_TITLE").replace("APP_TITLE_VALUE", json.dumps(f"{blueprint.get('company_name','Business')} - {employee['role_title']}"))
-            # Replace placeholders as JSON literals; generated app only prepares drafts.
-            source = source.replace("TASKS_VALUE", json.dumps(safe_tasks, ensure_ascii=False))
-            source = source.replace("APP_TITLE = APP_TITLE", "APP_TITLE = " + json.dumps(f"{blueprint.get('company_name','Business')} - {employee['role_title']}"))
+    }}
+'''
+            compile(source, str(role_dir / "app.py"), "exec")
             path = role_dir / "app.py"
             path.write_text(source, encoding="utf-8")
             generated.append(str(path))
