@@ -75,6 +75,18 @@ jobs:
             echo "No committed weights lockfile; checkpoint availability is NOT_EVALUATED."
           fi
 
+      - name: Validate browser JavaScript syntax
+        run: node --check media_studio/web/app.js
+
+      - name: Validate Compose configuration without starting services
+        shell: bash
+        run: |
+          tmp_dir="$(mktemp -d)"
+          trap 'rm -rf "$tmp_dir"' EXIT
+          printf '%064d' 0 > "$tmp_dir/vault-key"
+          printf '%s\n' '-----BEGIN PUBLIC KEY-----' 'ZmFrZQ==' '-----END PUBLIC KEY-----' > "$tmp_dir/identity-public.pem"
+          DREAMCO_VAULT_KEY_FILE_HOST="$tmp_dir/vault-key" DREAMCO_AUTH_PUBLIC_KEY_FILE_HOST="$tmp_dir/identity-public.pem" DREAMCO_TOKEN_ISSUER="https://issuer.example.invalid" docker compose -f media_studio/docker-compose.yml config --quiet
+
       - name: Run CAP-11 audit and generate evidence
         env:
           PYTHONPATH: .
