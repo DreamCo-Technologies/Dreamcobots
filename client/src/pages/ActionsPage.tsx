@@ -23,63 +23,41 @@ import {
 import ImageGeneratorPanel from "@/components/ImageGeneratorPanel";
 
 // ── Money-making API categories ──────────────────────────────────────────────
-const MONEY_APIS = [
-  // Freelance / Gig Economy
-  { id: "fiverr",     cat: "Freelance",   name: "Fiverr",          icon: DollarSign,  color: "green",   url: "https://api.fiverr.com",         desc: "Sell gigs: coding, design, writing, AI services. $5–$10k per order.", revenue: "$5–$10,000/gig",   botHint: "DreamSalesPro",  docs: "https://developers.fiverr.com", free: false },
-  { id: "upwork",     cat: "Freelance",   name: "Upwork",          icon: DollarSign,  color: "green",   url: "https://www.upwork.com/api",     desc: "Win freelance contracts. AI can bid, pitch, and deliver work.",       revenue: "$50–$500/hr",     botHint: "DreamSalesPro",  docs: "https://developers.upwork.com", free: false },
-  { id: "freelancer", cat: "Freelance",   name: "Freelancer.com",  icon: DollarSign,  color: "blue",    url: "https://api.freelancer.com",     desc: "Auto-bid on projects. Use coding bots to deliver instantly.",         revenue: "$100–$5,000",     botHint: "DreamCodeLab",   docs: "https://developers.freelancer.com", free: false },
-  { id: "toptal",     cat: "Freelance",   name: "Toptal",          icon: DollarSign,  color: "blue",    url: "https://www.toptal.com/api",     desc: "Top 3% talent network. Premium rates for elite bots.",               revenue: "$150–$300/hr",    botHint: "CommandCore",    docs: "https://www.toptal.com", free: false },
+type RevenueIntegration = {
+  id: string;
+  category: string;
+  name: string;
+  docs: string;
+  botHint: string;
+  purpose: string;
+};
 
-  // E-commerce
-  { id: "amazon",     cat: "E-Commerce",  name: "Amazon SP-API",   icon: Package,     color: "orange",  url: "https://sellingpartnerapi-na.amazon.com", desc: "FBA product listing, pricing, orders, inventory management.",    revenue: "$1k–$100k/mo",   botHint: "DreamRetail",    docs: "https://developer-docs.amazon.com/sp-api/", free: false },
-  { id: "ebay",       cat: "E-Commerce",  name: "eBay API",        icon: ShoppingBag, color: "red",     url: "https://api.ebay.com",           desc: "List & sell products. Auto-reprice. Arbitrage opportunities.",       revenue: "$500–$50k/mo",    botHint: "DreamRetail",    docs: "https://developer.ebay.com", free: true },
-  { id: "etsy",       cat: "E-Commerce",  name: "Etsy API",        icon: Store,       color: "orange",  url: "https://openapi.etsy.com",       desc: "Sell digital products, print-on-demand, handmade at scale.",         revenue: "$500–$20k/mo",    botHint: "DreamContent",   docs: "https://developers.etsy.com", free: true },
-  { id: "alibaba",    cat: "E-Commerce",  name: "Alibaba Open API",icon: Globe,       color: "orange",  url: "https://openapi.alibaba.com",    desc: "Source products wholesale. Sync to Amazon/eBay for profit.",         revenue: "30–70% margins", botHint: "DreamGlobal",    docs: "https://openapi.alibaba.com/api", free: false },
-  { id: "aliexpress", cat: "E-Commerce",  name: "AliExpress API",  icon: Truck,       color: "red",     url: "https://api.aliexpress.com",     desc: "Drop-shipping automation. Zero inventory, direct ship.",             revenue: "$1k–$30k/mo",    botHint: "DreamRetail",    docs: "https://developers.aliexpress.com", free: false },
-  { id: "temu",       cat: "E-Commerce",  name: "Temu / PDD API",  icon: ShoppingBag, color: "orange",  url: "https://open.pddapis.com",       desc: "PDD/Temu wholesale sourcing API. Ultra-low cost product source.",     revenue: "50–80% margins", botHint: "DreamGlobal",    docs: "https://open.pddapis.com/", free: false },
-  { id: "shopify",    cat: "E-Commerce",  name: "Shopify Admin",   icon: Store,       color: "green",   url: "https://shopify.dev/api",        desc: "Build & manage stores. Auto-fulfillment. Multi-channel sync.",       revenue: "$5k–$500k/mo",   botHint: "DreamBizLaunch", docs: "https://shopify.dev/docs/api", free: true },
-  { id: "walmart",    cat: "E-Commerce",  name: "Walmart MP API",  icon: ShoppingBag, color: "blue",    url: "https://developer.walmart.com",  desc: "List on Walmart Marketplace. 120M+ monthly shoppers.",               revenue: "$2k–$100k/mo",   botHint: "DreamRetail",    docs: "https://developer.walmart.com", free: true },
-
-  // Government / Grants
-  { id: "sam",        cat: "Government",  name: "SAM.gov API",     icon: Landmark,    color: "blue",    url: "https://api.sam.gov",            desc: "Federal contracts & solicitations. Billions in opportunities daily.", revenue: "$10k–$10M",       botHint: "DreamAdmin",     docs: "https://open.gsa.gov/api/sam/", free: true },
-  { id: "grants",     cat: "Government",  name: "Grants.gov API",  icon: Landmark,    color: "blue",    url: "https://www.grants.gov/web/grants/s2s/grantor/schemas.html", desc: "Federal grant opportunities. Science, tech, business, community.", revenue: "$25k–$5M",       botHint: "DreamAdmin",     docs: "https://www.grants.gov/web/grants/applicants/api.html", free: true },
-  { id: "usaspend",   cat: "Government",  name: "USASpending.gov", icon: TrendingUp,  color: "green",   url: "https://api.usaspending.gov",    desc: "Analyze federal spending. Find agencies that are buying your services.", revenue: "Data intel",    botHint: "DreamData",      docs: "https://api.usaspending.gov/docs/", free: true },
-  { id: "sbir",       cat: "Government",  name: "SBIR API",        icon: Building2,   color: "indigo",  url: "https://www.sbir.gov/api",       desc: "Small business innovation grants up to $1.5M. Perfect for AI cos.", revenue: "$150k–$1.5M",    botHint: "DreamBizLaunch", docs: "https://www.sbir.gov/about/about-sbir", free: true },
-  { id: "census",     cat: "Government",  name: "Census API",      icon: BarChart2,   color: "blue",    url: "https://api.census.gov",         desc: "Market research data. Target demographics for sales.",               revenue: "Market intel",   botHint: "DreamData",      docs: "https://www.census.gov/data/developers.html", free: true },
-  { id: "bls",        cat: "Government",  name: "BLS Data API",    icon: BarChart2,   color: "slate",   url: "https://api.bls.gov",            desc: "Labor statistics. Industry trends & job market intelligence.",       revenue: "Market intel",   botHint: "DreamData",      docs: "https://www.bls.gov/developers/", free: true },
-
-  // Crypto / Finance
-  { id: "coingecko",  cat: "Crypto",      name: "CoinGecko API",   icon: Wallet,      color: "green",   url: "https://api.coingecko.com/api/v3", desc: "10,000+ coin prices, 30 calls/min FREE. Auto-trade signals.",     revenue: "$1k–$100k/mo",   botHint: "DreamCrypto",    docs: "https://docs.coingecko.com", free: true },
-  { id: "binance",    cat: "Crypto",      name: "Binance API",     icon: TrendingUp,  color: "yellow",  url: "https://api.binance.com",        desc: "Spot & futures trading. Auto-bot trading at scale.",               revenue: "$500–$50k/mo",   botHint: "DreamCrypto",    docs: "https://binance-docs.github.io", free: true },
-  { id: "coinbase",   cat: "Crypto",      name: "Coinbase Adv",    icon: CreditCard,  color: "blue",    url: "https://api.coinbase.com",       desc: "Buy/sell/transfer crypto. Institutional-grade trading API.",        revenue: "$1k–$1M/mo",     botHint: "DreamCrypto",    docs: "https://docs.cdp.coinbase.com", free: true },
-  { id: "alpaca",     cat: "Crypto",      name: "Alpaca Markets",  icon: BarChart2,   color: "yellow",  url: "https://api.alpaca.markets",     desc: "Commission-free stocks & crypto. Paper & live trading.",            revenue: "$500–$50k/mo",   botHint: "DreamFinance",   docs: "https://alpaca.markets/docs/api-documentation/", free: true },
-
-  // Real Estate
-  { id: "zillow",     cat: "Real Estate", name: "Zillow API",      icon: Building2,   color: "blue",    url: "https://www.zillow.com/howto/api/", desc: "Property valuations. Find flip/rental deals.",                   revenue: "$10k–$500k",     botHint: "DreamRealEstate",docs: "https://www.zillow.com/howto/api/", free: false },
-  { id: "attom",      cat: "Real Estate", name: "ATTOM Data API",  icon: Building2,   color: "green",   url: "https://api.gateway.attomdata.com", desc: "Property data, foreclosures, tax assessments nationwide.",        revenue: "$50k–$5M",       botHint: "DreamRealEstate",docs: "https://api.attomdata.com/documentation", free: false },
-  { id: "hud",        cat: "Real Estate", name: "HUD Data API",    icon: Landmark,    color: "blue",    url: "https://www.hud.gov/developer",  desc: "HUD housing data. Section 8 opportunities, affordable housing.",    revenue: "Deal intel",     botHint: "DreamRealEstate",docs: "https://www.hud.gov/program_offices/cio/developer-resources", free: true },
-
-  // AI / SaaS
-  { id: "openai",     cat: "AI / SaaS",   name: "OpenAI API",      icon: BrainCircuit,color: "violet",  url: "https://api.openai.com",         desc: "Build AI products. Re-sell AI services at 10–100x markup.",        revenue: "$1k–$100k/mo",   botHint: "CommandCore",    docs: "https://platform.openai.com/docs", free: false },
-  { id: "rapidapi",   cat: "AI / SaaS",   name: "RapidAPI Hub",    icon: Zap,         color: "blue",    url: "https://rapidapi.com",           desc: "10,000+ APIs. Resell API access. SaaS product pipeline.",           revenue: "$500–$50k/mo",   botHint: "DreamAIInfra",   docs: "https://docs.rapidapi.com", free: true },
-  { id: "stripe",     cat: "AI / SaaS",   name: "Stripe API",      icon: CreditCard,  color: "violet",  url: "https://api.stripe.com",         desc: "Accept payments. Subscriptions, invoices, payouts worldwide.",      revenue: "All revenue",    botHint: "DreamPayments",  docs: "https://stripe.com/docs/api", free: true },
+const REVENUE_INTEGRATIONS: RevenueIntegration[] = [
+  { id: "fiverr", category: "Freelance", name: "Fiverr", docs: "https://developers.fiverr.com", botHint: "DreamSalesPro", purpose: "Research marketplace opportunities and prepare service listings where platform rules permit." },
+  { id: "upwork", category: "Freelance", name: "Upwork", docs: "https://developers.upwork.com", botHint: "DreamSalesPro", purpose: "Research contracts and prepare proposals for user review; account access and platform permissions are required." },
+  { id: "freelancer", category: "Freelance", name: "Freelancer.com", docs: "https://developers.freelancer.com", botHint: "DreamSalesPro", purpose: "Research freelance projects and prepare response workflows." },
+  { id: "amazon", category: "Commerce", name: "Amazon Selling Partner", docs: "https://developer-docs.amazon.com/sp-api/", botHint: "DreamRetail", purpose: "Merchant-authorized catalog, order, inventory, and fulfillment integration planning." },
+  { id: "ebay", category: "Commerce", name: "eBay", docs: "https://developer.ebay.com", botHint: "DreamRetail", purpose: "Merchant-authorized listing, order, inventory, and pricing workflows." },
+  { id: "etsy", category: "Commerce", name: "Etsy", docs: "https://developers.etsy.com", botHint: "DreamContent", purpose: "Seller-authorized shop, listing, and order workflows." },
+  { id: "shopify", category: "Commerce", name: "Shopify", docs: "https://shopify.dev/docs/api", botHint: "DreamBizLaunch", purpose: "Store administration, catalog, order, and customer workflows with merchant authorization." },
+  { id: "walmart", category: "Commerce", name: "Walmart Marketplace", docs: "https://developer.walmart.com", botHint: "DreamRetail", purpose: "Marketplace catalog and order integration planning for approved sellers." },
+  { id: "sam", category: "Government", name: "SAM.gov", docs: "https://open.gsa.gov/api/sam/", botHint: "DreamAdmin", purpose: "Research public contracting opportunities; no bid or certification claims are submitted automatically." },
+  { id: "grants", category: "Government", name: "Grants.gov", docs: "https://www.grants.gov/applicants/applicant-system-to-system", botHint: "DreamAdmin", purpose: "Research grant opportunities and prepare application materials for review." },
+  { id: "usaspending", category: "Government", name: "USAspending.gov", docs: "https://api.usaspending.gov/docs/", botHint: "DreamData", purpose: "Analyze public spending data for market intelligence." },
+  { id: "census", category: "Government", name: "U.S. Census API", docs: "https://www.census.gov/data/developers.html", botHint: "DreamData", purpose: "Use public demographic and economic data for market research." },
+  { id: "bls", category: "Government", name: "BLS Public Data API", docs: "https://www.bls.gov/developers/", botHint: "DreamData", purpose: "Use public labor data for workforce and market research." },
+  { id: "coingecko", category: "Market Data", name: "CoinGecko", docs: "https://docs.coingecko.com", botHint: "DreamCrypto", purpose: "Market-data research and analytics. No trading is implied by selecting this integration." },
+  { id: "coinbase", category: "Market Data", name: "Coinbase Developer Platform", docs: "https://docs.cdp.coinbase.com", botHint: "DreamCrypto", purpose: "Plan authenticated digital-asset workflows subject to account permissions and risk controls." },
+  { id: "alpaca", category: "Market Data", name: "Alpaca", docs: "https://docs.alpaca.markets", botHint: "DreamFinance", purpose: "Market-data and broker integration planning; live trading requires explicit authorization and controls." },
+  { id: "hud", category: "Real Estate", name: "HUD Developer Resources", docs: "https://www.hud.gov/program_offices/cio/developer-resources", botHint: "DreamRealEstate", purpose: "Public housing and market-data research." },
+  { id: "attom", category: "Real Estate", name: "ATTOM", docs: "https://api.developer.attomdata.com", botHint: "DreamRealEstate", purpose: "Property-data integration planning; subscription or credentials may be required." },
+  { id: "openai", category: "AI / SaaS", name: "OpenAI API", docs: "https://platform.openai.com/docs", botHint: "CommandCore", purpose: "Model integration planning and authenticated AI workflows." },
+  { id: "rapidapi", category: "AI / SaaS", name: "RapidAPI", docs: "https://docs.rapidapi.com", botHint: "DreamAIInfra", purpose: "Discover third-party APIs and evaluate them before connection." },
+  { id: "stripe", category: "Payments", name: "Stripe", docs: "https://docs.stripe.com/api", botHint: "DreamPayments", purpose: "Payment-provider adapter candidate. Processing fees and provider requirements remain separate from Buddy software." },
+  { id: "square", category: "Payments", name: "Square", docs: "https://developer.squareup.com/docs", botHint: "DreamPayments", purpose: "POS and payment-provider adapter candidate subject to merchant onboarding and provider requirements." },
 ];
 
-const CATS = ["All", ...Array.from(new Set(MONEY_APIS.map(a => a.cat)))];
-const COLOR_MAP: Record<string, string> = {
-  green: "border-green-500/30 bg-green-500/8 text-green-400",
-  blue: "border-blue-500/30 bg-blue-500/8 text-blue-400",
-  orange: "border-orange-500/30 bg-orange-500/8 text-orange-400",
-  red: "border-red-500/30 bg-red-500/8 text-red-400",
-  yellow: "border-yellow-500/30 bg-yellow-500/8 text-yellow-400",
-  violet: "border-violet-500/30 bg-violet-500/8 text-violet-400",
-  indigo: "border-indigo-500/30 bg-indigo-500/8 text-indigo-400",
-  slate: "border-slate-500/30 bg-slate-500/8 text-slate-400",
-};
-const CAT_ICON: Record<string, any> = {
-  Freelance: DollarSign, "E-Commerce": ShoppingBag, Government: Landmark,
-  Crypto: Wallet, "Real Estate": Building2, "AI / SaaS": BrainCircuit,
-};
+const INTEGRATION_CATEGORIES = ["All", ...Array.from(new Set(REVENUE_INTEGRATIONS.map((item) => item.category)))];
 
 function statusBadge(status: string) {
   if (status === "complete") return <Badge className="bg-green-500/15 text-green-400 border-green-500/30 text-[10px]"><CheckCircle2 className="h-3 w-3 mr-1" />Complete</Badge>;
@@ -93,13 +71,19 @@ function statusBadge(status: string) {
 export default function ActionsPage() {
   const [, setLocation] = useLocation();
   const { toast } = useToast();
-  const [activeTab, setActiveTab] = useState<"agents" | "tasks" | "repository" | "money-apis" | "debug" | "ai-tools">("agents");
+  const [activeTab, setActiveTab] = useState<"agents" | "tasks" | "repository" | "integrations" | "debug" | "ai-tools">("agents");
   const [botSearch, setBotSearch] = useState("");
   const [botDivision, setBotDivision] = useState("All");
-  const [apiCat, setApiCat] = useState("All");
-  const [apiSearch, setApiSearch] = useState("");
+  const [integrationCategory, setIntegrationCategory] = useState("All");
+  const [integrationSearch, setIntegrationSearch] = useState("");
   const [selectedBotSlug, setSelectedBotSlug] = useState<string | undefined>();
   const [taskSearch, setTaskSearch] = useState("");
+  const [activeTaskIds, setActiveTaskIds] = useState<Set<number>>(() => new Set());
+  const setTaskActive = (id: number, active: boolean) => setActiveTaskIds((current) => {
+    const next = new Set(current);
+    if (active) next.add(id); else next.delete(id);
+    return next;
+  });
 
   const botsQ = useQuery<any[]>({ queryKey: ["/api/bots"], select: (d: any) => d });
   const tasksQ = useQuery<any[]>({ queryKey: ["/api/tasks"], refetchInterval: 10000 });
@@ -117,22 +101,42 @@ export default function ActionsPage() {
     onError: (e: any) => toast({ title: "Restart failed", description: e.message, variant: "destructive" }),
   });
 
+  const restartFailed = useMutation({
+    mutationFn: async (ids: number[]) => {
+      const results = await Promise.allSettled(ids.map((id) => apiRequest("POST", `/api/tasks/${id}/restart`, {})));
+      return { total: ids.length, succeeded: results.filter((result) => result.status === "fulfilled").length, failed: results.filter((result) => result.status === "rejected").length };
+    },
+    onSuccess: (result) => {
+      queryClient.invalidateQueries({ queryKey: ["/api/tasks"] });
+      toast({ title: `Restarted ${result.succeeded} of ${result.total} failed tasks`, description: result.failed ? `${result.failed} tasks could not be restarted.` : "Only tasks that were failed at the time of selection were restarted.", variant: result.failed ? "destructive" : "default" });
+    },
+    onError: (e: any) => toast({ title: "Bulk restart failed", description: e.message, variant: "destructive" }),
+  });
+
   const restartTask = useMutation({
-    mutationFn: (id: number) => apiRequest("POST", `/api/tasks/${id}/restart`, {}),
+    mutationFn: async (id: number) => {
+      setTaskActive(id, true);
+      return apiRequest("POST", `/api/tasks/${id}/restart`, {});
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/tasks"] });
       toast({ title: "Task restarted" });
     },
     onError: (e: any) => toast({ title: "Restart failed", description: e.message, variant: "destructive" }),
+    onSettled: (_data, _error, id) => setTaskActive(id, false),
   });
 
   const runTask = useMutation({
-    mutationFn: (id: number) => apiRequest("POST", `/api/tasks/${id}/run`, {}),
+    mutationFn: async (id: number) => {
+      setTaskActive(id, true);
+      return apiRequest("POST", `/api/tasks/${id}/run`, {});
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ["/api/tasks"] });
       toast({ title: "Task started!" });
     },
     onError: (e: any) => toast({ title: "Run failed", description: e.message, variant: "destructive" }),
+    onSettled: (_data, _error, id) => setTaskActive(id, false),
   });
 
   // Buddy bot
@@ -147,12 +151,13 @@ export default function ActionsPage() {
   });
 
   const tasks: any[] = tasksQ.data ?? [];
+  const failedTasks = tasks.filter((task: any) => task.status === "failed");
   const filteredTasks = tasks.filter((t: any) => !taskSearch || t.objective?.toLowerCase().includes(taskSearch.toLowerCase()) || t.division?.toLowerCase().includes(taskSearch.toLowerCase()));
 
-  const filteredApis = MONEY_APIS.filter(a => {
-    const matchCat = apiCat === "All" || a.cat === apiCat;
-    const matchSearch = !apiSearch || a.name.toLowerCase().includes(apiSearch.toLowerCase()) || a.desc.toLowerCase().includes(apiSearch.toLowerCase());
-    return matchCat && matchSearch;
+  const filteredIntegrations = REVENUE_INTEGRATIONS.filter((item) => {
+    const matchCategory = integrationCategory === "All" || item.category === integrationCategory;
+    const searchable = `${item.name} ${item.category} ${item.purpose} ${item.botHint}`.toLowerCase();
+    return matchCategory && (!integrationSearch || searchable.includes(integrationSearch.toLowerCase()));
   });
 
   const pulls: any[] = (pullsQ.data as any)?.pullRequests ?? [];
@@ -164,14 +169,14 @@ export default function ActionsPage() {
     { id: "agents", label: "Agents", icon: Bot, count: bots.length },
     { id: "tasks", label: "Tasks", icon: ListTodo, count: tasks.length },
     { id: "repository", label: "Repository", icon: Github, count: null },
-    { id: "money-apis", label: "Money APIs", icon: DollarSign, count: MONEY_APIS.length },
+    { id: "integrations", label: "Revenue Integrations", icon: DollarSign, count: REVENUE_INTEGRATIONS.length },
     { id: "ai-tools", label: "AI Tools", icon: ImageIcon, count: null },
     { id: "debug", label: "Debug & Fix", icon: Bug, count: tasks.filter(t => t.status === "failed").length || null },
   ] as const;
 
   return (
     <AppShell selectedBotSlug={selectedBotSlug} onBotChange={setSelectedBotSlug}>
-      <Seo title="Actions & Agents — DreamCo Empire OS" description="Manage all bots, tasks, GitHub repository, pull requests, and money-making APIs." />
+      <Seo title="Actions & Agents — DreamCo Empire OS" description="Manage bots, tasks, repository status, and permission-gated revenue integration planning." />
 
       <div className="buddy-appear space-y-6">
         {/* Header */}
@@ -179,7 +184,7 @@ export default function ActionsPage() {
           <div>
             <h2 className="text-3xl md:text-4xl" data-testid="actions-title">Actions & Agents</h2>
             <p className="mt-1 text-muted-foreground">
-              {bots.length} bots · {tasks.length} tasks · {MONEY_APIS.length} provider candidates · Governed repository workspace
+              {bots.length} bots · {tasks.length} tasks · {REVENUE_INTEGRATIONS.length} integration candidates · Governed repository workspace
             </p>
           </div>
           <div className="flex gap-2 flex-wrap">
@@ -285,8 +290,8 @@ export default function ActionsPage() {
                   data-testid="bot-search"
                 />
               </div>
-              <div className="flex gap-2 flex-wrap">
-                {divisions.slice(0, 8).map(div => (
+              <div className="flex gap-2 flex-wrap max-h-32 overflow-y-auto">
+                {divisions.map(div => (
                   <button
                     key={div}
                     onClick={() => setBotDivision(div)}
@@ -298,14 +303,6 @@ export default function ActionsPage() {
                     {div}
                   </button>
                 ))}
-                {divisions.length > 8 && (
-                  <button
-                    onClick={() => setBotDivision("All")}
-                    className="px-3 py-1.5 rounded-lg text-xs font-medium border bg-card/60 border-border/60 text-muted-foreground"
-                  >
-                    +{divisions.length - 8} more
-                  </button>
-                )}
               </div>
             </div>
 
@@ -444,7 +441,7 @@ export default function ActionsPage() {
                           variant="outline"
                           className="rounded-lg h-8"
                           onClick={() => restartTask.mutate(task.id)}
-                          disabled={restartTask.isPending}
+                          disabled={activeTaskIds.has(task.id) || restartFailed.isPending}
                           data-testid={`restart-task-${task.id}`}
                         >
                           <RotateCcw className="h-3.5 w-3.5 mr-1" />Restart
@@ -454,7 +451,7 @@ export default function ActionsPage() {
                             size="sm"
                             className="rounded-lg h-8 bg-primary text-primary-foreground"
                             onClick={() => runTask.mutate(task.id)}
-                            disabled={runTask.isPending}
+                            disabled={activeTaskIds.has(task.id)}
                             data-testid={`run-task-${task.id}`}
                           >
                             <Play className="h-3.5 w-3.5 mr-1" />Run
@@ -634,137 +631,14 @@ export default function ActionsPage() {
         )}
 
         {/* ═══════════════ MONEY APIs TAB ═══════════════ */}
-        {activeTab === "money-apis" && (
+        {activeTab === "integrations" && (
           <div className="space-y-4">
-            <Card className="buddy-card rounded-2xl border border-green-500/20 bg-green-500/5 p-4">
-              <div className="flex items-center gap-3">
-                <DollarSign className="h-5 w-5 text-green-400" />
-                <div>
-                  <p className="font-bold text-sm text-green-400">Revenue Provider Candidates</p>
-                  <p className="text-xs text-muted-foreground">
-                    {MONEY_APIS.length} provider candidates organized by category. Documentation, credentials, sandbox evidence, and owner approval are required before live use; outcomes are not guaranteed.
-                  </p>
-                </div>
-              </div>
-            </Card>
-
-            {/* Filters */}
-            <div className="flex flex-col sm:flex-row gap-3">
-              <div className="relative flex-1">
-                <Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-                <Input placeholder="Search APIs..." value={apiSearch} onChange={e => setApiSearch(e.target.value)} className="pl-9 rounded-xl border-border/60" data-testid="api-search" />
-              </div>
-              <div className="flex gap-2 flex-wrap">
-                {CATS.map(cat => {
-                  const Icon = cat === "All" ? Zap : (CAT_ICON[cat] ?? DollarSign);
-                  return (
-                    <button
-                      key={cat}
-                      onClick={() => setApiCat(cat)}
-                      className={cn("flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium border transition-all",
-                        apiCat === cat ? "bg-primary text-primary-foreground border-primary" : "bg-card/60 border-border/60 text-muted-foreground hover:text-foreground"
-                      )}
-                      data-testid={`cat-${cat}`}
-                    >
-                      <Icon className="h-3 w-3" />{cat}
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3" data-testid="money-apis-grid">
-              {filteredApis.map(api => {
-                const Icon = api.icon;
-                const palette = COLOR_MAP[api.color] ?? COLOR_MAP.blue;
-                return (
-                  <Card key={api.id} className={cn("buddy-card rounded-2xl border p-4 flex flex-col gap-3 hover:shadow-md transition-all", palette)} data-testid={`api-card-${api.id}`}>
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="flex items-center gap-2">
-                        <span className={cn("inline-flex h-8 w-8 items-center justify-center rounded-lg border", palette)}>
-                          <Icon className="h-4 w-4" />
-                        </span>
-                        <div>
-                          <p className="font-bold text-sm">{api.name}</p>
-                          <div className="flex items-center gap-1 mt-0.5">
-                            <Badge className="text-[9px] bg-muted/60 text-muted-foreground border-border/50">{api.cat}</Badge>
-                            {api.free && <Badge className="text-[9px] bg-green-500/15 text-green-400 border-green-500/30">FREE</Badge>}
-                          </div>
-                        </div>
-                      </div>
-                      <a href={api.docs} target="_blank" rel="noreferrer">
-                        <Button variant="ghost" size="icon" className="h-7 w-7 rounded-lg" data-testid={`api-docs-${api.id}`}>
-                          <ExternalLink className="h-3 w-3" />
-                        </Button>
-                      </a>
-                    </div>
-
-                    <p className="text-[11px] text-muted-foreground leading-relaxed flex-1">{api.desc}</p>
-
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center gap-1 text-xs">
-                        <TrendingUp className="h-3 w-3 text-green-400" />
-                        <span className="text-green-400 font-medium">{api.revenue}</span>
-                      </div>
-                      <div className="flex items-center gap-1 text-[10px] text-muted-foreground">
-                        <Bot className="h-3 w-3" />
-                        {api.botHint}
-                      </div>
-                    </div>
-
-                    <div className="flex gap-2">
-                      <Button
-                        size="sm"
-                        className="flex-1 rounded-lg h-8 text-[11px] bg-primary text-primary-foreground"
-                        onClick={() => {
-                          const botForApi = bots.find(b => b.division === api.botHint || b.displayName?.toLowerCase().includes(api.name.toLowerCase())) || buddy;
-                          if (botForApi) setSelectedBotSlug(botForApi.slug);
-                          toast({ title: `🤖 Bot assigned!`, description: `${api.botHint} bot ready to work with ${api.name}` });
-                        }}
-                        data-testid={`use-api-${api.id}`}
-                      >
-                        <Bot className="h-3 w-3 mr-1" />Use with Bot
-                      </Button>
-                      <a href={api.docs} target="_blank" rel="noreferrer" className="flex-shrink-0">
-                        <Button size="sm" variant="outline" className="rounded-lg h-8 text-[11px]" data-testid={`test-api-${api.id}`}>
-                          Open docs
-                        </Button>
-                      </a>
-                    </div>
-                  </Card>
-                );
-              })}
-            </div>
-
-            {/* Category Summary */}
-            <Card className="buddy-card rounded-2xl border border-border/60 p-5">
-              <p className="font-semibold text-sm mb-3 flex items-center gap-2"><BarChart2 className="h-4 w-4 text-primary" />Revenue API Categories</p>
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-3">
-                {CATS.filter(c => c !== "All").map(cat => {
-                  const Icon = CAT_ICON[cat] ?? DollarSign;
-                  const count = MONEY_APIS.filter(a => a.cat === cat).length;
-                  const freeCount = MONEY_APIS.filter(a => a.cat === cat && a.free).length;
-                  return (
-                    <div
-                      key={cat}
-                      className="flex items-center gap-3 p-3 rounded-xl border border-border/50 bg-muted/20 cursor-pointer hover:bg-muted/40 transition-colors"
-                      onClick={() => setApiCat(cat)}
-                      data-testid={`cat-summary-${cat}`}
-                    >
-                      <Icon className="h-4 w-4 text-muted-foreground flex-shrink-0" />
-                      <div>
-                        <p className="text-sm font-medium">{cat}</p>
-                        <p className="text-[10px] text-muted-foreground">{count} APIs · {freeCount} free</p>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            </Card>
+            <Card className="buddy-card rounded-2xl border border-primary/20 bg-primary/5 p-4"><p className="font-bold text-sm">Revenue integrations are references, not automatic connections</p><p className="text-xs text-muted-foreground mt-1">Selecting an integration opens Buddy for planning. External accounts, credentials, approvals, costs, legal requirements, and platform rules still apply. No revenue amount is guaranteed.</p></Card>
+            <div className="flex flex-col gap-3"><div className="relative"><Search className="absolute left-3 top-1/2 -translate-y-1/2 h-4 w-4 text-muted-foreground" /><Input className="pl-9 rounded-xl" placeholder="Search integrations..." value={integrationSearch} onChange={(event) => setIntegrationSearch(event.target.value)} /></div><div className="flex gap-2 flex-wrap">{INTEGRATION_CATEGORIES.map((category) => <button key={category} onClick={() => setIntegrationCategory(category)} className={cn("px-3 py-1.5 rounded-lg text-xs border", integrationCategory === category ? "bg-primary text-primary-foreground border-primary" : "bg-card border-border/60 text-muted-foreground")}>{category}</button>)}</div></div>
+            <div className="grid md:grid-cols-2 xl:grid-cols-3 gap-3">{filteredIntegrations.map((item) => <Card key={item.id} className="buddy-card rounded-2xl border border-border/60 p-4"><div className="flex items-start justify-between gap-2"><div><p className="font-bold text-sm">{item.name}</p><Badge variant="outline" className="text-[9px] mt-1">{item.category}</Badge></div><a href={item.docs} target="_blank" rel="noreferrer"><Button variant="ghost" size="icon" className="h-7 w-7"><ExternalLink className="h-3.5 w-3.5" /></Button></a></div><p className="text-[11px] text-muted-foreground mt-3 min-h-12">{item.purpose}</p><div className="flex items-center justify-between gap-2 mt-3"><span className="text-[10px] text-muted-foreground flex items-center gap-1"><Bot className="h-3 w-3" />Suggested: {item.botHint}</span><Button size="sm" className="rounded-lg h-8 text-[11px]" onClick={() => { const suggested = bots.find((bot: any) => bot.division === item.botHint || bot.displayName?.includes(item.botHint)) || buddy; if (suggested) setSelectedBotSlug(suggested.slug); toast({ title: `Planning ${item.name}`, description: "Buddy opened for setup planning. This does not connect or authorize the external service." }); }} disabled={!buddy && bots.length === 0}>Plan with Buddy</Button></div></Card>)}</div>
           </div>
         )}
 
-        {/* ═══════════════ AI TOOLS TAB ═══════════════ */}
         {activeTab === "ai-tools" && (
           <div className="space-y-4">
             <div>
@@ -790,12 +664,12 @@ export default function ActionsPage() {
                 </div>
                 <Button
                   size="sm"
-                  onClick={() => restartAll.mutate()}
-                  disabled={restartAll.isPending}
+                  onClick={() => restartFailed.mutate(failedTasks.map((task: any) => task.id))}
+                  disabled={restartFailed.isPending || failedTasks.length === 0}
                   className="rounded-xl bg-red-600 text-white hover:bg-red-700"
                   data-testid="restart-failed-btn"
                 >
-                  {restartAll.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RotateCcw className="h-3.5 w-3.5 mr-1" />}
+                  {restartFailed.isPending ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <RotateCcw className="h-3.5 w-3.5 mr-1" />}
                   Restart All Failed
                 </Button>
               </div>
@@ -813,7 +687,7 @@ export default function ActionsPage() {
                         <p className="text-sm font-medium truncate">{task.objective}</p>
                         <p className="text-[10px] text-muted-foreground">{task.division} · #{task.id}</p>
                       </div>
-                      <Button size="sm" variant="outline" className="rounded-lg h-7 border-red-500/30 text-red-400 hover:bg-red-500/10" onClick={() => restartTask.mutate(task.id)} disabled={restartTask.isPending} data-testid={`restart-failed-${task.id}`}>
+                      <Button size="sm" variant="outline" className="rounded-lg h-7 border-red-500/30 text-red-400 hover:bg-red-500/10" onClick={() => restartTask.mutate(task.id)} disabled={activeTaskIds.has(task.id) || restartFailed.isPending} data-testid={`restart-failed-${task.id}`}>
                         <RotateCcw className="h-3 w-3 mr-1" />Fix
                       </Button>
                     </div>
