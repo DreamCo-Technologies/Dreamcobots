@@ -16,7 +16,7 @@ def create_training_job(dataset_hub: DatasetHub, dataset_id: str, masterbot_id: 
                         model_id: str, base_model_revision: str, compute_approval_id: str = "",
                         model_license: str = "", model_license_url: str = "",
                         model_license_status: str = "UNKNOWN", model_license_evidence: str = "",
-                        training_method: str = "sft", max_steps: int = 100,
+                        training_method: str = "full_weight_sft", max_steps: int = 100,
                         output_dir: str | Path = "artifacts/buddy-training-jobs",
                         tokenizer_revision: str | None = None,
                         tested_commit_sha: str = "") -> dict[str, Any]:
@@ -50,11 +50,13 @@ def create_training_job(dataset_hub: DatasetHub, dataset_id: str, masterbot_id: 
         raise DatasetPolicyError("tested_commit_sha must be a full immutable Git commit SHA")
     if not model_license.strip() or not model_license_url.startswith("https://") or model_license_status != "VERIFIED" or not model_license_evidence.strip():
         raise DatasetPolicyError("The base model license, HTTPS terms URL, verified status, and evidence reference are required")
-    if training_method not in {"sft", "lora"}:
-        raise DatasetPolicyError("Supported first-run methods are sft and lora")
+    if training_method not in {"full_weight_sft", "continued_pretraining", "from_scratch_pretraining"}:
+        raise DatasetPolicyError("Qualifying runs must train all model weights; LoRA/QLoRA and adapter-only runs are supplemental and do not qualify")
     if not 1 <= int(max_steps) <= 100000:
         raise DatasetPolicyError("max_steps must be between 1 and 100000")
     identity = get_division_model_identity(int(masterbot_id))
+    if identity.get("target_parameter_count") != 45000000 or identity.get("trainable_weight_scope") != "all_model_parameters":
+        raise DatasetPolicyError("Division model identity does not satisfy the 45M full-weight contract")
     payload = {
         "schema": "dreamco.model_training_job.v1", "job_id": "train-" + uuid.uuid4().hex[:16],
         "created_at": datetime.now(timezone.utc).isoformat(), "dataset_id": dataset_id,
@@ -64,12 +66,18 @@ def create_training_job(dataset_hub: DatasetHub, dataset_id: str, masterbot_id: 
         "division_model": {"model_name": identity["model_name"], "model_version": identity["model_version"],
             "division_slug": identity["division_slug"], "artifact_root": identity["artifacts"]["root"],
             "tokenizer_strategy": identity["tokenizer"]["strategy"],
-            "database_schema": identity["data"]["database_schema"]},
+            "database_schema": identity["data"]["database_schema"],
+            "target_parameter_count": 45000000,
+            "trainable_weight_scope": "all_model_parameters",
+            "checkpoint_mode": "independent_full_weight_checkpoint",
+            "adapter_only_qualifies": False},
         "base_model_revision": base_model_revision, "tokenizer_revision": tokenizer_revision,
         "tested_commit_sha": tested_commit_sha, "model_license": model_license,
         "model_license_url": model_license_url, "model_license_status": model_license_status,
         "model_license_evidence": model_license_evidence, "compute_approval_id": compute_approval_id,
         "training_method": training_method, "training_config": {"max_steps": int(max_steps),
+            "target_parameter_count": 45000000, "train_all_parameters": True,
+            "adapter_only": False,
             "per_device_train_batch_size": 1, "gradient_accumulation_steps": 4,
             "learning_rate": 0.0002, "max_seq_length": 512, "seed": 42,
             "checkpointing": {"save_strategy": "steps", "save_total_limit": 3}},
@@ -78,7 +86,9 @@ def create_training_job(dataset_hub: DatasetHub, dataset_id: str, masterbot_id: 
         "execution_status": "NOT_EXECUTED", "weights_updated": False,
         "reproducibility": {"split_manifest_required": True, "seed_required": True,
             "tokenizer_revision_required": True, "holdout_isolation_required": True,
-            "benchmark_before_and_after_required": True, "checkpoint_hashes_required": True},
+            "benchmark_before_and_after_required": True, "checkpoint_hashes_required": True,
+            "measured_parameter_count_required": True, "unique_full_weight_checkpoint_required": True,
+            "unique_training_run_required": True, "optimizer_state_or_resume_policy_required": True},
         "promotion": {"production_weight_update": False, "requires_independent_review": True,
             "requires_separate_explicit_approval": True}
     }
