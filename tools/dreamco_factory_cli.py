@@ -22,7 +22,7 @@ def inspect_drop_target(source_path: str | None, description: str | None) -> dic
             raise FileNotFoundError(target)
         if target.is_file() and target.suffix.lower() == ".csv":
             with target.open("r", encoding="utf-8-sig", newline="") as stream:
-                rows = list(csv.DictReader(stream))[:25]
+                rows = list(itertools.islice(csv.DictReader(stream), 25))
             return bridge.reverse_engineer_legacy_workflow(target.name, rows, ["CSV header and field types inferred; owner review required"])
         if target.is_dir():
             names = [p.relative_to(target).as_posix() for p in sorted(target.rglob("*")) if p.is_file()][:200]
@@ -33,8 +33,8 @@ def inspect_drop_target(source_path: str | None, description: str | None) -> dic
 def run_one_step_factory(*, company_name: str, industry: str, roles_json: list[dict[str, Any]],
                          source_path: str | None = None, description: str | None = None,
                          output_dir: str = "generated_businesses") -> dict[str, Any]:
-    if not roles_json:
-        raise ValueError("Provide roles/tasks explicitly in --roles-json; default fabricated roles are disabled")
+    if not isinstance(roles_json, list) or not roles_json or not all(isinstance(role, dict) for role in roles_json):
+        raise ValueError("Provide a non-empty JSON array of explicit role/task objects; fabricated defaults are disabled")
     reverse = inspect_drop_target(source_path, description)
     blueprint = BusinessProductivityRouter().organize_business(company_name, industry, roles_json)
     blueprint["reverse_engineered_schema"] = reverse["inferred_schema"]
