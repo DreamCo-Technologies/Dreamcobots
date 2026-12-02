@@ -37,6 +37,26 @@ class DivisionMasteryOrchestratorTests(unittest.TestCase):
             self.assertTrue(lane["goal_dependency_map"])
             self.assertTrue(all("traceability_status" in item for item in lane["goal_traceability"].values()))
 
+    def test_task_dag_dependencies_are_declared_and_evidence_review_is_last(self):
+        plan = module.build_plan()
+        for lane in plan["lanes"]:
+            tasks = lane["task_dag"]
+            by_id = {task["id"]: task for task in tasks}
+            positions = {task["id"]: index for index, task in enumerate(tasks)}
+            self.assertEqual(tasks[-1]["id"], "evidence_review")
+            self.assertEqual(
+                by_id["division_lane_plan"]["depends_on"],
+                ["registry_validation", "platform_regression_suite"],
+            )
+            self.assertEqual(
+                by_id["evidence_review"]["depends_on"],
+                ["division_lane_plan", "division_contract_benchmark", "platform_regression_suite"],
+            )
+            for task in tasks:
+                for dependency in task["depends_on"]:
+                    self.assertIn(dependency, positions)
+                    self.assertLess(positions[dependency], positions[task["id"]])
+
     def test_goal_dependency_graph_is_acyclic(self):
         plan = module.build_plan()
         dependencies = plan["goal_dependency_map"]
