@@ -10,6 +10,7 @@ from datetime import datetime, timezone
 from hashlib import sha256
 from io import BytesIO
 import json
+import os
 from pathlib import Path
 import re
 import sqlite3
@@ -36,7 +37,7 @@ app = FastAPI(
 app.include_router(business_factory_router)
 app.include_router(business_publisher_router)
 
-BUILDS_ROOT = Path("workspace/builds")
+BUILDS_ROOT = Path(os.getenv("DREAMCO_VIBE_BUILDS_ROOT", "workspace/builds"))
 DB_PATH = Path("artifacts/telemetry/buddy_evidence.db")
 MAX_ARCHIVE_FILES = 1000
 MAX_ARCHIVE_BYTES = 50 * 1024 * 1024
@@ -348,6 +349,8 @@ small{color:#aabbd2}
 <label for="biz-roles">Roles and daily tasks (JSON array)</label><textarea id="biz-roles" rows="8" spellcheck="false">[
   {"role_id":"OPERATIONS_COORDINATOR","role_title":"Operations Coordinator","raw_tasks":[{"description":"Review daily work queue","frequency":"daily"}]}
 ]</textarea>
+<label for="biz-context">Business knowledge graph (JSON object: departments, approved tools, SOPs, bottlenecks, workflow edges)</label><textarea id="biz-context" rows="6" spellcheck="false">{}</textarea>
+<div id="biz-vibe-downloads" aria-live="polite"></div>
 <label for="biz-csv">Optional CSV or ZIP inventory (max 10 MiB)</label>
 <div id="biz-dropzone" style="border:2px dashed #40516d;border-radius:8px;padding:14px;text-align:center">
   <p>Drop a CSV or ZIP here, or choose a file below</p>
@@ -403,10 +406,13 @@ bizGenerate.addEventListener('click',async()=>{
     form.append('industry',document.getElementById('biz-industry').value||'General Business');
     form.append('description',document.getElementById('biz-description').value);
     form.append('roles_json',document.getElementById('biz-roles').value);
+    form.append('business_context_json',document.getElementById('biz-context').value||'{}');
     const csv=document.getElementById('biz-csv').files[0];if(csv)form.append('artifact',csv);
     const response=await fetch('/api/vibe-studio/generate-business-apps',{method:'POST',headers:{'X-DreamCo-Business-Approval':document.getElementById('biz-approval').value},body:form});
     const data=await response.json();if(!response.ok)throw new Error(data.detail||'Business app generation failed');
     latestBusinessReceipt=data;bizOutput.textContent=JSON.stringify(data,null,2);document.getElementById('biz-publish-panel').style.display='block';
+    const links=document.getElementById('biz-vibe-downloads');links.replaceChildren();
+    for(const project of (data.vibe_projects||[])){const link=document.createElement('a');link.href=project.download_url;link.textContent='Download '+project.role_title+' Vibe app ('+project.domain+')';link.style.display='block';link.style.marginTop='8px';link.style.color='#7dd3fc';links.append(link);}
   }catch(error){bizOutput.textContent='Generation blocked: '+error.message;}
   finally{bizGenerate.disabled=false;}
 });
