@@ -39,4 +39,4 @@ jobs:
       - name: Verify local tokenizer and native scratch model
         run: python -m unittest tests.test_local_byte_tokenizer tests.test_native_local_scratch_trainer -v
       - name: Compile native training modules
-        run: python -m py_compile stages/05_model_foundry/local_scratch_trainer.py stages/05_model_foundry/train_weights.py stages/05_model_foundry/train_tokenizer.py stages/05_model_foundry/pack_tokens.py
+        run: python -m py_compile stages/05_model_foundry/local_scratch_trainer.py stages/05_model_foundry/train_weights.py stages/05_model_foundry/train_tokenizer.py stages/05_model_foundry/pack_tokens.py stages/05_model_foundry/run_holdout_eval.py stages/05_model_foundry/generate_self_play_rollouts.py
