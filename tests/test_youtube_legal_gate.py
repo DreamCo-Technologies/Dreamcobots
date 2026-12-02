@@ -20,5 +20,15 @@ class YouTubeRightsGateTests(unittest.TestCase):
         result = YouTubeLegalComplianceGate().evaluate(video_id="abc", channel_id="chan", intended_use="EPHEMERAL_REFERENCE")
         self.assertFalse(result["allowed"])
 
+
+    def test_trainability_permission_has_expiry_metadata(self):
+        gate = YouTubeLegalComplianceGate()
+        with patch.object(gate, "check_video_trainability", return_value={
+            "allowed": True, "expires_at": "2030-01-31T00:00:00+00:00"
+        }):
+            result = gate.evaluate(video_id="abc", channel_id="chan", intended_use="MODEL_TRAINING")
+        self.assertEqual(result["retention_days"], 30)
+        self.assertEqual(result["expires_at"], "2030-01-31T00:00:00+00:00")
+
 if __name__ == "__main__":
     unittest.main()
