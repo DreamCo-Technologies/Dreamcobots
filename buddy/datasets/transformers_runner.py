@@ -1,4 +1,4 @@
-"""Explicit SFT/LoRA runner with division-isolated weights, checkpoints and tokenizer snapshots.
+"""Explicit full-weight 45M runner with division-isolated checkpoints and tokenizer snapshots.
 
 No network download or GPU use occurs unless the operator passes the explicit
 execution flag, a matching compute approval ID, and enables model download.
@@ -63,8 +63,14 @@ def validate_job(job: dict, approval_id: str) -> tuple[Path,list[dict]]:
         raise TrainingExecutionError("Training requires the immutable tested commit SHA from GITHUB_SHA or the job manifest")
     if not job.get("model_license") or not str(job.get("model_license_url","")).startswith("https://") or job.get("model_license_status") != "VERIFIED" or not job.get("model_license_evidence"):
         raise TrainingExecutionError("Verified model license evidence is missing")
-    if job.get("training_method") not in {"sft","lora"}:
-        raise TrainingExecutionError("Unsupported training method")
+    if job.get("training_method") not in {"full_weight_sft","continued_pretraining"}:
+        raise TrainingExecutionError("Qualifying training must update all model weights; adapter-only methods are not accepted")
+    identity=job.get("division_model") or {}
+    cfg=job.get("training_config") or {}
+    if identity.get("target_parameter_count") != 45000000 or identity.get("trainable_weight_scope") != "all_model_parameters" or identity.get("adapter_only_qualifies") is not False:
+        raise TrainingExecutionError("Job does not satisfy the independent full-weight 45M division contract")
+    if cfg.get("target_parameter_count") != 45000000 or cfg.get("train_all_parameters") is not True or cfg.get("adapter_only") is not False:
+        raise TrainingExecutionError("Training config must require all 45M parameters and prohibit adapter-only training")
     hub=Path(job["dataset_hub_path"]).resolve()
     dataset_card=DatasetHub(hub).get(job["dataset_id"],int(job["dataset_version"]))
     if not dataset_card or dataset_card.get("training_approved") is not True or dataset_card.get("rights_status") != "VERIFIED" or dataset_card.get("holdout"):
@@ -102,6 +108,8 @@ def validate_job(job: dict, approval_id: str) -> tuple[Path,list[dict]]:
             raise TrainingExecutionError("Division model version and artifact namespace are required")
         if not identity.get("database_schema")==f"dreamco_division_{target_masterbot:03d}":
             raise TrainingExecutionError("Division database namespace does not match MasterBot ID")
+        if identity.get("target_parameter_count") != 45000000 or identity.get("trainable_weight_scope") != "all_model_parameters":
+            raise TrainingExecutionError("Division model must be an independent 45M full-weight model")
     return object_path,lane_rows
 
 def execute_job(job_path: str | Path, approval_id: str, output_root: str | Path,
@@ -118,18 +126,18 @@ def execute_job(job_path: str | Path, approval_id: str, output_root: str | Path,
         from torch.utils.data import Dataset
         from transformers import AutoModelForCausalLM, AutoTokenizer, DataCollatorForLanguageModeling, Trainer, TrainingArguments
     except ImportError as exc:
-        raise TrainingExecutionError("Install torch and transformers to execute SFT; install peft for LoRA") from exc
+        raise TrainingExecutionError("Install torch and transformers to execute full-weight SFT") from exc
     cfg=job["training_config"]
     local_only=not allow_model_download
     tokenizer=AutoTokenizer.from_pretrained(job["model_id"],revision=tokenizer_revision,local_files_only=local_only)
     if tokenizer.pad_token is None: tokenizer.pad_token=tokenizer.eos_token
     model=AutoModelForCausalLM.from_pretrained(job["model_id"],revision=job["base_model_revision"],local_files_only=local_only)
-    if job["training_method"]=="lora":
-        try:
-            from peft import LoraConfig, get_peft_model
-        except ImportError as exc:
-            raise TrainingExecutionError("Install peft to execute LoRA training") from exc
-        model=get_peft_model(model,LoraConfig(r=8,lora_alpha=16,lora_dropout=0.05,task_type="CAUSAL_LM"))
+    measured_parameters=sum(parameter.numel() for parameter in model.parameters())
+    trainable_parameters=sum(parameter.numel() for parameter in model.parameters() if parameter.requires_grad)
+    if measured_parameters != 45000000:
+        raise TrainingExecutionError(f"Loaded model has {measured_parameters} parameters; exactly 45000000 are required")
+    if trainable_parameters != measured_parameters:
+        raise TrainingExecutionError("Every model parameter must be trainable; frozen/shared-weight or adapter-only training is rejected")
     class Rows(Dataset):
         def __init__(self, split):
             self.items=[]
@@ -172,6 +180,12 @@ def execute_job(job_path: str | Path, approval_id: str, output_root: str | Path,
     holdout=trainer.evaluate(test_ds,metric_key_prefix="holdout")
     trainer.model.save_pretrained(weights_dir)
     tokenizer.save_pretrained(tokenizer_dir)
+    trainer.save_state()
+    if trainer.optimizer is None:
+        raise TrainingExecutionError("Optimizer state is unavailable; cannot produce a resumable full-weight training run")
+    optimizer_state_path=output/"optimizer-state.pt"
+    torch.save(trainer.optimizer.state_dict(),optimizer_state_path)
+    optimizer_state_sha256=hashlib.sha256(optimizer_state_path.read_bytes()).hexdigest()
     training_checkpoint_files=_hash_tree(checkpoint_dir)
     weight_files=_hash_tree(weights_dir)
     tokenizer_files=_hash_tree(tokenizer_dir)
@@ -199,6 +213,10 @@ def execute_job(job_path: str | Path, approval_id: str, output_root: str | Path,
         "checkpoint_sha256":checkpoint_sha256,
         "training_config_sha256":hashlib.sha256(json.dumps(cfg,sort_keys=True).encode("utf-8")).hexdigest(),
         "weights_trained":True,"production_promoted":False,
+        "measured_parameter_count":measured_parameters,"trainable_parameter_count":trainable_parameters,
+        "trainable_weight_scope":"all_model_parameters","checkpoint_mode":"independent_full_weight_checkpoint",
+        "optimizer_state_path":str(optimizer_state_path),"optimizer_state_sha256":optimizer_state_sha256,
+        "resume_policy":"optimizer_and_trainer_state_saved_for_resume",
         "requires_independent_benchmark_and_review":True}
     (output/"training-result.json").write_text(json.dumps(result,indent=2)+"\n",encoding="utf-8")
     return result
