@@ -74,6 +74,19 @@ class FoundryGuardrailTests(unittest.TestCase):
                 {"datasets": []}, splits={"train", "holdout"}
             ))
 
+    def test_division_tokenizer_manifest_is_bound_to_one_lane(self):
+        with tempfile.TemporaryDirectory() as td:
+            tokenizer_dir = Path(td)
+            manifest_path = tokenizer_dir / "foundry-tokenizer-manifest.json"
+            manifest_path.write_text(json.dumps({
+                "schema": "dreamco.foundry.tokenizer_artifact.v1",
+                "division_id": "DIV-01",
+            }), encoding="utf-8")
+            result = GUARDRAILS.require_division_tokenizer(tokenizer_dir, "DIV-01")
+            self.assertEqual(result["division_id"], "DIV-01")
+            with self.assertRaisesRegex(PermissionError, "tokenizer division_id"):
+                GUARDRAILS.require_division_tokenizer(tokenizer_dir, "DIV-02")
+
     def test_division_scoped_reads_exclude_other_lanes(self):
         with tempfile.TemporaryDirectory() as td:
             root = Path(td)
