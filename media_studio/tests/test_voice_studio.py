@@ -10,7 +10,7 @@ import wave
 import pytest
 
 from core.consent_policy import ConsentPolicyError, ConsentPolicyStore
-from engines.moss_tts_nano import ModelArtifactError, verify_model_manifest
+from engines.moss_tts_nano import ModelArtifactError, MossTTSNanoEngine, verify_model_manifest
 from services.voice_studio import VoiceStudio, VoiceStudioError
 
 
@@ -222,3 +222,33 @@ def test_model_manifest_rejects_path_traversal_and_symlinks(tmp_path):
     (model_dir / "dreamco-model-manifest.json").write_text(json.dumps(data))
     with pytest.raises(ModelArtifactError, match="escapes"):
         verify_model_manifest(model_dir, license_verifier=lambda _: True)
+
+
+def test_moss_engine_invokes_local_onnx_runtime_in_offline_mode(tmp_path, monkeypatch):
+    model_dir = tmp_path / "models"
+    model_dir.mkdir()
+    _manifest(model_dir)
+    bin_dir = tmp_path / "bin"
+    bin_dir.mkdir()
+    executable = bin_dir / "moss-tts-nano"
+    executable.write_text("#!/bin/sh\nexit 0\n", encoding="utf-8")
+    executable.chmod(0o755)
+    monkeypatch.setenv("PATH", str(bin_dir))
+
+    observed = {}
+    def runner(command, **kwargs):
+        observed["command"] = command
+        observed["env"] = kwargs["env"]
+        output = Path(command[command.index("--output-audio-path") + 1])
+        output.write_bytes(wav_bytes(seconds=0.5, sample_rate=48000))
+        import subprocess
+        return subprocess.CompletedProcess(command, 0, "", "")
+
+    engine = MossTTSNanoEngine(
+        models_root=model_dir, license_verifier=lambda _: True, runner=runner
+    )
+    generated = engine.synthesize(text="Offline local speech.", reference_audio=wav_bytes())
+    assert generated.startswith(b"RIFF")
+    assert observed["command"][1:3] == ["generate", "--backend"]
+    assert observed["env"]["HF_HUB_OFFLINE"] == "1"
+    assert observed["env"]["TRANSFORMERS_OFFLINE"] == "1"
