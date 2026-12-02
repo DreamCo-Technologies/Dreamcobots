@@ -56,12 +56,12 @@ const REVENUE_INTEGRATIONS: RevenueIntegration[] = [
 
 const INTEGRATION_CATEGORIES = ["All", ...Array.from(new Set(REVENUE_INTEGRATIONS.map((item) => item.category)))];
 
-const TASK_STAT_STYLES = {
+const TASK_STAT_STYLES: Record<string, { card: string; value: string }> = {
   blue: { card: "border-blue-500/20 bg-blue-500/5", value: "text-blue-400" },
   green: { card: "border-green-500/20 bg-green-500/5", value: "text-green-400" },
   amber: { card: "border-amber-500/20 bg-amber-500/5", value: "text-amber-400" },
   red: { card: "border-red-500/20 bg-red-500/5", value: "text-red-400" },
-} as const;
+};
 
 function statusBadge(status: string) {
   if (status === "complete") return <Badge className="bg-green-500/15 text-green-400 border-green-500/30 text-[10px]"><CheckCircle2 className="h-3 w-3 mr-1" />Complete</Badge>;
