@@ -36,11 +36,27 @@
   <p class="desk-honest"><strong>GitHub Pages is static.</strong> Hugging Face public cards work here. GitHub live runs use cached JSON (the API is blocked from this origin). Grok teacher stays on the hosted app. No keys in this site. A closed laptop is not a worker.</p>`;
 })();
 
-// Shared repository controls are loaded once after the page is ready.
+// Load shared repository controls after parsing so pages may also declare
+// the script explicitly for static audits without loading it twice.
 (() => {
-  if (document.querySelector('script[data-repository-actions]')) return;
-  const script = document.createElement('script');
-  script.src = new URL('repository-actions.js', document.currentScript.src).href;
-  script.dataset.repositoryActions = 'true';
-  document.head.appendChild(script);
+  const loadRepositoryActions = () => {
+    const existing = [...document.scripts].some((item) => {
+      if (!item.src) return false;
+      try {
+        return new URL(item.src, document.baseURI).pathname.endsWith("/repository-actions.js");
+      } catch {
+        return false;
+      }
+    });
+    if (existing) return;
+    const script = document.createElement("script");
+    script.src = new URL("repository-actions.js", document.currentScript?.src || document.baseURI).href;
+    script.dataset.repositoryActions = "true";
+    document.head.appendChild(script);
+  };
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", loadRepositoryActions, { once: true });
+  } else {
+    loadRepositoryActions();
+  }
 })();
