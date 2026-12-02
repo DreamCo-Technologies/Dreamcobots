@@ -1,0 +1,45 @@
+services:
+  media-studio-consent-api:
+    build:
+      context: ..
+      dockerfile: media_studio/Dockerfile
+    image: dreamco-media-studio-consent-api:local
+    init: true
+    user: "10001:10001"
+    read_only: true
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=32m
+    cap_drop:
+      - ALL
+    security_opt:
+      - no-new-privileges:true
+    pids_limit: 128
+    ports:
+      - "127.0.0.1:${DREAMCO_MEDIA_STUDIO_HOST_PORT:-8000}:8000"
+    environment:
+      DREAMCO_MEDIA_STUDIO_MODE: consent-only
+      DREAMCO_VAULT_KEY_FILE: /run/secrets/vault_key
+      DREAMCO_AUTH_PUBLIC_KEY_FILE: /run/secrets/identity_public_key
+      DREAMCO_TOKEN_ISSUER: ${DREAMCO_TOKEN_ISSUER:?Set the trusted identity-provider issuer}
+      DREAMCO_TOKEN_AUDIENCE: ${DREAMCO_TOKEN_AUDIENCE:-dreamco-media-studio}
+      DREAMCO_ALLOWED_HOSTS: ${DREAMCO_ALLOWED_HOSTS:-127.0.0.1,localhost}
+      DREAMCO_CONSENT_DB: /app/data/consent_vault.db
+      DREAMCO_EMBEDDINGS_DIR: /app/data/embeddings
+    secrets:
+      - vault_key
+      - identity_public_key
+    volumes:
+      - ./data:/app/data
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/readyz', timeout=3).read()"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 40s
+
+secrets:
+  vault_key:
+    file: ${DREAMCO_VAULT_KEY_FILE_HOST:?Set path to the stable vault-key secret file}
+  identity_public_key:
+    file: ${DREAMCO_AUTH_PUBLIC_KEY_FILE_HOST:?Set path to the identity-provider RSA public key PEM}
