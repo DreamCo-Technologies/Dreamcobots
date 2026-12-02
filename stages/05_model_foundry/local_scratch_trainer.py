@@ -119,16 +119,41 @@ def _torch_components():
             ])
             self.norm = RMSNorm(width)
 
-        def generate(self, input_ids, max_new_tokens: int, eos_token_id: int | None = None):
+        def generate(self, input_ids, max_new_tokens: int, eos_token_id: int | None = None,
+                     do_sample: bool = False, temperature: float = 1.0, top_p: float = 1.0,
+                     num_return_sequences: int = 1):
             if max_new_tokens < 1 or max_new_tokens > 2048:
                 raise ValueError("max_new_tokens must be between 1 and 2048")
+            if num_return_sequences < 1 or num_return_sequences > 8:
+                raise ValueError("num_return_sequences must be between 1 and 8")
+            if not math.isfinite(temperature) or temperature <= 0 or not 0 < top_p <= 1:
+                raise ValueError("temperature and top_p must be finite and within safe bounds")
             self.eval()
-            generated = input_ids
+            generated = input_ids.repeat_interleave(num_return_sequences, dim=0)
+            finished = torch.zeros(generated.shape[0], dtype=torch.bool, device=generated.device)
             for _ in range(max_new_tokens):
                 window = generated[:, -int(self.config["max_position_embeddings"]):]
-                next_token = self(window)["logits"][:, -1, :].argmax(dim=-1, keepdim=True)
+                logits = self(window)["logits"][:, -1, :]
+                if do_sample:
+                    logits = logits / temperature
+                    if top_p < 1.0:
+                        sorted_logits, sorted_indices = torch.sort(logits, descending=True, dim=-1)
+                        cumulative = torch.softmax(sorted_logits.float(), dim=-1).cumsum(dim=-1)
+                        remove = cumulative > top_p
+                        remove[..., 1:] = remove[..., :-1].clone()
+                        remove[..., 0] = False
+                        sorted_logits = sorted_logits.masked_fill(remove, torch.finfo(sorted_logits.dtype).min)
+                        logits = torch.full_like(logits, torch.finfo(logits.dtype).min).scatter(1, sorted_indices, sorted_logits)
+                    probabilities = torch.softmax(logits.float(), dim=-1)
+                    next_token = torch.multinomial(probabilities, num_samples=1)
+                else:
+                    next_token = logits.argmax(dim=-1, keepdim=True)
+                if eos_token_id is not None:
+                    eos_fill = torch.full_like(next_token, int(eos_token_id))
+                    next_token = torch.where(finished.unsqueeze(-1), eos_fill, next_token)
+                    finished = finished | (next_token.squeeze(-1) == int(eos_token_id))
                 generated = torch.cat((generated, next_token), dim=1)
-                if eos_token_id is not None and torch.all(next_token == eos_token_id):
+                if eos_token_id is not None and torch.all(finished):
                     break
             return generated
 
