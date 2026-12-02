@@ -16,7 +16,7 @@ COPY . /app
 # The consent vault currently uses torch tensors for its local embedding contract.
 # Install CPU-only PyTorch; this image is not a CUDA or media-generation runtime.
 RUN python -m pip install --upgrade pip \
-    && python -m pip install --index-url https://download.pytorch.org/whl/cpu "torch>=2.2,<3" \
+    && python -m pip install --extra-index-url https://download.pytorch.org/whl/cpu "torch>=2.2,<3" \
     && python -m pip install \
        "fastapi>=0.115.0,<1" \
        "uvicorn>=0.30.0,<1" \
