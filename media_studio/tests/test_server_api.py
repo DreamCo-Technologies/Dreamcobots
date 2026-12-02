@@ -277,3 +277,34 @@ def test_startup_requires_vault_key(tmp_path, monkeypatch):
     with pytest.raises(RuntimeError, match="DREAMCO_VAULT_KEY must contain at least 32 bytes"):
         with TestClient(create_app()):
             pass
+
+
+
+def test_invite_expiry_is_covered_by_record_signature(client):
+    test_client, _ = client
+    vault = test_client.app.state.vault
+    vault.create_friend_invite("user-1", "tenant-a:project-1")
+    with vault._connect() as db:
+        db.execute("UPDATE invites SET expires_at=expires_at+86400")
+    assert vault.verify_audit_chain() is False
+    assert test_client.get("/readyz").status_code == 503
+
+
+def test_failed_friend_enrollment_rolls_back_invite_redemption(client):
+    test_client, _ = client
+    vault = test_client.app.state.vault
+    invite = vault.create_friend_invite("user-1", "tenant-a:project-1")
+    with pytest.raises(ValueError, match="at least one embedding"):
+        vault.redeem_friend_invite(
+            invite, "friend-1", "Friend", explicit_consent=True
+        )
+    assert vault.verify_audit_chain() is True
+    identity = vault.redeem_friend_invite(
+        invite,
+        "friend-1",
+        "Friend",
+        voice_emb=torch.ones(1, 8),
+        explicit_consent=True,
+    )
+    assert identity.startswith("id_")
+    assert vault.verify_audit_chain() is True
