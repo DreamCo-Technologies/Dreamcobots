@@ -3,7 +3,7 @@ from __future__ import annotations
 import argparse, hashlib, json, math
 from pathlib import Path
 try:
-    from .guardrails import assert_training_split, iter_authorized_records, verify_signed_manifest, require_division_tokenizer
+    from .guardrails import assert_training_split, iter_authorized_records, verify_signed_manifest, require_division_tokenizer, require_network_namespace_isolation
 except ImportError:
     from guardrails import assert_training_split, iter_authorized_records, verify_signed_manifest, require_division_tokenizer
 
@@ -114,6 +114,7 @@ def main():
     parser.add_argument("--backbone-revision", required=True)
     parser.add_argument("--max-token-budget", type=int, required=True)
     args = parser.parse_args()
+    require_network_namespace_isolation()
     if args.sequence_length < 8:
         raise ValueError("sequence length must be >= 8")
     if args.shard_size_tokens < args.sequence_length:
@@ -248,6 +249,7 @@ def main():
         "total_tokens": total_tokens,
         "train": train_shards, "validation": validation_shards,
         "source_manifest_sha256": hashlib.sha256(args.manifest.read_bytes()).hexdigest(),
+        "network_access": "denied", "network_isolation_verified": True,
     }
     (args.output / "manifest.json").write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
 
