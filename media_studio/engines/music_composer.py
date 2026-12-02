@@ -5,6 +5,7 @@ import torch.nn as nn
 import torch.nn.functional as F
 
 GENRE_MAP={"hiphop":0,"rock":1,"pop":2,"rnb":3,"country":4,"edm":5,"orchestral":6,"jazz":7,"jingle":8,"metal":9}
+GENRE_ALIASES={"hip_hop":"hiphop","trap":"hiphop","r_b":"rnb","commercial_jingle":"jingle","film_score":"orchestral","cinematic":"orchestral","electronic":"edm"}
 
 class MusicBlock1D(nn.Module):
     def __init__(self,channels,cond_dim,dilation=1):
