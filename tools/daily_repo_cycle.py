@@ -28,7 +28,7 @@ def cycle() -> dict:
     courses = catalog()
     review = scan()
     generated = generate_all_courses(TAXONOMY_PATH, GENERATED_COURSES_DIR)
-    coverage = build_scorecard(COVERAGE_EVENTS_PATH)
+    coverage = build_scorecard(COVERAGE_EVENTS_PATH, ROOT)
     return {
         "scan": review,
         "build": {"status": "planned", "erased": False},
