@@ -11,6 +11,10 @@ from pathlib import Path
 from typing import Any
 
 IMAGE_DIGEST = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._/:+-]*@sha256:[a-f0-9]{64}$")
+MAX_MANIFEST_BYTES = 64 * 1024
+MAX_CANDIDATE_FILE_BYTES = 2 * 1024 * 1024
+MAX_CANDIDATE_TOTAL_BYTES = 16 * 1024 * 1024
+MAX_CANDIDATE_FILES = 256
 
 class SandboxError(ValueError):
     pass
@@ -26,6 +30,8 @@ def inspect_candidate(candidate: Path) -> dict[str, Any]:
     manifest_path = root / "capability.json"
     if not manifest_path.is_file() or manifest_path.is_symlink():
         raise SandboxError("candidate_capability_manifest_missing_or_unsafe")
+    if manifest_path.stat().st_size > MAX_MANIFEST_BYTES:
+        raise SandboxError("candidate_manifest_exceeds_size_limit")
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     if not isinstance(manifest.get("capabilityId"), str) or not manifest.get("capabilityId") or not isinstance(manifest.get("version"), str):
         raise SandboxError("candidate_identity_or_version_missing")
@@ -52,8 +58,18 @@ def inspect_candidate(candidate: Path) -> dict[str, Any]:
         raise SandboxError("source_file_count_does_not_match_manifest")
     if len(test_files) != int(manifest.get("generated_test_count", -1)):
         raise SandboxError("test_file_count_does_not_match_manifest")
+    candidate_files = sorted([manifest_path, *source_files, *test_files])
+    if len(candidate_files) > MAX_CANDIDATE_FILES + 1:
+        raise SandboxError("candidate_file_count_exceeds_limit")
     digest = hashlib.sha256()
-    for path in sorted([manifest_path, *source_files, *test_files]):
+    total_bytes = 0
+    for path in candidate_files:
+        size = path.stat().st_size
+        if size > MAX_CANDIDATE_FILE_BYTES:
+            raise SandboxError(f"candidate_file_exceeds_size_limit:{path.relative_to(root)}")
+        total_bytes += size
+        if total_bytes > MAX_CANDIDATE_TOTAL_BYTES:
+            raise SandboxError("candidate_total_size_exceeds_limit")
         rel = path.relative_to(root).as_posix().encode()
         digest.update(len(rel).to_bytes(4, "big"))
         digest.update(rel)
@@ -71,8 +87,9 @@ def build_docker_command(candidate: Path, image: str) -> list[str]:
         "docker", "run", "--rm", "--pull=never",
         "--network=none", "--read-only",
         "--cap-drop=ALL", "--security-opt=no-new-privileges",
+        "--user=65532:65532",
         "--pids-limit=128", "--memory=1g", "--cpus=2",
-        "--tmpfs", "/tmp:rw,noexec,nosuid,nodev,size=64m",
+        "--tmpfs", "/tmp:rw,noexec,nosuid,nodev,size=64m,uid=65532,gid=65532",
         "--mount", f"type=bind,source={root},target=/workspace,readonly",
         "--workdir", "/workspace",
         "--env", "HOME=/tmp",
@@ -129,8 +146,10 @@ def execute(candidate: Path, image: str, approval_reference: str, timeout: int =
     }
     key = os.environ.get("BUDDY_SANDBOX_EVIDENCE_HMAC_KEY")
     if key:
-        canonical = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
+        # Sign the final unsigned payload, including the signed-state marker.
+        # Verifiers reproduce this canonical form after removing hmac_sha256.
         payload["attestation_status"] = "hmac_signed"
+        canonical = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
         payload["hmac_sha256"] = hmac.new(key.encode(), canonical, hashlib.sha256).hexdigest()
     return payload
 
