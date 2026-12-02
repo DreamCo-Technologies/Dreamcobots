@@ -142,7 +142,7 @@ class DatasetHubBridgeTests(unittest.TestCase):
             raw = b"HF dataset source bytes"
             source = SourceRecord(
                 source_id="hf-owner-dataset",
-                kind=__import__("buddy.bootcamp.source_registry", fromlist=["SourceKind"]).SourceKind.HUGGING_FACE,
+                kind=SourceKind.HUGGING_FACE,
                 title="HF dataset",
                 uri="https://huggingface.co/datasets/owner/dataset",
                 license_id="apache-2.0",
