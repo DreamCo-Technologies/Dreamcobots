@@ -79,7 +79,7 @@ class MaxBodySizeMiddleware:
 
 
 class InviteCreateRequest(BaseModel):
-    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
+    model_config = ConfigDict(extra="forbid", str_strip_whitespace=True, strict=True)
     project_id: str = Field(min_length=1, max_length=128, pattern=_PROJECT_RE.pattern)
     ttl_hours: int = Field(default=48, ge=1, le=168)
 
