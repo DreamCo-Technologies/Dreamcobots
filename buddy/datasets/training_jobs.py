@@ -57,6 +57,36 @@ def create_training_job(dataset_hub: DatasetHub, dataset_id: str, masterbot_id: 
     identity = get_division_model_identity(int(masterbot_id))
     if identity.get("target_parameter_count") != 45000000 or identity.get("trainable_weight_scope") != "all_model_parameters":
         raise DatasetPolicyError("Division model identity does not satisfy the 45M full-weight contract")
+    independent_evaluation = {"status": "MISSING_PRIVATE_HOLDOUT_BINDING"}
+    holdout_dataset_id = str(card.get("private_holdout_dataset_id", "")).strip()
+    if holdout_dataset_id:
+        holdout_card = dataset_hub.get(holdout_dataset_id)
+        if not holdout_card:
+            raise DatasetPolicyError("Referenced private evaluation holdout dataset was not found")
+        holdout_splits = holdout_card.get("split_manifest") or {}
+        if (holdout_card.get("data_plane") != "evaluation_only_holdout"
+                or holdout_card.get("holdout") is not True
+                or holdout_card.get("training_approved") is not False
+                or holdout_card.get("evaluation_approved") is not True
+                or holdout_card.get("rights_status") != "VERIFIED"
+                or int(holdout_card.get("primary_masterbot_id", -1)) != int(masterbot_id)
+                or holdout_card.get("dataset_id") == card.get("dataset_id")
+                or not holdout_card.get("object_path")
+                or holdout_card.get("object_path") == card.get("object_path")
+                or holdout_splits.get("test_sha256") != splits.get("test_sha256")):
+            raise DatasetPolicyError("Private holdout must be separately registered, evaluation-only, rights-approved, lane-owned, and hash-bound")
+        independent_evaluation = {
+            "status": "VERIFIED_SEPARATE_HOLDOUT",
+            "data_plane": "evaluation_only_holdout",
+            "dataset_id": holdout_card["dataset_id"],
+            "dataset_version": holdout_card["version"],
+            "content_sha256": holdout_card["content_sha256"],
+            "test_sha256": holdout_splits["test_sha256"],
+            "dataset_card_sha256": hashlib.sha256(json.dumps(holdout_card, sort_keys=True).encode()).hexdigest(),
+            "rights_evidence": holdout_card.get("rights_evidence"),
+            "evaluator_only": True,
+            "training_worker_receives_holdout_path": False,
+        }
     payload = {
         "schema": "dreamco.model_training_job.v1", "job_id": "train-" + uuid.uuid4().hex[:16],
         "created_at": datetime.now(timezone.utc).isoformat(), "dataset_id": dataset_id,
@@ -82,6 +112,7 @@ def create_training_job(dataset_hub: DatasetHub, dataset_id: str, masterbot_id: 
             "learning_rate": 0.0002, "max_seq_length": 512, "seed": 42,
             "checkpointing": {"save_strategy": "steps", "save_total_limit": 3}},
         "split_manifest": splits, "dataset_card_sha256": hashlib.sha256(json.dumps(card, sort_keys=True).encode()).hexdigest(),
+        "independent_evaluation": independent_evaluation,
         "status": "APPROVED_REQUEST_READY_FOR_EXPLICIT_RUN",
         "execution_status": "NOT_EXECUTED", "weights_updated": False,
         "reproducibility": {"split_manifest_required": True, "seed_required": True,
