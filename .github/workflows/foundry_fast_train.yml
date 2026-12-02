@@ -99,16 +99,11 @@ jobs:
             ${{ steps.cache-policy.outputs.artifact_dir }}/tokenizer
             ${{ steps.cache-policy.outputs.artifact_dir }}/token_shards
           key: dreamco-foundry-${{ steps.cache-policy.outputs.cache_key }}
-      - name: Build tokenizer and pack signed-source shards on cache miss or private-data bypass
+      - name: Require a previously prepared signed tokenizer and shard cache
         if: steps.cache-foundry.outputs.cache-hit != 'true'
-        env:
-          SIGNATURE: ${{ runner.temp }}/dreamco-foundry/source.sig
-          PUBLIC_KEY: ${{ runner.temp }}/dreamco-foundry/policy-public.pem
         run: |
-          VOCAB=$(python -c 'import yaml,os; print(yaml.safe_load(open(os.environ["RECIPE"]))["tokenizer"]["vocab_size"])')
-          SEQ=$(python -c 'import yaml,os; print(yaml.safe_load(open(os.environ["RECIPE"]))["packing"]["sequence_length"])')
-          python stages/05_model_foundry/train_tokenizer.py --manifest "$MANIFEST" --signature "$SIGNATURE" --public-key "$PUBLIC_KEY" --output "${{ steps.cache-policy.outputs.artifact_dir }}/tokenizer" --vocab-size "$VOCAB"
-          python stages/05_model_foundry/pack_tokens.py --manifest "$MANIFEST" --signature "$SIGNATURE" --public-key "$PUBLIC_KEY" --tokenizer "${{ steps.hashes.outputs.artifact_dir }}/tokenizer" --output "${{ steps.hashes.outputs.artifact_dir }}/token_shards" --sequence-length "$SEQ"
+          echo "No approved tokenizer/shard cache is available. Run the protected ticketed preparation workflow first; this self-play workflow will not bypass tokenizer/packing run tickets." >&2
+          exit 1
       - name: Generate sandbox-graded TRAIN-only rollouts
         env:
           SIGNATURE: ${{ runner.temp }}/dreamco-foundry/source.sig
@@ -116,7 +111,7 @@ jobs:
         run: |
           python stages/05_model_foundry/generate_self_play_rollouts.py \
             --manifest "$MANIFEST" --signature "$SIGNATURE" --public-key "$PUBLIC_KEY" \
-            --checkpoint "$CHECKPOINT" --tokenizer "${{ steps.hashes.outputs.artifact_dir }}/tokenizer" \
+            --checkpoint "$CHECKPOINT" --tokenizer "${{ steps.cache-policy.outputs.artifact_dir }}/tokenizer" \
             --output "artifacts/self_play/${{ github.run_id }}/rollouts.jsonl" \
             --max-tasks "${{ inputs.max_tasks || '25' }}"
       - name: Upload quarantined self-play evidence
