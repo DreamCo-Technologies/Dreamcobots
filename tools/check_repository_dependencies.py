@@ -21,6 +21,7 @@ PYTHON_REQUIREMENT_FILES = (
     "requirements-buddy-learning.txt",
     "requirements-media.txt",
     "requirements-hf-learning.txt",
+    "requirements-vibe-studio.txt",
     "huggingface/dreamco-router/requirements.txt",
     "study_packs/career_pathways/requirements.txt",
 )
@@ -46,6 +47,11 @@ def local_python_roots() -> set[str]:
     roots = {path.stem for path in ROOT.glob("*.py")}
     roots.update(path.name for path in ROOT.iterdir() if path.is_dir() and not path.name.startswith("."))
     roots.update(path.stem for path in python_files())
+    for marker in ROOT.rglob("__init__.py"):
+        relative = marker.parent.relative_to(ROOT)
+        if any(part in SKIPPED_ROOTS for part in relative.parts):
+            continue
+        roots.add(marker.parent.name)
     return roots
 
 
