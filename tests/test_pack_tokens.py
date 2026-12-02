@@ -2,6 +2,7 @@ import json
 import sys
 import tempfile
 import unittest
+from unittest.mock import patch
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -9,6 +10,7 @@ STAGE_DIR = ROOT / "stages/05_model_foundry"
 sys.path.insert(0, str(STAGE_DIR))
 
 import pack_tokens
+from local_byte_tokenizer import LocalByteTokenizer
 
 
 class FakeTokenizer:
@@ -62,6 +64,60 @@ class PackTokensTests(unittest.TestCase):
             self.assertEqual(index["sequence_length"], 4)
             self.assertEqual(index["sequence_count"], 2)
             self.assertEqual(index["token_count"], 8)
+
+    def test_main_packs_single_available_category_under_signed_total_budget(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            manifest = root / "source-manifest.json"
+            manifest.write_text("{}", encoding="utf-8")
+            tokenizer_dir = root / "tokenizer"
+            LocalByteTokenizer(268).save_pretrained(tokenizer_dir)
+            output = root / "shards"
+            requested_splits = []
+
+            def fake_records(_manifest, *, categories, splits):
+                category = next(iter(categories))
+                split = next(iter(splits))
+                requested_splits.append(split)
+                if category != "study_guides":
+                    return []
+                if split == "train":
+                    return [{"text": f"training lesson {index}", "_split": "train"} for index in range(4)]
+                if split == "validation":
+                    return [{"text": f"validation lesson {index}", "_split": "validation"} for index in range(3)]
+                return []
+
+            argv = [
+                "pack_tokens.py", "--manifest", str(manifest),
+                "--signature", str(root / "manifest.sig"),
+                "--public-key", str(root / "public.pem"),
+                "--tokenizer", str(tokenizer_dir), "--output", str(output),
+                "--sequence-length", "8", "--shard-size-tokens", "16",
+                "--run-ticket", str(root / "ticket.json"),
+                "--run-ticket-signature", str(root / "ticket.sig"),
+                "--run-ticket-public-key", str(root / "ticket-public.pem"),
+                "--expected-commit-sha", "a" * 40,
+                "--model-id", "dreamco/software-engineering-mini",
+                "--division-id", "DIV-01-SOFTWARE-ENG",
+                "--backbone-id", "dreamco-scratch-llama",
+                "--backbone-revision", "b" * 40,
+                "--max-token-budget", "32",
+            ]
+            with patch.object(sys, "argv", argv), \
+                 patch.object(pack_tokens, "verify_signed_manifest", return_value={}), \
+                 patch.object(pack_tokens, "verify_run_ticket", return_value={}), \
+                 patch.object(pack_tokens, "iter_authorized_records", side_effect=fake_records):
+                pack_tokens.main()
+
+            report = json.loads((output / "manifest.json").read_text(encoding="utf-8"))
+            self.assertEqual(report["mix_percent"], {"study_guides": 100.0})
+            self.assertEqual(report["excluded_categories"], ["verified_trajectories", "general_replay"])
+            self.assertEqual(report["training_tokens"], 24)
+            self.assertEqual(report["validation_tokens"], 8)
+            self.assertEqual(report["total_tokens"], 32)
+            self.assertEqual(report["max_token_budget"], 32)
+            self.assertEqual(report["excluded_splits"], ["test", "holdout"])
+            self.assertEqual(set(requested_splits), {"train", "validation"})
 
     def test_write_shard_refuses_incomplete_sequence(self):
         with tempfile.TemporaryDirectory() as temp:
