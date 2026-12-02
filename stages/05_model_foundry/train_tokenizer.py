@@ -1,23 +1,27 @@
-"""Train or extend a tokenizer using only signed, commercially cleared train records."""
+"""Build a tokenizer from signed, commercially cleared train records.
+
+The default scratch backend is DreamCo's local byte tokenizer and has no
+Hugging Face or remote-service dependency. Hugging Face interoperability is
+an explicit optional backend.
+"""
 from __future__ import annotations
-import argparse, hashlib, json, re
+
+import argparse
+import hashlib
+import json
+import re
 from pathlib import Path
+
 try:
     from .guardrails import iter_authorized_records, require_model_authorization, verify_signed_manifest
-except ImportError:
-    from guardrails import iter_authorized_records, require_model_authorization, verify_signed_manifest
-
-try:
+    from .run_ticket import verify_run_ticket
     from .local_byte_tokenizer import LocalByteTokenizer, SPECIAL_TOKENS as LOCAL_SPECIAL_TOKENS
 except ImportError:
+    from guardrails import iter_authorized_records, require_model_authorization, verify_signed_manifest
+    from run_ticket import verify_run_ticket
     from local_byte_tokenizer import LocalByteTokenizer, SPECIAL_TOKENS as LOCAL_SPECIAL_TOKENS
 
-    from .run_ticket import verify_run_ticket
-except ImportError:
-    from run_ticket import verify_run_ticket
-
-                  "<|assistant|>", "<|tool_call|>", "<|division_id|>", "<|sandbox_stdout|>",
-                  "<|teach_back|>", "<|rubric_pass|>"]
+SPECIAL_TOKENS = LOCAL_SPECIAL_TOKENS
 
 def corpus(manifest):
     """Yield first-seen unique normalized train text to avoid redundant tokenizer work."""
