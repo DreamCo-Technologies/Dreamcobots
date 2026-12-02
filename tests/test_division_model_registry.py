@@ -8,8 +8,10 @@ from buddy.models.division_model_registry import load_division_model_registry,va
 from buddy.datasets.training_jobs import create_training_job
 
 class FakeHub:
- def __init__(self,home,card): self.home=Path(home);self.card=card
- def get(self,dataset_id): return self.card if dataset_id==self.card["dataset_id"] else None
+ def __init__(self,home,card,holdout=None):
+  self.home=Path(home);self.cards={card["dataset_id"]:card}
+  if holdout: self.cards[holdout["dataset_id"]]=holdout
+ def get(self,dataset_id): return self.cards.get(dataset_id)
 
 class DivisionModelRegistryTests(unittest.TestCase):
  def test_all_65_divisions_have_independent_model_identities(self):
@@ -70,6 +72,30 @@ class DivisionModelRegistryTests(unittest.TestCase):
    self.assertFalse(job["division_model"]["adapter_only_qualifies"])
    self.assertTrue(job["reproducibility"]["measured_parameter_count_required"])
    self.assertTrue(job["reproducibility"]["checkpoint_hashes_required"])
+ def test_training_job_binds_separate_evaluator_only_holdout_without_exposing_path(self):
+  card={"dataset_id":"fixture.dataset","version":1,"content_sha256":"a"*64,
+   "object_path":"objects/training.jsonl","split_manifest":{"train_sha256":"1"*64,
+   "validation_sha256":"2"*64,"test_sha256":"3"*64},"training_approved":True,
+   "rights_status":"VERIFIED","holdout":False,"data_plane":"licensed_training",
+   "primary_masterbot_id":1,"collaborating_masterbot_ids":[],
+   "private_holdout_dataset_id":"fixture.holdout"}
+  holdout={"dataset_id":"fixture.holdout","version":1,"content_sha256":"d"*64,
+   "object_path":"objects/private-holdout.jsonl","split_manifest":{"test_sha256":"3"*64},
+   "training_approved":False,"evaluation_approved":True,"rights_status":"VERIFIED",
+   "holdout":True,"data_plane":"evaluation_only_holdout","primary_masterbot_id":1,
+   "rights_evidence":"holdout-rights-review-1"}
+  with tempfile.TemporaryDirectory() as tmp:
+   job=create_training_job(FakeHub(Path(tmp)/"hub",card,holdout),"fixture.dataset",1,
+    "owner/approved-base-model","b"*40,compute_approval_id="compute-approval-1",
+    model_license="Apache-2.0",model_license_url="https://example.org/license",
+    model_license_status="VERIFIED",model_license_evidence="model-rights-review-1",
+    output_dir=Path(tmp)/"jobs")
+   ref=job["independent_evaluation"]
+   self.assertEqual(ref["status"],"REGISTERED_SEPARATE_HOLDOUT_PENDING_SIGNED_EVALUATION_AUTHORIZATION")
+   self.assertEqual(ref["dataset_id"],"fixture.holdout")
+   self.assertFalse(ref["training_worker_receives_holdout_path"])
+   self.assertNotIn("object_path",ref)
+
  def test_training_job_requires_compute_approval(self):
   card={"dataset_id":"fixture.dataset","version":1,"content_sha256":"a"*64,
    "object_path":"objects/fixture.jsonl","split_manifest":{"train_sha256":"1"*64,
