@@ -65,6 +65,8 @@ class BusinessProductivityRouter:
             raise ValueError("company_name and industry are required")
         if not roles:
             raise ValueError("At least one explicitly supplied employee role is required")
+        if business_context is not None and not isinstance(business_context, dict):
+            raise ValueError("business_context must be an object")
         context = business_context or {}
         if not isinstance(context, dict):
             raise ValueError("business_context must be an object")
@@ -85,6 +87,10 @@ class BusinessProductivityRouter:
         for collection, required in required_graph_fields.items():
             if any(not isinstance(item, dict) or not required.issubset(item) for item in context.get(collection, [])):
                 raise ValueError(f"Each {collection} item must include: {', '.join(sorted(required))}")
+        if any(item.get("approval_status") not in {"approved", "pending_review", "blocked"} for item in context.get("approved_tools", [])):
+            raise ValueError("approved_tools approval_status must be approved, pending_review, or blocked")
+        if any(not isinstance(item.get("steps"), list) for item in context.get("sops", [])):
+            raise ValueError("Each SOP steps field must be a JSON array")
         division_resolutions = []
         for value in divisions_mapped or []:
             division_resolutions.append(self.taxonomy.resolve_masterbot(value))
