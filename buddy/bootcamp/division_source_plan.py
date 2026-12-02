@@ -9,6 +9,23 @@ from typing import Any, Iterable, Mapping
 from buddy.bootcamp.source_registry import SourceRecord, evaluate_source
 
 
+def _source_evidence(source: SourceRecord) -> dict[str, Any]:
+    return {
+        "source_id": source.source_id,
+        "kind": source.kind.value,
+        "uri": source.uri,
+        "revision_id": source.revision_id,
+        "content_sha256": source.content_sha256,
+        "license_id": source.license_id,
+        "owner_or_author": source.owner_or_author,
+        "retrieved_at": source.retrieved_at,
+        "terms_reviewed_at": source.terms_reviewed_at,
+        "commercial_use": source.commercial_use,
+        "redistribution_allowed": source.redistribution_allowed,
+        "user_selected": source.user_selected,
+    }
+
+
 def build_division_source_plan(
     registry: Mapping[str, Any],
     sources: Iterable[SourceRecord],
@@ -56,6 +73,7 @@ def build_division_source_plan(
             raise ValueError(f"source {source_id} references an unknown division")
         assignments[source_id] = set(targets)
 
+    source_by_id = {source.source_id: source for source in source_list}
     decisions = {
         source.source_id: evaluate_source(
             source, commercial_training=commercial_training
@@ -74,7 +92,7 @@ def build_division_source_plan(
             if division_id in targets:
                 decision = decisions[source_id]
                 assigned.append({
-                    "source_id": source_id,
+                    **_source_evidence(source_by_id[source_id]),
                     "decision": decision.use.value,
                     "reasons": list(decision.reasons),
                     "obligations": list(decision.obligations),
@@ -98,7 +116,7 @@ def build_division_source_plan(
         ],
         "source_decisions": [
             {
-                "source_id": source.source_id,
+                **_source_evidence(source),
                 "decision": decisions[source.source_id].use.value,
                 "reasons": list(decisions[source.source_id].reasons),
                 "obligations": list(decisions[source.source_id].obligations),
