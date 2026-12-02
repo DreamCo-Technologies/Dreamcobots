@@ -573,6 +573,7 @@ def execute_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, Any],
 def main():
     parser = argparse.ArgumentParser(description="DreamCo opt-in PT/CPT, SFT and DPO weight trainer")
     parser.add_argument("--stage", choices=["pretrain", "sft", "dpo", "all"], required=True)
+    parser.add_argument("--backend", choices=["local_torch", "transformers"], default="local_torch", help="native local scratch training is the default; Transformers is optional interoperability")
     parser.add_argument("--manifest", type=Path, required=True)
     parser.add_argument("--signature", type=Path, required=True)
     parser.add_argument("--public-key", type=Path, required=True)
@@ -684,6 +685,7 @@ def main():
             "stages": stages, "authorized_train_records": counts,
             "excluded_splits": ["validation", "holdout"],
             "weight_updates_started": False,
+            "backend": args.backend,
             "next_step": "Review the signed dataset and recipe, then pass --execute, --authorize-weight-updates and an approval reference.",
         }
         print(json.dumps(summary, sort_keys=True))
@@ -695,6 +697,41 @@ def main():
     manifest["_authorization_reference_sha256"] = hashlib.sha256(
         args.authorization_reference.strip().encode("utf-8")
     ).hexdigest()
+
+    if args.backend == "local_torch":
+        if recipe.get("mode") != "scratch":
+            raise PermissionError("native local_torch backend currently supports DreamCo scratch recipes only")
+        if recipe.get("architecture", {}).get("adapter") in {"lora", "qlora"}:
+            raise PermissionError("native local_torch backend does not load third-party adapter formats")
+        try:
+            from .local_scratch_trainer import train_local_stage
+        except ImportError:
+            from local_scratch_trainer import train_local_stage
+        active = args.input_checkpoint
+        if stages[0] in {"sft", "dpo"} and active is None:
+            previous = "pretrain" if stages[0] == "sft" else "sft"
+            candidate = Path(recipe["artifact_dir"]) / "checkpoints" / previous
+            if candidate.exists():
+                active = candidate
+            else:
+                raise ValueError(f"{stages[0]} requires --input-checkpoint or an existing {previous} checkpoint")
+        for stage in stages:
+            if args.output and len(stages) > 1:
+                target = args.output / stage
+            else:
+                target = args.output or (Path(recipe["artifact_dir"]) / "checkpoints" / stage)
+            active = train_local_stage(
+                stage, recipe, manifest, args.tokenizer, shard_payload, active, target,
+            )
+        print(json.dumps({
+            "stages_completed": stages, "final_checkpoint": str(active),
+            "backend": "dreamco_native_torch", "network_access": False,
+            "huggingface_dependency": False,
+        }, sort_keys=True))
+        return
+
+    if args.backend != "transformers":
+        raise ValueError("unsupported Foundry backend")
 
     active = args.input_checkpoint
     if stages[0] == "sft" and active is None and recipe.get("mode") != "scratch":
