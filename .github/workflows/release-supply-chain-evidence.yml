@@ -4,6 +4,8 @@ on:
   pull_request:
     paths:
       - "tools/validate_capability_release.py"
+      - "tools/verify_capability_release_attestation.py"
+      - "tests/test_verify_capability_release_attestation.py"
       - "tests/test_validate_capability_release.py"
       - "schemas/capability-release-request.schema.json"
       - "docs/CAPABILITY_RELEASE_VALIDATION.md"
