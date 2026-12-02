@@ -30,6 +30,26 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
             "max_position_embeddings": 16, "rope_theta": 10000.0,
         }
 
+    def test_exact_45m_recipe_instantiates_with_even_rope_head_dimension(self):
+        from local_byte_tokenizer import LocalByteTokenizer
+        tokenizer = LocalByteTokenizer(16384)
+        recipe = {
+            "architecture": {
+                "parameters_target": 45000000,
+                "parameter_tolerance_fraction": 0.0,
+                "hidden_size": 576,
+                "intermediate_size": 1518,
+                "layers": 9,
+                "attention_heads": 8,
+            },
+            "packing": {"sequence_length": 1024},
+        }
+        config = module.local_model_config(recipe, tokenizer)
+        self.assertEqual(config["hidden_size"] // config["num_attention_heads"] % 2, 0)
+        model = self.Model(config)
+        measured = sum(parameter.numel() for parameter in model.parameters())
+        self.assertEqual(measured, 45000000)
+
     def test_forward_logits_and_causal_loss(self):
         model = self.Model(self.config())
         ids = self.torch.randint(0, 300, (2, 8), dtype=self.torch.long)
