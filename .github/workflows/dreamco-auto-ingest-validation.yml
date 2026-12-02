@@ -1,0 +1,47 @@
+name: DreamCo Auto-Ingest PR Validation
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - ".github/workflows/dreamco_auto_ingest_and_mastery.yml"
+      - ".github/workflows/dreamco-auto-ingest-validation.yml"
+      - "tools/build_buddy_auto_ingest_manifest.py"
+      - "scripts/fast_track_mastery.py"
+      - "scripts/watch_youtube_urls.py"
+      - "scripts/poll_youtube_rss.py"
+      - "tests/test_youtube_watchers.py"
+      - "videos/youtube_feeds.json"
+      - "videos/youtube_urls.txt"
+      - "tests/test_buddy_auto_ingest_manifest.py"
+      - "tests/test_buddy_auto_ingest_workflow_safety.py"
+      - "data/curriculum/**"
+      - "config/**"
+
+permissions:
+  contents: read
+  pull-requests: read
+
+concurrency:
+  group: dreamco-auto-ingest-validation-\${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out PR revision without persisted credentials
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Compile ingestion, router and YouTube watcher modules
+        run: python -m py_compile tools/build_buddy_auto_ingest_manifest.py scripts/fast_track_mastery.py scripts/watch_youtube_urls.py scripts/poll_youtube_rss.py
+      - name: Run auto-ingest, workflow and YouTube safety contracts
+        run: python -m unittest tests.test_buddy_auto_ingest_manifest tests.test_buddy_auto_ingest_workflow_safety tests.test_youtube_watchers -v
+      - name: Run Fast Track router regression suite
+        run: python -m unittest discover -s tests -p "test_fast_track_mastery.py" -v
