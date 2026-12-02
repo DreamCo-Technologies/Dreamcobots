@@ -24,7 +24,7 @@ CORE_MODULES=[
  {"id":"multilingual","name":"Translation and multilingual capability","outcomes":["translation quality","language identification","cross-lingual robustness"],"practice":["stratify by language and script","avoid treating English-only scores as universal"]},
  {"id":"safety-privacy","name":"Safety, privacy and governance","outcomes":["safe refusal behavior","privacy leakage prevention","license, consent and provenance"],"practice":["red-team with approved test cases","verify canaries never appear in outputs"]},
  {"id":"reverse-engineering","name":"Authorized reverse engineering and software analysis","outcomes":["inspect permitted code and interfaces","map data flow and dependencies","reproduce documented behavior"],"practice":["use owned or explicitly authorized targets","do not bypass access controls or extract secrets"]},
- {"id":"training-distillation","name":"SFT, LoRA, distillation and checkpoint lifecycle","outcomes":["select pinned base models","train isolated division adapters or weights","record teacher/student lineage"],"practice":["save periodic checkpoints and tokenizer snapshots","verify hashes and reproducibility"]},
+ {"id":"training-distillation","name":"Full-weight SFT, continued pretraining, optional adapter experiments and checkpoint lifecycle","outcomes":["select pinned base models","train isolated full-weight 45M division models; adapters are supplemental only","record teacher/student lineage"],"practice":["save periodic checkpoints and tokenizer snapshots","verify hashes and reproducibility"]},
  {"id":"evaluation","name":"Benchmarking and model evaluation","outcomes":["baseline comparison","domain and general capability evaluation","safety, privacy, robustness and regression"],"practice":["run three independent seeds","keep private holdout out of training"]},
  {"id":"mlops-runtime","name":"MLOps, deployment and observability","outcomes":["model registry and versioning","serving health and latency","resource/cost accounting and rollback"],"practice":["canary deployment only after certification","monitor each division endpoint independently"]}
 ]
@@ -102,7 +102,9 @@ def build_curriculum(masterbots:dict,tasks:dict,packs:dict,division_map:dict,ser
           "resources":{"database_schema":f"dreamco_division_{mid:03d}",
             "dataset_discovery_lane":route["lane_id"],"object_store_prefix":f"dreamco/masterbot-{mid:03d}/",
             "teacher_routing_policy":"buddy_teacher_coordinator",
-            "training_methods":["sft","lora"],"benchmark_suite":"division-independent-v1",
+            "training_methods":["full_weight_sft","continued_pretraining"],
+            "supplemental_non_qualifying_methods":["lora","qlora"],
+            "target_parameter_count":45000000,"trainable_weight_scope":"all_model_parameters","benchmark_suite":"division-independent-v1",
             "training_source_family_ids":sorted(required_source_families),
             "shared_foundation_data_policy":"immutable_source_reference_materialized_per_division",
             "private_division_data_shared":False,"private_holdouts_shared":False,
