@@ -86,7 +86,7 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
             np.asarray([20, 21, 22, 23, 24, 25, 26, 27], dtype=np.uint32).tofile(validation_shard)
             recipe = {
                 "run_name": "local-smoke", "division_id": "DreamData",
-                "architecture": {"hidden_size": 16, "intermediate_size": 32, "layers": 1, "attention_heads": 4},
+                "architecture": {"hidden_size": 16, "intermediate_size": 32, "layers": 1, "attention_heads": 4, "parameters_target": 7408},
                 "packing": {"sequence_length": 8},
                 "pretrain": {"batch_size": 1, "epochs": 1, "max_steps": 1, "learning_rate": 0.001},
             }
