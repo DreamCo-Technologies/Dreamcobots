@@ -1,25 +1,26 @@
 """Authenticated, consent-ledger API for DreamCo Media Studio.
 
-This service deliberately exposes no biometric enrollment, model inference, or MP4
-rendering routes: the repository currently contains research architectures, not
-production-validated media models or a complete project/rights service.
+This service intentionally exposes no biometric upload/enrollment, neural inference,
+commercial certification, storyboard, or MP4 rendering routes. The current repository
+contains research architectures, not production-validated media models or a complete
+project/rights service. Production media mode therefore fails closed.
 """
 from __future__ import annotations
 
-import base64
-import hashlib
-import hmac
 import json
 import os
 import re
-import time
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Callable
 
+import jwt
+from cryptography.hazmat.primitives import serialization
+from cryptography.hazmat.primitives.asymmetric.rsa import RSAPublicKey
 from fastapi import Depends, FastAPI, HTTPException, Response
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, ConfigDict, Field
+from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 try:  # Repository-root invocation: uvicorn media_studio.server.app:app
     from media_studio.core.consent_vault import ConsentVault, ConsentVaultError
@@ -28,80 +29,115 @@ except ModuleNotFoundError:  # Standalone package invocation from media_studio/
 
 
 _PROJECT_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
-_IDENTITY_RE = re.compile(r"^id_[0-9a-f]{32}$")
 _bearer = HTTPBearer(auto_error=False)
+
+
+class MaxBodySizeMiddleware:
+    """Buffer and reject oversized bodies before a route or parser sees them."""
+
+    def __init__(self, app, max_bytes: int = 65_536):
+        self.app = app
+        self.max_bytes = max_bytes
+
+    async def __call__(self, scope, receive, send):
+        if scope["type"] != "http":
+            await self.app(scope, receive, send)
+            return
+        messages = []
+        total = 0
+        while True:
+            message = await receive()
+            if message["type"] == "http.disconnect":
+                return
+            if message["type"] == "http.request":
+                total += len(message.get("body", b""))
+                if total > self.max_bytes:
+                    body = json.dumps({"detail": "request_body_too_large"}).encode("utf-8")
+                    await send({
+                        "type": "http.response.start",
+                        "status": 413,
+                        "headers": [(b"content-type", b"application/json"), (b"content-length", str(len(body)).encode())],
+                    })
+                    await send({"type": "http.response.body", "body": body})
+                    return
+            messages.append(message)
+            if message["type"] == "http.request" and not message.get("more_body", False):
+                break
+        index = 0
+
+        async def replay_receive():
+            nonlocal index
+            if index < len(messages):
+                message = messages[index]
+                index += 1
+                return message
+            return {"type": "http.request", "body": b"", "more_body": False}
+
+        await self.app(scope, replay_receive, send)
 
 
 class InviteCreateRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
-    project_id: str = Field(min_length=1, max_length=128, pattern=r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
+    project_id: str = Field(min_length=1, max_length=128, pattern=_PROJECT_RE.pattern)
     ttl_hours: int = Field(default=48, ge=1, le=168)
 
 
 class ConsentRevokeRequest(BaseModel):
     model_config = ConfigDict(extra="forbid", str_strip_whitespace=True)
-    project_id: str = Field(min_length=1, max_length=128, pattern=r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
+    project_id: str = Field(min_length=1, max_length=128, pattern=_PROJECT_RE.pattern)
     identity_id: str = Field(pattern=r"^id_[0-9a-f]{32}$")
 
 
 class TokenClaims(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+    model_config = ConfigDict(extra="ignore")
     sub: str = Field(min_length=1, max_length=256)
     tenant_id: str = Field(min_length=1, max_length=128)
     projects: list[str]
     scopes: list[str]
     iss: str
-    aud: str
+    aud: str | list[str]
     iat: int
     exp: int
 
 
-def _b64url_decode(value: str) -> bytes:
-    if not value or not re.fullmatch(r"[A-Za-z0-9_-]+", value):
-        raise ValueError("malformed bearer token")
-    return base64.urlsafe_b64decode(value + "=" * (-len(value) % 4))
-
-
-def _api_signing_key() -> bytes:
-    raw = os.getenv("DREAMCO_API_TOKEN_HMAC_HEX", "")
-    if len(raw) != 64:
-        raise RuntimeError("DREAMCO_API_TOKEN_HMAC_HEX must be exactly 64 hexadecimal characters.")
+def _auth_public_key() -> RSAPublicKey:
+    pem = os.getenv("DREAMCO_AUTH_PUBLIC_KEY_PEM", "").replace("\\n", "\n").strip()
+    if not pem:
+        raise RuntimeError("DREAMCO_AUTH_PUBLIC_KEY_PEM is required; no local token-signing fallback is permitted.")
     try:
-        key = bytes.fromhex(raw)
-    except ValueError as exc:
-        raise RuntimeError("DREAMCO_API_TOKEN_HMAC_HEX must be hexadecimal.") from exc
-    if len(key) != 32:
-        raise RuntimeError("DREAMCO_API_TOKEN_HMAC_HEX must decode to 32 bytes.")
+        key = serialization.load_pem_public_key(pem.encode("utf-8"))
+    except (TypeError, ValueError) as exc:
+        raise RuntimeError("DREAMCO_AUTH_PUBLIC_KEY_PEM is not a valid PEM public key.") from exc
+    if not isinstance(key, RSAPublicKey) or key.key_size < 2048:
+        raise RuntimeError("The API requires an RSA public key of at least 2048 bits for RS256 verification.")
     return key
 
 
 def _decode_claims(token: str) -> TokenClaims:
-    parts = token.split(".")
-    if len(parts) != 2 or len(parts[1]) != 64:
-        raise ValueError("malformed bearer token")
-    payload = _b64url_decode(parts[0])
-    supplied = parts[1].lower()
-    if not re.fullmatch(r"[0-9a-f]{64}", supplied):
-        raise ValueError("malformed bearer signature")
-    expected = hmac.new(_api_signing_key(), payload, hashlib.sha256).hexdigest()
-    if not hmac.compare_digest(expected, supplied):
-        raise ValueError("invalid bearer signature")
-    try:
-        claims = TokenClaims.model_validate(json.loads(payload))
-    except Exception as exc:
-        raise ValueError("invalid bearer claims") from exc
-    now = int(time.time())
-    issuer = os.getenv("DREAMCO_TOKEN_ISSUER", "dreamco-identity")
-    if claims.iss != issuer or claims.aud != "dreamco-media-studio":
-        raise ValueError("invalid bearer issuer or audience")
-    if claims.iat > now + 60 or claims.exp <= now or claims.exp <= claims.iat:
-        raise ValueError("expired or not-yet-valid bearer token")
-    if claims.exp - claims.iat > 12 * 60 * 60:
-        raise ValueError("bearer token lifetime exceeds 12 hours")
-    if not claims.projects or any(not _PROJECT_RE.fullmatch(p) for p in claims.projects):
-        raise ValueError("bearer token has invalid project grants")
+    key = _auth_public_key()
+    issuer = os.getenv("DREAMCO_TOKEN_ISSUER", "").strip()
+    audience = os.getenv("DREAMCO_TOKEN_AUDIENCE", "dreamco-media-studio").strip()
+    if not issuer or not audience:
+        raise RuntimeError("DREAMCO_TOKEN_ISSUER and DREAMCO_TOKEN_AUDIENCE are required.")
+    raw = jwt.decode(
+        token,
+        key=key,
+        algorithms=["RS256"],
+        issuer=issuer,
+        audience=audience,
+        leeway=30,
+        options={"require": ["exp", "iat", "iss", "aud", "sub", "tenant_id", "projects", "scopes"]},
+    )
+    claims = TokenClaims.model_validate(raw)
+    now = int(__import__("time").time())
+    if claims.iat > now + 30 or claims.exp <= claims.iat or claims.exp - claims.iat > 12 * 60 * 60:
+        raise ValueError("Token timestamps or maximum lifetime are invalid.")
+    if not claims.projects or any(not _PROJECT_RE.fullmatch(project) for project in claims.projects):
+        raise ValueError("Token contains invalid project grants.")
     if len(set(claims.projects)) != len(claims.projects):
-        raise ValueError("bearer token contains duplicate project grants")
+        raise ValueError("Token contains duplicate project grants.")
+    if any(not scope or len(scope) > 128 for scope in claims.scopes):
+        raise ValueError("Token contains invalid scopes.")
     return claims
 
 
@@ -110,8 +146,8 @@ def _project_scope(claims: TokenClaims, project_id: str, required_scope: str) ->
         raise HTTPException(status_code=403, detail="required_scope_missing")
     if project_id not in claims.projects:
         raise HTTPException(status_code=403, detail="project_access_denied")
-    # The current SQLite ledger is project-scoped, not tenant-aware. Namespace
-    # project IDs with the authenticated tenant to prevent cross-tenant collisions.
+    # The existing SQLite ledger is project-scoped. Tenant namespacing prevents
+    # project-ID collisions between tenants; user identity always comes from RS256 claims.
     return f"{claims.tenant_id}:{project_id}"
 
 
@@ -121,17 +157,19 @@ def create_app(vault_factory: Callable[..., ConsentVault] = ConsentVault) -> Fas
         mode = os.getenv("DREAMCO_MEDIA_STUDIO_MODE", "disabled").strip().lower()
         if mode != "consent-only":
             raise RuntimeError(
-                "Media Studio API startup blocked. Set DREAMCO_MEDIA_STUDIO_MODE=consent-only. "
-                "Production inference is disabled until trained, independently evaluated models "
-                "and project/rights integrations are available."
+                "Media Studio API startup blocked. Only DREAMCO_MEDIA_STUDIO_MODE=consent-only "
+                "is currently supported. Production inference is disabled until trained, "
+                "independently evaluated models and project/rights integrations are available."
             )
         vault_key = os.getenv("DREAMCO_VAULT_KEY", "")
         if len(vault_key.encode("utf-8")) < 32:
             raise RuntimeError("DREAMCO_VAULT_KEY must contain at least 32 bytes; no generated fallback is allowed.")
-        _api_signing_key()
+        _auth_public_key()
+        if not os.getenv("DREAMCO_TOKEN_ISSUER", "").strip():
+            raise RuntimeError("DREAMCO_TOKEN_ISSUER is required.")
 
-        db_path = Path(os.getenv("DREAMCO_CONSENT_DB", "data/consent_vault.db"))
-        vault_dir = Path(os.getenv("DREAMCO_EMBEDDINGS_DIR", "data/embeddings"))
+        db_path = Path(os.getenv("DREAMCO_CONSENT_DB", "data/consent_vault.db")).expanduser().resolve()
+        vault_dir = Path(os.getenv("DREAMCO_EMBEDDINGS_DIR", "data/embeddings")).expanduser().resolve()
         db_path.parent.mkdir(parents=True, exist_ok=True)
         vault_dir.mkdir(parents=True, exist_ok=True)
         if os.name == "posix":
@@ -141,6 +179,8 @@ def create_app(vault_factory: Callable[..., ConsentVault] = ConsentVault) -> Fas
         vault = vault_factory(db_path=str(db_path), vault_dir=str(vault_dir))
         if db_path.exists() and os.name == "posix":
             os.chmod(db_path, 0o600)
+        if not vault.verify_audit_chain():
+            raise RuntimeError("Consent audit chain verification failed; service startup is blocked.")
         application.state.vault = vault
         application.state.ready = True
         try:
@@ -150,7 +190,7 @@ def create_app(vault_factory: Callable[..., ConsentVault] = ConsentVault) -> Fas
 
     application = FastAPI(
         title="DreamCo Media Studio Consent API",
-        version="0.2.0",
+        version="0.3.0",
         description=(
             "Consent-ledger API only. Biometric enrollment, neural generation, "
             "commercial certification, and media exports remain disabled."
@@ -160,16 +200,33 @@ def create_app(vault_factory: Callable[..., ConsentVault] = ConsentVault) -> Fas
         redoc_url=None,
         openapi_url=None,
     )
+    application.add_middleware(MaxBodySizeMiddleware, max_bytes=65_536)
+    allowed_hosts = [
+        item.strip() for item in os.getenv(
+            "DREAMCO_ALLOWED_HOSTS", "127.0.0.1,localhost,testserver"
+        ).split(",") if item.strip()
+    ]
+    if not allowed_hosts or "*" in allowed_hosts:
+        raise RuntimeError("DREAMCO_ALLOWED_HOSTS must be a non-empty explicit host allowlist.")
+    application.add_middleware(TrustedHostMiddleware, allowed_hosts=allowed_hosts)
 
     def authenticated_claims(
         credentials: HTTPAuthorizationCredentials | None = Depends(_bearer),
     ) -> TokenClaims:
         if credentials is None or credentials.scheme.lower() != "bearer":
-            raise HTTPException(status_code=401, detail="bearer_token_required", headers={"WWW-Authenticate": "Bearer"})
+            raise HTTPException(
+                status_code=401,
+                detail="bearer_token_required",
+                headers={"WWW-Authenticate": "Bearer"},
+            )
         try:
             return _decode_claims(credentials.credentials)
-        except (ValueError, RuntimeError):
-            raise HTTPException(status_code=401, detail="invalid_bearer_token", headers={"WWW-Authenticate": "Bearer"})
+        except (jwt.InvalidTokenError, ValueError, RuntimeError):
+            raise HTTPException(
+                status_code=401,
+                detail="invalid_bearer_token",
+                headers={"WWW-Authenticate": "Bearer"},
+            ) from None
 
     def ready_vault() -> ConsentVault:
         if not getattr(application.state, "ready", False):
@@ -185,10 +242,14 @@ def create_app(vault_factory: Callable[..., ConsentVault] = ConsentVault) -> Fas
     def readyz() -> dict:
         if not getattr(application.state, "ready", False):
             raise HTTPException(status_code=503, detail="service_not_ready")
+        vault = application.state.vault
+        if not vault.verify_audit_chain():
+            raise HTTPException(status_code=503, detail="consent_audit_chain_invalid")
         return {
             "status": "ready",
             "mode": "consent-only",
             "consent_vault": "initialized",
+            "audit_chain_valid": True,
             "model_inference_enabled": False,
             "production_ready": False,
         }
@@ -208,7 +269,7 @@ def create_app(vault_factory: Callable[..., ConsentVault] = ConsentVault) -> Fas
                 ttl_hours=payload.ttl_hours,
             )
         except (ValueError, PermissionError) as exc:
-            raise HTTPException(status_code=400, detail=str(exc)) from exc
+            raise HTTPException(status_code=400, detail="invite_request_rejected") from exc
         response.headers["Cache-Control"] = "no-store"
         response.headers["Pragma"] = "no-cache"
         return {
@@ -240,6 +301,7 @@ def create_app(vault_factory: Callable[..., ConsentVault] = ConsentVault) -> Fas
 
     @application.exception_handler(ConsentVaultError)
     async def vault_error_handler(_request, exc: ConsentVaultError):
+        # Do not expose ledger internals or paths in API responses.
         return Response(
             content=json.dumps({"detail": "consent_vault_integrity_error"}),
             status_code=503,
