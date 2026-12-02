@@ -39,6 +39,9 @@ async def generate_business_apps(
     if not expected_approval or not hmac.compare_digest(approval_token, expected_approval):
         raise HTTPException(status_code=403, detail="Business factory authorization is required")
     temp_dir = None
+    business_dir = None
+    generated_workspaces: list[Path] = []
+    completed = False
     try:
         if len(roles_json.encode("utf-8")) > MAX_ROLES_JSON_BYTES:
             raise HTTPException(status_code=413, detail="Role/task definition exceeds 1 MiB limit")
@@ -102,6 +105,7 @@ async def generate_business_apps(
             workspace = Path(artifact_result.workspace_path).resolve()
             if not workspace.is_relative_to(vibe_root) or not workspace.is_dir():
                 raise HTTPException(status_code=500, detail="Vibe engine output escaped its configured workspace")
+            generated_workspaces.append(workspace)
             total_bytes = 0
             file_count = 0
             for item in workspace.rglob("*"):
@@ -151,11 +155,17 @@ async def generate_business_apps(
         signature_body = json.dumps(signature_payload, sort_keys=True, separators=(",", ":")).encode()
         receipt["build_signature"] = hmac.new(signing_key.encode(), signature_body, hashlib.sha256).hexdigest() if signing_key else None
         (business_dir / "build_receipt.json").write_text(json.dumps(receipt, indent=2), encoding="utf-8")
+        completed = True
         return receipt
     except json.JSONDecodeError as exc:
         raise HTTPException(status_code=422, detail="A supplied JSON field or generated queue is invalid") from exc
     except (ValueError, FileNotFoundError) as exc:
         raise HTTPException(status_code=422, detail=str(exc)) from exc
     finally:
+        if not completed:
+            if business_dir and business_dir.exists():
+                shutil.rmtree(business_dir, ignore_errors=True)
+            for workspace in generated_workspaces:
+                shutil.rmtree(workspace, ignore_errors=True)
         if temp_dir:
             shutil.rmtree(temp_dir, ignore_errors=True)
