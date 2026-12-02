@@ -1,8 +1,8 @@
 """Fail-closed lifecycle ledger for Buddy-delegated specialist repositories.
 
 Evidence entries are references to independently verified CI, dispatch, and approval
-artifacts. This module validates their shape and commit binding; it does not fetch or
-cryptographically attest remote evidence on its own.
+artifacts. This module validates their shape and commit binding. A trusted external
+verifier must be injected; without one, evidence cannot be recorded or promoted.
 """
 from __future__ import annotations
 
@@ -17,7 +17,16 @@ from typing import Any, Callable, Mapping
 
 SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 DIGEST_RE = re.compile(r"^[0-9a-f]{64}$")
-LIFECYCLE = ("catalogued", "implemented", "sandbox_verified", "benchmark_verified", "regression_verified", "production_verified")
+LIFECYCLE_ORDER = (
+    "discovered",
+    "configured",
+    "connected",
+    "authorized",
+    "healthy",
+    "sandbox-verified",
+    "production-verified",
+)
+REGISTRY_STATUSES = {"manifest_pr_open", "catalogued", "implemented"}
 
 
 class SpecialistRegistryError(ValueError):
@@ -31,16 +40,22 @@ class SpecialistRepositoryAsset:
     domain: str
     division_owners: list[str]
     manifest_path: str
-    status: str
+    registry_status: str
+    current_state: str
     runtime_verified: bool
     local_orchestration: bool
     promotion_requirements: dict[str, list[str]] = field(default_factory=dict)
     pinned_commit: str | None = None
     evidence_log: dict[str, dict[str, Any]] = field(default_factory=dict)
 
+    @property
+    def status(self) -> str:
+        """Compatibility alias: status now means the actual lifecycle state."""
+        return self.current_state
+
 
 class SpecialistRepositoryRegistry:
-    """Loads the single authoritative federation catalog and enforces evidence gates."""
+    """Loads the single authoritative catalog and enforces sequential evidence gates."""
 
     def __init__(
         self,
@@ -65,6 +80,7 @@ class SpecialistRepositoryRegistry:
         division_roster = set(roster_rows)
         if len(division_roster) != len(roster_rows):
             raise SpecialistRegistryError("duplicate_division_roster_entry")
+
         self.assets: dict[str, SpecialistRepositoryAsset] = {}
         seen_capabilities: set[str] = set()
         for row in raw.get("specialist_repositories", []):
@@ -81,6 +97,7 @@ class SpecialistRepositoryRegistry:
             seen_capabilities.add(capability_id)
             if row.get("local_orchestration") is not False:
                 raise SpecialistRegistryError("specialist_local_orchestration_must_be_disabled")
+
             owners = row.get("division_owners", [])
             if not isinstance(owners, list) or not owners:
                 raise SpecialistRegistryError("specialist_requires_division_owners")
@@ -91,6 +108,7 @@ class SpecialistRepositoryRegistry:
             unknown_owners = set(owners) - division_roster
             if unknown_owners:
                 raise SpecialistRegistryError(f"unknown_specialist_division_owner:{','.join(sorted(unknown_owners))}")
+
             requirements = row.get("promotion_requirements", {})
             if not isinstance(requirements, dict):
                 raise SpecialistRegistryError("promotion_requirements_must_be_an_object")
@@ -102,16 +120,22 @@ class SpecialistRepositoryRegistry:
                 if len(gates) != len(set(gates)):
                     raise SpecialistRegistryError(f"duplicate_{stage}_gate")
                 normalized[stage] = list(gates)
-            status = row.get("status")
-            if status not in {"manifest_pr_open", *LIFECYCLE}:
-                raise SpecialistRegistryError("unknown_specialist_lifecycle_status")
+
+            registry_status = row.get("status")
+            if registry_status not in REGISTRY_STATUSES:
+                raise SpecialistRegistryError("unknown_specialist_registry_status")
+            current_state = row.get("current_state", "discovered")
+            if current_state not in LIFECYCLE_ORDER:
+                raise SpecialistRegistryError("unknown_specialist_lifecycle_state")
+
             self.assets[repository] = SpecialistRepositoryAsset(
                 repository=repository,
                 capability_id=capability_id,
                 domain=str(row.get("domain", "")),
                 division_owners=list(owners),
                 manifest_path=str(row.get("manifest_path", "")),
-                status=status,
+                registry_status=registry_status,
+                current_state=current_state,
                 runtime_verified=bool(row.get("runtime_verified", False)),
                 local_orchestration=False,
                 promotion_requirements=normalized,
@@ -119,60 +143,6 @@ class SpecialistRepositoryRegistry:
         if len(self.assets) != 15:
             raise SpecialistRegistryError(f"expected_15_specialist_repositories_found_{len(self.assets)}")
         self._load_state()
-
-    def _load_state(self) -> None:
-        if not self.state_path.exists():
-            return
-        raw = json.loads(self.state_path.read_text(encoding="utf-8"))
-        if raw.get("schema") != "dreamco.specialist_repository_evidence.v1":
-            raise SpecialistRegistryError("unsupported_evidence_state_schema")
-        for repository, state in raw.get("assets", {}).items():
-            if repository not in self.assets:
-                raise SpecialistRegistryError("evidence_state_contains_unknown_repository")
-            asset = self.assets[repository]
-            status = state.get("status", asset.status)
-            if status not in {"manifest_pr_open", *LIFECYCLE}:
-                raise SpecialistRegistryError("invalid_persisted_lifecycle_status")
-            pinned = state.get("pinned_commit")
-            if pinned is not None and not SHA_RE.fullmatch(str(pinned)):
-                raise SpecialistRegistryError("invalid_persisted_commit_sha")
-            evidence = state.get("evidence_log", {})
-            if not isinstance(evidence, dict):
-                raise SpecialistRegistryError("invalid_persisted_evidence_log")
-            allowed = set(asset.promotion_requirements["to_sandbox_verified"]) | set(
-                asset.promotion_requirements["to_production_verified"]
-            )
-            if set(evidence) - allowed:
-                raise SpecialistRegistryError("persisted_evidence_contains_undeclared_gate")
-            validated = {}
-            for gate, record in evidence.items():
-                normalized = self._validate_evidence(record, gate)
-                self._verify_external_evidence(repository, gate, normalized)
-                validated[gate] = normalized
-            runtime_verified = state.get("runtime_verified", False)
-            if not isinstance(runtime_verified, bool):
-                raise SpecialistRegistryError("invalid_persisted_runtime_verified_flag")
-            if status in {"sandbox_verified", "production_verified"}:
-                if not pinned:
-                    raise SpecialistRegistryError("verified_state_requires_pinned_commit")
-                required_stage = "to_sandbox_verified"
-                missing = set(asset.promotion_requirements[required_stage]) - set(validated)
-                if missing:
-                    raise SpecialistRegistryError("persisted_sandbox_state_missing_evidence")
-                if any(validated[g]["commit_sha"] != pinned for g in asset.promotion_requirements[required_stage]):
-                    raise SpecialistRegistryError("persisted_sandbox_evidence_commit_mismatch")
-                if not runtime_verified:
-                    raise SpecialistRegistryError("verified_state_requires_runtime_verified_true")
-            if status == "production_verified":
-                missing = set(asset.promotion_requirements["to_production_verified"]) - set(validated)
-                if missing:
-                    raise SpecialistRegistryError("persisted_production_state_missing_evidence")
-                if any(validated[g]["commit_sha"] != pinned for g in asset.promotion_requirements["to_production_verified"]):
-                    raise SpecialistRegistryError("persisted_production_evidence_commit_mismatch")
-            asset.status = status
-            asset.runtime_verified = runtime_verified
-            asset.pinned_commit = pinned
-            asset.evidence_log = validated
 
     @staticmethod
     def _validate_evidence(evidence: Mapping[str, Any], gate: str) -> dict[str, Any]:
@@ -205,6 +175,40 @@ class SpecialistRepositoryRegistry:
         if verified is not True:
             raise SpecialistRegistryError("external_evidence_verification_rejected")
 
+    def _transition_gates(self, asset: SpecialistRepositoryAsset, target_state: str) -> list[str]:
+        declared = set(asset.promotion_requirements["to_sandbox_verified"])
+        if target_state == "configured":
+            return ["manifest_schema_valid"]
+        if target_state == "connected":
+            gate = "repository_access_verified" if "repository_access_verified" in declared else "standalone_repository_exists"
+            return [gate]
+        if target_state == "authorized":
+            return ["human_approval_recorded"]
+        if target_state == "healthy":
+            gate = "ci_media_studio_green" if "ci_media_studio_green" in declared else "ci_green"
+            return [gate]
+        if target_state == "sandbox-verified":
+            return asset.promotion_requirements["to_sandbox_verified"]
+        if target_state == "production-verified":
+            return (
+                asset.promotion_requirements["to_sandbox_verified"]
+                + asset.promotion_requirements["to_production_verified"]
+            )
+        raise SpecialistRegistryError("unsupported_lifecycle_transition_target")
+
+    def _verify_gate_list(self, asset: SpecialistRepositoryAsset, gates: list[str], commit_sha: str) -> None:
+        missing = set(gates) - set(asset.evidence_log)
+        if missing:
+            raise PermissionError(f"missing_evidence_gates:{','.join(sorted(missing))}")
+        mismatched = []
+        for gate in gates:
+            normalized = self._validate_evidence(asset.evidence_log[gate], gate)
+            self._verify_external_evidence(asset.repository, gate, normalized)
+            if normalized["commit_sha"] != commit_sha:
+                mismatched.append(gate)
+        if mismatched:
+            raise PermissionError(f"evidence_commit_mismatch:{','.join(sorted(mismatched))}")
+
     def record_evidence(self, repository: str, gate: str, evidence: Mapping[str, Any]) -> None:
         asset = self.assets.get(repository)
         if asset is None:
@@ -219,62 +223,119 @@ class SpecialistRepositoryRegistry:
         asset.evidence_log[gate] = normalized
         self._persist()
 
-    def _require_gates(self, asset: SpecialistRepositoryAsset, stage: str, commit_sha: str) -> None:
-        required = asset.promotion_requirements[stage]
-        missing = set(required) - set(asset.evidence_log)
-        if missing:
-            raise PermissionError(f"missing_evidence_gates:{','.join(sorted(missing))}")
-        mismatched = []
-        for gate in required:
-            normalized = self._validate_evidence(asset.evidence_log[gate], gate)
-            self._verify_external_evidence(asset.repository, gate, normalized)
-            if normalized["commit_sha"] != commit_sha:
-                mismatched.append(gate)
-        if mismatched:
-            raise PermissionError(f"evidence_commit_mismatch:{','.join(sorted(mismatched))}")
+    def _advance(self, repository: str, target_state: str, pinned_commit: str) -> SpecialistRepositoryAsset:
+        asset = self.assets.get(repository)
+        if asset is None:
+            raise KeyError(f"unknown specialist repository: {repository}")
+        if target_state not in LIFECYCLE_ORDER:
+            raise SpecialistRegistryError("unknown_specialist_lifecycle_state")
+        if not SHA_RE.fullmatch(str(pinned_commit)):
+            raise SpecialistRegistryError("lifecycle_transition_requires_immutable_40_hex_commit_sha")
+        current_index = LIFECYCLE_ORDER.index(asset.current_state)
+        target_index = LIFECYCLE_ORDER.index(target_state)
+        if target_index != current_index + 1:
+            raise SpecialistRegistryError(
+                f"invalid_lifecycle_transition:{asset.current_state}->{target_state}"
+            )
+        if asset.pinned_commit and asset.pinned_commit != pinned_commit:
+            raise SpecialistRegistryError("lifecycle_transition_commit_must_remain_pinned")
+        gates = self._transition_gates(asset, target_state)
+        self._verify_gate_list(asset, gates, pinned_commit)
+        asset.current_state = target_state
+        asset.pinned_commit = pinned_commit
+        asset.runtime_verified = target_state in {"sandbox-verified", "production-verified"}
+        self._persist()
+        return asset
+
+    def mark_configured(self, repository: str, pinned_commit: str) -> SpecialistRepositoryAsset:
+        return self._advance(repository, "configured", pinned_commit)
+
+    def mark_connected(self, repository: str, pinned_commit: str) -> SpecialistRepositoryAsset:
+        return self._advance(repository, "connected", pinned_commit)
+
+    def mark_authorized(self, repository: str, pinned_commit: str) -> SpecialistRepositoryAsset:
+        return self._advance(repository, "authorized", pinned_commit)
+
+    def mark_healthy(self, repository: str, pinned_commit: str) -> SpecialistRepositoryAsset:
+        return self._advance(repository, "healthy", pinned_commit)
 
     def mark_sandbox_verified(self, repository: str, pinned_commit: str) -> SpecialistRepositoryAsset:
-        asset = self.assets.get(repository)
-        if asset is None:
-            raise KeyError(f"unknown specialist repository: {repository}")
-        if asset.status not in {"catalogued", "implemented"}:
-            raise SpecialistRegistryError("sandbox_verification_requires_catalogued_or_implemented_state")
-        if not SHA_RE.fullmatch(str(pinned_commit)):
-            raise SpecialistRegistryError("sandbox_verification_requires_immutable_40_hex_commit_sha")
-        self._require_gates(asset, "to_sandbox_verified", pinned_commit)
-        asset.status = "sandbox_verified"
-        asset.runtime_verified = True
-        asset.pinned_commit = pinned_commit
-        self._persist()
-        return asset
+        return self._advance(repository, "sandbox-verified", pinned_commit)
 
     def promote_to_production(self, repository: str, pinned_commit: str) -> SpecialistRepositoryAsset:
-        asset = self.assets.get(repository)
-        if asset is None:
-            raise KeyError(f"unknown specialist repository: {repository}")
-        if asset.status != "sandbox_verified":
-            raise SpecialistRegistryError("production_promotion_requires_sandbox_verified_state")
-        if not SHA_RE.fullmatch(str(pinned_commit)):
-            raise SpecialistRegistryError("production_promotion_requires_immutable_40_hex_commit_sha")
-        if asset.pinned_commit != pinned_commit:
-            raise SpecialistRegistryError("production_commit_must_match_sandbox_verified_commit")
-        self._require_gates(asset, "to_sandbox_verified", pinned_commit)
-        self._require_gates(asset, "to_production_verified", pinned_commit)
-        asset.status = "production_verified"
-        asset.runtime_verified = True
-        self._persist()
-        return asset
+        return self._advance(repository, "production-verified", pinned_commit)
 
-    def discover_by_capability(self, capability_id: str, min_state: str = "sandbox_verified") -> list[SpecialistRepositoryAsset]:
-        if min_state not in LIFECYCLE:
+    def discover_by_capability(
+        self,
+        capability_id: str,
+        min_state: str = "sandbox-verified",
+    ) -> list[SpecialistRepositoryAsset]:
+        if min_state not in LIFECYCLE_ORDER:
             raise SpecialistRegistryError("unknown_minimum_lifecycle_state")
-        minimum = LIFECYCLE.index(min_state)
+        minimum = LIFECYCLE_ORDER.index(min_state)
         return [
             asset for asset in self.assets.values()
             if asset.capability_id == capability_id
-            and asset.status in LIFECYCLE
-            and LIFECYCLE.index(asset.status) >= minimum
+            and LIFECYCLE_ORDER.index(asset.current_state) >= minimum
         ]
+
+    def _load_state(self) -> None:
+        if not self.state_path.exists():
+            return
+        raw = json.loads(self.state_path.read_text(encoding="utf-8"))
+        if raw.get("schema") != "dreamco.specialist_repository_evidence.v1":
+            raise SpecialistRegistryError("unsupported_evidence_state_schema")
+        for repository, state in raw.get("assets", {}).items():
+            if repository not in self.assets:
+                raise SpecialistRegistryError("evidence_state_contains_unknown_repository")
+            asset = self.assets[repository]
+            current_state = state.get("current_state", "discovered")
+            if current_state not in LIFECYCLE_ORDER:
+                raise SpecialistRegistryError("invalid_persisted_lifecycle_state")
+            pinned = state.get("pinned_commit")
+            if pinned is not None and not SHA_RE.fullmatch(str(pinned)):
+                raise SpecialistRegistryError("invalid_persisted_commit_sha")
+            evidence = state.get("evidence_log", {})
+            if not isinstance(evidence, dict):
+                raise SpecialistRegistryError("invalid_persisted_evidence_log")
+            allowed = set(asset.promotion_requirements["to_sandbox_verified"]) | set(
+                asset.promotion_requirements["to_production_verified"]
+            )
+            if set(evidence) - allowed:
+                raise SpecialistRegistryError("persisted_evidence_contains_undeclared_gate")
+            validated = {}
+            for gate, record in evidence.items():
+                normalized = self._validate_evidence(record, gate)
+                self._verify_external_evidence(repository, gate, normalized)
+                validated[gate] = normalized
+            runtime_verified = state.get("runtime_verified", False)
+            if not isinstance(runtime_verified, bool):
+                raise SpecialistRegistryError("invalid_persisted_runtime_verified_flag")
+            if current_state != "discovered":
+                if not pinned:
+                    raise SpecialistRegistryError("non_discovered_state_requires_pinned_commit")
+                gates_to_check = []
+                state_index = LIFECYCLE_ORDER.index(current_state)
+                if state_index >= LIFECYCLE_ORDER.index("configured"):
+                    gates_to_check.append("manifest_schema_valid")
+                if state_index >= LIFECYCLE_ORDER.index("connected"):
+                    gates_to_check.extend(self._transition_gates(asset, "connected"))
+                if state_index >= LIFECYCLE_ORDER.index("authorized"):
+                    gates_to_check.append("human_approval_recorded")
+                if state_index >= LIFECYCLE_ORDER.index("healthy"):
+                    gates_to_check.extend(self._transition_gates(asset, "healthy"))
+                if state_index >= LIFECYCLE_ORDER.index("sandbox-verified"):
+                    gates_to_check.extend(asset.promotion_requirements["to_sandbox_verified"])
+                if state_index >= LIFECYCLE_ORDER.index("production-verified"):
+                    gates_to_check.extend(asset.promotion_requirements["to_production_verified"])
+                self._verify_gate_list(asset, list(dict.fromkeys(gates_to_check)), str(pinned))
+            expected_runtime = current_state in {"sandbox-verified", "production-verified"}
+            if runtime_verified is not expected_runtime:
+                raise SpecialistRegistryError("persisted_runtime_verified_flag_does_not_match_lifecycle")
+            asset.current_state = current_state
+            asset.runtime_verified = runtime_verified
+            asset.pinned_commit = pinned
+            asset.evidence_log = validated
 
     def _persist(self) -> None:
         self.state_path.parent.mkdir(parents=True, exist_ok=True)
@@ -282,23 +343,23 @@ class SpecialistRepositoryRegistry:
             "schema": "dreamco.specialist_repository_evidence.v1",
             "assets": {
                 repository: {
-                    "status": asset.status,
+                    "current_state": asset.current_state,
                     "runtime_verified": asset.runtime_verified,
                     "pinned_commit": asset.pinned_commit,
                     "evidence_log": asset.evidence_log,
                 }
                 for repository, asset in sorted(self.assets.items())
-                if asset.evidence_log or asset.pinned_commit or asset.status in {"sandbox_verified", "production_verified"}
+                if asset.evidence_log or asset.pinned_commit or asset.current_state != "discovered"
             },
         }
-        fd, temp_name = tempfile.mkstemp(prefix=self.state_path.name + ".", dir=str(self.state_path.parent))
+        fd, temporary = tempfile.mkstemp(prefix=self.state_path.name + ".", dir=str(self.state_path.parent))
         try:
             with os.fdopen(fd, "w", encoding="utf-8") as stream:
                 json.dump(payload, stream, indent=2, sort_keys=True)
                 stream.write("\n")
                 stream.flush()
                 os.fsync(stream.fileno())
-            os.replace(temp_name, self.state_path)
+            os.replace(temporary, self.state_path)
         finally:
-            if os.path.exists(temp_name):
-                os.unlink(temp_name)
+            if os.path.exists(temporary):
+                os.unlink(temporary)
