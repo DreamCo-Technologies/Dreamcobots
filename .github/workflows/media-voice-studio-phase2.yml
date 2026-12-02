@@ -21,7 +21,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: media-voice-studio-phase2-\${{ github.ref }}
+  group: media-voice-studio-phase2-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
