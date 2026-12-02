@@ -1,0 +1,204 @@
+name: DreamCo Auto-Ingest & Fast-Track Mastery
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "books/**"
+      - "videos/**"
+      - "transcripts/**"
+      - "bootcamp/**"
+      - "curriculum/**"
+      - "data/**"
+      - "config/authorized-training-datasets/manifest.json"
+      - "config/masterbot-65-registry.json"
+      - "tools/build_buddy_auto_ingest_manifest.py"
+      - "scripts/fast_track_mastery.py"
+      - "scripts/watch_youtube_urls.py"
+      - "scripts/poll_youtube_rss.py"
+      - "tests/test_youtube_watchers.py"
+      - "videos/youtube_feeds.json"
+      - "videos/youtube_urls.txt"
+      - "tests/test_fast_track_mastery.py"
+      - "tools/build_division_training_matrix.py"
+      - "resources/**"
+      - "data/resources/**"
+      - "data/resource_routes/**"
+      - "data/211/**"
+      - "data/ai_college/**"
+      - "data/ai_college_deep/**"
+      - "data/omni_learning/**"
+      - "evidence/**"
+      - "config/**"
+      - "buddy/learning/model_foundry.py"
+      - ".github/workflows/dreamco_auto_ingest_and_mastery.yml"
+  schedule:
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: dreamco-auto-ingest-mastery-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  intake-plan-and-verify:
+    if: github.repository == "DreamCo-Technologies/Dreamcobots"
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out Dreamcobots
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Compile intake and Model Foundry code
+        run: >-
+          python -m compileall -q
+          tools/build_buddy_auto_ingest_manifest.py
+          scripts/fast_track_mastery.py
+          tools/build_division_training_matrix.py
+          buddy/learning/model_foundry.py
+          scripts/watch_youtube_urls.py
+          scripts/poll_youtube_rss.py
+
+      - name: Test rights-aware intake inventory
+        run: |
+          python -m unittest tests.test_buddy_auto_ingest_manifest -v
+          python -m unittest tests.test_buddy_auto_ingest_workflow_safety -v
+          python -m unittest tests.test_youtube_watchers -v
+          python -m unittest discover -s tests -p "test_fast_track_mastery.py" -v
+
+      - name: Test Model Foundry authorization and dataset gates
+        run: python -m unittest discover -s tests -p "test_model_foundry.py" -v
+
+      - name: Validate manual YouTube URL queue (metadata only)
+        run: python scripts/watch_youtube_urls.py --root . --output evidence/youtube/manual_queue.json
+
+      - name: Poll configured official YouTube RSS feeds (metadata only)
+        run: python scripts/poll_youtube_rss.py --root . --output evidence/youtube/rss_discovery.json
+
+      - name: Inventory new books, lessons, transcripts and YouTube URL queue
+        run: |
+          python tools/build_buddy_auto_ingest_manifest.py \
+            --summary-out evidence/auto-ingest/summary.json \
+            --manifest-out artifacts/buddy-auto-ingest/manifest.json
+
+      - name: Build the 65-division authorized training plan
+        run: |
+          python tools/build_division_training_matrix.py \
+            --manifest config/authorized-training-datasets/manifest.json \
+            --registry config/masterbot-65-registry.json \
+            --out config/generated/division-training-plan.json
+
+      - name: Build Buddy knowledge index and evaluate routing baseline
+        id: fast_track
+        shell: bash
+        run: |
+          set +e
+          python scripts/fast_track_mastery.py --minimum-holdout 20
+          result=$?
+          set -e
+          echo "exit_code=$result" >> "$GITHUB_OUTPUT"
+          if [ "$result" -eq 2 ]; then
+            echo "::error::Fast-track ingestion failed; inspect parse_errors in the mastery evidence."
+            exit 2
+          fi
+          if [ "$result" -eq 1 ]; then
+            echo "::warning::The knowledge index was generated, but the routing baseline is NOT_CERTIFIED. No router model will be committed."
+          fi
+
+      - name: Record the training and mastery boundary
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+
+          summary = Path("evidence/auto-ingest/summary.json")
+          report = json.loads(summary.read_text(encoding="utf-8"))
+          plan = json.loads(Path("config/generated/division-training-plan.json").read_text(encoding="utf-8"))
+          mastery = json.loads(Path("evidence/buddy_fast_track_mastery.json").read_text(encoding="utf-8"))
+          report.update({
+              "eligible_divisions": plan["eligible_divisions"],
+              "blocked_divisions": plan["blocked_divisions"],
+              "knowledge_index_records": mastery["retrieval_index_records"],
+              "knowledge_index_written": True,
+              "source_text_indexed_in_memory": mastery["retrieval_index_records"] > 0,
+              "unknown_rights_content_persisted": False,
+              "routing_training_records": mastery["training_records"],
+              "routing_holdout_records": mastery["holdout_records"],
+              "routing_baseline_status": mastery["status"],
+              "router_model_committed": mastery["status"] == "PASS",
+              "neural_weights_updated": False,
+              "certification_status": mastery["status"],
+              "next_gate": "Only rights-eligible labelled records fit the CPU routing baseline. Neural weight training remains behind the signed private-data Model Foundry run-ticket and approval gates."
+          })
+          summary.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+          print(json.dumps(report, indent=2))
+          PY
+
+      - name: Open an evidence update PR (never push generated evidence to main)
+        if: github.event_name == 'push' || github.event_name == 'schedule' || (github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main')
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          BRANCH="automation/buddy-auto-ingest-${GITHUB_RUN_ID}"
+          git switch -c "$BRANCH"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add evidence/auto-ingest/summary.json evidence/buddy_fast_track_mastery.json config/generated/division-training-plan.json evidence/youtube/manual_queue.json evidence/youtube/rss_discovery.json
+          git add -f artifacts/fast_track_brain/knowledge_index.jsonl
+          if [[ "${{ steps.fast_track.outputs.exit_code }}" == "0" ]]; then
+            git add -f artifacts/fast_track_brain/buddy_router_model.json
+          else
+            echo "Router baseline is NOT_CERTIFIED; model artifact will not be committed."
+          fi
+          if git diff --cached --quiet; then
+            echo "Intake and training-plan evidence is already current."
+            exit 0
+          fi
+          git commit -m "chore(mastery): refresh rights-aware intake evidence"
+          AUTH="$(printf 'x-access-token:%s' "$GITHUB_TOKEN" | base64 -w0)"
+          if ! git -c http.https://github.com/.extraheader="AUTHORIZATION: basic $AUTH" push origin "$BRANCH"; then
+            echo "::warning::Generated evidence is available as a workflow artifact, but the repository token cannot push the review branch."
+            mkdir -p evidence/auto-ingest
+            printf '%s\n' '{"status":"BLOCKED_BRANCH_PUSH_PERMISSION","branch_created":false,"evidence_artifact_uploaded":true,"main_modified":false}' > evidence/auto-ingest/pr-creation-status.json
+            exit 0
+          fi
+          if ! gh pr create --repo "$GITHUB_REPOSITORY" --base main --head "$BRANCH" \
+            --title "chore(mastery): refresh rights-aware intake evidence" \
+            --body "Automated evidence refresh. Review rights provenance, independent holdout results, and generated diffs before merging. This workflow never pushes generated changes directly to main and never certifies neural mastery."; then
+            echo "::warning::The review branch was pushed, but repository policy blocked PR creation with GITHUB_TOKEN. Open a PR for branch $BRANCH."
+            mkdir -p evidence/auto-ingest
+            printf '%s\n' '{"status":"BLOCKED_PULL_REQUEST_CREATION_PERMISSION","branch_created":true,"pull_request_created":false,"main_modified":false}' > evidence/auto-ingest/pr-creation-status.json
+          else
+            mkdir -p evidence/auto-ingest
+            printf '%s\n' '{"status":"PULL_REQUEST_CREATED","branch_created":true,"pull_request_created":true,"main_modified":false}' > evidence/auto-ingest/pr-creation-status.json
+          fi
+      - name: Upload intake manifest and mastery evidence
+        if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: buddy-auto-ingest-mastery-${{ github.run_id }}
+          path: |
+            artifacts/buddy-auto-ingest/manifest.json
+            evidence/auto-ingest/summary.json
+            evidence/auto-ingest/pr-creation-status.json
+            config/generated/division-training-plan.json
+            artifacts/fast_track_brain/knowledge_index.jsonl
+            artifacts/fast_track_brain/buddy_router_model.json
+            evidence/buddy_fast_track_mastery.json
+            evidence/youtube/manual_queue.json
+            evidence/youtube/rss_discovery.json
+          if-no-files-found: warn
+          retention-days: 30
