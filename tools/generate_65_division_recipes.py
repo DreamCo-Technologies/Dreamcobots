@@ -100,7 +100,7 @@ def build_recipes(registry: dict[str, Any], policy: dict[str, Any]) -> list[dict
             division_number=division_number, division_slug_upper=slug.upper()
         )
         model_id = identity["model_id_pattern"].format(division_slug=slug)
-        run_name = f"buddy-{slug}-45m-v1"
+        run_name = model_id
         artifact_dir = f"artifacts/foundry/65_divisions/{division_id}/45m-v1"
         recipes.append({
             "schema": "dreamco.foundry.recipe.v2",
