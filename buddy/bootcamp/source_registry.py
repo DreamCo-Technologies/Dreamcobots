@@ -1,0 +1,130 @@
+"""User-selectable, rights-aware source registry for Bootcamp training.
+The registry is provider-neutral and standard-library-only. Public access never grants training rights.
+"""
+from __future__ import annotations
+from dataclasses import dataclass
+from datetime import datetime, timezone
+from enum import Enum
+from hashlib import sha256
+from typing import Any, Iterable
+from urllib.parse import urlparse
+
+class SourceKind(str, Enum):
+    BOOTCAMP = "dreamco_bootcamp"
+    HUGGING_FACE = "hugging_face"
+    GOOGLE = "google"
+    WIKIPEDIA = "wikipedia"
+    OTHER = "other"
+
+class SourceUse(str, Enum):
+    DISCOVERY_ONLY = "discovery_only"
+    TRAINING_CANDIDATE = "training_candidate"
+    TRAINING_APPROVED = "training_approved"
+    BLOCKED = "blocked"
+
+@dataclass(frozen=True)
+class SourceRecord:
+    source_id: str
+    kind: SourceKind
+    title: str
+    uri: str
+    license_id: str
+    rights_basis: str
+    commercial_use: bool
+    redistribution_allowed: bool
+    attribution_text: str = ""
+    share_alike_required: bool = False
+    permission_evidence: str = ""
+    content_sha256: str = ""
+    retrieved_at: str = ""
+    owner_or_author: str = ""
+    terms_reviewed_at: str = ""
+    user_selected: bool = True
+
+@dataclass(frozen=True)
+class PolicyDecision:
+    source_id: str
+    use: SourceUse
+    reasons: tuple[str, ...]
+    obligations: tuple[str, ...]
+    def to_dict(self) -> dict[str, Any]:
+        return {"source_id": self.source_id, "use": self.use.value,
+                "reasons": list(self.reasons), "obligations": list(self.obligations)}
+
+def _valid_http_uri(uri: str) -> bool:
+    parsed = urlparse(uri)
+    return parsed.scheme in {"https", "http"} and bool(parsed.netloc)
+
+def evaluate_source(record: SourceRecord, *, commercial_training: bool = True) -> PolicyDecision:
+    """Fail closed; explicit, evidenced rights are required."""
+    reasons: list[str] = []
+    obligations: list[str] = []
+    if not record.user_selected:
+        return PolicyDecision(record.source_id, SourceUse.BLOCKED, ("source_not_selected_by_user",), ())
+    if not _valid_http_uri(record.uri):
+        reasons.append("invalid_source_uri")
+    if not record.title.strip() or not record.license_id.strip():
+        reasons.append("missing_title_or_license")
+    if not record.rights_basis.strip():
+        reasons.append("missing_rights_basis")
+    if not record.permission_evidence.strip():
+        reasons.append("missing_permission_evidence")
+    if not record.content_sha256 or len(record.content_sha256) != 64:
+        reasons.append("missing_or_invalid_content_sha256")
+    if not record.retrieved_at:
+        reasons.append("missing_retrieval_timestamp")
+    if not record.terms_reviewed_at:
+        reasons.append("source_terms_not_reviewed")
+    if commercial_training and not record.commercial_use:
+        reasons.append("commercial_training_not_permitted")
+    if reasons:
+        return PolicyDecision(record.source_id, SourceUse.TRAINING_CANDIDATE, tuple(reasons), ())
+    license_key = record.license_id.strip().lower()
+    if license_key in {"unknown", "no license", "all rights reserved", "proprietary"}:
+        return PolicyDecision(record.source_id, SourceUse.BLOCKED, ("license_does_not_grant_training_rights",), ())
+    if record.kind is SourceKind.GOOGLE:
+        return PolicyDecision(record.source_id, SourceUse.DISCOVERY_ONLY,
+            ("search_results_are_discovery_not_training_grants",
+             "fetch_and_review_the_original_source_and_its_license"), ())
+    if record.kind is SourceKind.WIKIPEDIA:
+        if "cc-by-sa" not in license_key and "cc by-sa" not in license_key:
+            return PolicyDecision(record.source_id, SourceUse.BLOCKED,
+                                  ("wikipedia_content_requires_applicable_cc_by_sa_terms",), ())
+        if not record.attribution_text.strip():
+            reasons.append("wikipedia_attribution_missing")
+        if not record.share_alike_required:
+            reasons.append("wikipedia_share_alike_obligation_not_recorded")
+        if reasons:
+            return PolicyDecision(record.source_id, SourceUse.TRAINING_CANDIDATE, tuple(reasons), ())
+        obligations.extend(("retain_author_and_source_attribution",
+            "preserve_cc_by_sa_share_alike_obligations_for_adapted_material",
+            "record_article_revision_and_license_version"))
+    if record.kind is SourceKind.HUGGING_FACE:
+        obligations.extend(("verify_license_for_each_dataset_or_model_revision_not_the_platform",
+            "record_dataset_card_model_card_revision_and_any_gated_access_terms"))
+    if record.kind is SourceKind.BOOTCAMP:
+        obligations.append("verify_dreamco_authorship_or_documented_inbound_license")
+    if record.kind is SourceKind.OTHER:
+        obligations.append("retain_original_publisher_license_and_permission_evidence")
+    if not record.redistribution_allowed:
+        obligations.append("training_use_only_do_not_redistribute_source_material")
+    return PolicyDecision(record.source_id, SourceUse.TRAINING_APPROVED,
+        ("explicit_rights_evidence_and_required_metadata_present",), tuple(obligations))
+
+def build_source_plan(records: Iterable[SourceRecord], *, commercial_training: bool = True) -> dict[str, Any]:
+    """Create an auditable plan; it does not download data or start training."""
+    decisions = [evaluate_source(item, commercial_training=commercial_training) for item in records]
+    ids = [item.source_id for item in decisions]
+    if len(ids) != len(set(ids)):
+        raise ValueError("source_id values must be unique")
+    return {"schema": "dreamco.bootcamp.source_plan.v1",
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "provider_independence": "providers_are_optional; local_execution_is_canonical",
+        "source_count": len(decisions),
+        "approved_for_training": sum(x.use is SourceUse.TRAINING_APPROVED for x in decisions),
+        "discovery_only": sum(x.use is SourceUse.DISCOVERY_ONLY for x in decisions),
+        "blocked_or_candidate": sum(x.use in {SourceUse.BLOCKED, SourceUse.TRAINING_CANDIDATE} for x in decisions),
+        "decisions": [x.to_dict() for x in decisions], "training_started": False}
+
+def verify_content_hash(content: bytes, expected_sha256: str) -> bool:
+    return sha256(content).hexdigest().lower() == expected_sha256.strip().lower()
