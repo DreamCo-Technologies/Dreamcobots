@@ -229,6 +229,16 @@ class FoundryGuardrailTests(unittest.TestCase):
             validated = GUARDRAILS.validate_shard_payload(payload, root, source)
             self.assertEqual(validated["train"]["_resolved_path"],
                              str((root / "train-00000.bin").resolve()))
+            bad_mix = json.loads(json.dumps(payload))
+            bad_mix["mix_percent"] = {
+                "study_guides": 60, "verified_trajectories": 25, "general_replay": 15
+            }
+            with self.assertRaisesRegex(ValueError, "normalized canonical mix"):
+                GUARDRAILS.validate_shard_payload(bad_mix, root, source)
+            bad_budget = json.loads(json.dumps(payload))
+            bad_budget["max_token_budget"] = 15
+            with self.assertRaisesRegex(ValueError, "exceed the signed total token budget"):
+                GUARDRAILS.validate_shard_payload(bad_budget, root, source)
             payload["train"]["tokens"] = 7
             with self.assertRaises(ValueError):
                 GUARDRAILS.validate_shard_payload(payload, root, source)
