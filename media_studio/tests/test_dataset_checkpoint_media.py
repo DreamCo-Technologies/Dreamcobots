@@ -7,7 +7,7 @@ import soundfile as sf
 from torch import nn
 from core.checkpoint_loader import CheckpointVerificationError,load_verified_checkpoint
 from core.media_assembler import MediaExportError,NativeMediaAssembler
-from training.prepare_datasets import DreamCoDatasetPreparer
+from media_studio.training.prepare_datasets import DreamCoDatasetPreparer
 
 def approve(path):
     path.with_suffix(path.suffix+".rights.json").write_text(json.dumps({"training_use_approved":True,"license":"owner-approved-test-fixture","consent_record":"test-consent-001"}),encoding="utf-8")
@@ -53,7 +53,7 @@ def test_media_assembler_does_not_fake_success_when_codec_missing(tmp_path,monke
 
 
 def test_stage2_3_dataset_requires_real_ordered_video_clips_and_music(tmp_path):
-    from training.train_visual_music import LocalVisualMusicDataset
+    from media_studio.training.train_visual_music import LocalVisualMusicDataset
     from torchvision.io import write_png
     images=tmp_path/"images"; images.mkdir()
     music=tmp_path/"music"/"hip_hop"; music.mkdir(parents=True)
