@@ -32,7 +32,11 @@ def inspect_drop_target(source_path: str | None, description: str | None) -> dic
         if target.is_file() and target.suffix.lower() == ".zip":
             if target.stat().st_size > 50 * 1024 * 1024:
                 raise ValueError("ZIP archive exceeds the 50 MiB compressed inspection limit")
-            with zipfile.ZipFile(target) as archive:
+            try:
+                archive = zipfile.ZipFile(target)
+            except zipfile.BadZipFile as exc:
+                raise ValueError("Invalid ZIP archive") from exc
+            with archive:
                 members = archive.infolist()
                 if len(members) > 500:
                     raise ValueError("ZIP archive exceeds the 500-entry inspection limit")
