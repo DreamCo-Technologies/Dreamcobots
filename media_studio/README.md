@@ -1,52 +1,64 @@
-# DreamCo Media Studio — local engine foundation
+# DreamCo Media Studio
 
-This package is a self-hosted PyTorch research and production foundation. It contains local model architectures and a consent ledger; it does **not** ship pretrained weights, licensed training corpora, production-grade face recognition, a complete TTS phonemizer, or a finished commercial media product.
+Local-first PyTorch research foundation for DreamCo's Stage 1 voice/identity, Stage 2 visual/video, and Stage 3 music workflows. This package is intentionally separate from Buddy's runtime and remains an experimental capability until real-data training, evaluation, rights checks, and production inference are independently evidenced.
 
-## Scope in this change
+## Included
 
-- Stage 1 identity encoders and conditional acoustic model interfaces.
-- Consent ledger with friend-side redemption, single-use hashed invites, revocation, HMAC verification, and embedding-file integrity checks.
-- Stage 2 latent image DiT, factorized spatio-temporal video network, and audio-conditioned lip-sync network.
-- Training entry point that refuses empty datasets and never substitutes random noise for real training data.
-- Contract tests for shapes and consent behavior.
+- Consent-vault foundation with project-scoped records, single-use invite tokens, revocation, HMAC integrity, and embedding-file integrity checks.
+- Face and speaker encoder, acoustic model, image VAE/DiT, video network, lip-sync network, and mel/F0 music-composer architectures.
+- Rights-aware local dataset preparation for voice, music, and video keyframes.
+- Fail-closed Stage 1 and research-only Stage 2/3 training entry points.
+- SHA-256-anchored checkpoint loading and runtime status/reload hooks.
+- Native MP4 assembly using local PyAV/FFmpeg libraries with H.264/AAC read-back verification; no shell subprocess or hosted media API.
+- Focused CPU contract tests and GitHub Actions workflow.
 
-## Security and consent boundaries
+## Honest capability status
 
-- Friend consent must be submitted by the invited friend through the redemption flow. A requester cannot assert consent on another person's behalf.
-- Consent is project-scoped and revocable. Revocation blocks subsequent embedding loads.
-- Set `DREAMCO_VAULT_KEY` to a high-entropy secret (at least 32 bytes). There is no development fallback key.
-- HMAC provides integrity/authenticity, **not encryption**. Protect the local disk and backups; production deployment must add OS-backed encryption/key management and access controls.
-- The ledger is not legal proof of identity or a substitute for a valid consent process.
-- Only use likeness/voice data from the person who supplied it with informed authorization. No impersonation or deceptive use.
+These are model architectures and training workflows, **not pretrained production models**. Dataset preparation does not grant rights or consent. A source is training-eligible only when its sidecar records the required authorization and provenance. Training outputs must be evaluated and checkpoint hashes independently trusted before inference is enabled.
 
-## Honest model status
+The Stage 2/3 trainer is research-only. It does not establish temporal lip-sync quality, production face generation, or finished music generation. The current work does not claim a production vocoder or production-ready movie pipeline.
 
-All networks initialize randomly. They are architecture prototypes until trained on rights-cleared data and evaluated. The code must not label untrained weights as trained or media output as production-ready. Synthetic identity vectors are conditioning placeholders, not renderable faces or voices by themselves.
+## Data preparation
 
-## Install and test
+Put locally held, authorized media under:
 
-From the repository root:
+```text
+raw_media/
+  voice/<speaker>/*.{wav,flac,mp3}
+  music/<genre>/*.{wav,flac,mp3}
+  videos/*.{mp4,mov,mkv,avi}
+```
+
+Add the corresponding rights/consent metadata required by the dataset policy before preparing training samples. Then run from the repository root:
+
+```bash
+python -m media_studio.training.prepare_datasets --help
+```
+
+Preparation writes normalized 24 kHz audio, labeled music segments, video keyframes, and a provenance manifest. A prepared manifest is not a training approval or a training result.
+
+## Training and checkpoints
+
+Install the media extras and test dependencies in the repository's supported environment, then run the Stage 1 and Stage 2/3 commands documented in `docs/DATASETS_CHECKPOINTS_AND_EXPORT.md`. Checkpoints are loaded only when their SHA-256 matches a separately trusted digest and their keys, tensor shapes, and values pass validation. Do not place trust digests beside untrusted checkpoint files.
+
+## Install and tests
 
 ```bash
 python -m pip install -e ./media_studio
-python -m pytest media_studio/tests
+python -m pip install -r media_studio/requirements-dev.txt
+python -m pytest media_studio/tests -q
 ```
 
-The package declares PyTorch and torchaudio. CUDA is optional; CPU tests cover small tensor contracts. Full training requires curated, consented, rights-cleared datasets and substantial compute.
+MP4 export requires compatible local PyAV, H.264, and AAC codec support. If the encoders or read-back verification are unavailable, export fails rather than reporting a silent or partial file as a successful audiovisual render.
 
-## Dataset layout for Stage 1
+## Consent and security
 
-```text
-data/train_audio/
-  speaker_001/
-    clip_001.wav
-    clip_001.txt
-    clip_002.wav
-    clip_002.txt
-```
-
-Every WAV needs a matching transcript. Empty/malformed datasets fail closed. Dataset rights and speaker consent must be documented before training.
+- HMAC is integrity/authenticity protection, **not encryption at rest**.
+- Protect the SQLite ledger, embedding files, keys, backups, and local device with OS-level access controls and encryption.
+- A bearer invite token is not proof of a friend's legal identity; use an authenticated session and an explicit, informed consent action.
+- Consent is revocable and project-scoped in this foundation. Do not infer consent from possession of media or from a requester-supplied flag.
+- The unauthenticated webcam/microphone FastAPI server and public-network listener from the proposal are deliberately not included. They require authenticated accounts, CSRF/origin controls, private binding, upload limits, rate limits, and explicit consent UX before implementation.
 
 ## Repository boundary
 
-The canonical repository is currently `DreamCo-Technologies/Dreamcobots`. The dedicated `dreamco-media-studio` repository was not found in the connected GitHub account, and this GitHub connection does not expose repository creation. This package is therefore isolated under `media_studio/` so it can be extracted into the dedicated repository later without mixing it into Buddy's core runtime.
+The canonical source of truth remains `DreamCo-Technologies/Dreamcobots`. The dedicated `dreamco-media-studio` repository has not been established through this connection; this package remains extractable under `media_studio/`.
