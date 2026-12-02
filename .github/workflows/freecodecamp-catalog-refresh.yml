@@ -48,6 +48,8 @@ jobs:
           python -m unittest discover -s tests -p 'test_freecodecamp_division_queues.py' -v
           python -m unittest discover -s tests -p 'test_buddy_course_track_registry.py' -v
       - name: Open a reviewable catalog update PR
+        id: open_catalog_pr
+        continue-on-error: true
         uses: peter-evans/create-pull-request@v7
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
@@ -69,9 +71,9 @@ jobs:
             ## Completeness
             - The catalog remains partial if upstream playlist count, enumerator version or unique ID coverage cannot be verified.
             - All cataloged videos enter the shared Buddy course queue as metadata-only study candidates.
-          add-paths: |
-            buddy/bootcamp/sources/freecodecamp/catalog.json
-            config/freecodecamp-complete-learning-path.json
-            config/buddy-continuous-study-policy.json
-            config/generated/freecodecamp-division-learning-queues.json
-            config/generated/freecodecamp-provisional-division-learning-queues.json
+
+      - name: Report manual PR handoff if repository policy blocks automation
+        if: steps.open_catalog_pr.outcome == 'failure'
+        run: |
+          echo "::warning::Catalog refresh branch was prepared, but repository policy blocked GITHUB_TOKEN PR creation. Review branch: automation/freecodecamp-catalog-refresh."
+          echo "PR creation was blocked by repository Actions policy. Review branch: automation/freecodecamp-catalog-refresh" >> "$GITHUB_STEP_SUMMARY"
