@@ -93,27 +93,27 @@ test('React Actions page presents revenue providers as planning candidates, not 
   const catalog = actionsPageSource.slice(actionsPageSource.indexOf('const REVENUE_INTEGRATIONS'), actionsPageSource.indexOf('function statusBadge'));
   assert.match(actionsPageSource, /Revenue Integrations/);
   assert.match(catalog, /purpose:/);
-  assert.doesNotMatch(catalog, /revenue\\s*:/i);
-  assert.doesNotMatch(catalog, /\\$[0-9]/);
+  assert.doesNotMatch(catalog, /revenue\s*:/i);
+  assert.doesNotMatch(catalog, /\$[0-9]/);
   assert.match(actionsPageSource, /Plan with Buddy/);
   assert.match(actionsPageSource, /does not connect or authorize the external service/i);
 });
 
 test('Restart All Failed targets only failed tasks and task actions are scoped per task', () => {
   const failedAction = actionsPageSource.slice(actionsPageSource.indexOf('const restartFailed'), actionsPageSource.indexOf('const restartTask'));
-  assert.match(failedAction, /Promise\\.allSettled/);
-  assert.match(failedAction, /\\/api\\/tasks\\/\\$\\{id\\}\\/restart/);
+  assert.match(failedAction, /Promise\.allSettled/);
+  assert.match(failedAction, /\/api\/tasks\/\$\{id\}\/restart/);
   const failedLabel = actionsPageSource.indexOf('Restart All Failed');
   const failedPanelStart = actionsPageSource.lastIndexOf('<Card', failedLabel);
   const failedPanel = actionsPageSource.slice(failedPanelStart, actionsPageSource.indexOf('GitHub connection status', failedLabel));
-  assert.match(failedPanel, /restartFailed\\.mutate\\(failedTasks\\.map/);
-  assert.doesNotMatch(failedPanel, /restartAll\\.mutate/);
+  assert.match(failedPanel, /restartFailed\.mutate\(failedTasks\.map/);
+  assert.doesNotMatch(failedPanel, /restartAll\.mutate/);
   assert.match(failedPanel, /Restart All Failed/);
-  assert.match(failedPanel, />Restart<\\/Button>/);
-  assert.match(actionsPageSource, /activeTaskIds\\.has\\(task\\.id\\)/);
+  assert.match(failedPanel, />Restart<\/Button>/);
+  assert.match(actionsPageSource, /activeTaskIds\.has\(task\.id\)/);
 });
 
 test('All division filters remain available without a fake reset-to-All control', () => {
-  assert.doesNotMatch(actionsPageSource, /divisions\\.slice\\(0,\\s*8\\)/);
-  assert.doesNotMatch(actionsPageSource, /\\+\\{divisions\\.length\\s*-\\s*8\\}\\s*more/);
+  assert.doesNotMatch(actionsPageSource, /divisions\.slice\(0,\s*8\)/);
+  assert.doesNotMatch(actionsPageSource, /\+\{divisions\.length\s*-\s*8\}\s*more/);
 });
