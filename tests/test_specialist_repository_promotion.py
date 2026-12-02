@@ -6,9 +6,9 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from buddy_os.assets.specialist_repository_registry import (
+from buddy_os.assets.digital_asset_registry import (
+    DreamCoAssetRegistryExtension,
     SpecialistRegistryError,
-    SpecialistRepositoryRegistry,
 )
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -35,9 +35,9 @@ class SpecialistRepositoryPromotionTests(unittest.TestCase):
         self.temp = tempfile.TemporaryDirectory()
         self.addCleanup(self.temp.cleanup)
         self.state = Path(self.temp.name) / "evidence.json"
-        self.registry = SpecialistRepositoryRegistry(
-            ROOT / "config/specialist-repository-registry.json",
-            self.state,
+        self.registry = DreamCoAssetRegistryExtension(
+            catalog_path=str(ROOT / "config/specialist-repository-registry.json"),
+            state_path=self.state,
             evidence_verifier=lambda repository, gate, record: True,
         )
 
@@ -49,6 +49,15 @@ class SpecialistRepositoryPromotionTests(unittest.TestCase):
         self.assertEqual(media.status, "catalogued")
         self.assertFalse(media.local_orchestration)
         self.assertEqual(media.manifest_path, ".dreamco/capability.json")
+
+
+    def test_specialist_repositories_are_registered_as_buddy_digital_assets(self):
+        media = self.registry.get("specialist_repo:dreamco-media-studio")
+        self.assertIsNotNone(media)
+        self.assertEqual(media.asset_type, "repository")
+        self.assertEqual(media.lifecycle, "catalogued")
+        self.assertIn("dreamco.media_studio", media.capabilities)
+        self.assertEqual(len(self.registry.search(asset_type="repository")), 15)
 
     def test_catalogued_asset_cannot_skip_sandbox_verification(self):
         with self.assertRaisesRegex(SpecialistRegistryError, "requires_sandbox_verified"):
@@ -105,8 +114,8 @@ class SpecialistRepositoryPromotionTests(unittest.TestCase):
 
     def test_default_registry_fails_closed_without_external_evidence_verifier(self):
         no_verifier = SpecialistRepositoryRegistry(
-            ROOT / "config/specialist-repository-registry.json",
-            Path(self.temp.name) / "no-verifier.json",
+            catalog_path=str(ROOT / "config/specialist-repository-registry.json"),
+            state_path=Path(self.temp.name) / "no-verifier.json",
         )
         with self.assertRaisesRegex(SpecialistRegistryError, "external_evidence_verifier_not_configured"):
             no_verifier.record_evidence("dreamco-media-studio", "human_approval_recorded", evidence(approved=True))
