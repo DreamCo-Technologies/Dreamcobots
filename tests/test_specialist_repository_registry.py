@@ -30,11 +30,15 @@ class SpecialistRepositoryRegistryTests(unittest.TestCase):
         self.assertEqual(registry["orchestration"]["owner"], "DreamCo-Technologies/Dreamcobots")
         self.assertTrue(registry["orchestration"]["single_orchestrator"])
         self.assertFalse(registry["orchestration"]["specialist_local_orchestration"])
+        self.assertEqual(set(registry["division_roster"]), VALID_DREAMCO_DIVISIONS)
         for row in rows:
             with self.subTest(repository=row["repository"]):
                 self.assertEqual(row["manifest_path"], ".dreamco/capability.json")
                 self.assertFalse(row["runtime_verified"])
                 self.assertFalse(row["local_orchestration"])
+                self.assertTrue(row["division_owners"])
+                self.assertEqual(len(row["division_owners"]), len(set(row["division_owners"])))
+                self.assertFalse(set(row["division_owners"]) - VALID_DREAMCO_DIVISIONS)
                 if row["repository"] == "dreamco-media-studio":
                     self.assertEqual(row["status"], "catalogued")
                     self.assertFalse(row["repository_exists"])
