@@ -71,7 +71,8 @@ async def generate_business_apps(
         receipt = run_one_step_factory(
             company_name=company_name, industry=industry, roles_json=roles,
             source_path=str(drop_path) if drop_path else None, description=description,
-            business_context=business_context
+            business_context=business_context,
+            output_dir=os.getenv("DREAMCO_GENERATED_BUSINESSES", "generated_businesses")
         )
         bundle_root = Path(os.getenv("DREAMCO_GENERATED_BUSINESSES", "generated_businesses")).resolve()
         business_dir = (bundle_root / receipt["business_id"]).resolve()
