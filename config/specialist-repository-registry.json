@@ -29,6 +29,7 @@
       "promotion_requirements": {
         "to_sandbox_verified": [
           "manifest_schema_valid",
+          "repository_access_verified",
           "ci_green",
           "dispatch_receipt_sha256_verified",
           "human_approval_recorded"
@@ -43,7 +44,8 @@
       "division_owners": [
         "GameTitan",
         "DreamDiscovery"
-      ]
+      ],
+      "current_state": "discovered"
     },
     {
       "repository": "dreamco-rust-runtime",
@@ -57,6 +59,7 @@
       "promotion_requirements": {
         "to_sandbox_verified": [
           "manifest_schema_valid",
+          "repository_access_verified",
           "ci_green",
           "dispatch_receipt_sha256_verified",
           "human_approval_recorded"
@@ -71,7 +74,8 @@
       "division_owners": [
         "DreamAIInfra",
         "DreamCodeLab"
-      ]
+      ],
+      "current_state": "discovered"
     },
     {
       "repository": "dreamco-cpp-inference",
@@ -85,6 +89,7 @@
       "promotion_requirements": {
         "to_sandbox_verified": [
           "manifest_schema_valid",
+          "repository_access_verified",
           "ci_green",
           "dispatch_receipt_sha256_verified",
           "human_approval_recorded"
@@ -99,7 +104,8 @@
       "division_owners": [
         "DreamAIInfra",
         "DreamBenchmark"
-      ]
+      ],
+      "current_state": "discovered"
     },
     {
       "repository": "dreamco-c-embedded",
@@ -113,6 +119,7 @@
       "promotion_requirements": {
         "to_sandbox_verified": [
           "manifest_schema_valid",
+          "repository_access_verified",
           "ci_green",
           "dispatch_receipt_sha256_verified",
           "human_approval_recorded"
@@ -127,7 +134,8 @@
       "division_owners": [
         "DreamRobotics",
         "DreamProduction"
-      ]
+      ],
+      "current_state": "discovered"
     },
     {
       "repository": "dreamco-swift-platform",
@@ -141,6 +149,7 @@
       "promotion_requirements": {
         "to_sandbox_verified": [
           "manifest_schema_valid",
+          "repository_access_verified",
           "ci_green",
           "dispatch_receipt_sha256_verified",
           "human_approval_recorded"
@@ -155,7 +164,8 @@
       "division_owners": [
         "DreamCodeLab",
         "DreamPersonalCare"
-      ]
+      ],
+      "current_state": "discovered"
     },
     {
       "repository": "dreamco-kotlin-android",
@@ -169,6 +179,7 @@
       "promotion_requirements": {
         "to_sandbox_verified": [
           "manifest_schema_valid",
+          "repository_access_verified",
           "ci_green",
           "dispatch_receipt_sha256_verified",
           "human_approval_recorded"
@@ -183,7 +194,8 @@
       "division_owners": [
         "DreamCodeLab",
         "DreamRetail"
-      ]
+      ],
+      "current_state": "discovered"
     },
     {
       "repository": "dreamco-go-cloud",
@@ -197,6 +209,7 @@
       "promotion_requirements": {
         "to_sandbox_verified": [
           "manifest_schema_valid",
+          "repository_access_verified",
           "ci_green",
           "dispatch_receipt_sha256_verified",
           "human_approval_recorded"
@@ -211,7 +224,8 @@
       "division_owners": [
         "DreamAIInfra",
         "DreamPayments"
-      ]
+      ],
+      "current_state": "discovered"
     },
     {
       "repository": "dreamco-data-science",
@@ -225,6 +239,7 @@
       "promotion_requirements": {
         "to_sandbox_verified": [
           "manifest_schema_valid",
+          "repository_access_verified",
           "ci_green",
           "dispatch_receipt_sha256_verified",
           "human_approval_recorded"
@@ -240,7 +255,8 @@
         "DreamData",
         "DreamScience",
         "DreamMarket"
-      ]
+      ],
+      "current_state": "discovered"
     },
     {
       "repository": "dreamco-robotics",
@@ -254,6 +270,7 @@
       "promotion_requirements": {
         "to_sandbox_verified": [
           "manifest_schema_valid",
+          "repository_access_verified",
           "ci_green",
           "dispatch_receipt_sha256_verified",
           "human_approval_recorded"
@@ -268,7 +285,8 @@
       "division_owners": [
         "DreamRobotics",
         "DreamTransport"
-      ]
+      ],
+      "current_state": "discovered"
     },
     {
       "repository": "dreamco-gpu-compute",
@@ -282,6 +300,7 @@
       "promotion_requirements": {
         "to_sandbox_verified": [
           "manifest_schema_valid",
+          "repository_access_verified",
           "ci_green",
           "dispatch_receipt_sha256_verified",
           "human_approval_recorded"
@@ -296,7 +315,8 @@
       "division_owners": [
         "DreamAIInfra",
         "DreamEvolution"
-      ]
+      ],
+      "current_state": "discovered"
     },
     {
       "repository": "dreamco-devops-infrastructure",
@@ -310,6 +330,7 @@
       "promotion_requirements": {
         "to_sandbox_verified": [
           "manifest_schema_valid",
+          "repository_access_verified",
           "ci_green",
           "dispatch_receipt_sha256_verified",
           "human_approval_recorded"
@@ -324,7 +345,8 @@
       "division_owners": [
         "DreamOps",
         "DreamAutomation"
-      ]
+      ],
+      "current_state": "discovered"
     },
     {
       "repository": "dreamco-security-engineering",
@@ -338,6 +360,7 @@
       "promotion_requirements": {
         "to_sandbox_verified": [
           "manifest_schema_valid",
+          "repository_access_verified",
           "ci_green",
           "dispatch_receipt_sha256_verified",
           "human_approval_recorded"
@@ -352,7 +375,8 @@
       "division_owners": [
         "CommandCore",
         "DreamProtection"
-      ]
+      ],
+      "current_state": "discovered"
     },
     {
       "repository": "dreamco-industrial-automation",
@@ -366,6 +390,7 @@
       "promotion_requirements": {
         "to_sandbox_verified": [
           "manifest_schema_valid",
+          "repository_access_verified",
           "ci_green",
           "dispatch_receipt_sha256_verified",
           "human_approval_recorded"
@@ -380,7 +405,8 @@
       "division_owners": [
         "DreamProduction",
         "DreamAutomation"
-      ]
+      ],
+      "current_state": "discovered"
     },
     {
       "repository": "dreamco-language-labs",
@@ -394,6 +420,7 @@
       "promotion_requirements": {
         "to_sandbox_verified": [
           "manifest_schema_valid",
+          "repository_access_verified",
           "ci_green",
           "dispatch_receipt_sha256_verified",
           "human_approval_recorded"
@@ -409,7 +436,8 @@
         "DreamKnowledge",
         "DreamEducation",
         "DreamReason"
-      ]
+      ],
+      "current_state": "discovered"
     },
     {
       "repository": "dreamco-media-studio",
@@ -442,7 +470,8 @@
         "DreamContent",
         "DreamArts",
         "DreamInfluence"
-      ]
+      ],
+      "current_state": "discovered"
     }
   ],
   "division_roster": [
