@@ -130,6 +130,23 @@ jobs:
           PY
           python -m py_compile stages/05_model_foundry/run_ticket.py stages/05_model_foundry/issue_run_ticket.py stages/05_model_foundry/train_tokenizer.py stages/05_model_foundry/pack_tokens.py
           python -m unittest discover -s tests -p 'test_foundry_run_ticket*.py' -v
+      - name: Require isolated network namespace for tokenizer and packing
+        run: |
+          command -v unshare
+          parent_ns="$(readlink /proc/self/ns/net)"
+          unshare --net -- env PARENT_NET_NS="$parent_ns" python -c '
+          import os, socket
+          if os.readlink("/proc/self/ns/net") == os.environ["PARENT_NET_NS"]:
+              raise SystemExit("network namespace did not change")
+          if {name for _, name in socket.if_nameindex()} != {"lo"}:
+              raise SystemExit("preparation namespace must expose loopback only")
+          try:
+              socket.create_connection(("1.1.1.1", 443), timeout=2)
+          except OSError:
+              print("Offline tokenizer/packing namespace verified.")
+          else:
+              raise SystemExit("external network remains available")
+          '
       - name: Pin the selected recipe and record preparation provenance
         run: |
           python - <<'PY'
@@ -208,7 +225,7 @@ jobs:
           if [ "$MODE" = "extend" ]; then
             TOKENIZER_ARGS=(--base-model "$BACKBONE_ID" --base-revision "$BACKBONE_REVISION")
           fi
-          python stages/05_model_foundry/train_tokenizer.py \
+unshare --net -- python stages/05_model_foundry/train_tokenizer.py \
             --manifest "$MANIFEST" --signature "$RUNNER_TEMP/dreamco-foundry/source.sig" \
             --public-key "$RUNNER_TEMP/dreamco-foundry/policy-public.pem" \
             --output "$ARTIFACT_DIR/tokenizer" --mode "$MODE" --vocab-size "$VOCAB" \
@@ -224,7 +241,7 @@ jobs:
           RECIPE_FILE="$RUNNER_TEMP/dreamco-foundry/recipe.yaml"
           SEQ=$(python -c 'import yaml,sys; print(yaml.safe_load(open(sys.argv[1]))["packing"]["sequence_length"])' "$RECIPE_FILE")
           SHARD_SIZE=$(python -c 'import yaml,sys; print(yaml.safe_load(open(sys.argv[1]))["packing"].get("shard_size_tokens", 5000000))' "$RECIPE_FILE")
-          python stages/05_model_foundry/pack_tokens.py \
+unshare --net -- python stages/05_model_foundry/pack_tokens.py \
             --manifest "$MANIFEST" --signature "$RUNNER_TEMP/dreamco-foundry/source.sig" \
             --public-key "$RUNNER_TEMP/dreamco-foundry/policy-public.pem" \
             --tokenizer "$ARTIFACT_DIR/tokenizer" --output "$ARTIFACT_DIR/token_shards" \
