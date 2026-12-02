@@ -66,6 +66,12 @@ def build_map(masterbots: dict, crosswalk: dict, hf_packs: dict, taxonomy: dict,
         raise ValueError("expected 55 domain divisions in the reviewed crosswalk")
     if not isinstance(packs, list) or not isinstance(tasks, list):
         raise ValueError("Hugging Face pack and task taxonomy arrays are required")
+    if len(platform_rows) != 20 or set(platform_by_id) != set(range(46, 66)):
+        raise ValueError("platform training profiles must cover MasterBot IDs 46-65 exactly once")
+    if any(row.get("owner_review_required") is not True or row.get("owner_approval") is not None
+           or row.get("rights_status") != "UNVERIFIED_DISCOVERY_ONLY" or row.get("training_approved") is not False
+           for row in platform_rows):
+        raise ValueError("platform training profiles must remain owner-reviewed, rights-unverified and not training-approved")
 
     pack_ids = {item.get("id") for item in packs}
     task_ids = {item.get("id") for item in tasks}
@@ -184,6 +190,7 @@ def main() -> int:
     paths = {
         "masterbot_registry": MASTERBOTS,
         "domain_crosswalk": CROSSWALK,
+        "platform_training_profiles": PLATFORM_PROFILES,
         "hf_capability_packs": HF_PACKS,
         "hf_task_taxonomy": TASKS,
         "dataset_routing_policy": POLICY
@@ -194,7 +201,7 @@ def main() -> int:
     payload = build_map(
         source_docs["masterbot_registry"], source_docs["domain_crosswalk"],
         source_docs["hf_capability_packs"], source_docs["hf_task_taxonomy"],
-        source_docs["dataset_routing_policy"], source_hashes
+        source_docs["dataset_routing_policy"], source_hashes, source_docs["platform_training_profiles"]
     )
     encoded = json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
     if args.check:
