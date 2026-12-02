@@ -31,7 +31,7 @@ class CompilerTests(unittest.TestCase):
         self.assertEqual(len(extract_specs(text)), 1)
         self.assertEqual(extract_specs("```python\nprint(1)\n```"), [])
 
-    def test_extracts_tilde_fences_and_ignores_example_blocks(self):
+    def test_extracts_tilde_fences_and_preserves_example_marker(self):
         body = json.dumps(sample())
         text = "~~~dreamco-capability-json\\n" + body + "\\n~~~"
         self.assertEqual(extract_specs(text)[0]["capabilityId"], "dreamdata.csv.normalizer")
