@@ -20,7 +20,7 @@ class ReverseBusinessBridge:
             "extracted_business_rules": list(observed_steps),
             "clean_room_verified": False,
             "review_status": "INFERRED_REQUIRES_OWNER_VALIDATION",
-            "source_sha256": hashlib.sha256(artifact_name.encode()).hexdigest()
+            "artifact_name_sha256": hashlib.sha256(artifact_name.encode()).hexdigest()
         }
 
     def compile_vibe_coding_spec(self, business_blueprint: dict[str, Any],
