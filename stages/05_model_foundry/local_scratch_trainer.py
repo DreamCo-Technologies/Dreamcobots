@@ -187,7 +187,7 @@ def local_model_config(recipe: dict[str, Any], tokenizer: LocalByteTokenizer) ->
         "tie_word_embeddings": True,
         "backend": "dreamco_native_torch",
         "huggingface_dependency": False,
-        "network_access": False,
+        "network_access_policy": "requires_verified_isolated_namespace_for_optimizer_steps",
     }
 
 
@@ -337,7 +337,9 @@ def _write_status(output: Path, recipe: dict[str, Any], stage: str, status: str,
         "global_step": step, "max_steps": maximum,
         "training_started": status in {"running", "saving_artifacts", "completed"},
         "weights_updated": step > 0, "independent_verification": "NOT_YET_ATTESTED",
-        "backend": "dreamco_native_torch", "network_access": False,
+        "backend": "dreamco_native_torch",
+        "network_access": "denied" if recipe.get("_network_isolation_verified") is True else "not_verified",
+        "network_isolation_verified": recipe.get("_network_isolation_verified") is True,
     }
     output.mkdir(parents=True, exist_ok=True)
     temporary = output / "run-status.json.tmp"
