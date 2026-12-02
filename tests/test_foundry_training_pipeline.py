@@ -74,6 +74,57 @@ class FoundryGuardrailTests(unittest.TestCase):
                 {"datasets": []}, splits={"train", "holdout"}
             ))
 
+    def test_division_scoped_reads_exclude_other_lanes(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            rows = []
+            for division_id in ("DIV-01", "DIV-02"):
+                task_id = next(
+                    f"{division_id}-task-{index}" for index in range(1000)
+                    if GUARDRAILS.split_name(f"{division_id}-task-{index}") == "train"
+                )
+                rows.append({"task_id": task_id, "division_id": division_id, "content": division_id})
+            datasets = []
+            for index, row in enumerate(rows, 1):
+                path = root / f"lane-{index}.jsonl"
+                path.write_text(json.dumps(row) + "\\n", encoding="utf-8")
+                datasets.append({
+                    "dataset_id": f"lane-{index}", "division_id": row["division_id"],
+                    "category": "study_guides", "license_tier": "DREAMCO_ORIGINAL",
+                    "policy_decision_id": f"PD-{index}", "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+                    "_resolved_path": str(path),
+                })
+            manifest = {"datasets": datasets}
+            lane_one = list(GUARDRAILS.iter_authorized_records(
+                manifest, categories={"study_guides"}, splits={"train"}, division_id="DIV-01"
+            ))
+            lane_two = list(GUARDRAILS.iter_authorized_records(
+                manifest, categories={"study_guides"}, splits={"train"}, division_id="DIV-02"
+            ))
+            self.assertEqual([row["division_id"] for row in lane_one], ["DIV-01"])
+            self.assertEqual([row["division_id"] for row in lane_two], ["DIV-02"])
+
+    def test_division_scoped_reads_reject_mislabelled_records(self):
+        with tempfile.TemporaryDirectory() as td:
+            root = Path(td)
+            task_id = next(
+                f"wrong-lane-{index}" for index in range(1000)
+                if GUARDRAILS.split_name(f"wrong-lane-{index}") == "train"
+            )
+            path = root / "mixed.jsonl"
+            path.write_text(json.dumps({"task_id": task_id, "division_id": "DIV-02", "content": "wrong lane"}) + "\\n",
+                            encoding="utf-8")
+            manifest = {"datasets": [{
+                "dataset_id": "lane-one", "division_id": "DIV-01",
+                "category": "study_guides", "license_tier": "DREAMCO_ORIGINAL",
+                "policy_decision_id": "PD-1", "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+                "_resolved_path": str(path),
+            }]}
+            with self.assertRaisesRegex(PermissionError, "record division_id"):
+                list(GUARDRAILS.iter_authorized_records(
+                    manifest, categories={"study_guides"}, splits={"train"}, division_id="DIV-01"
+                ))
+
     def test_dpo_accepts_only_lab_pass_teachback_against_lab_failure(self):
         evidence = {
             "sandbox_run_id": "run-good", "rejected_sandbox_run_id": "run-bad",
