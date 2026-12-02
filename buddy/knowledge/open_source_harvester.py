@@ -71,7 +71,15 @@ class OpenSourceKnowledgeVault:
             raise ValueError("Resource metadata is incomplete or exceeds supported bounds.")
         if any(not isinstance(value, str) or len(value) > 120 for value in resource.capabilities):
             raise ValueError("Capabilities must be short strings.")
-        for flag_name, flag_value in (("license_evidence_verified", resource.license_evidence_verified),\n                                     ("rights_review_passed", resource.rights_review_passed),\n                                     ("training_consent", resource.training_consent)):\n            if type(flag_value) is not bool:\n                raise ValueError(f"{flag_name} must be an explicit boolean attestation.")\n        if resource.content_sha256 and not re.fullmatch(r"[A-Fa-f0-9]{64}", resource.content_sha256):\n            raise ValueError("content_sha256 must be a 64-character SHA-256 digest.")\n        tier, candidate = self.classify_license(resource.spdx_license)\n        if tier == "unverified_or_proprietary_blocked":
+        for flag_name, flag_value in (("license_evidence_verified", resource.license_evidence_verified),
+                                     ("rights_review_passed", resource.rights_review_passed),
+                                     ("training_consent", resource.training_consent)):
+            if type(flag_value) is not bool:
+                raise ValueError(f"{flag_name} must be an explicit boolean attestation.")
+        if resource.content_sha256 and not re.fullmatch(r"[A-Fa-f0-9]{64}", resource.content_sha256):
+            raise ValueError("content_sha256 must be a 64-character SHA-256 digest.")
+        tier, candidate = self.classify_license(resource.spdx_license)
+        if tier == "unverified_or_proprietary_blocked":
             raise PermissionError(f"Fail-closed license gate blocked {resource.name!r} ({resource.spdx_license!r}).")
         if resource.spdx_license in ATTRIBUTION_REVIEW_SPDX and not resource.attribution.strip():
             raise PermissionError("Attribution text is required for this license.")
@@ -108,7 +116,8 @@ class OpenSourceKnowledgeVault:
         # Atomic replacement prevents a partial JSON file if the process stops mid-write.
         with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=self.vault_path.parent, delete=False) as handle:
             json.dump(payload, handle, indent=2, ensure_ascii=False)
-            handle.write("\n")
+            handle.write("
+")
             temp_path = Path(handle.name)
         temp_path.replace(self.vault_path)
         return self.vault_path
