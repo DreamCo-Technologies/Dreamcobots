@@ -129,6 +129,12 @@ if ! gh repo view "$REMOTE" >/dev/null 2>&1; then
     gh repo create "$REMOTE" --private
   fi
 fi
+ACTUAL_VISIBILITY="$(gh repo view "$REMOTE" --json visibility --jq '.visibility')"
+EXPECTED_VISIBILITY="$(printf '%s' "$VISIBILITY" | tr '[:lower:]' '[:upper:]')"
+[[ "$ACTUAL_VISIBILITY" == "$EXPECTED_VISIBILITY" ]] || {
+  echo "Repository visibility is $ACTUAL_VISIBILITY, expected $EXPECTED_VISIBILITY; refusing to change it automatically." >&2
+  exit 1
+}
 
 EXPECTED_HTTPS="https://github.com/$REMOTE.git"
 EXPECTED_SSH="git@github.com:$REMOTE.git"
