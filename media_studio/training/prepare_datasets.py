@@ -6,6 +6,7 @@ from typing import Any
 import torch
 import torch.nn.functional as F
 import torchaudio
+import av
 import torchvision.io as tvio
 
 AUDIO_EXTENSIONS={".wav",".mp3",".flac",".ogg",".m4a"}
@@ -121,17 +122,24 @@ class DreamCoDatasetPreparer:
         if frame_stride<1 or min(target_size)<1: raise ValueError("invalid video extraction settings")
         count=0
         for source in sorted(p for p in root.iterdir() if p.suffix.lower() in VIDEO_EXTENSIONS):
-            rights=self._rights(source); frames,_audio,info=tvio.read_video(str(source),pts_unit="sec",output_format="TCHW")
-            if not frames.numel(): continue
+            rights=self._rights(source)
             txt=source.with_suffix(".txt"); prompt=txt.read_text(encoding="utf-8").strip() if txt.is_file() else ""
             if not prompt: raise DatasetPreparationError(f"video_scene_description_required:{source.name}")
             digest=self._hash(source)
-            for index in range(0,frames.size(0),frame_stride):
-                frame=F.interpolate(frames[index].float().div(255).unsqueeze(0),size=target_size,mode="bilinear",align_corners=False)
-                out=self.image_out/f"{digest[:16]}_f{index:06d}.png"
-                tvio.write_png((frame[0].clamp(0,1)*255).round().byte(),str(out))
-                self._write(out.with_suffix(".json"),{"source_sha256":digest,"source_name":source.name,"frame_index":index,"prompt":prompt,"rights":rights,"video_info":{k:v for k,v in info.items() if isinstance(v,(str,int,float,bool))}})
-                count+=1
+            with av.open(str(source),mode="r") as container:
+                stream=next((item for item in container.streams if item.type=="video"),None)
+                if stream is None: continue
+                info={"fps":float(stream.average_rate) if stream.average_rate else 0.0,
+                      "width":int(stream.codec_context.width),"height":int(stream.codec_context.height)}
+                for index,decoded in enumerate(container.decode(stream)):
+                    if index%frame_stride: continue
+                    rgb=decoded.to_ndarray(format="rgb24")
+                    frame=torch.from_numpy(rgb.copy()).permute(2,0,1).float().div(255).unsqueeze(0)
+                    frame=F.interpolate(frame,size=target_size,mode="bilinear",align_corners=False)
+                    out=self.image_out/f"{digest[:16]}_f{index:06d}.png"
+                    tvio.write_png((frame[0].clamp(0,1)*255).round().byte(),str(out))
+                    self._write(out.with_suffix(".json"),{"source_sha256":digest,"source_name":source.name,"frame_index":index,"prompt":prompt,"rights":rights,"video_info":info})
+                    count+=1
         return count
 
     def build_all(self):
