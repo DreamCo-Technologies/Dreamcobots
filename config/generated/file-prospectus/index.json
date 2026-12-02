@@ -14,12 +14,12 @@
   "tests",
   "readiness"
  ],
- "files": 5853,
+ "files": 6654,
  "purpose_sources": {
-  "auto-summary": 1198,
-  "docstring": 678,
-  "header": 3707,
-  "readme": 270
+  "auto-summary": 1393,
+  "docstring": 985,
+  "header": 3987,
+  "readme": 289
  },
  "shards": [
   {
@@ -40,7 +40,7 @@
   {
    "name": "artifacts",
    "url": "artifacts.json",
-   "files": 2
+   "files": 4
   },
   {
    "name": "attached_assets",
@@ -50,6 +50,11 @@
   {
    "name": "automation-tools",
    "url": "automation-tools.json",
+   "files": 1
+  },
+  {
+   "name": "baselines",
+   "url": "baselines.json",
    "files": 1
   },
   {
@@ -65,12 +70,17 @@
   {
    "name": "buddy",
    "url": "buddy.json",
-   "files": 327
+   "files": 387
   },
   {
    "name": "buddy_os",
    "url": "buddy_os.json",
-   "files": 131
+   "files": 141
+  },
+  {
+   "name": "businesses",
+   "url": "businesses.json",
+   "files": 4
   },
   {
    "name": "capabilities",
@@ -95,12 +105,22 @@
   {
    "name": "config",
    "url": "config.json",
-   "files": 566
+   "files": 623
+  },
+  {
+   "name": "contracts",
+   "url": "contracts.json",
+   "files": 8
+  },
+  {
+   "name": "core",
+   "url": "core.json",
+   "files": 2
   },
   {
    "name": "data",
    "url": "data.json",
-   "files": 56
+   "files": 65
   },
   {
    "name": "database",
@@ -110,7 +130,12 @@
   {
    "name": "docs",
    "url": "docs.json",
-   "files": 349
+   "files": 436
+  },
+  {
+   "name": "dreamco",
+   "url": "dreamco.json",
+   "files": 1
   },
   {
    "name": "dreamco_platform",
@@ -123,9 +148,19 @@
    "files": 28
   },
   {
+   "name": "evals",
+   "url": "evals.json",
+   "files": 2
+  },
+  {
    "name": "evidence",
    "url": "evidence.json",
    "files": 16
+  },
+  {
+   "name": "examples",
+   "url": "examples.json",
+   "files": 2
   },
   {
    "name": "foundry",
@@ -140,7 +175,7 @@
   {
    "name": "github",
    "url": "github.json",
-   "files": 221
+   "files": 281
   },
   {
    "name": "governance",
@@ -168,9 +203,14 @@
    "files": 1
   },
   {
+   "name": "media_studio",
+   "url": "media_studio.json",
+   "files": 40
+  },
+  {
    "name": "migrations",
    "url": "migrations.json",
-   "files": 1
+   "files": 4
   },
   {
    "name": "models",
@@ -200,22 +240,27 @@
   {
    "name": "reports",
    "url": "reports.json",
-   "files": 112
+   "files": 120
+  },
+  {
+   "name": "reverse_engineer",
+   "url": "reverse_engineer.json",
+   "files": 10
   },
   {
    "name": "root",
    "url": "root.json",
-   "files": 94
+   "files": 103
   },
   {
    "name": "runtime",
    "url": "runtime.json",
-   "files": 2
+   "files": 5
   },
   {
    "name": "schemas",
    "url": "schemas.json",
-   "files": 18
+   "files": 27
   },
   {
    "name": "script",
@@ -225,12 +270,12 @@
   {
    "name": "scripts",
    "url": "scripts.json",
-   "files": 3
+   "files": 19
   },
   {
    "name": "server",
    "url": "server.json",
-   "files": 66
+   "files": 75
   },
   {
    "name": "settings",
@@ -240,7 +285,12 @@
   {
    "name": "shared",
    "url": "shared.json",
-   "files": 42
+   "files": 43
+  },
+  {
+   "name": "stages",
+   "url": "stages.json",
+   "files": 93
   },
   {
    "name": "study_packs",
@@ -260,23 +310,29 @@
   {
    "name": "tests",
    "url": "tests.json",
-   "files": 498
+   "files": 691
   },
   {
    "name": "tools",
    "url": "tools.json",
-   "files": 361
+   "files": 436
+  },
+  {
+   "name": "videos",
+   "url": "videos.json",
+   "files": 2
   },
   {
    "name": "website",
    "url": "website.json",
-   "files": 658
+   "files": 683
   }
  ],
  "enums": {
   "type": [
    "css",
    "csv",
+   "dockerfile",
    "extensionless",
    "html",
    "image",
@@ -287,11 +343,19 @@
    "jsonl",
    "manifest/package-lock.json",
    "manifest/package.json",
+   "manifest/pyproject.toml",
    "manifest/requirements-buddy-gpt.txt",
    "manifest/requirements-buddy-learning.txt",
+   "manifest/requirements-buddy-os.txt",
+   "manifest/requirements-dev.txt",
+   "manifest/requirements-foundry-training.txt",
+   "manifest/requirements-foundry.txt",
    "manifest/requirements-hf-learning.txt",
    "manifest/requirements-media.txt",
+   "manifest/requirements-qlora.txt",
+   "manifest/requirements-reverse-engineer.txt",
    "manifest/requirements-tools.txt",
+   "manifest/requirements-vibe-studio.txt",
    "manifest/requirements.md",
    "manifest/requirements.txt",
    "manifest/tsconfig.json",
@@ -322,6 +386,7 @@
   ],
   "owner": [
    ".agents",
+   ".dreamco",
    "API server",
    "Actions (repository automation)",
    "Attached assets (owner uploads)",
@@ -358,6 +423,7 @@
    "Web client",
    "artifacts",
    "automation-tools",
+   "baselines",
    "bot:3d-asset-mgr",
    "bot:5s-audit-tool",
    "bot:ab-testing-bot",
@@ -1479,7 +1545,10 @@
    "bot:zero-day-alert",
    "bot:zoning-compliance",
    "bots",
+   "businesses",
    "clients",
+   "contracts",
+   "core",
    "database",
    "division:CommandCore",
    "division:Dream3D",
@@ -1538,15 +1607,21 @@
    "division:DreamTravel",
    "division:GameTitan",
    "division:MasterbotProfilesExcluded",
+   "evals",
+   "examples",
    "governance",
    "integration",
    "licenses",
+   "media_studio",
    "migrations",
    "models",
+   "reverse_engineer",
    "script",
    "scripts",
    "settings",
-   "team"
+   "stages",
+   "team",
+   "videos"
   ],
   "owner_source": [
    "folder-heuristic",
