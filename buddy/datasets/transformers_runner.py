@@ -24,8 +24,8 @@ def _load_rows(path: Path) -> list[dict]:
         row=json.loads(line)
         if not isinstance(row,dict) or row.get("split") not in {"train","validation"}:
             raise TrainingExecutionError("Training data plane may contain train/validation only; private holdout must be stored separately")
-        if not isinstance(row.get("masterbot_id"), int):
-            raise TrainingExecutionError("Every row must carry its canonical primary MasterBot ID")
+        if isinstance(row.get("masterbot_id"), bool) or not isinstance(row.get("masterbot_id"), int):
+            raise TrainingExecutionError("Every row must carry its canonical primary MasterBot ID as an integer")
         if not (row.get("text") or (row.get("instruction") and row.get("output"))):
             raise TrainingExecutionError("Each row needs text or instruction/output fields")
         rows.append(row)
@@ -131,7 +131,10 @@ def validate_job(job: dict, approval_id: str) -> tuple[Path,list[dict]]:
     allowed_masterbots = {int(dataset_card.get("primary_masterbot_id"))} | {int(item) for item in dataset_card.get("collaborating_masterbot_ids", [])}
     if int(job.get("masterbot_id", -1)) not in allowed_masterbots:
         raise TrainingExecutionError("Training job is not assigned to the dataset's MasterBot owner or collaborator")
-    object_path=(hub / job["dataset_object_path"]).resolve()
+    object_candidate=hub / job["dataset_object_path"]
+    if object_candidate.is_symlink():
+        raise TrainingExecutionError("Training dataset object must not be a symlink")
+    object_path=object_candidate.resolve()
     if dataset_card.get("object_path") != job["dataset_object_path"]:
         raise TrainingExecutionError("Training job object path differs from the approved dataset card")
     if hub not in object_path.parents or not object_path.is_file():
