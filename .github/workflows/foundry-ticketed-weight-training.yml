@@ -339,7 +339,7 @@ jobs:
               --public-key "$RUNNER_TEMP/dreamco-foundry/policy-public.pem" \
               --baseline "$WEIGHT_ARTIFACT_DIR/evaluation/baseline.json" \
               --candidate "$WEIGHT_ARTIFACT_DIR/evaluation/candidate.json" \
-              --output "$WEIGHT_ARTIFACT_DIR/evaluation/holdout-comparison.json"
+              --division-id "$DIVISION_ID" --output "$WEIGHT_ARTIFACT_DIR/evaluation/holdout-comparison.json"
             python - <<'PY'
             import json, os
             from pathlib import Path
