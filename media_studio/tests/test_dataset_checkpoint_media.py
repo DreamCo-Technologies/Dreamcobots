@@ -28,7 +28,7 @@ def test_dataset_requires_rights_and_transcript(tmp_path):
 
 def test_dataset_requires_transcript_even_with_rights(tmp_path):
     speaker=tmp_path/"raw"/"voice"/"speaker_a"; speaker.mkdir(parents=True)
-    wav=speaker/"sample.wav"; torchaudio.save(str(wav),torch.randn(1,96000)*.05,24000); approve(wav)
+    wav=speaker/"sample.wav"; sf.write(str(wav),torch.randn(96000).numpy()*.05,24000); approve(wav)
     with pytest.raises(RuntimeError,match="transcript_required"): DreamCoDatasetPreparer(tmp_path/"raw",tmp_path/"data").prepare_voice_clips()
 
 def test_checkpoint_hash_and_schema(tmp_path):
