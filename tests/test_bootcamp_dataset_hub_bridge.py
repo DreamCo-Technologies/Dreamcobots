@@ -82,8 +82,9 @@ class DatasetHubBridgeTests(unittest.TestCase):
             rows = hub.external_candidates(1)
             self.assertEqual(len(rows), 1)
             self.assertEqual(rows[0]["rights_status"], "TRAINING_CANDIDATE")
-            self.assertFalse(rows[0]["metadata"]["content_stored"])
-            self.assertEqual(rows[0]["metadata"]["content_sha256"], source.content_sha256)
+            metadata = rows[0]["metadata"]["metadata"]
+            self.assertFalse(metadata["content_stored"])
+            self.assertEqual(metadata["content_sha256"], source.content_sha256)
 
     def test_google_results_are_recorded_as_discovery_only(self):
         with tempfile.TemporaryDirectory() as temp:
