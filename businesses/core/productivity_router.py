@@ -27,16 +27,15 @@ class BusinessProductivityRouter:
         normalized = raw.lower().replace("-", "_").replace("/", " ")
         words = set(re.findall(r"[a-z_]+", normalized))
         supplied_mode = task.get("execution_mode") if isinstance(task, dict) else None
-        robot_capability = task.get("robot_capability_verified", False) if isinstance(task, dict) else False
         if supplied_mode in VALID_MODES:
             mode = supplied_mode
-            rationale = "Explicit mode supplied by an authorized workflow owner; validate capability and approvals before execution."
+            rationale = "Explicit owner-selected planning mode; robot capabilities, site safety case, interlocks, and external-write permissions still require independent verification before execution."
         elif words & HUMAN_RESERVED_HINTS:
             mode = "HUMAN_ONLY"
             rationale = "Task contains a consequential human judgment or care decision; automation may assist only with permitted preparation."
         elif words & PHYSICAL_HINTS or "inspect_part" in words:
-            mode = "ROBOT_PHYSICAL" if robot_capability else "HUMAN_AI_COPILOT"
-            rationale = "Physical work detected; robot execution is withheld unless an approved robot capability and safety case are supplied."
+            mode = "HUMAN_AI_COPILOT"
+            rationale = "Physical work detected; keep human-supervised until a robot capability reference, site safety case, and interlocks are independently verified."
         elif words & DIGITAL_HINTS:
             mode = "HUMAN_AI_COPILOT"
             rationale = "Digital workflow may be prepared or automated, but external writes require an explicit authorization policy."
