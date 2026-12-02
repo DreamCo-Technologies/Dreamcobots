@@ -85,6 +85,16 @@ def verify_course_bundle(catalog_dir: Path, root: Path) -> tuple[dict[str, Any],
         raise ValueError("Unsupported provenance manifest schema or generator.")
     _verify_self_hash(catalog, "catalog_sha256", "Course catalog")
     _verify_self_hash(manifest, "manifest_sha256", "Provenance manifest")
+    taxonomy_path = root / "data" / "sources" / "category_taxonomy.json"
+    if not taxonomy_path.is_file():
+        raise FileNotFoundError("Canonical data/sources/category_taxonomy.json is required.")
+    taxonomy_sha256 = sha256_file(taxonomy_path)
+    if (
+        taxonomy_sha256 != manifest.get("taxonomy_sha256")
+        or taxonomy_sha256 != catalog.get("taxonomy_sha256")
+        or manifest.get("taxonomy_path") != taxonomy_path.name
+    ):
+        raise ValueError("Course bundle does not match the current canonical taxonomy revision.")
     if catalog.get("catalog_sha256") != manifest.get("catalog_sha256"):
         raise ValueError("Catalog and provenance manifest hashes do not agree.")
     courses = catalog.get("courses")
