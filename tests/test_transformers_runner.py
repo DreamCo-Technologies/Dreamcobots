@@ -41,7 +41,7 @@ class TransformersRunnerContractTests(unittest.TestCase):
     def test_training_worker_rejects_private_test_rows(self):
         with tempfile.TemporaryDirectory() as temp:
             dataset = Path(temp) / "training.jsonl"
-            dataset.write_text(json.dumps({"split": "test", "masterbot_id": 1, "text": "private"}) + "\\n", encoding="utf-8")
+            dataset.write_text(json.dumps({"split": "test", "masterbot_id": 1, "text": "private"}) + "\n", encoding="utf-8")
             with self.assertRaisesRegex(TrainingExecutionError, "private holdout"):
                 _load_rows(dataset)
 
