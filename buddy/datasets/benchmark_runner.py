@@ -106,7 +106,7 @@ def execute_benchmark(job_path:str|Path,approval_id:str,output_root:str|Path,all
    eval_start=time.perf_counter()
    with torch.no_grad():
     for row in rows:
-     text=row.get("text") or f"Instruction: {row.get('instruction','')} Response: {row.get('output','')}"
+     text=row.get("text") or f"Prompt: {row.get('prompt',row.get('instruction',''))} Expected: {row.get('expected',row.get('output',''))}"
      encoded=tokenizer(text,return_tensors="pt",truncation=True,max_length=512)
      input_ids=encoded["input_ids"].to(device)
      if input_ids.shape[1]<2: continue
