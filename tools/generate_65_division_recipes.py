@@ -165,7 +165,9 @@ def build_recipes(registry: dict[str, Any], policy: dict[str, Any]) -> list[dict
             "sft": {"enabled": True, "epochs": 2, "learning_rate": 0.0001},
             "dpo": {"enabled": False, "requires_separate_preference_data_authorization": True},
             "dataset": {
-                "manifest_path": f"data/clean_room/divisions/{division_id}/authorization_manifest.json",
+                "manifest_path": "data/clean_room/authorization_manifest.json",
+                "division_scope": {"field": "division_id", "value": division_id,
+                                   "dataset_and_record_must_match": True, "cross_division_mixing": False},
                 "required_splits": ["train", "validation", "holdout"],
                 "holdout_used_for_training": False,
                 "rights_review_required": True
