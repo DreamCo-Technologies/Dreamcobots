@@ -30,19 +30,19 @@ COUNTS = {
 
 
 def _summary(events: list[dict[str, Any]]) -> dict[str, Any]:
-    tasks: dict[str, set[str]] = defaultdict(set)
-    approved_rights: set[str] = set()
+    tasks: dict[tuple[str, str], set[str]] = defaultdict(set)
+    approved_rights: set[tuple[str, str]] = set()
     for event in events:
-        task_id = event["task_id"]
-        tasks.setdefault(task_id, set())
+        task_key = (event["category"], event["task_id"])
+        tasks.setdefault(task_key, set())
         if event["verified"]:
-            tasks[task_id].update(event["evidence_types"])
+            tasks[task_key].update(event["evidence_types"])
             if event["rights_approved"] and "rights_evidence" in event["evidence_types"]:
-                approved_rights.add(task_id)
+                approved_rights.add(task_key)
     task_ids = set(tasks)
     complete = {
-        task_id for task_id, evidence in tasks.items()
-        if REQUIRED_FOR_COVERAGE.issubset(evidence) and task_id in approved_rights
+        task_key for task_key, evidence in tasks.items()
+        if REQUIRED_FOR_COVERAGE.issubset(evidence) and task_key in approved_rights
     }
     summary: dict[str, Any] = {
         "task_count": len(task_ids),
