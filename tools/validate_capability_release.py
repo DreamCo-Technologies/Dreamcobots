@@ -159,7 +159,10 @@ def validate_release(root: Path, manifest_path: Path, data_root: Path) -> dict[s
     plan, evidence = read_json(plan_ref, "benchmark_plan"), read_json(evidence_ref, "benchmark_evidence")
     from buddy.benchmarks.division_benchmark_contract import validate_benchmark_evidence
     benchmark_gate = validate_benchmark_evidence(plan, evidence)
-    benchmark_ok = benchmark_gate.get("passed") is True and benchmark_gate.get("certified") is False
+    benchmark_ok = (benchmark_gate.get("passed") is True and benchmark_gate.get("certified") is False
+        and plan.get("masterbot_id") == model.get("division_id")
+        and plan.get("model_version") == model.get("version")
+        and plan.get("weights_sha256") == model.get("weights_sha256"))
     add_check(checks, "division_benchmark_suites_and_repeated_runs", benchmark_ok,
               {"status": benchmark_gate.get("status"), "issues": benchmark_gate.get("issues", [])})
     refs["benchmark_plan"] = {"path": str(plan_ref.relative_to(root)), "sha256": sha256_file(plan_ref)}
