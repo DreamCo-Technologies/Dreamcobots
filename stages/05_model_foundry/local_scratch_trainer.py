@@ -347,23 +347,34 @@ def _write_status(output: Path, recipe: dict[str, Any], stage: str, status: str,
     temporary.replace(output / "run-status.json")
 
 
-def _training_dataset_evidence(manifest: dict[str, Any], stages: list[str], checkpoint: Path | None):
+def _training_dataset_evidence(manifest: dict[str, Any], stages: list[str], checkpoint: Path | None,
+                                division_id: str | None = None):
     categories_by_stage = {
         "pretrain": {"study_guides", "verified_trajectories", "general_replay"},
         "sft": {"study_guides", "verified_trajectories"},
         "dpo": {"verified_preferences"},
     }
     categories = set().union(*(categories_by_stage[name] for name in stages))
+    if division_id is not None and (not isinstance(division_id, str) or not division_id.strip()):
+        raise ValueError("division_id must be a non-empty string")
     entries = {
-        row["dataset_id"]: {"dataset_id": row["dataset_id"], "sha256": str(row["sha256"]).lower()}
+        row["dataset_id"]: {
+            "dataset_id": row["dataset_id"], "division_id": row.get("division_id"),
+            "sha256": str(row["sha256"]).lower(),
+        }
         for row in manifest.get("datasets", [])
         if row.get("category") in categories and "train" in row.get("splits", [])
+        and (division_id is None or row.get("division_id") == division_id)
     }
     if checkpoint is not None:
         previous_path = checkpoint / "checkpoint_manifest.json"
         if previous_path.is_file():
             previous = json.loads(previous_path.read_text(encoding="utf-8"))
+            if division_id is not None and previous.get("division_id") != division_id:
+                raise PermissionError("input checkpoint belongs to a different division")
             previous_entries = previous.get("training_dataset_entries", [])
+            if division_id is not None and any(row.get("division_id") != division_id for row in previous_entries):
+                raise PermissionError("input checkpoint dataset provenance contains another division")
             previous_digest = hashlib.sha256(json.dumps(previous_entries, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
             if previous.get("training_dataset_sha256") != previous_digest:
                 raise ValueError("input checkpoint training dataset provenance digest is invalid")
@@ -422,7 +433,7 @@ def train_local_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, An
     tokenizer = LocalByteTokenizer.from_pretrained(tokenizer_path)
     config = local_model_config(recipe, tokenizer)
     active_stages = list(manifest.get("_active_training_stages", [stage]))
-    training_dataset_entries, training_dataset_sha256 = _training_dataset_evidence(manifest, active_stages, checkpoint)
+    training_dataset_entries, training_dataset_sha256 = _training_dataset_evidence(manifest, active_stages, checkpoint, recipe.get("division_id"))
     model = Model(config)
     actual_parameters = sum(parameter.numel() for parameter in model.parameters())
     target_parameters = int(recipe.get("architecture", {}).get("parameters_target", 45_000_000))
@@ -433,6 +444,8 @@ def train_local_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, An
         raise ValueError("scratch parameter target and tolerance must be finite and within [0, 0.1]")
     if abs(actual_parameters - target_parameters) / target_parameters > tolerance:
         raise ValueError(f"native scratch architecture has {actual_parameters:,} parameters; target is {target_parameters:,} ({tolerance:.1%} tolerance)")
+    if recipe.get("schema") == "dreamco.foundry.recipe.v2" and not recipe.get("division_id"):
+        raise PermissionError("recipe v2 training requires an explicit division_id")
     if checkpoint is not None:
         state_path = checkpoint / "model.safetensors"
         config_path = checkpoint / "config.json"
@@ -443,6 +456,8 @@ def train_local_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, An
         if not prior_manifest_path.is_file():
             raise ValueError("native input checkpoint is missing checkpoint_manifest.json")
         prior_manifest = json.loads(prior_manifest_path.read_text(encoding="utf-8"))
+        if prior_manifest.get("division_id") != recipe.get("division_id"):
+            raise PermissionError("input checkpoint division_id does not match the current recipe")
         if prior_manifest.get("checkpoint_sha256") != _checkpoint_bundle_digest(checkpoint):
             raise ValueError("native input checkpoint weights do not match its checkpoint manifest")
         if prior_manifest.get("weights_sha256") != hashlib.sha256(state_path.read_bytes()).hexdigest():
@@ -633,7 +648,7 @@ def train_local_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, An
     return output
 
 
-def load_local_checkpoint(checkpoint: Path, tokenizer_path: Path):
+def load_local_checkpoint(checkpoint: Path, tokenizer_path: Path, expected_division_id: str | None = None):
     """Load a DreamCo-native checkpoint without importing any HF package."""
     import torch
     from safetensors.torch import load_file
@@ -645,6 +660,17 @@ def load_local_checkpoint(checkpoint: Path, tokenizer_path: Path):
         raise FileNotFoundError("native checkpoint requires config.json, model.safetensors and checkpoint_manifest.json")
     config = json.loads(config_path.read_text(encoding="utf-8"))
     checkpoint_manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    checkpoint_division_id = checkpoint_manifest.get("division_id")
+    if not isinstance(checkpoint_division_id, str) or not checkpoint_division_id.strip():
+        raise ValueError("native checkpoint manifest must contain a division_id")
+    if expected_division_id is not None and checkpoint_division_id != expected_division_id:
+        raise PermissionError("native checkpoint division_id does not match the requested lane")
+    training_entries = checkpoint_manifest.get("training_dataset_entries", [])
+    if not training_entries or any(row.get("division_id") != checkpoint_division_id for row in training_entries):
+        raise PermissionError("native checkpoint dataset provenance is not division-isolated")
+    expected_dataset_digest = hashlib.sha256(json.dumps(training_entries, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
+    if checkpoint_manifest.get("training_dataset_sha256") != expected_dataset_digest:
+        raise ValueError("native checkpoint dataset provenance digest is invalid")
     if checkpoint_manifest.get("checkpoint_sha256") != _checkpoint_bundle_digest(checkpoint):
         raise ValueError("native checkpoint weights do not match checkpoint_manifest.json")
     if checkpoint_manifest.get("weights_sha256") != hashlib.sha256(weights_path.read_bytes()).hexdigest():
