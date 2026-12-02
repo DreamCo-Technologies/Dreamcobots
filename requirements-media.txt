@@ -35,4 +35,7 @@ audioseal>=0.1,<1
 mlx>=0.15,<1; sys_platform == "darwin"
 mlx-audio>=0.1,<1; sys_platform == "darwin"
 
-
+# Optional authenticated consent-only API (no production media inference routes).
+fastapi>=0.115.0,<1
+uvicorn>=0.30.0,<1
+python-multipart>=0.0.9
