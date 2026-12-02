@@ -120,6 +120,12 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
         for forbidden in ("transformers", "huggingface_hub", "from trl", "from peft"):
             self.assertNotIn(forbidden, source)
 
+
+    def test_local_requirements_exclude_hugging_face_packages(self):
+        requirements = (STAGE_DIR / "requirements-foundry-local.txt").read_text(encoding="utf-8").lower()
+        for forbidden in ("transformers", "tokenizers", "huggingface", "datasets", "trl", "peft"):
+            self.assertNotIn(forbidden, requirements)
+
     def test_train_weights_auto_selects_local_for_scratch(self):
         source = (STAGE_DIR / "train_weights.py").read_text(encoding="utf-8")
         self.assertIn('("local_torch" if recipe.get("mode") == "scratch" else "transformers")', source)
