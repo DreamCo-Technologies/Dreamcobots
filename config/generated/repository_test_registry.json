@@ -23,9 +23,9 @@
     ".nix": 1,
     ".npz": 2,
     ".png": 7,
-    ".py": 1514,
+    ".py": 1515,
     ".selfplay": 1,
-    ".sh": 6,
+    ".sh": 7,
     ".sql": 5,
     ".svg": 1,
     ".swift": 1,
@@ -49,12 +49,12 @@
     "generator_or_tool": 424,
     "platform_module": 31,
     "policy": 26,
-    "project_file": 1487,
+    "project_file": 1488,
     "provider_adapter": 17,
     "reference_asset": 153,
     "server_source": 36,
     "shared_contract": 43,
-    "test": 667,
+    "test": 668,
     "web_asset": 190,
     "web_page": 242,
     "workflow": 242
@@ -1471,7 +1471,7 @@
       "suite_id": "github"
     },
     {
-      "bytes": 1695,
+      "bytes": 1801,
       "kind": "workflow",
       "path": ".github/workflows/media-studio-tests.yml",
       "suite_id": "github"
@@ -21547,7 +21547,7 @@
       "suite_id": "creative-media"
     },
     {
-      "bytes": 4146,
+      "bytes": 5275,
       "kind": "documentation",
       "path": "media_studio/README.md",
       "suite_id": "creative-media"
@@ -21556,6 +21556,12 @@
       "bytes": 12,
       "kind": "project_file",
       "path": "media_studio/requirements-dev.txt",
+      "suite_id": "creative-media"
+    },
+    {
+      "bytes": 4438,
+      "kind": "project_file",
+      "path": "media_studio/scripts/init_and_push.sh",
       "suite_id": "creative-media"
     },
     {
@@ -21581,6 +21587,12 @@
       "kind": "test",
       "path": "media_studio/tests/test_media_studio_init_core_engines_consent_vault_identity_encoder_image_diffusion_lip_sync_video_generator_voice_synth_training_stage1.py",
       "suite_id": "creative-media"
+    },
+    {
+      "bytes": 1227,
+      "kind": "test",
+      "path": "media_studio/tests/test_model_runtime_music_composer_prepare_datasets_train_stage1_train_visual_music.py",
+      "suite_id": "model-routing"
     },
     {
       "bytes": 0,
@@ -39531,7 +39543,7 @@
     "results_must_distinguish_contract_from_live_e2e": true,
     "test_data": "synthetic_or_owner_authorized"
   },
-  "scan_id": "be64f97bed267270cf61e562",
+  "scan_id": "1c6ada4fc425fb4b2f1db089",
   "schema": "dreamco.repository_test_registry.v1",
   "suites": [
     {
@@ -40163,13 +40175,13 @@
     "bot_sources": 1207,
     "credential_required_suites": 2,
     "duplicate_route_keys": 1,
-    "files_scanned": 6087,
+    "files_scanned": 6089,
     "literal_api_routes": 271,
     "locally_testable_suites": 25,
     "platform_modules": 31,
     "provider_adapters": 17,
     "shared_route_contracts": 22,
-    "test_files": 667,
+    "test_files": 668,
     "test_suites": 27,
     "web_pages": 242,
     "workflows": 242
