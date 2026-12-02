@@ -63,6 +63,8 @@ def verify_model_manifest(
         raise ModelArtifactError("model revision must be a full immutable commit SHA")
     if not _REVISION.fullmatch(str(manifest.get("tokenizer_revision", ""))):
         raise ModelArtifactError("audio-tokenizer revision must be a full immutable commit SHA")
+    if not _REVISION.fullmatch(str(manifest.get("runtime_revision", ""))):
+        raise ModelArtifactError("MOSS-TTS-Nano runtime source revision must be a full immutable commit SHA")
 
     review = manifest.get("license_review")
     if not isinstance(review, dict) or not all(
