@@ -1,0 +1,56 @@
+name: Self-Contained Local Bootcamp Contract
+
+on:
+  pull_request:
+    paths:
+      - "buddy/bootcamp/local_first_orchestrator.py"
+      - "scripts/run_local_bootcamp.py"
+      - "tests/test_local_bootcamp_orchestrator.py"
+      - "config/masterbot-65-registry.json"
+      - "config/division-model-productization.json"
+      - "config/dreamco-first-party-training-factory.json"
+      - "docs/SELF_CONTAINED_LOCAL_BOOTCAMP.md"
+      - ".github/workflows/local-bootcamp-offline-contract.yml"
+  push:
+    branches: [main]
+    paths:
+      - "buddy/bootcamp/local_first_orchestrator.py"
+      - "scripts/run_local_bootcamp.py"
+      - "tests/test_local_bootcamp_orchestrator.py"
+      - "config/masterbot-65-registry.json"
+      - "config/division-model-productization.json"
+      - "config/dreamco-first-party-training-factory.json"
+      - "docs/SELF_CONTAINED_LOCAL_BOOTCAMP.md"
+      - ".github/workflows/local-bootcamp-offline-contract.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  offline-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile local planner
+        run: python -m py_compile buddy/bootcamp/local_first_orchestrator.py scripts/run_local_bootcamp.py
+      - name: Run offline contract tests
+        run: python -m unittest tests.test_local_bootcamp_orchestrator -v
+      - name: Build local readiness plan without lane authorizations
+        run: |
+          python scripts/run_local_bootcamp.py --out "$RUNNER_TEMP/local_bootcamp_readiness.json"
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          plan = json.loads(Path(os.environ["RUNNER_TEMP"] + "/local_bootcamp_readiness.json").read_text())
+          assert plan["division_count"] == 65
+          assert plan["blocked_divisions"] == 65
+          assert plan["ready_for_foundry_preflight"] == 0
+          assert plan["truth_boundary"]["plan_is_not_training"] is True
+          PY
