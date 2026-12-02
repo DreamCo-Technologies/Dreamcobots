@@ -70,6 +70,8 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
             generated = loaded.generate(prompt, max_new_tokens=2, eos_token_id=None)
             self.assertEqual(generated.shape[1], prompt.shape[1] + 2)
             self.assertTrue(self.torch.equal(generated[:, :prompt.shape[1]], prompt))
+            sampled = loaded.generate(prompt, max_new_tokens=2, do_sample=True, temperature=0.8, top_p=0.95, num_return_sequences=2)
+            self.assertEqual(sampled.shape[0], 2)
 
 
     def test_local_pretraining_smoke_writes_native_checkpoint_without_hf(self):
@@ -126,6 +128,14 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
         for forbidden in ("transformers", "huggingface_hub", "from trl", "from peft"):
             self.assertNotIn(forbidden, source)
 
+
+
+    def test_self_play_uses_native_checkpoint_path_without_hf_by_default(self):
+        source = (STAGE_DIR / "generate_self_play_rollouts.py").read_text(encoding="utf-8")
+        self.assertIn('choices=["auto", "local_torch", "transformers"]', source)
+        self.assertIn("load_local_checkpoint", source)
+        self.assertIn('backend == "local_torch"', source)
+        self.assertIn('"holdout_read": False', source)
 
     def test_local_requirements_exclude_hugging_face_packages(self):
         requirements = (STAGE_DIR / "requirements-foundry-local.txt").read_text(encoding="utf-8").lower()
