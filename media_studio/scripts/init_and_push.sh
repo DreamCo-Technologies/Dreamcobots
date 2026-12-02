@@ -42,9 +42,15 @@ REQUIRED=(
 for file in "${REQUIRED[@]}"; do
   [[ -f "$file" ]] || { echo "Missing required source file: $file" >&2; exit 1; }
 done
-if [[ -d .git ]] && [[ -n "$(git status --porcelain)" ]]; then
-  echo "Working tree is not clean; commit or stash existing changes before running." >&2
-  exit 1
+if [[ -d .git ]]; then
+  [[ -n "$(git status --porcelain)" ]] && { echo "Working tree is not clean; commit or stash existing changes before running." >&2; exit 1; }
+elif git -C "$ROOT" rev-parse --show-toplevel >/dev/null 2>&1; then
+  PARENT_ROOT="$(git -C "$ROOT" rev-parse --show-toplevel)"
+  PARENT_PREFIX="$(git -C "$ROOT" rev-parse --show-prefix)"
+  if [[ -n "$PARENT_PREFIX" ]] && [[ -n "$(git -C "$PARENT_ROOT" status --porcelain -- "$PARENT_PREFIX")" ]]; then
+    echo "The package has uncommitted changes in its parent repository; commit or stash them before publishing." >&2
+    exit 1
+  fi
 fi
 
 echo "=== [2/5] Creating non-destructive package/media folders ==="
