@@ -3,6 +3,7 @@ import json
 import pytest
 import torch
 import torchaudio
+import soundfile as sf
 from torch import nn
 from core.checkpoint_loader import CheckpointVerificationError,load_verified_checkpoint
 from core.media_assembler import MediaExportError,NativeMediaAssembler
@@ -13,13 +14,13 @@ def approve(path):
 
 def test_dataset_requires_rights_and_transcript(tmp_path):
     speaker=tmp_path/"raw"/"voice"/"speaker_a"; speaker.mkdir(parents=True)
-    wav=speaker/"sample.wav"; torchaudio.save(str(wav),torch.randn(1,96000)*.05,24000)
+    wav=speaker/"sample.wav"; sf.write(str(wav),torch.randn(96000).numpy()*.05,24000)
     wav.with_suffix(".txt").write_text("test transcript",encoding="utf-8")
     prep=DreamCoDatasetPreparer(tmp_path/"raw",tmp_path/"data")
     with pytest.raises(PermissionError,match="rights_sidecar_required"): prep.prepare_voice_clips()
     approve(wav); assert prep.prepare_voice_clips()==1
     output=next((tmp_path/"data"/"train_audio"/"speaker_a").glob("*.wav"))
-    assert torchaudio.info(str(output)).sample_rate==24000
+    assert sf.info(str(output)).samplerate==24000
     assert output.with_suffix(".txt").read_text(encoding="utf-8")=="test transcript"
     meta=json.loads(output.with_suffix(".json").read_text())
     assert meta["rights"]["training_use_approved"] is True
@@ -47,7 +48,7 @@ def test_media_assembler_does_not_fake_success_when_codec_missing(tmp_path,monke
     import core.media_assembler as m
     monkeypatch.setattr(m.av,"open",lambda *args,**kwargs: (_ for _ in ()).throw(RuntimeError("codec unavailable")))
     mux=NativeMediaAssembler(target_size=(32,32),fps=12)
-    with pytest.raises(MediaExportError,match="native_mp4_export_failed"): mux.export_mp4(torch.zeros(2,3,32,32),torch.zeros(1,2400),tmp_path/"bad.mp4")
+    with pytest.raises(MediaExportError,match="native_pyav_mp4_export_failed"): mux.export_mp4(torch.zeros(2,3,32,32),torch.zeros(1,2400),tmp_path/"bad.mp4")
     assert not (tmp_path/"bad.mp4").exists() and not (tmp_path/"bad.partial.mp4").exists()
 
 
@@ -65,7 +66,7 @@ def test_stage2_3_dataset_requires_real_ordered_video_clips_and_music(tmp_path):
             "prompt":"test video frame","rights":rights
         }),encoding="utf-8")
     audio_path=music/"beat.wav"
-    torchaudio.save(str(audio_path),torch.randn(1,24_000)*.03,24_000)
+    sf.write(str(audio_path),torch.randn(24_000).numpy()*.03,24_000)
     audio_path.with_suffix(".json").write_text(json.dumps({
         "description":"instrumental test beat","bpm_estimate":120.0,
         "source_sha256":"b"*64,"rights":rights
@@ -112,7 +113,7 @@ def test_stage1_trainer_rejects_audio_without_rights_provenance(tmp_path):
     from training.train_stage1 import SpeechDataset
     speaker=tmp_path/"speaker_a"; speaker.mkdir()
     wav=speaker/"sample.wav"
-    torchaudio.save(str(wav),torch.randn(1,48_000)*.05,24_000)
+    sf.write(str(wav),torch.randn(48_000).numpy()*.05,24_000)
     wav.with_suffix(".txt").write_text("fixture transcript",encoding="utf-8")
     with pytest.raises(PermissionError,match="training_rights_metadata_required"):
         SpeechDataset(tmp_path)
