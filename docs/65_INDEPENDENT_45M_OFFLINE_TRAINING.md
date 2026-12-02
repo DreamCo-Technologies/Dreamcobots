@@ -18,7 +18,7 @@ With `vocab_size=268`, `hidden_size=576`, `layers=12`, `intermediate_size=1394`,
 
 The implemented training runtime is native PyTorch on CPU, CUDA, or verified PyTorch MPS on Apple Silicon. Apple MLX is not implemented and is not an accepted execution backend. Hugging Face Hub, Transformers, Tokenizers, Datasets, TRL, and PEFT are prohibited runtime dependencies. Hugging Face may be used only as an optional export destination after local training and release review.
 
-All dependencies, authorized datasets, tokenizer artifacts, and run tickets must be staged before training. Optimizer execution must occur with network access denied and produce evidence that the isolation was active.
+All dependencies, authorized datasets, tokenizer artifacts, and run tickets must be staged before training. For recipe-v2 optimizer execution, the CLI fails closed unless `/proc/self/ns/net` differs from `/proc/1/ns/net` and the process sees only the loopback interface. The protected workflow separately checks that external TCP is blocked, then launches the trainer inside `unshare --net`. Synthetic direct-function CI tests are not network-isolated and correctly record `network_access: not_verified`; only the ticketed isolated CLI run may record `network_access: denied`.
 
 ## Important current boundary
 
