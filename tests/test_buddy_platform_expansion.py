@@ -18,7 +18,7 @@ from dreamco_platform.creative import (
     MusicStudioError,
     ReferenceTrack,
 )
-from dreamco_platform.customization import BuddyProfile, CustomMediaIdentity, PersonalityProfile, build_asset_catalog
+from dreamco_platform.customization import BuddyProfile, CulturalContext, CustomMediaIdentity, PersonalityProfile, build_asset_catalog
 from dreamco_platform.finance import Bill, BuddySubscriptionManager, Subscription
 from dreamco_platform.launch import (
     AppReleaseBrief,
@@ -450,6 +450,36 @@ class BuddyPlatformExpansionTests(unittest.TestCase):
         self.assertEqual(len({item["id"] for item in ideas}), 200)
         self.assertTrue(all(item["status"] == "roadmap_not_implemented" for item in ideas))
 
+
+    def test_cultural_context_is_user_authored_and_requires_explicit_sensitive_storage_consent(self):
+        context = CulturalContext(
+            self_described_race_ethnicity=("self-described identity",),
+            cultural_affiliations=("chosen community",),
+            languages=("English", "Spanish"),
+            locale="en-US",
+            religion_or_worldview="A tradition not in the starter taxonomy",
+            religious_practice_preferences=("Ask before scheduling observances",),
+            representation_preferences=("Use my chosen pronunciation",),
+            comparative_religion_interest=True,
+            sensitive_context_consent=True,
+        )
+        saved = BuddyProfile(
+            "owner-1", "Cultural Buddy", PersonalityProfile({"respect": 1.0}),
+            cultural_context=context,
+        ).to_public_dict()["cultural_context"]
+        self.assertTrue(saved["sensitive_context_consent"])
+        self.assertTrue(saved["avoid_assumptions"])
+        self.assertFalse(saved["identity_inference"])
+        self.assertTrue(saved["user_authored"])
+
+    def test_cultural_context_rejects_sensitive_storage_without_consent(self):
+        context = CulturalContext(self_described_race_ethnicity=("user-described identity",))
+        with self.assertRaisesRegex(ValueError, "Explicit consent"):
+            context.validate()
+
+    def test_cultural_context_cannot_disable_no_inference_guard(self):
+        with self.assertRaisesRegex(ValueError, "must not infer"):
+            CulturalContext(avoid_assumptions=False).validate()
 
 if __name__ == "__main__":
     unittest.main()
