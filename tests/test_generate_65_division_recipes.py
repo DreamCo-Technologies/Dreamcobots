@@ -43,7 +43,7 @@ def fixture_policy():
         },
         "tokenizer": {
             "implementation": "DreamCo native local byte-level BPE",
-            "vocab_size": 16384
+            "vocab_size": 16423
         }
     }
 
@@ -65,6 +65,7 @@ class DivisionRecipeTests(unittest.TestCase):
             self.assertEqual(recipe["architecture"]["parameters_target"], 45_000_000)
             self.assertEqual(recipe["architecture"]["estimated_parameters"], 45_000_000)
             self.assertEqual(recipe["architecture"]["formula_parameter_count"], 45_000_000)
+            self.assertEqual(recipe["architecture"]["vocab_size"], recipe["tokenizer"]["vocab_size"])
             self.assertEqual(recipe["architecture"]["parameter_count_method"],
                              "formula_only_model_factory_tensor_count_not_yet_measured")
             self.assertTrue(recipe["independent_model_contract"]["independent_full_weights"])
