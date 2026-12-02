@@ -379,8 +379,8 @@ def main(argv=None):
     if not 0 < args.pass_threshold <= 1 or args.minimum_holdout < 1:
         parser.error("threshold must be in (0, 1] and minimum-holdout must be >= 1")
     root = args.root.resolve()
-    engine = FastTrackMasteryEngine(root)
     try:
+        engine = FastTrackMasteryEngine(root)
         engine.ingest()
         engine.train()
         report = engine.certify(args.pass_threshold, args.minimum_holdout)
