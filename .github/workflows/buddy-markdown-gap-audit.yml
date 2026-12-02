@@ -11,6 +11,9 @@ on:
       - "**/*.mdx"
       - "config/buddy/markdown-implementation-gap-policy.json"
       - "tools/audit_markdown_implementation_gaps.py"
+      - "tools/markdown_capability_compiler.py"
+      - "tools/dreamco_generator_factory.py"
+      - "config/dreamco-generator-factory.json"
       - ".github/workflows/buddy-markdown-gap-audit.yml"
       - "tests/test_markdown_gap_audit_workflow_safety.py"
   pull_request:
