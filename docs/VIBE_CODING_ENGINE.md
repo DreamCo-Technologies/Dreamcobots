@@ -79,3 +79,10 @@ task identity, status, latency, output digest, and runtime evidence reference,
 not raw task context or credentials. Their SHA-256 digest is integrity
 evidence, not a digital signature. A successful sandbox run is not a live
 external action or production certification.
+
+
+## Business role compilation
+
+The local Vibe Studio dashboard also exposes the Business Knowledge & Task-to-App Factory. Owner-supplied business graph context and role/task definitions are mapped against the canonical O*NET and MasterBot indexes. The server creates one local Vibe project per role, copies the project files and build evidence into the business bundle, and re-signs the complete manifest. The bundle publisher accepts only a signed receipt and a private GitHub target.
+
+All Vibe outputs remain starter scaffolds with `SCAFFOLDED_NOT_EXTERNALLY_VERIFIED` status. The engine does not run generated code, send external messages, make payments, or actuate robots. Robotics projects are simulation/prototype scaffolds only.
