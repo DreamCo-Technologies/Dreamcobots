@@ -140,6 +140,12 @@ class SpecialistRepositoryPromotionTests(unittest.TestCase):
             self.assertEqual(reloaded.assets["repo_dreamco_media_studio"].current_state, "production-verified")
             self.assertEqual(reloaded.assets["repo_dreamco_media_studio"].pinned_commit, VALID_SHA)
 
+    def test_registry_assets_are_keyed_by_stable_asset_id(self):
+        for asset_id, asset in self.registry.assets.items():
+            with self.subTest(asset_id=asset_id):
+                self.assertEqual(asset.asset_id, asset_id)
+                self.assertEqual(asset_id, "repo_" + asset.repository.replace("-", "_"))
+
     def test_registry_extension_is_exported_from_assets_package(self):
         self.assertIs(PackageExport, DreamCoAssetRegistryExtension)
 
