@@ -34,6 +34,39 @@ outputs/
 artifacts/
 *.log
 
+# Credentials and local developer configuration
+.env
+.env.*
+.npmrc
+.pypirc
+.netrc
+.pgpass
+.my.cnf
+.vault-token
+.aws/
+.ssh/
+.docker/
+.kube/
+.azure/
+.gcloud/
+.terraform/
+**/credentials*
+**/*secret*
+**/id_rsa*
+**/id_ecdsa*
+**/id_ed25519*
+*.pem
+*.p8
+*.p12
+*.pfx
+*.key
+*.crt
+*.cer
+*.der
+*.jks
+*.keystore
+*.kdbx
+
 # Python tooling
 __pycache__/
 *.py[cod]
