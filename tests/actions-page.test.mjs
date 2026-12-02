@@ -103,9 +103,12 @@ test('Restart All Failed targets only failed tasks and task actions are scoped p
   const failedAction = actionsPageSource.slice(actionsPageSource.indexOf('const restartFailed'), actionsPageSource.indexOf('const restartTask'));
   assert.match(failedAction, /Promise\\.allSettled/);
   assert.match(failedAction, /\\/api\\/tasks\\/\\$\\{id\\}\\/restart/);
-  const failedPanel = actionsPageSource.slice(actionsPageSource.indexOf('Restart All Failed'), actionsPageSource.indexOf('GitHub connection status'));
+  const failedLabel = actionsPageSource.indexOf('Restart All Failed');
+  const failedPanelStart = actionsPageSource.lastIndexOf('<Card', failedLabel);
+  const failedPanel = actionsPageSource.slice(failedPanelStart, actionsPageSource.indexOf('GitHub connection status', failedLabel));
   assert.match(failedPanel, /restartFailed\\.mutate\\(failedTasks\\.map/);
   assert.doesNotMatch(failedPanel, /restartAll\\.mutate/);
+  assert.match(failedPanel, /Restart All Failed/);
   assert.match(failedPanel, />Restart<\\/Button>/);
   assert.match(actionsPageSource, /activeTaskIds\\.has\\(task\\.id\\)/);
 });
