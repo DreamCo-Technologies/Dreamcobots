@@ -353,6 +353,8 @@ def test_browser_console_is_served_with_security_headers(client):
     assert page.headers["cache-control"] == "no-store"
     assert page.headers["x-content-type-options"] == "nosniff"
     assert page.headers["x-frame-options"] == "DENY"
+    assert page.headers["permissions-policy"] == "camera=(), microphone=(), geolocation=()"
+    assert page.headers["cross-origin-resource-policy"] == "same-origin"
     assert "script-src 'self'" in page.headers["content-security-policy"]
     script = test_client.get("/assets/app.js")
     assert script.status_code == 200
@@ -363,6 +365,7 @@ def test_browser_console_is_served_with_security_headers(client):
     assert '"/v1/consent/invites"' not in script.text
     assert "projects:invite" in page.text
     assert "consent_granted" in script.text
+    assert "clearSession" in script.text
 
 
 def test_unimplemented_media_generation_routes_remain_disabled(client):
