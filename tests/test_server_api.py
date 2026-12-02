@@ -85,12 +85,23 @@ def test_download_excludes_secret_files(client: TestClient) -> None:
     (project / "README.md").write_text("safe", encoding="utf-8")
     (project / ".env").write_text("API_KEY=do-not-export", encoding="utf-8")
     (project / "private.pem").write_text("private", encoding="utf-8")
+    (project / ".npmrc").write_text("//registry.npmjs.org/:_authToken=secret", encoding="utf-8")
+    (project / ".pypirc").write_text("[pypi] password = secret", encoding="utf-8")
+    (project / ".netrc").write_text("machine example login user password secret", encoding="utf-8")
+    (project / ".docker").mkdir()
+    (project / ".docker" / "config.json").write_text('{"auths":{"example":{"auth":"secret"}}}', encoding="utf-8")
+    (project / "private.p8").write_text("private", encoding="utf-8")
+    (project / "terraform.tfstate").write_text('{"secret":"do-not-export"}', encoding="utf-8")
     response = client.get("/api/vibe/download/software/safe_project")
     assert response.status_code == 200
     with zipfile.ZipFile(io.BytesIO(response.content)) as bundle:
         names = bundle.namelist()
         assert "safe_project/README.md" in names
-        assert all(".env" not in name and not name.endswith(".pem") for name in names)
+        assert all(
+            not any(token in name.lower() for token in (".env", ".npmrc", ".pypirc", ".netrc", ".docker", "terraform.tfstate"))
+            and not name.lower().endswith((".pem", ".p8"))
+            for name in names
+        )
 
 
 def test_build_rejects_unknown_domain(client: TestClient) -> None:
