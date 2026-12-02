@@ -22,6 +22,19 @@ def _record_text(row):
     return " ".join(str(text).casefold().split())
 
 
+def _budget_sequence_counts(available_train, available_validation, sequence_length, max_token_budget):
+    """Fit train and validation sequences under one signed total token budget."""
+    if (sequence_length <= 0 or max_token_budget < 2 * sequence_length
+            or available_train < 1 or available_validation < 1):
+        raise ValueError("token budget must fit at least one train and one validation sequence")
+    maximum_sequences = max_token_budget // sequence_length
+    train_sequences = min(available_train, maximum_sequences - 1)
+    validation_sequences = min(available_validation, maximum_sequences - train_sequences)
+    if train_sequences < 1 or validation_sequences < 1:
+        raise ValueError("signed token budget cannot fit required train and validation sequences")
+    return train_sequences, validation_sequences
+
+
 def _active_category_weights(pools, configured_weights):
     """Renormalize the configured mixture over categories with usable train tokens."""
     active = {name: float(weight) for name, weight in configured_weights.items()
@@ -152,14 +165,14 @@ def main():
     remainder = args.sequence_length - sum(per_sequence.values())
     for category in sorted(weights, key=lambda key: raw[key] - per_sequence[key], reverse=True)[:remainder]:
         per_sequence[category] += 1
-    sequence_count = min(
+    available_train_sequences = min(
         len(pools[category]) // per_sequence[category]
         for category in weights
     )
-    if sequence_count < 1:
+    if available_train_sequences < 1:
         available = {category: len(pools[category]) for category in weights}
         raise ValueError(
-            f"not enough unique tokens for one complete 60/25/15 sequence; "
+            f"not enough unique tokens for one complete category-balanced sequence; "
             f"available={available}, required={per_sequence}"
         )
     train_shards = []
@@ -194,9 +207,11 @@ def main():
         ))
     validation_tokens = _token_pool(validation_rows, tokenizer)
     validation_shards = []
-    validation_sequence_count = len(validation_tokens) // args.sequence_length
-    if validation_sequence_count < 1:
-        raise ValueError("authorized validation split must contain at least one complete sequence")
+    available_validation_sequences = len(validation_tokens) // args.sequence_length
+    sequence_count, validation_sequence_count = _budget_sequence_counts(
+        available_train_sequences, available_validation_sequences,
+        args.sequence_length, args.max_token_budget,
+    )
     for shard_index, first_sequence in enumerate(range(0, validation_sequence_count, sequences_per_shard)):
         start_token = first_sequence * args.sequence_length
         end_token = min(
@@ -217,6 +232,10 @@ def main():
         "configured_mix_percent": configured_weights,
         "mix_percent": {key: round(value, 4) for key, value in weights.items()},
         "excluded_categories": [key for key in configured_weights if key not in weights],
+        "max_token_budget": args.max_token_budget,
+        "training_tokens": sum(item["tokens"] for item in train_shards),
+        "validation_tokens": sum(item["tokens"] for item in validation_shards),
+        "total_tokens": sum(item["tokens"] for item in train_shards + validation_shards),
         "train": train_shards, "validation": validation_shards,
         "source_manifest_sha256": hashlib.sha256(args.manifest.read_bytes()).hexdigest(),
     }
