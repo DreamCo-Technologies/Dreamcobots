@@ -20,7 +20,11 @@ class BusinessFactoryTests(unittest.TestCase):
     def test_physical_task_does_not_dispatch_robot_without_verified_capability(self):
         route = BusinessProductivityRouter().classify_task("pack and deliver an order")
         self.assertEqual(route["execution_mode"], "HUMAN_AI_COPILOT")
-        self.assertIn("withheld", route["execution_rationale"])
+        self.assertIn("independently verified", route["execution_rationale"])
+        declared = BusinessProductivityRouter().classify_task({
+            "description": "pack and deliver an order", "robot_capability_verified": True
+        })
+        self.assertEqual(declared["execution_mode"], "HUMAN_AI_COPILOT")
 
     def test_no_invented_productivity_gain(self):
         blueprint = BusinessProductivityRouter().organize_business("Example", "Retail", [
