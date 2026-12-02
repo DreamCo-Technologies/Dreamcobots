@@ -1,0 +1,36 @@
+name: Buddy Capabilities Shared Controls
+
+on:
+  pull_request:
+    paths:
+      - "website/buddy-capabilities.html"
+      - "website/nav.js"
+      - "website/desk-chrome.js"
+      - "website/repository-actions.js"
+      - "tests/test_buddy_capabilities_shared_controls.py"
+      - ".github/workflows/buddy-capabilities-shared-controls.yml"
+  push:
+    branches: [main]
+    paths:
+      - "website/buddy-capabilities.html"
+      - "website/nav.js"
+      - "website/desk-chrome.js"
+      - "website/repository-actions.js"
+      - "tests/test_buddy_capabilities_shared_controls.py"
+      - ".github/workflows/buddy-capabilities-shared-controls.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  shared-controls:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install focused test runner
+        run: python -m pip install pytest
+      - name: Verify shared page controls
+        run: python -m pytest tests/test_buddy_capabilities_shared_controls.py -q
