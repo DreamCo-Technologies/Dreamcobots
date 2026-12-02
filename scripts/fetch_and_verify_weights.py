@@ -136,6 +136,8 @@ def verify_lock(lock_path: Path) -> dict:
         files = model.get("files")
         if not isinstance(files, list) or not files:
             raise LockVerificationError(f"{repo_id} must lock at least one checkpoint/config file.")
+        if len(files) > 100_000:
+            raise LockVerificationError(f"{repo_id} exceeds the maximum locked file count.")
         seen_paths = set()
         for item in files:
             if not isinstance(item, dict):
@@ -143,6 +145,8 @@ def verify_lock(lock_path: Path) -> dict:
             relative = item.get("path")
             digest = item.get("sha256")
             size = item.get("size_bytes")
+            if not isinstance(relative, str):
+                raise LockVerificationError(f"{repo_id} contains a non-string file path.")
             if relative in seen_paths:
                 raise LockVerificationError(f"{repo_id} has a duplicate locked file path.")
             seen_paths.add(relative)
