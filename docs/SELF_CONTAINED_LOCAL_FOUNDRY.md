@@ -16,4 +16,4 @@ The byte tokenizer is a deterministic byte-fallback tokenizer, not a learned BPE
 
 This change removes Hugging Face libraries from tokenizer construction and token packing only. The current `train_weights.py` still uses Transformers/Trainer for model construction and optimizer execution. The native PyTorch scratch-model trainer is a separate next milestone; this PR does not claim that full weight training is already Hugging-Face-free.
 
-The optional `--backend huggingface` path remains for compatibility and model/tokenizer export. It is never selected implicitly by the default local scratch path.
+The current `run_holdout_eval.py` and some model merge/export tools still use Transformers for checkpoint loading. Therefore the end-to-end holdout evaluator and release/export path are not yet fully Hugging-Face-free. The native training backend explicitly reports `independent_verification: NOT_YET_ATTESTED`; the next integration step is native local holdout inference and native release validation. The optional `--backend huggingface` path remains for compatibility and model/tokenizer export. It is never selected implicitly by the default local scratch path.
