@@ -4,6 +4,8 @@ import json
 import unittest
 from pathlib import Path
 
+from buddy.learning.course_track_registry import _rows
+
 ROOT = Path(__file__).resolve().parents[1]
 
 
@@ -46,6 +48,16 @@ class BootcampCoverageContractTests(unittest.TestCase):
             set(schema["properties"]["benchmarks"]["required"]),
             {"target", "holdout", "regression"},
         )
+
+    def test_robotics_track_is_registered_in_shared_buddy_course_runtime(self) -> None:
+        registry = load_json("config/buddy-course-track-registry.json")
+        track = next(row for row in registry["tracks"] if row["id"] == "robotics-embodied")
+        source = load_json(track["source"])
+        lessons = _rows(track, source, ROOT)
+        self.assertEqual(len(lessons), 8)
+        self.assertTrue(all(row["content_status"] == "authoring_backlog" for row in lessons))
+        self.assertTrue(all(row["learner_visible"] is False for row in lessons))
+        self.assertTrue(all(row["review_status"] == "review_required" for row in lessons))
 
     def test_bootcamp_registry_references_new_contracts(self) -> None:
         text = (ROOT / "buddy/bootcamp/buddy_bootcamp.yaml").read_text(encoding="utf-8")
