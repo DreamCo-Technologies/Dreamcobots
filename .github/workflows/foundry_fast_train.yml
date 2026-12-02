@@ -104,15 +104,45 @@ jobs:
         run: |
           echo "No approved tokenizer/shard cache is available. Run the protected ticketed preparation workflow first; this self-play workflow will not bypass tokenizer/packing run tickets." >&2
           exit 1
+      - name: Resolve and verify the self-play division
+        run: |
+          python - <<'PY'
+          import json, os, yaml
+          from pathlib import Path
+          checkpoint = json.loads((Path(os.environ["CHECKPOINT"]) / "checkpoint_manifest.json").read_text(encoding="utf-8"))
+          recipe = yaml.safe_load(Path(os.environ["RECIPE"]).read_text(encoding="utf-8"))
+          division_id = checkpoint.get("division_id")
+          if not division_id or recipe.get("division_id") != division_id:
+              raise SystemExit("recipe and checkpoint must carry the same explicit division_id")
+          with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env:
+              env.write(f"DIVISION_ID={division_id}\\n")
+          PY
+      - name: Require isolated network namespace for local self-play
+        run: |
+          command -v unshare
+          parent_ns="$(readlink /proc/self/ns/net)"
+          unshare --net -- env PARENT_NET_NS="$parent_ns" python -c '
+          import os, socket
+          if os.readlink("/proc/self/ns/net") == os.environ["PARENT_NET_NS"]:
+              raise SystemExit("network namespace did not change")
+          if {name for _, name in socket.if_nameindex()} != {"lo"}:
+              raise SystemExit("self-play namespace must expose loopback only")
+          try:
+              socket.create_connection(("1.1.1.1", 443), timeout=2)
+          except OSError:
+              print("Self-play network isolation verified.")
+          else:
+              raise SystemExit("external network remains available")
+          '
       - name: Generate sandbox-graded TRAIN-only rollouts
         env:
           SIGNATURE: ${{ runner.temp }}/dreamco-foundry/source.sig
           PUBLIC_KEY: ${{ runner.temp }}/dreamco-foundry/policy-public.pem
         run: |
-          python stages/05_model_foundry/generate_self_play_rollouts.py \
+unshare --net -- python stages/05_model_foundry/generate_self_play_rollouts.py \
             --manifest "$MANIFEST" --signature "$SIGNATURE" --public-key "$PUBLIC_KEY" \
             --checkpoint "$CHECKPOINT" --tokenizer "${{ steps.cache-policy.outputs.artifact_dir }}/tokenizer" \
-            --output "artifacts/self_play/${{ github.run_id }}/rollouts.jsonl" \
+            --division-id "$DIVISION_ID" --output "artifacts/self_play/${{ github.run_id }}/rollouts.jsonl" \
             --max-tasks "${{ inputs.max_tasks || '25' }}"
       - name: Upload quarantined self-play evidence
         uses: actions/upload-artifact@v4
