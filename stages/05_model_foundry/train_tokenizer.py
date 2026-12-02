@@ -94,7 +94,7 @@ def main():
             "corpus_records_reviewed": corpus_records, "network_access": False,
             "huggingface_dependency": False,
         }
-        (args.output / "foundry-tokenizer-manifest.json").write_text(json.dumps(metadata, indent=2) + "\\n", encoding="utf-8")
+        (args.output / "foundry-tokenizer-manifest.json").write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
         print(json.dumps({"status": "LOCAL_BYTE_TOKENIZER_READY", "vocab_size": len(tokenizer), "corpus_records_reviewed": corpus_records, "network_access": False, "huggingface_dependency": False}, sort_keys=True))
         return
     if args.vocab_size < 256:
