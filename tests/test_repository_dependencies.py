@@ -7,6 +7,7 @@ from tools import check_repository_dependencies as checker
 from tools.check_repository_dependencies import (
     audit_dependencies,
     declared_python_roots,
+    local_python_roots,
     standard_library_roots,
 )
 
@@ -37,6 +38,13 @@ class RepositoryDependencyAuditTest(unittest.TestCase):
         roots, manifests = declared_python_roots()
         self.assertIn("requirements-tools.txt", manifests)
         self.assertIn("openpyxl", roots)
+        self.assertIn("fastapi", roots)
+        self.assertIn("pydantic", roots)
+
+    def test_media_studio_nested_packages_are_recognized_as_local(self) -> None:
+        roots = local_python_roots()
+        self.assertIn("training", roots)
+        self.assertIn("integrations", roots)
 
 
 if __name__ == "__main__":
