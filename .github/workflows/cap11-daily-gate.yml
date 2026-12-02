@@ -4,7 +4,7 @@ on:
   schedule:
     - cron: "0 2 * * *" # 02:00 UTC
   push:
-    branches: ["main"]
+    branches: ["main", "feat/media-studio-secure-api-cap11-gate"]
     paths:
       - "media_studio/**"
       - "requirements-media.txt"
