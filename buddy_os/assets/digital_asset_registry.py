@@ -154,6 +154,26 @@ class DreamCoAssetRegistryExtension(DigitalAssetRegistry):
     def record_evidence(self, repository: str, gate: str, evidence) -> None:
         self.specialist_registry.record_evidence(repository, gate, evidence)
 
+    def mark_configured(self, repository: str, pinned_commit: str) -> SpecialistRepositoryAsset:
+        asset = self.specialist_registry.mark_configured(repository, pinned_commit)
+        self._sync_specialist_assets()
+        return asset
+
+    def mark_connected(self, repository: str, pinned_commit: str) -> SpecialistRepositoryAsset:
+        asset = self.specialist_registry.mark_connected(repository, pinned_commit)
+        self._sync_specialist_assets()
+        return asset
+
+    def mark_authorized(self, repository: str, pinned_commit: str) -> SpecialistRepositoryAsset:
+        asset = self.specialist_registry.mark_authorized(repository, pinned_commit)
+        self._sync_specialist_assets()
+        return asset
+
+    def mark_healthy(self, repository: str, pinned_commit: str) -> SpecialistRepositoryAsset:
+        asset = self.specialist_registry.mark_healthy(repository, pinned_commit)
+        self._sync_specialist_assets()
+        return asset
+
     def mark_sandbox_verified(self, repository: str, pinned_commit: str) -> SpecialistRepositoryAsset:
         asset = self.specialist_registry.mark_sandbox_verified(repository, pinned_commit)
         self._sync_specialist_assets()
