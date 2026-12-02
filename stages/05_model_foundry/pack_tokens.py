@@ -175,6 +175,19 @@ def main():
             f"not enough unique tokens for one complete category-balanced sequence; "
             f"available={available}, required={per_sequence}"
         )
+
+    validation_rows = []
+    for category in weights:
+        validation_rows.extend(iter_authorized_records(
+            manifest, categories={category}, splits={"validation"}
+        ))
+    validation_tokens = _token_pool(validation_rows, tokenizer)
+    available_validation_sequences = len(validation_tokens) // args.sequence_length
+    sequence_count, validation_sequence_count = _budget_sequence_counts(
+        available_train_sequences, available_validation_sequences,
+        args.sequence_length, args.max_token_budget,
+    )
+
     train_shards = []
     cursors = {category: 0 for category in weights}
     shard_index = 0
@@ -200,18 +213,7 @@ def main():
         shard_index += 1
 
     # Validation is a separate evaluation-only shard, never mixed into train data.
-    validation_rows = []
-    for category in weights:
-        validation_rows.extend(iter_authorized_records(
-            manifest, categories={category}, splits={"validation"}
-        ))
-    validation_tokens = _token_pool(validation_rows, tokenizer)
     validation_shards = []
-    available_validation_sequences = len(validation_tokens) // args.sequence_length
-    sequence_count, validation_sequence_count = _budget_sequence_counts(
-        available_train_sequences, available_validation_sequences,
-        args.sequence_length, args.max_token_budget,
-    )
     for shard_index, first_sequence in enumerate(range(0, validation_sequence_count, sequences_per_shard)):
         start_token = first_sequence * args.sequence_length
         end_token = min(
