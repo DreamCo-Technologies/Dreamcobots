@@ -43,7 +43,7 @@
     "adapter_only_models_count_as_45m_models": false
   },
   "tokenizer": {
-    "implementation": "DreamCo native local byte-level BPE",
+    "implementation": "DreamCo native byte-fallback tokenizer",
     "vocab_size": 16384,
     "fit_split": "train_only",
     "external_tokenizer_downloads": false,
