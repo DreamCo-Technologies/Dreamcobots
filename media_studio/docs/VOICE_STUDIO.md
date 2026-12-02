@@ -62,7 +62,7 @@ Resolve and review the exact immutable commit SHAs for both official Hugging Fac
     python media_studio/scripts/prepare_moss_tts_nano.py \
       --models-root /secure/local/models/moss-tts-nano \
       --tts-revision <40-character-model-commit-sha> \
-      --tokenizer-revision <40-character-tokenizer-commit-sha> \\
+      --tokenizer-revision <40-character-tokenizer-commit-sha> \
       --runtime-revision <40-character-runtime-source-commit-sha> \
       --review-id <DreamCo-license-review-reference> \
       --reviewer <authorized-reviewer> \
