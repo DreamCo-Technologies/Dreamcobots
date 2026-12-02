@@ -13,8 +13,8 @@
 - A rotating autonomous discovery fleet that scans five of the 65 MasterBot lanes per daily run, persists external candidates and their MasterBot routes in SQLite, and completes a full 65-lane rotation every 13 daily runs.
 - Conservative license triage for CC0, CC-BY, MIT, Apache-2.0, BSD, Unlicense and 0BSD identifiers. This is only a candidate filter; AI-training permission, rights in every included file, privacy and quality still require verification.
 - Unknown-problem routing that can automatically search external metadata when both DREAMCO_AUTO_DISCOVERY=1 and DREAMCO_ALLOW_SOURCE_NETWORK=1 are configured. Every investigation and discovered candidate is persisted.
-- Reproducible SFT/LoRA training manifests bound to the canonical 65-MasterBot registry, verified dataset and base-model license evidence, immutable base-model commit SHA, split hashes, and an explicit compute approval reference.
-- An opt-in local Transformers runner that verifies the live dataset card and object hashes, measures the base model on validation data, runs SFT or LoRA, evaluates validation and the isolated test split after training, and saves a local artifact.
+- Reproducible full-weight 45M training manifests bound to the canonical 65-MasterBot registry, verified dataset and base-model license evidence, immutable base-model commit SHA, split hashes, and an explicit compute approval reference.
+- An opt-in local Transformers runner that verifies the live dataset card and object hashes, requires exactly 45,000,000 measured model parameters with every parameter trainable, rejects adapter-only training, evaluates validation and the isolated test split after training, and saves a full-weight checkpoint plus optimizer state.
 - A cross-model benchmark manifest and runner that compares a pinned baseline, trained candidate and license-verified open-weight alternatives on the same MasterBot's isolated test split using bits per UTF-8 byte, throughput and latency. It requires explicit compute approval and execution flags; it does not train or promote models.
 
 ## Storage and dataset cards
@@ -65,7 +65,7 @@ The generator creates original summaries and practice examples; it does not inge
 
 ## Training job creation and execution
 
-Create a reviewed request JSON containing dataset_id, dataset_hub_path, masterbot_id, model_id, base_model_revision (40-character immutable commit SHA), model_license, model_license_url, model_license_status (VERIFIED), model_license_evidence, and compute_approval_id. Optional fields are training_method (sft or lora) and max_steps.
+Create a reviewed request JSON containing dataset_id, dataset_hub_path, masterbot_id, model_id, base_model_revision (40-character immutable commit SHA), model_license, model_license_url, model_license_status (VERIFIED), model_license_evidence, and compute_approval_id. Optional fields are training_method (full_weight_sft or continued_pretraining) and max_steps. The selected model must contain exactly 45,000,000 parameters; all model parameters must be trainable. LoRA/QLoRA are supplemental experiments and cannot satisfy the 65 independent full-weight model target.
 
 Create the manifest:
 
@@ -75,9 +75,9 @@ Run only after the compute owner explicitly authorizes the exact job:
 
     python tools/run_buddy_training_job.py --job artifacts/buddy-training-jobs/JOB.json --compute-approval-id APPROVAL_ID --execute-approved
 
-The runner requires torch and transformers; LoRA additionally requires peft. Cached model files are used by default. To permit a base-model download, the operator must additionally pass --allow-model-download and set DREAMCO_ALLOW_MODEL_DOWNLOAD=1.
+The runner requires torch and transformers. It rejects models whose measured parameter count is not exactly 45,000,000 and rejects frozen or adapter-only training. Cached model files are used by default. To permit a base-model download, the operator must additionally pass --allow-model-download and set DREAMCO_ALLOW_MODEL_DOWNLOAD=1.
 
-The runner evaluates the base model on validation data, trains the requested SFT/LoRA job, then evaluates validation and the isolated test split and saves a local model artifact plus metrics. It does not publish, merge, deploy or promote production weights. This PR has not executed a training run. CI compiles the runner and tests policy/hash validation only; it does not download model weights or consume GPU/paid compute.
+The runner evaluates the base model on validation data, trains the requested full-weight SFT or continued-pretraining job, then evaluates validation and the isolated test split and saves a local model artifact plus metrics. It does not publish, merge, deploy or promote production weights. This PR has not executed a training run. CI compiles the runner and tests policy/hash validation only; it does not download model weights or consume GPU/paid compute.
 
 Bits per UTF-8 byte is a comparable language-modeling metric across tokenizers, but it is not a complete domain task benchmark. The cross-model runner does not yet measure all task suites, safety, reliability, memory/cost or end-to-end agent workflows. A separate independent benchmark suite must measure those dimensions and private holdouts before mastery or promotion.
 
