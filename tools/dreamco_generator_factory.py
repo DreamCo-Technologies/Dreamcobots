@@ -12,6 +12,11 @@ CONFIG = ROOT / "config" / "dreamco-generator-factory.json"
 OUT = ROOT / "config" / "generated" / "dreamco-generator-registry.json"
 APP_BOTS = ROOT / "App_bots"
 
+try:
+    from .markdown_capability_compiler import compile_repository
+except ImportError:
+    from markdown_capability_compiler import compile_repository
+
 
 def slug(value: str) -> str:
     return re.sub(r"-+", "-", re.sub(r"[^a-z0-9]+", "-", value.lower())).strip("-")
@@ -38,6 +43,12 @@ def build_registry() -> dict:
         "generator_count": len(generators),
         "bot_count": len(bots),
         "generator_ids": [g["id"] for g in generators],
+        "markdown_compiler": {
+            "command": "compile-markdown",
+            "static_only": True,
+            "write_requires_explicit_flag": True,
+            "executes_generated_code": False,
+        },
         "generators": generators,
         "fleet_access": [{"bot_slug": b["slug"], "division": b["division"], "allowed_generators": [g["id"] for g in generators]} for b in bots],
         "truth_boundary": "Registry access does not prove every generator has a domain-specific executable implementation. Outputs must be validated before use.",
@@ -57,6 +68,9 @@ def generate_manifest(generator_id: str, objective: str, bot_slug: str | None, o
         "requested_by_bot": bot_slug,
         "objective": objective,
         "expected_outputs": generator["produces"],
+        "execution_mode": generator.get("execution_mode", "request_only"),
+        "requires_explicit_write": generator.get("requires_explicit_write", False),
+        "executes_generated_code": False,
         "status": "draft_requires_generation_and_validation",
         "validation_required": True,
         "created_at": datetime.now(timezone.utc).isoformat(),
@@ -65,6 +79,20 @@ def generate_manifest(generator_id: str, objective: str, bot_slug: str | None, o
     path = output_dir / f"{artifact_id}.json"
     path.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
     return path
+
+
+def compile_markdown(repo_root: Path, output_dir: Path | None = None,
+                    report_path: Path | None = None, write: bool = False) -> dict:
+    root = repo_root.resolve()
+    result = compile_repository(root, output_dir, write)
+    if report_path is not None:
+        target = report_path if report_path.is_absolute() else root / report_path
+        target = target.resolve()
+        if root not in target.parents:
+            raise ValueError("compiler report path must stay inside the repository")
+        target.parent.mkdir(parents=True, exist_ok=True)
+        target.write_text(json.dumps(result, indent=2) + "\\n", encoding="utf-8")
+    return result
 
 
 def main() -> int:
@@ -78,6 +106,11 @@ def main() -> int:
     gen.add_argument("objective")
     gen.add_argument("--bot")
     gen.add_argument("--output-dir", default=".buddy-local/artifacts/generator-requests")
+    compile_cmd = sub.add_parser("compile-markdown", help="compile explicit capability blocks into reviewable, non-executed candidates")
+    compile_cmd.add_argument("--repo-root", type=Path, default=ROOT)
+    compile_cmd.add_argument("--output-dir", type=Path, default=Path(".buddy-local/artifacts/capability-candidates"))
+    compile_cmd.add_argument("--report", type=Path, default=Path(".buddy-local/artifacts/markdown-capability-compilation.json"))
+    compile_cmd.add_argument("--write", action="store_true", help="explicitly write generated source/test candidates")
     args = parser.parse_args()
 
     cfg = json.loads(CONFIG.read_text(encoding="utf-8"))
@@ -87,6 +120,24 @@ def main() -> int:
         OUT.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
         print(json.dumps({"ok": True, "generators": payload["generator_count"], "bots": payload["bot_count"], "output": str(OUT.relative_to(ROOT))}, indent=2))
         return 0
+    if args.command == "compile-markdown":
+        result = compile_markdown(args.repo_root, args.output_dir if args.write else None, args.report, args.write)
+        print(json.dumps({
+            "ok": not result["errors"],
+            "schema": result["schema"],
+            "canonical_lane_count": result["canonical_lane_count"],
+            "specifications_found": result["specifications_found"],
+            "candidate_ready": result["candidate_ready"],
+            "specification_only": result["specification_only"],
+            "example_blocks_ignored": result.get("example_blocks_ignored", 0),
+            "errors": result["errors"],
+            "execution_performed": False,
+            "mastery_claimed": False,
+            "release_authorized": False,
+            "report": str(args.report),
+            "write_enabled": args.write,
+        }, indent=2))
+        return 0 if not result["errors"] else 1
     if args.command == "list":
         rows = [g for g in cfg["generator_types"] if not args.category or g["category"] == args.category]
         print(json.dumps(rows, indent=2))
