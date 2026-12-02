@@ -11,12 +11,27 @@ Local-first PyTorch research foundation for DreamCo's Stage 1 voice/identity, St
 - SHA-256-anchored checkpoint loading and runtime status/reload hooks.
 - Native MP4 assembly using local PyAV/FFmpeg libraries with H.264/AAC read-back verification; no shell subprocess or hosted media API.
 - Focused CPU contract tests and GitHub Actions workflow.
+- One-command local bootstrap, test, and safe GitHub publication script.
 
 ## Honest capability status
 
 These are model architectures and training workflows, **not pretrained production models**. Dataset preparation does not grant rights or consent. A source is training-eligible only when its sidecar records the required authorization and provenance. Training outputs must be evaluated and checkpoint hashes independently trusted before inference is enabled.
 
 The Stage 2/3 trainer is research-only. It does not establish temporal lip-sync quality, production face generation, or finished music generation. The current work does not claim a production vocoder or production-ready movie pipeline.
+
+## One-command setup and publish
+
+From this directory (`media_studio/` inside the canonical Dreamcobots repository), run:
+
+```bash
+bash scripts/init_and_push.sh
+```
+
+The script creates missing package directories without overwriting existing files, creates/uses `.venv`, installs CPU-matched PyTorch packages and media/test dependencies, installs the package, runs `pytest tests -q`, and then publishes the standalone package to `DreamCo-Technologies/dreamco-media-studio`. It requires an authenticated GitHub CLI (`gh auth login`) with permission to create repositories in the DreamCo-Technologies organization.
+
+**Safety defaults:** the remote repository is created private if it does not exist; use `--public` only if public release is intended. The script never force-pushes, refuses to replace an unrelated `origin`, and stops if an existing remote history cannot be fast-forwarded. Use `bash scripts/init_and_push.sh --skip-push` for local setup and tests only. Personal media, biometric vaults, datasets, checkpoints, secrets, and generated renders are excluded by `.gitignore`.
+
+The canonical source of truth remains `DreamCo-Technologies/Dreamcobots`; this script creates a separate extractable repository only when explicitly run by an authenticated owner. It does not change the current GitHub repository or create the remote during PR review.
 
 ## Data preparation
 
@@ -44,9 +59,9 @@ Install the media extras and test dependencies in the repository's supported env
 ## Install and tests
 
 ```bash
-python -m pip install -e ./media_studio
-python -m pip install -r media_studio/requirements-dev.txt
-python -m pytest media_studio/tests -q
+python -m pip install -e '.[media]'
+python -m pip install pytest
+python -m pytest tests -q
 ```
 
 MP4 export requires compatible local PyAV, H.264, and AAC codec support. If the encoders or read-back verification are unavailable, export fails rather than reporting a silent or partial file as a successful audiovisual render.
@@ -58,7 +73,3 @@ MP4 export requires compatible local PyAV, H.264, and AAC codec support. If the 
 - A bearer invite token is not proof of a friend's legal identity; use an authenticated session and an explicit, informed consent action.
 - Consent is revocable and project-scoped in this foundation. Do not infer consent from possession of media or from a requester-supplied flag.
 - The unauthenticated webcam/microphone FastAPI server and public-network listener from the proposal are deliberately not included. They require authenticated accounts, CSRF/origin controls, private binding, upload limits, rate limits, and explicit consent UX before implementation.
-
-## Repository boundary
-
-The canonical source of truth remains `DreamCo-Technologies/Dreamcobots`. The dedicated `dreamco-media-studio` repository has not been established through this connection; this package remains extractable under `media_studio/`.
