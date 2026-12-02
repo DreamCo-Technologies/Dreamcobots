@@ -76,4 +76,4 @@ def domain_allowed(url: str, allowed_domains: Iterable[str]) -> bool:
         host = (urlparse(url).hostname or "").casefold().rstrip(".")
     except ValueError:
         return False
-    return bool(host) and any(host == d or host.endswith("." + d) for d in allowed_domains)
+    return parsed.scheme == "https" and not parsed.username and not parsed.password and bool(host) and any(host == d or host.endswith("." + d) for d in allowed_domains)
