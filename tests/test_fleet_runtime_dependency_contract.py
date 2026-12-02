@@ -21,7 +21,36 @@ def test_fleet_runtime_full_audit_installs_scipy_from_declared_learning_requirem
     assert "soundfile>=0.12,<1" in install
     assert "Pillow>=10,<12" in install
     assert "scipy>=1.11,<2" in requirements
-    assert "cryptography>=42,<50" in requirements
+    assert "cryptography>=49.0.0,<50" in requirements
+
+def test_all_declared_cryptography_install_paths_exclude_vulnerable_versions():
+    dependency_files = [
+        "requirements-tools.txt",
+        "requirements-foundry.txt",
+        "requirements-buddy-learning.txt",
+        "stages/05_model_foundry/requirements-foundry.txt",
+        "study_packs/career_pathways/requirements.txt",
+        ".github/workflows/buddy-dreamco-learning.yml",
+        ".github/workflows/release-supply-chain-evidence.yml",
+        ".github/workflows/foundry-training-preflight.yml",
+        ".github/workflows/bootcamp-completion-stages.yml",
+        ".github/workflows/foundry-ticketed-preparation.yml",
+        ".github/workflows/foundry-ticketed-weight-training.yml",
+        ".github/workflows/foundry-distillation-cpu-tests.yml",
+        ".github/workflows/secret-store-security.yml",
+    ]
+    for relative in dependency_files:
+        path = ROOT / relative
+        lines = [
+            line.strip()
+            for line in path.read_text(encoding="utf-8").splitlines()
+            if "cryptography" in line.lower() and not line.lstrip().startswith("#")
+        ]
+        assert lines, f"{relative} must declare its cryptography dependency"
+        for line in lines:
+            assert ">=49.0.0" in line, f"{relative} has an unsafe cryptography floor: {line}"
+    workflow = yaml.safe_load((ROOT / ".github/workflows/fleet-runtime-truth.yml").read_text(encoding="utf-8"))
+    steps = workflow["jobs"]["full-audit"]["steps"]
     audit_source = (ROOT / "tools/fleet_runtime_audit.py").read_text(encoding="utf-8")
     assert "deferred_generated_artifact_tests" in audit_source
     assert '"deferred_tests"' in audit_source
