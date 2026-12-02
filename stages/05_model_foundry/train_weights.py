@@ -716,7 +716,8 @@ def main():
                 active = candidate
             else:
                 raise ValueError(f"{stages[0]} requires --input-checkpoint or an existing {previous} checkpoint")
-        for stage in stages:
+        for stage_index, stage in enumerate(stages):
+            manifest["_active_training_stages"] = stages[:stage_index + 1]
             if args.output and len(stages) > 1:
                 target = args.output / stage
             else:
