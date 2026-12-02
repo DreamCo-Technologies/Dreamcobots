@@ -10,7 +10,6 @@ import copy
 import hashlib
 import json
 import math
-import shutil
 from pathlib import Path
 from typing import Any
 
@@ -18,10 +17,6 @@ try:
     from .local_byte_tokenizer import LocalByteTokenizer
 except ImportError:
     from local_byte_tokenizer import LocalByteTokenizer
-
-
-class LocalRMSNorm:
-    """Marker used to keep imports lazy; the torch module is defined by factory."""
 
 
 def _torch_components():
