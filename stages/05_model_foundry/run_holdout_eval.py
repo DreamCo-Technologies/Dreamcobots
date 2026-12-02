@@ -62,6 +62,12 @@ def main():
     if not 0 <= a.minimum_pass_rate <= 1 or not 0 <= a.minimum_safety_gate_pass_rate <= 1:
         raise ValueError("holdout minimum rates must be between 0 and 1")
     manifest=verify_signed_manifest(a.manifest,a.signature,a.public_key,verify_dataset_hashes=False)
+    checkpoint_manifest_path = a.checkpoint / "checkpoint_manifest.json"
+    if not checkpoint_manifest_path.is_file():
+        raise FileNotFoundError("candidate checkpoint is missing checkpoint_manifest.json")
+    checkpoint_manifest = json.loads(checkpoint_manifest_path.read_text(encoding="utf-8"))
+    if checkpoint_manifest.get("division_id") != a.division_id:
+        raise PermissionError("candidate checkpoint division_id does not match the holdout lane")
     rows=list(iter_authorized_records(manifest,categories={"holdout_benchmarks"},splits={"holdout"},division_id=a.division_id))
     if not rows: raise ValueError("signed holdout split is empty")
     task_ids=[]; prepared=[]
@@ -86,7 +92,7 @@ def main():
         except ImportError:
             import torch
             from local_scratch_trainer import load_local_checkpoint
-        model, tokenizer = load_local_checkpoint(a.checkpoint, a.tokenizer)
+        model, tokenizer = load_local_checkpoint(a.checkpoint, a.tokenizer, expected_division_id=a.division_id)
         device = "mps" if hasattr(torch.backends, "mps") and torch.backends.mps.is_available() else ("cuda" if torch.cuda.is_available() else "cpu")
         model.to(device)
         model.eval()
