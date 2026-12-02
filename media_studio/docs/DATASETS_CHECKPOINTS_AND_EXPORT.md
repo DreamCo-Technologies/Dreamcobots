@@ -9,7 +9,7 @@ Install the media dependencies and run from the repository root:
 
 Expected inputs are raw_media/voice/<speaker_id>, raw_media/music/<genre>, and raw_media/videos. Every source needs a sibling rights sidecar named <filename>.<extension>.rights.json containing training_use_approved=true, a non-empty license, and a consent_record reference. Voice also requires a matching .txt transcript, which is copied beside each prepared WAV for the Stage 1 trainer; music requires a .txt lyrics or description file; video requires a .txt scene description.
 
-The preparer normalizes audio to mono/24 kHz, slices non-silent voice and fixed-length music clips, estimates BPM and spectral tags, and extracts video keyframes. It does not treat public availability as training permission. Embedded video audio is not silently promoted into voice training data; extract and review it separately with its own rights and consent record.
+The preparer normalizes audio to mono/24 kHz, slices non-silent voice and fixed-length music clips, estimates BPM and spectral tags, and extracts video keyframes through PyAV. It does not treat public availability as training permission. Embedded video audio is not silently promoted into voice training data; extract and review it separately with its own rights and consent record.
 
 Generated metadata retains the source SHA-256, rights record, and transformation details. The dataset manifest status is prepared_not_training_approved. Counts are not training authorization.
 
@@ -43,7 +43,7 @@ Use core.checkpoint_loader.load_verified_checkpoint(module, path, expected_sha25
 
 ## MP4 export
 
-core.media_assembler.NativeMediaAssembler writes video and audio streams into one MP4 through torchvision's PyAV/FFmpeg backend. H.264/AAC support depends on the local PyAV/FFmpeg build. The exporter reads the output back and requires both streams. If encoding is unavailable, it raises and removes the partial output rather than returning a silent MP4 as success.
+core.media_assembler.NativeMediaAssembler writes video and audio streams into one MP4 through PyAV's local FFmpeg bindings. H.264/AAC support depends on the local PyAV/FFmpeg build. The exporter reads the output back and requires both streams. If encoding is unavailable, it raises and removes the partial output rather than returning a silent MP4 as success.
 
 ## Readiness boundary
 
