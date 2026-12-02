@@ -1,0 +1,129 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dreamco.example/schemas/bootcamp-coverage-scorecard-v1.json",
+  "title": "DreamCo Bootcamp Four-Category Coverage Scorecard",
+  "type": "object",
+  "required": [
+    "schema",
+    "generated_at_utc",
+    "source_revisions",
+    "categories",
+    "overall",
+    "limitations"
+  ],
+  "properties": {
+    "schema": {
+      "const": "DREAMCO-BOOTCAMP-COVERAGE-v1"
+    },
+    "generated_at_utc": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "source_revisions": {
+      "type": "object",
+      "additionalProperties": {
+        "type": "string"
+      }
+    },
+    "categories": {
+      "type": "object",
+      "required": [
+        "software",
+        "ai",
+        "human",
+        "robot"
+      ],
+      "properties": {
+        "software": {
+          "$ref": "#/$defs/summary"
+        },
+        "ai": {
+          "$ref": "#/$defs/summary"
+        },
+        "human": {
+          "$ref": "#/$defs/summary"
+        },
+        "robot": {
+          "$ref": "#/$defs/summary"
+        }
+      },
+      "additionalProperties": false
+    },
+    "overall": {
+      "$ref": "#/$defs/summary"
+    },
+    "limitations": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    }
+  },
+  "$defs": {
+    "summary": {
+      "type": "object",
+      "required": [
+        "task_count",
+        "playbook_count",
+        "capability_contract_count",
+        "sandbox_count",
+        "target_benchmark_count",
+        "holdout_benchmark_count",
+        "regression_benchmark_count",
+        "rights_reviewed_count",
+        "coverage_percent",
+        "measurement_status"
+      ],
+      "properties": {
+        "task_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "playbook_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "capability_contract_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sandbox_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "target_benchmark_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "holdout_benchmark_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "regression_benchmark_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "rights_reviewed_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "coverage_percent": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 100
+        },
+        "measurement_status": {
+          "enum": [
+            "measured",
+            "partial",
+            "not_measured"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  }
+}

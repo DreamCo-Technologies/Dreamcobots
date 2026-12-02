@@ -1,0 +1,189 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DreamCo Occupational Task Playbook",
+  "type": "object",
+  "required": [
+    "schema",
+    "playbook_id",
+    "onet_task_id",
+    "source_release",
+    "task_classification",
+    "workflow",
+    "tools",
+    "human_approval_points",
+    "sandbox",
+    "benchmarks",
+    "rights_evidence",
+    "owner_division",
+    "review_status"
+  ],
+  "properties": {
+    "schema": {
+      "const": "DREAMCO-OCCUPATIONAL-PLAYBOOK-v1"
+    },
+    "playbook_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "onet_task_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "source_release": {
+      "type": "string",
+      "minLength": 1
+    },
+    "task_classification": {
+      "enum": [
+        "AI_ASSISTIVE",
+        "BOUNDED_AUTOMATION",
+        "HUMAN_ONLY",
+        "PHYSICAL_OR_SENSOR_DEPENDENT",
+        "REVIEW_REQUIRED"
+      ]
+    },
+    "workflow": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "step",
+          "actor",
+          "input",
+          "output",
+          "risk_controls"
+        ],
+        "properties": {
+          "step": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "actor": {
+            "enum": [
+              "human",
+              "ai",
+              "robot",
+              "external_system"
+            ]
+          },
+          "input": {
+            "type": "string"
+          },
+          "output": {
+            "type": "string"
+          },
+          "risk_controls": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      }
+    },
+    "tools": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "purpose",
+          "evidence_url",
+          "verified_at",
+          "license_or_terms_status"
+        ],
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "evidence_url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "verified_at": {
+            "type": "string",
+            "format": "date"
+          },
+          "license_or_terms_status": {
+            "type": "string"
+          },
+          "integration_status": {
+            "enum": [
+              "verified",
+              "not_integrated",
+              "unknown"
+            ]
+          }
+        }
+      }
+    },
+    "human_approval_points": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      }
+    },
+    "sandbox": {
+      "type": "object",
+      "required": [
+        "type",
+        "runbook",
+        "safety_boundary"
+      ],
+      "properties": {
+        "type": {
+          "type": "string"
+        },
+        "runbook": {
+          "type": "string"
+        },
+        "safety_boundary": {
+          "type": "string"
+        }
+      }
+    },
+    "benchmarks": {
+      "type": "object",
+      "required": [
+        "target",
+        "holdout",
+        "regression"
+      ],
+      "properties": {
+        "target": {
+          "type": "string"
+        },
+        "holdout": {
+          "type": "string"
+        },
+        "regression": {
+          "type": "string"
+        }
+      }
+    },
+    "rights_evidence": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string"
+      }
+    },
+    "owner_division": {
+      "type": "string"
+    },
+    "review_status": {
+      "enum": [
+        "draft",
+        "rights_review_pending",
+        "subject_matter_review_pending",
+        "approved_for_internal_study"
+      ]
+    }
+  },
+  "additionalProperties": false
+}

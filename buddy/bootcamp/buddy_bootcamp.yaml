@@ -24,6 +24,7 @@ tracks:
   - huggingface_full_learning_map
   - freecodecamp_complete_video_catalog
   - universal_software_libraries_and_frameworks
+  - robotics_embodied_systems
 stages:
   - diagnose
   - select_resource
@@ -48,6 +49,14 @@ rules:
   course_track_registry: config/buddy-course-track-registry.json
   course_source_catalog: config/buddy-course-source-resources.json
   course_track_runtime_adapter: buddy.learning.course_track_registry
+  coverage_scorecard: config/buddy-bootcamp-coverage-scorecard.schema.json
+  coverage_event_schema: config/buddy-bootcamp-coverage-event.schema.json
+  coverage_event_stream: reports/bootcamp-coverage-events.jsonl
+  coverage_scorecard_builder: tools/build_bootcamp_coverage_scorecard.py
+  occupational_playbook_schema: config/buddy-occupational-playbook.schema.json
+  robotics_track_contract: config/buddy-robotics-track.json
+  coverage_dimensions: [software, ai, human, robot]
+  coverage_missing_data_policy: null_not_measured_never_assume_zero_or_complete
   original_study_guide_template: buddy/bootcamp/templates/study-guide-template.md
 learning_sources:
   - id: universal_software_libraries
@@ -254,6 +263,19 @@ learning_sources:
     model_release_requires: [weights_sha256, tokenizer_sha256, training_run_id, dataset_provenance, rights_approval, commercial_model_use_permission, evaluation_report, model_card, license_id]
     local_inference_compute: buyer_owned
     hosted_inference_billing: separate_usage_metered
+  - id: robotics_embodied_systems
+    name: Robotics, embodied intelligence and sensorimotor systems
+    curriculum: config/buddy-robotics-track.json
+    playbook_contract: config/buddy-occupational-playbook.schema.json
+    category: robotics_embodied
+    delivery: simulation_first
+    preferred_sandbox: DreamCity
+    simulator_integration_status: pending_asset_inventory_and_adapter_verification
+    physical_actuation_default: disabled
+    applies_to: all_55_canonical_divisions_and_65_masterbot_lanes_through_reviewed_crosswalk
+    owner_divisions: [DreamRobotics, DreamAIInfra, DreamManufacturing, DreamCodeLab]
+    mastery_evidence_required: [sensorimotor_state_transitions, sandbox_run, target_benchmark, unseen_holdout, regression, safety_review]
+    pure_language_model_benchmark_sufficient: false
 metrics:
   - benchmark_score_delta
   - native_pass_rate

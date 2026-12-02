@@ -1,0 +1,96 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DreamCo Bootcamp Coverage Evidence Event",
+  "type": "object",
+  "required": [
+    "category",
+    "task_id",
+    "evidence_types",
+    "rights_approved",
+    "verified",
+    "source_revision",
+    "evidence_ref",
+    "evidence_sha256"
+  ],
+  "properties": {
+    "category": {
+      "enum": [
+        "software",
+        "ai",
+        "human",
+        "robot"
+      ]
+    },
+    "task_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "evidence_types": {
+      "type": "array",
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "playbook",
+          "capability_contract",
+          "sandbox",
+          "target_benchmark",
+          "holdout_benchmark",
+          "regression_benchmark",
+          "rights_evidence"
+        ]
+      }
+    },
+    "rights_approved": {
+      "type": "boolean"
+    },
+    "verified": {
+      "type": "boolean"
+    },
+    "source_revision": {
+      "type": "string",
+      "minLength": 1
+    },
+    "evidence_ref": {
+      "type": "string",
+      "minLength": 1
+    },
+    "evidence_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "reviewer_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "reviewed_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "approval_ref": {
+      "type": "string",
+      "minLength": 1
+    }
+  },
+  "additionalProperties": false,
+  "allOf": [
+    {
+      "if": {
+        "properties": {
+          "rights_approved": {
+            "const": true
+          }
+        },
+        "required": [
+          "rights_approved"
+        ]
+      },
+      "then": {
+        "required": [
+          "reviewer_id",
+          "reviewed_at",
+          "approval_ref"
+        ]
+      }
+    }
+  ]
+}

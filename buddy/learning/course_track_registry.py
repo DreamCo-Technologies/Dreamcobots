@@ -597,6 +597,38 @@ def _rows(track: dict, data: dict, root: Path = ROOT, *, include_blueprint: bool
             for name in data.get("video_learning_tracks", [])
         ]
         return certs + additional + primitives + legacy + phases + videos
+    if parser == "robotics_embodied":
+        rows = []
+        for capability in data.get("capabilities", []):
+            capability_id = str(capability.get("id", "")).strip()
+            title = str(capability.get("name", "")).strip()
+            if not capability_id or not title:
+                continue
+            rows.append({
+                "id": capability_id,
+                "title": title,
+                "objective": (
+                    f"Study the bounded robotics capability {title}; distinguish simulated state, "
+                    "sensor evidence, planning, control and verification."
+                ),
+                "practice": (
+                    f"Implement the {title} exercise only in an approved simulator. "
+                    "Do not connect hardware or enable physical actuation."
+                ),
+                "assessment": (
+                    f"Run the declared non-language benchmark {capability.get('benchmark', 'capability-specific simulator benchmark')}; "
+                    "retain sensor inputs, state transitions, control outputs, safety violations, unseen cases and regression evidence."
+                ),
+                "benchmark": str(capability.get("benchmark", "robotics sensorimotor benchmark")),
+                "source_url": "",
+                "content_status": "authoring_backlog",
+                "learner_visible": False,
+                "review_status": "review_required",
+                "rights_mode": "dreamco_authored_track_contract_simulator_and_hardware_rights_review_pending",
+                "capability_tags": ["robotics", "embodied-ai", "sensorimotor", str(capability.get("safety_class", "unclassified"))],
+                "learning_modes": ["simulation_first", "sensor_replay", "control_verification", "safety_review"],
+            })
+        return rows
     raise ValueError(f"unsupported course track parser: {parser}")
 
 

@@ -1,0 +1,34 @@
+name: DreamCo Study Taxonomy Contract
+
+on:
+  pull_request:
+    paths:
+      - "data/sources/category_taxonomy.json"
+      - "tests/test_dreamco_study_category_taxonomy.py"
+      - ".github/workflows/study-taxonomy-contract.yml"
+  push:
+    branches: [main]
+    paths:
+      - "data/sources/category_taxonomy.json"
+      - "tests/test_dreamco_study_category_taxonomy.py"
+      - ".github/workflows/study-taxonomy-contract.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: study-taxonomy-contract-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  taxonomy-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate category counts, uniqueness, and provenance safeguards
+        run: python -m unittest tests.test_dreamco_study_category_taxonomy -v
