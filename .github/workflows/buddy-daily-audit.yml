@@ -5,6 +5,7 @@ on:
     # GitHub cron is UTC. These two entries cover 02:00 in both Central time zones.
     - cron: "0 7 * * *" # 02:00 America/Chicago during daylight time
     - cron: "0 8 * * *" # 02:00 America/Chicago during standard time
+  pull_request:
   workflow_dispatch:
 
 permissions:
