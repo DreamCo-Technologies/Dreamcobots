@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import shutil
 import tempfile
 import unittest
 from pathlib import Path
@@ -54,6 +55,10 @@ class BuddyStudyRunnerTests(unittest.TestCase):
         taxonomy_copy = root / "data" / "sources" / "category_taxonomy.json"
         taxonomy_copy.parent.mkdir(parents=True, exist_ok=True)
         taxonomy_copy.write_bytes(TAXONOMY.read_bytes())
+        engine_source = ROOT / "stages" / "03_learning_engine" / "learning_engine.py"
+        engine_target = root / "stages" / "03_learning_engine" / "learning_engine.py"
+        engine_target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(engine_source, engine_target)
         catalog_dir = root / "bootcamp_courses"
         generate_all_courses(taxonomy_copy, catalog_dir)
         return catalog_dir
