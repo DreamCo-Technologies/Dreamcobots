@@ -8,6 +8,8 @@ from buddy.bootcamp.source_adapters import (
     import_local_source, wikipedia_article,
 )
 
+from buddy.bootcamp.source_registry import SourceUse, evaluate_source
+
 class SourceAdapterTests(unittest.TestCase):
     def test_google_requires_credentials(self):
         with patch.dict("os.environ", {}, clear=True):
