@@ -65,10 +65,11 @@ class VoicePreferences:
     def validate(self) -> None:
         if not isinstance(self.language, str) or not self.language.strip() or len(self.language) > 35:
             raise BuddyCustomizationError("A valid language/locale is required.")
-        for name, value in (("speaking_rate", self.speaking_rate), ("pitch", self.pitch),
-                            ("expressiveness", self.expressiveness)):
+        for name, value in (("speaking_rate", self.speaking_rate), ("pitch", self.pitch)):
             if isinstance(value, bool) or not isinstance(value, (int, float)) or not 0.5 <= value <= 2.0:
                 raise BuddyCustomizationError(f"{name} must be between 0.5 and 2.0.")
+        if isinstance(self.expressiveness, bool) or not isinstance(self.expressiveness, (int, float)) or not 0.0 <= self.expressiveness <= 1.0:
+            raise BuddyCustomizationError("expressiveness must be between 0.0 and 1.0.")
         if self.provider_voice_id is not None and (
             not isinstance(self.provider_voice_id, str) or not _SAFE_ID.fullmatch(self.provider_voice_id)
         ):
