@@ -55,6 +55,12 @@ class DivisionRecipeTests(unittest.TestCase):
         architecture["intermediate_size"] += 1
         self.assertNotEqual(estimate_parameter_count(architecture), 45_000_000)
 
+    def test_rejects_odd_rope_head_dimension(self):
+        architecture = fixture_policy()["architecture"]
+        architecture["hidden_size"] = 600
+        with self.assertRaisesRegex(ValueError, "RoPE attention head dimension must be even"):
+            estimate_parameter_count(architecture)
+
     def test_generates_65_unique_independent_45m_recipes(self):
         recipes = build_recipes(fixture_registry(), fixture_policy())
         self.assertEqual(len(recipes), 65)
