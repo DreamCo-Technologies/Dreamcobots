@@ -25,3 +25,9 @@ All dependencies, authorized datasets, tokenizer artifacts, and run tickets must
 This PR implements the native PyTorch runtime, local tokenizer/packing path, signed manifest and shard verification, per-division recipe generation, ticketed preparation/training workflow contracts, and independent holdout evaluation tooling. It does not provision the protected runner, supply owner-controlled signing keys, approve 65 datasets, issue 65 run tickets, execute the 65 division runs, or certify the models. Generated recipe status now reflects that the native runtime is implemented; each lane remains blocked until a rights-cleared signed dataset, its own run ticket, compute approval, and independent holdout evidence are present.
 
 A 65-model claim is permitted only after 65 independent checkpoint manifests prove their exact parameter counts, distinct weight hashes, division-specific dataset lineage, optimizer updates, and independent holdout results.
+
+## Current data authorization blocker (2026-12-02)
+
+The repository currently has no approved source data to train on: `config/authorized-training-datasets/manifest.json` contains an empty `datasets` list, and the signed runtime manifest expected by the ticketed workflows (`data/clean_room/authorization_manifest.json`) is not present in the repository. Therefore no qualifying 65-lane training run can start yet. Do not manufacture approvals, signatures, or synthetic data receipts.
+
+To unblock a lane, the owner must stage rights-cleared JSONL data, tag every dataset entry and every record with the same `division_id`, record license/policy decision/split/hash provenance, sign the source manifest with the owner-controlled key, provide the public verification key through the protected GitHub environment, and issue that lane's run ticket plus compute approval. The protected Linux runner must also be configured. The pipeline now rejects untagged or mismatched data rather than allowing cross-division mixing.
