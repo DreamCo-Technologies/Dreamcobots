@@ -16,15 +16,19 @@ if str(ROOT) not in sys.path:
 from benchmarks.study_courses.catalog import catalog
 from scripts.generate_original_courses import generate_all_courses
 from tools.expert_section_scan import scan
+from tools.build_bootcamp_coverage_scorecard import build_scorecard
 
 TAXONOMY_PATH = ROOT / "data" / "sources" / "category_taxonomy.json"
 GENERATED_COURSES_DIR = ROOT / "reports" / "generated_course_scaffolds"
+COVERAGE_EVENTS_PATH = ROOT / "reports" / "bootcamp-coverage-events.jsonl"
+COVERAGE_SCORECARD_PATH = ROOT / "reports" / "BOOTCAMP_COVERAGE_SCORECARD.json"
 
 
 def cycle() -> dict:
     courses = catalog()
     review = scan()
     generated = generate_all_courses(TAXONOMY_PATH, GENERATED_COURSES_DIR)
+    coverage = build_scorecard(COVERAGE_EVENTS_PATH)
     return {
         "scan": review,
         "build": {"status": "planned", "erased": False},
@@ -33,6 +37,7 @@ def cycle() -> dict:
             "weights_downloaded": False,
             "training_started": False,
         },
+        "coverage_scorecard": coverage,
         "bootcamp": {
             "courses": len(courses["courses"]),
             "ran": True,
@@ -76,6 +81,9 @@ def main() -> int:
     report = cycle()
     reports_dir = ROOT / "reports"
     reports_dir.mkdir(parents=True, exist_ok=True)
+    COVERAGE_SCORECARD_PATH.write_text(
+        json.dumps(report["coverage_scorecard"], indent=2) + "\n", encoding="utf-8"
+    )
     (reports_dir / "DAILY_REPO_CYCLE.json").write_text(
         json.dumps(report, indent=2) + "\n", encoding="utf-8"
     )
@@ -92,6 +100,8 @@ def main() -> int:
                 "bootcamp_courses": report["bootcamp"]["courses"],
                 "original_course_scaffolds": report["bootcamp"]["original_course_scaffolds"]["total_courses_generated"],
                 "course_catalog_sha256": report["bootcamp"]["original_course_scaffolds"]["catalog_sha256"],
+                "coverage_measurement": report["coverage_scorecard"]["overall"]["measurement_status"],
+                "coverage_percent": report["coverage_scorecard"]["overall"]["coverage_percent"],
                 "train": report["train"]["status"],
                 "production": report["production"]["status"],
                 "expert_approved": False,
