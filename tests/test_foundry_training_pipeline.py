@@ -190,7 +190,7 @@ class FoundryGuardrailTests(unittest.TestCase):
 
             def write_shard(name):
                 shard = root / f"{name}-00000.bin"
-                shard.write_bytes(b"\\x00" * (8 * 4))
+                shard.write_bytes(b"\x00" * (8 * 4))
                 shard_index = root / f"{name}-00000.idx"
                 index_payload = {
                     "schema": "dreamco.foundry.token_shard_index.v1",
@@ -200,7 +200,7 @@ class FoundryGuardrailTests(unittest.TestCase):
                     "sequence_stride_tokens": 8,
                 }
                 shard_index.write_text(
-                    json.dumps(index_payload, sort_keys=True, separators=(",", ":")) + "\\n",
+                    json.dumps(index_payload, sort_keys=True, separators=(",", ":")) + "\n",
                     encoding="utf-8",
                 )
                 return {
