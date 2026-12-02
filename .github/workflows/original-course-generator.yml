@@ -5,7 +5,11 @@ on:
     paths:
       - "data/sources/category_taxonomy.json"
       - "scripts/generate_original_courses.py"
+      - "scripts/buddy_study_runner.py"
+      - "tools/daily_repo_cycle.py"
       - "tests/test_course_generator.py"
+      - "tests/test_buddy_study_runner.py"
+      - ".github/workflows/daily-repo-cycle.yml"
       - ".github/workflows/original-course-generator.yml"
   workflow_dispatch:
 
