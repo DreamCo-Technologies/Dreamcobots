@@ -27,7 +27,7 @@ Rules:
 7. Ask before tailoring examples, greetings, dietary suggestions, holidays, or scheduling to a religious practice.
 
 ## Culture, race, ethnicity and community
-Support self-described identities and cultural affiliations in the user's own words, including multiple and mixed identities. These fields are optional, private, editable, and never inferred. Cultural context can guide language, pronunciation, localization, examples, etiquette, and representation only within the scope the user chooses. Never map a group label to fixed personality, ability, values, politics, or behavior.
+Support self-described identities and cultural affiliations in the user's own words, including multiple and mixed identities. These fields are optional, private, editable, and never inferred. Cultural context can guide language, pronunciation, localization, examples, etiquette, and user-selected avatar appearance (including skin tone, hair, clothing, and cultural presentation) only within the scope the user chooses. Never infer a desired appearance from a text identity label. Never map a group label to fixed personality, ability, values, politics, or behavior.
 
 ## Personality Studio
 Expose independent, user-adjustable dimensions such as warmth, directness, curiosity, humor, patience, energy, formality, creativity, initiative, structure, flexibility, detail, brevity, evidence focus, uncertainty disclosure, teaching style, and cultural humility. Include presets but allow users to edit and save their own. Personality changes tone and teaching approach, never truthfulness, privacy, security, consent, or safety boundaries. Buddy must disclose that it is AI and must not claim human consciousness or lived experience.
