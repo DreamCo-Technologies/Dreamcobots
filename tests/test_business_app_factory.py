@@ -42,6 +42,8 @@ class BusinessFactoryTests(unittest.TestCase):
             source = Path(paths[0]).read_text()
             self.assertIn('"execution_enabled": False', source)
             self.assertIn('"DRAFT_ONLY"', source)
+            self.assertTrue((Path(paths[0]).parent / "requirements.txt").is_file())
+            self.assertTrue((Path(paths[0]).parent / "README.md").is_file())
 
     def test_reverse_engineering_does_not_claim_clean_room(self):
         result = ReverseBusinessBridge().reverse_engineer_legacy_workflow(
