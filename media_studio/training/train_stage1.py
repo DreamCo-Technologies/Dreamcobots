@@ -5,6 +5,8 @@ This baseline trains a speaker encoder and flow acoustic model; vocoder training
 aligned waveform targets and adversarial/multi-resolution spectral losses before release.
 """
 import argparse
+import hashlib
+import json
 from pathlib import Path
 import torch
 import torch.nn.functional as F
@@ -70,13 +72,18 @@ def train(args):
             torch.nn.utils.clip_grad_norm_(trainable,1.0)
             opt.step(); total+=loss.item()
         avg=total/len(loader)
+        checkpoint=out/"stage1_latest.pt"
         torch.save({"epoch":epoch,"speaker_encoder":speaker.state_dict(),
                     "speaker_head":speaker_head.state_dict(),
                     "acoustic_model":acoustic.state_dict(),"loss":avg,
                     "dataset_items":len(ds),"speaker_count":len(ds.speakers),
-                    "status":"research_checkpoint_not_production_certification"},
-                   out/"stage1_latest.pt")
-        print(f"epoch={epoch} loss={avg:.6f} checkpoint=stage1_latest.pt")
+                    "status":"research_checkpoint_not_production_certification"},checkpoint)
+        digest=hashlib.sha256(checkpoint.read_bytes()).hexdigest()
+        manifest={"status":"UNATTESTED_CHECKPOINT_HASH","checkpoint":checkpoint.name,"sha256":digest,
+                  "epoch":epoch,"dataset_items":len(ds),"speaker_count":len(ds.speakers),
+                  "note":"Digest is a handoff value, not an independent training attestation."}
+        (out/"stage1_latest.manifest.json").write_text(json.dumps(manifest,indent=2),encoding="utf-8")
+        print(f"epoch={epoch} loss={avg:.6f} sha256={digest}")
 if __name__=="__main__":
     p=argparse.ArgumentParser()
     p.add_argument("--audio-dir",default="data/train_audio"); p.add_argument("--checkpoint-dir",default="checkpoints/stage1")
