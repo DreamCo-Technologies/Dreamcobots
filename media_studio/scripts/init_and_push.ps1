@@ -28,7 +28,7 @@ $Required = @(
     "engines/identity_encoder.py", "engines/image_diffusion.py",
     "engines/video_generator.py", "engines/lip_sync.py", "engines/music_composer.py",
     "training/prepare_datasets.py", "training/train_stage1.py",
-    "training/train_visual_music.py", "tests"
+    "training/train_visual_music.py"
 )
 $Missing = @($Required | Where-Object { -not (Test-Path $_) })
 if ($Missing.Count -gt 0) {
@@ -56,7 +56,7 @@ if (Test-Path ".git") {
 }
 
 Write-Host "=== [2/5] Creating package and local media placeholders ===" -ForegroundColor Cyan
-foreach ($Dir in @("core", "engines", "training", "tests", "scripts", "raw_media/voice", "raw_media/music", "raw_media/videos")) {
+foreach ($Dir in @("core", "engines", "training", "tests", "scripts", "docs", ".dreamco", ".github/workflows", "raw_media/voice", "raw_media/music", "raw_media/videos")) {
     New-Item -ItemType Directory -Force -Path $Dir | Out-Null
 }
 foreach ($Package in @("core", "engines", "training", "tests")) {
