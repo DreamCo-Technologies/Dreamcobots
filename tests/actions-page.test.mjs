@@ -92,6 +92,7 @@ test('Actions is linked and cached in the GitHub Pages shell', () => {
 test('React Actions page presents revenue providers as planning candidates, not guaranteed earnings', () => {
   const catalog = actionsPageSource.slice(actionsPageSource.indexOf('const REVENUE_INTEGRATIONS'), actionsPageSource.indexOf('function statusBadge'));
   assert.match(actionsPageSource, /Revenue Integrations/);
+  assert.doesNotMatch(actionsPageSource, /MONEY_APIS|money-apis/i);
   assert.match(catalog, /purpose:/);
   assert.doesNotMatch(catalog, /revenue\s*:/i);
   assert.doesNotMatch(catalog, /\$[0-9]/);
