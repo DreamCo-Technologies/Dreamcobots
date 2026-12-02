@@ -25,6 +25,8 @@ from buddy.fleet_runtime.executor import FleetExecutor
 from buddy.fleet_runtime.semantic_router import route_candidates
 
 from buddy_os.builders.vibe_engine import BuddyVibeEngine, DOMAINS, VibeBuildRequest
+from server.routes.vibe_studio_factory import router as business_factory_router
+from server.routes.github_branch_publisher import router as business_publisher_router
 
 app = FastAPI(
     title="DreamCo Buddy OS — Local Vibe Coding Studio",
