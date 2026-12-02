@@ -6,6 +6,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from buddy_os.assets import DreamCoAssetRegistryExtension as PackageExport
 from buddy_os.assets.digital_asset_registry import (
     DreamCoAssetRegistryExtension,
     SpecialistRegistryError,
