@@ -76,7 +76,10 @@ if [[ "$CURRENT_BRANCH" != "$BRANCH_NAME" ]]; then
   fi
 fi
 git add -A
-mapfile -t STAGED < <(git diff --cached --name-only)
+STAGED=()
+while IFS= read -r path; do
+  [[ -n "$path" ]] && STAGED+=("$path")
+done < <(git diff --cached --name-only)
 UNSAFE=()
 for path in "${STAGED[@]}"; do
   case "$path" in
