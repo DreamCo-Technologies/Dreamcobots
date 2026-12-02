@@ -1,48 +1,77 @@
-## Authenticated CAP-11 API (consent-only)
+# Authenticated CAP-11 API (consent-only)
 
-The optional FastAPI service is intentionally limited to the consent ledger. It
-does **not** expose biometric uploads/enrollment, neural inference, storyboard
-rendering, commercial ownership certificates, or MP4 exports: the current
-repository has research architectures and no production-validated model or
-project/rights service. Readiness reports this limitation explicitly.
+The optional FastAPI service is currently a **consent-ledger API only**. It does
+not expose biometric uploads/enrollment, neural inference, storyboard rendering,
+commercial ownership certificates, or MP4 exports. The repository currently
+contains research architectures, not production-validated generation models or
+the complete project/rights service required to safely expose those operations.
+Setting the API to `production` therefore fails startup; only `consent-only`
+mode is supported.
 
-Install and run from the repository root:
+Install from the repository root:
 
 ```bash
 python -m pip install -e "./media_studio[server]"
 export DREAMCO_MEDIA_STUDIO_MODE=consent-only
 export DREAMCO_VAULT_KEY="$(python -c 'import secrets; print(secrets.token_hex(32))')"
-export DREAMCO_API_TOKEN_HMAC_HEX="$(python -c 'import secrets; print(secrets.token_hex(32))')"
+export DREAMCO_TOKEN_ISSUER="your-trusted-identity-issuer"
+export DREAMCO_TOKEN_AUDIENCE="dreamco-media-studio"
+export DREAMCO_AUTH_PUBLIC_KEY_PEM="$(cat /secure/path/identity-public.pem)"
+export DREAMCO_ALLOWED_HOSTS="127.0.0.1,localhost"
 export DREAMCO_CONSENT_DB="$PWD/data/consent_vault.db"
 export DREAMCO_EMBEDDINGS_DIR="$PWD/data/embeddings"
 uvicorn media_studio.server.app:app --host 127.0.0.1 --port 8000
 ```
 
-**Important:** generate each secret once, store it in a secrets manager, back it
-up securely, and do not regenerate it on every restart. The vault key must remain
-stable or existing HMAC records will no longer verify. The API token key must
-match the trusted identity issuer. Never commit either secret. The example above
-is for first-time local setup only.
-
-Protected routes require a signed HMAC bearer token issued by the trusted
-identity service. Its JSON claims must include `sub`, `tenant_id`, `projects`,
-`scopes`, `iss`, `aud` (`dreamco-media-studio`), `iat`, and `exp`.
-Tokens are limited to 12 hours; project IDs are namespaced by authenticated
-tenant before entering the current project-scoped SQLite ledger. Required scopes
-are `consent:invite` and `consent:revoke`. The API never accepts identity or
-tenant ownership from custom request headers.
-
-The invite endpoint returns the bearer invite token once with no-store headers;
-delivery is caller-managed. There is no public invite redemption or biometric
-enrollment endpoint until authenticated collaborator UX and trained, evaluated
-extractors are integrated. Bind to loopback by default. A public deployment
-additionally requires TLS, trusted-proxy configuration, rate limiting, request
-logging that redacts tokens, backup/restore testing, and an external identity
-issuer. The current vault uses HMAC for integrity, not encryption at rest.
-
-Run the API contract tests with:
+Generate the RSA keypair in the trusted identity service, not on the API host:
 
 ```bash
-python -m pip install -e "./media_studio[server,test]"
-python -m pytest media_studio/tests -q
+openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:3072 -out identity-private.pem
+openssl pkey -in identity-private.pem -pubout -out identity-public.pem
+```
+
+Keep the private key exclusively with the identity issuer. The Media Studio API
+receives only the public key and verifies standard RS256 JWTs. Required claims
+are `sub`, `tenant_id`, `projects`, `scopes`, `iss`, `aud`,
+`iat`, and `exp`. Tokens must be issued by the configured issuer, target the
+configured audience, and have a lifetime no longer than 12 hours. The issuer
+must populate project grants and scopes from its own authorization database;
+the API does not trust tenant or user IDs supplied in request headers.
+
+The vault key must be generated once, stored in a secrets manager, backed up
+securely, and kept stable across restarts. Rotating it requires a deliberate
+migration of existing record and audit signatures. Never regenerate it on
+startup or commit it to the repository. The SQLite database and embedding
+directory are restricted to the service account; HMAC is integrity protection,
+not encryption at rest.
+
+The API enforces an explicit host allowlist and a 64 KiB request-body limit.
+It binds to loopback in this example. Before any public deployment, add TLS,
+a trusted proxy configuration, distributed rate limiting, token-redacting
+request logs, backup/restore testing, key rotation procedures, and monitoring.
+Do not expose the consent API directly to the public internet.
+
+The vault maintains HMAC-authenticated identity records and an ordered,
+HMAC-linked consent audit log. SQLite triggers reject ordinary update/delete
+operations on audit events; HMAC verification detects event edits and
+reordering if the triggers are bypassed. Existing identity/invite records must
+have matching audit events and valid record signatures before readiness passes.
+A database administrator able to replace the entire database could still
+truncate the chain; detecting that requires anchoring the latest hash in an
+independent trusted store. The nightly workflow attests evidence files using
+GitHub artifact attestations. A local SHA-256 manifest is not a digital
+signature.
+
+The only protected API operations currently available are project-scoped,
+single-use collaborator invite creation and owner/project-scoped consent
+revocation. Invite tokens are returned once with `Cache-Control: no-store`;
+delivery remains the caller's responsibility. There is no public invite
+redemption or biometric enrollment endpoint. Every readiness response reports
+`production_ready: false` and `model_inference_enabled: false`.
+
+Run the API and Media Studio contract tests with:
+
+```bash
+python -m pip install -e "./media_studio[media,server,test]"
+python scripts/cap11_media_server_audit.py
 ```
