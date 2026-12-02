@@ -198,7 +198,6 @@ def validate_shard_payload(payload: dict, root: Path, source_manifest_path: Path
     root = root.resolve()
     seen_files = set()
     token_totals = {"train": 0, "validation": 0}
-    validated = {}
     for name in ("train", "validation"):
         entries = entries_for(name)
         if not entries:
@@ -265,8 +264,6 @@ def validate_shard_payload(payload: dict, root: Path, source_manifest_path: Path
             if attach_paths:
                 entry["_resolved_path"] = str(path)
                 entry["_resolved_index_path"] = str(index_path)
-        validated[name] = entries
-
     budget = payload.get("max_token_budget")
     reported_train = payload.get("training_tokens")
     reported_validation = payload.get("validation_tokens")
@@ -279,7 +276,7 @@ def validate_shard_payload(payload: dict, root: Path, source_manifest_path: Path
         raise ValueError("reported train/validation token totals do not match shard contents")
     if reported_total > budget:
         raise ValueError("token shards exceed the signed total token budget")
-    return validated
+    return payload
 
 def verify_signed_shard_manifest(shard_manifest_path: Path, shard_signature_path: Path,
                                   source_manifest_path: Path, source_signature_path: Path,
