@@ -14,12 +14,44 @@ ROOT = Path(__file__).resolve().parents[2]
 CATALOG_PATH = ROOT / "config/buddy-global-programming-language-catalog.json"
 
 
+def _flatten_strings(value: Any) -> list[str]:
+    """Flatten nested catalog values into strings without assuming list depth."""
+    if isinstance(value, str):
+        return [value]
+    if isinstance(value, dict):
+        result: list[str] = []
+        for key, item in value.items():
+            result.extend(_flatten_strings(key))
+            result.extend(_flatten_strings(item))
+        return result
+    if isinstance(value, (list, tuple)):
+        result: list[str] = []
+        for item in value:
+            result.extend(_flatten_strings(item))
+        return result
+    return []
+
+
 def load_catalog(root: Path = ROOT) -> dict[str, Any]:
     data = json.loads((root / "config/buddy-global-programming-language-catalog.json").read_text(encoding="utf-8"))
     if data.get("schema") != "dreamco.buddy_global_programming_language_catalog.v1":
         raise ValueError("unsupported programming-language catalog")
-    if data.get("language_count") != len(data.get("languages", [])):
+    languages = data.get("languages", [])
+    if data.get("language_count") != len(languages):
         raise ValueError("programming-language inventory count mismatch")
+    required_summaries = {"ai", "robotics_and_hardware", "human_professionals", "future_directions"}
+    for row in languages:
+        if not isinstance(row, dict):
+            raise ValueError("every language profile must be an object")
+        summaries = row.get("capability_summaries")
+        if not isinstance(summaries, dict) or not required_summaries.issubset(summaries):
+            raise ValueError(f"language profile has incomplete capability summaries: {row.get('id')}")
+        if any(not isinstance(summaries[key], str) or len(summaries[key].strip()) < 20 for key in required_summaries):
+            raise ValueError(f"language profile has a non-substantive capability summary: {row.get('id')}")
+        for field in ("core_ecosystem", "strengths", "limitations", "division_candidates"):
+            values = row.get(field)
+            if not isinstance(values, list) or any(not isinstance(item, str) for item in values):
+                raise ValueError(f"language profile field {field} must be a flat string list: {row.get('id')}")
     return data
 
 
@@ -45,9 +77,13 @@ def search_capabilities(query: str, *, root: Path = ROOT, limit: int = 20) -> li
     ranked = []
     for row in load_catalog(root)["languages"]:
         summaries = row["capability_summaries"]
-        haystack = " ".join([row["name"], row["language_kind"], row["paradigm"],
-                             " ".join(row["core_ecosystem"]), " ".join(row["strengths"]),
-                             " ".join(row["limitations"]), *summaries.values()]).casefold()
+        haystack = " ".join([
+            row["name"], row["language_kind"], row["paradigm"],
+            *_flatten_strings(row.get("core_ecosystem", [])),
+            *_flatten_strings(row.get("strengths", [])),
+            *_flatten_strings(row.get("limitations", [])),
+            *_flatten_strings(summaries),
+        ]).casefold()
         score = sum(1 for term in terms if term in haystack)
         if score:
             ranked.append((score, row["name"].casefold(), row))
@@ -79,7 +115,7 @@ def curriculum_rows(root: Path = ROOT) -> list[dict[str, Any]]:
             "title": f"Global programming language: {language['name']}",
             "objective": (
                 f"Study {language['name']} ({language['language_kind']}; {language['paradigm']}) "
-                f"and its ecosystem: {', '.join(language['core_ecosystem'])}. "
+                f"and its ecosystem: {', '.join(_flatten_strings(language['core_ecosystem']))}. "
                 f"AI execution: {caps['ai']} "
                 f"Robotics and hardware: {caps['robotics_and_hardware']} "
                 f"Human professional work: {caps['human_professionals']} "
@@ -87,8 +123,8 @@ def curriculum_rows(root: Path = ROOT) -> list[dict[str, Any]]:
             ),
             "practice": (
                 f"Create an original {language['name']} implementation. Compare its strengths "
-                f"({'; '.join(language['strengths'])}) and limitations "
-                f"({'; '.join(language['limitations'])}); document setup, tests, threat model, "
+                f"({'; '.join(_flatten_strings(language['strengths']))}) and limitations "
+                f"({'; '.join(_flatten_strings(language['limitations']))}); document setup, tests, threat model, "
                 "dependencies, license evidence and an alternative-language baseline."
             ),
             "assessment": (
