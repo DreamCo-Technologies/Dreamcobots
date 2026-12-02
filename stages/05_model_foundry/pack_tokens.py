@@ -225,6 +225,12 @@ def main():
         )
         if entry is not None:
             validation_shards.append(entry)
+    training_tokens = sum(item["tokens"] for item in train_shards)
+    validation_tokens_count = sum(item["tokens"] for item in validation_shards)
+    total_tokens = training_tokens + validation_tokens_count
+    if total_tokens > args.max_token_budget:
+        raise ValueError("packed train and validation tokens exceed the signed total token budget")
+
     report = {
         "schema": "dreamco.foundry.token_shards.v1", "sequence_length": args.sequence_length,
         "shard_size_tokens": args.shard_size_tokens,
@@ -235,9 +241,9 @@ def main():
         "mix_percent": {key: round(value, 4) for key, value in weights.items()},
         "excluded_categories": [key for key in configured_weights if key not in weights],
         "max_token_budget": args.max_token_budget,
-        "training_tokens": sum(item["tokens"] for item in train_shards),
-        "validation_tokens": sum(item["tokens"] for item in validation_shards),
-        "total_tokens": sum(item["tokens"] for item in train_shards + validation_shards),
+        "training_tokens": training_tokens,
+        "validation_tokens": validation_tokens_count,
+        "total_tokens": total_tokens,
         "train": train_shards, "validation": validation_shards,
         "source_manifest_sha256": hashlib.sha256(args.manifest.read_bytes()).hexdigest(),
     }
