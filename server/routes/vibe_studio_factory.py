@@ -14,7 +14,7 @@ from tools.dreamco_factory_cli import run_one_step_factory
 
 router = APIRouter(prefix="/api/vibe-studio", tags=["Business App Factory"])
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024
-ALLOWED_SUFFIXES = {".csv"}
+ALLOWED_SUFFIXES = {".csv", ".zip"}
 MAX_ROLES_JSON_BYTES = 1024 * 1024
 
 @router.post("/generate-business-apps")
@@ -44,7 +44,7 @@ async def generate_business_apps(
         if artifact and artifact.filename:
             suffix = Path(artifact.filename).suffix.lower()
             if suffix not in ALLOWED_SUFFIXES:
-                raise HTTPException(status_code=415, detail="Only CSV uploads are accepted")
+                raise HTTPException(status_code=415, detail="Only CSV and ZIP uploads are accepted")
             payload = await artifact.read(MAX_UPLOAD_BYTES + 1)
             if len(payload) > MAX_UPLOAD_BYTES:
                 raise HTTPException(status_code=413, detail="Upload exceeds 10 MiB limit")
