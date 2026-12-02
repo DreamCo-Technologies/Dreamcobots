@@ -89,13 +89,18 @@ def _license_key(value: str) -> str:
     return aliases.get(key, key)
 
 
+# Keep this commercial auto-eligibility set aligned with
+# buddy/datasets/license_policy.py::ALLOWLIST. Share-alike and NC licenses
+# remain candidates, never automatic DatasetHub training approvals.
 COMMERCIAL_TRAINING_LICENSES = {
-    "mit", "apache-2.0", "bsd-2-clause", "bsd-3-clause", "isc", "0bsd",
-    "unlicense", "cc0-1.0", "public-domain", "cc-by-4.0", "cc-by-sa-4.0",
-    "cc-by-3.0", "cc-by-sa-3.0",
+    "mit", "apache-2.0", "bsd-2-clause", "bsd-3-clause",
+    "unlicense", "0bsd", "cc0-1.0", "cc-by-4.0", "cc-by-3.0",
 }
 NONCOMMERCIAL_TRAINING_LICENSES = {
     "cc-by-nc-4.0", "cc-by-nc-sa-4.0", "cc-by-nc-3.0", "cc-by-nc-sa-3.0",
+}
+SHARE_ALIKE_LICENSES = {
+    "cc-by-sa-4.0", "cc-by-sa-3.0", "cc-by-nc-sa-4.0", "cc-by-nc-sa-3.0",
 }
 
 ATTRIBUTION_REQUIRED_LICENSES = {
@@ -134,7 +139,8 @@ def evaluate_source(record: SourceRecord, *, commercial_training: bool = True) -
     if not first_party_proprietary:
         allowed = license_key in COMMERCIAL_TRAINING_LICENSES
         noncommercial_only = license_key in NONCOMMERCIAL_TRAINING_LICENSES
-        if not allowed and not (not commercial_training and noncommercial_only):
+        share_alike = license_key in SHARE_ALIKE_LICENSES
+        if not allowed and not share_alike and not (not commercial_training and noncommercial_only):
             return PolicyDecision(record.source_id, SourceUse.BLOCKED,
                                   ("license_not_permitted_for_selected_training_use",), ())
     if commercial_training and (license_key in NONCOMMERCIAL_TRAINING_LICENSES or not record.commercial_use):
@@ -174,8 +180,7 @@ def evaluate_source(record: SourceRecord, *, commercial_training: bool = True) -
     if license_key in NONCOMMERCIAL_TRAINING_LICENSES:
         obligations.extend(("noncommercial_training_only",
             "do_not_use_in_commercial_models_or_commercial_releases"))
-    if license_key in {"cc-by-sa-4.0", "cc-by-sa-3.0",
-                       "cc-by-nc-sa-4.0", "cc-by-nc-sa-3.0"}:
+    if license_key in SHARE_ALIKE_LICENSES:
         if not record.share_alike_required:
             reasons.append("share_alike_obligation_not_recorded")
         if not record.share_alike_review_evidence.startswith("rights-review:"):
@@ -207,6 +212,12 @@ def evaluate_source(record: SourceRecord, *, commercial_training: bool = True) -
             "record_dataset_card_model_card_revision_and_any_gated_access_terms"))
     if record.kind is SourceKind.BOOTCAMP:
         obligations.append("verify_dreamco_authorship_or_documented_inbound_license")
+    if license_key in SHARE_ALIKE_LICENSES:
+        return PolicyDecision(record.source_id, SourceUse.TRAINING_CANDIDATE,
+            ("share_alike_license_requires_separate_dataset_policy_approval",), tuple(obligations))
+    if license_key in NONCOMMERCIAL_TRAINING_LICENSES:
+        return PolicyDecision(record.source_id, SourceUse.TRAINING_CANDIDATE,
+            ("noncommercial_license_not_auto_eligible_for_shared_bootcamp_training",), tuple(obligations))
     if record.kind is SourceKind.OTHER:
         obligations.append("retain_original_publisher_license_and_permission_evidence")
     if not record.redistribution_allowed:
