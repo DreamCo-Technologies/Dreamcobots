@@ -22,6 +22,8 @@ MAX_ROLES = 50
 MAX_TOTAL_TASKS = 1000
 MAX_PROJECT_FILES = 1000
 MAX_PROJECT_BYTES = 50 * 1024 * 1024
+MAX_BUNDLE_FILES = 500
+MAX_BUNDLE_BYTES = 50 * 1024 * 1024
 
 @router.post("/generate-business-apps")
 async def generate_business_apps(
@@ -128,10 +130,15 @@ async def generate_business_apps(
             })
 
         manifest = {}
+        bundle_bytes = 0
         for path in sorted(p for p in business_dir.rglob("*") if p.is_file() and p.name != "build_receipt.json"):
             if path.is_symlink():
                 raise HTTPException(status_code=400, detail="Business bundle contains a symlink")
-            manifest[path.relative_to(business_dir).as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()
+            content = path.read_bytes()
+            bundle_bytes += len(content)
+            if len(manifest) >= MAX_BUNDLE_FILES or bundle_bytes > MAX_BUNDLE_BYTES:
+                raise HTTPException(status_code=413, detail="Business app bundle exceeds 500-file or 50 MiB publish limits")
+            manifest[path.relative_to(business_dir).as_posix()] = hashlib.sha256(content).hexdigest()
         build_hash = hashlib.sha256(json.dumps(manifest, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
         receipt["vibe_projects"] = vibe_projects
         receipt["files"] = manifest
