@@ -10,6 +10,7 @@ on:
       - "stages/05_model_foundry/requirements-foundry-local.txt"
       - "stages/05_model_foundry/generate_self_play_rollouts.py"
       - ".github/workflows/foundry_fast_train.yml"
+      - ".github/workflows/foundry-ticketed-preparation.yml"
       - ".github/workflows/foundry-ticketed-weight-training.yml"
   push:
     branches: [main]
