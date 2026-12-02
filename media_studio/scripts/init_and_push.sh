@@ -80,7 +80,9 @@ mapfile -t STAGED < <(git diff --cached --name-only)
 UNSAFE=()
 for path in "${STAGED[@]}"; do
   case "$path" in
-    .env|.env.*|*/.env|*/.env.*|*id_rsa*|*id_ed25519*|*.pem|*.p12|*.key|raw_media/*|*/checkpoints/*|*/vault/*|*/embeddings/*|*.sqlite|*.sqlite3|*.db|*.pt|*.pth|*.ckpt|*.safetensors)
+    raw_media/*)
+      [[ "${path##*/}" == ".gitkeep" ]] || UNSAFE+=("$path") ;;
+    .env|.env.*|*/.env|*/.env.*|*id_rsa*|*id_ed25519*|*.pem|*.p12|*.key|*/checkpoints/*|*/vault/*|*/embeddings/*|*.sqlite|*.sqlite3|*.db|*.pt|*.pth|*.ckpt|*.safetensors)
       UNSAFE+=("$path") ;;
   esac
 done
