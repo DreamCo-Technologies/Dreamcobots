@@ -10,7 +10,9 @@ from pathlib import Path
 
 from safetensors.torch import save_file
 
-STAGE_DIR = Path(__file__).resolve().parents[1] / "stages/05_model_foundry"
+ROOT = Path(__file__).resolve().parents[1]
+STAGE_DIR = ROOT / "stages/05_model_foundry"
+sys.path.insert(0, str(ROOT))
 sys.path.insert(0, str(STAGE_DIR))
 spec = importlib.util.spec_from_file_location("dreamco_local_scratch_trainer", STAGE_DIR / "local_scratch_trainer.py")
 module = importlib.util.module_from_spec(spec)
@@ -21,6 +23,21 @@ weights_spec.loader.exec_module(weights_module)
 
 
 class NativeLocalScratchTrainerTests(unittest.TestCase):
+    def test_generated_65_division_recipe_loads_in_native_trainer(self):
+        from tools.generate_65_division_recipes import build_recipes
+        registry = json.loads((ROOT / "config/masterbot-65-registry.json").read_text(encoding="utf-8"))
+        policy = json.loads((ROOT / "config/division-model-45m-offline-policy.json").read_text(encoding="utf-8"))
+        recipes = build_recipes(registry, policy)
+        self.assertEqual(len(recipes), 65)
+        recipe = recipes[0]
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "division-recipe.json"
+            path.write_text(json.dumps(recipe), encoding="utf-8")
+            loaded = weights_module.load_recipe(path)
+            self.assertEqual(loaded["model_id"], loaded["run_name"])
+            self.assertEqual(loaded["architecture"]["parameters_target"], 45000000)
+            self.assertEqual(loaded["tokenizer"]["vocab_size"], 268)
+
     def test_native_loader_accepts_only_offline_full_weight_recipe_v2(self):
         recipe = {
             "schema": "dreamco.foundry.recipe.v2",
