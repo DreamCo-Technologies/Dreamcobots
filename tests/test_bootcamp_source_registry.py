@@ -1,0 +1,40 @@
+import unittest
+from hashlib import sha256
+from buddy.bootcamp.source_registry import SourceKind, SourceRecord, SourceUse, build_source_plan, evaluate_source, verify_content_hash
+
+def record(kind=SourceKind.BOOTCAMP, **overrides):
+    values = dict(source_id="sample-1", kind=kind, title="Sample source",
+        uri="https://example.org/data", license_id="CC0-1.0",
+        rights_basis="Public-domain dedication verified", commercial_use=True,
+        redistribution_allowed=True, permission_evidence="Reviewed license URL",
+        content_sha256=sha256(b"sample").hexdigest(),
+        retrieved_at="2026-12-02T00:00:00Z", terms_reviewed_at="2026-12-02",
+        attribution_text="Author, Example")
+    values.update(overrides)
+    return SourceRecord(**values)
+
+class SourceRegistryTests(unittest.TestCase):
+    def test_first_party_requires_and_accepts_explicit_rights(self):
+        self.assertEqual(evaluate_source(record()).use, SourceUse.TRAINING_APPROVED)
+    def test_google_is_discovery_only(self):
+        self.assertEqual(evaluate_source(record(SourceKind.GOOGLE)).use, SourceUse.DISCOVERY_ONLY)
+    def test_missing_permission_is_not_approved(self):
+        self.assertEqual(evaluate_source(record(permission_evidence="")).use, SourceUse.TRAINING_CANDIDATE)
+    def test_unknown_license_is_blocked(self):
+        self.assertEqual(evaluate_source(record(license_id="unknown")).use, SourceUse.BLOCKED)
+    def test_wikipedia_requires_attribution_and_share_alike(self):
+        item = record(SourceKind.WIKIPEDIA, license_id="CC BY-SA 4.0", share_alike_required=False)
+        self.assertEqual(evaluate_source(item).use, SourceUse.TRAINING_CANDIDATE)
+    def test_hugging_face_is_asset_scoped(self):
+        decision = evaluate_source(record(SourceKind.HUGGING_FACE))
+        self.assertIn("verify_license_for_each_dataset_or_model_revision_not_the_platform", decision.obligations)
+    def test_plan_does_not_claim_training_started(self):
+        plan = build_source_plan([record(), record(SourceKind.GOOGLE, source_id="google-1")])
+        self.assertEqual(plan["approved_for_training"], 1)
+        self.assertFalse(plan["training_started"])
+    def test_hash_verification(self):
+        self.assertTrue(verify_content_hash(b"sample", sha256(b"sample").hexdigest()))
+        self.assertFalse(verify_content_hash(b"tampered", sha256(b"sample").hexdigest()))
+
+if __name__ == "__main__":
+    unittest.main()
