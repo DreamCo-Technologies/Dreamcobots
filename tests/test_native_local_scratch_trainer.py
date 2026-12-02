@@ -1,3 +1,4 @@
+import hashlib
 import importlib.util
 import json
 import sys
@@ -90,15 +91,20 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
                 "packing": {"sequence_length": 8},
                 "pretrain": {"batch_size": 1, "epochs": 1, "max_steps": 1, "learning_rate": 0.001},
             }
+            manifest = {"_source_manifest_sha256": "a" * 64, "datasets": [{
+                "dataset_id": "toy-train", "category": "general_replay", "splits": ["train"],
+                "sha256": hashlib.sha256(shard.read_bytes()).hexdigest(),
+            }]}
             output = root / "checkpoint"
             result = module.train_local_stage(
-                "pretrain", recipe, {}, tokenizer_path,
+                "pretrain", recipe, manifest, tokenizer_path,
                 {"train": [{"_resolved_path": str(shard)}], "validation": [{"_resolved_path": str(validation_shard)}]},
                 None, output,
             )
             self.assertTrue((result / "model.safetensors").is_file())
             evidence = json.loads((result / "checkpoint_manifest.json").read_text(encoding="utf-8"))
             self.assertEqual(evidence["backend"], "dreamco_native_torch")
+            self.assertEqual(len(evidence["training_dataset_sha256"]), 64)
             self.assertFalse(evidence["network_access"])
             self.assertFalse(evidence["holdout_used_for_training"])
             self.assertEqual(evidence["validation_split"], "validation")
