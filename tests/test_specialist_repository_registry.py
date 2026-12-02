@@ -8,6 +8,18 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 
+VALID_DREAMCO_DIVISIONS = {
+    "CommandCore", "DreamAIInfra", "DreamAgents", "DreamAutomation", "DreamCodeLab",
+    "DreamData", "DreamMarket", "DreamGlobal", "DreamEmpire", "DreamOps", "DreamResearch",
+    "DreamBenchmark", "DreamKnowledge", "DreamEvolution", "DreamReason", "DreamDiscovery",
+    "DreamFuture", "DreamAdmin", "DreamBizLaunch", "DreamFinance", "DreamEntFinance",
+    "DreamLoans", "DreamPayments", "DreamSalesPro", "DreamAffiliate", "DreamAgency",
+    "DreamFranchise", "DreamSaaS", "DreamProServices", "DreamTrade", "DreamRetail",
+    "DreamProduction", "DreamTransport", "DreamFood", "DreamProtection", "DreamMilitary",
+    "DreamRobotics", "DreamEducation", "DreamScience", "DreamHealth", "DreamPersonalCare",
+    "DreamLegal", "DreamArts", "DreamContent", "DreamInfluence", "DreamSocial", "GameTitan",
+}
+
 class SpecialistRepositoryRegistryTests(unittest.TestCase):
     def test_registry_declares_fifteen_buddy_delegated_specialists(self):
         registry = json.loads((ROOT / "config/specialist-repository-registry.json").read_text(encoding="utf-8"))
