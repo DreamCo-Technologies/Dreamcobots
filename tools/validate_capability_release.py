@@ -168,26 +168,16 @@ def validate_release(root: Path, manifest_path: Path, data_root: Path) -> dict[s
         raise ReleaseValidationError("division_benchmark_evidence_failed")
 
     att = request["independent_attestation"]
-    report_ref = repo_file(root, att["report_path"], "independent_benchmark_report")
     attestation_ref = repo_file(root, att["attestation_path"], "independent_attestation")
     signature_ref = repo_file(root, att["signature_path"], "independent_signature")
     public_key_ref = repo_file(root, att["public_key_path"], "independent_public_key")
-    sys.path.insert(0, str(root / "stages/05_model_foundry"))
-    from verify_independent_benchmark import verify_attestation
-    verified = verify_attestation(report_ref, attestation_ref, signature_ref, public_key_ref)
-    student = verified.get("student", {})
-    student_ids = {student.get("model_id"), student.get("model_version"), student.get("subject_id")}
-    attestation_ok = verified.get("independent_verification") == "ATTESTED" and bool(
-        {model.get("model_id"), model.get("version")} & student_ids
-    )
-    add_check(checks, "independent_ed25519_holdout_attestation", attestation_ok,
-              "signature, report hash, independent reviewer and model identity verified" if attestation_ok else "attestation does not bind to this candidate model")
-    for key, path in (("independent_report", report_ref), ("independent_attestation", attestation_ref),
-                      ("independent_signature", signature_ref), ("independent_public_key", public_key_ref)):
+    from tools.verify_capability_release_attestation import verify_attestation
+    attestation_result = verify_attestation(attestation_ref, signature_ref, public_key_ref, model, evidence, evidence_ref)
+    add_check(checks, "independent_ed25519_holdout_attestation", attestation_result.get("status") == "verified",
+              "signature, exact model identity, checkpoint, training/holdout split and benchmark evidence verified")
+    for key, path in (("independent_attestation", attestation_ref), ("independent_signature", signature_ref),
+                      ("independent_public_key", public_key_ref)):
         refs[key] = {"path": str(path.relative_to(root)), "sha256": sha256_file(path)}
-    if not attestation_ok:
-        raise ReleaseValidationError("independent_holdout_attestation_invalid_or_wrong_model")
-
     # Existing frontier verifier is the only authority for a claimable frontier comparison.
     frontier_bundle_ref = repo_file(root, request["frontier"]["bundle_path"], "frontier_bundle")
     frontier_suite_ref = repo_file(root, request["frontier"]["suite_path"], "frontier_suite")
