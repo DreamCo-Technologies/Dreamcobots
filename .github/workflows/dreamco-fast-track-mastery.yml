@@ -1,0 +1,102 @@
+name: DreamCo Fast Track Knowledge Index
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "scripts/fast_track_mastery.py"
+      - "tools/generate_synthetic_router_data.py"
+      - "tests/test_synthetic_router_data.py"
+      - "shared/division-production-contract.ts"
+      - "config/generated/division-reconciliation.json"
+      - "tests/test_fast_track_mastery.py"
+      - "docs/FAST_TRACK_MASTERY.md"
+      - "books/**"
+      - "videos/**"
+      - "transcripts/**"
+      - "bootcamp/**"
+      - "curriculum/**"
+      - "data/curriculum/**"
+      - "data/ai_college/**"
+      - "data/ai_college_deep/**"
+      - "data/omni_learning/**"
+      - "config/**"
+      - "evidence/**"
+      - "resources/**"
+      - "data/resources/**"
+      - "data/resource_routes/**"
+      - "data/211/**"
+  workflow_dispatch:
+    inputs:
+      owner_approved:
+        description: Explicitly authorize synthetic division-routing data for the lightweight router baseline
+        required: true
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dreamco-fast-track-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  index-and-evaluate:
+    if: github.event_name != 'workflow_dispatch' || github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Compile and test the pipeline
+        run: |
+          python -m py_compile scripts/fast_track_mastery.py tools/generate_synthetic_router_data.py
+          python -m unittest discover -s tests -p test_fast_track_mastery.py
+          python -m unittest tests.test_synthetic_router_data
+
+      - name: Generate 55-division synthetic routing tasks
+        env:
+          OWNER_APPROVED: ${{ inputs.owner_approved }}
+        run: |
+          set -euo pipefail
+          args=()
+          if [[ "$OWNER_APPROVED" == "true" ]]; then
+            args+=(--owner-approved)
+          fi
+          python tools/generate_synthetic_router_data.py "${args[@]}"
+      - name: Build index and evaluate routing heads
+        shell: bash
+        run: |
+          set +e
+          python scripts/fast_track_mastery.py --minimum-holdout 20
+          result=$?
+          set -e
+          if [ "$result" -eq 2 ]; then
+            echo "::error::Source ingestion failed; inspect parse_errors in the evidence artifact."
+            exit 2
+          fi
+          if [ "$result" -eq 1 ]; then
+            echo "::warning::Index generated, but one or more routing heads are NOT_CERTIFIED. This is not Bootcamp mastery."
+          fi
+
+      - name: Upload index and certification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dreamco-fast-track-index-${{ github.run_id }}
+          path: |
+            artifacts/fast_track_brain/
+            evidence/buddy_fast_track_mastery.json
+            evidence/router-synthetic/manifest.json
+            data/curriculum/generated_router_tasks.jsonl
+          if-no-files-found: warn
+          retention-days: 14
