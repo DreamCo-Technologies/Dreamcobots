@@ -110,7 +110,7 @@ test('Restart All Failed targets only failed tasks and task actions are scoped p
   assert.match(failedPanel, /restartFailed\.mutate\(failedTasks\.map/);
   assert.doesNotMatch(failedPanel, /restartAll\.mutate/);
   assert.match(failedPanel, /Restart All Failed/);
-  assert.match(failedPanel, />Restart<\/Button>/);
+  assert.match(failedPanel, /"Restarting" : "Restart"/);
   assert.match(actionsPageSource, /activeTaskIds\.has\(task\.id\)/);
 });
 
