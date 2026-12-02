@@ -66,14 +66,14 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
 
     def test_exact_45m_recipe_instantiates_with_even_rope_head_dimension(self):
         from local_byte_tokenizer import LocalByteTokenizer
-        tokenizer = LocalByteTokenizer(16384)
+        tokenizer = LocalByteTokenizer(268)
         recipe = {
             "architecture": {
                 "parameters_target": 45000000,
                 "parameter_tolerance_fraction": 0.0,
                 "hidden_size": 576,
-                "intermediate_size": 1518,
-                "layers": 9,
+                "intermediate_size": 1394,
+                "layers": 12,
                 "attention_heads": 8,
             },
             "packing": {"sequence_length": 1024},
@@ -189,7 +189,7 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
     def test_exact_45m_cpu_one_step_training_is_offline_and_updates_weights(self):
         from local_byte_tokenizer import LocalByteTokenizer
         self.torch.set_num_threads(2)
-        tokenizer = LocalByteTokenizer(16384)
+        tokenizer = LocalByteTokenizer(268)
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             tokenizer_path = root / "tokenizer"
@@ -206,8 +206,8 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
                     "parameters_target": 45000000,
                     "parameter_tolerance_fraction": 0.0,
                     "hidden_size": 576,
-                    "intermediate_size": 1518,
-                    "layers": 9,
+                    "intermediate_size": 1394,
+                    "layers": 12,
                     "attention_heads": 8,
                 },
                 "packing": {"sequence_length": 8},
