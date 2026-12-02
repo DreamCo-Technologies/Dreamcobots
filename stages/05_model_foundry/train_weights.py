@@ -220,7 +220,7 @@ def _load_model(recipe: dict[str, Any], tokenizer, checkpoint: Path | None = Non
         model = PeftModel.from_pretrained(base_model, checkpoint, is_trainable=True)
     elif checkpoint:
         model = AutoModelForCausalLM.from_pretrained(
-            checkpoint, trust_remote_code=False, use_safetensors=True
+            checkpoint, trust_remote_code=False, local_files_only=True, use_safetensors=True
         )
     elif recipe.get("mode") == "scratch":
         arch = recipe.get("architecture", {})
@@ -376,7 +376,7 @@ def execute_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, Any],
                   output: Path, shard_payload: dict[str, Any] | None = None) -> Path:
     torch, _, AutoModelForCausalLM, AutoTokenizer, _, _, Trainer, _ = _load_runtime()
     from transformers import TrainerCallback
-    tokenizer = AutoTokenizer.from_pretrained(tokenizer_path, trust_remote_code=False)
+    tokenizer = AutoTokenizer.from_pretrained(tokenizer_path, trust_remote_code=False, local_files_only=True)
     model = _load_model(recipe, tokenizer, checkpoint, manifest)
     adapter = recipe.get("architecture", {}).get("adapter")
     if adapter in {"lora", "qlora"} and stage in {"pretrain", "sft", "dpo"} and not hasattr(model, "peft_config"):
