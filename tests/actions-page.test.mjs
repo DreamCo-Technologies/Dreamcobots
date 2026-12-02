@@ -120,11 +120,11 @@ test('All division filters remain available without a fake reset-to-All control'
 });
 
 test('Actions React page distinguishes loading, API failure, disconnected, and empty states', () => {
-  assert.match(actionsPageSource, /pullsQ\\.isError/);
-  assert.match(actionsPageSource, /wfQ\\.isError/);
-  assert.match(actionsPageSource, /repoTreeQ\\.isError/);
-  assert.match(actionsPageSource, /botsQ\\.isError/);
-  assert.match(actionsPageSource, /tasksQ\\.isError/);
+  assert.match(actionsPageSource, /pullsQ\.isError/);
+  assert.match(actionsPageSource, /wfQ\.isError/);
+  assert.match(actionsPageSource, /repoTreeQ\.isError/);
+  assert.match(actionsPageSource, /botsQ\.isError/);
+  assert.match(actionsPageSource, /tasksQ\.isError/);
   assert.match(actionsPageSource, /GitHub is not connected/);
   assert.match(actionsPageSource, /No workflow runs were returned/);
 });
@@ -133,5 +133,5 @@ test('GitHub status, pull requests, workflows, and repository tree can be refres
   for (const query of ['githubQ.refetch()', 'pullsQ.refetch()', 'wfQ.refetch()', 'repoTreeQ.refetch()']) {
     assert.ok(actionsPageSource.includes(query), query);
   }
-  assert.match(actionsPageSource, /pr\\.number \\?\\? pr\\.id/);
+  assert.match(actionsPageSource, /pr\.number \?\? pr\.id/);
 });
