@@ -41,7 +41,7 @@ def extract_specs(markdown: str, source_path: str = "<memory>") -> list[dict[str
         specs.append(spec)
     return specs
 
-def validate_spec(spec: dict[str, Any], division_names: set[str], source_path: str) -> dict[str, Any]:
+def validate_spec(spec: dict[str, Any], division_names: set[str], source_path: str, source_sha256: str = "") -> dict[str, Any]:
     missing = sorted(REQUIRED - set(spec))
     if missing:
         raise CompileError(f"{source_path}: missing required fields: {', '.join(missing)}")
@@ -82,7 +82,7 @@ def validate_spec(spec: dict[str, Any], division_names: set[str], source_path: s
     normalized.update({
         "compiler_status": "candidate_ready_for_isolated_execution" if source_files and test_files else "specification_only",
         "source_markdown": source_path,
-        "source_markdown_sha256": hashlib.sha256(source_path.encode()).hexdigest(),
+        "source_markdown_sha256": source_sha256,
         "generated_source_count": len(source_files),
         "generated_test_count": len(test_files),
         "mastery_claimed": False,
@@ -108,8 +108,10 @@ def compile_repository(root: Path = ROOT, output_dir: Path | None = None, write:
     for path in documents:
         relative = path.relative_to(root).as_posix()
         try:
-            for spec in extract_specs(path.read_text(encoding="utf-8"), relative):
-                record = validate_spec(spec, names, relative)
+            markdown_text = path.read_text(encoding="utf-8")
+            markdown_hash = hashlib.sha256(markdown_text.encode("utf-8")).hexdigest()
+            for spec in extract_specs(markdown_text, relative):
+                record = validate_spec(spec, names, relative, markdown_hash)
                 ident = record["capabilityId"]
                 if ident in seen:
                     raise CompileError(f"duplicate capabilityId across Markdown sources: {ident}")
