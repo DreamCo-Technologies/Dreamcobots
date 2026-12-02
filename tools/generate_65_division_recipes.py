@@ -140,8 +140,11 @@ def build_recipes(registry: dict[str, Any], policy: dict[str, Any]) -> list[dict
             }
         })
 
-    if len(seen_ids) != expected:
-        raise ValueError("not all canonical divisions were represented")
+    required_ids = set(range(1, expected + 1))
+    if seen_ids != required_ids:
+        missing = sorted(required_ids - seen_ids)
+        unexpected = sorted(seen_ids - required_ids)
+        raise ValueError(f"division IDs must be exactly 1..{expected}; missing={missing}, unexpected={unexpected}")
     return recipes
 
 
