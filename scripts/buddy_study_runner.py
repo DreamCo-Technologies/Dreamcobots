@@ -257,14 +257,14 @@ def record_course_evidence(
     ):
         raise PermissionError("Lab artifact is not a matching passed sandbox run.")
     if (
-        teach_artifact.get("schema") != "DREAMCO-TEACH-BACK-EVIDENCE-v1"
-        or teach_artifact.get("status") != "TEACH_BACK_VERIFIED"
+        teach_artifact.get("schema") != "DREAMCO-TEACH-BACK-SUBMISSION-v1"
+        or teach_artifact.get("status") != "SUBMITTED"
         or teach_artifact.get("reviewer_id") != reviewer_id
         or teach_artifact.get("unseen_question_id") != teach_back.get("unseen_question_id")
         or teach_artifact.get("course_id") != course_id
         or teach_artifact.get("course_sha256") != course["course_sha256"]
     ):
-        raise PermissionError("Teach-back artifact is not a matching reviewed unseen-question result.")
+        raise PermissionError("Teach-back submission is not bound to the approved course and unseen question.")
     lab_score = lab.get("score")
     teach_score = teach_back.get("score")
     if type(lab_score) not in (int, float) or not 0 <= lab_score <= 1:
@@ -309,27 +309,46 @@ def record_course_evidence(
                 "mastery_awarded": False,
                 "model_weight_training_started": False,
             }
-        final_state = engine.record_teach_back(
-            learner_id.strip(), course_id, float(teach_score),
-            {
-                "reviewer": reviewer_id,
-                "unseen_question_id": unseen_question_id,
-                "evidence_ref": teach_path.relative_to(root.resolve()).as_posix(),
-                "evidence_sha256": teach_back["evidence_sha256"],
-                "course_approval_ref": approval["approval_ref"],
-            },
+        engine.db.execute(
+            """CREATE TABLE IF NOT EXISTS course_teach_back_submissions (
+                learner_id TEXT NOT NULL,
+                course_id TEXT NOT NULL,
+                course_sha256 TEXT NOT NULL,
+                reviewer_id TEXT NOT NULL,
+                unseen_question_id TEXT NOT NULL,
+                evidence_ref TEXT NOT NULL,
+                evidence_sha256 TEXT NOT NULL,
+                submitted_score REAL NOT NULL,
+                status TEXT NOT NULL,
+                created_at INTEGER NOT NULL,
+                PRIMARY KEY (learner_id, course_id, evidence_sha256)
+            )"""
         )
+        engine.db.execute(
+            """INSERT OR IGNORE INTO course_teach_back_submissions
+            (learner_id, course_id, course_sha256, reviewer_id, unseen_question_id,
+             evidence_ref, evidence_sha256, submitted_score, status, created_at)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, CAST(strftime('%s','now') AS INTEGER))""",
+            (
+                learner_id.strip(), course_id, course["course_sha256"], reviewer_id,
+                unseen_question_id, teach_path.relative_to(root.resolve()).as_posix(),
+                teach_back["evidence_sha256"], float(teach_score),
+                "PENDING_AUTHENTICATED_REVIEW",
+            ),
+        )
+        engine.db.commit()
         return {
-            "status": final_state,
+            "status": "LAB_PASSED_TEACH_BACK_PENDING_AUTHENTICATED_REVIEW",
             "learner_id": learner_id,
             "course_id": course_id,
             "lab_state": lab_state,
-            "teach_back_state": final_state,
+            "teach_back_state": "PENDING_AUTHENTICATED_REVIEW",
             "lab_score": float(lab_score),
-            "teach_back_score": float(teach_score),
-            "mastery_awarded": final_state == "TEACH_BACK_VERIFIED",
+            "submitted_teach_back_score": float(teach_score),
+            "mastery_awarded": False,
             "model_weight_training_started": False,
             "course_approval_ref": approval["approval_ref"],
+            "next_gate": "An authenticated reviewer must evaluate the submission before LearningEngine.record_teach_back can award TEACH_BACK_VERIFIED.",
         }
     finally:
         engine.close()
