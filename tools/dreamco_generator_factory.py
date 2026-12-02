@@ -12,10 +12,6 @@ CONFIG = ROOT / "config" / "dreamco-generator-factory.json"
 OUT = ROOT / "config" / "generated" / "dreamco-generator-registry.json"
 APP_BOTS = ROOT / "App_bots"
 
-try:
-    from .markdown_capability_compiler import compile_repository
-except ImportError:
-    from markdown_capability_compiler import compile_repository
 
 
 def slug(value: str) -> str:
@@ -84,6 +80,17 @@ def generate_manifest(generator_id: str, objective: str, bot_slug: str | None, o
 def compile_markdown(repo_root: Path, output_dir: Path | None = None,
                     report_path: Path | None = None, write: bool = False) -> dict:
     root = repo_root.resolve()
+    try:
+        from .markdown_capability_compiler import compile_repository
+    except ImportError:
+        import importlib.util
+        compiler_path = Path(__file__).resolve().with_name("markdown_capability_compiler.py")
+        spec = importlib.util.spec_from_file_location("dreamco_markdown_capability_compiler", compiler_path)
+        module = importlib.util.module_from_spec(spec)
+        if spec is None or spec.loader is None:
+            raise RuntimeError("cannot load structured Markdown compiler")
+        spec.loader.exec_module(module)
+        compile_repository = module.compile_repository
     result = compile_repository(root, output_dir, write)
     if report_path is not None:
         target = report_path if report_path.is_absolute() else root / report_path
