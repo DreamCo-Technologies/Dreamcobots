@@ -136,6 +136,49 @@ class DatasetHubBridgeTests(unittest.TestCase):
             with self.assertRaisesRegex(DatasetPolicyError, "unique clean-room lesson ID"):
                 register_clean_room_lesson(hub, source, 1, lesson_file, approval_card(source))
 
+    def test_hugging_face_apache_dataset_can_register_after_exact_revision_and_gated_approval(self):
+        with tempfile.TemporaryDirectory() as temp:
+            hub = DatasetHub(Path(temp) / "hub")
+            raw = b"HF dataset source bytes"
+            source = SourceRecord(
+                source_id="hf-owner-dataset",
+                kind=__import__("buddy.bootcamp.source_registry", fromlist=["SourceKind"]).SourceKind.HUGGING_FACE,
+                title="HF dataset",
+                uri="https://huggingface.co/datasets/owner/dataset",
+                license_id="apache-2.0",
+                rights_basis="Dataset card license and owner approval",
+                commercial_use=True,
+                redistribution_allowed=True,
+                permission_evidence="https://huggingface.co/datasets/owner/dataset",
+                content_sha256=hashlib.sha256(raw).hexdigest(),
+                retrieved_at="2026-12-02T00:00:00Z",
+                terms_reviewed_at="2026-12-02T00:00:00Z",
+                owner_or_author="Dataset owner",
+                attribution_text="Dataset owner",
+                revision_id="a" * 40,
+                access_gated=True,
+                gated_access_approved=True,
+            )
+            lesson_file = Path(temp) / "hf-clean-room.jsonl"
+            rows = lesson_rows(source)
+            lesson_file.write_text(
+                "".join(json.dumps(row, ensure_ascii=False) + "\n" for row in rows),
+                encoding="utf-8",
+            )
+            card = approval_card(source)
+            card.update({
+                "dataset_id": "hf-cleanroom-001",
+                "owner": "DreamCo Technologies",
+                "license_url": "https://www.apache.org/licenses/LICENSE-2.0",
+                "owner_approval_id": "owner-approval:hf-dataset-1",
+                "rights_evidence": "rights-review:hf-dataset-1",
+            })
+            result = register_clean_room_lesson(hub, source, 1, lesson_file, card)
+            self.assertEqual(result["training_status"], "APPROVED_PENDING_TRAINING")
+            self.assertEqual(result["source"], "huggingface")
+            self.assertEqual(result["license"], "apache-2.0")
+            self.assertEqual(result["source_revision"], "a" * 40)
+
     def test_share_alike_source_cannot_bypass_dataset_hub_license_policy(self):
         with tempfile.TemporaryDirectory() as temp:
             hub = DatasetHub(Path(temp) / "hub")
