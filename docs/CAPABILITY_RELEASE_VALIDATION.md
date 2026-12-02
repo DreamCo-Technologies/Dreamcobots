@@ -38,7 +38,7 @@ python tools/validate_capability_release.py \
   --output artifacts/release/example-evidence.json
 ~~~
 
-The validator requires a rights-approved dataset, a real candidate with matching checkpoint/tokenizer hashes, the existing license gate's appropriate outcome, a clean secret scan, a nonempty CycloneDX SBOM, passing repeated benchmark evidence, a valid independent Ed25519 attestation bound to the candidate, and a claimable frontier comparison.
+The validator requires a rights-approved dataset, a real candidate with matching checkpoint/tokenizer hashes, the existing license gate's appropriate outcome, a clean secret scan, a nonempty CycloneDX SBOM, passing repeated benchmark evidence, a candidate-bound independent Ed25519 attestation, and a claimable frontier comparison. Private checkpoint and tokenizer paths are resolved only beneath the supplied private data root and are never written into the evidence package.
 
 A successful result is only eligible for human release review. It does not authorize deployment, sale, checkout, or publication. If DREAMCO_RELEASE_EVIDENCE_HMAC_KEY is configured, the output evidence receives an HMAC receipt; otherwise it is explicitly unsigned.
 
