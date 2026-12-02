@@ -9,22 +9,30 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 class SpecialistRepositoryRegistryTests(unittest.TestCase):
-    def test_registry_declares_fourteen_buddy_delegated_specialists(self):
+    def test_registry_declares_fifteen_buddy_delegated_specialists(self):
         registry = json.loads((ROOT / "config/specialist-repository-registry.json").read_text(encoding="utf-8"))
         rows = registry["specialist_repositories"]
         self.assertEqual(registry["schema"], "dreamco.specialist_repository_registry.v1")
-        self.assertEqual(len(rows), 14)
-        self.assertEqual(len({row["repository"] for row in rows}), 14)
+        self.assertEqual(len(rows), 15)
+        self.assertEqual(len({row["repository"] for row in rows}), 15)
         self.assertEqual(registry["orchestration"]["owner"], "DreamCo-Technologies/Dreamcobots")
         self.assertTrue(registry["orchestration"]["single_orchestrator"])
         self.assertFalse(registry["orchestration"]["specialist_local_orchestration"])
         for row in rows:
             with self.subTest(repository=row["repository"]):
                 self.assertEqual(row["manifest_path"], ".dreamco/capability.json")
-                self.assertEqual(row["status"], "manifest_pr_open")
                 self.assertFalse(row["runtime_verified"])
                 self.assertFalse(row["local_orchestration"])
-                self.assertIn("/pull/", row["manifest_pr_url"])
+                if row["repository"] == "dreamco-media-studio":
+                    self.assertEqual(row["status"], "catalogued")
+                    self.assertFalse(row["repository_exists"])
+                    self.assertFalse(row["standalone_release_ready"])
+                    self.assertNotIn("manifest_pr_url", row)
+                else:
+                    self.assertEqual(row["status"], "manifest_pr_open")
+                    self.assertIn("/pull/", row["manifest_pr_url"])
+                self.assertIn("to_production_verified", row["promotion_requirements"])
+                self.assertIn("dispatch_receipt_sha256_verified", row["promotion_requirements"]["to_production_verified"])
 
     def test_commandcore_manifest_does_not_duplicate_orchestration(self):
         manifest = json.loads((ROOT / ".dreamco/capability.json").read_text(encoding="utf-8"))
