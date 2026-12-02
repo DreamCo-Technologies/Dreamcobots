@@ -64,6 +64,8 @@ jobs:
 
       - name: Verify pinned model weights when a lockfile is committed
         shell: bash
+        env:
+          DREAMCO_WEIGHTS_LOCK_PUBLIC_KEY_PEM: ${{ vars.DREAMCO_WEIGHTS_LOCK_PUBLIC_KEY_PEM }}
         run: |
           if [[ -f models/weights_lock.json ]]; then
             if [[ ! -f scripts/fetch_and_verify_weights.py ]]; then
