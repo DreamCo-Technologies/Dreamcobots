@@ -82,6 +82,18 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: Materialize selected generated 65-division recipe when requested
+        run: |
+          case "$RECIPE" in
+            stages/05_model_foundry/recipes/65_divisions/*.json)
+              test -f tools/generate_65_division_recipes.py || {
+                echo "The pinned source commit does not include the canonical 65-division recipe generator." >&2
+                exit 1
+              }
+              python tools/generate_65_division_recipes.py
+              test -f "$RECIPE"
+              ;;
+          esac
       - name: Install minimal local Foundry dependencies
         run: |
           python -m pip install --upgrade pip
