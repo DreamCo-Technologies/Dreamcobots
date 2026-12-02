@@ -430,6 +430,12 @@ def train_local_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, An
                     _write_status(output, recipe, stage, "running", step, maximum_steps or len(loader) * epochs)
                     if maximum_steps and step >= maximum_steps:
                         break
+            if len(loader) % accumulation and not (maximum_steps and step >= maximum_steps):
+                torch.nn.utils.clip_grad_norm_(model.parameters(), float(stage_cfg.get("max_grad_norm", 1.0)))
+                optimizer.step()
+                optimizer.zero_grad(set_to_none=True)
+                step += 1
+                _write_status(output, recipe, stage, "running", step, maximum_steps or len(loader) * epochs)
             if maximum_steps and step >= maximum_steps:
                 break
 
