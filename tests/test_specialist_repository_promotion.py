@@ -129,6 +129,9 @@ class SpecialistRepositoryPromotionTests(unittest.TestCase):
             self.assertEqual(reloaded.assets["dreamco-media-studio"].current_state, "production-verified")
             self.assertEqual(reloaded.assets["dreamco-media-studio"].pinned_commit, VALID_SHA)
 
+    def test_registry_extension_is_exported_from_assets_package(self):
+        self.assertIs(PackageExport, DreamCoAssetRegistryExtension)
+
     def test_default_registry_fails_closed_without_external_evidence_verifier(self):
         no_verifier = DreamCoAssetRegistryExtension(
             catalog_path=str(ROOT / "config/specialist-repository-registry.json"),
