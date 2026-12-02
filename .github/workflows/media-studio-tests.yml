@@ -27,9 +27,12 @@ jobs:
       - name: Install CPU PyTorch and test dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch torchaudio
-          python -m pip install pytest
-          python -m pip install -e './media_studio[media]'
+          # Install all PyTorch binary packages from the same CPU wheel index.
+          # Mixing a CPU torch wheel with a PyPI torchvision wheel caused
+          # torchvision::nms registration failures during test collection.
+          python -m pip install --index-url https://download.pytorch.org/whl/cpu torch torchaudio torchvision
+          python -m pip install av pytest
+          python -m pip install -e ./media_studio --no-deps
       - name: Compile dataset, checkpoint, and training modules
         run: |
           python -m py_compile \
