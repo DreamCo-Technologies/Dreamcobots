@@ -25,6 +25,16 @@ class GlobalLanguageCatalogTests(unittest.TestCase):
             for summary in row["capability_summaries"].values():
                 self.assertGreaterEqual(len(summary), 20)
 
+    def test_language_profile_lists_are_flat_strings_and_summaries_are_complete(self):
+        for row in load_catalog()["languages"]:
+            for field in ("core_ecosystem", "strengths", "limitations", "division_candidates"):
+                self.assertIsInstance(row[field], list)
+                self.assertTrue(all(isinstance(item, str) for item in row[field]), (row["id"], field))
+            self.assertEqual(
+                set(row["capability_summaries"]),
+                {"ai", "robotics_and_hardware", "human_professionals", "future_directions"},
+            )
+
     def test_markup_and_query_languages_are_not_mislabeled_general_purpose(self):
         data = {row["id"]: row for row in load_catalog()["languages"]}
         self.assertEqual(data["html"]["language_kind"], "markup")
