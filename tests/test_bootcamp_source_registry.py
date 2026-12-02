@@ -16,6 +16,9 @@ def record(kind=SourceKind.BOOTCAMP, **overrides):
 class SourceRegistryTests(unittest.TestCase):
     def test_first_party_requires_and_accepts_explicit_rights(self):
         self.assertEqual(evaluate_source(record()).use, SourceUse.TRAINING_APPROVED)
+    def test_documented_first_party_proprietary_content_can_be_used(self):
+        item = record(license_id="proprietary", rights_basis="DreamCo owns this authored curriculum", owner_or_author="DreamCo Technologies")
+        self.assertEqual(evaluate_source(item).use, SourceUse.TRAINING_APPROVED)
     def test_google_is_discovery_only(self):
         self.assertEqual(evaluate_source(record(SourceKind.GOOGLE)).use, SourceUse.DISCOVERY_ONLY)
     def test_missing_permission_is_not_approved(self):
