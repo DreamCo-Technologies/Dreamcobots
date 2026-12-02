@@ -55,9 +55,11 @@ foreach ($Package in @("core", "engines", "training", "tests")) {
     $Marker = Join-Path $Package "__init__.py"
     if (-not (Test-Path $Marker)) { New-Item -ItemType File -Path $Marker | Out-Null }
 }
-$GitKeep = "raw_media/.gitkeep"
-if (-not (Test-Path $GitKeep)) {
-    Set-Content -Path $GitKeep -Value "# Local media is ignored; store only authorized source files here."
+foreach ($MediaDir in @("raw_media", "raw_media/voice", "raw_media/music", "raw_media/videos")) {
+    $GitKeep = Join-Path $MediaDir ".gitkeep"
+    if (-not (Test-Path $GitKeep)) {
+        Set-Content -Path $GitKeep -Value "# Local media is ignored; store only authorized source files here."
+    }
 }
 
 Write-Host "=== [3/5] Installing dependencies and running the complete test suite ===" -ForegroundColor Cyan
@@ -99,8 +101,47 @@ Invoke-Checked "git" @("add", "-A")
 $Staged = @(git diff --cached --name-only)
 if ($LASTEXITCODE -ne 0) { throw "Unable to inspect staged paths." }
 $Unsafe = @($Staged | Where-Object {
-    $_ -match '(^|/)(\.env($|\.)|id_rsa|id_ed25519|.*\.pem$|.*\.p12$|.*\.key$|raw_media/|checkpoints/|vault/|embeddings/)' -or
-    $_ -match '\.(sqlite|sqlite3|db|pt|pth|ckpt|safetensors)$'
+    $IsMediaPayload = $_ -match '^raw_media/' -and (Split-Path $_ -Leaf) -ne ".gitkeep"
+    $IsMediaPayload -or
+    $_ -match '(^|/)(\.env($|\.)|id_rsa|id_ed25519|.*\.pem$|.*\.p12$|.*\.key$|checkpoints/|vault/|embeddings/)' -or
+    $_ -match '\.(sqlite|sqlite3|db|pt|pth|ckpt|safetensors)
+if ($Unsafe.Count -gt 0) {
+    Invoke-Checked "git" @("reset")
+    throw "Sensitive/local artifacts were staged and have been unstaged. Review .gitignore: $($Unsafe -join ', ')"
+}
+if ($Staged.Count -gt 0) {
+    Invoke-Checked "git" @("-c", "user.name=DreamCo Bootstrap", "-c", "user.email=dreamco-bootstrap@users.noreply.github.com", "commit", "-m", "chore(media): bootstrap standalone Media Studio package")
+}
+
+if ($SkipPush) {
+    Write-Host "Setup and tests completed. --SkipPush requested; no remote changes made." -ForegroundColor Green
+    exit 0
+}
+
+Write-Host "=== [5/5] Publishing to GitHub without force-push ===" -ForegroundColor Cyan
+if (-not (Get-Command gh -ErrorAction SilentlyContinue)) { throw "GitHub CLI (gh) is required." }
+Invoke-Checked "gh" @("auth", "status")
+& gh repo view $Remote *> $null
+$RepoExists = ($LASTEXITCODE -eq 0)
+if (-not $RepoExists) {
+    if ($Public) { Invoke-Checked "gh" @("repo", "create", $Remote, "--public") }
+    else { Invoke-Checked "gh" @("repo", "create", $Remote, "--private") }
+}
+
+$ExpectedHttps = "https://github.com/$Remote.git"
+$ExpectedSsh = "git@github.com:$Remote.git"
+$Origin = git remote get-url origin 2>$null
+if ($LASTEXITCODE -eq 0) {
+    if (($Origin.Trim() -ne $ExpectedHttps) -and ($Origin.Trim() -ne $ExpectedSsh)) {
+        throw "origin points to '$Origin', not $Remote; refusing to replace it."
+    }
+} else {
+    Invoke-Checked "git" @("remote", "add", "origin", $ExpectedHttps)
+}
+
+Invoke-Checked "git" @("push", "--set-upstream", "origin", $BranchName)
+Write-Host "Published: https://github.com/$Remote" -ForegroundColor Green
+
 })
 if ($Unsafe.Count -gt 0) {
     Invoke-Checked "git" @("reset")
