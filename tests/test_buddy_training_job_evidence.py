@@ -5,7 +5,7 @@ import unittest
 from pathlib import Path
 from unittest.mock import patch
 from buddy.datasets.training_jobs import create_training_job
-from buddy.datasets.transformers_runner import TrainingExecutionError,validate_job
+from buddy.datasets.transformers_runner import TrainingExecutionError,validate_job,_validate_full_weight_model
 
 class FakeHub:
     def __init__(self,home,card):
@@ -65,12 +65,18 @@ class TrainingJobEvidenceTests(unittest.TestCase):
               "split_manifest":split_manifest,"masterbot_id":1,"model_id":"base/model",
               "division_model":{"model_name":"dreamco/dreamfinance-mini","model_version":"0.1.0",
                 "division_slug":"dreamfinance","artifact_root":"artifacts/division-models/dreamfinance",
-                "database_schema":"dreamco_division_001"}}
+                "database_schema":"dreamco_division_001","parameter_count_target":45_000_000,
+                "training_scope":"all_model_parameters_full_weight","adapter_only_qualifies":False},
+              "training_config":{"train_all_model_parameters":True,"required_parameter_count":45_000_000}}
             with patch("buddy.datasets.transformers_runner.DatasetHub") as hub_cls:
                 hub_cls.return_value.get.return_value=card
                 obj,lane=validate_job(job,"compute-1")
             self.assertEqual(obj,source)
             self.assertEqual(len(lane),3)
+            bad=dict(job);bad["training_method"]="lora"
+            with patch("buddy.datasets.transformers_runner.DatasetHub") as hub_cls:
+                with self.assertRaisesRegex(TrainingExecutionError,"adapter-only methods are rejected"):
+                    validate_job(bad,"compute-1")
             bad=dict(job);bad["tested_commit_sha"]=""
             with patch("buddy.datasets.transformers_runner.DatasetHub") as hub_cls, patch.dict("os.environ", {"GITHUB_SHA": ""}):
                 hub_cls.return_value.get.return_value=card
