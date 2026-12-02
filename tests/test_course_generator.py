@@ -102,22 +102,21 @@ class OriginalCourseGeneratorTests(unittest.TestCase):
             original = {"title": "Faculty-authored course", "status": "reviewed"}
             target.write_text(json.dumps(original), encoding="utf-8")
             with self.assertRaisesRegex(FileExistsError, "not owned by this generator"):
-                generate_all_courses(TAXONOMY, output, overwrite_generated=True)
+                generate_all_courses(TAXONOMY, output)
             self.assertEqual(json.loads(target.read_text(encoding="utf-8")), original)
 
-    def test_existing_generated_files_require_explicit_overwrite_flag(self) -> None:
+    def test_modified_generated_files_are_never_overwritten(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
             output = Path(temp) / "courses"
             generate_all_courses(TAXONOMY, output)
-            with self.assertRaisesRegex(FileExistsError, "already exists and differs"):
-                # Alter a generated output, then ensure the default path does not replace it.
-                path = next(output.glob("software_engineering/*.json"))
-                payload = json.loads(path.read_text(encoding="utf-8"))
-                payload["faculty_note"] = "manual review in progress"
-                path.write_text(json.dumps(payload), encoding="utf-8")
+            path = next(output.glob("software_engineering/*.json"))
+            payload = json.loads(path.read_text(encoding="utf-8"))
+            payload["faculty_note"] = "manual review in progress"
+            path.write_text(json.dumps(payload), encoding="utf-8")
+            with self.assertRaisesRegex(FileExistsError, "Refusing to overwrite modified generated output"):
                 generate_all_courses(TAXONOMY, output)
-            result = generate_all_courses(TAXONOMY, output, overwrite_generated=True)
-            self.assertEqual(result["total_courses_generated"], 34)
+            preserved = json.loads(path.read_text(encoding="utf-8"))
+            self.assertEqual(preserved["faculty_note"], "manual review in progress")
 
 
 if __name__ == "__main__":
