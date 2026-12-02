@@ -78,7 +78,6 @@
     "training_from_scratch_is_experimental": true,
     "shared_tokenizer_and_reusable_training_code": true,
     "division_specific_data_and_evaluation": true,
-    "division_specific_adapters_allowed_after_base_model_validation": true,
     "no_claim_of_gpt5_equivalence": true,
     "required_evidence": [
       "architecture_config",
@@ -95,7 +94,9 @@
       "regression_results",
       "model_card",
       "weight_hash"
-    ]
+    ],
+    "division_specific_adapters_allowed_for_supplemental_research_only_after_base_model_validation": true,
+    "adapter_only_counts_toward_independent_45m_models": false
   },
   "truth_boundary": "This policy schedules work; it does not itself download transcripts, run Buddy inference, train weights, or prove mastery. A lesson slot is not a completed lesson. A dataset/model listing is not permission to train. A 45M-parameter model is not GPT-5-equivalent.",
   "study_assets": {
@@ -123,10 +124,10 @@
     "authoring_prompt": "buddy/bootcamp/prompts/open-source-study-guide-authoring.md",
     "course_track_registry": "config/buddy-course-track-registry.json",
     "course_track_runtime_adapter": "buddy.learning.course_track_registry",
-    "course_track_count": 14,
-    "course_lesson_count": 4724,
-    "course_track_rule": "All canonical divisions and MasterBot lanes receive shared foundation queues. The registry includes 12 official Hugging Face Learn courses, 18 Hugging Face ecosystem modules, all 37 Hugging Face task families, 12 current/additional freeCodeCamp certifications, all seven curriculum primitives, 10 learning phases, 22 video subject tracks, every currently cataloged freeCodeCamp video, Tolkien, tokenizer, CPU-first LLM, O*NET subject lessons plus task-level lessons when a verified O*NET index is present, one discovery lesson for each of 38 registered software library ecosystems, and 531 unverified technology/library candidates extracted from Buddy's existing mastery curriculum. Video metadata remains metadata-only until item-level rights are reviewed; the checked-in video snapshot is partial. Ecosystem and seed-candidate discovery lessons are not verified package records or mastered library guides.",
-    "course_lesson_count_updated_at": "2026-11-28T01:12:00+00:00",
+    "course_track_count": 15,
+    "course_lesson_count": 4732,
+    "course_track_rule": "All canonical divisions and MasterBot lanes receive shared foundation queues. The registry includes 12 official Hugging Face Learn courses, 18 Hugging Face ecosystem modules, all 37 Hugging Face task families, 12 current/additional freeCodeCamp certifications, all seven curriculum primitives, 10 learning phases, 22 video subject tracks, every currently cataloged freeCodeCamp video, Tolkien, tokenizer, CPU-first LLM, O*NET subject lessons plus task-level lessons when a verified O*NET index is present, one discovery lesson for each of 38 registered software library ecosystems, and 531 unverified technology/library candidates extracted from Buddy's existing mastery curriculum. Video metadata remains metadata-only until item-level rights are reviewed; the checked-in video snapshot is partial. Ecosystem and seed-candidate discovery lessons are not verified package records or mastered library guides. The current registry also includes the robotics-embodied simulator-first capability track; it is an authoring backlog, not permission for physical actuation.",
+    "course_lesson_count_updated_at": "2026-12-02T00:00:00+00:00",
     "freecodecamp_video_inventory_status": "partial",
     "freecodecamp_video_count": 1740
   }
