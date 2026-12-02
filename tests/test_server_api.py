@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import io
+import json
 from pathlib import Path
 import zipfile
 
@@ -188,3 +189,50 @@ def test_mission_dispatch_rejects_live_action_level(client: TestClient) -> None:
         json={"objective": "Prepare a science research outline", "action_level": "live"},
     )
     assert response.status_code == 422
+
+
+def test_business_factory_compiles_role_apps_and_vibe_projects(
+    client: TestClient, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    generated_root = tmp_path / "generated-businesses"
+    vibe_root = tmp_path / "builds"
+    monkeypatch.setenv("DREAMCO_BUSINESS_FACTORY_TOKEN", "test-business-approval")
+    monkeypatch.setenv("DREAMCO_BUILD_SIGNING_KEY", "test-build-signing-key")
+    monkeypatch.setenv("DREAMCO_GENERATED_BUSINESSES", str(generated_root))
+    monkeypatch.setenv("DREAMCO_VIBE_BUILDS_ROOT", str(vibe_root))
+    response = client.post(
+        "/api/vibe-studio/generate-business-apps",
+        headers={"X-DreamCo-Business-Approval": "test-business-approval"},
+        data={
+            "company_name": "Example Auto",
+            "industry": "Automotive",
+            "description": "Repair intake, estimates, customer approval, and service delivery.",
+            "roles_json": json.dumps([{
+                "role_id": "SERVICE_ADVISOR",
+                "role_title": "Service Advisor",
+                "raw_tasks": [{"description": "Draft a repair estimate", "frequency": "daily"}]
+            }]),
+            "business_context_json": json.dumps({
+                "workflow_summary": "Intake flows to quote and customer approval.",
+                "departments": [{"department_id": "SERVICE", "name": "Service"}],
+                "approved_tools": [{"tool_id": "CRM", "name": "CRM", "approval_status": "approved"}],
+                "sops": [{"sop_id": "SOP-1", "title": "Estimate review", "steps": ["Draft", "Review"]}],
+                "revenue_bottlenecks": [{"bottleneck_id": "BOT-1", "description": "Quote turnaround"}],
+                "workflow_edges": [{"from_node": "intake", "to_node": "estimate", "relationship": "feeds"}]
+            })
+        },
+    )
+    assert response.status_code == 200, response.text
+    receipt = response.json()
+    assert receipt["status"] == "SCAFFOLD_GENERATED_REQUIRES_REVIEW"
+    assert receipt["execution_enabled"] is False
+    assert len(receipt["vibe_projects"]) == 1
+    assert receipt["vibe_projects"][0]["verification_status"] == "SCAFFOLDED_NOT_EXTERNALLY_VERIFIED"
+    assert receipt["build_signature"]
+    bundle = generated_root / receipt["business_id"]
+    assert (bundle / "business_knowledge.json").is_file()
+    assert (bundle / "vibe_projects" / "service_advisor" / "VIBE_BLUEPRINT.json").is_file()
+    assert any(path.startswith("vibe_projects/service_advisor/") for path in receipt["files"])
+    download = client.get(receipt["vibe_projects"][0]["download_url"])
+    assert download.status_code == 200
+    assert download.headers["content-type"] == "application/zip"
