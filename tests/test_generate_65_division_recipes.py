@@ -1,0 +1,80 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from tools.generate_65_division_recipes import build_recipes, write_or_check
+
+
+def fixture_registry():
+    divisions = [{"id": index, "name": f"DreamDivision{index:02d}"} for index in range(1, 66)]
+    return {"canonical_count": 65, "divisions": divisions}
+
+
+def fixture_policy():
+    return {
+        "schema": "dreamco.division_45m_offline_policy.v1",
+        "expected_division_count": 65,
+        "identity": {
+            "model_id_pattern": "dreamco/{division_slug}-45m",
+            "model_version": "0.1.0",
+            "division_id_pattern": "DIV-{division_number:02d}-{division_slug_upper}"
+        },
+        "architecture": {
+            "family": "decoder_only_transformer",
+            "parameter_target": 45000000,
+            "parameter_tolerance_fraction": 0.01,
+            "estimated_parameters": 45148864,
+            "vocab_size": 16384,
+            "hidden_size": 608,
+            "layers": 8,
+            "attention_heads": 8,
+            "intermediate_size": 1600,
+            "sequence_length": 1024,
+            "tie_word_embeddings": True
+        },
+        "tokenizer": {
+            "implementation": "DreamCo native local byte-level BPE",
+            "vocab_size": 16384
+        }
+    }
+
+
+class DivisionRecipeTests(unittest.TestCase):
+    def test_generates_65_unique_independent_45m_recipes(self):
+        recipes = build_recipes(fixture_registry(), fixture_policy())
+        self.assertEqual(len(recipes), 65)
+        self.assertEqual(len({row["division_id"] for row in recipes}), 65)
+        self.assertEqual(len({row["model_id"] for row in recipes}), 65)
+        self.assertEqual(len({row["artifact_dir"] for row in recipes}), 65)
+        for recipe in recipes:
+            self.assertEqual(recipe["architecture"]["parameters_target"], 45_000_000)
+            self.assertTrue(recipe["independent_model_contract"]["independent_full_weights"])
+            self.assertFalse(recipe["independent_model_contract"]["shared_trainable_weights"])
+            self.assertFalse(recipe["offline_runtime"]["huggingface_dependencies_allowed"])
+            self.assertEqual(recipe["offline_runtime"]["training_status"],
+                             "BLOCKED_UNTIL_NATIVE_RUNTIME_AND_LANE_AUTHORIZATION")
+
+    def test_rejects_noncanonical_count_and_duplicate_ids(self):
+        registry = fixture_registry()
+        registry["divisions"].pop()
+        with self.assertRaises(ValueError):
+            build_recipes(registry, fixture_policy())
+        registry = fixture_registry()
+        registry["divisions"][1]["id"] = 1
+        with self.assertRaises(ValueError):
+            build_recipes(registry, fixture_policy())
+
+    def test_generated_files_are_reproducible_and_detect_stale_files(self):
+        recipes = build_recipes(fixture_registry(), fixture_policy())
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp)
+            self.assertEqual(write_or_check(recipes, output, check=False), 65)
+            self.assertEqual(write_or_check(recipes, output, check=True), 65)
+            (output / "unexpected.json").write_text("{}", encoding="utf-8")
+            with self.assertRaises(SystemExit):
+                write_or_check(recipes, output, check=True)
+
+
+if __name__ == "__main__":
+    unittest.main()
