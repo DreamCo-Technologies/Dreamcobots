@@ -26,9 +26,12 @@ def load_division_model_registry()->dict[str,Any]:
     if sorted(ids)!=list(range(1,66)) or len(set(names))!=65:
         raise ValueError("division IDs must be 1..65 and names must be unique")
     resources=json.loads(RESOURCE_MAP_PATH.read_text(encoding="utf-8"))
-    routes={int(x["masterbot_id"]):x for x in resources.get("routes",[])}
-    if len(routes)!=65:
-        raise ValueError("resource readiness map must contain 65 unique MasterBot routes")
+    route_rows=resources.get("routes",[])
+    routes={int(x["masterbot_id"]):x for x in route_rows}
+    if len(routes)!=65 or set(routes) != set(range(1,66)):
+        missing=sorted(set(range(1,66))-set(routes))
+        unexpected=sorted(set(routes)-set(range(1,66)))
+        raise ValueError(f"resource readiness routes must map exactly MasterBot IDs 1..65; missing={missing}, unexpected={unexpected}")
     models=[]
     for division in sorted(divisions,key=lambda x:int(x["id"])):
         division_id=int(division["id"])
@@ -45,7 +48,11 @@ def load_division_model_registry()->dict[str,Any]:
             "model_family":"division_specialist_causal_lm",
             "model_status":"SPECIFIED_NOT_TRAINED",
             "trainable":True,
-            "training_methods":["sft","lora"],
+            "target_parameter_count":45000000,
+            "trainable_weight_scope":"all_model_parameters",
+            "training_methods":["full_weight_sft","continued_pretraining"],
+            "optional_supplemental_methods":["lora"],
+            "adapter_only_qualifies":False,
             "base_model":{"model_id":None,"immutable_revision":None,"license_status":"UNVERIFIED","selection_requires_owner_approval":True},
             "tokenizer":{"strategy":"division_owned_snapshot_of_pinned_base_tokenizer","base_tokenizer_id":None,"immutable_revision":None,"artifact_path":f"{root}/tokenizer","shared_tokenizer_runtime":False},
             "artifacts":{"root":root,"weights_path":f"{root}/weights","checkpoints_path":f"{root}/checkpoints","training_evidence_path":f"{root}/training-evidence.json","benchmark_evidence_path":f"{root}/benchmark-evidence.json","model_card_path":f"{root}/MODEL_CARD.json"},
@@ -57,7 +64,7 @@ def load_division_model_registry()->dict[str,Any]:
         })
     payload={"schema":"dreamco.independent_division_model_registry.v1","registry_version":"1.0.0",
         "canonical_division_count":65,"model_version_default":MODEL_VERSION,
-        "model_identity_policy":"Every MasterBot has its own model name, version, weights, checkpoint lineage, tokenizer snapshot, dataset lane, benchmark record and runtime identity. Shared physical infrastructure/base weights are allowed; trained division artifacts are not shared across division paths.",
+        "model_identity_policy":"Every MasterBot has its own independently trainable 45,000,000-parameter full-weight model, complete tensor set, checkpoint lineage, tokenizer snapshot, dataset lane, benchmark record and runtime identity. Shared physical infrastructure and immutable initialization sources are allowed; trainable weights and resulting checkpoints are never shared.",
         "promotion_rule":"No model may be marked trained, benchmarked, certified or production-ready without immutable artifact hashes and independently verifiable evidence for the corresponding lifecycle stage.",
         "divisions":models}
     validate_division_model_registry(payload)
@@ -76,6 +83,10 @@ def validate_division_model_registry(payload:dict[str,Any])->None:
         if len(set(values))!=65:
             raise ValueError(f"{key} paths must be unique across divisions")
     for model in models:
+        if model.get("target_parameter_count") != 45000000 or model.get("trainable_weight_scope") != "all_model_parameters":
+            raise ValueError("every division model must require exactly 45,000,000 full trainable parameters")
+        if model.get("adapter_only_qualifies") is not False:
+            raise ValueError("adapter-only training cannot qualify as an independent division model")
         if not str(model.get("model_version","")).strip():
             raise ValueError("every division model must have its own explicit version")
         if model["model_status"]!="SPECIFIED_NOT_TRAINED" or model["readiness"]["training"]!="NOT_RUN":

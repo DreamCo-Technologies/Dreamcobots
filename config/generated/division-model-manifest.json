@@ -4,7 +4,7 @@
   "source_of_truth": "config/masterbot-65-registry.json",
   "source_blob_sha": "292690d384da3920d82dd57b2d87dbe07c76a98b",
   "training_policy_source": "config/division-model-training-policy.json",
-  "training_policy_sha256": "2c0ab451f0bc783db86f4d884530df07bb3ea3cb2afede68a9da68d4650cce8b",
+  "training_policy_sha256": "62d967980f574a7c4f5d73a503c855b1d660f2708adc220f74569de90bf48c92",
   "division_count": 65,
   "records": [
     {
@@ -46,7 +46,7 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "SFT plus LoRA/QLoRA by default; full fine-tuning only after compute benchmarking; DPO only with separately approved preference data",
+        "recipe": "Independent full-weight training per division: full_weight_sft or continued_pretraining. Every qualifying run updates and checkpoints all 45,000,000 model parameters; LoRA/QLoRA is supplemental research only and never satisfies the independent-model target.",
         "checkpoint": null,
         "checkpoint_sha256": null,
         "checkpoint_key_template": "divisions/001/models/dreamco/dreamfinance-mini/v{version}/checkpoints/{run_id}/",
@@ -75,7 +75,12 @@
           "seed",
           "tested_commit_sha",
           "checkpoint_file_hashes",
-          "compute_approval_id"
+          "compute_approval_id",
+          "measured_parameter_count",
+          "trainable_parameter_scope",
+          "unique_training_run_id",
+          "optimizer_state_or_resume_policy",
+          "full_weight_checkpoint_sha256"
         ],
         "status": "PLAN_ONLY_NOT_STARTED"
       },
@@ -151,13 +156,16 @@
       },
       "independence_contract": {
         "division_owned_task_runner": true,
-        "division_owned_trainable_weights_or_adapter": true,
+        "independent_full_weight_model_required": true,
+        "target_parameter_count": 45000000,
+        "all_model_parameters_trainable": true,
+        "adapter_only_is_insufficient": true,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
         "tokenizer_policy": "shared only with the pinned base model unless benchmarked division-specific override is approved",
         "buddy_is_coordinator_not_hidden_solver": true
       },
-      "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
+      "truth": "Plan only; independent full-weight 45M model required. No base model selected, no weights trained, no checkpoint created, no endpoint deployed."
     },
     {
       "division_id": 2,
@@ -198,7 +206,7 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "SFT plus LoRA/QLoRA by default; full fine-tuning only after compute benchmarking; DPO only with separately approved preference data",
+        "recipe": "Independent full-weight training per division: full_weight_sft or continued_pretraining. Every qualifying run updates and checkpoints all 45,000,000 model parameters; LoRA/QLoRA is supplemental research only and never satisfies the independent-model target.",
         "checkpoint": null,
         "checkpoint_sha256": null,
         "checkpoint_key_template": "divisions/002/models/dreamco/dreamrealestate-mini/v{version}/checkpoints/{run_id}/",
@@ -227,7 +235,12 @@
           "seed",
           "tested_commit_sha",
           "checkpoint_file_hashes",
-          "compute_approval_id"
+          "compute_approval_id",
+          "measured_parameter_count",
+          "trainable_parameter_scope",
+          "unique_training_run_id",
+          "optimizer_state_or_resume_policy",
+          "full_weight_checkpoint_sha256"
         ],
         "status": "PLAN_ONLY_NOT_STARTED"
       },
@@ -303,13 +316,16 @@
       },
       "independence_contract": {
         "division_owned_task_runner": true,
-        "division_owned_trainable_weights_or_adapter": true,
+        "independent_full_weight_model_required": true,
+        "target_parameter_count": 45000000,
+        "all_model_parameters_trainable": true,
+        "adapter_only_is_insufficient": true,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
         "tokenizer_policy": "shared only with the pinned base model unless benchmarked division-specific override is approved",
         "buddy_is_coordinator_not_hidden_solver": true
       },
-      "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
+      "truth": "Plan only; independent full-weight 45M model required. No base model selected, no weights trained, no checkpoint created, no endpoint deployed."
     },
     {
       "division_id": 3,
@@ -350,7 +366,7 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "SFT plus LoRA/QLoRA by default; full fine-tuning only after compute benchmarking; DPO only with separately approved preference data",
+        "recipe": "Independent full-weight training per division: full_weight_sft or continued_pretraining. Every qualifying run updates and checkpoints all 45,000,000 model parameters; LoRA/QLoRA is supplemental research only and never satisfies the independent-model target.",
         "checkpoint": null,
         "checkpoint_sha256": null,
         "checkpoint_key_template": "divisions/003/models/dreamco/dreamsalespro-mini/v{version}/checkpoints/{run_id}/",
@@ -379,7 +395,12 @@
           "seed",
           "tested_commit_sha",
           "checkpoint_file_hashes",
-          "compute_approval_id"
+          "compute_approval_id",
+          "measured_parameter_count",
+          "trainable_parameter_scope",
+          "unique_training_run_id",
+          "optimizer_state_or_resume_policy",
+          "full_weight_checkpoint_sha256"
         ],
         "status": "PLAN_ONLY_NOT_STARTED"
       },
@@ -455,13 +476,16 @@
       },
       "independence_contract": {
         "division_owned_task_runner": true,
-        "division_owned_trainable_weights_or_adapter": true,
+        "independent_full_weight_model_required": true,
+        "target_parameter_count": 45000000,
+        "all_model_parameters_trainable": true,
+        "adapter_only_is_insufficient": true,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
         "tokenizer_policy": "shared only with the pinned base model unless benchmarked division-specific override is approved",
         "buddy_is_coordinator_not_hidden_solver": true
       },
-      "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
+      "truth": "Plan only; independent full-weight 45M model required. No base model selected, no weights trained, no checkpoint created, no endpoint deployed."
     },
     {
       "division_id": 4,
@@ -502,7 +526,7 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "SFT plus LoRA/QLoRA by default; full fine-tuning only after compute benchmarking; DPO only with separately approved preference data",
+        "recipe": "Independent full-weight training per division: full_weight_sft or continued_pretraining. Every qualifying run updates and checkpoints all 45,000,000 model parameters; LoRA/QLoRA is supplemental research only and never satisfies the independent-model target.",
         "checkpoint": null,
         "checkpoint_sha256": null,
         "checkpoint_key_template": "divisions/004/models/dreamco/dreamaiinfra-mini/v{version}/checkpoints/{run_id}/",
@@ -531,7 +555,12 @@
           "seed",
           "tested_commit_sha",
           "checkpoint_file_hashes",
-          "compute_approval_id"
+          "compute_approval_id",
+          "measured_parameter_count",
+          "trainable_parameter_scope",
+          "unique_training_run_id",
+          "optimizer_state_or_resume_policy",
+          "full_weight_checkpoint_sha256"
         ],
         "status": "PLAN_ONLY_NOT_STARTED"
       },
@@ -607,13 +636,16 @@
       },
       "independence_contract": {
         "division_owned_task_runner": true,
-        "division_owned_trainable_weights_or_adapter": true,
+        "independent_full_weight_model_required": true,
+        "target_parameter_count": 45000000,
+        "all_model_parameters_trainable": true,
+        "adapter_only_is_insufficient": true,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
         "tokenizer_policy": "shared only with the pinned base model unless benchmarked division-specific override is approved",
         "buddy_is_coordinator_not_hidden_solver": true
       },
-      "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
+      "truth": "Plan only; independent full-weight 45M model required. No base model selected, no weights trained, no checkpoint created, no endpoint deployed."
     },
     {
       "division_id": 5,
@@ -654,7 +686,7 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "SFT plus LoRA/QLoRA by default; full fine-tuning only after compute benchmarking; DPO only with separately approved preference data",
+        "recipe": "Independent full-weight training per division: full_weight_sft or continued_pretraining. Every qualifying run updates and checkpoints all 45,000,000 model parameters; LoRA/QLoRA is supplemental research only and never satisfies the independent-model target.",
         "checkpoint": null,
         "checkpoint_sha256": null,
         "checkpoint_key_template": "divisions/005/models/dreamco/dreamretail-mini/v{version}/checkpoints/{run_id}/",
@@ -683,7 +715,12 @@
           "seed",
           "tested_commit_sha",
           "checkpoint_file_hashes",
-          "compute_approval_id"
+          "compute_approval_id",
+          "measured_parameter_count",
+          "trainable_parameter_scope",
+          "unique_training_run_id",
+          "optimizer_state_or_resume_policy",
+          "full_weight_checkpoint_sha256"
         ],
         "status": "PLAN_ONLY_NOT_STARTED"
       },
@@ -759,13 +796,16 @@
       },
       "independence_contract": {
         "division_owned_task_runner": true,
-        "division_owned_trainable_weights_or_adapter": true,
+        "independent_full_weight_model_required": true,
+        "target_parameter_count": 45000000,
+        "all_model_parameters_trainable": true,
+        "adapter_only_is_insufficient": true,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
         "tokenizer_policy": "shared only with the pinned base model unless benchmarked division-specific override is approved",
         "buddy_is_coordinator_not_hidden_solver": true
       },
-      "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
+      "truth": "Plan only; independent full-weight 45M model required. No base model selected, no weights trained, no checkpoint created, no endpoint deployed."
     },
     {
       "division_id": 6,
@@ -806,7 +846,7 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "SFT plus LoRA/QLoRA by default; full fine-tuning only after compute benchmarking; DPO only with separately approved preference data",
+        "recipe": "Independent full-weight training per division: full_weight_sft or continued_pretraining. Every qualifying run updates and checkpoints all 45,000,000 model parameters; LoRA/QLoRA is supplemental research only and never satisfies the independent-model target.",
         "checkpoint": null,
         "checkpoint_sha256": null,
         "checkpoint_key_template": "divisions/006/models/dreamco/dreamproservices-mini/v{version}/checkpoints/{run_id}/",
@@ -835,7 +875,12 @@
           "seed",
           "tested_commit_sha",
           "checkpoint_file_hashes",
-          "compute_approval_id"
+          "compute_approval_id",
+          "measured_parameter_count",
+          "trainable_parameter_scope",
+          "unique_training_run_id",
+          "optimizer_state_or_resume_policy",
+          "full_weight_checkpoint_sha256"
         ],
         "status": "PLAN_ONLY_NOT_STARTED"
       },
@@ -911,13 +956,16 @@
       },
       "independence_contract": {
         "division_owned_task_runner": true,
-        "division_owned_trainable_weights_or_adapter": true,
+        "independent_full_weight_model_required": true,
+        "target_parameter_count": 45000000,
+        "all_model_parameters_trainable": true,
+        "adapter_only_is_insufficient": true,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
         "tokenizer_policy": "shared only with the pinned base model unless benchmarked division-specific override is approved",
         "buddy_is_coordinator_not_hidden_solver": true
       },
-      "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
+      "truth": "Plan only; independent full-weight 45M model required. No base model selected, no weights trained, no checkpoint created, no endpoint deployed."
     },
     {
       "division_id": 7,
@@ -958,7 +1006,7 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "SFT plus LoRA/QLoRA by default; full fine-tuning only after compute benchmarking; DPO only with separately approved preference data",
+        "recipe": "Independent full-weight training per division: full_weight_sft or continued_pretraining. Every qualifying run updates and checkpoints all 45,000,000 model parameters; LoRA/QLoRA is supplemental research only and never satisfies the independent-model target.",
         "checkpoint": null,
         "checkpoint_sha256": null,
         "checkpoint_key_template": "divisions/007/models/dreamco/dreamdata-mini/v{version}/checkpoints/{run_id}/",
@@ -987,7 +1035,12 @@
           "seed",
           "tested_commit_sha",
           "checkpoint_file_hashes",
-          "compute_approval_id"
+          "compute_approval_id",
+          "measured_parameter_count",
+          "trainable_parameter_scope",
+          "unique_training_run_id",
+          "optimizer_state_or_resume_policy",
+          "full_weight_checkpoint_sha256"
         ],
         "status": "PLAN_ONLY_NOT_STARTED"
       },
@@ -1063,13 +1116,16 @@
       },
       "independence_contract": {
         "division_owned_task_runner": true,
-        "division_owned_trainable_weights_or_adapter": true,
+        "independent_full_weight_model_required": true,
+        "target_parameter_count": 45000000,
+        "all_model_parameters_trainable": true,
+        "adapter_only_is_insufficient": true,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
         "tokenizer_policy": "shared only with the pinned base model unless benchmarked division-specific override is approved",
         "buddy_is_coordinator_not_hidden_solver": true
       },
-      "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
+      "truth": "Plan only; independent full-weight 45M model required. No base model selected, no weights trained, no checkpoint created, no endpoint deployed."
     },
     {
       "division_id": 8,
@@ -1110,7 +1166,7 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "SFT plus LoRA/QLoRA by default; full fine-tuning only after compute benchmarking; DPO only with separately approved preference data",
+        "recipe": "Independent full-weight training per division: full_weight_sft or continued_pretraining. Every qualifying run updates and checkpoints all 45,000,000 model parameters; LoRA/QLoRA is supplemental research only and never satisfies the independent-model target.",
         "checkpoint": null,
         "checkpoint_sha256": null,
         "checkpoint_key_template": "divisions/008/models/dreamco/dreamglobal-mini/v{version}/checkpoints/{run_id}/",
@@ -1139,7 +1195,12 @@
           "seed",
           "tested_commit_sha",
           "checkpoint_file_hashes",
-          "compute_approval_id"
+          "compute_approval_id",
+          "measured_parameter_count",
+          "trainable_parameter_scope",
+          "unique_training_run_id",
+          "optimizer_state_or_resume_policy",
+          "full_weight_checkpoint_sha256"
         ],
         "status": "PLAN_ONLY_NOT_STARTED"
       },
@@ -1215,13 +1276,16 @@
       },
       "independence_contract": {
         "division_owned_task_runner": true,
-        "division_owned_trainable_weights_or_adapter": true,
+        "independent_full_weight_model_required": true,
+        "target_parameter_count": 45000000,
+        "all_model_parameters_trainable": true,
+        "adapter_only_is_insufficient": true,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
         "tokenizer_policy": "shared only with the pinned base model unless benchmarked division-specific override is approved",
         "buddy_is_coordinator_not_hidden_solver": true
       },
-      "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
+      "truth": "Plan only; independent full-weight 45M model required. No base model selected, no weights trained, no checkpoint created, no endpoint deployed."
     },
     {
       "division_id": 9,
@@ -1262,7 +1326,7 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "SFT plus LoRA/QLoRA by default; full fine-tuning only after compute benchmarking; DPO only with separately approved preference data",
+        "recipe": "Independent full-weight training per division: full_weight_sft or continued_pretraining. Every qualifying run updates and checkpoints all 45,000,000 model parameters; LoRA/QLoRA is supplemental research only and never satisfies the independent-model target.",
         "checkpoint": null,
         "checkpoint_sha256": null,
         "checkpoint_key_template": "divisions/009/models/dreamco/dreamautomation-mini/v{version}/checkpoints/{run_id}/",
@@ -1291,7 +1355,12 @@
           "seed",
           "tested_commit_sha",
           "checkpoint_file_hashes",
-          "compute_approval_id"
+          "compute_approval_id",
+          "measured_parameter_count",
+          "trainable_parameter_scope",
+          "unique_training_run_id",
+          "optimizer_state_or_resume_policy",
+          "full_weight_checkpoint_sha256"
         ],
         "status": "PLAN_ONLY_NOT_STARTED"
       },
@@ -1367,13 +1436,16 @@
       },
       "independence_contract": {
         "division_owned_task_runner": true,
-        "division_owned_trainable_weights_or_adapter": true,
+        "independent_full_weight_model_required": true,
+        "target_parameter_count": 45000000,
+        "all_model_parameters_trainable": true,
+        "adapter_only_is_insufficient": true,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
         "tokenizer_policy": "shared only with the pinned base model unless benchmarked division-specific override is approved",
         "buddy_is_coordinator_not_hidden_solver": true
       },
-      "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
+      "truth": "Plan only; independent full-weight 45M model required. No base model selected, no weights trained, no checkpoint created, no endpoint deployed."
     },
     {
       "division_id": 10,
@@ -1414,7 +1486,7 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "SFT plus LoRA/QLoRA by default; full fine-tuning only after compute benchmarking; DPO only with separately approved preference data",
+        "recipe": "Independent full-weight training per division: full_weight_sft or continued_pretraining. Every qualifying run updates and checkpoints all 45,000,000 model parameters; LoRA/QLoRA is supplemental research only and never satisfies the independent-model target.",
         "checkpoint": null,
         "checkpoint_sha256": null,
         "checkpoint_key_template": "divisions/010/models/dreamco/dreamempire-mini/v{version}/checkpoints/{run_id}/",
@@ -1443,7 +1515,12 @@
           "seed",
           "tested_commit_sha",
           "checkpoint_file_hashes",
-          "compute_approval_id"
+          "compute_approval_id",
+          "measured_parameter_count",
+          "trainable_parameter_scope",
+          "unique_training_run_id",
+          "optimizer_state_or_resume_policy",
+          "full_weight_checkpoint_sha256"
         ],
         "status": "PLAN_ONLY_NOT_STARTED"
       },
@@ -1519,13 +1596,16 @@
       },
       "independence_contract": {
         "division_owned_task_runner": true,
-        "division_owned_trainable_weights_or_adapter": true,
+        "independent_full_weight_model_required": true,
+        "target_parameter_count": 45000000,
+        "all_model_parameters_trainable": true,
+        "adapter_only_is_insufficient": true,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
         "tokenizer_policy": "shared only with the pinned base model unless benchmarked division-specific override is approved",
         "buddy_is_coordinator_not_hidden_solver": true
       },
-      "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
+      "truth": "Plan only; independent full-weight 45M model required. No base model selected, no weights trained, no checkpoint created, no endpoint deployed."
     },
     {
       "division_id": 11,
@@ -1566,7 +1646,7 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "SFT plus LoRA/QLoRA by default; full fine-tuning only after compute benchmarking; DPO only with separately approved preference data",
+        "recipe": "Independent full-weight training per division: full_weight_sft or continued_pretraining. Every qualifying run updates and checkpoints all 45,000,000 model parameters; LoRA/QLoRA is supplemental research only and never satisfies the independent-model target.",
         "checkpoint": null,
         "checkpoint_sha256": null,
         "checkpoint_key_template": "divisions/011/models/dreamco/dreamcontent-mini/v{version}/checkpoints/{run_id}/",
@@ -1595,7 +1675,12 @@
           "seed",
           "tested_commit_sha",
           "checkpoint_file_hashes",
-          "compute_approval_id"
+          "compute_approval_id",
+          "measured_parameter_count",
+          "trainable_parameter_scope",
+          "unique_training_run_id",
+          "optimizer_state_or_resume_policy",
+          "full_weight_checkpoint_sha256"
         ],
         "status": "PLAN_ONLY_NOT_STARTED"
       },
@@ -1671,13 +1756,16 @@
       },
       "independence_contract": {
         "division_owned_task_runner": true,
-        "division_owned_trainable_weights_or_adapter": true,
+        "independent_full_weight_model_required": true,
+        "target_parameter_count": 45000000,
+        "all_model_parameters_trainable": true,
+        "adapter_only_is_insufficient": true,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
         "tokenizer_policy": "shared only with the pinned base model unless benchmarked division-specific override is approved",
         "buddy_is_coordinator_not_hidden_solver": true
       },
-      "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
+      "truth": "Plan only; independent full-weight 45M model required. No base model selected, no weights trained, no checkpoint created, no endpoint deployed."
     },
     {
       "division_id": 12,
@@ -1718,7 +1806,7 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "SFT plus LoRA/QLoRA by default; full fine-tuning only after compute benchmarking; DPO only with separately approved preference data",
+        "recipe": "Independent full-weight training per division: full_weight_sft or continued_pretraining. Every qualifying run updates and checkpoints all 45,000,000 model parameters; LoRA/QLoRA is supplemental research only and never satisfies the independent-model target.",
         "checkpoint": null,
         "checkpoint_sha256": null,
         "checkpoint_key_template": "divisions/012/models/dreamco/dreamtrade-mini/v{version}/checkpoints/{run_id}/",
@@ -1747,7 +1835,12 @@
           "seed",
           "tested_commit_sha",
           "checkpoint_file_hashes",
-          "compute_approval_id"
+          "compute_approval_id",
+          "measured_parameter_count",
+          "trainable_parameter_scope",
+          "unique_training_run_id",
+          "optimizer_state_or_resume_policy",
+          "full_weight_checkpoint_sha256"
         ],
         "status": "PLAN_ONLY_NOT_STARTED"
       },
@@ -1823,13 +1916,16 @@
       },
       "independence_contract": {
         "division_owned_task_runner": true,
-        "division_owned_trainable_weights_or_adapter": true,
+        "independent_full_weight_model_required": true,
+        "target_parameter_count": 45000000,
+        "all_model_parameters_trainable": true,
+        "adapter_only_is_insufficient": true,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
         "tokenizer_policy": "shared only with the pinned base model unless benchmarked division-specific override is approved",
         "buddy_is_coordinator_not_hidden_solver": true
       },
-      "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
+      "truth": "Plan only; independent full-weight 45M model required. No base model selected, no weights trained, no checkpoint created, no endpoint deployed."
     },
     {
       "division_id": 13,
@@ -1870,7 +1966,7 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "SFT plus LoRA/QLoRA by default; full fine-tuning only after compute benchmarking; DPO only with separately approved preference data",
+        "recipe": "Independent full-weight training per division: full_weight_sft or continued_pretraining. Every qualifying run updates and checkpoints all 45,000,000 model parameters; LoRA/QLoRA is supplemental research only and never satisfies the independent-model target.",
         "checkpoint": null,
         "checkpoint_sha256": null,
         "checkpoint_key_template": "divisions/013/models/dreamco/dreamflow-mini/v{version}/checkpoints/{run_id}/",
@@ -1899,7 +1995,12 @@
           "seed",
           "tested_commit_sha",
           "checkpoint_file_hashes",
-          "compute_approval_id"
+          "compute_approval_id",
+          "measured_parameter_count",
+          "trainable_parameter_scope",
+          "unique_training_run_id",
+          "optimizer_state_or_resume_policy",
+          "full_weight_checkpoint_sha256"
         ],
         "status": "PLAN_ONLY_NOT_STARTED"
       },
@@ -1975,13 +2076,16 @@
       },
       "independence_contract": {
         "division_owned_task_runner": true,
-        "division_owned_trainable_weights_or_adapter": true,
+        "independent_full_weight_model_required": true,
+        "target_parameter_count": 45000000,
+        "all_model_parameters_trainable": true,
+        "adapter_only_is_insufficient": true,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
         "tokenizer_policy": "shared only with the pinned base model unless benchmarked division-specific override is approved",
         "buddy_is_coordinator_not_hidden_solver": true
       },
-      "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
+      "truth": "Plan only; independent full-weight 45M model required. No base model selected, no weights trained, no checkpoint created, no endpoint deployed."
     },
     {
       "division_id": 14,
@@ -2022,7 +2126,7 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "SFT plus LoRA/QLoRA by default; full fine-tuning only after compute benchmarking; DPO only with separately approved preference data",
+        "recipe": "Independent full-weight training per division: full_weight_sft or continued_pretraining. Every qualifying run updates and checkpoints all 45,000,000 model parameters; LoRA/QLoRA is supplemental research only and never satisfies the independent-model target.",
         "checkpoint": null,
         "checkpoint_sha256": null,
         "checkpoint_key_template": "divisions/014/models/dreamco/dreammarket-mini/v{version}/checkpoints/{run_id}/",
@@ -2051,7 +2155,12 @@
           "seed",
           "tested_commit_sha",
           "checkpoint_file_hashes",
-          "compute_approval_id"
+          "compute_approval_id",
+          "measured_parameter_count",
+          "trainable_parameter_scope",
+          "unique_training_run_id",
+          "optimizer_state_or_resume_policy",
+          "full_weight_checkpoint_sha256"
         ],
         "status": "PLAN_ONLY_NOT_STARTED"
       },
@@ -2127,13 +2236,16 @@
       },
       "independence_contract": {
         "division_owned_task_runner": true,
-        "division_owned_trainable_weights_or_adapter": true,
+        "independent_full_weight_model_required": true,
+        "target_parameter_count": 45000000,
+        "all_model_parameters_trainable": true,
+        "adapter_only_is_insufficient": true,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
         "tokenizer_policy": "shared only with the pinned base model unless benchmarked division-specific override is approved",
         "buddy_is_coordinator_not_hidden_solver": true
       },
-      "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
+      "truth": "Plan only; independent full-weight 45M model required. No base model selected, no weights trained, no checkpoint created, no endpoint deployed."
     },
     {
       "division_id": 15,
@@ -2174,7 +2286,7 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "SFT plus LoRA/QLoRA by default; full fine-tuning only after compute benchmarking; DPO only with separately approved preference data",
+        "recipe": "Independent full-weight training per division: full_weight_sft or continued_pretraining. Every qualifying run updates and checkpoints all 45,000,000 model parameters; LoRA/QLoRA is supplemental research only and never satisfies the independent-model target.",
         "checkpoint": null,
         "checkpoint_sha256": null,
         "checkpoint_key_template": "divisions/015/models/dreamco/commandcore-mini/v{version}/checkpoints/{run_id}/",
@@ -2203,7 +2315,12 @@
           "seed",
           "tested_commit_sha",
           "checkpoint_file_hashes",
-          "compute_approval_id"
+          "compute_approval_id",
+          "measured_parameter_count",
+          "trainable_parameter_scope",
+          "unique_training_run_id",
+          "optimizer_state_or_resume_policy",
+          "full_weight_checkpoint_sha256"
         ],
         "status": "PLAN_ONLY_NOT_STARTED"
       },
@@ -2279,13 +2396,16 @@
       },
       "independence_contract": {
         "division_owned_task_runner": true,
-        "division_owned_trainable_weights_or_adapter": true,
+        "independent_full_weight_model_required": true,
+        "target_parameter_count": 45000000,
+        "all_model_parameters_trainable": true,
+        "adapter_only_is_insufficient": true,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
         "tokenizer_policy": "shared only with the pinned base model unless benchmarked division-specific override is approved",
         "buddy_is_coordinator_not_hidden_solver": true
       },
-      "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
+      "truth": "Plan only; independent full-weight 45M model required. No base model selected, no weights trained, no checkpoint created, no endpoint deployed."
     },
     {
       "division_id": 16,
@@ -2326,7 +2446,7 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "SFT plus LoRA/QLoRA by default; full fine-tuning only after compute benchmarking; DPO only with separately approved preference data",
+        "recipe": "Independent full-weight training per division: full_weight_sft or continued_pretraining. Every qualifying run updates and checkpoints all 45,000,000 model parameters; LoRA/QLoRA is supplemental research only and never satisfies the independent-model target.",
         "checkpoint": null,
         "checkpoint_sha256": null,
         "checkpoint_key_template": "divisions/016/models/dreamco/gametitan-mini/v{version}/checkpoints/{run_id}/",
@@ -2355,7 +2475,12 @@
           "seed",
           "tested_commit_sha",
           "checkpoint_file_hashes",
-          "compute_approval_id"
+          "compute_approval_id",
+          "measured_parameter_count",
+          "trainable_parameter_scope",
+          "unique_training_run_id",
+          "optimizer_state_or_resume_policy",
+          "full_weight_checkpoint_sha256"
         ],
         "status": "PLAN_ONLY_NOT_STARTED"
       },
@@ -2431,13 +2556,16 @@
       },
       "independence_contract": {
         "division_owned_task_runner": true,
-        "division_owned_trainable_weights_or_adapter": true,
+        "independent_full_weight_model_required": true,
+        "target_parameter_count": 45000000,
+        "all_model_parameters_trainable": true,
+        "adapter_only_is_insufficient": true,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
         "tokenizer_policy": "shared only with the pinned base model unless benchmarked division-specific override is approved",
         "buddy_is_coordinator_not_hidden_solver": true
       },
-      "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
+      "truth": "Plan only; independent full-weight 45M model required. No base model selected, no weights trained, no checkpoint created, no endpoint deployed."
     },
     {
       "division_id": 17,
@@ -2478,7 +2606,7 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "SFT plus LoRA/QLoRA by default; full fine-tuning only after compute benchmarking; DPO only with separately approved preference data",
+        "recipe": "Independent full-weight training per division: full_weight_sft or continued_pretraining. Every qualifying run updates and checkpoints all 45,000,000 model parameters; LoRA/QLoRA is supplemental research only and never satisfies the independent-model target.",
         "checkpoint": null,
         "checkpoint_sha256": null,
         "checkpoint_key_template": "divisions/017/models/dreamco/dreaminfluence-mini/v{version}/checkpoints/{run_id}/",
@@ -2507,7 +2635,12 @@
           "seed",
           "tested_commit_sha",
           "checkpoint_file_hashes",
-          "compute_approval_id"
+          "compute_approval_id",
+          "measured_parameter_count",
+          "trainable_parameter_scope",
+          "unique_training_run_id",
+          "optimizer_state_or_resume_policy",
+          "full_weight_checkpoint_sha256"
         ],
         "status": "PLAN_ONLY_NOT_STARTED"
       },
@@ -2583,13 +2716,16 @@
       },
       "independence_contract": {
         "division_owned_task_runner": true,
-        "division_owned_trainable_weights_or_adapter": true,
+        "independent_full_weight_model_required": true,
+        "target_parameter_count": 45000000,
+        "all_model_parameters_trainable": true,
+        "adapter_only_is_insufficient": true,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
         "tokenizer_policy": "shared only with the pinned base model unless benchmarked division-specific override is approved",
         "buddy_is_coordinator_not_hidden_solver": true
       },
-      "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
+      "truth": "Plan only; independent full-weight 45M model required. No base model selected, no weights trained, no checkpoint created, no endpoint deployed."
     },
     {
       "division_id": 18,
@@ -2630,7 +2766,7 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "SFT plus LoRA/QLoRA by default; full fine-tuning only after compute benchmarking; DPO only with separately approved preference data",
+        "recipe": "Independent full-weight training per division: full_weight_sft or continued_pretraining. Every qualifying run updates and checkpoints all 45,000,000 model parameters; LoRA/QLoRA is supplemental research only and never satisfies the independent-model target.",
         "checkpoint": null,
         "checkpoint_sha256": null,
         "checkpoint_key_template": "divisions/018/models/dreamco/dreamdecision-mini/v{version}/checkpoints/{run_id}/",
@@ -2659,7 +2795,12 @@
           "seed",
           "tested_commit_sha",
           "checkpoint_file_hashes",
-          "compute_approval_id"
+          "compute_approval_id",
+          "measured_parameter_count",
+          "trainable_parameter_scope",
+          "unique_training_run_id",
+          "optimizer_state_or_resume_policy",
+          "full_weight_checkpoint_sha256"
         ],
         "status": "PLAN_ONLY_NOT_STARTED"
       },
@@ -2735,13 +2876,16 @@
       },
       "independence_contract": {
         "division_owned_task_runner": true,
-        "division_owned_trainable_weights_or_adapter": true,
+        "independent_full_weight_model_required": true,
+        "target_parameter_count": 45000000,
+        "all_model_parameters_trainable": true,
+        "adapter_only_is_insufficient": true,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
         "tokenizer_policy": "shared only with the pinned base model unless benchmarked division-specific override is approved",
         "buddy_is_coordinator_not_hidden_solver": true
       },
-      "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
+      "truth": "Plan only; independent full-weight 45M model required. No base model selected, no weights trained, no checkpoint created, no endpoint deployed."
     },
     {
       "division_id": 19,
@@ -2782,7 +2926,7 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "SFT plus LoRA/QLoRA by default; full fine-tuning only after compute benchmarking; DPO only with separately approved preference data",
+        "recipe": "Independent full-weight training per division: full_weight_sft or continued_pretraining. Every qualifying run updates and checkpoints all 45,000,000 model parameters; LoRA/QLoRA is supplemental research only and never satisfies the independent-model target.",
         "checkpoint": null,
         "checkpoint_sha256": null,
         "checkpoint_key_template": "divisions/019/models/dreamco/dreamops-mini/v{version}/checkpoints/{run_id}/",
@@ -2811,7 +2955,12 @@
           "seed",
           "tested_commit_sha",
           "checkpoint_file_hashes",
-          "compute_approval_id"
+          "compute_approval_id",
+          "measured_parameter_count",
+          "trainable_parameter_scope",
+          "unique_training_run_id",
+          "optimizer_state_or_resume_policy",
+          "full_weight_checkpoint_sha256"
         ],
         "status": "PLAN_ONLY_NOT_STARTED"
       },
@@ -2887,13 +3036,16 @@
       },
       "independence_contract": {
         "division_owned_task_runner": true,
-        "division_owned_trainable_weights_or_adapter": true,
+        "independent_full_weight_model_required": true,
+        "target_parameter_count": 45000000,
+        "all_model_parameters_trainable": true,
+        "adapter_only_is_insufficient": true,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
         "tokenizer_policy": "shared only with the pinned base model unless benchmarked division-specific override is approved",
         "buddy_is_coordinator_not_hidden_solver": true
       },
-      "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
+      "truth": "Plan only; independent full-weight 45M model required. No base model selected, no weights trained, no checkpoint created, no endpoint deployed."
     },
     {
       "division_id": 20,
@@ -2934,7 +3086,7 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "SFT plus LoRA/QLoRA by default; full fine-tuning only after compute benchmarking; DPO only with separately approved preference data",
+        "recipe": "Independent full-weight training per division: full_weight_sft or continued_pretraining. Every qualifying run updates and checkpoints all 45,000,000 model parameters; LoRA/QLoRA is supplemental research only and never satisfies the independent-model target.",
         "checkpoint": null,
         "checkpoint_sha256": null,
         "checkpoint_key_template": "divisions/020/models/dreamco/dreamplanetary-mini/v{version}/checkpoints/{run_id}/",
@@ -2963,7 +3115,12 @@
           "seed",
           "tested_commit_sha",
           "checkpoint_file_hashes",
-          "compute_approval_id"
+          "compute_approval_id",
+          "measured_parameter_count",
+          "trainable_parameter_scope",
+          "unique_training_run_id",
+          "optimizer_state_or_resume_policy",
+          "full_weight_checkpoint_sha256"
         ],
         "status": "PLAN_ONLY_NOT_STARTED"
       },
@@ -3039,13 +3196,16 @@
       },
       "independence_contract": {
         "division_owned_task_runner": true,
-        "division_owned_trainable_weights_or_adapter": true,
+        "independent_full_weight_model_required": true,
+        "target_parameter_count": 45000000,
+        "all_model_parameters_trainable": true,
+        "adapter_only_is_insufficient": true,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
         "tokenizer_policy": "shared only with the pinned base model unless benchmarked division-specific override is approved",
         "buddy_is_coordinator_not_hidden_solver": true
       },
-      "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
+      "truth": "Plan only; independent full-weight 45M model required. No base model selected, no weights trained, no checkpoint created, no endpoint deployed."
     },
     {
       "division_id": 21,
@@ -3086,7 +3246,7 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "SFT plus LoRA/QLoRA by default; full fine-tuning only after compute benchmarking; DPO only with separately approved preference data",
+        "recipe": "Independent full-weight training per division: full_weight_sft or continued_pretraining. Every qualifying run updates and checkpoints all 45,000,000 model parameters; LoRA/QLoRA is supplemental research only and never satisfies the independent-model target.",
         "checkpoint": null,
         "checkpoint_sha256": null,
         "checkpoint_key_template": "divisions/021/models/dreamco/dreamentfinance-mini/v{version}/checkpoints/{run_id}/",
@@ -3115,7 +3275,12 @@
           "seed",
           "tested_commit_sha",
           "checkpoint_file_hashes",
-          "compute_approval_id"
+          "compute_approval_id",
+          "measured_parameter_count",
+          "trainable_parameter_scope",
+          "unique_training_run_id",
+          "optimizer_state_or_resume_policy",
+          "full_weight_checkpoint_sha256"
         ],
         "status": "PLAN_ONLY_NOT_STARTED"
       },
@@ -3191,13 +3356,16 @@
       },
       "independence_contract": {
         "division_owned_task_runner": true,
-        "division_owned_trainable_weights_or_adapter": true,
+        "independent_full_weight_model_required": true,
+        "target_parameter_count": 45000000,
+        "all_model_parameters_trainable": true,
+        "adapter_only_is_insufficient": true,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
         "tokenizer_policy": "shared only with the pinned base model unless benchmarked division-specific override is approved",
         "buddy_is_coordinator_not_hidden_solver": true
       },
-      "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
+      "truth": "Plan only; independent full-weight 45M model required. No base model selected, no weights trained, no checkpoint created, no endpoint deployed."
     },
     {
       "division_id": 22,
@@ -3238,7 +3406,7 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "SFT plus LoRA/QLoRA by default; full fine-tuning only after compute benchmarking; DPO only with separately approved preference data",
+        "recipe": "Independent full-weight training per division: full_weight_sft or continued_pretraining. Every qualifying run updates and checkpoints all 45,000,000 model parameters; LoRA/QLoRA is supplemental research only and never satisfies the independent-model target.",
         "checkpoint": null,
         "checkpoint_sha256": null,
         "checkpoint_key_template": "divisions/022/models/dreamco/dreamcustintel-mini/v{version}/checkpoints/{run_id}/",
@@ -3267,7 +3435,12 @@
           "seed",
           "tested_commit_sha",
           "checkpoint_file_hashes",
-          "compute_approval_id"
+          "compute_approval_id",
+          "measured_parameter_count",
+          "trainable_parameter_scope",
+          "unique_training_run_id",
+          "optimizer_state_or_resume_policy",
+          "full_weight_checkpoint_sha256"
         ],
         "status": "PLAN_ONLY_NOT_STARTED"
       },
@@ -3343,13 +3516,16 @@
       },
       "independence_contract": {
         "division_owned_task_runner": true,
-        "division_owned_trainable_weights_or_adapter": true,
+        "independent_full_weight_model_required": true,
+        "target_parameter_count": 45000000,
+        "all_model_parameters_trainable": true,
+        "adapter_only_is_insufficient": true,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
         "tokenizer_policy": "shared only with the pinned base model unless benchmarked division-specific override is approved",
         "buddy_is_coordinator_not_hidden_solver": true
       },
-      "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
+      "truth": "Plan only; independent full-weight 45M model required. No base model selected, no weights trained, no checkpoint created, no endpoint deployed."
     },
     {
       "division_id": 23,
@@ -3390,7 +3566,7 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "SFT plus LoRA/QLoRA by default; full fine-tuning only after compute benchmarking; DPO only with separately approved preference data",
+        "recipe": "Independent full-weight training per division: full_weight_sft or continued_pretraining. Every qualifying run updates and checkpoints all 45,000,000 model parameters; LoRA/QLoRA is supplemental research only and never satisfies the independent-model target.",
         "checkpoint": null,
         "checkpoint_sha256": null,
         "checkpoint_key_template": "divisions/023/models/dreamco/dreamlegal-mini/v{version}/checkpoints/{run_id}/",
@@ -3419,7 +3595,12 @@
           "seed",
           "tested_commit_sha",
           "checkpoint_file_hashes",
-          "compute_approval_id"
+          "compute_approval_id",
+          "measured_parameter_count",
+          "trainable_parameter_scope",
+          "unique_training_run_id",
+          "optimizer_state_or_resume_policy",
+          "full_weight_checkpoint_sha256"
         ],
         "status": "PLAN_ONLY_NOT_STARTED"
       },
@@ -3495,13 +3676,16 @@
       },
       "independence_contract": {
         "division_owned_task_runner": true,
-        "division_owned_trainable_weights_or_adapter": true,
+        "independent_full_weight_model_required": true,
+        "target_parameter_count": 45000000,
+        "all_model_parameters_trainable": true,
+        "adapter_only_is_insufficient": true,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
         "tokenizer_policy": "shared only with the pinned base model unless benchmarked division-specific override is approved",
         "buddy_is_coordinator_not_hidden_solver": true
       },
-      "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
+      "truth": "Plan only; independent full-weight 45M model required. No base model selected, no weights trained, no checkpoint created, no endpoint deployed."
     },
     {
       "division_id": 24,
@@ -3542,7 +3726,7 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "SFT plus LoRA/QLoRA by default; full fine-tuning only after compute benchmarking; DPO only with separately approved preference data",
+        "recipe": "Independent full-weight training per division: full_weight_sft or continued_pretraining. Every qualifying run updates and checkpoints all 45,000,000 model parameters; LoRA/QLoRA is supplemental research only and never satisfies the independent-model target.",
         "checkpoint": null,
         "checkpoint_sha256": null,
         "checkpoint_key_template": "divisions/024/models/dreamco/dreamcyber-mini/v{version}/checkpoints/{run_id}/",
@@ -3571,7 +3755,12 @@
           "seed",
           "tested_commit_sha",
           "checkpoint_file_hashes",
-          "compute_approval_id"
+          "compute_approval_id",
+          "measured_parameter_count",
+          "trainable_parameter_scope",
+          "unique_training_run_id",
+          "optimizer_state_or_resume_policy",
+          "full_weight_checkpoint_sha256"
         ],
         "status": "PLAN_ONLY_NOT_STARTED"
       },
@@ -3647,13 +3836,16 @@
       },
       "independence_contract": {
         "division_owned_task_runner": true,
-        "division_owned_trainable_weights_or_adapter": true,
+        "independent_full_weight_model_required": true,
+        "target_parameter_count": 45000000,
+        "all_model_parameters_trainable": true,
+        "adapter_only_is_insufficient": true,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
         "tokenizer_policy": "shared only with the pinned base model unless benchmarked division-specific override is approved",
         "buddy_is_coordinator_not_hidden_solver": true
       },
-      "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
+      "truth": "Plan only; independent full-weight 45M model required. No base model selected, no weights trained, no checkpoint created, no endpoint deployed."
     },
     {
       "division_id": 25,
@@ -3694,7 +3886,7 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "SFT plus LoRA/QLoRA by default; full fine-tuning only after compute benchmarking; DPO only with separately approved preference data",
+        "recipe": "Independent full-weight training per division: full_weight_sft or continued_pretraining. Every qualifying run updates and checkpoints all 45,000,000 model parameters; LoRA/QLoRA is supplemental research only and never satisfies the independent-model target.",
         "checkpoint": null,
         "checkpoint_sha256": null,
         "checkpoint_key_template": "divisions/025/models/dreamco/dreamhealth-mini/v{version}/checkpoints/{run_id}/",
@@ -3723,7 +3915,12 @@
           "seed",
           "tested_commit_sha",
           "checkpoint_file_hashes",
-          "compute_approval_id"
+          "compute_approval_id",
+          "measured_parameter_count",
+          "trainable_parameter_scope",
+          "unique_training_run_id",
+          "optimizer_state_or_resume_policy",
+          "full_weight_checkpoint_sha256"
         ],
         "status": "PLAN_ONLY_NOT_STARTED"
       },
@@ -3799,13 +3996,16 @@
       },
       "independence_contract": {
         "division_owned_task_runner": true,
-        "division_owned_trainable_weights_or_adapter": true,
+        "independent_full_weight_model_required": true,
+        "target_parameter_count": 45000000,
+        "all_model_parameters_trainable": true,
+        "adapter_only_is_insufficient": true,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
         "tokenizer_policy": "shared only with the pinned base model unless benchmarked division-specific override is approved",
         "buddy_is_coordinator_not_hidden_solver": true
       },
-      "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
+      "truth": "Plan only; independent full-weight 45M model required. No base model selected, no weights trained, no checkpoint created, no endpoint deployed."
     },
     {
       "division_id": 26,
@@ -3846,7 +4046,7 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "SFT plus LoRA/QLoRA by default; full fine-tuning only after compute benchmarking; DPO only with separately approved preference data",
+        "recipe": "Independent full-weight training per division: full_weight_sft or continued_pretraining. Every qualifying run updates and checkpoints all 45,000,000 model parameters; LoRA/QLoRA is supplemental research only and never satisfies the independent-model target.",
         "checkpoint": null,
         "checkpoint_sha256": null,
         "checkpoint_key_template": "divisions/026/models/dreamco/dreameducation-mini/v{version}/checkpoints/{run_id}/",
@@ -3875,7 +4075,12 @@
           "seed",
           "tested_commit_sha",
           "checkpoint_file_hashes",
-          "compute_approval_id"
+          "compute_approval_id",
+          "measured_parameter_count",
+          "trainable_parameter_scope",
+          "unique_training_run_id",
+          "optimizer_state_or_resume_policy",
+          "full_weight_checkpoint_sha256"
         ],
         "status": "PLAN_ONLY_NOT_STARTED"
       },
@@ -3951,13 +4156,16 @@
       },
       "independence_contract": {
         "division_owned_task_runner": true,
-        "division_owned_trainable_weights_or_adapter": true,
+        "independent_full_weight_model_required": true,
+        "target_parameter_count": 45000000,
+        "all_model_parameters_trainable": true,
+        "adapter_only_is_insufficient": true,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
         "tokenizer_policy": "shared only with the pinned base model unless benchmarked division-specific override is approved",
         "buddy_is_coordinator_not_hidden_solver": true
       },
-      "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
+      "truth": "Plan only; independent full-weight 45M model required. No base model selected, no weights trained, no checkpoint created, no endpoint deployed."
     },
     {
       "division_id": 27,
@@ -3998,7 +4206,7 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "SFT plus LoRA/QLoRA by default; full fine-tuning only after compute benchmarking; DPO only with separately approved preference data",
+        "recipe": "Independent full-weight training per division: full_weight_sft or continued_pretraining. Every qualifying run updates and checkpoints all 45,000,000 model parameters; LoRA/QLoRA is supplemental research only and never satisfies the independent-model target.",
         "checkpoint": null,
         "checkpoint_sha256": null,
         "checkpoint_key_template": "divisions/027/models/dreamco/dreamconstruction-mini/v{version}/checkpoints/{run_id}/",
@@ -4027,7 +4235,12 @@
           "seed",
           "tested_commit_sha",
           "checkpoint_file_hashes",
-          "compute_approval_id"
+          "compute_approval_id",
+          "measured_parameter_count",
+          "trainable_parameter_scope",
+          "unique_training_run_id",
+          "optimizer_state_or_resume_policy",
+          "full_weight_checkpoint_sha256"
         ],
         "status": "PLAN_ONLY_NOT_STARTED"
       },
@@ -4103,13 +4316,16 @@
       },
       "independence_contract": {
         "division_owned_task_runner": true,
-        "division_owned_trainable_weights_or_adapter": true,
+        "independent_full_weight_model_required": true,
+        "target_parameter_count": 45000000,
+        "all_model_parameters_trainable": true,
+        "adapter_only_is_insufficient": true,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
         "tokenizer_policy": "shared only with the pinned base model unless benchmarked division-specific override is approved",
         "buddy_is_coordinator_not_hidden_solver": true
       },
-      "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
+      "truth": "Plan only; independent full-weight 45M model required. No base model selected, no weights trained, no checkpoint created, no endpoint deployed."
     },
     {
       "division_id": 28,
@@ -4150,7 +4366,7 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "SFT plus LoRA/QLoRA by default; full fine-tuning only after compute benchmarking; DPO only with separately approved preference data",
+        "recipe": "Independent full-weight training per division: full_weight_sft or continued_pretraining. Every qualifying run updates and checkpoints all 45,000,000 model parameters; LoRA/QLoRA is supplemental research only and never satisfies the independent-model target.",
         "checkpoint": null,
         "checkpoint_sha256": null,
         "checkpoint_key_template": "divisions/028/models/dreamco/dreamtransport-mini/v{version}/checkpoints/{run_id}/",
@@ -4179,7 +4395,12 @@
           "seed",
           "tested_commit_sha",
           "checkpoint_file_hashes",
-          "compute_approval_id"
+          "compute_approval_id",
+          "measured_parameter_count",
+          "trainable_parameter_scope",
+          "unique_training_run_id",
+          "optimizer_state_or_resume_policy",
+          "full_weight_checkpoint_sha256"
         ],
         "status": "PLAN_ONLY_NOT_STARTED"
       },
@@ -4255,13 +4476,16 @@
       },
       "independence_contract": {
         "division_owned_task_runner": true,
-        "division_owned_trainable_weights_or_adapter": true,
+        "independent_full_weight_model_required": true,
+        "target_parameter_count": 45000000,
+        "all_model_parameters_trainable": true,
+        "adapter_only_is_insufficient": true,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
         "tokenizer_policy": "shared only with the pinned base model unless benchmarked division-specific override is approved",
         "buddy_is_coordinator_not_hidden_solver": true
       },
-      "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
+      "truth": "Plan only; independent full-weight 45M model required. No base model selected, no weights trained, no checkpoint created, no endpoint deployed."
     },
     {
       "division_id": 29,
@@ -4302,7 +4526,7 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "SFT plus LoRA/QLoRA by default; full fine-tuning only after compute benchmarking; DPO only with separately approved preference data",
+        "recipe": "Independent full-weight training per division: full_weight_sft or continued_pretraining. Every qualifying run updates and checkpoints all 45,000,000 model parameters; LoRA/QLoRA is supplemental research only and never satisfies the independent-model target.",
         "checkpoint": null,
         "checkpoint_sha256": null,
         "checkpoint_key_template": "divisions/029/models/dreamco/dreamfood-mini/v{version}/checkpoints/{run_id}/",
@@ -4331,7 +4555,12 @@
           "seed",
           "tested_commit_sha",
           "checkpoint_file_hashes",
-          "compute_approval_id"
+          "compute_approval_id",
+          "measured_parameter_count",
+          "trainable_parameter_scope",
+          "unique_training_run_id",
+          "optimizer_state_or_resume_policy",
+          "full_weight_checkpoint_sha256"
         ],
         "status": "PLAN_ONLY_NOT_STARTED"
       },
@@ -4407,13 +4636,16 @@
       },
       "independence_contract": {
         "division_owned_task_runner": true,
-        "division_owned_trainable_weights_or_adapter": true,
+        "independent_full_weight_model_required": true,
+        "target_parameter_count": 45000000,
+        "all_model_parameters_trainable": true,
+        "adapter_only_is_insufficient": true,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
         "tokenizer_policy": "shared only with the pinned base model unless benchmarked division-specific override is approved",
         "buddy_is_coordinator_not_hidden_solver": true
       },
-      "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
+      "truth": "Plan only; independent full-weight 45M model required. No base model selected, no weights trained, no checkpoint created, no endpoint deployed."
     },
     {
       "division_id": 30,
@@ -4454,7 +4686,7 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "SFT plus LoRA/QLoRA by default; full fine-tuning only after compute benchmarking; DPO only with separately approved preference data",
+        "recipe": "Independent full-weight training per division: full_weight_sft or continued_pretraining. Every qualifying run updates and checkpoints all 45,000,000 model parameters; LoRA/QLoRA is supplemental research only and never satisfies the independent-model target.",
         "checkpoint": null,
         "checkpoint_sha256": null,
         "checkpoint_key_template": "divisions/030/models/dreamco/dreamscience-mini/v{version}/checkpoints/{run_id}/",
@@ -4483,7 +4715,12 @@
           "seed",
           "tested_commit_sha",
           "checkpoint_file_hashes",
-          "compute_approval_id"
+          "compute_approval_id",
+          "measured_parameter_count",
+          "trainable_parameter_scope",
+          "unique_training_run_id",
+          "optimizer_state_or_resume_policy",
+          "full_weight_checkpoint_sha256"
         ],
         "status": "PLAN_ONLY_NOT_STARTED"
       },
@@ -4559,13 +4796,16 @@
       },
       "independence_contract": {
         "division_owned_task_runner": true,
-        "division_owned_trainable_weights_or_adapter": true,
+        "independent_full_weight_model_required": true,
+        "target_parameter_count": 45000000,
+        "all_model_parameters_trainable": true,
+        "adapter_only_is_insufficient": true,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
         "tokenizer_policy": "shared only with the pinned base model unless benchmarked division-specific override is approved",
         "buddy_is_coordinator_not_hidden_solver": true
       },
-      "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
+      "truth": "Plan only; independent full-weight 45M model required. No base model selected, no weights trained, no checkpoint created, no endpoint deployed."
     },
     {
       "division_id": 31,
@@ -4606,7 +4846,7 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "SFT plus LoRA/QLoRA by default; full fine-tuning only after compute benchmarking; DPO only with separately approved preference data",
+        "recipe": "Independent full-weight training per division: full_weight_sft or continued_pretraining. Every qualifying run updates and checkpoints all 45,000,000 model parameters; LoRA/QLoRA is supplemental research only and never satisfies the independent-model target.",
         "checkpoint": null,
         "checkpoint_sha256": null,
         "checkpoint_key_template": "divisions/031/models/dreamco/dreamarts-mini/v{version}/checkpoints/{run_id}/",
@@ -4635,7 +4875,12 @@
           "seed",
           "tested_commit_sha",
           "checkpoint_file_hashes",
-          "compute_approval_id"
+          "compute_approval_id",
+          "measured_parameter_count",
+          "trainable_parameter_scope",
+          "unique_training_run_id",
+          "optimizer_state_or_resume_policy",
+          "full_weight_checkpoint_sha256"
         ],
         "status": "PLAN_ONLY_NOT_STARTED"
       },
@@ -4711,13 +4956,16 @@
       },
       "independence_contract": {
         "division_owned_task_runner": true,
-        "division_owned_trainable_weights_or_adapter": true,
+        "independent_full_weight_model_required": true,
+        "target_parameter_count": 45000000,
+        "all_model_parameters_trainable": true,
+        "adapter_only_is_insufficient": true,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
         "tokenizer_policy": "shared only with the pinned base model unless benchmarked division-specific override is approved",
         "buddy_is_coordinator_not_hidden_solver": true
       },
-      "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
+      "truth": "Plan only; independent full-weight 45M model required. No base model selected, no weights trained, no checkpoint created, no endpoint deployed."
     },
     {
       "division_id": 32,
@@ -4758,7 +5006,7 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "SFT plus LoRA/QLoRA by default; full fine-tuning only after compute benchmarking; DPO only with separately approved preference data",
+        "recipe": "Independent full-weight training per division: full_weight_sft or continued_pretraining. Every qualifying run updates and checkpoints all 45,000,000 model parameters; LoRA/QLoRA is supplemental research only and never satisfies the independent-model target.",
         "checkpoint": null,
         "checkpoint_sha256": null,
         "checkpoint_key_template": "divisions/032/models/dreamco/dreamprotection-mini/v{version}/checkpoints/{run_id}/",
@@ -4787,7 +5035,12 @@
           "seed",
           "tested_commit_sha",
           "checkpoint_file_hashes",
-          "compute_approval_id"
+          "compute_approval_id",
+          "measured_parameter_count",
+          "trainable_parameter_scope",
+          "unique_training_run_id",
+          "optimizer_state_or_resume_policy",
+          "full_weight_checkpoint_sha256"
         ],
         "status": "PLAN_ONLY_NOT_STARTED"
       },
@@ -4863,13 +5116,16 @@
       },
       "independence_contract": {
         "division_owned_task_runner": true,
-        "division_owned_trainable_weights_or_adapter": true,
+        "independent_full_weight_model_required": true,
+        "target_parameter_count": 45000000,
+        "all_model_parameters_trainable": true,
+        "adapter_only_is_insufficient": true,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
         "tokenizer_policy": "shared only with the pinned base model unless benchmarked division-specific override is approved",
         "buddy_is_coordinator_not_hidden_solver": true
       },
-      "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
+      "truth": "Plan only; independent full-weight 45M model required. No base model selected, no weights trained, no checkpoint created, no endpoint deployed."
     },
     {
       "division_id": 33,
@@ -4910,7 +5166,7 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "SFT plus LoRA/QLoRA by default; full fine-tuning only after compute benchmarking; DPO only with separately approved preference data",
+        "recipe": "Independent full-weight training per division: full_weight_sft or continued_pretraining. Every qualifying run updates and checkpoints all 45,000,000 model parameters; LoRA/QLoRA is supplemental research only and never satisfies the independent-model target.",
         "checkpoint": null,
         "checkpoint_sha256": null,
         "checkpoint_key_template": "divisions/033/models/dreamco/dreamagriculture-mini/v{version}/checkpoints/{run_id}/",
@@ -4939,7 +5195,12 @@
           "seed",
           "tested_commit_sha",
           "checkpoint_file_hashes",
-          "compute_approval_id"
+          "compute_approval_id",
+          "measured_parameter_count",
+          "trainable_parameter_scope",
+          "unique_training_run_id",
+          "optimizer_state_or_resume_policy",
+          "full_weight_checkpoint_sha256"
         ],
         "status": "PLAN_ONLY_NOT_STARTED"
       },
@@ -5015,13 +5276,16 @@
       },
       "independence_contract": {
         "division_owned_task_runner": true,
-        "division_owned_trainable_weights_or_adapter": true,
+        "independent_full_weight_model_required": true,
+        "target_parameter_count": 45000000,
+        "all_model_parameters_trainable": true,
+        "adapter_only_is_insufficient": true,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
         "tokenizer_policy": "shared only with the pinned base model unless benchmarked division-specific override is approved",
         "buddy_is_coordinator_not_hidden_solver": true
       },
-      "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
+      "truth": "Plan only; independent full-weight 45M model required. No base model selected, no weights trained, no checkpoint created, no endpoint deployed."
     },
     {
       "division_id": 34,
@@ -5062,7 +5326,7 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "SFT plus LoRA/QLoRA by default; full fine-tuning only after compute benchmarking; DPO only with separately approved preference data",
+        "recipe": "Independent full-weight training per division: full_weight_sft or continued_pretraining. Every qualifying run updates and checkpoints all 45,000,000 model parameters; LoRA/QLoRA is supplemental research only and never satisfies the independent-model target.",
         "checkpoint": null,
         "checkpoint_sha256": null,
         "checkpoint_key_template": "divisions/034/models/dreamco/dreammaintenance-mini/v{version}/checkpoints/{run_id}/",
@@ -5091,7 +5355,12 @@
           "seed",
           "tested_commit_sha",
           "checkpoint_file_hashes",
-          "compute_approval_id"
+          "compute_approval_id",
+          "measured_parameter_count",
+          "trainable_parameter_scope",
+          "unique_training_run_id",
+          "optimizer_state_or_resume_policy",
+          "full_weight_checkpoint_sha256"
         ],
         "status": "PLAN_ONLY_NOT_STARTED"
       },
@@ -5167,13 +5436,16 @@
       },
       "independence_contract": {
         "division_owned_task_runner": true,
-        "division_owned_trainable_weights_or_adapter": true,
+        "independent_full_weight_model_required": true,
+        "target_parameter_count": 45000000,
+        "all_model_parameters_trainable": true,
+        "adapter_only_is_insufficient": true,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
         "tokenizer_policy": "shared only with the pinned base model unless benchmarked division-specific override is approved",
         "buddy_is_coordinator_not_hidden_solver": true
       },
-      "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
+      "truth": "Plan only; independent full-weight 45M model required. No base model selected, no weights trained, no checkpoint created, no endpoint deployed."
     },
     {
       "division_id": 35,
@@ -5214,7 +5486,7 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "SFT plus LoRA/QLoRA by default; full fine-tuning only after compute benchmarking; DPO only with separately approved preference data",
+        "recipe": "Independent full-weight training per division: full_weight_sft or continued_pretraining. Every qualifying run updates and checkpoints all 45,000,000 model parameters; LoRA/QLoRA is supplemental research only and never satisfies the independent-model target.",
         "checkpoint": null,
         "checkpoint_sha256": null,
         "checkpoint_key_template": "divisions/035/models/dreamco/dreamproduction-mini/v{version}/checkpoints/{run_id}/",
@@ -5243,7 +5515,12 @@
           "seed",
           "tested_commit_sha",
           "checkpoint_file_hashes",
-          "compute_approval_id"
+          "compute_approval_id",
+          "measured_parameter_count",
+          "trainable_parameter_scope",
+          "unique_training_run_id",
+          "optimizer_state_or_resume_policy",
+          "full_weight_checkpoint_sha256"
         ],
         "status": "PLAN_ONLY_NOT_STARTED"
       },
@@ -5319,13 +5596,16 @@
       },
       "independence_contract": {
         "division_owned_task_runner": true,
-        "division_owned_trainable_weights_or_adapter": true,
+        "independent_full_weight_model_required": true,
+        "target_parameter_count": 45000000,
+        "all_model_parameters_trainable": true,
+        "adapter_only_is_insufficient": true,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
         "tokenizer_policy": "shared only with the pinned base model unless benchmarked division-specific override is approved",
         "buddy_is_coordinator_not_hidden_solver": true
       },
-      "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
+      "truth": "Plan only; independent full-weight 45M model required. No base model selected, no weights trained, no checkpoint created, no endpoint deployed."
     },
     {
       "division_id": 36,
@@ -5366,7 +5646,7 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "SFT plus LoRA/QLoRA by default; full fine-tuning only after compute benchmarking; DPO only with separately approved preference data",
+        "recipe": "Independent full-weight training per division: full_weight_sft or continued_pretraining. Every qualifying run updates and checkpoints all 45,000,000 model parameters; LoRA/QLoRA is supplemental research only and never satisfies the independent-model target.",
         "checkpoint": null,
         "checkpoint_sha256": null,
         "checkpoint_key_template": "divisions/036/models/dreamco/dreamsocial-mini/v{version}/checkpoints/{run_id}/",
@@ -5395,7 +5675,12 @@
           "seed",
           "tested_commit_sha",
           "checkpoint_file_hashes",
-          "compute_approval_id"
+          "compute_approval_id",
+          "measured_parameter_count",
+          "trainable_parameter_scope",
+          "unique_training_run_id",
+          "optimizer_state_or_resume_policy",
+          "full_weight_checkpoint_sha256"
         ],
         "status": "PLAN_ONLY_NOT_STARTED"
       },
@@ -5471,13 +5756,16 @@
       },
       "independence_contract": {
         "division_owned_task_runner": true,
-        "division_owned_trainable_weights_or_adapter": true,
+        "independent_full_weight_model_required": true,
+        "target_parameter_count": 45000000,
+        "all_model_parameters_trainable": true,
+        "adapter_only_is_insufficient": true,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
         "tokenizer_policy": "shared only with the pinned base model unless benchmarked division-specific override is approved",
         "buddy_is_coordinator_not_hidden_solver": true
       },
-      "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
+      "truth": "Plan only; independent full-weight 45M model required. No base model selected, no weights trained, no checkpoint created, no endpoint deployed."
     },
     {
       "division_id": 37,
@@ -5518,7 +5806,7 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "SFT plus LoRA/QLoRA by default; full fine-tuning only after compute benchmarking; DPO only with separately approved preference data",
+        "recipe": "Independent full-weight training per division: full_weight_sft or continued_pretraining. Every qualifying run updates and checkpoints all 45,000,000 model parameters; LoRA/QLoRA is supplemental research only and never satisfies the independent-model target.",
         "checkpoint": null,
         "checkpoint_sha256": null,
         "checkpoint_key_template": "divisions/037/models/dreamco/dreamadmin-mini/v{version}/checkpoints/{run_id}/",
@@ -5547,7 +5835,12 @@
           "seed",
           "tested_commit_sha",
           "checkpoint_file_hashes",
-          "compute_approval_id"
+          "compute_approval_id",
+          "measured_parameter_count",
+          "trainable_parameter_scope",
+          "unique_training_run_id",
+          "optimizer_state_or_resume_policy",
+          "full_weight_checkpoint_sha256"
         ],
         "status": "PLAN_ONLY_NOT_STARTED"
       },
@@ -5623,13 +5916,16 @@
       },
       "independence_contract": {
         "division_owned_task_runner": true,
-        "division_owned_trainable_weights_or_adapter": true,
+        "independent_full_weight_model_required": true,
+        "target_parameter_count": 45000000,
+        "all_model_parameters_trainable": true,
+        "adapter_only_is_insufficient": true,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
         "tokenizer_policy": "shared only with the pinned base model unless benchmarked division-specific override is approved",
         "buddy_is_coordinator_not_hidden_solver": true
       },
-      "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
+      "truth": "Plan only; independent full-weight 45M model required. No base model selected, no weights trained, no checkpoint created, no endpoint deployed."
     },
     {
       "division_id": 38,
@@ -5670,7 +5966,7 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "SFT plus LoRA/QLoRA by default; full fine-tuning only after compute benchmarking; DPO only with separately approved preference data",
+        "recipe": "Independent full-weight training per division: full_weight_sft or continued_pretraining. Every qualifying run updates and checkpoints all 45,000,000 model parameters; LoRA/QLoRA is supplemental research only and never satisfies the independent-model target.",
         "checkpoint": null,
         "checkpoint_sha256": null,
         "checkpoint_key_template": "divisions/038/models/dreamco/dreamcrypto-mini/v{version}/checkpoints/{run_id}/",
@@ -5699,7 +5995,12 @@
           "seed",
           "tested_commit_sha",
           "checkpoint_file_hashes",
-          "compute_approval_id"
+          "compute_approval_id",
+          "measured_parameter_count",
+          "trainable_parameter_scope",
+          "unique_training_run_id",
+          "optimizer_state_or_resume_policy",
+          "full_weight_checkpoint_sha256"
         ],
         "status": "PLAN_ONLY_NOT_STARTED"
       },
@@ -5775,13 +6076,16 @@
       },
       "independence_contract": {
         "division_owned_task_runner": true,
-        "division_owned_trainable_weights_or_adapter": true,
+        "independent_full_weight_model_required": true,
+        "target_parameter_count": 45000000,
+        "all_model_parameters_trainable": true,
+        "adapter_only_is_insufficient": true,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
         "tokenizer_policy": "shared only with the pinned base model unless benchmarked division-specific override is approved",
         "buddy_is_coordinator_not_hidden_solver": true
       },
-      "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
+      "truth": "Plan only; independent full-weight 45M model required. No base model selected, no weights trained, no checkpoint created, no endpoint deployed."
     },
     {
       "division_id": 39,
@@ -5822,7 +6126,7 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "SFT plus LoRA/QLoRA by default; full fine-tuning only after compute benchmarking; DPO only with separately approved preference data",
+        "recipe": "Independent full-weight training per division: full_weight_sft or continued_pretraining. Every qualifying run updates and checkpoints all 45,000,000 model parameters; LoRA/QLoRA is supplemental research only and never satisfies the independent-model target.",
         "checkpoint": null,
         "checkpoint_sha256": null,
         "checkpoint_key_template": "divisions/039/models/dreamco/dreampayments-mini/v{version}/checkpoints/{run_id}/",
@@ -5851,7 +6155,12 @@
           "seed",
           "tested_commit_sha",
           "checkpoint_file_hashes",
-          "compute_approval_id"
+          "compute_approval_id",
+          "measured_parameter_count",
+          "trainable_parameter_scope",
+          "unique_training_run_id",
+          "optimizer_state_or_resume_policy",
+          "full_weight_checkpoint_sha256"
         ],
         "status": "PLAN_ONLY_NOT_STARTED"
       },
@@ -5927,13 +6236,16 @@
       },
       "independence_contract": {
         "division_owned_task_runner": true,
-        "division_owned_trainable_weights_or_adapter": true,
+        "independent_full_weight_model_required": true,
+        "target_parameter_count": 45000000,
+        "all_model_parameters_trainable": true,
+        "adapter_only_is_insufficient": true,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
         "tokenizer_policy": "shared only with the pinned base model unless benchmarked division-specific override is approved",
         "buddy_is_coordinator_not_hidden_solver": true
       },
-      "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
+      "truth": "Plan only; independent full-weight 45M model required. No base model selected, no weights trained, no checkpoint created, no endpoint deployed."
     },
     {
       "division_id": 40,
@@ -5974,7 +6286,7 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "SFT plus LoRA/QLoRA by default; full fine-tuning only after compute benchmarking; DPO only with separately approved preference data",
+        "recipe": "Independent full-weight training per division: full_weight_sft or continued_pretraining. Every qualifying run updates and checkpoints all 45,000,000 model parameters; LoRA/QLoRA is supplemental research only and never satisfies the independent-model target.",
         "checkpoint": null,
         "checkpoint_sha256": null,
         "checkpoint_key_template": "divisions/040/models/dreamco/dreambizlaunch-mini/v{version}/checkpoints/{run_id}/",
@@ -6003,7 +6315,12 @@
           "seed",
           "tested_commit_sha",
           "checkpoint_file_hashes",
-          "compute_approval_id"
+          "compute_approval_id",
+          "measured_parameter_count",
+          "trainable_parameter_scope",
+          "unique_training_run_id",
+          "optimizer_state_or_resume_policy",
+          "full_weight_checkpoint_sha256"
         ],
         "status": "PLAN_ONLY_NOT_STARTED"
       },
@@ -6079,13 +6396,16 @@
       },
       "independence_contract": {
         "division_owned_task_runner": true,
-        "division_owned_trainable_weights_or_adapter": true,
+        "independent_full_weight_model_required": true,
+        "target_parameter_count": 45000000,
+        "all_model_parameters_trainable": true,
+        "adapter_only_is_insufficient": true,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
         "tokenizer_policy": "shared only with the pinned base model unless benchmarked division-specific override is approved",
         "buddy_is_coordinator_not_hidden_solver": true
       },
-      "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
+      "truth": "Plan only; independent full-weight 45M model required. No base model selected, no weights trained, no checkpoint created, no endpoint deployed."
     },
     {
       "division_id": 41,
@@ -6126,7 +6446,7 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "SFT plus LoRA/QLoRA by default; full fine-tuning only after compute benchmarking; DPO only with separately approved preference data",
+        "recipe": "Independent full-weight training per division: full_weight_sft or continued_pretraining. Every qualifying run updates and checkpoints all 45,000,000 model parameters; LoRA/QLoRA is supplemental research only and never satisfies the independent-model target.",
         "checkpoint": null,
         "checkpoint_sha256": null,
         "checkpoint_key_template": "divisions/041/models/dreamco/dreamcodelab-mini/v{version}/checkpoints/{run_id}/",
@@ -6155,7 +6475,12 @@
           "seed",
           "tested_commit_sha",
           "checkpoint_file_hashes",
-          "compute_approval_id"
+          "compute_approval_id",
+          "measured_parameter_count",
+          "trainable_parameter_scope",
+          "unique_training_run_id",
+          "optimizer_state_or_resume_policy",
+          "full_weight_checkpoint_sha256"
         ],
         "status": "PLAN_ONLY_NOT_STARTED"
       },
@@ -6231,13 +6556,16 @@
       },
       "independence_contract": {
         "division_owned_task_runner": true,
-        "division_owned_trainable_weights_or_adapter": true,
+        "independent_full_weight_model_required": true,
+        "target_parameter_count": 45000000,
+        "all_model_parameters_trainable": true,
+        "adapter_only_is_insufficient": true,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
         "tokenizer_policy": "shared only with the pinned base model unless benchmarked division-specific override is approved",
         "buddy_is_coordinator_not_hidden_solver": true
       },
-      "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
+      "truth": "Plan only; independent full-weight 45M model required. No base model selected, no weights trained, no checkpoint created, no endpoint deployed."
     },
     {
       "division_id": 42,
@@ -6278,7 +6606,7 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "SFT plus LoRA/QLoRA by default; full fine-tuning only after compute benchmarking; DPO only with separately approved preference data",
+        "recipe": "Independent full-weight training per division: full_weight_sft or continued_pretraining. Every qualifying run updates and checkpoints all 45,000,000 model parameters; LoRA/QLoRA is supplemental research only and never satisfies the independent-model target.",
         "checkpoint": null,
         "checkpoint_sha256": null,
         "checkpoint_key_template": "divisions/042/models/dreamco/dreamloans-mini/v{version}/checkpoints/{run_id}/",
@@ -6307,7 +6635,12 @@
           "seed",
           "tested_commit_sha",
           "checkpoint_file_hashes",
-          "compute_approval_id"
+          "compute_approval_id",
+          "measured_parameter_count",
+          "trainable_parameter_scope",
+          "unique_training_run_id",
+          "optimizer_state_or_resume_policy",
+          "full_weight_checkpoint_sha256"
         ],
         "status": "PLAN_ONLY_NOT_STARTED"
       },
@@ -6383,13 +6716,16 @@
       },
       "independence_contract": {
         "division_owned_task_runner": true,
-        "division_owned_trainable_weights_or_adapter": true,
+        "independent_full_weight_model_required": true,
+        "target_parameter_count": 45000000,
+        "all_model_parameters_trainable": true,
+        "adapter_only_is_insufficient": true,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
         "tokenizer_policy": "shared only with the pinned base model unless benchmarked division-specific override is approved",
         "buddy_is_coordinator_not_hidden_solver": true
       },
-      "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
+      "truth": "Plan only; independent full-weight 45M model required. No base model selected, no weights trained, no checkpoint created, no endpoint deployed."
     },
     {
       "division_id": 43,
@@ -6430,7 +6766,7 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "SFT plus LoRA/QLoRA by default; full fine-tuning only after compute benchmarking; DPO only with separately approved preference data",
+        "recipe": "Independent full-weight training per division: full_weight_sft or continued_pretraining. Every qualifying run updates and checkpoints all 45,000,000 model parameters; LoRA/QLoRA is supplemental research only and never satisfies the independent-model target.",
         "checkpoint": null,
         "checkpoint_sha256": null,
         "checkpoint_key_template": "divisions/043/models/dreamco/dreampersonalcare-mini/v{version}/checkpoints/{run_id}/",
@@ -6459,7 +6795,12 @@
           "seed",
           "tested_commit_sha",
           "checkpoint_file_hashes",
-          "compute_approval_id"
+          "compute_approval_id",
+          "measured_parameter_count",
+          "trainable_parameter_scope",
+          "unique_training_run_id",
+          "optimizer_state_or_resume_policy",
+          "full_weight_checkpoint_sha256"
         ],
         "status": "PLAN_ONLY_NOT_STARTED"
       },
@@ -6535,13 +6876,16 @@
       },
       "independence_contract": {
         "division_owned_task_runner": true,
-        "division_owned_trainable_weights_or_adapter": true,
+        "independent_full_weight_model_required": true,
+        "target_parameter_count": 45000000,
+        "all_model_parameters_trainable": true,
+        "adapter_only_is_insufficient": true,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
         "tokenizer_policy": "shared only with the pinned base model unless benchmarked division-specific override is approved",
         "buddy_is_coordinator_not_hidden_solver": true
       },
-      "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
+      "truth": "Plan only; independent full-weight 45M model required. No base model selected, no weights trained, no checkpoint created, no endpoint deployed."
     },
     {
       "division_id": 44,
@@ -6582,7 +6926,7 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "SFT plus LoRA/QLoRA by default; full fine-tuning only after compute benchmarking; DPO only with separately approved preference data",
+        "recipe": "Independent full-weight training per division: full_weight_sft or continued_pretraining. Every qualifying run updates and checkpoints all 45,000,000 model parameters; LoRA/QLoRA is supplemental research only and never satisfies the independent-model target.",
         "checkpoint": null,
         "checkpoint_sha256": null,
         "checkpoint_key_template": "divisions/044/models/dreamco/dreammilitary-mini/v{version}/checkpoints/{run_id}/",
@@ -6611,7 +6955,12 @@
           "seed",
           "tested_commit_sha",
           "checkpoint_file_hashes",
-          "compute_approval_id"
+          "compute_approval_id",
+          "measured_parameter_count",
+          "trainable_parameter_scope",
+          "unique_training_run_id",
+          "optimizer_state_or_resume_policy",
+          "full_weight_checkpoint_sha256"
         ],
         "status": "PLAN_ONLY_NOT_STARTED"
       },
@@ -6687,13 +7036,16 @@
       },
       "independence_contract": {
         "division_owned_task_runner": true,
-        "division_owned_trainable_weights_or_adapter": true,
+        "independent_full_weight_model_required": true,
+        "target_parameter_count": 45000000,
+        "all_model_parameters_trainable": true,
+        "adapter_only_is_insufficient": true,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
         "tokenizer_policy": "shared only with the pinned base model unless benchmarked division-specific override is approved",
         "buddy_is_coordinator_not_hidden_solver": true
       },
-      "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
+      "truth": "Plan only; independent full-weight 45M model required. No base model selected, no weights trained, no checkpoint created, no endpoint deployed."
     },
     {
       "division_id": 45,
@@ -6734,7 +7086,7 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "SFT plus LoRA/QLoRA by default; full fine-tuning only after compute benchmarking; DPO only with separately approved preference data",
+        "recipe": "Independent full-weight training per division: full_weight_sft or continued_pretraining. Every qualifying run updates and checkpoints all 45,000,000 model parameters; LoRA/QLoRA is supplemental research only and never satisfies the independent-model target.",
         "checkpoint": null,
         "checkpoint_sha256": null,
         "checkpoint_key_template": "divisions/045/models/dreamco/dreamagents-mini/v{version}/checkpoints/{run_id}/",
@@ -6763,7 +7115,12 @@
           "seed",
           "tested_commit_sha",
           "checkpoint_file_hashes",
-          "compute_approval_id"
+          "compute_approval_id",
+          "measured_parameter_count",
+          "trainable_parameter_scope",
+          "unique_training_run_id",
+          "optimizer_state_or_resume_policy",
+          "full_weight_checkpoint_sha256"
         ],
         "status": "PLAN_ONLY_NOT_STARTED"
       },
@@ -6839,13 +7196,16 @@
       },
       "independence_contract": {
         "division_owned_task_runner": true,
-        "division_owned_trainable_weights_or_adapter": true,
+        "independent_full_weight_model_required": true,
+        "target_parameter_count": 45000000,
+        "all_model_parameters_trainable": true,
+        "adapter_only_is_insufficient": true,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
         "tokenizer_policy": "shared only with the pinned base model unless benchmarked division-specific override is approved",
         "buddy_is_coordinator_not_hidden_solver": true
       },
-      "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
+      "truth": "Plan only; independent full-weight 45M model required. No base model selected, no weights trained, no checkpoint created, no endpoint deployed."
     },
     {
       "division_id": 46,
@@ -6886,7 +7246,7 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "SFT plus LoRA/QLoRA by default; full fine-tuning only after compute benchmarking; DPO only with separately approved preference data",
+        "recipe": "Independent full-weight training per division: full_weight_sft or continued_pretraining. Every qualifying run updates and checkpoints all 45,000,000 model parameters; LoRA/QLoRA is supplemental research only and never satisfies the independent-model target.",
         "checkpoint": null,
         "checkpoint_sha256": null,
         "checkpoint_key_template": "divisions/046/models/dreamco/dreamresearch-mini/v{version}/checkpoints/{run_id}/",
@@ -6915,7 +7275,12 @@
           "seed",
           "tested_commit_sha",
           "checkpoint_file_hashes",
-          "compute_approval_id"
+          "compute_approval_id",
+          "measured_parameter_count",
+          "trainable_parameter_scope",
+          "unique_training_run_id",
+          "optimizer_state_or_resume_policy",
+          "full_weight_checkpoint_sha256"
         ],
         "status": "PLAN_ONLY_NOT_STARTED"
       },
@@ -6991,13 +7356,16 @@
       },
       "independence_contract": {
         "division_owned_task_runner": true,
-        "division_owned_trainable_weights_or_adapter": true,
+        "independent_full_weight_model_required": true,
+        "target_parameter_count": 45000000,
+        "all_model_parameters_trainable": true,
+        "adapter_only_is_insufficient": true,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
         "tokenizer_policy": "shared only with the pinned base model unless benchmarked division-specific override is approved",
         "buddy_is_coordinator_not_hidden_solver": true
       },
-      "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
+      "truth": "Plan only; independent full-weight 45M model required. No base model selected, no weights trained, no checkpoint created, no endpoint deployed."
     },
     {
       "division_id": 47,
@@ -7038,7 +7406,7 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "SFT plus LoRA/QLoRA by default; full fine-tuning only after compute benchmarking; DPO only with separately approved preference data",
+        "recipe": "Independent full-weight training per division: full_weight_sft or continued_pretraining. Every qualifying run updates and checkpoints all 45,000,000 model parameters; LoRA/QLoRA is supplemental research only and never satisfies the independent-model target.",
         "checkpoint": null,
         "checkpoint_sha256": null,
         "checkpoint_key_template": "divisions/047/models/dreamco/dreambenchmark-mini/v{version}/checkpoints/{run_id}/",
@@ -7067,7 +7435,12 @@
           "seed",
           "tested_commit_sha",
           "checkpoint_file_hashes",
-          "compute_approval_id"
+          "compute_approval_id",
+          "measured_parameter_count",
+          "trainable_parameter_scope",
+          "unique_training_run_id",
+          "optimizer_state_or_resume_policy",
+          "full_weight_checkpoint_sha256"
         ],
         "status": "PLAN_ONLY_NOT_STARTED"
       },
@@ -7143,13 +7516,16 @@
       },
       "independence_contract": {
         "division_owned_task_runner": true,
-        "division_owned_trainable_weights_or_adapter": true,
+        "independent_full_weight_model_required": true,
+        "target_parameter_count": 45000000,
+        "all_model_parameters_trainable": true,
+        "adapter_only_is_insufficient": true,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
         "tokenizer_policy": "shared only with the pinned base model unless benchmarked division-specific override is approved",
         "buddy_is_coordinator_not_hidden_solver": true
       },
-      "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
+      "truth": "Plan only; independent full-weight 45M model required. No base model selected, no weights trained, no checkpoint created, no endpoint deployed."
     },
     {
       "division_id": 48,
@@ -7190,7 +7566,7 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "SFT plus LoRA/QLoRA by default; full fine-tuning only after compute benchmarking; DPO only with separately approved preference data",
+        "recipe": "Independent full-weight training per division: full_weight_sft or continued_pretraining. Every qualifying run updates and checkpoints all 45,000,000 model parameters; LoRA/QLoRA is supplemental research only and never satisfies the independent-model target.",
         "checkpoint": null,
         "checkpoint_sha256": null,
         "checkpoint_key_template": "divisions/048/models/dreamco/dreamknowledge-mini/v{version}/checkpoints/{run_id}/",
@@ -7219,7 +7595,12 @@
           "seed",
           "tested_commit_sha",
           "checkpoint_file_hashes",
-          "compute_approval_id"
+          "compute_approval_id",
+          "measured_parameter_count",
+          "trainable_parameter_scope",
+          "unique_training_run_id",
+          "optimizer_state_or_resume_policy",
+          "full_weight_checkpoint_sha256"
         ],
         "status": "PLAN_ONLY_NOT_STARTED"
       },
@@ -7295,13 +7676,16 @@
       },
       "independence_contract": {
         "division_owned_task_runner": true,
-        "division_owned_trainable_weights_or_adapter": true,
+        "independent_full_weight_model_required": true,
+        "target_parameter_count": 45000000,
+        "all_model_parameters_trainable": true,
+        "adapter_only_is_insufficient": true,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
         "tokenizer_policy": "shared only with the pinned base model unless benchmarked division-specific override is approved",
         "buddy_is_coordinator_not_hidden_solver": true
       },
-      "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
+      "truth": "Plan only; independent full-weight 45M model required. No base model selected, no weights trained, no checkpoint created, no endpoint deployed."
     },
     {
       "division_id": 49,
@@ -7342,7 +7726,7 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "SFT plus LoRA/QLoRA by default; full fine-tuning only after compute benchmarking; DPO only with separately approved preference data",
+        "recipe": "Independent full-weight training per division: full_weight_sft or continued_pretraining. Every qualifying run updates and checkpoints all 45,000,000 model parameters; LoRA/QLoRA is supplemental research only and never satisfies the independent-model target.",
         "checkpoint": null,
         "checkpoint_sha256": null,
         "checkpoint_key_template": "divisions/049/models/dreamco/dreamevolution-mini/v{version}/checkpoints/{run_id}/",
@@ -7371,7 +7755,12 @@
           "seed",
           "tested_commit_sha",
           "checkpoint_file_hashes",
-          "compute_approval_id"
+          "compute_approval_id",
+          "measured_parameter_count",
+          "trainable_parameter_scope",
+          "unique_training_run_id",
+          "optimizer_state_or_resume_policy",
+          "full_weight_checkpoint_sha256"
         ],
         "status": "PLAN_ONLY_NOT_STARTED"
       },
@@ -7447,13 +7836,16 @@
       },
       "independence_contract": {
         "division_owned_task_runner": true,
-        "division_owned_trainable_weights_or_adapter": true,
+        "independent_full_weight_model_required": true,
+        "target_parameter_count": 45000000,
+        "all_model_parameters_trainable": true,
+        "adapter_only_is_insufficient": true,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
         "tokenizer_policy": "shared only with the pinned base model unless benchmarked division-specific override is approved",
         "buddy_is_coordinator_not_hidden_solver": true
       },
-      "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
+      "truth": "Plan only; independent full-weight 45M model required. No base model selected, no weights trained, no checkpoint created, no endpoint deployed."
     },
     {
       "division_id": 50,
@@ -7494,7 +7886,7 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "SFT plus LoRA/QLoRA by default; full fine-tuning only after compute benchmarking; DPO only with separately approved preference data",
+        "recipe": "Independent full-weight training per division: full_weight_sft or continued_pretraining. Every qualifying run updates and checkpoints all 45,000,000 model parameters; LoRA/QLoRA is supplemental research only and never satisfies the independent-model target.",
         "checkpoint": null,
         "checkpoint_sha256": null,
         "checkpoint_key_template": "divisions/050/models/dreamco/dreamintegration-mini/v{version}/checkpoints/{run_id}/",
@@ -7523,7 +7915,12 @@
           "seed",
           "tested_commit_sha",
           "checkpoint_file_hashes",
-          "compute_approval_id"
+          "compute_approval_id",
+          "measured_parameter_count",
+          "trainable_parameter_scope",
+          "unique_training_run_id",
+          "optimizer_state_or_resume_policy",
+          "full_weight_checkpoint_sha256"
         ],
         "status": "PLAN_ONLY_NOT_STARTED"
       },
@@ -7599,13 +7996,16 @@
       },
       "independence_contract": {
         "division_owned_task_runner": true,
-        "division_owned_trainable_weights_or_adapter": true,
+        "independent_full_weight_model_required": true,
+        "target_parameter_count": 45000000,
+        "all_model_parameters_trainable": true,
+        "adapter_only_is_insufficient": true,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
         "tokenizer_policy": "shared only with the pinned base model unless benchmarked division-specific override is approved",
         "buddy_is_coordinator_not_hidden_solver": true
       },
-      "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
+      "truth": "Plan only; independent full-weight 45M model required. No base model selected, no weights trained, no checkpoint created, no endpoint deployed."
     },
     {
       "division_id": 51,
@@ -7646,7 +8046,7 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "SFT plus LoRA/QLoRA by default; full fine-tuning only after compute benchmarking; DPO only with separately approved preference data",
+        "recipe": "Independent full-weight training per division: full_weight_sft or continued_pretraining. Every qualifying run updates and checkpoints all 45,000,000 model parameters; LoRA/QLoRA is supplemental research only and never satisfies the independent-model target.",
         "checkpoint": null,
         "checkpoint_sha256": null,
         "checkpoint_key_template": "divisions/051/models/dreamco/dreamreason-mini/v{version}/checkpoints/{run_id}/",
@@ -7675,7 +8075,12 @@
           "seed",
           "tested_commit_sha",
           "checkpoint_file_hashes",
-          "compute_approval_id"
+          "compute_approval_id",
+          "measured_parameter_count",
+          "trainable_parameter_scope",
+          "unique_training_run_id",
+          "optimizer_state_or_resume_policy",
+          "full_weight_checkpoint_sha256"
         ],
         "status": "PLAN_ONLY_NOT_STARTED"
       },
@@ -7751,13 +8156,16 @@
       },
       "independence_contract": {
         "division_owned_task_runner": true,
-        "division_owned_trainable_weights_or_adapter": true,
+        "independent_full_weight_model_required": true,
+        "target_parameter_count": 45000000,
+        "all_model_parameters_trainable": true,
+        "adapter_only_is_insufficient": true,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
         "tokenizer_policy": "shared only with the pinned base model unless benchmarked division-specific override is approved",
         "buddy_is_coordinator_not_hidden_solver": true
       },
-      "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
+      "truth": "Plan only; independent full-weight 45M model required. No base model selected, no weights trained, no checkpoint created, no endpoint deployed."
     },
     {
       "division_id": 52,
@@ -7798,7 +8206,7 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "SFT plus LoRA/QLoRA by default; full fine-tuning only after compute benchmarking; DPO only with separately approved preference data",
+        "recipe": "Independent full-weight training per division: full_weight_sft or continued_pretraining. Every qualifying run updates and checkpoints all 45,000,000 model parameters; LoRA/QLoRA is supplemental research only and never satisfies the independent-model target.",
         "checkpoint": null,
         "checkpoint_sha256": null,
         "checkpoint_key_template": "divisions/052/models/dreamco/dreamworld-mini/v{version}/checkpoints/{run_id}/",
@@ -7827,7 +8235,12 @@
           "seed",
           "tested_commit_sha",
           "checkpoint_file_hashes",
-          "compute_approval_id"
+          "compute_approval_id",
+          "measured_parameter_count",
+          "trainable_parameter_scope",
+          "unique_training_run_id",
+          "optimizer_state_or_resume_policy",
+          "full_weight_checkpoint_sha256"
         ],
         "status": "PLAN_ONLY_NOT_STARTED"
       },
@@ -7903,13 +8316,16 @@
       },
       "independence_contract": {
         "division_owned_task_runner": true,
-        "division_owned_trainable_weights_or_adapter": true,
+        "independent_full_weight_model_required": true,
+        "target_parameter_count": 45000000,
+        "all_model_parameters_trainable": true,
+        "adapter_only_is_insufficient": true,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
         "tokenizer_policy": "shared only with the pinned base model unless benchmarked division-specific override is approved",
         "buddy_is_coordinator_not_hidden_solver": true
       },
-      "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
+      "truth": "Plan only; independent full-weight 45M model required. No base model selected, no weights trained, no checkpoint created, no endpoint deployed."
     },
     {
       "division_id": 53,
@@ -7950,7 +8366,7 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "SFT plus LoRA/QLoRA by default; full fine-tuning only after compute benchmarking; DPO only with separately approved preference data",
+        "recipe": "Independent full-weight training per division: full_weight_sft or continued_pretraining. Every qualifying run updates and checkpoints all 45,000,000 model parameters; LoRA/QLoRA is supplemental research only and never satisfies the independent-model target.",
         "checkpoint": null,
         "checkpoint_sha256": null,
         "checkpoint_key_template": "divisions/053/models/dreamco/dreamvision-mini/v{version}/checkpoints/{run_id}/",
@@ -7979,7 +8395,12 @@
           "seed",
           "tested_commit_sha",
           "checkpoint_file_hashes",
-          "compute_approval_id"
+          "compute_approval_id",
+          "measured_parameter_count",
+          "trainable_parameter_scope",
+          "unique_training_run_id",
+          "optimizer_state_or_resume_policy",
+          "full_weight_checkpoint_sha256"
         ],
         "status": "PLAN_ONLY_NOT_STARTED"
       },
@@ -8055,13 +8476,16 @@
       },
       "independence_contract": {
         "division_owned_task_runner": true,
-        "division_owned_trainable_weights_or_adapter": true,
+        "independent_full_weight_model_required": true,
+        "target_parameter_count": 45000000,
+        "all_model_parameters_trainable": true,
+        "adapter_only_is_insufficient": true,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
         "tokenizer_policy": "shared only with the pinned base model unless benchmarked division-specific override is approved",
         "buddy_is_coordinator_not_hidden_solver": true
       },
-      "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
+      "truth": "Plan only; independent full-weight 45M model required. No base model selected, no weights trained, no checkpoint created, no endpoint deployed."
     },
     {
       "division_id": 54,
@@ -8102,7 +8526,7 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "SFT plus LoRA/QLoRA by default; full fine-tuning only after compute benchmarking; DPO only with separately approved preference data",
+        "recipe": "Independent full-weight training per division: full_weight_sft or continued_pretraining. Every qualifying run updates and checkpoints all 45,000,000 model parameters; LoRA/QLoRA is supplemental research only and never satisfies the independent-model target.",
         "checkpoint": null,
         "checkpoint_sha256": null,
         "checkpoint_key_template": "divisions/054/models/dreamco/dreamvoice-mini/v{version}/checkpoints/{run_id}/",
@@ -8131,7 +8555,12 @@
           "seed",
           "tested_commit_sha",
           "checkpoint_file_hashes",
-          "compute_approval_id"
+          "compute_approval_id",
+          "measured_parameter_count",
+          "trainable_parameter_scope",
+          "unique_training_run_id",
+          "optimizer_state_or_resume_policy",
+          "full_weight_checkpoint_sha256"
         ],
         "status": "PLAN_ONLY_NOT_STARTED"
       },
@@ -8207,13 +8636,16 @@
       },
       "independence_contract": {
         "division_owned_task_runner": true,
-        "division_owned_trainable_weights_or_adapter": true,
+        "independent_full_weight_model_required": true,
+        "target_parameter_count": 45000000,
+        "all_model_parameters_trainable": true,
+        "adapter_only_is_insufficient": true,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
         "tokenizer_policy": "shared only with the pinned base model unless benchmarked division-specific override is approved",
         "buddy_is_coordinator_not_hidden_solver": true
       },
-      "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
+      "truth": "Plan only; independent full-weight 45M model required. No base model selected, no weights trained, no checkpoint created, no endpoint deployed."
     },
     {
       "division_id": 55,
@@ -8254,7 +8686,7 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "SFT plus LoRA/QLoRA by default; full fine-tuning only after compute benchmarking; DPO only with separately approved preference data",
+        "recipe": "Independent full-weight training per division: full_weight_sft or continued_pretraining. Every qualifying run updates and checkpoints all 45,000,000 model parameters; LoRA/QLoRA is supplemental research only and never satisfies the independent-model target.",
         "checkpoint": null,
         "checkpoint_sha256": null,
         "checkpoint_key_template": "divisions/055/models/dreamco/dreamhuman-mini/v{version}/checkpoints/{run_id}/",
@@ -8283,7 +8715,12 @@
           "seed",
           "tested_commit_sha",
           "checkpoint_file_hashes",
-          "compute_approval_id"
+          "compute_approval_id",
+          "measured_parameter_count",
+          "trainable_parameter_scope",
+          "unique_training_run_id",
+          "optimizer_state_or_resume_policy",
+          "full_weight_checkpoint_sha256"
         ],
         "status": "PLAN_ONLY_NOT_STARTED"
       },
@@ -8359,13 +8796,16 @@
       },
       "independence_contract": {
         "division_owned_task_runner": true,
-        "division_owned_trainable_weights_or_adapter": true,
+        "independent_full_weight_model_required": true,
+        "target_parameter_count": 45000000,
+        "all_model_parameters_trainable": true,
+        "adapter_only_is_insufficient": true,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
         "tokenizer_policy": "shared only with the pinned base model unless benchmarked division-specific override is approved",
         "buddy_is_coordinator_not_hidden_solver": true
       },
-      "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
+      "truth": "Plan only; independent full-weight 45M model required. No base model selected, no weights trained, no checkpoint created, no endpoint deployed."
     },
     {
       "division_id": 56,
@@ -8406,7 +8846,7 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "SFT plus LoRA/QLoRA by default; full fine-tuning only after compute benchmarking; DPO only with separately approved preference data",
+        "recipe": "Independent full-weight training per division: full_weight_sft or continued_pretraining. Every qualifying run updates and checkpoints all 45,000,000 model parameters; LoRA/QLoRA is supplemental research only and never satisfies the independent-model target.",
         "checkpoint": null,
         "checkpoint_sha256": null,
         "checkpoint_key_template": "divisions/056/models/dreamco/dreamsecurity-mini/v{version}/checkpoints/{run_id}/",
@@ -8435,7 +8875,12 @@
           "seed",
           "tested_commit_sha",
           "checkpoint_file_hashes",
-          "compute_approval_id"
+          "compute_approval_id",
+          "measured_parameter_count",
+          "trainable_parameter_scope",
+          "unique_training_run_id",
+          "optimizer_state_or_resume_policy",
+          "full_weight_checkpoint_sha256"
         ],
         "status": "PLAN_ONLY_NOT_STARTED"
       },
@@ -8511,13 +8956,16 @@
       },
       "independence_contract": {
         "division_owned_task_runner": true,
-        "division_owned_trainable_weights_or_adapter": true,
+        "independent_full_weight_model_required": true,
+        "target_parameter_count": 45000000,
+        "all_model_parameters_trainable": true,
+        "adapter_only_is_insufficient": true,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
         "tokenizer_policy": "shared only with the pinned base model unless benchmarked division-specific override is approved",
         "buddy_is_coordinator_not_hidden_solver": true
       },
-      "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
+      "truth": "Plan only; independent full-weight 45M model required. No base model selected, no weights trained, no checkpoint created, no endpoint deployed."
     },
     {
       "division_id": 57,
@@ -8558,7 +9006,7 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "SFT plus LoRA/QLoRA by default; full fine-tuning only after compute benchmarking; DPO only with separately approved preference data",
+        "recipe": "Independent full-weight training per division: full_weight_sft or continued_pretraining. Every qualifying run updates and checkpoints all 45,000,000 model parameters; LoRA/QLoRA is supplemental research only and never satisfies the independent-model target.",
         "checkpoint": null,
         "checkpoint_sha256": null,
         "checkpoint_key_template": "divisions/057/models/dreamco/dreamproduct-mini/v{version}/checkpoints/{run_id}/",
@@ -8587,7 +9035,12 @@
           "seed",
           "tested_commit_sha",
           "checkpoint_file_hashes",
-          "compute_approval_id"
+          "compute_approval_id",
+          "measured_parameter_count",
+          "trainable_parameter_scope",
+          "unique_training_run_id",
+          "optimizer_state_or_resume_policy",
+          "full_weight_checkpoint_sha256"
         ],
         "status": "PLAN_ONLY_NOT_STARTED"
       },
@@ -8663,13 +9116,16 @@
       },
       "independence_contract": {
         "division_owned_task_runner": true,
-        "division_owned_trainable_weights_or_adapter": true,
+        "independent_full_weight_model_required": true,
+        "target_parameter_count": 45000000,
+        "all_model_parameters_trainable": true,
+        "adapter_only_is_insufficient": true,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
         "tokenizer_policy": "shared only with the pinned base model unless benchmarked division-specific override is approved",
         "buddy_is_coordinator_not_hidden_solver": true
       },
-      "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
+      "truth": "Plan only; independent full-weight 45M model required. No base model selected, no weights trained, no checkpoint created, no endpoint deployed."
     },
     {
       "division_id": 58,
@@ -8710,7 +9166,7 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "SFT plus LoRA/QLoRA by default; full fine-tuning only after compute benchmarking; DPO only with separately approved preference data",
+        "recipe": "Independent full-weight training per division: full_weight_sft or continued_pretraining. Every qualifying run updates and checkpoints all 45,000,000 model parameters; LoRA/QLoRA is supplemental research only and never satisfies the independent-model target.",
         "checkpoint": null,
         "checkpoint_sha256": null,
         "checkpoint_key_template": "divisions/058/models/dreamco/dreamoperations-mini/v{version}/checkpoints/{run_id}/",
@@ -8739,7 +9195,12 @@
           "seed",
           "tested_commit_sha",
           "checkpoint_file_hashes",
-          "compute_approval_id"
+          "compute_approval_id",
+          "measured_parameter_count",
+          "trainable_parameter_scope",
+          "unique_training_run_id",
+          "optimizer_state_or_resume_policy",
+          "full_weight_checkpoint_sha256"
         ],
         "status": "PLAN_ONLY_NOT_STARTED"
       },
@@ -8815,13 +9276,16 @@
       },
       "independence_contract": {
         "division_owned_task_runner": true,
-        "division_owned_trainable_weights_or_adapter": true,
+        "independent_full_weight_model_required": true,
+        "target_parameter_count": 45000000,
+        "all_model_parameters_trainable": true,
+        "adapter_only_is_insufficient": true,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
         "tokenizer_policy": "shared only with the pinned base model unless benchmarked division-specific override is approved",
         "buddy_is_coordinator_not_hidden_solver": true
       },
-      "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
+      "truth": "Plan only; independent full-weight 45M model required. No base model selected, no weights trained, no checkpoint created, no endpoint deployed."
     },
     {
       "division_id": 59,
@@ -8862,7 +9326,7 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "SFT plus LoRA/QLoRA by default; full fine-tuning only after compute benchmarking; DPO only with separately approved preference data",
+        "recipe": "Independent full-weight training per division: full_weight_sft or continued_pretraining. Every qualifying run updates and checkpoints all 45,000,000 model parameters; LoRA/QLoRA is supplemental research only and never satisfies the independent-model target.",
         "checkpoint": null,
         "checkpoint_sha256": null,
         "checkpoint_key_template": "divisions/059/models/dreamco/dreamstrategy-mini/v{version}/checkpoints/{run_id}/",
@@ -8891,7 +9355,12 @@
           "seed",
           "tested_commit_sha",
           "checkpoint_file_hashes",
-          "compute_approval_id"
+          "compute_approval_id",
+          "measured_parameter_count",
+          "trainable_parameter_scope",
+          "unique_training_run_id",
+          "optimizer_state_or_resume_policy",
+          "full_weight_checkpoint_sha256"
         ],
         "status": "PLAN_ONLY_NOT_STARTED"
       },
@@ -8967,13 +9436,16 @@
       },
       "independence_contract": {
         "division_owned_task_runner": true,
-        "division_owned_trainable_weights_or_adapter": true,
+        "independent_full_weight_model_required": true,
+        "target_parameter_count": 45000000,
+        "all_model_parameters_trainable": true,
+        "adapter_only_is_insufficient": true,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
         "tokenizer_policy": "shared only with the pinned base model unless benchmarked division-specific override is approved",
         "buddy_is_coordinator_not_hidden_solver": true
       },
-      "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
+      "truth": "Plan only; independent full-weight 45M model required. No base model selected, no weights trained, no checkpoint created, no endpoint deployed."
     },
     {
       "division_id": 60,
@@ -9014,7 +9486,7 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "SFT plus LoRA/QLoRA by default; full fine-tuning only after compute benchmarking; DPO only with separately approved preference data",
+        "recipe": "Independent full-weight training per division: full_weight_sft or continued_pretraining. Every qualifying run updates and checkpoints all 45,000,000 model parameters; LoRA/QLoRA is supplemental research only and never satisfies the independent-model target.",
         "checkpoint": null,
         "checkpoint_sha256": null,
         "checkpoint_key_template": "divisions/060/models/dreamco/dreamexperiment-mini/v{version}/checkpoints/{run_id}/",
@@ -9043,7 +9515,12 @@
           "seed",
           "tested_commit_sha",
           "checkpoint_file_hashes",
-          "compute_approval_id"
+          "compute_approval_id",
+          "measured_parameter_count",
+          "trainable_parameter_scope",
+          "unique_training_run_id",
+          "optimizer_state_or_resume_policy",
+          "full_weight_checkpoint_sha256"
         ],
         "status": "PLAN_ONLY_NOT_STARTED"
       },
@@ -9119,13 +9596,16 @@
       },
       "independence_contract": {
         "division_owned_task_runner": true,
-        "division_owned_trainable_weights_or_adapter": true,
+        "independent_full_weight_model_required": true,
+        "target_parameter_count": 45000000,
+        "all_model_parameters_trainable": true,
+        "adapter_only_is_insufficient": true,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
         "tokenizer_policy": "shared only with the pinned base model unless benchmarked division-specific override is approved",
         "buddy_is_coordinator_not_hidden_solver": true
       },
-      "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
+      "truth": "Plan only; independent full-weight 45M model required. No base model selected, no weights trained, no checkpoint created, no endpoint deployed."
     },
     {
       "division_id": 61,
@@ -9166,7 +9646,7 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "SFT plus LoRA/QLoRA by default; full fine-tuning only after compute benchmarking; DPO only with separately approved preference data",
+        "recipe": "Independent full-weight training per division: full_weight_sft or continued_pretraining. Every qualifying run updates and checkpoints all 45,000,000 model parameters; LoRA/QLoRA is supplemental research only and never satisfies the independent-model target.",
         "checkpoint": null,
         "checkpoint_sha256": null,
         "checkpoint_key_template": "divisions/061/models/dreamco/dreamsimulation-mini/v{version}/checkpoints/{run_id}/",
@@ -9195,7 +9675,12 @@
           "seed",
           "tested_commit_sha",
           "checkpoint_file_hashes",
-          "compute_approval_id"
+          "compute_approval_id",
+          "measured_parameter_count",
+          "trainable_parameter_scope",
+          "unique_training_run_id",
+          "optimizer_state_or_resume_policy",
+          "full_weight_checkpoint_sha256"
         ],
         "status": "PLAN_ONLY_NOT_STARTED"
       },
@@ -9271,13 +9756,16 @@
       },
       "independence_contract": {
         "division_owned_task_runner": true,
-        "division_owned_trainable_weights_or_adapter": true,
+        "independent_full_weight_model_required": true,
+        "target_parameter_count": 45000000,
+        "all_model_parameters_trainable": true,
+        "adapter_only_is_insufficient": true,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
         "tokenizer_policy": "shared only with the pinned base model unless benchmarked division-specific override is approved",
         "buddy_is_coordinator_not_hidden_solver": true
       },
-      "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
+      "truth": "Plan only; independent full-weight 45M model required. No base model selected, no weights trained, no checkpoint created, no endpoint deployed."
     },
     {
       "division_id": 62,
@@ -9318,7 +9806,7 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "SFT plus LoRA/QLoRA by default; full fine-tuning only after compute benchmarking; DPO only with separately approved preference data",
+        "recipe": "Independent full-weight training per division: full_weight_sft or continued_pretraining. Every qualifying run updates and checkpoints all 45,000,000 model parameters; LoRA/QLoRA is supplemental research only and never satisfies the independent-model target.",
         "checkpoint": null,
         "checkpoint_sha256": null,
         "checkpoint_key_template": "divisions/062/models/dreamco/dreamdiscovery-mini/v{version}/checkpoints/{run_id}/",
@@ -9347,7 +9835,12 @@
           "seed",
           "tested_commit_sha",
           "checkpoint_file_hashes",
-          "compute_approval_id"
+          "compute_approval_id",
+          "measured_parameter_count",
+          "trainable_parameter_scope",
+          "unique_training_run_id",
+          "optimizer_state_or_resume_policy",
+          "full_weight_checkpoint_sha256"
         ],
         "status": "PLAN_ONLY_NOT_STARTED"
       },
@@ -9423,13 +9916,16 @@
       },
       "independence_contract": {
         "division_owned_task_runner": true,
-        "division_owned_trainable_weights_or_adapter": true,
+        "independent_full_weight_model_required": true,
+        "target_parameter_count": 45000000,
+        "all_model_parameters_trainable": true,
+        "adapter_only_is_insufficient": true,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
         "tokenizer_policy": "shared only with the pinned base model unless benchmarked division-specific override is approved",
         "buddy_is_coordinator_not_hidden_solver": true
       },
-      "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
+      "truth": "Plan only; independent full-weight 45M model required. No base model selected, no weights trained, no checkpoint created, no endpoint deployed."
     },
     {
       "division_id": 63,
@@ -9470,7 +9966,7 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "SFT plus LoRA/QLoRA by default; full fine-tuning only after compute benchmarking; DPO only with separately approved preference data",
+        "recipe": "Independent full-weight training per division: full_weight_sft or continued_pretraining. Every qualifying run updates and checkpoints all 45,000,000 model parameters; LoRA/QLoRA is supplemental research only and never satisfies the independent-model target.",
         "checkpoint": null,
         "checkpoint_sha256": null,
         "checkpoint_key_template": "divisions/063/models/dreamco/dreamquality-mini/v{version}/checkpoints/{run_id}/",
@@ -9499,7 +9995,12 @@
           "seed",
           "tested_commit_sha",
           "checkpoint_file_hashes",
-          "compute_approval_id"
+          "compute_approval_id",
+          "measured_parameter_count",
+          "trainable_parameter_scope",
+          "unique_training_run_id",
+          "optimizer_state_or_resume_policy",
+          "full_weight_checkpoint_sha256"
         ],
         "status": "PLAN_ONLY_NOT_STARTED"
       },
@@ -9575,13 +10076,16 @@
       },
       "independence_contract": {
         "division_owned_task_runner": true,
-        "division_owned_trainable_weights_or_adapter": true,
+        "independent_full_weight_model_required": true,
+        "target_parameter_count": 45000000,
+        "all_model_parameters_trainable": true,
+        "adapter_only_is_insufficient": true,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
         "tokenizer_policy": "shared only with the pinned base model unless benchmarked division-specific override is approved",
         "buddy_is_coordinator_not_hidden_solver": true
       },
-      "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
+      "truth": "Plan only; independent full-weight 45M model required. No base model selected, no weights trained, no checkpoint created, no endpoint deployed."
     },
     {
       "division_id": 64,
@@ -9622,7 +10126,7 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "SFT plus LoRA/QLoRA by default; full fine-tuning only after compute benchmarking; DPO only with separately approved preference data",
+        "recipe": "Independent full-weight training per division: full_weight_sft or continued_pretraining. Every qualifying run updates and checkpoints all 45,000,000 model parameters; LoRA/QLoRA is supplemental research only and never satisfies the independent-model target.",
         "checkpoint": null,
         "checkpoint_sha256": null,
         "checkpoint_key_template": "divisions/064/models/dreamco/dreamresource-mini/v{version}/checkpoints/{run_id}/",
@@ -9651,7 +10155,12 @@
           "seed",
           "tested_commit_sha",
           "checkpoint_file_hashes",
-          "compute_approval_id"
+          "compute_approval_id",
+          "measured_parameter_count",
+          "trainable_parameter_scope",
+          "unique_training_run_id",
+          "optimizer_state_or_resume_policy",
+          "full_weight_checkpoint_sha256"
         ],
         "status": "PLAN_ONLY_NOT_STARTED"
       },
@@ -9727,13 +10236,16 @@
       },
       "independence_contract": {
         "division_owned_task_runner": true,
-        "division_owned_trainable_weights_or_adapter": true,
+        "independent_full_weight_model_required": true,
+        "target_parameter_count": 45000000,
+        "all_model_parameters_trainable": true,
+        "adapter_only_is_insufficient": true,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
         "tokenizer_policy": "shared only with the pinned base model unless benchmarked division-specific override is approved",
         "buddy_is_coordinator_not_hidden_solver": true
       },
-      "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
+      "truth": "Plan only; independent full-weight 45M model required. No base model selected, no weights trained, no checkpoint created, no endpoint deployed."
     },
     {
       "division_id": 65,
@@ -9774,7 +10286,7 @@
       },
       "training": {
         "dataset_manifest": null,
-        "recipe": "SFT plus LoRA/QLoRA by default; full fine-tuning only after compute benchmarking; DPO only with separately approved preference data",
+        "recipe": "Independent full-weight training per division: full_weight_sft or continued_pretraining. Every qualifying run updates and checkpoints all 45,000,000 model parameters; LoRA/QLoRA is supplemental research only and never satisfies the independent-model target.",
         "checkpoint": null,
         "checkpoint_sha256": null,
         "checkpoint_key_template": "divisions/065/models/dreamco/dreamfuture-mini/v{version}/checkpoints/{run_id}/",
@@ -9803,7 +10315,12 @@
           "seed",
           "tested_commit_sha",
           "checkpoint_file_hashes",
-          "compute_approval_id"
+          "compute_approval_id",
+          "measured_parameter_count",
+          "trainable_parameter_scope",
+          "unique_training_run_id",
+          "optimizer_state_or_resume_policy",
+          "full_weight_checkpoint_sha256"
         ],
         "status": "PLAN_ONLY_NOT_STARTED"
       },
@@ -9879,13 +10396,16 @@
       },
       "independence_contract": {
         "division_owned_task_runner": true,
-        "division_owned_trainable_weights_or_adapter": true,
+        "independent_full_weight_model_required": true,
+        "target_parameter_count": 45000000,
+        "all_model_parameters_trainable": true,
+        "adapter_only_is_insufficient": true,
         "division_owned_checkpoint_and_optimizer_state": true,
         "division_owned_benchmarks_and_private_holdout": true,
         "tokenizer_policy": "shared only with the pinned base model unless benchmarked division-specific override is approved",
         "buddy_is_coordinator_not_hidden_solver": true
       },
-      "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
+      "truth": "Plan only; independent full-weight 45M model required. No base model selected, no weights trained, no checkpoint created, no endpoint deployed."
     }
   ],
   "truth": "Generated per-division lifecycle plans only. Planned model versions, tokenizer rules, schedules, training recipes and evaluation suites do not assert selected base models, actual weights, executed training, benchmark passes, or deployment."

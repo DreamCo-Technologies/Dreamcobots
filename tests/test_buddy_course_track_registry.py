@@ -49,12 +49,16 @@ class BuddyCourseTrackRegistryTests(unittest.TestCase):
         workforce = load("config/buddy-workforce-entrepreneurship-bootcamp.json")
         benchmark_index = load("config/buddy-benchmark-index.json")
         benchmark_tasks = load("config/buddy-benchmark-task-registry.json")
+        robotics = load("config/buddy-robotics-track.json")
         onet_task_index_path = root / "data/onet/onet-task-index.json"
         onet_task_count = 0
         if onet_task_index_path.is_file():
             onet_task_index = load("data/onet/onet-task-index.json")
             if onet_task_index.get("inventory", {}).get("complete") is True:
                 onet_task_count = len(onet_task_index.get("tasks", []))
+        division_specialist_count = sum(lesson.track_id == "dreamco-division-specialist" for lesson in lessons)
+        from buddy.learning.universal_library_registry import load_approved_guides
+        approved_library_guide_count = len(load_approved_guides(root))
         expected_count = (
             len(tol["curriculum"]) + len(tol["extended_study_path"])
             + len(tok["lessons"]) + len(cpu["modules"]) + len(onet["subject_inventory"]) + onet_task_count
@@ -66,9 +70,10 @@ class BuddyCourseTrackRegistryTests(unittest.TestCase):
             + len(hf_full["official_courses"]) + len(hf_full["ecosystem_modules"])
             + len(fcc_catalog["videos"]) + len(specialist_video_ids) + len(triage_video_ids)
             + len(library_ecosystems["ecosystems"])
-            + len(library_seed_catalog["candidates"])
+            + len(library_seed_catalog["candidates"]) + approved_library_guide_count
             + sum(len(path["subjects"]) for path in workforce["training_paths"])
-            + len(benchmark_index["programs"]) + len(benchmark_tasks["tasks"]) + 330
+            + len(benchmark_index["programs"]) + len(benchmark_tasks["tasks"]) + division_specialist_count
+            + len(robotics["capabilities"])
         )
         self.assertEqual(len(lessons), expected_count)
         fcc_lessons = [lesson for lesson in lessons if lesson.track_id == "freecodecamp"]
@@ -77,7 +82,7 @@ class BuddyCourseTrackRegistryTests(unittest.TestCase):
         self.assertTrue(any(lesson.lesson_id == "fcc-primitive-workshops" for lesson in fcc_lessons))
         self.assertEqual(len({lesson.resource_id for lesson in lessons}), len(lessons))
         self.assertEqual(len({(lesson.track_id, lesson.lesson_id) for lesson in lessons}), len(lessons))
-        expected = {"tolkien", "tokenizer", "cpu-first-llm", "onet", "hugging-face", "freecodecamp", "huggingface-full", "freecodecamp-video-catalog", "freecodecamp-specialist-learning-paths", "freecodecamp-metadata-triage", "universal-software-libraries", "workforce-entrepreneurship", "benchmark-guides", "dreamco-division-specialist"}
+        expected = {"tolkien", "tokenizer", "cpu-first-llm", "onet", "hugging-face", "freecodecamp", "huggingface-full", "freecodecamp-video-catalog", "freecodecamp-specialist-learning-paths", "freecodecamp-metadata-triage", "universal-software-libraries", "workforce-entrepreneurship", "benchmark-guides", "dreamco-division-specialist", "robotics-embodied"}
         self.assertEqual({lesson.track_id for lesson in lessons}, expected)
 
     def test_external_research_tracks_remain_internal_authoring_only(self):

@@ -8,12 +8,10 @@
     "version_truth": "0.0.0 remains the inventory slot until an actual checkpoint and model card exist"
   },
   "student_size": {
-    "initial_parameter_target": 25000000,
-    "planning_band": [
-      25000000,
-      500000000
-    ],
-    "selection_rule": "Choose the smallest license-compatible student that passes the division baseline and fits measured runner memory/latency/cost; this is a target, not a claim that a model is available or trained"
+    "target_parameter_count": 45000000,
+    "initial_parameter_target": 45000000,
+    "parameter_count_tolerance": 0,
+    "selection_rule": "Instantiate the declared architecture and measure every parameter tensor before training; reject any model not exactly 45,000,000 parameters. Fit must be demonstrated on the approved runner before scheduling."
   },
   "tokenizer": {
     "default_mode": "shared_per_base_model",
@@ -27,10 +25,10 @@
     ]
   },
   "training": {
-    "strategy": "SFT plus LoRA/QLoRA by default; full fine-tuning only after compute benchmarking; DPO only with separately approved preference data",
+    "strategy": "Independent full-weight training per division: full_weight_sft or continued_pretraining. Every qualifying run updates and checkpoints all 45,000,000 model parameters; LoRA/QLoRA is supplemental research only and never satisfies the independent-model target.",
     "distillation": "Use teacher-generated targets only when teacher license, output-use terms, data classification, provenance, and human review permit it; retain teacher ID/revision and teacher-evaluation evidence",
     "checkpoint_key_template": "divisions/{division_id:03d}/models/{model_id}/v{version}/checkpoints/{run_id}/",
-    "weight_ownership": "Each division owns its adapter/full-weight checkpoint, optimizer state where retained, training config, dataset lineage, and model card; shared base weights are immutable references, not silently merged weights",
+    "weight_ownership": "Each division owns a complete independently trainable 45,000,000-parameter tensor set, full-weight checkpoint, unique training run, optimizer state or explicit resume policy, training config, dataset lineage, and model card. A shared immutable initialization source is permitted, but a shared trainable backbone or adapter-only artifact is not qualifying.",
     "required_lineage": [
       "masterbot_id",
       "model_id",
@@ -46,7 +44,12 @@
       "seed",
       "tested_commit_sha",
       "checkpoint_file_hashes",
-      "compute_approval_id"
+      "compute_approval_id",
+      "measured_parameter_count",
+      "trainable_parameter_scope",
+      "unique_training_run_id",
+      "optimizer_state_or_resume_policy",
+      "full_weight_checkpoint_sha256"
     ],
     "schedule": {
       "planner_cron": "*/5 * * * *",
@@ -55,7 +58,17 @@
       "actual_weight_training_trigger": "Only when a new approved job has rights-cleared data, a pinned base model/tokenizer, an available compute slot, and an explicit compute approval",
       "unconditional_retraining_every_tick": false,
       "retry_policy": "bounded retries with failure classification, quarantine, and no infinite retry loops"
-    }
+    },
+    "qualifying_methods": [
+      "full_weight_sft",
+      "continued_pretraining"
+    ],
+    "supplemental_non_qualifying_methods": [
+      "lora",
+      "qlora",
+      "prompt_tuning",
+      "prefix_tuning"
+    ]
   },
   "teacher_policy": {
     "coordinator": "Buddy Bootcamp curriculum and teacher orchestration",

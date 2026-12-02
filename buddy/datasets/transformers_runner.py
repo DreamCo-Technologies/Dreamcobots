@@ -1,4 +1,4 @@
-"""Explicit SFT/LoRA runner with division-isolated weights, checkpoints and tokenizer snapshots.
+"""Explicit full-weight 45M runner with division-isolated checkpoints and tokenizer snapshots.
 
 No network download or GPU use occurs unless the operator passes the explicit
 execution flag, a matching compute approval ID, and enables model download.
@@ -10,7 +10,9 @@ import os
 import re
 from pathlib import Path
 from typing import Any
+import math
 from .hub import DatasetHub
+from ..models.division_model_registry import get_division_model_identity
 
 class TrainingExecutionError(RuntimeError):
     pass
@@ -20,10 +22,10 @@ def _load_rows(path: Path) -> list[dict]:
     for line in path.read_text(encoding="utf-8").splitlines():
         if not line.strip(): continue
         row=json.loads(line)
-        if not isinstance(row,dict) or row.get("split") not in {"train","validation","test"}:
-            raise TrainingExecutionError("Every JSONL record must be an object with train/validation/test split")
-        if not isinstance(row.get("masterbot_id"), int):
-            raise TrainingExecutionError("Every row must carry its canonical primary MasterBot ID")
+        if not isinstance(row,dict) or row.get("split") not in {"train","validation"}:
+            raise TrainingExecutionError("Training data plane may contain train/validation only; private holdout must be stored separately")
+        if isinstance(row.get("masterbot_id"), bool) or not isinstance(row.get("masterbot_id"), int):
+            raise TrainingExecutionError("Every row must carry its canonical primary MasterBot ID as an integer")
         if not (row.get("text") or (row.get("instruction") and row.get("output"))):
             raise TrainingExecutionError("Each row needs text or instruction/output fields")
         rows.append(row)
@@ -35,11 +37,33 @@ def _split_hash(rows: list[dict], split: str) -> str:
 
 def _hash_tree(root:Path)->list[dict[str,str]]:
     files=[]
+    if root.is_symlink():
+        raise TrainingExecutionError("Artifact roots must not be symlinks")
     if not root.exists(): return files
-    for path in sorted(x for x in root.rglob("*") if x.is_file()):
-        digest=hashlib.sha256(path.read_bytes()).hexdigest()
-        files.append({"path":path.relative_to(root).as_posix(),"sha256":digest,"bytes":path.stat().st_size})
+    resolved_root=root.resolve(strict=True)
+    if not resolved_root.is_dir():
+        raise TrainingExecutionError("Artifact root must be a directory")
+    for path in sorted(root.rglob("*")):
+        if path.is_symlink():
+            raise TrainingExecutionError(f"Symlink artifacts are prohibited: {path}")
+        if not path.is_file():
+            continue
+        resolved=path.resolve(strict=True)
+        if resolved_root not in resolved.parents:
+            raise TrainingExecutionError(f"Artifact path escapes its root: {path}")
+        digest=hashlib.sha256(resolved.read_bytes()).hexdigest()
+        files.append({"path":path.relative_to(root).as_posix(),"sha256":digest,"bytes":resolved.stat().st_size})
     return files
+
+def _state_dict_sha256(model:Any)->str:
+    digest=hashlib.sha256()
+    for name,tensor in sorted(model.state_dict().items()):
+        value=tensor.detach().cpu().contiguous()
+        digest.update(name.encode("utf-8"))
+        digest.update(str(value.dtype).encode("ascii"))
+        digest.update(str(tuple(value.shape)).encode("ascii"))
+        digest.update(value.reshape(-1).view(__import__("torch").uint8).numpy().tobytes())
+    return digest.hexdigest()
 
 def _directory_sha256(root:Path)->str:
     digest=hashlib.sha256()
@@ -63,8 +87,14 @@ def validate_job(job: dict, approval_id: str) -> tuple[Path,list[dict]]:
         raise TrainingExecutionError("Training requires the immutable tested commit SHA from GITHUB_SHA or the job manifest")
     if not job.get("model_license") or not str(job.get("model_license_url","")).startswith("https://") or job.get("model_license_status") != "VERIFIED" or not job.get("model_license_evidence"):
         raise TrainingExecutionError("Verified model license evidence is missing")
-    if job.get("training_method") not in {"sft","lora"}:
-        raise TrainingExecutionError("Unsupported training method")
+    if job.get("training_method") not in {"full_weight_sft","continued_pretraining"}:
+        raise TrainingExecutionError("Qualifying training must update all model weights; adapter-only methods are not accepted")
+    identity=job.get("division_model") or {}
+    cfg=job.get("training_config") or {}
+    if identity.get("target_parameter_count") != 45000000 or identity.get("trainable_weight_scope") != "all_model_parameters" or identity.get("adapter_only_qualifies") is not False:
+        raise TrainingExecutionError("Job does not satisfy the independent 45M full-weight division contract")
+    if cfg.get("target_parameter_count") != 45000000 or cfg.get("train_all_parameters") is not True or cfg.get("adapter_only") is not False:
+        raise TrainingExecutionError("Training config must require all 45M parameters and prohibit adapter-only training")
     hub=Path(job["dataset_hub_path"]).resolve()
     dataset_card=DatasetHub(hub).get(job["dataset_id"],int(job["dataset_version"]))
     if not dataset_card or dataset_card.get("training_approved") is not True or dataset_card.get("rights_status") != "VERIFIED" or dataset_card.get("holdout"):
@@ -72,10 +102,39 @@ def validate_job(job: dict, approval_id: str) -> tuple[Path,list[dict]]:
     card_hash=hashlib.sha256(json.dumps(dataset_card,sort_keys=True).encode()).hexdigest()
     if card_hash != job.get("dataset_card_sha256") or dataset_card.get("content_sha256") != job.get("dataset_sha256") or dataset_card.get("split_manifest") != job.get("split_manifest"):
         raise TrainingExecutionError("Dataset card, split manifest, or provenance changed after job creation")
+    evaluation_ref=job.get("independent_evaluation") or {}
+    if evaluation_ref.get("status") != "REGISTERED_SEPARATE_HOLDOUT_PENDING_SIGNED_EVALUATION_AUTHORIZATION":
+        raise TrainingExecutionError("A separately registered evaluator-only holdout must be bound before training")
+    if evaluation_ref.get("training_worker_receives_holdout_path") is not False or evaluation_ref.get("evaluator_only") is not True:
+        raise TrainingExecutionError("Training jobs must not receive private holdout paths")
+    if evaluation_ref.get("data_plane") != "evaluation_only_holdout" or evaluation_ref.get("dataset_id") == job.get("dataset_id"):
+        raise TrainingExecutionError("Private holdout must be a distinct evaluation-only dataset")
+    holdout_card=DatasetHub(hub).get(str(evaluation_ref.get("dataset_id","")),int(evaluation_ref.get("dataset_version",0)))
+    if not holdout_card:
+        raise TrainingExecutionError("Separately registered private holdout card is missing")
+    holdout_splits=holdout_card.get("split_manifest") or {}
+    holdout_card_hash=hashlib.sha256(json.dumps(holdout_card,sort_keys=True).encode()).hexdigest()
+    if (holdout_card_hash != evaluation_ref.get("dataset_card_sha256")
+            or holdout_card.get("data_plane") != "evaluation_only_holdout"
+            or holdout_card.get("holdout") is not True
+            or holdout_card.get("training_approved") is not False
+            or holdout_card.get("evaluation_approved") is not True
+            or holdout_card.get("rights_status") != "VERIFIED"
+            or holdout_card.get("privacy_review") != "PASSED"
+            or int(holdout_card.get("primary_masterbot_id", -1)) != int(job.get("masterbot_id", -2))
+            or not holdout_card.get("rights_evidence")
+            or holdout_card.get("content_sha256") != evaluation_ref.get("content_sha256")
+            or holdout_splits.get("test_sha256") != evaluation_ref.get("test_sha256")
+            or evaluation_ref.get("test_sha256") != (job.get("split_manifest") or {}).get("test_sha256")
+            or holdout_card.get("object_path") == job.get("dataset_object_path")):
+        raise TrainingExecutionError("Private holdout registration, ownership, rights, or split hashes changed")
     allowed_masterbots = {int(dataset_card.get("primary_masterbot_id"))} | {int(item) for item in dataset_card.get("collaborating_masterbot_ids", [])}
     if int(job.get("masterbot_id", -1)) not in allowed_masterbots:
         raise TrainingExecutionError("Training job is not assigned to the dataset's MasterBot owner or collaborator")
-    object_path=(hub / job["dataset_object_path"]).resolve()
+    object_candidate=hub / job["dataset_object_path"]
+    if object_candidate.is_symlink():
+        raise TrainingExecutionError("Training dataset object must not be a symlink")
+    object_path=object_candidate.resolve()
     if dataset_card.get("object_path") != job["dataset_object_path"]:
         raise TrainingExecutionError("Training job object path differs from the approved dataset card")
     if hub not in object_path.parents or not object_path.is_file():
@@ -84,14 +143,14 @@ def validate_job(job: dict, approval_id: str) -> tuple[Path,list[dict]]:
         raise TrainingExecutionError("Dataset object hash mismatch")
     rows=_load_rows(object_path)
     expected=job.get("split_manifest",{})
-    for split in ("train","validation","test"):
+    for split in ("train","validation"):
         if _split_hash(rows,split)!=expected.get(f"{split}_sha256"):
             raise TrainingExecutionError(f"{split} split hash mismatch")
         if not any(row["split"]==split for row in rows):
             raise TrainingExecutionError(f"{split} split is empty")
     target_masterbot=int(job["masterbot_id"])
     lane_rows=[row for row in rows if row["masterbot_id"]==target_masterbot]
-    for split in ("train","validation","test"):
+    for split in ("train","validation"):
         if not any(row["split"]==split for row in lane_rows):
             raise TrainingExecutionError(f"MasterBot {target_masterbot} has no {split} examples")
     identity=job.get("division_model")
@@ -102,6 +161,12 @@ def validate_job(job: dict, approval_id: str) -> tuple[Path,list[dict]]:
             raise TrainingExecutionError("Division model version and artifact namespace are required")
         if not identity.get("database_schema")==f"dreamco_division_{target_masterbot:03d}":
             raise TrainingExecutionError("Division database namespace does not match MasterBot ID")
+        if identity.get("target_parameter_count") != 45000000 or identity.get("trainable_weight_scope") != "all_model_parameters":
+            raise TrainingExecutionError("Division model must be an independent 45M full-weight model")
+        registered=get_division_model_identity(target_masterbot)
+        for key in ("model_name","model_version","division_slug","artifact_root","database_schema"):
+            if identity.get(key) != registered.get(key):
+                raise TrainingExecutionError(f"Division model identity does not match canonical MasterBot {target_masterbot}: {key}")
     return object_path,lane_rows
 
 def execute_job(job_path: str | Path, approval_id: str, output_root: str | Path,
@@ -118,18 +183,18 @@ def execute_job(job_path: str | Path, approval_id: str, output_root: str | Path,
         from torch.utils.data import Dataset
         from transformers import AutoModelForCausalLM, AutoTokenizer, DataCollatorForLanguageModeling, Trainer, TrainingArguments
     except ImportError as exc:
-        raise TrainingExecutionError("Install torch and transformers to execute SFT; install peft for LoRA") from exc
+        raise TrainingExecutionError("Install torch and transformers to execute full-weight SFT") from exc
     cfg=job["training_config"]
     local_only=not allow_model_download
     tokenizer=AutoTokenizer.from_pretrained(job["model_id"],revision=tokenizer_revision,local_files_only=local_only)
     if tokenizer.pad_token is None: tokenizer.pad_token=tokenizer.eos_token
     model=AutoModelForCausalLM.from_pretrained(job["model_id"],revision=job["base_model_revision"],local_files_only=local_only)
-    if job["training_method"]=="lora":
-        try:
-            from peft import LoraConfig, get_peft_model
-        except ImportError as exc:
-            raise TrainingExecutionError("Install peft to execute LoRA training") from exc
-        model=get_peft_model(model,LoraConfig(r=8,lora_alpha=16,lora_dropout=0.05,task_type="CAUSAL_LM"))
+    measured_parameters=sum(parameter.numel() for parameter in model.parameters())
+    trainable_parameters=sum(parameter.numel() for parameter in model.parameters() if parameter.requires_grad)
+    if measured_parameters != 45000000:
+        raise TrainingExecutionError(f"Loaded model has {measured_parameters} parameters; exactly 45000000 are required")
+    if trainable_parameters != measured_parameters:
+        raise TrainingExecutionError("Every model parameter must be trainable; frozen/shared-weight or adapter-only training is rejected")
     class Rows(Dataset):
         def __init__(self, split):
             self.items=[]
@@ -140,9 +205,9 @@ def execute_job(job_path: str | Path, approval_id: str, output_root: str | Path,
                 self.items.append({"input_ids":encoded["input_ids"],"attention_mask":encoded["attention_mask"]})
         def __len__(self): return len(self.items)
         def __getitem__(self,index): return self.items[index]
-    train_ds,validation_ds,test_ds=Rows("train"),Rows("validation"),Rows("test")
-    if not len(train_ds) or not len(validation_ds) or not len(test_ds):
-        raise TrainingExecutionError("All three data splits must contain tokenizable records")
+    train_ds,validation_ds=Rows("train"),Rows("validation")
+    if not len(train_ds) or not len(validation_ds):
+        raise TrainingExecutionError("Training data plane requires non-empty train and validation splits; holdout is evaluator-only")
     identity=job.get("division_model") or {"division_slug":"legacy","model_version":"0.0.0"}
     output=Path(output_root)/f"masterbot-{int(job['masterbot_id']):03d}-{identity['division_slug']}"/f"v{identity['model_version']}"/job["job_id"]
     checkpoint_dir=output/"checkpoints"
@@ -167,18 +232,37 @@ def execute_job(job_path: str | Path, approval_id: str, output_root: str | Path,
     trainer=Trainer(model=model,args=TrainingArguments(**args_kwargs),train_dataset=train_ds,
         eval_dataset=validation_ds,data_collator=DataCollatorForLanguageModeling(tokenizer=tokenizer,mlm=False))
     baseline_validation=trainer.evaluate(validation_ds,metric_key_prefix="baseline_validation")
+    before_weights_sha256=_state_dict_sha256(trainer.model)
     train_result=trainer.train()
     validation=trainer.evaluate(validation_ds,metric_key_prefix="validation")
-    holdout=trainer.evaluate(test_ds,metric_key_prefix="holdout")
+    after_weights_sha256=_state_dict_sha256(trainer.model)
+    train_loss=train_result.metrics.get("train_loss")
+    if isinstance(train_result.global_step,bool) or int(train_result.global_step) <= 0:
+        raise TrainingExecutionError("Training completed without a positive optimizer step count")
+    if not isinstance(train_loss,(int,float)) or not math.isfinite(float(train_loss)):
+        raise TrainingExecutionError("Training loss is missing or non-finite")
+    if before_weights_sha256 == after_weights_sha256:
+        raise TrainingExecutionError("No trainable model tensor changed during training")
     trainer.model.save_pretrained(weights_dir)
     tokenizer.save_pretrained(tokenizer_dir)
+    trainer.save_state()
+    if trainer.optimizer is None:
+        raise TrainingExecutionError("Optimizer state is unavailable; cannot produce a resumable full-weight training run")
+    optimizer_state=trainer.optimizer.state_dict()
+    if not optimizer_state or not optimizer_state.get("state"):
+        raise TrainingExecutionError("Optimizer state contains no parameter update records")
+    optimizer_state_path=checkpoint_dir/"optimizer-state.pt"
+    torch.save(optimizer_state,optimizer_state_path)
+    optimizer_state_sha256=hashlib.sha256(optimizer_state_path.read_bytes()).hexdigest()
     training_checkpoint_files=_hash_tree(checkpoint_dir)
     weight_files=_hash_tree(weights_dir)
     tokenizer_files=_hash_tree(tokenizer_dir)
     checkpoint_files=weight_files
     checkpoint_sha256=hashlib.sha256(json.dumps(checkpoint_files,sort_keys=True).encode("utf-8")).hexdigest()
+    if not weight_files or not tokenizer_files or not training_checkpoint_files:
+        raise TrainingExecutionError("Checkpoint, tokenizer, and training-state artifacts must all be present")
     result={"schema":"dreamco.model_training_result.v3","job_id":job["job_id"],
-        "execution_status":"COMPLETED","masterbot_id":int(job["masterbot_id"]),"division_model":identity,
+        "execution_status":"TRAINED_PENDING_INDEPENDENT_EVALUATION","masterbot_id":int(job["masterbot_id"]),"division_model":identity,
         "model_id":identity.get("model_name") if identity else job["model_id"],
         "model_version":identity.get("model_version") if identity else "0.0.0",
         "base_model_id":job["model_id"],"base_model_revision":job["base_model_revision"],
@@ -189,7 +273,7 @@ def execute_job(job_path: str | Path, approval_id: str, output_root: str | Path,
         "split_manifest":job["split_manifest"],"training_method":job["training_method"],
         "training_config":cfg,"global_step":train_result.global_step,
         "baseline_validation_metrics":baseline_validation,"train_metrics":train_result.metrics,
-        "validation_metrics":validation,"holdout_metrics":holdout,
+        "validation_metrics":validation,
         "artifact_paths":{"weights":str(weights_dir),"checkpoints":str(checkpoint_dir),"tokenizer":str(tokenizer_dir)},
         "artifact_hashes":{"weights":weight_files,"checkpoints":training_checkpoint_files,"tokenizer":tokenizer_files,
             "weights_directory_sha256":_directory_sha256(weights_dir),
@@ -198,7 +282,13 @@ def execute_job(job_path: str | Path, approval_id: str, output_root: str | Path,
         "checkpoint_root":str(weights_dir),"checkpoint_files":checkpoint_files,
         "checkpoint_sha256":checkpoint_sha256,
         "training_config_sha256":hashlib.sha256(json.dumps(cfg,sort_keys=True).encode("utf-8")).hexdigest(),
-        "weights_trained":True,"production_promoted":False,
+        "weights_trained":True,"before_weights_sha256":before_weights_sha256,
+        "after_weights_sha256":after_weights_sha256,"optimizer_steps":int(train_result.global_step),
+        "production_promoted":False,
+        "measured_parameter_count":measured_parameters,"trainable_parameter_count":trainable_parameters,
+        "trainable_weight_scope":"all_model_parameters","checkpoint_mode":"independent_full_weight_checkpoint",
+        "optimizer_state_path":str(optimizer_state_path),"optimizer_state_sha256":optimizer_state_sha256,
+        "resume_policy":"optimizer_and_trainer_state_saved_for_resume",
         "requires_independent_benchmark_and_review":True}
     (output/"training-result.json").write_text(json.dumps(result,indent=2)+"\n",encoding="utf-8")
     return result
