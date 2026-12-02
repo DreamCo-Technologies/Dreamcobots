@@ -31,17 +31,17 @@ ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
 echo "=== [1/5] Checking source and working-tree safety ==="
-REQUIRED=(
+REQUIRED_FILES=(
   "pyproject.toml" ".gitignore" "README.md" ".dreamco/capability.json" ".github/workflows/ci.yml"
   "core/consent_vault.py" "core/checkpoint_loader.py" "core/model_runtime.py" "core/media_assembler.py"
   "engines/identity_encoder.py" "engines/image_diffusion.py" "engines/video_generator.py"
   "engines/lip_sync.py" "engines/music_composer.py"
   "training/prepare_datasets.py" "training/train_stage1.py" "training/train_visual_music.py"
-  "tests"
 )
-for file in "${REQUIRED[@]}"; do
+for file in "${REQUIRED_FILES[@]}"; do
   [[ -f "$file" ]] || { echo "Missing required source file: $file" >&2; exit 1; }
 done
+[[ -d tests ]] || { echo "Missing required tests directory." >&2; exit 1; }
 if [[ -d .git ]]; then
   [[ -n "$(git status --porcelain)" ]] && { echo "Working tree is not clean; commit or stash existing changes before running." >&2; exit 1; }
 elif git -C "$ROOT" rev-parse --show-toplevel >/dev/null 2>&1; then
@@ -97,7 +97,7 @@ for path in "${STAGED[@]}"; do
   case "$path" in
     raw_media/*)
       [[ "${path##*/}" == ".gitkeep" ]] || UNSAFE+=("$path") ;;
-    .env|.env.*|*/.env|*/.env.*|*id_rsa*|*id_ed25519*|*.pem|*.p12|*.key|*/checkpoints/*|*/vault/*|*/embeddings/*|*.sqlite|*.sqlite3|*.db|*.pt|*.pth|*.ckpt|*.safetensors)
+    .env|.env.*|*/.env|*/.env.*|.npmrc|*/.npmrc|.pypirc|*/.pypirc|.netrc|*/.netrc|.pgpass|*/.pgpass|.my.cnf|*/.my.cnf|.vault-token|*/.vault-token|.docker/*|*/.docker/*|.kube/*|*/.kube/*|.aws/*|*/.aws/*|.ssh/*|*/.ssh/*|.azure/*|*/.azure/*|.gcloud/*|*/.gcloud/*|.terraform/*|*/.terraform/*|*id_rsa*|*id_ecdsa*|*id_ed25519*|*.pem|*.p8|*.p12|*.pfx|*.key|*.crt|*.cer|*.der|*.jks|*.keystore|*.kdbx|*credentials*|*secret*|*/checkpoints/*|*/vault/*|*/embeddings/*|*.sqlite|*.sqlite3|*.db|*.pt|*.pth|*.ckpt|*.safetensors)
       UNSAFE+=("$path") ;;
   esac
 done
