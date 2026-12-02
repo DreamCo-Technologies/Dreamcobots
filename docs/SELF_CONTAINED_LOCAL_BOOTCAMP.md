@@ -8,7 +8,7 @@ Run the offline readiness inventory:
 
 ```bash
 python scripts/run_local_bootcamp.py
-python -m unittest tests.test_local_bootcamp_orchestrator -v
+python -m unittest discover -s tests -p 'test_local_bootcamp_orchestrator.py' -v
 ```
 
 The result is written to `local_bootcamp_artifacts/local_bootcamp_readiness.json` and contains exactly the 65 canonical MasterBot divisions from `config/masterbot-65-registry.json`.
