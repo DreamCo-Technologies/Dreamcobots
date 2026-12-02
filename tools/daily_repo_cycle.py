@@ -1,9 +1,8 @@
-"""One load-balanced daily cycle: scan, build plan, train plan, bootcamp.
+"""One daily cycle: repository scan, curriculum generation, and gated training plan.
 
-Train stays planned. The cycle does not start a second copy of itself and
-does not mark the repository green.
+Course scaffolds are generated and integrity-checked. Model training remains
+blocked until a separate explicit, zero-cost authorization is validated.
 """
-
 from __future__ import annotations
 
 import json
@@ -15,27 +14,61 @@ if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 
 from benchmarks.study_courses.catalog import catalog
+from scripts.generate_original_courses import generate_all_courses
 from tools.expert_section_scan import scan
+
+TAXONOMY_PATH = ROOT / "data" / "sources" / "category_taxonomy.json"
+GENERATED_COURSES_DIR = ROOT / "reports" / "generated_course_scaffolds"
 
 
 def cycle() -> dict:
     courses = catalog()
     review = scan()
+    generated = generate_all_courses(
+        TAXONOMY_PATH,
+        GENERATED_COURSES_DIR,
+        overwrite_generated=True,
+    )
     return {
         "scan": review,
         "build": {"status": "planned", "erased": False},
-        "train": {"status": "planned", "weights_downloaded": False},
-        "bootcamp": {"courses": len(courses["courses"]), "ran": True, "certified": False},
-        "production": {"status": "external_config_required", "expert_approved": False, "green": False, "blocker": "live host secrets are not in the repo"},
+        "train": {
+            "status": "blocked_requires_explicit_zero_cost_authorization",
+            "weights_downloaded": False,
+            "training_started": False,
+        },
+        "bootcamp": {
+            "courses": len(courses["courses"]),
+            "ran": True,
+            "certified": False,
+            "original_course_scaffolds": generated,
+        },
+        "production": {
+            "status": "external_config_required",
+            "expert_approved": False,
+            "green": False,
+            "blocker": "live host secrets are not in the repo",
+        },
         "green": False,
     }
 
 
 def render(report: dict) -> str:
-    lines = ["# Daily production scan", "", "Expert review only. This file does not mark the repository production ready.", ""]
+    lines = [
+        "# Daily production scan",
+        "",
+        "Expert review only. This file does not mark the repository production ready.",
+        "",
+    ]
     lines.append(f"- Sections scanned: {len(report['scan']['sections'])}")
     lines.append(f"- Duplicate file names: {report['scan']['duplicate_names']}")
-    lines.append(f"- Bootcamp courses ran in sandbox: {report['bootcamp']['courses']}")
+    lines.append(f"- Existing study catalog entries: {report['bootcamp']['courses']}")
+    generated = report["bootcamp"]["original_course_scaffolds"]
+    lines.append(f"- Original course scaffolds generated: {generated['total_courses_generated']}")
+    lines.append(f"- Course catalog SHA-256: {generated['catalog_sha256']}")
+    lines.append(f"- Provenance manifest SHA-256: {generated['manifest_sha256']}")
+    lines.append(f"- Course status: {generated['course_status']}")
+    lines.append(f"- Rights status: {generated['rights_status']}")
     lines.append(f"- Train: {report['train']['status']}")
     lines.append(f"- Production status: {report['production']['status']}")
     lines.append(f"- Blocker: {report['production']['blocker']}")
@@ -45,12 +78,43 @@ def render(report: dict) -> str:
 
 def main() -> int:
     report = cycle()
-    path = ROOT / "reports" / "DAILY_REPO_CYCLE.json"
-    path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
-    (ROOT / "reports" / "DAILY_PRODUCTION_SCAN.md").write_text(render(report), encoding="utf-8")
+    reports_dir = ROOT / "reports"
+    reports_dir.mkdir(parents=True, exist_ok=True)
+    (reports_dir / "DAILY_REPO_CYCLE.json").write_text(
+        json.dumps(report, indent=2) + "\n", encoding="utf-8"
+    )
+    (reports_dir / "DAILY_PRODUCTION_SCAN.md").write_text(
+        render(report), encoding="utf-8"
+    )
     page = ROOT / "website" / "data" / "daily-cycle.json"
-    page.write_text(json.dumps({"sections": len(report["scan"]["sections"]), "duplicate_names": report["scan"]["duplicate_names"], "bootcamp_courses": report["bootcamp"]["courses"], "train": report["train"]["status"], "production": report["production"]["status"], "expert_approved": False, "green": False}, indent=2) + "\n", encoding="utf-8")
-    print(json.dumps({"bootcamp": report["bootcamp"]["courses"], "green": False, "train": report["train"]["status"]}))
+    page.parent.mkdir(parents=True, exist_ok=True)
+    page.write_text(
+        json.dumps(
+            {
+                "sections": len(report["scan"]["sections"]),
+                "duplicate_names": report["scan"]["duplicate_names"],
+                "bootcamp_courses": report["bootcamp"]["courses"],
+                "original_course_scaffolds": report["bootcamp"]["original_course_scaffolds"]["total_courses_generated"],
+                "course_catalog_sha256": report["bootcamp"]["original_course_scaffolds"]["catalog_sha256"],
+                "train": report["train"]["status"],
+                "production": report["production"]["status"],
+                "expert_approved": False,
+                "green": False,
+            },
+            indent=2,
+        ) + "\n",
+        encoding="utf-8",
+    )
+    print(
+        json.dumps(
+            {
+                "bootcamp_catalog_entries": report["bootcamp"]["courses"],
+                "original_course_scaffolds": report["bootcamp"]["original_course_scaffolds"]["total_courses_generated"],
+                "train": report["train"]["status"],
+                "green": False,
+            }
+        )
+    )
     return 0
 
 
