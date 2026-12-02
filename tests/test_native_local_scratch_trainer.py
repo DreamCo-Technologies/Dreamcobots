@@ -1,7 +1,11 @@
 import importlib.util
+import json
 import sys
+import tempfile
 import unittest
 from pathlib import Path
+
+from safetensors.torch import save_file
 
 STAGE_DIR = Path(__file__).resolve().parents[1] / "stages/05_model_foundry"
 sys.path.insert(0, str(STAGE_DIR))
@@ -41,6 +45,35 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
         names = set(model.state_dict())
         self.assertIn("embed_tokens.weight", names)
         self.assertFalse(any(name.startswith("lm_head") for name in names))
+
+
+    def test_native_checkpoint_load_and_greedy_generation(self):
+        tokenizer_module = importlib.util.spec_from_file_location("dreamco_local_tokenizer", STAGE_DIR / "local_byte_tokenizer.py")
+        tokenizer_module_obj = importlib.util.module_from_spec(tokenizer_module)
+        tokenizer_module.loader.exec_module(tokenizer_module_obj)
+        tokenizer = tokenizer_module_obj.LocalByteTokenizer(300)
+        config = self.config()
+        config.update({"backend": "dreamco_native_torch", "huggingface_dependency": False, "network_access": False})
+        model = self.Model(config)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            checkpoint = root / "checkpoint"
+            tokenizer_path = root / "tokenizer"
+            checkpoint.mkdir()
+            tokenizer.save_pretrained(tokenizer_path)
+            save_file({key: value.detach().cpu().contiguous() for key, value in model.state_dict().items()}, str(checkpoint / "model.safetensors"))
+            (checkpoint / "config.json").write_text(json.dumps(config), encoding="utf-8")
+            loaded, loaded_tokenizer = module.load_local_checkpoint(checkpoint, tokenizer_path)
+            prompt = self.torch.tensor([[loaded_tokenizer.bos_token_id, *loaded_tokenizer.encode("Buddy")]], dtype=self.torch.long)
+            generated = loaded.generate(prompt, max_new_tokens=2, eos_token_id=None)
+            self.assertEqual(generated.shape[1], prompt.shape[1] + 2)
+            self.assertTrue(self.torch.equal(generated[:, :prompt.shape[1]], prompt))
+
+    def test_holdout_evaluator_has_native_backend_path(self):
+        source = (STAGE_DIR / "run_holdout_eval.py").read_text(encoding="utf-8")
+        self.assertIn('choices=["auto", "local_torch", "transformers"]', source)
+        self.assertIn("load_local_checkpoint", source)
+        self.assertIn('"training_access":False', source)
 
     def test_local_training_module_has_no_hugging_face_imports(self):
         source = (STAGE_DIR / "local_scratch_trainer.py").read_text(encoding="utf-8")
