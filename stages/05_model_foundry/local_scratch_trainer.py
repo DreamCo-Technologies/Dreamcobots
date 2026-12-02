@@ -570,6 +570,8 @@ def train_local_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, An
         raise ValueError("native scratch stage completed without a positive optimizer-step count")
     if before_weights_sha256 == after_weights_sha256:
         raise ValueError("native scratch stage did not change any model tensor")
+    if any(not torch.isfinite(parameter).all().item() for parameter in model.parameters()):
+        raise ValueError("native scratch stage produced non-finite model weights")
     if not training_losses or any(not math.isfinite(value) for value in training_losses):
         raise ValueError("native scratch stage has missing or non-finite training loss evidence")
     if validation_loss is not None and not math.isfinite(validation_loss):
