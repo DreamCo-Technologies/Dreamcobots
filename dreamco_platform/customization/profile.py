@@ -126,6 +126,66 @@ class CustomMediaIdentity:
 
 
 @dataclass(frozen=True)
+class CulturalContext:
+    """Optional self-described identity and worldview data; never inferred by Buddy."""
+    self_described_race_ethnicity: tuple[str, ...] = ()
+    cultural_affiliations: tuple[str, ...] = ()
+    languages: tuple[str, ...] = ()
+    locale: str = ""
+    religion_or_worldview: str = ""
+    religious_practice_preferences: tuple[str, ...] = ()
+    representation_preferences: tuple[str, ...] = ()
+    avatar_appearance_preferences: tuple[str, ...] = ()
+    comparative_religion_interest: bool = False
+    sensitive_context_consent: bool = False
+    avoid_assumptions: bool = True
+
+    def validate(self) -> None:
+        collections = (
+            self.self_described_race_ethnicity, self.cultural_affiliations,
+            self.languages, self.religious_practice_preferences,
+            self.representation_preferences, self.avatar_appearance_preferences,
+        )
+        if any(
+            not isinstance(items, tuple)
+            or any(not isinstance(value, str) or not value.strip() or len(value.strip()) > 120 for value in items)
+            for items in collections
+        ):
+            raise BuddyCustomizationError("Cultural preferences must be short, user-authored text values.")
+        if not isinstance(self.locale, str) or len(self.locale) > 80:
+            raise BuddyCustomizationError("Locale must be at most 80 characters.")
+        if not isinstance(self.religion_or_worldview, str) or len(self.religion_or_worldview) > 160:
+            raise BuddyCustomizationError("Religion or worldview must be at most 160 characters.")
+        if not isinstance(self.comparative_religion_interest, bool):
+            raise BuddyCustomizationError("Comparative-religion interest must be an explicit boolean.")
+        if not isinstance(self.sensitive_context_consent, bool):
+            raise BuddyCustomizationError("Sensitive-context consent must be an explicit boolean.")
+        if self.avoid_assumptions is not True:
+            raise BuddyCustomizationError("Buddy must not infer identity, religion, or beliefs.")
+        has_user_context = any(collections) or bool(self.locale or self.religion_or_worldview) or self.comparative_religion_interest
+        if has_user_context and not self.sensitive_context_consent:
+            raise BuddyCustomizationError("Explicit consent is required before storing self-described cultural or identity context.")
+
+    def to_dict(self) -> dict[str, Any]:
+        self.validate()
+        return {
+            "self_described_race_ethnicity": list(self.self_described_race_ethnicity),
+            "cultural_affiliations": list(self.cultural_affiliations),
+            "languages": list(self.languages),
+            "locale": self.locale,
+            "religion_or_worldview": self.religion_or_worldview,
+            "religious_practice_preferences": list(self.religious_practice_preferences),
+            "representation_preferences": list(self.representation_preferences),
+            "avatar_appearance_preferences": list(self.avatar_appearance_preferences),
+            "comparative_religion_interest": self.comparative_religion_interest,
+            "sensitive_context_consent": self.sensitive_context_consent,
+            "avoid_assumptions": True,
+            "user_authored": True,
+            "identity_inference": False,
+        }
+
+
+@dataclass(frozen=True)
 class BuddyProfile:
     owner_user_id: str
     label: str
@@ -133,6 +193,7 @@ class BuddyProfile:
     voice_preset_id: str = "voice-neutral-guide"
     avatar_preset_id: str = "avatar-signal-cobalt"
     custom_media_identity: CustomMediaIdentity | None = None
+    cultural_context: CulturalContext | None = None
 
     def validate(self) -> None:
         if not re.fullmatch(r"[A-Za-z0-9_.:-]{2,80}", self.owner_user_id) or len(self.label.strip()) < 2:
@@ -145,6 +206,8 @@ class BuddyProfile:
             raise BuddyCustomizationError("Unknown avatar preset.")
         if self.custom_media_identity:
             self.custom_media_identity.validate()
+        if self.cultural_context:
+            self.cultural_context.validate()
 
     def to_public_dict(self) -> dict[str, Any]:
         self.validate()
@@ -159,6 +222,7 @@ class BuddyProfile:
             "custom_media_identity": self.custom_media_identity.to_public_dict()
             if self.custom_media_identity
             else None,
+            "cultural_context": self.cultural_context.to_dict() if self.cultural_context else None,
             "owner_user_id": self.owner_user_id,
             "traceable": True,
             "transferable_ownership": False,
