@@ -32,6 +32,16 @@ def build_plan(root: Path = ROOT) -> dict[str, Any]:
     if len(route_by_id) != len(routes) or any(i not in range(1, 66) for i in route_by_id):
         raise ValueError("benchmark adapter map contains duplicate or noncanonical division IDs")
     models = model_inventory.get("models", [])
+    if not isinstance(models, list):
+        raise ValueError("verified model inventory models must be an array")
+    evidence_index_path = root / "config/generated/division-benchmark-evidence-index.json"
+    evidence_index = json.loads(evidence_index_path.read_text(encoding="utf-8")) if evidence_index_path.is_file() else {"records": []}
+    evidence_rows = evidence_index.get("records", [])
+    if not isinstance(evidence_rows, list):
+        raise ValueError("division benchmark evidence index records must be an array")
+    evidence_by_id = {int(row["masterbot_id"]): row for row in evidence_rows}
+    if len(evidence_by_id) != len(evidence_rows):
+        raise ValueError("division benchmark evidence index contains duplicate MasterBot IDs")
     verified_models = [
         row for row in models
         if row.get("model_revision") and row.get("adapter_id") and row.get("model_card_uri", "").startswith("https://")
@@ -60,10 +70,24 @@ def build_plan(root: Path = ROOT) -> dict[str, Any]:
                 blockers.append("benchmark_adapter_map_not_verified")
             if not benchmark_ids:
                 blockers.append("no_benchmark_ids_mapped")
+        evidence = evidence_by_id.get(ident, {})
+        holdout_ok = (evidence.get("benchmark_execution_verified") is True
+            and evidence.get("holdout_pass") is True
+            and evidence.get("transfer_pass") is True
+            and evidence.get("regression_pass") is True
+            and evidence.get("safety_pass") is True
+            and int(evidence.get("independent_run_count", 0)) >= 3
+            and evidence.get("training_dataset_sha256")
+            and evidence.get("holdout_dataset_sha256")
+            and evidence.get("training_dataset_sha256") != evidence.get("holdout_dataset_sha256")
+            and evidence.get("independent_attestation_sha256"))
+        if not holdout_ok:
+            blockers.append("missing_verified_domain_holdout_transfer_regression_and_independent_attestation")
         if not verified_models:
             blockers.append("no_verified_license_reviewed_frontier_reference_models")
-        if not frontier_runs:
-            blockers.append("no_live_frontier_comparison_runs")
+        lane_frontier_runs = [row for row in frontier_runs if row.get("masterbot_id") == ident and row.get("subject_id") not in (None, "", "buddy")]
+        if not lane_frontier_runs:
+            blockers.append("no_live_frontier_comparison_runs_for_this_masterbot")
         lanes.append({
             "masterbot_id": ident,
             "masterbot_name": division["name"],
@@ -86,7 +110,7 @@ def build_plan(root: Path = ROOT) -> dict[str, Any]:
                 "suite_id": frontier_suite["suite_id"],
                 "suite_sha256": suite_hash,
                 "verified_reference_model_count": len(verified_models),
-                "live_comparison_run_count": len(frontier_runs),
+                "live_comparison_run_count": len(lane_frontier_runs),
                 "requires_same_tasks_prompts_tools_decoding_and_hardware_class": True,
                 "requires_model_revision_and_license_evidence": True,
                 "requires_quality_safety_latency_memory_cost_and_reliability": True,
@@ -106,6 +130,9 @@ def build_plan(root: Path = ROOT) -> dict[str, Any]:
         "mapped_lane_count": mapped,
         "verified_adapter_count": sum(x["adapter_status"] == "verified" for x in lanes),
         "verified_frontier_reference_model_count": len(verified_models),
+        "benchmark_evidence_index_found": evidence_index_path.is_file(),
+        "independent_holdout_verified_lane_count": sum(not any("holdout" in b or "attestation" in b for b in row["blockers"]) for row in lanes),
+        "frontier_comparison_verified_lane_count": sum(not any("frontier" in b for b in row["blockers"]) for row in lanes),
         "live_frontier_comparison_run_count": len(frontier_runs),
         "blocked_lane_count": sum(x["status"].startswith("blocked") for x in lanes),
         "suite_id": frontier_suite["suite_id"],
