@@ -3259,6 +3259,41 @@ All records remain `catalogued`, `not_implemented`, and `not_verified` until the
 - **Dependencies:** buddy_master_orchestrator; buddy_policy_system; buddy_observability_system
 
 
+### external_specialist_repository_manifests
+
+- **Subsystem ID:** `taxonomy_repository_learning_domain_external_specialist_repository_manifests`
+- **Group:** `repository_learning_domain`
+- **Mission:** Dedicated repository learning domain subsystem for "external_specialist_repository_manifests".
+- **Source files:** `config/unified-repository-learning-registry.json`
+- **Source resource IDs:** `external_specialist_repository_manifests`
+- **Source record count:** 1
+- **Lifecycle:** `catalogued` / `not_implemented` / `not_verified`
+- **Inputs:** Exact source labels and identifiers; Source provenance, licensing, and freshness metadata; Approved Buddy task requests
+- **Outputs:** Category-specific knowledge and routing metadata; Structured evidence and lifecycle records; Recommendations or governed execution requests
+- **Permissions:** Least privilege; No external side effects without required approval
+- **Safety controls:** Validate source provenance; Preserve exact labels and source IDs; Expose blocked, stale, and unresolved states; Audit consequential actions
+- **Metrics:** Category coverage; Source freshness; Correctness; Reliability; Cost where applicable
+- **Acceptance criteria:** Dedicated subsystem ID and category section; Source mappings validated; Owner and interface assigned; Category-specific tests and benchmark/checklist; Failure and rollback behavior documented
+- **Dependencies:** buddy_master_orchestrator; buddy_policy_system; buddy_observability_system
+
+### specialist_repository_contract_tests
+
+- **Subsystem ID:** `taxonomy_repository_learning_domain_specialist_repository_contract_tests`
+- **Group:** `repository_learning_domain`
+- **Mission:** Dedicated repository learning domain subsystem for "specialist_repository_contract_tests".
+- **Source files:** `config/unified-repository-learning-registry.json`
+- **Source resource IDs:** `specialist_repository_contract_tests`
+- **Source record count:** 1
+- **Lifecycle:** `catalogued` / `not_implemented` / `not_verified`
+- **Inputs:** Exact source labels and identifiers; Source provenance, licensing, and freshness metadata; Approved Buddy task requests
+- **Outputs:** Category-specific knowledge and routing metadata; Structured evidence and lifecycle records; Recommendations or governed execution requests
+- **Permissions:** Least privilege; No external side effects without required approval
+- **Safety controls:** Validate source provenance; Preserve exact labels and source IDs; Expose blocked, stale, and unresolved states; Audit consequential actions
+- **Metrics:** Category coverage; Source freshness; Correctness; Reliability; Cost where applicable
+- **Acceptance criteria:** Dedicated subsystem ID and category section; Source mappings validated; Owner and interface assigned; Category-specific tests and benchmark/checklist; Failure and rollback behavior documented
+- **Dependencies:** buddy_master_orchestrator; buddy_policy_system; buddy_observability_system
+
+
 ## Model Matrix Dimension
 
 ### quality
