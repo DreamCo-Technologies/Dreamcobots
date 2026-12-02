@@ -112,7 +112,7 @@ def main() -> int:
     args = parser.parse_args()
     scorecard = build_scorecard(args.events)
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(scorecard, indent=2, ensure_ascii=False) + "\\n", encoding="utf-8")
+    args.output.write_text(json.dumps(scorecard, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(json.dumps({"output": str(args.output), "overall": scorecard["overall"]}, indent=2))
     return 0
 
