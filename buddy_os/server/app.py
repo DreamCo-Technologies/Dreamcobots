@@ -348,7 +348,7 @@ small{color:#aabbd2}
 <label for="biz-roles">Roles and daily tasks (JSON array)</label><textarea id="biz-roles" rows="8" spellcheck="false">[
   {"role_id":"OPERATIONS_COORDINATOR","role_title":"Operations Coordinator","raw_tasks":[{"description":"Review daily work queue","frequency":"daily"}]}
 ]</textarea>
-<label for="biz-csv">Optional legacy CSV (max 10 MiB)</label><input id="biz-csv" type="file" accept=".csv">
+<label for="biz-csv">Optional CSV or ZIP inventory (max 10 MiB)</label><input id="biz-csv" type="file" accept=".csv,.zip">
 <label for="biz-approval">Business factory approval token</label><input id="biz-approval" type="password" autocomplete="off" placeholder="Not stored by this page">
 <button id="biz-generate">Generate employee app scaffolds</button>
 <pre id="biz-output" aria-live="polite">Ready to map business roles and tasks.</pre>
