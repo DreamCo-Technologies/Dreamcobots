@@ -73,8 +73,18 @@ class BusinessProductivityRouter:
             raise ValueError("business_context contains unsupported fields")
         if not all(isinstance(context.get(key, []), list) for key in allowed_context_keys - {"workflow_summary"}):
             raise ValueError("Business graph collections must be JSON arrays")
-        if context.get("workflow_summary") is not None and not isinstance(context.get("workflow_summary"), str):
-            raise ValueError("workflow_summary must be a string")
+        if context.get("workflow_summary") is not None and (not isinstance(context.get("workflow_summary"), str) or len(context["workflow_summary"]) > 8000):
+            raise ValueError("workflow_summary must be a string of at most 8,000 characters")
+        required_graph_fields = {
+            "departments": {"department_id", "name"},
+            "approved_tools": {"tool_id", "name", "approval_status"},
+            "sops": {"sop_id", "title", "steps"},
+            "revenue_bottlenecks": {"bottleneck_id", "description"},
+            "workflow_edges": {"from_node", "to_node", "relationship"}
+        }
+        for collection, required in required_graph_fields.items():
+            if any(not isinstance(item, dict) or not required.issubset(item) for item in context.get(collection, [])):
+                raise ValueError(f"Each {collection} item must include: {', '.join(sorted(required))}")
         division_resolutions = []
         for value in divisions_mapped or []:
             division_resolutions.append(self.taxonomy.resolve_masterbot(value))
