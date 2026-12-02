@@ -5,6 +5,7 @@ from pathlib import Path
 
 from tools.validate_capability_release import (
     ReleaseValidationError, repo_file, select_dataset_evidence, validate_sbom, validate_secret_scan,
+    require_release_hmac, require_verified_attestation,
 )
 
 class ReleaseGateTests(unittest.TestCase):
@@ -80,6 +81,17 @@ class ReleaseGateTests(unittest.TestCase):
             select_dataset_evidence({"dataset_ids": ["one", "missing"]}, [{"dataset_id": "one", "sha256": "a" * 64}])
         with self.assertRaises(ReleaseValidationError):
             select_dataset_evidence({"dataset_ids": ["one", "one"]}, [{"dataset_id": "one", "sha256": "a" * 64}])
+
+    def test_invalid_independent_attestation_blocks_release(self):
+        self.assertEqual(require_verified_attestation({"status": "verified"})["status"], "verified")
+        with self.assertRaisesRegex(ReleaseValidationError, "attestation_failed"):
+            require_verified_attestation({"status": "invalid"})
+
+    def test_commercial_release_requires_hmac_key(self):
+        require_release_hmac("private", None)
+        require_release_hmac("commercial", "secret")
+        with self.assertRaisesRegex(ReleaseValidationError, "requires_DREAMCO_RELEASE_EVIDENCE_HMAC_KEY"):
+            require_release_hmac("commercial", None)
 
     def test_repository_artifact_paths_cannot_escape(self):
         with tempfile.TemporaryDirectory() as tmp:
