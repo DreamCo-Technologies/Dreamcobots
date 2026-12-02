@@ -120,8 +120,8 @@ async def generate_business_apps(
                 "role_id": job["role_id"],
                 "role_title": job["role_title"],
                 "domain": domain,
-                "project_slug": workspace.name,
-                "download_url": f"/api/vibe/download/{domain}/{workspace.name}",
+                "project_slug": workspace.name.replace("-", "_"),
+                "download_url": f"/api/vibe/download/{domain}/{workspace.name.replace('-', '_')}",
                 "bundle_path": destination.relative_to(business_dir).as_posix(),
                 "verification_status": artifact_result.verification_status,
                 "evidence_sha256": artifact_result.evidence_sha256
