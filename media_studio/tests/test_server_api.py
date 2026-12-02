@@ -39,7 +39,7 @@ def _token(private_key, *, sub="user-1", tenant="tenant-a", projects=None, scope
         "sub": sub,
         "tenant_id": tenant,
         "projects": projects if projects is not None else ["project-1"],
-        "scopes": scopes if scopes is not None else ["consent:invite", "consent:revoke"],
+        "scopes": scopes if scopes is not None else ["projects:invite", "consent:revoke"],
         "iss": issuer,
         "aud": audience,
         "iat": now,
@@ -60,12 +60,12 @@ def test_liveness_does_not_claim_readiness(client):
 
 def test_invite_requires_authenticated_scoped_project(client):
     test_client, private_key = client
-    missing = test_client.post("/v1/consent/invites", json={"project_id": "project-1"})
+    missing = test_client.post("/v1/projects/invites", json={"project_id": "project-1"})
     assert missing.status_code == 401
 
     token = _token(private_key, projects=["other-project"])
     denied = test_client.post(
-        "/v1/consent/invites",
+        "/v1/projects/invites",
         json={"project_id": "project-1"},
         headers={"Authorization": f"Bearer {token}"},
     )
@@ -77,7 +77,7 @@ def test_invite_returns_one_time_secret_without_caching(client):
     test_client, private_key = client
     token = _token(private_key)
     response = test_client.post(
-        "/v1/consent/invites",
+        "/v1/projects/invites",
         json={"project_id": "project-1", "ttl_hours": 12},
         headers={"Authorization": f"Bearer {token}"},
     )
@@ -86,6 +86,8 @@ def test_invite_returns_one_time_secret_without_caching(client):
     body = response.json()
     assert len(body["invite_token"]) >= 32
     assert body["delivery"] == "caller_managed"
+    assert body["invite_type"] == "project_access_request"
+    assert body["consent_granted"] is False
     assert "invite_url" not in body
     assert test_client.app.state.vault.verify_audit_chain() is True
 
@@ -97,7 +99,7 @@ def test_invalid_signature_is_rejected(client):
     signature = ("A" if signature[0] != "A" else "B") + signature[1:]
     token = prefix + "." + signature
     response = test_client.post(
-        "/v1/consent/invites",
+        "/v1/projects/invites",
         json={"project_id": "project-1"},
         headers={"Authorization": f"Bearer {token}"},
     )
@@ -108,7 +110,7 @@ def test_expired_token_is_rejected(client):
     test_client, private_key = client
     token = _token(private_key, expires_in=-60)
     response = test_client.post(
-        "/v1/consent/invites",
+        "/v1/projects/invites",
         json={"project_id": "project-1"},
         headers={"Authorization": f"Bearer {token}"},
     )
@@ -119,7 +121,7 @@ def test_wrong_issuer_is_rejected(client):
     test_client, private_key = client
     token = _token(private_key, issuer="attacker-issuer")
     response = test_client.post(
-        "/v1/consent/invites",
+        "/v1/projects/invites",
         json={"project_id": "project-1"},
         headers={"Authorization": f"Bearer {token}"},
     )
@@ -130,7 +132,7 @@ def test_wrong_audience_is_rejected(client):
     test_client, private_key = client
     token = _token(private_key, audience="another-service")
     response = test_client.post(
-        "/v1/consent/invites",
+        "/v1/projects/invites",
         json={"project_id": "project-1"},
         headers={"Authorization": f"Bearer {token}"},
     )
@@ -141,7 +143,7 @@ def test_missing_scope_is_rejected(client):
     test_client, private_key = client
     token = _token(private_key, scopes=["consent:read"])
     response = test_client.post(
-        "/v1/consent/invites",
+        "/v1/projects/invites",
         json={"project_id": "project-1"},
         headers={"Authorization": f"Bearer {token}"},
     )
@@ -230,7 +232,7 @@ def test_oversized_request_is_rejected_before_parsing(client):
     test_client, private_key = client
     token = _token(private_key)
     response = test_client.post(
-        "/v1/consent/invites",
+        "/v1/projects/invites",
         content=b" " * 70_000,
         headers={"Authorization": f"Bearer {token}", "Content-Type": "application/json"},
     )
@@ -241,7 +243,7 @@ def test_request_models_reject_extra_fields(client):
     test_client, private_key = client
     token = _token(private_key)
     response = test_client.post(
-        "/v1/consent/invites",
+        "/v1/projects/invites",
         json={"project_id": "project-1", "tenant_id": "attacker"},
         headers={"Authorization": f"Bearer {token}"},
     )
@@ -315,7 +317,7 @@ def test_request_models_reject_boolean_for_integer_ttl(client):
     test_client, private_key = client
     token = _token(private_key)
     response = test_client.post(
-        "/v1/consent/invites",
+        "/v1/projects/invites",
         json={"project_id": "project-1", "ttl_hours": True},
         headers={"Authorization": f"Bearer {token}"},
     )
