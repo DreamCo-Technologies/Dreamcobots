@@ -11,7 +11,7 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = ROOT / "config/masterbot-65-registry.json"
 FENCE = re.compile(r"^\x60\x60\x60dreamco-capability-json\s*$\n(.*?)^\x60\x60\x60\s*$", re.MULTILINE | re.DOTALL)
-CAPABILITY_ID = re.compile(r"^[a-z0-9]+(?:[._-][a-z0-9]+){2,}$")
+CAPABILITY_ID = re.compile(r"^[a-z0-9]+(?:\\.[a-z0-9_-]+){2,}$")
 SEMVER = re.compile(r"^\d+\.\d+\.\d+$")
 ALLOWED_SUFFIXES = {".py", ".js", ".mjs", ".cjs", ".ts", ".tsx", ".json", ".sql"}
 REQUIRED = {"capabilityId", "ownerDivision", "version", "contract", "permissions", "evidence"}
@@ -42,6 +42,10 @@ def extract_specs(markdown: str, source_path: str = "<memory>") -> list[dict[str
     return specs
 
 def validate_spec(spec: dict[str, Any], division_names: set[str], source_path: str, source_sha256: str = "") -> dict[str, Any]:
+    allowed = REQUIRED | {"implementation", "costProfile", "latencyProfile", "reliability", "benchmarkEvidence", "securityClassification", "compatibleConsumers"}
+    unknown = sorted(set(spec) - allowed)
+    if unknown:
+        raise CompileError(f"{source_path}: unsupported capability fields: {unknown}")
     missing = sorted(REQUIRED - set(spec))
     if missing:
         raise CompileError(f"{source_path}: missing required fields: {', '.join(missing)}")
@@ -135,7 +139,8 @@ def compile_repository(root: Path = ROOT, output_dir: Path | None = None, write:
     if write:
         if output_dir is None:
             raise CompileError("--write requires --output-dir")
-        target_root, repo_root = output_dir.resolve(), root.resolve()
+        requested_output = output_dir if output_dir.is_absolute() else root / output_dir
+        target_root, repo_root = requested_output.resolve(), root.resolve()
         if repo_root not in target_root.parents:
             raise CompileError("output directory must be inside repository")
         for record in records:
