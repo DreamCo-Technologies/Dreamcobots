@@ -30,11 +30,13 @@ ALLOWED_TASKS = {
     "registry_validation": [sys.executable, "tools/validate_dreamco_mastery_registry.py"],
     "platform_regression_suite": [sys.executable, "-m", "unittest", "tests.test_dreamco_division_mastery_orchestrator", "tests.test_buddy_failure_learning", "tests.test_buddy_conversation_learning_policy"],
     "division_lane_plan": [sys.executable, "tools/buddy_masterbot_training_lane.py"],
+    "markdown_capability_compile": [sys.executable, "tools/markdown_capability_compiler.py"],
 }
 # Dependencies are explicit and topologically ordered. Division-specific
 # implementation tasks remain blocked until their code/test/runtime evidence is mapped.
 TASK_DAG = [
     {"id": "registry_validation", "depends_on": [], "kind": "safe_audit"},
+    {"id": "markdown_capability_compile", "depends_on": ["registry_validation"], "kind": "structured_markdown_compilation"},
     {"id": "platform_regression_suite", "depends_on": ["registry_validation"], "kind": "shared_regression_tests"},
     {"id": "division_lane_plan", "depends_on": ["registry_validation", "platform_regression_suite"], "kind": "sandbox_plan"},
     {"id": "division_contract_benchmark", "depends_on": ["registry_validation"], "kind": "benchmark_contract"},
@@ -474,6 +476,7 @@ def build_plan():
             "task_dag": TASK_DAG,
             "task_status": {
                 "registry_validation": "runnable",
+                "markdown_capability_compile": "runnable_after_registry_validation",
                 "division_lane_plan": "runnable_after_registry_validation",
                 "division_contract_benchmark": "runnable_after_registry_validation",
                 "platform_regression_suite": "runnable_after_registry_validation",
@@ -615,7 +618,11 @@ def main():
     parser.add_argument("--run-id", default=os.environ.get("GITHUB_RUN_ID", "local"))
     parser.add_argument("--commit-sha", default=os.environ.get("GITHUB_SHA", "unknown"))
     parser.add_argument("--promotion-evidence")
+    parser.add_argument("--compile-markdown", action="store_true", help="run the structured Markdown capability compiler once")
     args = parser.parse_args()
+    if args.compile_markdown:
+        completed = subprocess.run(ALLOWED_TASKS["markdown_capability_compile"], cwd=ROOT, check=False)
+        return completed.returncode
     if args.promotion_evidence:
         evidence = json.loads(Path(args.promotion_evidence).read_text(encoding="utf-8"))
         eligible, reason = promotion_eligible(evidence)
