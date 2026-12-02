@@ -132,7 +132,13 @@ The vault maintains HMAC-authenticated identity records and an ordered,
 HMAC-linked consent audit log. The chain detects event edits and reordering,
 but a database administrator able to replace the entire database could truncate
 the chain; production-grade truncation detection requires anchoring the latest
-chain hash in an independent trusted store. The nightly workflow attests its
+chain hash in an independent trusted store.
+
+Pre-upgrade vaults containing identities or invites without matching audit
+events, or identity signatures from the previous encoding, deliberately fail
+readiness. The service does not silently bless legacy records. Preserve a
+verified backup and key; legacy data needs an explicit owner-reviewed migration
+or re-enrollment before this API can use that ledger. The nightly workflow attests its
 evidence files using GitHub artifact attestations. A local SHA-256 manifest is
 an integrity manifest, not a digital signature.
 
