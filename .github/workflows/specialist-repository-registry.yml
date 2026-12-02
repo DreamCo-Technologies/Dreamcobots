@@ -33,16 +33,18 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Validate registry and specialist lifecycle
+      - name: Install manifest schema validator
+        run: python -m pip install "jsonschema>=4.22,<5"
+      - name: Validate registry, specialist lifecycle, and manifest generator
         env:
           PYTHONPATH: .
         run: |
           python -m unittest -v \
             tests.test_specialist_repository_registry \
-            tests.test_specialist_repository_promotion
+            tests.test_specialist_repository_promotion \
+            tests.test_specialist_manifest_generator
       - name: Validate Media Studio manifest against shared schema
         run: |
-          python -m pip install jsonschema
           python - <<'PY'
           import json
           from pathlib import Path
