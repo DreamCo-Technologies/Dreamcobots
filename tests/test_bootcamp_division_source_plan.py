@@ -15,10 +15,10 @@ def source(source_id="dreamco-course"):
         title="DreamCo owned lesson", uri="https://dreamco.example/lesson",
         license_id="proprietary", rights_basis="DreamCo authored and owns lesson",
         commercial_use=True, redistribution_allowed=False,
-        permission_evidence="Ownership record reviewed",
+        permission_evidence="dreamco-authorship:lesson-ownership-v1",
         content_sha256=sha256(b"lesson").hexdigest(),
         retrieved_at="2026-12-02T00:00:00Z",
-        terms_reviewed_at="2026-12-02", owner_or_author="DreamCo",
+        terms_reviewed_at="2026-12-02T00:00:00Z", owner_or_author="DreamCo",
     )
 
 
@@ -56,6 +56,18 @@ class DivisionSourcePlanTests(unittest.TestCase):
             build_division_source_plan(
                 registry(), [source()], {"dreamco-course": [66]}
             )
+
+    def test_assignment_iterators_are_consumed_once(self):
+        plan = build_division_source_plan(
+            registry(), [source()], {"dreamco-course": iter([1, 26])}
+        )
+        self.assertEqual(plan["covered_division_count"], 2)
+
+    def test_rejects_boolean_division_ids(self):
+        bad = registry()
+        bad["divisions"][0]["id"] = True
+        with self.assertRaisesRegex(ValueError, "unique integers"):
+            build_division_source_plan(bad, [], {})
 
     def test_unassigned_source_is_not_smeared_across_lanes(self):
         plan = build_division_source_plan(registry(), [source()], {})
