@@ -28,9 +28,19 @@ packaging run locally. No external provider is a runtime dependency.
    Credentials remain in the user's secret store.
 3. A fail-closed policy gate evaluates each asset independently. Unknown or
    ambiguous rights remain candidates or blocked, never silently approved.
+   Only an explicit SPDX/Creative Commons training allowlist is auto-eligible.
+   Unknown, custom, or non-commercial licenses are blocked for commercial
+   training. DreamCo proprietary lessons require a first-party authorship or
+   inbound-license evidence reference.
 4. Local manifests record canonical URL, publisher/author, revision, retrieval
    time, license/version, terms-review time, permission evidence, attribution
    duties, SHA-256, and user selection/consent.
+   Hugging Face sources require an exact 40-character revision SHA and
+   explicit approval for gated access. Wikipedia sources remain candidates
+   until article revision, attribution, share-alike obligations, and a separate
+   rights-review reference are recorded. Retrieval and terms-review timestamps
+   must be valid, current, timezone-aware ISO-8601 values; content hashes must
+   be 64 hexadecimal characters.
 5. Approved content is snapshotted locally. Training can then run offline.
 6. Holdout and release checks preserve provenance and license obligations.
 
