@@ -1,0 +1,70 @@
+{
+  "schema": "dreamco.specialist_capability_manifest.v1",
+  "manifest_version": "1.0.0",
+  "repository": "DreamCo-Technologies/dreamco-media-studio",
+  "name": "DreamCo Media Studio",
+  "capability_id": "dreamco.media_studio",
+  "domain": "multimodal_media_generation",
+  "summary": "Local-first PyTorch media research package for rights-aware dataset preparation, verified checkpoint loading, and locally verified MP4 assembly.",
+  "status": "catalogued",
+  "implementation_status": "implemented_unverified",
+  "integration": {
+    "orchestrator": "DreamCo-Technologies/Dreamcobots",
+    "orchestrator_component": "Buddy OS / CommandCore",
+    "orchestration_owner": "Dreamcobots",
+    "local_orchestration": false,
+    "routing_contract": "dreamco.specialist_task.v1",
+    "result_contract": "dreamco.specialist_result.v1",
+    "contract_status": "pending",
+    "entrypoints": [
+      "python -m media_studio.training.prepare_datasets"
+    ],
+    "supported_operations": [
+      "rights_aware_dataset_preparation",
+      "sha256_checkpoint_verification",
+      "local_mp4_export"
+    ]
+  },
+  "capabilities": [
+    {
+      "id": "dreamco.media_dataset_preparation",
+      "description": "Prepare local voice, music, and video datasets with source provenance and authorization metadata.",
+      "status": "catalogued",
+      "evidence_refs": [
+        "media_studio/training/prepare_datasets.py"
+      ]
+    },
+    {
+      "id": "dreamco.media_checkpoint_verification",
+      "description": "Load local model checkpoints only after trusted SHA-256 and tensor-schema checks.",
+      "status": "catalogued",
+      "evidence_refs": [
+        "media_studio/core/checkpoint_loader.py"
+      ]
+    },
+    {
+      "id": "dreamco.media_mp4_export",
+      "description": "Assemble local audiovisual MP4 files with codec and read-back verification.",
+      "status": "catalogued",
+      "evidence_refs": [
+        "media_studio/core/media_assembler.py"
+      ]
+    }
+  ],
+  "security": {
+    "data_classification": "sensitive_personal_data_when_voice_or_likeness_is_used",
+    "policy_check_required": true,
+    "secrets": "never_commit_or_return_to_orchestrator",
+    "external_side_effects": "disabled_until_explicit_approval",
+    "paid_execution": "disabled_without_per_request_approval"
+  },
+  "verification": {
+    "runtime_verified": false,
+    "tests": [
+      "media_studio/tests"
+    ],
+    "benchmarks": [],
+    "last_verified_commit": null
+  },
+  "notes": "This manifest is catalog metadata, not a verification claim. The standalone GitHub repository has not yet been created; no cross-repository dispatch receiver is active. Model architectures remain untrained research scaffolds. Consent, rights, model-license, and trusted-checkpoint checks remain mandatory."
+}
