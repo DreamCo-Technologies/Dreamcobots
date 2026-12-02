@@ -50,6 +50,26 @@ The manifest is validated at engine startup. A trusted registry verifier must in
 
 Run inference in offline mode. The adapter sets HF_HUB_OFFLINE=1, TRANSFORMERS_OFFLINE=1, and HF_DATASETS_OFFLINE=1, invokes the packaged command without a shell, and requires a local model directory. It uses ONNX Runtime CPU by default; GPU support can be added as a separately verified adapter.
 
+
+### Pinned model download and manifest creation
+
+Install the optional download helper in the model-preparation environment:
+
+    python -m pip install -e "./media_studio[voice-model-tools]"
+
+Resolve and review the exact immutable commit SHAs for both official Hugging Face repositories, then run:
+
+    python media_studio/scripts/prepare_moss_tts_nano.py \
+      --models-root /secure/local/models/moss-tts-nano \
+      --tts-revision <40-character-model-commit-sha> \
+      --tokenizer-revision <40-character-tokenizer-commit-sha> \
+      --review-id <DreamCo-license-review-reference> \
+      --reviewer <authorized-reviewer> \
+      --reviewed-at 2026-12-02T00:00:00Z \
+      --commercial-use-approved
+
+The command downloads only the two pinned repositories, inventories every downloaded model file, calculates SHA-256 digests, and writes the manifest atomically. It refuses an existing manifest, incomplete revision IDs, symlinks, and empty downloads. Do not copy model weights into Git. The explicit commercial approval switch records a reviewer decision; it does not replace the independent model-registry verifier required at runtime.
+
 ## Consent and enrollment
 
 The caller must supply tenant and subject IDs obtained from the authenticated server session. Do not accept identity IDs from browser form fields as proof of identity.
