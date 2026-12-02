@@ -233,7 +233,7 @@ def main(argv: list[str] | None = None) -> int:
             return 2
         blocked = {"schema": "dreamco.capability_release_evidence.v1", "status": "blocked", "blocking_reason": str(exc), "release_authorized": False, "deployment_performed": False, "storefront_listing": False, "mastery_claimed": False}
         args.output.parent.mkdir(parents=True, exist_ok=True)
-        args.output.write_text(json.dumps(blocked, indent=2) + "\\n", encoding="utf-8")
+        args.output.write_text(json.dumps(blocked, indent=2) + chr(10), encoding="utf-8")
         print(json.dumps(blocked, indent=2))
         return 1
     if args.output.exists() or args.output.is_symlink():
