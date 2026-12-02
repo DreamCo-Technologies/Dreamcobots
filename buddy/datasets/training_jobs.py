@@ -72,6 +72,7 @@ def create_training_job(dataset_hub: DatasetHub, dataset_id: str, masterbot_id: 
         "training_method": training_method, "training_config": {"max_steps": int(max_steps),
             "per_device_train_batch_size": 1, "gradient_accumulation_steps": 4,
             "learning_rate": 0.0002, "max_seq_length": 512, "seed": 42,
+            "train_all_model_parameters": True, "required_parameter_count": 45_000_000,
             "checkpointing": {"save_strategy": "steps", "save_total_limit": 3}},
         "split_manifest": splits, "dataset_card_sha256": hashlib.sha256(json.dumps(card, sort_keys=True).encode()).hexdigest(),
         "status": "APPROVED_REQUEST_READY_FOR_EXPLICIT_RUN",
