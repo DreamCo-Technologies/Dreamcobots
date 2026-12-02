@@ -18,6 +18,12 @@ def _load_checker():
 
 
 class FrontierClaimTrustGatesTest(unittest.TestCase):
+    def test_model_foundry_operations_page_does_not_trigger_frontier_claim_certification(self):
+        workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/frontier-claim-trust-gate.yml").read_text(encoding="utf-8")
+        scope = workflow.split('while IFS= read -r path; do', 1)[1].split('done <<< "$changed"', 1)[0]
+        self.assertIn("website/model-foundry.html", scope)
+        self.assertIn("Strict require-all-gates (hard-fail until claimable)", workflow)
+
     def setUp(self) -> None:
         self.mod = _load_checker()
         self._orig_root = self.mod.ROOT
