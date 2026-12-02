@@ -32,6 +32,7 @@ class OpenSourceResource:
     attribution: str = ""
     version_or_commit: str = ""
     content_sha256: str = ""
+    license_evidence_verified: bool = False
     rights_review_passed: bool = False
     training_consent: bool = False
 
@@ -75,7 +76,7 @@ class OpenSourceKnowledgeVault:
             raise PermissionError(f"Fail-closed license gate blocked {resource.name!r} ({resource.spdx_license!r}).")
         if resource.spdx_license in ATTRIBUTION_REVIEW_SPDX and not resource.attribution.strip():
             raise PermissionError("Attribution text is required for this license.")
-        training_eligible = bool(candidate and resource.rights_review_passed and resource.training_consent)
+        training_eligible = bool(candidate and resource.license_evidence_verified and resource.rights_review_passed and resource.training_consent)
         record = {
             "resource_id": resource.resource_id, "ecosystem": resource.ecosystem.casefold(),
             "name": resource.name, "url": resource.url, "spdx_license": resource.spdx_license,
@@ -84,7 +85,7 @@ class OpenSourceKnowledgeVault:
             "attribution": resource.attribution, "version_or_commit": resource.version_or_commit,
             "content_sha256": resource.content_sha256, "policy_tier": tier,
             "reuse_candidate": candidate, "training_eligible": training_eligible,
-            "rights_review_passed": resource.rights_review_passed, "training_consent": resource.training_consent,
+            "license_evidence_verified": resource.license_evidence_verified,\n            "rights_review_passed": resource.rights_review_passed, "training_consent": resource.training_consent,
             "raw_source_content_stored": False, "source_code_executed": False,
             "indexed_at_utc": datetime.now(timezone.utc).isoformat(),
         }
