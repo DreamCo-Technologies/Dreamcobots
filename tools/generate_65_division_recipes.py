@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Generate one isolated 45M scratch-model recipe for each canonical MasterBot lane.
 
-Generated recipes are plans, not training evidence. They deliberately use a v2
-contract so the existing Transformers-based v1 trainer cannot consume them
-until the native offline runtime is implemented and explicitly integrated.
+Generated recipes are plans, not training evidence. Recipe v2 is wired to the
+native PyTorch trainer; each lane remains blocked until signed data, compute
+approval, and its own run ticket are available.
 """
 from __future__ import annotations
 
@@ -104,7 +104,7 @@ def build_recipes(registry: dict[str, Any], policy: dict[str, Any]) -> list[dict
         artifact_dir = f"artifacts/foundry/65_divisions/{division_id}/45m-v1"
         recipes.append({
             "schema": "dreamco.foundry.recipe.v2",
-            "status": "RECIPE_ONLY_NATIVE_RUNTIME_PENDING",
+            "status": "RECIPE_ONLY_LANE_AUTHORIZATION_PENDING",
             "run_name": run_name,
             "model_id": model_id,
             "model_version": identity["model_version"],
@@ -174,8 +174,8 @@ def build_recipes(registry: dict[str, Any], policy: dict[str, Any]) -> list[dict
                 "backend": "native_pytorch",
                 "huggingface_dependencies_allowed": False,
                 "network_access_during_optimizer_steps": False,
-                "native_runtime_implementation_required": True,
-                "training_status": "BLOCKED_UNTIL_NATIVE_RUNTIME_AND_LANE_AUTHORIZATION"
+                "native_runtime_implementation_required": False,
+                "training_status": "BLOCKED_UNTIL_SIGNED_DATASET_AND_PER_LANE_AUTHORIZATION"
             },
             "seed": 42000 + division_number,
             "release": {
