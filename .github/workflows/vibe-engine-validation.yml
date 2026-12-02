@@ -4,6 +4,15 @@ on:
   pull_request:
     paths:
       - "buddy_os/builders/**"
+      - "businesses/**"
+      - "core/reverse_business_bridge.py"
+      - "core/youtube_legal_gate.py"
+      - "tools/dreamco_factory_cli.py"
+      - "server/routes/**"
+      - "requirements-vibe-studio.txt"
+      - "tests/test_business_app_factory.py"
+      - "tests/test_business_taxonomy.py"
+      - "tests/test_youtube_legal_gate.py"
       - "tests/test_vibe_engine.py"
       - "buddy_os/server/**"
       - "tests/test_server_api.py"
