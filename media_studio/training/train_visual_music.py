@@ -16,7 +16,7 @@ from torch.utils.data import Dataset,DataLoader
 from engines.image_diffusion import ImageLatentVAE,MultiSubjectImageDiT
 from engines.video_generator import SpatioTemporalVideoDiT
 from engines.lip_sync import AudioLipSyncNet
-from engines.music_composer import GENRE_MAP,MultiGenreMusicComposer
+from engines.music_composer import GENRE_ALIASES,GENRE_MAP,MultiGenreMusicComposer
 
 def encode_text(text,max_len,vocab):
     ids=[ord(c)%vocab for c in text[:max_len]] or [1]
@@ -45,8 +45,10 @@ class LocalVisualMusicDataset(Dataset):
         music=Path(music_dir)
         if music.exists():
             for genre_dir in sorted(p for p in music.iterdir() if p.is_dir()):
-                genre=genre_dir.name.lower()
-                if genre not in GENRE_MAP: continue
+                raw_genre=genre_dir.name.lower()
+                genre=GENRE_ALIASES.get(raw_genre,raw_genre)
+                if genre not in GENRE_MAP:
+                    raise RuntimeError(f"unsupported_music_genre:{raw_genre}; add a reviewed genre mapping instead of silently skipping its data")
                 for path in sorted(genre_dir.glob("*.wav")):
                     meta=path.with_suffix(".json")
                     if not meta.is_file(): raise RuntimeError(f"music provenance sidecar missing: {path.name}")
