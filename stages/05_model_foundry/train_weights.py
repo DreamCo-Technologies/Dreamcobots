@@ -749,6 +749,7 @@ def main():
         if recipe.get("schema") == "dreamco.foundry.recipe.v2":
             require_network_namespace_isolation()
             manifest["_network_isolation_verified"] = True
+            recipe["_network_isolation_verified"] = True
         if recipe.get("mode") != "scratch":
             raise PermissionError("native local_torch backend currently supports DreamCo scratch recipes only")
         if recipe.get("architecture", {}).get("adapter") in {"lora", "qlora"}:
