@@ -19,6 +19,7 @@ jobs:
         with:
           python-version: "3.11"
           cache: pip
+          cache-dependency-path: pyproject.toml
       - name: Install CPU PyTorch and media dependencies
         run: |
           python -m pip install --upgrade pip
@@ -42,6 +43,20 @@ jobs:
         env:
           DREAMCO_VAULT_KEY: ci-only-test-key-with-more-than-32-bytes
         run: python -m pytest tests -q
-      - name: Validate bootstrap scripts
+      - name: Validate Bash bootstrap script
         shell: bash
         run: bash -n scripts/init_and_push.sh
+      - name: Validate PowerShell bootstrap script
+        shell: pwsh
+        run: |
+          $tokens = $null
+          $errors = $null
+          [System.Management.Automation.Language.Parser]::ParseFile(
+            "scripts/init_and_push.ps1",
+            [ref]$tokens,
+            [ref]$errors
+          ) | Out-Null
+          if ($errors.Count -gt 0) {
+            $errors | ForEach-Object { Write-Error $_ }
+            exit 1
+          }
