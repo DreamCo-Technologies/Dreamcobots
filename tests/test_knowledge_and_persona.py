@@ -21,7 +21,7 @@ class ResearchPermissionTests(unittest.TestCase):
         self.permit = mint_research_permit(
             approved_by="test-owner", topics=("qwen", "coder"),
             allowed_domains=("github.com", "huggingface.co"), signing_key=KEY,
-            max_queries=1, valid_minutes=5, now=1000,
+            max_queries=1, valid_minutes=5,
         )
 
     def test_hmac_permit_verifies_and_expires(self):
@@ -86,7 +86,7 @@ class OpenSourceHarvesterTests(unittest.TestCase):
         self.assertTrue(record["reuse_candidate"])
         self.assertFalse(record["training_eligible"])
         approved = self.vault.ingest_resource(OpenSourceResource(**{
-            **self.base, "resource_id":"github:example/approved", "rights_review_passed":True, "training_consent":True
+            **self.base, "resource_id":"github:example/approved", "license_evidence_verified":True, "rights_review_passed":True, "training_consent":True
         }))
         self.assertTrue(approved["training_eligible"])
 
