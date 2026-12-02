@@ -120,8 +120,10 @@ def _evidence_reference(value: str) -> bool:
 
 def evaluate_source(record: SourceRecord, *, commercial_training: bool = True) -> PolicyDecision:
     """Fail closed; only allowlisted licenses and reviewed, revision-bound evidence qualify."""
+    if not isinstance(commercial_training, bool):
+        return PolicyDecision("", SourceUse.BLOCKED, ("invalid_training_use_flag",), ())
     source_id = str(record.source_id or "").strip()
-    if not source_id:
+    if not isinstance(record.source_id, str) or not source_id:
         return PolicyDecision("", SourceUse.BLOCKED, ("source_id_missing",), ())
     if not isinstance(record.kind, SourceKind):
         return PolicyDecision(source_id, SourceUse.BLOCKED, ("invalid_source_kind",), ())
@@ -140,9 +142,9 @@ def evaluate_source(record: SourceRecord, *, commercial_training: bool = True) -
     license_key = _license_key(record.license_id)
     first_party_proprietary = (
         record.kind is SourceKind.BOOTCAMP
-        and license_key in {"proprietary", "all rights reserved"}
+        and license_key in {"proprietary", "all rights reserved", "dreamco-internal-owned"}
         and bool(str(record.owner_or_author or "").strip())
-        and str(record.permission_evidence or "").startswith(("dreamco-authorship:", "inbound-license:"))
+        and str(record.permission_evidence or "").strip().startswith(("dreamco-authorship:", "inbound-license:"))
     )
     if record.kind is SourceKind.GOOGLE:
         return PolicyDecision(record.source_id, SourceUse.DISCOVERY_ONLY,
@@ -169,7 +171,7 @@ def evaluate_source(record: SourceRecord, *, commercial_training: bool = True) -
         reasons.append("required_license_attribution_or_notice_missing")
     if not _evidence_reference(record.permission_evidence):
         reasons.append("missing_verifiable_permission_evidence_reference")
-    if not re.fullmatch(r"[0-9a-fA-F]{64}", record.content_sha256 or ""):
+    if not re.fullmatch(r"[0-9a-fA-F]{64}", str(record.content_sha256 or "")):
         reasons.append("missing_or_invalid_content_sha256")
     retrieved = _timestamp(record.retrieved_at)
     reviewed = _timestamp(record.terms_reviewed_at)
