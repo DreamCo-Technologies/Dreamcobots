@@ -7,6 +7,11 @@ on:
       - 'config/masterbot-65-registry.json'
       - 'tools/buddy_masterbot_training_lane.py'
       - 'tests/test_buddy_masterbot_training_lane.py'
+      - 'scripts/train_buddy_bootcamp.py'
+      - 'tests/test_buddy_bootcamp_bootstrap.py'
+      - 'config/division-reconciliation-policy.json'
+      - 'config/masterbot_profiles/masterbots-46-65.json'
+      - 'config/divisions/**'
   schedule:
     - cron: '17 */6 * * *'
 concurrency:
@@ -52,6 +57,31 @@ jobs:
           python-version: '3.12'
       - name: Run plan-only regression tests
         run: python -m unittest discover -s tests -p 'test_buddy_masterbot_training_lane.py' -v
+      - name: Test canonical 65-lane Bootcamp bootstrap
+        run: python -m unittest discover -s tests -p 'test_buddy_bootcamp_bootstrap.py' -v
+      - name: Validate canonical registry and all supporting profiles
+        run: python scripts/train_buddy_bootcamp.py --check
+      - name: Generate plan-only bootstrap evidence for all 65 lanes
+        env:
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          GITHUB_RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: python scripts/train_buddy_bootcamp.py --run-id "$GITHUB_RUN_ID" --run-attempt "$GITHUB_RUN_ATTEMPT"
+      - name: Verify all 65 plans remain explicitly non-training
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          report = json.loads(Path("artifacts/buddy-bootcamp/bootstrap/bootstrap-report.json").read_text(encoding="utf-8"))
+          assert report["canonical_masterbot_count"] == 65
+          assert report["lane_plans_written"] == 65
+          assert report["status"] == "PLAN_ONLY_NOT_EXECUTED"
+          assert report["certification_status"] == "NOT_CERTIFIED"
+          assert report["execution"]["training_data_generated"] is False
+          assert report["execution"]["training_rights_claimed"] is False
+          assert report["execution"]["model_weights_updated"] is False
+          assert report["execution"]["holdout_evaluation_run"] is False
+          assert report["execution"]["mastery_certificate_issued"] is False
+          PY
       - name: Generate one representative division plan
         env:
           MASTERBOT_NAME: DreamFinance
