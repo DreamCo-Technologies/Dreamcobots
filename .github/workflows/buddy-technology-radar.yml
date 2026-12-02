@@ -63,7 +63,9 @@ jobs:
           if-no-files-found: warn
           retention-days: 90
       - name: Open or update human-review pull request
+        id: propose_radar_pr
         if: success()
+        continue-on-error: true
         uses: peter-evans/create-pull-request@v7
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
@@ -81,3 +83,9 @@ jobs:
             The canonical archive and bounded Pages projection are generated separately.
             This PR requires human review; it never pushes directly to main.
             Discovered tools, models, jobs, or income leads are not verified capabilities or revenue claims.
+
+      - name: Report manual PR handoff if repository policy blocks automation
+        if: steps.propose_radar_pr.outcome == 'failure'
+        run: |
+          echo "::warning::Technology radar evidence was uploaded, but repository policy blocked GITHUB_TOKEN PR creation. Review branch: automation/buddy-technology-radar."
+          echo "PR creation was blocked by repository Actions policy. Review branch: automation/buddy-technology-radar" >> "$GITHUB_STEP_SUMMARY"
