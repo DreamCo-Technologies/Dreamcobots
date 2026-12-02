@@ -68,6 +68,7 @@ class CompilerTests(unittest.TestCase):
             result = compile_repository(root)
             self.assertEqual(result["valid_specifications"], 1)
             self.assertEqual(result["candidate_ready"], 1)
+            self.assertEqual(result["example_blocks_ignored"], 1)
             self.assertFalse(result["execution_performed"])
 
 if __name__ == "__main__":
