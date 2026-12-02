@@ -26,7 +26,7 @@
     "final_norm": true,
     "positional_embedding": "rotary_parameter_free",
     "parameter_count_formula": "vocab_size*hidden_size + layers*(4*hidden_size^2 + 3*hidden_size*intermediate_size + norms_per_layer*hidden_size) + (final_norm ? hidden_size : 0)",
-    "parameter_count_method": "formula_only_model_factory_tensor_count_not_yet_measured",
+    "parameter_count_method": "native_model_factory_tensor_count_verified_in_ci",
     "sequence_length": 1024
   },
   "independence": {
@@ -86,7 +86,9 @@
       "native_pytorch_cuda": "implemented_via_torch_device_selection",
       "native_pytorch_mps": "implemented_via_torch_device_selection",
       "apple_mlx": "not_implemented_not_qualifying"
-    }
+    },
+    "native_runtime_implementation_required": false,
+    "training_status": "BLOCKED_UNTIL_SIGNED_DATASET_AND_PER_LANE_AUTHORIZATION"
   },
   "compute": {
     "github_actions_role": "orchestration_and_evidence",
@@ -108,5 +110,5 @@
     "cyclonedx_sbom_and_secret_scan",
     "independent_evaluator_attestation"
   ],
-  "truth": "Policy and recipes define 65 independent 45M model targets. Native PyTorch supports CPU/CUDA/MPS execution; this does not prove authorized datasets, executed division runs, trained weights, holdout success, or production release."
+  "truth": "Native PyTorch CPU/CUDA/MPS runtime and exact 45M model factory are implemented and CI-tested. This policy does not claim any division model has trained; each lane remains blocked until signed rights-cleared data, run ticket, compute approval, and holdout evidence exist."
 }
