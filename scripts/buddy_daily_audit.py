@@ -18,7 +18,7 @@ import time
 from pathlib import Path
 from typing import Any
 
-REPO_ROOT = Path(__file__).resolve().parents[2]
+REPO_ROOT = Path(__file__).resolve().parents[1]
 PACKAGE_ROOT = REPO_ROOT / "media_studio"
 TEST_ROOT = PACKAGE_ROOT / "tests"
 EVIDENCE_ROOT = REPO_ROOT / "evidence" / "daily"
