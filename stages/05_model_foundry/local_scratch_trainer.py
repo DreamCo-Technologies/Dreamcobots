@@ -47,6 +47,8 @@ def _torch_components():
                 raise ValueError("hidden_size must be divisible by attention_heads")
             self.heads = heads
             self.head_dim = width // heads
+            if self.head_dim % 2:
+                raise ValueError("RoPE attention head dimension must be even")
             self.theta = theta
             self.q_proj = nn.Linear(width, width, bias=False)
             self.k_proj = nn.Linear(width, width, bias=False)
@@ -354,6 +356,8 @@ def train_local_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, An
     if not math.isfinite(learning_rate) or learning_rate <= 0:
         raise ValueError("learning_rate must be finite and positive")
 
+    validation_dataset = None
+    validation_loss = None
     if stage == "pretrain":
         if not shard_payload:
             raise PermissionError("native pretraining requires verified signed token shards")
@@ -362,6 +366,12 @@ def train_local_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, An
             entries = [entries]
         paths = [Path(row["_resolved_path"]) for row in (entries or []) if row.get("_resolved_path")]
         dataset = _packed_dataset(paths, int(recipe["packing"]["sequence_length"]))
+        validation_entries = shard_payload.get("validation")
+        if isinstance(validation_entries, dict):
+            validation_entries = [validation_entries]
+        validation_paths = [Path(row["_resolved_path"]) for row in (validation_entries or []) if row.get("_resolved_path")]
+        if validation_paths:
+            validation_dataset = _packed_dataset(validation_paths, int(recipe["packing"]["sequence_length"]))
     elif stage == "sft":
         dataset = _sft_dataset(manifest, tokenizer, int(stage_cfg.get("max_seq_length", 2048)))
     elif stage == "dpo":
@@ -423,6 +433,16 @@ def train_local_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, An
             if maximum_steps and step >= maximum_steps:
                 break
 
+    if validation_dataset is not None:
+        model.eval()
+        validation_loader = DataLoader(validation_dataset, batch_size=batch_size, shuffle=False, collate_fn=lambda batch: _collate(batch, tokenizer.pad_token_id))
+        losses = []
+        with torch.inference_mode():
+            for batch in validation_loader:
+                batch = {key: value.to(device) for key, value in batch.items()}
+                losses.append(float(model(batch["input_ids"], batch["labels"])["loss"].item()))
+        validation_loss = sum(losses) / len(losses) if losses else None
+
     output.mkdir(parents=True, exist_ok=True)
     _write_status(output, recipe, stage, "saving_artifacts", step, maximum_steps or max(step, 1))
     save_file({key: value.detach().cpu().contiguous() for key, value in model.state_dict().items()}, str(output / "model.safetensors"))
@@ -443,7 +463,8 @@ def train_local_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, An
         "weight_updates_started": True, "network_access": False,
         "huggingface_dependency": False, "independent_verification": "NOT_YET_ATTESTED",
         "parameter_count": sum(parameter.numel() for parameter in model.parameters()),
-        "device": device,
+        "device": device, "validation_loss": validation_loss,
+        "validation_split": "validation" if validation_dataset is not None else None,
     }
     (output / "checkpoint_manifest.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     _write_status(output, recipe, stage, "completed", step, maximum_steps or max(step, 1))
