@@ -42,7 +42,12 @@ DB_PATH = Path("artifacts/telemetry/buddy_evidence.db")
 MAX_ARCHIVE_FILES = 1000
 MAX_ARCHIVE_BYTES = 50 * 1024 * 1024
 PUBLIC_SLUG_RE = re.compile(r"^[a-z0-9_]{1,64}$")
-SECRET_NAMES = {".git", ".aws", ".ssh", "id_rsa", "id_ed25519"}
+SECRET_NAMES = {
+    ".git", ".aws", ".ssh", ".docker", ".kube", ".azure", ".gcloud", ".terraform",
+    ".npmrc", ".pypirc", ".netrc", ".pgpass", ".my.cnf", ".vault-token",
+    "id_rsa", "id_ecdsa", "id_ed25519", "id_ed25519_sk",
+    "terraform.tfstate", "terraform.tfstate.backup",
+}
 
 
 class MissionDispatchPayload(BaseModel):
@@ -198,7 +203,7 @@ def _is_sensitive_path(path: Path) -> bool:
         lowered = part.lower()
         if lowered in SECRET_NAMES or lowered.startswith(".env"):
             return True
-        if lowered.endswith((".pem", ".key", ".p12", ".pfx")):
+        if lowered.endswith((".pem", ".key", ".p8", ".p12", ".pfx", ".crt", ".cer", ".der", ".jks", ".keystore", ".kdbx")):
             return True
         if "credential" in lowered or "secret" in lowered:
             return True
