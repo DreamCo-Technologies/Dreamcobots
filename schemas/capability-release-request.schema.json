@@ -30,8 +30,8 @@
     },
     "independent_attestation": {
       "type": "object", "additionalProperties": false,
-      "required": ["report_path", "attestation_path", "signature_path", "public_key_path"],
-      "properties": {"report_path": {"type": "string"}, "attestation_path": {"type": "string"}, "signature_path": {"type": "string"}, "public_key_path": {"type": "string"}}
+      "required": ["attestation_path", "signature_path", "public_key_path"],
+      "properties": {"attestation_path": {"type": "string"}, "signature_path": {"type": "string"}, "public_key_path": {"type": "string"}}
     },
     "frontier": {
       "type": "object", "additionalProperties": false,
