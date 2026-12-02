@@ -116,7 +116,7 @@ class OpenSourceHarvesterTests(unittest.TestCase):
 
 def make_persona():
     profile=BuddyProfile("owner-1","Ari",PersonalityProfile({"warmth":0.9,"respect":1.0}),
-        cultural_context=CulturalContext(self_described_race_ethnicity=("user described",)))
+        cultural_context=CulturalContext(self_described_race_ethnicity=("user described",), sensitive_context_consent=True))
     return CustomBuddyPersona("ari-main",profile,AvatarAppearance(skin_tone="deep brown",hair_style="locs"),
         VoicePreferences(voice_preset_id=profile.voice_preset_id,language="en-US",pronunciation_guide={"DreamCo":"Dream Co"}))
 
