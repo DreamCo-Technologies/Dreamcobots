@@ -1,0 +1,111 @@
+"""Evidence-first business task routing. Unknown tasks remain human-led/collaborative."""
+from __future__ import annotations
+
+import hashlib
+import re
+import uuid
+from typing import Any
+
+VALID_MODES = {"AI_AUTONOMOUS", "HUMAN_AI_COPILOT", "ROBOT_PHYSICAL", "HUMAN_ONLY"}
+PHYSICAL_HINTS = {"lift", "assemble", "pack", "weld", "deliver", "inspect", "sort", "clean", "move"}
+DIGITAL_HINTS = {"invoice", "schedule", "quote", "data_entry", "report", "triage", "follow_up", "audit"}
+HUMAN_RESERVED_HINTS = {"negotiate", "counsel", "approve", "patient_care", "hire", "terminate"}
+
+def _slug(value: str) -> str:
+    return re.sub(r"[^a-z0-9_-]+", "_", value.lower()).strip("_")[:48] or "role"
+
+class BusinessProductivityRouter:
+    """Creates a task matrix without inventing O*NET mappings or productivity claims."""
+
+    def classify_task(self, task: dict[str, Any] | str) -> dict[str, Any]:
+        raw = task if isinstance(task, str) else str(task.get("description", ""))
+        normalized = raw.lower().replace("-", "_").replace("/", " ")
+        words = set(re.findall(r"[a-z_]+", normalized))
+        supplied_mode = task.get("execution_mode") if isinstance(task, dict) else None
+        robot_capability = task.get("robot_capability_verified", False) if isinstance(task, dict) else False
+        if supplied_mode in VALID_MODES:
+            mode = supplied_mode
+            rationale = "Explicit mode supplied by an authorized workflow owner; validate capability and approvals before execution."
+        elif words & HUMAN_RESERVED_HINTS:
+            mode = "HUMAN_ONLY"
+            rationale = "Task contains a consequential human judgment or care decision; automation may assist only with permitted preparation."
+        elif words & PHYSICAL_HINTS:
+            mode = "ROBOT_PHYSICAL" if robot_capability else "HUMAN_AI_COPILOT"
+            rationale = "Physical work detected; robot execution is withheld unless an approved robot capability and safety case are supplied."
+        elif words & DIGITAL_HINTS:
+            mode = "HUMAN_AI_COPILOT"
+            rationale = "Digital workflow may be prepared or automated, but external writes require an explicit authorization policy."
+        else:
+            mode = "HUMAN_AI_COPILOT"
+            rationale = "Insufficient evidence for autonomous routing; default to human-supervised assistance."
+        return {
+            "execution_mode": mode,
+            "execution_rationale": rationale,
+            "division_owner": (task.get("division_owner") if isinstance(task, dict) else None),
+            "collaboration_plan": {
+                "human": "Owns decisions, approvals, exceptions, and safety boundaries.",
+                "ai": "Organizes information, drafts outputs, validates constraints, and records evidence.",
+                "robot": "No physical actuation unless a verified capability and safety interlocks are configured."
+            },
+            "app_type": {
+                "ROBOT_PHYSICAL": "Robot Fleet & Safety Console",
+                "AI_AUTONOMOUS": "Authorized Workflow Automation Console",
+                "HUMAN_ONLY": "Human Decision Support Workspace",
+                "HUMAN_AI_COPILOT": "Role-Specific AI Copilot Workspace"
+            }[mode]
+        }
+
+    def organize_business(self, company_name: str, industry: str, roles: list[dict[str, Any]],
+                          divisions_mapped: list[str] | None = None) -> dict[str, Any]:
+        if not company_name.strip() or not industry.strip():
+            raise ValueError("company_name and industry are required")
+        if not roles:
+            raise ValueError("At least one explicitly supplied employee role is required")
+        employees = []
+        for role in roles:
+            role_id = str(role.get("role_id", "")).strip()
+            role_title = str(role.get("role_title", "")).strip()
+            if not role_id or not role_title:
+                raise ValueError("Each role requires role_id and role_title")
+            tasks = []
+            for index, raw in enumerate(role.get("raw_tasks", role.get("tasks", [])), start=1):
+                item = raw if isinstance(raw, dict) else {"description": str(raw)}
+                description = str(item.get("description", "")).strip()
+                if not description:
+                    continue
+                route = self.classify_task(item)
+                task_key = hashlib.sha256(f"{role_id}|{index}|{description}".encode()).hexdigest()[:12]
+                tasks.append({
+                    "task_id": f"{_slug(role_id)}_{task_key}",
+                    "description": description,
+                    "onet_task_id": item.get("onet_task_id"),
+                    "frequency": item.get("frequency", "unknown"),
+                    "evidence_status": item.get("evidence_status", "user_supplied"),
+                    "execution_mode": route["execution_mode"],
+                    "execution_rationale": route["execution_rationale"],
+                    "division_owner": route["division_owner"],
+                    "productivity_gain_pct": None,
+                    "collaboration_plan": route["collaboration_plan"],
+                    "app_blueprint": {
+                        "app_name": f"{role_title} - {route['app_type']}",
+                        "app_type": route["app_type"],
+                        "inputs": item.get("inputs", []),
+                        "outputs": item.get("outputs", []),
+                        "safety_gate": "FAIL_CLOSED_HUMAN_APPROVAL_FOR_EXTERNAL_WRITES_AND_PHYSICAL_ACTION"
+                    }
+                })
+            employees.append({
+                "role_id": _slug(role_id).upper(),
+                "role_title": role_title,
+                "onet_soc_code": role.get("onet_soc_code"),
+                "tasks": tasks
+            })
+        return {
+            "schema_version": "1.0",
+            "business_id": uuid.uuid4().hex,
+            "company_name": company_name.strip(),
+            "industry": industry.strip(),
+            "divisions_mapped": sorted(set(divisions_mapped or [])),
+            "source_evidence": [],
+            "employees": employees
+        }
