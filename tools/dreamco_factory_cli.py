@@ -4,7 +4,9 @@ from __future__ import annotations
 import argparse
 import csv
 import hashlib
+import hmac
 import json
+import os
 from pathlib import Path
 from typing import Any
 
@@ -53,6 +55,7 @@ def run_one_step_factory(*, company_name: str, industry: str, roles_json: list[d
         "vibe_jobs_queued": len(jobs),
         "files": file_manifest,
         "build_hash": build_hash,
+        "build_signature": hmac.new(os.environ["DREAMCO_BUILD_SIGNING_KEY"].encode(), build_hash.encode(), hashlib.sha256).hexdigest() if os.getenv("DREAMCO_BUILD_SIGNING_KEY") else None,
         "execution_enabled": False
     }
     (folder / "build_receipt.json").write_text(json.dumps(receipt, indent=2), encoding="utf-8")
