@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Build an honest 65-MasterBot benchmark, holdout and frontier-comparison readiness plan."""
 from __future__ import annotations
-import argparse, hashlib, json, sys
+import argparse, hashlib, json, re, sys
 from pathlib import Path
 from typing import Any
 
@@ -44,7 +44,7 @@ def build_plan(root: Path = ROOT) -> dict[str, Any]:
         raise ValueError("division benchmark evidence index contains duplicate MasterBot IDs")
     verified_models = [
         row for row in models
-        if row.get("model_revision") and row.get("adapter_id") and row.get("model_card_uri", "").startswith("https://")
+        if row.get("model_revision") and row.get("adapter_id") and isinstance(row.get("model_card_uri"), str) and row["model_card_uri"].startswith("https://")
         and row.get("access_status") == "AVAILABLE"
         and row.get("license_review_status") == "APPROVED"
         and row.get("evaluation_authorized") is True
@@ -80,12 +80,26 @@ def build_plan(root: Path = ROOT) -> dict[str, Any]:
             and evidence.get("training_dataset_sha256")
             and evidence.get("holdout_dataset_sha256")
             and evidence.get("training_dataset_sha256") != evidence.get("holdout_dataset_sha256")
-            and evidence.get("independent_attestation_sha256"))
+            and re.fullmatch(r"[0-9a-f]{64}", str(evidence.get("training_dataset_sha256", "")))
+            and re.fullmatch(r"[0-9a-f]{64}", str(evidence.get("holdout_dataset_sha256", "")))
+            and re.fullmatch(r"[0-9a-f]{64}", str(evidence.get("independent_attestation_sha256", "")))
+            and re.fullmatch(r"[0-9a-f]{40}", str(evidence.get("tested_commit_sha", "")))
+            and evidence.get("model_revision"))
         if not holdout_ok:
             blockers.append("missing_verified_domain_holdout_transfer_regression_and_independent_attestation")
         if not verified_models:
             blockers.append("no_verified_license_reviewed_frontier_reference_models")
-        lane_frontier_runs = [row for row in frontier_runs if row.get("masterbot_id") == ident and row.get("subject_id") not in (None, "", "buddy")]
+        lane_frontier_runs = [row for row in frontier_runs if row.get("masterbot_id") == ident
+            and row.get("subject_id") not in (None, "", "buddy")
+            and row.get("suite_id") == frontier_suite.get("suite_id")
+            and row.get("suite_sha256") == suite_hash
+            and row.get("fixture_hash") and row.get("grader_version")
+            and row.get("same_conditions") is True
+            and row.get("license_review_status") == "APPROVED"
+            and row.get("safety_passed") is True and row.get("regression_passed") is True
+            and isinstance(row.get("score"), (int, float))
+            and row.get("latency_ms") is not None and row.get("memory_mb") is not None
+            and row.get("cost_usd") is not None]
         if not lane_frontier_runs:
             blockers.append("no_live_frontier_comparison_runs_for_this_masterbot")
         lanes.append({
