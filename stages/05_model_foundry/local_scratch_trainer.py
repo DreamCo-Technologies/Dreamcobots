@@ -341,7 +341,10 @@ def train_local_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, An
         if not state_path.is_file() or not config_path.is_file():
             raise FileNotFoundError("native checkpoint requires model.safetensors and config.json")
         prior_config = json.loads(config_path.read_text(encoding="utf-8"))
-        if prior_config.get("vocab_size") != config["vocab_size"] or prior_config.get("hidden_size") != config["hidden_size"]:
+        if prior_config.get("backend") != "dreamco_native_torch":
+            raise ValueError("input checkpoint is not a DreamCo-native local checkpoint")
+        architecture_keys = ("vocab_size", "hidden_size", "intermediate_size", "num_hidden_layers", "num_attention_heads", "max_position_embeddings", "rope_theta")
+        if any(prior_config.get(key) != config.get(key) for key in architecture_keys):
             raise ValueError("input checkpoint architecture is incompatible with the current recipe/tokenizer")
         model.load_state_dict(load_file(str(state_path), device="cpu"), strict=True)
 
