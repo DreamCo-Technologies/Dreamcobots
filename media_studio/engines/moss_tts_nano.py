@@ -148,7 +148,7 @@ class MossTTSNanoEngine:
                 self.executable, "generate",
                 "--backend", "onnx",
                 "--execution-provider", "cpu",
-                "--model-dir", str(self.models_root),
+                "--onnx-model-dir", str(self.models_root),
                 "--prompt-speech", str(reference_path),
                 "--text", text,
                 "--output-audio-path", str(output_path),
