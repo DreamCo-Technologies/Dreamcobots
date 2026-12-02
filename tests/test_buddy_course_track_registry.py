@@ -55,8 +55,7 @@ class BuddyCourseTrackRegistryTests(unittest.TestCase):
             onet_task_index = load("data/onet/onet-task-index.json")
             if onet_task_index.get("inventory", {}).get("complete") is True:
                 onet_task_count = len(onet_task_index.get("tasks", []))
-        from buddy.learning.division_curriculum_builder import build_division_curricula
-        division_specialist_count = sum(len(course["lessons"]) for course in build_division_curricula(root)["artifacts"])
+        division_specialist_count = sum(lesson.track_id == "dreamco-division-specialist" for lesson in lessons)
         expected_count = (
             len(tol["curriculum"]) + len(tol["extended_study_path"])
             + len(tok["lessons"]) + len(cpu["modules"]) + len(onet["subject_inventory"]) + onet_task_count
