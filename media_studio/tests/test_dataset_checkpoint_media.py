@@ -26,6 +26,31 @@ def test_dataset_requires_rights_and_transcript(tmp_path):
     assert meta["rights"]["training_use_approved"] is True
     assert meta["source_sha256"]==hashlib.sha256(wav.read_bytes()).hexdigest()
 
+def test_long_voice_recording_requires_timestamped_transcript_segments(tmp_path):
+    speaker=tmp_path/"raw"/"voice"/"speaker_a"; speaker.mkdir(parents=True)
+    wav=speaker/"long.wav"
+    sf.write(str(wav),torch.randn(8*24_000).numpy()*.05,24_000)
+    wav.with_suffix(".txt").write_text("one transcript for the whole recording",encoding="utf-8")
+    approve(wav)
+    prep=DreamCoDatasetPreparer(tmp_path/"raw",tmp_path/"data")
+    with pytest.raises(RuntimeError,match="transcript_alignment_required"):
+        prep.prepare_voice_clips()
+
+    wav.with_suffix(wav.suffix+".segments.json").write_text(json.dumps({
+        "segments":[
+            {"start_seconds":0.0,"end_seconds":4.0,"text":"first aligned phrase"},
+            {"start_seconds":4.0,"end_seconds":8.0,"text":"second aligned phrase"}
+        ]
+    }),encoding="utf-8")
+    assert prep.prepare_voice_clips()==2
+    clips=sorted((tmp_path/"data"/"train_audio"/"speaker_a").glob("*.wav"))
+    assert len(clips)==2
+    assert clips[0].with_suffix(".txt").read_text(encoding="utf-8")=="first aligned phrase"
+    assert clips[1].with_suffix(".txt").read_text(encoding="utf-8")=="second aligned phrase"
+    metadata=json.loads(clips[0].with_suffix(".json").read_text(encoding="utf-8"))
+    assert metadata["transcript_alignment"]=="timestamped"
+
+
 def test_dataset_requires_transcript_even_with_rights(tmp_path):
     speaker=tmp_path/"raw"/"voice"/"speaker_a"; speaker.mkdir(parents=True)
     wav=speaker/"sample.wav"; sf.write(str(wav),torch.randn(96000).numpy()*.05,24000); approve(wav)
@@ -71,11 +96,20 @@ def test_stage2_3_dataset_requires_real_ordered_video_clips_and_music(tmp_path):
         "description":"instrumental test beat","bpm_estimate":120.0,
         "source_sha256":"b"*64,"rights":rights
     }),encoding="utf-8")
+    unknown_audio=music/"unknown.wav"
+    sf.write(str(unknown_audio),torch.randn(24_000).numpy()*.02,24_000)
+    unknown_audio.with_suffix(".json").write_text(json.dumps({
+        "description":"instrumental beat with no reliable tempo estimate","bpm_estimate":None,
+        "source_sha256":"c"*64,"rights":rights
+    }),encoding="utf-8")
     dataset=LocalVisualMusicDataset(str(images),str(tmp_path/"music"),mel_frames=32)
     sample=dataset[0]
+    unknown_sample=dataset[1]
     assert sample[1].shape==(8,3,256,256)
     assert sample[3].shape==(32,80)
     assert sample[5].item()==0
+    assert sample[6].item()==120.0
+    assert unknown_sample[6].item()==0.0
 
 
 def test_music_composer_contract_shapes():

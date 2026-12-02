@@ -27,11 +27,23 @@ From this directory (`media_studio/` inside the canonical Dreamcobots repository
 bash scripts/init_and_push.sh
 ```
 
+On Windows PowerShell, use:
+
+```powershell
+.\scripts\init_and_push.ps1
+```
+
+For either platform, pass `--skip-push` (Bash) or `-SkipPush` (PowerShell) to run setup and tests without creating or pushing the standalone repository.
+
 The script creates missing package directories without overwriting existing files, creates/uses `.venv`, installs CPU-matched PyTorch packages and media/test dependencies, installs the package, runs `pytest tests -q`, and then publishes the standalone package to `DreamCo-Technologies/dreamco-media-studio`. It requires an authenticated GitHub CLI (`gh auth login`) with permission to create repositories in the DreamCo-Technologies organization.
 
-**Safety defaults:** the remote repository is created private if it does not exist; use `--public` only if public release is intended. The script never force-pushes, refuses to replace an unrelated `origin`, and stops if an existing remote history cannot be fast-forwarded. Use `bash scripts/init_and_push.sh --skip-push` for local setup and tests only. Personal media, biometric vaults, datasets, checkpoints, secrets, and generated renders are excluded by `.gitignore`.
+**Safety defaults:** the remote repository is created private if it does not exist; use `--public` (Bash) or `-Public` (PowerShell) only if public release is intended. An existing repository must already match the requested visibility; the script will not silently change it. The script never force-pushes, refuses to replace an unrelated `origin`, and stops if an existing remote history cannot be fast-forwarded. Use `bash scripts/init_and_push.sh --skip-push` for local setup and tests only. Personal media, biometric vaults, datasets, checkpoints, secrets, and generated renders are excluded by `.gitignore`.
 
-The canonical source of truth remains `DreamCo-Technologies/Dreamcobots`; this script creates a separate extractable repository only when explicitly run by an authenticated owner. It does not change the current GitHub repository or create the remote during PR review.
+The canonical source of truth remains `DreamCo-Technologies/Dreamcobots`; these scripts create a separate extractable repository only when explicitly run by an authenticated owner. The standalone repository has not yet been created; repository creation and push have not been executed by CI or during PR review.
+
+## Cross-repository dispatch readiness
+
+Buddy remains the only orchestrator. The manifest at `.dreamco/capability.json` is intentionally `catalogued`, with `runtime_verified: false` and a pending integration contract. No repository-dispatch receiver or cross-repository token is enabled yet. The current package contains model architectures and local preparation/export components, but it does not yet provide the concrete, trained voice/image/video/music adapters required to produce a complete scene from a dispatch payload. A dispatch workflow must not return `scene.mp4` or a successful render receipt until those adapters, consent checks, rights checks, and end-to-end artifact verification exist. See `docs/CROSS_REPO_DISPATCH_READINESS.md` for the release gate.
 
 ## Data preparation
 
@@ -44,10 +56,31 @@ raw_media/
   videos/*.{mp4,mov,mkv,avi}
 ```
 
-Add the corresponding rights/consent metadata required by the dataset policy before preparing training samples. Then run from the repository root:
+Each source needs a sibling `.rights.json` file (for example, `sample.wav.rights.json`) with `training_use_approved: true`, a non-empty `license`, and a non-empty `consent_record`. This is a local provenance assertion, not independent legal verification.
+
+Voice sources also need a transcript. A source no longer than the default four-second clip can use `sample.txt`. Longer recordings must provide timestamp-aligned `sample.wav.segments.json` data, for example:
+
+```json
+{
+  "segments": [
+    {"start_seconds": 0.0, "end_seconds": 3.2, "text": "First aligned phrase"},
+    {"start_seconds": 3.2, "end_seconds": 6.8, "text": "Second aligned phrase"}
+  ]
+}
+```
+
+The preparer refuses to duplicate one full-recording transcript across unrelated clips. Music files require a sibling `.txt` description or lyrics file; video files require a sibling `.txt` scene description. BPM is an estimate and remains unknown when the signal is insufficient. Brightness/energy tags are explicitly heuristic; this pipeline does not perform ASR or infer consent.
+
+Then run from the canonical Dreamcobots root:
 
 ```bash
 python -m media_studio.training.prepare_datasets --help
+```
+
+From the extracted standalone repository root, use:
+
+```bash
+python -m training.prepare_datasets --help
 ```
 
 Preparation writes normalized 24 kHz audio, labeled music segments, video keyframes, and a provenance manifest. A prepared manifest is not a training approval or a training result.
