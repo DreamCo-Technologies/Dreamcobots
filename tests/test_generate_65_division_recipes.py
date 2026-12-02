@@ -16,7 +16,7 @@ def fixture_policy():
         "schema": "dreamco.division_45m_offline_policy.v1",
         "expected_division_count": 65,
         "identity": {
-            "model_id_pattern": "dreamco/{division_slug}-45m",
+            "model_id_pattern": "dreamco/{division_slug}-mini",
             "model_version": "0.1.0",
             "division_id_pattern": "DIV-{division_number:02d}-{division_slug_upper}"
         },
