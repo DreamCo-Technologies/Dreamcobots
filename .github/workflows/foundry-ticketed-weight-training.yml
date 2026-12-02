@@ -254,11 +254,11 @@ jobs:
         run: |
           command -v unshare
           parent_ns="$(readlink /proc/self/ns/net)"
-          PARENT_NET_NS="$parent_ns" unshare --net -- bash -euo pipefail -c '
-            child_ns="$(readlink /proc/self/ns/net)"
-            test "$child_ns" != "$PARENT_NET_NS"
-            python - <<'PY'
+          unshare --net -- env PARENT_NET_NS="$parent_ns" python -c '
+          import os
           import socket
+          if os.readlink("/proc/self/ns/net") == os.environ["PARENT_NET_NS"]:
+              raise SystemExit("network namespace did not change")
           interfaces = {name for _, name in socket.if_nameindex()}
           if interfaces - {"lo"}:
               raise SystemExit(f"network namespace exposes non-loopback interfaces: {sorted(interfaces)}")
@@ -268,7 +268,6 @@ jobs:
               print("Network isolation verified: only loopback is visible and external TCP is blocked.")
           else:
               raise SystemExit("external network access is still available inside the training namespace")
-          PY
           '
 
       - name: Train weights under the signed run ticket with network disabled
