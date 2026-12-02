@@ -117,6 +117,19 @@ def _torch_components():
             ])
             self.norm = RMSNorm(width)
 
+        def generate(self, input_ids, max_new_tokens: int, eos_token_id: int | None = None):
+            if max_new_tokens < 1 or max_new_tokens > 2048:
+                raise ValueError("max_new_tokens must be between 1 and 2048")
+            self.eval()
+            generated = input_ids
+            for _ in range(max_new_tokens):
+                window = generated[:, -int(self.config["max_position_embeddings"]):]
+                next_token = self(window)["logits"][:, -1, :].argmax(dim=-1, keepdim=True)
+                generated = torch.cat((generated, next_token), dim=1)
+                if eos_token_id is not None and torch.all(next_token == eos_token_id):
+                    break
+            return generated
+
         def forward(self, input_ids, labels=None):
             if input_ids.shape[1] > int(self.config["max_position_embeddings"]):
                 raise ValueError("sequence length exceeds the configured local context window")
@@ -435,3 +448,23 @@ def train_local_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, An
     (output / "checkpoint_manifest.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
     _write_status(output, recipe, stage, "completed", step, maximum_steps or max(step, 1))
     return output
+
+
+def load_local_checkpoint(checkpoint: Path, tokenizer_path: Path):
+    """Load a DreamCo-native checkpoint without importing any HF package."""
+    import torch
+    from safetensors.torch import load_file
+    tokenizer = LocalByteTokenizer.from_pretrained(tokenizer_path)
+    config_path = checkpoint / "config.json"
+    weights_path = checkpoint / "model.safetensors"
+    if not config_path.is_file() or not weights_path.is_file():
+        raise FileNotFoundError("native checkpoint requires config.json and model.safetensors")
+    config = json.loads(config_path.read_text(encoding="utf-8"))
+    if config.get("backend") != "dreamco_native_torch" or config.get("huggingface_dependency") is not False:
+        raise ValueError("checkpoint does not attest the DreamCo-native local backend")
+    if int(config.get("vocab_size", -1)) != len(tokenizer):
+        raise ValueError("checkpoint vocabulary does not match the local tokenizer")
+    _, _, _, Model = _torch_components()
+    model = Model(config)
+    model.load_state_dict(load_file(str(weights_path), device="cpu"), strict=True)
+    return model, tokenizer
