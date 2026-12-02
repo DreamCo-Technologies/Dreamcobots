@@ -61,6 +61,12 @@ class DivisionModelRegistryTests(unittest.TestCase):
    self.assertFalse(job["division_model"]["adapter_only_qualifies"])
    self.assertTrue(job["training_config"]["train_all_model_parameters"])
    self.assertTrue(job["reproducibility"]["checkpoint_hashes_required"])
+   with self.assertRaisesRegex(Exception,"full-weight SFT or continued pretraining"):
+    create_training_job(hub,"fixture.dataset",1,"owner/approved-base-model","b"*40,
+     compute_approval_id="compute-approval-1",model_license="Apache-2.0",
+     model_license_url="https://example.org/license",model_license_status="VERIFIED",
+     model_license_evidence="model-rights-review-1",training_method="lora",
+     output_dir=Path(tmp)/"jobs-lora")
  def test_training_job_requires_compute_approval(self):
   card={"dataset_id":"fixture.dataset","version":1,"content_sha256":"a"*64,
    "object_path":"objects/fixture.jsonl","split_manifest":{"train_sha256":"1"*64,
