@@ -50,8 +50,8 @@ class SpeechDataset(Dataset):
     def __len__(self): return len(self.items)
     def __getitem__(self,i):
         path,name,txt=self.items[i]
-        wav,sr=torchaudio.load(path)
-        wav=wav.mean(0)
+        samples,sr=sf.read(str(path),dtype="float32",always_2d=True)
+        wav=torch.from_numpy(samples.T.copy()).mean(0)
         if sr!=self.sr: wav=torchaudio.functional.resample(wav,sr,self.sr)
         wav=wav[:self.length]
         wav=F.pad(wav,(0,max(0,self.length-wav.numel())))
