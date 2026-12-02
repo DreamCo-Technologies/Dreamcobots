@@ -11,7 +11,7 @@ dependencies = ["torch>=2.2", "torchaudio>=2.2"]
 
 [project.optional-dependencies]
 media = ["numpy>=1.26,<3", "torchvision>=0.29", "av>=12", "soundfile>=0.12"]
-server = ["fastapi>=0.115.0,<1", "uvicorn>=0.30.0,<1", "python-multipart>=0.0.9"]
+server = ["fastapi>=0.115.0,<1", "uvicorn>=0.30.0,<1", "python-multipart>=0.0.9", "pydantic>=2.8,<3"]
 test = ["pytest>=8,<10", "httpx>=0.27,<1"]
 
 [tool.setuptools.packages.find]
