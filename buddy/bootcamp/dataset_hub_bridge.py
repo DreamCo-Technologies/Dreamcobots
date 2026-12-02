@@ -64,7 +64,9 @@ def record_source_candidate(
     """Persist source metadata only; never store fetched source bytes as training data."""
     if isinstance(masterbot_id, bool) or not isinstance(masterbot_id, int) or not 1 <= masterbot_id <= 65:
         raise DatasetPolicyError("source candidates require a canonical integer MasterBot ID")
-    if not _https(source.uri) or not source.source_id.strip():
+    if not isinstance(source.kind, SourceKind):
+        raise DatasetPolicyError("source candidates require a recognized source kind")
+    if not _https(source.uri) or not isinstance(source.source_id, str) or not source.source_id.strip():
         raise DatasetPolicyError("source candidates require a non-empty ID and HTTPS URL")
     decision = evaluate_source(source, commercial_training=commercial_training)
     candidate_status = {
@@ -209,7 +211,8 @@ def register_clean_room_lesson(
     if (not isinstance(collaborating, list)
             or any(isinstance(item, bool) or not isinstance(item, int) or not 1 <= item <= 65
                    for item in collaborating)
-            or len(collaborating) != len(set(collaborating))):
+            or len(collaborating) != len(set(collaborating))
+            or division_id in collaborating):
         raise DatasetPolicyError("collaborating MasterBot IDs must be unique canonical integers")
     try:
         max_duplicate_rate = float(card.get("max_duplicate_rate", 0.01))
@@ -270,7 +273,7 @@ def register_clean_room_lesson(
 
     internal_owned = (
         source.kind is SourceKind.BOOTCAMP
-        and source.license_id.strip().lower() in {"proprietary", "all rights reserved", "dreamco_internal_owned"}
+        and source.license_id.strip().lower() in {"proprietary", "all rights reserved", "dreamco_internal_owned", "dreamco-internal-owned"}
     )
     normalized_card = {
         **card,
