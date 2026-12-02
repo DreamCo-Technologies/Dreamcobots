@@ -20,6 +20,7 @@ def test_dataset_requires_rights_and_transcript(tmp_path):
     approve(wav); assert prep.prepare_voice_clips()==1
     output=next((tmp_path/"data"/"train_audio"/"speaker_a").glob("*.wav"))
     assert torchaudio.info(str(output)).sample_rate==24000
+    assert output.with_suffix(".txt").read_text(encoding="utf-8")=="test transcript"
     meta=json.loads(output.with_suffix(".json").read_text())
     assert meta["rights"]["training_use_approved"] is True
     assert meta["source_sha256"]==hashlib.sha256(wav.read_bytes()).hexdigest()
