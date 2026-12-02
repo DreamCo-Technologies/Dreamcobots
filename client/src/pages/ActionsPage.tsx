@@ -99,15 +99,13 @@ export default function ActionsPage() {
   });
 
   const restartFailed = useMutation({
-    mutationFn: async (ids: number[]) => {
-      const results = await Promise.allSettled(ids.map((id) => apiRequest("POST", `/api/tasks/${id}/restart`, {})));
-      return { total: ids.length, succeeded: results.filter((result) => result.status === "fulfilled").length, failed: results.filter((result) => result.status === "rejected").length };
-    },
-    onSuccess: (result) => {
+    mutationFn: () => apiRequest("POST", "/api/tasks/restart-failed", {}),
+    onSuccess: (result: any) => {
       queryClient.invalidateQueries({ queryKey: ["/api/tasks"] });
-      toast({ title: `Restarted ${result.succeeded} of ${result.total} failed tasks`, description: result.failed ? `${result.failed} tasks could not be restarted.` : "Only tasks that were failed at the time of selection were restarted.", variant: result.failed ? "destructive" : "default" });
+      const restarted = Number(result?.restarted ?? 0);
+      toast({ title: `Restarted ${restarted} failed task${restarted === 1 ? "" : "s"}`, description: restarted ? "The server atomically restarted only tasks that were still failed when the request ran." : "No tasks were still failed when the server processed the request." });
     },
-    onError: (e: any) => toast({ title: "Bulk restart failed", description: e.message, variant: "destructive" }),
+    onError: (e: any) => toast({ title: "Failed-task restart failed", description: e.message, variant: "destructive" }),
   });
 
   const restartTask = useMutation({
@@ -722,7 +720,7 @@ export default function ActionsPage() {
                 </div>
                 <Button
                   size="sm"
-                  onClick={() => restartFailed.mutate(failedTasks.map((task: any) => task.id))}
+                  onClick={() => restartFailed.mutate()}
                   disabled={restartFailed.isPending || failedTasks.length === 0}
                   className="rounded-xl bg-red-600 text-white hover:bg-red-700"
                   data-testid="restart-failed-btn"
