@@ -45,3 +45,12 @@ A successful result is only eligible for human release review. It does not autho
 ## Current boundary
 
 No current release request or complete live evidence bundle is fabricated by this change. The repository's verified model inventory and frontier run bundle remain empty. The release validator therefore cannot certify a model until real artifacts and independent review records exist.
+
+
+## Multi-dataset training provenance
+
+Release requests may select either the legacy single `dataset_id` or a non-empty unique `dataset_ids` array. Every selected dataset must be present in the signed rights-approved manifest and have locally verified source bytes.
+
+For multi-dataset releases, the model candidate's `dataset_provenance.dataset_ids` must match the sorted selected IDs. Its `dataset_provenance.dataset_sha256` is the SHA-256 of canonical JSON for the sorted list of `{dataset_id, sha256}` entries, serialized with sorted keys and compact separators. The independent Ed25519 attestation must bind that aggregate training hash and a distinct holdout dataset hash.
+
+Legacy single-dataset requests retain their existing raw dataset SHA-256 contract. A missing, duplicate, unapproved, or changed dataset blocks release.
