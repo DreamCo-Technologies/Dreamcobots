@@ -120,6 +120,9 @@ def validate_job(job: dict, approval_id: str) -> tuple[Path,list[dict]]:
             or holdout_card.get("training_approved") is not False
             or holdout_card.get("evaluation_approved") is not True
             or holdout_card.get("rights_status") != "VERIFIED"
+            or holdout_card.get("privacy_review") != "PASSED"
+            or int(holdout_card.get("primary_masterbot_id", -1)) != int(job.get("masterbot_id", -2))
+            or not holdout_card.get("rights_evidence")
             or holdout_card.get("content_sha256") != evaluation_ref.get("content_sha256")
             or holdout_splits.get("test_sha256") != evaluation_ref.get("test_sha256")
             or evaluation_ref.get("test_sha256") != (job.get("split_manifest") or {}).get("test_sha256")
