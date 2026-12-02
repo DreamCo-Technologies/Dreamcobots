@@ -222,7 +222,8 @@ openssl rand -hex 32 > media_studio/secrets/vault-key
 # Copy the identity issuer's PUBLIC key to this path; do not generate or copy
 # the issuer's private signing key into the Media Studio host.
 cp /secure/path/identity-public.pem media_studio/secrets/identity-public.pem
-chmod 600 media_studio/secrets/vault-key media_studio/secrets/identity-public.pem
+sudo chown 10001:10001 media_studio/secrets/vault-key media_studio/secrets/identity-public.pem
+sudo chmod 400 media_studio/secrets/vault-key media_studio/secrets/identity-public.pem
 sudo chown -R 10001:10001 media_studio/data
 chmod 700 media_studio/data
 
@@ -234,9 +235,10 @@ docker compose -f media_studio/docker-compose.yml up --build -d
 ```
 
 Open `http://127.0.0.1:8000/`. The Compose file publishes no non-loopback
-host interface. The data bind mount must remain writable by UID/GID 10001; on
-systems where `chown` is unavailable, configure an equivalent host-side ACL
-before starting. The container health check uses `/readyz`, so an invalid
+host interface. The secret files must be readable by container UID 10001, and
+the data bind mount must remain writable by UID/GID 10001. On rootless Docker
+or Docker Desktop, verify the host-to-container UID mapping and apply an
+equivalent ACL or secret-mount mechanism before starting. The container health check uses `/readyz`, so an invalid
 vault or audit chain leaves it unhealthy rather than reporting readiness.
 
 The vault currently uses HMAC for record/audit integrity; HMAC is **not
