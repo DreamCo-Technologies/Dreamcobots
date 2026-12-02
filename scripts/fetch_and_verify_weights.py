@@ -70,16 +70,20 @@ def verify_lock(lock_path: Path) -> dict:
         document = json.loads(lock_path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
         raise LockVerificationError(f"Cannot read valid JSON lockfile: {lock_path}") from exc
-    if not isinstance(document, dict) or document.get("schema_version") != 1:
-        raise LockVerificationError("Unsupported or missing weights-lock schema_version (expected 1).")
+    if (
+        not isinstance(document, dict)
+        or isinstance(document.get("schema_version"), bool)
+        or document.get("schema_version") != 1
+    ):
+        raise LockVerificationError("Unsupported or missing weights-lock schema_version (expected integer 1).")
 
     signature = document.get("signature")
     if not isinstance(signature, dict) or signature.get("algorithm") != "Ed25519":
         raise LockVerificationError("An Ed25519 lockfile signature is required.")
-    key_id = signature.get("key_id")
+    key_id = document.get("signing_key_id")
     signature_value = signature.get("value")
     if not isinstance(key_id, str) or not key_id.strip() or not isinstance(signature_value, str):
-        raise LockVerificationError("Signature key_id and base64 value are required.")
+        raise LockVerificationError("Top-level signing_key_id and signature.value are required.")
     try:
         signature_bytes = base64.b64decode(signature_value, validate=True)
     except (ValueError, base64.binascii.Error) as exc:
@@ -144,7 +148,11 @@ def verify_lock(lock_path: Path) -> dict:
             path = _safe_file(root, relative)
             if path.stat().st_size != size:
                 raise LockVerificationError(f"Locked file size mismatch: {repo_id}:{relative}")
-            actual = hashlib.sha256(path.read_bytes()).hexdigest()
+            hasher = hashlib.sha256()
+            with path.open("rb") as stream:
+                for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                    hasher.update(chunk)
+            actual = hasher.hexdigest()
             if actual != digest:
                 raise LockVerificationError(f"Locked file SHA-256 mismatch: {repo_id}:{relative}")
             file_count += 1
