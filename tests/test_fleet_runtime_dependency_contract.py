@@ -1,3 +1,4 @@
+import json
 from pathlib import Path
 
 import yaml
@@ -37,3 +38,16 @@ def test_fleet_runtime_full_audit_installs_scipy_from_declared_learning_requirem
     governed = package["scripts"]["test:governed"]
     assert governed.index("npx tsx tools/generate_bot_fleet_catalog.ts") < governed.index("node --import tsx --test")
 
+
+
+def test_repository_test_matrix_keeps_generated_registry_read_only_on_prs():
+    workflow = yaml.safe_load(
+        (ROOT / ".github/workflows/repository-test-matrix.yml").read_text(encoding="utf-8")
+    )
+    assert workflow["permissions"]["contents"] == "read"
+    steps = workflow["jobs"]["governed-local-tests"]["steps"]
+    names = [step.get("name", "") for step in steps]
+    assert "Commit regenerated repository registry to this PR branch" not in names
+    assert any(step.get("name") == "Keep generated repository registry as inspectable CI evidence" for step in steps)
+    workflow_text = (ROOT / ".github/workflows/repository-test-matrix.yml").read_text(encoding="utf-8")
+    assert "git push origin" not in workflow_text
