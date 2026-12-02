@@ -66,10 +66,29 @@ def load_recipe(path: Path) -> dict[str, Any]:
     else:
         import yaml
         recipe = yaml.safe_load(text)
-    if not isinstance(recipe, dict) or recipe.get("schema") != "dreamco.foundry.recipe.v1":
+    if not isinstance(recipe, dict) or recipe.get("schema") not in {
+        "dreamco.foundry.recipe.v1", "dreamco.foundry.recipe.v2"
+    }:
         raise ValueError("unsupported or missing DreamCo Foundry recipe schema")
     if not recipe.get("artifact_dir"):
         raise ValueError("recipe must declare artifact_dir")
+    if recipe.get("schema") == "dreamco.foundry.recipe.v2":
+        architecture = recipe.get("architecture") or {}
+        runtime = recipe.get("offline_runtime") or {}
+        if recipe.get("mode") != "scratch":
+            raise ValueError("recipe v2 is reserved for independent native scratch models")
+        if runtime.get("backend") != "native_pytorch_or_apple_mlx":
+            raise ValueError("recipe v2 requires the native offline training backend")
+        if runtime.get("huggingface_dependencies_allowed") is not False or runtime.get("network_access_during_optimizer_steps") is not False:
+            raise PermissionError("recipe v2 prohibits Hugging Face runtime dependencies and network access during optimizer steps")
+        if architecture.get("parameters_target") != 45000000 or architecture.get("parameter_tolerance_fraction") != 0:
+            raise ValueError("recipe v2 requires an exact 45,000,000-parameter full-weight model")
+        if architecture.get("vocab_size") != (recipe.get("tokenizer") or {}).get("vocab_size"):
+            raise ValueError("recipe v2 architecture and tokenizer vocabularies must match")
+        if not recipe.get("model_id") or recipe.get("run_name") != recipe.get("model_id"):
+            raise ValueError("recipe v2 run_name must equal its canonical model_id")
+        if recipe.get("independent_model_contract", {}).get("shared_trainable_weights") is not False:
+            raise ValueError("recipe v2 cannot share trainable model weights across divisions")
     return recipe
 
 
@@ -601,8 +620,12 @@ def main():
 
     recipe = load_recipe(args.recipe)
     backend = args.backend if args.backend != "auto" else ("local_torch" if recipe.get("mode") == "scratch" else "transformers")
+    if recipe.get("schema") == "dreamco.foundry.recipe.v2" and backend != "local_torch":
+        raise PermissionError("recipe v2 may execute only through the native local_torch backend")
     if recipe.get("run_name") != args.model_id:
         raise PermissionError("run-ticket model ID must match the Foundry recipe run_name")
+    if recipe.get("schema") == "dreamco.foundry.recipe.v2" and recipe.get("model_id") != args.model_id:
+        raise PermissionError("run-ticket model ID must match the recipe's canonical model_id")
     if recipe.get("division_id") != args.division_id:
         raise PermissionError("run-ticket division ID must match the Foundry recipe division_id")
     if recipe.get("mode") == "scratch":
