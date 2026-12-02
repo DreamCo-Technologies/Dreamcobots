@@ -11,21 +11,36 @@ VISIBILITY="private"
 
 usage() {
   cat <<'EOF'
-Usage: bash scripts/init_and_push.sh [--skip-push] [--public] [--help]
+Usage: bash scripts/init_and_push.sh [ORG_NAME] [REPO_NAME] [BRANCH_NAME] [--skip-push] [--public] [--help]
 Run from the root of the standalone Media Studio package.
 --skip-push  Install and test locally without creating/pushing a GitHub repository.
 --public     Create the standalone repository as public (private is the default).
+Positional arguments default to DreamCo-Technologies, dreamco-media-studio, and main.
 EOF
 }
+POSITIONAL_INDEX=0
 while (($#)); do
   case "$1" in
     --skip-push) SKIP_PUSH=1 ;;
     --public) VISIBILITY="public" ;;
     --help|-h) usage; exit 0 ;;
-    *) echo "Unknown option: $1" >&2; usage >&2; exit 2 ;;
+    -* ) echo "Unknown option: $1" >&2; usage >&2; exit 2 ;;
+    *)
+      case "$POSITIONAL_INDEX" in
+        0) ORG_NAME="$1" ;;
+        1) REPO_NAME="$1" ;;
+        2) BRANCH_NAME="$1" ;;
+        *) echo "Too many positional arguments." >&2; usage >&2; exit 2 ;;
+      esac
+      POSITIONAL_INDEX=$((POSITIONAL_INDEX + 1))
+      ;;
   esac
   shift
 done
+
+[[ "$ORG_NAME" =~ ^[A-Za-z0-9-]+$ ]] || { echo "Invalid GitHub organization name." >&2; exit 2; }
+[[ "$REPO_NAME" =~ ^[A-Za-z0-9._-]+$ ]] || { echo "Invalid GitHub repository name." >&2; exit 2; }
+[[ "$BRANCH_NAME" =~ ^[A-Za-z0-9._/-]+$ && "$BRANCH_NAME" != *".."* ]] || { echo "Invalid Git branch name." >&2; exit 2; }
 
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
