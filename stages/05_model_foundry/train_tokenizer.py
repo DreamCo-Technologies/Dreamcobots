@@ -67,6 +67,7 @@ def main():
     parser.add_argument("--backbone-revision", required=True)
     parser.add_argument("--max-token-budget", type=int, required=True)
     args = parser.parse_args()
+    require_network_namespace_isolation()
     if args.backend == "local_byte":
         if args.mode != "scratch":
             raise ValueError("the native byte tokenizer supports scratch mode only; use the optional Hugging Face backend for extension")
@@ -95,11 +96,11 @@ def main():
             "policy_decisions": sorted({item["policy_decision_id"] for item in manifest["datasets"]}),
             "special_tokens": LOCAL_SPECIAL_TOKENS, "trainable_token_ids": [],
             "mean_initialize_new_embeddings": False, "tokenizer_learned_from_corpus": False,
-            "corpus_records_reviewed": corpus_records, "network_access": False,
+            "corpus_records_reviewed": corpus_records, "network_access": "denied", "network_isolation_verified": True,
             "huggingface_dependency": False,
         }
         (args.output / "foundry-tokenizer-manifest.json").write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
-        print(json.dumps({"status": "LOCAL_BYTE_TOKENIZER_READY", "vocab_size": len(tokenizer), "corpus_records_reviewed": corpus_records, "network_access": False, "huggingface_dependency": False}, sort_keys=True))
+        print(json.dumps({"status": "LOCAL_BYTE_TOKENIZER_READY", "vocab_size": len(tokenizer), "corpus_records_reviewed": corpus_records, "network_access": "denied", "network_isolation_verified": True, "huggingface_dependency": False}, sort_keys=True))
         return
     if args.vocab_size < 256:
         raise ValueError("vocab-size must be at least 256")
