@@ -11,7 +11,7 @@ import urllib.error
 import urllib.request
 from pathlib import Path
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Header, HTTPException
 from pydantic import BaseModel, Field
 
 router = APIRouter(prefix="/api/github", tags=["Business App Publisher"])
@@ -33,7 +33,10 @@ def _api(method: str, path: str, token: str, payload: dict | None = None) -> dic
         raise HTTPException(status_code=502, detail=f"GitHub API rejected publish request ({exc.code})") from exc
 
 @router.post("/publish-business-build")
-def publish_business_build(req: PublishRequest):
+def publish_business_build(req: PublishRequest, approval_token: str = Header(alias="X-DreamCo-Publish-Approval")):
+    expected_approval = os.getenv("DREAMCO_PUBLISH_APPROVAL_TOKEN")
+    if not expected_approval or not hmac.compare_digest(approval_token, expected_approval):
+        raise HTTPException(status_code=403, detail="Explicit publisher approval is required")
     root = Path(os.getenv("DREAMCO_GENERATED_BUSINESSES", "generated_businesses")).resolve()
     folder = (root / req.business_id).resolve()
     if root not in folder.parents or not folder.is_dir():
@@ -70,6 +73,7 @@ def publish_business_build(req: PublishRequest):
         if hashlib.sha256(content).hexdigest() != expected_hash:
             raise HTTPException(status_code=409, detail=f"File hash mismatch: {relative}")
         files.append((relative, content))
+    files.append(("build_receipt.json", receipt_path.read_bytes()))
     actual_hash = hashlib.sha256(json.dumps(manifest, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
     if actual_hash != req.build_hash:
         raise HTTPException(status_code=409, detail="Manifest hash mismatch")
