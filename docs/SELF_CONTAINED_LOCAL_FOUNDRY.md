@@ -1,5 +1,15 @@
 # Self-contained local tokenizer path
 
+## Local setup
+
+Install only the native scratch runtime dependencies:
+
+```bash
+python -m pip install -r stages/05_model_foundry/requirements-foundry-local.txt
+```
+
+This requirements file intentionally excludes Hugging Face libraries. The optional interoperability environment remains separate.
+
 ## What this change provides
 
 DreamCo now has an owned, dependency-free byte tokenizer for scratch tokenizer artifacts:
