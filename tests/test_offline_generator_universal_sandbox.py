@@ -35,7 +35,7 @@ class OfflineGeneratorUniversalSandboxTests(unittest.TestCase):
     def test_exactly_thirty_custom_generator_types_are_registered(self):
         rows = self.factory["generator_types"]
         ids = [row["id"] for row in rows]
-        self.assertEqual(len(rows), 30)
+        self.assertEqual(len(rows), 31)
         self.assertEqual(len(ids), len(set(ids)))
         categories = {row["category"] for row in rows}
         for required in {"engineering", "quality", "repair", "knowledge", "resources", "data", "ai", "training", "automation", "fleet", "operations", "research", "business", "creative", "product", "delivery"}:
@@ -48,6 +48,51 @@ class OfflineGeneratorUniversalSandboxTests(unittest.TestCase):
         expected = set(registry["generator_ids"])
         for row in registry["fleet_access"]:
             self.assertEqual(set(row["allowed_generators"]), expected)
+
+
+    def test_markdown_compiler_is_registered_in_the_builder_factory(self):
+        compiler = next(row for row in self.factory["generator_types"] if row["id"] == "markdown_capability_compiler")
+        self.assertEqual(compiler["execution_mode"], "static_markdown_compilation")
+        self.assertTrue(compiler["requires_explicit_write"])
+        self.assertFalse(compiler["executes_generated_code"])
+        registry = self.factory_module.build_registry()
+        self.assertEqual(registry["markdown_compiler"]["command"], "compile-markdown")
+        self.assertTrue(registry["markdown_compiler"]["write_requires_explicit_flag"])
+        self.assertFalse(registry["markdown_compiler"]["executes_generated_code"])
+
+    def test_builder_compiler_dry_run_writes_report_but_no_candidates(self):
+        with tempfile.TemporaryDirectory(dir=ROOT) as tmp:
+            report = Path(tmp) / "report.json"
+            output = Path(tmp) / "candidates"
+            calls = []
+            expected = {
+                "schema": "dreamco.markdown_capability_compilation.v1",
+                "canonical_lane_count": 65, "specifications_found": 0,
+                "candidate_ready": 0, "specification_only": 0,
+                "example_blocks_ignored": 0, "errors": [],
+            }
+            def fake_compiler(root, output_dir, write):
+                calls.append((root, output_dir, write))
+                return expected
+            result = self.factory_module.compile_markdown(ROOT, output, report, False, compiler=fake_compiler)
+            self.assertEqual(result, expected)
+            self.assertEqual(calls, [(ROOT.resolve(), output, False)])
+            self.assertTrue(report.is_file())
+            self.assertFalse(output.exists())
+
+    def test_builder_compiler_writes_only_after_explicit_write_flag(self):
+        with tempfile.TemporaryDirectory(dir=ROOT) as tmp:
+            output = Path(tmp) / "candidates"
+            report = Path(tmp) / "report.json"
+            calls = []
+            def fake_compiler(root, output_dir, write):
+                calls.append((root, output_dir, write))
+                output_dir.mkdir(parents=True)
+                (output_dir / "candidate.txt").write_text("candidate", encoding="utf-8")
+                return {"errors": [], "candidate_ready": 1}
+            self.factory_module.compile_markdown(ROOT, output, report, True, compiler=fake_compiler)
+            self.assertEqual(calls, [(ROOT.resolve(), output, True)])
+            self.assertTrue((output / "candidate.txt").is_file())
 
     def test_universal_sandbox_supports_many_target_types_and_dimensions(self):
         self.assertGreaterEqual(len(self.sandbox["supported_targets"]), 12)
