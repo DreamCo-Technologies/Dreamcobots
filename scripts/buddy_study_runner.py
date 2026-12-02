@@ -142,6 +142,15 @@ def _approval_for(
     return approval
 
 
+def _course_is_fully_reviewed(course: dict[str, Any]) -> bool:
+    return (
+        course.get("course_status") == "FACULTY_REVIEWED_APPROVED_FOR_STUDY"
+        and course.get("content_authorship_status") == "FACULTY_REVIEWED_ORIGINAL_CONTENT"
+        and course.get("rights_status") == "APPROVED_FOR_INTERNAL_STUDY"
+        and course.get("human_review_required") is False
+    )
+
+
 def list_courses(catalog_dir: Path, root: Path) -> dict[str, Any]:
     catalog, manifest, paths = verify_course_bundle(catalog_dir, root)
     approvals_path = catalog_dir / "course_approvals.json"
@@ -152,7 +161,8 @@ def list_courses(catalog_dir: Path, root: Path) -> dict[str, Any]:
         course = load_json(paths[entry["course_id"]])
         approval = records.get(entry["course_id"], {}) if isinstance(records, dict) else {}
         approved = (
-            approval.get("status") == "approved"
+            _course_is_fully_reviewed(course)
+            and approval.get("status") == "approved"
             and approval.get("approved_for_study") is True
             and approval.get("approved_course_sha256") == course["course_sha256"]
         )
@@ -212,6 +222,11 @@ def record_course_evidence(
     if course_id not in course_paths:
         raise ValueError("Evidence references a course not present in the verified catalog.")
     course = load_json(course_paths[course_id])
+    if not _course_is_fully_reviewed(course):
+        raise PermissionError(
+            "Course scaffolds cannot earn course mastery; full original content, faculty review, "
+            "and internal-study rights approval are required."
+        )
     if evidence.get("course_sha256") != course.get("course_sha256"):
         raise ValueError("Evidence is bound to a different course revision.")
     approvals = load_json(catalog_dir / "course_approvals.json")
@@ -259,6 +274,8 @@ def record_course_evidence(
     if os.name != "nt":
         os.chmod(database_path.parent, 0o700)
     engine = _load_learning_engine(root)(database_path)
+    if os.name != "nt":
+        os.chmod(database_path, 0o600)
     try:
         lab_state = engine.record_lab(
             learner_id.strip(), course_id, float(lab_score),
