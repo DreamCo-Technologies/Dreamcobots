@@ -56,7 +56,22 @@ raw_media/
   videos/*.{mp4,mov,mkv,avi}
 ```
 
-Add the corresponding rights/consent metadata required by the dataset policy before preparing training samples. Then run from the canonical Dreamcobots root:
+Each source needs a sibling `.rights.json` file (for example, `sample.wav.rights.json`) with `training_use_approved: true`, a non-empty `license`, and a non-empty `consent_record`. This is a local provenance assertion, not independent legal verification.
+
+Voice sources also need a transcript. A source no longer than the default four-second clip can use `sample.txt`. Longer recordings must provide timestamp-aligned `sample.wav.segments.json` data, for example:
+
+```json
+{
+  "segments": [
+    {"start_seconds": 0.0, "end_seconds": 3.2, "text": "First aligned phrase"},
+    {"start_seconds": 3.2, "end_seconds": 6.8, "text": "Second aligned phrase"}
+  ]
+}
+```
+
+The preparer refuses to duplicate one full-recording transcript across unrelated clips. Music files require a sibling `.txt` description or lyrics file; video files require a sibling `.txt` scene description. BPM is an estimate and remains unknown when the signal is insufficient. Brightness/energy tags are explicitly heuristic; this pipeline does not perform ASR or infer consent.
+
+Then run from the canonical Dreamcobots root:
 
 ```bash
 python -m media_studio.training.prepare_datasets --help
