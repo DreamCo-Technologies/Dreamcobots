@@ -1,38 +1,26 @@
 #!/usr/bin/env bash
 # Bootstrap, test, and publish the standalone DreamCo Media Studio package.
-# Safe defaults: preserve existing files, never force-push, and create a private
-# GitHub repository if it does not exist yet.
+# Refuses dirty worktrees, unsafe staged files, unrelated remotes, and force pushes.
 set -Eeuo pipefail
 
-REMOTE="DreamCo-Technologies/dreamco-media-studio"
-BRANCH="main"
+ORG_NAME="DreamCo-Technologies"
+REPO_NAME="dreamco-media-studio"
+BRANCH_NAME="main"
 SKIP_PUSH=0
-CREATE_VISIBILITY="private"
+VISIBILITY="private"
 
 usage() {
   cat <<'EOF'
-Usage: bash scripts/init_and_push.sh [--skip-push] [--public]
-
-From the media_studio/ directory, this script:
-  1. Creates any missing package directories without overwriting files.
-  2. Creates/uses a Python virtual environment.
-  3. Installs CPU PyTorch, media dependencies, and this package.
-  4. Runs the complete media_studio/tests suite.
-  5. Initializes a standalone Git repository if needed.
-  6. Creates DreamCo-Technologies/dreamco-media-studio if absent
-     (private by default), then pushes main without force.
-
-Options:
-  --skip-push  Run setup/tests and prepare a local commit, but do not publish.
-  --public     Create the GitHub repository as public if it does not exist.
-  --help       Show this help.
+Usage: bash scripts/init_and_push.sh [--skip-push] [--public] [--help]
+Run from the root of the standalone Media Studio package.
+--skip-push  Install and test locally without creating/pushing a GitHub repository.
+--public     Create the standalone repository as public (private is the default).
 EOF
 }
-
 while (($#)); do
   case "$1" in
     --skip-push) SKIP_PUSH=1 ;;
-    --public) CREATE_VISIBILITY="public" ;;
+    --public) VISIBILITY="public" ;;
     --help|-h) usage; exit 0 ;;
     *) echo "Unknown option: $1" >&2; usage >&2; exit 2 ;;
   esac
@@ -42,89 +30,100 @@ done
 ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
-for dir in core engines training tests docs scripts .github/workflows; do
-  mkdir -p "$dir"
+echo "=== [1/5] Checking source and working-tree safety ==="
+REQUIRED=("pyproject.toml" ".gitignore" "README.md" ".dreamco/capability.json" ".github/workflows/ci.yml")
+for file in "${REQUIRED[@]}"; do
+  [[ -f "$file" ]] || { echo "Missing required source file: $file" >&2; exit 1; }
 done
-
-if [[ ! -f pyproject.toml || ! -f .gitignore ]]; then
-  echo "Expected pyproject.toml and .gitignore in $ROOT; refusing to fabricate package metadata." >&2
+if [[ -d .git ]] && [[ -n "$(git status --porcelain)" ]]; then
+  echo "Working tree is not clean; commit or stash existing changes before running." >&2
   exit 1
 fi
 
+echo "=== [2/5] Creating non-destructive package/media folders ==="
+mkdir -p core engines training tests scripts docs .dreamco .github/workflows \
+  raw_media/voice raw_media/music raw_media/videos
+for package in core engines training tests; do
+  [[ -f "$package/__init__.py" ]] || : > "$package/__init__.py"
+done
+for media_dir in raw_media raw_media/voice raw_media/music raw_media/videos; do
+  [[ -f "$media_dir/.gitkeep" ]] || printf '%s\n' "# Local media is ignored; use only authorized sources." > "$media_dir/.gitkeep"
+done
+
+echo "=== [3/5] Installing dependencies and running the complete test suite ==="
 PYTHON_BIN="${PYTHON_BIN:-python3}"
 command -v "$PYTHON_BIN" >/dev/null 2>&1 || { echo "Python 3 is required." >&2; exit 1; }
 "$PYTHON_BIN" -c 'import sys; assert sys.version_info >= (3,10), "Python 3.10+ required"'
-
-if [[ ! -d .venv ]]; then
-  "$PYTHON_BIN" -m venv .venv
-fi
+[[ -d .venv ]] || "$PYTHON_BIN" -m venv .venv
 VENV_PY="$ROOT/.venv/bin/python"
-PIP=("$VENV_PY" -m pip)
-
-"${PIP[@]}" install --upgrade pip
-# Keep torch/torchaudio/torchvision on the same CPU wheel index to avoid
-# binary ABI and torchvision operator-registration mismatches in CI/local use.
-"${PIP[@]}" install --index-url https://download.pytorch.org/whl/cpu torch torchaudio torchvision
-"${PIP[@]}" install av soundfile pytest
-"${PIP[@]}" install --editable . --no-deps
-
-echo "Running Media Studio tests..."
+[[ -x "$VENV_PY" ]] || { echo "Virtual environment Python is missing: $VENV_PY" >&2; exit 1; }
+"$VENV_PY" -m pip install --upgrade pip
+"$VENV_PY" -m pip install --index-url https://download.pytorch.org/whl/cpu torch torchaudio torchvision
+"$VENV_PY" -m pip install av soundfile pytest
+"$VENV_PY" -m pip install --editable . --no-deps
 "$VENV_PY" -m pytest tests -q
 
+echo "=== [4/5] Preparing a safe Git commit ==="
 if [[ ! -d .git ]]; then
-  git init --initial-branch="$BRANCH"
+  git init --initial-branch="$BRANCH_NAME"
 fi
-if ! git rev-parse --verify HEAD >/dev/null 2>&1; then
-  git add -A
-  if git diff --cached --quiet; then
-    echo "No files to commit; refusing to create an empty repository." >&2
-    exit 1
+CURRENT_BRANCH="$(git branch --show-current)"
+if [[ "$CURRENT_BRANCH" != "$BRANCH_NAME" ]]; then
+  if git show-ref --verify --quiet "refs/heads/$BRANCH_NAME"; then
+    git switch "$BRANCH_NAME"
+  else
+    git switch -c "$BRANCH_NAME"
   fi
+fi
+git add -A
+mapfile -t STAGED < <(git diff --cached --name-only)
+UNSAFE=()
+for path in "${STAGED[@]}"; do
+  case "$path" in
+    .env|.env.*|*/.env|*/.env.*|*id_rsa*|*id_ed25519*|*.pem|*.p12|*.key|raw_media/*|*/checkpoints/*|*/vault/*|*/embeddings/*|*.sqlite|*.sqlite3|*.db|*.pt|*.pth|*.ckpt|*.safetensors)
+      UNSAFE+=("$path") ;;
+  esac
+done
+if (("${#UNSAFE[@]}" > 0)); then
+  git reset
+  printf 'Unsafe local/secret files were unstaged; refusing to commit:\n' >&2
+  printf '  %s\n' "${UNSAFE[@]}" >&2
+  exit 1
+fi
+if (("${#STAGED[@]}" > 0)); then
   git -c user.name="${GIT_AUTHOR_NAME:-DreamCo Bootstrap}" \
       -c user.email="${GIT_AUTHOR_EMAIL:-dreamco-bootstrap@users.noreply.github.com}" \
-      commit -m "chore(media): initialize DreamCo Media Studio"
-else
-  if [[ -n "$(git status --porcelain)" ]]; then
-    git add -A
-    git -c user.name="${GIT_AUTHOR_NAME:-DreamCo Bootstrap}" \
-        -c user.email="${GIT_AUTHOR_EMAIL:-dreamco-bootstrap@users.noreply.github.com}" \
-        commit -m "chore(media): bootstrap and verify standalone package"
-  else
-    echo "Working tree is clean; no commit needed."
-  fi
+      commit -m "chore(media): bootstrap standalone Media Studio package"
 fi
 
 if (( SKIP_PUSH )); then
-  echo "Local setup and tests passed. --skip-push requested; no remote changes made."
+  echo "Setup and tests completed. No remote changes requested."
   exit 0
 fi
 
-command -v gh >/dev/null 2>&1 || { echo "GitHub CLI (gh) is required to create/check the remote repository." >&2; exit 1; }
-gh auth status >/dev/null
-
-if gh repo view "$REMOTE" >/dev/null 2>&1; then
-  echo "Using existing GitHub repository: $REMOTE"
-else
-  echo "Creating $REMOTE as a $CREATE_VISIBILITY repository..."
-  if [[ "$CREATE_VISIBILITY" == "public" ]]; then
+echo "=== [5/5] Publishing to GitHub without force-push ==="
+command -v gh >/dev/null 2>&1 || { echo "GitHub CLI (gh) is required." >&2; exit 1; }
+gh auth status
+REMOTE="$ORG_NAME/$REPO_NAME"
+if ! gh repo view "$REMOTE" >/dev/null 2>&1; then
+  if [[ "$VISIBILITY" == "public" ]]; then
     gh repo create "$REMOTE" --public
   else
     gh repo create "$REMOTE" --private
   fi
 fi
 
+EXPECTED_HTTPS="https://github.com/$REMOTE.git"
+EXPECTED_SSH="git@github.com:$REMOTE.git"
 if git remote get-url origin >/dev/null 2>&1; then
-  CURRENT_REMOTE="$(git remote get-url origin)"
-  case "$CURRENT_REMOTE" in
-    *"$REMOTE".git|*"$REMOTE") ;;
-    *) echo "origin points to '$CURRENT_REMOTE', not $REMOTE; refusing to replace it." >&2; exit 1 ;;
-  esac
+  ORIGIN="$(git remote get-url origin)"
+  [[ "$ORIGIN" == "$EXPECTED_HTTPS" || "$ORIGIN" == "$EXPECTED_SSH" ]] || {
+    echo "origin points to '$ORIGIN', not $REMOTE; refusing to replace it." >&2
+    exit 1
+  }
 else
-  git remote add origin "https://github.com/$REMOTE.git"
+  git remote add origin "$EXPECTED_HTTPS"
 fi
 
-git branch -M "$BRANCH"
-# Deliberately no --force: non-fast-forward or existing unrelated history
-# stops the script without overwriting remote work.
-git push --set-upstream origin "$BRANCH"
-echo "Published and pushed: https://github.com/$REMOTE"
+git push --set-upstream origin "$BRANCH_NAME"
+echo "Published: https://github.com/$REMOTE"
