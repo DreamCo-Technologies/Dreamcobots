@@ -152,6 +152,74 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
             self.assertEqual(evaluator.checkpoint_digest(result), evidence["checkpoint_sha256"])
             self.assertEqual(hashlib.sha256((result / "model.safetensors").read_bytes()).hexdigest(), evidence["weights_sha256"])
 
+    def test_exact_45m_cpu_one_step_training_is_offline_and_updates_weights(self):
+        from local_byte_tokenizer import LocalByteTokenizer
+        self.torch.set_num_threads(2)
+        tokenizer = LocalByteTokenizer(16384)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            tokenizer_path = root / "tokenizer"
+            tokenizer.save_pretrained(tokenizer_path)
+            train_shard = root / "train.bin"
+            validation_shard = root / "validation.bin"
+            np.asarray([12, 13, 14, 15, 16, 17, 18, 19], dtype=np.uint32).tofile(train_shard)
+            np.asarray([20, 21, 22, 23, 24, 25, 26, 27], dtype=np.uint32).tofile(validation_shard)
+            recipe = {
+                "run_name": "dreamco-45m-cpu-proof",
+                "division_id": "DIV-01-DREAMFINANCE",
+                "seed": 42001,
+                "architecture": {
+                    "parameters_target": 45000000,
+                    "parameter_tolerance_fraction": 0.0,
+                    "hidden_size": 576,
+                    "intermediate_size": 1518,
+                    "layers": 9,
+                    "attention_heads": 8,
+                },
+                "packing": {"sequence_length": 8},
+                "pretrain": {
+                    "batch_size": 1,
+                    "epochs": 1,
+                    "max_steps": 1,
+                    "grad_accum_steps": 1,
+                    "learning_rate": 0.00001,
+                },
+            }
+            manifest = {
+                "_source_manifest_sha256": "a" * 64,
+                "_active_training_stages": ["pretrain"],
+                "datasets": [{
+                    "dataset_id": "dreamco-45m-cpu-proof-train",
+                    "category": "general_replay",
+                    "splits": ["train"],
+                    "sha256": hashlib.sha256(train_shard.read_bytes()).hexdigest(),
+                }],
+            }
+            output = root / "checkpoint"
+            result = module.train_local_stage(
+                "pretrain", recipe, manifest, tokenizer_path,
+                {
+                    "train": [{"_resolved_path": str(train_shard)}],
+                    "validation": [{"_resolved_path": str(validation_shard)}],
+                },
+                None, output,
+            )
+            evidence = json.loads((result / "checkpoint_manifest.json").read_text(encoding="utf-8"))
+            self.assertEqual(evidence["parameter_count"], 45000000)
+            self.assertEqual(evidence["parameter_target"], 45000000)
+            self.assertEqual(evidence["parameter_tolerance"], 0.0)
+            self.assertEqual(evidence["device"], "cpu")
+            self.assertFalse(evidence["network_access"])
+            self.assertFalse(evidence["huggingface_dependency"])
+            self.assertTrue(evidence["weight_updates_started"])
+            self.assertEqual(evidence["optimizer_steps"], 1)
+            self.assertNotEqual(evidence["before_weights_sha256"], evidence["after_weights_sha256"])
+            self.assertTrue(np.isfinite(evidence["training_loss"]))
+            self.assertTrue(np.isfinite(evidence["validation_loss"]))
+            optimizer_state = result / "optimizer_state.pt"
+            self.assertTrue(optimizer_state.is_file())
+            self.assertEqual(evidence["optimizer_state_sha256"], hashlib.sha256(optimizer_state.read_bytes()).hexdigest())
+
     def test_holdout_evaluator_has_native_backend_path(self):
         source = (STAGE_DIR / "run_holdout_eval.py").read_text(encoding="utf-8")
         self.assertIn('choices=["auto", "local_torch", "transformers"]', source)
