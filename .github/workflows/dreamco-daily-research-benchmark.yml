@@ -47,6 +47,11 @@ jobs:
       - name: Audit Actions health
         run: python3 tools/audit_actions_health.py
 
+      - name: Rebuild the Actions prospectus from the fresh health inventory
+        run: |
+          python3 tools/build_actions_prospectus.py
+          python3 tools/build_actions_prospectus.py --check --check-buttons
+
       - name: Audit live Actions state
         env:
           GITHUB_TOKEN: ${{ github.token }}
