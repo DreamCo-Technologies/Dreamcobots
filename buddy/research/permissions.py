@@ -73,7 +73,8 @@ def mint_research_permit(*, approved_by: str, topics: Iterable[str], allowed_dom
 
 def domain_allowed(url: str, allowed_domains: Iterable[str]) -> bool:
     try:
-        parsed = urlparse(url)\n        host = (parsed.hostname or "").casefold().rstrip(".")
+        parsed = urlparse(url)
+        host = (parsed.hostname or "").casefold().rstrip(".")
     except ValueError:
         return False
     return parsed.scheme == "https" and not parsed.username and not parsed.password and bool(host) and any(host == d or host.endswith("." + d) for d in allowed_domains)
