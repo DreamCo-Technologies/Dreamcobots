@@ -1,6 +1,7 @@
 import importlib.util
 import json
 import sys
+import numpy as np
 import tempfile
 import unittest
 from pathlib import Path
@@ -68,6 +69,37 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
             generated = loaded.generate(prompt, max_new_tokens=2, eos_token_id=None)
             self.assertEqual(generated.shape[1], prompt.shape[1] + 2)
             self.assertTrue(self.torch.equal(generated[:, :prompt.shape[1]], prompt))
+
+
+    def test_local_pretraining_smoke_writes_native_checkpoint_without_hf(self):
+        tokenizer_module = importlib.util.spec_from_file_location("dreamco_local_tokenizer_smoke", STAGE_DIR / "local_byte_tokenizer.py")
+        tokenizer_module_obj = importlib.util.module_from_spec(tokenizer_module)
+        tokenizer_module.loader.exec_module(tokenizer_module_obj)
+        tokenizer = tokenizer_module_obj.LocalByteTokenizer(300)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            tokenizer_path = root / "tokenizer"
+            tokenizer.save_pretrained(tokenizer_path)
+            shard = root / "train.bin"
+            np.asarray([12, 13, 14, 15, 16, 17, 18, 19], dtype=np.uint32).tofile(shard)
+            recipe = {
+                "run_name": "local-smoke", "division_id": "DreamData",
+                "architecture": {"hidden_size": 16, "intermediate_size": 32, "layers": 1, "attention_heads": 4},
+                "packing": {"sequence_length": 8},
+                "pretrain": {"batch_size": 1, "epochs": 1, "max_steps": 1, "learning_rate": 0.001},
+            }
+            output = root / "checkpoint"
+            result = module.train_local_stage(
+                "pretrain", recipe, {}, tokenizer_path,
+                {"train": [{"_resolved_path": str(shard)}], "validation": []},
+                None, output,
+            )
+            self.assertTrue((result / "model.safetensors").is_file())
+            evidence = json.loads((result / "checkpoint_manifest.json").read_text(encoding="utf-8"))
+            self.assertEqual(evidence["backend"], "dreamco_native_torch")
+            self.assertFalse(evidence["network_access"])
+            self.assertFalse(evidence["holdout_used_for_training"])
+            self.assertTrue(evidence["weight_updates_started"])
 
     def test_holdout_evaluator_has_native_backend_path(self):
         source = (STAGE_DIR / "run_holdout_eval.py").read_text(encoding="utf-8")
