@@ -183,3 +183,10 @@ When a user requests an outcome, Buddy should decompose it into skills and prere
 The router emits a plan; it does not claim that a provider was accessed, a course was completed, a task was executed, or model weights were trained. Provider adapters must independently implement authorization, retrieval, execution, evidence capture, and contract tests. See `docs/BUDDY_TASK_TO_LEARNING_PLATFORM_ROADMAP.md` for the platform capability map and phased implementation plan.
 
 A learning route must never bypass account controls, scrape gated courses, copy proprietary course material, launch paid compute without explicit approval, or train on evaluation holdouts.
+
+
+## Structured Markdown-to-capability intake
+
+Actionable capability specifications may use the explicit `dreamco-capability-json` block described in [Markdown-to-Capability Compiler](../../docs/MARKDOWN_TO_CAPABILITY_COMPILER.md). The shared builder/compiler validates the owner against the canonical 65-MasterBot registry and emits a reviewable candidate bundle. The mastery orchestrator exposes the one-shot `--compile-markdown` task.
+
+Compilation is not execution, study, training, mastery or release. Candidates must pass isolated execution, capability-specific tests, independent holdout, transfer and regression checks. Source/model/dataset rights and production authorization remain separate gates.
