@@ -65,6 +65,10 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
             tokenizer.save_pretrained(tokenizer_path)
             save_file({key: value.detach().cpu().contiguous() for key, value in model.state_dict().items()}, str(checkpoint / "model.safetensors"))
             (checkpoint / "config.json").write_text(json.dumps(config), encoding="utf-8")
+            (checkpoint / "checkpoint_manifest.json").write_text(json.dumps({
+                "checkpoint_sha256": module._checkpoint_bundle_digest(checkpoint),
+                "weights_sha256": hashlib.sha256((checkpoint / "model.safetensors").read_bytes()).hexdigest(),
+            }), encoding="utf-8")
             loaded, loaded_tokenizer = module.load_local_checkpoint(checkpoint, tokenizer_path)
             prompt = self.torch.tensor([[loaded_tokenizer.bos_token_id, *loaded_tokenizer.encode("Buddy")]], dtype=self.torch.long)
             generated = loaded.generate(prompt, max_new_tokens=2, eos_token_id=None)
