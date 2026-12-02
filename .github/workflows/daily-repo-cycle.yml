@@ -15,8 +15,19 @@ concurrency:
 jobs:
   cycle:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@v7
-      - name: Scan and run the sandbox bootcamp catalog
+      - name: Scan, generate, and verify the study curriculum
         run: python3 tools/daily_repo_cycle.py
+      - name: Publish generated course scaffolds and daily evidence
+        uses: actions/upload-artifact@v4
+        with:
+          name: dreamco-daily-course-scaffolds
+          path: |
+            reports/generated_course_scaffolds/
+            reports/DAILY_REPO_CYCLE.json
+            reports/DAILY_PRODUCTION_SCAN.md
+            website/data/daily-cycle.json
+          if-no-files-found: error
+          retention-days: 14
