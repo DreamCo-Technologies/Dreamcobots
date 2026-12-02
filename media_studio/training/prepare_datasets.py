@@ -96,7 +96,9 @@ class DreamCoDatasetPreparer:
             source.resolve().relative_to(self.raw_root)
         except ValueError as exc:
             raise DatasetPreparationError("source_outside_raw_root") from exc
-        sidecar = self._safe_sidecar(source, source.with_suffix(source.suffix + ".rights.json"), required=True)
+        sidecar = self._safe_sidecar(source, source.with_suffix(source.suffix + ".rights.json"), required=False)
+        if sidecar is None:
+            raise PermissionError(f"rights_sidecar_required:{source.name}")
         try:
             record = json.loads(sidecar.read_text(encoding="utf-8"))
         except (OSError, json.JSONDecodeError) as exc:
@@ -188,7 +190,10 @@ class DreamCoDatasetPreparer:
         segments_path = source.with_suffix(source.suffix + ".segments.json")
         segments_sidecar = self._safe_sidecar(source, segments_path, required=False)
         if segments_sidecar is None:
-            transcript = self._read_text_sidecar(source, required=True)
+            try:
+                transcript = self._read_text_sidecar(source, required=True)
+            except DatasetPreparationError as exc:
+                raise DatasetPreparationError(f"transcript_required:{source.name}") from exc
             if duration > clip_seconds + 1e-3:
                 raise DatasetPreparationError(
                     f"transcript_alignment_required:{source.name}; add {segments_path.name} with timestamped segments"
@@ -236,6 +241,8 @@ class DreamCoDatasetPreparer:
             raise ValueError("invalid clip settings")
         count = 0
         target_samples = int(clip_seconds * self.sample_rate)
+        if target_samples < 1:
+            raise ValueError("clip_seconds is too small")
         for speaker_dir in sorted(p for p in root.iterdir() if p.is_dir() and not p.is_symlink()):
             speaker = self._label(speaker_dir.name)
             target = self.audio_out / speaker
@@ -247,8 +254,8 @@ class DreamCoDatasetPreparer:
                 digest = self._hash(source)
                 segments = self._voice_segments(source, waveform, clip_seconds)
                 for index, segment in enumerate(segments):
-                    start = int(round(segment["start_seconds"] * self.sample_rate))
-                    end = int(round(segment["end_seconds"] * self.sample_rate))
+                    start = max(0, int(round(segment["start_seconds"] * self.sample_rate)))
+                    end = min(waveform.size(1), int(round(segment["end_seconds"] * self.sample_rate)))
                     clip = waveform[:, start:end]
                     if clip.numel() == 0:
                         raise DatasetPreparationError("empty_transcript_aligned_clip")
@@ -278,7 +285,7 @@ class DreamCoDatasetPreparer:
                             "rights": rights,
                             "sample_rate": self.sample_rate,
                             "clip_index": index,
-                            "transcript_alignment": "timestamped" if len(segments) > 1 or segments[0]["start_seconds"] > 0 else "whole_source",
+                            "transcript_alignment": "timestamped" if len(segments) > 1 or segments[0]["start_seconds"] > 0 or segments[0]["end_seconds"] < (waveform.size(1) / self.sample_rate) - 1e-3 else "whole_source",
                         },
                     )
                     count += 1
@@ -292,6 +299,8 @@ class DreamCoDatasetPreparer:
             raise ValueError("segment_seconds must be positive")
         count = 0
         target_samples = int(segment_seconds * self.sample_rate)
+        if target_samples < 1:
+            raise ValueError("segment_seconds is too small")
         for genre_dir in sorted(p for p in root.iterdir() if p.is_dir() and not p.is_symlink()):
             genre = self._label(genre_dir.name)
             target = self.music_out / genre
@@ -300,7 +309,10 @@ class DreamCoDatasetPreparer:
             for source in sorted(p for p in genre_dir.iterdir() if p.suffix.lower() in AUDIO_EXTENSIONS):
                 rights = self._rights(source)
                 waveform = self._audio(source)
-                description = self._read_text_sidecar(source, required=True)
+                try:
+                    description = self._read_text_sidecar(source, required=True)
+                except DatasetPreparationError as exc:
+                    raise DatasetPreparationError(f"music_description_or_lyrics_required:{source.name}") from exc
                 digest = self._hash(source)
                 bpm = self._bpm(waveform)
                 for index, start in enumerate(range(0, waveform.size(1), target_samples)):
@@ -344,7 +356,10 @@ class DreamCoDatasetPreparer:
         count = 0
         for source in sorted(p for p in root.iterdir() if p.suffix.lower() in VIDEO_EXTENSIONS):
             rights = self._rights(source)
-            prompt = self._read_text_sidecar(source, required=True)
+            try:
+                prompt = self._read_text_sidecar(source, required=True)
+            except DatasetPreparationError as exc:
+                raise DatasetPreparationError(f"video_scene_description_required:{source.name}") from exc
             digest = self._hash(source)
             try:
                 with av.open(str(source), mode="r") as container:
