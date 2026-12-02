@@ -27,6 +27,14 @@ def _https(value: str) -> bool:
     return parsed.scheme == "https" and bool(parsed.netloc)
 
 
+def _evidence_reference(value: str) -> bool:
+    value = str(value or "").strip()
+    return _https(value) or any(
+        value.startswith(prefix) and len(value) > len(prefix)
+        for prefix in ("rights-review:", "dreamco-authorship:", "inbound-license:")
+    )
+
+
 def _hash_rows(rows: list[dict[str, Any]]) -> str:
     canonical = "".join(
         json.dumps(row, sort_keys=True, ensure_ascii=False) + "\n"
@@ -56,14 +64,22 @@ def record_source_candidate(
     """Persist source metadata only; never store fetched source bytes as training data."""
     if isinstance(masterbot_id, bool) or not isinstance(masterbot_id, int) or not 1 <= masterbot_id <= 65:
         raise DatasetPolicyError("source candidates require a canonical integer MasterBot ID")
+    if not _https(source.uri) or not source.source_id.strip():
+        raise DatasetPolicyError("source candidates require a non-empty ID and HTTPS URL")
     decision = evaluate_source(source, commercial_training=commercial_training)
+    candidate_status = {
+        SourceUse.DISCOVERY_ONLY: "DISCOVERY_ONLY",
+        SourceUse.BLOCKED: "BLOCKED",
+        SourceUse.TRAINING_CANDIDATE: "TRAINING_CANDIDATE",
+        SourceUse.TRAINING_APPROVED: "TRAINING_CANDIDATE",
+    }[decision.use]
     candidate = {
         "source": _source_kind_name(source.kind),
         "id": source.source_id,
         "url": source.uri,
         "name": source.title,
         "license": source.license_id,
-        "rights_status": decision.use.value.upper(),
+        "rights_status": candidate_status,
         "metadata": {
             "content_sha256": source.content_sha256,
             "revision_id": source.revision_id,
@@ -164,8 +180,13 @@ def register_clean_room_lesson(
         raise DatasetPolicyError("dataset card must bind the exact selected source content hash")
     if card.get("source_revision", "") != source.revision_id:
         raise DatasetPolicyError("dataset card must bind the exact selected source revision")
-    if card.get("primary_masterbot_id") != division_id:
+    primary_id = card.get("primary_masterbot_id")
+    if isinstance(primary_id, bool) or not isinstance(primary_id, int) or primary_id != division_id:
         raise DatasetPolicyError("dataset owner must match the explicitly selected canonical division")
+    if not str(card.get("owner_approval_id", "")).startswith("owner-approval:"):
+        raise DatasetPolicyError("an explicit owner-approval reference is required")
+    if not _evidence_reference(card.get("rights_evidence", "")):
+        raise DatasetPolicyError("rights_evidence must be an HTTPS URL or a controlled rights-review reference")
     if card.get("training_approved") is not True or card.get("rights_status") != "VERIFIED":
         raise DatasetPolicyError("training requires explicit approval and verified rights")
     if card.get("ai_training_allowed") is not True or card.get("content_rights_verified") is not True:
@@ -185,6 +206,7 @@ def register_clean_room_lesson(
         raise DatasetPolicyError("clean-room lesson file exceeds configured size limit")
 
     by_split: dict[str, list[dict[str, Any]]] = {name: [] for name in TRAINING_SPLITS}
+    lesson_ids: set[str] = set()
     for line_number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
         if not line.strip():
             continue
@@ -208,8 +230,10 @@ def register_clean_room_lesson(
             raise DatasetPolicyError("every clean-room lesson row must retain the source content hash")
         if row.get("clean_room_review_id") != clean_room_review_id:
             raise DatasetPolicyError("every clean-room lesson row must bind the approved clean-room review")
-        if not str(row.get("clean_room_lesson_id", "")).strip():
+        lesson_id = str(row.get("clean_room_lesson_id", "")).strip()
+        if not lesson_id or lesson_id in lesson_ids:
             raise DatasetPolicyError("every row requires a unique clean-room lesson ID")
+        lesson_ids.add(lesson_id)
         if row.get("category") not in TRAINING_CATEGORIES:
             raise DatasetPolicyError("lesson category must be study_guides, verified_trajectories, or general_replay")
         text_value = row.get("content") or row.get("text") or row.get("title") or row.get("messages")
