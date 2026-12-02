@@ -59,11 +59,22 @@ class BusinessProductivityRouter:
         }
 
     def organize_business(self, company_name: str, industry: str, roles: list[dict[str, Any]],
-                          divisions_mapped: list[str] | None = None) -> dict[str, Any]:
+                          divisions_mapped: list[str] | None = None,
+                          business_context: dict[str, Any] | None = None) -> dict[str, Any]:
         if not company_name.strip() or not industry.strip():
             raise ValueError("company_name and industry are required")
         if not roles:
             raise ValueError("At least one explicitly supplied employee role is required")
+        context = business_context or {}
+        if not isinstance(context, dict):
+            raise ValueError("business_context must be an object")
+        allowed_context_keys = {"workflow_summary", "departments", "approved_tools", "sops", "revenue_bottlenecks", "workflow_edges"}
+        if set(context) - allowed_context_keys:
+            raise ValueError("business_context contains unsupported fields")
+        if not all(isinstance(context.get(key, []), list) for key in allowed_context_keys - {"workflow_summary"}):
+            raise ValueError("Business graph collections must be JSON arrays")
+        if context.get("workflow_summary") is not None and not isinstance(context.get("workflow_summary"), str):
+            raise ValueError("workflow_summary must be a string")
         division_resolutions = []
         for value in divisions_mapped or []:
             division_resolutions.append(self.taxonomy.resolve_masterbot(value))
@@ -134,6 +145,14 @@ class BusinessProductivityRouter:
             "company_name": company_name.strip(),
             "industry": industry.strip(),
             "divisions_mapped": division_resolutions,
+            "business_knowledge_graph": {
+                "workflow_summary": context.get("workflow_summary", ""),
+                "departments": context.get("departments", []),
+                "approved_tools": context.get("approved_tools", []),
+                "sops": context.get("sops", []),
+                "revenue_bottlenecks": context.get("revenue_bottlenecks", []),
+                "workflow_edges": context.get("workflow_edges", [])
+            },
             "source_evidence": [],
             "employees": employees
         }
