@@ -270,6 +270,9 @@ def validate_shard_payload(payload: dict, root: Path, source_manifest_path: Path
     reported_total = payload.get("total_tokens")
     if isinstance(budget, bool) or not isinstance(budget, int) or budget < 1:
         raise ValueError("signed total token budget is required")
+    if any(isinstance(value, bool) or not isinstance(value, int)
+           for value in (reported_train, reported_validation, reported_total)):
+        raise ValueError("reported train/validation token totals must be integers")
     if (reported_train != token_totals["train"]
             or reported_validation != token_totals["validation"]
             or reported_total != token_totals["train"] + token_totals["validation"]):
