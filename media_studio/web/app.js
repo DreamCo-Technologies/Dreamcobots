@@ -58,7 +58,7 @@
       if (!Number.isInteger(ttlHours) || ttlHours < 1 || ttlHours > 168) {
         throw new Error("Invite expiry must be a whole number from 1 to 168 hours.");
       }
-      const result = await request("/v1/consent/invites", {
+      const result = await request("/v1/projects/invites", {
         method: "POST",
         headers: authHeaders(),
         body: JSON.stringify({ project_id: projectId, ttl_hours: ttlHours }),
@@ -69,6 +69,8 @@
         "Invite token created. It is shown once; copy it and deliver it only through a trusted private channel.",
         `Project: ${result.project_id}`,
         `Expires in: ${result.expires_in_hours} hours`,
+        `Invite type: ${result.invite_type}`,
+        `Consent granted: ${result.consent_granted ? "yes" : "no"}`,
         `Delivery: ${result.delivery}`,
         "",
         lastInviteToken,
