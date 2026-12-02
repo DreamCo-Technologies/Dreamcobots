@@ -51,7 +51,8 @@ def build_division_source_plan(
         targets = list(target_ids)
         if len(targets) != len(set(targets)):
             raise ValueError(f"duplicate division assignment for source {source_id}")
-        if any(isinstance(target, bool) or target not in by_id for target in targets):
+        if any(isinstance(target, bool) or not isinstance(target, int) or target not in by_id
+               for target in targets):
             raise ValueError(f"source {source_id} references an unknown division")
         assignments[source_id] = set(targets)
 
