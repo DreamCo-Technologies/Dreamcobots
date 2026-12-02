@@ -71,6 +71,8 @@ def _safe_file(root: Path, relative: str) -> Path:
 
 def verify_lock(lock_path: Path) -> dict:
     try:
+        if lock_path.stat().st_size > 16 * 1024 * 1024:
+            raise LockVerificationError("Weights lockfile exceeds the 16 MiB safety limit.")
         document = json.loads(lock_path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
         raise LockVerificationError(f"Cannot read valid JSON lockfile: {lock_path}") from exc
@@ -165,6 +167,8 @@ def verify_lock(lock_path: Path) -> dict:
             if actual != digest:
                 raise LockVerificationError(f"Locked file SHA-256 mismatch: {repo_id}:{relative}")
             file_count += 1
+            if file_count > 200_000:
+                raise LockVerificationError("The lockfile exceeds the maximum total file count.")
 
     return {
         "status": "VERIFIED",
