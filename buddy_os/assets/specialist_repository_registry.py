@@ -93,6 +93,8 @@ class SpecialistRepositoryRegistry:
                 raise SpecialistRegistryError("invalid_specialist_asset_id")
             if not isinstance(repository, str) or not re.fullmatch(r"[a-z0-9-]+", repository):
                 raise SpecialistRegistryError("invalid_repository_slug")
+            if asset_id != "repo_" + repository.replace("-", "_"):
+                raise SpecialistRegistryError("specialist_asset_id_repository_mismatch")
             if not isinstance(capability_id, str) or not re.fullmatch(r"dreamco\.[a-z0-9_]+", capability_id):
                 raise SpecialistRegistryError("invalid_capability_id")
             if asset_id in self.assets:
