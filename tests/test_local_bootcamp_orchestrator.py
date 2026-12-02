@@ -34,6 +34,17 @@ class LocalBootcampOrchestratorTests(unittest.TestCase):
                 "training_started": False,
             },
         }), encoding="utf-8")
+        (root / "config/dreamco-universal-capability-taxonomy.json").write_text(json.dumps({
+            "schema": "dreamco.universal_capability_taxonomy.v1",
+            "ownership_class": "dreamco_owned",
+            "capability_domains": [{"id": "domain"}],
+            "curriculum_modules": [{"id": "M01"}],
+            "exercise_types": [{"id": "E01"}],
+            "project_types": [{"id": "P01"}],
+            "assessment_types": [{"id": "A01"}],
+            "actor_modes": [{"id": "human_ai"}],
+            "mastery_policy": {"training_weight_updates_authorized": False},
+        }), encoding="utf-8")
 
     def add_authorized_lane(self, root: Path, division_id: int) -> None:
         inputs = root / "local-inputs" / str(division_id)
@@ -86,6 +97,9 @@ class LocalBootcampOrchestratorTests(unittest.TestCase):
         self.assertEqual(plan["ready_for_foundry_preflight"], 0)
         self.assertTrue(all(row["readiness_status"] == "BLOCKED" for row in plan["lanes"]))
         self.assertTrue(all(row["training_started"] is False for row in plan["lanes"]))
+        self.assertTrue(all(row["curriculum_status"] == "SHARED_FOUNDATION_TEMPLATE_NOT_DOMAIN_AUTHORED" for row in plan["lanes"]))
+        self.assertTrue(all(row["curriculum"]["mastery_awarded"] is False for row in plan["lanes"]))
+        self.assertEqual(plan["curriculum_foundation"]["module_count"], 1)
         self.assertFalse(plan["external_network_required"])
         self.assertFalse(plan["huggingface_hub_required"])
 
