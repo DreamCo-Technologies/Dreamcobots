@@ -1,0 +1,105 @@
+"""Fail-closed tests for the 15-repository specialist federation."""
+from __future__ import annotations
+
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from buddy_os.assets.specialist_repository_registry import (
+    SpecialistRegistryError,
+    SpecialistRepositoryRegistry,
+)
+
+ROOT = Path(__file__).resolve().parents[1]
+VALID_SHA = "9f8e7d6c5b4a32109876543210fedcba98765432"
+VALID_DIGEST = "a" * 64
+
+
+def evidence(commit: str = VALID_SHA, *, approved: bool = False) -> dict:
+    row = {
+        "source_url": "https://github.com/DreamCo-Technologies/Dreamcobots/actions/runs/123",
+        "commit_sha": commit,
+        "artifact_sha256": VALID_DIGEST,
+        "verified_by": "test-verifier",
+        "verified_at": "2026-12-02T12:00:00Z",
+        "result": "passed",
+    }
+    if approved:
+        row["approved"] = True
+    return row
+
+
+class SpecialistRepositoryPromotionTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.state = Path(self.temp.name) / "evidence.json"
+        self.registry = SpecialistRepositoryRegistry(
+            ROOT / "config/specialist-repository-registry.json",
+            self.state,
+        )
+
+    def test_all_fifteen_catalog_entries_are_unique_and_unverified(self):
+        self.assertEqual(len(self.registry.assets), 15)
+        self.assertEqual(len({a.capability_id for a in self.registry.assets.values()}), 15)
+        self.assertTrue(all(not a.runtime_verified for a in self.registry.assets.values()))
+        media = self.registry.assets["dreamco-media-studio"]
+        self.assertEqual(media.status, "catalogued")
+        self.assertFalse(media.local_orchestration)
+        self.assertEqual(media.manifest_path, ".dreamco/capability.json")
+
+    def test_catalogued_asset_cannot_skip_sandbox_verification(self):
+        with self.assertRaisesRegex(SpecialistRegistryError, "requires_sandbox_verified"):
+            self.registry.promote_to_production("dreamco-media-studio", VALID_SHA)
+
+    def test_evidence_requires_immutable_sha_digest_and_explicit_approval(self):
+        gate = "human_approval_recorded"
+        with self.assertRaisesRegex(SpecialistRegistryError, "explicitly_record_approval"):
+            self.registry.record_evidence("dreamco-media-studio", gate, evidence())
+        bad = evidence(approved=True)
+        bad["artifact_sha256"] = "not-a-digest"
+        with self.assertRaisesRegex(SpecialistRegistryError, "artifact_sha256_invalid"):
+            self.registry.record_evidence("dreamco-media-studio", gate, bad)
+
+    def test_media_studio_requires_all_sandbox_and_production_evidence(self):
+        catalog_path = ROOT / "config/specialist-repository-registry.json"
+        with tempfile.TemporaryDirectory() as directory:
+            fixture = Path(directory) / "catalog.json"
+            catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
+            media = next(row for row in catalog["specialist_repositories"] if row["repository"] == "dreamco-media-studio")
+            media["status"] = "catalogued"
+            fixture.write_text(json.dumps(catalog), encoding="utf-8")
+            registry = SpecialistRepositoryRegistry(fixture, Path(directory) / "state.json")
+
+            sandbox_gates = media["promotion_requirements"]["to_sandbox_verified"]
+            for gate in sandbox_gates:
+                registry.record_evidence("dreamco-media-studio", gate, evidence(approved=(gate == "human_approval_recorded")))
+
+            with self.assertRaisesRegex(PermissionError, "missing_evidence_gates"):
+                registry.mark_sandbox_verified("dreamco-media-studio", VALID_SHA)
+
+            # Fill production gates before promoting; all evidence is pinned to the same commit.
+            for gate in media["promotion_requirements"]["to_production_verified"]:
+                if gate not in sandbox_gates:
+                    registry.record_evidence("dreamco-media-studio", gate, evidence(approved=(gate == "human_approval_recorded")))
+            registry.mark_sandbox_verified("dreamco-media-studio", VALID_SHA)
+            self.assertEqual(registry.assets["dreamco-media-studio"].status, "sandbox_verified")
+
+            promoted = registry.promote_to_production("dreamco-media-studio", VALID_SHA)
+            self.assertEqual(promoted.status, "production_verified")
+            self.assertTrue(promoted.runtime_verified)
+
+            reloaded = SpecialistRepositoryRegistry(fixture, Path(directory) / "state.json")
+            self.assertEqual(reloaded.assets["dreamco-media-studio"].status, "production_verified")
+            self.assertEqual(reloaded.assets["dreamco-media-studio"].pinned_commit, VALID_SHA)
+
+    def test_wrong_commit_and_unknown_gate_are_rejected(self):
+        with self.assertRaisesRegex(SpecialistRegistryError, "not_declared"):
+            self.registry.record_evidence("dreamco-media-studio", "made_up_gate", evidence())
+        with self.assertRaisesRegex(SpecialistRegistryError, "immutable_40_hex"):
+            self.registry.mark_sandbox_verified("dreamco-media-studio", "HEAD")
+
+
+if __name__ == "__main__":
+    unittest.main()
