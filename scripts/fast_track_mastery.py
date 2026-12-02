@@ -396,7 +396,7 @@ def main(argv=None):
         }
         evidence_path = root / args.evidence
         evidence_path.parent.mkdir(parents=True, exist_ok=True)
-        evidence_path.write_text(json.dumps(failure, ensure_ascii=False, indent=2) + "\\n", encoding="utf-8")
+        evidence_path.write_text(json.dumps(failure, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         print(f"Fast-track pipeline error ({type(exc).__name__}): {exc}", file=sys.stderr)
         print(json.dumps(failure, ensure_ascii=False, indent=2))
         return 2
