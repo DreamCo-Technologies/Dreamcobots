@@ -87,7 +87,7 @@ class FoundryGuardrailTests(unittest.TestCase):
             datasets = []
             for index, row in enumerate(rows, 1):
                 path = root / f"lane-{index}.jsonl"
-                path.write_text(json.dumps(row) + "\\n", encoding="utf-8")
+                path.write_text(json.dumps(row) + "\n", encoding="utf-8")
                 datasets.append({
                     "dataset_id": f"lane-{index}", "division_id": row["division_id"],
                     "category": "study_guides", "license_tier": "DREAMCO_ORIGINAL",
@@ -112,7 +112,7 @@ class FoundryGuardrailTests(unittest.TestCase):
                 if GUARDRAILS.split_name(f"wrong-lane-{index}") == "train"
             )
             path = root / "mixed.jsonl"
-            path.write_text(json.dumps({"task_id": task_id, "division_id": "DIV-02", "content": "wrong lane"}) + "\\n",
+            path.write_text(json.dumps({"task_id": task_id, "division_id": "DIV-02", "content": "wrong lane"}) + "\n",
                             encoding="utf-8")
             manifest = {"datasets": [{
                 "dataset_id": "lane-one", "division_id": "DIV-01",
