@@ -11,15 +11,22 @@
   "architecture": {
     "family": "decoder_only_transformer",
     "parameter_target": 45000000,
-    "parameter_tolerance_fraction": 0.01,
-    "estimated_parameters": 45148864,
-    "vocab_size": 16384,
-    "hidden_size": 608,
+    "parameter_tolerance_fraction": 0,
+    "estimated_parameters": 45000000,
+    "vocab_size": 16423,
+    "hidden_size": 600,
     "layers": 8,
     "attention_heads": 8,
-    "intermediate_size": 1600,
-    "sequence_length": 1024,
-    "tie_word_embeddings": true
+    "intermediate_size": 1640,
+    "tie_word_embeddings": true,
+    "attention_bias": false,
+    "mlp_bias": false,
+    "normalization": "rmsnorm",
+    "norms_per_layer": 2,
+    "final_norm": true,
+    "positional_embedding": "rotary_parameter_free",
+    "parameter_count_formula": "vocab_size*hidden_size + layers*(4*hidden_size^2 + 3*hidden_size*intermediate_size + norms_per_layer*hidden_size) + (final_norm ? hidden_size : 0)",
+    "parameter_count_method": "formula_only_model_factory_tensor_count_not_yet_measured"
   },
   "independence": {
     "full_model_weights_per_division": true,
@@ -42,7 +49,11 @@
     "division_owned": true
   },
   "training": {
-    "stages": ["pretrain", "supervised_finetune", "preference_optimization_when_authorized"],
+    "stages": [
+      "pretrain",
+      "supervised_finetune",
+      "preference_optimization_when_authorized"
+    ],
     "default_initialization": "scratch",
     "data_split_policy": {
       "training": "train",
@@ -62,7 +73,10 @@
     "datasets_dependency": "prohibited",
     "trl_dependency": "prohibited",
     "peft_dependency": "prohibited",
-    "allowed_training_backends": ["native_pytorch", "apple_mlx"],
+    "allowed_training_backends": [
+      "native_pytorch",
+      "apple_mlx"
+    ],
     "hugging_face_export": "optional_post-training_export_only",
     "offline_execution_evidence_required": true
   },
