@@ -148,3 +148,109 @@ Report discovered, unique, summarized, approved, studied, assessed, mastered, tr
 Acceptance requires schema validation; inventory of repository references and discovery records; a complete guide or explicit pending/block reason for every discovered item; prerequisite-aware and cost-bounded daily plans; append-only progress; evidence-hash tests; capability and weight-readiness records for every division; a benchmark guide and executable harness or explicit not-implemented state for every benchmark; and CI checks for schemas, registries, crosswalks, freshness, links and evidence.
 
 This standard defines the target. It does not itself create missing summaries, download transcripts, authorize datasets, run benchmarks, train weights, configure compute or prove production readiness.
+
+## 11. Module 13 expansion — operating systems and computer operations
+
+This section expands the operating-system and computer-operation competency in the master curriculum. It does not renumber or replace the existing Modules 14–45. Hardware, computer science, networking, developer tooling, architecture, testing and reverse-engineering topics below are supporting competencies within Module 13.
+
+### 11.1 Operating-system foundations
+
+Cover kernel and user space, system calls, bootloaders, BIOS/UEFI, firmware, device drivers, process and thread scheduling, interrupts, services, daemons, system initialization, environment variables, resource allocation and security boundaries.
+
+### 11.2 Linux operations
+
+Cover Linux distributions and their differences; Ubuntu, Debian, Fedora, RHEL, Arch and Alpine; filesystem hierarchy; APT, DNF, RPM and Pacman; systemd and journald; Bash and Zsh; SSH; cron; users, groups and permissions; process, disk, storage, networking and firewall administration; server deployment; diagnostics and recovery.
+
+### 11.3 Windows operations
+
+Cover Windows 10/11 and Windows Server; PowerShell, Command Prompt and Windows Terminal; registry and services; Task Scheduler and Event Viewer; NTFS permissions; Active Directory and Group Policy fundamentals; Defender and Firewall; package management; WSL; remote administration; automation and troubleshooting.
+
+### 11.4 macOS and Apple systems
+
+Cover macOS architecture, APFS, Terminal and zsh, Homebrew, LaunchAgents and LaunchDaemons, Keychain, FileVault, Gatekeeper, System Integrity Protection, Apple Silicon and Intel compatibility, application management, automation and diagnostics.
+
+### 11.5 Mobile operating systems
+
+Cover Android architecture, SDK, ADB, permissions, application lifecycle, services, debugging and automation; iOS architecture, application lifecycle, Apple development tooling, device management, privacy, mobile security, testing and cross-platform compatibility.
+
+### 11.6 Filesystems, processes and memory
+
+Cover NTFS, FAT32, exFAT, ext4, XFS, Btrfs, ZFS and APFS; inodes, links, partitions, volumes, RAID, snapshots, backups and recovery. Cover processes, threads, IPC, shared memory, mutexes, semaphores, deadlocks, race conditions, virtual memory, paging, swap, allocation, garbage collection, memory leaks and resource monitoring.
+
+### 11.7 Networking and system communication
+
+Cover TCP/IP, UDP, IPv4/IPv6, DNS, DHCP, HTTP/HTTPS, TLS, SSH, routing, subnets, ports, firewalls, proxies, reverse proxies, VPNs, load balancing, network interfaces, packet analysis and secure remote access.
+
+### 11.8 Containers, virtualization and cloud infrastructure
+
+Cover Docker, images, registries, Compose, volumes and networking; Kubernetes, Pods, Deployments, Services, Ingress and Helm; container isolation and security; virtual machines and hypervisors including KVM and VMware; AWS, Azure and Google Cloud compute, storage, networking, IAM, serverless, managed databases, monitoring, cost controls, Terraform/OpenTofu and Ansible.
+
+### 11.9 Hardware and computer architecture supporting operations
+
+Cover CPU, GPU, NPU, TPU, FPGA and ASIC concepts; ARM, x86-64 and RISC-V; instruction sets, registers, caches, memory hierarchy, PCIe and accelerators; RAM, VRAM, HBM, SSD, NVMe and HDD; drivers, thermal limits, power, throughput and hardware compatibility. Buddy must estimate model RAM/VRAM requirements and compare local, edge and cloud inference with measured cost, latency and throughput.
+
+### 11.10 Computer science foundations supporting operations
+
+Cover binary and hexadecimal representation, Boolean logic, data structures, algorithms, Big-O, time and space complexity, concurrency, parallelism, compilers, interpreters, parsing, abstract syntax trees, type systems, static analysis, runtime environments and profiling.
+
+### 11.11 Developer environments and delivery
+
+Cover VS Code, Visual Studio, JetBrains IDEs, PyCharm, IntelliJ, Android Studio, Xcode, Vim/Neovim and cloud IDEs; Git, branching, pull requests, merge conflicts, formatters, linters, debuggers, profilers, dependency managers, CI/CD, semantic versioning, artifact registries, release verification, feature flags and rollback.
+
+### 11.12 Software architecture and system design
+
+Cover modular monoliths, microservices, event-driven and serverless systems, plugin architectures, clean and hexagonal architecture, layered design, domain-driven design, CQRS and event sourcing. Teach requirements, component boundaries, service ownership, interface contracts, data ownership, scalability, availability, resilience, observability, maintainability, security, capacity planning, cost and architecture decision records.
+
+### 11.13 Software quality and verification
+
+Cover unit, integration, system, acceptance, regression, end-to-end, contract, property-based, mutation, fuzz, compatibility and accessibility testing; test isolation, fixtures, coverage, flaky-test diagnosis, reproducibility, SAST, DAST, dependency review, load, stress, soak, latency and throughput testing.
+
+A successful build alone is not production readiness. Record build, test, integration, security, performance, deployment, monitoring and rollback evidence separately.
+
+### 11.14 Software discovery and reverse architecture
+
+Cover repository and package discovery; API, dependency, license, version and framework identification; source-code and AST analysis; call graphs; dependency graphs; data-flow and control-flow analysis; configuration and runtime inspection; documented behavior analysis; capability mapping; alternative comparison; and clean-room implementation from authorized specifications. Do not copy protected source code, secrets, private data or proprietary weights.
+
+### 11.15 Practical labs and acceptance
+
+Buddy must complete controlled, repeatable labs that demonstrate it can:
+
+1. Inspect and identify an unfamiliar operating system and runtime environment.
+2. Create users, groups and least-privilege file permissions.
+3. Write Bash and PowerShell automation scripts.
+4. Diagnose and recover a failed service using logs.
+5. Diagnose a simulated memory, CPU, disk or network bottleneck.
+6. Configure an authenticated SSH connection and a test firewall.
+7. Build and run a multi-container application with Docker Compose.
+8. Deploy and inspect a controlled Kubernetes workload.
+9. Configure backups and recover a disposable test environment.
+10. Compare CPU, GPU and quantized model inference under a fixed budget.
+11. Implement and benchmark common data structures and algorithms.
+12. Inspect an unfamiliar repository, generate a dependency map and identify its entry points.
+13. Design a service contract and implement a small integration.
+14. Write automated tests, diagnose a seeded failure and produce a reviewable fix.
+15. Produce a reproducible operations report with commands, environment, logs, results and limitations.
+
+### 11.16 Ownership and integration
+
+- Buddy Core: planning, authorization, routing and execution coordination.
+- Edge Runner: approved local and remote execution.
+- Sandbox Executor: isolated practical exercises.
+- Data Foundry: system and software data preparation.
+- Model Foundry: model packaging, hardware profiling and evaluation.
+- Reverse Architect: codebase and workflow analysis.
+- Repo Sentinel: repository health and integrity.
+- CI Autofixer: approved build and test repairs.
+- PR Auditor: change review and verification.
+- Division Evaluator: competency assessment.
+- Dream Brain: versioned technical knowledge and provenance.
+- Master Teacher and Curriculum Forge: lessons, exercises, remediation and mastery tracking.
+
+Every integration must specify its owner, capability ID, input/output contract, authentication and permission scope, errors, logs, health check, version compatibility and tests.
+
+### 11.17 Evidence and mastery gate
+
+For each competency, preserve the curriculum and skill identifiers, source and license evidence, environment and version, exercise inputs, commands or tool actions, test results, benchmark measurements, failure and recovery history, reviewer, and dated certification record. Distinguish discovered, documented, practiced, tested, benchmarked, verified and production-approved states. A tutorial, catalog entry, generated plan or route selection is not proof of operational skill.
+
+The machine-readable companion is `config/buddy-operating-systems-computer-intelligence-curriculum.json`. Its validation tests are part of the Repository Test Matrix.
+
