@@ -26,6 +26,38 @@ def slugify(value: str) -> str:
     return slug
 
 
+def estimate_parameter_count(architecture: dict[str, Any]) -> int:
+    """Count the declared bias-free, tied-embedding decoder architecture."""
+    integer_fields = ("vocab_size", "hidden_size", "layers", "attention_heads",
+                      "intermediate_size", "norms_per_layer")
+    values: dict[str, int] = {}
+    for field in integer_fields:
+        value = architecture.get(field)
+        if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
+            raise ValueError(f"architecture {field} must be a positive integer")
+        values[field] = value
+    hidden = values["hidden_size"]
+    if hidden % values["attention_heads"] != 0:
+        raise ValueError("hidden_size must be divisible by attention_heads")
+    if architecture.get("tie_word_embeddings") is not True:
+        raise ValueError("the exact 45M formula requires tied input/output embeddings")
+    if architecture.get("attention_bias") is not False or architecture.get("mlp_bias") is not False:
+        raise ValueError("the exact 45M formula requires bias-free attention and MLP projections")
+    if architecture.get("normalization") != "rmsnorm" or architecture.get("final_norm") is not True:
+        raise ValueError("the exact 45M formula requires RMSNorm and a final normalization layer")
+    if architecture.get("positional_embedding") != "rotary_parameter_free":
+        raise ValueError("the exact 45M formula requires parameter-free rotary positional encoding")
+    return (
+        values["vocab_size"] * hidden
+        + values["layers"] * (
+            4 * hidden * hidden
+            + 3 * hidden * values["intermediate_size"]
+            + values["norms_per_layer"] * hidden
+        )
+        + hidden
+    )
+
+
 def build_recipes(registry: dict[str, Any], policy: dict[str, Any]) -> list[dict[str, Any]]:
     divisions = registry.get("divisions")
     expected = policy.get("expected_division_count")
@@ -41,6 +73,11 @@ def build_recipes(registry: dict[str, Any], policy: dict[str, Any]) -> list[dict
     recipes: list[dict[str, Any]] = []
     architecture = policy["architecture"]
     identity = policy["identity"]
+    formula_parameters = estimate_parameter_count(architecture)
+    if architecture.get("parameter_target") != 45000000 or architecture.get("parameter_tolerance_fraction") != 0:
+        raise ValueError("the independent division model contract requires exactly 45,000,000 parameters")
+    if formula_parameters != 45000000 or architecture.get("estimated_parameters") != formula_parameters:
+        raise ValueError(f"architecture formula must resolve to exactly 45,000,000 parameters; got {formula_parameters}")
 
     for division in divisions:
         if not isinstance(division, dict):
@@ -105,7 +142,10 @@ def build_recipes(registry: dict[str, Any], policy: dict[str, Any]) -> list[dict
                 "family": architecture["family"],
                 "parameters_target": architecture["parameter_target"],
                 "parameter_tolerance_fraction": architecture["parameter_tolerance_fraction"],
-                "estimated_parameters": architecture["estimated_parameters"],
+                "estimated_parameters": formula_parameters,
+                "formula_parameter_count": formula_parameters,
+                "parameter_count_method": architecture["parameter_count_method"],
+                "parameter_count_formula": architecture["parameter_count_formula"],
                 "vocab_size": architecture["vocab_size"],
                 "hidden_size": architecture["hidden_size"],
                 "layers": architecture["layers"],
