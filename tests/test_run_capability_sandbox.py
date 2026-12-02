@@ -86,6 +86,8 @@ class SandboxTests(unittest.TestCase):
             cmd = build_docker_command(Path(tmp), GOOD_IMAGE)
             self.assertIn("--network=none", cmd)
             self.assertIn("--read-only", cmd)
+            self.assertIn("--user=65532:65532", cmd)
+            self.assertIn("--memory-swap=1g", cmd)
             self.assertIn("--cap-drop=ALL", cmd)
             self.assertIn("--user=65532:65532", cmd)
             self.assertIn("uid=65532,gid=65532", cmd)
