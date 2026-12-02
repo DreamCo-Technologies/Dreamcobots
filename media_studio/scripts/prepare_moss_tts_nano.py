@@ -1,0 +1,116 @@
+"""Download immutable MOSS-TTS-Nano model artifacts and write a hash manifest.
+
+This is an explicit, network-using preparation command. Runtime inference remains
+offline. It never marks commercial use approved unless the operator supplies the
+explicit review fields and approval switch; production still requires the
+independent DreamCo model-registry verifier.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import re
+from datetime import datetime
+from pathlib import Path
+
+MODEL_ID = "OpenMOSS-Team/MOSS-TTS-Nano-100M-ONNX"
+TOKENIZER_ID = "OpenMOSS-Team/MOSS-Audio-Tokenizer-Nano-ONNX"
+REVISION = re.compile(r"^[0-9a-f]{40}$")
+
+
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def inventory(root: Path, kind: str) -> list[dict]:
+    records = []
+    for path in sorted(root.rglob("*")):
+        if ".cache" in path.parts:
+            continue
+        if path.is_symlink():
+            raise RuntimeError(f"refusing symlink in model download: {path}")
+        if path.is_file():
+            records.append({
+                "kind": kind,
+                "path": path.relative_to(root.parent).as_posix(),
+                "sha256": sha256_file(path),
+            })
+    if not records:
+        raise RuntimeError(f"no model files were downloaded for {kind}")
+    return records
+
+
+def parse_args() -> argparse.Namespace:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--models-root", type=Path, required=True)
+    parser.add_argument("--tts-revision", required=True, help="Full immutable 40-character Hugging Face commit SHA.")
+    parser.add_argument("--tokenizer-revision", required=True, help="Full immutable 40-character Hugging Face commit SHA.")
+    parser.add_argument("--review-id", required=True)
+    parser.add_argument("--reviewer", required=True)
+    parser.add_argument("--reviewed-at", required=True, help="ISO-8601 date/time.")
+    parser.add_argument("--commercial-use-approved", action="store_true")
+    return parser.parse_args()
+
+
+def main() -> int:
+    args = parse_args()
+    if not REVISION.fullmatch(args.tts_revision) or not REVISION.fullmatch(args.tokenizer_revision):
+        raise SystemExit("both model revisions must be full lowercase 40-character commit SHAs")
+    try:
+        datetime.fromisoformat(args.reviewed_at.replace("Z", "+00:00"))
+    except ValueError as exc:
+        raise SystemExit("--reviewed-at must be a valid ISO-8601 timestamp") from exc
+    for name in ("review_id", "reviewer"):
+        if not getattr(args, name).strip():
+            raise SystemExit(f"--{name.replace('_', '-')} cannot be empty")
+
+    root = args.models_root.expanduser().resolve()
+    root.mkdir(parents=True, exist_ok=True)
+    manifest_path = root / "dreamco-model-manifest.json"
+    if manifest_path.exists() or manifest_path.is_symlink():
+        raise SystemExit("model manifest already exists; use a new model directory for a fresh download")
+    tts_dir = root / "MOSS-TTS-Nano-100M-ONNX"
+    tokenizer_dir = root / "MOSS-Audio-Tokenizer-Nano-ONNX"
+    if (tts_dir.exists() and any(tts_dir.iterdir())) or (tokenizer_dir.exists() and any(tokenizer_dir.iterdir())):
+        raise SystemExit("model destination directories must be empty")
+
+    try:
+        from huggingface_hub import snapshot_download
+    except ImportError as exc:
+        raise SystemExit("install the model preparation extra: pip install 'huggingface_hub>=0.25,<1'") from exc
+
+    snapshot_download(repo_id=MODEL_ID, revision=args.tts_revision, local_dir=str(tts_dir))
+    snapshot_download(repo_id=TOKENIZER_ID, revision=args.tokenizer_revision, local_dir=str(tokenizer_dir))
+    artifacts = inventory(tts_dir, "tts") + inventory(tokenizer_dir, "audio_tokenizer")
+    manifest = {
+        "schema_version": 1,
+        "model_id": MODEL_ID,
+        "tokenizer_id": TOKENIZER_ID,
+        "license": "Apache-2.0",
+        "model_revision": args.tts_revision,
+        "tokenizer_revision": args.tokenizer_revision,
+        "license_review": {
+            "review_id": args.review_id,
+            "reviewer": args.reviewer,
+            "reviewed_at": args.reviewed_at,
+            "license_url": "https://github.com/OpenMOSS/MOSS-TTS-Nano/blob/main/LICENSE",
+            "commercial_use": bool(args.commercial_use_approved),
+        },
+        "artifacts": artifacts,
+    }
+    temporary = manifest_path.with_suffix(".json.tmp")
+    temporary.write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    temporary.replace(manifest_path)
+    print(f"Downloaded {len(artifacts)} model artifacts into {root}")
+    print(f"Manifest: {manifest_path}")
+    print("Commercial permission is not inferred from this manifest; an independent DreamCo registry attestation is still required.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
