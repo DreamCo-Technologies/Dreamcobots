@@ -136,11 +136,16 @@ def validate_release(root: Path, manifest_path: Path, data_root: Path) -> dict[s
     tokenizer_ref = data_file(data_root.resolve(), request["model"]["tokenizer_path"], "tokenizer")
     integrity = model.get("artifact_integrity", {})
     weights_hash, tokenizer_hash = sha256_file(checkpoint_ref), sha256_file(tokenizer_ref)
+    provenance = model.get("dataset_provenance", {})
+    has_dataset_ids = isinstance(provenance.get("dataset_ids"), list) and bool(provenance.get("dataset_ids"))
+    has_legacy_dataset_id = isinstance(provenance.get("dataset_id"), str) and bool(provenance.get("dataset_id"))
+    provenance_ids = sorted(provenance.get("dataset_ids", [])) if has_dataset_ids else ([provenance.get("dataset_id")] if has_legacy_dataset_id else [])
     model_ok = (
         integrity.get("checkpoint_sha256") == weights_hash == model.get("weights_sha256")
         and integrity.get("tokenizer_sha256") == tokenizer_hash == model.get("tokenizer_sha256")
-        and sorted(model.get("dataset_provenance", {}).get("dataset_ids", [model.get("dataset_provenance", {}).get("dataset_id")])) == dataset_ids
-        and model.get("dataset_provenance", {}).get("dataset_sha256") == selected_dataset_sha256
+        and has_dataset_ids != has_legacy_dataset_id
+        and provenance_ids == dataset_ids
+        and provenance.get("dataset_sha256") == selected_dataset_sha256
         and model.get("evaluation", {}).get("status") == "PASSED"
         and model.get("evaluation", {}).get("holdout_independent") is True
         and model.get("release_status") == "candidate_requires_human_release_review"
