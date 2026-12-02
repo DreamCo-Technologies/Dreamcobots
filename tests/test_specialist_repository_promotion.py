@@ -45,6 +45,9 @@ class SpecialistRepositoryPromotionTests(unittest.TestCase):
         self.assertEqual(len(self.registry.assets), 15)
         self.assertEqual(len({a.capability_id for a in self.registry.assets.values()}), 15)
         self.assertTrue(all(not a.runtime_verified for a in self.registry.assets.values()))
+        self.assertTrue(all(asset.division_owners for asset in self.registry.assets.values()))
+        self.assertEqual(self.registry.assets["dreamco-media-studio"].division_owners, ["DreamContent", "DreamArts", "DreamInfluence"])
+
         media = self.registry.assets["dreamco-media-studio"]
         self.assertEqual(media.status, "catalogued")
         self.assertFalse(media.local_orchestration)
