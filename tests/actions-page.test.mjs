@@ -3,6 +3,8 @@ import { readFileSync, readdirSync } from 'node:fs';
 import test from 'node:test';
 
 const actionsPageSource = readFileSync(new URL('../client/src/pages/ActionsPage.tsx', import.meta.url), 'utf8');
+const serverRoutesSource = readFileSync(new URL('../server/routes.ts', import.meta.url), 'utf8');
+const serverStorageSource = readFileSync(new URL('../server/storage.ts', import.meta.url), 'utf8');
 const html = readFileSync(new URL('../website/actions.html', import.meta.url), 'utf8');
 const source = readFileSync(new URL('../website/actions.js', import.meta.url), 'utf8');
 const review = readFileSync(new URL('../website/actions-code-review.js', import.meta.url), 'utf8');
@@ -102,12 +104,14 @@ test('React Actions page presents revenue providers as planning candidates, not 
 
 test('Restart All Failed targets only failed tasks and task actions are scoped per task', () => {
   const failedAction = actionsPageSource.slice(actionsPageSource.indexOf('const restartFailed'), actionsPageSource.indexOf('const restartTask'));
-  assert.match(failedAction, /Promise\.allSettled/);
-  assert.match(failedAction, /\/api\/tasks\/\$\{id\}\/restart/);
+  assert.match(failedAction, /\/api\/tasks\/restart-failed/);
+  assert.match(serverRoutesSource, /app\.post\("\/api\/tasks\/restart-failed"/);
+  assert.match(serverRoutesSource, /storage\.restartFailedTasks\(\)/);
+  assert.match(serverStorageSource, /where\(eq\(autonomousTasks\.status, "failed"\)\)/);
   const failedLabel = actionsPageSource.indexOf('Restart All Failed');
   const failedPanelStart = actionsPageSource.lastIndexOf('<Card', failedLabel);
   const failedPanel = actionsPageSource.slice(failedPanelStart, actionsPageSource.indexOf('GitHub connection status', failedLabel));
-  assert.match(failedPanel, /restartFailed\.mutate\(failedTasks\.map/);
+  assert.match(failedPanel, /restartFailed\.mutate\(\)/);
   assert.doesNotMatch(failedPanel, /restartAll\.mutate/);
   assert.match(failedPanel, /Restart All Failed/);
   assert.match(failedPanel, /"Restarting" : "Restart"/);
