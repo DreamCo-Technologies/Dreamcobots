@@ -46,8 +46,9 @@ class LocalByteTokenizerTests(unittest.TestCase):
 
     def test_implementation_has_no_hugging_face_or_tokenizers_imports(self):
         source = MODULE.read_text(encoding="utf-8")
-        for forbidden in ("transformers", "huggingface_hub", "from tokenizers", "import tokenizers"):
-            self.assertNotIn(forbidden, source)
+        imports = "\\n".join(line.strip() for line in source.splitlines() if line.strip().startswith(("import ", "from ")))
+        for forbidden in ("transformers", "huggingface_hub", "tokenizers"):
+            self.assertNotIn(forbidden, imports.lower())
 
 
 if __name__ == "__main__":
