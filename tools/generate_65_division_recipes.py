@@ -47,8 +47,8 @@ def build_recipes(registry: dict[str, Any], policy: dict[str, Any]) -> list[dict
             raise ValueError("every registry division must be an object")
         division_number = division.get("id")
         name = division.get("name")
-        if not isinstance(division_number, int) or division_number < 1:
-            raise ValueError("division IDs must be positive integers")
+        if isinstance(division_number, bool) or not isinstance(division_number, int) or division_number < 1:
+            raise ValueError("division IDs must be positive integers (booleans are not valid IDs)")
         if not isinstance(name, str) or not name.strip():
             raise ValueError("division names must be non-empty strings")
         slug = slugify(name)
