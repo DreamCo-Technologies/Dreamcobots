@@ -80,7 +80,7 @@ def evaluate_source(record: SourceRecord, *, commercial_training: bool = True) -
     if reasons:
         return PolicyDecision(record.source_id, SourceUse.TRAINING_CANDIDATE, tuple(reasons), ())
     license_key = record.license_id.strip().lower()
-    if license_key in {"unknown", "no license", "all rights reserved", "proprietary"}:
+    if license_key in {"unknown", "no license"} or (license_key in {"all rights reserved", "proprietary"} and record.kind is not SourceKind.BOOTCAMP):
         return PolicyDecision(record.source_id, SourceUse.BLOCKED, ("license_does_not_grant_training_rights",), ())
     if record.kind is SourceKind.GOOGLE:
         return PolicyDecision(record.source_id, SourceUse.DISCOVERY_ONLY,
