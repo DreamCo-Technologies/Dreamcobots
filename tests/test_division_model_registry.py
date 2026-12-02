@@ -83,7 +83,7 @@ class DivisionModelRegistryTests(unittest.TestCase):
    "object_path":"objects/private-holdout.jsonl","split_manifest":{"test_sha256":"3"*64},
    "training_approved":False,"evaluation_approved":True,"rights_status":"VERIFIED",
    "holdout":True,"data_plane":"evaluation_only_holdout","primary_masterbot_id":1,
-   "rights_evidence":"holdout-rights-review-1"}
+   "privacy_review":"PASSED","rights_evidence":"holdout-rights-review-1"}
   with tempfile.TemporaryDirectory() as tmp:
    job=create_training_job(FakeHub(Path(tmp)/"hub",card,holdout),"fixture.dataset",1,
     "owner/approved-base-model","b"*40,compute_approval_id="compute-approval-1",
