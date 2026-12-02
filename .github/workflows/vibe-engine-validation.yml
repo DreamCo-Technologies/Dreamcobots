@@ -1,0 +1,28 @@
+name: Buddy Vibe Engine Validation
+
+on:
+  pull_request:
+    paths:
+      - "buddy_os/builders/**"
+      - "tests/test_vibe_engine.py"
+      - "buddy_os/server/**"
+      - "tests/test_server_api.py"
+      - "docs/VIBE_CODING_ENGINE.md"
+      - ".github/workflows/vibe-engine-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: python -m pip install --upgrade pip pytest fastapi httpx
+      - run: python -m py_compile buddy_os/builders/vibe_engine.py buddy_os/server/app.py
+      - run: python -m pytest -q tests/test_vibe_engine.py tests/test_server_api.py
