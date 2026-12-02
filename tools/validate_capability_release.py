@@ -46,13 +46,24 @@ def read_json(path: Path, label: str) -> Any:
     except (OSError, UnicodeError, json.JSONDecodeError) as exc:
         raise ReleaseValidationError(f"{label}_invalid_json:{exc}") from exc
 
-def validate_secret_scan(report: Any) -> dict[str, Any]:
-    findings = report.get("findings") if isinstance(report, dict) else report
+def validate_secret_scan(report: Any, expected_commit_sha: str | None = None) -> dict[str, Any]:
+    if expected_commit_sha is not None:
+        if (not isinstance(report, dict)
+                or report.get("schema") != "dreamco.secret_scan_receipt.v1"
+                or report.get("tested_commit_sha") != expected_commit_sha
+                or report.get("tool") != "gitleaks"
+                or not isinstance(report.get("tool_version"), str)
+                or not report["tool_version"].strip()):
+            raise ReleaseValidationError("secret_scan_receipt_must_bind_gitleaks_version_and_exact_tested_commit")
+        findings = report.get("findings")
+    else:
+        findings = report.get("findings") if isinstance(report, dict) else report
     if not isinstance(findings, list):
-        raise ReleaseValidationError("secret_scan_report_must_be_a_gitleaks_json_array_or_findings_object")
-    return {"status": "passed" if not findings else "blocked", "finding_count": len(findings)}
+        raise ReleaseValidationError("secret_scan_report_must_contain_a_gitleaks_findings_array")
+    return {"status": "passed" if not findings else "blocked", "finding_count": len(findings),
+            "tested_commit_sha": expected_commit_sha}
 
-def validate_sbom(sbom: Any) -> dict[str, Any]:
+def validate_sbom(sbom: Any, expected_commit_sha: str | None = None) -> dict[str, Any]:
     if not isinstance(sbom, dict) or sbom.get("bomFormat") != "CycloneDX":
         raise ReleaseValidationError("SBOM_must_be_CycloneDX_JSON")
     if str(sbom.get("specVersion", "")) not in {"1.4", "1.5", "1.6"}:
@@ -62,7 +73,14 @@ def validate_sbom(sbom: Any) -> dict[str, Any]:
         raise ReleaseValidationError("SBOM_must_contain_nonempty_components")
     if any(not isinstance(x, dict) or not x.get("name") or not x.get("type") for x in components):
         raise ReleaseValidationError("SBOM_component_missing_name_or_type")
-    return {"status": "passed", "component_count": len(components), "format": "CycloneDX", "spec_version": sbom["specVersion"]}
+    if expected_commit_sha is not None:
+        properties = sbom.get("metadata", {}).get("properties", [])
+        commit_properties = [item.get("value") for item in properties
+                             if isinstance(item, dict) and item.get("name") == "dreamco:tested_commit_sha"]
+        if commit_properties != [expected_commit_sha]:
+            raise ReleaseValidationError("SBOM_must_bind_exact_tested_commit_sha")
+    return {"status": "passed", "component_count": len(components), "format": "CycloneDX",
+            "spec_version": sbom["specVersion"], "tested_commit_sha": expected_commit_sha}
 
 def add_check(checks: list[dict[str, Any]], name: str, passed: bool, detail: Any) -> None:
     checks.append({"id": name, "status": "pass" if passed else "fail", "detail": detail})
@@ -171,14 +189,14 @@ def validate_release(root: Path, manifest_path: Path, data_root: Path) -> dict[s
         raise ReleaseValidationError("license_provenance_gate_did_not_approve_release_channel")
 
     secret_ref = repo_file(root, request["secret_scan_report_path"], "secret_scan_report")
-    secret_summary = validate_secret_scan(json.loads(secret_ref.read_text(encoding="utf-8")))
+    secret_summary = validate_secret_scan(json.loads(secret_ref.read_text(encoding="utf-8")), request["tested_commit_sha"])
     add_check(checks, "secret_scan", secret_summary["finding_count"] == 0, secret_summary)
     refs["secret_scan_report"] = {"path": str(secret_ref.relative_to(root)), "sha256": sha256_file(secret_ref)}
     if secret_summary["finding_count"]:
         raise ReleaseValidationError("secret_scan_findings_block_release")
 
     sbom_ref = repo_file(root, request["sbom_path"], "sbom")
-    sbom_summary = validate_sbom(read_json(sbom_ref, "sbom"))
+    sbom_summary = validate_sbom(read_json(sbom_ref, "sbom"), request["tested_commit_sha"])
     add_check(checks, "cyclonedx_sbom", True, sbom_summary)
     refs["sbom"] = {"path": str(sbom_ref.relative_to(root)), "sha256": sha256_file(sbom_ref)}
 
@@ -205,8 +223,11 @@ def validate_release(root: Path, manifest_path: Path, data_root: Path) -> dict[s
     public_key_ref = repo_file(root, att["public_key_path"], "independent_public_key")
     from tools.verify_capability_release_attestation import verify_attestation
     attestation_result = verify_attestation(attestation_ref, signature_ref, public_key_ref, model, evidence, evidence_ref)
-    add_check(checks, "independent_ed25519_holdout_attestation", attestation_result.get("status") == "verified",
+    attestation_ok = attestation_result.get("status") == "verified"
+    add_check(checks, "independent_ed25519_holdout_attestation", attestation_ok,
               "signature, exact model identity, checkpoint, training/holdout split and benchmark evidence verified")
+    if not attestation_ok:
+        raise ReleaseValidationError("independent_ed25519_holdout_attestation_failed")
     for key, path in (("independent_attestation", attestation_ref), ("independent_signature", signature_ref),
                       ("independent_public_key", public_key_ref)):
         refs[key] = {"path": str(path.relative_to(root)), "sha256": sha256_file(path)}
@@ -247,6 +268,8 @@ def validate_release(root: Path, manifest_path: Path, data_root: Path) -> dict[s
         "attestation_status": "unsigned",
     }
     key = os.environ.get("DREAMCO_RELEASE_EVIDENCE_HMAC_KEY")
+    if request["release_channel"] == "commercial" and not key:
+        raise ReleaseValidationError("commercial_release_evidence_requires_DREAMCO_RELEASE_EVIDENCE_HMAC_KEY")
     if key:
         result["attestation_status"] = "hmac_signed"
         canonical = json.dumps(result, sort_keys=True, separators=(",", ":")).encode()
