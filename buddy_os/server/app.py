@@ -346,7 +346,7 @@ small{color:#aabbd2}
 <label for="biz-industry">Industry</label><input id="biz-industry" maxlength="120" placeholder="Industry">
 <label for="biz-description">Business workflow description</label><textarea id="biz-description" rows="3" maxlength="8000" placeholder="Describe departments, tasks, tools, and bottlenecks"></textarea>
 <label for="biz-roles">Roles and daily tasks (JSON array)</label><textarea id="biz-roles" rows="8" spellcheck="false">[
-  {"role_id":"SERVICE_ADVISOR","role_title":"Service Advisor","onet_soc_code":"49-3023","masterbot_id":45,"raw_tasks":[{"description":"Draft repair estimate","frequency":"daily"}]}
+  {"role_id":"OPERATIONS_COORDINATOR","role_title":"Operations Coordinator","raw_tasks":[{"description":"Review daily work queue","frequency":"daily"}]}
 ]</textarea>
 <label for="biz-csv">Optional legacy CSV (max 10 MiB)</label><input id="biz-csv" type="file" accept=".csv">
 <label for="biz-approval">Business factory approval token</label><input id="biz-approval" type="password" autocomplete="off" placeholder="Not stored by this page">
