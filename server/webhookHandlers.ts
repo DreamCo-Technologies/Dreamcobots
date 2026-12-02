@@ -1,6 +1,8 @@
 import type Stripe from 'stripe';
 
 import { storage } from './storage';
+import { db } from './db';
+import { sql } from 'drizzle-orm';
 import { getUncachableStripeClient } from './stripeClient';
 
 export class WebhookHandlers {
@@ -24,6 +26,65 @@ export class WebhookHandlers {
       livemode: event.livemode,
       processedAt: new Date().toISOString(),
     });
+
+    // Only signed provider events can move a sales packet into settled revenue.
+    const object = event.data.object as unknown as Record<string, any>;
+    const packetId = typeof object.metadata?.sale_packet_id === 'string'
+      ? object.metadata.sale_packet_id
+      : null;
+    if (packetId && ['checkout.session.completed', 'payment_intent.succeeded', 'invoice.paid'].includes(event.type)) {
+      const amount = event.type === 'checkout.session.completed'
+        ? Number(object.amount_total)
+        : event.type === 'payment_intent.succeeded'
+          ? Number(object.amount_received)
+          : Number(object.amount_paid);
+      const currency = typeof object.currency === 'string' ? object.currency.toUpperCase() : '';
+      const paid = event.type !== 'checkout.session.completed' || object.payment_status === 'paid';
+      const selected = await db.execute(sql`
+        SELECT id, total_amount_minor, currency
+        FROM sales_action_packets
+        WHERE id = ${packetId}::uuid
+        LIMIT 1
+      `);
+      const sale = selected.rows[0] as { id: string; total_amount_minor: number | string; currency: string } | undefined;
+      if (sale) {
+        const amountMatches = Number(sale.total_amount_minor) === amount
+          && String(sale.currency).trim().toUpperCase() === currency;
+        const matches = paid && amountMatches;
+        const eventStatus = matches
+          ? 'verified_payment'
+          : !paid && amountMatches
+            ? 'awaiting_payment'
+            : 'reconciliation_exception';
+        await db.execute(sql`
+          INSERT INTO sales_action_events (
+            packet_id, provider, provider_event_id, event_type, event_status,
+            amount_minor, currency, livemode, evidence
+          ) VALUES (
+            ${packetId}::uuid, 'stripe', ${event.id}, ${event.type},
+            ${eventStatus},
+            ${Number.isFinite(amount) ? amount : null}, ${currency || null},
+            ${event.livemode}, ${JSON.stringify({ stripeObjectId: object.id, paid, eventCreated: event.created })}::jsonb
+          )
+          ON CONFLICT (provider_event_id) DO NOTHING
+        `);
+        if (matches) {
+          await db.execute(sql`
+            UPDATE sales_action_packets
+            SET payment_status = 'settled', approval_status = 'settled',
+                updated_at = NOW()
+            WHERE id = ${packetId}::uuid
+              AND payment_status IN ('pending', 'settled')
+          `);
+        } else if (eventStatus === 'reconciliation_exception') {
+          await db.execute(sql`
+            UPDATE sales_action_packets
+            SET payment_status = 'reconciliation_exception', updated_at = NOW()
+            WHERE id = ${packetId}::uuid
+          `);
+        }
+      }
+    }
     return event;
   }
 }

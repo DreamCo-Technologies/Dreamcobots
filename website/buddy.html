@@ -139,6 +139,36 @@
       <div class="buddy-success-links"><a href="success.html#profile">Build my Success Profile</a><a href="success.html#tracker">Track ideas and assets</a></div>
     </section>
 
+    <section class="card" id="buddy-sales-card" aria-labelledby="buddy-sales-title" style="margin:18px 0;padding:18px;border:1px solid var(--border);border-radius:14px">
+      <div style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap">
+        <div><h2 id="buddy-sales-title" style="font-size:1.05rem;margin:0">Sales task packet</h2><p style="margin:5px 0 0;color:var(--text2)">Prepare a quote and review the exact recipient, items, tax, total, and fee estimate before approving a payment link.</p></div>
+        <button id="buddy-sales-open" class="buddy-header-link" type="button">Prepare sales packet</button>
+      </div>
+      <div id="buddy-sales-form" hidden style="margin-top:16px">
+        <div class="grid-2" style="gap:12px">
+          <label>Owner billing token<input id="buddy-sales-token" type="password" autocomplete="off" required /></label>
+          <label>Merchant ID<input id="buddy-sales-merchant" value="merchant_default" required /></label>
+          <label>Customer email<input id="buddy-sales-email" type="email" required /></label>
+          <label>Currency<select id="buddy-sales-currency"><option value="USD">USD</option><option value="CAD">CAD</option><option value="EUR">EUR</option><option value="GBP">GBP</option></select></label>
+          <label>SKU<input id="buddy-sales-sku" required /></label>
+          <label>Item description<input id="buddy-sales-description" required /></label>
+          <label>Quantity<input id="buddy-sales-quantity" type="number" min="1" step="1" value="1" required /></label>
+          <label>Unit price (minor units, e.g. cents)<input id="buddy-sales-unit-price" type="number" min="0" step="1" required /></label>
+          <label>Tax amount (minor units)<input id="buddy-sales-tax" type="number" min="0" step="1" value="0" required /></label>
+          <label>Estimated processor fee (minor units)<input id="buddy-sales-fee" type="number" min="0" step="1" required /></label>
+        </div>
+        <label style="display:block;margin-top:12px">Processor fee estimate basis<input id="buddy-sales-fee-basis" style="width:100%" placeholder="Merchant fee schedule / configured estimate source" required /></label>
+        <p style="color:var(--text2);font-size:.82rem">Amounts use the currency's minor units. The processor fee is a merchant-supplied estimate, not a guaranteed settlement fee. The owner token is used for this request only and is not saved by this page.</p>
+        <div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:12px">
+          <button id="buddy-sales-preview" class="buddy-send-button" type="button">Generate preview</button>
+          <button id="buddy-sales-approve" class="buddy-send-button" type="button" hidden>Approve &amp; create payment link</button>
+        </div>
+        <pre id="buddy-sales-preview-summary" style="white-space:pre-wrap;margin-top:12px"></pre>
+        <a id="buddy-sales-payment-link" hidden target="_blank" rel="noopener noreferrer">Open created payment link</a>
+        <p id="buddy-sales-status" role="status" aria-live="polite"></p>
+      </div>
+    </section>
+
     <section id="buddy-thread" class="buddy-simple-thread" aria-live="polite" aria-label="Conversation"></section>
 
     <section class="buddy-simple-composer" aria-label="Message Buddy">
@@ -436,6 +466,7 @@
   <script src="data/buddy-setup-catalog.js?v=25"></script>
   <script src="data/buddy-communication-behavior.js?v=28"></script>
   <script src="data/buddy-success-program.js?v=1"></script>
+  <script src="buddy-sales.js" defer></script>
   <script src="buddy.js?v=31" defer></script>
 <script src="repository-actions.js" data-repository-actions="true" defer></script>
 </body>
