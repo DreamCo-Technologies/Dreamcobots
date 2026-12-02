@@ -62,7 +62,7 @@ def _state_dict_sha256(model:Any)->str:
         digest.update(name.encode("utf-8"))
         digest.update(str(value.dtype).encode("ascii"))
         digest.update(str(tuple(value.shape)).encode("ascii"))
-        digest.update(value.numpy().tobytes())
+        digest.update(value.reshape(-1).view(__import__("torch").uint8).numpy().tobytes())
     return digest.hexdigest()
 
 def _directory_sha256(root:Path)->str:
