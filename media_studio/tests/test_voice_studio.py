@@ -250,5 +250,6 @@ def test_moss_engine_invokes_local_onnx_runtime_in_offline_mode(tmp_path, monkey
     generated = engine.synthesize(text="Offline local speech.", reference_audio=wav_bytes())
     assert generated.startswith(b"RIFF")
     assert observed["command"][1:3] == ["generate", "--backend"]
+    assert "--onnx-model-dir" in observed["command"]
     assert observed["env"]["HF_HUB_OFFLINE"] == "1"
     assert observed["env"]["TRANSFORMERS_OFFLINE"] == "1"
