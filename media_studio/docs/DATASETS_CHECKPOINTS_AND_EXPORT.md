@@ -31,6 +31,12 @@ After a separate dataset review has approved the generated manifest and each sou
 
 This trainer requires real image keyframes, music segments, and at least eight ordered video keyframes from the same rights-approved source. It trains the image VAE/DiT, video DiT, lip-sync reconstruction network, and mel/F0 music model. The current compact music model predicts mel-space/F0 tensors only; it is not a waveform synthesizer or finished song generator. The trainer uses neutral identity conditioning until a separately trained and verified face-identity model is available. The saved checkpoint is labelled research-only and its generated hash manifest is UNATTESTED; it is not production evidence.
 
+## Automatic model checkpoint loading
+
+Use `core.model_runtime.MediaStudioModelRuntime` with checkpoint paths and SHA-256 values copied from a separately reviewed/trusted handoff. It loads Stage 1 speaker/acoustic weights and all five Stage 2/3 model components, verifies each checkpoint's exact bytes, and reports per-component status. `reload_checkpoints()` re-runs the same verification. The current trainers emit manifests marked `UNATTESTED_CHECKPOINT_HASH`; do not treat those manifests alone as production approval.
+
+The runtime intentionally reports face identity conditioning and final waveform generation as unavailable: the current trainers do not train a face encoder or HiFi vocoder. The music model predicts mel/F0 features, not a playable music waveform.
+
 ## Checkpoint loading
 
 Use core.checkpoint_loader.load_verified_checkpoint(module, path, expected_sha256). The expected hash must come from a separately reviewed manifest or trusted handoff. Loading is weights-only, strict about parameter names and tensor shapes, and rejects non-finite tensors. A hash stored only inside a checkpoint is not a trust anchor.
