@@ -6,6 +6,14 @@ The canonical `config/masterbot-65-registry.json` is the source of truth. The ge
 
 The generated recipes use the v2 contract so they cannot accidentally be passed to the existing v1 Transformers-based trainer. Each model has its own model ID, division ID, tokenizer destination, dataset manifest path, artifact directory, seed, and checkpoint identity.
 
+## Exact 45,000,000-parameter architecture contract
+
+The recipe policy now specifies a bias-free decoder with tied embeddings, parameter-free rotary positions, RMSNorm, hidden size 600, 8 layers, 8 attention heads, intermediate size 1,640, and vocabulary size 16,423. The deterministic architecture formula is:
+
+`vocab_size × hidden_size + layers × (4 × hidden_size² + 3 × hidden_size × intermediate_size + 2 × hidden_size) + hidden_size`
+
+This resolves to exactly 45,000,000 parameters. The recipe generator calculates this value and rejects any policy drift. This is a formula-level contract only: the native model factory still must instantiate the architecture and independently count actual tensors before training. It is not tensor-measurement evidence or a trained model.
+
 ## Offline requirement
 
 The intended training runtime is native PyTorch on supported Linux hardware or Apple MLX / verified PyTorch MPS on Apple Silicon. Hugging Face Hub, Transformers, Tokenizers, Datasets, TRL, and PEFT are prohibited runtime dependencies. Hugging Face may be used only as an optional export destination after local training and release review.
