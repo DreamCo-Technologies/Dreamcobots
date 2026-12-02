@@ -308,3 +308,15 @@ def test_failed_friend_enrollment_rolls_back_invite_redemption(client):
     )
     assert identity.startswith("id_")
     assert vault.verify_audit_chain() is True
+
+
+
+def test_request_models_reject_boolean_for_integer_ttl(client):
+    test_client, private_key = client
+    token = _token(private_key)
+    response = test_client.post(
+        "/v1/consent/invites",
+        json={"project_id": "project-1", "ttl_hours": True},
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert response.status_code == 422
