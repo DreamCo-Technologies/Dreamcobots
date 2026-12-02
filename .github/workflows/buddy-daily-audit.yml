@@ -1,0 +1,57 @@
+name: Buddy Daily Capability Audit
+
+on:
+  schedule:
+    - cron: "0 8 * * *" # 02:00 America/Chicago during standard time; UTC schedule is fixed
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+  id-token: write
+  attestations: write
+
+concurrency:
+  group: buddy-daily-capability-audit
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    name: CPU contract and integrity audit
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install Media Studio test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e "./media_studio[media]"
+          python -m pip install pytest
+
+      - name: Run Buddy daily audit
+        run: python scripts/buddy_daily_audit.py
+
+      - name: Upload inspectable evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: buddy-daily-audit-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence/daily/
+          if-no-files-found: error
+          retention-days: 90
+
+      - name: Attest audit evidence provenance
+        if: success()
+        uses: actions/attest-build-provenance@v2
+        with:
+          subject-path: evidence/daily/**/evidence-manifest.json
