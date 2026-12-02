@@ -326,14 +326,14 @@ def create_app(vault_factory: Callable[..., ConsentVault] = ConsentVault) -> Fas
             "production_ready": False,
         }
 
-    @application.post("/v1/consent/invites", status_code=201)
+    @application.post("/v1/projects/invites", status_code=201)
     def create_friend_invite(
         payload: InviteCreateRequest,
         response: Response,
         claims: TokenClaims = Depends(authenticated_claims),
         vault: ConsentVault = Depends(ready_vault),
     ) -> dict:
-        project_key = _project_scope(claims, payload.project_id, "consent:invite")
+        project_key = _project_scope(claims, payload.project_id, "projects:invite")
         try:
             token = vault.create_friend_invite(
                 requester_id=claims.sub,
@@ -347,9 +347,11 @@ def create_app(vault_factory: Callable[..., ConsentVault] = ConsentVault) -> Fas
         return {
             "invite_token": token,
             "project_id": payload.project_id,
+            "invite_type": "project_access_request",
+            "consent_granted": False,
             "expires_in_hours": payload.ttl_hours,
             "delivery": "caller_managed",
-            "note": "The token is returned once. No public acceptance or biometric enrollment endpoint is enabled.",
+            "note": "This project invite does not grant voice or likeness consent. No public acceptance or biometric enrollment endpoint is enabled.",
         }
 
     @application.post("/v1/consent/revoke")
