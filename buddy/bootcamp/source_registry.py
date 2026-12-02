@@ -98,6 +98,12 @@ NONCOMMERCIAL_TRAINING_LICENSES = {
     "cc-by-nc-4.0", "cc-by-nc-sa-4.0", "cc-by-nc-3.0", "cc-by-nc-sa-3.0",
 }
 
+ATTRIBUTION_REQUIRED_LICENSES = {
+    "mit", "apache-2.0", "bsd-2-clause", "bsd-3-clause", "isc",
+    "cc-by-4.0", "cc-by-sa-4.0", "cc-by-3.0", "cc-by-sa-3.0",
+    "cc-by-nc-4.0", "cc-by-nc-sa-4.0", "cc-by-nc-3.0", "cc-by-nc-sa-3.0",
+}
+
 
 def _evidence_reference(value: str) -> bool:
     value = value.strip()
@@ -141,6 +147,8 @@ def evaluate_source(record: SourceRecord, *, commercial_training: bool = True) -
         reasons.append("missing_title")
     if not record.rights_basis.strip():
         reasons.append("missing_rights_basis")
+    if license_key in ATTRIBUTION_REQUIRED_LICENSES and not record.attribution_text.strip():
+        reasons.append("required_license_attribution_or_notice_missing")
     if not _evidence_reference(record.permission_evidence):
         reasons.append("missing_verifiable_permission_evidence_reference")
     if not re.fullmatch(r"[0-9a-fA-F]{64}", record.content_sha256 or ""):
@@ -161,6 +169,8 @@ def evaluate_source(record: SourceRecord, *, commercial_training: bool = True) -
 
     if first_party_proprietary:
         obligations.append("retain_dreamco_authorship_or_inbound_license_evidence")
+    if license_key in ATTRIBUTION_REQUIRED_LICENSES:
+        obligations.append("preserve_license_notices_and_required_attribution")
     if license_key in NONCOMMERCIAL_TRAINING_LICENSES:
         obligations.extend(("noncommercial_training_only",
             "do_not_use_in_commercial_models_or_commercial_releases"))
