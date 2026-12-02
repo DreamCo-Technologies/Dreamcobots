@@ -31,7 +31,14 @@ ROOT="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
 cd "$ROOT"
 
 echo "=== [1/5] Checking source and working-tree safety ==="
-REQUIRED=("pyproject.toml" ".gitignore" "README.md" ".dreamco/capability.json" ".github/workflows/ci.yml")
+REQUIRED=(
+  "pyproject.toml" ".gitignore" "README.md" ".dreamco/capability.json" ".github/workflows/ci.yml"
+  "core/consent_vault.py" "core/checkpoint_loader.py" "core/model_runtime.py" "core/media_assembler.py"
+  "engines/identity_encoder.py" "engines/image_diffusion.py" "engines/video_generator.py"
+  "engines/lip_sync.py" "engines/music_composer.py"
+  "training/prepare_datasets.py" "training/train_stage1.py" "training/train_visual_music.py"
+  "tests"
+)
 for file in "${REQUIRED[@]}"; do
   [[ -f "$file" ]] || { echo "Missing required source file: $file" >&2; exit 1; }
 done
