@@ -4,3 +4,7 @@ openpyxl>=3.1,<4
 pandas
 snowballstemmer
 cryptography
+
+# Runtime contracts used by generated review-only FastAPI business app scaffolds.
+fastapi>=0.115,<1.0
+pydantic>=2.8,<3.0
