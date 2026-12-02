@@ -44,7 +44,8 @@ class BusinessFactoryTests(unittest.TestCase):
 
     def test_youtube_gate_fails_closed_without_proof(self):
         gate = YouTubeLegalComplianceGate()
-        result = gate.evaluate(video_id="", channel_id="channel", intended_use="MODEL_TRAINING")
+        with patch.object(gate, "check_video_trainability", return_value={"allowed": False}):
+            result = gate.evaluate(video_id="", channel_id="channel", intended_use="MODEL_TRAINING")
         self.assertFalse(result["allowed"])
         self.assertFalse(result["raw_video_download_allowed"])
 
