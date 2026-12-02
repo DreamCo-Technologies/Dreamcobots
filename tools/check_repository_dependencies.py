@@ -24,7 +24,12 @@ PYTHON_REQUIREMENT_FILES = (
     "huggingface/dreamco-router/requirements.txt",
     "study_packs/career_pathways/requirements.txt",
 )
-IMPORT_ALIASES = {"pillow": {"pil"}, "chatterbox_tts": {"chatterbox"}, "pyyaml": {"yaml"}}
+IMPORT_ALIASES = {
+    "pillow": {"pil"},
+    "chatterbox_tts": {"chatterbox"},
+    "pyyaml": {"yaml"},
+    "pyjwt": {"jwt"},
+}
 
 
 def read_object(path: Path) -> dict[str, Any]:
@@ -46,6 +51,13 @@ def local_python_roots() -> set[str]:
     roots = {path.stem for path in ROOT.glob("*.py")}
     roots.update(path.name for path in ROOT.iterdir() if path.is_dir() and not path.name.startswith("."))
     roots.update(path.stem for path in python_files())
+    # Nested packages are importable when their parent is on PYTHONPATH or when
+    # their project explicitly packages them (e.g. media_studio/training).
+    for init_file in ROOT.rglob("__init__.py"):
+        parts = init_file.relative_to(ROOT).parts
+        if any(part in SKIPPED_ROOTS or part.startswith(".") for part in parts):
+            continue
+        roots.add(init_file.parent.name)
     return roots
 
 
