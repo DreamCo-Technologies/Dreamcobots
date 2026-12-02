@@ -80,6 +80,9 @@ class DivisionRecipeTests(unittest.TestCase):
             self.assertFalse(recipe["independent_model_contract"]["shared_trainable_weights"])
             self.assertFalse(recipe["offline_runtime"]["huggingface_dependencies_allowed"])
             self.assertEqual(recipe["offline_runtime"]["backend"], "native_pytorch")
+            self.assertEqual(recipe["dataset"]["manifest_path"], "data/clean_room/authorization_manifest.json")
+            self.assertEqual(recipe["dataset"]["division_scope"]["value"], recipe["division_id"])
+            self.assertTrue(recipe["dataset"]["division_scope"]["dataset_and_record_must_match"])
             self.assertFalse(recipe["offline_runtime"]["native_runtime_implementation_required"])
             self.assertEqual(recipe["offline_runtime"]["training_status"],
                              "BLOCKED_UNTIL_SIGNED_DATASET_AND_PER_LANE_AUTHORIZATION")
