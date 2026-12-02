@@ -117,6 +117,13 @@ def generate_manifests(
     rows = catalog.get("specialist_repositories", [])
     if len(rows) != 15:
         raise ValueError(f"expected_15_specialist_repositories_found_{len(rows)}")
+    division_roster = set(catalog.get("division_roster", []))
+    if not division_roster:
+        raise ValueError("missing_canonical_division_roster")
+    for row in rows:
+        owners = row.get("division_owners", [])
+        if not owners or set(owners) - division_roster:
+            raise ValueError(f"invalid_division_owners_for_{row.get('repository', '<unknown>')}")
     destination = Path(output_dir)
     generated: list[Path] = []
     for row in rows:
