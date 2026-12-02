@@ -25,11 +25,11 @@ def fixture_policy():
             "parameter_target": 45000000,
             "parameter_tolerance_fraction": 0.0,
             "estimated_parameters": 45000000,
-            "vocab_size": 16384,
+            "vocab_size": 268,
             "hidden_size": 576,
-            "layers": 9,
+            "layers": 12,
             "attention_heads": 8,
-            "intermediate_size": 1518,
+            "intermediate_size": 1394,
             "sequence_length": 1024,
             "tie_word_embeddings": True,
             "attention_bias": False,
@@ -43,7 +43,7 @@ def fixture_policy():
         },
         "tokenizer": {
             "implementation": "DreamCo native byte-fallback tokenizer",
-            "vocab_size": 16384
+            "vocab_size": 268
         }
     }
 
