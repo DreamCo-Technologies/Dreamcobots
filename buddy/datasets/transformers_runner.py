@@ -102,6 +102,29 @@ def validate_job(job: dict, approval_id: str) -> tuple[Path,list[dict]]:
     card_hash=hashlib.sha256(json.dumps(dataset_card,sort_keys=True).encode()).hexdigest()
     if card_hash != job.get("dataset_card_sha256") or dataset_card.get("content_sha256") != job.get("dataset_sha256") or dataset_card.get("split_manifest") != job.get("split_manifest"):
         raise TrainingExecutionError("Dataset card, split manifest, or provenance changed after job creation")
+    evaluation_ref=job.get("independent_evaluation") or {}
+    if evaluation_ref.get("status") != "REGISTERED_SEPARATE_HOLDOUT_PENDING_SIGNED_EVALUATION_AUTHORIZATION":
+        raise TrainingExecutionError("A separately registered evaluator-only holdout must be bound before training")
+    if evaluation_ref.get("training_worker_receives_holdout_path") is not False or evaluation_ref.get("evaluator_only") is not True:
+        raise TrainingExecutionError("Training jobs must not receive private holdout paths")
+    if evaluation_ref.get("data_plane") != "evaluation_only_holdout" or evaluation_ref.get("dataset_id") == job.get("dataset_id"):
+        raise TrainingExecutionError("Private holdout must be a distinct evaluation-only dataset")
+    holdout_card=DatasetHub(hub).get(str(evaluation_ref.get("dataset_id","")),int(evaluation_ref.get("dataset_version",0)))
+    if not holdout_card:
+        raise TrainingExecutionError("Separately registered private holdout card is missing")
+    holdout_splits=holdout_card.get("split_manifest") or {}
+    holdout_card_hash=hashlib.sha256(json.dumps(holdout_card,sort_keys=True).encode()).hexdigest()
+    if (holdout_card_hash != evaluation_ref.get("dataset_card_sha256")
+            or holdout_card.get("data_plane") != "evaluation_only_holdout"
+            or holdout_card.get("holdout") is not True
+            or holdout_card.get("training_approved") is not False
+            or holdout_card.get("evaluation_approved") is not True
+            or holdout_card.get("rights_status") != "VERIFIED"
+            or holdout_card.get("content_sha256") != evaluation_ref.get("content_sha256")
+            or holdout_splits.get("test_sha256") != evaluation_ref.get("test_sha256")
+            or evaluation_ref.get("test_sha256") != (job.get("split_manifest") or {}).get("test_sha256")
+            or holdout_card.get("object_path") == job.get("dataset_object_path")):
+        raise TrainingExecutionError("Private holdout registration, ownership, rights, or split hashes changed")
     allowed_masterbots = {int(dataset_card.get("primary_masterbot_id"))} | {int(item) for item in dataset_card.get("collaborating_masterbot_ids", [])}
     if int(job.get("masterbot_id", -1)) not in allowed_masterbots:
         raise TrainingExecutionError("Training job is not assigned to the dataset's MasterBot owner or collaborator")
