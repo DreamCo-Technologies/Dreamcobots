@@ -73,6 +73,12 @@ class DivisionRecipeTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "exactly 1..65"):
                 build_recipes(registry, fixture_policy())
 
+    def test_rejects_boolean_division_ids(self):
+        registry = fixture_registry()
+        registry["divisions"][0]["id"] = True
+        with self.assertRaisesRegex(ValueError, "booleans are not valid IDs"):
+            build_recipes(registry, fixture_policy())
+
     def test_generated_files_are_reproducible_and_detect_stale_files(self):
         recipes = build_recipes(fixture_registry(), fixture_policy())
         with tempfile.TemporaryDirectory() as temp:
