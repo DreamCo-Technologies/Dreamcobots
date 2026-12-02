@@ -135,7 +135,7 @@ def main():
         from tokenizers import Tokenizer, models, pre_tokenizers, decoders, trainers
         from transformers import AutoTokenizer
         base_tokenizer = AutoTokenizer.from_pretrained(
-            args.base_model, revision=args.base_revision, trust_remote_code=False, use_fast=True,
+            args.base_model, revision=args.base_revision, trust_remote_code=False, use_fast=True, local_files_only=True,
         )
         if not base_tokenizer.is_fast:
             raise ValueError("base tokenizer must be fast to preserve its existing vocabulary IDs")
