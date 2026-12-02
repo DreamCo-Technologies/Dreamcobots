@@ -16,6 +16,7 @@ on:
       - "tests/test_vibe_engine.py"
       - "buddy_os/server/**"
       - "tests/test_server_api.py"
+      - "tests/test_publisher_secret_guard.py"
       - "docs/VIBE_CODING_ENGINE.md"
       - ".github/workflows/vibe-engine-validation.yml"
   workflow_dispatch:
@@ -34,4 +35,4 @@ jobs:
           python-version: "3.11"
       - run: python -m pip install --upgrade pip -r requirements-vibe-studio.txt
       - run: python -m compileall -q businesses core/reverse_business_bridge.py core/youtube_legal_gate.py tools/dreamco_factory_cli.py server/routes buddy_os/builders buddy_os/server
-      - run: python -m pytest -q tests/test_business_app_factory.py tests/test_business_taxonomy.py tests/test_youtube_legal_gate.py tests/test_vibe_engine.py tests/test_server_api.py
+      - run: python -m pytest -q tests/test_business_app_factory.py tests/test_business_taxonomy.py tests/test_youtube_legal_gate.py tests/test_vibe_engine.py tests/test_server_api.py tests/test_publisher_secret_guard.py
