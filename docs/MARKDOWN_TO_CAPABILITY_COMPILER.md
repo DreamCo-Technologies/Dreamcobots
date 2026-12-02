@@ -4,7 +4,7 @@
 
 Connect the existing Markdown implementation audit, shared builder, canonical 65-MasterBot registry, capability contracts, mastery orchestrator and Bootcamp without creating a second registry or runtime.
 
-Only explicit dreamco-capability-json fenced blocks are interpreted. Ordinary prose, examples, historical notes and TODOs are not executable instructions.
+Only explicit dreamco-capability-json fenced blocks are interpreted. Ordinary prose, historical notes and TODOs are not executable instructions. Documentation examples must set example=true; these blocks are counted and ignored, never emitted as candidates.
 
 ## Source format
 
@@ -12,6 +12,7 @@ Add a JSON block to a reviewed Markdown specification:
 
 ~~~dreamco-capability-json
 {
+  "example": true,
   "capabilityId": "dreamdata.csv.normalizer",
   "ownerDivision": "DreamData",
   "version": "1.0.0",
@@ -30,7 +31,7 @@ Add a JSON block to a reviewed Markdown specification:
 }
 ~~~
 
-The block uses the existing capability registry's identity, contract, permissions and evidence fields. The owner must exactly match one canonical MasterBot name. Cross-domain work references collaborators rather than creating duplicate owners.
+The block uses the existing capability registry's identity, contract, permissions and evidence fields. Remove the example flag only when turning a reviewed example into a real capability specification. The owner must exactly match one canonical MasterBot name. Cross-domain work references collaborators rather than creating duplicate owners.
 
 ## Commands
 
