@@ -179,6 +179,8 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
             )
             self.assertTrue((result / "model.safetensors").is_file())
             evidence = json.loads((result / "checkpoint_manifest.json").read_text(encoding="utf-8"))
+            with self.assertRaisesRegex(PermissionError, "does not match the requested lane"):
+                module.load_local_checkpoint(result, tokenizer_path, expected_division_id="DIV-OTHER")
             self.assertEqual(evidence["backend"], "dreamco_native_torch")
             self.assertEqual(len(evidence["training_dataset_sha256"]), 64)
             canonical_entries = [{"dataset_id": "toy-train", "division_id": "DreamData", "sha256": manifest["datasets"][0]["sha256"]}]
@@ -255,6 +257,8 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
                 None, output,
             )
             evidence = json.loads((result / "checkpoint_manifest.json").read_text(encoding="utf-8"))
+            with self.assertRaisesRegex(PermissionError, "does not match the requested lane"):
+                module.load_local_checkpoint(result, tokenizer_path, expected_division_id="DIV-02-DREAMSCIENCE")
             self.assertEqual(evidence["parameter_count"], 45000000)
             self.assertEqual(evidence["parameter_target"], 45000000)
             self.assertEqual(evidence["parameter_tolerance"], 0.0)
