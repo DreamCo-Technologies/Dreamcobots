@@ -5,6 +5,7 @@ import argparse
 import csv
 import hashlib
 import hmac
+import itertools
 import json
 import os
 from pathlib import Path
