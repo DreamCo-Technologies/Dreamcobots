@@ -50,14 +50,21 @@ def run_one_step_factory(*, company_name: str, industry: str, roles_json: list[d
     receipt = {
         "status": "SCAFFOLD_GENERATED_REQUIRES_REVIEW",
         "business_id": blueprint["business_id"],
-        "output_folder": str(folder),
-        "generated_apps": generated,
+        "generated_apps": [Path(path).resolve().relative_to(folder).as_posix() for path in generated],
         "vibe_jobs_queued": len(jobs),
         "files": file_manifest,
         "build_hash": build_hash,
-        "build_signature": hmac.new(os.environ["DREAMCO_BUILD_SIGNING_KEY"].encode(), build_hash.encode(), hashlib.sha256).hexdigest() if os.getenv("DREAMCO_BUILD_SIGNING_KEY") else None,
         "execution_enabled": False
     }
+    signature_payload = {key: receipt[key] for key in (
+        "status", "business_id", "generated_apps", "vibe_jobs_queued",
+        "files", "build_hash", "execution_enabled"
+    )}
+    signature_body = json.dumps(signature_payload, sort_keys=True, separators=(",", ":")).encode()
+    receipt["build_signature"] = (
+        hmac.new(os.environ["DREAMCO_BUILD_SIGNING_KEY"].encode(), signature_body, hashlib.sha256).hexdigest()
+        if os.getenv("DREAMCO_BUILD_SIGNING_KEY") else None
+    )
     (folder / "build_receipt.json").write_text(json.dumps(receipt, indent=2), encoding="utf-8")
     return receipt
 
