@@ -10,6 +10,7 @@ from __future__ import annotations
 import json
 import os
 import re
+import time
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Callable
@@ -129,7 +130,7 @@ def _decode_claims(token: str) -> TokenClaims:
         options={"require": ["exp", "iat", "iss", "aud", "sub", "tenant_id", "projects", "scopes"]},
     )
     claims = TokenClaims.model_validate(raw)
-    now = int(__import__("time").time())
+    now = int(time.time())
     if claims.iat > now + 30 or claims.exp <= claims.iat or claims.exp - claims.iat > 12 * 60 * 60:
         raise ValueError("Token timestamps or maximum lifetime are invalid.")
     if not claims.projects or any(not _PROJECT_RE.fullmatch(project) for project in claims.projects):
