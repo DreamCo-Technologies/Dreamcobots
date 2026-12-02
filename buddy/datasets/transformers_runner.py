@@ -1,4 +1,4 @@
-"""Explicit SFT/LoRA runner with division-isolated weights, checkpoints and tokenizer snapshots.
+"""Explicit full-weight SFT/continued-pretraining runner with division-isolated 45M weights, checkpoints and tokenizer snapshots.
 
 No network download or GPU use occurs unless the operator passes the explicit
 execution flag, a matching compute approval ID, and enables model download.
@@ -63,8 +63,13 @@ def validate_job(job: dict, approval_id: str) -> tuple[Path,list[dict]]:
         raise TrainingExecutionError("Training requires the immutable tested commit SHA from GITHUB_SHA or the job manifest")
     if not job.get("model_license") or not str(job.get("model_license_url","")).startswith("https://") or job.get("model_license_status") != "VERIFIED" or not job.get("model_license_evidence"):
         raise TrainingExecutionError("Verified model license evidence is missing")
-    if job.get("training_method") not in {"sft","lora"}:
-        raise TrainingExecutionError("Unsupported training method")
+    if job.get("training_method") not in {"sft","continued_pretraining"}:
+        raise TrainingExecutionError("Qualifying division models require full-weight SFT or continued pretraining; adapter-only methods are rejected")
+    identity = job.get("division_model") or {}
+    if identity.get("parameter_count_target") != 45_000_000 or identity.get("training_scope") != "all_model_parameters_full_weight" or identity.get("adapter_only_qualifies") is not False:
+        raise TrainingExecutionError("Division model job does not satisfy the independent full-weight 45M contract")
+    if job.get("training_config", {}).get("train_all_model_parameters") is not True or job.get("training_config", {}).get("required_parameter_count") != 45_000_000:
+        raise TrainingExecutionError("Training job must require all 45M model parameters to be trainable")
     hub=Path(job["dataset_hub_path"]).resolve()
     dataset_card=DatasetHub(hub).get(job["dataset_id"],int(job["dataset_version"]))
     if not dataset_card or dataset_card.get("training_approved") is not True or dataset_card.get("rights_status") != "VERIFIED" or dataset_card.get("holdout"):
@@ -118,18 +123,18 @@ def execute_job(job_path: str | Path, approval_id: str, output_root: str | Path,
         from torch.utils.data import Dataset
         from transformers import AutoModelForCausalLM, AutoTokenizer, DataCollatorForLanguageModeling, Trainer, TrainingArguments
     except ImportError as exc:
-        raise TrainingExecutionError("Install torch and transformers to execute SFT; install peft for LoRA") from exc
+        raise TrainingExecutionError("Install torch and transformers to execute full-weight division training") from exc
     cfg=job["training_config"]
     local_only=not allow_model_download
     tokenizer=AutoTokenizer.from_pretrained(job["model_id"],revision=tokenizer_revision,local_files_only=local_only)
     if tokenizer.pad_token is None: tokenizer.pad_token=tokenizer.eos_token
     model=AutoModelForCausalLM.from_pretrained(job["model_id"],revision=job["base_model_revision"],local_files_only=local_only)
-    if job["training_method"]=="lora":
-        try:
-            from peft import LoraConfig, get_peft_model
-        except ImportError as exc:
-            raise TrainingExecutionError("Install peft to execute LoRA training") from exc
-        model=get_peft_model(model,LoraConfig(r=8,lora_alpha=16,lora_dropout=0.05,task_type="CAUSAL_LM"))
+    total_parameter_count = sum(parameter.numel() for parameter in model.parameters())
+    trainable_parameter_count = sum(parameter.numel() for parameter in model.parameters() if parameter.requires_grad)
+    if total_parameter_count != 45_000_000:
+        raise TrainingExecutionError(f"Loaded division model must contain exactly 45,000,000 parameters; found {total_parameter_count}")
+    if trainable_parameter_count != total_parameter_count:
+        raise TrainingExecutionError(f"Full-weight training requires every model parameter to be trainable; {trainable_parameter_count}/{total_parameter_count} are trainable")
     class Rows(Dataset):
         def __init__(self, split):
             self.items=[]
@@ -186,7 +191,8 @@ def execute_job(job_path: str | Path, approval_id: str, output_root: str | Path,
         "compute_approval_id":job.get("compute_approval_id"),
         "dataset_id":job["dataset_id"],"dataset_version":job.get("dataset_version"),
         "dataset_sha256":job["dataset_sha256"],
-        "split_manifest":job["split_manifest"],"training_method":job["training_method"],
+        "split_manifest":job["split_manifest"],"training_method":job["training_method"],"training_scope":"all_model_parameters_full_weight",
+        "parameter_count":total_parameter_count,"trainable_parameter_count":trainable_parameter_count,
         "training_config":cfg,"global_step":train_result.global_step,
         "baseline_validation_metrics":baseline_validation,"train_metrics":train_result.metrics,
         "validation_metrics":validation,"holdout_metrics":holdout,
