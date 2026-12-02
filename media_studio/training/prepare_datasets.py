@@ -113,7 +113,7 @@ class DreamCoDatasetPreparer:
                 digest=self._hash(source); bpm=self._bpm(wav)
                 for index in range(wav.size(1)//size):
                     clip=wav[:,index*size:(index+1)*size]; stem=f"{digest[:16]}_{index:04d}"
-                    out=target/f"{stem}.wav"; torchaudio.save(str(out),clip,self.sample_rate)
+                    out=target/f"{stem}.wav"; sf.write(str(out),clip.squeeze(0).numpy(),self.sample_rate)
                     self._write(out.with_suffix(".json"),{"source_sha256":digest,"source_name":source.name,"genre":genre,"bpm_estimate":bpm,"tags":self._tags(clip),"description":description,"rights":rights,"sample_rate":self.sample_rate,"segment_index":index})
                     count+=1
         return count
