@@ -119,10 +119,39 @@ class SpecialistRepositoryRegistry:
             evidence = state.get("evidence_log", {})
             if not isinstance(evidence, dict):
                 raise SpecialistRegistryError("invalid_persisted_evidence_log")
+            allowed = set(asset.promotion_requirements["to_sandbox_verified"]) | set(
+                asset.promotion_requirements["to_production_verified"]
+            )
+            if set(evidence) - allowed:
+                raise SpecialistRegistryError("persisted_evidence_contains_undeclared_gate")
+            validated = {
+                gate: self._validate_evidence(record, gate)
+                for gate, record in evidence.items()
+            }
+            runtime_verified = state.get("runtime_verified", False)
+            if not isinstance(runtime_verified, bool):
+                raise SpecialistRegistryError("invalid_persisted_runtime_verified_flag")
+            if status in {"sandbox_verified", "production_verified"}:
+                if not pinned:
+                    raise SpecialistRegistryError("verified_state_requires_pinned_commit")
+                required_stage = "to_sandbox_verified"
+                missing = set(asset.promotion_requirements[required_stage]) - set(validated)
+                if missing:
+                    raise SpecialistRegistryError("persisted_sandbox_state_missing_evidence")
+                if any(validated[g]["commit_sha"] != pinned for g in asset.promotion_requirements[required_stage]):
+                    raise SpecialistRegistryError("persisted_sandbox_evidence_commit_mismatch")
+                if not runtime_verified:
+                    raise SpecialistRegistryError("verified_state_requires_runtime_verified_true")
+            if status == "production_verified":
+                missing = set(asset.promotion_requirements["to_production_verified"]) - set(validated)
+                if missing:
+                    raise SpecialistRegistryError("persisted_production_state_missing_evidence")
+                if any(validated[g]["commit_sha"] != pinned for g in asset.promotion_requirements["to_production_verified"]):
+                    raise SpecialistRegistryError("persisted_production_evidence_commit_mismatch")
             asset.status = status
-            asset.runtime_verified = bool(state.get("runtime_verified", False))
+            asset.runtime_verified = runtime_verified
             asset.pinned_commit = pinned
-            asset.evidence_log = evidence
+            asset.evidence_log = validated
 
     @staticmethod
     def _validate_evidence(evidence: Mapping[str, Any], gate: str) -> dict[str, Any]:
