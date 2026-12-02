@@ -58,8 +58,9 @@ class BootcampCoverageScorecardTests(unittest.TestCase):
             root = Path(temp)
             events = self._write_event(root, "human", verified=False)
             scorecard = build_scorecard(events, root)
-        self.assertEqual(scorecard["categories"]["human"]["task_count"], 0)
-        self.assertIsNone(scorecard["categories"]["human"]["coverage_percent"])
+        self.assertEqual(scorecard["categories"]["human"]["task_count"], 1)
+        self.assertEqual(scorecard["categories"]["human"]["coverage_percent"], 0.0)
+        self.assertEqual(scorecard["categories"]["human"]["measurement_status"], "partial")
 
     def test_evidence_tampering_is_rejected(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
