@@ -47,7 +47,7 @@ def load_division_model_registry()->dict[str,Any]:
             "trainable":True,
             "target_parameter_count":45000000,
             "trainable_weight_scope":"all_model_parameters",
-            "training_methods":["full_weight_sft","continued_pretraining","from_scratch_pretraining"],
+            "training_methods":["full_weight_sft","continued_pretraining"],
             "optional_supplemental_methods":["lora"],
             "adapter_only_qualifies":False,
             "base_model":{"model_id":None,"immutable_revision":None,"license_status":"UNVERIFIED","selection_requires_owner_approval":True},
