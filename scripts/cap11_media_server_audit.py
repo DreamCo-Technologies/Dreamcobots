@@ -52,8 +52,11 @@ def main() -> int:
             for node in ast.walk(tree):
                 if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and _is_empty_stub(node):
                     ast_violations.append(f"{source.relative_to(ROOT)}:{node.lineno}:empty_function:{node.name}")
-                if isinstance(node, ast.Raise) and isinstance(node.exc, ast.Call):
-                    if isinstance(node.exc.func, ast.Name) and node.exc.func.id == "NotImplementedError":
+                if isinstance(node, ast.Raise):
+                    exc = node.exc
+                    if isinstance(exc, ast.Call):
+                        exc = exc.func
+                    if isinstance(exc, ast.Name) and exc.id == "NotImplementedError":
                         ast_violations.append(f"{source.relative_to(ROOT)}:{node.lineno}:NotImplementedError")
         except (OSError, SyntaxError) as exc:
             syntax_errors.append(f"{source.relative_to(ROOT)}:{exc}")
