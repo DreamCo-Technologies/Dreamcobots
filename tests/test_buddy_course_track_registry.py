@@ -56,6 +56,8 @@ class BuddyCourseTrackRegistryTests(unittest.TestCase):
             if onet_task_index.get("inventory", {}).get("complete") is True:
                 onet_task_count = len(onet_task_index.get("tasks", []))
         division_specialist_count = sum(lesson.track_id == "dreamco-division-specialist" for lesson in lessons)
+        from buddy.learning.universal_library_registry import load_approved_guides
+        approved_library_guide_count = len(load_approved_guides(root))
         expected_count = (
             len(tol["curriculum"]) + len(tol["extended_study_path"])
             + len(tok["lessons"]) + len(cpu["modules"]) + len(onet["subject_inventory"]) + onet_task_count
@@ -67,7 +69,7 @@ class BuddyCourseTrackRegistryTests(unittest.TestCase):
             + len(hf_full["official_courses"]) + len(hf_full["ecosystem_modules"])
             + len(fcc_catalog["videos"]) + len(specialist_video_ids) + len(triage_video_ids)
             + len(library_ecosystems["ecosystems"])
-            + len(library_seed_catalog["candidates"])
+            + len(library_seed_catalog["candidates"]) + approved_library_guide_count
             + sum(len(path["subjects"]) for path in workforce["training_paths"])
             + len(benchmark_index["programs"]) + len(benchmark_tasks["tasks"]) + division_specialist_count
         )
