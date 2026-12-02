@@ -79,7 +79,7 @@ class RuntimeTests(unittest.TestCase):
 
     def test_dispatch_is_dry_run_without_explicit_authorization(self):
         dispatcher = CrossRepoMCPDispatcher(github_token="not-used", allow_remote=False)
-        result = dispatcher.dispatch_workflow("18_dream_robotics", "task-5", "test mission")
+        result = dispatcher.dispatch_workflow("robotics.python.kinematics_simulation", "task-5", "test mission")
         self.assertFalse(result["dispatched"])
         self.assertEqual(result["mode"], "dry_run_not_authorized")
         self.assertEqual(result["target_repo"], "DreamCo-Technologies/dreamco-robotics")
@@ -87,9 +87,9 @@ class RuntimeTests(unittest.TestCase):
     def test_dispatch_rejects_unknown_division_and_bad_task_id(self):
         dispatcher = CrossRepoMCPDispatcher()
         with self.assertRaises(ValueError):
-            dispatcher.build_mission_payload("01_unknown", "task", "objective")
+            dispatcher.build_mission_payload("unknown.capability", "task", "objective")
         with self.assertRaises(ValueError):
-            dispatcher.build_mission_payload("18_dream_robotics", "bad task id", "objective")
+            dispatcher.build_mission_payload("robotics.python.kinematics_simulation", "bad task id", "objective")
 
 
 if __name__ == "__main__":
