@@ -96,7 +96,7 @@ for path in "${STAGED[@]}"; do
   case "$path" in
     raw_media/*)
       [[ "${path##*/}" == ".gitkeep" ]] || UNSAFE+=("$path") ;;
-    .env|.env.*|*/.env|*/.env.*|.npmrc|*/.npmrc|.pypirc|*/.pypirc|.netrc|*/.netrc|.pgpass|*/.pgpass|.my.cnf|*/.my.cnf|.vault-token|*/.vault-token|.docker/*|*/.docker/*|.kube/*|*/.kube/*|.aws/*|*/.aws/*|.ssh/*|*/.ssh/*|.azure/*|*/.azure/*|.gcloud/*|*/.gcloud/*|.terraform/*|*/.terraform/*|*id_rsa*|*id_ecdsa*|*id_ed25519*|*.pem|*.p8|*.p12|*.pfx|*.key|*.crt|*.cer|*.der|*.jks|*.keystore|*.kdbx|*credentials*|*secret*|*/checkpoints/*|*/vault/*|*/embeddings/*|*.sqlite|*.sqlite3|*.db|*.pt|*.pth|*.ckpt|*.safetensors)
+    .env|.env.*|.envrc|*/.env|*/.env.*|*/.envrc|.npmrc|*/.npmrc|.pypirc|*/.pypirc|.netrc|*/.netrc|.pgpass|*/.pgpass|.my.cnf|*/.my.cnf|.vault-token|*/.vault-token|.docker/*|*/.docker/*|.kube/*|*/.kube/*|.aws/*|*/.aws/*|.ssh/*|*/.ssh/*|.azure/*|*/.azure/*|.gcloud/*|*/.gcloud/*|.terraform/*|*/.terraform/*|*id_rsa*|*id_ecdsa*|*id_ed25519*|*.pem|*.p8|*.p12|*.pfx|*.key|*.crt|*.cer|*.der|*.jks|*.keystore|*.kdbx|*credentials*|*secret*|*/checkpoints/*|*/vault/*|*/embeddings/*|*.sqlite|*.sqlite3|*.db|*.pt|*.pth|*.ckpt|*.safetensors)
       UNSAFE+=("$path") ;;
   esac
 done
