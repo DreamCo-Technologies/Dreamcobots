@@ -444,7 +444,7 @@ export default function ActionsPage() {
                           disabled={activeTaskIds.has(task.id) || restartFailed.isPending}
                           data-testid={`restart-task-${task.id}`}
                         >
-                          <RotateCcw className="h-3.5 w-3.5 mr-1" />Restart
+                          {activeTaskIds.has(task.id) ? <Loader2 className="h-3.5 w-3.5 mr-1 animate-spin" /> : <RotateCcw className="h-3.5 w-3.5 mr-1" />}{activeTaskIds.has(task.id) ? "Restarting" : "Restart"}
                         </Button>
                         {task.status !== "running" && (
                           <Button
@@ -630,7 +630,7 @@ export default function ActionsPage() {
           </div>
         )}
 
-        {/* ═══════════════ MONEY APIs TAB ═══════════════ */}
+        {/* ═══════════════ REVENUE INTEGRATIONS TAB ═══════════════ */}
         {activeTab === "integrations" && (
           <div className="space-y-4">
             <Card className="buddy-card rounded-2xl border border-primary/20 bg-primary/5 p-4"><p className="font-bold text-sm">Revenue integrations are references, not automatic connections</p><p className="text-xs text-muted-foreground mt-1">Selecting an integration opens Buddy for planning. External accounts, credentials, approvals, costs, legal requirements, and platform rules still apply. No revenue amount is guaranteed.</p></Card>
@@ -688,7 +688,7 @@ export default function ActionsPage() {
                         <p className="text-[10px] text-muted-foreground">{task.division} · #{task.id}</p>
                       </div>
                       <Button size="sm" variant="outline" className="rounded-lg h-7 border-red-500/30 text-red-400 hover:bg-red-500/10" onClick={() => restartTask.mutate(task.id)} disabled={activeTaskIds.has(task.id) || restartFailed.isPending} data-testid={`restart-failed-${task.id}`}>
-                        <RotateCcw className="h-3 w-3 mr-1" />Fix
+                        <RotateCcw className="h-3 w-3 mr-1" />Restart
                       </Button>
                     </div>
                   ))}
