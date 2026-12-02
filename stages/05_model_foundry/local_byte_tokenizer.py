@@ -56,7 +56,7 @@ class LocalByteTokenizer:
             return [self.bos_token_id, *result, self.eos_token_id]
         return result
 
-    def decode(self, ids: Iterable[int], skip_special_tokens: bool = True) -> str:
+    def decode(self, ids: Iterable[int], skip_special_tokens: bool = False) -> str:
         chunks: list[bytes] = []
         special_by_id = {value: key for key, value in self.special_to_id.items()}
         for raw in ids:
