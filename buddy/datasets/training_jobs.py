@@ -76,7 +76,7 @@ def create_training_job(dataset_hub: DatasetHub, dataset_id: str, masterbot_id: 
                 or holdout_splits.get("test_sha256") != splits.get("test_sha256")):
             raise DatasetPolicyError("Private holdout must be separately registered, evaluation-only, rights-approved, lane-owned, and hash-bound")
         independent_evaluation = {
-            "status": "VERIFIED_SEPARATE_HOLDOUT",
+            "status": "REGISTERED_SEPARATE_HOLDOUT_PENDING_SIGNED_EVALUATION_AUTHORIZATION",
             "data_plane": "evaluation_only_holdout",
             "dataset_id": holdout_card["dataset_id"],
             "dataset_version": holdout_card["version"],
