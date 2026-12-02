@@ -173,6 +173,8 @@ def create_app(vault_factory: Callable[..., ConsentVault] = ConsentVault) -> Fas
         _auth_public_key()
         if not os.getenv("DREAMCO_TOKEN_ISSUER", "").strip():
             raise RuntimeError("DREAMCO_TOKEN_ISSUER is required.")
+        if not os.getenv("DREAMCO_TOKEN_AUDIENCE", "dreamco-media-studio").strip():
+            raise RuntimeError("DREAMCO_TOKEN_AUDIENCE must be a non-empty audience identifier.")
 
         db_path = Path(os.getenv("DREAMCO_CONSENT_DB", "data/consent_vault.db")).expanduser().resolve()
         vault_dir = Path(os.getenv("DREAMCO_EMBEDDINGS_DIR", "data/embeddings")).expanduser().resolve()
