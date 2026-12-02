@@ -45,8 +45,22 @@ packaging run locally. No external provider is a runtime dependency.
    and terms-review timestamps
    must be valid, current, timezone-aware ISO-8601 values; content hashes must
    be 64 hexadecimal characters.
-5. Approved content is snapshotted locally. Training can then run offline.
-6. Holdout and release checks preserve provenance and license obligations.
+5. Selected source metadata is persisted to DatasetHub as an external
+   candidate; Google results are always discovery-only and raw source bytes are
+   not stored as training data by this bridge.
+6. Training ingestion requires a separate clean-room JSONL lesson dataset.
+   Every row binds its MasterBot lane, source ID/revision/content hash, split,
+   category, lesson ID, and clean-room review reference. The bridge verifies
+   train/validation/test split hashes and then calls DatasetHub, which applies
+   its own license, ownership, privacy, duplicate, PII, and quality gates.
+7. Approved clean-room content is snapshotted locally. The signed preparation
+   workflow tokenizes it offline. The packer excludes test and holdout splits,
+   enforces the signed total token budget across train and validation, and
+   renormalizes the configured 60/25/15 category mix over categories actually
+   available in the selected lane.
+8. Holdout and release checks preserve provenance and license obligations.
+   Source discovery, source approval, dataset registration, and training are
+   separate states; none implies the next.
 
 ## Architecture contracts
 - buddy/bootcamp/source_registry.py is provider-neutral and standard-library-only.
