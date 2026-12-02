@@ -412,9 +412,11 @@ def train_local_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, An
     model = Model(config)
     actual_parameters = sum(parameter.numel() for parameter in model.parameters())
     target_parameters = int(recipe.get("architecture", {}).get("parameters_target", 45_000_000))
-    tolerance = float(recipe.get("architecture", {}).get("parameter_tolerance", 0.01))
-    if target_parameters <= 0 or not 0 < tolerance <= 0.1:
-        raise ValueError("scratch parameter target and tolerance must be positive and bounded")
+    architecture = recipe.get("architecture", {})
+    tolerance = float(architecture.get("parameter_tolerance_fraction", architecture.get("parameter_tolerance", 0.01)))
+    if (target_parameters <= 0 or not math.isfinite(tolerance)
+            or not 0 <= tolerance <= 0.1):
+        raise ValueError("scratch parameter target and tolerance must be finite and within [0, 0.1]")
     if abs(actual_parameters - target_parameters) / target_parameters > tolerance:
         raise ValueError(f"native scratch architecture has {actual_parameters:,} parameters; target is {target_parameters:,} ({tolerance:.1%} tolerance)")
     if checkpoint is not None:
