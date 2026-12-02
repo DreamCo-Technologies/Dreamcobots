@@ -102,14 +102,42 @@ class TokenClaims(BaseModel):
     exp: int
 
 
+def _read_secret_file(variable: str, *, max_bytes: int = 16_384) -> str:
+    raw_path = os.getenv(variable, "").strip()
+    if not raw_path:
+        return ""
+    path = Path(raw_path).expanduser()
+    try:
+        if not path.is_file() or path.stat().st_size > max_bytes:
+            raise RuntimeError(f"{variable} must point to a regular secret file no larger than {max_bytes} bytes.")
+        value = path.read_text(encoding="utf-8").strip()
+    except (OSError, UnicodeError) as exc:
+        raise RuntimeError(f"{variable} could not be read.") from exc
+    if not value:
+        raise RuntimeError(f"{variable} is empty.")
+    return value
+
+
+def _vault_key() -> str:
+    env_value = os.getenv("DREAMCO_VAULT_KEY", "").strip()
+    file_value = _read_secret_file("DREAMCO_VAULT_KEY_FILE", max_bytes=4096)
+    if env_value and file_value:
+        raise RuntimeError("Set only one of DREAMCO_VAULT_KEY or DREAMCO_VAULT_KEY_FILE.")
+    return env_value or file_value
+
+
 def _auth_public_key() -> RSAPublicKey:
-    pem = os.getenv("DREAMCO_AUTH_PUBLIC_KEY_PEM", "").replace("\\n", "\n").strip()
+    pem_env = os.getenv("DREAMCO_AUTH_PUBLIC_KEY_PEM", "").replace("\\n", "\n").strip()
+    pem_file = _read_secret_file("DREAMCO_AUTH_PUBLIC_KEY_FILE")
+    if pem_env and pem_file:
+        raise RuntimeError("Set only one of DREAMCO_AUTH_PUBLIC_KEY_PEM or DREAMCO_AUTH_PUBLIC_KEY_FILE.")
+    pem = pem_env or pem_file
     if not pem:
-        raise RuntimeError("DREAMCO_AUTH_PUBLIC_KEY_PEM is required; no local token-signing fallback is permitted.")
+        raise RuntimeError("DREAMCO_AUTH_PUBLIC_KEY_PEM or DREAMCO_AUTH_PUBLIC_KEY_FILE is required; no local token-signing fallback is permitted.")
     try:
         key = serialization.load_pem_public_key(pem.encode("utf-8"))
     except (TypeError, ValueError) as exc:
-        raise RuntimeError("DREAMCO_AUTH_PUBLIC_KEY_PEM is not a valid PEM public key.") from exc
+        raise RuntimeError("The configured authentication public key is not a valid PEM public key.") from exc
     if not isinstance(key, RSAPublicKey) or key.key_size < 2048:
         raise RuntimeError("The API requires an RSA public key of at least 2048 bits for RS256 verification.")
     return key
@@ -167,9 +195,9 @@ def create_app(vault_factory: Callable[..., ConsentVault] = ConsentVault) -> Fas
                 "is currently supported. Production inference is disabled until trained, "
                 "independently evaluated models and project/rights integrations are available."
             )
-        vault_key = os.getenv("DREAMCO_VAULT_KEY", "")
+        vault_key = _vault_key()
         if len(vault_key.encode("utf-8")) < 32:
-            raise RuntimeError("DREAMCO_VAULT_KEY must contain at least 32 bytes; no generated fallback is allowed.")
+            raise RuntimeError("DREAMCO_VAULT_KEY or its secret file must contain at least 32 bytes; no generated fallback is allowed.")
         _auth_public_key()
         if not os.getenv("DREAMCO_TOKEN_ISSUER", "").strip():
             raise RuntimeError("DREAMCO_TOKEN_ISSUER is required.")
@@ -240,6 +268,42 @@ def create_app(vault_factory: Callable[..., ConsentVault] = ConsentVault) -> Fas
         if not getattr(application.state, "ready", False):
             raise HTTPException(status_code=503, detail="service_not_ready")
         return application.state.vault
+
+    web_dir = Path(__file__).resolve().parent.parent / "web"
+
+    @application.get("/", include_in_schema=False)
+    def studio_web_ui() -> Response:
+        ui_path = web_dir / "index.html"
+        if not ui_path.is_file():
+            raise HTTPException(status_code=404, detail="studio_ui_not_installed")
+        from fastapi.responses import FileResponse
+        return FileResponse(
+            ui_path,
+            media_type="text/html",
+            headers={
+                "Cache-Control": "no-store",
+                "Referrer-Policy": "no-referrer",
+                "X-Content-Type-Options": "nosniff",
+                "X-Frame-Options": "DENY",
+                "Content-Security-Policy": "default-src 'none'; script-src 'self'; style-src 'unsafe-inline'; connect-src 'self'; img-src 'self' data:; object-src 'none'; base-uri 'none'; form-action 'self'; frame-ancestors 'none'",
+            },
+        )
+
+    @application.get("/assets/app.js", include_in_schema=False)
+    def studio_web_script() -> Response:
+        script_path = web_dir / "app.js"
+        if not script_path.is_file():
+            raise HTTPException(status_code=404, detail="studio_ui_not_installed")
+        from fastapi.responses import FileResponse
+        return FileResponse(
+            script_path,
+            media_type="text/javascript",
+            headers={
+                "Cache-Control": "no-store",
+                "X-Content-Type-Options": "nosniff",
+                "Content-Security-Policy": "default-src 'none'",
+            },
+        )
 
     @application.get("/healthz")
     def healthz() -> dict:
