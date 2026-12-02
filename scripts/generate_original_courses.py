@@ -362,7 +362,7 @@ def generate_all_courses(
         "schema_version": "DREAMCO-COURSE-PROVENANCE-MANIFEST-v1",
         "generator_id": GENERATOR_ID,
         "hash_algorithm": "SHA-256",
-        "taxonomy_path": taxonomy_path.as_posix(),
+        "taxonomy_path": taxonomy_path.name,
         "taxonomy_sha256": taxonomy_sha256,
         "total_courses": len(course_hashes),
         "course_hashes": course_hashes,
