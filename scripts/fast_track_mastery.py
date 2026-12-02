@@ -87,6 +87,14 @@ def record_text(record: dict[str, Any], label: str | None = None) -> str:
     return text
 
 
+def content_identity(record: dict[str, Any]) -> str | None:
+    """Hash model-visible input only, independent of labels, split, and provenance."""
+    feature_text = " ".join(tokens(record_text(record)))
+    if not feature_text:
+        return None
+    return hashlib.sha256(feature_text.encode("utf-8")).hexdigest()
+
+
 def json_records(value: Any):
     if isinstance(value, dict):
         yield value
@@ -157,6 +165,8 @@ class FastTrackMasteryEngine:
         self.routers = {}
         self.restricted_count = 0
         self.unknown_rights_count = 0
+        self.content_splits = {}
+        self.split_leakage = []
 
     def ingest(self):
         for relative_dir in self.source_dirs:
@@ -209,6 +219,19 @@ class FastTrackMasteryEngine:
         split = str(row.get("split", "retrieval_only")).strip().casefold()
         if split not in {"train", "holdout"}:
             split = "retrieval_only"
+        feature_hash = content_identity(row)
+        if feature_hash and split in {"train", "holdout"}:
+            prior = self.content_splits.get(feature_hash)
+            if prior and prior["split"] != split:
+                self.split_leakage.append({
+                    "content_sha256": feature_hash,
+                    "first_split": prior["split"],
+                    "conflicting_split": split,
+                    "first_source": prior["source"],
+                    "conflicting_source": source,
+                })
+                return
+            self.content_splits.setdefault(feature_hash, {"split": split, "source": source})
         entry = {
             "uid": uid, "source_files": [source], "split": split,
             "rights_status": rights, "training_eligible": eligible,
@@ -219,10 +242,10 @@ class FastTrackMasteryEngine:
             self.inverted[token].append(uid)
         if eligible and split == "train":
             for head, label in labels.items():
-                self.train_rows[head].append((record_text(row, f"{head}:{label}"), label))
+                self.train_rows[head].append((text, label))
         elif eligible and split == "holdout":
             for head, label in labels.items():
-                self.holdout_rows[head].append((record_text(row, f"{head}:{label}"), label))
+                self.holdout_rows[head].append((text, label))
 
     def train(self):
         self.routers = {}
@@ -287,6 +310,8 @@ class FastTrackMasteryEngine:
             failures.append("no_routing_dimensions_found")
         if self.parse_errors:
             failures.append("source_parse_errors")
+        if self.split_leakage:
+            failures.append("cross_split_content_overlap")
         return {
             "status": "PASS" if not failures else "NOT_CERTIFIED",
             "scope": "multi_head_lexical_router_holdout_only",
@@ -303,6 +328,7 @@ class FastTrackMasteryEngine:
             "restricted_records_excluded": self.restricted_count,
             "unknown_rights_records_indexed_not_trained": self.unknown_rights_count,
             "parse_errors": self.parse_errors,
+            "split_leakage": self.split_leakage,
             "failure_reasons": failures,
             "cost_usd": None,
             "cost_note": "Not measured; hosted runner usage may consume plan quotas.",
@@ -353,13 +379,29 @@ def main(argv=None):
     if not 0 < args.pass_threshold <= 1 or args.minimum_holdout < 1:
         parser.error("threshold must be in (0, 1] and minimum-holdout must be >= 1")
     root = args.root.resolve()
-    engine = FastTrackMasteryEngine(root)
-    engine.ingest()
-    engine.train()
-    report = engine.certify(args.pass_threshold, args.minimum_holdout)
-    engine.write_outputs(root / args.output_dir, root / args.evidence, report)
+    try:
+        engine = FastTrackMasteryEngine(root)
+        engine.ingest()
+        engine.train()
+        report = engine.certify(args.pass_threshold, args.minimum_holdout)
+        engine.write_outputs(root / args.output_dir, root / args.evidence, report)
+    except Exception as exc:
+        # Keep pipeline crashes distinct from an expected NOT_CERTIFIED result.
+        failure = {
+            "status": "PIPELINE_ERROR",
+            "scope": "multi_head_lexical_router_holdout_only",
+            "failure_reasons": ["pipeline_exception"],
+            "error_type": type(exc).__name__,
+            "certified_at_unix": int(time.time()),
+        }
+        evidence_path = root / args.evidence
+        evidence_path.parent.mkdir(parents=True, exist_ok=True)
+        evidence_path.write_text(json.dumps(failure, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+        print(f"Fast-track pipeline error ({type(exc).__name__}): {exc}", file=sys.stderr)
+        print(json.dumps(failure, ensure_ascii=False, indent=2))
+        return 2
     print(json.dumps(report, ensure_ascii=False, indent=2))
-    return 2 if engine.parse_errors else (0 if report["status"] == "PASS" else 1)
+    return 2 if engine.parse_errors or engine.split_leakage else (0 if report["status"] == "PASS" else 1)
 
 
 if __name__ == "__main__":
