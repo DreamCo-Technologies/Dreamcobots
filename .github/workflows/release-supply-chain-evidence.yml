@@ -1,0 +1,56 @@
+name: Release Supply Chain Evidence
+
+on:
+  pull_request:
+    paths:
+      - "tools/validate_capability_release.py"
+      - "tests/test_validate_capability_release.py"
+      - "schemas/capability-release-request.schema.json"
+      - "docs/CAPABILITY_RELEASE_VALIDATION.md"
+      - "requirements*.txt"
+      - "package-lock.json"
+  push:
+    branches: [main]
+    paths:
+      - "tools/validate_capability_release.py"
+      - "tests/test_validate_capability_release.py"
+      - "schemas/capability-release-request.schema.json"
+      - "docs/CAPABILITY_RELEASE_VALIDATION.md"
+      - "requirements*.txt"
+      - "package-lock.json"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  supply-chain:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+      - name: Test fail-closed release evidence validator
+        run: python -m unittest tests.test_validate_capability_release -v
+      - name: Install pinned secret scanner and SBOM generator
+        run: |
+          go install github.com/zricethezav/gitleaks/v8@v8.24.2
+          go install github.com/anchore/syft/cmd/syft@v1.22.0
+          echo "$(go env GOPATH)/bin" >> "$GITHUB_PATH"
+      - name: Scan repository history for secrets
+        run: |
+          mkdir -p artifacts/release
+          gitleaks detect --source . --report-format json --report-path artifacts/release/gitleaks.json --redact --no-banner
+      - name: Generate CycloneDX SBOM
+        run: syft dir:. -o cyclonedx-json=artifacts/release/sbom.cdx.json
+      - name: Validate generated supply-chain artifacts
+        run: |
+          python -c "import json; from tools.validate_capability_release import validate_secret_scan, validate_sbom; validate_secret_scan(json.load(open('artifacts/release/gitleaks.json'))); validate_sbom(json.load(open('artifacts/release/sbom.cdx.json')))"
+      - name: Upload release supply-chain evidence
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: release-supply-chain-evidence
+          path: artifacts/release/
+          if-no-files-found: error
