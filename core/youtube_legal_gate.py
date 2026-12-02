@@ -28,7 +28,10 @@ class YouTubeLegalComplianceGate:
             if not isinstance(permitted, list):
                 return {"allowed": False, "reason": "UNRECOGNIZED_TRAINABILITY_RESPONSE"}
             allowed = "all" in permitted or self.permitted_company_name in permitted
-            return {"allowed": allowed, "permitted": permitted, "checked_at": dt.datetime.now(dt.timezone.utc).isoformat()}
+            checked_at = dt.datetime.now(dt.timezone.utc)
+            return {"allowed": allowed, "permitted": permitted, "checked_at": checked_at.isoformat(),
+                    "retention_days": self.MAX_NON_AUTHORIZED_API_RETENTION_DAYS,
+                    "expires_at": (checked_at + dt.timedelta(days=self.MAX_NON_AUTHORIZED_API_RETENTION_DAYS)).isoformat()}
         except Exception:
             return {"allowed": False, "reason": "TRAINABILITY_LOOKUP_FAILED"}
 
@@ -45,16 +48,16 @@ class YouTubeLegalComplianceGate:
                 "YOUTUBE_TRAINABILITY_PERMITS_DREAMCO" if allowed else "BLOCKED_NO_VERIFIED_TRAINING_PERMISSION"
             )
             # Creative Commons metadata alone is not treated as proof of all rights or training permission.
-            return self._decision(allowed, basis, None if allowed else 0)
+            return self._decision(allowed, basis, None if direct else (self.MAX_NON_AUTHORIZED_API_RETENTION_DAYS if allowed else 0),\n                                  trainability.get("expires_at") if allowed and not direct else None)
         # Reference use is not a blanket authorization to extract, retain, transcribe, or train.
         return self._decision(False, "BLOCKED_REFERENCE_CONTENT_EXTRACTION_NOT_AUTHORIZED_BY_THIS_GATE", 0)
 
     @staticmethod
-    def _decision(allowed: bool, basis: str, retention_days: int | None) -> dict[str, Any]:
+    def _decision(allowed: bool, basis: str, retention_days: int | None, expires_at: str | None = None) -> dict[str, Any]:
         result = {
             "allowed": allowed,
             "legal_basis": basis,
-            "retention_days": retention_days,
+            "retention_days": retention_days,\n            "expires_at": expires_at,
             "requires_rights_manifest": True,
             "raw_video_download_allowed": False,
             "automated_transcript_extraction_allowed": False,
