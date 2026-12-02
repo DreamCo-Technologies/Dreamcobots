@@ -44,3 +44,9 @@ venv/
 .env
 .env.*
 .DS_Store
+
+# API signing and vault secrets (mounted at runtime; never commit)
+secrets/
+*.pem
+*.key
+* vault-key*
