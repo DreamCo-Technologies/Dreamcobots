@@ -9,8 +9,8 @@ def test_buddy_capabilities_page_mounts_shared_navigation_and_desk_controls():
     page = (WEBSITE / "buddy-capabilities.html").read_text(encoding="utf-8")
     assert '<div id="nav-placeholder"></div>' in page
     assert '<div id="desk-header"></div>' in page
-    assert '<script src="nav.js"></script>' in page
-    assert '<script src="desk-chrome.js"></script>' in page
+    assert '<script src="nav.js" defer></script>' in page
+    assert '<script src="desk-chrome.js" defer></script>' in page
     assert (WEBSITE / "nav.js").is_file()
     chrome = (WEBSITE / "desk-chrome.js").read_text(encoding="utf-8")
     assert "repository-actions.js" in chrome
