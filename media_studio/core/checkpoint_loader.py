@@ -43,4 +43,6 @@ def load_verified_checkpoint(module: nn.Module, checkpoint_path: str | Path, exp
         if not isinstance(value,torch.Tensor) or value.shape!=target.shape: raise CheckpointVerificationError(f"checkpoint_tensor_shape_mismatch:{key}")
         if not torch.isfinite(value).all(): raise CheckpointVerificationError(f"checkpoint_non_finite_tensor:{key}")
     module.load_state_dict(state,strict=True); module.eval()
+    if hasattr(module,"_verified_checkpoint_sha256"):
+        module._verified_checkpoint_sha256=actual
     return {"status":"loaded_verified","sha256":actual,"path":str(path.resolve())}
