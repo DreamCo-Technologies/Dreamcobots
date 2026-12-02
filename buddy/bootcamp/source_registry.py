@@ -3,9 +3,10 @@ The registry is provider-neutral and standard-library-only. Public access never 
 """
 from __future__ import annotations
 from dataclasses import dataclass
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 from enum import Enum
 from hashlib import sha256
+import re
 from typing import Any, Iterable
 from urllib.parse import urlparse
 
@@ -39,6 +40,10 @@ class SourceRecord:
     retrieved_at: str = ""
     owner_or_author: str = ""
     terms_reviewed_at: str = ""
+    revision_id: str = ""
+    access_gated: bool = False
+    gated_access_approved: bool = False
+    share_alike_review_evidence: str = ""
     user_selected: bool = True
 
 @dataclass(frozen=True)
@@ -53,53 +58,123 @@ class PolicyDecision:
 
 def _valid_http_uri(uri: str) -> bool:
     parsed = urlparse(uri)
-    return parsed.scheme in {"https", "http"} and bool(parsed.netloc)
+    return parsed.scheme == "https" and bool(parsed.netloc)
+
+
+def _timestamp(value: str) -> datetime | None:
+    if not isinstance(value, str) or not value.strip():
+        return None
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+    except ValueError:
+        return None
+    return parsed if parsed.tzinfo is not None else None
+
+
+def _license_key(value: str) -> str:
+    key = " ".join(value.strip().lower().replace("_", "-").split())
+    aliases = {
+        "cc by 4.0": "cc-by-4.0",
+        "cc-by 4.0": "cc-by-4.0",
+        "cc by-sa 4.0": "cc-by-sa-4.0",
+        "cc-by-sa 4.0": "cc-by-sa-4.0",
+        "cc by 3.0": "cc-by-3.0",
+        "cc by-sa 3.0": "cc-by-sa-3.0",
+        "public domain": "public-domain",
+    }
+    return aliases.get(key, key)
+
+
+PERMISSIVE_TRAINING_LICENSES = {
+    "mit", "apache-2.0", "bsd-2-clause", "bsd-3-clause", "isc", "0bsd",
+    "unlicense", "cc0-1.0", "public-domain", "cc-by-4.0", "cc-by-sa-4.0",
+    "cc-by-3.0", "cc-by-sa-3.0",
+}
+
+
+def _evidence_reference(value: str) -> bool:
+    value = value.strip()
+    return _valid_http_uri(value) or any(
+        value.startswith(prefix) and len(value) > len(prefix)
+        for prefix in ("rights-review:", "dreamco-authorship:", "inbound-license:")
+    )
+
 
 def evaluate_source(record: SourceRecord, *, commercial_training: bool = True) -> PolicyDecision:
-    """Fail closed; explicit, evidenced rights are required."""
-    reasons: list[str] = []
-    obligations: list[str] = []
+    """Fail closed; only allowlisted licenses and reviewed, revision-bound evidence qualify."""
     if not record.user_selected:
         return PolicyDecision(record.source_id, SourceUse.BLOCKED, ("source_not_selected_by_user",), ())
     if not _valid_http_uri(record.uri):
-        reasons.append("invalid_source_uri")
-    if not record.title.strip() or not record.license_id.strip():
-        reasons.append("missing_title_or_license")
-    if not record.rights_basis.strip():
-        reasons.append("missing_rights_basis")
-    if not record.permission_evidence.strip():
-        reasons.append("missing_permission_evidence")
-    if not record.content_sha256 or len(record.content_sha256) != 64:
-        reasons.append("missing_or_invalid_content_sha256")
-    if not record.retrieved_at:
-        reasons.append("missing_retrieval_timestamp")
-    if not record.terms_reviewed_at:
-        reasons.append("source_terms_not_reviewed")
-    if commercial_training and not record.commercial_use:
-        reasons.append("commercial_training_not_permitted")
-    if reasons:
-        return PolicyDecision(record.source_id, SourceUse.TRAINING_CANDIDATE, tuple(reasons), ())
-    license_key = record.license_id.strip().lower()
-    if license_key in {"unknown", "no license"} or (license_key in {"all rights reserved", "proprietary"} and record.kind is not SourceKind.BOOTCAMP):
-        return PolicyDecision(record.source_id, SourceUse.BLOCKED, ("license_does_not_grant_training_rights",), ())
+        return PolicyDecision(record.source_id, SourceUse.BLOCKED, ("invalid_https_source_uri",), ())
+
+    license_key = _license_key(record.license_id)
+    first_party_proprietary = (
+        record.kind is SourceKind.BOOTCAMP
+        and license_key in {"proprietary", "all rights reserved"}
+        and bool(record.owner_or_author.strip())
+        and record.permission_evidence.startswith(("dreamco-authorship:", "inbound-license:"))
+    )
     if record.kind is SourceKind.GOOGLE:
         return PolicyDecision(record.source_id, SourceUse.DISCOVERY_ONLY,
             ("search_results_are_discovery_not_training_grants",
              "fetch_and_review_the_original_source_and_its_license"), ())
+    if not first_party_proprietary and license_key not in PERMISSIVE_TRAINING_LICENSES:
+        return PolicyDecision(record.source_id, SourceUse.BLOCKED,
+                              ("license_not_in_explicit_training_allowlist",), ())
+    if commercial_training and not record.commercial_use:
+        return PolicyDecision(record.source_id, SourceUse.BLOCKED,
+                              ("commercial_training_not_permitted_by_recorded_rights",), ())
+
+    reasons: list[str] = []
+    obligations: list[str] = []
+    if not record.title.strip():
+        reasons.append("missing_title")
+    if not record.rights_basis.strip():
+        reasons.append("missing_rights_basis")
+    if not _evidence_reference(record.permission_evidence):
+        reasons.append("missing_verifiable_permission_evidence_reference")
+    if not re.fullmatch(r"[0-9a-fA-F]{64}", record.content_sha256 or ""):
+        reasons.append("missing_or_invalid_content_sha256")
+    retrieved = _timestamp(record.retrieved_at)
+    reviewed = _timestamp(record.terms_reviewed_at)
+    now = datetime.now(timezone.utc)
+    if retrieved is None or retrieved > now + timedelta(minutes=5):
+        reasons.append("missing_or_invalid_retrieval_timestamp")
+    if reviewed is None or reviewed > now + timedelta(minutes=5):
+        reasons.append("source_terms_not_reviewed_with_valid_timestamp")
+    elif reviewed < now - timedelta(days=365):
+        reasons.append("source_terms_review_is_stale")
+    if commercial_training and not record.commercial_use:
+        reasons.append("commercial_training_not_permitted")
+    if reasons:
+        return PolicyDecision(record.source_id, SourceUse.TRAINING_CANDIDATE, tuple(reasons), ())
+
+    if first_party_proprietary:
+        obligations.append("retain_dreamco_authorship_or_inbound_license_evidence")
     if record.kind is SourceKind.WIKIPEDIA:
-        if "cc-by-sa" not in license_key and "cc by-sa" not in license_key:
+        if license_key not in {"cc-by-sa-4.0", "cc-by-sa-3.0"}:
             return PolicyDecision(record.source_id, SourceUse.BLOCKED,
-                                  ("wikipedia_content_requires_applicable_cc_by_sa_terms",), ())
+                                  ("wikipedia_content_requires_cc_by_sa_terms",), ())
         if not record.attribution_text.strip():
             reasons.append("wikipedia_attribution_missing")
         if not record.share_alike_required:
             reasons.append("wikipedia_share_alike_obligation_not_recorded")
+        if not record.revision_id.strip():
+            reasons.append("wikipedia_revision_id_missing")
+        if not record.share_alike_review_evidence.startswith("rights-review:"):
+            reasons.append("wikipedia_share_alike_legal_review_missing")
         if reasons:
             return PolicyDecision(record.source_id, SourceUse.TRAINING_CANDIDATE, tuple(reasons), ())
         obligations.extend(("retain_author_and_source_attribution",
             "preserve_cc_by_sa_share_alike_obligations_for_adapted_material",
             "record_article_revision_and_license_version"))
     if record.kind is SourceKind.HUGGING_FACE:
+        if not re.fullmatch(r"[0-9a-fA-F]{40}", record.revision_id or ""):
+            reasons.append("hugging_face_exact_revision_sha_missing")
+        if record.access_gated and not record.gated_access_approved:
+            reasons.append("hugging_face_gated_access_not_approved")
+        if reasons:
+            return PolicyDecision(record.source_id, SourceUse.TRAINING_CANDIDATE, tuple(reasons), ())
         obligations.extend(("verify_license_for_each_dataset_or_model_revision_not_the_platform",
             "record_dataset_card_model_card_revision_and_any_gated_access_terms"))
     if record.kind is SourceKind.BOOTCAMP:
@@ -109,7 +184,7 @@ def evaluate_source(record: SourceRecord, *, commercial_training: bool = True) -
     if not record.redistribution_allowed:
         obligations.append("training_use_only_do_not_redistribute_source_material")
     return PolicyDecision(record.source_id, SourceUse.TRAINING_APPROVED,
-        ("explicit_rights_evidence_and_required_metadata_present",), tuple(obligations))
+        ("explicit_allowlisted_rights_evidence_and_required_metadata_present",), tuple(obligations))
 
 def build_source_plan(records: Iterable[SourceRecord], *, commercial_training: bool = True) -> dict[str, Any]:
     """Create an auditable plan; it does not download data or start training."""
