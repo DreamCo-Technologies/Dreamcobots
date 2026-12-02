@@ -176,6 +176,7 @@ class BuddyProfile:
     voice_preset_id: str = "voice-neutral-guide"
     avatar_preset_id: str = "avatar-signal-cobalt"
     custom_media_identity: CustomMediaIdentity | None = None
+    cultural_context: CulturalContext | None = None
 
     def validate(self) -> None:
         if not re.fullmatch(r"[A-Za-z0-9_.:-]{2,80}", self.owner_user_id) or len(self.label.strip()) < 2:
@@ -188,6 +189,8 @@ class BuddyProfile:
             raise BuddyCustomizationError("Unknown avatar preset.")
         if self.custom_media_identity:
             self.custom_media_identity.validate()
+        if self.cultural_context:
+            self.cultural_context.validate()
 
     def to_public_dict(self) -> dict[str, Any]:
         self.validate()
@@ -202,6 +205,7 @@ class BuddyProfile:
             "custom_media_identity": self.custom_media_identity.to_public_dict()
             if self.custom_media_identity
             else None,
+            "cultural_context": self.cultural_context.to_dict() if self.cultural_context else None,
             "owner_user_id": self.owner_user_id,
             "traceable": True,
             "transferable_ownership": False,
