@@ -18,7 +18,7 @@ from pathlib import Path
 from typing import Any
 
 try:
-    from .guardrails import assert_training_split, iter_authorized_records, require_model_authorization, verify_signed_manifest, verify_signed_shard_manifest, network_namespace_isolated, require_network_namespace_isolation
+    from .guardrails import assert_training_split, iter_authorized_records, require_model_authorization, verify_signed_manifest, verify_signed_shard_manifest, network_namespace_isolated, require_network_namespace_isolation, require_division_tokenizer
 except ImportError:  # direct script invocation from this directory
     from guardrails import assert_training_split, iter_authorized_records, require_model_authorization, verify_signed_manifest, verify_signed_shard_manifest
 
