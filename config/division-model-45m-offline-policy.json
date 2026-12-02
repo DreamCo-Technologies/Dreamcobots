@@ -75,17 +75,24 @@
     "trl_dependency": "prohibited",
     "peft_dependency": "prohibited",
     "allowed_training_backends": [
-      "native_pytorch",
-      "apple_mlx"
+      "native_pytorch_cpu",
+      "native_pytorch_cuda",
+      "native_pytorch_mps"
     ],
     "hugging_face_export": "optional_post-training_export_only",
-    "offline_execution_evidence_required": true
+    "offline_execution_evidence_required": true,
+    "backend_implementation_status": {
+      "native_pytorch_cpu": "implemented_and_smoke_tested",
+      "native_pytorch_cuda": "implemented_via_torch_device_selection",
+      "native_pytorch_mps": "implemented_via_torch_device_selection",
+      "apple_mlx": "not_implemented_not_qualifying"
+    }
   },
   "compute": {
     "github_actions_role": "orchestration_and_evidence",
     "github_hosted_gpu_assumed": false,
     "self_hosted_runner_required_for_gpu": true,
-    "apple_silicon_backend": "MLX or verified PyTorch MPS",
+    "apple_silicon_backend": "PyTorch MPS through the native PyTorch trainer; Apple MLX is not an accepted training backend until separately implemented and tested.",
     "per_lane_compute_approval_required": true,
     "blanket_65_lane_compute_approval": false
   },
@@ -101,5 +108,5 @@
     "cyclonedx_sbom_and_secret_scan",
     "independent_evaluator_attestation"
   ],
-  "truth": "This policy and generated recipes define 65 independent 45M model targets. They do not prove native runtime implementation, dataset authorization, optimizer execution, trained weights, holdout success, or production release."
+  "truth": "Policy and recipes define 65 independent 45M model targets. Native PyTorch supports CPU/CUDA/MPS execution; this does not prove authorized datasets, executed division runs, trained weights, holdout success, or production release."
 }
