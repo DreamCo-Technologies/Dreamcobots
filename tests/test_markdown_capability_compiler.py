@@ -13,8 +13,8 @@ def sample(**overrides):
         "permissions": ["filesystem.read_candidate"],
         "evidence": [],
         "implementation": {"files": {
-            "src/normalizer.py": "def normalize(rows):\\n    return rows\\n",
-            "tests/test_normalizer.py": "def test_normalize():\\n    assert True\\n"
+            "src/normalizer.py": "def normalize(rows):\n    return rows\n",
+            "tests/test_normalizer.py": "def test_normalize():\n    assert True\n"
         }}
     }
     value.update(overrides)
@@ -27,9 +27,9 @@ class CompilerTests(unittest.TestCase):
         self.assertEqual(len({x["name"] for x in registry["divisions"]}), 65)
 
     def test_extracts_only_explicit_fence(self):
-        text = "notes\\n```dreamco-capability-json\\n" + json.dumps(sample()) + "\\n```"
+        text = "notes\n```dreamco-capability-json\n" + json.dumps(sample()) + "\n```"
         self.assertEqual(len(extract_specs(text)), 1)
-        self.assertEqual(extract_specs("```python\\nprint(1)\\n```"), [])
+        self.assertEqual(extract_specs("```python\nprint(1)\n```"), [])
 
     def test_valid_candidate_never_claims_mastery(self):
         names = {x["name"] for x in load_registry()["divisions"]}
@@ -61,7 +61,7 @@ class CompilerTests(unittest.TestCase):
             (root / "docs").mkdir()
             registry = {"canonical_count": 65, "divisions": [{"id":i, "name":f"Lane{i}"} for i in range(1,66)]}
             (root / "config/masterbot-65-registry.json").write_text(json.dumps(registry), encoding="utf-8")
-            (root / "docs/spec.md").write_text("```dreamco-capability-json\\n" + json.dumps(sample(ownerDivision="Lane1")) + "\\n```", encoding="utf-8")
+            (root / "docs/spec.md").write_text("```dreamco-capability-json\n" + json.dumps(sample(ownerDivision="Lane1")) + "\n```", encoding="utf-8")
             import subprocess
             subprocess.run(["git", "init", "-q"], cwd=root, check=True)
             subprocess.run(["git", "add", "."], cwd=root, check=True)
