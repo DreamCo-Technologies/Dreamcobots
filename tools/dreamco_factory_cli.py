@@ -30,6 +30,8 @@ def inspect_drop_target(source_path: str | None, description: str | None) -> dic
                 rows = list(itertools.islice(csv.DictReader(stream), 25))
             return bridge.reverse_engineer_legacy_workflow(target.name, rows, ["CSV header and field types inferred; owner review required"])
         if target.is_file() and target.suffix.lower() == ".zip":
+            if target.stat().st_size > 50 * 1024 * 1024:
+                raise ValueError("ZIP archive exceeds the 50 MiB compressed inspection limit")
             with zipfile.ZipFile(target) as archive:
                 members = archive.infolist()
                 if len(members) > 500:
@@ -38,19 +40,21 @@ def inspect_drop_target(source_path: str | None, description: str | None) -> dic
                     raise ValueError("ZIP archive exceeds the 50 MiB uncompressed inspection limit")
                 names = []
                 for member in members:
-                    name = member.filename.replace("\\\\", "/")
+                    name = member.filename
                     parts = Path(name).parts
-                    if name.startswith("/") or ".." in parts or chr(0) in name:
+                    if name.startswith("/") or chr(92) in name or ":" in (parts[0] if parts else "") or ".." in parts or chr(0) in name:
                         raise ValueError("ZIP contains an unsafe path")
                     if stat.S_ISLNK(member.external_attr >> 16):
                         raise ValueError("ZIP contains a symlink; inspection refused")
                     if name and not member.is_dir():
                         names.append(name)
+                if len(names) != len(set(names)):
+                    raise ValueError("ZIP contains duplicate file paths")
             return bridge.reverse_engineer_legacy_workflow(target.name, [{"archive_files": sorted(names)}], ["ZIP file inventory only; archive contents were not extracted or executed"])
         if target.is_dir():
             names = sorted(p.relative_to(target).as_posix() for p in itertools.islice(target.rglob("*"), 200) if p.is_file())
             return bridge.reverse_engineer_legacy_workflow(target.name, [{"repository_files": names}], ["File inventory only; source code was not executed or treated as clean-room verified"])
-        raise ValueError("Only CSV files and directories are supported in this first version")
+        raise ValueError("Only CSV files, ZIP archives, and directories are supported")
     return bridge.reverse_engineer_legacy_workflow("business_description", [{"business_summary": description or ""}], ["Business description supplied by owner; task mapping requires review"])
 
 def run_one_step_factory(*, company_name: str, industry: str, roles_json: list[dict[str, Any]],
