@@ -202,7 +202,9 @@
     },
     {
       "sources": [
-        "client/src/pages/ActionsPage.tsx"
+        "client/src/pages/ActionsPage.tsx",
+        "server/routes.ts",
+        "server/storage.ts"
       ],
       "tests": [
         "tests/actions-page.test.mjs"
