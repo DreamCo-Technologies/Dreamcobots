@@ -30,5 +30,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: Install focused test runner
+        run: python -m pip install pytest
       - name: Verify shared page controls
         run: python -m pytest tests/test_buddy_capabilities_shared_controls.py -q
