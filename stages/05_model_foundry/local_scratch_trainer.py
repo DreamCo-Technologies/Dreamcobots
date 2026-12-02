@@ -332,6 +332,10 @@ def train_local_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, An
     from torch.utils.data import DataLoader
     from safetensors.torch import save_file, load_file
     torch, _, F, Model = _torch_components()
+    seed = int(recipe.get("seed", 42))
+    torch.manual_seed(seed)
+    if torch.cuda.is_available():
+        torch.cuda.manual_seed_all(seed)
     tokenizer = LocalByteTokenizer.from_pretrained(tokenizer_path)
     config = local_model_config(recipe, tokenizer)
     model = Model(config)
@@ -480,6 +484,7 @@ def train_local_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, An
         "weight_updates_started": True, "network_access": False,
         "huggingface_dependency": False, "independent_verification": "NOT_YET_ATTESTED",
         "parameter_count": sum(parameter.numel() for parameter in model.parameters()),
+        "seed": seed,
         "device": device, "validation_loss": validation_loss,
         "validation_split": "validation" if validation_dataset is not None else None,
     }
