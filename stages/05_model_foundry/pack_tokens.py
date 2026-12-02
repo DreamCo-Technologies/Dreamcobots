@@ -117,7 +117,7 @@ def main():
             from transformers import AutoTokenizer
         except ImportError as exc:
             raise RuntimeError("non-native tokenizer artifact requires optional Transformers; use DreamCo local byte tokenizer for offline packing") from exc
-        tokenizer = AutoTokenizer.from_pretrained(args.tokenizer, trust_remote_code=False)
+        tokenizer = AutoTokenizer.from_pretrained(args.tokenizer, trust_remote_code=False, local_files_only=True)
     if tokenizer.eos_token_id is None:
         raise ValueError("tokenizer must define EOS")
     args.output.mkdir(parents=True, exist_ok=True)
