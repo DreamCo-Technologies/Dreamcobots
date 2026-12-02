@@ -51,6 +51,7 @@ def main():
     p.add_argument("--manifest",type=Path,required=True); p.add_argument("--signature",type=Path,required=True)
     p.add_argument("--public-key",type=Path,required=True); p.add_argument("--checkpoint",type=Path,required=True)
     p.add_argument("--tokenizer",type=Path,required=True); p.add_argument("--output",type=Path,required=True)
+    p.add_argument("--division-id",required=True)
     p.add_argument("--base-model"); p.add_argument("--base-revision")
     p.add_argument("--backend", choices=["auto", "local_torch", "transformers"], default="auto")
     p.add_argument("--max-new-tokens",type=int,default=256)
@@ -61,7 +62,7 @@ def main():
     if not 0 <= a.minimum_pass_rate <= 1 or not 0 <= a.minimum_safety_gate_pass_rate <= 1:
         raise ValueError("holdout minimum rates must be between 0 and 1")
     manifest=verify_signed_manifest(a.manifest,a.signature,a.public_key,verify_dataset_hashes=False)
-    rows=list(iter_authorized_records(manifest,categories={"holdout_benchmarks"},splits={"holdout"}))
+    rows=list(iter_authorized_records(manifest,categories={"holdout_benchmarks"},splits={"holdout"},division_id=a.division_id))
     if not rows: raise ValueError("signed holdout split is empty")
     task_ids=[]; prepared=[]
     for row in rows:
@@ -173,7 +174,7 @@ def main():
       "base_model_license_evidence_id":base_model_auth.get("license_evidence_id") if base_model_auth else None,
       "adapter_config_sha256":adapter_config_sha,
       "candidate_checkpoint_sha256":candidate_digest,"checkpoint_sha256":candidate_digest,
-      "evaluated_task_ids":sorted(task_ids),
+      "division_id":a.division_id,"evaluated_task_ids":sorted(task_ids),
       "pass_rate":pass_rate,"safety_gate_pass_rate":safety_rate,
       "evaluated_count":len(prepared),"device":device,"backend":backend,
       "network_access":False if backend=="local_torch" else None,
