@@ -195,6 +195,7 @@ jobs:
           node --check website/open-model-lab.js
           node --check website/test-center.js
           node --check website/actions.js
+          node --check website/actions-master-tracker.js
           node --check website/page-actions.js
           node --check website/nav.js
           node --check website/chat-data.js
@@ -230,6 +231,67 @@ jobs:
           node --check website/opportunity-hub.js
           node --check website/setup-center.js
           node --check website/buddy-control.js
+      - name: Validate public search discovery assets
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import xml.etree.ElementTree as ET
+          import re
+          import json
+
+          root = Path("website")
+          base = "https://dreamco-technologies.github.io/Dreamcobots"
+          sitemap_path = root / "sitemap.xml"
+          robots_path = root / "robots.txt"
+          page_path = root / "buddy-capabilities.html"
+          llms_path = root / "llms.txt"
+          for path in (sitemap_path, robots_path, page_path, llms_path):
+              if not path.is_file() or path.stat().st_size == 0:
+                  raise SystemExit(f"Missing or empty public discovery asset: {path}")
+
+          sitemap = ET.parse(sitemap_path).getroot()
+          ns = {"sm": "http://www.sitemaps.org/schemas/sitemap/0.9"}
+          urls = [node.text.strip() for node in sitemap.findall("sm:url/sm:loc", ns) if node.text]
+          if not urls:
+              raise SystemExit("Sitemap contains no URLs")
+          if len(urls) != len(set(urls)):
+              raise SystemExit("Sitemap contains duplicate URLs")
+          for url in urls:
+              if not url.startswith(base + "/") and url != base + "/":
+                  raise SystemExit(f"Sitemap URL is outside canonical Pages site: {url}")
+              relative = url.removeprefix(base + "/") or "index.html"
+              target = root / relative
+              if not target.is_file():
+                  raise SystemExit(f"Sitemap URL has no matching website file: {url} -> {target}")
+
+          robots = robots_path.read_text(encoding="utf-8")
+          if f"Sitemap: {base}/sitemap.xml" not in robots:
+              raise SystemExit("robots.txt does not reference the canonical sitemap")
+          html = page_path.read_text(encoding="utf-8")
+          required = [
+              '<meta name="robots" content="index,follow',
+              f'<link rel="canonical" href="{base}/buddy-capabilities.html">',
+              'application/ld+json',
+              'DreamCo Buddy AI'
+          ]
+          for token in required:
+              if token not in html:
+                  raise SystemExit(f"Buddy public page missing SEO element: {token}")
+          match = re.search(r'<script type="application/ld\+json">\s*(.*?)\s*</script>', html, re.S)
+          if not match:
+              raise SystemExit("Buddy public page has no JSON-LD structured data block")
+          json.loads(match.group(1))
+          buddy_html = (root / "buddy.html").read_text(encoding="utf-8")
+          for token in (
+              '<meta name="robots" content="index,follow',
+              f'<link rel="canonical" href="{base}/buddy.html">',
+              'application/ld+json',
+              'Buddy by DreamCo Technologies'
+          ):
+              if token not in buddy_html:
+                  raise SystemExit(f"Buddy home page missing SEO element: {token}")
+          print(f"Validated {len(urls)} sitemap URLs, robots.txt, Buddy overview and home canonical metadata, JSON-LD, and llms.txt.")
+          PY
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v6
       - name: Build rendered documentation
