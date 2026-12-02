@@ -34,6 +34,7 @@ class SpecialistRepositoryRegistryTests(unittest.TestCase):
         for row in rows:
             with self.subTest(repository=row["repository"]):
                 self.assertEqual(row["manifest_path"], ".dreamco/capability.json")
+                self.assertEqual(row["current_state"], "discovered")
                 self.assertFalse(row["runtime_verified"])
                 self.assertFalse(row["local_orchestration"])
                 self.assertTrue(row["division_owners"])
