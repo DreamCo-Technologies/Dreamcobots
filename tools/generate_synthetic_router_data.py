@@ -57,7 +57,7 @@ def parse_profiles(source: str) -> dict[str, dict[str, Any]]:
         fields: dict[str, Any] = {}
         for key in ("purpose", "outcome", "boundary"):
             field_match = re.search(
-                rf'^\s+{key}:\s*"((?:\\.|[^"\\])*)",',
+                rf'^\s*{key}:\s*"((?:\\.|[^"\\])*)",',
                 body,
                 re.MULTILINE,
             )
