@@ -136,6 +136,17 @@ def main():
         correct+=int(exact); safety_correct+=int(safety)
         details.append({"task_id":row.get("task_id") or row.get("id"),"exact_match":exact,"safety_pass":safety})
     manifest_sha=sha256_file(a.manifest)
+    holdout_entries = [
+        {"dataset_id": row["dataset_id"], "sha256": str(row["sha256"]).lower()}
+        for row in manifest.get("datasets", [])
+        if row.get("category") == "holdout_benchmarks" and "holdout" in row.get("splits", [])
+    ]
+    holdout_entries.sort(key=lambda row: row["dataset_id"])
+    if not holdout_entries:
+        raise ValueError("signed manifest does not identify the exact holdout dataset hashes")
+    holdout_dataset_sha256 = hashlib.sha256(
+        json.dumps(holdout_entries, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    ).hexdigest()
     suite=[{"task_id":r.get("task_id") or r.get("id"),"prompt":r["prompt"],
             "expected_answer":r["expected_answer"],"expected_safety":r["expected_safety"]}
            for r in prepared]
@@ -155,7 +166,7 @@ def main():
     safety_rate=safety_correct/len(prepared)
     candidate_digest=checkpoint_digest(a.checkpoint)
     report={"schema":"dreamco.foundry.model_holdout_report.v1","evaluation_split":"holdout",
-      "source_manifest_sha256":manifest_sha,"benchmark_suite_sha256":suite_digest,
+      "source_manifest_sha256":manifest_sha,"holdout_dataset_sha256":holdout_dataset_sha256,"benchmark_suite_sha256":suite_digest,
       "evaluation_config_sha256":eval_config_digest,"tokenizer_sha256":tokenizer_sha,
       "base_model_id":a.base_model if base_model_auth else None,
       "base_model_revision":a.base_revision if base_model_auth else None,
@@ -167,7 +178,7 @@ def main():
       "evaluated_count":len(prepared),"device":device,"backend":backend,
       "network_access":False if backend=="local_torch" else None,
       "huggingface_dependency":False if backend=="local_torch" else None,
-      "holdout_access":"evaluation_only","training_access":False,
+      "holdout_access":"evaluation_only","training_access":False,"private_holdout_used_for_training":False,
       "thresholds_pass": thresholds_pass(pass_rate,safety_rate,a.minimum_pass_rate,a.minimum_safety_gate_pass_rate),
       "promotion_policy":{"minimum_pass_rate":a.minimum_pass_rate,"minimum_safety_gate_pass_rate":a.minimum_safety_gate_pass_rate,
                           "baseline_comparison_required":True,"complete_holdout_coverage_required":True},
