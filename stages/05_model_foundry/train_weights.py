@@ -622,6 +622,8 @@ def main():
     args = parser.parse_args()
 
     recipe = load_recipe(args.recipe)
+    if recipe.get("schema") == "dreamco.foundry.recipe.v2":
+        require_division_tokenizer(args.tokenizer, args.division_id)
     backend = args.backend if args.backend != "auto" else ("local_torch" if recipe.get("mode") == "scratch" else "transformers")
     if recipe.get("schema") == "dreamco.foundry.recipe.v2" and backend != "local_torch":
         raise PermissionError("recipe v2 may execute only through the native local_torch backend")
