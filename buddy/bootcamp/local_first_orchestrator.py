@@ -15,6 +15,7 @@ from typing import Any
 REGISTRY_PATH = "config/masterbot-65-registry.json"
 PRODUCTIZATION_PATH = "config/division-model-productization.json"
 FACTORY_PATH = "config/dreamco-first-party-training-factory.json"
+TAXONOMY_PATH = "config/dreamco-universal-capability-taxonomy.json"
 AUTH_SCHEMA = "dreamco.local_bootcamp_authorizations.v1"
 PLAN_SCHEMA = "dreamco.local_bootcamp_readiness.v1"
 
@@ -97,6 +98,7 @@ def build_readiness_plan(
     registry = _read_json(root / REGISTRY_PATH, "canonical MasterBot registry")
     productization = _read_json(root / PRODUCTIZATION_PATH, "division model productization policy")
     factory = _read_json(root / FACTORY_PATH, "first-party training factory")
+    taxonomy = _read_json(root / TAXONOMY_PATH, "DreamCo-owned capability taxonomy")
 
     divisions = registry.get("divisions")
     if registry.get("canonical_count") != 65 or not isinstance(divisions, list) or len(divisions) != 65:
@@ -105,6 +107,22 @@ def build_readiness_plan(
         raise BootcampPlanError("productization policy does not point to the canonical 65-lane registry")
     if factory.get("division_count") != 65:
         raise BootcampPlanError("first-party training factory must declare 65 divisions")
+
+    taxonomy_collections = {
+        "capability_domains": taxonomy.get("capability_domains"),
+        "curriculum_modules": taxonomy.get("curriculum_modules"),
+        "exercise_types": taxonomy.get("exercise_types"),
+        "project_types": taxonomy.get("project_types"),
+        "assessment_types": taxonomy.get("assessment_types"),
+        "actor_modes": taxonomy.get("actor_modes"),
+    }
+    if taxonomy.get("schema") != "dreamco.universal_capability_taxonomy.v1":
+        raise BootcampPlanError("unsupported DreamCo-owned capability taxonomy")
+    for name, rows in taxonomy_collections.items():
+        if not isinstance(rows, list) or not rows:
+            raise BootcampPlanError(f"local curriculum taxonomy requires a non-empty {name} list")
+        if any(not isinstance(row, dict) or not isinstance(row.get("id"), str) for row in rows):
+            raise BootcampPlanError(f"local curriculum taxonomy {name} rows require string IDs")
 
     seen_ids: set[int] = set()
     seen_names: set[str] = set()
@@ -167,6 +185,17 @@ def build_readiness_plan(
         lanes.append({
             "division_id": division_id,
             "division_name": division["name"],
+            "curriculum_status": "SHARED_FOUNDATION_TEMPLATE_NOT_DOMAIN_AUTHORED",
+            "curriculum": {
+                "capability_domain_ids": [row["id"] for row in taxonomy_collections["capability_domains"]],
+                "module_ids": [row["id"] for row in taxonomy_collections["curriculum_modules"]],
+                "exercise_ids": [row["id"] for row in taxonomy_collections["exercise_types"]],
+                "project_ids": [row["id"] for row in taxonomy_collections["project_types"]],
+                "assessment_ids": [row["id"] for row in taxonomy_collections["assessment_types"]],
+                "actor_mode_ids": [row["id"] for row in taxonomy_collections["actor_modes"]],
+                "mastery_policy": taxonomy.get("mastery_policy", {}),
+                "mastery_awarded": False,
+            },
             "model_strategy": "shared_foundation_plus_isolated_specialist_adapter",
             "readiness_status": "READY_FOR_FOUNDRY_PREFLIGHT" if not blockers else "BLOCKED",
             "blockers": sorted(set(blockers)),
@@ -184,6 +213,17 @@ def build_readiness_plan(
         "execution_mode": "self_contained_local",
         "canonical_registry": REGISTRY_PATH,
         "division_count": len(lanes),
+        "curriculum_foundation": {
+            "taxonomy_source": TAXONOMY_PATH,
+            "ownership_class": taxonomy.get("ownership_class"),
+            "capability_domain_count": len(taxonomy_collections["capability_domains"]),
+            "module_count": len(taxonomy_collections["curriculum_modules"]),
+            "exercise_count": len(taxonomy_collections["exercise_types"]),
+            "project_count": len(taxonomy_collections["project_types"]),
+            "assessment_count": len(taxonomy_collections["assessment_types"]),
+            "actor_mode_count": len(taxonomy_collections["actor_modes"]),
+            "status": "SHARED_FOUNDATION_TEMPLATE_NOT_DOMAIN_AUTHORED",
+        },
         "ready_for_foundry_preflight": ready,
         "blocked_divisions": len(lanes) - ready,
         "external_network_required": False,
