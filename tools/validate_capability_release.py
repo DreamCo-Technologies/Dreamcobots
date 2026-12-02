@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Fail-closed release evidence aggregator for DreamCo model/capability candidates."""
 from __future__ import annotations
-import argparse, base64, hashlib, hmac, json, os, re, sys
+import argparse, hashlib, hmac, json, os, re, subprocess, sys
 from pathlib import Path
 from typing import Any
 
@@ -28,9 +28,21 @@ def repo_file(root: Path, relative: str, label: str) -> Path:
         raise ReleaseValidationError(f"{label}_missing_or_outside_repository")
     return path
 
+def data_file(data_root: Path, relative: str, label: str) -> Path:
+    raw = Path(relative)
+    if raw.is_absolute() or not raw.parts or ".." in raw.parts:
+        raise ReleaseValidationError(f"{label}_path_must_be_relative_to_private_data_root")
+    path = (data_root / raw).resolve(strict=True)
+    if data_root.resolve() not in path.parents or not path.is_file():
+        raise ReleaseValidationError(f"{label}_missing_or_outside_private_data_root")
+    return path
+
 def read_json(path: Path, label: str) -> Any:
     try:
-        return json.loads(path.read_text(encoding="utf-8"))
+        value = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(value, dict):
+            raise ReleaseValidationError(f"{label}_must_be_a_JSON_object")
+        return value
     except (OSError, UnicodeError, json.JSONDecodeError) as exc:
         raise ReleaseValidationError(f"{label}_invalid_json:{exc}") from exc
 
@@ -68,8 +80,13 @@ def validate_release(root: Path, manifest_path: Path, data_root: Path) -> dict[s
         raise ReleaseValidationError("unsupported_release_request_schema")
     if request.get("release_channel") not in {"private", "commercial"}:
         raise ReleaseValidationError("release_channel_must_be_private_or_commercial")
+    if not isinstance(request.get("release_id"), str) or not request["release_id"].strip():
+        raise ReleaseValidationError("release_id_required")
     if not COMMIT.fullmatch(str(request.get("tested_commit_sha", ""))):
         raise ReleaseValidationError("tested_commit_sha_must_be_full_git_sha")
+    actual_commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=root, check=True, capture_output=True, text=True).stdout.strip()
+    if actual_commit != request["tested_commit_sha"]:
+        raise ReleaseValidationError("release_request_tested_commit_does_not_match_current_checkout")
     checks: list[dict[str, Any]] = []
     refs: dict[str, dict[str, str]] = {}
 
@@ -91,8 +108,8 @@ def validate_release(root: Path, manifest_path: Path, data_root: Path) -> dict[s
     model = read_json(model_ref, "model_candidate")
     if model.get("schema") != "dreamco.model_release_candidate.v1":
         raise ReleaseValidationError("model_candidate_schema_mismatch")
-    checkpoint_ref = repo_file(root, request["model"]["checkpoint_path"], "checkpoint")
-    tokenizer_ref = repo_file(root, request["model"]["tokenizer_path"], "tokenizer")
+    checkpoint_ref = data_file(data_root.resolve(), request["model"]["checkpoint_path"], "checkpoint")
+    tokenizer_ref = data_file(data_root.resolve(), request["model"]["tokenizer_path"], "tokenizer")
     integrity = model.get("artifact_integrity", {})
     weights_hash, tokenizer_hash = sha256_file(checkpoint_ref), sha256_file(tokenizer_ref)
     model_ok = (
@@ -108,8 +125,8 @@ def validate_release(root: Path, manifest_path: Path, data_root: Path) -> dict[s
     add_check(checks, "model_candidate_checkpoint_tokenizer_and_dataset_lineage", model_ok,
               "candidate hashes, rights, lineage and independent evaluation verified" if model_ok else "model candidate or artifact lineage mismatch")
     refs["model_candidate"] = {"path": str(model_ref.relative_to(root)), "sha256": sha256_file(model_ref)}
-    refs["checkpoint"] = {"path": str(checkpoint_ref.relative_to(root)), "sha256": weights_hash}
-    refs["tokenizer"] = {"path": str(tokenizer_ref.relative_to(root)), "sha256": tokenizer_hash}
+    refs["checkpoint"] = {"sha256": weights_hash, "storage": "private_data_root"}
+    refs["tokenizer"] = {"sha256": tokenizer_hash, "storage": "private_data_root"}
     if not model_ok:
         raise ReleaseValidationError("model_candidate_artifact_or_rights_validation_failed")
 
@@ -207,8 +224,8 @@ def validate_release(root: Path, manifest_path: Path, data_root: Path) -> dict[s
     }
     key = os.environ.get("DREAMCO_RELEASE_EVIDENCE_HMAC_KEY")
     if key:
-        canonical = json.dumps(result, sort_keys=True, separators=(",", ":")).encode()
         result["attestation_status"] = "hmac_signed"
+        canonical = json.dumps(result, sort_keys=True, separators=(",", ":")).encode()
         result["hmac_sha256"] = hmac.new(key.encode(), canonical, hashlib.sha256).hexdigest()
     return result
 
@@ -220,9 +237,15 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         result = validate_release(ROOT, args.manifest, args.data_root)
-    except (ReleaseValidationError, OSError, ValueError, KeyError, TypeError, json.JSONDecodeError, ImportError) as exc:
-        print(f"BLOCKED: {exc}", file=sys.stderr)
-        return 2
+    except (ReleaseValidationError, OSError, ValueError, KeyError, TypeError, json.JSONDecodeError, ImportError, subprocess.CalledProcessError) as exc:
+        if args.output.exists() or args.output.is_symlink():
+            print("BLOCKED: refusing to overwrite release evidence", file=sys.stderr)
+            return 2
+        blocked = {"schema": "dreamco.capability_release_evidence.v1", "status": "blocked", "blocking_reason": str(exc), "release_authorized": False, "deployment_performed": False, "storefront_listing": False, "mastery_claimed": False}
+        args.output.parent.mkdir(parents=True, exist_ok=True)
+        args.output.write_text(json.dumps(blocked, indent=2) + "\\n", encoding="utf-8")
+        print(json.dumps(blocked, indent=2))
+        return 1
     if args.output.exists() or args.output.is_symlink():
         print("BLOCKED: refusing to overwrite release evidence", file=sys.stderr)
         return 2
