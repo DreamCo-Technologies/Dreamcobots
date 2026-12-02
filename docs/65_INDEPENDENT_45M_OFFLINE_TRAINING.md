@@ -4,7 +4,7 @@
 
 The canonical `config/masterbot-65-registry.json` is the source of truth. The generator creates exactly one uniquely identified scratch-model recipe for each of its 65 divisions. Every recipe targets a full, independently initialized 45-million-parameter decoder-only model. Shared training code is allowed; shared trainable model weights are not.
 
-The generated recipes use the v2 contract so they cannot accidentally be passed to the existing v1 Transformers-based trainer. Each model has its own model ID, division ID, tokenizer destination, dataset manifest path, artifact directory, seed, and checkpoint identity.
+The generated recipes use the v2 contract so they cannot accidentally be passed to the existing v1 Transformers-based trainer. Each model has its own model ID, division ID, tokenizer destination, artifact directory, seed, and checkpoint identity. The signed source manifest is shared, but every dataset entry and every JSONL record must carry the exact lane `division_id`; the reader rejects untagged or mismatched rows.
 
 ## Exact 45,000,000-parameter architecture contract
 
