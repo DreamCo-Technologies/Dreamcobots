@@ -111,7 +111,7 @@ if ($LASTEXITCODE -ne 0) { throw "Unable to inspect staged paths." }
 $Unsafe = @($Staged | Where-Object {
     $IsRawMediaPayload = $_ -match '^raw_media/' -and (Split-Path $_ -Leaf) -ne ".gitkeep"
     $IsRawMediaPayload -or
-    $_ -match '(^|/)(\.env($|\.)|id_rsa|id_ed25519|.*\.pem$|.*\.p12$|.*\.key$|checkpoints/|vault/|embeddings/)' -or
+    $_ -match '(^|/)(\.env($|\.)|\.npmrc$|\.pypirc$|\.netrc$|\.pgpass$|\.my\.cnf$|\.vault-token$|\.docker/|\.kube/|\.aws/|\.ssh/|\.azure/|\.gcloud/|\.terraform/|id_rsa|id_ecdsa|id_ed25519|.*\.pem$|.*\.p8$|.*\.p12$|.*\.pfx$|.*\.key$|.*\.crt$|.*\.cer$|.*\.der$|.*\.jks$|.*\.keystore$|.*\.kdbx$|.*credentials.*|.*secret.*|checkpoints/|vault/|embeddings/)' -or
     $_ -match '\.(sqlite|sqlite3|db|pt|pth|ckpt|safetensors)$'
 })
 if ($Unsafe.Count -gt 0) {
@@ -135,6 +135,13 @@ $RepoExists = ($LASTEXITCODE -eq 0)
 if (-not $RepoExists) {
     if ($Public) { Invoke-Checked "gh" @("repo", "create", $Remote, "--public") }
     else { Invoke-Checked "gh" @("repo", "create", $Remote, "--private") }
+}
+
+if ($Public) { $ExpectedVisibility = "PUBLIC" } else { $ExpectedVisibility = "PRIVATE" }
+$ActualVisibility = (& gh repo view $Remote --json visibility --jq ".visibility").Trim()
+if ($LASTEXITCODE -ne 0) { throw "Unable to verify GitHub repository visibility." }
+if ($ActualVisibility -ne $ExpectedVisibility) {
+    throw "Repository visibility is $ActualVisibility, expected $ExpectedVisibility; refusing to change it automatically."
 }
 
 $ExpectedHttps = "https://github.com/$Remote.git"
