@@ -71,10 +71,10 @@ class SandboxTests(unittest.TestCase):
             root = Path(tmp)
             self.candidate(root)
             completed = subprocess.CompletedProcess([], 0, stdout="passed", stderr="")
-            with patch("tools.run_capability_sandbox.shutil.which", return_value="/usr/bin/docker"), \\
-                 patch("tools.run_capability_sandbox.subprocess.run", return_value=completed), \\
-                 patch.dict(os.environ, {"BUDDY_SANDBOX_EVIDENCE_HMAC_KEY": "test-secret"}):
-                result = execute(root, GOOD_IMAGE, "APPROVAL-1")
+            with patch("tools.run_capability_sandbox.shutil.which", return_value="/usr/bin/docker"):
+                with patch("tools.run_capability_sandbox.subprocess.run", return_value=completed):
+                    with patch.dict(os.environ, {"BUDDY_SANDBOX_EVIDENCE_HMAC_KEY": "test-secret"}):
+                        result = execute(root, GOOD_IMAGE, "APPROVAL-1")
         signature = result.pop("hmac_sha256")
         self.assertEqual(result["attestation_status"], "hmac_signed")
         canonical = json.dumps(result, sort_keys=True, separators=(",", ":")).encode()
