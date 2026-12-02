@@ -20,37 +20,32 @@ function Invoke-Checked {
     }
 }
 
-Write-Host "=== [1/5] Checking repository inputs ===" -ForegroundColor Cyan
+Write-Host "=== [1/5] Checking source and working-tree safety ===" -ForegroundColor Cyan
 $Required = @(
-    "pyproject.toml", ".gitignore", "README.md",
-    "core/consent_vault.py", "core/checkpoint_loader.py",
-    "core/model_runtime.py", "core/media_assembler.py",
+    "pyproject.toml", ".gitignore", "README.md", ".dreamco/capability.json",
+    ".github/workflows/ci.yml", "core/consent_vault.py",
+    "core/checkpoint_loader.py", "core/model_runtime.py", "core/media_assembler.py",
     "engines/identity_encoder.py", "engines/image_diffusion.py",
-    "engines/video_generator.py", "engines/lip_sync.py",
-    "engines/music_composer.py", "training/prepare_datasets.py",
-    "training/train_stage1.py", "training/train_visual_music.py",
-    "tests", ".dreamco/capability.json",
-    ".github/workflows/ci.yml"
+    "engines/video_generator.py", "engines/lip_sync.py", "engines/music_composer.py",
+    "training/prepare_datasets.py", "training/train_stage1.py",
+    "training/train_visual_music.py", "tests"
 )
 $Missing = @($Required | Where-Object { -not (Test-Path $_) })
 if ($Missing.Count -gt 0) {
-    throw "Missing required package files; refusing to scaffold fake source files: $($Missing -join ', ')"
+    throw "Missing required source files; refusing to generate placeholder implementations: $($Missing -join ', ')"
 }
-
 if (Test-Path ".git") {
     $InitialStatus = @(git status --porcelain)
     if ($LASTEXITCODE -ne 0) { throw "Unable to inspect Git working tree." }
     if ($InitialStatus.Count -gt 0) {
-        throw "Working tree is not clean. Commit or stash existing work before running this publisher; no files were staged."
+        throw "Working tree is not clean. Commit or stash existing changes before running; nothing was staged."
     }
 }
 
-Write-Host "=== [2/5] Creating non-destructive package and local media folders ===" -ForegroundColor Cyan
-$Dirs = @(
-    "core", "engines", "training", "tests", "scripts",
-    "raw_media/voice", "raw_media/music", "raw_media/videos"
-)
-foreach ($Dir in $Dirs) { New-Item -ItemType Directory -Force -Path $Dir | Out-Null }
+Write-Host "=== [2/5] Creating package and local media placeholders ===" -ForegroundColor Cyan
+foreach ($Dir in @("core", "engines", "training", "tests", "scripts", "raw_media/voice", "raw_media/music", "raw_media/videos")) {
+    New-Item -ItemType Directory -Force -Path $Dir | Out-Null
+}
 foreach ($Package in @("core", "engines", "training", "tests")) {
     $Marker = Join-Path $Package "__init__.py"
     if (-not (Test-Path $Marker)) { New-Item -ItemType File -Path $Marker | Out-Null }
@@ -62,20 +57,22 @@ foreach ($MediaDir in @("raw_media", "raw_media/voice", "raw_media/music", "raw_
     }
 }
 
-Write-Host "=== [3/5] Installing dependencies and running the complete test suite ===" -ForegroundColor Cyan
-$Python = (Get-Command python -ErrorAction SilentlyContinue)
-if (-not $Python) { $Python = (Get-Command py -ErrorAction SilentlyContinue) }
-if (-not $Python) { throw "Python 3.10+ is required." }
-$PythonExe = $Python.Source
+Write-Host "=== [3/5] Installing dependencies and running pytest ===" -ForegroundColor Cyan
+$PythonCommand = Get-Command python.exe -ErrorAction SilentlyContinue
 $PythonPrefix = @()
-if ((Split-Path -Leaf $PythonExe) -match "^py(\.exe)?$") { $PythonPrefix = @("-3") }
+if (-not $PythonCommand) {
+    $PythonCommand = Get-Command py.exe -ErrorAction SilentlyContinue
+    $PythonPrefix = @("-3")
+}
+if (-not $PythonCommand) { throw "Python 3.10+ is required (python.exe or py.exe)." }
+$PythonExe = $PythonCommand.Source
 Invoke-Checked $PythonExe ($PythonPrefix + @("-c", "import sys; assert sys.version_info >= (3,10), 'Python 3.10+ required'"))
 
 if (-not (Test-Path ".venv")) {
     Invoke-Checked $PythonExe ($PythonPrefix + @("-m", "venv", ".venv"))
 }
 $VenvPython = Join-Path $Root ".venv/Scripts/python.exe"
-if (-not (Test-Path $VenvPython)) { throw "Virtual environment Python was not created at $VenvPython" }
+if (-not (Test-Path $VenvPython)) { throw "Virtual environment Python is missing: $VenvPython" }
 
 Invoke-Checked $VenvPython @("-m", "pip", "install", "--upgrade", "pip")
 Invoke-Checked $VenvPython @("-m", "pip", "install", "--index-url", "https://download.pytorch.org/whl/cpu", "torch", "torchaudio", "torchvision")
@@ -96,56 +93,18 @@ if (-not (Test-Path ".git")) {
         else { Invoke-Checked "git" @("switch", "-c", $BranchName) }
     }
 }
-
 Invoke-Checked "git" @("add", "-A")
 $Staged = @(git diff --cached --name-only)
 if ($LASTEXITCODE -ne 0) { throw "Unable to inspect staged paths." }
 $Unsafe = @($Staged | Where-Object {
-    $IsMediaPayload = $_ -match '^raw_media/' -and (Split-Path $_ -Leaf) -ne ".gitkeep"
-    $IsMediaPayload -or
+    $IsRawMediaPayload = $_ -match '^raw_media/' -and (Split-Path $_ -Leaf) -ne ".gitkeep"
+    $IsRawMediaPayload -or
     $_ -match '(^|/)(\.env($|\.)|id_rsa|id_ed25519|.*\.pem$|.*\.p12$|.*\.key$|checkpoints/|vault/|embeddings/)' -or
-    $_ -match '\.(sqlite|sqlite3|db|pt|pth|ckpt|safetensors)
-if ($Unsafe.Count -gt 0) {
-    Invoke-Checked "git" @("reset")
-    throw "Sensitive/local artifacts were staged and have been unstaged. Review .gitignore: $($Unsafe -join ', ')"
-}
-if ($Staged.Count -gt 0) {
-    Invoke-Checked "git" @("-c", "user.name=DreamCo Bootstrap", "-c", "user.email=dreamco-bootstrap@users.noreply.github.com", "commit", "-m", "chore(media): bootstrap standalone Media Studio package")
-}
-
-if ($SkipPush) {
-    Write-Host "Setup and tests completed. --SkipPush requested; no remote changes made." -ForegroundColor Green
-    exit 0
-}
-
-Write-Host "=== [5/5] Publishing to GitHub without force-push ===" -ForegroundColor Cyan
-if (-not (Get-Command gh -ErrorAction SilentlyContinue)) { throw "GitHub CLI (gh) is required." }
-Invoke-Checked "gh" @("auth", "status")
-& gh repo view $Remote *> $null
-$RepoExists = ($LASTEXITCODE -eq 0)
-if (-not $RepoExists) {
-    if ($Public) { Invoke-Checked "gh" @("repo", "create", $Remote, "--public") }
-    else { Invoke-Checked "gh" @("repo", "create", $Remote, "--private") }
-}
-
-$ExpectedHttps = "https://github.com/$Remote.git"
-$ExpectedSsh = "git@github.com:$Remote.git"
-$Origin = git remote get-url origin 2>$null
-if ($LASTEXITCODE -eq 0) {
-    if (($Origin.Trim() -ne $ExpectedHttps) -and ($Origin.Trim() -ne $ExpectedSsh)) {
-        throw "origin points to '$Origin', not $Remote; refusing to replace it."
-    }
-} else {
-    Invoke-Checked "git" @("remote", "add", "origin", $ExpectedHttps)
-}
-
-Invoke-Checked "git" @("push", "--set-upstream", "origin", $BranchName)
-Write-Host "Published: https://github.com/$Remote" -ForegroundColor Green
-
+    $_ -match '\.(sqlite|sqlite3|db|pt|pth|ckpt|safetensors)$'
 })
 if ($Unsafe.Count -gt 0) {
     Invoke-Checked "git" @("reset")
-    throw "Sensitive/local artifacts were staged and have been unstaged. Review .gitignore: $($Unsafe -join ', ')"
+    throw "Sensitive/local artifacts were staged and have been unstaged: $($Unsafe -join ', ')"
 }
 if ($Staged.Count -gt 0) {
     Invoke-Checked "git" @("-c", "user.name=DreamCo Bootstrap", "-c", "user.email=dreamco-bootstrap@users.noreply.github.com", "commit", "-m", "chore(media): bootstrap standalone Media Studio package")
@@ -157,7 +116,7 @@ if ($SkipPush) {
 }
 
 Write-Host "=== [5/5] Publishing to GitHub without force-push ===" -ForegroundColor Cyan
-if (-not (Get-Command gh -ErrorAction SilentlyContinue)) { throw "GitHub CLI (gh) is required." }
+if (-not (Get-Command gh.exe -ErrorAction SilentlyContinue)) { throw "GitHub CLI (gh) is required." }
 Invoke-Checked "gh" @("auth", "status")
 & gh repo view $Remote *> $null
 $RepoExists = ($LASTEXITCODE -eq 0)
@@ -176,6 +135,5 @@ if ($LASTEXITCODE -eq 0) {
 } else {
     Invoke-Checked "git" @("remote", "add", "origin", $ExpectedHttps)
 }
-
 Invoke-Checked "git" @("push", "--set-upstream", "origin", $BranchName)
 Write-Host "Published: https://github.com/$Remote" -ForegroundColor Green
