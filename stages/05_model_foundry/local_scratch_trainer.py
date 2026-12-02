@@ -457,11 +457,11 @@ def train_local_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, An
     digest = hashlib.sha256()
     for weight_file in sorted(output.glob("*.safetensors"), key=lambda item: item.name):
         digest.update(weight_file.name.encode("utf-8"))
-        digest.update(b"\\0")
+        digest.update(b"\0")
         with weight_file.open("rb") as stream:
             for chunk in iter(lambda: stream.read(1024 * 1024), b""):
                 digest.update(chunk)
-        digest.update(b"\\0")
+        digest.update(b"\0")
     checkpoint_digest = digest.hexdigest()
     summary = {
         "schema": "dreamco.foundry.checkpoint.v1",
