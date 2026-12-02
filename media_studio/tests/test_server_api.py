@@ -320,3 +320,22 @@ def test_request_models_reject_boolean_for_integer_ttl(client):
         headers={"Authorization": f"Bearer {token}"},
     )
     assert response.status_code == 422
+
+
+
+def test_startup_requires_nonempty_token_audience(tmp_path, monkeypatch):
+    private_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    public_pem = private_key.public_key().public_bytes(
+        serialization.Encoding.PEM,
+        serialization.PublicFormat.SubjectPublicKeyInfo,
+    ).decode("ascii")
+    monkeypatch.setenv("DREAMCO_MEDIA_STUDIO_MODE", "consent-only")
+    monkeypatch.setenv("DREAMCO_VAULT_KEY", "v" * 64)
+    monkeypatch.setenv("DREAMCO_AUTH_PUBLIC_KEY_PEM", public_pem)
+    monkeypatch.setenv("DREAMCO_TOKEN_ISSUER", "dreamco-test-issuer")
+    monkeypatch.setenv("DREAMCO_TOKEN_AUDIENCE", " ")
+    monkeypatch.setenv("DREAMCO_CONSENT_DB", str(tmp_path / "vault.db"))
+    monkeypatch.setenv("DREAMCO_EMBEDDINGS_DIR", str(tmp_path / "embeddings"))
+    with pytest.raises(RuntimeError, match="DREAMCO_TOKEN_AUDIENCE must be a non-empty"):
+        with TestClient(create_app()):
+            pass
