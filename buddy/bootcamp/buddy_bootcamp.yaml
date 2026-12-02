@@ -50,6 +50,9 @@ rules:
   course_source_catalog: config/buddy-course-source-resources.json
   course_track_runtime_adapter: buddy.learning.course_track_registry
   coverage_scorecard: config/buddy-bootcamp-coverage-scorecard.schema.json
+  coverage_event_schema: config/buddy-bootcamp-coverage-event.schema.json
+  coverage_event_stream: reports/bootcamp-coverage-events.jsonl
+  coverage_scorecard_builder: tools/build_bootcamp_coverage_scorecard.py
   occupational_playbook_schema: config/buddy-occupational-playbook.schema.json
   robotics_track_contract: config/buddy-robotics-track.json
   coverage_dimensions: [software, ai, human, robot]
