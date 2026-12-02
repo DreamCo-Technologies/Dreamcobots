@@ -15,6 +15,19 @@ ALLOWED_SPLITS = {"train", "validation", "holdout"}
 def canonical_json(value: Any) -> bytes:
     return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
 
+
+def require_division_tokenizer(tokenizer_dir: Path, division_id: str) -> dict:
+    """Require a tokenizer artifact manifest bound to the selected division."""
+    manifest_path = Path(tokenizer_dir) / "foundry-tokenizer-manifest.json"
+    if not manifest_path.is_file():
+        raise FileNotFoundError("division training requires foundry-tokenizer-manifest.json")
+    manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+    if manifest.get("schema") != "dreamco.foundry.tokenizer_artifact.v1":
+        raise ValueError("unsupported division tokenizer manifest schema")
+    if manifest.get("division_id") != division_id:
+        raise PermissionError("tokenizer division_id does not match the selected lane")
+    return manifest
+
 def sha256_file(path: Path) -> str:
     h = hashlib.sha256()
     with path.open("rb") as f:
