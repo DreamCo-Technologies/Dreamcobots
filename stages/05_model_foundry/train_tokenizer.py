@@ -70,8 +70,8 @@ def main():
     if args.backend == "local_byte":
         if args.mode != "scratch":
             raise ValueError("the native byte tokenizer supports scratch mode only; use the optional Hugging Face backend for extension")
-        if args.vocab_size < len(LOCAL_SPECIAL_TOKENS) + 256:
-            raise ValueError("vocab-size must reserve IDs for all special tokens and the complete byte alphabet")
+        if args.vocab_size < len(LOCAL_SPECIAL_TOKENS) + 256 or args.vocab_size > 65536:
+            raise ValueError("vocab-size must be between the special-token/byte minimum and 65536")
         manifest = verify_signed_manifest(args.manifest, args.signature, args.public_key, verify_dataset_hashes=False)
         verify_run_ticket(
             args.run_ticket, args.run_ticket_signature, args.run_ticket_public_key,
@@ -85,6 +85,8 @@ def main():
         tokenizer = LocalByteTokenizer(args.vocab_size)
         tokenizer.save_pretrained(args.output)
         corpus_records = sum(1 for _ in corpus(manifest))
+        if corpus_records < 1:
+            raise ValueError("signed local tokenizer corpus contains no authorized train text")
         metadata = {
             "schema": "dreamco.foundry.tokenizer_artifact.v1", "backend": "dreamco_local_byte",
             "mode": "scratch", "vocab_size": len(tokenizer),
