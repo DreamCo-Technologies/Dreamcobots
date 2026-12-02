@@ -88,18 +88,11 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
 
     def test_exact_45m_recipe_instantiates_with_even_rope_head_dimension(self):
         from local_byte_tokenizer import LocalByteTokenizer
-        tokenizer = LocalByteTokenizer(268)
-        recipe = {
-            "architecture": {
-                "parameters_target": 45000000,
-                "parameter_tolerance_fraction": 0.0,
-                "hidden_size": 576,
-                "intermediate_size": 1394,
-                "layers": 12,
-                "attention_heads": 8,
-            },
-            "packing": {"sequence_length": 1024},
-        }
+        from tools.generate_65_division_recipes import build_recipes
+        registry = json.loads((ROOT / "config/masterbot-65-registry.json").read_text(encoding="utf-8"))
+        policy = json.loads((ROOT / "config/division-model-45m-offline-policy.json").read_text(encoding="utf-8"))
+        recipe = build_recipes(registry, policy)[0]
+        tokenizer = LocalByteTokenizer(recipe["tokenizer"]["vocab_size"])
         config = module.local_model_config(recipe, tokenizer)
         self.assertEqual(config["hidden_size"] // config["num_attention_heads"] % 2, 0)
         model = self.Model(config)
