@@ -7,7 +7,7 @@ ENV PYTHONUNBUFFERED=1 \
     PIP_NO_CACHE_DIR=1
 
 RUN apt-get update \
-    && apt-get install -y --no-install-recommends ca-certificates libgomp1 \
+    && apt-get install -y --no-install-recommends ca-certificates libgomp1 passwd \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
@@ -22,7 +22,7 @@ RUN python -m pip install --upgrade pip \
        "uvicorn>=0.30.0,<1" \
        "pydantic>=2.8,<3" \
        "PyJWT[crypto]>=2.9,<3" \
-    && useradd --system --uid 10001 --create-home --shell /usr/sbin/nologin dreamco \
+    && useradd --system --uid 10001 --create-home --shell /bin/false dreamco \
     && mkdir -p /app/data \
     && chown -R 10001:10001 /app/data
 
