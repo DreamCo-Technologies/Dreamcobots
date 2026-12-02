@@ -3,6 +3,7 @@ from __future__ import annotations
 
 import base64
 import hashlib
+import hmac
 import json
 import os
 import re
@@ -14,6 +15,7 @@ from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel, Field
 
 router = APIRouter(prefix="/api/github", tags=["Business App Publisher"])
+
 class PublishRequest(BaseModel):
     business_id: str = Field(pattern=r"^[a-f0-9]{32}$")
     build_hash: str = Field(pattern=r"^[a-f0-9]{64}$")
@@ -37,13 +39,19 @@ def publish_business_build(req: PublishRequest):
     if root not in folder.parents or not folder.is_dir():
         raise HTTPException(status_code=404, detail="Generated business bundle not found")
     receipt_path = folder / "build_receipt.json"
-    if not receipt_path.is_file():
-        raise HTTPException(status_code=400, detail="Missing build receipt")
+    if receipt_path.is_symlink() or not receipt_path.is_file():
+        raise HTTPException(status_code=400, detail="Missing or unsafe build receipt")
     receipt = json.loads(receipt_path.read_text(encoding="utf-8"))
     if receipt.get("status") != "SCAFFOLD_GENERATED_REQUIRES_REVIEW" or receipt.get("execution_enabled") is not False:
         raise HTTPException(status_code=409, detail="Bundle is not an eligible review-only scaffold")
     if receipt.get("business_id") != req.business_id or receipt.get("build_hash") != req.build_hash:
         raise HTTPException(status_code=409, detail="Build identity mismatch")
+    signing_key = os.getenv("DREAMCO_BUILD_SIGNING_KEY")
+    if not signing_key:
+        raise HTTPException(status_code=503, detail="Build signing is not configured; publishing is disabled")
+    expected_signature = hmac.new(signing_key.encode(), req.build_hash.encode(), hashlib.sha256).hexdigest()
+    if not hmac.compare_digest(str(receipt.get("build_signature") or ""), expected_signature):
+        raise HTTPException(status_code=409, detail="Build signature is missing or invalid")
     manifest = receipt.get("files")
     if not isinstance(manifest, dict) or not manifest:
         raise HTTPException(status_code=400, detail="Missing file manifest")
@@ -52,8 +60,11 @@ def publish_business_build(req: PublishRequest):
         rel = Path(relative)
         if rel.is_absolute() or ".." in rel.parts or not re.fullmatch(r"[A-Za-z0-9._/-]+", relative):
             raise HTTPException(status_code=400, detail="Unsafe manifest path")
-        path = (folder / rel).resolve()
-        if folder not in path.parents or not path.is_file() or path.is_symlink():
+        candidate = folder / rel
+        if candidate.is_symlink():
+            raise HTTPException(status_code=400, detail="Symlinked manifest files are not publishable")
+        path = candidate.resolve()
+        if folder not in path.parents or not path.is_file():
             raise HTTPException(status_code=400, detail="Manifest file is missing or unsafe")
         content = path.read_bytes()
         if hashlib.sha256(content).hexdigest() != expected_hash:
@@ -67,6 +78,8 @@ def publish_business_build(req: PublishRequest):
         raise HTTPException(status_code=503, detail="GitHub publisher is not configured")
     repo = os.getenv("DREAMCO_GITHUB_REPOSITORY", "DreamCo-Technologies/Dreamcobots")
     base = os.getenv("DREAMCO_GITHUB_BASE_BRANCH", "main")
+    if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", repo):
+        raise HTTPException(status_code=500, detail="Invalid configured GitHub repository")
     owner, name = repo.split("/", 1)
     ref = _api("GET", f"/repos/{owner}/{name}/git/ref/heads/{base}", token)
     parent_sha = ref["object"]["sha"]
