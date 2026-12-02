@@ -255,3 +255,45 @@ def test_moss_engine_invokes_local_onnx_runtime_in_offline_mode(tmp_path, monkey
     assert "--onnx-model-dir" in observed["command"]
     assert observed["env"]["HF_HUB_OFFLINE"] == "1"
     assert observed["env"]["TRANSFORMERS_OFFLINE"] == "1"
+
+
+def test_revocation_during_generation_discards_output(consent_store):
+    class RevokingEngine:
+        model_id = "test-revoking-engine"
+        def synthesize(self, *, text, reference_audio):
+            consent_store.revoke(
+                tenant_id="tenant-1", authenticated_actor_id="voice-owner",
+                asset_id="voice-asset-1",
+            )
+            return wav_bytes(seconds=1.0, sample_rate=48000)
+
+    grant_voice_consent(consent_store)
+    studio = VoiceStudio(consent_store, RevokingEngine())
+    studio.enroll_reference(
+        tenant_id="tenant-1", authenticated_owner_id="voice-owner",
+        voice_asset_id="voice-asset-1", reference_audio=wav_bytes(), purpose="movies",
+    )
+    with pytest.raises(ConsentPolicyError, match="revoked"):
+        studio.synthesize(
+            tenant_id="tenant-1", authenticated_requester_id="voice-owner",
+            voice_asset_id="voice-asset-1", text="Discard this output.", purpose="movies",
+        )
+
+
+def test_generated_silence_is_rejected(consent_store):
+    class SilentEngine:
+        model_id = "test-silent-engine"
+        def synthesize(self, *, text, reference_audio):
+            return wav_bytes(seconds=1.0, sample_rate=48000, amplitude=0)
+
+    grant_voice_consent(consent_store)
+    studio = VoiceStudio(consent_store, SilentEngine())
+    studio.enroll_reference(
+        tenant_id="tenant-1", authenticated_owner_id="voice-owner",
+        voice_asset_id="voice-asset-1", reference_audio=wav_bytes(), purpose="movies",
+    )
+    with pytest.raises(VoiceStudioError, match="silent"):
+        studio.synthesize(
+            tenant_id="tenant-1", authenticated_requester_id="voice-owner",
+            voice_asset_id="voice-asset-1", text="No silence.", purpose="movies",
+        )
