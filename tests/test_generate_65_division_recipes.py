@@ -42,7 +42,7 @@ def fixture_policy():
             "parameter_count_method": "formula_only_model_factory_tensor_count_not_yet_measured"
         },
         "tokenizer": {
-            "implementation": "DreamCo native local byte-level BPE",
+            "implementation": "DreamCo native byte-fallback tokenizer",
             "vocab_size": 16384
         }
     }
