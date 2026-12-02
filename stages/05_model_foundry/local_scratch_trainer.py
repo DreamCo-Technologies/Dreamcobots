@@ -539,6 +539,7 @@ def train_local_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, An
         "backend": "dreamco_native_torch",
         "stage": stage, "checkpoint_dir": str(output),
         "checkpoint_sha256": checkpoint_digest,
+        "weights_sha256": hashlib.sha256((output / "model.safetensors").read_bytes()).hexdigest(),
         "source_manifest_sha256": manifest.get("_source_manifest_sha256"),
         "training_dataset_sha256": training_dataset_sha256,
         "training_dataset_entries": training_dataset_entries,
