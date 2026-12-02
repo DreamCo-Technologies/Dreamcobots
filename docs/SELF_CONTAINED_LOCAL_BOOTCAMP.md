@@ -11,7 +11,7 @@ python scripts/run_local_bootcamp.py
 python -m unittest discover -s tests -p 'test_local_bootcamp_orchestrator.py' -v
 ```
 
-The result is written to `local_bootcamp_artifacts/local_bootcamp_readiness.json` and contains exactly the 65 canonical MasterBot divisions from `config/masterbot-65-registry.json`.
+The result is written to `local_bootcamp_artifacts/local_bootcamp_readiness.json` and contains exactly the 65 canonical MasterBot divisions from `config/masterbot-65-registry.json`. Each lane also receives a shared curriculum foundation mapped from the DreamCo-owned `config/dreamco-universal-capability-taxonomy.json`: capability domains, learning modules, exercises, projects, assessments and actor modes.
 
 ## 65-lane architecture
 
@@ -23,7 +23,7 @@ The planner follows the existing `config/division-model-productization.json` pol
 - independent benchmark, safety and regression evidence;
 - no automatic promotion, packaging for sale, or commercial approval.
 
-The planner does not create fake training examples, weights, loss values, benchmark scores, or signed evidence.
+The curriculum mapping is a shared foundation template, not a completed domain-authored course. Division-specific lessons, examples, labs and answer keys still require authored and reviewed source content. The planner does not create fake training examples, weights, loss values, benchmark scores, or signed evidence.
 
 ## Lane authorization
 
