@@ -41,14 +41,14 @@ jobs:
       - name: Compile local planner
         run: python -m py_compile buddy/bootcamp/local_first_orchestrator.py scripts/run_local_bootcamp.py
       - name: Run offline contract tests
-        run: python -m unittest tests.test_local_bootcamp_orchestrator -v
+        run: python -m unittest discover -s tests -p 'test_local_bootcamp_orchestrator.py' -v
       - name: Build local readiness plan without lane authorizations
         run: |
-          python scripts/run_local_bootcamp.py --out "$RUNNER_TEMP/local_bootcamp_readiness.json"
+          python scripts/run_local_bootcamp.py --out local_bootcamp_artifacts/ci-readiness.json
           python - <<'PY'
-          import json, os
+          import json
           from pathlib import Path
-          plan = json.loads(Path(os.environ["RUNNER_TEMP"] + "/local_bootcamp_readiness.json").read_text())
+          plan = json.loads(Path("local_bootcamp_artifacts/ci-readiness.json").read_text())
           assert plan["division_count"] == 65
           assert plan["blocked_divisions"] == 65
           assert plan["ready_for_foundry_preflight"] == 0
