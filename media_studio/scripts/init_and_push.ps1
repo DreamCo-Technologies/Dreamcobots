@@ -76,8 +76,7 @@ if (-not (Test-Path $VenvPython)) { throw "Virtual environment Python is missing
 
 Invoke-Checked $VenvPython @("-m", "pip", "install", "--upgrade", "pip")
 Invoke-Checked $VenvPython @("-m", "pip", "install", "--index-url", "https://download.pytorch.org/whl/cpu", "torch", "torchaudio", "torchvision")
-Invoke-Checked $VenvPython @("-m", "pip", "install", "av", "soundfile", "pytest")
-Invoke-Checked $VenvPython @("-m", "pip", "install", "--editable", ".", "--no-deps")
+Invoke-Checked $VenvPython @("-m", "pip", "install", "--editable", ".[media]", "pytest")
 Invoke-Checked $VenvPython @("-m", "pytest", "tests", "-q")
 
 Write-Host "=== [4/5] Preparing a safe Git commit ===" -ForegroundColor Cyan
