@@ -21,7 +21,13 @@ on:
       - "**/*.md"
       - "**/*.mdx"
       - "config/buddy/markdown-implementation-gap-policy.json"
+      - "config/dreamco-generator-factory.json"
       - "tools/audit_markdown_implementation_gaps.py"
+      - "tools/markdown_capability_compiler.py"
+      - "tools/dreamco_generator_factory.py"
+      - "tests/test_markdown_implementation_gaps.py"
+      - "tests/test_markdown_capability_compiler.py"
+      - "tests/test_offline_generator_universal_sandbox.py"
 
 permissions:
   contents: read
@@ -48,7 +54,7 @@ jobs:
         run: |
           python3 tools/audit_markdown_implementation_gaps.py --write
           python3 tools/audit_markdown_implementation_gaps.py --check
-          python3 -m unittest tests.test_markdown_implementation_gaps tests.test_markdown_gap_audit_workflow_safety
+          python3 -m py_compile tools/markdown_capability_compiler.py tools/dreamco_generator_factory.py tools/audit_markdown_implementation_gaps.py\n          python3 -m unittest tests.test_markdown_implementation_gaps tests.test_markdown_capability_compiler tests.test_offline_generator_universal_sandbox tests.test_markdown_gap_audit_workflow_safety
       - name: Upload branch-specific audit candidate
         if: always()
         uses: actions/upload-artifact@v7
