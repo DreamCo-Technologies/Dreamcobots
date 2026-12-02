@@ -57,6 +57,13 @@ class SourceRegistryTests(unittest.TestCase):
                                        access_gated=True, gated_access_approved=False))
         self.assertEqual(gated.use, SourceUse.TRAINING_CANDIDATE)
 
+    def test_share_alike_review_applies_to_all_cc_by_sa_sources(self):
+        item = record(SourceKind.OTHER, license_id="CC BY-SA 4.0",
+                      share_alike_required=False, share_alike_review_evidence="")
+        decision = evaluate_source(item)
+        self.assertEqual(decision.use, SourceUse.TRAINING_CANDIDATE)
+        self.assertIn("share_alike_legal_review_missing", decision.reasons)
+
     def test_wikipedia_requires_separate_share_alike_review(self):
         item = record(SourceKind.WIKIPEDIA, license_id="CC BY-SA 4.0",
                       share_alike_required=True, revision_id="12345",
