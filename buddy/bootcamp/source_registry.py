@@ -57,7 +57,7 @@ class PolicyDecision:
                 "reasons": list(self.reasons), "obligations": list(self.obligations)}
 
 def _valid_http_uri(uri: str) -> bool:
-    parsed = urlparse(uri)
+    parsed = urlparse(str(uri or ""))
     return parsed.scheme == "https" and bool(parsed.netloc)
 
 
@@ -72,7 +72,7 @@ def _timestamp(value: str) -> datetime | None:
 
 
 def _license_key(value: str) -> str:
-    key = " ".join(value.strip().lower().replace("_", "-").split())
+    key = " ".join(str(value or "").strip().lower().replace("_", "-").split())
     aliases = {
         "cc by 4.0": "cc-by-4.0",
         "cc-by 4.0": "cc-by-4.0",
@@ -111,7 +111,7 @@ ATTRIBUTION_REQUIRED_LICENSES = {
 
 
 def _evidence_reference(value: str) -> bool:
-    value = value.strip()
+    value = str(value or "").strip()
     return _valid_http_uri(value) or any(
         value.startswith(prefix) and len(value) > len(prefix)
         for prefix in ("rights-review:", "dreamco-authorship:", "inbound-license:")
@@ -120,17 +120,29 @@ def _evidence_reference(value: str) -> bool:
 
 def evaluate_source(record: SourceRecord, *, commercial_training: bool = True) -> PolicyDecision:
     """Fail closed; only allowlisted licenses and reviewed, revision-bound evidence qualify."""
+    source_id = str(record.source_id or "").strip()
+    if not source_id:
+        return PolicyDecision("", SourceUse.BLOCKED, ("source_id_missing",), ())
+    if not isinstance(record.kind, SourceKind):
+        return PolicyDecision(source_id, SourceUse.BLOCKED, ("invalid_source_kind",), ())
+    if not isinstance(record.user_selected, bool):
+        return PolicyDecision(source_id, SourceUse.BLOCKED, ("invalid_user_selection_flag",), ())
     if not record.user_selected:
-        return PolicyDecision(record.source_id, SourceUse.BLOCKED, ("source_not_selected_by_user",), ())
+        return PolicyDecision(source_id, SourceUse.BLOCKED, ("source_not_selected_by_user",), ())
     if not _valid_http_uri(record.uri):
-        return PolicyDecision(record.source_id, SourceUse.BLOCKED, ("invalid_https_source_uri",), ())
+        return PolicyDecision(source_id, SourceUse.BLOCKED, ("invalid_https_source_uri",), ())
+    if not isinstance(record.commercial_use, bool) or not isinstance(record.redistribution_allowed, bool):
+        return PolicyDecision(source_id, SourceUse.BLOCKED, ("invalid_license_permission_flags",), ())
+    if (not isinstance(record.access_gated, bool) or not isinstance(record.gated_access_approved, bool)
+            or not isinstance(record.share_alike_required, bool)):
+        return PolicyDecision(source_id, SourceUse.BLOCKED, ("invalid_access_or_share_alike_flags",), ())
 
     license_key = _license_key(record.license_id)
     first_party_proprietary = (
         record.kind is SourceKind.BOOTCAMP
         and license_key in {"proprietary", "all rights reserved"}
-        and bool(record.owner_or_author.strip())
-        and record.permission_evidence.startswith(("dreamco-authorship:", "inbound-license:"))
+        and bool(str(record.owner_or_author or "").strip())
+        and str(record.permission_evidence or "").startswith(("dreamco-authorship:", "inbound-license:"))
     )
     if record.kind is SourceKind.GOOGLE:
         return PolicyDecision(record.source_id, SourceUse.DISCOVERY_ONLY,
@@ -149,11 +161,11 @@ def evaluate_source(record: SourceRecord, *, commercial_training: bool = True) -
 
     reasons: list[str] = []
     obligations: list[str] = []
-    if not record.title.strip():
+    if not str(record.title or "").strip():
         reasons.append("missing_title")
-    if not record.rights_basis.strip():
+    if not str(record.rights_basis or "").strip():
         reasons.append("missing_rights_basis")
-    if license_key in ATTRIBUTION_REQUIRED_LICENSES and not record.attribution_text.strip():
+    if license_key in ATTRIBUTION_REQUIRED_LICENSES and not str(record.attribution_text or "").strip():
         reasons.append("required_license_attribution_or_notice_missing")
     if not _evidence_reference(record.permission_evidence):
         reasons.append("missing_verifiable_permission_evidence_reference")
@@ -183,7 +195,7 @@ def evaluate_source(record: SourceRecord, *, commercial_training: bool = True) -
     if license_key in SHARE_ALIKE_LICENSES:
         if not record.share_alike_required:
             reasons.append("share_alike_obligation_not_recorded")
-        if not record.share_alike_review_evidence.startswith("rights-review:"):
+        if not str(record.share_alike_review_evidence or "").startswith("rights-review:"):
             reasons.append("share_alike_legal_review_missing")
         if reasons:
             return PolicyDecision(record.source_id, SourceUse.TRAINING_CANDIDATE, tuple(reasons), ())
@@ -192,9 +204,9 @@ def evaluate_source(record: SourceRecord, *, commercial_training: bool = True) -
         if license_key not in {"cc-by-sa-4.0", "cc-by-sa-3.0"}:
             return PolicyDecision(record.source_id, SourceUse.BLOCKED,
                                   ("wikipedia_content_requires_cc_by_sa_terms",), ())
-        if not record.attribution_text.strip():
+        if not str(record.attribution_text or "").strip():
             reasons.append("wikipedia_attribution_missing")
-        if not record.revision_id.strip():
+        if not str(record.revision_id or "").strip():
             reasons.append("wikipedia_revision_id_missing")
         if reasons:
             return PolicyDecision(record.source_id, SourceUse.TRAINING_CANDIDATE, tuple(reasons), ())
@@ -202,7 +214,7 @@ def evaluate_source(record: SourceRecord, *, commercial_training: bool = True) -
             "preserve_cc_by_sa_share_alike_obligations_for_adapted_material",
             "record_article_revision_and_license_version"))
     if record.kind is SourceKind.HUGGING_FACE:
-        if not re.fullmatch(r"[0-9a-fA-F]{40}", record.revision_id or ""):
+        if not re.fullmatch(r"[0-9a-fA-F]{40}", str(record.revision_id or "")):
             reasons.append("hugging_face_exact_revision_sha_missing")
         if record.access_gated and not record.gated_access_approved:
             reasons.append("hugging_face_gated_access_not_approved")
