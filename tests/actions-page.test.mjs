@@ -123,6 +123,13 @@ test('All division filters remain available without a fake reset-to-All control'
   assert.doesNotMatch(actionsPageSource, /\+\{divisions\.length\s*-\s*8\}\s*more/);
 });
 
+test('Task statistic classes use static utility names that survive production CSS builds', () => {
+  assert.ok(!actionsPageSource.includes('`border-${s.color}'));
+  assert.ok(!actionsPageSource.includes('`text-${s.color}'));
+  assert.match(actionsPageSource, /TASK_STAT_STYLES\[s\.color\]\.card/);
+  assert.match(actionsPageSource, /TASK_STAT_STYLES\[s\.color\]\.value/);
+});
+
 test('Actions React page distinguishes loading, API failure, disconnected, and empty states', () => {
   assert.match(actionsPageSource, /pullsQ\.isError/);
   assert.match(actionsPageSource, /wfQ\.isError/);
