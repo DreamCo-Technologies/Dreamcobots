@@ -3,9 +3,9 @@ from __future__ import annotations
 import argparse, hashlib, json, math
 from pathlib import Path
 try:
-    from .guardrails import assert_training_split, iter_authorized_records, verify_signed_manifest
+    from .guardrails import assert_training_split, iter_authorized_records, verify_signed_manifest, require_division_tokenizer
 except ImportError:
-    from guardrails import assert_training_split, iter_authorized_records, verify_signed_manifest
+    from guardrails import assert_training_split, iter_authorized_records, verify_signed_manifest, require_division_tokenizer
 
 try:
     from .run_ticket import verify_run_ticket
@@ -143,6 +143,7 @@ def main():
         except ImportError as exc:
             raise RuntimeError("non-native tokenizer artifact requires optional Transformers; use DreamCo local byte tokenizer for offline packing") from exc
         tokenizer = AutoTokenizer.from_pretrained(args.tokenizer, trust_remote_code=False, local_files_only=True)
+    require_division_tokenizer(args.tokenizer, args.division_id)
     if tokenizer.eos_token_id is None:
         raise ValueError("tokenizer must define EOS")
     args.output.mkdir(parents=True, exist_ok=True)
