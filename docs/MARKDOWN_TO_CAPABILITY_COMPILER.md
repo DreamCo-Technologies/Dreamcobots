@@ -70,3 +70,20 @@ python tools/markdown_capability_compiler.py --write --output-dir build/capabili
 ## Current boundary
 
 This increment supplies the structured parser, canonical registry validation, candidate bundle writer and focused tests. It does not claim that the isolated executor, 65 lane-specific runners, independent benchmark adapters, or release attestations are complete.
+
+
+## Builder integration
+
+The shared builder exposes the compiler through:
+
+```bash
+python tools/dreamco_generator_factory.py compile-markdown
+```
+
+This performs a dry-run compilation and writes a report only. Candidate source and tests are written only when the operator explicitly adds `--write`:
+
+```bash
+python tools/dreamco_generator_factory.py compile-markdown --write
+```
+
+The builder never executes generated code. Candidate bundles must be passed to the separate isolated capability executor and then to benchmark/holdout and release gates.
