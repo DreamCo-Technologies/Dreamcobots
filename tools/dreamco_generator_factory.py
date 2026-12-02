@@ -82,7 +82,7 @@ def compile_markdown(repo_root: Path, output_dir: Path | None = None,
     root = repo_root.resolve()
     if compiler is None:
         try:
-        from .markdown_capability_compiler import compile_repository
+            from .markdown_capability_compiler import compile_repository
         except ImportError:
             import importlib.util
             compiler_path = Path(__file__).resolve().with_name("markdown_capability_compiler.py")
@@ -100,7 +100,7 @@ def compile_markdown(repo_root: Path, output_dir: Path | None = None,
         if root not in target.parents:
             raise ValueError("compiler report path must stay inside the repository")
         target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(json.dumps(result, indent=2) + "\\n", encoding="utf-8")
+        target.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
     return result
 
 
