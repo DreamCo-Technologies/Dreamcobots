@@ -51,6 +51,41 @@ def _contains_secret_material(content: bytes) -> bool:
 
 
 
+SENSITIVE_PATH_PARTS = {
+    ".env", ".aws", ".ssh", ".docker", ".kube", ".azure", ".gcloud", ".terraform",
+    ".npmrc", ".pypirc", ".netrc", ".pgpass", ".my.cnf", ".vault-token",
+    "id_rsa", "id_ecdsa", "id_ed25519", "id_ed25519_sk",
+    "terraform.tfstate", "terraform.tfstate.backup",
+}
+SENSITIVE_SUFFIXES = (".pem", ".key", ".p8", ".p12", ".pfx", ".crt", ".cer", ".der", ".jks", ".keystore", ".kdbx")
+SECRET_PATTERNS = (
+    re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"),
+    re.compile(r"\\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9_]{20,}\\b"),
+    re.compile(r"\\bgithub_pat_[A-Za-z0-9_]{20,}\\b"),
+    re.compile(r"\\bAKIA[0-9A-Z]{16}\\b"),
+    re.compile(r"\\bxox[baprs]-[A-Za-z0-9-]{10,}\\b"),
+    re.compile(r"\\bsk-[A-Za-z0-9]{20,}\\b"),
+    re.compile(r"\\bAIza[0-9A-Za-z_-]{35}\\b"),
+)
+
+
+def _is_sensitive_path(relative_path: str) -> bool:
+    parts = Path(relative_path).parts
+    for part in parts:
+        lowered = part.lower()
+        if lowered in SENSITIVE_PATH_PARTS or lowered.startswith(".env"):
+            return True
+        if lowered.endswith(SENSITIVE_SUFFIXES) or "credential" in lowered or "secret" in lowered:
+            return True
+    return False
+
+
+def _contains_secret_material(content: bytes) -> bool:
+    text = content.decode("utf-8", errors="ignore")
+    return any(pattern.search(text) for pattern in SECRET_PATTERNS)
+
+
+
 class PublishRequest(BaseModel):
     business_id: str = Field(pattern=r"^[a-f0-9]{32}$")
     build_hash: str = Field(pattern=r"^[a-f0-9]{64}$")
@@ -96,6 +131,8 @@ def publish_business_build(req: PublishRequest, approval_token: str = Header(ali
         rel = Path(relative)
         if rel.is_absolute() or ".." in rel.parts or not re.fullmatch(r"[A-Za-z0-9._/-]+", relative):
             raise HTTPException(status_code=400, detail="Unsafe manifest path")
+        if _is_sensitive_path(relative):
+            raise HTTPException(status_code=400, detail="Business bundle contains a sensitive path; remove it before publishing")
         if _is_sensitive_path(relative):
             raise HTTPException(status_code=400, detail="Business bundle contains a sensitive path; remove it before publishing")
         candidate = folder / rel
