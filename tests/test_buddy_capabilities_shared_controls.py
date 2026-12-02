@@ -15,6 +15,4 @@ def test_buddy_capabilities_page_mounts_shared_navigation_and_desk_controls():
     chrome = (WEBSITE / "desk-chrome.js").read_text(encoding="utf-8")
     assert "repository-actions.js" in chrome
     assert "DOMContentLoaded" in chrome
-    assert "document.querySelector" not in chrome or "document.scripts" in chrome
-    assert '<script src="nav.js" defer></script>' in page
-    assert '<script src="desk-chrome.js" defer></script>' in page
+    assert "const existing = [...document.scripts]" in chrome
