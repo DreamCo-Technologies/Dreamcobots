@@ -90,7 +90,7 @@ Install from the repository root:
 ```bash
 python -m pip install -e "./media_studio[server]"
 export DREAMCO_MEDIA_STUDIO_MODE=consent-only
-export DREAMCO_VAULT_KEY="$(python -c 'import secrets; print(secrets.token_hex(32))')"
+export DREAMCO_VAULT_KEY="$(cat /secure/path/media-studio-vault-key.txt)"
 export DREAMCO_TOKEN_ISSUER="your-trusted-identity-issuer"
 export DREAMCO_TOKEN_AUDIENCE="dreamco-media-studio"
 export DREAMCO_AUTH_PUBLIC_KEY_PEM="$(cat /secure/path/identity-public.pem)"
@@ -99,6 +99,15 @@ export DREAMCO_CONSENT_DB="$PWD/data/consent_vault.db"
 export DREAMCO_EMBEDDINGS_DIR="$PWD/data/embeddings"
 uvicorn media_studio.server.app:app --host 127.0.0.1 --port 8000
 ```
+
+Generate the vault key once, before first startup, and store it securely:
+
+```bash
+python -c 'import secrets; print(secrets.token_hex(32))' > /secure/path/media-studio-vault-key.txt
+chmod 600 /secure/path/media-studio-vault-key.txt
+```
+
+Do not repeat this generation command on restarts; doing so would make existing vault records unverifiable.
 
 Generate an RSA keypair in the trusted identity service, not on the API host:
 
