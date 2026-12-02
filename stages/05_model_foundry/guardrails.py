@@ -4,7 +4,7 @@ A boolean field in a data row is never an authorization. The caller must supply
 an Ed25519-signed manifest and a trusted public key obtained out-of-band.
 """
 from __future__ import annotations
-import base64, hashlib, json, tempfile, math
+import base64, hashlib, json, tempfile, math, socket, sys
 from pathlib import Path
 from typing import Any, Iterator
 
@@ -21,6 +21,27 @@ def sha256_file(path: Path) -> str:
         for chunk in iter(lambda: f.read(1024 * 1024), b""):
             h.update(chunk)
     return h.hexdigest()
+
+
+def network_namespace_isolated(self_namespace: str, init_namespace: str, interfaces: set[str]) -> bool:
+    """Check the Linux network namespace differs from PID 1 and exposes loopback only."""
+    return self_namespace != init_namespace and interfaces == {"lo"}
+
+
+def require_network_namespace_isolation() -> None:
+    """Fail closed unless the current process has no non-loopback network interface."""
+    if sys.platform != "linux":
+        raise PermissionError("Foundry offline execution requires an isolated Linux network namespace")
+    try:
+        self_namespace = str(Path("/proc/self/ns/net").readlink())
+        init_namespace = str(Path("/proc/1/ns/net").readlink())
+        interfaces = {name for _, name in socket.if_nameindex()}
+    except OSError as exc:
+        raise PermissionError("could not verify the active network namespace") from exc
+    if not network_namespace_isolated(self_namespace, init_namespace, interfaces):
+        raise PermissionError(
+            "offline execution requires a network namespace distinct from PID 1 with loopback as its only interface"
+        )
 
 def split_bucket(record_id: str) -> int:
     if not isinstance(record_id, str) or not record_id.strip():
