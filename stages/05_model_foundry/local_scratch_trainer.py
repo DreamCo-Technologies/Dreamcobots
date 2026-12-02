@@ -1,0 +1,432 @@
+"""Native PyTorch Llama-compatible scratch trainer.
+
+This module is intentionally independent of Transformers, Datasets, TRL,
+PEFT and huggingface_hub. It consumes only already-verified local manifests,
+tokenizer artifacts and token shards supplied by train_weights.py.
+"""
+from __future__ import annotations
+
+import copy
+import hashlib
+import json
+import math
+import shutil
+from pathlib import Path
+from typing import Any
+
+from .local_byte_tokenizer import LocalByteTokenizer
+
+
+class LocalRMSNorm:
+    """Marker used to keep imports lazy; the torch module is defined by factory."""
+
+
+def _torch_components():
+    import torch
+    from torch import nn
+    import torch.nn.functional as F
+
+    class RMSNorm(nn.Module):
+        def __init__(self, width: int, eps: float = 1e-6):
+            super().__init__()
+            self.weight = nn.Parameter(torch.ones(width))
+            self.eps = eps
+
+        def forward(self, value):
+            variance = value.float().pow(2).mean(dim=-1, keepdim=True)
+            normalized = value * torch.rsqrt(variance + self.eps).to(value.dtype)
+            return normalized * self.weight
+
+    class Attention(nn.Module):
+        def __init__(self, width: int, heads: int, theta: float = 10000.0):
+            super().__init__()
+            if width % heads:
+                raise ValueError("hidden_size must be divisible by attention_heads")
+            self.heads = heads
+            self.head_dim = width // heads
+            self.theta = theta
+            self.q_proj = nn.Linear(width, width, bias=False)
+            self.k_proj = nn.Linear(width, width, bias=False)
+            self.v_proj = nn.Linear(width, width, bias=False)
+            self.o_proj = nn.Linear(width, width, bias=False)
+
+        def _rotate(self, value, positions):
+            frequencies = torch.arange(0, self.head_dim, 2, device=value.device, dtype=torch.float32)
+            inverse = 1.0 / (self.theta ** (frequencies / self.head_dim))
+            angles = positions.float().unsqueeze(-1) * inverse.unsqueeze(0)
+            cosine = angles.cos().to(value.dtype)[None, None, :, :]
+            sine = angles.sin().to(value.dtype)[None, None, :, :]
+            even, odd = value[..., 0::2], value[..., 1::2]
+            rotated = torch.stack((even * cosine - odd * sine, even * sine + odd * cosine), dim=-1)
+            return rotated.flatten(-2)
+
+        def forward(self, hidden):
+            batch, length, width = hidden.shape
+            shape = (batch, length, self.heads, self.head_dim)
+            query = self.q_proj(hidden).view(shape).transpose(1, 2)
+            key = self.k_proj(hidden).view(shape).transpose(1, 2)
+            value = self.v_proj(hidden).view(shape).transpose(1, 2)
+            positions = torch.arange(length, device=hidden.device)
+            query = self._rotate(query, positions)
+            key = self._rotate(key, positions)
+            scores = torch.matmul(query, key.transpose(-2, -1)) / math.sqrt(self.head_dim)
+            mask = torch.triu(torch.ones(length, length, device=hidden.device, dtype=torch.bool), diagonal=1)
+            scores = scores.masked_fill(mask, torch.finfo(scores.dtype).min)
+            weights = torch.softmax(scores.float(), dim=-1).to(value.dtype)
+            attended = torch.matmul(weights, value).transpose(1, 2).contiguous().view(batch, length, width)
+            return self.o_proj(attended)
+
+    class MLP(nn.Module):
+        def __init__(self, width: int, intermediate: int):
+            super().__init__()
+            self.gate_proj = nn.Linear(width, intermediate, bias=False)
+            self.up_proj = nn.Linear(width, intermediate, bias=False)
+            self.down_proj = nn.Linear(intermediate, width, bias=False)
+
+        def forward(self, hidden):
+            return self.down_proj(F.silu(self.gate_proj(hidden)) * self.up_proj(hidden))
+
+    class DecoderLayer(nn.Module):
+        def __init__(self, width: int, intermediate: int, heads: int, theta: float):
+            super().__init__()
+            self.input_layernorm = RMSNorm(width)
+            self.self_attn = Attention(width, heads, theta)
+            self.post_attention_layernorm = RMSNorm(width)
+            self.mlp = MLP(width, intermediate)
+
+        def forward(self, hidden):
+            hidden = hidden + self.self_attn(self.input_layernorm(hidden))
+            return hidden + self.mlp(self.post_attention_layernorm(hidden))
+
+    class LocalCausalLM(nn.Module):
+        def __init__(self, config: dict[str, Any]):
+            super().__init__()
+            self.config = dict(config)
+            width = int(config["hidden_size"])
+            vocab = int(config["vocab_size"])
+            layers = int(config["num_hidden_layers"])
+            intermediate = int(config["intermediate_size"])
+            heads = int(config["num_attention_heads"])
+            theta = float(config.get("rope_theta", 10000.0))
+            self.embed_tokens = nn.Embedding(vocab, width)
+            self.layers = nn.ModuleList([
+                DecoderLayer(width, intermediate, heads, theta) for _ in range(layers)
+            ])
+            self.norm = RMSNorm(width)
+
+        def forward(self, input_ids, labels=None):
+            hidden = self.embed_tokens(input_ids)
+            for layer in self.layers:
+                hidden = layer(hidden)
+            hidden = self.norm(hidden)
+            logits = F.linear(hidden, self.embed_tokens.weight)
+            loss = None
+            if labels is not None:
+                loss = F.cross_entropy(
+                    logits[:, :-1, :].contiguous().view(-1, logits.shape[-1]),
+                    labels[:, 1:].contiguous().view(-1),
+                    ignore_index=-100,
+                )
+            return {"logits": logits, "loss": loss}
+
+    return torch, nn, F, LocalCausalLM
+
+
+def local_model_config(recipe: dict[str, Any], tokenizer: LocalByteTokenizer) -> dict[str, Any]:
+    architecture = recipe.get("architecture", {})
+    packing = recipe.get("packing", {})
+    return {
+        "model_type": "dreamco_local_llama",
+        "vocab_size": len(tokenizer),
+        "hidden_size": int(architecture.get("hidden_size", 512)),
+        "intermediate_size": int(architecture.get("intermediate_size", 1376)),
+        "num_hidden_layers": int(architecture.get("layers", 12)),
+        "num_attention_heads": int(architecture.get("attention_heads", 8)),
+        "max_position_embeddings": int(packing.get("sequence_length", 1024)),
+        "rope_theta": float(architecture.get("rope_theta", 10000.0)),
+        "tie_word_embeddings": True,
+        "backend": "dreamco_native_torch",
+        "huggingface_dependency": False,
+        "network_access": False,
+    }
+
+
+def _packed_dataset(shard_paths: list[Path], sequence_length: int):
+    import numpy as np
+    torch, _, _, _ = _torch_components()
+    from torch.utils.data import Dataset
+
+    class PackedDataset(Dataset):
+        def __init__(self):
+            self.maps = [np.memmap(path, dtype=np.uint32, mode="r") for path in shard_paths]
+            self.lengths = [len(array) // sequence_length for array in self.maps]
+            self.total = sum(self.lengths)
+            if self.total < 1:
+                raise ValueError("no complete local token sequences were found")
+
+        def __len__(self):
+            return self.total
+
+        def __getitem__(self, index):
+            for array, count in zip(self.maps, self.lengths):
+                if index < count:
+                    start = index * sequence_length
+                    ids = torch.as_tensor(array[start:start + sequence_length].astype("int64"), dtype=torch.long)
+                    return {"input_ids": ids, "labels": ids.clone()}
+                index -= count
+            raise IndexError(index)
+    return PackedDataset()
+
+
+def _sft_dataset(manifest: dict[str, Any], tokenizer: LocalByteTokenizer, max_length: int):
+    torch, _, _, _ = _torch_components()
+    from torch.utils.data import Dataset
+    try:
+        from .guardrails import iter_authorized_records
+    except ImportError:
+        from guardrails import iter_authorized_records
+
+    role_tokens = {"system": "<|system|>", "user": "<|user|>", "assistant": "<|assistant|>", "tool": "<|tool_call|>"}
+    rows = []
+    for row in iter_authorized_records(manifest, categories={"study_guides", "verified_trajectories"}, splits={"train"}):
+        if isinstance(row.get("messages"), list):
+            messages = row["messages"]
+        else:
+            title = str(row.get("title") or "").strip()
+            if not title:
+                continue
+            objectives = row.get("learning_objectives", [])
+            if not isinstance(objectives, list):
+                objectives = [str(objectives)]
+            answer_parts = [
+                ("Learning objectives", "\n".join(f"- {x}" for x in objectives if str(x).strip())),
+                ("Core concepts", str(row.get("core_concepts") or "").strip()),
+                ("Worked examples", str(row.get("worked_examples") or "").strip()),
+                ("Common pitfalls", str(row.get("common_pitfalls") or "").strip()),
+            ]
+            answer = "\n\n".join(f"{heading}:\n{value}" for heading, value in answer_parts if value)
+            if not answer:
+                continue
+            messages = [
+                {"role": "system", "content": "Teach only from the supplied clean-room lesson; do not invent unsupported facts."},
+                {"role": "user", "content": f"Teach me {title}. Explain the objectives, concepts, examples and pitfalls."},
+                {"role": "assistant", "content": answer},
+            ]
+        ids, labels = [], []
+        for message in messages:
+            role = message.get("role")
+            if role not in role_tokens:
+                continue
+            segment = tokenizer.encode(role_tokens[role]) + tokenizer.encode(str(message.get("content") or "")) + [tokenizer.eos_token_id]
+            ids.extend(segment)
+            labels.extend(segment if role in {"assistant", "tool"} else [-100] * len(segment))
+        ids, labels = ids[:max_length], labels[:max_length]
+        if any(item != -100 for item in labels):
+            rows.append((ids, labels))
+
+    class SFTDataset(Dataset):
+        def __len__(self):
+            return len(rows)
+
+        def __getitem__(self, index):
+            ids, labels = rows[index]
+            return {"input_ids": torch.tensor(ids, dtype=torch.long), "labels": torch.tensor(labels, dtype=torch.long)}
+    if not rows:
+        raise ValueError("no authorized SFT rows with assistant targets")
+    return SFTDataset()
+
+
+def _dpo_pairs(manifest: dict[str, Any], tokenizer: LocalByteTokenizer, max_length: int):
+    try:
+        from .guardrails import iter_authorized_records
+    except ImportError:
+        from guardrails import iter_authorized_records
+    pairs = []
+    required = ("prompt", "chosen", "rejected", "sandbox_run_id", "rejected_sandbox_run_id",
+                "grader_version", "test_suite_sha256", "rubric_sha256",
+                "grader_attestation_sha256", "rejected_grader_attestation_sha256")
+    for row in iter_authorized_records(manifest, categories={"verified_preferences"}, splits={"train"}):
+        if not all(isinstance(row.get(key), str) and row[key].strip() for key in required):
+            continue
+        if row.get("chosen_status") != "LAB_PASSED" or row.get("teach_back_verified") is not True or row.get("rejected_status") != "LAB_FAILED":
+            continue
+        digests = ("test_suite_sha256", "rubric_sha256", "grader_attestation_sha256", "rejected_grader_attestation_sha256")
+        if any(len(row[key]) != 64 or any(c not in "0123456789abcdef" for c in row[key]) for key in digests):
+            continue
+        prompt = tokenizer.encode(row["prompt"])[:max_length]
+        chosen = tokenizer.encode(row["chosen"])[:max_length]
+        rejected = tokenizer.encode(row["rejected"])[:max_length]
+        if prompt and chosen and rejected:
+            pairs.append((prompt + chosen, prompt + rejected, len(prompt)))
+    if not pairs:
+        raise ValueError("DPO requires verified LAB_PASSED/teach-back versus LAB_FAILED preference pairs")
+    return pairs
+
+
+def _collate(batch, pad_id: int):
+    torch, _, F, _ = _torch_components()
+    width = max(item["input_ids"].shape[0] for item in batch)
+    ids, labels = [], []
+    for item in batch:
+        missing = width - item["input_ids"].shape[0]
+        ids.append(F.pad(item["input_ids"], (0, missing), value=pad_id))
+        labels.append(F.pad(item["labels"], (0, missing), value=-100))
+    return {"input_ids": torch.stack(ids), "labels": torch.stack(labels)}
+
+
+def _log_probability(model, sequences, prompt_lengths, device):
+    torch, _, F, _ = _torch_components()
+    maximum = max(len(row) for row in sequences)
+    ids = torch.full((len(sequences), maximum), 0, dtype=torch.long, device=device)
+    masks = torch.zeros((len(sequences), maximum - 1), dtype=torch.bool, device=device)
+    for index, row in enumerate(sequences):
+        ids[index, :len(row)] = torch.tensor(row, dtype=torch.long, device=device)
+        masks[index, max(prompt_lengths[index] - 1, 0):len(row) - 1] = True
+    logits = model(ids)["logits"][:, :-1, :]
+    targets = ids[:, 1:]
+    token_logp = F.log_softmax(logits.float(), dim=-1).gather(-1, targets.unsqueeze(-1)).squeeze(-1)
+    return (token_logp * masks).sum(dim=-1)
+
+
+def _write_status(output: Path, recipe: dict[str, Any], stage: str, status: str, step: int, maximum: int):
+    payload = {
+        "schema": "dreamco.foundry.training_progress.v1",
+        "model_id": recipe.get("run_name"), "division_id": recipe.get("division_id"),
+        "stage": stage, "status": status,
+        "progress_percent": min(100, int(step / max(maximum, 1) * 100)),
+        "global_step": step, "max_steps": maximum,
+        "training_started": status in {"running", "saving_artifacts", "completed"},
+        "weights_updated": step > 0, "independent_verification": "NOT_YET_ATTESTED",
+        "backend": "dreamco_native_torch", "network_access": False,
+    }
+    output.mkdir(parents=True, exist_ok=True)
+    temporary = output / "run-status.json.tmp"
+    temporary.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    temporary.replace(output / "run-status.json")
+
+
+def train_local_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, Any],
+                      tokenizer_path: Path, shard_payload: dict[str, Any] | None,
+                      checkpoint: Path | None, output: Path) -> Path:
+    import torch
+    from torch.utils.data import DataLoader
+    from safetensors.torch import save_file, load_file
+    torch, _, F, Model = _torch_components()
+    tokenizer = LocalByteTokenizer.from_pretrained(tokenizer_path)
+    config = local_model_config(recipe, tokenizer)
+    model = Model(config)
+    if checkpoint is not None:
+        state_path = checkpoint / "model.safetensors"
+        config_path = checkpoint / "config.json"
+        if not state_path.is_file() or not config_path.is_file():
+            raise FileNotFoundError("native checkpoint requires model.safetensors and config.json")
+        prior_config = json.loads(config_path.read_text(encoding="utf-8"))
+        if prior_config.get("vocab_size") != config["vocab_size"] or prior_config.get("hidden_size") != config["hidden_size"]:
+            raise ValueError("input checkpoint architecture is incompatible with the current recipe/tokenizer")
+        model.load_state_dict(load_file(str(state_path), device="cpu"), strict=True)
+
+    device = "mps" if hasattr(torch.backends, "mps") and torch.backends.mps.is_available() else ("cuda" if torch.cuda.is_available() else "cpu")
+    model.to(device)
+    stage_cfg = recipe.get(stage, {})
+    batch_size = max(1, int(stage_cfg.get("batch_size", 1)))
+    epochs = max(1, int(stage_cfg.get("epochs", 1)))
+    accumulation = max(1, int(stage_cfg.get("grad_accum_steps", 1)))
+    learning_rate = float(stage_cfg.get("learning_rate", 1e-4))
+    maximum_steps = int(stage_cfg.get("max_steps", 0) or 0)
+    if not math.isfinite(learning_rate) or learning_rate <= 0:
+        raise ValueError("learning_rate must be finite and positive")
+
+    if stage == "pretrain":
+        if not shard_payload:
+            raise PermissionError("native pretraining requires verified signed token shards")
+        entries = shard_payload.get("train")
+        if isinstance(entries, dict):
+            entries = [entries]
+        paths = [Path(row["_resolved_path"]) for row in (entries or []) if row.get("_resolved_path")]
+        dataset = _packed_dataset(paths, int(recipe["packing"]["sequence_length"]))
+    elif stage == "sft":
+        dataset = _sft_dataset(manifest, tokenizer, int(stage_cfg.get("max_seq_length", 2048)))
+    elif stage == "dpo":
+        pairs = _dpo_pairs(manifest, tokenizer, int(stage_cfg.get("max_seq_length", 2048)))
+        reference = copy.deepcopy(model).to(device).eval()
+        for parameter in reference.parameters():
+            parameter.requires_grad_(False)
+        model.train()
+        optimizer = torch.optim.AdamW(model.parameters(), lr=learning_rate, weight_decay=float(stage_cfg.get("weight_decay", 0.01)))
+        step = 0
+        beta = float(stage_cfg.get("beta", 0.1))
+        if not math.isfinite(beta) or beta <= 0:
+            raise ValueError("DPO beta must be finite and positive")
+        for epoch in range(epochs):
+            for offset in range(0, len(pairs), batch_size):
+                batch = pairs[offset:offset + batch_size]
+                chosen = [row[0] for row in batch]
+                rejected = [row[1] for row in batch]
+                prompts = [row[2] for row in batch]
+                policy_chosen = _log_probability(model, chosen, prompts, device)
+                policy_rejected = _log_probability(model, rejected, prompts, device)
+                with torch.no_grad():
+                    ref_chosen = _log_probability(reference, chosen, prompts, device)
+                    ref_rejected = _log_probability(reference, rejected, prompts, device)
+                loss = -F.logsigmoid(beta * ((policy_chosen - policy_rejected) - (ref_chosen - ref_rejected))).mean()
+                loss.backward()
+                torch.nn.utils.clip_grad_norm_(model.parameters(), float(stage_cfg.get("max_grad_norm", 1.0)))
+                optimizer.step()
+                optimizer.zero_grad(set_to_none=True)
+                step += 1
+                _write_status(output, recipe, stage, "running", step, maximum_steps or len(pairs) * epochs)
+                if maximum_steps and step >= maximum_steps:
+                    break
+            if maximum_steps and step >= maximum_steps:
+                break
+        dataset = None
+    else:
+        raise ValueError(f"unsupported native stage: {stage}")
+
+    if stage != "dpo":
+        loader = DataLoader(dataset, batch_size=batch_size, shuffle=True, collate_fn=lambda batch: _collate(batch, tokenizer.pad_token_id))
+        optimizer = torch.optim.AdamW(model.parameters(), lr=learning_rate, weight_decay=float(stage_cfg.get("weight_decay", 0.01)))
+        model.train()
+        step = 0
+        optimizer.zero_grad(set_to_none=True)
+        for epoch in range(epochs):
+            for batch_index, batch in enumerate(loader):
+                batch = {key: value.to(device) for key, value in batch.items()}
+                loss = model(batch["input_ids"], batch["labels"])["loss"] / accumulation
+                loss.backward()
+                if (batch_index + 1) % accumulation == 0:
+                    torch.nn.utils.clip_grad_norm_(model.parameters(), float(stage_cfg.get("max_grad_norm", 1.0)))
+                    optimizer.step()
+                    optimizer.zero_grad(set_to_none=True)
+                    step += 1
+                    _write_status(output, recipe, stage, "running", step, maximum_steps or len(loader) * epochs)
+                    if maximum_steps and step >= maximum_steps:
+                        break
+            if maximum_steps and step >= maximum_steps:
+                break
+
+    output.mkdir(parents=True, exist_ok=True)
+    _write_status(output, recipe, stage, "saving_artifacts", step, maximum_steps or max(step, 1))
+    save_file({key: value.detach().cpu().contiguous() for key, value in model.state_dict().items()}, str(output / "model.safetensors"))
+    (output / "config.json").write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
+    tokenizer.save_pretrained(output)
+    checkpoint_digest = hashlib.sha256((output / "model.safetensors").read_bytes()).hexdigest()
+    summary = {
+        "schema": "dreamco.foundry.checkpoint.v1",
+        "backend": "dreamco_native_torch",
+        "stage": stage, "checkpoint_dir": str(output),
+        "checkpoint_sha256": checkpoint_digest,
+        "source_manifest_sha256": manifest.get("_source_manifest_sha256"),
+        "recipe_sha256": manifest.get("_recipe_sha256"),
+        "tokenizer_sha256": manifest.get("_tokenizer_sha256"),
+        "authorization_reference_sha256": manifest.get("_authorization_reference_sha256"),
+        "run_name": recipe.get("run_name"), "division_id": recipe.get("division_id"),
+        "training_split": "train", "holdout_used_for_training": False,
+        "weight_updates_started": True, "network_access": False,
+        "huggingface_dependency": False, "independent_verification": "NOT_YET_ATTESTED",
+        "parameter_count": sum(parameter.numel() for parameter in model.parameters()),
+        "device": device,
+    }
+    (output / "checkpoint_manifest.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    _write_status(output, recipe, stage, "completed", step, maximum_steps or max(step, 1))
+    return output
