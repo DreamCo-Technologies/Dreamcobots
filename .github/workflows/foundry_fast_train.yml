@@ -115,7 +115,7 @@ jobs:
           if not division_id or recipe.get("division_id") != division_id:
               raise SystemExit("recipe and checkpoint must carry the same explicit division_id")
           with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env:
-              env.write(f"DIVISION_ID={division_id}\\n")
+              env.write(f"DIVISION_ID={division_id}\n")
           PY
       - name: Require isolated network namespace for local self-play
         run: |
