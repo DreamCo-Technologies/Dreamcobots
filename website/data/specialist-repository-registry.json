@@ -1,0 +1,161 @@
+{
+  "schema": "dreamco.specialist_repository_registry.v1",
+  "version": "1.0.0",
+  "updated_at": "2026-12-01",
+  "orchestration": {
+    "owner": "DreamCo-Technologies/Dreamcobots",
+    "component": "Buddy OS / CommandCore",
+    "single_orchestrator": true,
+    "specialist_local_orchestration": false,
+    "task_contract": "dreamco.specialist_task.v1",
+    "result_contract": "dreamco.specialist_result.v1"
+  },
+  "summary": {
+    "specialist_repositories": 14,
+    "manifest_pull_requests_open": 14,
+    "runtime_verified": 0,
+    "note": "All fourteen repositories had no .dreamco/capability.json at audit time. Manifest-only PRs were opened; none is yet runtime verified."
+  },
+  "specialist_repositories": [
+    {
+      "repository": "dreamco-game-simulation",
+      "capability_id": "dreamco.game_simulation",
+      "domain": "simulation_and_testing",
+      "manifest_path": ".dreamco/capability.json",
+      "manifest_pr_url": "https://github.com/DreamCo-Technologies/dreamco-game-simulation/pull/2",
+      "status": "manifest_pr_open",
+      "runtime_verified": false,
+      "local_orchestration": false
+    },
+    {
+      "repository": "dreamco-rust-runtime",
+      "capability_id": "dreamco.rust_runtime",
+      "domain": "native_runtime",
+      "manifest_path": ".dreamco/capability.json",
+      "manifest_pr_url": "https://github.com/DreamCo-Technologies/dreamco-rust-runtime/pull/2",
+      "status": "manifest_pr_open",
+      "runtime_verified": false,
+      "local_orchestration": false
+    },
+    {
+      "repository": "dreamco-cpp-inference",
+      "capability_id": "dreamco.cpp_inference",
+      "domain": "model_inference",
+      "manifest_path": ".dreamco/capability.json",
+      "manifest_pr_url": "https://github.com/DreamCo-Technologies/dreamco-cpp-inference/pull/2",
+      "status": "manifest_pr_open",
+      "runtime_verified": false,
+      "local_orchestration": false
+    },
+    {
+      "repository": "dreamco-c-embedded",
+      "capability_id": "dreamco.c_embedded",
+      "domain": "embedded_systems",
+      "manifest_path": ".dreamco/capability.json",
+      "manifest_pr_url": "https://github.com/DreamCo-Technologies/dreamco-c-embedded/pull/2",
+      "status": "manifest_pr_open",
+      "runtime_verified": false,
+      "local_orchestration": false
+    },
+    {
+      "repository": "dreamco-swift-platform",
+      "capability_id": "dreamco.swift_platform",
+      "domain": "apple_platform",
+      "manifest_path": ".dreamco/capability.json",
+      "manifest_pr_url": "https://github.com/DreamCo-Technologies/dreamco-swift-platform/pull/2",
+      "status": "manifest_pr_open",
+      "runtime_verified": false,
+      "local_orchestration": false
+    },
+    {
+      "repository": "dreamco-kotlin-android",
+      "capability_id": "dreamco.kotlin_android",
+      "domain": "android_platform",
+      "manifest_path": ".dreamco/capability.json",
+      "manifest_pr_url": "https://github.com/DreamCo-Technologies/dreamco-kotlin-android/pull/2",
+      "status": "manifest_pr_open",
+      "runtime_verified": false,
+      "local_orchestration": false
+    },
+    {
+      "repository": "dreamco-go-cloud",
+      "capability_id": "dreamco.go_cloud",
+      "domain": "cloud_services",
+      "manifest_path": ".dreamco/capability.json",
+      "manifest_pr_url": "https://github.com/DreamCo-Technologies/dreamco-go-cloud/pull/2",
+      "status": "manifest_pr_open",
+      "runtime_verified": false,
+      "local_orchestration": false
+    },
+    {
+      "repository": "dreamco-data-science",
+      "capability_id": "dreamco.data_science",
+      "domain": "data_analytics",
+      "manifest_path": ".dreamco/capability.json",
+      "manifest_pr_url": "https://github.com/DreamCo-Technologies/dreamco-data-science/pull/2",
+      "status": "manifest_pr_open",
+      "runtime_verified": false,
+      "local_orchestration": false
+    },
+    {
+      "repository": "dreamco-robotics",
+      "capability_id": "dreamco.robotics",
+      "domain": "robotics",
+      "manifest_path": ".dreamco/capability.json",
+      "manifest_pr_url": "https://github.com/DreamCo-Technologies/dreamco-robotics/pull/2",
+      "status": "manifest_pr_open",
+      "runtime_verified": false,
+      "local_orchestration": false
+    },
+    {
+      "repository": "dreamco-gpu-compute",
+      "capability_id": "dreamco.gpu_compute",
+      "domain": "accelerated_compute",
+      "manifest_path": ".dreamco/capability.json",
+      "manifest_pr_url": "https://github.com/DreamCo-Technologies/dreamco-gpu-compute/pull/2",
+      "status": "manifest_pr_open",
+      "runtime_verified": false,
+      "local_orchestration": false
+    },
+    {
+      "repository": "dreamco-devops-infrastructure",
+      "capability_id": "dreamco.devops_infrastructure",
+      "domain": "infrastructure",
+      "manifest_path": ".dreamco/capability.json",
+      "manifest_pr_url": "https://github.com/DreamCo-Technologies/dreamco-devops-infrastructure/pull/2",
+      "status": "manifest_pr_open",
+      "runtime_verified": false,
+      "local_orchestration": false
+    },
+    {
+      "repository": "dreamco-security-engineering",
+      "capability_id": "dreamco.security_engineering",
+      "domain": "security",
+      "manifest_path": ".dreamco/capability.json",
+      "manifest_pr_url": "https://github.com/DreamCo-Technologies/dreamco-security-engineering/pull/2",
+      "status": "manifest_pr_open",
+      "runtime_verified": false,
+      "local_orchestration": false
+    },
+    {
+      "repository": "dreamco-industrial-automation",
+      "capability_id": "dreamco.industrial_automation",
+      "domain": "industrial_control",
+      "manifest_path": ".dreamco/capability.json",
+      "manifest_pr_url": "https://github.com/DreamCo-Technologies/dreamco-industrial-automation/pull/2",
+      "status": "manifest_pr_open",
+      "runtime_verified": false,
+      "local_orchestration": false
+    },
+    {
+      "repository": "dreamco-language-labs",
+      "capability_id": "dreamco.language_labs",
+      "domain": "language_tooling",
+      "manifest_path": ".dreamco/capability.json",
+      "manifest_pr_url": "https://github.com/DreamCo-Technologies/dreamco-language-labs/pull/2",
+      "status": "manifest_pr_open",
+      "runtime_verified": false,
+      "local_orchestration": false
+    }
+  ]
+}

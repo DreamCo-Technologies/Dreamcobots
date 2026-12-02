@@ -45,6 +45,16 @@ jobs:
           python-version: "3.13"
       - name: Compile DreamCo Model Foundry source and entry points
         run: python -m compileall -q buddy/learning/model_foundry.py tools/build_division_training_matrix.py tools/train_buddy_division_model.py tools/build_model_release_candidate.py
+      - name: Test frontier readiness inventory scanner
+        run: python -m unittest discover -s tests -p 'test_frontier_readiness_scanner.py' -v
+      - name: Test specialist repository federation registry
+        run: python -m unittest discover -s tests -p 'test_specialist_repository_registry.py' -v
+      - name: Test universal departments and technical tiers
+        run: python -m unittest discover -s tests -p 'test_buddy_universal_departments_and_technical_tiers.py' -v
+      - name: Refresh public-safe frontier readiness data for Actions page
+        run: python tools/scan_frontier_readiness.py --output website/data/frontier-readiness.json
+      - name: Publish specialist federation registry for Actions page
+        run: cp config/specialist-repository-registry.json website/data/specialist-repository-registry.json
       - name: Verify Buddy tokenizer curriculum and study-guide coverage
         run: python3 -m unittest tests.test_buddy_tokenizer_training_curriculum -v
       - name: Test Model Foundry rights gate and parallel division planner
@@ -104,19 +114,46 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add config/generated/repository_test_registry.json website/data/repository-test-registry.json
+          for path in \
+            config/generated/repository_test_registry.json \
+            website/data/repository-test-registry.json \
+            website/data/frontier-readiness.json \
+            website/data/specialist-repository-registry.json; do
+            if [ -f "$path" ]; then
+              git add "$path"
+            fi
+          done
           if git diff --cached --quiet; then
             echo "Repository test registry is already current."
             exit 0
           fi
           git commit -m "chore: refresh generated repository test registry"
+
+          # Generators above intentionally leave other report files changed.
+          # Stash that workspace state so rebase only sees the committed registry.
+          previous_stash="$(git rev-parse -q --verify refs/stash || true)"
+          git stash push --include-untracked -m "preserve repository test matrix generated workspace"
+          current_stash="$(git rev-parse -q --verify refs/stash || true)"
+          stash_created=false
+          if [ -n "$current_stash" ] && [ "$current_stash" != "$previous_stash" ]; then
+            stash_created=true
+          fi
+
+          restore_workspace() {
+            if [ "$stash_created" = true ]; then
+              git stash pop
+            fi
+          }
+
           for attempt in 1 2 3; do
             git fetch origin "${GITHUB_HEAD_REF}"
             git rebase FETCH_HEAD
             if git push origin "HEAD:${GITHUB_HEAD_REF}"; then
+              restore_workspace
               exit 0
             fi
           done
+          restore_workspace
           echo "Could not update the PR branch after three safe rebase attempts."
           exit 1
       - name: Save debugging evidence
@@ -136,6 +173,8 @@ jobs:
             website/data/buddy-success-program.js
             config/generated/repository_test_registry.json
             website/data/repository-test-registry.json
+            website/data/frontier-readiness.json
+            website/data/specialist-repository-registry.json
             reports/BUDDY_SUCCESS_PROGRAM.md
           if-no-files-found: ignore
           retention-days: 7
