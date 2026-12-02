@@ -81,5 +81,17 @@ def prepare_task(data: TaskDraft):
             compile(source, str(role_dir / "app.py"), "exec")
             path = role_dir / "app.py"
             path.write_text(source, encoding="utf-8")
+            (role_dir / "requirements.txt").write_text(
+                "fastapi>=0.115,<1.0\nuvicorn[standard]>=0.30,<1.0\npydantic>=2.8,<3.0\n",
+                encoding="utf-8"
+            )
+            (role_dir / "README.md").write_text(
+                "# Generated Role App\n\n"
+                "This is a review-only scaffold. It prepares task drafts and does not execute external writes or robot motion.\n\n"
+                "Install dependencies with python -m pip install -r requirements.txt, then run "
+                "uvicorn app:app --host 127.0.0.1 --port 8000. Review authentication, authorization, "
+                "data retention, and business rules before exposing this service.\n",
+                encoding="utf-8"
+            )
             generated.append(str(path))
         return generated
