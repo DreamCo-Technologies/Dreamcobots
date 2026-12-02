@@ -108,8 +108,20 @@ def inspect_generated_wav(payload: bytes) -> tuple[int, int, float]:
             duration = frames / sample_rate
             if not 0.05 <= duration <= 3600:
                 raise VoiceStudioError("generated speech duration is invalid")
-            if len(wav.readframes(frames)) != frames * channels * 2:
+            raw = wav.readframes(frames)
+            if len(raw) != frames * channels * 2:
                 raise VoiceStudioError("generated speech frame data is truncated")
+            sample_count = len(raw) // 2
+            sum_squares = 0.0
+            clipped = 0
+            for (sample,) in struct.iter_unpack("<h", raw):
+                magnitude = abs(sample)
+                sum_squares += float(sample * sample)
+                clipped += int(magnitude >= 32760)
+            if math.sqrt(sum_squares / sample_count) / 32768.0 < 0.001:
+                raise VoiceStudioError("generated speech is silent or too quiet")
+            if clipped / sample_count > 0.02:
+                raise VoiceStudioError("generated speech clipping exceeds the output quality limit")
             return sample_rate, channels, duration
     except (wave.Error, EOFError, OSError) as exc:
         raise VoiceStudioError("speech engine returned an invalid WAV file") from exc
