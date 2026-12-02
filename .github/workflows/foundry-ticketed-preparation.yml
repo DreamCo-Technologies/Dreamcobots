@@ -12,13 +12,10 @@ on:
         required: true
         type: string
       recipe_path:
-        description: Exact Foundry recipe to prepare
+        description: Exact Foundry recipe path; generated 65-division recipes are materialized from the canonical registry and policy
         required: true
-        type: choice
-        options:
-          - stages/05_model_foundry/recipes/scratch_45m_division.yaml
-          - stages/05_model_foundry/recipes/open_weight_cpt_sft.yaml
-          - stages/05_model_foundry/recipes/open_weight_qlora_sft.yaml
+        default: stages/05_model_foundry/recipes/scratch_45m_division.yaml
+        type: string
       backbone_id:
         description: Exact backbone ID
         required: true
@@ -67,10 +64,22 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Install tokenizer and signature dependencies
+      - name: Materialize selected generated 65-division recipe when requested
+        run: |
+          case "$RECIPE_PATH" in
+            stages/05_model_foundry/recipes/65_divisions/*.json)
+              test -f tools/generate_65_division_recipes.py || {
+                echo "The pinned source commit does not include the canonical 65-division recipe generator." >&2
+                exit 1
+              }
+              python tools/generate_65_division_recipes.py
+              test -f "$RECIPE_PATH"
+              ;;
+          esac
+      - name: Install minimal local tokenizer and signature dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install "cryptography>=44,<46" "numpy>=1.26,<3" "tokenizers>=0.21,<1" "transformers>=4.48,<5" "PyYAML>=6,<7"
+          python -m pip install "cryptography>=44,<46" "numpy>=1.26,<3" "PyYAML>=6,<7"
       - name: Provision source-manifest verification and run-ticket keys
         env:
           SOURCE_SIGNATURE_B64: ${{ secrets.DREAMCO_SOURCE_MANIFEST_SIGNATURE_B64 }}
