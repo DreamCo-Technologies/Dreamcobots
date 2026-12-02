@@ -1,11 +1,15 @@
+import hashlib
+import hmac
 import json
+import os
+import subprocess
 import tempfile
 import unittest
 from pathlib import Path
 from unittest.mock import patch
 
 from tools.run_capability_sandbox import (
-    SandboxError, build_docker_command, inspect_candidate, validate_image,
+    SandboxError, build_docker_command, execute, inspect_candidate, validate_image,
 )
 
 GOOD_IMAGE = "ghcr.io/dreamco/python-sandbox@sha256:" + "a" * 64
@@ -50,12 +54,41 @@ class SandboxTests(unittest.TestCase):
             with self.assertRaises(SandboxError):
                 inspect_candidate(root)
 
+    def test_rejects_oversized_candidate_source(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.candidate(root)
+            (root / "src/large.py").write_bytes(b"x" * (2 * 1024 * 1024 + 1))
+            manifest_path = root / "capability.json"
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            manifest["generated_source_count"] = 2
+            manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
+            with self.assertRaises(SandboxError):
+                inspect_candidate(root)
+
+    def test_hmac_signs_the_final_receipt_payload(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.candidate(root)
+            completed = subprocess.CompletedProcess([], 0, stdout="passed", stderr="")
+            with patch("tools.run_capability_sandbox.shutil.which", return_value="/usr/bin/docker"), \\
+                 patch("tools.run_capability_sandbox.subprocess.run", return_value=completed), \\
+                 patch.dict(os.environ, {"BUDDY_SANDBOX_EVIDENCE_HMAC_KEY": "test-secret"}):
+                result = execute(root, GOOD_IMAGE, "APPROVAL-1")
+        signature = result.pop("hmac_sha256")
+        self.assertEqual(result["attestation_status"], "hmac_signed")
+        canonical = json.dumps(result, sort_keys=True, separators=(",", ":")).encode()
+        expected = hmac.new(b"test-secret", canonical, hashlib.sha256).hexdigest()
+        self.assertTrue(hmac.compare_digest(signature, expected))
+
     def test_command_disables_network_and_limits_container(self):
         with tempfile.TemporaryDirectory() as tmp:
             cmd = build_docker_command(Path(tmp), GOOD_IMAGE)
             self.assertIn("--network=none", cmd)
             self.assertIn("--read-only", cmd)
             self.assertIn("--cap-drop=ALL", cmd)
+            self.assertIn("--user=65532:65532", cmd)
+            self.assertIn("uid=65532,gid=65532", cmd)
             self.assertIn("--pids-limit=128", cmd)
             self.assertIn("--memory=1g", cmd)
             self.assertIn("--pull=never", cmd)
