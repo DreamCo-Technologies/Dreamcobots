@@ -1,0 +1,75 @@
+"""One-step business app scaffold generator; requires explicit role/task input JSON."""
+from __future__ import annotations
+
+import argparse
+import csv
+import hashlib
+import json
+from pathlib import Path
+from typing import Any
+
+from businesses.core.productivity_router import BusinessProductivityRouter
+from businesses.core.role_app_synthesizer import RoleAppSynthesizer
+from core.reverse_business_bridge import ReverseBusinessBridge
+
+def inspect_drop_target(source_path: str | None, description: str | None) -> dict[str, Any]:
+    bridge = ReverseBusinessBridge()
+    if source_path:
+        target = Path(source_path).resolve()
+        if not target.exists():
+            raise FileNotFoundError(target)
+        if target.is_file() and target.suffix.lower() == ".csv":
+            with target.open("r", encoding="utf-8-sig", newline="") as stream:
+                rows = list(csv.DictReader(stream))[:25]
+            return bridge.reverse_engineer_legacy_workflow(target.name, rows, ["CSV header and field types inferred; owner review required"])
+        if target.is_dir():
+            names = [p.relative_to(target).as_posix() for p in sorted(target.rglob("*")) if p.is_file()][:200]
+            return bridge.reverse_engineer_legacy_workflow(target.name, [{"repository_files": names}], ["File inventory only; source code was not executed or treated as clean-room verified"])
+        raise ValueError("Only CSV files and directories are supported in this first version")
+    return bridge.reverse_engineer_legacy_workflow("business_description", [{"business_summary": description or ""}], ["Business description supplied by owner; task mapping requires review"])
+
+def run_one_step_factory(*, company_name: str, industry: str, roles_json: list[dict[str, Any]],
+                         source_path: str | None = None, description: str | None = None,
+                         output_dir: str = "generated_businesses") -> dict[str, Any]:
+    if not roles_json:
+        raise ValueError("Provide roles/tasks explicitly in --roles-json; default fabricated roles are disabled")
+    reverse = inspect_drop_target(source_path, description)
+    blueprint = BusinessProductivityRouter().organize_business(company_name, industry, roles_json)
+    blueprint["reverse_engineered_schema"] = reverse["inferred_schema"]
+    blueprint["source_review_status"] = reverse["review_status"]
+    generated = RoleAppSynthesizer(Path(output_dir)).build_apps_for_business(blueprint)
+    jobs = ReverseBusinessBridge().compile_vibe_coding_spec(blueprint, reverse)
+    folder = Path(output_dir).resolve() / blueprint["business_id"]
+    (folder / "vibe_coding_queue.json").write_text(json.dumps(jobs, indent=2), encoding="utf-8")
+    file_manifest = {}
+    for path in sorted(p for p in folder.rglob("*") if p.is_file() and p.name != "build_receipt.json"):
+        file_manifest[path.relative_to(folder).as_posix()] = hashlib.sha256(path.read_bytes()).hexdigest()
+    build_hash = hashlib.sha256(json.dumps(file_manifest, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+    receipt = {
+        "status": "SCAFFOLD_GENERATED_REQUIRES_REVIEW",
+        "business_id": blueprint["business_id"],
+        "output_folder": str(folder),
+        "generated_apps": generated,
+        "vibe_jobs_queued": len(jobs),
+        "files": file_manifest,
+        "build_hash": build_hash,
+        "execution_enabled": False
+    }
+    (folder / "build_receipt.json").write_text(json.dumps(receipt, indent=2), encoding="utf-8")
+    return receipt
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="DreamCo Business App Factory")
+    parser.add_argument("--company", required=True)
+    parser.add_argument("--industry", default="General Business")
+    parser.add_argument("--roles-json", required=True, help="JSON file containing explicitly supplied roles and tasks")
+    parser.add_argument("--drop", help="CSV or directory to inspect")
+    parser.add_argument("--desc", help="Owner-provided workflow description")
+    parser.add_argument("--out", default="generated_businesses")
+    args = parser.parse_args()
+    roles = json.loads(Path(args.roles_json).read_text(encoding="utf-8"))
+    print(json.dumps(run_one_step_factory(company_name=args.company, industry=args.industry,
+        roles_json=roles, source_path=args.drop, description=args.desc, output_dir=args.out), indent=2))
+
+if __name__ == "__main__":
+    main()
