@@ -84,13 +84,14 @@ def run_one_step_factory(*, company_name: str, industry: str, roles_json: list[d
         "business_id": blueprint["business_id"],
         "generated_apps": [Path(path).resolve().relative_to(folder).as_posix() for path in generated],
         "vibe_jobs_queued": len(jobs),
+        "vibe_projects": [],
         "files": file_manifest,
         "build_hash": build_hash,
         "execution_enabled": False
     }
     signature_payload = {key: receipt[key] for key in (
         "status", "business_id", "generated_apps", "vibe_jobs_queued",
-        "files", "build_hash", "execution_enabled"
+        "vibe_projects", "files", "build_hash", "execution_enabled"
     )}
     signature_body = json.dumps(signature_payload, sort_keys=True, separators=(",", ":")).encode()
     receipt["build_signature"] = (
