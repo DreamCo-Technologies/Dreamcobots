@@ -12,7 +12,7 @@ The canonical policy specifies a bias-free decoder with tied embeddings, paramet
 
 `vocab_size × hidden_size + layers × (4 × hidden_size² + 3 × hidden_size × intermediate_size + norms_per_layer × hidden_size) + final_norm × hidden_size`
 
-With `vocab_size=268`, `hidden_size=576`, `layers=12`, `intermediate_size=1394`, `norms_per_layer=2`, and `final_norm=1`, this resolves to exactly 45,000,000 parameters. The recipe generator calculates this value and rejects any policy drift. This is a formula-level contract only: the native model factory still must instantiate the architecture and independently count actual tensors before training. It is not tensor-measurement evidence or a trained model.
+With `vocab_size=268`, `hidden_size=576`, `layers=12`, `intermediate_size=1394`, `norms_per_layer=2`, and `final_norm=1`, this resolves to exactly 45,000,000 parameters. The recipe generator calculates this value and rejects policy drift. CI also instantiates the native model factory and independently counts exactly 45,000,000 tensors. A separate synthetic CPU smoke test performs one optimizer step and verifies changed weights, finite losses, and checkpoint/optimizer hashes. These tests prove the native architecture and one-step execution path, not a division model trained on authorized production data.
 
 ## Offline requirement
 
@@ -22,6 +22,6 @@ All dependencies, authorized datasets, tokenizer artifacts, and run tickets must
 
 ## Important current boundary
 
-This PR creates policy and reproducible recipes only. It does not implement the native runtime, authorize datasets, provision runners, issue 65 run tickets, train weights, evaluate private holdouts, or certify models. Generated recipe status remains `BLOCKED_UNTIL_NATIVE_RUNTIME_AND_LANE_AUTHORIZATION`.
+This PR implements the native PyTorch runtime, local tokenizer/packing path, signed manifest and shard verification, per-division recipe generation, ticketed preparation/training workflow contracts, and independent holdout evaluation tooling. It does not provision the protected runner, supply owner-controlled signing keys, approve 65 datasets, issue 65 run tickets, execute the 65 division runs, or certify the models. Generated recipe status remains blocked until native execution and per-lane authorization evidence exist.
 
 A 65-model claim is permitted only after 65 independent checkpoint manifests prove their exact parameter counts, distinct weight hashes, division-specific dataset lineage, optimizer updates, and independent holdout results.
