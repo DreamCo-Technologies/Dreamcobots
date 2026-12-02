@@ -8,7 +8,6 @@ except ImportError:
     from guardrails import iter_authorized_records, require_model_authorization, verify_signed_manifest
 
 try:
-try:
     from .local_byte_tokenizer import LocalByteTokenizer, SPECIAL_TOKENS as LOCAL_SPECIAL_TOKENS
 except ImportError:
     from local_byte_tokenizer import LocalByteTokenizer, SPECIAL_TOKENS as LOCAL_SPECIAL_TOKENS
@@ -17,7 +16,6 @@ except ImportError:
 except ImportError:
     from run_ticket import verify_run_ticket
 
-try:\n    from .local_byte_tokenizer import LocalByteTokenizer, SPECIAL_TOKENS as LOCAL_SPECIAL_TOKENS\nexcept ImportError:\n    from local_byte_tokenizer import LocalByteTokenizer, SPECIAL_TOKENS as LOCAL_SPECIAL_TOKENS\n\nSPECIAL_TOKENS = ["<|pad|>", "<|bos|>", "<|eos|>", "<|unk|>", "<|system|>", "<|user|>",
                   "<|assistant|>", "<|tool_call|>", "<|division_id|>", "<|sandbox_stdout|>",
                   "<|teach_back|>", "<|rubric_pass|>"]
 
