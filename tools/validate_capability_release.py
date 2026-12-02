@@ -85,6 +85,16 @@ def validate_sbom(sbom: Any, expected_commit_sha: str | None = None) -> dict[str
 def add_check(checks: list[dict[str, Any]], name: str, passed: bool, detail: Any) -> None:
     checks.append({"id": name, "status": "pass" if passed else "fail", "detail": detail})
 
+def require_verified_attestation(result: Any) -> dict[str, Any]:
+    if not isinstance(result, dict) or result.get("status") != "verified":
+        raise ReleaseValidationError("independent_ed25519_holdout_attestation_failed")
+    return result
+
+
+def require_release_hmac(release_channel: str, key: str | None) -> None:
+    if release_channel == "commercial" and not key:
+        raise ReleaseValidationError("commercial_release_evidence_requires_DREAMCO_RELEASE_EVIDENCE_HMAC_KEY")
+
 def select_dataset_evidence(dataset_request: dict[str, Any], approved: list[dict[str, Any]]) -> tuple[list[str], list[dict[str, str]], str]:
     requested = dataset_request.get("dataset_ids")
     legacy_single = not requested
@@ -223,7 +233,7 @@ def validate_release(root: Path, manifest_path: Path, data_root: Path) -> dict[s
     public_key_ref = repo_file(root, att["public_key_path"], "independent_public_key")
     from tools.verify_capability_release_attestation import verify_attestation
     attestation_result = verify_attestation(attestation_ref, signature_ref, public_key_ref, model, evidence, evidence_ref)
-    attestation_ok = attestation_result.get("status") == "verified"
+    attestation_ok = require_verified_attestation(attestation_result).get("status") == "verified"
     add_check(checks, "independent_ed25519_holdout_attestation", attestation_ok,
               "signature, exact model identity, checkpoint, training/holdout split and benchmark evidence verified")
     if not attestation_ok:
@@ -268,8 +278,7 @@ def validate_release(root: Path, manifest_path: Path, data_root: Path) -> dict[s
         "attestation_status": "unsigned",
     }
     key = os.environ.get("DREAMCO_RELEASE_EVIDENCE_HMAC_KEY")
-    if request["release_channel"] == "commercial" and not key:
-        raise ReleaseValidationError("commercial_release_evidence_requires_DREAMCO_RELEASE_EVIDENCE_HMAC_KEY")
+    require_release_hmac(request["release_channel"], key)
     if key:
         result["attestation_status"] = "hmac_signed"
         canonical = json.dumps(result, sort_keys=True, separators=(",", ":")).encode()
