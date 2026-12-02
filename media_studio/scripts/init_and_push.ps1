@@ -111,7 +111,7 @@ if ($LASTEXITCODE -ne 0) { throw "Unable to inspect staged paths." }
 $Unsafe = @($Staged | Where-Object {
     $IsRawMediaPayload = $_ -match '^raw_media/' -and (Split-Path $_ -Leaf) -ne ".gitkeep"
     $IsRawMediaPayload -or
-    $_ -match '(^|/)(\.env($|\.)|\.npmrc$|\.pypirc$|\.netrc$|\.pgpass$|\.my\.cnf$|\.vault-token$|\.docker/|\.kube/|\.aws/|\.ssh/|\.azure/|\.gcloud/|\.terraform/|id_rsa|id_ecdsa|id_ed25519|.*\.pem$|.*\.p8$|.*\.p12$|.*\.pfx$|.*\.key$|.*\.crt$|.*\.cer$|.*\.der$|.*\.jks$|.*\.keystore$|.*\.kdbx$|.*credentials.*|.*secret.*|checkpoints/|vault/|embeddings/)' -or
+    $_ -match '(^|/)(\.env($|\.)|\.envrc$|\.npmrc$|\.pypirc$|\.netrc$|\.pgpass$|\.my\.cnf$|\.vault-token$|\.docker/|\.kube/|\.aws/|\.ssh/|\.azure/|\.gcloud/|\.terraform/|id_rsa|id_ecdsa|id_ed25519|.*\.pem$|.*\.p8$|.*\.p12$|.*\.pfx$|.*\.key$|.*\.crt$|.*\.cer$|.*\.der$|.*\.jks$|.*\.keystore$|.*\.kdbx$|.*credentials.*|.*secret.*|checkpoints/|vault/|embeddings/)' -or
     $_ -match '\.(sqlite|sqlite3|db|pt|pth|ckpt|safetensors)$'
 })
 if ($Unsafe.Count -gt 0) {
