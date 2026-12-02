@@ -28,7 +28,7 @@ class BootcampCoverageScorecardTests(unittest.TestCase):
                 "source_revision": "dreamcity-adapter-v0",
                 "evidence_ref": "evidence/robot-navigation.json",
             }
-            path.write_text(json.dumps(event) + "\\n", encoding="utf-8")
+            path.write_text(json.dumps(event) + "\n", encoding="utf-8")
             scorecard = build_scorecard(path)
         self.assertEqual(scorecard["categories"]["robot"]["coverage_percent"], 100.0)
         self.assertEqual(scorecard["categories"]["robot"]["measurement_status"], "measured")
@@ -46,7 +46,7 @@ class BootcampCoverageScorecardTests(unittest.TestCase):
                 "source_revision": "onet-release",
                 "evidence_ref": "evidence/task.json",
             }
-            path.write_text(json.dumps(event) + "\\n", encoding="utf-8")
+            path.write_text(json.dumps(event) + "\n", encoding="utf-8")
             scorecard = build_scorecard(path)
         self.assertEqual(scorecard["categories"]["human"]["task_count"], 0)
         self.assertIsNone(scorecard["categories"]["human"]["coverage_percent"])
