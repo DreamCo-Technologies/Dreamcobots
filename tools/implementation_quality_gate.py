@@ -31,8 +31,12 @@ def is_test(path: str) -> bool:
     p = Path(path)
     return bool(re.search(r"(^|/)(tests?|__tests__)/|(^|/)[^/]*(test|spec)[^/]*\.(py|js|mjs|cjs|ts|tsx|jsx)$", path, re.I))
 
+def is_generated(path: str) -> bool:
+    parts = Path(path).parts
+    return any(path.startswith(prefix) for prefix in ("website/data/", "config/generated/", "reports/", "artifacts/", "build/", "dist/")) or "node_modules" in parts
+
 def is_production_source(path: str) -> bool:
-    return not is_test(path) and Path(path).suffix.lower() in CODE_SUFFIXES
+    return not is_test(path) and not is_generated(path) and Path(path).suffix.lower() in CODE_SUFFIXES
 
 def load_allowlist(root: Path) -> list[dict[str, str]]:
     path = root / POLICY
@@ -64,7 +68,8 @@ def scan_file(root: Path, relative: str, allowlist: list[dict[str, str]]) -> lis
     findings = []
     test_file = is_test(relative)
     if not text.strip():
-        findings.append({"path": relative, "line": 1, "code": "empty_source_file", "severity": "high" if not test_file else "info", "excerpt": ""})
+        marker_module = Path(relative).name == "__init__.py"
+        findings.append({"path": relative, "line": 1, "code": "empty_source_file", "severity": "info" if test_file or marker_module else "high", "excerpt": ""})
     if Path(relative).suffix.lower() == ".py":
         try:
             tree = ast.parse(text, filename=relative)
@@ -88,7 +93,7 @@ def scan_file(root: Path, relative: str, allowlist: list[dict[str, str]]) -> lis
 
 def run(root: Path, paths: list[str], scope: str, fail_on_high: bool) -> dict[str, Any]:
     allowlist = load_allowlist(root)
-    scanned = [p for p in paths if Path(p).suffix.lower() in CODE_SUFFIXES]
+    scanned = [p for p in paths if Path(p).suffix.lower() in CODE_SUFFIXES and not is_generated(p)]
     findings = []
     for relative in scanned:
         findings.extend(scan_file(root, relative, allowlist))
