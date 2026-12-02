@@ -91,11 +91,14 @@ jobs:
         shell: bash
         run: |
           tmp_dir="$(mktemp -d)"
+          project_name="cap11-${GITHUB_RUN_ID}"
+          host_port=$((20000 + GITHUB_RUN_ID % 20000))
+          export DREAMCO_MEDIA_STUDIO_HOST_PORT="$host_port"
           cleanup() {
             DREAMCO_VAULT_KEY_FILE_HOST="$tmp_dir/vault-key" \
             DREAMCO_AUTH_PUBLIC_KEY_FILE_HOST="$tmp_dir/identity-public.pem" \
             DREAMCO_TOKEN_ISSUER="https://issuer.example.invalid" \
-            docker compose -f media_studio/docker-compose.yml down --volumes --remove-orphans || true
+            docker compose -p "$project_name" -f media_studio/docker-compose.yml down --volumes --remove-orphans || true
             rm -rf "$tmp_dir" media_studio/data
           }
           trap cleanup EXIT
@@ -108,9 +111,10 @@ jobs:
           export DREAMCO_VAULT_KEY_FILE_HOST="$tmp_dir/vault-key"
           export DREAMCO_AUTH_PUBLIC_KEY_FILE_HOST="$tmp_dir/identity-public.pem"
           export DREAMCO_TOKEN_ISSUER="https://issuer.example.invalid"
-          docker compose -f media_studio/docker-compose.yml up --build -d
-          curl --fail --silent --show-error --retry 30 --retry-connrefused --retry-delay 2 http://127.0.0.1:8000/readyz
-          curl --fail --silent --show-error http://127.0.0.1:8000/ | grep -q "consent-ledger operations only"
+          DREAMCO_VAULT_KEY_FILE_HOST="$tmp_dir/vault-key" DREAMCO_AUTH_PUBLIC_KEY_FILE_HOST="$tmp_dir/identity-public.pem" DREAMCO_TOKEN_ISSUER="https://issuer.example.invalid" docker compose -p "$project_name" -f media_studio/docker-compose.yml down --volumes --remove-orphans || true
+          docker compose -p "$project_name" -f media_studio/docker-compose.yml up --build -d
+          curl --fail --silent --show-error --retry 30 --retry-connrefused --retry-delay 2 "http://127.0.0.1:${host_port}/readyz"
+          curl --fail --silent --show-error "http://127.0.0.1:${host_port}/" | grep -q "consent-ledger operations only"
 
       - name: Run CAP-11 audit and generate evidence
         env:
