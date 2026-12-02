@@ -42,6 +42,12 @@ class OriginalCourseGeneratorTests(unittest.TestCase):
                 generate_all_courses(source, output)
             self.assertFalse(output.exists())
 
+    def test_missing_clean_room_policy_is_rejected(self) -> None:
+        invalid = json.loads(json.dumps(self.taxonomy))
+        invalid.pop("provenance_policy")
+        with self.assertRaisesRegex(ValueError, "provenance and commercial-review safeguards"):
+            validate_taxonomy(invalid)
+
     def test_course_payload_has_role_matrix_labs_and_review_gates(self) -> None:
         course = generate_course_payload(
             "occupational_domains", 1, "Finance, Accounting & Risk Analysis"
