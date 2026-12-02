@@ -173,6 +173,13 @@ class VoiceStudio:
         )
         inspect_pcm_wav(reference)
         output = self.engine.synthesize(text=text, reference_audio=reference)
+        # Re-check after inference so a revocation during generation prevents the
+        # generated media from being returned or persisted by the caller.
+        self.consent_store.authorize(
+            tenant_id=tenant_id, authenticated_requester_id=authenticated_requester_id,
+            asset_id=voice_asset_id, purpose=purpose, operation="generate",
+            require_commercial=require_commercial,
+        )
         sample_rate, channels, duration = inspect_generated_wav(output)
         return GeneratedSpeech(
             audio=output, sample_rate=sample_rate, channels=channels,
