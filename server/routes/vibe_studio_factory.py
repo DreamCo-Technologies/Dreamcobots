@@ -1,0 +1,52 @@
+"""Vibe Studio endpoint for creating review-only business app scaffolds."""
+from __future__ import annotations
+
+import json
+import shutil
+import tempfile
+from pathlib import Path
+from typing import Optional
+
+from fastapi import APIRouter, File, Form, HTTPException, UploadFile
+from tools.dreamco_factory_cli import run_one_step_factory
+
+router = APIRouter(prefix="/api/vibe-studio", tags=["Business App Factory"])
+MAX_UPLOAD_BYTES = 10 * 1024 * 1024
+ALLOWED_SUFFIXES = {".csv", ".json"}
+
+@router.post("/generate-business-apps")
+async def generate_business_apps(
+    company_name: str = Form(...),
+    industry: str = Form("General Business"),
+    roles_json: str = Form(...),
+    description: Optional[str] = Form(None),
+    artifact: Optional[UploadFile] = File(None),
+):
+    temp_dir = None
+    try:
+        roles = json.loads(roles_json)
+        if not isinstance(roles, list) or not roles:
+            raise HTTPException(status_code=422, detail="roles_json must be a non-empty JSON array")
+        drop_path = None
+        if artifact and artifact.filename:
+            suffix = Path(artifact.filename).suffix.lower()
+            if suffix not in ALLOWED_SUFFIXES:
+                raise HTTPException(status_code=415, detail="Only CSV and JSON uploads are accepted")
+            payload = await artifact.read(MAX_UPLOAD_BYTES + 1)
+            if len(payload) > MAX_UPLOAD_BYTES:
+                raise HTTPException(status_code=413, detail="Upload exceeds 10 MiB limit")
+            temp_dir = Path(tempfile.mkdtemp(prefix="dreamco_business_"))
+            drop_path = temp_dir / ("input" + suffix)
+            drop_path.write_bytes(payload)
+        result = run_one_step_factory(
+            company_name=company_name, industry=industry, roles_json=roles,
+            source_path=str(drop_path) if drop_path else None, description=description
+        )
+        return result
+    except json.JSONDecodeError as exc:
+        raise HTTPException(status_code=422, detail="roles_json is not valid JSON") from exc
+    except (ValueError, FileNotFoundError) as exc:
+        raise HTTPException(status_code=422, detail=str(exc)) from exc
+    finally:
+        if temp_dir:
+            shutil.rmtree(temp_dir, ignore_errors=True)
