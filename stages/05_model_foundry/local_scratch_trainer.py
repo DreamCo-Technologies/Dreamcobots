@@ -325,6 +325,36 @@ def _write_status(output: Path, recipe: dict[str, Any], stage: str, status: str,
     temporary.replace(output / "run-status.json")
 
 
+def _training_dataset_evidence(manifest: dict[str, Any], stages: list[str], checkpoint: Path | None):
+    categories_by_stage = {
+        "pretrain": {"study_guides", "verified_trajectories", "general_replay"},
+        "sft": {"study_guides", "verified_trajectories"},
+        "dpo": {"verified_preferences"},
+    }
+    categories = set().union(*(categories_by_stage[name] for name in stages))
+    entries = {
+        row["dataset_id"]: {"dataset_id": row["dataset_id"], "sha256": str(row["sha256"]).lower()}
+        for row in manifest.get("datasets", [])
+        if row.get("category") in categories and "train" in row.get("splits", [])
+    }
+    if checkpoint is not None:
+        previous_path = checkpoint / "checkpoint_manifest.json"
+        if previous_path.is_file():
+            previous = json.loads(previous_path.read_text(encoding="utf-8"))
+            for row in previous.get("training_dataset_entries", []):
+                existing = entries.get(row["dataset_id"])
+                if existing and existing["sha256"] != row["sha256"]:
+                    raise ValueError("training dataset identity changed between staged checkpoints")
+                entries[row["dataset_id"]] = row
+    ordered = [entries[key] for key in sorted(entries)]
+    if not ordered:
+        raise ValueError("native scratch checkpoint requires signed training dataset provenance")
+    if any(len(row["sha256"]) != 64 for row in ordered):
+        raise ValueError("training dataset provenance contains an invalid SHA-256")
+    digest = hashlib.sha256(json.dumps(ordered, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
+    return ordered, digest
+
+
 def train_local_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, Any],
                       tokenizer_path: Path, shard_payload: dict[str, Any] | None,
                       checkpoint: Path | None, output: Path) -> Path:
@@ -338,6 +368,8 @@ def train_local_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, An
         torch.cuda.manual_seed_all(seed)
     tokenizer = LocalByteTokenizer.from_pretrained(tokenizer_path)
     config = local_model_config(recipe, tokenizer)
+    active_stages = list(manifest.get("_active_training_stages", [stage]))
+    training_dataset_entries, training_dataset_sha256 = _training_dataset_evidence(manifest, active_stages, checkpoint)
     model = Model(config)
     actual_parameters = sum(parameter.numel() for parameter in model.parameters())
     target_parameters = int(recipe.get("architecture", {}).get("parameters_target", 45_000_000))
@@ -483,6 +515,8 @@ def train_local_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, An
         "stage": stage, "checkpoint_dir": str(output),
         "checkpoint_sha256": checkpoint_digest,
         "source_manifest_sha256": manifest.get("_source_manifest_sha256"),
+        "training_dataset_sha256": training_dataset_sha256,
+        "training_dataset_entries": training_dataset_entries,
         "recipe_sha256": manifest.get("_recipe_sha256"),
         "tokenizer_sha256": manifest.get("_tokenizer_sha256"),
         "authorization_reference_sha256": manifest.get("_authorization_reference_sha256"),
