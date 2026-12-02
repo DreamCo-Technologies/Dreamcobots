@@ -6,7 +6,7 @@ from __future__ import annotations
 
 from typing import Any, Iterable, Mapping
 
-from buddy.bootcamp.source_registry import SourceRecord, evaluate_source
+from buddy.bootcamp.source_registry import SourceKind, SourceRecord, evaluate_source
 
 
 def _source_evidence(source: SourceRecord) -> dict[str, Any]:
@@ -62,6 +62,8 @@ def build_division_source_plan(
         raise ValueError("source_id values must be non-empty strings")
     if len(source_ids) != len(set(source_ids)):
         raise ValueError("source_id values must be unique")
+    if any(not isinstance(source.kind, SourceKind) for source in source_list):
+        raise ValueError("every source must declare a recognized SourceKind")
 
     assignments: dict[str, set[int]] = {}
     for source_id, target_ids in source_divisions.items():
