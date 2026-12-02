@@ -77,8 +77,8 @@ def load_recipe(path: Path) -> dict[str, Any]:
         runtime = recipe.get("offline_runtime") or {}
         if recipe.get("mode") != "scratch":
             raise ValueError("recipe v2 is reserved for independent native scratch models")
-        if runtime.get("backend") != "native_pytorch_or_apple_mlx":
-            raise ValueError("recipe v2 requires the native offline training backend")
+        if runtime.get("backend") != "native_pytorch":
+            raise ValueError("recipe v2 requires the implemented native PyTorch offline backend")
         if runtime.get("huggingface_dependencies_allowed") is not False or runtime.get("network_access_during_optimizer_steps") is not False:
             raise PermissionError("recipe v2 prohibits Hugging Face runtime dependencies and network access during optimizer steps")
         if architecture.get("parameters_target") != 45000000 or architecture.get("parameter_tolerance_fraction") != 0:
