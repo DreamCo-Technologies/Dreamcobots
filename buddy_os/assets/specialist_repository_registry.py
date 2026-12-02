@@ -86,6 +86,8 @@ class SpecialistRepositoryRegistry:
                 raise SpecialistRegistryError("specialist_requires_division_owners")
             if any(not isinstance(owner, str) or not owner for owner in owners):
                 raise SpecialistRegistryError("invalid_specialist_division_owner")
+            if len(set(owners)) != len(owners):
+                raise SpecialistRegistryError("duplicate_specialist_division_owner")
             unknown_owners = set(owners) - division_roster
             if unknown_owners:
                 raise SpecialistRegistryError(f"unknown_specialist_division_owner:{','.join(sorted(unknown_owners))}")
