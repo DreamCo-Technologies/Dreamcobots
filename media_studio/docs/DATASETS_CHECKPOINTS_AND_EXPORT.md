@@ -29,7 +29,7 @@ After a separate dataset review has approved the generated manifest and each sou
 
     python media_studio/training/train_visual_music.py --image-dir data/train_images --music-dir data/train_music --checkpoint-dir checkpoints/stage2_3 --epochs 10 --batch-size 2
 
-This trainer requires real image keyframes, music segments, and at least eight ordered video keyframes from the same rights-approved source. It trains the image VAE/DiT, video DiT, lip-sync reconstruction network, and mel/F0 music model. The current compact music model predicts mel-space/F0 tensors only; it is not a waveform synthesizer or finished song generator. The trainer uses neutral identity conditioning until a separately trained and verified face-identity model is available. The saved checkpoint is labelled research-only and its generated hash manifest is UNATTESTED; it is not production evidence.
+This trainer requires real image keyframes, music segments, and at least eight ordered video keyframes from the same rights-approved source. It trains the image VAE/DiT, video DiT, lip-sync reconstruction network, and mel/F0 music model. The current compact music model predicts mel-space/F0 tensors only; it is not a waveform synthesizer or finished song generator. The trainer uses neutral identity conditioning until a separately trained and verified face-identity model is available. Its face reconstruction loss is not a temporally aligned mouth-motion target, so it must not be described as verified lip-sync. The saved checkpoint is labelled research-only and its generated hash manifest is UNATTESTED; it is not production evidence.
 
 ## Automatic model checkpoint loading
 
