@@ -5,9 +5,9 @@ import json
 import shutil
 import tempfile
 from pathlib import Path
-from typing import Optional
+from typing import Optional\nimport hmac\nimport os
 
-from fastapi import APIRouter, File, Form, HTTPException, UploadFile
+from fastapi import APIRouter, File, Form, Header, HTTPException, UploadFile
 from tools.dreamco_factory_cli import run_one_step_factory
 
 router = APIRouter(prefix="/api/vibe-studio", tags=["Business App Factory"])
