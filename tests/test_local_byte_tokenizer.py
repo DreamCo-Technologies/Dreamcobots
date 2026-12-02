@@ -1,0 +1,42 @@
+import importlib.util
+import tempfile
+import unittest
+from pathlib import Path
+
+MODULE = Path(__file__).resolve().parents[1] / "stages/05_model_foundry/local_byte_tokenizer.py"
+spec = importlib.util.spec_from_file_location("dreamco_local_byte_tokenizer", MODULE)
+module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+LocalByteTokenizer = module.LocalByteTokenizer
+
+
+class LocalByteTokenizerTests(unittest.TestCase):
+    def test_utf8_round_trip_and_special_tokens(self):
+        tokenizer = LocalByteTokenizer(32000)
+        text = "Hello, 世界! <|assistant|> teach-back"
+        ids = tokenizer.encode(text)
+        self.assertEqual(tokenizer.decode(ids), text)
+        self.assertIn(tokenizer.special_to_id["<|assistant|>"], ids)
+        self.assertEqual(tokenizer.encode("Buddy", add_special_tokens=True)[0], tokenizer.bos_token_id)
+        self.assertEqual(tokenizer.encode("Buddy", add_special_tokens=True)[-1], tokenizer.eos_token_id)
+
+    def test_saved_artifact_reloads_with_identical_ids(self):
+        tokenizer = LocalByteTokenizer(4096)
+        with tempfile.TemporaryDirectory() as tmp:
+            tokenizer.save_pretrained(Path(tmp))
+            loaded = LocalByteTokenizer.from_pretrained(Path(tmp))
+            self.assertEqual(len(loaded), 4096)
+            self.assertEqual(loaded.encode("DreamCo <|tool_call|>"), tokenizer.encode("DreamCo <|tool_call|>"))
+
+    def test_rejects_vocab_smaller_than_special_tokens_and_byte_alphabet(self):
+        with self.assertRaises(ValueError):
+            LocalByteTokenizer(128)
+
+    def test_implementation_has_no_hugging_face_or_tokenizers_imports(self):
+        source = MODULE.read_text(encoding="utf-8")
+        for forbidden in ("transformers", "huggingface_hub", "from tokenizers", "import tokenizers"):
+            self.assertNotIn(forbidden, source)
+
+
+if __name__ == "__main__":
+    unittest.main()
