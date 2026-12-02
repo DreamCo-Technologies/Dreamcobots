@@ -318,7 +318,7 @@ jobs:
             --manifest "$MANIFEST" --signature "$RUNNER_TEMP/dreamco-foundry/source.sig" \
             --public-key "$RUNNER_TEMP/dreamco-foundry/policy-public.pem" \
             --checkpoint "$CANDIDATE_CHECKPOINT" --tokenizer "$PREPARATION_DIR/tokenizer" \
-            --output "$WEIGHT_ARTIFACT_DIR/evaluation/candidate.json" "${EVAL_ARGS[@]}"
+            --division-id "$DIVISION_ID" --output "$WEIGHT_ARTIFACT_DIR/evaluation/candidate.json" "${EVAL_ARGS[@]}"
           if [ -n "$BASELINE_CHECKPOINT_PATH" ]; then
             test -d "$BASELINE_CHECKPOINT_PATH"
             python - "$BASELINE_CHECKPOINT_PATH" "$CANDIDATE_CHECKPOINT" <<'PY'
@@ -333,7 +333,7 @@ jobs:
               --manifest "$MANIFEST" --signature "$RUNNER_TEMP/dreamco-foundry/source.sig" \
               --public-key "$RUNNER_TEMP/dreamco-foundry/policy-public.pem" \
               --checkpoint "$BASELINE_CHECKPOINT_PATH" --tokenizer "$PREPARATION_DIR/tokenizer" \
-              --output "$WEIGHT_ARTIFACT_DIR/evaluation/baseline.json"
+              --division-id "$DIVISION_ID" --output "$WEIGHT_ARTIFACT_DIR/evaluation/baseline.json"
             python stages/05_model_foundry/eval_holdout.py \
               --manifest "$MANIFEST" --signature "$RUNNER_TEMP/dreamco-foundry/source.sig" \
               --public-key "$RUNNER_TEMP/dreamco-foundry/policy-public.pem" \
