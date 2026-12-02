@@ -82,14 +82,19 @@ def verify_signed_manifest(manifest_path: Path, signature_path: Path, public_key
     return manifest
 
 def iter_authorized_records(manifest: dict, *, categories: set[str] | None = None,
-                            splits: set[str] | None = None) -> Iterator[dict]:
+                            splits: set[str] | None = None,
+                            division_id: str | None = None) -> Iterator[dict]:
     """Yield only signature-verified, hash-verified, commercially cleared JSONL rows."""
     requested = splits or {"train"}
     if not requested <= ALLOWED_SPLITS:
         raise ValueError("unknown split requested")
     if "holdout" in requested and requested != {"holdout"}:
         raise PermissionError("holdout cannot be mixed with training or validation reads")
+    if division_id is not None and (not isinstance(division_id, str) or not division_id.strip()):
+        raise ValueError("division_id must be a non-empty string when lane-scoped reads are requested")
     for dataset in manifest["datasets"]:
+        if division_id is not None and dataset.get("division_id") != division_id:
+            continue
         if categories and dataset.get("category") not in categories:
             continue
         path = Path(dataset["_resolved_path"])
@@ -108,6 +113,10 @@ def iter_authorized_records(manifest: dict, *, categories: set[str] | None = Non
                 if not raw_line.strip():
                     continue
                 row = json.loads(raw_line.decode("utf-8"))
+                if division_id is not None and row.get("division_id") != division_id:
+                    raise PermissionError(
+                        f"{dataset['dataset_id']}: record division_id does not match requested lane {division_id}"
+                    )
                 rid = str(row.get("task_id") or row.get("id") or "")
                 actual = split_name(rid)
                 if actual not in requested:
