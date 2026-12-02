@@ -51,8 +51,11 @@ def refresh_bundle_hashes(catalog_dir: Path, course_path: Path, relative_path: s
 
 class BuddyStudyRunnerTests(unittest.TestCase):
     def _bundle(self, root: Path) -> Path:
+        taxonomy_copy = root / "data" / "sources" / "category_taxonomy.json"
+        taxonomy_copy.parent.mkdir(parents=True, exist_ok=True)
+        taxonomy_copy.write_bytes(TAXONOMY.read_bytes())
         catalog_dir = root / "bootcamp_courses"
-        generate_all_courses(TAXONOMY, catalog_dir)
+        generate_all_courses(taxonomy_copy, catalog_dir)
         return catalog_dir
 
     def test_generated_scaffolds_remain_awaiting_faculty_review(self) -> None:
