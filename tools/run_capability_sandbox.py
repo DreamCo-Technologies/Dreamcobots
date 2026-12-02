@@ -85,10 +85,10 @@ def build_docker_command(candidate: Path, image: str) -> list[str]:
         raise SandboxError("candidate_path_contains_unsupported_mount_separator")
     return [
         "docker", "run", "--rm", "--pull=never",
-        "--network=none", "--read-only",
+        "--network=none", "--read-only", "--user=65532:65532",
         "--cap-drop=ALL", "--security-opt=no-new-privileges",
         "--user=65532:65532",
-        "--pids-limit=128", "--memory=1g", "--cpus=2",
+        "--pids-limit=128", "--memory=1g", "--memory-swap=1g", "--cpus=2", "--ulimit", "nofile=1024:1024",
         "--tmpfs", "/tmp:rw,noexec,nosuid,nodev,size=64m,uid=65532,gid=65532",
         "--mount", f"type=bind,source={root},target=/workspace,readonly",
         "--workdir", "/workspace",
