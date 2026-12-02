@@ -29,10 +29,10 @@ def validate_payload(attestation: dict[str, Any], model: dict[str, Any], benchma
             raise AttestationError(f"attestation_{key}_does_not_match_candidate_or_benchmark")
     if attestation.get("training_dataset_sha256") == attestation.get("holdout_dataset_sha256"):
         raise AttestationError("training_and_holdout_hashes_must_be_distinct")
-    if attestation.get("benchmark_evidence_sha256") != sha256_file(benchmark_path):
-        raise AttestationError("attestation_does_not_bind_exact_benchmark_evidence_bytes")
     if benchmark_evidence.get("private_holdout_used_for_training") is not False:
         raise AttestationError("benchmark_evidence_does_not_prove_holdout_isolation")
+    if attestation.get("benchmark_evidence_sha256") != sha256_file(benchmark_path):
+        raise AttestationError("attestation_does_not_bind_exact_benchmark_evidence_bytes")
     expiry = attestation.get("expires_at")
     if not expiry:
         raise AttestationError("attestation_expiry_required")
