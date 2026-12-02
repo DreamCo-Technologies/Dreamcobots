@@ -88,5 +88,24 @@ class TrainingJobEvidenceTests(unittest.TestCase):
                 with self.assertRaisesRegex(TrainingExecutionError,"Tokenizer revision"):
                     validate_job(bad,"compute-1")
 
+    def test_full_weight_validator_requires_exact_45m_and_all_parameters_trainable(self):
+        class Parameter:
+            def __init__(self, count, requires_grad=True):
+                self.count=count
+                self.requires_grad=requires_grad
+            def numel(self):
+                return self.count
+        class Model:
+            def __init__(self, *parameters):
+                self._parameters=parameters
+            def parameters(self):
+                return iter(self._parameters)
+        self.assertEqual(_validate_full_weight_model(Model(Parameter(20_000_000),Parameter(25_000_000))),
+                         (45_000_000,45_000_000))
+        with self.assertRaisesRegex(TrainingExecutionError,"exactly 45,000,000"):
+            _validate_full_weight_model(Model(Parameter(44_999_999)))
+        with self.assertRaisesRegex(TrainingExecutionError,"every model parameter"):
+            _validate_full_weight_model(Model(Parameter(44_000_000),Parameter(1_000_000,False)))
+
 if __name__=="__main__":
     unittest.main()
