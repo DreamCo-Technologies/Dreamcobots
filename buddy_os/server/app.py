@@ -348,7 +348,11 @@ small{color:#aabbd2}
 <label for="biz-roles">Roles and daily tasks (JSON array)</label><textarea id="biz-roles" rows="8" spellcheck="false">[
   {"role_id":"OPERATIONS_COORDINATOR","role_title":"Operations Coordinator","raw_tasks":[{"description":"Review daily work queue","frequency":"daily"}]}
 ]</textarea>
-<label for="biz-csv">Optional CSV or ZIP inventory (max 10 MiB)</label><input id="biz-csv" type="file" accept=".csv,.zip">
+<label for="biz-csv">Optional CSV or ZIP inventory (max 10 MiB)</label>
+<div id="biz-dropzone" style="border:2px dashed #40516d;border-radius:8px;padding:14px;text-align:center">
+  <p>Drop a CSV or ZIP here, or choose a file below</p>
+  <input id="biz-csv" type="file" accept=".csv,.zip">
+</div>
 <label for="biz-approval">Business factory approval token</label><input id="biz-approval" type="password" autocomplete="off" placeholder="Not stored by this page">
 <button id="biz-generate">Generate employee app scaffolds</button>
 <pre id="biz-output" aria-live="polite">Ready to map business roles and tasks.</pre>
@@ -381,6 +385,16 @@ loadReceipts();
 
 const bizGenerate=document.getElementById('biz-generate'),bizOutput=document.getElementById('biz-output');
 let latestBusinessReceipt=null;
+const bizDropzone=document.getElementById('biz-dropzone'),bizFile=document.getElementById('biz-csv');
+bizDropzone.addEventListener('dragover',event=>{event.preventDefault();bizDropzone.style.borderColor='#22c55e';});
+bizDropzone.addEventListener('dragleave',()=>{bizDropzone.style.borderColor='#40516d';});
+bizDropzone.addEventListener('drop',event=>{
+  event.preventDefault();bizDropzone.style.borderColor='#40516d';
+  const file=event.dataTransfer.files[0];
+  if(!file)return;
+  if(!/\\.(csv|zip)$/i.test(file.name)){bizOutput.textContent='Only CSV or ZIP files are accepted.';return;}
+  const transfer=new DataTransfer();transfer.items.add(file);bizFile.files=transfer.files;
+});
 bizGenerate.addEventListener('click',async()=>{
   bizGenerate.disabled=true;document.getElementById('biz-publish-panel').style.display='none';bizOutput.textContent='Building business knowledge graph and role app scaffolds...';
   try{
