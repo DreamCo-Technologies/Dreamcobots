@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 from tools.validate_capability_release import (
-    ReleaseValidationError, repo_file, validate_sbom, validate_secret_scan,
+    ReleaseValidationError, repo_file, select_dataset_evidence, validate_sbom, validate_secret_scan,
 )
 
 class ReleaseGateTests(unittest.TestCase):
@@ -23,6 +23,37 @@ class ReleaseGateTests(unittest.TestCase):
             validate_sbom({"bomFormat":"CycloneDX","specVersion":"1.6","components":[]})
         with self.assertRaises(ReleaseValidationError):
             validate_sbom({"spdxVersion":"SPDX-2.3","packages":[]})
+
+
+    def test_legacy_single_dataset_preserves_existing_hash_contract(self):
+        digest = "a" * 64
+        ids, selected, aggregate = select_dataset_evidence(
+            {"dataset_id": "one"},
+            [{"dataset_id": "one", "sha256": digest}],
+        )
+        self.assertEqual(ids, ["one"])
+        self.assertEqual(selected[0]["sha256"], digest)
+        self.assertEqual(aggregate, digest)
+
+    def test_multi_dataset_provenance_is_sorted_and_aggregated(self):
+        rows = [
+            {"dataset_id": "b", "sha256": "b" * 64},
+            {"dataset_id": "a", "sha256": "a" * 64},
+        ]
+        ids, selected, aggregate = select_dataset_evidence({"dataset_ids": ["b", "a"]}, rows)
+        expected_rows = [{"dataset_id": "a", "sha256": "a" * 64}, {"dataset_id": "b", "sha256": "b" * 64}]
+        expected = __import__("hashlib").sha256(
+            json.dumps(expected_rows, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        ).hexdigest()
+        self.assertEqual(ids, ["a", "b"])
+        self.assertEqual(selected, expected_rows)
+        self.assertEqual(aggregate, expected)
+
+    def test_multi_dataset_selection_fails_closed_on_missing_or_duplicate_ids(self):
+        with self.assertRaises(ReleaseValidationError):
+            select_dataset_evidence({"dataset_ids": ["one", "missing"]}, [{"dataset_id": "one", "sha256": "a" * 64}])
+        with self.assertRaises(ReleaseValidationError):
+            select_dataset_evidence({"dataset_ids": ["one", "one"]}, [{"dataset_id": "one", "sha256": "a" * 64}])
 
     def test_repository_artifact_paths_cannot_escape(self):
         with tempfile.TemporaryDirectory() as tmp:
