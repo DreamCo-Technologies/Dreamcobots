@@ -16,6 +16,7 @@ import re
 import sys
 from pathlib import Path
 
+from cryptography.exceptions import InvalidSignature
 from cryptography.hazmat.primitives import serialization
 from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
 
@@ -57,7 +58,10 @@ def _safe_file(root: Path, relative: str) -> Path:
     candidate = Path(relative)
     if candidate.is_absolute() or any(part in ("", ".", "..") for part in candidate.parts):
         raise LockVerificationError(f"Unsafe locked file path: {relative!r}")
-    resolved = (root / candidate).resolve(strict=True)
+    try:
+        resolved = (root / candidate).resolve(strict=True)
+    except (OSError, RuntimeError, ValueError) as exc:
+        raise LockVerificationError(f"Locked file is missing or invalid: {relative!r}") from exc
     if not resolved.is_relative_to(root.resolve()):
         raise LockVerificationError(f"Locked file escapes the model directory: {relative!r}")
     if not resolved.is_file():
@@ -88,9 +92,10 @@ def verify_lock(lock_path: Path) -> dict:
         signature_bytes = base64.b64decode(signature_value, validate=True)
     except (ValueError, base64.binascii.Error) as exc:
         raise LockVerificationError("Lockfile signature is not valid base64.") from exc
+    public_key = load_public_key()
     try:
-        load_public_key().verify(signature_bytes, canonical_payload(document))
-    except Exception as exc:
+        public_key.verify(signature_bytes, canonical_payload(document))
+    except InvalidSignature as exc:
         raise LockVerificationError("Weights lock signature verification failed.") from exc
 
     models = document.get("models")
