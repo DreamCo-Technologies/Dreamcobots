@@ -91,6 +91,7 @@ class DreamCoDatasetPreparer:
                     if clip.size(1)<size: break
                     if clip.square().mean().sqrt().item()<silence_threshold: continue
                     stem=f"{digest[:16]}_{index:04d}"; out=target/f"{stem}.wav"; torchaudio.save(str(out),clip,self.sample_rate)
+                    out.with_suffix(".txt").write_text(transcript,encoding="utf-8")
                     self._write(out.with_suffix(".json"),{"source_sha256":digest,"source_name":source.name,"speaker_id":speaker,"transcript":transcript,"tags":self._tags(clip),"rights":rights,"sample_rate":self.sample_rate,"clip_index":index})
                     count+=1
         return count
