@@ -54,6 +54,7 @@
                 "execution_mode": {"enum": ["AI_AUTONOMOUS", "HUMAN_AI_COPILOT", "ROBOT_PHYSICAL", "HUMAN_ONLY"]},
                 "execution_rationale": {"type": "string"},
                 "division_owner": {"type": ["integer", "null"], "minimum": 1, "maximum": 65},
+                "collaborator_masterbot_id": {"type": ["integer", "null"], "minimum": 1, "maximum": 65},
                 "division_mapping": {"type": ["object", "null"]},
                 "productivity_gain_pct": {"type": ["number", "null"], "minimum": 0, "maximum": 100},
                 "collaboration_plan": {"type": "object"},
