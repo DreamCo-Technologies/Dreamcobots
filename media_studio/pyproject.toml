@@ -14,4 +14,4 @@ media = ["numpy>=1.26,<3", "torchvision>=0.29", "av>=12", "soundfile>=0.12"]
 
 [tool.setuptools.packages.find]
 where = ["."]
-include = ["core*", "engines*", "training*"]
+include = ["core*", "engines*", "services*", "training*"]
