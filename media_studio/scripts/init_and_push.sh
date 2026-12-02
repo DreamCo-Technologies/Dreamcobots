@@ -59,8 +59,7 @@ VENV_PY="$ROOT/.venv/bin/python"
 [[ -x "$VENV_PY" ]] || { echo "Virtual environment Python is missing: $VENV_PY" >&2; exit 1; }
 "$VENV_PY" -m pip install --upgrade pip
 "$VENV_PY" -m pip install --index-url https://download.pytorch.org/whl/cpu torch torchaudio torchvision
-"$VENV_PY" -m pip install av soundfile pytest
-"$VENV_PY" -m pip install --editable . --no-deps
+"$VENV_PY" -m pip install --editable ".[media]" pytest
 "$VENV_PY" -m pytest tests -q
 
 echo "=== [4/5] Preparing a safe Git commit ==="
