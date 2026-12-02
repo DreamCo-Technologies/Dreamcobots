@@ -314,7 +314,7 @@ jobs:
           if [ "$RECIPE_MODE" != "scratch" ]; then
             EVAL_ARGS=(--base-model "$BACKBONE_ID" --base-revision "$BACKBONE_REVISION")
           fi
-          python stages/05_model_foundry/run_holdout_eval.py \
+          unshare --net -- python stages/05_model_foundry/run_holdout_eval.py \
             --manifest "$MANIFEST" --signature "$RUNNER_TEMP/dreamco-foundry/source.sig" \
             --public-key "$RUNNER_TEMP/dreamco-foundry/policy-public.pem" \
             --checkpoint "$CANDIDATE_CHECKPOINT" --tokenizer "$PREPARATION_DIR/tokenizer" \
@@ -329,7 +329,7 @@ jobs:
             if baseline.get("tokenizer_sha256") != candidate.get("tokenizer_sha256"):
                 raise SystemExit("Baseline and candidate must use the same pinned tokenizer")
             PY
-            python stages/05_model_foundry/run_holdout_eval.py \
+            unshare --net -- python stages/05_model_foundry/run_holdout_eval.py \
               --manifest "$MANIFEST" --signature "$RUNNER_TEMP/dreamco-foundry/source.sig" \
               --public-key "$RUNNER_TEMP/dreamco-foundry/policy-public.pem" \
               --checkpoint "$BASELINE_CHECKPOINT_PATH" --tokenizer "$PREPARATION_DIR/tokenizer" \
