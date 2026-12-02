@@ -30,14 +30,14 @@ bash scripts/init_and_push.sh
 On Windows PowerShell, use:
 
 ```powershell
-.\\scripts\\init_and_push.ps1
+.\scripts\init_and_push.ps1
 ```
 
 For either platform, pass `--skip-push` (Bash) or `-SkipPush` (PowerShell) to run setup and tests without creating or pushing the standalone repository.
 
 The script creates missing package directories without overwriting existing files, creates/uses `.venv`, installs CPU-matched PyTorch packages and media/test dependencies, installs the package, runs `pytest tests -q`, and then publishes the standalone package to `DreamCo-Technologies/dreamco-media-studio`. It requires an authenticated GitHub CLI (`gh auth login`) with permission to create repositories in the DreamCo-Technologies organization.
 
-**Safety defaults:** the remote repository is created private if it does not exist; use `--public` only if public release is intended. The script never force-pushes, refuses to replace an unrelated `origin`, and stops if an existing remote history cannot be fast-forwarded. Use `bash scripts/init_and_push.sh --skip-push` for local setup and tests only. Personal media, biometric vaults, datasets, checkpoints, secrets, and generated renders are excluded by `.gitignore`.
+**Safety defaults:** the remote repository is created private if it does not exist; use `--public` (Bash) or `-Public` (PowerShell) only if public release is intended. The script never force-pushes, refuses to replace an unrelated `origin`, and stops if an existing remote history cannot be fast-forwarded. Use `bash scripts/init_and_push.sh --skip-push` for local setup and tests only. Personal media, biometric vaults, datasets, checkpoints, secrets, and generated renders are excluded by `.gitignore`.
 
 The canonical source of truth remains `DreamCo-Technologies/Dreamcobots`; these scripts create a separate extractable repository only when explicitly run by an authenticated owner. The standalone repository has not yet been created; repository creation and push have not been executed by CI or during PR review.
 
