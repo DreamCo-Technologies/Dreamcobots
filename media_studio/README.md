@@ -56,10 +56,16 @@ raw_media/
   videos/*.{mp4,mov,mkv,avi}
 ```
 
-Add the corresponding rights/consent metadata required by the dataset policy before preparing training samples. Then run from the repository root:
+Add the corresponding rights/consent metadata required by the dataset policy before preparing training samples. Then run from the canonical Dreamcobots root:
 
 ```bash
 python -m media_studio.training.prepare_datasets --help
+```
+
+From the extracted standalone repository root, use:
+
+```bash
+python -m training.prepare_datasets --help
 ```
 
 Preparation writes normalized 24 kHz audio, labeled music segments, video keyframes, and a provenance manifest. A prepared manifest is not a training approval or a training result.
