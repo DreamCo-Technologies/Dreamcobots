@@ -30,6 +30,7 @@ except ModuleNotFoundError:  # Standalone package invocation from media_studio/
 
 
 _PROJECT_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
+_TENANT_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
 _bearer = HTTPBearer(auto_error=False)
 
 
@@ -90,7 +91,7 @@ class ConsentRevokeRequest(BaseModel):
 
 
 class TokenClaims(BaseModel):
-    model_config = ConfigDict(extra="ignore")
+    model_config = ConfigDict(extra="ignore", strict=True)
     sub: str = Field(min_length=1, max_length=256)
     tenant_id: str = Field(min_length=1, max_length=128)
     projects: list[str]
@@ -133,10 +134,14 @@ def _decode_claims(token: str) -> TokenClaims:
     now = int(time.time())
     if claims.iat > now + 30 or claims.exp <= claims.iat or claims.exp - claims.iat > 12 * 60 * 60:
         raise ValueError("Token timestamps or maximum lifetime are invalid.")
+    if not _TENANT_RE.fullmatch(claims.tenant_id):
+        raise ValueError("Token contains an invalid tenant identifier.")
     if not claims.projects or any(not _PROJECT_RE.fullmatch(project) for project in claims.projects):
         raise ValueError("Token contains invalid project grants.")
     if len(set(claims.projects)) != len(claims.projects):
         raise ValueError("Token contains duplicate project grants.")
+    if len(set(claims.scopes)) != len(claims.scopes):
+        raise ValueError("Token contains duplicate scopes.")
     if any(not scope or len(scope) > 128 for scope in claims.scopes):
         raise ValueError("Token contains invalid scopes.")
     return claims
