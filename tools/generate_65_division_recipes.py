@@ -39,6 +39,8 @@ def estimate_parameter_count(architecture: dict[str, Any]) -> int:
     hidden = values["hidden_size"]
     if hidden % values["attention_heads"] != 0:
         raise ValueError("hidden_size must be divisible by attention_heads")
+    if (hidden // values["attention_heads"]) % 2:
+        raise ValueError("RoPE attention head dimension must be even")
     if architecture.get("tie_word_embeddings") is not True:
         raise ValueError("the exact 45M formula requires tied input/output embeddings")
     if architecture.get("attention_bias") is not False or architecture.get("mlp_bias") is not False:
