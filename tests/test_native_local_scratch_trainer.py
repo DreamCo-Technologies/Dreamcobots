@@ -32,9 +32,9 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
             "architecture": {
                 "parameters_target": 45000000,
                 "parameter_tolerance_fraction": 0.0,
-                "vocab_size": 16384,
+                "vocab_size": 268,
             },
-            "tokenizer": {"vocab_size": 16384},
+            "tokenizer": {"vocab_size": 268},
             "offline_runtime": {
                 "backend": "native_pytorch_or_apple_mlx",
                 "huggingface_dependencies_allowed": False,
