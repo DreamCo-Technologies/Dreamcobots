@@ -25,9 +25,21 @@ class ConsentVaultError(RuntimeError):
 
 class ConsentVault:
     def __init__(self, db_path: str = "data/consent_vault.db", vault_dir: str = "data/embeddings"):
-        key = os.environ.get("DREAMCO_VAULT_KEY", "")
+        key_env = os.environ.get("DREAMCO_VAULT_KEY", "").strip()
+        key_file = os.environ.get("DREAMCO_VAULT_KEY_FILE", "").strip()
+        if key_env and key_file:
+            raise ConsentVaultError("Set only one of DREAMCO_VAULT_KEY or DREAMCO_VAULT_KEY_FILE.")
+        key = key_env
+        if key_file:
+            secret_path = Path(key_file).expanduser()
+            try:
+                if not secret_path.is_file() or secret_path.stat().st_size > 4096:
+                    raise ConsentVaultError("DREAMCO_VAULT_KEY_FILE must reference a regular secret file no larger than 4096 bytes.")
+                key = secret_path.read_text(encoding="utf-8").strip()
+            except (OSError, UnicodeError) as exc:
+                raise ConsentVaultError("DREAMCO_VAULT_KEY_FILE could not be read.") from exc
         if len(key.encode("utf-8")) < 32:
-            raise ConsentVaultError("DREAMCO_VAULT_KEY must contain at least 32 bytes; no fallback key is permitted.")
+            raise ConsentVaultError("DREAMCO_VAULT_KEY or its secret file must contain at least 32 bytes; no fallback key is permitted.")
         self.key = key.encode("utf-8")
         self.db_path = Path(db_path)
         self.vault_dir = Path(vault_dir)
