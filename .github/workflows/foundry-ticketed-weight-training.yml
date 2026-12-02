@@ -250,9 +250,30 @@ jobs:
               raise SystemExit("This job requires the configured dreamco-gpu-worker CUDA device.")
           print(torch.cuda.get_device_name(0))
           PY
-      - name: Train weights under the signed run ticket
+      - name: Require a network-isolated Linux namespace for optimizer execution
         run: |
-          python stages/05_model_foundry/train_weights.py \
+          command -v unshare
+          parent_ns="$(readlink /proc/self/ns/net)"
+          PARENT_NET_NS="$parent_ns" unshare --net -- bash -euo pipefail -c '
+            child_ns="$(readlink /proc/self/ns/net)"
+            test "$child_ns" != "$PARENT_NET_NS"
+            python - <<'PY'
+          import socket
+          interfaces = {name for _, name in socket.if_nameindex()}
+          if interfaces - {"lo"}:
+              raise SystemExit(f"network namespace exposes non-loopback interfaces: {sorted(interfaces)}")
+          try:
+              socket.create_connection(("1.1.1.1", 443), timeout=2)
+          except OSError:
+              print("Network isolation verified: only loopback is visible and external TCP is blocked.")
+          else:
+              raise SystemExit("external network access is still available inside the training namespace")
+          PY
+          '
+
+      - name: Train weights under the signed run ticket with network disabled
+        run: |
+          unshare --net -- python stages/05_model_foundry/train_weights.py \
             --stage all --manifest "$MANIFEST" \
             --signature "$RUNNER_TEMP/dreamco-foundry/source.sig" \
             --public-key "$RUNNER_TEMP/dreamco-foundry/policy-public.pem" \
