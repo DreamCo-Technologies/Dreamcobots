@@ -1,8 +1,13 @@
-"""Local consent ledger. HMAC protects integrity; it does not encrypt files."""
+"""Local consent ledger with per-record HMACs and a tamper-evident audit chain.
+
+HMAC provides integrity/authenticity, not encryption at rest. Protect the database,
+embedding directory, key, backups, and host with appropriate OS and storage controls.
+"""
 from __future__ import annotations
 
 import hashlib
 import hmac
+import json
 import os
 import secrets
 import sqlite3
@@ -14,7 +19,7 @@ import torch
 
 
 class ConsentVaultError(RuntimeError):
-    pass
+    """Raised when the consent ledger or an owned embedding fails integrity checks."""
 
 
 class ConsentVault:
@@ -27,15 +32,16 @@ class ConsentVault:
         self.vault_dir = Path(vault_dir)
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         self.vault_dir.mkdir(parents=True, exist_ok=True)
-        try:
+        if os.name == "posix":
+            os.chmod(self.db_path.parent, 0o700)
             os.chmod(self.vault_dir, 0o700)
-        except OSError:
-            pass
         self._init_db()
 
     def _connect(self):
         conn = sqlite3.connect(self.db_path, timeout=15)
         conn.execute("PRAGMA foreign_keys=ON")
+        conn.execute("PRAGMA journal_mode=WAL")
+        conn.execute("PRAGMA synchronous=FULL")
         return conn
 
     def _init_db(self):
@@ -54,52 +60,148 @@ class ConsentVault:
               face_path TEXT, voice_path TEXT, face_sha256 TEXT, voice_sha256 TEXT,
               created_at REAL NOT NULL, signature TEXT NOT NULL
             );
+            CREATE TABLE IF NOT EXISTS audit_events(
+              sequence INTEGER PRIMARY KEY,
+              event_type TEXT NOT NULL,
+              subject_id TEXT NOT NULL,
+              actor_id TEXT NOT NULL,
+              project_id TEXT NOT NULL,
+              occurred_at REAL NOT NULL,
+              previous_hash TEXT NOT NULL,
+              event_hash TEXT NOT NULL
+            );
             """)
 
     def _sign(self, payload: str) -> str:
-        return hmac.new(self.key, payload.encode(), hashlib.sha256).hexdigest()
+        return hmac.new(self.key, payload.encode("utf-8"), hashlib.sha256).hexdigest()
+
+    @staticmethod
+    def _canonical_json(value: dict) -> str:
+        return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+
+    def _append_audit_event(
+        self, db: sqlite3.Connection, event_type: str, subject_id: str, actor_id: str,
+        project_id: str, occurred_at: Optional[float] = None,
+    ) -> None:
+        row = db.execute("SELECT COALESCE(MAX(sequence), 0) FROM audit_events").fetchone()
+        sequence = int(row[0]) + 1
+        previous = db.execute(
+            "SELECT event_hash FROM audit_events ORDER BY sequence DESC LIMIT 1"
+        ).fetchone()
+        previous_hash = previous[0] if previous else "0" * 64
+        timestamp = time.time() if occurred_at is None else float(occurred_at)
+        event = {
+            "sequence": sequence,
+            "event_type": event_type,
+            "subject_id": subject_id,
+            "actor_id": actor_id,
+            "project_id": project_id,
+            "occurred_at": timestamp,
+            "previous_hash": previous_hash,
+        }
+        event_hash = self._sign(self._canonical_json(event))
+        db.execute(
+            "INSERT INTO audit_events VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
+            (sequence, event_type, subject_id, actor_id, project_id, timestamp, previous_hash, event_hash),
+        )
+
+    def verify_audit_chain(self) -> bool:
+        previous_hash = "0" * 64
+        expected_sequence = 1
+        with self._connect() as db:
+            rows = db.execute(
+                """SELECT sequence,event_type,subject_id,actor_id,project_id,
+                          occurred_at,previous_hash,event_hash
+                   FROM audit_events ORDER BY sequence"""
+            ).fetchall()
+        for sequence, event_type, subject_id, actor_id, project_id, occurred_at, stored_previous, stored_hash in rows:
+            if sequence != expected_sequence or not hmac.compare_digest(stored_previous, previous_hash):
+                return False
+            event = {
+                "sequence": sequence,
+                "event_type": event_type,
+                "subject_id": subject_id,
+                "actor_id": actor_id,
+                "project_id": project_id,
+                "occurred_at": occurred_at,
+                "previous_hash": stored_previous,
+            }
+            expected_hash = self._sign(self._canonical_json(event))
+            if not hmac.compare_digest(expected_hash, stored_hash):
+                return False
+            previous_hash = stored_hash
+            expected_sequence += 1
+        return True
 
     @staticmethod
     def _file_hash(path: Optional[Path]) -> Optional[str]:
         if path is None:
             return None
-        return hashlib.sha256(path.read_bytes()).hexdigest()
+        digest = hashlib.sha256()
+        with path.open("rb") as stream:
+            for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+                digest.update(chunk)
+        return digest.hexdigest()
+
+    def _identity_fields(
+        self, identity_id, owner_id, project_id, name, kind, status,
+        face_path, voice_path, face_sha256, voice_sha256, created_at,
+    ) -> list:
+        return [
+            identity_id, owner_id, project_id, name, kind, status,
+            face_path, voice_path, face_sha256, voice_sha256, created_at,
+        ]
+
+    def _identity_signature(self, fields: list) -> str:
+        return self._sign("|".join("" if value is None else str(value) for value in fields))
 
     def create_friend_invite(self, requester_id: str, project_id: str, ttl_hours: int = 48) -> str:
         if not requester_id or not project_id or not 1 <= ttl_hours <= 168:
             raise ValueError("Valid requester, project, and TTL (1–168 hours) are required.")
         token = secrets.token_urlsafe(32)
-        digest = hashlib.sha256(token.encode()).hexdigest()
+        digest = hashlib.sha256(token.encode("utf-8")).hexdigest()
+        expires_at = time.time() + ttl_hours * 3600
         with self._connect() as db:
-            db.execute("INSERT INTO invites VALUES (?, ?, ?, ?, NULL, NULL)",
-                       (digest, requester_id, project_id, time.time() + ttl_hours * 3600))
+            db.execute(
+                "INSERT INTO invites VALUES (?, ?, ?, ?, NULL, NULL)",
+                (digest, requester_id, project_id, expires_at),
+            )
+            self._append_audit_event(db, "invite_created", digest, requester_id, project_id)
         return token
 
-    def enroll_self(self, owner_id: str, project_id: str, display_name: str,
-                    face_emb: Optional[torch.Tensor] = None,
-                    voice_emb: Optional[torch.Tensor] = None,
-                    explicit_consent: bool = False) -> str:
+    def enroll_self(
+        self, owner_id: str, project_id: str, display_name: str,
+        face_emb: Optional[torch.Tensor] = None, voice_emb: Optional[torch.Tensor] = None,
+        explicit_consent: bool = False,
+    ) -> str:
         if not explicit_consent:
             raise PermissionError("Self enrollment requires an explicit consent action.")
         return self._store(owner_id, project_id, display_name, "self", face_emb, voice_emb)
 
-    def redeem_friend_invite(self, token: str, friend_user_id: str, display_name: str,
-                             face_emb: Optional[torch.Tensor] = None,
-                             voice_emb: Optional[torch.Tensor] = None,
-                             explicit_consent: bool = False) -> str:
+    def redeem_friend_invite(
+        self, token: str, friend_user_id: str, display_name: str,
+        face_emb: Optional[torch.Tensor] = None, voice_emb: Optional[torch.Tensor] = None,
+        explicit_consent: bool = False,
+    ) -> str:
         if not explicit_consent or not friend_user_id:
             raise PermissionError("The invited friend must authenticate and explicitly consent.")
-        digest = hashlib.sha256(token.encode()).hexdigest()
+        digest = hashlib.sha256(token.encode("utf-8")).hexdigest()
         with self._connect() as db:
-            row = db.execute("SELECT project_id, expires_at, redeemed_at FROM invites WHERE token_hash=?",
-                             (digest,)).fetchone()
+            db.execute("BEGIN IMMEDIATE")
+            row = db.execute(
+                "SELECT project_id, expires_at, redeemed_at FROM invites WHERE token_hash=?",
+                (digest,),
+            ).fetchone()
             if row is None or row[2] is not None or row[1] < time.time():
                 raise PermissionError("Invite is invalid, expired, or already redeemed.")
             project_id = row[0]
-            cur = db.execute("UPDATE invites SET redeemed_at=?, redeemed_by=? WHERE token_hash=? AND redeemed_at IS NULL",
-                             (time.time(), friend_user_id, digest))
+            cur = db.execute(
+                "UPDATE invites SET redeemed_at=?, redeemed_by=? WHERE token_hash=? AND redeemed_at IS NULL",
+                (time.time(), friend_user_id, digest),
+            )
             if cur.rowcount != 1:
                 raise PermissionError("Invite was concurrently redeemed.")
+            self._append_audit_event(db, "invite_redeemed", digest, friend_user_id, project_id)
         return self._store(friend_user_id, project_id, display_name, "friend", face_emb, voice_emb)
 
     def _store(self, owner_id, project_id, name, kind, face_emb, voice_emb):
@@ -108,71 +210,109 @@ class ConsentVault:
         identity_id = "id_" + secrets.token_hex(16)
         paths = {}
         hashes = {}
-        for label, tensor in (("face", face_emb), ("voice", voice_emb)):
-            if tensor is None:
-                paths[label] = hashes[label] = None
-                continue
-            if not isinstance(tensor, torch.Tensor) or not torch.isfinite(tensor).all():
-                raise ValueError(f"{label} embedding must be a finite tensor.")
-            path = self.vault_dir / f"{identity_id}_{label}.pt"
-            tmp = path.with_suffix(".tmp")
-            torch.save(tensor.detach().cpu(), tmp)
-            os.chmod(tmp, 0o600)
-            os.replace(tmp, path)
-            paths[label] = str(path)
-            hashes[label] = self._file_hash(path)
-        created = time.time()
-        fields = [identity_id, owner_id, project_id, name, kind, "verified",
-                  paths["face"], paths["voice"], hashes["face"], hashes["voice"], created]
-        signature = self._sign("|".join("" if x is None else str(x) for x in fields))
         try:
+            for label, tensor in (("face", face_emb), ("voice", voice_emb)):
+                if tensor is None:
+                    paths[label] = hashes[label] = None
+                    continue
+                if not isinstance(tensor, torch.Tensor) or not bool(torch.isfinite(tensor).all()):
+                    raise ValueError(f"{label} embedding must be a finite tensor.")
+                path = self.vault_dir / f"{identity_id}_{label}.pt"
+                tmp = path.with_suffix(".tmp")
+                torch.save(tensor.detach().cpu(), tmp)
+                if os.name == "posix":
+                    os.chmod(tmp, 0o600)
+                os.replace(tmp, path)
+                paths[label] = str(path)
+                hashes[label] = self._file_hash(path)
+
+            created = time.time()
+            fields = self._identity_fields(
+                identity_id, owner_id, project_id, name, kind, "verified",
+                paths["face"], paths["voice"], hashes["face"], hashes["voice"], created,
+            )
+            signature = self._identity_signature(fields)
             with self._connect() as db:
-                db.execute("INSERT INTO identities VALUES (?,?,?,?,?,?,?,?,?,?,?,?)", (*fields, signature))
+                db.execute(
+                    "INSERT INTO identities VALUES (?,?,?,?,?,?,?,?,?,?,?,?)",
+                    (*fields, signature),
+                )
+                self._append_audit_event(db, "identity_enrolled", identity_id, owner_id, project_id, created)
         except Exception:
-            for p in paths.values():
-                if p:
-                    Path(p).unlink(missing_ok=True)
+            for path in paths.values():
+                if path:
+                    Path(path).unlink(missing_ok=True)
             raise
         return identity_id
 
     def revoke(self, identity_id: str, actor_user_id: str, project_id: Optional[str] = None):
-        """Revoke an identity only for its owner and, when supplied, its exact project."""
+        """Revoke only the owner's identity in its exact authorized project."""
         with self._connect() as db:
+            db.execute("BEGIN IMMEDIATE")
             row = db.execute(
-                "SELECT owner_id, project_id FROM identities WHERE identity_id=?",
+                """SELECT owner_id,project_id,display_name,identity_type,status,
+                          face_path,voice_path,face_sha256,voice_sha256,created_at,signature
+                   FROM identities WHERE identity_id=?""",
                 (identity_id,),
             ).fetchone()
             if row is None:
                 raise KeyError(identity_id)
-            if row[0] != actor_user_id:
+            owner, stored_project, name, kind, status, fp, vp, fh, vh, created, signature = row
+            fields = self._identity_fields(
+                identity_id, owner, stored_project, name, kind, status, fp, vp, fh, vh, created,
+            )
+            expected = self._identity_signature(fields)
+            if not hmac.compare_digest(expected, signature):
+                raise ConsentVaultError("Consent identity record signature mismatch.")
+            if owner != actor_user_id:
                 raise PermissionError("Only the enrolled identity owner may revoke this consent.")
-            if project_id is not None and row[1] != project_id:
+            if project_id is not None and stored_project != project_id:
                 raise PermissionError("Identity does not belong to the authorized project.")
-            db.execute("UPDATE identities SET status='revoked' WHERE identity_id=?", (identity_id,))
+            if status == "revoked":
+                return
+            revoked_fields = self._identity_fields(
+                identity_id, owner, stored_project, name, kind, "revoked", fp, vp, fh, vh, created,
+            )
+            revoked_signature = self._identity_signature(revoked_fields)
+            db.execute(
+                "UPDATE identities SET status='revoked', signature=? WHERE identity_id=?",
+                (revoked_signature, identity_id),
+            )
+            self._append_audit_event(db, "identity_revoked", identity_id, actor_user_id, stored_project)
 
     def load_verified_embeddings(self, identity_id: str, project_id: str, device: str = "cpu"):
         with self._connect() as db:
-            row = db.execute("""SELECT owner_id,project_id,display_name,identity_type,status,
-                face_path,voice_path,face_sha256,voice_sha256,created_at,signature
-                FROM identities WHERE identity_id=?""", (identity_id,)).fetchone()
+            row = db.execute(
+                """SELECT owner_id,project_id,display_name,identity_type,status,
+                          face_path,voice_path,face_sha256,voice_sha256,created_at,signature
+                   FROM identities WHERE identity_id=?""",
+                (identity_id,),
+            ).fetchone()
         if row is None:
             raise KeyError(identity_id)
-        owner, project, name, kind, status, fp, vp, fh, vh, created, sig = row
+        owner, project, name, kind, status, fp, vp, fh, vh, created, signature = row
+        fields = self._identity_fields(
+            identity_id, owner, project, name, kind, status, fp, vp, fh, vh, created,
+        )
+        expected = self._identity_signature(fields)
+        if not hmac.compare_digest(expected, signature):
+            raise ConsentVaultError("Consent identity record signature mismatch.")
         if status != "verified" or project != project_id:
             raise PermissionError("Identity consent is revoked or does not cover this project.")
-        fields = [identity_id, owner, project, name, kind, status, fp, vp, fh, vh, created]
-        expected = self._sign("|".join("" if x is None else str(x) for x in fields))
-        if not hmac.compare_digest(expected, sig):
-            raise ConsentVaultError("Consent ledger signature mismatch.")
-        result = {"identity_id": identity_id, "display_name": name, "identity_type": kind,
-                  "face_emb": None, "voice_emb": None}
+        result = {
+            "identity_id": identity_id, "display_name": name, "identity_type": kind,
+            "face_emb": None, "voice_emb": None,
+        }
         for label, path, digest in (("face", fp, fh), ("voice", vp, vh)):
             if path:
-                p = Path(path).resolve()
-                if p.parent != self.vault_dir.resolve() or not p.is_file():
+                resolved = Path(path).resolve()
+                if resolved.parent != self.vault_dir.resolve() or not resolved.is_file():
                     raise ConsentVaultError("Embedding path is invalid or missing.")
-                if not hmac.compare_digest(self._file_hash(p), digest):
+                actual = self._file_hash(resolved)
+                if not actual or not hmac.compare_digest(actual, digest):
                     raise ConsentVaultError("Embedding file integrity check failed.")
-                tensor = torch.load(p, map_location=device, weights_only=True)
+                tensor = torch.load(resolved, map_location=device, weights_only=True)
+                if not isinstance(tensor, torch.Tensor) or not bool(torch.isfinite(tensor).all()):
+                    raise ConsentVaultError("Embedding tensor is invalid.")
                 result[label + "_emb"] = tensor
         return result
