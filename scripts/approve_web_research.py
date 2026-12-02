@@ -10,6 +10,8 @@ from dataclasses import asdict
 from datetime import datetime, timezone
 from pathlib import Path
 
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+
 from buddy.research.google_search_adapter import GoogleCustomSearchAdapter
 from buddy.research.permissions import mint_research_permit
 
