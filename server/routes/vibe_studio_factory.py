@@ -12,7 +12,8 @@ from tools.dreamco_factory_cli import run_one_step_factory
 
 router = APIRouter(prefix="/api/vibe-studio", tags=["Business App Factory"])
 MAX_UPLOAD_BYTES = 10 * 1024 * 1024
-ALLOWED_SUFFIXES = {".csv", ".json"}
+ALLOWED_SUFFIXES = {".csv"}
+MAX_ROLES_JSON_BYTES = 1024 * 1024
 
 @router.post("/generate-business-apps")
 async def generate_business_apps(
@@ -24,6 +25,8 @@ async def generate_business_apps(
 ):
     temp_dir = None
     try:
+        if len(roles_json.encode("utf-8")) > MAX_ROLES_JSON_BYTES:
+            raise HTTPException(status_code=413, detail="Role/task definition exceeds 1 MiB limit")
         roles = json.loads(roles_json)
         if not isinstance(roles, list) or not roles:
             raise HTTPException(status_code=422, detail="roles_json must be a non-empty JSON array")
