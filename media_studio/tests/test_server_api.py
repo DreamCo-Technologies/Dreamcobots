@@ -93,7 +93,9 @@ def test_invite_returns_one_time_secret_without_caching(client):
 def test_invalid_signature_is_rejected(client):
     test_client, private_key = client
     token = _token(private_key)
-    token = token[:-1] + ("A" if token[-1] != "A" else "B")
+    prefix, signature = token.rsplit(".", 1)
+    signature = ("A" if signature[0] != "A" else "B") + signature[1:]
+    token = prefix + "." + signature
     response = test_client.post(
         "/v1/consent/invites",
         json={"project_id": "project-1"},
@@ -116,6 +118,17 @@ def test_expired_token_is_rejected(client):
 def test_wrong_issuer_is_rejected(client):
     test_client, private_key = client
     token = _token(private_key, issuer="attacker-issuer")
+    response = test_client.post(
+        "/v1/consent/invites",
+        json={"project_id": "project-1"},
+        headers={"Authorization": f"Bearer {token}"},
+    )
+    assert response.status_code == 401
+
+
+def test_wrong_audience_is_rejected(client):
+    test_client, private_key = client
+    token = _token(private_key, audience="another-service")
     response = test_client.post(
         "/v1/consent/invites",
         json={"project_id": "project-1"},
@@ -245,4 +258,22 @@ def test_production_mode_fails_closed(tmp_path, monkeypatch):
     application = create_app()
     with pytest.raises(RuntimeError, match="Only DREAMCO_MEDIA_STUDIO_MODE=consent-only"):
         with TestClient(application):
+            pass
+
+
+
+def test_startup_requires_vault_key(tmp_path, monkeypatch):
+    private_key = rsa.generate_private_key(public_exponent=65537, key_size=2048)
+    public_pem = private_key.public_key().public_bytes(
+        serialization.Encoding.PEM,
+        serialization.PublicFormat.SubjectPublicKeyInfo,
+    ).decode("ascii")
+    monkeypatch.setenv("DREAMCO_MEDIA_STUDIO_MODE", "consent-only")
+    monkeypatch.delenv("DREAMCO_VAULT_KEY", raising=False)
+    monkeypatch.setenv("DREAMCO_AUTH_PUBLIC_KEY_PEM", public_pem)
+    monkeypatch.setenv("DREAMCO_TOKEN_ISSUER", "dreamco-test-issuer")
+    monkeypatch.setenv("DREAMCO_CONSENT_DB", str(tmp_path / "vault.db"))
+    monkeypatch.setenv("DREAMCO_EMBEDDINGS_DIR", str(tmp_path / "embeddings"))
+    with pytest.raises(RuntimeError, match="DREAMCO_VAULT_KEY must contain at least 32 bytes"):
+        with TestClient(create_app()):
             pass
