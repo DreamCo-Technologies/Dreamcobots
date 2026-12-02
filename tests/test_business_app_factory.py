@@ -1,0 +1,52 @@
+import hashlib
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from businesses.core.productivity_router import BusinessProductivityRouter
+from businesses.core.role_app_synthesizer import RoleAppSynthesizer
+from core.reverse_business_bridge import ReverseBusinessBridge
+from core.youtube_legal_gate import YouTubeLegalComplianceGate
+
+class BusinessFactoryTests(unittest.TestCase):
+    def test_unknown_task_defaults_to_copilot(self):
+        route = BusinessProductivityRouter().classify_task("handle unusual customer request")
+        self.assertEqual(route["execution_mode"], "HUMAN_AI_COPILOT")
+
+    def test_physical_task_does_not_dispatch_robot_without_verified_capability(self):
+        route = BusinessProductivityRouter().classify_task("pack and deliver an order")
+        self.assertEqual(route["execution_mode"], "HUMAN_AI_COPILOT")
+        self.assertIn("withheld", route["execution_rationale"])
+
+    def test_no_invented_productivity_gain(self):
+        blueprint = BusinessProductivityRouter().organize_business("Example", "Retail", [
+            {"role_id": "CLERK", "role_title": "Clerk", "raw_tasks": ["audit invoice"]}
+        ])
+        self.assertIsNone(blueprint["employees"][0]["tasks"][0]["productivity_gain_pct"])
+
+    def test_business_id_is_opaque_and_generated_app_is_inert(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            blueprint = BusinessProductivityRouter().organize_business("Private Co", "Retail", [
+                {"role_id": "OPS", "role_title": "Ops", "raw_tasks": ["schedule work"]}
+            ])
+            paths = RoleAppSynthesizer(Path(tmp)).build_apps_for_business(blueprint)
+            self.assertEqual(len(blueprint["business_id"]), 32)
+            source = Path(paths[0]).read_text()
+            self.assertIn('"execution_enabled": False', source)
+            self.assertIn('"DRAFT_ONLY"', source)
+
+    def test_reverse_engineering_does_not_claim_clean_room(self):
+        result = ReverseBusinessBridge().reverse_engineer_legacy_workflow(
+            "legacy.csv", [{"customer_email": "private@example.com", "amount": 10}], [])
+        self.assertFalse(result["clean_room_verified"])
+        self.assertNotIn("private@example.com", json.dumps(result))
+
+    def test_youtube_gate_fails_closed_without_proof(self):
+        gate = YouTubeLegalComplianceGate()
+        result = gate.evaluate(video_id="", channel_id="channel", intended_use="MODEL_TRAINING")
+        self.assertFalse(result["allowed"])
+        self.assertFalse(result["raw_video_download_allowed"])
+
+if __name__ == "__main__":
+    unittest.main()
