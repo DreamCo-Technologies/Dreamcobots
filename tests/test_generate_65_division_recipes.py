@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tools.generate_65_division_recipes import build_recipes, write_or_check
+from tools.generate_65_division_recipes import build_recipes, estimate_parameter_count, write_or_check
 
 
 def fixture_registry():
@@ -23,15 +23,23 @@ def fixture_policy():
         "architecture": {
             "family": "decoder_only_transformer",
             "parameter_target": 45000000,
-            "parameter_tolerance_fraction": 0.01,
-            "estimated_parameters": 45148864,
-            "vocab_size": 16384,
-            "hidden_size": 608,
+            "parameter_tolerance_fraction": 0.0,
+            "estimated_parameters": 45000000,
+            "vocab_size": 16423,
+            "hidden_size": 600,
             "layers": 8,
             "attention_heads": 8,
-            "intermediate_size": 1600,
+            "intermediate_size": 1640,
             "sequence_length": 1024,
-            "tie_word_embeddings": True
+            "tie_word_embeddings": True,
+            "attention_bias": False,
+            "mlp_bias": False,
+            "normalization": "rmsnorm",
+            "norms_per_layer": 2,
+            "final_norm": True,
+            "positional_embedding": "rotary_parameter_free",
+            "parameter_count_formula": "vocab_size*hidden_size + layers*(4*hidden_size^2 + 3*hidden_size*intermediate_size + norms_per_layer*hidden_size) + (final_norm ? hidden_size : 0)",
+            "parameter_count_method": "formula_only_model_factory_tensor_count_not_yet_measured"
         },
         "tokenizer": {
             "implementation": "DreamCo native local byte-level BPE",
@@ -41,6 +49,12 @@ def fixture_policy():
 
 
 class DivisionRecipeTests(unittest.TestCase):
+    def test_architecture_formula_resolves_to_exactly_45m(self):
+        architecture = fixture_policy()["architecture"]
+        self.assertEqual(estimate_parameter_count(architecture), 45_000_000)
+        architecture["intermediate_size"] += 1
+        self.assertNotEqual(estimate_parameter_count(architecture), 45_000_000)
+
     def test_generates_65_unique_independent_45m_recipes(self):
         recipes = build_recipes(fixture_registry(), fixture_policy())
         self.assertEqual(len(recipes), 65)
@@ -49,6 +63,10 @@ class DivisionRecipeTests(unittest.TestCase):
         self.assertEqual(len({row["artifact_dir"] for row in recipes}), 65)
         for recipe in recipes:
             self.assertEqual(recipe["architecture"]["parameters_target"], 45_000_000)
+            self.assertEqual(recipe["architecture"]["estimated_parameters"], 45_000_000)
+            self.assertEqual(recipe["architecture"]["formula_parameter_count"], 45_000_000)
+            self.assertEqual(recipe["architecture"]["parameter_count_method"],
+                             "formula_only_model_factory_tensor_count_not_yet_measured")
             self.assertTrue(recipe["independent_model_contract"]["independent_full_weights"])
             self.assertFalse(recipe["independent_model_contract"]["shared_trainable_weights"])
             self.assertFalse(recipe["offline_runtime"]["huggingface_dependencies_allowed"])
