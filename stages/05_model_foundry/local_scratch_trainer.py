@@ -387,11 +387,11 @@ def _checkpoint_bundle_digest(directory: Path) -> str:
         raise FileNotFoundError("checkpoint contains no safetensors weights")
     for weight_file in files:
         digest.update(weight_file.name.encode("utf-8"))
-        digest.update(b"\\0")
+        digest.update(b"\0")
         with weight_file.open("rb") as stream:
             for chunk in iter(lambda: stream.read(1024 * 1024), b""):
                 digest.update(chunk)
-        digest.update(b"\\0")
+        digest.update(b"\0")
     return digest.hexdigest()
 
 
