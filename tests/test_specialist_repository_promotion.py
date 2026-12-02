@@ -49,7 +49,8 @@ class SpecialistRepositoryPromotionTests(unittest.TestCase):
         self.assertEqual(self.registry.assets["dreamco-media-studio"].division_owners, ["DreamContent", "DreamArts", "DreamInfluence"])
 
         media = self.registry.assets["dreamco-media-studio"]
-        self.assertEqual(media.status, "catalogued")
+        self.assertEqual(media.registry_status, "catalogued")
+        self.assertEqual(media.current_state, "discovered")
         self.assertFalse(media.local_orchestration)
         self.assertEqual(media.manifest_path, ".dreamco/capability.json")
 
@@ -58,12 +59,12 @@ class SpecialistRepositoryPromotionTests(unittest.TestCase):
         media = self.registry.get("specialist_repo:dreamco-media-studio")
         self.assertIsNotNone(media)
         self.assertEqual(media.asset_type, "repository")
-        self.assertEqual(media.lifecycle, "catalogued")
+        self.assertEqual(media.lifecycle, "discovered")
         self.assertIn("dreamco.media_studio", media.capabilities)
         self.assertEqual(len(self.registry.search(asset_type="repository")), 15)
 
     def test_catalogued_asset_cannot_skip_sandbox_verification(self):
-        with self.assertRaisesRegex(SpecialistRegistryError, "requires_sandbox_verified"):
+        with self.assertRaisesRegex(SpecialistRegistryError, "invalid_lifecycle_transition"):
             self.registry.promote_to_production("dreamco-media-studio", VALID_SHA)
 
     def test_evidence_requires_immutable_sha_digest_and_explicit_approval(self):
@@ -87,32 +88,45 @@ class SpecialistRepositoryPromotionTests(unittest.TestCase):
             registry = DreamCoAssetRegistryExtension(catalog_path=str(fixture), state_path=Path(directory) / "state.json", evidence_verifier=verifier)
 
             sandbox_gates = media["promotion_requirements"]["to_sandbox_verified"]
-            for gate in sandbox_gates[:-1]:
-                registry.record_evidence("dreamco-media-studio", gate, evidence(approved=(gate == "human_approval_recorded")))
+            missing_gate = "dispatch_receipt_sha256_verified"
+            for gate in sandbox_gates:
+                if gate != missing_gate:
+                    registry.record_evidence(
+                        "dreamco-media-studio",
+                        gate,
+                        evidence(approved=(gate == "human_approval_recorded")),
+                    )
 
-            with self.assertRaisesRegex(PermissionError, "missing_evidence_gates"):
+            # The lifecycle cannot skip configuration, connection, authorization, or health.
+            with self.assertRaisesRegex(SpecialistRegistryError, "invalid_lifecycle_transition"):
+                registry.mark_connected("dreamco-media-studio", VALID_SHA)
+            registry.mark_configured("dreamco-media-studio", VALID_SHA)
+            registry.mark_connected("dreamco-media-studio", VALID_SHA)
+            registry.mark_authorized("dreamco-media-studio", VALID_SHA)
+            registry.mark_healthy("dreamco-media-studio", VALID_SHA)
+
+            with self.assertRaisesRegex(PermissionError, "dispatch_receipt_sha256_verified"):
                 registry.mark_sandbox_verified("dreamco-media-studio", VALID_SHA)
 
-            final_sandbox_gate = sandbox_gates[-1]
-            registry.record_evidence(
-                "dreamco-media-studio",
-                final_sandbox_gate,
-                evidence(approved=(final_sandbox_gate == "human_approval_recorded")),
-            )
+            registry.record_evidence("dreamco-media-studio", missing_gate, evidence())
 
-            # Fill production gates before promoting; all evidence is pinned to the same commit.
+            # Add the remaining production-only evidence before promotion.
             for gate in media["promotion_requirements"]["to_production_verified"]:
                 if gate not in sandbox_gates:
-                    registry.record_evidence("dreamco-media-studio", gate, evidence(approved=(gate == "human_approval_recorded")))
+                    registry.record_evidence(
+                        "dreamco-media-studio",
+                        gate,
+                        evidence(approved=(gate == "human_approval_recorded")),
+                    )
             registry.mark_sandbox_verified("dreamco-media-studio", VALID_SHA)
-            self.assertEqual(registry.assets["dreamco-media-studio"].status, "sandbox_verified")
+            self.assertEqual(registry.assets["dreamco-media-studio"].current_state, "sandbox-verified")
 
             promoted = registry.promote_to_production("dreamco-media-studio", VALID_SHA)
-            self.assertEqual(promoted.status, "production_verified")
+            self.assertEqual(promoted.current_state, "production-verified")
             self.assertTrue(promoted.runtime_verified)
 
             reloaded = DreamCoAssetRegistryExtension(catalog_path=str(fixture), state_path=Path(directory) / "state.json", evidence_verifier=verifier)
-            self.assertEqual(reloaded.assets["dreamco-media-studio"].status, "production_verified")
+            self.assertEqual(reloaded.assets["dreamco-media-studio"].current_state, "production-verified")
             self.assertEqual(reloaded.assets["dreamco-media-studio"].pinned_commit, VALID_SHA)
 
     def test_default_registry_fails_closed_without_external_evidence_verifier(self):
