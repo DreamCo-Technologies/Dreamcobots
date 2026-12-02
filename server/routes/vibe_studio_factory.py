@@ -1,11 +1,13 @@
 """Vibe Studio endpoint for creating review-only business app scaffolds."""
 from __future__ import annotations
 
+import hmac
 import json
+import os
 import shutil
 import tempfile
 from pathlib import Path
-from typing import Optional\nimport hmac\nimport os
+from typing import Optional
 
 from fastapi import APIRouter, File, Form, Header, HTTPException, UploadFile
 from tools.dreamco_factory_cli import run_one_step_factory
@@ -22,7 +24,11 @@ async def generate_business_apps(
     roles_json: str = Form(...),
     description: Optional[str] = Form(None),
     artifact: Optional[UploadFile] = File(None),
+    approval_token: str = Header(alias="X-DreamCo-Business-Approval"),
 ):
+    expected_approval = os.getenv("DREAMCO_BUSINESS_FACTORY_TOKEN")
+    if not expected_approval or not hmac.compare_digest(approval_token, expected_approval):
+        raise HTTPException(status_code=403, detail="Business factory authorization is required")
     temp_dir = None
     try:
         if len(roles_json.encode("utf-8")) > MAX_ROLES_JSON_BYTES:
