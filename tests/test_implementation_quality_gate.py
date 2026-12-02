@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 import subprocess
 
-from tools.implementation_quality_gate import run, scan_file, changed_files, QualityGateError
+from tools.implementation_quality_gate import run, scan_file, changed_files, is_generated, QualityGateError
 
 class QualityGateTests(unittest.TestCase):
     def test_finds_explicit_placeholder_and_not_implemented(self):
@@ -54,6 +54,20 @@ class QualityGateTests(unittest.TestCase):
             subprocess.run(["git", "commit", "-qam", "candidate"], cwd=root, check=True)
             result = changed_files(root, "main")
             self.assertEqual(result, {"a.py"})
+
+
+    def test_generated_status_artifacts_are_not_treated_as_source_code(self):
+        self.assertTrue(is_generated("website/data/buddy-success-program.js"))
+        self.assertTrue(is_generated("config/generated/status.js"))
+        self.assertFalse(is_generated("buddy/builder/real_implementation.py"))
+
+    def test_empty_python_package_marker_is_informational(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "pkg").mkdir()
+            (root / "pkg/__init__.py").write_text("", encoding="utf-8")
+            findings = scan_file(root, "pkg/__init__.py", [])
+            self.assertEqual(findings[0]["severity"], "info")
 
     def test_high_findings_fail_gate(self):
         with tempfile.TemporaryDirectory() as tmp:
