@@ -89,8 +89,10 @@ jobs:
           from pathlib import Path
           path = Path(sys.argv[1])
           root = Path("stages/05_model_foundry/recipes")
-          if path.is_absolute() or ".." in path.parts or path.is_symlink() or root not in path.parents:
-              raise SystemExit("recipe_path must be a non-symlink file inside stages/05_model_foundry/recipes")
+          resolved = path.resolve()
+          if (path.is_absolute() or ".." in path.parts or path.is_symlink()
+                  or root not in path.parents or root.resolve() not in resolved.parents):
+              raise SystemExit("recipe_path must resolve to a non-symlink file inside stages/05_model_foundry/recipes")
           if path.suffix.lower() not in {".json", ".yaml", ".yml"}:
               raise SystemExit("recipe_path must end in .json, .yaml, or .yml")
           PY
