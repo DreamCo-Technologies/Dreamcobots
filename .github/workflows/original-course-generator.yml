@@ -1,0 +1,39 @@
+name: DreamCo Original Course Generator
+
+on:
+  pull_request:
+    paths:
+      - "data/sources/category_taxonomy.json"
+      - "scripts/generate_original_courses.py"
+      - "tests/test_course_generator.py"
+      - ".github/workflows/original-course-generator.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: original-course-generator-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-and-generate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run course generator contract tests
+        run: python -m unittest tests.test_course_generator -v
+      - name: Generate all 34 review-gated course scaffolds
+        run: python scripts/generate_original_courses.py --taxonomy data/sources/category_taxonomy.json --out bootcamp_courses
+      - name: Upload generated course catalog and provenance manifest
+        uses: actions/upload-artifact@v4
+        with:
+          name: dreamco-course-scaffolds
+          path: |
+            bootcamp_courses/
+          if-no-files-found: error
+          retention-days: 14
