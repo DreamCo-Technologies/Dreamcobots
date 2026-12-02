@@ -88,6 +88,9 @@ class ConsentPolicyStore:
         db.execute("PRAGMA busy_timeout=15000")
         return db
 
+    def _tenant_encryption_key(self, tenant_id: str) -> bytes:
+        return hmac.new(self._enc_key, tenant_id.encode("utf-8"), hashlib.sha256).digest()
+
     def _init_db(self) -> None:
         with self._connect() as db:
             db.executescript("""
@@ -367,6 +370,27 @@ class ConsentPolicyStore:
             if row is None:
                 self._audit(db, tenant_id, authenticated_requester_id, "AUTHORIZATION_CHECK", asset_id, "DENY", "missing")
                 raise ConsentPolicyError("no consent exists for this identity asset")
+            consent_body = {
+                "consent_id": row["consent_id"],
+                "tenant_id": row["tenant_id"],
+                "asset_id": row["asset_id"],
+                "modality": row["modality"],
+                "owner_id": row["owner_id"],
+                "permitted_user_ids": json.loads(row["permitted_user_ids"]),
+                "purposes": json.loads(row["allowed_purposes"]),
+                "operations": json.loads(row["allowed_operations"]),
+                "commercial": bool(row["commercial_permitted"]),
+                "created_at": row["created_at"],
+                "expires_at": row["expires_at"],
+                "attestation_sha256": row["attestation_sha256"],
+            }
+            expected_record_hmac = hmac.new(
+                self._audit_key, _canonical(consent_body), hashlib.sha256
+            ).hexdigest()
+            if not hmac.compare_digest(expected_record_hmac, row["record_hmac"]):
+                self._audit(db, tenant_id, authenticated_requester_id,
+                            "AUTHORIZATION_CHECK", asset_id, "DENY", "consent record integrity failure")
+                raise ConsentIntegrityError("consent record integrity check failed")
             now = self._clock()
             reasons = []
             if row["revoked_at"] is not None: reasons.append("consent revoked")
@@ -392,7 +416,7 @@ class ConsentPolicyStore:
                        asset_id=asset_id, purpose=purpose, operation="enroll")
         nonce = secrets.token_bytes(12)
         aad = f"{tenant_id}:{asset_id}:{asset_name}".encode()
-        ciphertext = AESGCM(self._enc_key).encrypt(nonce, plaintext, aad)
+        ciphertext = AESGCM(self._tenant_encryption_key(tenant_id)).encrypt(nonce, plaintext, aad)
         digest = hashlib.sha256(plaintext).hexdigest()
         with self._connect() as db:
             db.execute(
@@ -417,7 +441,7 @@ class ConsentPolicyStore:
             raise KeyError(asset_name)
         aad = f"{tenant_id}:{asset_id}:{asset_name}".encode()
         try:
-            plaintext = AESGCM(self._enc_key).decrypt(row["nonce"], row["ciphertext"], aad)
+            plaintext = AESGCM(self._tenant_encryption_key(tenant_id)).decrypt(row["nonce"], row["ciphertext"], aad)
         except Exception as exc:
             raise ConsentIntegrityError("encrypted identity asset failed AES-GCM authentication") from exc
         if not hmac.compare_digest(hashlib.sha256(plaintext).hexdigest(), row["plaintext_sha256"]):

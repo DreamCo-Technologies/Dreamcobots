@@ -171,3 +171,15 @@ def test_expired_invite_is_rejected(tmp_path):
 def test_invalid_master_key_is_rejected(tmp_path):
     with pytest.raises(ValueError, match="32 random bytes"):
         ConsentPolicyStore(tmp_path / "c.db", b"short")
+
+
+def test_consent_record_tampering_is_detected(store, tmp_path):
+    token = invite(store)
+    accept(store, token)
+    with sqlite3.connect(tmp_path / "consent.db") as db:
+        db.execute("UPDATE media_consents SET commercial_permitted=0 WHERE asset_id='voice-1'")
+    with pytest.raises(ConsentIntegrityError, match="integrity"):
+        store.authorize(
+            tenant_id="tenant-a", authenticated_requester_id="owner-a", asset_id="voice-1",
+            purpose="movies", operation="generate",
+        )
