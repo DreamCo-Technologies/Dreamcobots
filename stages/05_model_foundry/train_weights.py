@@ -776,8 +776,10 @@ def main():
             )
         print(json.dumps({
             "stages_completed": stages, "final_checkpoint": str(active),
-            "backend": "dreamco_native_torch", "network_access": "denied",
-            "network_isolation_verified": True, "huggingface_dependency": False,
+            "backend": "dreamco_native_torch",
+            "network_access": "denied" if manifest.get("_network_isolation_verified") is True else "not_verified",
+            "network_isolation_verified": manifest.get("_network_isolation_verified") is True,
+            "huggingface_dependency": False,
         }, sort_keys=True))
         return
 
