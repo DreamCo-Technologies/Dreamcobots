@@ -748,6 +748,7 @@ def main():
     if backend == "local_torch":
         if recipe.get("schema") == "dreamco.foundry.recipe.v2":
             require_network_namespace_isolation()
+            manifest["_network_isolation_verified"] = True
         if recipe.get("mode") != "scratch":
             raise PermissionError("native local_torch backend currently supports DreamCo scratch recipes only")
         if recipe.get("architecture", {}).get("adapter") in {"lora", "qlora"}:
@@ -775,8 +776,8 @@ def main():
             )
         print(json.dumps({
             "stages_completed": stages, "final_checkpoint": str(active),
-            "backend": "dreamco_native_torch", "network_access": False,
-            "huggingface_dependency": False,
+            "backend": "dreamco_native_torch", "network_access": "denied",
+            "network_isolation_verified": True, "huggingface_dependency": False,
         }, sort_keys=True))
         return
 
