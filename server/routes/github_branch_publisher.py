@@ -16,6 +16,76 @@ from pydantic import BaseModel, Field
 
 router = APIRouter(prefix="/api/github", tags=["Business App Publisher"])
 
+SENSITIVE_PATH_PARTS = {
+    ".env", ".aws", ".ssh", ".docker", ".kube", ".azure", ".gcloud", ".terraform",
+    ".npmrc", ".pypirc", ".netrc", ".pgpass", ".my.cnf", ".vault-token",
+    "id_rsa", "id_ecdsa", "id_ed25519", "id_ed25519_sk",
+    "terraform.tfstate", "terraform.tfstate.backup",
+}
+SENSITIVE_SUFFIXES = (".pem", ".key", ".p8", ".p12", ".pfx", ".crt", ".cer", ".der", ".jks", ".keystore", ".kdbx")
+SECRET_PATTERNS = (
+    re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"),
+    re.compile(r"\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9_]{20,}\b"),
+    re.compile(r"\bgithub_pat_[A-Za-z0-9_]{20,}\b"),
+    re.compile(r"\bAKIA[0-9A-Z]{16}\b"),
+    re.compile(r"\bxox[baprs]-[A-Za-z0-9-]{10,}\b"),
+    re.compile(r"\bsk-[A-Za-z0-9]{20,}\b"),
+    re.compile(r"\bAIza[0-9A-Za-z_-]{35}\b"),
+)
+
+
+def _is_sensitive_path(relative_path: str) -> bool:
+    parts = Path(relative_path).parts
+    for part in parts:
+        lowered = part.lower()
+        if lowered in SENSITIVE_PATH_PARTS or lowered.startswith(".env"):
+            return True
+        if lowered.endswith(SENSITIVE_SUFFIXES) or "credential" in lowered or "secret" in lowered:
+            return True
+    return False
+
+
+def _contains_secret_material(content: bytes) -> bool:
+    text = content.decode("utf-8", errors="ignore")
+    return any(pattern.search(text) for pattern in SECRET_PATTERNS)
+
+
+
+SENSITIVE_PATH_PARTS = {
+    ".env", ".aws", ".ssh", ".docker", ".kube", ".azure", ".gcloud", ".terraform",
+    ".npmrc", ".pypirc", ".netrc", ".pgpass", ".my.cnf", ".vault-token",
+    "id_rsa", "id_ecdsa", "id_ed25519", "id_ed25519_sk",
+    "terraform.tfstate", "terraform.tfstate.backup",
+}
+SENSITIVE_SUFFIXES = (".pem", ".key", ".p8", ".p12", ".pfx", ".crt", ".cer", ".der", ".jks", ".keystore", ".kdbx")
+SECRET_PATTERNS = (
+    re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"),
+    re.compile(r"\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9_]{20,}\b"),
+    re.compile(r"\bgithub_pat_[A-Za-z0-9_]{20,}\b"),
+    re.compile(r"\bAKIA[0-9A-Z]{16}\b"),
+    re.compile(r"\bxox[baprs]-[A-Za-z0-9-]{10,}\b"),
+    re.compile(r"\bsk-[A-Za-z0-9]{20,}\b"),
+    re.compile(r"\bAIza[0-9A-Za-z_-]{35}\b"),
+)
+
+
+def _is_sensitive_path(relative_path: str) -> bool:
+    parts = Path(relative_path).parts
+    for part in parts:
+        lowered = part.lower()
+        if lowered in SENSITIVE_PATH_PARTS or lowered.startswith(".env"):
+            return True
+        if lowered.endswith(SENSITIVE_SUFFIXES) or "credential" in lowered or "secret" in lowered:
+            return True
+    return False
+
+
+def _contains_secret_material(content: bytes) -> bool:
+    text = content.decode("utf-8", errors="ignore")
+    return any(pattern.search(text) for pattern in SECRET_PATTERNS)
+
+
+
 class PublishRequest(BaseModel):
     business_id: str = Field(pattern=r"^[a-f0-9]{32}$")
     build_hash: str = Field(pattern=r"^[a-f0-9]{64}$")
@@ -53,13 +123,18 @@ def publish_business_build(req: PublishRequest, approval_token: str = Header(ali
     if not signing_key:
         raise HTTPException(status_code=503, detail="Build signing is not configured; publishing is disabled")
     manifest = receipt.get("files")
-    if not isinstance(manifest, dict) or not manifest:
-        raise HTTPException(status_code=400, detail="Missing file manifest")
+    if not isinstance(manifest, dict) or not manifest or len(manifest) > 500:
+        raise HTTPException(status_code=400, detail="Missing or oversized file manifest")
     files = []
+    total_bytes = 0
     for relative, expected_hash in sorted(manifest.items()):
         rel = Path(relative)
         if rel.is_absolute() or ".." in rel.parts or not re.fullmatch(r"[A-Za-z0-9._/-]+", relative):
             raise HTTPException(status_code=400, detail="Unsafe manifest path")
+        if _is_sensitive_path(relative):
+            raise HTTPException(status_code=400, detail="Business bundle contains a sensitive path; remove it before publishing")
+        if _is_sensitive_path(relative):
+            raise HTTPException(status_code=400, detail="Business bundle contains a sensitive path; remove it before publishing")
         candidate = folder / rel
         if candidate.is_symlink():
             raise HTTPException(status_code=400, detail="Symlinked manifest files are not publishable")
@@ -67,6 +142,11 @@ def publish_business_build(req: PublishRequest, approval_token: str = Header(ali
         if folder not in path.parents or not path.is_file():
             raise HTTPException(status_code=400, detail="Manifest file is missing or unsafe")
         content = path.read_bytes()
+        if _contains_secret_material(content):
+            raise HTTPException(status_code=400, detail=f"Secret-like material detected in {relative}; remove it before publishing")
+        total_bytes += len(content)
+        if total_bytes > 50 * 1024 * 1024:
+            raise HTTPException(status_code=413, detail="Business bundle exceeds 50 MiB publishing limit")
         if hashlib.sha256(content).hexdigest() != expected_hash:
             raise HTTPException(status_code=409, detail=f"File hash mismatch: {relative}")
         files.append((relative, content))
@@ -75,7 +155,7 @@ def publish_business_build(req: PublishRequest, approval_token: str = Header(ali
     if actual_hash != req.build_hash:
         raise HTTPException(status_code=409, detail="Manifest hash mismatch")
     signature_payload = {key: receipt[key] for key in (
-        "status", "business_id", "generated_apps", "vibe_jobs_queued",
+        "status", "business_id", "generated_apps", "vibe_jobs_queued", "vibe_projects",
         "files", "build_hash", "execution_enabled"
     ) if key in receipt}
     signature_body = json.dumps(signature_payload, sort_keys=True, separators=(",", ":")).encode()

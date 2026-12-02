@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import hashlib
+import json
 from typing import Any
 
 class ReverseBusinessBridge:
@@ -27,20 +28,39 @@ class ReverseBusinessBridge:
                                  reverse_engineered_context: dict[str, Any]) -> list[dict[str, Any]]:
         jobs = []
         schema = reverse_engineered_context.get("inferred_schema", {})
+        graph = business_blueprint.get("business_knowledge_graph", {})
         for employee in business_blueprint.get("employees", []):
-            for task in employee.get("tasks", []):
-                jobs.append({
-                    "job_id": f"VIBE-{business_blueprint['business_id']}-{task['task_id']}",
-                    "target_engine": "buddy_local_vibe_coder",
-                    "role_title": employee["role_title"],
-                    "execution_mode": task["execution_mode"],
-                    "data_contract": schema,
-                    "vibe_prompt": (
-                        f"Create a local-first {task['app_blueprint']['app_type']} for "
-                        f"{employee['role_title']}. Implement only the task specification: "
-                        f"{task['description']}. Preserve the safety gate and use synthetic fixtures."
-                    ),
-                    "safety_gate": "FAIL_CLOSED_HUMAN_APPROVAL",
-                    "source_review_required": True
-                })
+            tasks = employee.get("tasks", [])
+            task_specs = [{
+                "task_id": task["task_id"],
+                "description": task["description"],
+                "execution_mode": task["execution_mode"],
+                "app_type": task["app_blueprint"]["app_type"],
+                "collaboration_plan": task["collaboration_plan"],
+                "safety_gate": task["app_blueprint"]["safety_gate"]
+            } for task in tasks]
+            modes = sorted({task["execution_mode"] for task in tasks})
+            role_slug = employee["role_id"].lower()
+            jobs.append({
+                "job_id": f"VIBE-{business_blueprint['business_id']}-{role_slug}",
+                "target_engine": "buddy_local_vibe_coder",
+                "role_id": employee["role_id"],
+                "role_title": employee["role_title"],
+                "execution_mode": modes[0] if len(modes) == 1 else "HUMAN_AI_COPILOT",
+                "execution_modes": modes,
+                "tasks": task_specs,
+                "data_contract": schema,
+                "business_knowledge_graph": graph,
+                "vibe_prompt": (
+                    f"Build a local-first role workspace for {employee['role_title']} at "
+                    f"{business_blueprint['company_name']} in {business_blueprint['industry']}. "
+                    f"Implement these owner-supplied tasks as a reviewable application: "
+                    f"{json.dumps(task_specs, sort_keys=True)}. "
+                    f"Use this approved business context: {json.dumps(graph, sort_keys=True)}. "
+                    "Use synthetic fixtures only. Keep human approvals for external writes, "
+                    "do not execute payments or messages, and do not actuate robots."
+                ),
+                "safety_gate": "DRAFT_ONLY_NO_EXTERNAL_WRITES_NO_ROBOT_ACTUATION",
+                "source_review_required": True
+            })
         return jobs
