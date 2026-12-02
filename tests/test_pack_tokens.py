@@ -18,6 +18,26 @@ class FakeTokenizer:
 
 
 class PackTokensTests(unittest.TestCase):
+    def test_single_source_lane_renormalizes_category_mix(self):
+        weights = pack_tokens._active_category_weights(
+            {"study_guides": [1, 2, 3]},
+            {"study_guides": 60, "verified_trajectories": 25, "general_replay": 15},
+        )
+        self.assertEqual(weights, {"study_guides": 100.0})
+
+    def test_available_categories_keep_relative_mix(self):
+        weights = pack_tokens._active_category_weights(
+            {"study_guides": [1], "general_replay": [2]},
+            {"study_guides": 60, "verified_trajectories": 25, "general_replay": 15},
+        )
+        self.assertEqual(weights, {"study_guides": 80.0, "general_replay": 20.0})
+
+    def test_token_budget_covers_train_and_validation(self):
+        train, validation = pack_tokens._budget_sequence_counts(100, 50, 8, 40)
+        self.assertEqual((train, validation), (4, 1))
+        with self.assertRaisesRegex(ValueError, "one train and one validation"):
+            pack_tokens._budget_sequence_counts(100, 50, 8, 8)
+
     def test_record_text_normalizes_messages(self):
         row = {"messages": [
             {"role": "user", "content": "Hello   WORLD"},
