@@ -67,6 +67,7 @@ class DivisionRecipeTests(unittest.TestCase):
         self.assertEqual(len({row["division_id"] for row in recipes}), 65)
         self.assertEqual(len({row["model_id"] for row in recipes}), 65)
         self.assertEqual(len({row["artifact_dir"] for row in recipes}), 65)
+        self.assertEqual(len({row["seed"] for row in recipes}), 65)
         for recipe in recipes:
             self.assertEqual(recipe["run_name"], recipe["model_id"])
             self.assertEqual(recipe["architecture"]["parameters_target"], 45_000_000)
@@ -78,6 +79,8 @@ class DivisionRecipeTests(unittest.TestCase):
             self.assertTrue(recipe["independent_model_contract"]["independent_full_weights"])
             self.assertFalse(recipe["independent_model_contract"]["shared_trainable_weights"])
             self.assertFalse(recipe["offline_runtime"]["huggingface_dependencies_allowed"])
+            self.assertEqual(recipe["offline_runtime"]["backend"], "native_pytorch")
+            self.assertFalse(recipe["offline_runtime"]["native_runtime_implementation_required"])
             self.assertEqual(recipe["offline_runtime"]["training_status"],
                              "BLOCKED_UNTIL_SIGNED_DATASET_AND_PER_LANE_AUTHORIZATION")
 
