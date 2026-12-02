@@ -46,6 +46,13 @@ def local_python_roots() -> set[str]:
     roots = {path.stem for path in ROOT.glob("*.py")}
     roots.update(path.name for path in ROOT.iterdir() if path.is_dir() and not path.name.startswith("."))
     roots.update(path.stem for path in python_files())
+    # Media Studio is a separately installable Python project whose tests and
+    # training scripts intentionally use package-root imports (core, engines,
+    # training, integrations) when run from its project directory.
+    media_root = ROOT / "media_studio"
+    if media_root.is_dir():
+        roots.update(child.name for child in media_root.iterdir()
+                     if child.is_dir() and (child / "__init__.py").is_file())
     return roots
 
 
