@@ -14,11 +14,8 @@ import { cn } from "@/lib/utils";
 import {
   Bot, BrainCircuit, Activity, RefreshCw, Play, RotateCcw, GitFork as Github,
   GitPullRequest, FolderOpen, FileCode, ExternalLink, CheckCircle2,
-  AlertCircle, Clock, Zap, DollarSign, ShoppingBag, Building2, Landmark,
-  Search, Filter, ChevronRight, Loader2, XCircle, Globe, Package,
-  Truck, TrendingUp, Shield, Code, Store, CreditCard, ListTodo,
-  BarChart2, CheckCheck, Trash2, Plus, ArrowRight, Sparkles,
-  Cpu, Network, Wallet, Bug, Users, GitBranch, Star, Eye, ImageIcon,
+  AlertCircle, Clock, DollarSign, Search, ChevronRight, Loader2, XCircle, Shield, Code, Store, ListTodo,
+  CheckCheck, Plus, ArrowRight, Bug, GitBranch, Star, Eye, ImageIcon,
 } from "lucide-react";
 import ImageGeneratorPanel from "@/components/ImageGeneratorPanel";
 
