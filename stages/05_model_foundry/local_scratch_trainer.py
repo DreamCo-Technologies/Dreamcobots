@@ -160,7 +160,7 @@ def local_model_config(recipe: dict[str, Any], tokenizer: LocalByteTokenizer) ->
         "vocab_size": len(tokenizer),
         "hidden_size": int(architecture.get("hidden_size", 512)),
         "intermediate_size": int(architecture.get("intermediate_size", 1376)),
-        "num_hidden_layers": int(architecture.get("layers", 12)),
+        "num_hidden_layers": int(architecture.get("layers", 8)),
         "num_attention_heads": int(architecture.get("attention_heads", 8)),
         "max_position_embeddings": int(packing.get("sequence_length", 1024)),
         "rope_theta": float(architecture.get("rope_theta", 10000.0)),
@@ -339,6 +339,13 @@ def train_local_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, An
     tokenizer = LocalByteTokenizer.from_pretrained(tokenizer_path)
     config = local_model_config(recipe, tokenizer)
     model = Model(config)
+    actual_parameters = sum(parameter.numel() for parameter in model.parameters())
+    target_parameters = int(recipe.get("architecture", {}).get("parameters_target", 45_000_000))
+    tolerance = float(recipe.get("architecture", {}).get("parameter_tolerance", 0.01))
+    if target_parameters <= 0 or not 0 < tolerance <= 0.1:
+        raise ValueError("scratch parameter target and tolerance must be positive and bounded")
+    if abs(actual_parameters - target_parameters) / target_parameters > tolerance:
+        raise ValueError(f"native scratch architecture has {actual_parameters:,} parameters; target is {target_parameters:,} ({tolerance:.1%} tolerance)")
     if checkpoint is not None:
         state_path = checkpoint / "model.safetensors"
         config_path = checkpoint / "config.json"
@@ -484,6 +491,7 @@ def train_local_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, An
         "weight_updates_started": True, "network_access": False,
         "huggingface_dependency": False, "independent_verification": "NOT_YET_ATTESTED",
         "parameter_count": sum(parameter.numel() for parameter in model.parameters()),
+        "parameter_target": target_parameters, "parameter_tolerance": tolerance,
         "seed": seed,
         "device": device, "validation_loss": validation_loss,
         "validation_split": "validation" if validation_dataset is not None else None,
