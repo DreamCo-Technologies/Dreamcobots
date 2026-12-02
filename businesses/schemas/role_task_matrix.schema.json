@@ -1,0 +1,59 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dreamco.example/schemas/role-task-matrix.schema.json",
+  "title": "DreamCoBusinessTaskBlueprint",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "business_id", "industry", "divisions_mapped", "employees"],
+  "properties": {
+    "schema_version": {"const": "1.0"},
+    "business_id": {"type": "string", "pattern": "^[a-f0-9]{32}$"},
+    "company_name": {"type": "string", "minLength": 1, "maxLength": 200},
+    "industry": {"type": "string", "minLength": 1, "maxLength": 120},
+    "divisions_mapped": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+    "source_evidence": {"type": "array", "items": {"type": "object"}},
+    "employees": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["role_id", "role_title", "tasks"],
+        "properties": {
+          "role_id": {"type": "string", "pattern": "^[A-Za-z0-9_-]{1,64}$"},
+          "role_title": {"type": "string", "minLength": 1, "maxLength": 160},
+          "onet_soc_code": {"type": "string"},
+          "tasks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["task_id", "description", "execution_mode", "app_blueprint"],
+              "properties": {
+                "task_id": {"type": "string"},
+                "description": {"type": "string", "minLength": 1, "maxLength": 2000},
+                "onet_task_id": {"type": ["string", "null"]},
+                "frequency": {"enum": ["continuous", "daily", "weekly", "monthly", "ad_hoc", "unknown"]},
+                "evidence_status": {"enum": ["user_supplied", "source_verified", "inferred_review_required"]},
+                "execution_mode": {"enum": ["AI_AUTONOMOUS", "HUMAN_AI_COPILOT", "ROBOT_PHYSICAL", "HUMAN_ONLY"]},
+                "execution_rationale": {"type": "string"},
+                "productivity_gain_pct": {"type": ["number", "null"], "minimum": 0, "maximum": 100},
+                "collaboration_plan": {"type": "object"},
+                "app_blueprint": {
+                  "type": "object",
+                  "required": ["app_type", "inputs", "outputs", "safety_gate"],
+                  "properties": {
+                    "app_name": {"type": "string"},
+                    "app_type": {"type": "string"},
+                    "inputs": {"type": "array", "items": {"type": "string"}},
+                    "outputs": {"type": "array", "items": {"type": "string"}},
+                    "safety_gate": {"type": "string"}
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}
