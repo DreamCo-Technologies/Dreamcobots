@@ -35,6 +35,7 @@ class SpecialistRegistryError(ValueError):
 
 @dataclass
 class SpecialistRepositoryAsset:
+    asset_id: str
     repository: str
     capability_id: str
     domain: str
@@ -83,15 +84,22 @@ class SpecialistRepositoryRegistry:
 
         self.assets: dict[str, SpecialistRepositoryAsset] = {}
         seen_capabilities: set[str] = set()
+        seen_repositories: set[str] = set()
         for row in raw.get("specialist_repositories", []):
+            asset_id = row.get("asset_id")
             repository = row.get("repository")
             capability_id = row.get("capability_id")
+            if not isinstance(asset_id, str) or not re.fullmatch(r"repo_[a-z0-9_]+", asset_id):
+                raise SpecialistRegistryError("invalid_specialist_asset_id")
             if not isinstance(repository, str) or not re.fullmatch(r"[a-z0-9-]+", repository):
                 raise SpecialistRegistryError("invalid_repository_slug")
             if not isinstance(capability_id, str) or not re.fullmatch(r"dreamco\.[a-z0-9_]+", capability_id):
                 raise SpecialistRegistryError("invalid_capability_id")
-            if repository in self.assets:
+            if asset_id in self.assets:
+                raise SpecialistRegistryError("duplicate_specialist_asset_id")
+            if repository in seen_repositories:
                 raise SpecialistRegistryError("duplicate_specialist_repository")
+            seen_repositories.add(repository)
             if capability_id in seen_capabilities:
                 raise SpecialistRegistryError("duplicate_specialist_capability_id")
             seen_capabilities.add(capability_id)
@@ -128,7 +136,8 @@ class SpecialistRepositoryRegistry:
             if current_state not in LIFECYCLE_ORDER:
                 raise SpecialistRegistryError("unknown_specialist_lifecycle_state")
 
-            self.assets[repository] = SpecialistRepositoryAsset(
+            self.assets[asset_id] = SpecialistRepositoryAsset(
+                asset_id=asset_id,
                 repository=repository,
                 capability_id=capability_id,
                 domain=str(row.get("domain", "")),
@@ -209,24 +218,24 @@ class SpecialistRepositoryRegistry:
         if mismatched:
             raise PermissionError(f"evidence_commit_mismatch:{','.join(sorted(mismatched))}")
 
-    def record_evidence(self, repository: str, gate: str, evidence: Mapping[str, Any]) -> None:
-        asset = self.assets.get(repository)
+    def record_evidence(self, asset_id: str, gate: str, evidence: Mapping[str, Any]) -> None:
+        asset = self.assets.get(asset_id)
         if asset is None:
-            raise KeyError(f"unknown specialist repository: {repository}")
+            raise KeyError(f"unknown specialist asset: {asset_id}")
         allowed = set(asset.promotion_requirements["to_sandbox_verified"]) | set(
             asset.promotion_requirements["to_production_verified"]
         )
         if gate not in allowed:
             raise SpecialistRegistryError("evidence_gate_not_declared_for_repository")
         normalized = self._validate_evidence(evidence, gate)
-        self._verify_external_evidence(repository, gate, normalized)
+        self._verify_external_evidence(asset.repository, gate, normalized)
         asset.evidence_log[gate] = normalized
         self._persist()
 
-    def _advance(self, repository: str, target_state: str, pinned_commit: str) -> SpecialistRepositoryAsset:
-        asset = self.assets.get(repository)
+    def _advance(self, asset_id: str, target_state: str, pinned_commit: str) -> SpecialistRepositoryAsset:
+        asset = self.assets.get(asset_id)
         if asset is None:
-            raise KeyError(f"unknown specialist repository: {repository}")
+            raise KeyError(f"unknown specialist asset: {asset_id}")
         if target_state not in LIFECYCLE_ORDER:
             raise SpecialistRegistryError("unknown_specialist_lifecycle_state")
         if not SHA_RE.fullmatch(str(pinned_commit)):
@@ -247,23 +256,23 @@ class SpecialistRepositoryRegistry:
         self._persist()
         return asset
 
-    def mark_configured(self, repository: str, pinned_commit: str) -> SpecialistRepositoryAsset:
-        return self._advance(repository, "configured", pinned_commit)
+    def mark_configured(self, asset_id: str, pinned_commit: str) -> SpecialistRepositoryAsset:
+        return self._advance(asset_id, "configured", pinned_commit)
 
-    def mark_connected(self, repository: str, pinned_commit: str) -> SpecialistRepositoryAsset:
-        return self._advance(repository, "connected", pinned_commit)
+    def mark_connected(self, asset_id: str, pinned_commit: str) -> SpecialistRepositoryAsset:
+        return self._advance(asset_id, "connected", pinned_commit)
 
-    def mark_authorized(self, repository: str, pinned_commit: str) -> SpecialistRepositoryAsset:
-        return self._advance(repository, "authorized", pinned_commit)
+    def mark_authorized(self, asset_id: str, pinned_commit: str) -> SpecialistRepositoryAsset:
+        return self._advance(asset_id, "authorized", pinned_commit)
 
-    def mark_healthy(self, repository: str, pinned_commit: str) -> SpecialistRepositoryAsset:
-        return self._advance(repository, "healthy", pinned_commit)
+    def mark_healthy(self, asset_id: str, pinned_commit: str) -> SpecialistRepositoryAsset:
+        return self._advance(asset_id, "healthy", pinned_commit)
 
-    def mark_sandbox_verified(self, repository: str, pinned_commit: str) -> SpecialistRepositoryAsset:
-        return self._advance(repository, "sandbox-verified", pinned_commit)
+    def mark_sandbox_verified(self, asset_id: str, pinned_commit: str) -> SpecialistRepositoryAsset:
+        return self._advance(asset_id, "sandbox-verified", pinned_commit)
 
-    def promote_to_production(self, repository: str, pinned_commit: str) -> SpecialistRepositoryAsset:
-        return self._advance(repository, "production-verified", pinned_commit)
+    def promote_to_production(self, asset_id: str, pinned_commit: str) -> SpecialistRepositoryAsset:
+        return self._advance(asset_id, "production-verified", pinned_commit)
 
     def discover_by_capability(
         self,
@@ -285,10 +294,10 @@ class SpecialistRepositoryRegistry:
         raw = json.loads(self.state_path.read_text(encoding="utf-8"))
         if raw.get("schema") != "dreamco.specialist_repository_evidence.v1":
             raise SpecialistRegistryError("unsupported_evidence_state_schema")
-        for repository, state in raw.get("assets", {}).items():
-            if repository not in self.assets:
-                raise SpecialistRegistryError("evidence_state_contains_unknown_repository")
-            asset = self.assets[repository]
+        for asset_id, state in raw.get("assets", {}).items():
+            if asset_id not in self.assets:
+                raise SpecialistRegistryError("evidence_state_contains_unknown_asset")
+            asset = self.assets[asset_id]
             current_state = state.get("current_state", "discovered")
             if current_state not in LIFECYCLE_ORDER:
                 raise SpecialistRegistryError("invalid_persisted_lifecycle_state")
@@ -306,7 +315,7 @@ class SpecialistRepositoryRegistry:
             validated = {}
             for gate, record in evidence.items():
                 normalized = self._validate_evidence(record, gate)
-                self._verify_external_evidence(repository, gate, normalized)
+                self._verify_external_evidence(asset.repository, gate, normalized)
                 validated[gate] = normalized
             asset.evidence_log = validated
             runtime_verified = state.get("runtime_verified", False)
@@ -343,13 +352,13 @@ class SpecialistRepositoryRegistry:
         payload = {
             "schema": "dreamco.specialist_repository_evidence.v1",
             "assets": {
-                repository: {
+                asset_id: {
                     "current_state": asset.current_state,
                     "runtime_verified": asset.runtime_verified,
                     "pinned_commit": asset.pinned_commit,
                     "evidence_log": asset.evidence_log,
                 }
-                for repository, asset in sorted(self.assets.items())
+                for asset_id, asset in sorted(self.assets.items())
                 if asset.evidence_log or asset.pinned_commit or asset.current_state != "discovered"
             },
         }
