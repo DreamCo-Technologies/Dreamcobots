@@ -10,7 +10,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = ROOT / "config/masterbot-65-registry.json"
-FENCE = re.compile(r"^(?P<fence>(?:\x60{3,}|~{3,}))dreamco-capability-json\s*$\n(.*?)^(?P=fence)\s*$", re.MULTILINE | re.DOTALL)
+FENCE = re.compile(r"^\x60\x60\x60dreamco-capability-json\s*$\n(.*?)^\x60\x60\x60\s*$", re.MULTILINE | re.DOTALL)
 CAPABILITY_ID = re.compile(r"^[a-z0-9]+(?:[.][a-z0-9_-]+){2,}$")
 SEMVER = re.compile(r"^\d+\.\d+\.\d+$")
 ALLOWED_SUFFIXES = {".py", ".js", ".mjs", ".cjs", ".ts", ".tsx", ".json", ".sql"}
@@ -33,7 +33,7 @@ def extract_specs(markdown: str, source_path: str = "<memory>") -> list[dict[str
     specs = []
     for index, match in enumerate(FENCE.finditer(markdown), 1):
         try:
-            spec = json.loads(match.group(1))
+            spec = json.loads(match.group('body'))
         except json.JSONDecodeError as exc:
             raise CompileError(f"{source_path}: capability block {index}: invalid JSON: {exc}") from exc
         if not isinstance(spec, dict):
@@ -42,7 +42,7 @@ def extract_specs(markdown: str, source_path: str = "<memory>") -> list[dict[str
     return specs
 
 def validate_spec(spec: dict[str, Any], division_names: set[str], source_path: str, source_sha256: str = "") -> dict[str, Any]:
-    allowed = REQUIRED | {"implementation", "example", "costProfile", "latencyProfile", "reliability", "benchmarkEvidence", "securityClassification", "compatibleConsumers"}
+    allowed = REQUIRED | {"implementation", "costProfile", "latencyProfile", "reliability", "benchmarkEvidence", "securityClassification", "compatibleConsumers"}
     unknown = sorted(set(spec) - allowed)
     if unknown:
         raise CompileError(f"{source_path}: unsupported capability fields: {unknown}")
@@ -52,8 +52,6 @@ def validate_spec(spec: dict[str, Any], division_names: set[str], source_path: s
     ident = spec["capabilityId"]
     if not isinstance(ident, str) or not CAPABILITY_ID.fullmatch(ident):
         raise CompileError(f"{source_path}: invalid capabilityId")
-    if "example" in spec and not isinstance(spec["example"], bool):
-        raise CompileError(f"{source_path}: example must be a boolean")
     if spec["ownerDivision"] not in division_names:
         raise CompileError(f"{source_path}: ownerDivision is not in canonical 65-lane registry")
     if not isinstance(spec["version"], str) or not SEMVER.fullmatch(spec["version"]):
@@ -111,16 +109,12 @@ def compile_repository(root: Path = ROOT, output_dir: Path | None = None, write:
     registry = load_registry(root / "config/masterbot-65-registry.json")
     names = {str(row["name"]) for row in registry["divisions"]}
     documents, records, errors, seen = discover_markdown(root), [], [], set()
-    examples_ignored = 0
     for path in documents:
         relative = path.relative_to(root).as_posix()
         try:
             markdown_text = path.read_text(encoding="utf-8")
             markdown_hash = hashlib.sha256(markdown_text.encode("utf-8")).hexdigest()
             for spec in extract_specs(markdown_text, relative):
-                if spec.get("example") is True:
-                    examples_ignored += 1
-                    continue
                 record = validate_spec(spec, names, relative, markdown_hash)
                 ident = record["capabilityId"]
                 if ident in seen:
@@ -136,7 +130,6 @@ def compile_repository(root: Path = ROOT, output_dir: Path | None = None, write:
         "markdown_documents_scanned": len(documents),
         "specifications_found": len(records) + len(errors),
         "valid_specifications": len(records),
-        "example_blocks_ignored": examples_ignored,
         "candidate_ready": sum(x["compiler_status"] == "candidate_ready_for_isolated_execution" for x in records),
         "specification_only": sum(x["compiler_status"] == "specification_only" for x in records),
         "errors": errors,
