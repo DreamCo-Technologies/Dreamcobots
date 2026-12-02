@@ -164,8 +164,16 @@ def validate_job(job: dict, approval_id: str) -> tuple[Path,list[dict]]:
         if identity.get("target_parameter_count") != 45000000 or identity.get("trainable_weight_scope") != "all_model_parameters":
             raise TrainingExecutionError("Division model must be an independent 45M full-weight model")
         registered=get_division_model_identity(target_masterbot)
-        for key in ("model_name","model_version","division_slug","artifact_root","database_schema"):
-            if identity.get(key) != registered.get(key):
+        canonical_identity = {
+            "model_name": registered.get("model_name"),
+            "model_version": registered.get("model_version"),
+            "division_slug": registered.get("division_slug"),
+            "artifact_root": (registered.get("artifacts") or {}).get("root"),
+            "database_schema": (registered.get("data") or {}).get("database_schema"),
+            "tokenizer_strategy": (registered.get("tokenizer") or {}).get("strategy"),
+        }
+        for key, expected_value in canonical_identity.items():
+            if identity.get(key) != expected_value:
                 raise TrainingExecutionError(f"Division model identity does not match canonical MasterBot {target_masterbot}: {key}")
     return object_path,lane_rows
 
