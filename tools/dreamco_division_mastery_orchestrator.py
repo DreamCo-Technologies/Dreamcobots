@@ -39,8 +39,8 @@ TASK_DAG = [
     {"id": "platform_regression_suite", "depends_on": ["registry_validation"], "kind": "shared_regression_tests"},
     {"id": "division_lane_plan", "depends_on": ["registry_validation", "platform_regression_suite"], "kind": "sandbox_plan"},
     {"id": "division_contract_benchmark", "depends_on": ["registry_validation"], "kind": "benchmark_contract"},
-    {"id": "evidence_review", "depends_on": ["division_lane_plan", "division_contract_benchmark", "platform_regression_suite"], "kind": "promotion_gate"},
     {"id": "markdown_capability_compile", "depends_on": ["registry_validation"], "kind": "structured_markdown_compilation"},
+    {"id": "evidence_review", "depends_on": ["division_lane_plan", "division_contract_benchmark", "platform_regression_suite"], "kind": "promotion_gate"},
 ]
 ROUTES = {
     "DCO-001": ["DreamCo", "Buddy"],
