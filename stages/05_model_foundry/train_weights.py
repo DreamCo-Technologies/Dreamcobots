@@ -18,7 +18,7 @@ from pathlib import Path
 from typing import Any
 
 try:
-    from .guardrails import assert_training_split, iter_authorized_records, require_model_authorization, verify_signed_manifest, verify_signed_shard_manifest
+    from .guardrails import assert_training_split, iter_authorized_records, require_model_authorization, verify_signed_manifest, verify_signed_shard_manifest, network_namespace_isolated, require_network_namespace_isolation
 except ImportError:  # direct script invocation from this directory
     from guardrails import assert_training_split, iter_authorized_records, require_model_authorization, verify_signed_manifest, verify_signed_shard_manifest
 
@@ -28,26 +28,6 @@ except ImportError:
     from run_ticket import verify_run_ticket
 
 
-
-def network_namespace_isolated(self_namespace: str, init_namespace: str, interfaces: set[str]) -> bool:
-    """Check the Linux network namespace differs from PID 1 and exposes loopback only."""
-    return self_namespace != init_namespace and interfaces == {"lo"}
-
-
-def require_network_namespace_isolation() -> None:
-    """Fail closed unless optimizer execution is inside a dedicated network namespace."""
-    if sys.platform != "linux":
-        raise PermissionError("native recipe v2 optimizer execution requires an isolated Linux network namespace")
-    try:
-        self_namespace = str(Path("/proc/self/ns/net").readlink())
-        init_namespace = str(Path("/proc/1/ns/net").readlink())
-        interfaces = {name for _, name in socket.if_nameindex()}
-    except OSError as exc:
-        raise PermissionError("could not verify the active network namespace") from exc
-    if not network_namespace_isolated(self_namespace, init_namespace, interfaces):
-        raise PermissionError(
-            "optimizer execution requires a network namespace distinct from PID 1 with loopback as its only interface"
-        )
 
 
 def tokenizer_digest(path: Path) -> str:
