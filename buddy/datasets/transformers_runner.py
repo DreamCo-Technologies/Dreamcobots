@@ -48,6 +48,16 @@ def _directory_sha256(root:Path)->str:
         digest.update(bytes.fromhex(item["sha256"]))
     return digest.hexdigest()
 
+def _validate_full_weight_model(model) -> tuple[int, int]:
+    """Require exactly 45M total parameters and every parameter trainable."""
+    total = sum(parameter.numel() for parameter in model.parameters())
+    trainable = sum(parameter.numel() for parameter in model.parameters() if parameter.requires_grad)
+    if total != 45_000_000:
+        raise TrainingExecutionError(f"Loaded division model must contain exactly 45,000,000 parameters; found {total}")
+    if trainable != total:
+        raise TrainingExecutionError(f"Full-weight training requires every model parameter to be trainable; {trainable}/{total} are trainable")
+    return total, trainable
+
 def validate_job(job: dict, approval_id: str) -> tuple[Path,list[dict]]:
     if job.get("schema")!="dreamco.model_training_job.v1" or job.get("execution_status")!="NOT_EXECUTED":
         raise TrainingExecutionError("Invalid or already executed job manifest")
@@ -129,12 +139,7 @@ def execute_job(job_path: str | Path, approval_id: str, output_root: str | Path,
     tokenizer=AutoTokenizer.from_pretrained(job["model_id"],revision=tokenizer_revision,local_files_only=local_only)
     if tokenizer.pad_token is None: tokenizer.pad_token=tokenizer.eos_token
     model=AutoModelForCausalLM.from_pretrained(job["model_id"],revision=job["base_model_revision"],local_files_only=local_only)
-    total_parameter_count = sum(parameter.numel() for parameter in model.parameters())
-    trainable_parameter_count = sum(parameter.numel() for parameter in model.parameters() if parameter.requires_grad)
-    if total_parameter_count != 45_000_000:
-        raise TrainingExecutionError(f"Loaded division model must contain exactly 45,000,000 parameters; found {total_parameter_count}")
-    if trainable_parameter_count != total_parameter_count:
-        raise TrainingExecutionError(f"Full-weight training requires every model parameter to be trainable; {trainable_parameter_count}/{total_parameter_count} are trainable")
+    total_parameter_count, trainable_parameter_count = _validate_full_weight_model(model)
     class Rows(Dataset):
         def __init__(self, split):
             self.items=[]
