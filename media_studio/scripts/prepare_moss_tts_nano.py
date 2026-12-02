@@ -50,6 +50,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--models-root", type=Path, required=True)
     parser.add_argument("--tts-revision", required=True, help="Full immutable 40-character Hugging Face commit SHA.")
     parser.add_argument("--tokenizer-revision", required=True, help="Full immutable 40-character Hugging Face commit SHA.")
+    parser.add_argument("--runtime-revision", required=True, help="Full immutable 40-character MOSS-TTS-Nano source commit SHA.")
     parser.add_argument("--review-id", required=True)
     parser.add_argument("--reviewer", required=True)
     parser.add_argument("--reviewed-at", required=True, help="ISO-8601 date/time.")
@@ -59,8 +60,8 @@ def parse_args() -> argparse.Namespace:
 
 def main() -> int:
     args = parse_args()
-    if not REVISION.fullmatch(args.tts_revision) or not REVISION.fullmatch(args.tokenizer_revision):
-        raise SystemExit("both model revisions must be full lowercase 40-character commit SHAs")
+    if not all(REVISION.fullmatch(value) for value in (args.tts_revision, args.tokenizer_revision, args.runtime_revision)):
+        raise SystemExit("model, tokenizer, and runtime revisions must be full lowercase 40-character commit SHAs")
     try:
         datetime.fromisoformat(args.reviewed_at.replace("Z", "+00:00"))
     except ValueError as exc:
@@ -94,6 +95,7 @@ def main() -> int:
         "license": "Apache-2.0",
         "model_revision": args.tts_revision,
         "tokenizer_revision": args.tokenizer_revision,
+        "runtime_revision": args.runtime_revision,
         "license_review": {
             "review_id": args.review_id,
             "reviewer": args.reviewer,
