@@ -81,7 +81,7 @@ class SpecialistRepositoryPromotionTests(unittest.TestCase):
             media["status"] = "catalogued"
             fixture.write_text(json.dumps(catalog), encoding="utf-8")
             verifier = lambda repository, gate, record: True
-            registry = SpecialistRepositoryRegistry(fixture, Path(directory) / "state.json", evidence_verifier=verifier)
+            registry = DreamCoAssetRegistryExtension(catalog_path=str(fixture), state_path=Path(directory) / "state.json", evidence_verifier=verifier)
 
             sandbox_gates = media["promotion_requirements"]["to_sandbox_verified"]
             for gate in sandbox_gates[:-1]:
@@ -108,12 +108,12 @@ class SpecialistRepositoryPromotionTests(unittest.TestCase):
             self.assertEqual(promoted.status, "production_verified")
             self.assertTrue(promoted.runtime_verified)
 
-            reloaded = SpecialistRepositoryRegistry(fixture, Path(directory) / "state.json", evidence_verifier=verifier)
+            reloaded = DreamCoAssetRegistryExtension(catalog_path=str(fixture), state_path=Path(directory) / "state.json", evidence_verifier=verifier)
             self.assertEqual(reloaded.assets["dreamco-media-studio"].status, "production_verified")
             self.assertEqual(reloaded.assets["dreamco-media-studio"].pinned_commit, VALID_SHA)
 
     def test_default_registry_fails_closed_without_external_evidence_verifier(self):
-        no_verifier = SpecialistRepositoryRegistry(
+        no_verifier = DreamCoAssetRegistryExtension(
             catalog_path=str(ROOT / "config/specialist-repository-registry.json"),
             state_path=Path(self.temp.name) / "no-verifier.json",
         )
