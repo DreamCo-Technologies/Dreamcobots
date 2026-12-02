@@ -29,6 +29,7 @@ class SpecialistRepositoryAsset:
     repository: str
     capability_id: str
     domain: str
+    division_owners: list[str]
     manifest_path: str
     status: str
     runtime_verified: bool
@@ -58,6 +59,12 @@ class SpecialistRepositoryRegistry:
         if raw.get("orchestration", {}).get("specialist_local_orchestration") is not False:
             raise SpecialistRegistryError("specialist_local_orchestration_must_be_disabled")
 
+        roster_rows = raw.get("division_roster", [])
+        if not isinstance(roster_rows, list) or not roster_rows or any(not isinstance(x, str) for x in roster_rows):
+            raise SpecialistRegistryError("invalid_division_roster")
+        division_roster = set(roster_rows)
+        if len(division_roster) != len(roster_rows):
+            raise SpecialistRegistryError("duplicate_division_roster_entry")
         self.assets: dict[str, SpecialistRepositoryAsset] = {}
         seen_capabilities: set[str] = set()
         for row in raw.get("specialist_repositories", []):
@@ -74,6 +81,14 @@ class SpecialistRepositoryRegistry:
             seen_capabilities.add(capability_id)
             if row.get("local_orchestration") is not False:
                 raise SpecialistRegistryError("specialist_local_orchestration_must_be_disabled")
+            owners = row.get("division_owners", [])
+            if not isinstance(owners, list) or not owners:
+                raise SpecialistRegistryError("specialist_requires_division_owners")
+            if any(not isinstance(owner, str) or not owner for owner in owners):
+                raise SpecialistRegistryError("invalid_specialist_division_owner")
+            unknown_owners = set(owners) - division_roster
+            if unknown_owners:
+                raise SpecialistRegistryError(f"unknown_specialist_division_owner:{','.join(sorted(unknown_owners))}")
             requirements = row.get("promotion_requirements", {})
             if not isinstance(requirements, dict):
                 raise SpecialistRegistryError("promotion_requirements_must_be_an_object")
@@ -92,6 +107,7 @@ class SpecialistRepositoryRegistry:
                 repository=repository,
                 capability_id=capability_id,
                 domain=str(row.get("domain", "")),
+                division_owners=list(owners),
                 manifest_path=str(row.get("manifest_path", "")),
                 status=status,
                 runtime_verified=bool(row.get("runtime_verified", False)),
