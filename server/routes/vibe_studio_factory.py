@@ -34,7 +34,7 @@ async def generate_business_apps(
         if artifact and artifact.filename:
             suffix = Path(artifact.filename).suffix.lower()
             if suffix not in ALLOWED_SUFFIXES:
-                raise HTTPException(status_code=415, detail="Only CSV and JSON uploads are accepted")
+                raise HTTPException(status_code=415, detail="Only CSV uploads are accepted")
             payload = await artifact.read(MAX_UPLOAD_BYTES + 1)
             if len(payload) > MAX_UPLOAD_BYTES:
                 raise HTTPException(status_code=413, detail="Upload exceeds 10 MiB limit")
