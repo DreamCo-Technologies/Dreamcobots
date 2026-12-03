@@ -18,6 +18,9 @@ on:
       - "tests/test_freecodecamp_catalog.py"
       - "tests/test_freecodecamp_catalog_categories.py"
       - "tests/test_freecodecamp_study_guides.py"
+      - "tools/ingest_freecodecamp_github_curriculum.py"
+      - "tests/test_freecodecamp_github_curriculum_ingest.py"
+      - "docs/FREECODECAMP_GITHUB_CURRICULUM_INGESTION.md"
       - "tests/test_bootcamp_track_readiness.py"
   push:
     branches: [main]
