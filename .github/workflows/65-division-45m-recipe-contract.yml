@@ -1,0 +1,52 @@
+name: DreamCo 65-Division 45M Recipe Contract
+
+on:
+  pull_request:
+    paths:
+      - "config/masterbot-65-registry.json"
+      - "config/division-model-45m-offline-policy.json"
+      - "tools/generate_65_division_recipes.py"
+      - "tests/test_generate_65_division_recipes.py"
+      - ".github/workflows/65-division-45m-recipe-contract.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  recipe-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run 65-division generator contract tests
+        run: python -m unittest discover -s tests -p "test_generate_65_division_recipes.py" -v
+      - name: Generate all 65 isolated recipes
+        run: python tools/generate_65_division_recipes.py
+      - name: Verify deterministic recipe output
+        run: python tools/generate_65_division_recipes.py --check
+      - name: Verify one recipe per canonical division
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          root = Path("stages/05_model_foundry/recipes/65_divisions")
+          files = sorted(root.glob("*.json"))
+          assert len(files) == 65, f"expected 65 recipes, found {len(files)}"
+          rows = [json.loads(path.read_text(encoding="utf-8")) for path in files]
+          assert len({row["division_id"] for row in rows}) == 65
+          assert len({row["model_id"] for row in rows}) == 65
+          assert all(row["architecture"]["parameters_target"] == 45_000_000 for row in rows)
+          assert all(row["offline_runtime"]["training_status"] == "BLOCKED_UNTIL_NATIVE_RUNTIME_AND_LANE_AUTHORIZATION" for row in rows)
+          print("Verified 65 unique, independent 45M recipe contracts; no training is claimed.")
+          PY
+      - name: Preserve generated recipe artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: dreamco-65-independent-45m-recipes
+          path: stages/05_model_foundry/recipes/65_divisions/
+          if-no-files-found: error
+          retention-days: 30
