@@ -50,3 +50,34 @@ python -m unittest tests.test_freecodecamp_github_curriculum_ingest -v
 ```
 
 The parser deliberately does not execute extracted challenge code or tests. Execution belongs in a separately permissioned, network-disabled sandbox with resource limits and reviewed dependency pins. Passing this parser is provenance/export evidence only—not training, mastery, legal clearance, or production readiness.
+
+
+## Reuse the existing DreamCo clean-room gate
+
+Do not create a second similarity implementation. The repository already has
+`stages/02_clean_room_synth/clean_room.py`. After producing a review-only
+export, pass its source text to that existing gate when checking a newly
+authored DreamCo guide:
+
+```python
+import json
+from pathlib import Path
+from stages.02_clean_room_synth.clean_room import clean_room_gate
+```
+
+Because Python package names cannot begin with a digit, import the module using
+the repository's supported package-loading convention (or invoke the helper
+from the existing clean-room stage runner); do not use the illustrative import
+above as executable syntax. The required call is:
+
+```python
+result = clean_room_gate(original_dreamco_guide, source_reference_texts)
+if not result["accepted"]:
+    raise SystemExit("Clean-room similarity/contract gate rejected this guide")
+if result["requires_human_rights_review"]:
+    route_to_human_rights_review(result)
+```
+
+The n-gram Jaccard score is a triage heuristic, not proof of originality,
+non-infringement, or legal clearance. Keep the original source text in a
+restricted review workspace; do not commit it or place it in public artifacts.
