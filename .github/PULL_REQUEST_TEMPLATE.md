@@ -1,16 +1,39 @@
-# Please review this change
+## Summary
+<!-- What changed, why, and which user-visible or engineering problem does it solve? -->
 
-## In plain words, what did you change?
+## Type of change
+- [ ] Bug fix
+- [ ] Feature
+- [ ] Refactor
+- [ ] Documentation
+- [ ] CI / security / infrastructure
 
-## Why?
+## Scope and risk
+- Related issue(s):
+- Affected services, workflows, data, or divisions:
+- Dependencies / migration / compatibility impact:
+- Security, privacy, licensing, and permission impact:
+- Rollback or recovery plan (when operational risk warrants one):
 
-## How can someone check it?
+## Verification evidence
+- [ ] Relevant unit and regression tests run
+- [ ] Exact deployment typecheck/build gate identified and run
+- [ ] Committed-tree verification run against the commit being pushed
+- [ ] Generated artifacts rebuilt with their canonical generator
+- [ ] No tests or safeguards weakened to obtain a pass
+- [ ] No credentials, personal data, or secrets added
 
-- [ ] I looked at the file list
-- [ ] Robot checks are running or I explained why they are not needed
-- [ ] No secret keys were added
-- [ ] I am not claiming a bot is live unless there is proof
+Commands and results (include links to CI runs):
+<!-- Record actual commands, commit SHA, and pass/fail results. Never claim a check passed if it is queued, skipped, action_required, or not run. -->
 
-## Easy-word summary
+## Deployment and remaining risk
+- Deployment target / trigger:
+- What remains unverified:
+- Evidence required before production-ready status:
 
-(Replace GitHub words with: ticket, change request, robot check, official copy.)
+## Reviewer checklist
+- [ ] Diff and changed-file list reviewed
+- [ ] Acceptance criteria are met
+- [ ] CI checks on the latest PR head are complete and passing
+- [ ] No draft/review branch can trigger production deployment
+- [ ] Human review and approval obtained
