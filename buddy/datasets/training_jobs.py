@@ -55,7 +55,7 @@ def create_training_job(dataset_hub: DatasetHub, dataset_id: str, masterbot_id: 
     if not 1 <= int(max_steps) <= 100000:
         raise DatasetPolicyError("max_steps must be between 1 and 100000")
     identity = get_division_model_identity(int(masterbot_id))
-    if identity.get("target_parameter_count") != 45000000 or identity.get("trainable_weight_scope") != "all_model_parameters":
+    if (identity.get("parameter_count_target") != 45_000_000 or identity.get("parameter_count_tolerance") != 0 or identity.get("training_scope") != "all_model_parameters_full_weight" or identity.get("adapter_only_qualifies") is not False):
         raise DatasetPolicyError("Division model identity does not satisfy the 45M full-weight contract")
     independent_evaluation = {"status": "MISSING_PRIVATE_HOLDOUT_BINDING"}
     holdout_dataset_id = str(card.get("private_holdout_dataset_id", "")).strip()
