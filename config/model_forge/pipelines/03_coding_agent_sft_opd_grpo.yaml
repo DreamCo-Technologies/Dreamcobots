@@ -22,7 +22,7 @@ training_ladder:
   - stage: sft
     required: true
     runner: stages/05_model_foundry/train_weights.py
-    recipe: stages/05_model_foundry/recipes/open_weight_qlora_sft.yaml
+    recipe: stages/05_model_foundry/recipes/coding_agent_specialist_sft.yaml
     acceptance: baseline_checkpoint_and_validation_report
   - stage: on_policy_distillation
     required: optional_after_sft
