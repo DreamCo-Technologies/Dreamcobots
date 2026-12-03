@@ -104,10 +104,12 @@ class PackTokensTests(unittest.TestCase):
                 "--max-token-budget", "32",
             ]
             with patch.object(sys, "argv", argv), \
+                 patch.object(pack_tokens, "require_network_namespace_isolation", return_value=None) as network_guard, \
                  patch.object(pack_tokens, "verify_signed_manifest", return_value={}), \
                  patch.object(pack_tokens, "verify_run_ticket", return_value={}), \
                  patch.object(pack_tokens, "iter_authorized_records", side_effect=fake_records):
                 pack_tokens.main()
+            network_guard.assert_called_once()
 
             report = json.loads((output / "manifest.json").read_text(encoding="utf-8"))
             self.assertEqual(report["mix_percent"], {"study_guides": 100.0})
