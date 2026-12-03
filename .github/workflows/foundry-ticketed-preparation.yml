@@ -94,7 +94,7 @@ jobs:
       - name: Install minimal local tokenizer and signature dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -r stages/05_model_foundry/requirements-foundry-local.txt
+          python -m pip install -r stages/05_model_foundry/requirements-foundry-local.txt "cryptography>=50.0.0,<51"
       - name: Install optional tokenizer interoperability dependencies for extension recipes
         run: |
           MODE=$(python -c 'import yaml,os; print(yaml.safe_load(open(os.environ["RECIPE_PATH"]))["tokenizer"].get("mode", "scratch"))')
