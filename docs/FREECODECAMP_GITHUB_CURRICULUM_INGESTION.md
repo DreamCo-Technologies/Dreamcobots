@@ -60,18 +60,15 @@ export, pass its source text to that existing gate when checking a newly
 authored DreamCo guide:
 
 ```python
-import json
+import importlib.util
 from pathlib import Path
-from stages.02_clean_room_synth.clean_room import clean_room_gate
-```
 
-Because Python package names cannot begin with a digit, import the module using
-the repository's supported package-loading convention (or invoke the helper
-from the existing clean-room stage runner); do not use the illustrative import
-above as executable syntax. The required call is:
+module_path = Path("stages/02_clean_room_synth/clean_room.py")
+spec = importlib.util.spec_from_file_location("dreamco_clean_room", module_path)
+clean_room = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(clean_room)
 
-```python
-result = clean_room_gate(original_dreamco_guide, source_reference_texts)
+result = clean_room.clean_room_gate(original_dreamco_guide, source_reference_texts)
 if not result["accepted"]:
     raise SystemExit("Clean-room similarity/contract gate rejected this guide")
 if result["requires_human_rights_review"]:
