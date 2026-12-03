@@ -20,7 +20,10 @@ the version-controlled source is `scripts/git_hooks/pre-commit`.
 The hook runs only when staged changes touch Bootcamp curriculum, the Hub
 manifest, rights/clean-room policy or implementation, their tests, notices,
 or the Makefile. It refuses to audit if an audit input has unstaged changes.
-It then runs the offline audit and blocks the commit on any failure.
+For code/policy/manifest-only changes it runs regression tests and manifest
+structure checks. When Bootcamp curriculum or reference-corpus files change,
+it also runs the full clean-room screen and blocks the commit if the reference
+corpus is missing or any gate fails.
 
 ## Run the audit
 
@@ -30,11 +33,16 @@ make audit-ip-offline
 make test-ip
 ```
 
-`audit-ip` and `audit-ip-offline` intentionally run the same offline path.
-No live Hugging Face metadata lookup or model/data download is performed.
+`audit-ip` and `audit-ip-offline` intentionally run the same full offline
+path. No live Hugging Face metadata lookup or model/data download is performed.
 The report explicitly records Hub metadata verification as skipped. A
 syntactically valid manifest and an `expected_license` field do not prove
-that an asset is commercially licensed.
+that an asset is commercially licensed. An empty `data/hf_manifest.json`
+is an explicit deny-all allowlist: no Hub asset is approved for ingestion.
+
+For changes that do not modify curriculum/reference content, the hook and PR
+workflow use `python scripts/run_ip_audit.py --skip-hub --tests-only`. This
+does not claim a clean-room pass. Curriculum changes must use the full audit.
 
 ## Clean-room reference corpus
 
