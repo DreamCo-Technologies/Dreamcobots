@@ -2551,25 +2551,31 @@ export async function registerRoutes(
     });
   });
 
-  // Conversations
+  // Private conversation routes require a verified signed OAuth session.
   app.get(api.conversations.list.path, async (req, res) => {
-    const convs = await storage.listConversations();
+    const identity = getAuthenticatedOAuthIdentity(req);
+    if (!identity) return res.status(401).json({ message: "Authentication required" });
+    const convs = await storage.listConversations(identity.ownerId);
     res.json(convs);
   });
 
   app.get(api.conversations.get.path, async (req, res) => {
+    const identity = getAuthenticatedOAuthIdentity(req);
+    if (!identity) return res.status(401).json({ message: "Authentication required" });
     const id = Number(req.params.id);
-    const conv = await storage.getConversation(id);
+    const conv = await storage.getConversation(id, identity.ownerId);
     if (!conv) return res.status(404).json({ message: "Conversation not found" });
-    const msgs = await storage.getMessages(id);
+    const msgs = await storage.getMessages(id, identity.ownerId);
     res.json({ conversation: conv, messages: msgs });
   });
 
   app.post(api.conversations.create.path, async (req, res) => {
+    const identity = getAuthenticatedOAuthIdentity(req);
+    if (!identity) return res.status(401).json({ message: "Authentication required" });
     try {
       const input = api.conversations.create.input?.parse(req.body) ?? {};
       const title = input?.title?.trim() || "New chat";
-      const conv = await storage.createConversation(title);
+      const conv = await storage.createConversation(title, identity.ownerId);
       res.status(201).json(conv);
     } catch (err) {
       if (err instanceof z.ZodError) {
@@ -2580,16 +2586,20 @@ export async function registerRoutes(
   });
 
   app.delete(api.conversations.delete.path, async (req, res) => {
+    const identity = getAuthenticatedOAuthIdentity(req);
+    if (!identity) return res.status(401).json({ message: "Authentication required" });
     const id = Number(req.params.id);
-    const conv = await storage.getConversation(id);
+    const conv = await storage.getConversation(id, identity.ownerId);
     if (!conv) return res.status(404).json({ message: "Conversation not found" });
-    await storage.deleteConversation(id);
+    await storage.deleteConversation(id, identity.ownerId);
     res.status(204).send();
   });
 
   app.post(api.conversations.createMessage.path, async (req, res) => {
+    const identity = getAuthenticatedOAuthIdentity(req);
+    if (!identity) return res.status(401).json({ message: "Authentication required" });
     const conversationId = Number(req.params.id);
-    const conv = await storage.getConversation(conversationId);
+    const conv = await storage.getConversation(conversationId, identity.ownerId);
     if (!conv) return res.status(404).json({ message: "Conversation not found" });
 
     try {
@@ -2604,9 +2614,9 @@ export async function registerRoutes(
       const capabilities = Array.isArray(bot?.capabilities) ? (bot.capabilities as string[]) : [];
       const system = buildEnhancedSystemPrompt(basePrompt, botName, division, capabilities, "build", [], bot?.slug ?? "buddy-bot");
 
-      const userMsg = await storage.createMessage(conversationId, "user", input.content);
+      const userMsg = await storage.createMessage(conversationId, identity.ownerId, "user", input.content);
 
-      const history = await storage.getMessages(conversationId);
+      const history = await storage.getMessages(conversationId, identity.ownerId);
       const historyMsgs: ChatCompletionMessageParam[] = history.map((m) => ({
         role: m.role === "assistant" ? "assistant" : "user",
         content: m.content,
@@ -2623,7 +2633,7 @@ export async function registerRoutes(
       });
 
       const assistantText = completion.choices[0]?.message?.content ?? "";
-      const assistantMsg = await storage.createMessage(conversationId, "assistant", assistantText);
+      const assistantMsg = await storage.createMessage(conversationId, identity.ownerId, "assistant", assistantText);
 
       res.status(201).json({ message: userMsg, assistantMessage: assistantMsg });
     } catch (err) {
@@ -2636,8 +2646,10 @@ export async function registerRoutes(
 
   // Streaming SSE
   app.post(api.conversations.stream.path, async (req, res) => {
+    const identity = getAuthenticatedOAuthIdentity(req);
+    if (!identity) return res.status(401).json({ message: "Authentication required" });
     const conversationId = Number(req.params.id);
-    const conv = await storage.getConversation(conversationId);
+    const conv = await storage.getConversation(conversationId, identity.ownerId);
     if (!conv) return res.status(404).json({ message: "Conversation not found" });
 
     let input: { content: string; botSlug?: string; mode?: string };
@@ -2673,9 +2685,9 @@ export async function registerRoutes(
 
     const system = buildEnhancedSystemPrompt(basePrompt, botName, division, capabilities, mode, memories, bot?.slug ?? "");
 
-    const userMsg = await storage.createMessage(conversationId, "user", input.content);
+    const userMsg = await storage.createMessage(conversationId, identity.ownerId, "user", input.content);
 
-    const history = await storage.getMessages(conversationId);
+    const history = await storage.getMessages(conversationId, identity.ownerId);
     // Trim history to MAX_HISTORY_MSG — prevents unbounded token growth on long conversations
     const historyMsgs: ChatCompletionMessageParam[] = history.map((m) => ({
       role: m.role === "assistant" ? "assistant" : "user",
@@ -2707,7 +2719,7 @@ export async function registerRoutes(
         res.write(`data: ${JSON.stringify({ type: "delta", content: delta, messageId: userMsg.id, conversationId })}\n\n`);
       }
 
-      const assistantMsg = await storage.createMessage(conversationId, "assistant", assistantText);
+      const assistantMsg = await storage.createMessage(conversationId, identity.ownerId, "assistant", assistantText);
       res.write(`data: ${JSON.stringify({ type: "done", conversationId, messageId: assistantMsg.id })}\n\n`);
       res.end();
     } catch (e) {
