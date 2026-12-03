@@ -112,7 +112,7 @@ jobs:
       - name: Install minimal local Foundry dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -r stages/05_model_foundry/requirements-foundry-local.txt
+          python -m pip install -r stages/05_model_foundry/requirements-foundry-local.txt "cryptography>=50.0.0,<51"
       - name: Install optional interoperability dependencies only when needed
         run: |
           NEED_HF=$(python - <<'PY'
