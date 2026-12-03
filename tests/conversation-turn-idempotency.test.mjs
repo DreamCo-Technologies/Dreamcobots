@@ -71,7 +71,7 @@ test("first-party client reuses idempotency keys and polls an active turn", () =
 });
 
 test("PostgreSQL integration covers retries, replay, lease recovery, fencing, and cross-owner denial", () => {
-  assert.match(integration, /duplicate same-key/);
+  assert.match(integration, /const duplicate = await storage\.beginConversationTurn\(input\)/);
   assert.match(integration, /kind, "in_progress"/);
   assert.match(integration, /kind, "conflict"/);
   assert.match(integration, /kind, "replay"/);
