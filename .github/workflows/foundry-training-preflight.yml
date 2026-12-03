@@ -24,7 +24,7 @@ jobs:
         with:
           python-version: "3.11"
       - name: Install lightweight recipe parser and guardrail dependencies
-        run: python -m pip install --disable-pip-version-check "PyYAML==6.0.3" "numpy>=1.26,<3" "cryptography>=49.0.0,<50"
+        run: python -m pip install --disable-pip-version-check "PyYAML==6.0.3" "numpy>=1.26,<3" "cryptography>=50.0.0,<51"
       - name: Compile foundry scripts
         run: python -m compileall -q stages/05_model_foundry
       - name: Validate all foundry recipe files
