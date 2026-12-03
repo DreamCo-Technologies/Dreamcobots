@@ -1,43 +1,25 @@
-import { db } from "../../db";
+import { storage } from "../../storage";
 import { conversations, messages } from "@shared/schema";
-import { eq, desc } from "drizzle-orm";
 
+/**
+ * Compatibility adapter for the optional chat integration. All persistence is
+ * delegated to the single owner-scoped storage implementation.
+ */
 export interface IChatStorage {
-  getConversation(id: number): Promise<typeof conversations.$inferSelect | undefined>;
-  getAllConversations(): Promise<(typeof conversations.$inferSelect)[]>;
-  createConversation(title: string): Promise<typeof conversations.$inferSelect>;
-  deleteConversation(id: number): Promise<void>;
-  getMessagesByConversation(conversationId: number): Promise<(typeof messages.$inferSelect)[]>;
-  createMessage(conversationId: number, role: string, content: string): Promise<typeof messages.$inferSelect>;
+  getConversation(id: number, ownerId: string): Promise<typeof conversations.$inferSelect | undefined>;
+  getAllConversations(ownerId: string): Promise<(typeof conversations.$inferSelect)[]>;
+  createConversation(ownerId: string, title: string): Promise<typeof conversations.$inferSelect>;
+  deleteConversation(id: number, ownerId: string): Promise<void>;
+  getMessagesByConversation(conversationId: number, ownerId: string): Promise<(typeof messages.$inferSelect)[]>;
+  createMessage(conversationId: number, ownerId: string, role: "user" | "assistant", content: string): Promise<typeof messages.$inferSelect>;
 }
 
 export const chatStorage: IChatStorage = {
-  async getConversation(id: number) {
-    const [conversation] = await db.select().from(conversations).where(eq(conversations.id, id));
-    return conversation;
-  },
-
-  async getAllConversations() {
-    return db.select().from(conversations).orderBy(desc(conversations.createdAt));
-  },
-
-  async createConversation(title: string) {
-    const [conversation] = await db.insert(conversations).values({ title }).returning();
-    return conversation;
-  },
-
-  async deleteConversation(id: number) {
-    await db.delete(messages).where(eq(messages.conversationId, id));
-    await db.delete(conversations).where(eq(conversations.id, id));
-  },
-
-  async getMessagesByConversation(conversationId: number) {
-    return db.select().from(messages).where(eq(messages.conversationId, conversationId)).orderBy(messages.createdAt);
-  },
-
-  async createMessage(conversationId: number, role: string, content: string) {
-    const [message] = await db.insert(messages).values({ conversationId, role, content }).returning();
-    return message;
-  },
+  getConversation: (id, ownerId) => storage.getConversation(id, ownerId),
+  getAllConversations: (ownerId) => storage.listConversations(ownerId),
+  createConversation: (ownerId, title) => storage.createConversation(ownerId, title),
+  deleteConversation: (id, ownerId) => storage.deleteConversation(id, ownerId),
+  getMessagesByConversation: (conversationId, ownerId) => storage.getMessages(ownerId, conversationId),
+  createMessage: (conversationId, ownerId, role, content) =>
+    storage.createMessage(ownerId, conversationId, role, content),
 };
-
