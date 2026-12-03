@@ -251,3 +251,10 @@ The Pages-audit paths touched by #18997 already exist on current main. The branc
 8. **#19049/#19050** documentation ledgers are updated last with final evidence and merge status.
 
 This sequence is a dependency plan, not a request for automatic merges. The owner still merges every PR.
+
+
+### Full-system evidence snapshot — PR #19054 head e7f13a5d50875283681e53d96894bbaecce17e2a
+
+The Full System Certification workflow passed its core checks on this exact executor-replacement commit. Its generated report status is `core_certified_external_connection_gaps`: core operational certification true, fully-operational-and-connected claim disallowed. The artifact records 30/30 verification checks passed, 8/8 speed checks, 4/4 accuracy checks, 0 blockers in the internal reference inventory, 64 sandbox overlays, and 3 declared external connections with **0 runtime-verified**. This is an exact-commit workflow artifact, not proof that all integrations are live. It explicitly forbids claiming the whole repository is fully connected without current runtime evidence.
+
+Separately, the 65-lane readiness plan on #19064 produced 65/65 blocked lanes, 10 mapped benchmark lanes, 0 verified adapters, 0 verified frontier models/runs, and 0 holdout attestations. The two results are not contradictory: the system-wide catalog/benchmark certification is distinct from the specific 65 independent 45M model mastery evidence gate.
