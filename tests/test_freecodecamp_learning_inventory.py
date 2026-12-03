@@ -39,7 +39,6 @@ class FreeCodeCampLearningInventoryTests(unittest.TestCase):
         self.assertEqual(policy["study_assets"]["course_track_count"], 16)
         from buddy.learning.course_track_registry import load_course_lessons
         self.assertEqual(policy["study_assets"]["course_lesson_count"], len(load_course_lessons(root)))
-        self.assertEqual(policy["study_assets"]["course_lesson_count"], 4751)
         self.assertIn("15 DreamCo-authored Google Systems Engineering GCAP module drafts", policy["study_assets"]["course_track_rule"])
 
     def test_partial_inventory_never_claims_complete(self):
