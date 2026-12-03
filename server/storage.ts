@@ -77,12 +77,13 @@ export interface IStorage {
   getBotProfileBySlug(slug: string): Promise<BotProfile | undefined>;
   getBotCountByDivision(): Promise<{ division: string; count: number }[]>;
 
-  listConversations(): Promise<(typeof conversations.$inferSelect)[]>;
-  getConversation(id: number): Promise<(typeof conversations.$inferSelect) | undefined>;
-  createConversation(title: string): Promise<(typeof conversations.$inferSelect)>;
-  deleteConversation(id: number): Promise<void>;
-  getMessages(conversationId: number): Promise<(typeof messages.$inferSelect)[]>;
-  createMessage(conversationId: number, role: "user" | "assistant", content: string): Promise<(typeof messages.$inferSelect)>;
+  listConversations(ownerId: string): Promise<(typeof conversations.$inferSelect)[]>;
+  getConversation(id: number, ownerId: string): Promise<(typeof conversations.$inferSelect) | undefined>;
+  createConversation(title: string, ownerId: string): Promise<(typeof conversations.$inferSelect)>;
+  deleteConversation(id: number, ownerId: string): Promise<void>;
+  getMessages(conversationId: number, ownerId: string): Promise<(typeof messages.$inferSelect)[]>;
+  createMessage(conversationId: number, ownerId: string, role: "user" | "assistant", content: string): Promise<(typeof messages.$inferSelect)>;
+  countConversations(): Promise<number>;
 
   listTasks(): Promise<AutonomousTask[]>;
   listTasksByDivision(division: string): Promise<AutonomousTask[]>;
@@ -241,46 +242,62 @@ export class DatabaseStorage implements IStorage {
     return result.map(r => ({ division: r.division, count: Number(r.count) }));
   }
 
-  async listConversations() {
-    return await db.select().from(conversations).orderBy(desc(conversations.createdAt));
+  async listConversations(ownerId: string) {
+    return await db.select().from(conversations)
+      .where(eq(conversations.ownerId, ownerId))
+      .orderBy(desc(conversations.createdAt));
   }
 
-  async getConversation(id: number) {
-    const [conv] = await db.select().from(conversations).where(eq(conversations.id, id));
+  async getConversation(id: number, ownerId: string) {
+    const [conv] = await db.select().from(conversations)
+      .where(and(eq(conversations.id, id), eq(conversations.ownerId, ownerId)));
     return conv;
   }
 
-  async createConversation(title: string) {
-    const [conv] = await db
-      .insert(conversations)
-      .values({ title })
+  async createConversation(title: string, ownerId: string) {
+    const [conv] = await db.insert(conversations)
+      .values({ title, ownerId })
       .returning();
     return conv;
   }
 
-  async deleteConversation(id: number): Promise<void> {
-    await db.delete(messages).where(eq(messages.conversationId, id));
-    await db.delete(conversations).where(eq(conversations.id, id));
+  async deleteConversation(id: number, ownerId: string): Promise<void> {
+    // The conversations -> messages foreign key cascades deletion atomically.
+    await db.delete(conversations)
+      .where(and(eq(conversations.id, id), eq(conversations.ownerId, ownerId)));
   }
 
-  async getMessages(conversationId: number) {
-    return await db
-      .select()
-      .from(messages)
-      .where(eq(messages.conversationId, conversationId))
+  async getMessages(conversationId: number, ownerId: string) {
+    return await db.select({
+      id: messages.id,
+      conversationId: messages.conversationId,
+      role: messages.role,
+      content: messages.content,
+      createdAt: messages.createdAt,
+    }).from(messages)
+      .innerJoin(conversations, eq(messages.conversationId, conversations.id))
+      .where(and(eq(messages.conversationId, conversationId), eq(conversations.ownerId, ownerId)))
       .orderBy(messages.createdAt);
   }
 
   async createMessage(
     conversationId: number,
+    ownerId: string,
     role: "user" | "assistant",
     content: string,
   ) {
-    const [msg] = await db
-      .insert(messages)
+    const [owned] = await db.select({ id: conversations.id }).from(conversations)
+      .where(and(eq(conversations.id, conversationId), eq(conversations.ownerId, ownerId)));
+    if (!owned) throw new Error("Conversation not found");
+    const [msg] = await db.insert(messages)
       .values({ conversationId, role, content })
       .returning();
     return msg;
+  }
+
+  async countConversations(): Promise<number> {
+    const [result] = await db.select({ total: count() }).from(conversations);
+    return Number(result?.total ?? 0);
   }
 
   async listTasks(): Promise<AutonomousTask[]> {
