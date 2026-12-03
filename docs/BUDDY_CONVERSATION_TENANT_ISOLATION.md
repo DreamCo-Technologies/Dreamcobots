@@ -20,7 +20,7 @@ The migration retains pre-existing conversations and messages, but assigns conve
 ## Deployment prerequisites
 
 - Run the SQL migration before serving the updated application. The repository's `prestart` hook invokes `npm run db:migrate`.
-- The production PostgreSQL application role must not be a superuser and must not have `BYPASSRLS`; PostgreSQL superusers and bypass roles evade row-level security even when policies are enabled.
+- The storage transaction checks the effective PostgreSQL role on every private conversation operation and fails closed if it is a superuser or has `BYPASSRLS`; PostgreSQL bypass roles evade row-level security even when policies are enabled.
 - Verify `AUTH_SESSION_SECRET`, Google/Apple OAuth credentials, redirect origins, HTTPS, and cookie behavior in the deployed environment.
 - Run cross-owner integration tests against the actual PostgreSQL role used by the application. Static policy tests do not prove database-role enforcement.
 - Verify a second account cannot list, read, append to, stream from, or delete the first account's conversation.
