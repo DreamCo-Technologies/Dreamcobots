@@ -7,6 +7,7 @@ const chatSchemaMirror = fs.readFileSync("shared/models/chat.ts", "utf8");
 const storage = fs.readFileSync("server/storage.ts", "utf8");
 const routes = fs.readFileSync("server/routes.ts", "utf8");
 const migration = fs.readFileSync("migrations/0004_buddy_conversation_owner.sql", "utf8");
+const rlsMigration = fs.readFileSync("migrations/0005_buddy_conversation_rls.sql", "utf8");
 const communicationMigration = fs.readFileSync("migrations/0003_buddy_communication_twin.sql", "utf8");
 const chatStorage = fs.readFileSync("server/provider_integrations/chat/storage.ts", "utf8");
 const chatRoutes = fs.readFileSync("server/provider_integrations/chat/routes.ts", "utf8");
@@ -34,6 +35,21 @@ test("conversation records carry a verified owner boundary while legacy rows rem
   assert.doesNotMatch(migration, /SET owner_id\s*=\s*['"]/i);
 });
 
+
+test("conversation and message tables enforce owner isolation through PostgreSQL RLS", () => {
+  for (const table of ["conversations", "messages"]) {
+    assert.match(rlsMigration, new RegExp(`ALTER TABLE ${table} ENABLE ROW LEVEL SECURITY`));
+    assert.match(rlsMigration, new RegExp(`ALTER TABLE ${table} FORCE ROW LEVEL SECURITY`));
+  }
+  assert.match(rlsMigration, /CREATE POLICY conversations_owner_isolation/);
+  assert.match(rlsMigration, /CREATE POLICY messages_conversation_owner_isolation/);
+  assert.match(rlsMigration, /current_setting\('app\.owner_id', true\)/);
+  assert.doesNotMatch(rlsMigration, /UPDATE conversations\\s+SET owner_id/i);
+  assert.match(storage, /withBuddyConversationOwner/);
+  assert.match(storage, /set_config\('app\.owner_id'/);
+  assert.match(storage, /rolsuper OR rolbypassrls/);
+  assert.match(storage, /buddy_conversation_rls_requires_non_bypass_database_role/);
+});
 
 test("communication-twin SQL migration is syntactically complete and retains database isolation", () => {
   assert.match(communicationMigration, /DO \$\$[\s\S]*?END \$\$;/);
@@ -143,13 +159,19 @@ test("the dormant alternate chat router cannot reintroduce unowned conversation 
   assert.match(chatRoutes, /chatStorage\.deleteConversation\(id, identity\.ownerId\)/);
   assert.match(chatRoutes, /chatStorage\.getMessagesByConversation\(conversationId, identity\.ownerId\)/);
   assert.match(chatRoutes, /chatStorage\.createMessage\(conversationId, identity\.ownerId,/);
+  assert.match(chatRoutes, /toPublicConversation/);
+  assert.doesNotMatch(chatRoutes, /res\.json\(conversation\)/);
 });
 
 test("alternate chat storage requires owner identity for every operation", () => {
   for (const method of ["getConversation", "getAllConversations", "createConversation", "deleteConversation", "getMessagesByConversation", "createMessage"]) {
     assert.match(chatStorage, new RegExp(method + "\\([^)]*ownerId: string"));
   }
-  assert.match(chatStorage, /eq\(conversations\.ownerId, ownerId\)/);
+  assert.match(chatStorage, /import \{ storage \} from "\.\.\/\.\.\/storage"/);
+  assert.match(chatStorage, /storage\.getConversation\(id, ownerId\)/);
+  assert.match(chatStorage, /storage\.listConversations\(ownerId\)/);
+  assert.match(chatStorage, /storage\.createMessage\(ownerId, conversationId, role, content\)/);
+  assert.doesNotMatch(chatStorage, /from\(conversations\)|from\(messages\)/);
 });
 
 
