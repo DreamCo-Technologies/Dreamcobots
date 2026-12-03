@@ -12,7 +12,7 @@ after(async () => {
 test("durable conversation turns deduplicate retries and enforce owner scope", {
   skip: !databaseReady && "DATABASE_URL is required for PostgreSQL turn integration coverage",
 }, async () => {
-  const [{ db, pool }, { storage }, { conversations, conversationTurns }, { eq }] = await Promise.all([
+  const [{ db, pool }, { storage }, { conversationTurns }, { eq }] = await Promise.all([
     import("../server/db"),
     import("../server/storage"),
     import("@shared/schema"),
