@@ -106,7 +106,8 @@ class PackTokensTests(unittest.TestCase):
             with patch.object(sys, "argv", argv), \
                  patch.object(pack_tokens, "verify_signed_manifest", return_value={}), \
                  patch.object(pack_tokens, "verify_run_ticket", return_value={}), \
-                 patch.object(pack_tokens, "iter_authorized_records", side_effect=fake_records):
+                 patch.object(pack_tokens, "iter_authorized_records", side_effect=fake_records), \
+                 patch.object(pack_tokens, "require_network_namespace_isolation", return_value=None):
                 pack_tokens.main()
 
             report = json.loads((output / "manifest.json").read_text(encoding="utf-8"))
