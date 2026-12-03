@@ -43,6 +43,11 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
+      - name: Install declared Buddy OS and learning test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -r requirements-buddy-os.txt -r requirements-buddy-learning.txt
+          python -m pip check
       - name: Compile DreamCo Model Foundry source and entry points
         run: python -m compileall -q buddy/learning/model_foundry.py tools/build_division_training_matrix.py tools/train_buddy_division_model.py tools/build_model_release_candidate.py
       - name: Verify Buddy tokenizer curriculum and study-guide coverage

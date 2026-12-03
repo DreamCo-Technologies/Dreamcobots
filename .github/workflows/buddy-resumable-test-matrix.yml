@@ -80,10 +80,11 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          for requirements in requirements.txt requirements-dev.txt; do
+          for requirements in requirements.txt requirements-dev.txt requirements-buddy-os.txt requirements-buddy-learning.txt; do
             if [[ -f "$requirements" ]]; then python -m pip install -r "$requirements"; fi
           done
           python -m pip install pytest
+          python -m pip check
       - name: Restore this shard's previous checkpoint
         if: inputs.resume_from_run_id != ''
         continue-on-error: true
