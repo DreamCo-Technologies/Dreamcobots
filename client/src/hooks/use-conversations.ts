@@ -252,13 +252,16 @@ export async function streamAssistantReply(opts: {
         const payload = line.slice(5).trim();
         if (!payload) continue;
 
+        let evt: z.infer<typeof streams.chat.chunk>;
         try {
           const raw = JSON.parse(payload);
-          const evt = parseWithLogging(streams.chat.chunk, raw, "streams.chat.chunk");
-          opts.onEvent(evt);
+          evt = parseWithLogging(streams.chat.chunk, raw, "streams.chat.chunk");
         } catch (e) {
           console.error("[SSE] failed to parse chunk:", e);
+          continue;
         }
+        opts.onEvent(evt);
+        if (evt.type === "error") throw new Error(evt.error ?? "Stream failed");
       }
     }
   }
