@@ -4,7 +4,7 @@ import { getAuthenticatedOAuthIdentity } from "../../oauth-login";
 import { chatStorage } from "../chat/storage";
 import { openai, speechToText, ensureCompatibleFormat } from "./client";
 
-// Auth runs before parsing the large audio body.
+// The route-level parser is retained after the owner guard; the server-wide JSON parser also applies its configured limit.
 const audioBodyParser = express.json({ limit: "50mb" });
 const audioRateLimit = rateLimit({
   windowMs: 60_000,
