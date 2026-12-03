@@ -217,6 +217,7 @@ export const alertRules = pgTable("alert_rules", {
 
 export const insertConversationSchema = createInsertSchema(conversations).omit({
   id: true,
+  ownerId: true,
   createdAt: true,
 });
 
