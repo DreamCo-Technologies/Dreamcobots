@@ -19,6 +19,7 @@ const conversationHooks = fs.readFileSync("client/src/hooks/use-conversations.ts
 const queryClient = fs.readFileSync("client/src/lib/queryClient.ts", "utf8");
 const voiceClient = fs.readFileSync("client/provider_integrations/audio/useVoiceStream.ts", "utf8");
 const sharedRoutes = fs.readFileSync("shared/routes.ts", "utf8");
+const signInScript = fs.readFileSync("website/sign-in.js", "utf8");
 
 test("conversation records carry a verified owner boundary while legacy rows remain nullable", () => {
   assert.match(schema, /ownerId:\s*text\("owner_id"\)/);
@@ -110,6 +111,15 @@ test("voice routes authenticate before parsing large audio payloads and scope tr
   assert.match(audioRoutes, /signal: abortController\.signal/);
 });
 
+
+test("sign-in return navigation is same-origin and cannot target auth endpoints", () => {
+  assert.match(signInScript, /function safeReturnTo/);
+  assert.match(signInScript, /value\\.startsWith\\("\/\/"\\)/);
+  assert.match(signInScript, /target\\.origin !== location\\.origin/);
+  assert.match(signInScript, /target\\.pathname\\.startsWith\\("\/api\/"\\)/);
+  assert.match(signInScript, /sessionStorage\\.removeItem\\("buddy\\.returnTo"\\)/);
+  assert.match(signInScript, /location\\.replace\\(target\\)/);
+});
 
 test("voice disconnect cancellation covers ffmpeg conversion and speech transcription", () => {
   const closeListener = audioRoutes.indexOf('res.on("close", abortOnDisconnect)');
