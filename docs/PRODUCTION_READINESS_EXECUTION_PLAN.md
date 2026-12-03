@@ -183,6 +183,11 @@ These are existing proposals to reconcile, not an instruction to merge them all.
 - #18978 is the secure media/CAP-11 foundation for #18975.
 - #18938, #13176, and #13195 must be reconciled into one caller-identity and model/API access policy.
 - #18937 must not introduce a competing registry beside the canonical 65-division registry.
+- The 45M/model PRs have concrete shared-file collisions: #18994 and #19005 both change `buddy/datasets/training_jobs.py`, `buddy/datasets/transformers_runner.py`, `buddy/models/division_model_registry.py`, `config/division-model-training-policy.json`, and `config/generated/division-model-manifest.json`. #18994 and #19003 both change `config/division-model-45m-offline-policy.json`, `docs/65_INDEPENDENT_45M_OFFLINE_TRAINING.md`, `tools/generate_65_division_recipes.py`, and recipe/generated-program tests. These branches must be merged/rebuilt as one coordinated series, not independently stacked without conflict review.
+- #19005 and #18887 both change `stages/05_model_foundry/train_weights.py` and `stages/05_model_foundry/benchmark_runner.py`; #19003 and #18887 both change the Foundry ticketed training workflow. Resolve the native-training versus Transformers/QLoRA executor boundary before integrating the scheduler.
+- #18992 and #18997 overlap in the workflow, executor, docs, tests, and CLI files. #18992's stated pytest-based test discovery addresses a known gap in the earlier unittest-only executor; prefer that behavior if it survives current-base security review. Split any still-needed Pages audit changes out of #18997 rather than merging a second executor.
+- #18948 and #18951 share the Golden Division foundation by design; verify the runtime PR is rebased on the merged contract PR before merging it.
+- #18978 and #18975 have an explicit security-before-Voice-Studio dependency; do not merge the UI/Phase 2 layer before consent API and CAP-11 gates are current and passing.
 - #18996 is a quality gate; it cannot replace unit, integration, sandbox, security, or live verification.
 - PR #19048 remains separate from PR #19047 commercial-rights governance until its exact dependency is resolved; no commercial release claim is allowed while rights are pending.
 - The legacy broad bundle #13278 must be decomposed if it overlaps newer, focused implementations.
