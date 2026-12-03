@@ -55,7 +55,11 @@ def build_manifest(registry: dict, source_text: str, policy: dict | None = None)
             "tokenizer": {
                 "mode": policy["tokenizer"]["default_mode"],
                 "reference": policy["tokenizer"]["reference_rule"],
-                "status": "PENDING_BASE_MODEL_SELECTION",
+                "division_owned": True,
+                "fit_split": policy["tokenizer"]["fit_split"],
+                "vocab_size": policy["tokenizer"]["vocab_size"],
+                "shared_across_divisions": policy["tokenizer"]["shared_across_divisions"],
+                "status": "SPECIFIED_NOT_TRAINED",
                 "tokenizer_sha256": None,
                 "required_evidence": policy["tokenizer"]["required_evidence"]
             },
@@ -109,7 +113,7 @@ def build_manifest(registry: dict, source_text: str, policy: dict | None = None)
                 "adapter_only_qualifies": False,
                 "division_owned_checkpoint_and_optimizer_state": True,
                 "division_owned_benchmarks_and_private_holdout": True,
-                "tokenizer_policy": "shared only with the pinned base model unless benchmarked division-specific override is approved",
+                "tokenizer_policy": policy["tokenizer"]["reference_rule"],
                 "buddy_is_coordinator_not_hidden_solver": True
             },
             "truth": "Plan only; no base model selected, no weights trained, no checkpoint created, no endpoint deployed."
