@@ -82,7 +82,14 @@ test("cookie-authenticated conversation mutations enforce same-origin requests",
   const start = routes.indexOf("  // Private conversation routes require a verified signed OAuth session.");
   const end = routes.indexOf("  // Tasks", start);
   const block = routes.slice(start, end);
-  assert.equal((block.match(/isSameOriginRequest\(req\)/g) ?? []).length, 4);
+  assert.equal((block.match(/isSameOriginRequest\\(req\\)/g) ?? []).length, 4);
+  const getStart = block.indexOf("app.get(api.conversations.get.path");
+  const createStart = block.indexOf("app.post(api.conversations.create.path", getStart);
+  const deleteStart = block.indexOf("app.delete(api.conversations.delete.path", createStart);
+  const messageStart = block.indexOf("app.post(api.conversations.createMessage.path", deleteStart);
+  assert.ok(getStart >= 0 && createStart > getStart && deleteStart > createStart && messageStart > deleteStart);
+  assert.doesNotMatch(block.slice(getStart, createStart), /isSameOriginRequest\\(req\\)/);
+  assert.match(block.slice(deleteStart, messageStart), /isSameOriginRequest\\(req\\)/);
   assert.equal((chatRoutes.match(/isSameOriginRequest\(req\)/g) ?? []).length, 3);
   assert.match(audioRoutes, /isSameOriginRequest\(req\)/);
 });
