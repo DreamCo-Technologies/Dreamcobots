@@ -32,6 +32,19 @@ jobs:
   governed-local-tests:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: dreamco_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d dreamco_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     steps:
       - uses: actions/checkout@v7
         with:
@@ -59,6 +72,10 @@ jobs:
       - name: Test evidence-linked model release candidate gates
         run: python -m compileall -q tools/build_model_release_candidate.py && python -m unittest tests.test_model_release_candidate -v
       - run: npm ci
+      - name: Verify Buddy conversation tenant isolation on PostgreSQL
+        env:
+          BUDDY_RLS_TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/dreamco_test
+        run: npm run test:oauth-login
       - name: Verify Buddy model progress center
         run: npm run buddy:model-progress
       - name: Check Actions health
