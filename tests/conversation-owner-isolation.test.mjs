@@ -82,7 +82,7 @@ test("every private conversation route rejects requests without a verified OAuth
   assert.match(block, /storage\.createConversation\(title, identity\.ownerId\)/);
   assert.match(block, /storage\.getConversation\(conversationId, identity\.ownerId\)/);
   assert.match(block, /storage\.getMessages\(conversationId, identity\.ownerId\)/);
-  assert.match(routes, /app\.get\("\/api\/bot-activity", async \(req, res\) => \{[\s\S]*?getAuthenticatedOAuthIdentity\(req\)[\s\S]*?storage\.listConversations\(identity\.ownerId\)/);
+  assert.match(routes, /app\.get\("\/api\/bot-activity", conversationApiRateLimit, async \(req, res\) => \{[\s\S]*?getAuthenticatedOAuthIdentity\(req\)[\s\S]*?storage\.listConversations\(identity\.ownerId\)/);
 });
 
 
@@ -218,7 +218,7 @@ test("storage scopes every conversation read, write and delete to its owner", ()
   assert.match(storage, /deleteConversation\(id: number, ownerId: string\)/);
   assert.match(storage, /getMessages\(conversationId: number, ownerId: string\)/);
   assert.match(storage, /createMessage\(conversationId: number, ownerId: string/);
-  assert.match(storage, /eq\(conversations\.ownerId, ownerId\)/);
+  assert.match(storage, /eq\(conversations\.ownerId, safeOwnerId\)/);
   assert.match(storage, /if \(!ownedConversation\) throw new Error\("Conversation not found\."\)/);
   assert.doesNotMatch(routes, /storage\.listConversations\(\)/);
   assert.doesNotMatch(routes, /storage\.createConversation\([^,)]*\)/);
