@@ -58,4 +58,4 @@ jobs:
       - name: Provision the exact Drizzle schema and apply SQL migrations
         run: npm run db:push
       - name: Verify real PostgreSQL owner isolation and legacy quarantine
-        run: node --import tsx --test tests/conversation-owner-isolation.integration.test.ts
+        run: npm run test:conversation-owner-integration
