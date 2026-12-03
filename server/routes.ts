@@ -2637,7 +2637,7 @@ export async function registerRoutes(
     }
   });
 
-  // Streaming SSE
+  // Streaming SSE. Provider work is cancelled when the client disconnects.
   app.post(api.conversations.stream.path, async (req, res) => {
     const identity = getAuthenticatedOAuthIdentity(req);
     if (!identity) return res.status(401).json({ message: "Authentication required" });
@@ -2677,47 +2677,84 @@ export async function registerRoutes(
     }
 
     const system = buildEnhancedSystemPrompt(basePrompt, botName, division, capabilities, mode, memories, bot?.slug ?? "");
-
     const userMsg = await storage.createMessage(conversationId, identity.ownerId, "user", input.content);
-
     const history = await storage.getMessages(conversationId, identity.ownerId);
-    // Trim history to MAX_HISTORY_MSG — prevents unbounded token growth on long conversations
     const historyMsgs: ChatCompletionMessageParam[] = history.map((m) => ({
       role: m.role === "assistant" ? "assistant" : "user",
       content: m.content,
     }));
-    const trimmedHistory = trimHistory(historyMsgs);
     const messagesForModel = [
       { role: "system" as const, content: system },
-      ...trimmedHistory,
+      ...trimHistory(historyMsgs),
     ];
 
-    res.setHeader("Content-Type", "text/event-stream");
-    res.setHeader("Cache-Control", "no-cache");
-    res.setHeader("Connection", "keep-alive");
+    const abortController = new AbortController();
+    let clientDisconnected = false;
+    let streamCompleted = false;
+    const abortOnDisconnect = () => {
+      if (!streamCompleted) {
+        clientDisconnected = true;
+        abortController.abort();
+      }
+    };
+    res.on("close", abortOnDisconnect);
 
-    const stream = await openai.chat.completions.create({
-      model: CHAT_MODEL,
-      messages: messagesForModel,
-      stream: true,
-      max_completion_tokens: MAX_CHAT_TOKENS, // was 4000 — 2k saves ~50% output cost
-    });
+    let stream;
+    try {
+      // The SDK timeout bounds provider setup; AbortController also covers disconnects
+      // while awaiting provider setup and while consuming the returned async stream.
+      stream = await openai.chat.completions.create({
+        model: CHAT_MODEL,
+        messages: messagesForModel,
+        stream: true,
+        max_completion_tokens: MAX_CHAT_TOKENS,
+      }, {
+        signal: abortController.signal,
+        timeout: 90_000,
+      });
+    } catch (error) {
+      res.off("close", abortOnDisconnect);
+      if (clientDisconnected || res.destroyed) return;
+      console.error("Buddy chat provider stream initialization failed:", error);
+      return res.status(502).json({ message: "Chat provider unavailable" });
+    }
+
+    if (clientDisconnected || res.destroyed) {
+      res.off("close", abortOnDisconnect);
+      return;
+    }
+
+    res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
+    res.setHeader("Cache-Control", "no-cache, no-transform");
+    res.setHeader("Connection", "keep-alive");
+    res.setHeader("X-Accel-Buffering", "no");
 
     let assistantText = "";
     try {
       for await (const chunk of stream) {
+        if (abortController.signal.aborted || res.destroyed) break;
         const delta = chunk.choices[0]?.delta?.content ?? "";
         if (!delta) continue;
         assistantText += delta;
         res.write(`data: ${JSON.stringify({ type: "delta", content: delta, messageId: userMsg.id, conversationId })}\n\n`);
       }
 
+      if (clientDisconnected || abortController.signal.aborted || res.destroyed) return;
       const assistantMsg = await storage.createMessage(conversationId, identity.ownerId, "assistant", assistantText);
+      streamCompleted = true;
       res.write(`data: ${JSON.stringify({ type: "done", conversationId, messageId: assistantMsg.id })}\n\n`);
       res.end();
-    } catch (e) {
+    } catch (error) {
+      if (clientDisconnected || abortController.signal.aborted || res.destroyed) return;
+      console.error("Buddy chat provider stream failed:", error);
+      streamCompleted = true;
       res.write(`data: ${JSON.stringify({ type: "error", error: "Stream failed" })}\n\n`);
       res.end();
+    } finally {
+      res.off("close", abortOnDisconnect);
+      if (!res.writableEnded && !res.destroyed && (clientDisconnected || abortController.signal.aborted)) {
+        res.end();
+      }
     }
   });
 
