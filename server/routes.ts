@@ -2659,6 +2659,7 @@ export async function registerRoutes(
     if (!conv) return res.status(404).json({ message: "Conversation not found" });
 
     let turnId: number | undefined;
+    let turnAttempt = 0;
     let abortController: AbortController | undefined;
     let providerCompleted = false;
     const abortOnDisconnect = () => {
@@ -2696,6 +2697,7 @@ export async function registerRoutes(
         return res.status(202).json({ turnId: begun.turn.id, status: "processing" });
       }
       turnId = begun.turn.id;
+      turnAttempt = begun.turn.attemptCount;
       if (begun.kind === "replay") {
         return res.status(200).json({ message: begun.userMessage, assistantMessage: begun.assistantMessage, turnId });
       }
@@ -2723,9 +2725,9 @@ export async function registerRoutes(
         });
         providerCompleted = true;
         const assistantText = completion.choices[0]?.message?.content ?? "";
-        const completed = await storage.completeConversationTurn(turnId, identity.ownerId, assistantText);
+        const completed = await storage.completeConversationTurn(turnId, identity.ownerId, turnAttempt, assistantText);
         if (!completed) {
-          await storage.markConversationTurnFailed(turnId, identity.ownerId, "completion_persist_failed");
+          await storage.markConversationTurnFailed(turnId, identity.ownerId, turnAttempt, "completion_persist_failed");
           if (!res.destroyed) return res.status(500).json({ message: "Unable to persist completed turn", code: "turn_persist_failed", turnId });
           return;
         }
@@ -2737,10 +2739,10 @@ export async function registerRoutes(
         });
       } catch (error) {
         if (abortController.signal.aborted || res.destroyed) {
-          await storage.markConversationTurnCancelled(turnId, identity.ownerId);
+          await storage.markConversationTurnCancelled(turnId, identity.ownerId, turnAttempt);
           return;
         }
-        await storage.markConversationTurnFailed(turnId, identity.ownerId, "provider_failed");
+        await storage.markConversationTurnFailed(turnId, identity.ownerId, turnAttempt, "provider_failed");
         console.error("Buddy chat provider request failed:", error);
         return res.status(502).json({ message: "Chat provider unavailable", code: "provider_failed", turnId });
       } finally {
@@ -2748,7 +2750,7 @@ export async function registerRoutes(
       }
     } catch (err) {
       if (turnId) {
-        await storage.markConversationTurnFailed(turnId, identity.ownerId, "request_failed").catch(() => undefined);
+        await storage.markConversationTurnFailed(turnId, identity.ownerId, turnAttempt, "request_failed").catch(() => undefined);
       }
       if (err instanceof z.ZodError) {
         return res.status(400).json(zodValidationError(err));
@@ -2822,6 +2824,7 @@ export async function registerRoutes(
     }
 
     const turnId = begun.turn.id;
+    const turnAttempt = begun.turn.attemptCount;
     const userMsg = begun.userMessage;
     const history = await storage.getMessages(conversationId, identity.ownerId);
     const historyMsgs: ChatCompletionMessageParam[] = history.map((m) => ({
@@ -2859,10 +2862,10 @@ export async function registerRoutes(
     } catch (error) {
       res.off("close", abortOnDisconnect);
       if (clientDisconnected || abortController.signal.aborted || res.destroyed) {
-        await storage.markConversationTurnCancelled(turnId, identity.ownerId);
+        await storage.markConversationTurnCancelled(turnId, identity.ownerId, turnAttempt);
         return;
       }
-      await storage.markConversationTurnFailed(turnId, identity.ownerId, "provider_initialization_failed");
+      await storage.markConversationTurnFailed(turnId, identity.ownerId, turnAttempt, "provider_initialization_failed");
       console.error("Buddy chat provider stream initialization failed:", error);
       return res.status(502).json({ message: "Chat provider unavailable", code: "provider_failed", turnId });
     }
@@ -2894,9 +2897,9 @@ export async function registerRoutes(
         return;
       }
 
-      const completed = await storage.completeConversationTurn(turnId, identity.ownerId, assistantText);
+      const completed = await storage.completeConversationTurn(turnId, identity.ownerId, turnAttempt, assistantText);
       if (!completed) {
-        await storage.markConversationTurnFailed(turnId, identity.ownerId, "completion_persist_failed");
+        await storage.markConversationTurnFailed(turnId, identity.ownerId, turnAttempt, "completion_persist_failed");
         if (!res.destroyed) {
           res.write(`data: ${JSON.stringify({ type: "error", error: "Unable to persist completed turn", turnId })}\n\n`);
           res.end();
@@ -2913,7 +2916,7 @@ export async function registerRoutes(
         await storage.markConversationTurnCancelled(turnId, identity.ownerId);
         return;
       }
-      await storage.markConversationTurnFailed(turnId, identity.ownerId, "provider_stream_failed");
+      await storage.markConversationTurnFailed(turnId, identity.ownerId, turnAttempt, "provider_stream_failed");
       console.error("Buddy chat provider stream failed:", error);
       if (!res.destroyed) {
         res.write(`data: ${JSON.stringify({ type: "error", error: "Stream failed", turnId })}\n\n`);
