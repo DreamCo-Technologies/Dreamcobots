@@ -52,6 +52,16 @@ test("durable conversation turns deduplicate retries and enforce owner scope", {
     assert.equal(duplicate.turn.id, first.turn.id);
     assert.equal(duplicate.userMessage?.id, first.userMessage.id);
 
+    const concurrent = await storage.beginConversationTurn({
+      ...input,
+      idempotencyKey: randomUUID(),
+      content: "A second message must wait",
+      requestHash: createHash("sha256").update("A second message must wait").digest("hex"),
+    });
+    assert.equal(concurrent.kind, "busy");
+    if (concurrent.kind !== "busy") throw new Error("Expected a different turn to wait");
+    assert.equal(concurrent.turn.id, first.turn.id);
+
     const mismatched = await storage.beginConversationTurn({
       ...input,
       requestHash: createHash("sha256").update("different payload").digest("hex"),
