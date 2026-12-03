@@ -17,9 +17,9 @@ from pathlib import Path
 
 
 try:
-    from .guardrails import iter_authorized_records, sha256_file, verify_signed_manifest
+    from .guardrails import iter_authorized_records, sha256_file, verify_signed_manifest, require_network_namespace_isolation, require_division_tokenizer
 except ImportError:
-    from guardrails import iter_authorized_records, sha256_file, verify_signed_manifest
+    from guardrails import iter_authorized_records, sha256_file, verify_signed_manifest, require_network_namespace_isolation, require_division_tokenizer
 
 GRADER_VERSION = "dreamco-rootless-pytest-v1"
 
@@ -97,12 +97,16 @@ def main() -> None:
     p.add_argument("--checkpoint", type=Path, required=True)
     p.add_argument("--tokenizer", type=Path, required=True)
     p.add_argument("--output", type=Path, required=True)
+    p.add_argument("--division-id", required=True)
     p.add_argument("--image", default="dreamco-verifier:local")
     p.add_argument("--num-rollouts", type=int, default=4)
     p.add_argument("--max-tasks", type=int, default=25)
     p.add_argument("--max-new-tokens", type=int, default=512)
     p.add_argument("--timeout", type=int, default=10)
+    p.add_argument("--backend", choices=["auto", "local_torch", "transformers"], default="auto")
     a = p.parse_args()
+    require_network_namespace_isolation()
+    network_isolation_verified = True
     if not 2 <= a.num_rollouts <= 8 or not 1 <= a.max_tasks <= 100:
         raise ValueError("rollouts must be 2..8 and max-tasks 1..100")
     if not 1 <= a.max_new_tokens <= 1024 or not 1 <= a.timeout <= 10:
@@ -111,19 +115,43 @@ def main() -> None:
         raise FileNotFoundError("local checkpoint and tokenizer directories are required")
 
     import torch
-    from transformers import AutoModelForCausalLM, AutoTokenizer
-
+    backend = a.backend
+    if backend == "auto":
+        config_path = a.checkpoint / "config.json"
+        config = json.loads(config_path.read_text(encoding="utf-8")) if config_path.is_file() else {}
+        backend = "local_torch" if config.get("backend") == "dreamco_native_torch" else "transformers"
     manifest = verify_signed_manifest(a.manifest, a.signature, a.public_key)
+    require_division_tokenizer(a.tokenizer, a.division_id)
+    checkpoint_manifest_path = a.checkpoint / "checkpoint_manifest.json"
+    if not checkpoint_manifest_path.is_file():
+        raise FileNotFoundError("self-play checkpoint is missing checkpoint_manifest.json")
+    checkpoint_manifest = json.loads(checkpoint_manifest_path.read_text(encoding="utf-8"))
+    if checkpoint_manifest.get("division_id") != a.division_id:
+        raise PermissionError("self-play checkpoint division_id does not match the requested lane")
     task_rows = iter_authorized_records(
-        manifest, categories={"verified_trajectories"}, splits={"train"}
+        manifest, categories={"verified_trajectories"}, splits={"train"}, division_id=a.division_id
     )
-    tokenizer = AutoTokenizer.from_pretrained(a.tokenizer, local_files_only=True, trust_remote_code=False)
-    model = AutoModelForCausalLM.from_pretrained(
-        a.checkpoint, local_files_only=True, trust_remote_code=False, use_safetensors=True
-    )
-    if torch.cuda.is_available():
-        model.to("cuda")
-    model.eval()
+    if backend == "local_torch":
+        try:
+            from .local_scratch_trainer import load_local_checkpoint
+        except ImportError:
+            from local_scratch_trainer import load_local_checkpoint
+        model, tokenizer = load_local_checkpoint(a.checkpoint, a.tokenizer, expected_division_id=a.division_id)
+        device = "mps" if hasattr(torch.backends, "mps") and torch.backends.mps.is_available() else ("cuda" if torch.cuda.is_available() else "cpu")
+        model.to(device)
+        model.eval()
+    else:
+        try:
+            from transformers import AutoModelForCausalLM, AutoTokenizer
+        except ImportError as exc:
+            raise RuntimeError("Transformers backend requires optional Foundry interoperability dependencies") from exc
+        tokenizer = AutoTokenizer.from_pretrained(a.tokenizer, local_files_only=True, trust_remote_code=False)
+        model = AutoModelForCausalLM.from_pretrained(
+            a.checkpoint, local_files_only=True, trust_remote_code=False, use_safetensors=True
+        )
+        device = "cuda" if torch.cuda.is_available() else "cpu"
+        model.to(device)
+        model.eval()
 
     records = []
     grpo_groups, dpo_candidates, sft_candidates = [], [], []
@@ -136,18 +164,30 @@ def main() -> None:
             raise ValueError("each authorized task requires a stable ID and prompt")
         validate_tests(tests)
         formatted = f"<|user|>\n{prompt}<|eos|>\n<|assistant|>\n"
-        inputs = tokenizer(formatted, return_tensors="pt").to(model.device)
-        with torch.inference_mode():
-            generated = model.generate(
-                **inputs, do_sample=True, temperature=0.8, top_p=0.95,
-                num_return_sequences=a.num_rollouts, max_new_tokens=a.max_new_tokens,
-                pad_token_id=tokenizer.pad_token_id if tokenizer.pad_token_id is not None else tokenizer.eos_token_id,
-                eos_token_id=tokenizer.eos_token_id,
-            )
-        start = inputs["input_ids"].shape[1]
+        if backend == "local_torch":
+            prompt_ids = [tokenizer.bos_token_id] + tokenizer.encode(formatted)
+            prompt_ids = prompt_ids[-int(model.config["max_position_embeddings"]):]
+            inputs = torch.tensor([prompt_ids], dtype=torch.long, device=device)
+            with torch.inference_mode():
+                generated = model.generate(
+                    inputs, do_sample=True, temperature=0.8, top_p=0.95,
+                    num_return_sequences=a.num_rollouts, max_new_tokens=a.max_new_tokens,
+                    eos_token_id=tokenizer.eos_token_id,
+                )
+            start = len(prompt_ids)
+        else:
+            inputs = tokenizer(formatted, return_tensors="pt").to(device)
+            with torch.inference_mode():
+                generated = model.generate(
+                    **inputs, do_sample=True, temperature=0.8, top_p=0.95,
+                    num_return_sequences=a.num_rollouts, max_new_tokens=a.max_new_tokens,
+                    pad_token_id=tokenizer.pad_token_id if tokenizer.pad_token_id is not None else tokenizer.eos_token_id,
+                    eos_token_id=tokenizer.eos_token_id,
+                )
+            start = inputs["input_ids"].shape[1]
         task_rollouts = []
         for index, sequence in enumerate(generated):
-            response = tokenizer.decode(sequence[start:], skip_special_tokens=True).strip()
+            response = tokenizer.decode(sequence[start:].tolist() if backend == "local_torch" else sequence[start:], skip_special_tokens=True).strip()
             candidate_id = hashlib.sha256(
                 f"{task_id}:{index}:{response}".encode("utf-8")
             ).hexdigest()[:24]
@@ -213,6 +253,10 @@ def main() -> None:
 
     if not records:
         raise ValueError("no authorized train-split self-play tasks were found")
+    try:
+        from .run_holdout_eval import checkpoint_digest
+    except ImportError:
+        from run_holdout_eval import checkpoint_digest
     a.output.parent.mkdir(parents=True, exist_ok=True)
     a.output.write_text(
         "".join(json.dumps(row, sort_keys=True, ensure_ascii=False) + "\n" for row in records),
@@ -230,14 +274,16 @@ def main() -> None:
         )
     summary = {
         "schema": "dreamco.foundry.raw_self_play.v1",
+        "division_id": a.division_id,
         "source_manifest_sha256": sha256_file(a.manifest),
-        "checkpoint_sha256": hashlib.sha256(
-            b"".join(sorted(path.read_bytes() for path in a.checkpoint.glob("*.safetensors")))
-        ).hexdigest(),
+        "checkpoint_sha256": checkpoint_digest(a.checkpoint),
         "records": len(records),
         "grpo_candidate_groups": len(grpo_groups),
         "dpo_candidate_pairs": len(dpo_candidates),
         "sft_candidate_traces": len(sft_candidates),
+        "backend": backend, "network_access": "denied" if network_isolation_verified else "not_verified",
+        "network_isolation_verified": network_isolation_verified,
+        "huggingface_dependency": False if backend == "local_torch" else None,
         "split": "train_only",
         "holdout_read": False,
         "training_approval": False,

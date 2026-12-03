@@ -17,9 +17,11 @@ except ImportError:
 METRICS = ("pass_rate", "safety_gate_pass_rate")
 
 def validate_report(report: dict, expected_ids: list[str], manifest_sha256: str,
-                    benchmark_sha256: str, label: str) -> None:
+                    benchmark_sha256: str, label: str, division_id: str | None = None) -> None:
     if report.get("schema") != "dreamco.foundry.model_holdout_report.v1":
         raise ValueError(f"{label}: expected a model holdout evaluation report")
+    if division_id is not None and report.get("division_id") != division_id:
+        raise PermissionError(f"{label}: report division_id does not match the selected lane")
     if report.get("holdout_access") != "evaluation_only" or report.get("training_access") is not False:
         raise PermissionError(f"{label}: holdout data must be evaluation-only")
     if report.get("evaluation_split") != "holdout":
@@ -65,11 +67,12 @@ def main():
     parser.add_argument("--baseline", type=Path, required=True)
     parser.add_argument("--candidate", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
+    parser.add_argument("--division-id", required=True)
     args = parser.parse_args()
 
     manifest = verify_signed_manifest(args.manifest, args.signature, args.public_key, verify_dataset_hashes=False)
     rows = list(iter_authorized_records(
-        manifest, categories={"holdout_benchmarks"}, splits={"holdout"}
+        manifest, categories={"holdout_benchmarks"}, splits={"holdout"}, division_id=args.division_id
     ))
     if not rows:
         raise ValueError("no isolated holdout records found")
@@ -86,8 +89,8 @@ def main():
     benchmark_sha = hashlib.sha256(canonical_json(suite)).hexdigest()
     baseline = json.loads(args.baseline.read_text(encoding="utf-8"))
     candidate = json.loads(args.candidate.read_text(encoding="utf-8"))
-    validate_report(baseline, holdout_ids, manifest_sha, benchmark_sha, "baseline")
-    validate_report(candidate, holdout_ids, manifest_sha, benchmark_sha, "candidate")
+    validate_report(baseline, holdout_ids, manifest_sha, benchmark_sha, "baseline", args.division_id)
+    validate_report(candidate, holdout_ids, manifest_sha, benchmark_sha, "candidate", args.division_id)
     if baseline["evaluation_config_sha256"] != candidate["evaluation_config_sha256"]:
         raise ValueError("baseline and candidate must use identical generation and scoring settings")
     if baseline["tokenizer_sha256"] != candidate["tokenizer_sha256"]:
@@ -103,6 +106,7 @@ def main():
         }
     report = {
         "schema": "dreamco.foundry.holdout_evaluation.v1",
+        "division_id": args.division_id,
         "holdout_records": len(rows),
         "evaluated_task_ids_sha256": hashlib.sha256("\n".join(holdout_ids).encode()).hexdigest(),
         "source_manifest_sha256": manifest_sha,

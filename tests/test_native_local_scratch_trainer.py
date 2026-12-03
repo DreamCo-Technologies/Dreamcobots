@@ -1,0 +1,311 @@
+import hashlib
+import importlib.util
+import json
+import sys
+import numpy as np
+import tempfile
+import unittest
+from pathlib import Path
+
+
+from safetensors.torch import save_file
+
+ROOT = Path(__file__).resolve().parents[1]
+STAGE_DIR = ROOT / "stages/05_model_foundry"
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(STAGE_DIR))
+spec = importlib.util.spec_from_file_location("dreamco_local_scratch_trainer", STAGE_DIR / "local_scratch_trainer.py")
+module = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(module)
+weights_spec = importlib.util.spec_from_file_location("dreamco_native_train_weights", STAGE_DIR / "train_weights.py")
+weights_module = importlib.util.module_from_spec(weights_spec)
+weights_spec.loader.exec_module(weights_module)
+
+
+class NativeLocalScratchTrainerTests(unittest.TestCase):
+    def test_network_namespace_contract_requires_isolated_loopback_only(self):
+        self.assertTrue(weights_module.network_namespace_isolated("net:[100]", "net:[1]", {"lo"}))
+        self.assertFalse(weights_module.network_namespace_isolated("net:[1]", "net:[1]", {"lo"}))
+        self.assertFalse(weights_module.network_namespace_isolated("net:[100]", "net:[1]", {"lo", "eth0"}))
+
+    def test_generated_65_division_recipe_loads_in_native_trainer(self):
+        from tools.generate_65_division_recipes import build_recipes
+        registry = json.loads((ROOT / "config/masterbot-65-registry.json").read_text(encoding="utf-8"))
+        policy = json.loads((ROOT / "config/division-model-45m-offline-policy.json").read_text(encoding="utf-8"))
+        recipes = build_recipes(registry, policy)
+        self.assertEqual(len(recipes), 65)
+        recipe = recipes[0]
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "division-recipe.json"
+            path.write_text(json.dumps(recipe), encoding="utf-8")
+            loaded = weights_module.load_recipe(path)
+            self.assertEqual(loaded["model_id"], loaded["run_name"])
+            self.assertEqual(loaded["architecture"]["parameters_target"], 45000000)
+            self.assertEqual(loaded["tokenizer"]["vocab_size"], 268)
+
+    def test_native_loader_accepts_only_offline_full_weight_recipe_v2(self):
+        recipe = {
+            "schema": "dreamco.foundry.recipe.v2",
+            "status": "RECIPE_ONLY_NATIVE_RUNTIME_PENDING",
+            "run_name": "dreamco/dreamfinance-mini",
+            "model_id": "dreamco/dreamfinance-mini",
+            "mode": "scratch",
+            "artifact_dir": "artifacts/dreamfinance",
+            "architecture": {
+                "parameters_target": 45000000,
+                "parameter_tolerance_fraction": 0.0,
+                "vocab_size": 268,
+            },
+            "tokenizer": {"vocab_size": 268},
+            "offline_runtime": {
+                "backend": "native_pytorch",
+                "huggingface_dependencies_allowed": False,
+                "network_access_during_optimizer_steps": False,
+            },
+            "independent_model_contract": {"shared_trainable_weights": False},
+        }
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "recipe.json"
+            path.write_text(json.dumps(recipe), encoding="utf-8")
+            loaded = weights_module.load_recipe(path)
+            self.assertEqual(loaded["schema"], "dreamco.foundry.recipe.v2")
+            recipe["offline_runtime"]["huggingface_dependencies_allowed"] = True
+            path.write_text(json.dumps(recipe), encoding="utf-8")
+            with self.assertRaisesRegex(PermissionError, "prohibits Hugging Face"):
+                weights_module.load_recipe(path)
+
+    @classmethod
+    def setUpClass(cls):
+        cls.torch, cls.nn, cls.functional, cls.Model = module._torch_components()
+
+    def config(self):
+        return {
+            "model_type": "dreamco_local_llama", "vocab_size": 300,
+            "hidden_size": 32, "intermediate_size": 64,
+            "num_hidden_layers": 2, "num_attention_heads": 4,
+            "max_position_embeddings": 16, "rope_theta": 10000.0,
+        }
+
+    def test_exact_45m_recipe_instantiates_with_even_rope_head_dimension(self):
+        from local_byte_tokenizer import LocalByteTokenizer
+        from tools.generate_65_division_recipes import build_recipes
+        registry = json.loads((ROOT / "config/masterbot-65-registry.json").read_text(encoding="utf-8"))
+        policy = json.loads((ROOT / "config/division-model-45m-offline-policy.json").read_text(encoding="utf-8"))
+        recipe = build_recipes(registry, policy)[0]
+        tokenizer = LocalByteTokenizer(recipe["tokenizer"]["vocab_size"])
+        config = module.local_model_config(recipe, tokenizer)
+        self.assertEqual(config["hidden_size"] // config["num_attention_heads"] % 2, 0)
+        model = self.Model(config)
+        measured = sum(parameter.numel() for parameter in model.parameters())
+        self.assertEqual(measured, 45000000)
+
+    def test_forward_logits_and_causal_loss(self):
+        model = self.Model(self.config())
+        ids = self.torch.randint(0, 300, (2, 8), dtype=self.torch.long)
+        output = model(ids, ids.clone())
+        self.assertEqual(tuple(output["logits"].shape), (2, 8, 300))
+        self.assertTrue(self.torch.isfinite(output["loss"]).item())
+
+    def test_context_window_is_enforced(self):
+        model = self.Model(self.config())
+        ids = self.torch.ones((1, 17), dtype=self.torch.long)
+        with self.assertRaisesRegex(ValueError, "context window"):
+            model(ids)
+
+    def test_model_uses_tied_embedding_projection_without_duplicate_head_weights(self):
+        model = self.Model(self.config())
+        names = set(model.state_dict())
+        self.assertIn("embed_tokens.weight", names)
+        self.assertFalse(any(name.startswith("lm_head") for name in names))
+
+
+    def test_native_checkpoint_load_and_greedy_generation(self):
+        tokenizer_module = importlib.util.spec_from_file_location("dreamco_local_tokenizer", STAGE_DIR / "local_byte_tokenizer.py")
+        tokenizer_module_obj = importlib.util.module_from_spec(tokenizer_module)
+        tokenizer_module.loader.exec_module(tokenizer_module_obj)
+        tokenizer = tokenizer_module_obj.LocalByteTokenizer(300)
+        config = self.config()
+        config.update({"backend": "dreamco_native_torch", "huggingface_dependency": False, "network_access_policy": "requires_verified_isolated_namespace_for_optimizer_steps"})
+        model = self.Model(config)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            checkpoint = root / "checkpoint"
+            tokenizer_path = root / "tokenizer"
+            checkpoint.mkdir()
+            tokenizer.save_pretrained(tokenizer_path)
+            save_file({key: value.detach().cpu().contiguous() for key, value in model.state_dict().items()}, str(checkpoint / "model.safetensors"))
+            (checkpoint / "config.json").write_text(json.dumps(config), encoding="utf-8")
+            (checkpoint / "checkpoint_manifest.json").write_text(json.dumps({
+                "checkpoint_sha256": module._checkpoint_bundle_digest(checkpoint),
+                "weights_sha256": hashlib.sha256((checkpoint / "model.safetensors").read_bytes()).hexdigest(),
+            }), encoding="utf-8")
+            loaded, loaded_tokenizer = module.load_local_checkpoint(checkpoint, tokenizer_path)
+            prompt = self.torch.tensor([[loaded_tokenizer.bos_token_id, *loaded_tokenizer.encode("Buddy")]], dtype=self.torch.long)
+            generated = loaded.generate(prompt, max_new_tokens=2, eos_token_id=None)
+            self.assertEqual(generated.shape[1], prompt.shape[1] + 2)
+            self.assertTrue(self.torch.equal(generated[:, :prompt.shape[1]], prompt))
+            sampled = loaded.generate(prompt, max_new_tokens=2, do_sample=True, temperature=0.8, top_p=0.95, num_return_sequences=2)
+            self.assertEqual(sampled.shape[0], 2)
+
+
+    def test_local_pretraining_smoke_writes_native_checkpoint_without_hf(self):
+        tokenizer_module = importlib.util.spec_from_file_location("dreamco_local_tokenizer_smoke", STAGE_DIR / "local_byte_tokenizer.py")
+        tokenizer_module_obj = importlib.util.module_from_spec(tokenizer_module)
+        tokenizer_module.loader.exec_module(tokenizer_module_obj)
+        tokenizer = tokenizer_module_obj.LocalByteTokenizer(300)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            tokenizer_path = root / "tokenizer"
+            tokenizer.save_pretrained(tokenizer_path)
+            shard = root / "train.bin"
+            validation_shard = root / "validation.bin"
+            np.asarray([12, 13, 14, 15, 16, 17, 18, 19], dtype=np.uint32).tofile(shard)
+            np.asarray([20, 21, 22, 23, 24, 25, 26, 27], dtype=np.uint32).tofile(validation_shard)
+            recipe = {
+                "run_name": "local-smoke", "division_id": "DreamData",
+                "architecture": {"hidden_size": 16, "intermediate_size": 32, "layers": 1, "attention_heads": 4, "parameters_target": 7408},
+                "packing": {"sequence_length": 8},
+                "pretrain": {"batch_size": 1, "epochs": 1, "max_steps": 1, "learning_rate": 0.001},
+            }
+            manifest = {"_source_manifest_sha256": "a" * 64, "datasets": [{
+                "dataset_id": "toy-train", "division_id": "DreamData", "category": "general_replay", "splits": ["train"],
+                "sha256": hashlib.sha256(shard.read_bytes()).hexdigest(),
+            }]}
+            output = root / "checkpoint"
+            result = module.train_local_stage(
+                "pretrain", recipe, manifest, tokenizer_path,
+                {"train": [{"_resolved_path": str(shard)}], "validation": [{"_resolved_path": str(validation_shard)}]},
+                None, output,
+            )
+            self.assertTrue((result / "model.safetensors").is_file())
+            evidence = json.loads((result / "checkpoint_manifest.json").read_text(encoding="utf-8"))
+            with self.assertRaisesRegex(PermissionError, "does not match the requested lane"):
+                module.load_local_checkpoint(result, tokenizer_path, expected_division_id="DIV-OTHER")
+            self.assertEqual(evidence["backend"], "dreamco_native_torch")
+            self.assertEqual(len(evidence["training_dataset_sha256"]), 64)
+            canonical_entries = [{"dataset_id": "toy-train", "division_id": "DreamData", "sha256": manifest["datasets"][0]["sha256"]}]
+            release_dataset_hash = hashlib.sha256(json.dumps(canonical_entries, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
+            self.assertEqual(evidence["training_dataset_sha256"], release_dataset_hash)
+            self.assertEqual(evidence["network_access"], "not_verified")
+            self.assertFalse(evidence["network_isolation_verified"])
+            self.assertFalse(evidence["holdout_used_for_training"])
+            self.assertEqual(evidence["validation_split"], "validation")
+            self.assertTrue(self.torch.isfinite(self.torch.tensor(evidence["validation_loss"])).item())
+            self.assertTrue(evidence["weight_updates_started"])
+            self.assertGreater(evidence["optimizer_steps"], 0)
+            self.assertNotEqual(evidence["before_weights_sha256"], evidence["after_weights_sha256"])
+            self.assertTrue(np.isfinite(evidence["training_loss"]))
+            optimizer_state = result / "optimizer_state.pt"
+            self.assertTrue(optimizer_state.is_file())
+            self.assertEqual(evidence["optimizer_state_sha256"], hashlib.sha256(optimizer_state.read_bytes()).hexdigest())
+            evaluator_spec = importlib.util.spec_from_file_location("dreamco_holdout_eval_smoke", STAGE_DIR / "run_holdout_eval.py")
+            evaluator = importlib.util.module_from_spec(evaluator_spec)
+            evaluator_spec.loader.exec_module(evaluator)
+            self.assertEqual(evaluator.checkpoint_digest(result), evidence["checkpoint_sha256"])
+            self.assertEqual(hashlib.sha256((result / "model.safetensors").read_bytes()).hexdigest(), evidence["weights_sha256"])
+
+    def test_exact_45m_cpu_one_step_training_is_offline_and_updates_weights(self):
+        from local_byte_tokenizer import LocalByteTokenizer
+        self.torch.set_num_threads(2)
+        tokenizer = LocalByteTokenizer(268)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            tokenizer_path = root / "tokenizer"
+            tokenizer.save_pretrained(tokenizer_path)
+            train_shard = root / "train.bin"
+            validation_shard = root / "validation.bin"
+            np.asarray([12, 13, 14, 15, 16, 17, 18, 19], dtype=np.uint32).tofile(train_shard)
+            np.asarray([20, 21, 22, 23, 24, 25, 26, 27], dtype=np.uint32).tofile(validation_shard)
+            recipe = {
+                "run_name": "dreamco-45m-cpu-proof",
+                "division_id": "DIV-01-DREAMFINANCE",
+                "seed": 42001,
+                "architecture": {
+                    "parameters_target": 45000000,
+                    "parameter_tolerance_fraction": 0.0,
+                    "hidden_size": 576,
+                    "intermediate_size": 1394,
+                    "layers": 12,
+                    "attention_heads": 8,
+                },
+                "packing": {"sequence_length": 8},
+                "pretrain": {
+                    "batch_size": 1,
+                    "epochs": 1,
+                    "max_steps": 1,
+                    "grad_accum_steps": 1,
+                    "learning_rate": 0.00001,
+                },
+            }
+            manifest = {
+                "_source_manifest_sha256": "a" * 64,
+                "_active_training_stages": ["pretrain"],
+                "datasets": [{
+                    "dataset_id": "dreamco-45m-cpu-proof-train", "division_id": "DIV-01-DREAMFINANCE",
+                    "category": "general_replay",
+                    "splits": ["train"],
+                    "sha256": hashlib.sha256(train_shard.read_bytes()).hexdigest(),
+                }],
+            }
+            output = root / "checkpoint"
+            result = module.train_local_stage(
+                "pretrain", recipe, manifest, tokenizer_path,
+                {
+                    "train": [{"_resolved_path": str(train_shard)}],
+                    "validation": [{"_resolved_path": str(validation_shard)}],
+                },
+                None, output,
+            )
+            evidence = json.loads((result / "checkpoint_manifest.json").read_text(encoding="utf-8"))
+            with self.assertRaisesRegex(PermissionError, "does not match the requested lane"):
+                module.load_local_checkpoint(result, tokenizer_path, expected_division_id="DIV-02-DREAMSCIENCE")
+            self.assertEqual(evidence["parameter_count"], 45000000)
+            self.assertEqual(evidence["parameter_target"], 45000000)
+            self.assertEqual(evidence["parameter_tolerance"], 0.0)
+            self.assertEqual(evidence["device"], "cpu")
+            self.assertEqual(evidence["network_access"], "not_verified")
+            self.assertFalse(evidence["network_isolation_verified"])
+            self.assertFalse(evidence["huggingface_dependency"])
+            self.assertTrue(evidence["weight_updates_started"])
+            self.assertEqual(evidence["optimizer_steps"], 1)
+            self.assertNotEqual(evidence["before_weights_sha256"], evidence["after_weights_sha256"])
+            self.assertTrue(np.isfinite(evidence["training_loss"]))
+            self.assertTrue(np.isfinite(evidence["validation_loss"]))
+            optimizer_state = result / "optimizer_state.pt"
+            self.assertTrue(optimizer_state.is_file())
+            self.assertEqual(evidence["optimizer_state_sha256"], hashlib.sha256(optimizer_state.read_bytes()).hexdigest())
+
+    def test_holdout_evaluator_has_native_backend_path(self):
+        source = (STAGE_DIR / "run_holdout_eval.py").read_text(encoding="utf-8")
+        self.assertIn('choices=["auto", "local_torch", "transformers"]', source)
+        self.assertIn("load_local_checkpoint", source)
+        self.assertIn('"training_access":False', source)
+
+    def test_local_training_module_has_no_hugging_face_imports(self):
+        source = (STAGE_DIR / "local_scratch_trainer.py").read_text(encoding="utf-8")
+        imports = "\\n".join(line.strip() for line in source.splitlines() if line.strip().startswith(("import ", "from ")))
+        for forbidden in ("transformers", "huggingface_hub", "trl", "peft"):
+            self.assertNotIn(forbidden, imports.lower())
+
+
+
+    def test_self_play_uses_native_checkpoint_path_without_hf_by_default(self):
+        source = (STAGE_DIR / "generate_self_play_rollouts.py").read_text(encoding="utf-8")
+        self.assertIn('choices=["auto", "local_torch", "transformers"]', source)
+        self.assertIn("load_local_checkpoint", source)
+        self.assertIn('backend == "local_torch"', source)
+        self.assertIn('"holdout_read": False', source)
+
+    def test_local_requirements_exclude_hugging_face_packages(self):
+        requirements = "\\n".join(line.strip() for line in (STAGE_DIR / "requirements-foundry-local.txt").read_text(encoding="utf-8").splitlines() if line.strip() and not line.strip().startswith("#")).lower()
+        for forbidden in ("transformers", "tokenizers", "huggingface", "datasets", "trl", "peft"):
+            self.assertNotIn(forbidden, requirements)
+
+    def test_train_weights_auto_selects_local_for_scratch(self):
+        source = (STAGE_DIR / "train_weights.py").read_text(encoding="utf-8")
+        self.assertIn('("local_torch" if recipe.get("mode") == "scratch" else "transformers")', source)
+        self.assertIn("train_local_stage(", source)
+
+
+if __name__ == "__main__":
+    unittest.main()

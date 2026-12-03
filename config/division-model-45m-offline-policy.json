@@ -1,0 +1,114 @@
+{
+  "schema": "dreamco.division_45m_offline_policy.v1",
+  "status": "ARCHITECTURE_AND_RUN_POLICY_ONLY_NOT_TRAINED",
+  "source_of_truth": "config/masterbot-65-registry.json",
+  "expected_division_count": 65,
+  "identity": {
+    "model_id_pattern": "dreamco/{division_slug}-mini",
+    "model_version": "0.1.0",
+    "division_id_pattern": "DIV-{division_number:02d}-{division_slug_upper}"
+  },
+  "architecture": {
+    "family": "decoder_only_transformer",
+    "parameter_target": 45000000,
+    "parameter_tolerance_fraction": 0,
+    "estimated_parameters": 45000000,
+    "vocab_size": 268,
+    "hidden_size": 576,
+    "layers": 12,
+    "attention_heads": 8,
+    "intermediate_size": 1394,
+    "tie_word_embeddings": true,
+    "attention_bias": false,
+    "mlp_bias": false,
+    "normalization": "rmsnorm",
+    "norms_per_layer": 2,
+    "final_norm": true,
+    "positional_embedding": "rotary_parameter_free",
+    "parameter_count_formula": "vocab_size*hidden_size + layers*(4*hidden_size^2 + 3*hidden_size*intermediate_size + norms_per_layer*hidden_size) + (final_norm ? hidden_size : 0)",
+    "parameter_count_method": "native_model_factory_tensor_count_verified_in_ci",
+    "sequence_length": 1024
+  },
+  "independence": {
+    "full_model_weights_per_division": true,
+    "independent_initialization_per_division": true,
+    "independent_optimizer_state_per_division": true,
+    "division_owned_tokenizer": true,
+    "division_owned_training_dataset": true,
+    "division_owned_private_holdout": true,
+    "division_owned_checkpoint": true,
+    "shared_trainable_weights": false,
+    "shared_trainer_code_allowed": true,
+    "cross_division_raw_corpus_mixing": false,
+    "adapter_only_models_count_as_45m_models": false
+  },
+  "tokenizer": {
+    "implementation": "DreamCo native byte-fallback tokenizer",
+    "vocab_size": 268,
+    "fit_split": "train_only",
+    "external_tokenizer_downloads": false,
+    "division_owned": true
+  },
+  "training": {
+    "stages": [
+      "pretrain",
+      "supervised_finetune",
+      "preference_optimization_when_authorized"
+    ],
+    "default_initialization": "scratch",
+    "data_split_policy": {
+      "training": "train",
+      "validation": "validation",
+      "private_holdout": "holdout",
+      "holdout_may_be_used_for_training_or_tuning": false
+    },
+    "authorization": "one signed, short-lived run ticket per division and operation",
+    "promotion": "independent evaluator approval required; no automatic production promotion"
+  },
+  "offline_runtime": {
+    "network_access_during_optimizer_steps": false,
+    "all_data_and_dependencies_must_be_staged_before_run": true,
+    "huggingface_hub_dependency": "prohibited",
+    "transformers_dependency": "prohibited",
+    "tokenizers_dependency": "prohibited",
+    "datasets_dependency": "prohibited",
+    "trl_dependency": "prohibited",
+    "peft_dependency": "prohibited",
+    "allowed_training_backends": [
+      "native_pytorch_cpu",
+      "native_pytorch_cuda",
+      "native_pytorch_mps"
+    ],
+    "hugging_face_export": "optional_post-training_export_only",
+    "offline_execution_evidence_required": true,
+    "backend_implementation_status": {
+      "native_pytorch_cpu": "implemented_and_smoke_tested",
+      "native_pytorch_cuda": "implemented_via_torch_device_selection",
+      "native_pytorch_mps": "implemented_via_torch_device_selection",
+      "apple_mlx": "not_implemented_not_qualifying"
+    },
+    "native_runtime_implementation_required": false,
+    "training_status": "BLOCKED_UNTIL_SIGNED_DATASET_AND_PER_LANE_AUTHORIZATION"
+  },
+  "compute": {
+    "github_actions_role": "orchestration_and_evidence",
+    "github_hosted_gpu_assumed": false,
+    "self_hosted_runner_required_for_gpu": true,
+    "apple_silicon_backend": "PyTorch MPS through the native PyTorch trainer; Apple MLX is not an accepted training backend until separately implemented and tested.",
+    "per_lane_compute_approval_required": true,
+    "blanket_65_lane_compute_approval": false
+  },
+  "release_gates": [
+    "canonical_registry_exactly_65_unique_divisions",
+    "lane_specific_rights_approved_dataset_manifest",
+    "lane_specific_signed_run_ticket",
+    "native_non_huggingface_runtime",
+    "network_denied_during_optimizer_steps",
+    "exact_parameter_count_equals_45000000",
+    "independent_private_holdout_evaluation",
+    "checkpoint_and_tokenizer_sha256",
+    "cyclonedx_sbom_and_secret_scan",
+    "independent_evaluator_attestation"
+  ],
+  "truth": "Native PyTorch CPU/CUDA/MPS runtime and exact 45M model factory are implemented and CI-tested. This policy does not claim any division model has trained; each lane remains blocked until signed rights-cleared data, run ticket, compute approval, and holdout evidence exist."
+}

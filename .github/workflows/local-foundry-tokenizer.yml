@@ -1,0 +1,37 @@
+name: Self-Contained Local Foundry Tokenizer
+
+on:
+  pull_request:
+    paths:
+      - "stages/05_model_foundry/local_byte_tokenizer.py"
+      - "stages/05_model_foundry/train_tokenizer.py"
+      - "stages/05_model_foundry/pack_tokens.py"
+      - "tests/test_local_byte_tokenizer.py"
+      - "docs/SELF_CONTAINED_LOCAL_FOUNDRY.md"
+  push:
+    branches: [main]
+    paths:
+      - "stages/05_model_foundry/local_byte_tokenizer.py"
+      - "stages/05_model_foundry/train_tokenizer.py"
+      - "stages/05_model_foundry/pack_tokens.py"
+      - "tests/test_local_byte_tokenizer.py"
+      - "docs/SELF_CONTAINED_LOCAL_FOUNDRY.md"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: local-foundry-tokenizer-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  local-tokenizer:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Verify native tokenizer has no external ML dependency
+        run: python -m unittest tests.test_local_byte_tokenizer -v
+      - name: Compile tokenizer and packer modules
+        run: python -m py_compile stages/05_model_foundry/local_byte_tokenizer.py stages/05_model_foundry/train_tokenizer.py stages/05_model_foundry/pack_tokens.py
