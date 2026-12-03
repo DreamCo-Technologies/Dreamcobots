@@ -6,6 +6,8 @@ const migration = readFileSync(new URL("../migrations/20261203_buddy_conversatio
 const storage = readFileSync(new URL("../server/storage.ts", import.meta.url), "utf8");
 const schema = readFileSync(new URL("../shared/schema.ts", import.meta.url), "utf8");
 const routes = readFileSync(new URL("../server/routes.ts", import.meta.url), "utf8");
+const clientHook = readFileSync(new URL("../client/src/hooks/use-conversations.ts", import.meta.url), "utf8");
+const appShell = readFileSync(new URL("../client/src/components/AppShell.tsx", import.meta.url), "utf8");
 
 test("conversation and message tables enforce PostgreSQL row-level owner isolation", () => {
   for (const table of ["conversations", "messages"]) {
@@ -57,6 +59,15 @@ test("conversation ownership is represented in the typed database schema", () =>
   const declaration = schema.slice(schema.indexOf('export const conversations = pgTable("conversations"'), schema.indexOf("export const messages"));
   assert.match(declaration, /ownerId: text\("owner_id"\)\.notNull\(\)/);
   assert.match(declaration, /conversations_owner_created_idx/);
+  const insertSchema = schema.slice(schema.indexOf("export const insertConversationSchema"), schema.indexOf("export const insertMessageSchema"));
+  assert.match(insertSchema, /ownerId: true/);
+});
+
+test("the Buddy chat UI directs unauthenticated users to the OAuth sign-in page", () => {
+  assert.match(clientHook, /res\.status === 401/);
+  assert.match(clientHook, /Sign in with Google or Apple at \/sign-in\.html/);
+  assert.match(appShell, /Sign in to view your private chats/);
+  assert.match(appShell, /href="\/sign-in\.html"/);
 });
 
 test("startup does not create a globally shared welcome conversation", () => {
