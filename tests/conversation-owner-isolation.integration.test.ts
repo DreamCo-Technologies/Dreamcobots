@@ -1,23 +1,30 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import test, { after } from "node:test";
-import { db, pool } from "../server/db";
-import { storage } from "../server/storage";
-import { conversations } from "@shared/schema";
-import { eq } from "drizzle-orm";
 
 const databaseReady = Boolean(process.env.DATABASE_URL);
-const ownerA = `conversation-owner-a-${randomUUID()}`;
-const ownerB = `conversation-owner-b-${randomUUID()}`;
-const legacyTitle = `legacy-ownerless-${randomUUID()}`;
+let closeDatabase: (() => Promise<void>) | undefined;
 
 after(async () => {
-  await pool.end();
+  await closeDatabase?.();
 });
 
 test("conversation storage enforces owner isolation for list, get, messages and delete", {
   skip: !databaseReady && "DATABASE_URL is required for PostgreSQL integration coverage",
 }, async () => {
+  // Import database-backed modules only inside the non-skipped test so this file
+  // remains safely discoverable on developer machines without DATABASE_URL.
+  const [{ db, pool }, { storage }, { conversations }, { eq }] = await Promise.all([
+    import("../server/db"),
+    import("../server/storage"),
+    import("@shared/schema"),
+    import("drizzle-orm"),
+  ]);
+  closeDatabase = () => pool.end();
+
+  const ownerA = `conversation-owner-a-${randomUUID()}`;
+  const ownerB = `conversation-owner-b-${randomUUID()}`;
+  const legacyTitle = `legacy-ownerless-${randomUUID()}`;
   let conversationA: { id: number } | undefined;
   let conversationB: { id: number } | undefined;
   let legacyConversation: { id: number } | undefined;
