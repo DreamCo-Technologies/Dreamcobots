@@ -11,6 +11,8 @@ const appShell = readFileSync(new URL("../client/src/components/AppShell.tsx", i
 const alternateChatStorage = readFileSync(new URL("../server/provider_integrations/chat/storage.ts", import.meta.url), "utf8");
 const alternateChatRoutes = readFileSync(new URL("../server/provider_integrations/chat/routes.ts", import.meta.url), "utf8");
 const audioRoutes = readFileSync(new URL("../server/provider_integrations/audio/routes.ts", import.meta.url), "utf8");
+const repositoryTestWorkflow = readFileSync(new URL("../.github/workflows/repository-test-matrix.yml", import.meta.url), "utf8");
+const packageManifest = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
 
 test("conversation and message tables enforce PostgreSQL row-level owner isolation", () => {
   for (const table of ["conversations", "messages"]) {
@@ -83,6 +85,13 @@ test("optional chat integration delegates to owner-scoped storage and guards eve
   assert.match(alternateChatRoutes, /chatStorage\.getAllConversations\(identity\.ownerId\)/);
   assert.match(alternateChatRoutes, /chatStorage\.getConversation\(id, identity\.ownerId\)/);
   assert.match(alternateChatRoutes, /chatStorage\.createMessage\(conversationId, identity\.ownerId/);
+});
+
+test("PostgreSQL RLS integration test is wired into the repository CI matrix", () => {
+  assert.match(packageManifest.scripts["test:oauth-login"], /buddy-conversation-rls\.integration\.test\.mjs/);
+  assert.match(repositoryTestWorkflow, /image: postgres:16/);
+  assert.match(repositoryTestWorkflow, /BUDDY_RLS_TEST_DATABASE_URL/);
+  assert.match(repositoryTestWorkflow, /npm run test:oauth-login/);
 });
 
 test("startup does not create a globally shared welcome conversation", () => {
