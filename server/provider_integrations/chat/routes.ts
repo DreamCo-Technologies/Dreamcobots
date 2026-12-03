@@ -1,14 +1,18 @@
 import type { Express, Request, Response } from "express";
 import { createOpenAIProviderClient } from "../../openaiConfig";
+import { getAuthenticatedOAuthIdentity } from "../../oauth-login";
 import { chatStorage } from "./storage";
 
 const openai = createOpenAIProviderClient();
 
 export function registerChatRoutes(app: Express): void {
-  // Get all conversations
+  // This legacy router is currently not registered by the application. Keep it
+  // owner-scoped so a future registration cannot restore global transcript access.
   app.get("/api/conversations", async (req: Request, res: Response) => {
+    const identity = getAuthenticatedOAuthIdentity(req);
+    if (!identity) return res.status(401).json({ error: "Authentication required" });
     try {
-      const conversations = await chatStorage.getAllConversations();
+      const conversations = await chatStorage.getAllConversations(identity.ownerId);
       res.json(conversations);
     } catch (error) {
       console.error("Error fetching conversations:", error);
@@ -16,15 +20,14 @@ export function registerChatRoutes(app: Express): void {
     }
   });
 
-  // Get single conversation with messages
   app.get("/api/conversations/:id", async (req: Request, res: Response) => {
+    const identity = getAuthenticatedOAuthIdentity(req);
+    if (!identity) return res.status(401).json({ error: "Authentication required" });
     try {
-      const id = parseInt(req.params.id as string);
-      const conversation = await chatStorage.getConversation(id);
-      if (!conversation) {
-        return res.status(404).json({ error: "Conversation not found" });
-      }
-      const messages = await chatStorage.getMessagesByConversation(id);
+      const id = Number(req.params.id);
+      const conversation = await chatStorage.getConversation(id, identity.ownerId);
+      if (!conversation) return res.status(404).json({ error: "Conversation not found" });
+      const messages = await chatStorage.getMessagesByConversation(id, identity.ownerId);
       res.json({ ...conversation, messages });
     } catch (error) {
       console.error("Error fetching conversation:", error);
@@ -32,11 +35,12 @@ export function registerChatRoutes(app: Express): void {
     }
   });
 
-  // Create new conversation
   app.post("/api/conversations", async (req: Request, res: Response) => {
+    const identity = getAuthenticatedOAuthIdentity(req);
+    if (!identity) return res.status(401).json({ error: "Authentication required" });
     try {
       const { title } = req.body;
-      const conversation = await chatStorage.createConversation(title || "New Chat");
+      const conversation = await chatStorage.createConversation(title || "New Chat", identity.ownerId);
       res.status(201).json(conversation);
     } catch (error) {
       console.error("Error creating conversation:", error);
@@ -44,11 +48,14 @@ export function registerChatRoutes(app: Express): void {
     }
   });
 
-  // Delete conversation
   app.delete("/api/conversations/:id", async (req: Request, res: Response) => {
+    const identity = getAuthenticatedOAuthIdentity(req);
+    if (!identity) return res.status(401).json({ error: "Authentication required" });
     try {
-      const id = parseInt(req.params.id as string);
-      await chatStorage.deleteConversation(id);
+      const id = Number(req.params.id);
+      const conversation = await chatStorage.getConversation(id, identity.ownerId);
+      if (!conversation) return res.status(404).json({ error: "Conversation not found" });
+      await chatStorage.deleteConversation(id, identity.ownerId);
       res.status(204).send();
     } catch (error) {
       console.error("Error deleting conversation:", error);
@@ -56,57 +63,91 @@ export function registerChatRoutes(app: Express): void {
     }
   });
 
-  // Send message and get AI response (streaming)
   app.post("/api/conversations/:id/messages", async (req: Request, res: Response) => {
+    const identity = getAuthenticatedOAuthIdentity(req);
+    if (!identity) return res.status(401).json({ error: "Authentication required" });
+    const conversationId = Number(req.params.id);
     try {
-      const conversationId = parseInt(req.params.id as string);
+      const conversation = await chatStorage.getConversation(conversationId, identity.ownerId);
+      if (!conversation) return res.status(404).json({ error: "Conversation not found" });
       const { content } = req.body;
+      if (typeof content !== "string" || !content.trim()) {
+        return res.status(400).json({ error: "Message content is required" });
+      }
 
-      // Save user message
-      await chatStorage.createMessage(conversationId, "user", content);
-
-      // Get conversation history for context
-      const messages = await chatStorage.getMessagesByConversation(conversationId);
+      await chatStorage.createMessage(conversationId, identity.ownerId, "user", content);
+      const messages = await chatStorage.getMessagesByConversation(conversationId, identity.ownerId);
       const chatMessages = messages.map((m) => ({
         role: m.role as "user" | "assistant",
         content: m.content,
       }));
 
-      // Set up SSE
-      res.setHeader("Content-Type", "text/event-stream");
-      res.setHeader("Cache-Control", "no-cache");
-      res.setHeader("Connection", "keep-alive");
-
-      // Stream response from OpenAI
-      const stream = await openai.chat.completions.create({
-        model: "gpt-5.1",
-        messages: chatMessages,
-        stream: true,
-        max_completion_tokens: 2048,
-      });
-
-      let fullResponse = "";
-
-      for await (const chunk of stream) {
-        const content = chunk.choices[0]?.delta?.content || "";
-        if (content) {
-          fullResponse += content;
-          res.write(`data: ${JSON.stringify({ content })}\n\n`);
+      const abortController = new AbortController();
+      let disconnected = false;
+      let completed = false;
+      const abortOnDisconnect = () => {
+        if (!completed) {
+          disconnected = true;
+          abortController.abort();
         }
+      };
+      res.on("close", abortOnDisconnect);
+
+      let stream;
+      try {
+        stream = await openai.chat.completions.create({
+          model: "gpt-5.1",
+          messages: chatMessages,
+          stream: true,
+          max_completion_tokens: 2048,
+        }, { signal: abortController.signal, timeout: 90_000 });
+      } catch (error) {
+        res.off("close", abortOnDisconnect);
+        if (disconnected || res.destroyed) return;
+        console.error("Error initializing legacy chat stream:", error);
+        return res.status(502).json({ error: "Chat provider unavailable" });
       }
 
-      // Save assistant message
-      await chatStorage.createMessage(conversationId, "assistant", fullResponse);
+      if (disconnected || res.destroyed) {
+        res.off("close", abortOnDisconnect);
+        return;
+      }
 
-      res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
-      res.end();
-    } catch (error) {
-      console.error("Error sending message:", error);
-      // Check if headers already sent (SSE streaming started)
-      if (res.headersSent) {
+      res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
+      res.setHeader("Cache-Control", "no-cache, no-transform");
+      res.setHeader("Connection", "keep-alive");
+      res.setHeader("X-Accel-Buffering", "no");
+
+      let fullResponse = "";
+      try {
+        for await (const chunk of stream) {
+          if (abortController.signal.aborted || res.destroyed) break;
+          const delta = chunk.choices[0]?.delta?.content || "";
+          if (delta) {
+            fullResponse += delta;
+            res.write(`data: ${JSON.stringify({ content: delta })}\n\n`);
+          }
+        }
+        if (disconnected || abortController.signal.aborted || res.destroyed) return;
+        await chatStorage.createMessage(conversationId, identity.ownerId, "assistant", fullResponse);
+        completed = true;
+        res.write(`data: ${JSON.stringify({ done: true })}\n\n`);
+        res.end();
+      } catch (error) {
+        if (disconnected || abortController.signal.aborted || res.destroyed) return;
+        console.error("Error consuming legacy chat stream:", error);
+        completed = true;
         res.write(`data: ${JSON.stringify({ error: "Failed to send message" })}\n\n`);
         res.end();
-      } else {
+      } finally {
+        res.off("close", abortOnDisconnect);
+      }
+    } catch (error) {
+      console.error("Error sending message:", error);
+      if (res.headersSent && !res.destroyed) {
+        res.write(`data: ${JSON.stringify({ error: "Failed to send message" })}\n\n`);
+        res.end();
+      } else if (!res.headersSent) {
         res.status(500).json({ error: "Failed to send message" });
       }
     }
