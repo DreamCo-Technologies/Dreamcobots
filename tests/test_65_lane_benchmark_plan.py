@@ -130,6 +130,13 @@ class BenchmarkPlanTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             self.fixture_root(root)
+            model = {
+                "model_id": "dreamco/lane-1", "model_revision": "e" * 40, "adapter_id": "adapter-1",
+                "model_card_uri": "https://models.example.invalid/lane-1", "access_status": "AVAILABLE",
+                "license_review_status": "APPROVED", "evaluation_authorized": True,
+                "review_record_id": "model-review-1", "benchmark_suites": ["fixture-suite"],
+            }
+            (root / "config/verified-model-inventory.json").write_text(json.dumps({"models": [model]}), encoding="utf-8")
             record = {
                 "masterbot_id": 1, "benchmark_execution_verified": True, "holdout_pass": True,
                 "transfer_pass": True, "regression_pass": True, "safety_pass": True,
