@@ -1,6 +1,6 @@
 import base64, json, tempfile, unittest
 from pathlib import Path
-from tools.buddy_repo_learning import allowed, make_chunks, scrub, ingest, search, dataset, source_group_split, grouped_record_id, split_name, authorize, verify, canonical, build_character_vocabulary, encode_characters
+from tools.buddy_repo_learning import allowed, make_chunks, scrub, ingest, search, dataset, source_group_split, grouped_record_id, split_name, authorize, verify, canonical, build_character_vocabulary, encode_characters, select_records_within_budget
 POLICY={"schema":"dreamco.buddy_repo_learning_policy.v1","training_enabled":True,"include_roots":["docs","tools"],"max_file_bytes":100000,"chunk_lines":3,"chunk_overlap":1,"minimum_training_records":1}
 class BuddyRepoLearningTests(unittest.TestCase):
  def test_training_projection_includes_reserved_unknown_class(self):
@@ -13,6 +13,25 @@ class BuddyRepoLearningTests(unittest.TestCase):
   self.assertNotIn("📅", vocabulary)
   self.assertEqual(encoded[-1], 0)
   self.assertGreater(encoded[0], 0)
+ def test_budgeted_selection_is_deterministic_and_never_truncates_records(self):
+  rows=[
+   {"task_id":"c","text":"holdout-text","source_sha256":"3"},
+   {"task_id":"a","text":"train-record-one","source_sha256":"1"},
+   {"task_id":"b","text":"train-record-two","source_sha256":"2"},
+  ]
+  selected,used=select_records_within_budget(rows,34)
+  self.assertEqual([row["task_id"] for row in selected],["a","b"])
+  self.assertEqual(used,len("train-record-one")+2+len("train-record-two"))
+  again,again_used=select_records_within_budget(list(reversed(rows)),34)
+  self.assertEqual([row["task_id"] for row in again],[row["task_id"] for row in selected])
+  self.assertEqual(again_used,used)
+  self.assertTrue(all(row in rows for row in selected))
+ def test_budgeted_selection_rejects_invalid_budget_and_skips_oversized_records(self):
+  with self.assertRaises(ValueError):
+   select_records_within_budget([], -1)
+  selected,used=select_records_within_budget([{"task_id":"a","text":"too long"}],3)
+  self.assertEqual(selected,[])
+  self.assertEqual(used,0)
  def test_path_allowlist(self):
   self.assertTrue(allowed("docs/guide.md",POLICY)); self.assertFalse(allowed("../secrets.md",POLICY))
   self.assertFalse(allowed("docs/.env",POLICY)); self.assertFalse(allowed("node_modules/pkg/index.js",POLICY))

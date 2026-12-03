@@ -128,20 +128,44 @@ def build_character_vocabulary(train_text):
 def encode_characters(text,token_ids):
  # ID 0 is reserved for characters never observed in the training split.
  return [token_ids.get(ch,0) for ch in text]
+def select_records_within_budget(records, max_characters):
+ """Select whole, source-grouped records deterministically within a character-token budget.
+
+ The trainer uses a character vocabulary, so one Unicode code point is one model token.
+ Records are never truncated or moved between train/holdout splits.
+ """
+ if not isinstance(max_characters, int) or max_characters < 0:
+  raise ValueError("character budget must be a non-negative integer")
+ selected=[]; used=0
+ ordered=sorted(records,key=lambda row:(str(row.get("task_id","")),str(row.get("source_sha256",""))))
+ for row in ordered:
+  body=row.get("text")
+  if not isinstance(body,str) or not body:
+   continue
+  cost=len(body)+(2 if selected else 0)  # account for the paragraph separator used by the trainer
+  if used+cost<=max_characters:
+   selected.append(row); used+=cost
+ return selected,used
 def train(manifest,sig,pub,artifacts,epochs=3):
  import torch
  from torch import nn
  verify(manifest,sig,pub)
  sys.path.insert(0,str(ROOT/"stages"/"05_model_foundry")); import guardrails
  m=guardrails.verify_signed_manifest(manifest,sig,pub,verify_dataset_hashes=True)
- tr=list(guardrails.iter_authorized_records(m,categories={"study_guides"},splits={"train"})); ho=list(guardrails.iter_authorized_records(m,categories={"study_guides"},splits={"holdout"}))
- if len(tr)<5 or len(ho)<2: raise ValueError(f"insufficient split train={len(tr)} holdout={len(ho)}")
+ tr_all=list(guardrails.iter_authorized_records(m,categories={"study_guides"},splits={"train"})); ho_all=list(guardrails.iter_authorized_records(m,categories={"study_guides"},splits={"holdout"}))
+ ticket=json.loads(manifest.with_name("run-ticket.json").read_text())
+ budget=ticket.get("max_token_budget")
+ if not isinstance(budget,int) or budget<=0: raise PermissionError("signed run-ticket character-token budget is invalid")
+ # Reserve 20% for the independent holdout. Sampling is deterministic and keeps
+ # whole records in their original source-group split; no record is truncated.
+ tr,train_chars=select_records_within_budget(tr_all,int(budget*0.8))
+ ho,holdout_chars=select_records_within_budget(ho_all,budget-int(budget*0.8))
+ if len(tr)<5 or len(ho)<2: raise ValueError(f"insufficient budgeted split train={len(tr)} holdout={len(ho)}; budget={budget}, train_chars={train_chars}, holdout_chars={holdout_chars}")
  a="\n\n".join(r["text"] for r in tr); b="\n\n".join(r["text"] for r in ho); vocab,ids=build_character_vocabulary(a)
  if len(vocab)<8 or len(vocab)>500: raise ValueError(f"vocabulary size out of bounds: {len(vocab)}")
  vocab_size=len(vocab)+1  # Reserve ID 0 for holdout-only / unseen characters.
  xtr=torch.tensor(encode_characters(a,ids),dtype=torch.long); xho=torch.tensor(encode_characters(b,ids),dtype=torch.long); seq=96
- ticket=json.loads(manifest.with_name("run-ticket.json").read_text())
- if len(xtr)+len(xho)>ticket["max_token_budget"]: raise PermissionError("repository training exceeds signed run-ticket token budget")
+ if len(xtr)+len(xho)>budget: raise PermissionError("deterministic record selection exceeded signed run-ticket token budget")
  if len(xtr)<=seq+1 or len(xho)<=seq+1: raise ValueError("insufficient characters in train or holdout split")
  torch.manual_seed(20261129); torch.set_num_threads(2); torch.use_deterministic_algorithms(True)
  class Net(nn.Module):
@@ -155,13 +179,15 @@ def train(manifest,sig,pub,artifacts,epochs=3):
    for i in range(0,len(xho)-seq-1,seq):
     xx=xho[i:i+seq].unsqueeze(0); yy=xho[i+1:i+seq+1].unsqueeze(0); vals.append(float(lossfn(model(xx).reshape(-1,vocab_size),yy.reshape(-1))))
   model.train(); return sum(vals)/len(vals)
- before=evaluate(); steps=0
+ before=evaluate(); steps=0; max_steps=2000
  for _ in range(max(1,min(int(epochs),5))):
   for i in range(0,len(xtr)-seq-1,seq):
+   if steps>=max_steps: break
    xx=xtr[i:i+seq].unsqueeze(0); yy=xtr[i+1:i+seq+1].unsqueeze(0)
    opt.zero_grad(set_to_none=True); loss=lossfn(model(xx).reshape(-1,vocab_size),yy.reshape(-1)); loss.backward(); nn.utils.clip_grad_norm_(model.parameters(),1.0); opt.step(); steps+=1
+  if steps>=max_steps: break
  after=evaluate(); artifacts.mkdir(parents=True,exist_ok=True); ck=artifacts/"buddy-dreamco-repository-baseline.pt"
- torch.save({"schema":"dreamco.buddy_repo_lm_checkpoint.v1","model_state_dict":model.state_dict(),"vocabulary":vocab,"unknown_token_id":0,"source_commit":m["source_commit"],"manifest_sha256":m["_source_manifest_sha256"],"training_records":len(tr),"holdout_records":len(ho),"holdout_unknown_character_count":sum(ch not in ids for ch in b),"optimizer_steps":steps},ck)
+ torch.save({"schema":"dreamco.buddy_repo_lm_checkpoint.v1","model_state_dict":model.state_dict(),"vocabulary":vocab,"unknown_token_id":0,"source_commit":m["source_commit"],"manifest_sha256":m["_source_manifest_sha256"],"training_records":len(tr),"holdout_records":len(ho),"available_training_records":len(tr_all),"available_holdout_records":len(ho_all),"training_character_tokens":len(xtr),"holdout_character_tokens":len(xho),"signed_character_token_budget":budget,"max_optimizer_steps":max_steps,"holdout_unknown_character_count":sum(ch not in ids for ch in b),"optimizer_steps":steps},ck)
  metrics={"schema":"dreamco.buddy_repo_benchmark.v1","model":"BuddyRepoLM-char-GRU-64","source_commit":m["source_commit"],"manifest_sha256":m["_source_manifest_sha256"],"train_records":len(tr),"holdout_records":len(ho),"optimizer_steps":steps,"holdout_cross_entropy_before":before,"holdout_cross_entropy_after":after,"improved":after<before,"promotion_eligible":after<before,"checkpoint":ck.name,"checkpoint_sha256":sha_file(ck),"scope":"held-out next-character prediction on DreamCo repository text; not general capability certification"}
  (artifacts/"benchmark.json").write_text(json.dumps(metrics,indent=2)+"\n")
  return metrics

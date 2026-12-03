@@ -8,7 +8,7 @@ on:
       - ".github/workflows/buddy-success-program-refresh.yml"
   workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 concurrency:
   group: buddy-success-refresh-${{ github.ref }}
   cancel-in-progress: true
@@ -19,7 +19,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.head_ref }}
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -31,21 +31,14 @@ jobs:
         run: npx tsx tools/generate_bot_fleet_catalog.ts
       - name: Generate current Buddy Success artifacts
         run: npx tsx tools/generate_buddy_success_program.ts
-      - name: Commit refreshed generated outputs to this PR branch
-        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository
-        env:
-          HEAD_REF: ${{ github.head_ref }}
+      - name: Verify generated outputs are committed to the reviewed branch
         run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add config/generated/buddy_success_program.json website/data/buddy-success-program.js reports/BUDDY_SUCCESS_PROGRAM.md
-          if git diff --cached --quiet; then
-            echo "Generated Buddy Success outputs are already current."
-            exit 0
-          fi
-          git commit -m "chore: refresh Buddy Success generated artifacts"
-          git push origin "HEAD:${HEAD_REF}"
+          git diff --exit-code -- config/generated/buddy_success_program.json website/data/buddy-success-program.js reports/BUDDY_SUCCESS_PROGRAM.md || {
+            echo "Buddy Success generated outputs are stale. Run 'npx tsx tools/generate_buddy_success_program.ts' and commit the generated files in the PR; CI will not push bot commits into the branch." >&2
+            exit 1
+          }
       - uses: actions/upload-artifact@v4
+        if: always()
         with:
           name: buddy-success-generated-artifacts
           path: |

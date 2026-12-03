@@ -1,0 +1,184 @@
+from __future__ import annotations
+
+import sqlite3
+
+import pytest
+
+from core.consent_policy import (
+    ConsentIntegrityError,
+    ConsentPolicyError,
+    ConsentPolicyStore,
+)
+
+
+@pytest.fixture
+def store(tmp_path):
+    verifier = lambda subject, attestation, context: attestation == f"consent:{subject}:{context['asset_id']}"
+    live = lambda subject, attestation, context: attestation == f"live:{subject}:{context['asset_id']}"
+    return ConsentPolicyStore(
+        tmp_path / "consent.db",
+        b"x" * 32,
+        consent_verifier=verifier,
+        liveness_verifier=live,
+    )
+
+
+def invite(store, **kwargs):
+    return store.create_invite(
+        tenant_id="tenant-a",
+        inviter_id="owner-a",
+        requested_purposes=["movies", "music"],
+        requested_operations=["enroll", "generate", "export"],
+        commercial_requested=True,
+        **kwargs,
+    )
+
+
+def accept(store, token, *, asset="voice-1", subject="friend-b", purposes=None, operations=None, ttl=None):
+    return store.accept_invite(
+        token,
+        authenticated_subject_id=subject,
+        modality="voice",
+        asset_id=asset,
+        approved_purposes=purposes or ["movies"],
+        approved_operations=operations or ["enroll", "generate"],
+        commercial_approved=True,
+        consent_attestation=f"consent:{subject}:{asset}",
+        liveness_attestation=f"live:{subject}:{asset}",
+        ttl_seconds=ttl,
+    )
+
+
+def test_invite_is_signed_single_use_and_bound_to_authenticated_subject(store):
+    token = invite(store)
+    accept(store, token)
+    with pytest.raises(ConsentPolicyError, match="consumed"):
+        accept(store, token)
+
+
+def test_invite_scope_cannot_be_escalated(store):
+    token = invite(store)
+    with pytest.raises(ConsentPolicyError, match="exceed"):
+        accept(store, token, purposes=["commercials"])
+
+
+def test_invite_cannot_be_accepted_without_trusted_verifiers(tmp_path):
+    store = ConsentPolicyStore(tmp_path / "c.db", b"x" * 32)
+    token = store.create_invite(
+        tenant_id="t", inviter_id="o", requested_purposes=["movies"],
+        requested_operations=["enroll"], commercial_requested=False,
+    )
+    with pytest.raises(ConsentPolicyError, match="verifiers"):
+        store.accept_invite(
+            token, authenticated_subject_id="friend", modality="voice", asset_id="a",
+            approved_purposes=["movies"], approved_operations=["enroll"],
+            commercial_approved=False, consent_attestation="x", liveness_attestation="y",
+        )
+
+
+def test_owner_and_permitted_requester_can_use_only_scoped_operations(store):
+    token = invite(store)
+    accept(store, token)
+    store.store_encrypted_asset(
+        tenant_id="tenant-a", authenticated_owner_id="friend-b", asset_id="voice-1",
+        asset_name="speaker.bin", plaintext=b"private embedding", purpose="movies",
+    )
+    assert store.load_encrypted_asset(
+        tenant_id="tenant-a", authenticated_requester_id="owner-a", asset_id="voice-1",
+        asset_name="speaker.bin", purpose="movies",
+    ) == b"private embedding"
+    with pytest.raises(ConsentPolicyError, match="purpose not permitted"):
+        store.load_encrypted_asset(
+            tenant_id="tenant-a", authenticated_requester_id="owner-a", asset_id="voice-1",
+            asset_name="speaker.bin", purpose="music",
+        )
+    with pytest.raises(ConsentPolicyError, match="operation not permitted"):
+        store.authorize(
+            tenant_id="tenant-a", authenticated_requester_id="owner-a", asset_id="voice-1",
+            purpose="movies", operation="train",
+        )
+
+
+def test_tenant_isolation_and_ciphertext_authentication(store, tmp_path):
+    token = invite(store)
+    accept(store, token)
+    store.store_encrypted_asset(
+        tenant_id="tenant-a", authenticated_owner_id="friend-b", asset_id="voice-1",
+        asset_name="sample.bin", plaintext=b"biometric payload", purpose="movies",
+    )
+    with pytest.raises(ConsentPolicyError):
+        store.load_encrypted_asset(
+            tenant_id="tenant-b", authenticated_requester_id="owner-a", asset_id="voice-1",
+            asset_name="sample.bin", purpose="movies",
+        )
+    with sqlite3.connect(tmp_path / "consent.db") as db:
+        ciphertext = db.execute("SELECT ciphertext FROM media_identity_assets").fetchone()[0]
+    assert b"biometric payload" not in ciphertext
+
+
+def test_expiration_and_revocation_fail_closed(store):
+    token = invite(store)
+    accept(store, token, ttl=60)
+    with pytest.raises(ConsentPolicyError, match="not permitted"):
+        store.authorize(
+            tenant_id="tenant-a", authenticated_requester_id="owner-a", asset_id="voice-1",
+            purpose="movies", operation="train",
+        )
+    store.revoke(tenant_id="tenant-a", authenticated_actor_id="friend-b", asset_id="voice-1")
+    with pytest.raises(ConsentPolicyError, match="revoked"):
+        store.authorize(
+            tenant_id="tenant-a", authenticated_requester_id="owner-a", asset_id="voice-1",
+            purpose="movies", operation="generate",
+        )
+
+
+def test_only_identity_owner_can_revoke_or_delete(store):
+    token = invite(store)
+    accept(store, token)
+    with pytest.raises(ConsentPolicyError, match="only the identity owner"):
+        store.revoke(tenant_id="tenant-a", authenticated_actor_id="owner-a", asset_id="voice-1")
+    store.delete_identity(tenant_id="tenant-a", authenticated_actor_id="friend-b", asset_id="voice-1")
+    with pytest.raises(ConsentPolicyError, match="deleted"):
+        store.authorize(
+            tenant_id="tenant-a", authenticated_requester_id="owner-a", asset_id="voice-1",
+            purpose="movies", operation="generate",
+        )
+
+
+def test_audit_chain_detects_tampering(store, tmp_path):
+    token = invite(store)
+    accept(store, token)
+    assert store.verify_audit_chain()
+    with sqlite3.connect(tmp_path / "consent.db") as db:
+        db.execute("UPDATE media_audit SET outcome='ALLOW' WHERE sequence=1")
+    assert not store.verify_audit_chain()
+
+
+def test_expired_invite_is_rejected(tmp_path):
+    now = [1000.0]
+    store = ConsentPolicyStore(tmp_path / "consent.db", b"x" * 32, clock=lambda: now[0],
+        consent_verifier=lambda *_: True, liveness_verifier=lambda *_: True)
+    token = store.create_invite(
+        tenant_id="t", inviter_id="o", requested_purposes=["movies"],
+        requested_operations=["enroll"], commercial_requested=False, ttl_seconds=60,
+    )
+    now[0] += 61
+    with pytest.raises(ConsentPolicyError, match="expired"):
+        accept(store, token, asset="a", subject="f", purposes=["movies"], operations=["enroll"])
+
+
+def test_invalid_master_key_is_rejected(tmp_path):
+    with pytest.raises(ValueError, match="32 random bytes"):
+        ConsentPolicyStore(tmp_path / "c.db", b"short")
+
+
+def test_consent_record_tampering_is_detected(store, tmp_path):
+    token = invite(store)
+    accept(store, token)
+    with sqlite3.connect(tmp_path / "consent.db") as db:
+        db.execute("UPDATE media_consents SET commercial_permitted=0 WHERE asset_id='voice-1'")
+    with pytest.raises(ConsentIntegrityError, match="integrity"):
+        store.authorize(
+            tenant_id="tenant-a", authenticated_requester_id="owner-a", asset_id="voice-1",
+            purpose="movies", operation="generate",
+        )

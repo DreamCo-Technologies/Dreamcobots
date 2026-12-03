@@ -49,8 +49,6 @@ def test_all_declared_cryptography_install_paths_exclude_vulnerable_versions():
         assert lines, f"{relative} must declare its cryptography dependency"
         for line in lines:
             assert ">=49.0.0" in line, f"{relative} has an unsafe cryptography floor: {line}"
-    workflow = yaml.safe_load((ROOT / ".github/workflows/fleet-runtime-truth.yml").read_text(encoding="utf-8"))
-    steps = workflow["jobs"]["full-audit"]["steps"]
     audit_source = (ROOT / "tools/fleet_runtime_audit.py").read_text(encoding="utf-8")
     assert "deferred_generated_artifact_tests" in audit_source
     assert '"deferred_tests"' in audit_source

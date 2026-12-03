@@ -5,15 +5,31 @@
   "canonical_registry": "config/masterbot-65-registry.json",
   "training_factory": "config/dreamco-first-party-training-factory.json",
   "default_architecture": {
-    "strategy": "shared_foundation_plus_isolated_specialist_adapter",
-    "foundation_model": "selected_per_training_run_after_license_and_capability_review",
-    "adapter_methods": [
-      "LoRA",
-      "QLoRA_when_runner_support_is_verified",
-      "full_finetune_when_compute_approved"
+    "strategy": "independent_full_weight_model_per_canonical_division",
+    "target_parameter_count": 45000000,
+    "parameter_count_tolerance": "exact architecture-defined count; measured from instantiated tensors before any training run is accepted",
+    "per_division_requirements": [
+      "unique_model_id_and_semantic_version",
+      "independently_trainable_full_weight_tensor_set",
+      "unique_weights_and_checkpoint_paths",
+      "unique_checkpoint_hashes_and_optimizer_state",
+      "division_specific_dataset_manifest_and_train_validation_holdout_splits",
+      "division_specific_training_run_id_and_reproducible_recipe",
+      "division_specific_tokenizer_snapshot_or_explicitly_pinned_compatible_tokenizer",
+      "division_specific_benchmark_suite_and_independent_holdout",
+      "independent_model_card_license_manifest_and_release_record"
     ],
-    "independent_model_option": "A division may graduate to a standalone model when its workload, data rights, compute budget, and evaluation justify it.",
-    "modalities": "Route vision, audio, video, image generation, speech, and robotics to modality-capable specialist models/tools; do not imply a text-only adapter gains those abilities."
+    "shared_infrastructure_allowed": [
+      "training_orchestration_and_scheduler",
+      "code_and_container_images",
+      "approved tokenizer implementation and immutable tokenizer assets when compatibility is proven",
+      "evaluation harnesses and telemetry",
+      "hardware pools and storage services"
+    ],
+    "shared_trainable_weights_allowed": false,
+    "adapter_only_counts_as_independent_45m_model": false,
+    "prompts_or_retrieval_or_routing_count_as_model_weights": false,
+    "adapter_exception": "Adapters may be used for experiments or optional downstream specializations, but do not count toward the required 65 independent 45M models unless the division also has its own complete independently trainable 45M full-weight checkpoint."
   },
   "lifecycle": [
     "DISCOVERED",
@@ -123,5 +139,27 @@
     ],
     "feedback_policy": "Production feedback is quarantined, privacy-reviewed, deduplicated, and rights-checked before becoming training data.",
     "promotion": "A new checkpoint must beat the current champion on pre-registered holdouts without safety, privacy, or regression failures."
+  },
+  "independent_model_acceptance": {
+    "required_model_count": 65,
+    "required_per_model_parameters": 45000000,
+    "total_required_parameters": 2925000000,
+    "acceptance_rule": "Count a division only when its own full model tensors contain the required 45M parameters, have a unique immutable checkpoint digest and training run, and can be loaded and trained independently without another division's trainable weights.",
+    "reject_if": [
+      "shared backbone reused as the only trainable weight set",
+      "LoRA or other adapter is the only division-specific trainable artifact",
+      "prompt, retrieval index, API alias, routing rule, or configuration is counted as a model",
+      "identical checkpoint digest is reused for multiple divisions",
+      "parameter count is inferred from a blueprint instead of measured tensors"
+    ],
+    "required_evidence": [
+      "canonical division ID and immutable model ID",
+      "measured tensor parameter count",
+      "checkpoint SHA-256 and complete tensor manifest",
+      "training run ID, seed, dataset/split hashes and recipe digest",
+      "optimizer state or documented non-resumable policy",
+      "independent load-and-train smoke test",
+      "division benchmark and private holdout report"
+    ]
   }
 }
