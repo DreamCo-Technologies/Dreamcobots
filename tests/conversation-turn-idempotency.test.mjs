@@ -60,6 +60,7 @@ test("chat endpoints require idempotency keys and expose owner-scoped turn statu
   assert.match(routes, /storage\.completeConversationTurn\(turnId, identity\.ownerId, turnAttempt, assistantText\)/);
   assert.match(routes, /status: "processing"/);
   assert.match(routes, /idempotency_key_conflict/);
+  assert.match(routes, /conversation_turn_in_progress/);
   assert.match(sharedRoutes, /turnStatus: \{/);
   assert.match(sharedRoutes, /Omit<ConversationTurn, "ownerId" \| "idempotencyKey" \| "requestHash">/);
 });
@@ -79,6 +80,8 @@ test("first-party client reuses idempotency keys and polls an active turn", () =
   assert.match(clientHooks, /"Idempotency-Key": opts\.idempotencyKey \?\? crypto\.randomUUID\(\)/);
   assert.match(clientHooks, /"Idempotency-Key": idempotencyKey \?\? crypto\.randomUUID\(\)/);
   assert.match(clientHooks, /waitForConversationTurn\(/);
+  assert.match(clientHooks, /conversation_turn_in_progress/);
+  assert.match(clientHooks, /busyRetryCount/);
   assert.match(clientHooks, /api\.conversations\.turnStatus\.path/);
   assert.match(clientHooks, /evt\.type === "error"/);
   assert.match(conversationPage, /pendingTurnRef/);
