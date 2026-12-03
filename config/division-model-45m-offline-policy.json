@@ -75,9 +75,9 @@
     "trl_dependency": "prohibited",
     "peft_dependency": "prohibited",
     "allowed_training_backends": [
-      "native_pytorch",
-      "apple_mlx"
+      "native_pytorch"
     ],
+    "future_backends_not_implemented": ["apple_mlx"],
     "hugging_face_export": "optional_post-training_export_only",
     "offline_execution_evidence_required": true
   },
