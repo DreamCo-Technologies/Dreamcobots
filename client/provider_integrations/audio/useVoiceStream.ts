@@ -4,7 +4,7 @@
  */
 import { useCallback } from "react";
 import { useAudioPlayback } from "./useAudioPlayback";
-import { handleConversationUnauthorized } from "@/lib/conversation-auth";
+import { handleConversationUnauthorized } from "../../src/lib/conversation-auth";
 
 interface StreamCallbacks {
   onUserTranscript?: (text: string) => void;
