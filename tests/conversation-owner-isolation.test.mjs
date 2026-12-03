@@ -1,0 +1,42 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import test from "node:test";
+
+const schema = fs.readFileSync("shared/schema.ts", "utf8");
+const storage = fs.readFileSync("server/storage.ts", "utf8");
+const routes = fs.readFileSync("server/routes.ts", "utf8");
+const migration = fs.readFileSync("migrations/20261203_buddy_conversation_owner.sql", "utf8");
+
+test("conversation records carry a verified owner boundary while legacy rows remain nullable", () => {
+  assert.match(schema, /ownerId:\s*text\("owner_id"\)/);
+  assert.match(schema, /conversations_owner_created_at_idx/);
+  assert.match(migration, /ADD COLUMN IF NOT EXISTS owner_id TEXT/);
+  assert.match(migration, /NULL owner_id/);
+  assert.doesNotMatch(migration, /UPDATE conversations\s+SET owner_id/i);
+  assert.doesNotMatch(migration, /SET owner_id\s*=\s*['"]/i);
+});
+
+test("every private conversation route rejects requests without a verified OAuth identity", () => {
+  const start = routes.indexOf("  // Private conversation routes require a verified signed OAuth session.");
+  const end = routes.indexOf("  // Tasks", start);
+  assert.ok(start >= 0 && end > start, "conversation route block must exist");
+  const block = routes.slice(start, end);
+  assert.equal((block.match(/getAuthenticatedOAuthIdentity\(req\)/g) ?? []).length, 6);
+  assert.equal((block.match(/status\(401\)/g) ?? []).length, 6);
+  assert.doesNotMatch(block, /storage\.(?:listConversations\(\)|getConversation\(id\)|createConversation\(title\)|deleteConversation\(id\)|getMessages\(conversationId\))/);
+  assert.match(block, /storage\.listConversations\(identity\.ownerId\)/);
+  assert.match(block, /storage\.createConversation\(title, identity\.ownerId\)/);
+  assert.match(block, /storage\.getConversation\(conversationId, identity\.ownerId\)/);
+  assert.match(block, /storage\.getMessages\(conversationId, identity\.ownerId\)/);
+});
+
+test("storage scopes every conversation read, write and delete to its owner", () => {
+  assert.match(storage, /listConversations\(ownerId: string\)/);
+  assert.match(storage, /getConversation\(id: number, ownerId: string\)/);
+  assert.match(storage, /createConversation\(title: string, ownerId: string\)/);
+  assert.match(storage, /deleteConversation\(id: number, ownerId: string\)/);
+  assert.match(storage, /getMessages\(conversationId: number, ownerId: string\)/);
+  assert.match(storage, /createMessage\(conversationId: number, ownerId: string/);
+  assert.match(storage, /eq\(conversations\.ownerId, ownerId\)/);
+  assert.match(storage, /if \(!ownedConversation\) throw new Error\("Conversation not found\."\)/);
+});
