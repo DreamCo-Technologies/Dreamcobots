@@ -17,17 +17,43 @@ The exact schema is schemas/capability-release-request.schema.json. All reposito
 
 ## Generate supply-chain evidence
 
-On a controlled release runner, generate a full Git history secret report and CycloneDX SBOM with pinned tool versions:
+On a controlled release runner, generate a full Git history secret report and CycloneDX SBOM with pinned tool versions, then bind both reports to the exact checkout commit:
 
 ~~~bash
 go install github.com/zricethezav/gitleaks/v8@v8.24.2
-gitleaks detect --source . --report-format json --report-path artifacts/release/gitleaks.json --redact --no-banner
-
 go install github.com/anchore/syft/cmd/syft@v1.22.0
+mkdir -p artifacts/release
+COMMIT=$(git rev-parse HEAD)
+gitleaks detect --source . --report-format json --report-path artifacts/release/gitleaks.raw.json --redact --no-banner
 syft dir:. -o cyclonedx-json=artifacts/release/sbom.cdx.json
+python - <<'PY'
+import json, subprocess
+from pathlib import Path
+root = Path("artifacts/release")
+commit = subprocess.check_output(["git", "rev-parse", "HEAD"], text=True).strip()
+version = subprocess.check_output(["gitleaks", "version"], text=True).strip()
+findings = json.loads((root / "gitleaks.raw.json").read_text(encoding="utf-8"))
+if not isinstance(findings, list):
+    raise SystemExit("unexpected Gitleaks report format")
+(root / "gitleaks.json").write_text(json.dumps({
+    "schema": "dreamco.secret_scan_receipt.v1",
+    "tested_commit_sha": commit,
+    "tool": "gitleaks",
+    "tool_version": version,
+    "findings": findings,
+}, indent=2) + "\n", encoding="utf-8")
+sbom_path = root / "sbom.cdx.json"
+sbom = json.loads(sbom_path.read_text(encoding="utf-8"))
+metadata = sbom.setdefault("metadata", {})
+properties = metadata.setdefault("properties", [])
+properties = [item for item in properties if item.get("name") != "dreamco:tested_commit_sha"]
+properties.append({"name": "dreamco:tested_commit_sha", "value": commit})
+metadata["properties"] = properties
+sbom_path.write_text(json.dumps(sbom, indent=2) + "\n", encoding="utf-8")
+PY
 ~~~
 
-A secret finding blocks release. The SBOM must be valid CycloneDX JSON and contain components. The SBOM is an inventory, not a license approval.
+The validator rejects a secret-scan receipt or SBOM bound to a different commit. A secret finding blocks release. The SBOM must be valid CycloneDX JSON and contain components. The SBOM is an inventory, not a license approval.
 
 ## Validate a release request
 
@@ -40,8 +66,17 @@ python tools/validate_capability_release.py \
 
 The validator requires a rights-approved dataset, a real candidate with matching checkpoint/tokenizer hashes, the existing license gate's appropriate outcome, a clean secret scan, a nonempty CycloneDX SBOM, passing repeated benchmark evidence, a candidate-bound independent Ed25519 attestation, and a claimable frontier comparison. Private checkpoint and tokenizer paths are resolved only beneath the supplied private data root and are never written into the evidence package.
 
-A successful result is only eligible for human release review. It does not authorize deployment, sale, checkout, or publication. If DREAMCO_RELEASE_EVIDENCE_HMAC_KEY is configured, the output evidence receives an HMAC receipt; otherwise it is explicitly unsigned.
+A successful result is only eligible for human release review. It does not authorize deployment, sale, checkout, or publication. Commercial release evidence requires DREAMCO_RELEASE_EVIDENCE_HMAC_KEY and is HMAC-signed; private-channel evidence may be unsigned when that key is unavailable.
 
 ## Current boundary
 
 No current release request or complete live evidence bundle is fabricated by this change. The repository's verified model inventory and frontier run bundle remain empty. The release validator therefore cannot certify a model until real artifacts and independent review records exist.
+
+
+## Multi-dataset training provenance
+
+Release requests may select either the legacy single `dataset_id` or a non-empty unique `dataset_ids` array. Every selected dataset must be present in the signed rights-approved manifest and have locally verified source bytes.
+
+For multi-dataset releases, the model candidate's `dataset_provenance.dataset_ids` must match the sorted selected IDs. Its `dataset_provenance.dataset_sha256` is the SHA-256 of canonical JSON for the sorted list of `{dataset_id, sha256}` entries, serialized with sorted keys and compact separators. The independent Ed25519 attestation must bind that aggregate training hash and a distinct holdout dataset hash. A missing or invalid Ed25519 attestation is a hard release blocker, not merely a failed informational check.
+
+Legacy single-dataset requests retain their existing raw dataset SHA-256 contract. A missing, duplicate, unapproved, or changed dataset blocks release.
