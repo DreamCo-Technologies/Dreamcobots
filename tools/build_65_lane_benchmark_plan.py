@@ -59,7 +59,9 @@ def _valid_frontier_run(row: dict[str, Any], masterbot_id: int, suite_id: str, s
             return False
     if not isinstance(row.get("timestamp"), str) or not row["timestamp"].strip():
         return False
-    if "external_assistance" not in row or not row.get("run_id"):
+    if row.get("external_assistance") is None:
+        return False
+    if not isinstance(row.get("run_id"), str) or not row["run_id"].strip():
         return False
     return True
 
@@ -146,11 +148,13 @@ def build_plan(root: Path = ROOT) -> dict[str, Any]:
             and isinstance(independent_run_ids, list)
             and all(isinstance(x, str) and x.strip() for x in independent_run_ids)
             and len(set(independent_run_ids)) >= 3
+            and len(set(independent_run_ids)) == evidence.get("independent_run_count")
             and evidence.get("dataset_rights_status") == "APPROVED"
             and bool(evidence.get("rights_review_record_id"))
             and evidence.get("evaluation_authorized") is True
             and bool(evidence.get("model_id"))
             and _sha1(evidence.get("model_revision"))
+            and (str(evidence.get("model_id")), str(evidence.get("model_revision"))) in verified_model_keys
             and _sha256(evidence.get("training_dataset_sha256"))
             and _sha256(evidence.get("holdout_dataset_sha256"))
             and evidence.get("training_dataset_sha256") != evidence.get("holdout_dataset_sha256")
