@@ -143,9 +143,28 @@
       state.loading=false; $("runs-older").disabled=state.exhausted; $("runs-refresh").disabled=false;
     }
   }
-  $("runs-refresh").addEventListener("click",()=>loadPage(1,false));
+  async function refreshLatest() {
+    if (state.loading) return;
+    if (!state.runs.length) return loadPage(1,false);
+    state.loading=true; $("runs-refresh").disabled=true;
+    $("runs-message").textContent="Refreshing the newest GitHub Actions runs…";
+    try {
+      const data=await getJson(API+"/actions/runs?per_page="+PAGE_SIZE+"&page=1");
+      const byId=new Map(state.runs.map(r=>[r.id,r]));
+      (data.workflow_runs || []).forEach(r=>byId.set(r.id,r));
+      state.runs=[...byId.values()].sort((a,b)=>String(b.created_at||"").localeCompare(String(a.created_at||"")));
+      state.exhausted=state.runs.length >= (data.total_count || 0);
+      refreshFilters(); render();
+    } catch(error) {
+      $("runs-message").textContent="Latest-run refresh failed: "+error.message+" · Previously loaded rows remain visible.";
+    } finally {
+      state.loading=false; $("runs-refresh").disabled=false;
+      $("runs-older").disabled=state.exhausted;
+    }
+  }
+  $("runs-refresh").addEventListener("click",refreshLatest);
   $("runs-older").addEventListener("click",()=>loadPage(state.page+1,true));
   ["runs-search","runs-workflow","runs-status","runs-event"].forEach(id => $(id).addEventListener(id==="runs-search"?"input":"change",render));
   loadPage(1,false);
-  window.setInterval(()=>{if(!state.loading) loadPage(1,false);},REFRESH_MS);
+  window.setInterval(()=>{if(!state.loading) refreshLatest();},REFRESH_MS);
 })();
