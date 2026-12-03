@@ -101,9 +101,9 @@ export interface IStorage {
   getMessages(conversationId: number, ownerId: string): Promise<(typeof messages.$inferSelect)[]>;
   createMessage(conversationId: number, ownerId: string, role: "user" | "assistant", content: string): Promise<(typeof messages.$inferSelect)>;
   beginConversationTurn(input: BeginConversationTurnInput): Promise<BeginConversationTurnResult>;
-  completeConversationTurn(turnId: number, ownerId: string, assistantContent: string): Promise<{ turn: ConversationTurn; assistantMessage: typeof messages.$inferSelect } | undefined>;
-  markConversationTurnFailed(turnId: number, ownerId: string, errorCode: string): Promise<void>;
-  markConversationTurnCancelled(turnId: number, ownerId: string, errorCode?: string): Promise<void>;
+  completeConversationTurn(turnId: number, ownerId: string, attemptCount: number, assistantContent: string): Promise<{ turn: ConversationTurn; assistantMessage: typeof messages.$inferSelect } | undefined>;
+  markConversationTurnFailed(turnId: number, ownerId: string, attemptCount: number, errorCode: string): Promise<void>;
+  markConversationTurnCancelled(turnId: number, ownerId: string, attemptCount: number, errorCode?: string): Promise<void>;
   getConversationTurn(turnId: number, conversationId: number, ownerId: string): Promise<{
     turn: ConversationTurn;
     userMessage?: typeof messages.$inferSelect;
@@ -395,6 +395,7 @@ export class DatabaseStorage implements IStorage {
   async completeConversationTurn(
     turnId: number,
     ownerId: string,
+    attemptCount: number,
     assistantContent: string,
   ): Promise<{ turn: ConversationTurn; assistantMessage: typeof messages.$inferSelect } | undefined> {
     return db.transaction(async (tx) => {
@@ -407,7 +408,7 @@ export class DatabaseStorage implements IStorage {
           .where(eq(messages.id, turn.assistantMessageId)).limit(1);
         return assistantMessage ? { turn, assistantMessage } : undefined;
       }
-      if (turn.status !== "processing") return undefined;
+      if (turn.status !== "processing" || turn.attemptCount !== attemptCount) return undefined;
 
       const [assistantMessage] = await tx.insert(messages).values({
         conversationId: turn.conversationId,
@@ -424,13 +425,18 @@ export class DatabaseStorage implements IStorage {
           updatedAt: now,
           completedAt: now,
         })
-        .where(and(eq(conversationTurns.id, turnId), eq(conversationTurns.ownerId, ownerId), eq(conversationTurns.status, "processing")))
+        .where(and(
+          eq(conversationTurns.id, turnId),
+          eq(conversationTurns.ownerId, ownerId),
+          eq(conversationTurns.status, "processing"),
+          eq(conversationTurns.attemptCount, attemptCount),
+        ))
         .returning();
       return updated ? { turn: updated, assistantMessage } : undefined;
     });
   }
 
-  async markConversationTurnFailed(turnId: number, ownerId: string, errorCode: string): Promise<void> {
+  async markConversationTurnFailed(turnId: number, ownerId: string, attemptCount: number, errorCode: string): Promise<void> {
     await db.update(conversationTurns).set({
       status: "failed",
       errorCode: errorCode.slice(0, 120),
@@ -440,10 +446,11 @@ export class DatabaseStorage implements IStorage {
       eq(conversationTurns.id, turnId),
       eq(conversationTurns.ownerId, ownerId),
       eq(conversationTurns.status, "processing"),
+      eq(conversationTurns.attemptCount, attemptCount),
     ));
   }
 
-  async markConversationTurnCancelled(turnId: number, ownerId: string, errorCode = "client_disconnected"): Promise<void> {
+  async markConversationTurnCancelled(turnId: number, ownerId: string, attemptCount: number, errorCode = "client_disconnected"): Promise<void> {
     await db.update(conversationTurns).set({
       status: "cancelled",
       errorCode: errorCode.slice(0, 120),
