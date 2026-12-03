@@ -460,6 +460,7 @@ export default function ConversationPage() {
 
   useEffect(() => {
     setLocalMessages(null);
+    setComposer("");
     pendingTurnRef.current = null;
     try {
       const saved = sessionStorage.getItem("buddy.pendingTurn:" + id);
