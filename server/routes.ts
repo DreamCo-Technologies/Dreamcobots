@@ -1,6 +1,7 @@
 import type { Express, Request, Response } from "express";
 import type { Server } from "http";
 import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { resolve } from "node:path";
 import { createOpenAIProviderClient } from "./openaiConfig";
 import type { ChatCompletionChunk, ChatCompletionMessageParam } from "openai/resources/chat/completions";
@@ -337,6 +338,45 @@ function zodValidationError(err: z.ZodError) {
   return {
     message: err.issues[0]?.message ?? "Invalid request",
     field: err.issues[0]?.path?.join("."),
+  };
+}
+
+const idempotencyKeySchema = z.string().min(16).max(128).regex(/^[A-Za-z0-9._:-]+$/);
+
+function getIdempotencyKey(req: Request): string | null {
+  const parsed = idempotencyKeySchema.safeParse(req.get("Idempotency-Key"));
+  return parsed.success ? parsed.data : null;
+}
+
+function hashConversationRequest(input: { content: string; botSlug?: string; mode?: string }): string {
+  return createHash("sha256").update(JSON.stringify({
+    content: input.content,
+    botSlug: input.botSlug ?? null,
+    mode: input.mode ?? "build",
+  })).digest("hex");
+}
+
+function publicConversationTurn(turn: {
+  id: number;
+  conversationId: number;
+  status: string;
+  attemptCount: number;
+  errorCode: string | null;
+  leaseExpiresAt: Date | null;
+  createdAt: Date;
+  updatedAt: Date;
+  completedAt: Date | null;
+}) {
+  return {
+    id: turn.id,
+    conversationId: turn.conversationId,
+    status: turn.status,
+    attemptCount: turn.attemptCount,
+    errorCode: turn.errorCode,
+    leaseExpiresAt: turn.leaseExpiresAt,
+    createdAt: turn.createdAt,
+    updatedAt: turn.updatedAt,
+    completedAt: turn.completedAt,
   };
 }
 
@@ -2568,6 +2608,20 @@ export async function registerRoutes(
     res.json({ conversation: toPublicConversation(conv), messages: msgs });
   });
 
+  app.get(api.conversations.turnStatus.path, async (req, res) => {
+    const identity = getAuthenticatedOAuthIdentity(req);
+    if (!identity) return res.status(401).json({ message: "Authentication required" });
+    const conversationId = Number(req.params.id);
+    const turnId = Number(req.params.turnId);
+    const result = await storage.getConversationTurn(turnId, conversationId, identity.ownerId);
+    if (!result) return res.status(404).json({ message: "Conversation turn not found" });
+    res.json({
+      turn: publicConversationTurn(result.turn),
+      userMessage: result.userMessage ?? null,
+      assistantMessage: result.assistantMessage ?? null,
+    });
+  });
+
   app.post(api.conversations.create.path, async (req, res) => {
     const identity = getAuthenticatedOAuthIdentity(req);
     if (!identity) return res.status(401).json({ message: "Authentication required" });
@@ -2604,19 +2658,58 @@ export async function registerRoutes(
     const conv = await storage.getConversation(conversationId, identity.ownerId);
     if (!conv) return res.status(404).json({ message: "Conversation not found" });
 
+    let turnId: number | undefined;
+    let turnAttempt = 0;
+    let abortController: AbortController | undefined;
+    let providerCompleted = false;
+    const abortOnDisconnect = () => {
+      if (!providerCompleted && res.writableEnded === false && !res.destroyed) abortController?.abort();
+    };
+
     try {
       const input = api.conversations.createMessage.input.parse(req.body);
+      const idempotencyKey = getIdempotencyKey(req);
+      if (!idempotencyKey) {
+        return res.status(400).json({ message: "A valid Idempotency-Key header is required", field: "Idempotency-Key" });
+      }
+
       const bot = input.botSlug
         ? await storage.getBotProfileBySlug(input.botSlug)
         : await storage.getDefaultBotProfile();
-
       const basePrompt = bot?.systemPrompt ?? "You are the central AI brain of DreamCo Empire OS.";
       const botName = bot?.displayName ?? "Buddy";
       const division = bot?.division ?? "CommandCore";
       const capabilities = Array.isArray(bot?.capabilities) ? (bot.capabilities as string[]) : [];
       const system = buildEnhancedSystemPrompt(basePrompt, botName, division, capabilities, "build", [], bot?.slug ?? "buddy-bot");
 
-      const userMsg = await storage.createMessage(conversationId, identity.ownerId, "user", input.content);
+      const begun = await storage.beginConversationTurn({
+        conversationId,
+        ownerId: identity.ownerId,
+        idempotencyKey,
+        requestHash: hashConversationRequest({ content: input.content, botSlug: input.botSlug, mode: "build" }),
+        content: input.content,
+      });
+      if (begun.kind === "not_found") return res.status(404).json({ message: "Conversation not found" });
+      if (begun.kind === "conflict") {
+        return res.status(409).json({ message: "Idempotency key was already used for a different request", code: "idempotency_key_conflict", turnId: begun.turn.id });
+      }
+      if (begun.kind === "in_progress") {
+        return res.status(202).json({ turnId: begun.turn.id, status: "processing" });
+      }
+      if (begun.kind === "busy") {
+        return res.status(409).json({ message: "Another conversation turn is still processing", code: "conversation_turn_in_progress", turnId: begun.turn.id });
+      }
+      turnId = begun.turn.id;
+      turnAttempt = begun.turn.attemptCount;
+      if (begun.kind === "replay") {
+        return res.status(200).json({ message: begun.userMessage, assistantMessage: begun.assistantMessage, turnId });
+      }
+      abortController = new AbortController();
+      res.on("close", abortOnDisconnect);
+      if (abortController.signal.aborted || res.destroyed) {
+        await storage.markConversationTurnCancelled(turnId, identity.ownerId, turnAttempt);
+        return;
+      }
 
       const history = await storage.getMessages(conversationId, identity.ownerId);
       const historyMsgs: ChatCompletionMessageParam[] = history.map((m) => ({
@@ -2628,11 +2721,6 @@ export async function registerRoutes(
         ...trimHistory(historyMsgs),
       ];
 
-      const abortController = new AbortController();
-      const abortOnDisconnect = () => {
-        if (!res.writableEnded && !res.destroyed) abortController.abort();
-      };
-      res.on("close", abortOnDisconnect);
       try {
         const completion = await openai.chat.completions.create({
           model: "gpt-4.1-mini",
@@ -2642,28 +2730,47 @@ export async function registerRoutes(
           signal: abortController.signal,
           timeout: 90_000,
         });
-
-        if (abortController.signal.aborted || res.destroyed) return;
+        providerCompleted = true;
         const assistantText = completion.choices[0]?.message?.content ?? "";
-        const assistantMsg = await storage.createMessage(conversationId, identity.ownerId, "assistant", assistantText);
-        if (abortController.signal.aborted || res.destroyed) return;
-        res.status(201).json({ message: userMsg, assistantMessage: assistantMsg });
+        const completed = await storage.completeConversationTurn(turnId, identity.ownerId, turnAttempt, assistantText);
+        if (!completed) {
+          await storage.markConversationTurnFailed(turnId, identity.ownerId, turnAttempt, "completion_persist_failed");
+          if (!res.destroyed) return res.status(500).json({ message: "Unable to persist completed turn", code: "turn_persist_failed", turnId });
+          return;
+        }
+        if (res.destroyed) return;
+        return res.status(201).json({
+          message: begun.userMessage,
+          assistantMessage: completed.assistantMessage,
+          turnId,
+        });
       } catch (error) {
-        if (abortController.signal.aborted || res.destroyed) return;
+        if (abortController.signal.aborted || res.destroyed) {
+          await storage.markConversationTurnCancelled(turnId, identity.ownerId, turnAttempt);
+          return;
+        }
+        await storage.markConversationTurnFailed(turnId, identity.ownerId, turnAttempt, "provider_failed");
         console.error("Buddy chat provider request failed:", error);
-        return res.status(502).json({ message: "Chat provider unavailable" });
-      } finally {
-        res.off("close", abortOnDisconnect);
+        return res.status(502).json({ message: "Chat provider unavailable", code: "provider_failed", turnId });
       }
     } catch (err) {
+      if (turnId) {
+        if (abortController?.signal.aborted || res.destroyed) {
+          await storage.markConversationTurnCancelled(turnId, identity.ownerId, turnAttempt).catch(() => undefined);
+        } else {
+          await storage.markConversationTurnFailed(turnId, identity.ownerId, turnAttempt, "request_failed").catch(() => undefined);
+        }
+      }
       if (err instanceof z.ZodError) {
         return res.status(400).json(zodValidationError(err));
       }
       throw err;
+    } finally {
+      if (abortController) res.off("close", abortOnDisconnect);
     }
   });
 
-  // Streaming SSE. Provider work is cancelled when the client disconnects.
+  // Streaming SSE with durable idempotency and owner-scoped turn state.
   app.post(api.conversations.stream.path, async (req, res) => {
     const identity = getAuthenticatedOAuthIdentity(req);
     if (!identity) return res.status(401).json({ message: "Authentication required" });
@@ -2676,17 +2783,18 @@ export async function registerRoutes(
     try {
       input = api.conversations.stream.input.parse(req.body);
     } catch (err) {
-      if (err instanceof z.ZodError) {
-        return res.status(400).json(zodValidationError(err));
-      }
+      if (err instanceof z.ZodError) return res.status(400).json(zodValidationError(err));
       throw err;
     }
+    const idempotencyKey = getIdempotencyKey(req);
+    if (!idempotencyKey) {
+      return res.status(400).json({ message: "A valid Idempotency-Key header is required", field: "Idempotency-Key" });
+    }
 
+    const mode = input.mode ?? "build";
     const bot = input.botSlug
       ? await storage.getBotProfileBySlug(input.botSlug)
       : await storage.getDefaultBotProfile();
-
-    const mode = (input as any).mode ?? "build";
     const basePrompt = bot?.systemPrompt ?? "You are the central AI brain of DreamCo Empire OS.";
     const botName = bot?.displayName ?? "Empire AI";
     const division = bot?.division ?? "CommandCore";
@@ -2704,8 +2812,61 @@ export async function registerRoutes(
     }
 
     const system = buildEnhancedSystemPrompt(basePrompt, botName, division, capabilities, mode, memories, bot?.slug ?? "");
-    const userMsg = await storage.createMessage(conversationId, identity.ownerId, "user", input.content);
-    const history = await storage.getMessages(conversationId, identity.ownerId);
+    const begun = await storage.beginConversationTurn({
+      conversationId,
+      ownerId: identity.ownerId,
+      idempotencyKey,
+      requestHash: hashConversationRequest(input),
+      content: input.content,
+    });
+    if (begun.kind === "not_found") return res.status(404).json({ message: "Conversation not found" });
+    if (begun.kind === "conflict") {
+      return res.status(409).json({ message: "Idempotency key was already used for a different request", code: "idempotency_key_conflict", turnId: begun.turn.id });
+    }
+    if (begun.kind === "in_progress") {
+      return res.status(202).json({ turnId: begun.turn.id, status: "processing" });
+    }
+    if (begun.kind === "replay") {
+      res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
+      res.setHeader("Cache-Control", "no-cache, no-transform");
+      res.setHeader("Connection", "keep-alive");
+      res.write(`data: ${JSON.stringify({ type: "done", conversationId, messageId: begun.assistantMessage.id, turnId: begun.turn.id })}\n\n`);
+      return res.end();
+    }
+
+    const turnId = begun.turn.id;
+    const turnAttempt = begun.turn.attemptCount;
+    const userMsg = begun.userMessage;
+    const abortController = new AbortController();
+    let clientDisconnected = false;
+    let providerCompleted = false;
+    let turnCompleted = false;
+    const abortOnDisconnect = () => {
+      if (!providerCompleted && !res.writableEnded && !res.destroyed) {
+        clientDisconnected = true;
+        abortController.abort();
+      }
+    };
+    res.on("close", abortOnDisconnect);
+
+    let history: Awaited<ReturnType<typeof storage.getMessages>>;
+    try {
+      history = await storage.getMessages(conversationId, identity.ownerId);
+    } catch (error) {
+      res.off("close", abortOnDisconnect);
+      if (clientDisconnected || abortController.signal.aborted || res.destroyed) {
+        await storage.markConversationTurnCancelled(turnId, identity.ownerId, turnAttempt);
+        return;
+      }
+      await storage.markConversationTurnFailed(turnId, identity.ownerId, turnAttempt, "history_load_failed");
+      throw error;
+    }
+    if (clientDisconnected || abortController.signal.aborted || res.destroyed) {
+      res.off("close", abortOnDisconnect);
+      await storage.markConversationTurnCancelled(turnId, identity.ownerId, turnAttempt);
+      return;
+    }
+
     const historyMsgs: ChatCompletionMessageParam[] = history.map((m) => ({
       role: m.role === "assistant" ? "assistant" : "user",
       content: m.content,
@@ -2715,21 +2876,8 @@ export async function registerRoutes(
       ...trimHistory(historyMsgs),
     ];
 
-    const abortController = new AbortController();
-    let clientDisconnected = false;
-    let streamCompleted = false;
-    const abortOnDisconnect = () => {
-      if (!streamCompleted) {
-        clientDisconnected = true;
-        abortController.abort();
-      }
-    };
-    res.on("close", abortOnDisconnect);
-
     let stream: AsyncIterable<ChatCompletionChunk>;
     try {
-      // The SDK timeout bounds provider setup; AbortController also covers disconnects
-      // while awaiting provider setup and while consuming the returned async stream.
       stream = await openai.chat.completions.create({
         model: CHAT_MODEL,
         messages: messagesForModel,
@@ -2741,13 +2889,24 @@ export async function registerRoutes(
       });
     } catch (error) {
       res.off("close", abortOnDisconnect);
-      if (clientDisconnected || res.destroyed) return;
+      if (clientDisconnected || abortController.signal.aborted || res.destroyed) {
+        await storage.markConversationTurnCancelled(turnId, identity.ownerId, turnAttempt);
+        return;
+      }
+      await storage.markConversationTurnFailed(turnId, identity.ownerId, turnAttempt, "provider_initialization_failed");
       console.error("Buddy chat provider stream initialization failed:", error);
-      return res.status(502).json({ message: "Chat provider unavailable" });
+      return res.status(502).json({ message: "Chat provider unavailable", code: "provider_failed", turnId });
     }
 
-    if (clientDisconnected || res.destroyed) {
+    if (clientDisconnected || abortController.signal.aborted || res.destroyed) {
       res.off("close", abortOnDisconnect);
+      await storage.markConversationTurnCancelled(turnId, identity.ownerId, turnAttempt);
+      return;
+    }
+
+    if (clientDisconnected || abortController.signal.aborted || res.destroyed) {
+      res.off("close", abortOnDisconnect);
+      await storage.markConversationTurnCancelled(turnId, identity.ownerId, turnAttempt);
       return;
     }
 
@@ -2763,22 +2922,45 @@ export async function registerRoutes(
         const delta = chunk.choices[0]?.delta?.content ?? "";
         if (!delta) continue;
         assistantText += delta;
-        res.write(`data: ${JSON.stringify({ type: "delta", content: delta, messageId: userMsg.id, conversationId })}\n\n`);
+        res.write(`data: ${JSON.stringify({ type: "delta", content: delta, messageId: userMsg.id, conversationId, turnId })}\n\n`);
       }
 
-      if (clientDisconnected || abortController.signal.aborted || res.destroyed) return;
-      const assistantMsg = await storage.createMessage(conversationId, identity.ownerId, "assistant", assistantText);
-      streamCompleted = true;
-      res.write(`data: ${JSON.stringify({ type: "done", conversationId, messageId: assistantMsg.id })}\n\n`);
+      providerCompleted = true;
+      if (clientDisconnected || abortController.signal.aborted) {
+        await storage.markConversationTurnCancelled(turnId, identity.ownerId, turnAttempt);
+        return;
+      }
+
+      const completed = await storage.completeConversationTurn(turnId, identity.ownerId, turnAttempt, assistantText);
+      if (!completed) {
+        await storage.markConversationTurnFailed(turnId, identity.ownerId, turnAttempt, "completion_persist_failed");
+        if (!res.destroyed) {
+          res.write(`data: ${JSON.stringify({ type: "error", error: "Unable to persist completed turn", turnId })}\n\n`);
+          res.end();
+        }
+        return;
+      }
+
+      turnCompleted = true;
+      if (res.destroyed) return;
+      res.write(`data: ${JSON.stringify({ type: "done", conversationId, messageId: completed.assistantMessage.id, turnId })}\n\n`);
       res.end();
     } catch (error) {
-      if (clientDisconnected || abortController.signal.aborted || res.destroyed) return;
+      if (clientDisconnected || abortController.signal.aborted || res.destroyed) {
+        await storage.markConversationTurnCancelled(turnId, identity.ownerId, turnAttempt);
+        return;
+      }
+      await storage.markConversationTurnFailed(turnId, identity.ownerId, turnAttempt, "provider_stream_failed");
       console.error("Buddy chat provider stream failed:", error);
-      streamCompleted = true;
-      res.write(`data: ${JSON.stringify({ type: "error", error: "Stream failed" })}\n\n`);
-      res.end();
+      if (!res.destroyed) {
+        res.write(`data: ${JSON.stringify({ type: "error", error: "Stream failed", turnId })}\n\n`);
+        res.end();
+      }
     } finally {
       res.off("close", abortOnDisconnect);
+      if (clientDisconnected && !turnCompleted) {
+        await storage.markConversationTurnCancelled(turnId, identity.ownerId, turnAttempt);
+      }
       if (!res.writableEnded && !res.destroyed && (clientDisconnected || abortController.signal.aborted)) {
         res.end();
       }
