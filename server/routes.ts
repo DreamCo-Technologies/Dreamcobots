@@ -2901,6 +2901,12 @@ export async function registerRoutes(
       return;
     }
 
+    if (clientDisconnected || abortController.signal.aborted || res.destroyed) {
+      res.off("close", abortOnDisconnect);
+      await storage.markConversationTurnCancelled(turnId, identity.ownerId, turnAttempt);
+      return;
+    }
+
     res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
     res.setHeader("Cache-Control", "no-cache, no-transform");
     res.setHeader("Connection", "keep-alive");
