@@ -24,6 +24,18 @@ def test_fleet_runtime_full_audit_installs_scipy_from_declared_learning_requirem
     assert "cryptography>=49.0.0,<50" in requirements
 
 def test_all_declared_cryptography_install_paths_exclude_vulnerable_versions():
+    workflow = yaml.safe_load(
+        (ROOT / ".github/workflows/fleet-runtime-truth.yml").read_text(encoding="utf-8")
+    )
+    steps = workflow["jobs"]["full-audit"]["steps"]
+    install_commands = [
+        str(step.get("run", ""))
+        for step in steps
+        if "pip install" in str(step.get("run", ""))
+    ]
+    assert install_commands
+    assert all("-r requirements-buddy-learning.txt" in command for command in install_commands)
+    assert all("-r requirements-buddy-os.txt" in command for command in install_commands)
     dependency_files = [
         "requirements-tools.txt",
         "requirements-foundry.txt",
