@@ -8,11 +8,11 @@ The generated recipes use the v2 contract so they cannot accidentally be passed 
 
 ## Exact 45,000,000-parameter architecture contract
 
-The recipe policy now specifies a bias-free decoder with tied embeddings, parameter-free rotary positions, RMSNorm, hidden size 600, 8 layers, 8 attention heads, intermediate size 1,640, and vocabulary size 16,423. The deterministic architecture formula is:
+The canonical recipe policy specifies a bias-free decoder with tied embeddings, parameter-free rotary positions, RMSNorm, hidden size 576, 12 layers, 8 attention heads (72 dimensions per head), intermediate size 1,394, and a 268-token native byte-fallback vocabulary (256 byte values plus the reserved special tokens). Sequence length is 1,024 byte-level tokens. The deterministic architecture formula is:
 
 `vocab_size × hidden_size + layers × (4 × hidden_size² + 3 × hidden_size × intermediate_size + 2 × hidden_size) + hidden_size`
 
-This resolves to exactly 45,000,000 parameters. The recipe generator calculates this value and rejects any policy drift. This is a formula-level contract only: the native model factory still must instantiate the architecture and independently count actual tensors before training. It is not tensor-measurement evidence or a trained model.
+This resolves to exactly 45,000,000 parameters. The recipe generator calculates this value and rejects any policy drift. The byte-fallback tokenizer is deliberately self-contained for offline training; it trades a smaller tokenizer artifact and simple byte coverage for longer sequences than a subword tokenizer. The 1,024-token context therefore must be evaluated in bytes, not assumed to represent 1,024 words. If domain benchmarks show inadequate context efficiency, a separately reviewed subword-tokenizer alternative must recalculate the full parameter budget and pass tokenizer, dataset-rights, and holdout checks. This is a formula-level contract only: the native model factory still must instantiate the architecture and independently count actual tensors before training. It is not tensor-measurement evidence or a trained model.
 
 ## Offline requirement
 
