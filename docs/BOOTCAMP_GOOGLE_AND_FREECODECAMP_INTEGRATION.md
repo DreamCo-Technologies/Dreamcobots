@@ -25,10 +25,11 @@ The freeCodeCamp track is already registered in Buddy's course-track registry an
 - `tools/sync_freecodecamp_catalog.py` for public metadata inventory;
 - `tools/build_freecodecamp_division_queues.py` and the existing routing/crosswalk assets;
 - `tools/build_freecodecamp_study_guides.py` for per-video work queues and detailed guide validation;
-- `config/authorized-transcripts/manifest.json` for item-level permission records;
+- `config/authorized-transcripts/manifest.json` for item-level video-transcript permission records;
+- `tools/ingest_freecodecamp_github_curriculum.py` for pinned-commit, local-Git-checkout curriculum candidate export with a separate human approval receipt for any training use;
 - `config/freecodecamp-detailed-video-study-guide.schema.json` and the existing authoring prompt.
 
-The live website is not crawled by this integration. Public video metadata is not a transcript or a grant of rights. A guide may be authored only when study, derivative-summary and evaluation permissions are separately evidenced and the authorized transcript's path and SHA-256 validate. Model-weight training is a separate permission and is not started by this workflow.
+The live website is not crawled by this integration. The GitHub curriculum exporter reads only a local, clean, pinned Git checkout; it verifies the root BSD-3-Clause marker, records per-file hashes and defaults all exported records to training-ineligible. An exact commit/scope/license-bound human approval receipt is required before the exporter can mark any record training-eligible. This receipt is an internal gate, not a legal opinion. Public video metadata is not a transcript or a grant of rights. A guide may be authored only when study, derivative-summary and evaluation permissions are separately evidenced and the authorized transcript's path and SHA-256 validate. Model-weight training is a separate permission and is not started by this workflow.
 
 The checked-in catalog is currently a **partial 1,740-row metadata snapshot**. The expected upstream playlist count has not been proven against every unique video ID. The transcript manifest currently has zero authorized transcripts. These remain blockers; neither metadata count nor a generated queue is described as completed study.
 
