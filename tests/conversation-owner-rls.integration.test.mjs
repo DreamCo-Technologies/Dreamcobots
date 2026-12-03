@@ -96,6 +96,25 @@ test("PostgreSQL RLS isolates Buddy conversations and messages for non-bypass OA
     const noContext = await app.query("SELECT count(*)::int AS count FROM conversations");
     assert.equal(noContext.rows[0].count, 0);
 
+    const spoofConnection = await app.connect();
+    try {
+      await spoofConnection.query("BEGIN");
+      await spoofConnection.query("SELECT set_config('app.owner_id', $1, true)", [ownerB]);
+      await assert.rejects(
+        spoofConnection.query(
+          "INSERT INTO conversations (owner_id, title) VALUES ($1, 'spoofed owner A chat')",
+          [ownerA],
+        ),
+        (error) => error.code === "42501",
+      );
+      await spoofConnection.query("ROLLBACK");
+    } catch (error) {
+      try { await spoofConnection.query("ROLLBACK"); } catch {}
+      throw error;
+    } finally {
+      spoofConnection.release();
+    }
+
     const ownerAConnection = await app.connect();
     let conversationId;
     try {
