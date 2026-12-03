@@ -4,7 +4,7 @@ import {
   buildReadinessSnapshot,
   buildRuntimeMode,
   createRouteRuntimeStatus,
-} from "../server/runtime-status.ts";
+} from "../server/runtime-status";
 
 test("DATABASE_URL alone never reports the full route runtime", () => {
   const status = createRouteRuntimeStatus();
