@@ -381,16 +381,6 @@ async function ensureSeeded() {
     console.error("Buddy Bot upsert failed:", e?.message);
   }
 
-  const convs = await storage.listConversations();
-  if (convs.length === 0) {
-    const conv = await storage.createConversation("Welcome to DreamCo Empire OS");
-    await storage.createMessage(
-      conv.id,
-      "assistant",
-      "Welcome to DreamCo Empire OS. I'm your central AI brain, coordinating 250+ specialized bots across 16 divisions to build autonomous wealth-generation systems. Tell me what you want to automate first, and I'll route you to the right division and bots.",
-    );
-  }
-
   const tasks = await storage.listTasks();
   if (tasks.length === 0) {
     await storage.createTask({
@@ -2551,25 +2541,36 @@ export async function registerRoutes(
     });
   });
 
-  // Conversations
-  app.get(api.conversations.list.path, async (req, res) => {
-    const convs = await storage.listConversations();
+  // Conversations: every request is tied to a verified OAuth owner and PostgreSQL RLS context.
+  app.get(api.conversations.list.path, leadEngineRateLimit, async (req, res) => {
+    const identity = leadEngineIdentity(req, res);
+    if (!identity) return;
+    res.setHeader("Cache-Control", "no-store");
+    const convs = await storage.listConversations(identity.ownerId);
     res.json(convs);
   });
 
-  app.get(api.conversations.get.path, async (req, res) => {
+  app.get(api.conversations.get.path, leadEngineRateLimit, async (req, res) => {
+    const identity = leadEngineIdentity(req, res);
+    if (!identity) return;
     const id = Number(req.params.id);
-    const conv = await storage.getConversation(id);
+    if (!Number.isSafeInteger(id) || id < 1) return res.status(404).json({ message: "Conversation not found" });
+    const conv = await storage.getConversation(id, identity.ownerId);
     if (!conv) return res.status(404).json({ message: "Conversation not found" });
-    const msgs = await storage.getMessages(id);
+    res.setHeader("Cache-Control", "no-store");
+    const msgs = await storage.getMessages(identity.ownerId, id);
     res.json({ conversation: conv, messages: msgs });
   });
 
-  app.post(api.conversations.create.path, async (req, res) => {
+  app.post(api.conversations.create.path, leadEngineRateLimit, async (req, res) => {
+    const identity = leadEngineIdentity(req, res);
+    if (!identity) return;
+    if (!leadEngineSameOrigin(req)) return res.status(403).json({ error: "Same-origin request required." });
     try {
       const input = api.conversations.create.input?.parse(req.body) ?? {};
       const title = input?.title?.trim() || "New chat";
-      const conv = await storage.createConversation(title);
+      const conv = await storage.createConversation(identity.ownerId, title);
+      res.setHeader("Cache-Control", "no-store");
       res.status(201).json(conv);
     } catch (err) {
       if (err instanceof z.ZodError) {
@@ -2579,17 +2580,25 @@ export async function registerRoutes(
     }
   });
 
-  app.delete(api.conversations.delete.path, async (req, res) => {
+  app.delete(api.conversations.delete.path, leadEngineRateLimit, async (req, res) => {
+    const identity = leadEngineIdentity(req, res);
+    if (!identity) return;
+    if (!leadEngineSameOrigin(req)) return res.status(403).json({ error: "Same-origin request required." });
     const id = Number(req.params.id);
-    const conv = await storage.getConversation(id);
+    if (!Number.isSafeInteger(id) || id < 1) return res.status(404).json({ message: "Conversation not found" });
+    const conv = await storage.getConversation(id, identity.ownerId);
     if (!conv) return res.status(404).json({ message: "Conversation not found" });
-    await storage.deleteConversation(id);
+    await storage.deleteConversation(id, identity.ownerId);
     res.status(204).send();
   });
 
-  app.post(api.conversations.createMessage.path, async (req, res) => {
+  app.post(api.conversations.createMessage.path, leadEngineRateLimit, async (req, res) => {
+    const identity = leadEngineIdentity(req, res);
+    if (!identity) return;
+    if (!leadEngineSameOrigin(req)) return res.status(403).json({ error: "Same-origin request required." });
     const conversationId = Number(req.params.id);
-    const conv = await storage.getConversation(conversationId);
+    if (!Number.isSafeInteger(conversationId) || conversationId < 1) return res.status(404).json({ message: "Conversation not found" });
+    const conv = await storage.getConversation(conversationId, identity.ownerId);
     if (!conv) return res.status(404).json({ message: "Conversation not found" });
 
     try {
@@ -2604,9 +2613,8 @@ export async function registerRoutes(
       const capabilities = Array.isArray(bot?.capabilities) ? (bot.capabilities as string[]) : [];
       const system = buildEnhancedSystemPrompt(basePrompt, botName, division, capabilities, "build", [], bot?.slug ?? "buddy-bot");
 
-      const userMsg = await storage.createMessage(conversationId, "user", input.content);
-
-      const history = await storage.getMessages(conversationId);
+      const userMsg = await storage.createMessage(identity.ownerId, conversationId, "user", input.content);
+      const history = await storage.getMessages(identity.ownerId, conversationId);
       const historyMsgs: ChatCompletionMessageParam[] = history.map((m) => ({
         role: m.role === "assistant" ? "assistant" : "user",
         content: m.content,
@@ -2623,8 +2631,9 @@ export async function registerRoutes(
       });
 
       const assistantText = completion.choices[0]?.message?.content ?? "";
-      const assistantMsg = await storage.createMessage(conversationId, "assistant", assistantText);
+      const assistantMsg = await storage.createMessage(identity.ownerId, conversationId, "assistant", assistantText);
 
+      res.setHeader("Cache-Control", "no-store");
       res.status(201).json({ message: userMsg, assistantMessage: assistantMsg });
     } catch (err) {
       if (err instanceof z.ZodError) {
@@ -2634,10 +2643,14 @@ export async function registerRoutes(
     }
   });
 
-  // Streaming SSE
-  app.post(api.conversations.stream.path, async (req, res) => {
+  // Streaming SSE: owner checks happen before any message is written or stream is opened.
+  app.post(api.conversations.stream.path, leadEngineRateLimit, async (req, res) => {
+    const identity = leadEngineIdentity(req, res);
+    if (!identity) return;
+    if (!leadEngineSameOrigin(req)) return res.status(403).json({ error: "Same-origin request required." });
     const conversationId = Number(req.params.id);
-    const conv = await storage.getConversation(conversationId);
+    if (!Number.isSafeInteger(conversationId) || conversationId < 1) return res.status(404).json({ message: "Conversation not found" });
+    const conv = await storage.getConversation(conversationId, identity.ownerId);
     if (!conv) return res.status(404).json({ message: "Conversation not found" });
 
     let input: { content: string; botSlug?: string; mode?: string };
@@ -2672,11 +2685,8 @@ export async function registerRoutes(
     }
 
     const system = buildEnhancedSystemPrompt(basePrompt, botName, division, capabilities, mode, memories, bot?.slug ?? "");
-
-    const userMsg = await storage.createMessage(conversationId, "user", input.content);
-
-    const history = await storage.getMessages(conversationId);
-    // Trim history to MAX_HISTORY_MSG — prevents unbounded token growth on long conversations
+    const userMsg = await storage.createMessage(identity.ownerId, conversationId, "user", input.content);
+    const history = await storage.getMessages(identity.ownerId, conversationId);
     const historyMsgs: ChatCompletionMessageParam[] = history.map((m) => ({
       role: m.role === "assistant" ? "assistant" : "user",
       content: m.content,
@@ -2688,14 +2698,14 @@ export async function registerRoutes(
     ];
 
     res.setHeader("Content-Type", "text/event-stream");
-    res.setHeader("Cache-Control", "no-cache");
+    res.setHeader("Cache-Control", "no-cache, no-store, private");
     res.setHeader("Connection", "keep-alive");
 
     const stream = await openai.chat.completions.create({
       model: CHAT_MODEL,
       messages: messagesForModel,
       stream: true,
-      max_completion_tokens: MAX_CHAT_TOKENS, // was 4000 — 2k saves ~50% output cost
+      max_completion_tokens: MAX_CHAT_TOKENS,
     });
 
     let assistantText = "";
@@ -2707,7 +2717,7 @@ export async function registerRoutes(
         res.write(`data: ${JSON.stringify({ type: "delta", content: delta, messageId: userMsg.id, conversationId })}\n\n`);
       }
 
-      const assistantMsg = await storage.createMessage(conversationId, "assistant", assistantText);
+      const assistantMsg = await storage.createMessage(identity.ownerId, conversationId, "assistant", assistantText);
       res.write(`data: ${JSON.stringify({ type: "done", conversationId, messageId: assistantMsg.id })}\n\n`);
       res.end();
     } catch (e) {
@@ -5200,9 +5210,12 @@ Return ONLY valid JSON with this exact shape:
   });
 
   // ===== BOT ACTIVITY =====
-  app.get("/api/bot-activity", async (_req, res) => {
+  app.get("/api/bot-activity", leadEngineRateLimit, async (req, res) => {
+    const identity = leadEngineIdentity(req, res);
+    if (!identity) return;
+    res.setHeader("Cache-Control", "no-store");
     const bots = await storage.listBotProfiles();
-    const convs = await storage.listConversations();
+    const convs = await storage.listConversations(identity.ownerId);
     const botItems = await Promise.all(bots.slice(0, 100).map(async (bot) => {
       const memories = await storage.listBotMemory(bot.id).catch(() => []);
       const lastActive = memories[0]?.createdAt ?? null;
