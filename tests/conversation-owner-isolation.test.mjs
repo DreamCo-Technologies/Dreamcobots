@@ -24,6 +24,8 @@ const signInScript = fs.readFileSync("website/sign-in.js", "utf8");
 test("conversation records carry a verified owner boundary while legacy rows remain nullable", () => {
   assert.match(schema, /ownerId:\s*text\("owner_id"\)/);
   assert.match(schema, /conversations_owner_created_at_idx/);
+  assert.match(schema, /ownerCreatedAtIdx: index\("conversations_owner_created_at_idx"\)\.on\(table\.ownerId, table\.createdAt\.desc\(\)\)/);
+  assert.match("0004_buddy_conversation_owner.sql", /^\d+_[a-z0-9_-]+\.sql$/i);
   assert.match(chatSchemaMirror, /ownerId:\s*text\("owner_id"\)/);
   assert.match(chatSchemaMirror, /conversations_owner_created_at_idx/);
   assert.match(migration, /ADD COLUMN IF NOT EXISTS owner_id TEXT/);
