@@ -93,3 +93,5 @@ def test_repository_test_matrix_keeps_generated_registry_read_only_on_prs():
     assert any(step.get("name") == "Keep generated repository registry as inspectable CI evidence" for step in steps)
     workflow_text = (ROOT / ".github/workflows/repository-test-matrix.yml").read_text(encoding="utf-8")
     assert "git push origin" not in workflow_text
+    assert "ref: ${{ github.event.pull_request.head.sha || github.sha }}" in workflow_text
+    assert "github.event.pull_request.head.ref" not in workflow_text
