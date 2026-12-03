@@ -57,6 +57,13 @@ class DivisionMasteryOrchestratorTests(unittest.TestCase):
                     self.assertIn(dependency, positions)
                     self.assertLess(positions[dependency], positions[task["id"]])
 
+
+    def test_benchmark_plan_is_registered_as_a_separate_readiness_action(self):
+        command = module.ALLOWED_TASKS["division_contract_benchmark"]
+        self.assertEqual(command[-1], "tools/build_65_lane_benchmark_plan.py")
+        self.assertTrue((MODULE_PATH.parent / "build_65_lane_benchmark_plan.py").is_file())
+        self.assertIn("--benchmark-plan", module.main.__code__.co_consts)
+
     def test_goal_dependency_graph_is_acyclic(self):
         plan = module.build_plan()
         dependencies = plan["goal_dependency_map"]
