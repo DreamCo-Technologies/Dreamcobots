@@ -34,6 +34,7 @@ export function useConversation(id?: number) {
     queryFn: async () => {
       const url = buildUrl(api.conversations.get.path, { id: id as number });
       const res = await fetch(url, { credentials: "include" });
+      if (res.status === 401) throw new Error("Sign in with Google or Apple at /sign-in.html to access your private Buddy chats.");
       if (res.status === 404) return null;
       if (!res.ok) throw new Error("Failed to fetch conversation");
       return parseWithLogging(api.conversations.get.responses[200], await res.json(), "conversations.get");
@@ -156,6 +157,7 @@ export async function streamAssistantReply(opts: {
   });
 
   if (!res.ok) {
+    if (res.status === 401) throw new Error("Sign in with Google or Apple at /sign-in.html to access your private Buddy chats.");
     if (res.status === 400) {
       const err = parseWithLogging(api.conversations.stream.responses[400], await res.json(), "conversations.stream[400]");
       throw new Error(err.message);
