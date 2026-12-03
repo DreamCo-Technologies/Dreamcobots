@@ -12,6 +12,7 @@ import {
   uniqueIndex,
   unique,
   foreignKey,
+  check,
 } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
@@ -92,6 +93,7 @@ export const conversations = pgTable("conversations", {
   createdAt: timestamp("created_at").default(sql`CURRENT_TIMESTAMP`).notNull(),
 }, (table) => ({
   ownerCreatedAtIdx: index("conversations_owner_created_at_idx").on(table.ownerId, table.createdAt.desc()),
+  idOwnerUnique: unique("conversations_id_owner_id_uq").on(table.id, table.ownerId),
 }));
 
 export const messages = pgTable("messages", {
@@ -103,6 +105,40 @@ export const messages = pgTable("messages", {
   content: text("content").notNull(),
   createdAt: timestamp("created_at").default(sql`CURRENT_TIMESTAMP`).notNull(),
 });
+
+export const conversationTurns = pgTable("conversation_turns", {
+  id: serial("id").primaryKey(),
+  conversationId: integer("conversation_id").notNull(),
+  ownerId: text("owner_id").notNull(),
+  idempotencyKey: text("idempotency_key").notNull(),
+  requestHash: text("request_hash").notNull(),
+  status: text("status").notNull().default("processing"),
+  attemptCount: integer("attempt_count").notNull().default(1),
+  userMessageId: integer("user_message_id").references(() => messages.id, { onDelete: "set null" }),
+  assistantMessageId: integer("assistant_message_id").references(() => messages.id, { onDelete: "set null" }),
+  errorCode: text("error_code"),
+  leaseExpiresAt: timestamp("lease_expires_at"),
+  createdAt: timestamp("created_at").default(sql`CURRENT_TIMESTAMP`).notNull(),
+  updatedAt: timestamp("updated_at").default(sql`CURRENT_TIMESTAMP`).notNull(),
+  completedAt: timestamp("completed_at"),
+}, (table) => ({
+  ownerConversationFk: foreignKey({
+    columns: [table.conversationId, table.ownerId],
+    foreignColumns: [conversations.id, conversations.ownerId],
+  }).onDelete("cascade"),
+  ownerConversationKeyUnique: unique("conversation_turns_owner_conversation_key_uq")
+    .on(table.ownerId, table.conversationId, table.idempotencyKey),
+  ownerConversationCreatedIdx: index("conversation_turns_owner_conversation_created_idx")
+    .on(table.ownerId, table.conversationId, table.createdAt.desc()),
+  leaseStatusIdx: index("conversation_turns_status_lease_idx")
+    .on(table.status, table.leaseExpiresAt),
+  statusCheck: check("conversation_turns_status_ck", sql`${table.status} IN ('processing', 'completed', 'failed', 'cancelled')`),
+  idempotencyKeyCheck: check("conversation_turns_idempotency_key_ck", sql`length(${table.idempotencyKey}) BETWEEN 16 AND 128`),
+  requestHashCheck: check("conversation_turns_request_hash_ck", sql`length(${table.requestHash}) = 64`),
+  attemptCountCheck: check("conversation_turns_attempt_count_ck", sql`${table.attemptCount} > 0`),
+}));
+
+export type ConversationTurn = typeof conversationTurns.$inferSelect;
 
 export const BOT_OPERATIONAL_MODES = [
   "sandbox",
