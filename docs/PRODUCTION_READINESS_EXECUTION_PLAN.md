@@ -308,3 +308,13 @@ This is a source-diff-based ownership decision, not a claim that #18992 is curre
 - The dedicated Isolated Capability Executor Tests passed. Repository Test Matrix, Code Trust Gate, CodeQL, dependency review, core health, capability proof, and several other checks passed.
 - The shared Buddy Success generated-artifact refresh failed because the generated outputs on this branch differ from canonical generator output. This is a repository generated-artifact baseline issue, not an executor unit-test failure; isolate and repair it in its own generated-artifact PR. Fleet runtime truth was still pending at the time of refresh.
 - #19054 remains draft; no merge-ready or production-isolation claim is made.
+
+
+### Native Foundry runtime replacement #19060
+
+- **#19060** (`rebuild/native-local-foundry-trainer-current-main-20261203`) is the clean current-main native trainer/runtime replacement. Initial compare: 28 commits ahead / 0 behind; 21 changed files. Exact head `4cddf8646b12b772174ccbd3043b263f021e3888` at creation.
+- It ports the native byte tokenizer, PyTorch scratch model, optimizer/checkpoint evidence, lane-scoped guardrails, token packing, local holdout evaluation, self-play, and ticketed workflow updates. It includes runtime checks for exactly 45,000,000 instantiated parameters and all parameters trainable.
+- Corrected integration defects found during review: tokenizer and packer fallback imports for the isolation guard; recipe backend mismatch; default tokenizer vocabulary mismatch; native runner network-isolation check only applied to v2; recipe full-weight flags; and unindented workflow commands. Optional Transformers/tokenizers remain installed only for non-native extension recipes.
+- **Platform boundary:** the current network isolation guard is Linux-only. It rejects macOS, so direct Apple M5 MPS training is not enabled. Apple-host execution needs a separate reviewed macOS isolation adapter. Apple MLX is not implemented.
+- **Dependency:** #19057 must land before generated 65-recipe paths in #19060 can run. After #19057 merges, rebuild #19060 on the resulting main before considering merge.
+- At first check, #19060 workflows were queued; no tests were yet proven on the exact head. Keep draft until Native Local Foundry Contract, repository-wide required checks, Actions health, and exact-head reviews pass. No real training or production isolation is claimed.
