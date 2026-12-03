@@ -192,3 +192,18 @@ The current connector exposes branch creation, commit/tree creation, and ref upd
 A fresh current-main replacement was opened as [#19054](https://github.com/DreamCo-Technologies/Dreamcobots/pull/19054). It ports the selected #18992 executor foundation into five focused files on a branch created from main SHA b9578401c8181251b70653ed0c93792787c8a366. At first inspection it was 5 commits ahead / 0 behind; exact head b6fcef39ac9d1333fd2f364f0c3d2c5623f8fa62; no PR-event workflow runs had yet been returned. It remains draft and requires exact-head CI, independent receipt verification, pinned image provenance, and a real isolation-host run. It is not production-ready.
 
 The Pages-audit paths touched by #18997 already exist on current main. The branch versions differ, so any incremental improvements must be compared against current implementations and ported separately only when still needed. Do not create duplicate Pages audit code or copy stale generated outputs. Keep #18992/#18997 open until #19054 is validated and all unique work is accounted for.
+
+
+### Model Foundry clean replacement #19057
+
+- **#19057** (`rebuild/65-independent-45m-recipes-current-main-20261203`) is the clean current-main replacement for the recipe/policy portion of stale #18994. It is 8 commits ahead / 0 behind current main at head `be119e11cda24ce48311e747bc2b4319d6b40712`.
+- It ports the exact-45M policy, deterministic 65-recipe generator, generator tests, focused workflow with 30-day generated artifact retention, lifecycle manifest generator, and regenerated lifecycle manifest. Existing main registry already enforces 65 unique identities, exact 45M target, zero tolerance, full-weight scope, and adapter exclusion, so it was not duplicated.
+- The old #18994 combines recipe generation with training job and Transformers runner changes. #19057 intentionally isolates the recipe contract; native trainer and full-weight job orchestration will be separate replacements to avoid overlapping file ownership.
+- At first inspection, no PR-event workflow runs had yet been returned for #19057. Keep it draft until focused recipe checks and exact-head repository checks complete.
+
+### Executor #19054 CI refresh
+
+- Exact head `9f9839d5bb8df8e20bd75d7abbff942d476691fd`; 6 commits ahead / 0 behind current main.
+- The dedicated Isolated Capability Executor Tests passed. Repository Test Matrix, Code Trust Gate, CodeQL, dependency review, core health, capability proof, and several other checks passed.
+- The shared Buddy Success generated-artifact refresh failed because the generated outputs on this branch differ from canonical generator output. This is a repository generated-artifact baseline issue, not an executor unit-test failure; isolate and repair it in its own generated-artifact PR. Fleet runtime truth was still pending at the time of refresh.
+- #19054 remains draft; no merge-ready or production-isolation claim is made.
