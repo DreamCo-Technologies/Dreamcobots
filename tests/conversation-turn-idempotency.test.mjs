@@ -22,6 +22,7 @@ test("turn schema and numbered migration enforce owner-scoped uniqueness and val
   assert.match(schema, /conversation_turns_one_processing_per_conversation_uq/);
   assert.match(migration, /FOREIGN KEY \(conversation_id, owner_id\)[\s\S]*?REFERENCES conversations \(id, owner_id\)/);
   assert.match(migration, /UNIQUE \(owner_id, conversation_id, idempotency_key\)/);
+  assert.match(migration, /CREATE UNIQUE INDEX IF NOT EXISTS conversation_turns_one_processing_per_conversation_uq/);
   assert.match(migration, /status IN \('processing','completed','failed','cancelled'\)/);
   assert.match("0005_conversation_turns.sql", /^\d+_[a-z0-9_-]+\.sql$/i);
 });
