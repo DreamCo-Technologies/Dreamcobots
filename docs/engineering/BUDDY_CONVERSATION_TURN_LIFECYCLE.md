@@ -32,7 +32,7 @@ processing --provider success--> completed
    +--lease expires--> processing (new attempt, same user message)
 ```
 
-A key is unique within an owner and conversation. A matching key with a different request hash is a conflict, never a new turn. Only one turn may be in `processing` for a conversation; a second distinct submission waits for the active turn rather than racing conversation history. Reclaims increment an attempt counter and reuse the original user message. The attempt counter is a fencing token: a stale provider attempt cannot complete, fail, or cancel a newer attempt.
+A key is unique within an owner and conversation. A matching key with a different request hash is a conflict, never a new turn. Only one text-chat turn managed by this lifecycle may be in `processing` for a conversation; a second distinct submission waits for the active turn rather than racing conversation history. Reclaims increment an attempt counter and reuse the original user message. The attempt counter is a fencing token: a stale provider attempt cannot complete, fail, or cancel a newer attempt.
 
 ## Transaction boundaries
 
@@ -60,7 +60,7 @@ The database enforces uniqueness and the composite conversation-owner foreign ke
 - [ ] Same key with a different payload returns 409.
 - [ ] Completed retries replay the original assistant result without a provider call.
 - [ ] Active retries return 202 and expose the same turn ID.
-- [ ] A different key cannot start a second processing turn in the same conversation.
+- [ ] A different text-chat key cannot start a second processing turn in the same conversation.
 - [ ] Failed, cancelled, and expired turns can be reclaimed without duplicating the user message.
 - [ ] Owner B cannot read, claim, complete, or mutate Owner A's turn.
 - [ ] Client reuses a key for the same pending message and rotates it when content changes.
