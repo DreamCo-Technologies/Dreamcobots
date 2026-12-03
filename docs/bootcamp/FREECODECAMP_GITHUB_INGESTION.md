@@ -6,8 +6,11 @@ The freeCodeCamp/freeCodeCamp repository exposes a root BSD 3-Clause license fil
 The separate freeCodeCamp/CurriculumExpansion repository has a CC BY-SA 4.0 license,
 not BSD 3-Clause, and is excluded from this BSD-only commercial candidate pipeline.
 Repository-level licensing does not automatically settle rights in every embedded
-third-party asset, linked work, or individual contribution. Every candidate needs
-file-level and intended-use review. Do not imply freeCodeCamp endorsement,
+third-party asset, linked work, or individual contribution. The upstream repository
+also records a separate CC BY-NC-SA 4.0 license for The Odin Project material;
+the ingester excludes its known curriculum block paths and markers. CurriculumExpansion
+is a separate CC BY-SA 4.0 repository and is not ingested. Every remaining candidate
+still needs file-level and intended-use review. Do not imply freeCodeCamp endorsement,
 affiliation, sponsorship, or certification.
 
 ## Git-only ingestion
