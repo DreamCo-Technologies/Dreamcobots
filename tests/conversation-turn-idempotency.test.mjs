@@ -43,6 +43,9 @@ test("turn completion and terminal transitions are fenced by attempt number", ()
   assert.match(storage, /eq\(conversationTurns\.attemptCount, attemptCount\)/);
   assert.match(storage, /async markConversationTurnFailed\(turnId: number, ownerId: string, attemptCount: number/);
   assert.match(storage, /async markConversationTurnCancelled\(turnId: number, ownerId: string, attemptCount: number/);
+  const cancelStart = storage.indexOf("async markConversationTurnCancelled");
+  const turnReadStart = storage.indexOf("async getConversationTurn", cancelStart);
+  assert.match(storage.slice(cancelStart, turnReadStart), /eq\(conversationTurns\.attemptCount, attemptCount\)/);
 });
 
 test("chat endpoints require idempotency keys and expose owner-scoped turn status", () => {
