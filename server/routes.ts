@@ -381,15 +381,8 @@ async function ensureSeeded() {
     console.error("Buddy Bot upsert failed:", e?.message);
   }
 
-  const convs = await storage.listConversations();
-  if (convs.length === 0) {
-    const conv = await storage.createConversation("Welcome to DreamCo Empire OS");
-    await storage.createMessage(
-      conv.id,
-      "assistant",
-      "Welcome to DreamCo Empire OS. I'm your central AI brain, coordinating 250+ specialized bots across 16 divisions to build autonomous wealth-generation systems. Tell me what you want to automate first, and I'll route you to the right division and bots.",
-    );
-  }
+  // Conversations are created only after a verified user session exists.
+  // Do not seed a global welcome transcript shared across accounts.
 
   const tasks = await storage.listTasks();
   if (tasks.length === 0) {
