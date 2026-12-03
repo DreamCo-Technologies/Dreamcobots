@@ -19,6 +19,7 @@ test("turn schema and numbered migration enforce owner-scoped uniqueness and val
   assert.match(schema, /foreignColumns: \[conversations\.id, conversations\.ownerId\]/);
   assert.match(schema, /unique\("conversation_turns_owner_conversation_key_uq"\)/);
   assert.match(schema, /conversation_turns_status_ck/);
+  assert.match(schema, /conversation_turns_one_processing_per_conversation_uq/);
   assert.match(migration, /FOREIGN KEY \(conversation_id, owner_id\)[\s\S]*?REFERENCES conversations \(id, owner_id\)/);
   assert.match(migration, /UNIQUE \(owner_id, conversation_id, idempotency_key\)/);
   assert.match(migration, /status IN \('processing','completed','failed','cancelled'\)/);
@@ -31,6 +32,7 @@ test("storage creates turns and user messages atomically and reuses the original
   assert.match(storage, /\.for\("update"\)/);
   assert.match(storage, /existing\.requestHash !== input\.requestHash/);
   assert.match(storage, /kind: "in_progress"/);
+  assert.match(storage, /kind: "busy"/);
   assert.match(storage, /kind: "replay"/);
   assert.match(storage, /kind: "claimed"/);
   assert.match(storage, /attemptCount: sql/);
@@ -87,6 +89,7 @@ test("first-party client reuses idempotency keys and polls an active turn", () =
 test("PostgreSQL integration covers retries, replay, lease recovery, fencing, and cross-owner denial", () => {
   assert.match(integration, /const duplicate = await storage\.beginConversationTurn\(input\)/);
   assert.match(integration, /kind, "in_progress"/);
+  assert.match(integration, /kind, "busy"/);
   assert.match(integration, /kind, "conflict"/);
   assert.match(integration, /kind, "replay"/);
   assert.match(integration, /attemptCount, 2/);
