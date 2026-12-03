@@ -274,3 +274,15 @@ A PR may be moved from draft to ready only when it has:
 - reproducible generated artifacts and runtime evidence where applicable.
 
 Do not treat the roadmap itself, a GitHub `mergeable=true` flag, or a passing check on an earlier SHA as proof that a feature is production-ready.
+
+
+### Executor diff review decision
+
+A direct comparison of the overlapping executor patches supports this split:
+
+- **Canonical executor source: #18992.** Its candidate inspection rejects a symlinked root, unexpected top-level entries, symlinks anywhere under source/tests, unsupported file types, path escapes, count mismatches, oversized files, and total-size overflow. Its Docker command runs the candidate's pytest suite and pins execution to a digest-addressed image with no network, read-only root, dropped capabilities, no-new-privileges, non-root UID, CPU/memory/PID limits, and no image pulls.
+- **Do not copy #18997's executor implementation over #18992.** Its version uses unittest discovery and Python isolated mode, but the inspected patch has fewer candidate-root/top-level/file-type checks and does not show the same pytest discovery contract. Keep any independently valuable test hardening only after focused review.
+- **Separate Pages audit work from the executor.** #18997 also adds tools/audit_pages_features.py, tests/test_pages_feature_audit.py, website/page-truth.js, website/data/pages-feature-audit.json, and a Pages audit report/config. These are a separate presentation/truth-audit scope and should move to a dedicated PR only if the existing main-branch Pages truth system does not already cover them.
+- **Remaining executor blockers:** both inspected PRs primarily test command construction and mock the Docker subprocess; this is not a real isolation-host run. The digest-pinned image must be built/published through a trusted workflow, include the actual pytest runtime, and be available locally with pull disabled. A real sandbox host test and receipt verification are required before sandbox-verified status. HMAC signing is only as trustworthy as protected key custody and an independent verifier; never store the key in the candidate or PR artifacts.
+
+This is a source-diff-based ownership decision, not a claim that #18992 is currently mergeable or production-safe. Its stale branch must still be rebuilt on current main and tested.
