@@ -1,45 +1,76 @@
-#!/usr/bin/env bash
-set -euo pipefail
+#!/usr/bin/env python3
+"""Cross-platform, staged-content-aware Git pre-commit hook for IP-sensitive changes."""
+from __future__ import annotations
 
-repo_root="$(git rev-parse --show-toplevel)"
-cd "$repo_root"
+import os
+import subprocess
+import sys
+from pathlib import Path
 
-# NUL-delimited paths preserve spaces and unusual characters.
-mapfile -d '' -t staged_files < <(git diff --cached --name-only --diff-filter=ACMRD -z)
-(("${#staged_files[@]}")) || exit 0
+SENSITIVE_PREFIXES = ("data/bootcamp/", "data/external_refs/")
+SENSITIVE_FILES = {
+    "data/hf_manifest.json",
+    "scripts/run_ip_audit.py",
+    "scripts/git_hooks/pre-commit",
+    "tools/license_provenance_gate.py",
+    "buddy/media/model_license_gate.py",
+    "stages/02_clean_room_synth/clean_room.py",
+    "config/license_provenance_gate.json",
+    "config/buddy-training-data-provenance-policy.json",
+    "tests/test_license_provenance_gate.py",
+    "tests/test_cleanroom_gate.py",
+    "tests/test_run_ip_audit.py",
+    "docs/BOOTCAMP_COMMERCIAL_RIGHTS_AND_PROVENANCE_POLICY.md",
+    "NOTICE",
+    "Makefile",
+}
 
-needs_audit=0
-for file in "${staged_files[@]}"; do
-  case "$file" in
-    data/bootcamp/*|data/hf_manifest.json|data/external_refs/*|    scripts/run_ip_audit.py|scripts/git_hooks/pre-commit|    tools/license_provenance_gate.py|buddy/media/model_license_gate.py|    stages/02_clean_room_synth/clean_room.py|    config/license_provenance_gate.json|config/buddy-training-data-provenance-policy.json|    tests/test_license_provenance_gate.py|tests/test_cleanroom_gate.py|    docs/BOOTCAMP_COMMERCIAL_RIGHTS_AND_PROVENANCE_POLICY.md|NOTICE|Makefile)
-      needs_audit=1
-      break
-      ;;
-  esac
-done
 
-((needs_audit)) || exit 0
+def git(*args: str) -> subprocess.CompletedProcess:
+    return subprocess.run(
+        ["git", *args],
+        check=False,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
+    )
 
-# The audit must inspect exactly the staged content, not a different unstaged worktree version.
-for file in "${staged_files[@]}"; do
-  case "$file" in
-    data/bootcamp/*|data/hf_manifest.json|data/external_refs/*|    scripts/run_ip_audit.py|scripts/git_hooks/pre-commit|    tools/license_provenance_gate.py|buddy/media/model_license_gate.py|    stages/02_clean_room_synth/clean_room.py|    config/license_provenance_gate.json|config/buddy-training-data-provenance-policy.json|    tests/test_license_provenance_gate.py|tests/test_cleanroom_gate.py|    docs/BOOTCAMP_COMMERCIAL_RIGHTS_AND_PROVENANCE_POLICY.md|NOTICE|Makefile)
-      if ! git diff --quiet -- "$file"; then
-        echo "[pre-commit] BLOCKED: $file has unstaged changes; stage the exact version you intend to commit." >&2
-        exit 1
-      fi
-      ;;
-  esac
-done
 
-python_bin="${PYTHON:-python3}"
-if ! command -v "$python_bin" >/dev/null 2>&1; then
-  python_bin=python
-fi
-if ! command -v "$python_bin" >/dev/null 2>&1; then
-  echo "[pre-commit] BLOCKED: Python 3 was not found." >&2
-  exit 1
-fi
+def main() -> int:
+    root = git("rev-parse", "--show-toplevel")
+    if root.returncode:
+        print("[pre-commit] BLOCKED: cannot locate Git repository.", file=sys.stderr)
+        return 1
+    os.chdir(Path(os.fsdecode(root.stdout.strip())))
 
-echo "[pre-commit] Running offline rights and clean-room checks..."
-"$python_bin" scripts/run_ip_audit.py --skip-hub
+    staged = git("diff", "--cached", "--name-only", "--diff-filter=ACMRD", "-z")
+    if staged.returncode:
+        print("[pre-commit] BLOCKED: cannot inspect staged paths.", file=sys.stderr)
+        return 1
+    paths = [os.fsdecode(item) for item in staged.stdout.split(b"\0") if item]
+    relevant = [
+        path for path in paths
+        if path in SENSITIVE_FILES or path.startswith(SENSITIVE_PREFIXES)
+    ]
+    if not relevant:
+        return 0
+
+    # Refuse to audit a different worktree version from the staged blob.
+    for path in relevant:
+        diff = git("diff", "--quiet", "--", path)
+        if diff.returncode not in (0,):
+            print(
+                f"[pre-commit] BLOCKED: {path} has unstaged changes; stage the exact content to be committed.",
+                file=sys.stderr,
+            )
+            return 1
+
+    python = os.environ.get("PYTHON") or sys.executable or "python3"
+    print("[pre-commit] Running offline IP and clean-room checks...", flush=True)
+    result = subprocess.run([python, "scripts/run_ip_audit.py", "--skip-hub"], check=False)
+    if result.returncode:
+        print("[pre-commit] COMMIT BLOCKED: offline audit failed.", file=sys.stderr)
+    return result.returncode
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
