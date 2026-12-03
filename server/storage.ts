@@ -3,6 +3,8 @@ import {
   botProfiles,
   conversations,
   messages,
+  conversationTurns,
+  type ConversationTurn,
   autonomousTasks,
   taskRuns,
   empireSettings,
@@ -66,6 +68,22 @@ import {
 } from "@shared/schema";
 import { and, desc, eq, ne, sql, count, inArray, sum, avg } from "drizzle-orm";
 
+export type BeginConversationTurnInput = {
+  conversationId: number;
+  ownerId: string;
+  idempotencyKey: string;
+  requestHash: string;
+  content: string;
+};
+
+export type BeginConversationTurnResult =
+  | { kind: "not_found" }
+  | { kind: "conflict"; turn: ConversationTurn }
+  | { kind: "in_progress"; turn: ConversationTurn; userMessage?: typeof messages.$inferSelect }
+  | { kind: "busy"; turn: ConversationTurn }
+  | { kind: "created" | "claimed"; turn: ConversationTurn; userMessage: typeof messages.$inferSelect }
+  | { kind: "replay"; turn: ConversationTurn; userMessage: typeof messages.$inferSelect; assistantMessage: typeof messages.$inferSelect };
+
 export interface IStorage {
   listBotProfiles(): Promise<BotProfile[]>;
   getBotProfileById(id: number): Promise<BotProfile | undefined>;
@@ -83,6 +101,15 @@ export interface IStorage {
   deleteConversation(id: number, ownerId: string): Promise<void>;
   getMessages(conversationId: number, ownerId: string): Promise<(typeof messages.$inferSelect)[]>;
   createMessage(conversationId: number, ownerId: string, role: "user" | "assistant", content: string): Promise<(typeof messages.$inferSelect)>;
+  beginConversationTurn(input: BeginConversationTurnInput): Promise<BeginConversationTurnResult>;
+  completeConversationTurn(turnId: number, ownerId: string, attemptCount: number, assistantContent: string): Promise<{ turn: ConversationTurn; assistantMessage: typeof messages.$inferSelect } | undefined>;
+  markConversationTurnFailed(turnId: number, ownerId: string, attemptCount: number, errorCode: string): Promise<void>;
+  markConversationTurnCancelled(turnId: number, ownerId: string, attemptCount: number, errorCode?: string): Promise<void>;
+  getConversationTurn(turnId: number, conversationId: number, ownerId: string): Promise<{
+    turn: ConversationTurn;
+    userMessage?: typeof messages.$inferSelect;
+    assistantMessage?: typeof messages.$inferSelect;
+  } | undefined>;
 
   listTasks(): Promise<AutonomousTask[]>;
   listTasksByDivision(division: string): Promise<AutonomousTask[]>;
@@ -292,6 +319,212 @@ export class DatabaseStorage implements IStorage {
       .values({ conversationId, role, content })
       .returning();
     return msg;
+  }
+
+  async beginConversationTurn(input: BeginConversationTurnInput): Promise<BeginConversationTurnResult> {
+    const now = new Date();
+    const leaseExpiresAt = new Date(now.getTime() + 120_000);
+    return db.transaction(async (tx) => {
+      const [ownedConversation] = await tx.select({ id: conversations.id })
+        .from(conversations)
+        .where(and(eq(conversations.id, input.conversationId), eq(conversations.ownerId, input.ownerId)))
+        .for("update");
+      if (!ownedConversation) return { kind: "not_found" };
+
+      const [existing] = await tx.select().from(conversationTurns)
+        .where(and(
+          eq(conversationTurns.ownerId, input.ownerId),
+          eq(conversationTurns.conversationId, input.conversationId),
+          eq(conversationTurns.idempotencyKey, input.idempotencyKey),
+        ))
+        .for("update");
+
+      if (existing) {
+        if (existing.requestHash !== input.requestHash) return { kind: "conflict", turn: existing };
+        const [userMessage] = existing.userMessageId
+          ? await tx.select().from(messages).where(eq(messages.id, existing.userMessageId)).limit(1)
+          : [];
+        if (existing.status === "completed") {
+          const [assistantMessage] = existing.assistantMessageId
+            ? await tx.select().from(messages).where(eq(messages.id, existing.assistantMessageId)).limit(1)
+            : [];
+          if (userMessage && assistantMessage) {
+            return { kind: "replay", turn: existing, userMessage, assistantMessage };
+          }
+          return { kind: "conflict", turn: existing };
+        }
+
+        if (existing.status === "processing" && existing.leaseExpiresAt && existing.leaseExpiresAt > now) {
+          return { kind: "in_progress", turn: existing, userMessage };
+        }
+
+        const [otherActiveTurn] = await tx.select().from(conversationTurns)
+          .where(and(
+            eq(conversationTurns.ownerId, input.ownerId),
+            eq(conversationTurns.conversationId, input.conversationId),
+            eq(conversationTurns.status, "processing"),
+          ))
+          .for("update");
+        if (otherActiveTurn && otherActiveTurn.id !== existing.id) {
+          if (otherActiveTurn.leaseExpiresAt && otherActiveTurn.leaseExpiresAt > now) {
+            return { kind: "busy", turn: otherActiveTurn };
+          }
+          await tx.update(conversationTurns).set({
+            status: "failed",
+            errorCode: "lease_expired",
+            leaseExpiresAt: null,
+            updatedAt: now,
+          }).where(and(
+            eq(conversationTurns.id, otherActiveTurn.id),
+            eq(conversationTurns.status, "processing"),
+            eq(conversationTurns.attemptCount, otherActiveTurn.attemptCount),
+          ));
+        }
+
+        if (!userMessage) return { kind: "conflict", turn: existing };
+        const [claimed] = await tx.update(conversationTurns)
+          .set({
+            status: "processing",
+            attemptCount: sql`${conversationTurns.attemptCount} + 1`,
+            leaseExpiresAt,
+            updatedAt: now,
+            completedAt: null,
+            errorCode: null,
+          })
+          .where(eq(conversationTurns.id, existing.id))
+          .returning();
+        return { kind: "claimed", turn: claimed, userMessage };
+      }
+
+      const [activeTurn] = await tx.select().from(conversationTurns)
+        .where(and(
+          eq(conversationTurns.ownerId, input.ownerId),
+          eq(conversationTurns.conversationId, input.conversationId),
+          eq(conversationTurns.status, "processing"),
+        ))
+        .for("update");
+      if (activeTurn) {
+        if (activeTurn.leaseExpiresAt && activeTurn.leaseExpiresAt > now) {
+          return { kind: "busy", turn: activeTurn };
+        }
+        await tx.update(conversationTurns).set({
+          status: "failed",
+          errorCode: "lease_expired",
+          leaseExpiresAt: null,
+          updatedAt: now,
+        }).where(and(
+          eq(conversationTurns.id, activeTurn.id),
+          eq(conversationTurns.status, "processing"),
+          eq(conversationTurns.attemptCount, activeTurn.attemptCount),
+        ));
+      }
+
+      const [userMessage] = await tx.insert(messages).values({
+        conversationId: input.conversationId,
+        role: "user",
+        content: input.content,
+      }).returning();
+      const [turn] = await tx.insert(conversationTurns).values({
+        conversationId: input.conversationId,
+        ownerId: input.ownerId,
+        idempotencyKey: input.idempotencyKey,
+        requestHash: input.requestHash,
+        status: "processing",
+        attemptCount: 1,
+        userMessageId: userMessage.id,
+        leaseExpiresAt,
+        updatedAt: now,
+      }).returning();
+      return { kind: "created", turn, userMessage };
+    });
+  }
+
+  async completeConversationTurn(
+    turnId: number,
+    ownerId: string,
+    attemptCount: number,
+    assistantContent: string,
+  ): Promise<{ turn: ConversationTurn; assistantMessage: typeof messages.$inferSelect } | undefined> {
+    return db.transaction(async (tx) => {
+      const [turn] = await tx.select().from(conversationTurns)
+        .where(and(eq(conversationTurns.id, turnId), eq(conversationTurns.ownerId, ownerId)))
+        .for("update");
+      if (!turn) return undefined;
+      if (turn.status === "completed" && turn.assistantMessageId) {
+        const [assistantMessage] = await tx.select().from(messages)
+          .where(eq(messages.id, turn.assistantMessageId)).limit(1);
+        return assistantMessage ? { turn, assistantMessage } : undefined;
+      }
+      if (turn.status !== "processing" || turn.attemptCount !== attemptCount) return undefined;
+
+      const [assistantMessage] = await tx.insert(messages).values({
+        conversationId: turn.conversationId,
+        role: "assistant",
+        content: assistantContent,
+      }).returning();
+      const now = new Date();
+      const [updated] = await tx.update(conversationTurns)
+        .set({
+          status: "completed",
+          assistantMessageId: assistantMessage.id,
+          errorCode: null,
+          leaseExpiresAt: null,
+          updatedAt: now,
+          completedAt: now,
+        })
+        .where(and(
+          eq(conversationTurns.id, turnId),
+          eq(conversationTurns.ownerId, ownerId),
+          eq(conversationTurns.status, "processing"),
+          eq(conversationTurns.attemptCount, attemptCount),
+        ))
+        .returning();
+      return updated ? { turn: updated, assistantMessage } : undefined;
+    });
+  }
+
+  async markConversationTurnFailed(turnId: number, ownerId: string, attemptCount: number, errorCode: string): Promise<void> {
+    await db.update(conversationTurns).set({
+      status: "failed",
+      errorCode: errorCode.slice(0, 120),
+      leaseExpiresAt: null,
+      updatedAt: new Date(),
+    }).where(and(
+      eq(conversationTurns.id, turnId),
+      eq(conversationTurns.ownerId, ownerId),
+      eq(conversationTurns.status, "processing"),
+      eq(conversationTurns.attemptCount, attemptCount),
+    ));
+  }
+
+  async markConversationTurnCancelled(turnId: number, ownerId: string, attemptCount: number, errorCode = "client_disconnected"): Promise<void> {
+    await db.update(conversationTurns).set({
+      status: "cancelled",
+      errorCode: errorCode.slice(0, 120),
+      leaseExpiresAt: null,
+      updatedAt: new Date(),
+    }).where(and(
+      eq(conversationTurns.id, turnId),
+      eq(conversationTurns.ownerId, ownerId),
+      eq(conversationTurns.status, "processing"),
+      eq(conversationTurns.attemptCount, attemptCount),
+    ));
+  }
+
+  async getConversationTurn(turnId: number, conversationId: number, ownerId: string) {
+    const [turn] = await db.select().from(conversationTurns).where(and(
+      eq(conversationTurns.id, turnId),
+      eq(conversationTurns.conversationId, conversationId),
+      eq(conversationTurns.ownerId, ownerId),
+    )).limit(1);
+    if (!turn) return undefined;
+    const [userMessage] = turn.userMessageId
+      ? await db.select().from(messages).where(eq(messages.id, turn.userMessageId)).limit(1)
+      : [];
+    const [assistantMessage] = turn.assistantMessageId
+      ? await db.select().from(messages).where(eq(messages.id, turn.assistantMessageId)).limit(1)
+      : [];
+    return { turn, userMessage, assistantMessage };
   }
 
   async listTasks(): Promise<AutonomousTask[]> {
