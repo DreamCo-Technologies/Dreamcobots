@@ -6,7 +6,7 @@ Baseline: 65 MasterBot/division profiles currently discovered by the fleet build
 
 ## Product requirement
 
-Every active division must have a DreamCo-owned, independently versioned specialist model artifact. A division model is not merely a prompt, API alias, routing rule, or third-party hosted endpoint. Its release bundle must include trainable/owned weights (or an explicitly documented adapter plus its exact base), tokenizer/configuration, training recipe, dataset manifest, evaluation results, model card, license/rights manifest, and a reproducible inference package.
+Every canonical division must have its own independently trainable 45,000,000-parameter full-weight specialist model. A division model is not a prompt, API alias, routing rule, shared-backbone adapter, or third-party hosted endpoint. Each model must have its own full trainable tensor set, unique checkpoint digest, independent training run, resumable optimizer state (or documented non-resumable policy), tokenizer/configuration, dataset manifest, evaluation results, model card, license/rights manifest, and reproducible inference package. A shared 45M backbone plus 65 adapters is one shared model with 65 specializations and does not satisfy this requirement.
 
 "Owned" means DreamCo controls the original training outputs, checkpoints, release process, and license for the original DreamCo-authored contributions. When a model is derived from a third-party base, upstream copyright, license, attribution, use restrictions, and redistribution conditions continue to apply. DreamCo must not claim exclusive ownership of upstream weights or data.
 
@@ -62,7 +62,7 @@ Per division, CI verifies: canonical registry mapping; model manifest schema; pi
 
 A. Inventory and rights audit all 65 current division profiles and Buddy.
 B. Pilot 3 divisions with distinct modalities/domains; prove reproducible small-model fine-tuning and independent deployment.
-C. Expand to every canonical division using shared training infrastructure and per-division configs/adapters.
+C. Expand to every canonical division using shared training infrastructure but 65 separate full-weight 45M model instances and checkpoints; adapters alone do not qualify.
 D. Complete taxonomy reconciliation, Bootcamp exams, and cross-division evaluations.
 E. Release proprietary checkpoints only after rights and quality gates.
 

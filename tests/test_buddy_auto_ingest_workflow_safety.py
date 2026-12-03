@@ -19,6 +19,14 @@ def test_auto_ingest_never_pushes_generated_changes_directly_to_main():
     assert "main_modified" in workflow
 
 
+def test_auto_ingest_main_job_is_not_suppressed_by_repository_name_case():
+    workflow = (ROOT / ".github/workflows/dreamco_auto_ingest_and_mastery.yml").read_text(encoding="utf-8")
+    job = workflow.split("jobs:", 1)[1].split("steps:", 1)[0]
+    assert "intake-plan-and-verify:" in job
+    assert "runs-on: ubuntu-latest" in job
+    assert "if: github.repository" not in job
+
+
 def test_auto_ingest_pr_trigger_does_not_run_the_writeback_step():
     workflow = (ROOT / ".github/workflows/dreamco_auto_ingest_and_mastery.yml").read_text(encoding="utf-8")
     triggers = workflow.split("permissions:", 1)[0]

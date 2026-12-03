@@ -1,0 +1,494 @@
+"""Fail-closed, tenant-scoped consent policy and encrypted identity-asset store.
+
+The caller MUST pass authenticated subject IDs from the server's authentication
+layer. Client-supplied user IDs are not authentication. Collaborator enrollment
+also requires independently verified identity/liveness attestations; this
+module deliberately has no permissive default verifier.
+"""
+from __future__ import annotations
+
+import base64
+import hashlib
+import hmac
+import json
+import os
+import secrets
+import sqlite3
+import time
+import uuid
+from contextlib import contextmanager
+from pathlib import Path
+from typing import Callable, Iterable
+
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
+
+PURPOSES = frozenset({"movies", "commercials", "music", "social"})
+OPERATIONS = frozenset({"enroll", "generate", "train", "share", "export"})
+MODALITIES = frozenset({"voice", "likeness", "character"})
+
+
+class ConsentPolicyError(PermissionError):
+    """Raised whenever identity authorization cannot be proven."""
+
+
+class ConsentIntegrityError(RuntimeError):
+    """Raised when an encrypted asset or audit record fails integrity checks."""
+
+
+def _canonical(value: object) -> bytes:
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+
+
+def _b64(data: bytes) -> str:
+    return base64.urlsafe_b64encode(data).decode("ascii").rstrip("=")
+
+
+def _unb64(value: str) -> bytes:
+    return base64.urlsafe_b64decode(value + "=" * (-len(value) % 4))
+
+
+class ConsentPolicyStore:
+    """SQLite consent ledger, HMAC invite tokens, AES-GCM asset encryption.
+
+    consent_verifier(subject_id, attestation, context) and
+    liveness_verifier(subject_id, attestation, context) must be supplied by
+    trusted server integrations. If either is absent, collaborator acceptance
+    fails closed. These callbacks must validate authenticated, identity-bound
+    proofs; a boolean posted by a browser is not a valid attestation.
+    """
+
+    def __init__(
+        self,
+        db_path: str | os.PathLike[str],
+        master_key: bytes,
+        *,
+        consent_verifier: Callable[[str, str, dict], bool] | None = None,
+        liveness_verifier: Callable[[str, str, dict], bool] | None = None,
+        clock: Callable[[], float] = time.time,
+    ) -> None:
+        if not isinstance(master_key, bytes) or len(master_key) != 32:
+            raise ValueError("master_key must be exactly 32 random bytes; no fallback key is permitted")
+        self.db_path = Path(db_path)
+        self.db_path.parent.mkdir(parents=True, exist_ok=True)
+        # Fail closed if the identity vault cannot enforce private directory permissions.
+        os.chmod(self.db_path.parent, 0o700)
+        self._enc_key = hmac.new(master_key, b"dreamco-media-identity-encryption-v1", hashlib.sha256).digest()
+        self._invite_key = hmac.new(master_key, b"dreamco-media-invite-signing-v1", hashlib.sha256).digest()
+        self._audit_key = hmac.new(master_key, b"dreamco-media-audit-signing-v1", hashlib.sha256).digest()
+        self._consent_verifier = consent_verifier
+        self._liveness_verifier = liveness_verifier
+        self._clock = clock
+        self._init_db()
+        # Fail closed if the database file cannot be restricted to its owner.
+        os.chmod(self.db_path, 0o600)
+
+    @contextmanager
+    def _connect(self):
+        db = sqlite3.connect(self.db_path, timeout=15, isolation_level=None)
+        db.row_factory = sqlite3.Row
+        db.execute("PRAGMA foreign_keys=ON")
+        db.execute("PRAGMA busy_timeout=15000")
+        try:
+            yield db
+        finally:
+            db.close()
+
+    def _tenant_encryption_key(self, tenant_id: str) -> bytes:
+        return hmac.new(self._enc_key, tenant_id.encode("utf-8"), hashlib.sha256).digest()
+
+    def _init_db(self) -> None:
+        with self._connect() as db:
+            db.executescript("""
+            CREATE TABLE IF NOT EXISTS media_invites (
+              invite_id TEXT PRIMARY KEY,
+              nonce_sha256 TEXT NOT NULL,
+              tenant_id TEXT NOT NULL,
+              inviter_id TEXT NOT NULL,
+              requested_purposes TEXT NOT NULL,
+              requested_operations TEXT NOT NULL,
+              commercial_requested INTEGER NOT NULL,
+              expires_at REAL NOT NULL,
+              consumed_at REAL,
+              consumed_by TEXT
+            );
+            CREATE TABLE IF NOT EXISTS media_consents (
+              consent_id TEXT PRIMARY KEY,
+              tenant_id TEXT NOT NULL,
+              asset_id TEXT NOT NULL,
+              modality TEXT NOT NULL,
+              owner_id TEXT NOT NULL,
+              permitted_user_ids TEXT NOT NULL,
+              allowed_purposes TEXT NOT NULL,
+              allowed_operations TEXT NOT NULL,
+              commercial_permitted INTEGER NOT NULL,
+              created_at REAL NOT NULL,
+              expires_at REAL,
+              revoked_at REAL,
+              deleted_at REAL,
+              attestation_sha256 TEXT NOT NULL,
+              record_hmac TEXT NOT NULL,
+              UNIQUE(tenant_id, asset_id)
+            );
+            CREATE TABLE IF NOT EXISTS media_identity_assets (
+              tenant_id TEXT NOT NULL,
+              asset_id TEXT NOT NULL,
+              asset_name TEXT NOT NULL,
+              nonce BLOB NOT NULL,
+              ciphertext BLOB NOT NULL,
+              plaintext_sha256 TEXT NOT NULL,
+              created_at REAL NOT NULL,
+              PRIMARY KEY(tenant_id, asset_id, asset_name),
+              FOREIGN KEY(tenant_id, asset_id) REFERENCES media_consents(tenant_id, asset_id)
+            );
+            CREATE TABLE IF NOT EXISTS media_audit (
+              sequence INTEGER PRIMARY KEY,
+              timestamp REAL NOT NULL,
+              tenant_id TEXT NOT NULL,
+              actor_id TEXT NOT NULL,
+              event TEXT NOT NULL,
+              asset_id TEXT NOT NULL,
+              outcome TEXT NOT NULL,
+              detail_sha256 TEXT NOT NULL,
+              previous_hash TEXT NOT NULL,
+              entry_hash TEXT NOT NULL
+            );
+            """)
+
+    def _audit(self, db: sqlite3.Connection, tenant_id: str, actor_id: str,
+               event: str, asset_id: str, outcome: str, detail: str = "") -> None:
+        previous = db.execute("SELECT entry_hash FROM media_audit ORDER BY sequence DESC LIMIT 1").fetchone()
+        prev_hash = previous["entry_hash"] if previous else "0" * 64
+        row = {
+            "sequence": (db.execute("SELECT COALESCE(MAX(sequence), 0) + 1 AS n FROM media_audit").fetchone()["n"]),
+            "timestamp": self._clock(), "tenant_id": tenant_id, "actor_id": actor_id,
+            "event": event, "asset_id": asset_id, "outcome": outcome,
+            "detail_sha256": hashlib.sha256(detail.encode("utf-8")).hexdigest(),
+            "previous_hash": prev_hash,
+        }
+        digest = hmac.new(self._audit_key, _canonical(row), hashlib.sha256).hexdigest()
+        db.execute(
+            "INSERT INTO media_audit VALUES (?,?,?,?,?,?,?,?,?,?)",
+            (row["sequence"], row["timestamp"], tenant_id, actor_id, event, asset_id,
+             outcome, row["detail_sha256"], prev_hash, digest),
+        )
+
+    def verify_audit_chain(self) -> bool:
+        with self._connect() as db:
+            rows = db.execute("SELECT * FROM media_audit ORDER BY sequence").fetchall()
+        previous = "0" * 64
+        for expected_sequence, row in enumerate(rows, start=1):
+            payload = {
+                "sequence": row["sequence"], "timestamp": row["timestamp"],
+                "tenant_id": row["tenant_id"], "actor_id": row["actor_id"],
+                "event": row["event"], "asset_id": row["asset_id"],
+                "outcome": row["outcome"], "detail_sha256": row["detail_sha256"],
+                "previous_hash": row["previous_hash"],
+            }
+            if row["sequence"] != expected_sequence or row["previous_hash"] != previous:
+                return False
+            expected = hmac.new(self._audit_key, _canonical(payload), hashlib.sha256).hexdigest()
+            if not hmac.compare_digest(expected, row["entry_hash"]):
+                return False
+            previous = row["entry_hash"]
+        return True
+
+    def create_invite(
+        self, *, tenant_id: str, inviter_id: str,
+        requested_purposes: Iterable[str], requested_operations: Iterable[str] = ("enroll", "generate"),
+        commercial_requested: bool = False, ttl_seconds: int = 86400,
+    ) -> str:
+        purposes = sorted(set(requested_purposes))
+        operations = sorted(set(requested_operations))
+        if not tenant_id or not inviter_id or not purposes or not set(purposes) <= PURPOSES:
+            raise ValueError("tenant, inviter, and valid requested purposes are required")
+        if not operations or not set(operations) <= OPERATIONS:
+            raise ValueError("requested operations are invalid")
+        if not 60 <= ttl_seconds <= 7 * 86400:
+            raise ValueError("invite TTL must be between 60 seconds and 7 days")
+        invite_id = "inv_" + uuid.uuid4().hex
+        nonce = secrets.token_bytes(32)
+        expires = self._clock() + ttl_seconds
+        signed_fields = {
+            "invite_id": invite_id, "nonce": _b64(nonce), "tenant_id": tenant_id,
+            "inviter_id": inviter_id, "purposes": purposes, "operations": operations,
+            "commercial": bool(commercial_requested), "expires_at": expires,
+        }
+        signature = hmac.new(self._invite_key, _canonical(signed_fields), hashlib.sha256).digest()
+        token = ".".join((invite_id, _b64(nonce), _b64(signature)))
+        with self._connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            try:
+                db.execute(
+                    "INSERT INTO media_invites VALUES (?,?,?,?,?,?,?,?,NULL,NULL)",
+                    (invite_id, hashlib.sha256(nonce).hexdigest(), tenant_id, inviter_id,
+                     json.dumps(purposes), json.dumps(operations), int(commercial_requested), expires),
+                )
+                self._audit(db, tenant_id, inviter_id, "INVITE_CREATED", invite_id, "PENDING")
+                db.execute("COMMIT")
+            except Exception:
+                db.execute("ROLLBACK")
+                raise
+        return token
+
+    def accept_invite(
+        self, token: str, *, authenticated_subject_id: str, modality: str, asset_id: str,
+        approved_purposes: Iterable[str], approved_operations: Iterable[str],
+        commercial_approved: bool, consent_attestation: str, liveness_attestation: str,
+        ttl_seconds: int | None = None,
+    ) -> str:
+        if not authenticated_subject_id or not asset_id or modality not in MODALITIES:
+            raise ConsentPolicyError("authenticated subject, asset ID, and valid modality are required")
+        if not consent_attestation or not liveness_attestation:
+            raise ConsentPolicyError("identity-bound consent and liveness attestations are required")
+        if self._consent_verifier is None or self._liveness_verifier is None:
+            raise ConsentPolicyError("trusted consent and liveness verifiers are not configured")
+        try:
+            invite_id, nonce_text, signature_text = token.split(".")
+            nonce, signature = _unb64(nonce_text), _unb64(signature_text)
+        except Exception as exc:
+            raise ConsentPolicyError("invalid invite token") from exc
+        purposes, operations = sorted(set(approved_purposes)), sorted(set(approved_operations))
+        with self._connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            try:
+                invite = db.execute("SELECT * FROM media_invites WHERE invite_id=?", (invite_id,)).fetchone()
+                if invite is None:
+                    raise ConsentPolicyError("unknown invite")
+                if invite["consumed_at"] is not None:
+                    raise ConsentPolicyError("invite has already been consumed")
+                if invite["expires_at"] <= self._clock():
+                    raise ConsentPolicyError("invite has expired")
+                if not hmac.compare_digest(hashlib.sha256(nonce).hexdigest(), invite["nonce_sha256"]):
+                    raise ConsentPolicyError("invite nonce mismatch")
+                requested_purposes = json.loads(invite["requested_purposes"])
+                requested_operations = json.loads(invite["requested_operations"])
+                signed_fields = {
+                    "invite_id": invite_id, "nonce": nonce_text, "tenant_id": invite["tenant_id"],
+                    "inviter_id": invite["inviter_id"], "purposes": requested_purposes,
+                    "operations": requested_operations, "commercial": bool(invite["commercial_requested"]),
+                    "expires_at": invite["expires_at"],
+                }
+                expected_sig = hmac.new(self._invite_key, _canonical(signed_fields), hashlib.sha256).digest()
+                if not hmac.compare_digest(expected_sig, signature):
+                    raise ConsentPolicyError("invite signature is invalid")
+                if not purposes or not set(purposes) <= set(requested_purposes):
+                    raise ConsentPolicyError("approved purposes exceed the invite request")
+                if not operations or not set(operations) <= set(requested_operations):
+                    raise ConsentPolicyError("approved operations exceed the invite request")
+                if commercial_approved and not invite["commercial_requested"]:
+                    raise ConsentPolicyError("commercial permission was not requested")
+                context = {
+                    "tenant_id": invite["tenant_id"], "asset_id": asset_id, "modality": modality,
+                    "purposes": purposes, "operations": operations,
+                    "commercial": bool(commercial_approved), "invite_id": invite_id,
+                }
+                if not self._consent_verifier(authenticated_subject_id, consent_attestation, context):
+                    raise ConsentPolicyError("identity-bound consent attestation failed verification")
+                if not self._liveness_verifier(authenticated_subject_id, liveness_attestation, context):
+                    raise ConsentPolicyError("liveness attestation failed verification")
+                now = self._clock()
+                expires_at = now + ttl_seconds if ttl_seconds is not None else None
+                if ttl_seconds is not None and not 60 <= ttl_seconds <= 365 * 86400:
+                    raise ValueError("consent TTL must be between 60 seconds and one year")
+                consent_id = "cns_" + uuid.uuid4().hex
+                permitted = [invite["inviter_id"], authenticated_subject_id]
+                consent_body = {
+                    "consent_id": consent_id, "tenant_id": invite["tenant_id"], "asset_id": asset_id,
+                    "modality": modality, "owner_id": authenticated_subject_id,
+                    "permitted_user_ids": sorted(set(permitted)), "purposes": purposes,
+                    "operations": operations, "commercial": bool(commercial_approved),
+                    "created_at": now, "expires_at": expires_at,
+                    "attestation_sha256": hashlib.sha256(consent_attestation.encode()).hexdigest(),
+                }
+                record_hmac = hmac.new(self._audit_key, _canonical(consent_body), hashlib.sha256).hexdigest()
+                db.execute(
+                    """INSERT INTO media_consents VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                    (consent_id, invite["tenant_id"], asset_id, modality, authenticated_subject_id,
+                     json.dumps(sorted(set(permitted))), json.dumps(purposes), json.dumps(operations),
+                     int(commercial_approved), now, expires_at, None, None,
+                     consent_body["attestation_sha256"], record_hmac),
+                )
+                changed = db.execute(
+                    "UPDATE media_invites SET consumed_at=?, consumed_by=? WHERE invite_id=? AND consumed_at IS NULL",
+                    (now, authenticated_subject_id, invite_id),
+                )
+                if changed.rowcount != 1:
+                    raise ConsentPolicyError("invite was concurrently consumed")
+                self._audit(db, invite["tenant_id"], authenticated_subject_id, "CONSENT_GRANTED", asset_id, "ALLOW")
+                db.execute("COMMIT")
+                return consent_id
+            except Exception:
+                db.execute("ROLLBACK")
+                raise
+
+    def create_self_consent(
+        self, *, tenant_id: str, authenticated_subject_id: str, asset_id: str, modality: str,
+        allowed_purposes: Iterable[str], allowed_operations: Iterable[str],
+        commercial_permitted: bool, consent_attestation: str, ttl_seconds: int | None = None,
+    ) -> str:
+        if not self._consent_verifier or not consent_attestation:
+            raise ConsentPolicyError("trusted consent verifier and signed consent attestation are required")
+        purposes, operations = sorted(set(allowed_purposes)), sorted(set(allowed_operations))
+        if modality not in MODALITIES or not tenant_id or not authenticated_subject_id or not asset_id:
+            raise ValueError("valid tenant, authenticated subject, asset ID, and modality are required")
+        if not purposes or not set(purposes) <= PURPOSES or not operations or not set(operations) <= OPERATIONS:
+            raise ValueError("invalid purpose or operation scope")
+        if ttl_seconds is not None and not 60 <= ttl_seconds <= 365 * 86400:
+            raise ValueError("consent TTL must be between 60 seconds and one year")
+        context = {"tenant_id": tenant_id, "asset_id": asset_id, "modality": modality,
+                   "purposes": purposes, "operations": operations, "commercial": bool(commercial_permitted)}
+        if not self._consent_verifier(authenticated_subject_id, consent_attestation, context):
+            raise ConsentPolicyError("identity-bound consent attestation failed verification")
+        now = self._clock()
+        consent_id = "cns_" + uuid.uuid4().hex
+        expires = now + ttl_seconds if ttl_seconds is not None else None
+        body = {"consent_id": consent_id, **context, "owner_id": authenticated_subject_id,
+                "permitted_user_ids": [authenticated_subject_id], "created_at": now,
+                "expires_at": expires,
+                "attestation_sha256": hashlib.sha256(consent_attestation.encode()).hexdigest()}
+        sig = hmac.new(self._audit_key, _canonical(body), hashlib.sha256).hexdigest()
+        with self._connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            try:
+                db.execute(
+                    "INSERT INTO media_consents VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                    (consent_id, tenant_id, asset_id, modality, authenticated_subject_id,
+                     json.dumps([authenticated_subject_id]), json.dumps(purposes), json.dumps(operations),
+                     int(commercial_permitted), now, expires, None, None, body["attestation_sha256"], sig),
+                )
+                self._audit(db, tenant_id, authenticated_subject_id, "SELF_CONSENT_GRANTED", asset_id, "ALLOW")
+                db.execute("COMMIT")
+            except Exception:
+                db.execute("ROLLBACK")
+                raise
+        return consent_id
+
+    def authorize(
+        self, *, tenant_id: str, authenticated_requester_id: str, asset_id: str,
+        purpose: str, operation: str, require_commercial: bool = False,
+    ) -> dict:
+        with self._connect() as db:
+            row = db.execute(
+                "SELECT * FROM media_consents WHERE tenant_id=? AND asset_id=?",
+                (tenant_id, asset_id),
+            ).fetchone()
+            if row is None:
+                self._audit(db, tenant_id, authenticated_requester_id, "AUTHORIZATION_CHECK", asset_id, "DENY", "missing")
+                raise ConsentPolicyError("no consent exists for this identity asset")
+            consent_body = {
+                "consent_id": row["consent_id"],
+                "tenant_id": row["tenant_id"],
+                "asset_id": row["asset_id"],
+                "modality": row["modality"],
+                "owner_id": row["owner_id"],
+                "permitted_user_ids": json.loads(row["permitted_user_ids"]),
+                "purposes": json.loads(row["allowed_purposes"]),
+                "operations": json.loads(row["allowed_operations"]),
+                "commercial": bool(row["commercial_permitted"]),
+                "created_at": row["created_at"],
+                "expires_at": row["expires_at"],
+                "attestation_sha256": row["attestation_sha256"],
+            }
+            expected_record_hmac = hmac.new(
+                self._audit_key, _canonical(consent_body), hashlib.sha256
+            ).hexdigest()
+            if not hmac.compare_digest(expected_record_hmac, row["record_hmac"]):
+                self._audit(db, tenant_id, authenticated_requester_id,
+                            "AUTHORIZATION_CHECK", asset_id, "DENY", "consent record integrity failure")
+                raise ConsentIntegrityError("consent record integrity check failed")
+            now = self._clock()
+            reasons = []
+            if row["revoked_at"] is not None: reasons.append("consent revoked")
+            if row["deleted_at"] is not None: reasons.append("identity asset deleted")
+            if row["expires_at"] is not None and row["expires_at"] <= now: reasons.append("consent expired")
+            if authenticated_requester_id not in json.loads(row["permitted_user_ids"]): reasons.append("requester not permitted")
+            if purpose not in json.loads(row["allowed_purposes"]): reasons.append("purpose not permitted")
+            if operation not in json.loads(row["allowed_operations"]): reasons.append("operation not permitted")
+            if require_commercial and not row["commercial_permitted"]: reasons.append("commercial use not permitted")
+            if reasons:
+                self._audit(db, tenant_id, authenticated_requester_id, "AUTHORIZATION_CHECK", asset_id, "DENY", ";".join(reasons))
+                raise ConsentPolicyError("authorization denied: " + "; ".join(reasons))
+            self._audit(db, tenant_id, authenticated_requester_id, "AUTHORIZATION_CHECK", asset_id, "ALLOW", purpose + ":" + operation)
+            return dict(row)
+
+    def store_encrypted_asset(
+        self, *, tenant_id: str, authenticated_owner_id: str, asset_id: str,
+        asset_name: str, plaintext: bytes, purpose: str,
+    ) -> str:
+        if not asset_name or "/" in asset_name or "\\" in asset_name or not isinstance(plaintext, bytes):
+            raise ValueError("asset_name must be a simple name and plaintext must be bytes")
+        self.authorize(tenant_id=tenant_id, authenticated_requester_id=authenticated_owner_id,
+                       asset_id=asset_id, purpose=purpose, operation="enroll")
+        nonce = secrets.token_bytes(12)
+        aad = f"{tenant_id}:{asset_id}:{asset_name}".encode()
+        ciphertext = AESGCM(self._tenant_encryption_key(tenant_id)).encrypt(nonce, plaintext, aad)
+        digest = hashlib.sha256(plaintext).hexdigest()
+        with self._connect() as db:
+            db.execute(
+                "INSERT INTO media_identity_assets VALUES (?,?,?,?,?,?,?)",
+                (tenant_id, asset_id, asset_name, nonce, ciphertext, digest, self._clock()),
+            )
+            self._audit(db, tenant_id, authenticated_owner_id, "IDENTITY_ASSET_STORED", asset_id, "ALLOW", asset_name)
+        return digest
+
+    def load_encrypted_asset(
+        self, *, tenant_id: str, authenticated_requester_id: str, asset_id: str,
+        asset_name: str, purpose: str, operation: str = "generate",
+    ) -> bytes:
+        self.authorize(tenant_id=tenant_id, authenticated_requester_id=authenticated_requester_id,
+                       asset_id=asset_id, purpose=purpose, operation=operation)
+        with self._connect() as db:
+            row = db.execute(
+                "SELECT nonce,ciphertext,plaintext_sha256 FROM media_identity_assets WHERE tenant_id=? AND asset_id=? AND asset_name=?",
+                (tenant_id, asset_id, asset_name),
+            ).fetchone()
+        if row is None:
+            raise KeyError(asset_name)
+        aad = f"{tenant_id}:{asset_id}:{asset_name}".encode()
+        try:
+            plaintext = AESGCM(self._tenant_encryption_key(tenant_id)).decrypt(row["nonce"], row["ciphertext"], aad)
+        except Exception as exc:
+            raise ConsentIntegrityError("encrypted identity asset failed AES-GCM authentication") from exc
+        if not hmac.compare_digest(hashlib.sha256(plaintext).hexdigest(), row["plaintext_sha256"]):
+            raise ConsentIntegrityError("identity asset plaintext hash mismatch")
+        return plaintext
+
+    def revoke(self, *, tenant_id: str, authenticated_actor_id: str, asset_id: str) -> None:
+        with self._connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            try:
+                row = db.execute(
+                    "SELECT owner_id,revoked_at FROM media_consents WHERE tenant_id=? AND asset_id=?",
+                    (tenant_id, asset_id),
+                ).fetchone()
+                if row is None: raise KeyError(asset_id)
+                if row["owner_id"] != authenticated_actor_id:
+                    raise ConsentPolicyError("only the identity owner may revoke this consent")
+                if row["revoked_at"] is None:
+                    db.execute("UPDATE media_consents SET revoked_at=? WHERE tenant_id=? AND asset_id=?",
+                               (self._clock(), tenant_id, asset_id))
+                self._audit(db, tenant_id, authenticated_actor_id, "CONSENT_REVOKED", asset_id, "REVOKED")
+                db.execute("COMMIT")
+            except Exception:
+                db.execute("ROLLBACK")
+                raise
+
+    def delete_identity(self, *, tenant_id: str, authenticated_actor_id: str, asset_id: str) -> None:
+        with self._connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            try:
+                row = db.execute(
+                    "SELECT owner_id FROM media_consents WHERE tenant_id=? AND asset_id=?",
+                    (tenant_id, asset_id),
+                ).fetchone()
+                if row is None: raise KeyError(asset_id)
+                if row["owner_id"] != authenticated_actor_id:
+                    raise ConsentPolicyError("only the identity owner may delete this asset")
+                db.execute("DELETE FROM media_identity_assets WHERE tenant_id=? AND asset_id=?", (tenant_id, asset_id))
+                db.execute("UPDATE media_consents SET revoked_at=COALESCE(revoked_at,?), deleted_at=? WHERE tenant_id=? AND asset_id=?",
+                           (self._clock(), self._clock(), tenant_id, asset_id))
+                self._audit(db, tenant_id, authenticated_actor_id, "IDENTITY_DELETED", asset_id, "DELETED")
+                db.execute("COMMIT")
+            except Exception:
+                db.execute("ROLLBACK")
+                raise
