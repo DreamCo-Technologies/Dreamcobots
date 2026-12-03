@@ -84,9 +84,14 @@ export type BotTier = (typeof BOT_TIERS)[number];
 
 export const conversations = pgTable("conversations", {
   id: serial("id").primaryKey(),
+  // Nullable only for legacy ownerless rows. New application writes always require
+  // a verified OAuth owner ID; legacy rows remain inaccessible until safely resolved.
+  ownerId: text("owner_id"),
   title: text("title").notNull(),
   createdAt: timestamp("created_at").default(sql`CURRENT_TIMESTAMP`).notNull(),
-});
+}, (table) => ({
+  ownerCreatedAtIdx: index("conversations_owner_created_at_idx").on(table.ownerId, table.createdAt),
+}));
 
 export const messages = pgTable("messages", {
   id: serial("id").primaryKey(),
