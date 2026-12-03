@@ -43,7 +43,7 @@ def is_allowed_path(path: str) -> bool:
 def challenge_record(path: str, raw: str, commit: str, license_sha: str) -> dict[str, Any] | None:
     # Exclude known third-party curriculum content licensed separately from the
     # repository root, even if its markdown file is stored under the BSD repo.
-    if re.search(r"the\\s+odin\\s+project|odin-project|project\\s+euler", raw, re.I):
+    if re.search(r"the\s+odin\\s+project|odin-project|project\s+euler", raw, re.I):
         return None
     metadata, sections = parse_front_matter(raw), split_sections(raw)
     description = strip_external_media_and_links(sections.get("description", ""))
