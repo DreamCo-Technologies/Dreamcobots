@@ -89,7 +89,7 @@ class SandboxTests(unittest.TestCase):
             self.assertIn("--memory-swap=1g", cmd)
             self.assertIn("--cap-drop=ALL", cmd)
             self.assertIn("--user=65532:65532", cmd)
-            self.assertIn("uid=65532,gid=65532", cmd)
+            self.assertTrue(any("uid=65532,gid=65532" in arg for arg in cmd))
             self.assertIn("--pids-limit=128", cmd)
             self.assertIn("--memory=1g", cmd)
             self.assertIn("--pull=never", cmd)
