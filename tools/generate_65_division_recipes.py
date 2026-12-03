@@ -171,7 +171,7 @@ def build_recipes(registry: dict[str, Any], policy: dict[str, Any]) -> list[dict
                 "rights_review_required": True
             },
             "offline_runtime": {
-                "backend": "native_pytorch_or_apple_mlx",
+                "backend": "native_pytorch",
                 "huggingface_dependencies_allowed": False,
                 "network_access_during_optimizer_steps": False,
                 "native_runtime_implementation_required": True,
