@@ -9,6 +9,7 @@ const storage = readFileSync(new URL("../server/storage.ts", import.meta.url), "
 const migration = readFileSync(new URL("../migrations/0004_conversation_ownership.sql", import.meta.url), "utf8");
 const clientAuth = readFileSync(new URL("../client/src/lib/conversation-auth.ts", import.meta.url), "utf8");
 const signIn = readFileSync(new URL("../website/sign-in.js", import.meta.url), "utf8");
+const voiceClient = readFileSync(new URL("../client/provider_integrations/audio/useVoiceStream.ts", import.meta.url), "utf8");
 
 test("canonical conversation endpoints require verified OAuth identity", () => {
   const block = routes.split("// Conversations are private resources")[1]?.split("// Tasks")[0] ?? "";
@@ -45,4 +46,6 @@ test("unauthenticated conversation requests return through the sign-in page", ()
   assert.match(signIn, /safeReturnTo/);
   assert.match(signIn, /sessionStorage\.getItem\('buddy\.returnTo'\)/);
   assert.match(signIn, /location\.replace\(target\)/);
+  assert.match(voiceClient, /handleConversationUnauthorized\(url, response\)/);
+  assert.match(voiceClient, /credentials: "include"/);
 });
