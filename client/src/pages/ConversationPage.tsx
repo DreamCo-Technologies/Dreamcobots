@@ -446,6 +446,7 @@ export default function ConversationPage() {
 
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const abortRef = useRef<AbortController | null>(null);
+  const pendingTurnRef = useRef<{ content: string; key: string } | null>(null);
 
   const title = convo.data?.conversation?.title ?? `Conversation #${id}`;
 
@@ -459,6 +460,20 @@ export default function ConversationPage() {
 
   useEffect(() => {
     setLocalMessages(null);
+    setComposer("");
+    pendingTurnRef.current = null;
+    try {
+      const saved = sessionStorage.getItem("buddy.pendingTurn:" + id);
+      if (saved) {
+        const parsed = JSON.parse(saved) as { content?: string; key?: string };
+        if (parsed.content && parsed.key) {
+          pendingTurnRef.current = { content: parsed.content, key: parsed.key };
+          setComposer(parsed.content);
+        }
+      }
+    } catch {
+      // The pending message remains recoverable from the conversation history.
+    }
   }, [id]);
 
   useEffect(() => {
@@ -486,6 +501,10 @@ export default function ConversationPage() {
 
     setStreamError(null);
     setStreaming(true);
+    const pending = pendingTurnRef.current;
+    const idempotencyKey = pending?.content === content ? pending.key : crypto.randomUUID();
+    pendingTurnRef.current = { content, key: idempotencyKey };
+    try { sessionStorage.setItem("buddy.pendingTurn:" + id, JSON.stringify(pendingTurnRef.current)); } catch {}
 
     abortRef.current?.abort();
     const controller = new AbortController();
@@ -525,6 +544,7 @@ export default function ConversationPage() {
       await streamAssistantReply({
         conversationId: id,
         input,
+        idempotencyKey,
         signal: controller.signal,
         onEvent: (evt) => {
           if (evt.type === "delta") {
@@ -547,7 +567,12 @@ export default function ConversationPage() {
 
       await convo.refetch();
       setLocalMessages(null);
+      pendingTurnRef.current = null;
+      try { sessionStorage.removeItem("buddy.pendingTurn:" + id); } catch {}
     } catch (e: any) {
+      setComposer(content);
+      await convo.refetch().catch(() => undefined);
+      setLocalMessages(null);
       if (e?.name === "AbortError") return;
       setStreamError(e?.message ?? "Failed to stream response");
       toast({
