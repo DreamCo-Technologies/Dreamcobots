@@ -27,6 +27,16 @@ on:
         required: true
         default: false
         type: boolean
+      run_cleanroom_scan:
+        description: Compare DreamCo-authored lessons against the pinned upstream Git tree
+        required: true
+        default: false
+        type: boolean
+      authored_root:
+        description: Repository-relative path containing original DreamCo lessons
+        required: false
+        default: buddy/bootcamp/original_lessons
+        type: string
 
 permissions:
   contents: read
@@ -85,4 +95,42 @@ jobs:
           name: freecodecamp-github-review-candidates-${{ inputs.commit_sha }}
           path: artifacts/freecodecamp-candidates/
           if-no-files-found: error
+          retention-days: 14
+
+  cleanroom-screen:
+    if: github.event_name == 'workflow_dispatch' && inputs.run_cleanroom_scan
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate immutable source commit
+        env:
+          SOURCE_COMMIT: ${{ inputs.commit_sha }}
+        run: |
+          python -c "import re,os,sys; sys.exit(0 if re.fullmatch(r'[0-9a-f]{40}', os.environ['SOURCE_COMMIT']) else 1)"
+      - name: Clone pinned GitHub curriculum reference
+        env:
+          SOURCE_COMMIT: ${{ inputs.commit_sha }}
+        run: |
+          git clone --filter=blob:none --no-checkout https://github.com/freeCodeCamp/freeCodeCamp.git "$RUNNER_TEMP/freeCodeCamp"
+          git -C "$RUNNER_TEMP/freeCodeCamp" fetch --depth=1 origin "$SOURCE_COMMIT"
+          git -C "$RUNNER_TEMP/freeCodeCamp" checkout --detach FETCH_HEAD
+      - name: Run clean-room overlap screen
+        env:
+          AUTHORED_ROOT: ${{ inputs.authored_root }}
+        run: |
+          python tools/bootcamp/cleanroom_overlap.py \
+            --authored-root "$AUTHORED_ROOT" \
+            --reference-root "$RUNNER_TEMP/freeCodeCamp/curriculum/challenges/english" \
+            --report artifacts/cleanroom-overlap/report.json
+      - name: Upload clean-room screening evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dreamco-cleanroom-screen-${{ inputs.commit_sha }}
+          path: artifacts/cleanroom-overlap/report.json
+          if-no-files-found: warn
           retention-days: 14
