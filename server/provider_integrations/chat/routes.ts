@@ -6,7 +6,7 @@ import { chatStorage } from "./storage";
 
 const openai = createOpenAIProviderClient();
 
-function toPublicConversation<T extends { ownerId: string }>(conversation: T) {
+function toPublicConversation<T extends { ownerId: string | null }>(conversation: T) {
   const { ownerId, ...publicConversation } = conversation;
   void ownerId;
   return publicConversation;
