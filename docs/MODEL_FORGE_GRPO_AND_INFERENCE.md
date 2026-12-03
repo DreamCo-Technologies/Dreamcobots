@@ -11,9 +11,9 @@ This document records the configuration contract for the Coding Agent Specialist
 3. Keep group size, effective batch size, completion length, and memory limits consistent. TRL requires the effective batch size to be evenly divisible by num_generations.
 4. Start with the documented beta=0.0 baseline. Compare a small non-zero KL coefficient such as 0.001 only as an ablation. Do not hard-code beta=0.5-1.0 as a universal setting.
 5. Evaluate length-bias-aware loss variants. TRL documents dr_grpo as using a global normalization constant and dapo as normalizing by active tokens across the global accumulated batch. Record the chosen loss and completion cap in every run.
-6. When multiple reward functions are used, record their exact order and weights. Compare aggregation modes; do not tune weights against private holdout results.
+6. When multiple reward functions are used, record their exact order and weights. Compare aggregation modes; do not tune weights against private holdout results. Keep all reward inputs on the training split; never query or expose private customer holdout labels to the reward function.
 7. Monitor reward mean/std, zero-variance prompt groups, clipping ratios, KL when enabled, entropy, completion length, test-pass rate, and training/inference log-probability mismatch.
-8. Keep checkpoint promotion manual. A higher training reward is not sufficient evidence of better coding ability.
+8. Keep checkpoint promotion manual. A higher training reward is not sufficient evidence of better coding ability. The effective training batch must be divisible by num_generations; for the starter config, 1 device batch × 4 accumulation steps = 4 rollouts per prompt group. Compare dr_grpo, dapo, and sapo, and compare token- versus sequence-level importance sampling before selecting a production recipe.
 
 ## vLLM for GRPO generation
 
