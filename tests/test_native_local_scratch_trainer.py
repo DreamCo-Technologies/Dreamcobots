@@ -99,6 +99,15 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
         measured = sum(parameter.numel() for parameter in model.parameters())
         self.assertEqual(measured, 45000000)
 
+    def test_native_scratch_rejects_partial_or_adapter_only_training(self):
+        model = self.Model(self.config())
+        total, trainable = module.full_weight_parameter_counts(model)
+        self.assertGreater(total, 0)
+        self.assertEqual(total, trainable)
+        next(model.parameters()).requires_grad_(False)
+        with self.assertRaisesRegex(PermissionError, "all model parameters to be trainable"):
+            module.full_weight_parameter_counts(model)
+
     def test_forward_logits_and_causal_loss(self):
         model = self.Model(self.config())
         ids = self.torch.randint(0, 300, (2, 8), dtype=self.torch.long)
@@ -193,6 +202,8 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
             self.assertTrue(self.torch.isfinite(self.torch.tensor(evidence["validation_loss"])).item())
             self.assertTrue(evidence["weight_updates_started"])
             self.assertGreater(evidence["optimizer_steps"], 0)
+            self.assertEqual(evidence["training_scope"], "all_model_parameters_full_weight")
+            self.assertEqual(evidence["trainable_parameter_count"], evidence["parameter_count"])
             self.assertNotEqual(evidence["before_weights_sha256"], evidence["after_weights_sha256"])
             self.assertTrue(np.isfinite(evidence["training_loss"]))
             optimizer_state = result / "optimizer_state.pt"

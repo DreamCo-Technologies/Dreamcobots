@@ -172,6 +172,21 @@ def _torch_components():
     return torch, nn, F, LocalCausalLM
 
 
+def full_weight_parameter_counts(model) -> tuple[int, int]:
+    """Require every model tensor to participate in full-weight training."""
+    parameters = list(model.parameters())
+    total = sum(parameter.numel() for parameter in parameters)
+    trainable = sum(parameter.numel() for parameter in parameters if parameter.requires_grad)
+    if total <= 0:
+        raise ValueError("native scratch model must contain trainable parameters")
+    if trainable != total:
+        raise PermissionError(
+            "native scratch training requires all model parameters to be trainable; "
+            "adapter-only or partially frozen updates do not qualify"
+        )
+    return total, trainable
+
+
 def local_model_config(recipe: dict[str, Any], tokenizer: LocalByteTokenizer) -> dict[str, Any]:
     architecture = recipe.get("architecture", {})
     packing = recipe.get("packing", {})
@@ -435,7 +450,7 @@ def train_local_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, An
     active_stages = list(manifest.get("_active_training_stages", [stage]))
     training_dataset_entries, training_dataset_sha256 = _training_dataset_evidence(manifest, active_stages, checkpoint, recipe.get("division_id"))
     model = Model(config)
-    actual_parameters = sum(parameter.numel() for parameter in model.parameters())
+    actual_parameters, trainable_parameters = full_weight_parameter_counts(model)
     target_parameters = int(recipe.get("architecture", {}).get("parameters_target", 45_000_000))
     architecture = recipe.get("architecture", {})
     tolerance = float(architecture.get("parameter_tolerance_fraction", architecture.get("parameter_tolerance", 0.01)))
@@ -631,7 +646,9 @@ def train_local_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, An
         "network_access": "denied" if manifest.get("_network_isolation_verified") is True else "not_verified",
         "network_isolation_verified": manifest.get("_network_isolation_verified") is True,
         "huggingface_dependency": False, "independent_verification": "NOT_YET_ATTESTED",
-        "parameter_count": sum(parameter.numel() for parameter in model.parameters()),
+        "parameter_count": actual_parameters,
+        "trainable_parameter_count": trainable_parameters,
+        "training_scope": "all_model_parameters_full_weight",
         "parameter_target": target_parameters, "parameter_tolerance": tolerance,
         "before_weights_sha256": before_weights_sha256,
         "after_weights_sha256": after_weights_sha256,
