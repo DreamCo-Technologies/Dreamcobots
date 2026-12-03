@@ -88,7 +88,7 @@
       details.forEach(v => meta.append(el("span",v,"run-muted"))); card.append(meta);
       const actions = el("div",undefined,"run-actions");
       const jobButton = el("button",state.expanded.has(run.id) ? "Hide jobs" : "Show jobs"); jobButton.type="button";
-      jobButton.addEventListener("click",() => { if(state.expanded.has(run.id)){state.expanded.delete(run.id);render();}else{state.expanded.add(run.id);render();loadJobs(run.id,card);} });
+      jobButton.addEventListener("click",() => { if(state.expanded.has(run.id)){state.expanded.delete(run.id);render();}else{state.expanded.add(run.id);render();} });
       const open = el("a","Open run on GitHub","run-link"); open.href=run.html_url || ("https://github.com/"+REPO+"/actions"); open.target="_blank"; open.rel="noopener noreferrer";
       actions.append(jobButton,open); card.append(actions);
       if(state.expanded.has(run.id)){const panel=el("div",undefined,"run-jobs");const cached=state.jobs.get(run.id);if(cached){renderJobs(panel,cached);}else{panel.append(el("p","Loading jobs…","run-muted"));loadJobs(run.id,card);}card.append(panel);}
