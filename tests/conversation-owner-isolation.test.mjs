@@ -7,6 +7,7 @@ const chatSchemaMirror = fs.readFileSync("shared/models/chat.ts", "utf8");
 const storage = fs.readFileSync("server/storage.ts", "utf8");
 const routes = fs.readFileSync("server/routes.ts", "utf8");
 const migration = fs.readFileSync("migrations/20261203_buddy_conversation_owner.sql", "utf8");
+const communicationMigration = fs.readFileSync("migrations/0003_buddy_communication_twin.sql", "utf8");
 const chatStorage = fs.readFileSync("server/provider_integrations/chat/storage.ts", "utf8");
 const chatRoutes = fs.readFileSync("server/provider_integrations/chat/routes.ts", "utf8");
 const audioRoutes = fs.readFileSync("server/provider_integrations/audio/routes.ts", "utf8");
@@ -22,6 +23,26 @@ test("conversation records carry a verified owner boundary while legacy rows rem
   assert.match(migration, /NULL owner_id/);
   assert.doesNotMatch(migration, /UPDATE conversations\s+SET owner_id/i);
   assert.doesNotMatch(migration, /SET owner_id\s*=\s*['"]/i);
+});
+
+
+test("communication-twin SQL migration is syntactically complete and retains database isolation", () => {
+  assert.match(communicationMigration, /DO \$\$[\s\S]*?END \$\$;/);
+  assert.doesNotMatch(communicationMigration, /DO \$\s*\n/);
+  assert.match(communicationMigration, /secret_reference ~ '\^\[A-Z\]\[A-Z0-9_\]\{2,127\}\$'/);
+  assert.match(communicationMigration, /FOREIGN KEY \(owner_id, device_id\)[\s\S]*?REFERENCES mobile_bridge_devices \(owner_id, device_id\)/);
+  for (const table of [
+    "communication_twin_settings",
+    "mobile_bridge_devices",
+    "mobile_bridge_contact_mappings",
+    "mobile_bridge_replay_events",
+    "communication_twin_drafts",
+    "communication_twin_audit_events",
+    "mobile_bridge_delivery_receipts",
+  ]) {
+    assert.match(communicationMigration, new RegExp(`ALTER TABLE ${table} ENABLE ROW LEVEL SECURITY`));
+  }
+  assert.match(communicationMigration, /CREATE TRIGGER communication_twin_audit_append_only/);
 });
 
 test("every private conversation route rejects requests without a verified OAuth identity", () => {
