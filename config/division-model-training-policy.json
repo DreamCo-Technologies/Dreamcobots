@@ -8,12 +8,12 @@
     "version_truth": "0.0.0 remains the inventory slot until an actual checkpoint and model card exist"
   },
   "student_size": {
-    "initial_parameter_target": 25000000,
+    "initial_parameter_target": 45000000,
     "planning_band": [
-      25000000,
-      500000000
+      45000000,
+      45000000
     ],
-    "selection_rule": "Choose the smallest license-compatible student that passes the division baseline and fits measured runner memory/latency/cost; this is a target, not a claim that a model is available or trained"
+    "selection_rule": "Every qualifying division model must measure exactly 45,000,000 parameters before training and after checkpoint reload; reject any other size. Select only a license-compatible model that fits measured runner memory, latency, and cost."
   },
   "tokenizer": {
     "default_mode": "shared_per_base_model",
@@ -27,10 +27,10 @@
     ]
   },
   "training": {
-    "strategy": "SFT plus LoRA/QLoRA by default; full fine-tuning only after compute benchmarking; DPO only with separately approved preference data",
+    "strategy": "Full-weight SFT or full-weight continued pretraining only for qualifying 65-division models; all model parameters must remain trainable. LoRA/QLoRA are supplemental research only and never qualify as an independent 45M model. DPO requires separately approved preference data and must also update full model weights.",
     "distillation": "Use teacher-generated targets only when teacher license, output-use terms, data classification, provenance, and human review permit it; retain teacher ID/revision and teacher-evaluation evidence",
     "checkpoint_key_template": "divisions/{division_id:03d}/models/{model_id}/v{version}/checkpoints/{run_id}/",
-    "weight_ownership": "Each division owns its adapter/full-weight checkpoint, optimizer state where retained, training config, dataset lineage, and model card; shared base weights are immutable references, not silently merged weights",
+    "weight_ownership": "Each division owns a separately trained full-weight 45M checkpoint, optimizer state where retained, training config, dataset lineage, and model card; shared initialization is allowed but a shared frozen backbone plus adapters does not qualify.",
     "required_lineage": [
       "masterbot_id",
       "model_id",
@@ -55,6 +55,16 @@
       "actual_weight_training_trigger": "Only when a new approved job has rights-cleared data, a pinned base model/tokenizer, an available compute slot, and an explicit compute approval",
       "unconditional_retraining_every_tick": false,
       "retry_policy": "bounded retries with failure classification, quarantine, and no infinite retry loops"
+    },
+    "qualifying_parameter_count": 45000000,
+    "qualifying_training_scope": "all_model_parameters_full_weight",
+    "adapter_methods": {
+      "methods": [
+        "LoRA",
+        "QLoRA"
+      ],
+      "status": "supplemental_research_only",
+      "qualifies_as_independent_45m_model": false
     }
   },
   "teacher_policy": {
