@@ -4,6 +4,7 @@ import test from "node:test";
 
 const routes = readFileSync(new URL("../server/routes.ts", import.meta.url), "utf8");
 const secondaryRoutes = readFileSync(new URL("../server/provider_integrations/chat/routes.ts", import.meta.url), "utf8");
+const audioRoutes = readFileSync(new URL("../server/provider_integrations/audio/routes.ts", import.meta.url), "utf8");
 const storage = readFileSync(new URL("../server/storage.ts", import.meta.url), "utf8");
 const migration = readFileSync(new URL("../migrations/0004_conversation_ownership.sql", import.meta.url), "utf8");
 
@@ -20,6 +21,10 @@ test("secondary chat router also requires owner-scoped storage", () => {
   assert.match(secondaryRoutes, /getAuthenticatedOAuthIdentity\(req\)/);
   assert.match(secondaryRoutes, /getAllConversations\(ownerId\)/);
   assert.match(secondaryRoutes, /getMessagesByConversation\(conversationId, ownerId\)/);
+  assert.match(audioRoutes, /getAuthenticatedOAuthIdentity\(req\)/);
+  assert.match(audioRoutes, /getConversation\(conversationId, ownerId\)/);
+  assert.match(audioRoutes, /createMessage\(conversationId, ownerId/);
+  assert.match(audioRoutes, /getMessagesByConversation\(conversationId, ownerId\)/);
 });
 
 test("storage methods apply owner predicates and legacy rows are quarantined", () => {
