@@ -2872,7 +2872,7 @@ export async function registerRoutes(
 
     if (clientDisconnected || abortController.signal.aborted || res.destroyed) {
       res.off("close", abortOnDisconnect);
-      await storage.markConversationTurnCancelled(turnId, identity.ownerId);
+      await storage.markConversationTurnCancelled(turnId, identity.ownerId, turnAttempt);
       return;
     }
 
@@ -2893,7 +2893,7 @@ export async function registerRoutes(
 
       providerCompleted = true;
       if (clientDisconnected || abortController.signal.aborted) {
-        await storage.markConversationTurnCancelled(turnId, identity.ownerId);
+        await storage.markConversationTurnCancelled(turnId, identity.ownerId, turnAttempt);
         return;
       }
 
@@ -2913,7 +2913,7 @@ export async function registerRoutes(
       res.end();
     } catch (error) {
       if (clientDisconnected || abortController.signal.aborted || res.destroyed) {
-        await storage.markConversationTurnCancelled(turnId, identity.ownerId);
+        await storage.markConversationTurnCancelled(turnId, identity.ownerId, turnAttempt);
         return;
       }
       await storage.markConversationTurnFailed(turnId, identity.ownerId, turnAttempt, "provider_stream_failed");
@@ -2925,7 +2925,7 @@ export async function registerRoutes(
     } finally {
       res.off("close", abortOnDisconnect);
       if (clientDisconnected && !turnCompleted) {
-        await storage.markConversationTurnCancelled(turnId, identity.ownerId);
+        await storage.markConversationTurnCancelled(turnId, identity.ownerId, turnAttempt);
       }
       if (!res.writableEnded && !res.destroyed && (clientDisconnected || abortController.signal.aborted)) {
         res.end();
