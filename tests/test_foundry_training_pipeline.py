@@ -34,6 +34,16 @@ SIGN_SHARDS = importlib.import_module("stages.01_policy_gate.sign_token_shards")
 
 class FoundryGuardrailTests(unittest.TestCase):
 
+    def test_network_namespace_policy_requires_distinct_loopback_only_namespace(self):
+        self.assertTrue(GUARDRAILS.network_namespace_isolated("self-net", "init-net", {"lo"}))
+        self.assertFalse(GUARDRAILS.network_namespace_isolated("same-net", "same-net", {"lo"}))
+        self.assertFalse(GUARDRAILS.network_namespace_isolated("self-net", "init-net", {"lo", "eth0"}))
+
+    def test_network_namespace_guard_fails_closed_when_proc_is_unreadable(self):
+        with patch.object(GUARDRAILS.Path, "readlink", side_effect=PermissionError("denied")):
+            with self.assertRaisesRegex(PermissionError, "could not verify the active network namespace"):
+                GUARDRAILS.require_network_namespace_isolation()
+
     def test_split_is_deterministic_and_disjoint(self):
         ids = [f"task-{i}" for i in range(10000)]
         buckets = [GUARDRAILS.split_bucket(value) for value in ids]
