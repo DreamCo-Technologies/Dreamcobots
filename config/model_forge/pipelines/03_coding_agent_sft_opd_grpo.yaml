@@ -33,6 +33,31 @@ training_ladder:
       - student_generated_rollouts
       - verified_teacher_log_probabilities_or_supported_distillation_signal
       - rollout_to_training_policy_mismatch_report
+  - stage: trl_on_policy_distillation
+    required: optional_after_sft
+    framework: trl.DistillationTrainer
+    config_class: trl.DistillationConfig
+    adapter_status: NOT_CONNECTED_TO_DREAMCO_RUNNER
+    distribution_status: CURRENT_MAIN_DOCS_REQUIRE_SOURCE_INSTALL
+    requirements:
+      - exact_student_model_revision
+      - exact_teacher_model_revision_and_signed_teacher_output_rights
+      - student_and_teacher_tokenizers_with_matching_vocabulary
+      - prompt_only_dataset_from_signed_train_split
+      - private_holdout_excluded
+    distillation_config:
+      beta: 0.5
+      beta_ablation_values:
+        - 0.0
+        - 0.5
+        - 1.0
+      temperature: 1.0
+      max_completion_length: 1024
+      use_vllm: true
+      vllm_mode: server
+      vllm_model_impl: vllm
+      peft_adapter: lora_optional
+      note: beta is the GJS/JSD interpolation parameter here, not GRPO's reference-policy KL coefficient.
   - stage: grpo
     required: optional_after_sft_and_reward_validation
     framework: trl.GRPOTrainer
