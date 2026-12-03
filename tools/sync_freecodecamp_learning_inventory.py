@@ -8,6 +8,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -63,27 +64,36 @@ def build_payloads(root: Path = ROOT) -> tuple[dict, dict]:
     registry = read_json(root / TRACKS)
     from buddy.learning.course_track_registry import load_course_lessons
     lesson_count = len(load_course_lessons(root))
-    policy.setdefault("study_assets", {})
-    policy["study_assets"].update({
+    study_assets = policy.setdefault("study_assets", {})
+    track_count = len(registry.get("tracks", []))
+    rule = (
+        "All canonical divisions and MasterBot lanes receive shared foundation queues. The registry includes "
+        "12 official Hugging Face Learn courses, 18 Hugging Face ecosystem modules, all 37 Hugging Face task families, "
+        "12 current/additional freeCodeCamp certifications, all seven curriculum primitives, 10 learning phases, "
+        "22 video subject tracks, every currently cataloged freeCodeCamp video, 15 DreamCo-authored Google Systems "
+        "Engineering GCAP module drafts in owner-review backlog (not learner-visible and not training-eligible), "
+        "Tolkien, tokenizer, CPU-first LLM, O*NET subject lessons plus task-level lessons when a verified O*NET index "
+        "is present, one discovery lesson for each of 38 registered software library ecosystems, and 531 unverified "
+        "technology/library candidates extracted from Buddy's existing mastery curriculum. Video metadata remains "
+        "metadata-only until item-level rights are reviewed; the checked-in video snapshot is partial. Ecosystem and "
+        "seed-candidate discovery lessons are not verified package records or mastered library guides."
+    )
+    counts_changed = (
+        study_assets.get("course_track_count") != track_count
+        or study_assets.get("course_lesson_count") != lesson_count
+        or study_assets.get("course_track_rule") != rule
+    )
+    study_assets.update({
         "course_track_registry": "config/buddy-course-track-registry.json",
         "course_track_runtime_adapter": "buddy.learning.course_track_registry",
-        "course_track_count": len(registry.get("tracks", [])),
+        "course_track_count": track_count,
         "course_lesson_count": lesson_count,
-        "course_lesson_count_updated_at": catalog.get("generated_at"),
         "freecodecamp_video_inventory_status": "complete" if complete else "partial",
         "freecodecamp_video_count": len(videos),
-        "course_track_rule": (
-            "All canonical divisions and MasterBot lanes receive shared foundation queues. The registry includes "
-            "12 official Hugging Face Learn courses, 18 Hugging Face ecosystem modules, all 37 Hugging Face task families, "
-            "12 current/additional freeCodeCamp certifications, all seven curriculum primitives, 10 learning phases, "
-            "22 video subject tracks, every currently cataloged freeCodeCamp video, Tolkien, tokenizer, CPU-first LLM, "
-            "O*NET subject lessons plus task-level lessons when a verified O*NET index is present, one discovery lesson for each of 38 registered software library ecosystems, and "
-            "531 unverified technology/library candidates extracted from Buddy's existing mastery curriculum. Video "
-            "metadata remains metadata-only until item-level rights are reviewed; the checked-in video snapshot is "
-            "partial. Ecosystem and seed-candidate discovery lessons are not verified package records or mastered "
-            "library guides."
-        ),
+        "course_track_rule": rule,
     })
+    if counts_changed or not study_assets.get("course_lesson_count_updated_at"):
+        study_assets["course_lesson_count_updated_at"] = datetime.now(timezone.utc).isoformat(timespec="seconds")
     return learning, policy
 
 
