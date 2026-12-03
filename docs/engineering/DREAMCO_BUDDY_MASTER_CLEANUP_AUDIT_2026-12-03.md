@@ -103,3 +103,44 @@ A work item is complete only when all applicable conditions are evidenced:
 8. Publish a final evidence report distinguishing implemented, tested, sandbox-verified, live-verified, blocked, and production-ready items.
 
 **No item is complete merely because this ledger exists. Update each status only with links to code, exact CI runs, test output, rights records, and runtime evidence.**
+
+
+## Update — 2026-12-03: additional verified outcomes and authorization
+
+The owner has now explicitly lifted the earlier production-isolation hold for remote repository operations. This authorizes commits, pushes, branch updates, and PR creation/update within the approved project scope. It does **not** authorize merging, production deployment, spending, or granting third-party access. PR merge authority remains with the owner.
+
+### Additional confirmed merged work
+
+| PR | Scope | Verified result and remaining boundary |
+|---|---|---|
+| [#18805](https://github.com/DreamCo-Technologies/Dreamcobots/pull/18805) | CPU-first Media Director foundation | Confirmed merged. Adds shot-list validation, deterministic plans, injected render adapter, sellability gate, and real-person asset consent checks. Explicitly does not prove rendered media, provider integration, or model training. |
+| [#18967](https://github.com/DreamCo-Technologies/Dreamcobots/pull/18967) | 14 specialist repository catalog | Confirmed merged. Catalog/federation metadata is present; individual connection, authorization, health, sandbox, and production verification remain distinct lifecycle gates. |
+| [#18971](https://github.com/DreamCo-Technologies/Dreamcobots/pull/18971) | Global Bootcamp source-rights policy | Confirmed merged. Policy architecture exists; it does not itself ingest content or grant model-training rights. |
+| [#18972](https://github.com/DreamCo-Technologies/Dreamcobots/pull/18972) | Hugging Face universal task router | Confirmed merged. Approved-model registry and capability routing exist; actual model installation, provider connection, license clearance, and training remain separate. |
+
+### Additional PR status snapshot
+
+| PR | Latest inspected head | Observed checks / divergence | Required action |
+|---|---|---|---|
+| [#19048](https://github.com/DreamCo-Technologies/Dreamcobots/pull/19048) | `1b4d0bd51656ca8ae307e5cc44e230933567e59d` | 33 successful, 1 skipped, 1 in progress (Fleet runtime truth); 25 commits ahead, 1 behind | Wait for the running check, reconcile the single base commit, rerun checks on the final head. |
+| [#18938](https://github.com/DreamCo-Technologies/Dreamcobots/pull/18938) | `def388f4b98612e13242d9759efc33bb62c1ac59` | 19 workflows returned `action_required`; branch comparison showed 923 commits behind | Do not interpret action_required as passing. Reconcile and determine whether protected-environment approvals are required. |
+| [#18981](https://github.com/DreamCo-Technologies/Dreamcobots/pull/18981) | `868f6ac1f3d7dc781e19fa7e82474c8c3cfbcbfe` | 22 workflows returned `action_required`; branch comparison showed 698 commits behind | Reconcile and inspect required checks/permissions before further changes. |
+| [#18978](https://github.com/DreamCo-Technologies/Dreamcobots/pull/18978) | `05634633ac2f85a8dc6bee9165ce4e6561c9641e` | 20 workflows returned `action_required`; branch comparison showed 698 commits behind | Reconcile and validate consent API, CAP-11, auth, persistence, and integration evidence. |
+| [#18943](https://github.com/DreamCo-Technologies/Dreamcobots/pull/18943) | `017900a3ee3347368718d804918f583388f15a14` | No PR-event runs returned; 923 commits behind | Rebuild/rebase only after reviewing the branch's unique changes and safe write permissions. |
+| [#18917](https://github.com/DreamCo-Technologies/Dreamcobots/pull/18917) | `67d1efa911fcf97c10924595da5d2ee5ee8cccb3` | No PR-event runs returned; 925 commits behind | Reconcile against canonical Bootcamp curriculum; avoid duplicating existing lessons/catalogs. |
+
+The branch comparisons and workflow states above are point-in-time observations and must be refreshed before any merge recommendation. `action_required` is not a test pass.
+
+### Confirmed failure diagnosis update
+
+For #18997, the executor-specific tests passed, but the broader Fleet runtime truth run on the inspected head reported:
+- stale `website/data/run-prospectus.json` and `website/data/run-prospectus-bots.json`; regenerate with `python3 tools/build_actions_prospectus.py`;
+- generated Buddy Learning OS graph mismatch; regenerate both canonical graph outputs with the repository's graph builder;
+- a stale-branch `NameError: name 'steps' is not defined` in the dependency contract test. Current `main` already defines the local variable, so reconcile the stale branch instead of adding duplicate code;
+- Buddy Success generated-artifact verification not satisfied.
+
+These are diagnosed blockers, not yet confirmed repaired. Generated outputs must be rebuilt by their canonical generators, committed, and revalidated on the exact resulting PR head.
+
+### Execution authorization and evidence rule
+
+Remote write operations are now authorized by the owner's explicit instruction in this conversation. All future work must still preserve branch protection, use reviewable commits, avoid force-push unless specifically necessary and safely justified, and leave merges/deployments to the owner. A successful API write is not a passing test. A PR is not production-ready until its current head has all required checks and applicable sandbox/live evidence.
