@@ -212,3 +212,65 @@ Before a PR is marked ready for owner review:
 ## Execution tracking
 
 This document is the canonical roadmap. Each workstream should be delivered through one or more focused PRs. Update this roadmap when PRs are merged, superseded, split, or blocked. A PR being listed here does not mean it is approved, mergeable, tested, or production-ready.
+
+
+## Live merge-queue refresh — 2026-12-03
+
+**Main SHA:** `b9578401c8181251b70653ed0c93792787c8a366`.
+
+The merge queue was refreshed after this roadmap was first drafted. The following results supersede any earlier branch-freshness notes in the initial inventory. A branch that is ahead but behind current main is not a clean merge candidate, even when GitHub's `mergeable` metadata happens to report true.
+
+| PR | Current comparison | Merge-queue action |
+|---|---|---|
+| #19003 | 189 ahead / 354 behind; 32 files | Rebuild from current main; retain native scratch trainer and holdout implementation only after code review and exact-head tests. |
+| #19005 | 67 ahead / 350 behind; 32 files | Rebuild from current main; own full-weight job enforcement and registry contract. |
+| #18994 | 58 ahead / 194 behind; 16 files | Rebuild from current main; own 65-recipe generation and recipe contract. |
+| #18995 | 11 ahead / 194 behind; 8 files | Rebuild from current main; keep readiness-plan generation separate from executed benchmark evidence. |
+| #18996 | 8 ahead / 194 behind; 5 files | Rebuild from current main; keep as independent static implementation-quality gate. |
+| #18997 | 24 ahead / 194 behind; 12 files | Consolidate with #18992; do not merge two overlapping executors. |
+| #18992 | PR metadata reports mergeable=false | Compare its full unique diff against #18997; select one canonical executor. |
+| #19048 | 25 ahead / 1 behind; 12 files | Exact inspected head has 34 non-skipped workflows successful and one skipped; keep draft pending source-rights and inventory evidence. |
+| #19049 | 4 ahead / 0 behind; one audit-ledger file | Current-main ancestry is clean; exact-head workflow/check status and documentation review still required. |
+| #19050 | 2 ahead / 0 behind; one roadmap file | Current-main ancestry is clean; this PR remains the canonical execution roadmap, while #19049 remains the detailed evidence ledger. |
+
+### Model Foundry ownership split
+
+The overlapping model PRs must be rebuilt as a deliberate chain, with each shared file assigned to one owning PR:
+
+1. **#18994 — recipe generator and recipes:** `tools/generate_65_division_recipes.py`, 65 generated recipe contracts, architecture and tokenizer declarations, per-lane identity, and recipe tests.
+2. **#19003 — native training and holdout:** local tokenizer/trainer, train/holdout tooling, offline dependency bundle, checkpoint and evaluation utilities, plus the isolated training execution contract.
+3. **#19005 — job orchestration and full-weight enforcement:** training job creation/registry, exact full-weight trainable-scope validation, run tickets, manifest/index generation, and per-division job evidence.
+4. **#18995 — benchmark readiness:** benchmark plan and evidence requirements only; no fabricated scores, no mastery promotion.
+5. **#18887 — optional scheduler integration:** GPU/QLoRA/distillation scheduling only after the three foundational contracts above are stable. It must not silently replace independent full-weight training with adapter-only training.
+
+Shared files currently collide across the stale branches, including `buddy/datasets/training_jobs.py`, `buddy/datasets/transformers_runner.py`, `buddy/models/division_model_registry.py`, `config/division-model-training-policy.json`, `config/generated/division-model-manifest.json`, `config/division-model-45m-offline-policy.json`, `tools/generate_65_division_recipes.py`, and Foundry trainer/workflow files. Resolve these by porting only each PR's owned behavior to a fresh branch from current main, not by force-moving old branch refs.
+
+### Execution and safety consolidation
+
+- **#18992 vs #18997:** retain one executor. The implementation must verify actual test discovery and execution, not only return a successful process exit. Keep network disabled, filesystem/process boundaries enforced by a real isolation host, resource ceilings, immutable candidate hashes, and captured execution receipts. If the isolation host is not configured, the capability must report blocked.
+- **#18996:** use static analysis as a regression signal only. Pair it with runtime and integration tests.
+- **#19048:** the inspected checks pass, but rights/source-completeness remain separate release blockers. Google credentials or freeCodeCamp metadata do not automatically grant redistribution or model-training rights.
+- **#19049:** keep as the detailed audit ledger for historical evidence, failure logs, and chat/PR traceability. This roadmap remains the canonical dependency and delivery order.
+
+### Safe branch replacement protocol
+
+No safe one-call rebase/update operation is available in the current GitHub action set. Therefore:
+- Never force-reset an existing stale PR branch to main; that can discard unique owner work.
+- Create a new branch from current main for each replacement.
+- Review the old PR's complete diff and changed-file list; port only owned, still-needed changes.
+- Run canonical generators and tests in a real checkout or CI. Do not hand-edit generated artifacts or claim a test pass without execution.
+- Open the replacement PR with an explicit `supersedes` reference.
+- Close the old PR only after the replacement diff is verified to preserve all unique behavior and required evidence.
+
+### Definition of merge-ready
+
+A PR may be moved from draft to ready only when it has:
+- zero commits behind current main, or an explicitly documented and already-merged dependency;
+- no unresolved merge conflicts;
+- exact-head required checks all green;
+- focused and relevant integration/regression tests passing;
+- no unresolved security, provenance, consent, or review blockers;
+- a narrow non-duplicative scope and clear owning PR;
+- reproducible generated artifacts and runtime evidence where applicable.
+
+Do not treat the roadmap itself, a GitHub `mergeable=true` flag, or a passing check on an earlier SHA as proof that a feature is production-ready.
