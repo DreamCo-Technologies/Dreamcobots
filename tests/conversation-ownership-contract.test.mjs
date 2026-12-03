@@ -25,6 +25,9 @@ test("secondary chat router also requires owner-scoped storage", () => {
   assert.match(audioRoutes, /getConversation\(conversationId, ownerId\)/);
   assert.match(audioRoutes, /createMessage\(conversationId, ownerId/);
   assert.match(audioRoutes, /getMessagesByConversation\(conversationId, ownerId\)/);
+  assert.match(routes, /setHeader\("Cache-Control", "no-store"\)/);
+  assert.match(secondaryRoutes, /setHeader\("Cache-Control", "no-store"\)/);
+  assert.match(audioRoutes, /setHeader\("Cache-Control", "no-store"\)/);
 });
 
 test("storage methods apply owner predicates and legacy rows are quarantined", () => {
