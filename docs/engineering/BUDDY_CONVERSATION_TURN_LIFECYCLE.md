@@ -50,6 +50,7 @@ The database enforces uniqueness and the composite conversation-owner foreign ke
 - Processing leases last 120 seconds, allowing recovery after a crashed request without treating a live provider call as abandoned.
 - A 202 response includes the turn ID and status URL; the first-party client polls until a terminal state or its own abort signal.
 - A completed duplicate returns the stored result without invoking the provider again.
+- Crash recovery is at-least-once at the external provider boundary: an expired turn may invoke the provider again if the process died before persisting the first result. Attempt fencing prevents stale attempts from writing duplicate assistant messages, but does not guarantee exactly-once provider billing.
 - No Redis dependency is introduced. PostgreSQL remains the durable source of truth.
 - This work does not yet persist individual SSE delta events or provide cross-process live event fan-out. That is a separate replay/worker workstream.
 
@@ -71,5 +72,6 @@ The database enforces uniqueness and the composite conversation-owner foreign ke
 - Persisted per-token SSE replay.
 - Applying this text-turn idempotency contract to the separate voice transcription endpoint; voice request idempotency remains a follow-on.
 - Redis workers or distributed provider execution.
+- Exactly-once external provider execution/billing across process crashes; provider-level idempotency support must be evaluated separately.
 - Automatic provider failover.
 - Claiming production readiness before CI and deployment verification.
