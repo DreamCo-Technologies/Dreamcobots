@@ -460,6 +460,7 @@ export class DatabaseStorage implements IStorage {
       eq(conversationTurns.id, turnId),
       eq(conversationTurns.ownerId, ownerId),
       eq(conversationTurns.status, "processing"),
+      eq(conversationTurns.attemptCount, attemptCount),
     ));
   }
 
