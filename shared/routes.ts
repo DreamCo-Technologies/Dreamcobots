@@ -133,6 +133,7 @@ export const api = {
         201: z.object({
           message: z.custom<Message>(),
           assistantMessage: z.custom<Message>(),
+          turnId: z.number(),
         }),
         400: errorSchemas.validation,
         200: z.object({ message: z.custom<Message>(), assistantMessage: z.custom<Message>(), turnId: z.number() }),
