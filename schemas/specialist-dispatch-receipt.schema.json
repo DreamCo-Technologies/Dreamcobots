@@ -1,0 +1,91 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dreamco.ai/schemas/specialist-dispatch-receipt.schema.json",
+  "title": "DreamCo Specialist Dispatch Receipt v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "task_id",
+    "capability_id",
+    "repository",
+    "commit_sha",
+    "workflow_run_id",
+    "run_url",
+    "result_sha256",
+    "verified_at",
+    "verified_by",
+    "signature"
+  ],
+  "properties": {
+    "schema": {
+      "const": "dreamco.specialist_dispatch_receipt.v1"
+    },
+    "task_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "capability_id": {
+      "type": "string",
+      "pattern": "^dreamco\\.[a-z0-9_.]+$"
+    },
+    "repository": {
+      "type": "string",
+      "pattern": "^DreamCo-Technologies/[a-z0-9-]+$"
+    },
+    "commit_sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "workflow_run_id": {
+      "type": "string",
+      "pattern": "^[0-9]{1,32}$"
+    },
+    "run_url": {
+      "type": "string",
+      "format": "uri",
+      "pattern": "^https://github\\.com/DreamCo-Technologies/"
+    },
+    "result_sha256": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{64}$"
+    },
+    "verified_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "verified_by": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 256
+    },
+    "signature": {
+      "$ref": "#/$defs/signature"
+    }
+  },
+  "$defs": {
+    "signature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "algorithm",
+        "key_id",
+        "value"
+      ],
+      "properties": {
+        "algorithm": {
+          "const": "HMAC-SHA256"
+        },
+        "key_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "value": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    }
+  }
+}

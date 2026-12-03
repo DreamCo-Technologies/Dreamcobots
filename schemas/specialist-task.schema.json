@@ -1,0 +1,267 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dreamco.ai/schemas/specialist-task.schema.json",
+  "title": "DreamCo Specialist Task Envelope v1",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema",
+    "task_id",
+    "capability_id",
+    "operation",
+    "target_repository",
+    "target_commit_sha",
+    "issued_at",
+    "expires_at",
+    "attempt",
+    "idempotency_key",
+    "orchestrator",
+    "input",
+    "data",
+    "constraints",
+    "approval",
+    "signature"
+  ],
+  "properties": {
+    "schema": {
+      "const": "dreamco.specialist_task.v1"
+    },
+    "task_id": {
+      "type": "string",
+      "format": "uuid"
+    },
+    "capability_id": {
+      "type": "string",
+      "pattern": "^dreamco\\.[a-z0-9_.]+$"
+    },
+    "operation": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9_.-]{1,127}$"
+    },
+    "target_repository": {
+      "type": "string",
+      "pattern": "^DreamCo-Technologies/[a-z0-9-]+$"
+    },
+    "target_commit_sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "issued_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "expires_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "attempt": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 5
+    },
+    "idempotency_key": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9._:-]{16,128}$"
+    },
+    "orchestrator": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "repository",
+        "component",
+        "commit_sha"
+      ],
+      "properties": {
+        "repository": {
+          "const": "DreamCo-Technologies/Dreamcobots"
+        },
+        "component": {
+          "const": "Buddy OS / CommandCore"
+        },
+        "commit_sha": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{40}$"
+        }
+      }
+    },
+    "input": {
+      "type": "object",
+      "not": {
+        "anyOf": [
+          {
+            "required": [
+              "command"
+            ]
+          },
+          {
+            "required": [
+              "shell"
+            ]
+          },
+          {
+            "required": [
+              "script"
+            ]
+          },
+          {
+            "required": [
+              "exec"
+            ]
+          },
+          {
+            "required": [
+              "executable"
+            ]
+          }
+        ]
+      }
+    },
+    "data": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "classification",
+        "rights_status",
+        "source_refs",
+        "license_ids"
+      ],
+      "properties": {
+        "classification": {
+          "enum": [
+            "public",
+            "permissive_commercial",
+            "internal",
+            "restricted"
+          ]
+        },
+        "rights_status": {
+          "enum": [
+            "PUBLIC_DOMAIN",
+            "PERMISSIVE_COMMERCIAL",
+            "FACT_EXTRACTION_ONLY"
+          ]
+        },
+        "source_refs": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "license_ids": {
+          "type": "array",
+          "maxItems": 100,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        }
+      }
+    },
+    "constraints": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "network_access",
+        "filesystem_access",
+        "hardware_access",
+        "max_duration_seconds",
+        "max_memory_mb",
+        "max_output_bytes"
+      ],
+      "properties": {
+        "network_access": {
+          "const": "deny"
+        },
+        "filesystem_access": {
+          "enum": [
+            "none",
+            "workspace_read_only",
+            "workspace_write_limited"
+          ]
+        },
+        "hardware_access": {
+          "const": "deny"
+        },
+        "max_duration_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3600
+        },
+        "max_memory_mb": {
+          "type": "integer",
+          "minimum": 64,
+          "maximum": 16384
+        },
+        "max_output_bytes": {
+          "type": "integer",
+          "minimum": 1024,
+          "maximum": 104857600
+        }
+      }
+    },
+    "approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "required",
+        "approved",
+        "approval_id",
+        "approved_by",
+        "approved_at"
+      ],
+      "properties": {
+        "required": {
+          "const": true
+        },
+        "approved": {
+          "const": true
+        },
+        "approval_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "approved_by": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "approved_at": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "signature": {
+      "$ref": "#/$defs/signature"
+    }
+  },
+  "$defs": {
+    "signature": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "algorithm",
+        "key_id",
+        "value"
+      ],
+      "properties": {
+        "algorithm": {
+          "const": "HMAC-SHA256"
+        },
+        "key_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "value": {
+          "type": "string",
+          "pattern": "^[0-9a-f]{64}$"
+        }
+      }
+    }
+  }
+}
