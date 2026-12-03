@@ -10,6 +10,36 @@
 <header class="actions-header"><div><p class="actions-kicker">DreamCo Control Tower</p><h1>Actions control room</h1><p>One evidence-backed operating view for workflows, capabilities, benchmarks, datasets, experiments, recovery, security, deployment, code review, and local Buddy development.</p></div><div class="actions-header-links"><a class="btn btn-primary" href="github-center.html">Command center</a><a class="btn btn-outline" href="lessons.html">Lessons from the checks</a><a class="btn btn-primary" href="finish.html">Finish</a> <a href="buddy-command-center.html">Open Buddy Command Center</a><a class="btn btn-outline" href="buddy-command-center.html#upgrades">Plan upgrades with Buddy</a><a class="btn btn-outline" href="test-center.html">Benchmark center</a><a class="btn btn-outline" href="https://github.com/DreamCo-Technologies/Dreamcobots/actions" target="_blank" rel="noopener">GitHub Actions</a></div></header>
 <section class="actions-boundary"><strong>Local-first development</strong><span>Build and test Buddy without requiring a paid AI provider. Planning, capability routing, benchmark contracts, evidence tracking, and deterministic tests can run locally. Real external-model calls require an intentionally configured provider or locally installed model.</span></section>
 <section class="actions-boundary"><strong>Truth boundary</strong><span>Public browser review is read-only evidence. It cannot execute arbitrary shell commands, expose credentials, spend money, deploy production, or claim that a static review is a successful runtime test.</span></section>
+<section class="actions-review" id="cicd-handbook" aria-labelledby="cicd-handbook-heading">
+  <div><p class="actions-kicker">CI/CD handbook</p><h2 id="cicd-handbook-heading">From pull request to verified production</h2></div>
+  <p>Learn the full delivery lifecycle and inspect the safeguards that DreamCo should require before any service reaches production. This is guidance, not a claim that a cloud target or deployment is configured.</p>
+  <div class="actions-control-cards">
+    <article class="actions-control-card"><p class="actions-kicker">01 · Continuous Integration</p><h3>Verify every change</h3><p>Feature branch → pull request → isolated runner → reproducible dependencies → lint/type checks → unit and integration tests → security checks → build → required status checks.</p><p><strong>Merge gate:</strong> all required checks pass, review policy is satisfied, and the branch is mergeable.</p></article>
+    <article class="actions-control-card"><p class="actions-kicker">02 · Continuous Delivery</p><h3>Prove it in staging</h3><p>Package the verified commit once, record its immutable digest, deploy to a protected staging Environment, then run smoke and integration checks against the deployed service.</p><p><strong>Promotion gate:</strong> staging evidence, provenance, migration plan, and rollback readiness are recorded.</p></article>
+    <article class="actions-control-card"><p class="actions-kicker">03 · Continuous Deployment</p><h3>Promote safely to production</h3><p>Use a protected release trigger and production Environment. Deploy the same artifact digest that passed staging, then verify health and stop or roll back when post-deploy checks fail.</p><p><strong>Safety gate:</strong> explicit production authorization, least-privilege identity, and observable rollback.</p></article>
+  </div>
+  <div class="actions-boundary"><strong>DreamCo policy</strong><span>Do not create cloud billing, Docker Hub, Cloud Run resources, long-lived service-account keys, or production deployment paths just because a tutorial uses them. Cloud targets are opt-in, budgeted, least-privilege, and evidence-gated. Prefer OIDC federation over stored cloud JSON keys.</span></div>
+  <div class="actions-device-grid">
+    <a class="btn btn-primary" href="https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/docs/CI_CD_HANDBOOK_DREAMCO.md">Read the complete CI/CD handbook</a>
+    <a class="btn btn-outline" href="https://docs.github.com/actions" target="_blank" rel="noopener noreferrer">GitHub Actions docs</a>
+    <a class="btn btn-outline" href="https://docs.github.com/actions/deployment/targeting-different-environments/using-environments-for-deployment" target="_blank" rel="noopener noreferrer">Environment approvals</a>
+    <a class="btn btn-outline" href="https://github.com/DreamCo-Technologies/Dreamcobots/actions" target="_blank" rel="noopener noreferrer">View live workflow runs</a>
+  </div>
+  <details><summary>CI/CD terms and the practical difference</summary><ul>
+    <li><strong>CI:</strong> automatically tests and builds proposed changes before merge.</li>
+    <li><strong>Continuous Delivery:</strong> keeps a verified artifact ready and delivers it to staging; production promotion waits for approval.</li>
+    <li><strong>Continuous Deployment:</strong> automatically promotes an authorized release to production after all policy gates pass.</li>
+    <li><strong>Workflow success is not production health:</strong> each claim needs evidence for the exact commit, artifact, environment, and deployment.</li>
+  </ul></details>
+  <details><summary>Recommended implementation order</summary><ol>
+    <li>Inventory existing workflows and keep the canonical DreamCo Control Plane as the daily scan entry point.</li>
+    <li>Require reproducible tests, workflow validation, dependency/security checks, timeouts, and least-privilege permissions on pull requests.</li>
+    <li>Generate retained test reports, build artifacts, SBOM/provenance where supported, and a GitHub run summary.</li>
+    <li>Configure staging only for services with an approved deployment target; deploy by immutable digest and run smoke tests.</li>
+    <li>Protect production with a GitHub Environment approval, promote the same digest, and run post-deployment health checks.</li>
+    <li>Exercise rollback and preserve run URL, commit SHA, artifact digest, approver, and verification results.</li>
+  </ol></details>
+</section>
 <section class="actions-metrics"><div><span>Workflows</span><strong id="metric-workflows">0</strong></div><div><span>Static checks</span><strong id="metric-static">0</strong></div><div><span>Latest passing</span><strong id="metric-passing">0</strong></div><div><span>Need attention</span><strong id="metric-attention">0</strong></div><div><span>Possible duplicate groups</span><strong id="metric-duplicates">0</strong></div><div><span>Tracked problems</span><strong id="metric-problems">0</strong></div><div><span>Upgrade steps</span><strong id="metric-upgrades">0</strong></div><div><span>Benchmark surfaces</span><strong id="metric-benchmarks">0</strong></div></section>
 <section class="os-obs-strip" data-os-observability aria-labelledby="os-obs-heading-actions">
 <div class="actions-workspace-heading" style="display:none"><h2 id="os-obs-heading-actions">OS SLO / soak</h2></div>
