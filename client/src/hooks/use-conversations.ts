@@ -56,7 +56,6 @@ export function useCreateConversation() {
       });
 
       if (handleConversationUnauthorized(api.conversations.create.path, res)) throw new Error("Sign-in required.");
-      if (handleConversationUnauthorized(url, res)) throw new Error("Sign-in required.");
       if (!res.ok) {
         if (res.status === 400) {
           const err = parseWithLogging(api.conversations.create.responses[400], await res.json(), "conversations.create[400]");
@@ -113,6 +112,7 @@ export function useCreateMessage() {
         credentials: "include",
       });
 
+      if (handleConversationUnauthorized(url, res)) throw new Error("Sign-in required.");
       if (!res.ok) {
         if (res.status === 400) {
           const err = parseWithLogging(api.conversations.createMessage.responses[400], await res.json(), "conversations.createMessage[400]");
