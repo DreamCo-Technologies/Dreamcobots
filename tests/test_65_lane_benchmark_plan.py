@@ -22,7 +22,7 @@ class BenchmarkPlanTests(unittest.TestCase):
         (root / "config/verified-model-inventory.json").write_text(
             json.dumps({"models": []}), encoding="utf-8"
         )
-        suite = {"suite_id": "fixture-suite", "minimum_repetitions": 3, "lanes": []}
+        suite = {"suite_id": "fixture-suite", "minimum_repetitions": 3, "score_threshold": 0.8, "lanes": []}
         suite_path = root / "config/frontier-evidence-suite.json"
         suite_path.write_text(json.dumps(suite), encoding="utf-8")
         suite_hash = hashlib.sha256(suite_path.read_bytes()).hexdigest()
