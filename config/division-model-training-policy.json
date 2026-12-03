@@ -91,7 +91,7 @@
   "dataset_policy": {
     "taxonomy_source": "config/generated/division-huggingface-taxonomy-map.json",
     "mapped_subject_divisions": 55,
-    "unresolved_masterbot_mappings": 20,
+    "unresolved_masterbot_mappings": 0,
     "task_families": 37,
     "capability_packs": 10,
     "requirements": [
@@ -105,8 +105,12 @@
       "content SHA-256",
       "train/validation/test split hashes"
     ],
-    "owner_review_required_for_unresolved_mappings": true,
-    "cross_division_raw_dataset_pooling": false
+    "owner_review_required_for_unresolved_mappings": false,
+    "cross_division_raw_dataset_pooling": false,
+    "shared_platform_masterbots": 20,
+    "exact_name_crosswalk_proposals_pending_attestation": 45,
+    "unassigned_domain_profiles_pending_owner_review": 10,
+    "owner_review_required_for_pending_crosswalks": true
   },
   "evaluation": {
     "required_suites": [
