@@ -70,7 +70,7 @@ def valid_fcc_catalog(*, complete: bool = False) -> dict:
         "videos": [{
             "video_id": "fixture-video",
             "title": "Original Python topic",
-            "url": "https://www.youtube.com/watch?v=fixture-video",
+            "url": "https://example.com/watch?v=fixture-video",
             "categories": ["python_and_automation"],
         }],
         "rights_policy": {
