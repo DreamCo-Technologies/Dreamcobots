@@ -6,6 +6,7 @@ on:
       - "server/routes.ts"
       - "server/storage.ts"
       - "server/provider_integrations/chat/**"
+      - "server/provider_integrations/audio/**"
       - "shared/schema.ts"
       - "shared/routes.ts"
       - "migrations/0004_conversation_ownership.sql"
