@@ -82,11 +82,12 @@ jobs:
         run: |
           case "$RECIPE_PATH" in
             stages/05_model_foundry/recipes/65_divisions/*.json)
-              test -f tools/generate_65_division_recipes.py || {
-                echo "The pinned source commit does not include the canonical 65-division recipe generator." >&2
+              GENERATOR_SCRIPT="$(find tools -maxdepth 1 -type f -name 'generate_65_division_recipes.py' -print -quit)"
+              if [ -z "$GENERATOR_SCRIPT" ]; then
+                echo "This source commit does not include the 65-division recipe generator; merge the recipe-contract change first." >&2
                 exit 1
-              }
-              python tools/generate_65_division_recipes.py
+              fi
+              python "$GENERATOR_SCRIPT"
               test -f "$RECIPE_PATH"
               ;;
           esac
