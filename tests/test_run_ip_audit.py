@@ -136,3 +136,33 @@ def test_empty_manifest_is_explicit_deny_all_not_license_approval(tmp_path):
     assert result["status"] == "passed"
     assert result["entries"] == 0
     assert "no Hugging Face models or datasets are approved" in result["detail"]
+
+
+def test_tests_only_scope_detects_staged_curriculum_changes(monkeypatch):
+    from types import SimpleNamespace
+
+    monkeypatch.delenv("GITHUB_BASE_REF", raising=False)
+    responses = iter([
+        SimpleNamespace(returncode=0, stdout="", stderr=""),
+        SimpleNamespace(returncode=0, stdout="data/bootcamp/new_lesson.jsonl\n", stderr=""),
+        SimpleNamespace(returncode=0, stdout="", stderr=""),
+    ])
+    monkeypatch.setattr(audit.subprocess, "run", lambda *args, **kwargs: next(responses))
+    assert audit.changed_curriculum_paths() == ["data/bootcamp/new_lesson.jsonl"]
+
+
+def test_tests_only_scope_fails_closed_when_git_diff_cannot_be_read(monkeypatch):
+    from types import SimpleNamespace
+
+    monkeypatch.delenv("GITHUB_BASE_REF", raising=False)
+    monkeypatch.setattr(
+        audit.subprocess,
+        "run",
+        lambda *args, **kwargs: SimpleNamespace(returncode=128, stdout="", stderr="not a git repository"),
+    )
+    try:
+        audit.changed_curriculum_paths()
+    except RuntimeError as exc:
+        assert "cannot determine changed paths" in str(exc)
+    else:
+        raise AssertionError("Git inspection errors must fail closed")
