@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
 """Run DreamCo's existing offline rights tests and clean-room screening.
 
-This orchestrator deliberately reuses tools/license_provenance_gate.py and
-stages/02_clean_room_synth/clean_room.py. It does not create a second license
-engine, download Hugging Face assets, or certify legal originality.
+Reuses tools/license_provenance_gate.py and stages/02_clean_room_synth/clean_room.py.
+It does not create a second license engine, download Hub assets, or certify legal originality.
 """
 from __future__ import annotations
 
@@ -18,23 +17,13 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT))
-
-from stages_02_clean_room_import import load_clean_room_gate  # type: ignore  # noqa: E402
-
-
+TEST_PATHS = ("tests/test_license_provenance_gate.py", "tests/test_cleanroom_gate.py")
 TEXT_SUFFIXES = {".md", ".mdx", ".txt", ".rst", ".html", ".json", ".jsonl"}
 GUIDE_SUFFIXES = {".json", ".jsonl"}
-TEST_PATHS = (
-    "tests/test_license_provenance_gate.py",
-    "tests/test_cleanroom_gate.py",
-)
 
 
 def load_clean_room():
-    """Load the existing stage module without introducing a new package layout."""
     import importlib.util
-
     path = ROOT / "stages" / "02_clean_room_synth" / "clean_room.py"
     spec = importlib.util.spec_from_file_location("dreamco_existing_clean_room", path)
     if spec is None or spec.loader is None:
@@ -48,24 +37,14 @@ def run_step(name: str, command: list[str]) -> dict[str, Any]:
     print(f"\n=== {name} ===", flush=True)
     print("$ " + " ".join(command), flush=True)
     try:
-        proc = subprocess.run(
-            command,
-            cwd=ROOT,
-            text=True,
-            capture_output=True,
-            check=False,
-        )
+        proc = subprocess.run(command, cwd=ROOT, text=True, capture_output=True, check=False)
     except OSError as exc:
         return {"name": name, "passed": False, "returncode": None, "error": str(exc)}
     if proc.stdout:
         print(proc.stdout, end="" if proc.stdout.endswith("\n") else "\n")
     if proc.stderr:
         print(proc.stderr, file=sys.stderr, end="" if proc.stderr.endswith("\n") else "\n")
-    return {
-        "name": name,
-        "passed": proc.returncode == 0,
-        "returncode": proc.returncode,
-    }
+    return {"name": name, "passed": proc.returncode == 0, "returncode": proc.returncode}
 
 
 def validate_manifest(path: Path) -> dict[str, Any]:
@@ -77,23 +56,23 @@ def validate_manifest(path: Path) -> dict[str, Any]:
         return {"status": "failed", "detail": f"Manifest unreadable or invalid JSON: {exc}"}
     if not isinstance(value, list) or not value:
         return {"status": "failed", "detail": "Manifest must be a non-empty JSON list."}
-    errors = []
-    seen = set()
+    errors, seen = [], set()
     for index, item in enumerate(value):
         if not isinstance(item, dict):
             errors.append(f"entry {index}: expected an object")
             continue
         repo_id = item.get("repo_id")
         repo_type = item.get("type", "model")
-        if not isinstance(repo_id, str) or not repo_id.strip() or "/" not in repo_id:
+        valid_repo_id = isinstance(repo_id, str) and bool(repo_id.strip()) and "/" in repo_id
+        if not valid_repo_id:
             errors.append(f"entry {index}: repo_id must be a non-empty namespace/name")
         if repo_type not in ("model", "dataset"):
             errors.append(f"entry {index}: type must be model or dataset")
-        key = (repo_type, repo_id)
-        if key in seen:
-            errors.append(f"entry {index}: duplicate asset {repo_type}:{repo_id}")
-        seen.add(key)
-        # expected_license is a review assertion only; it is not verified offline.
+        if valid_repo_id and repo_type in ("model", "dataset"):
+            key = (repo_type, repo_id)
+            if key in seen:
+                errors.append(f"entry {index}: duplicate asset {repo_type}:{repo_id}")
+            seen.add(key)
         if "expected_license" in item and not isinstance(item["expected_license"], str):
             errors.append(f"entry {index}: expected_license must be a string")
     return {
@@ -104,7 +83,7 @@ def validate_manifest(path: Path) -> dict[str, Any]:
     }
 
 
-def _walk_files(root: Path, suffixes: set[str]) -> list[Path]:
+def walk_files(root: Path, suffixes: set[str]) -> list[Path]:
     if not root.exists():
         return []
     if root.is_symlink() or not root.is_dir():
@@ -121,23 +100,23 @@ def _walk_files(root: Path, suffixes: set[str]) -> list[Path]:
 
 
 def load_references(root: Path) -> list[str]:
-    files = _walk_files(root, TEXT_SUFFIXES)
+    files = walk_files(root, TEXT_SUFFIXES)
     if not files:
         raise ValueError(f"reference corpus is missing or contains no supported text files: {root}")
     texts = []
     for path in files:
         try:
-            text = path.read_text(encoding="utf-8")
+            value = path.read_text(encoding="utf-8")
         except (OSError, UnicodeError) as exc:
             raise ValueError(f"cannot read reference file {path}: {exc}") from exc
-        if not text.strip():
+        if not value.strip():
             raise ValueError(f"empty reference file (fail-closed): {path}")
-        texts.append(text)
+        texts.append(value)
     return texts
 
 
 def load_guides(root: Path) -> list[tuple[str, dict[str, Any]]]:
-    files = _walk_files(root, GUIDE_SUFFIXES)
+    files = walk_files(root, GUIDE_SUFFIXES)
     if not files:
         raise ValueError(f"proprietary curriculum directory contains no JSON/JSONL guides: {root}")
     guides = []
@@ -212,38 +191,35 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
 
     if not args.skip_hub:
-        print("FAIL-CLOSED: live Hugging Face metadata verification is not implemented in this orchestrator. "
+        print("FAIL-CLOSED: live Hugging Face metadata verification is not implemented in this runner. "
               "Use --skip-hub for an explicitly offline audit; this does not approve Hub assets.", file=sys.stderr)
         return 2
     if not 0 <= args.threshold <= 1:
         parser.error("--threshold must be between 0 and 1")
 
-    artifacts = args.artifacts_dir if args.artifacts_dir.is_absolute() else ROOT / args.artifacts_dir
-    artifacts.mkdir(parents=True, exist_ok=True)
-    manifest_path = args.manifest if args.manifest.is_absolute() else ROOT / args.manifest
-    proprietary = args.proprietary if args.proprietary.is_absolute() else ROOT / args.proprietary
-    references = args.reference if args.reference.is_absolute() else ROOT / args.reference
+    def rooted(path: Path) -> Path:
+        return path if path.is_absolute() else ROOT / path
 
+    artifacts = rooted(args.artifacts_dir)
+    artifacts.mkdir(parents=True, exist_ok=True)
     stages: dict[str, Any] = {}
     stages["offline_regression_tests"] = run_step(
         "Offline rights and clean-room regression tests",
         [sys.executable, "-m", "pytest", "-q", *TEST_PATHS],
     )
-    stages["hf_manifest_structure"] = validate_manifest(manifest_path)
+    stages["hf_manifest_structure"] = validate_manifest(rooted(args.manifest))
     stages["hub_metadata_verification"] = {
         "status": "skipped",
         "detail": "Explicit --skip-hub; no live metadata lookup and no license clearance inferred.",
     }
     try:
-        stages["cleanroom_screen"] = run_cleanroom(proprietary, references, args.threshold)
+        stages["cleanroom_screen"] = run_cleanroom(rooted(args.proprietary), rooted(args.reference), args.threshold)
     except (OSError, UnicodeError, ValueError, RuntimeError) as exc:
         stages["cleanroom_screen"] = {"status": "failed", "detail": str(exc)}
 
-    required_statuses = ("offline_regression_tests", "hf_manifest_structure", "cleanroom_screen")
-    passed = all(
-        stages[key].get("passed", False) if key == "offline_regression_tests"
-        else stages[key].get("status") in ("passed", "not_configured")
-        for key in required_statuses
+    passed = stages["offline_regression_tests"]["passed"] and all(
+        stages[key].get("status") in ("passed", "not_configured")
+        for key in ("hf_manifest_structure", "cleanroom_screen")
     )
     payload = {
         "schema": "dreamco.ip_audit_summary.v1",
