@@ -51,9 +51,24 @@ grpo_config:
   epsilon: 0.2
   num_iterations: 1
   num_generations: 4
+  per_device_train_batch_size: 1
+  gradient_accumulation_steps: 4
   num_generations_eval: 2
   max_completion_length: 1024
   loss_type: dr_grpo
+  loss_type_ablation_candidates:
+    - dr_grpo
+    - dapo
+    - sapo
+  scale_rewards_ablation_candidates:
+    - false
+    - batch
+    - group
+  importance_sampling_level: sequence
+  importance_sampling_level_ablation_candidates:
+    - token
+    - sequence
+  mask_truncated_completions: true
   scale_rewards: false
   multi_objective_aggregation: normalize_then_sum
   reward_weights:
@@ -63,7 +78,7 @@ grpo_config:
     - 0.05
   reward_functions:
     - isolated_test_pass_rate
-    - hidden_test_pass_rate
+    - train_task_hidden_test_pass_rate
     - security_and_policy_checks
     - patch_quality_and_scope
   use_vllm: true
@@ -78,6 +93,8 @@ grpo_config:
     Do not use beta=0.5-1.0 as a default.
 reward_integrity:
   primary_reward_source: isolated_deterministic_execution
+  reward_data_split: train_only
+  private_holdout_never_used_for_reward: true
   llm_judge_as_primary_reward: forbidden
   network_access_in_sandbox: false
   reward_hacking_tests_required: true
