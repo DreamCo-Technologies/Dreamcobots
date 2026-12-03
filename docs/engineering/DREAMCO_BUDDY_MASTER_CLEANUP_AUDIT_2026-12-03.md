@@ -217,3 +217,15 @@ The Pages-audit paths touched by #18997 already exist on current main. The branc
 - **Platform boundary:** the current network isolation guard is Linux-only. It rejects macOS, so direct Apple M5 MPS training is not enabled. Apple-host execution needs a separate reviewed macOS isolation adapter. Apple MLX is not implemented.
 - **Dependency:** #19057 must land before generated 65-recipe paths in #19060 can run. After #19057 merges, rebuild #19060 on the resulting main before considering merge.
 - At first check, #19060 workflows were queued; no tests were yet proven on the exact head. Keep draft until Native Local Foundry Contract, repository-wide required checks, Actions health, and exact-head reviews pass. No real training or production isolation is claimed.
+
+
+### Implementation-quality gate replacement #19061
+
+- **#19061** (`rebuild/implementation-quality-gate-current-main-20261203`) is a clean current-main replacement for stale #18996. It adds a standard-library static inventory, changed-source high-severity gate, path/reason allowlist, tests, and a pinned-action workflow. Initial compare: 6 ahead / 0 behind.
+- Review corrections remove brittle line-number allowlist entries, recognize both `@abstractmethod` and `@abc.abstractmethod`, and include the test file in workflow path filters. Exact-head checks are queued; the new workflow itself will only execute after its workflow definition is present in the base branch, so use repository test matrix and Actions health evidence in the interim.
+
+### #19060 Actions Health repair
+
+- The first #19060 Actions Health run failed because the two ticketed Foundry workflows referenced `tools/generate_65_division_recipes.py`, which is intentionally owned by #19057 and absent from #19060's base-main branch.
+- Updated both workflows to locate the generator dynamically and fail closed with an explicit dependency message if it is not present. This removes a false missing-file audit finding without copying/duplicating the generator. Exact-head rerun is pending.
+- The first Code Trust Gate run also failed with two critical errors while its receipt showed no direct release blockers and six review findings; this is treated as a baseline/audit failure until the rerun clarifies the result, not as a passing gate.
