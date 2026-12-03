@@ -41,6 +41,7 @@ test-bootcamp-tracks:
 	$(PYTHON) -m unittest discover -s tests -p 'test_freecodecamp_catalog.py' -v
 	$(PYTHON) -m unittest discover -s tests -p 'test_freecodecamp_catalog_categories.py' -v
 	$(PYTHON) -m unittest discover -s tests -p 'test_freecodecamp_study_guides.py' -v
+	$(PYTHON) -m unittest discover -s tests -p 'test_freecodecamp_github_curriculum_ingest.py' -v
 	$(PYTHON) -m unittest discover -s tests -p 'test_bootcamp_track_readiness.py' -v
 	$(PYTHON) tools/audit_bootcamp_track_readiness.py
 
