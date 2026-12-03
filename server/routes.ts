@@ -2644,6 +2644,7 @@ export async function registerRoutes(
   app.post(api.conversations.stream.path, async (req, res) => {
     const identity = getAuthenticatedOAuthIdentity(req);
     if (!identity) return res.status(401).json({ message: "Authentication required" });
+    if (!isSameOriginRequest(req)) return res.status(403).json({ message: "Same-origin request required" });
     const conversationId = Number(req.params.id);
     const conv = await storage.getConversation(conversationId, identity.ownerId);
     if (!conv) return res.status(404).json({ message: "Conversation not found" });
