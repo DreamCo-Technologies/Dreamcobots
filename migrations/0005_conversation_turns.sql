@@ -36,6 +36,8 @@ CREATE INDEX IF NOT EXISTS conversation_turns_owner_conversation_created_idx
   ON conversation_turns (owner_id, conversation_id, created_at DESC);
 CREATE INDEX IF NOT EXISTS conversation_turns_status_lease_idx
   ON conversation_turns (status, lease_expires_at);
+CREATE UNIQUE INDEX IF NOT EXISTS conversation_turns_one_processing_per_conversation_uq
+  ON conversation_turns (owner_id, conversation_id) WHERE status = 'processing';
 
 COMMENT ON TABLE conversation_turns IS
   'Durable idempotency and lifecycle record for a logical Buddy chat submission.';
