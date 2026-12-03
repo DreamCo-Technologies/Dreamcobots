@@ -29,6 +29,16 @@ class FreeCodeCampLearningInventoryTests(unittest.TestCase):
         self.assertGreater(policy["study_assets"]["course_lesson_count"], learning["youtube_video_inventory"]["observed_video_count"])
         self.assertIn(learning["youtube_video_inventory"]["inventory_status"], {"complete", "partial"})
 
+    def test_google_systems_engineering_backlog_is_counted_in_course_assets(self):
+        _, policy = build_payloads()
+        registry = json.loads((Path(__file__).resolve().parents[1] / "config/buddy-course-track-registry.json").read_text(encoding="utf-8"))
+        google = next(row for row in registry["tracks"] if row["id"] == "google-systems-engineering")
+        self.assertEqual(google["parser"], "google_bootcamp")
+        self.assertFalse(google["learner_visible"])
+        self.assertEqual(policy["study_assets"]["course_track_count"], 16)
+        self.assertEqual(policy["study_assets"]["course_lesson_count"], 4747)
+        self.assertIn("15 DreamCo-authored Google Systems Engineering GCAP module drafts", policy["study_assets"]["course_track_rule"])
+
     def test_partial_inventory_never_claims_complete(self):
         learning, _ = build_payloads()
         if learning["youtube_video_inventory"]["expected_entry_count"] is None:
