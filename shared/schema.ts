@@ -10,6 +10,7 @@ import {
   doublePrecision,
   index,
   uniqueIndex,
+  unique,
   foreignKey,
 } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
@@ -751,7 +752,7 @@ export const mobileBridgeDevices = pgTable("mobile_bridge_devices", {
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
 }, (table) => ({
-  ownerDeviceUnique: uniqueIndex("mobile_bridge_devices_owner_device_uq").on(table.ownerId, table.deviceId),
+  ownerDeviceUnique: unique("mobile_bridge_devices_owner_device_uq").on(table.ownerId, table.deviceId),
   ownerEnabledIdx: index("mobile_bridge_devices_owner_enabled_idx").on(table.ownerId, table.enabled),
 }));
 
