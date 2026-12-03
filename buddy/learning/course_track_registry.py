@@ -552,6 +552,34 @@ def _rows(track: dict, data: dict, root: Path = ROOT, *, include_blueprint: bool
             for row in data.get("ecosystem_modules", [])
         ]
         return courses + modules
+    if parser == "google_bootcamp":
+        rows = []
+        for module in data.get("modules", []):
+            module_id = str(module.get("id", "")).strip()
+            title = str(module.get("title", "")).strip()
+            if not module_id or not title:
+                raise ValueError("Google Bootcamp modules require stable IDs and titles")
+            rows.append({
+                "id": module_id,
+                "title": title,
+                "objective": str(module.get("objective", "")).strip(),
+                "practice": (
+                    str(module.get("technical_scope", "")).strip()
+                    + "\\n\\nPractice lab: "
+                    + str(module.get("practice_lab", "")).strip()
+                ),
+                "assessment": (
+                    str(module.get("acceptance_evidence", "")).strip()
+                    + "\\n\\nSafety boundary: "
+                    + str(module.get("safety_boundary", "")).strip()
+                ),
+                "benchmark": str(module.get("acceptance_evidence", "GCAP independent acceptance suite")).strip(),
+                "content_status": "authoring_backlog",
+                "review_status": "review_required",
+                "training_eligibility": "not_eligible_pending_separate_source_rights_and_training_review",
+                "learner_visible": False,
+            })
+        return rows
     if parser == "freecodecamp":
         inventory = data.get("official_platform_inventory", {})
         certs = [
