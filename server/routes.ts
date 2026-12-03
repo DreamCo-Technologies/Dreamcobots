@@ -381,7 +381,7 @@ async function ensureSeeded() {
     console.error("Buddy Bot upsert failed:", e?.message);
   }
 
-remove global welcome conversation seed  const tasks = await storage.listTasks();
+  const tasks = await storage.listTasks();
   if (tasks.length === 0) {
     await storage.createTask({
       title: "Empire startup diagnostic",
