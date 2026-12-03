@@ -24,7 +24,15 @@ challengeType: 1
 
 Explain the task.
 
-# --tests--
+## --seed--
+
+const answer = 42;
+
+## --text--
+
+What is the answer?
+
+### --tests--
 
 assert.equal(1, 1);
 """
