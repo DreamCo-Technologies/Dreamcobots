@@ -61,6 +61,17 @@ test("chat endpoints require idempotency keys and expose owner-scoped turn statu
   assert.match(sharedRoutes, /Omit<ConversationTurn, "ownerId" \| "idempotencyKey" \| "requestHash">/);
 });
 
+test("disconnect cancellation is attached before history retrieval", () => {
+  const nonStreamStart = routes.indexOf("app.post(api.conversations.createMessage.path");
+  const streamStart = routes.indexOf("// Streaming SSE with durable");
+  const streamEnd = routes.indexOf("// Tasks", streamStart);
+  const nonStreamBlock = routes.slice(nonStreamStart, streamStart);
+  const streamBlock = routes.slice(streamStart, streamEnd);
+  assert.ok(nonStreamStart >= 0 && streamStart > nonStreamStart);
+  assert.ok(nonStreamBlock.indexOf('res.on("close", abortOnDisconnect)') < nonStreamBlock.indexOf("storage.getMessages"));
+  assert.ok(streamBlock.indexOf('res.on("close", abortOnDisconnect)') < streamBlock.indexOf("storage.getMessages"));
+});
+
 test("first-party client reuses idempotency keys and polls an active turn", () => {
   assert.match(clientHooks, /"Idempotency-Key": opts\.idempotencyKey \?\? crypto\.randomUUID\(\)/);
   assert.match(clientHooks, /"Idempotency-Key": idempotencyKey \?\? crypto\.randomUUID\(\)/);
