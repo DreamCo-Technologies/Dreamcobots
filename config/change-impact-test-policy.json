@@ -63,7 +63,8 @@
       "security",
       "session",
       "login",
-      "conversation-owner-isolation"
+      "conversation-owner-isolation",
+      "conversation-turn-idempotency"
     ],
     "security": [
       "security",
@@ -99,14 +100,16 @@
       "schema",
       "database",
       "contract",
-      "conversation-owner-isolation"
+      "conversation-owner-isolation",
+      "conversation-turn-idempotency"
     ],
     "database": [
       "database",
       "schema",
       "storage",
       "migration",
-      "conversation-owner-isolation"
+      "conversation-owner-isolation",
+      "conversation-turn-idempotency"
     ],
     "deploy": [
       "deploy",
@@ -150,6 +153,12 @@
       "consent",
       "privacy",
       "conversation-owner-isolation"
+    ],
+    "idempotency": [
+      "conversation-turn-idempotency"
+    ],
+    "turn": [
+      "conversation-turn-idempotency"
     ]
   },
   "skip_markers": [
@@ -190,22 +199,6 @@
       "tests": [
         "tests/test_professional_training.py",
         "tests/professional-bootcamp-page.test.mjs"
-      ]
-    },
-    {
-      "sources": [
-        "client/src/components/AppShell.tsx",
-        "client/src/components/ui/calendar.tsx",
-        "client/src/components/ui/chart.tsx",
-        "client/src/components/ui/resizable.tsx",
-        "client/src/pages/BotActivityPage.tsx",
-        "client/src/pages/BuddyPage.tsx",
-        "client/src/pages/ConversationPage.tsx",
-        "client/src/pages/SandboxPage.tsx"
-      ],
-      "tests": [
-        "tests/ui-library-compatibility.test.mjs",
-        "tests/practice-page.test.mjs"
       ]
     },
     {
@@ -620,26 +613,16 @@
     },
     {
       "sources": [
-        "server/routes.ts",
         "server/storage.ts",
-        "server/oauth-login.ts",
-        "server/index.ts",
-        "server/provider_integrations/chat/storage.ts",
-        "server/provider_integrations/chat/routes.ts",
-        "server/provider_integrations/audio/routes.ts",
+        "server/routes.ts",
         "shared/schema.ts",
-        "shared/models/chat.ts",
         "shared/routes.ts",
         "client/src/hooks/use-conversations.ts",
-        "client/src/lib/conversation-auth.ts",
-        "client/src/lib/queryClient.ts",
-        "client/provider_integrations/audio/useVoiceStream.ts",
-        "server/provider_integrations/audio/client.ts",
-        "website/sign-in.js"
+        "client/src/pages/ConversationPage.tsx"
       ],
       "tests": [
-        "tests/conversation-owner-isolation.test.mjs",
-        "tests/conversation-owner-isolation.integration.test.ts"
+        "tests/conversation-turn-idempotency.test.mjs",
+        "tests/conversation-turn-idempotency.integration.test.ts"
       ]
     }
   ],
