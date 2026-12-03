@@ -89,14 +89,14 @@ test("cookie-authenticated conversation mutations enforce same-origin requests",
   const start = routes.indexOf("  // Private conversation routes require a verified signed OAuth session.");
   const end = routes.indexOf("  // Tasks", start);
   const block = routes.slice(start, end);
-  assert.equal((block.match(/isSameOriginRequest\\(req\\)/g) ?? []).length, 4);
+  assert.equal((block.match(/isSameOriginRequest\(req\)/g) ?? []).length, 4);
   const getStart = block.indexOf("app.get(api.conversations.get.path");
   const createStart = block.indexOf("app.post(api.conversations.create.path", getStart);
   const deleteStart = block.indexOf("app.delete(api.conversations.delete.path", createStart);
   const messageStart = block.indexOf("app.post(api.conversations.createMessage.path", deleteStart);
   assert.ok(getStart >= 0 && createStart > getStart && deleteStart > createStart && messageStart > deleteStart);
-  assert.doesNotMatch(block.slice(getStart, createStart), /isSameOriginRequest\\(req\\)/);
-  assert.match(block.slice(deleteStart, messageStart), /isSameOriginRequest\\(req\\)/);
+  assert.doesNotMatch(block.slice(getStart, createStart), /isSameOriginRequest\(req\)/);
+  assert.match(block.slice(deleteStart, messageStart), /isSameOriginRequest\(req\)/);
   assert.equal((chatRoutes.match(/isSameOriginRequest\(req\)/g) ?? []).length, 3);
   assert.match(audioRoutes, /isSameOriginRequest\(req\)/);
 });
@@ -114,11 +114,11 @@ test("voice routes authenticate before parsing large audio payloads and scope tr
 
 test("sign-in return navigation is same-origin and cannot target auth endpoints", () => {
   assert.match(signInScript, /function safeReturnTo/);
-  assert.match(signInScript, /value\\.startsWith\\("\/\/"\\)/);
-  assert.match(signInScript, /target\\.origin !== location\\.origin/);
-  assert.match(signInScript, /target\\.pathname\\.startsWith\\("\/api\/"\\)/);
-  assert.match(signInScript, /sessionStorage\\.removeItem\\("buddy\\.returnTo"\\)/);
-  assert.match(signInScript, /location\\.replace\\(target\\)/);
+  assert.match(signInScript, /value\.startsWith\("\/\/"\)/);
+  assert.match(signInScript, /target\.origin !== location\.origin/);
+  assert.match(signInScript, /target\.pathname\.startsWith\("\/api\/"\)/);
+  assert.match(signInScript, /sessionStorage\.removeItem\("buddy\.returnTo"\)/);
+  assert.match(signInScript, /location\.replace\(target\)/);
 });
 
 test("voice disconnect cancellation covers ffmpeg conversion and speech transcription", () => {
@@ -168,12 +168,12 @@ test("non-streaming chat provider work is bounded and cancelled on disconnect", 
   const end = routes.indexOf("// Streaming SSE.", start);
   assert.ok(start >= 0 && end > start);
   const block = routes.slice(start, end);
-  assert.match(block, /new AbortController\\(\\)/);
-  assert.match(block, /res\\.on\\("close", abortOnDisconnect\\)/);
-  assert.match(block, /signal: abortController\\.signal/);
+  assert.match(block, /new AbortController\(\)/);
+  assert.match(block, /res\.on\("close", abortOnDisconnect\)/);
+  assert.match(block, /signal: abortController\.signal/);
   assert.match(block, /timeout: 90_000/);
   assert.match(block, /Chat provider unavailable/);
-  assert.match(block, /res\\.off\\("close", abortOnDisconnect\\)/);
+  assert.match(block, /res\.off\("close", abortOnDisconnect\)/);
 });
 
 test("SSE provider work is bounded and cancelled on client disconnect", () => {
