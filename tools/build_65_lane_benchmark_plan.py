@@ -14,6 +14,30 @@ def read_json(root: Path, relative: str) -> dict[str, Any]:
     return value
 
 def build_plan(root: Path = ROOT) -> dict[str, Any]:
+    training_policy = read_json(root, "config/division-model-training-policy.json")
+    training_section = training_policy.get("training") or {}
+    student_section = training_policy.get("student_size") or {}
+    adapter_section = training_section.get("adapter_methods") or {}
+    training_policy_ok = (
+        student_section.get("initial_parameter_target") == 45000000
+        and training_section.get("qualifying_parameter_count") == 45000000
+        and training_section.get("qualifying_training_scope") == "all_model_parameters_full_weight"
+        and adapter_section.get("qualifies_as_independent_45m_model") is False
+        and "full-weight" in str(training_section.get("strategy", "")).lower()
+    )
+    resource_map = read_json(root, "config/generated/division-resource-readiness-map.json")
+    resource_strategy = str((resource_map.get("resource_contract") or {}).get("model_strategy", ""))
+    resource_strategy_ok = (
+        "65 canonical MasterBots" in resource_strategy
+        and "45,000,000-parameter full-weight model" in resource_strategy
+        and "No shared trainable weights" in resource_strategy
+        and "adapter-only substitutes count toward the 65" in resource_strategy
+    )
+    global_blockers = []
+    if not training_policy_ok:
+        global_blockers.append("model_training_policy_not_65_independent_45m_full_weight")
+    if not resource_strategy_ok:
+        global_blockers.append("division_resource_strategy_not_65_independent_45m_full_weight")
     registry = read_json(root, "config/masterbot-65-registry.json")
     adapter_map = read_json(root, "config/benchmark-adapter-map.json")
     model_inventory = read_json(root, "config/verified-model-inventory.json")
@@ -58,7 +82,7 @@ def build_plan(root: Path = ROOT) -> dict[str, Any]:
     for division in sorted(divisions, key=lambda row: int(row["id"])):
         ident = int(division["id"])
         route = route_by_id.get(ident)
-        blockers = []
+        blockers = list(global_blockers)
         if route is None:
             adapter_status = "missing"
             blockers.append("no_benchmark_adapter_mapping")
@@ -141,6 +165,8 @@ def build_plan(root: Path = ROOT) -> dict[str, Any]:
         "schema": "dreamco.masterbot_65_benchmark_readiness_plan.v1",
         "canonical_registry": "config/masterbot-65-registry.json",
         "canonical_lane_count": 65,
+        "model_training_policy_verified": training_policy_ok,
+        "division_resource_strategy_verified": resource_strategy_ok,
         "mapped_lane_count": mapped,
         "verified_adapter_count": sum(x["adapter_status"] == "verified" for x in lanes),
         "verified_frontier_reference_model_count": len(verified_models),
