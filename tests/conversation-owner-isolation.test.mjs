@@ -7,6 +7,7 @@ const chatSchemaMirror = fs.readFileSync("shared/models/chat.ts", "utf8");
 const storage = fs.readFileSync("server/storage.ts", "utf8");
 const routes = fs.readFileSync("server/routes.ts", "utf8");
 const migration = fs.readFileSync("migrations/0004_buddy_conversation_owner.sql", "utf8");
+const rlsMigration = fs.readFileSync("migrations/0005_buddy_conversation_rls.sql", "utf8");
 const communicationMigration = fs.readFileSync("migrations/0003_buddy_communication_twin.sql", "utf8");
 const chatStorage = fs.readFileSync("server/provider_integrations/chat/storage.ts", "utf8");
 const chatRoutes = fs.readFileSync("server/provider_integrations/chat/routes.ts", "utf8");
@@ -34,6 +35,21 @@ test("conversation records carry a verified owner boundary while legacy rows rem
   assert.doesNotMatch(migration, /SET owner_id\s*=\s*['"]/i);
 });
 
+
+test("conversation and message tables enforce owner isolation through PostgreSQL RLS", () => {
+  for (const table of ["conversations", "messages"]) {
+    assert.match(rlsMigration, new RegExp(`ALTER TABLE ${table} ENABLE ROW LEVEL SECURITY`));
+    assert.match(rlsMigration, new RegExp(`ALTER TABLE ${table} FORCE ROW LEVEL SECURITY`));
+  }
+  assert.match(rlsMigration, /CREATE POLICY conversations_owner_isolation/);
+  assert.match(rlsMigration, /CREATE POLICY messages_conversation_owner_isolation/);
+  assert.match(rlsMigration, /current_setting\('app\.owner_id', true\)/);
+  assert.doesNotMatch(rlsMigration, /UPDATE conversations\\s+SET owner_id/i);
+  assert.match(storage, /withBuddyConversationOwner/);
+  assert.match(storage, /set_config\('app\.owner_id'/);
+  assert.match(storage, /rolsuper OR rolbypassrls/);
+  assert.match(storage, /buddy_conversation_rls_requires_non_bypass_database_role/);
+});
 
 test("communication-twin SQL migration is syntactically complete and retains database isolation", () => {
   assert.match(communicationMigration, /DO \$\$[\s\S]*?END \$\$;/);
@@ -66,7 +82,7 @@ test("every private conversation route rejects requests without a verified OAuth
   assert.match(block, /storage\.createConversation\(title, identity\.ownerId\)/);
   assert.match(block, /storage\.getConversation\(conversationId, identity\.ownerId\)/);
   assert.match(block, /storage\.getMessages\(conversationId, identity\.ownerId\)/);
-  assert.match(routes, /app\.get\("\/api\/bot-activity", async \(req, res\) => \{[\s\S]*?getAuthenticatedOAuthIdentity\(req\)[\s\S]*?storage\.listConversations\(identity\.ownerId\)/);
+  assert.match(routes, /app\.get\("\/api\/bot-activity", conversationApiRateLimit, async \(req, res\) => \{[\s\S]*?getAuthenticatedOAuthIdentity\(req\)[\s\S]*?storage\.listConversations\(identity\.ownerId\)/);
 });
 
 
@@ -81,7 +97,7 @@ test("public conversation API responses omit internal owner identifiers", () => 
 
 test("global JSON parsing is bypassed for voice uploads until route-level OAuth", () => {
   assert.match(serverIndex, /if \(\/\^\\\/api\\\/conversations\\\/\\d\+\\\/voice\$\/\.test\(req\.path\)\) return next\(\)/);
-  assert.match(audioRoutes, /app\.post\("\/api\/conversations\/:id\/voice", requireConversationOwner, audioBodyParser/);
+  assert.match(audioRoutes, /app\.post\("\/api\/conversations\/:id\/voice", voiceRateLimit, requireConversationOwner, audioBodyParser/);
 });
 
 test("cookie-authenticated conversation mutations enforce same-origin requests", () => {
@@ -104,7 +120,7 @@ test("cookie-authenticated conversation mutations enforce same-origin requests",
 });
 
 test("voice routes authenticate before parsing large audio payloads and scope transcripts", () => {
-  assert.match(audioRoutes, /app\.post\("\/api\/conversations\/:id\/voice", requireConversationOwner, audioBodyParser/);
+  assert.match(audioRoutes, /app\.post\("\/api\/conversations\/:id\/voice", voiceRateLimit, requireConversationOwner, audioBodyParser/);
   assert.match(audioRoutes, /getAuthenticatedOAuthIdentity\(req\)/);
   assert.match(audioRoutes, /chatStorage\.getConversation\(conversationId, ownerId\)/);
   assert.match(audioRoutes, /chatStorage\.createMessage\(conversationId, ownerId, "user"/);
@@ -143,13 +159,19 @@ test("the dormant alternate chat router cannot reintroduce unowned conversation 
   assert.match(chatRoutes, /chatStorage\.deleteConversation\(id, identity\.ownerId\)/);
   assert.match(chatRoutes, /chatStorage\.getMessagesByConversation\(conversationId, identity\.ownerId\)/);
   assert.match(chatRoutes, /chatStorage\.createMessage\(conversationId, identity\.ownerId,/);
+  assert.match(chatRoutes, /toPublicConversation/);
+  assert.doesNotMatch(chatRoutes, /res\.json\(conversation\)/);
 });
 
 test("alternate chat storage requires owner identity for every operation", () => {
   for (const method of ["getConversation", "getAllConversations", "createConversation", "deleteConversation", "getMessagesByConversation", "createMessage"]) {
     assert.match(chatStorage, new RegExp(method + "\\([^)]*ownerId: string"));
   }
-  assert.match(chatStorage, /eq\(conversations\.ownerId, ownerId\)/);
+  assert.match(chatStorage, /import \{ storage \} from "\.\.\/\.\.\/storage"/);
+  assert.match(chatStorage, /storage\.getConversation\(id, ownerId\)/);
+  assert.match(chatStorage, /storage\.listConversations\(ownerId\)/);
+  assert.match(chatStorage, /storage\.createMessage\(ownerId, conversationId, role, content\)/);
+  assert.doesNotMatch(chatStorage, /from\(conversations\)|from\(messages\)/);
 });
 
 
@@ -196,7 +218,7 @@ test("storage scopes every conversation read, write and delete to its owner", ()
   assert.match(storage, /deleteConversation\(id: number, ownerId: string\)/);
   assert.match(storage, /getMessages\(conversationId: number, ownerId: string\)/);
   assert.match(storage, /createMessage\(conversationId: number, ownerId: string/);
-  assert.match(storage, /eq\(conversations\.ownerId, ownerId\)/);
+  assert.match(storage, /eq\(conversations\.ownerId, safeOwnerId\)/);
   assert.match(storage, /if \(!ownedConversation\) throw new Error\("Conversation not found\."\)/);
   assert.doesNotMatch(routes, /storage\.listConversations\(\)/);
   assert.doesNotMatch(routes, /storage\.createConversation\([^,)]*\)/);
