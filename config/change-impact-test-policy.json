@@ -204,7 +204,15 @@
       "sources": [
         "client/src/pages/ActionsPage.tsx",
         "server/routes.ts",
-        "server/storage.ts"
+        "server/storage.ts",
+        "server/oauth-login.ts",
+        "server/buddy-model-route-gate.ts",
+        "server/buddy-model-policy.ts",
+        "server/demand-model-policy.ts",
+        "server/model-progress-policy.ts",
+        "website/buddy.html",
+        "website/buddy.js",
+        "website/models.html"
       ],
       "tests": [
         "tests/actions-page.test.mjs",
@@ -217,7 +225,12 @@
         "tests/fleet-runtime.test.ts",
         "tests/bot-seed-registry.test.ts",
         "tests/communication-twin-storage-contract.test.mjs",
-        "tests/route-params.test.ts"
+        "tests/route-params.test.ts",
+        "tests/buddy-model-route-gate.test.ts",
+        "tests/buddy-model-policy.test.ts",
+        "tests/demand-model-policy.test.ts",
+        "tests/model-progress-policy.test.ts",
+        "tests/buddy-model-auth-notice.test.mjs"
       ]
     },
     {

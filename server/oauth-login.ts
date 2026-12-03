@@ -69,6 +69,22 @@ export type AuthenticatedOAuthIdentity = {
   name?: string;
 };
 
+export type BuddyAuthSession = { provider: Provider; sub: string; email?: string; name?: string; exp: number };
+
+/** Verified, unexpired Buddy sign-in session from the sealed HttpOnly cookie, or undefined. */
+export function readBuddyAuthSession(request: Request): BuddyAuthSession | undefined {
+  const session = unseal<BuddyAuthSession>(cookies(request)[COOKIE_SESSION]);
+  if (
+    !session ||
+    (session.provider !== "google" && session.provider !== "apple") ||
+    typeof session.sub !== "string" ||
+    !session.sub ||
+    !Number.isInteger(session.exp) ||
+    session.exp <= Math.floor(Date.now() / 1000)
+  ) return undefined;
+  return session;
+}
+
 /** Resolves a verified, unexpired signed OAuth session to a stable opaque owner key. */
 export function getAuthenticatedOAuthIdentity(request: Request): AuthenticatedOAuthIdentity | undefined {
   const session = unseal<{ provider: Provider; sub: string; email?: string; name?: string; exp: number }>(
