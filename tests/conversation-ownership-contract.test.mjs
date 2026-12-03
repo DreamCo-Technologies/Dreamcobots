@@ -7,6 +7,8 @@ const secondaryRoutes = readFileSync(new URL("../server/provider_integrations/ch
 const audioRoutes = readFileSync(new URL("../server/provider_integrations/audio/routes.ts", import.meta.url), "utf8");
 const storage = readFileSync(new URL("../server/storage.ts", import.meta.url), "utf8");
 const migration = readFileSync(new URL("../migrations/0004_conversation_ownership.sql", import.meta.url), "utf8");
+const clientAuth = readFileSync(new URL("../client/src/lib/conversation-auth.ts", import.meta.url), "utf8");
+const signIn = readFileSync(new URL("../website/sign-in.js", import.meta.url), "utf8");
 
 test("canonical conversation endpoints require verified OAuth identity", () => {
   const block = routes.split("// Conversations are private resources")[1]?.split("// Tasks")[0] ?? "";
@@ -34,4 +36,13 @@ test("storage methods apply owner predicates and legacy rows are quarantined", (
   assert.match(storage, /eq\(conversations\.ownerId, ownerId\)/);
   assert.match(migration, /legacy_quarantine/);
   assert.match(migration, /ALTER COLUMN owner_id SET NOT NULL/);
+});
+
+test("unauthenticated conversation requests return through the sign-in page", () => {
+  assert.match(clientAuth, /handleConversationUnauthorized/);
+  assert.match(clientAuth, /sessionStorage\.setItem\("buddy\.returnTo"/);
+  assert.match(clientAuth, /location\.assign\("\/sign-in\.html"\)/);
+  assert.match(signIn, /safeReturnTo/);
+  assert.match(signIn, /sessionStorage\.getItem\('buddy\.returnTo'\)/);
+  assert.match(signIn, /location\.replace\(target\)/);
 });
