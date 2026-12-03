@@ -10,6 +10,8 @@ The current Google track is the DreamCo-authored **Google Systems Engineering Tr
 
 The track currently includes original DreamCo module plans for tool routing, long-context caching, grounded search, multimodal ingestion, Gemma adaptation/export, Vertex AI, BigQuery ML, Google Workspace automation, cloud security, and related systems engineering. These are DreamCo lesson plans, not Google Career Certificates, official Google course content, Google certification preparation guarantees, or Google-endorsed material.
 
+The 15 modules are also registered in `config/buddy-course-track-registry.json` and parsed by Buddy's existing `buddy/learning/course_track_registry.py` adapter. They enter the internal course inventory as owner-review backlog records, not learner-visible approved lessons. No requested division key is guessed into the canonical crosswalk.
+
 The track's existing blockers remain visible:
 - The expected CAP-001 through CAP-300 base capability source is absent/unverified.
 - The canonical division crosswalk is still pending owner review; GCAP module keys must not be guessed into current divisions.
@@ -19,7 +21,7 @@ Google search discovery is treated as discovery only. The existing source regist
 
 ## freeCodeCamp track
 
-The freeCodeCamp track reuses:
+The freeCodeCamp track is already registered in Buddy's course-track registry and reuses:
 - `tools/sync_freecodecamp_catalog.py` for public metadata inventory;
 - `tools/build_freecodecamp_division_queues.py` and the existing routing/crosswalk assets;
 - `tools/build_freecodecamp_study_guides.py` for per-video work queues and detailed guide validation;
