@@ -20,6 +20,7 @@ export function useConversations() {
     queryKey: [api.conversations.list.path],
     queryFn: async () => {
       const res = await fetch(api.conversations.list.path, { credentials: "include" });
+      if (res.status === 401) throw new Error("Sign in with Google or Apple at /sign-in.html to access your private Buddy chats.");
       if (!res.ok) throw new Error("Failed to fetch conversations");
       return parseWithLogging(api.conversations.list.responses[200], await res.json(), "conversations.list");
     },
@@ -53,6 +54,7 @@ export function useCreateConversation() {
       });
 
       if (!res.ok) {
+        if (res.status === 401) throw new Error("Sign in with Google or Apple at /sign-in.html to access your private Buddy chats.");
         if (res.status === 400) {
           const err = parseWithLogging(api.conversations.create.responses[400], await res.json(), "conversations.create[400]");
           throw new Error(err.message);
@@ -77,6 +79,7 @@ export function useDeleteConversation() {
         credentials: "include",
       });
       if (!res.ok) {
+        if (res.status === 401) throw new Error("Sign in with Google or Apple at /sign-in.html to access your private Buddy chats.");
         if (res.status === 404) {
           const err = parseWithLogging(api.conversations.delete.responses[404], await res.json(), "conversations.delete[404]");
           throw new Error(err.message);
@@ -108,6 +111,7 @@ export function useCreateMessage() {
       });
 
       if (!res.ok) {
+        if (res.status === 401) throw new Error("Sign in with Google or Apple at /sign-in.html to access your private Buddy chats.");
         if (res.status === 400) {
           const err = parseWithLogging(api.conversations.createMessage.responses[400], await res.json(), "conversations.createMessage[400]");
           throw new Error(err.message);
