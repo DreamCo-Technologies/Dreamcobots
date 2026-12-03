@@ -62,6 +62,9 @@ def build_manifest(registry: dict, source_text: str, policy: dict | None = None)
             "training": {
                 "dataset_manifest": None,
                 "recipe": policy["training"]["strategy"],
+                "parameter_count_target": policy["training"]["qualifying_parameter_count"],
+                "training_scope": policy["training"]["qualifying_training_scope"],
+                "adapter_only_qualifies": False,
                 "checkpoint": None,
                 "checkpoint_sha256": None,
                 "checkpoint_key_template": checkpoint_template,
@@ -102,7 +105,8 @@ def build_manifest(registry: dict, source_text: str, policy: dict | None = None)
             },
             "independence_contract": {
                 "division_owned_task_runner": True,
-                "division_owned_trainable_weights_or_adapter": True,
+                "division_owned_full_weight_model_parameters": True,
+                "adapter_only_qualifies": False,
                 "division_owned_checkpoint_and_optimizer_state": True,
                 "division_owned_benchmarks_and_private_holdout": True,
                 "tokenizer_policy": "shared only with the pinned base model unless benchmarked division-specific override is approved",
