@@ -246,7 +246,7 @@ export const insertEmpireSettingSchema = createInsertSchema(empireSettings).omit
   updatedAt: true,
 });
 
-export type Conversation = typeof conversations.$inferSelect;
+export type Conversation = Omit<typeof conversations.$inferSelect, "ownerId">;
 export type InsertConversation = z.infer<typeof insertConversationSchema>;
 
 export type Message = typeof messages.$inferSelect;
