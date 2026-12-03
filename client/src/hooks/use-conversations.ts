@@ -5,6 +5,7 @@ import type {
   CreateMessageRequest,
 } from "@shared/schema";
 import { z } from "zod";
+import { handleConversationUnauthorized } from "@/lib/conversation-auth";
 
 function parseWithLogging<T>(schema: z.ZodSchema<T>, data: unknown, label: string): T {
   const result = schema.safeParse(data);
@@ -20,6 +21,7 @@ export function useConversations() {
     queryKey: [api.conversations.list.path],
     queryFn: async () => {
       const res = await fetch(api.conversations.list.path, { credentials: "include" });
+      if (handleConversationUnauthorized(api.conversations.list.path, res)) throw new Error("Sign-in required.");
       if (!res.ok) throw new Error("Failed to fetch conversations");
       return parseWithLogging(api.conversations.list.responses[200], await res.json(), "conversations.list");
     },
@@ -33,6 +35,7 @@ export function useConversation(id?: number) {
     queryFn: async () => {
       const url = buildUrl(api.conversations.get.path, { id: id as number });
       const res = await fetch(url, { credentials: "include" });
+      if (handleConversationUnauthorized(url, res)) throw new Error("Sign-in required.");
       if (res.status === 404) return null;
       if (!res.ok) throw new Error("Failed to fetch conversation");
       return parseWithLogging(api.conversations.get.responses[200], await res.json(), "conversations.get");
@@ -52,6 +55,8 @@ export function useCreateConversation() {
         credentials: "include",
       });
 
+      if (handleConversationUnauthorized(api.conversations.create.path, res)) throw new Error("Sign-in required.");
+      if (handleConversationUnauthorized(url, res)) throw new Error("Sign-in required.");
       if (!res.ok) {
         if (res.status === 400) {
           const err = parseWithLogging(api.conversations.create.responses[400], await res.json(), "conversations.create[400]");
@@ -76,6 +81,7 @@ export function useDeleteConversation() {
         method: api.conversations.delete.method,
         credentials: "include",
       });
+      if (handleConversationUnauthorized(url, res)) throw new Error("Sign-in required.");
       if (!res.ok) {
         if (res.status === 404) {
           const err = parseWithLogging(api.conversations.delete.responses[404], await res.json(), "conversations.delete[404]");
@@ -151,6 +157,7 @@ export async function streamAssistantReply(opts: {
     signal: opts.signal,
   });
 
+  if (handleConversationUnauthorized(url, res)) throw new Error("Sign-in required.");
   if (!res.ok) {
     if (res.status === 400) {
       const err = parseWithLogging(api.conversations.stream.responses[400], await res.json(), "conversations.stream[400]");
