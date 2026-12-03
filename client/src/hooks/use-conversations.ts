@@ -16,6 +16,38 @@ function parseWithLogging<T>(schema: z.ZodSchema<T>, data: unknown, label: strin
   return result.data;
 }
 
+async function waitForConversationTurn(opts: {
+  conversationId: number;
+  turnId: number;
+  signal?: AbortSignal;
+}) {
+  const deadline = Date.now() + 120_000;
+  const url = buildUrl(api.conversations.turnStatus.path, { id: opts.conversationId, turnId: opts.turnId });
+  while (Date.now() < deadline) {
+    if (opts.signal?.aborted) throw new DOMException("Turn status polling aborted", "AbortError");
+    const response = await fetch(url, { credentials: "include", signal: opts.signal });
+    if (handleConversationUnauthorized(url, response)) throw new Error("Sign-in required.");
+    if (!response.ok) throw new Error("Unable to retrieve conversation turn status");
+    const result = await response.json() as { turn: { status: string; errorCode?: string | null }; userMessage: Message | null; assistantMessage: Message | null };
+    if (result.turn.status === "completed" && result.userMessage && result.assistantMessage) return result;
+    if (result.turn.status === "failed" || result.turn.status === "cancelled") {
+      throw new Error("Turn " + result.turn.status + ": " + (result.turn.errorCode ?? "retry this message"));
+    }
+    await new Promise<void>((resolve, reject) => {
+      const onAbort = () => {
+        clearTimeout(timer);
+        opts.signal?.removeEventListener("abort", onAbort);
+        reject(new DOMException("Turn status polling aborted", "AbortError"));
+      };
+      const timer = setTimeout(() => {
+        opts.signal?.removeEventListener("abort", onAbort);
+        resolve();
+      }, 1000);
+      opts.signal?.addEventListener("abort", onAbort, { once: true });
+    });
+  }
+  throw new Error("Turn is still processing. Retry with the same idempotency key to retrieve its status.");
+}
 export function useConversations() {
   return useQuery({
     queryKey: [api.conversations.list.path],
@@ -98,7 +130,7 @@ export function useDeleteConversation() {
 export function useCreateMessage() {
   const qc = useQueryClient();
   return useMutation({
-    mutationFn: async ({ conversationId, data }: { conversationId: number; data: CreateMessageRequest }) => {
+    mutationFn: async ({ conversationId, data, idempotencyKey }: { conversationId: number; data: CreateMessageRequest; idempotencyKey?: string }) => {
       const url = buildUrl(api.conversations.createMessage.path, { id: conversationId });
       const validated = api.conversations.createMessage.input.parse({
         content: data.content,
@@ -107,11 +139,17 @@ export function useCreateMessage() {
 
       const res = await fetch(url, {
         method: api.conversations.createMessage.method,
-        headers: { "Content-Type": "application/json" },
+        headers: { "Content-Type": "application/json", "Idempotency-Key": idempotencyKey ?? crypto.randomUUID() },
         body: JSON.stringify(validated),
         credentials: "include",
       });
       if (handleConversationUnauthorized(url, res)) throw new Error("Sign-in required.");
+
+      if (res.status === 202) {
+        const pending = await res.json() as { turnId: number };
+        const completed = await waitForConversationTurn({ conversationId, turnId: pending.turnId });
+        return { message: completed.userMessage, assistantMessage: completed.assistantMessage, turnId: pending.turnId };
+      }
 
       if (!res.ok) {
         if (res.status === 400) {
@@ -126,8 +164,10 @@ export function useCreateMessage() {
       }
 
       const json = await res.json();
-      const parsed = parseWithLogging(api.conversations.createMessage.responses[201], json, "conversations.createMessage[201]");
-      return parsed;
+      const schema = res.status === 200
+        ? api.conversations.createMessage.responses[200]
+        : api.conversations.createMessage.responses[201];
+      return parseWithLogging(schema, json, "conversations.createMessage[result]");
     },
     onSuccess: async (_data, vars) => {
       await qc.invalidateQueries({ queryKey: [api.conversations.get.path, vars.conversationId] });
@@ -145,18 +185,38 @@ export async function streamAssistantReply(opts: {
   input: z.infer<typeof api.conversations.stream.input>;
   onEvent: (chunk: z.infer<typeof streams.chat.chunk>) => void;
   signal?: AbortSignal;
+  idempotencyKey?: string;
 }) {
   const url = buildUrl(api.conversations.stream.path, { id: opts.conversationId });
   const validated = api.conversations.stream.input.parse(opts.input);
 
   const res = await fetch(url, {
     method: api.conversations.stream.method,
-    headers: { "Content-Type": "application/json" },
+    headers: {
+      "Content-Type": "application/json",
+      "Idempotency-Key": opts.idempotencyKey ?? crypto.randomUUID(),
+    },
     body: JSON.stringify(validated),
     credentials: "include",
     signal: opts.signal,
   });
   if (handleConversationUnauthorized(url, res)) throw new Error("Sign-in required.");
+
+  if (res.status === 202) {
+    const pending = await res.json() as { turnId: number };
+    const completed = await waitForConversationTurn({
+      conversationId: opts.conversationId,
+      turnId: pending.turnId,
+      signal: opts.signal,
+    });
+    opts.onEvent({
+      type: "done",
+      conversationId: opts.conversationId,
+      messageId: completed.assistantMessage!.id,
+      turnId: pending.turnId,
+    });
+    return;
+  }
 
   if (!res.ok) {
     if (res.status === 400) {
