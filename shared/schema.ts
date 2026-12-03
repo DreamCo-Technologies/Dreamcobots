@@ -91,7 +91,7 @@ export const conversations = pgTable("conversations", {
   title: text("title").notNull(),
   createdAt: timestamp("created_at").default(sql`CURRENT_TIMESTAMP`).notNull(),
 }, (table) => ({
-  ownerCreatedAtIdx: index("conversations_owner_created_at_idx").on(table.ownerId, table.createdAt),
+  ownerCreatedAtIdx: index("conversations_owner_created_at_idx").on(table.ownerId, table.createdAt.desc()),
 }));
 
 export const messages = pgTable("messages", {
