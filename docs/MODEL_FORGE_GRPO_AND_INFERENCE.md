@@ -39,6 +39,10 @@ The documented TRL/vLLM compatibility range is vLLM 0.23.0 through 0.34.x. Pin e
 - Tensor parallelism is not automatically faster for small models. Use it when model fit or throughput justifies synchronization overhead.
 - Keep CUDA/vLLM settings separate from Apple MPS and CPU inference paths.
 
+## Apple Silicon local inference
+
+Use a separate MLX-LM profile for Apple Silicon unified-memory machines; do not apply the NVIDIA CUDA/vLLM profile to this hardware. Benchmark quantization levels and group sizes against the same model revision, reuse prompt/KV cache for repeated multi-turn contexts where supported, and record memory headroom, thermal throttling, TTFT, inter-token latency, and tokens/sec. Keep llama.cpp with a Metal-enabled build as an alternate GGUF serving path; its server documents continuous batching and speculative decoding, but those features still require local measurement. This profile is inference-only and does not authorize local training or fine-tuning.
+
 ## Required benchmark report
 
 Record model and tokenizer revisions, adapter/checkpoint hashes, vLLM and TRL versions, CUDA/driver versions, GPU model/count, server/trainer device placement, workload and prompt hashes, warmup and measured runs, TTFT, inter-token latency, tokens/sec, requests/sec, p50/p95 latency, peak VRAM, KV-cache preemptions, cost per 1,000 tokens, and task-quality/safety parity.
@@ -51,3 +55,6 @@ No inference speedup, model improvement, or production readiness claim is valid 
 - TRL vLLM integration: https://huggingface.co/docs/trl/vllm_integration
 - vLLM optimization and tuning: https://docs.vllm.ai/en/stable/configuration/optimization/
 - Distilabel Magpie task: https://distilabel.argilla.io/latest/components-gallery/tasks/
+- Apple MLX / Apple Silicon performance and quantization: https://developer.apple.com/videos/play/wwdc2025/315/
+- Apple MLX-LM KV cache and quantization: https://developer.apple.com/videos/play/wwdc2025/298/
+- llama.cpp server features and Metal build: https://github.com/ggml-org/llama.cpp/blob/master/tools/server/README.md and https://github.com/ggml-org/llama.cpp/blob/master/docs/build.md
