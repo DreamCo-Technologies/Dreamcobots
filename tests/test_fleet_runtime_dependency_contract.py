@@ -110,3 +110,7 @@ def test_buddy_success_generated_artifact_branch_workflow_is_manual_and_review_o
     assert "gh pr create" not in workflow_text
     assert "git push origin main" not in workflow_text
     assert "No merge or deployment was performed" in workflow_text
+    assert "python tools/build_buddy_bootcamp_curriculum.py" in workflow_text
+    assert "python tools/build_division_huggingface_taxonomy_map.py" in workflow_text
+    assert "config/generated/buddy-bootcamp-curriculum.json" in workflow_text
+    assert "config/generated/division-huggingface-taxonomy-map.json" in workflow_text
