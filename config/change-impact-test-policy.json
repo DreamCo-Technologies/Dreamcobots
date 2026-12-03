@@ -662,6 +662,28 @@
         "tests/test_golden_division_runtime.py"
       ],
       "reason": "Golden Division capability contracts, safe non-overwriting bootstrap, shared runtime receipts, and 65-lane audit."
+    },
+    {
+      "sources": [
+        "server/oauth-login.ts",
+        "server/routes.ts",
+        "server/buddy-model-route-gate.ts",
+        "server/buddy-model-policy.ts",
+        "server/demand-model-policy.ts",
+        "server/model-progress-policy.ts",
+        "website/buddy.html",
+        "website/buddy.js",
+        "website/models.html",
+        "website/models.js"
+      ],
+      "tests": [
+        "tests/buddy-model-route-gate.test.ts",
+        "tests/buddy-model-policy.test.ts",
+        "tests/demand-model-policy.test.ts",
+        "tests/model-progress-policy.test.ts",
+        "tests/buddy-model-auth-notice.test.mjs",
+        "tests/models-demand-page.test.mjs"
+      ]
     }
   ],
   "evidence_rules": {
