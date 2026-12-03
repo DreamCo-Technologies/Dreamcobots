@@ -45,7 +45,11 @@ def load_division_model_registry()->dict[str,Any]:
             "model_family":"division_specialist_causal_lm",
             "model_status":"SPECIFIED_NOT_TRAINED",
             "trainable":True,
-            "training_methods":["sft","lora"],
+            "training_methods":["sft","continued_pretraining"],
+            "parameter_count_target":45_000_000,
+            "parameter_count_tolerance":100_000,
+            "training_scope":"all_model_parameters_full_weight",
+            "adapter_only_qualifies":False,
             "base_model":{"model_id":None,"immutable_revision":None,"license_status":"UNVERIFIED","selection_requires_owner_approval":True},
             "tokenizer":{"strategy":"division_owned_snapshot_of_pinned_base_tokenizer","base_tokenizer_id":None,"immutable_revision":None,"artifact_path":f"{root}/tokenizer","shared_tokenizer_runtime":False},
             "artifacts":{"root":root,"weights_path":f"{root}/weights","checkpoints_path":f"{root}/checkpoints","training_evidence_path":f"{root}/training-evidence.json","benchmark_evidence_path":f"{root}/benchmark-evidence.json","model_card_path":f"{root}/MODEL_CARD.json"},
@@ -78,6 +82,17 @@ def validate_division_model_registry(payload:dict[str,Any])->None:
     for model in models:
         if not str(model.get("model_version","")).strip():
             raise ValueError("every division model must have its own explicit version")
+        methods = model.get("training_methods")
+        if (not isinstance(methods, list) or not methods
+                or any(method not in {"sft", "continued_pretraining"} for method in methods)
+                or model.get("training_scope") != "all_model_parameters_full_weight"
+                or model.get("adapter_only_qualifies") is not False):
+            raise ValueError("full-weight SFT or continued pretraining is required; adapter-only models do not qualify")
+        if model.get("parameter_count_target") != 45_000_000:
+            raise ValueError("every independent division model must target the 45M parameter class")
+        tolerance = model.get("parameter_count_tolerance")
+        if not isinstance(tolerance, int) or isinstance(tolerance, bool) or tolerance < 0 or tolerance > 100_000:
+            raise ValueError("45M parameter tolerance must be an explicit integer no greater than 100,000")
         if model["model_status"]!="SPECIFIED_NOT_TRAINED" or model["readiness"]["training"]!="NOT_RUN":
             raise ValueError("registry generation must not fabricate training evidence")
         if model["base_model"]["immutable_revision"] is not None:
