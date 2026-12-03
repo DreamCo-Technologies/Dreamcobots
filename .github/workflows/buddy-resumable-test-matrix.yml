@@ -1,0 +1,168 @@
+name: Buddy Resumable 256-Shard Test Matrix
+
+on:
+  pull_request:
+    paths:
+      - "tools/resumable_test_matrix.py"
+      - "tools/continue_resumable_test_matrix.py"
+      - "tools/distill_resumable_test_failures.py buddy/learning/all_benchmarks.py"
+      - "tools/buddy_failure_learning.py"
+      - "buddy/learning/all_benchmarks.py"
+      - "tests/test_resumable_test_*.py"
+      - "tests/test_distill_resumable_test_failures.py"
+      - "tests/test_all_benchmarks.py"
+      - ".github/workflows/buddy-resumable-test-matrix.yml"
+      - ".github/workflows/buddy-resumable-test-continuation.yml"
+  workflow_dispatch:
+    inputs:
+      resume_from_run_id:
+        description: Previous workflow run ID; leave blank for a fresh run
+        required: false
+        type: string
+        default: ""
+      continuation_depth:
+        description: Automatic continuation depth
+        required: false
+        type: number
+        default: 0
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: buddy-resumable-test-matrix-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  contract-tests:
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Install test dependency
+        run: python -m pip install pytest
+      - name: Test deterministic sharding and bounded continuation
+        run: |
+          python -m unittest tests.test_resumable_test_matrix tests.test_resumable_test_continuation tests.test_distill_resumable_test_failures tests.test_all_benchmarks -v
+          python -m py_compile tools/resumable_test_matrix.py tools/continue_resumable_test_matrix.py tools/distill_resumable_test_failures.py
+
+  test-shard:
+    if: github.event_name == 'workflow_dispatch'
+    name: "Shard ${{ matrix.slot }} / 256"
+    runs-on: ubuntu-latest
+    timeout-minutes: 360
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        slot: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24, 25, 26, 27, 28, 29, 30, 31, 32, 33, 34, 35, 36, 37, 38, 39, 40, 41, 42, 43, 44, 45, 46, 47, 48, 49, 50, 51, 52, 53, 54, 55, 56, 57, 58, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 71, 72, 73, 74, 75, 76, 77, 78, 79, 80, 81, 82, 83, 84, 85, 86, 87, 88, 89, 90, 91, 92, 93, 94, 95, 96, 97, 98, 99, 100, 101, 102, 103, 104, 105, 106, 107, 108, 109, 110, 111, 112, 113, 114, 115, 116, 117, 118, 119, 120, 121, 122, 123, 124, 125, 126, 127, 128, 129, 130, 131, 132, 133, 134, 135, 136, 137, 138, 139, 140, 141, 142, 143, 144, 145, 146, 147, 148, 149, 150, 151, 152, 153, 154, 155, 156, 157, 158, 159, 160, 161, 162, 163, 164, 165, 166, 167, 168, 169, 170, 171, 172, 173, 174, 175, 176, 177, 178, 179, 180, 181, 182, 183, 184, 185, 186, 187, 188, 189, 190, 191, 192, 193, 194, 195, 196, 197, 198, 199, 200, 201, 202, 203, 204, 205, 206, 207, 208, 209, 210, 211, 212, 213, 214, 215, 216, 217, 218, 219, 220, 221, 222, 223, 224, 225, 226, 227, 228, 229, 230, 231, 232, 233, 234, 235, 236, 237, 238, 239, 240, 241, 242, 243, 244, 245, 246, 247, 248, 249, 250, 251, 252, 253, 254, 255]
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Install locked Node dependencies
+        run: npm ci
+      - name: Install Python test dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          for requirements in requirements.txt requirements-dev.txt; do
+            if [[ -f "$requirements" ]]; then python -m pip install -r "$requirements"; fi
+          done
+          python -m pip install pytest
+      - name: Restore this shard's previous checkpoint
+        if: inputs.resume_from_run_id != ''
+        continue-on-error: true
+        uses: actions/download-artifact@v7
+        with:
+          name: buddy-resumable-test-shard-${{ matrix.slot }}
+          run-id: ${{ inputs.resume_from_run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+          path: ${{ runner.temp }}/previous-checkpoint
+      - name: Execute tests, retry failures, and checkpoint progress
+        env:
+          DREAMCO_NETWORK: "off"
+          DREAMCO_EXTERNAL_WRITES: "forbidden"
+          DREAMCO_TEST_MODE: "1"
+          BUDDY_CONTINUATION_DEPTH: ${{ inputs.continuation_depth }}
+        run: |
+          python tools/resumable_test_matrix.py \
+            --slot "${{ matrix.slot }}" \
+            --state-in "$RUNNER_TEMP/previous-checkpoint/state.json" \
+            --state-out "$RUNNER_TEMP/current-checkpoint/state.json" \
+            --report "$RUNNER_TEMP/current-checkpoint/report.json" \
+            --budget-seconds 19800 \
+            --attempts-per-phase 2
+      - name: Preserve checkpoint and failure diagnostics
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: buddy-resumable-test-shard-${{ matrix.slot }}
+          path: ${{ runner.temp }}/current-checkpoint/
+          if-no-files-found: warn
+          retention-days: 30
+
+  summarize:
+    if: github.event_name == 'workflow_dispatch' && always()
+    name: Summarize 256-shard evidence
+    needs: [test-shard]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Download all shard evidence
+        continue-on-error: true
+        uses: actions/download-artifact@v7
+        with:
+          pattern: buddy-resumable-test-shard-*
+          path: ${{ runner.temp }}/all-shards
+          merge-multiple: false
+      - name: Build summary
+        run: |
+          python tools/continue_resumable_test_matrix.py \
+            --artifact-root "$RUNNER_TEMP/all-shards" \
+            --output "$RUNNER_TEMP/summary.json"
+          cat "$RUNNER_TEMP/summary.json"
+      - name: Build division-routed failure lesson candidates
+        if: always()
+        run: |
+          python tools/distill_resumable_test_failures.py \
+            --artifact-root "$RUNNER_TEMP/all-shards" \
+            --json-output "$RUNNER_TEMP/failure-lessons.json" \
+            --markdown-output "$RUNNER_TEMP/failure-lessons.md"
+      - name: Upload matrix summary
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: buddy-resumable-test-matrix-summary
+          path: ${{ runner.temp }}/summary.json
+          retention-days: 30
+      - name: Upload division-routed lesson digest
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: buddy-resumable-test-failure-lessons
+          path: |
+            ${{ runner.temp }}/failure-lessons.json
+            ${{ runner.temp }}/failure-lessons.md
+          if-no-files-found: warn
+          retention-days: 30

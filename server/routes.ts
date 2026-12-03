@@ -5106,6 +5106,15 @@ Return ONLY valid JSON with this exact shape:
     }
   });
 
+  app.post("/api/tasks/restart-failed", async (_req, res) => {
+    try {
+      const restarted = await storage.restartFailedTasks();
+      res.json({ success: true, restarted: restarted.length, taskIds: restarted.map((task) => task.id) });
+    } catch (e: any) {
+      res.status(500).json({ success: false, error: e.message });
+    }
+  });
+
   app.post("/api/tasks/:id/restart", async (req, res) => {
     try {
       const id = Number(req.params.id);

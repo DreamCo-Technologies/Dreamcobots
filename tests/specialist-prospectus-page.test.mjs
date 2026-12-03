@@ -9,6 +9,8 @@ const divisionsSource = readFileSync('website/divisions.js', 'utf8');
 const fleet = JSON.parse(readFileSync('website/data/bot-fleet-catalog.json', 'utf8'));
 const fleetE2E = JSON.parse(readFileSync('website/data/bot-fleet-e2e.json', 'utf8'));
 const divisions = JSON.parse(readFileSync('website/data/command-center/divisions.json', 'utf8'));
+const divisionReconciliation = JSON.parse(readFileSync('config/generated/division-reconciliation.json', 'utf8'));
+const masterbotRegistry = JSON.parse(readFileSync('config/masterbot-65-registry.json', 'utf8'));
 const worker = readFileSync('website/service-worker.js', 'utf8');
 
 test('every registered bot has a prospectus and shares the local specialist questionnaire', () => {

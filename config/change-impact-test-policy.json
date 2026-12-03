@@ -202,10 +202,22 @@
     },
     {
       "sources": [
-        "client/src/pages/ActionsPage.tsx"
+        "client/src/pages/ActionsPage.tsx",
+        "server/routes.ts",
+        "server/storage.ts"
       ],
       "tests": [
-        "tests/actions-page.test.mjs"
+        "tests/actions-page.test.mjs",
+        "tests/ui-library-compatibility.test.mjs",
+        "tests/lead-engine-storage-contract.test.mjs",
+        "tests/oauth-login-policy.test.mjs",
+        "tests/buddy-expert-mode-page.test.mjs",
+        "tests/buddy-learning-lab-page.test.mjs",
+        "tests/supplemental-fleet.test.ts",
+        "tests/fleet-runtime.test.ts",
+        "tests/bot-seed-registry.test.ts",
+        "tests/communication-twin-storage-contract.test.mjs",
+        "tests/route-params.test.ts"
       ]
     },
     {
@@ -621,7 +633,6 @@
     },
     {
       "sources": [
-        "server/routes.ts",
         "server/route-params.ts"
       ],
       "tests": [
@@ -636,6 +647,21 @@
         "tests/route-params.test.ts"
       ],
       "reason": "Lead Engine CRM routes, OAuth owner identity, same-origin writes, and Buddy readiness discovery."
+    },
+    {
+      "sources": [
+        "buddy/runtime/golden_division.py",
+        "tools/audit_golden_divisions.py",
+        "tools/bootstrap_golden_divisions.py",
+        "schemas/golden-division-capability.schema.json",
+        "schemas/golden-division-io-contract.schema.json",
+        ".github/workflows/golden-division-blueprint.yml"
+      ],
+      "tests": [
+        "tests/test_golden_division_blueprint.py",
+        "tests/test_golden_division_runtime.py"
+      ],
+      "reason": "Golden Division capability contracts, safe non-overwriting bootstrap, shared runtime receipts, and 65-lane audit."
     }
   ],
   "evidence_rules": {

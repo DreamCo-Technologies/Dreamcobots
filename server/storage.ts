@@ -86,6 +86,7 @@ export interface IStorage {
 
   listTasks(): Promise<AutonomousTask[]>;
   listTasksByDivision(division: string): Promise<AutonomousTask[]>;
+  restartFailedTasks(): Promise<AutonomousTask[]>;
   createTask(input: InsertAutonomousTask & { status?: string; priority?: number; autonomyMode?: string; division?: string; assignedBotId?: number }): Promise<AutonomousTask>;
   updateTask(id: number, updates: Partial<InsertAutonomousTask> & { status?: string; priority?: number; autonomyMode?: string }): Promise<AutonomousTask | undefined>;
   deleteTask(id: number): Promise<void>;
@@ -288,6 +289,15 @@ export class DatabaseStorage implements IStorage {
 
   async listTasksByDivision(division: string): Promise<AutonomousTask[]> {
     return await db.select().from(autonomousTasks).where(eq(autonomousTasks.division, division)).orderBy(desc(autonomousTasks.createdAt));
+  }
+
+  async restartFailedTasks(): Promise<AutonomousTask[]> {
+    // One conditional UPDATE makes the status check and restart atomic.
+    return await db
+      .update(autonomousTasks)
+      .set({ status: "pending" })
+      .where(eq(autonomousTasks.status, "failed"))
+      .returning();
   }
 
   async createTask(input: InsertAutonomousTask & { status?: string; priority?: number; autonomyMode?: string; division?: string; assignedBotId?: number }): Promise<AutonomousTask> {
