@@ -1,5 +1,6 @@
 import express, { type Express, type Request, type Response } from "express";
 import { chatStorage } from "../chat/storage";
+import { getAuthenticatedOAuthIdentity } from "../../oauth-login";
 import { openai, speechToText, ensureCompatibleFormat } from "./client";
 
 // Body parser with 50MB limit for audio payloads
@@ -12,7 +13,16 @@ export function registerAudioRoutes(app: Express): void {
   // Path is distinct from the text chat route (/api/conversations/:id/messages)
   app.post("/api/conversations/:id/voice", audioBodyParser, async (req: Request, res: Response) => {
     try {
+      const identity = getAuthenticatedOAuthIdentity(req);
+      if (!identity) {
+        return res.status(401).json({ error: "Verified Google or Apple sign-in is required." });
+      }
+      const ownerId = identity.ownerId;
       const conversationId = parseInt(req.params.id as string);
+      const conversation = await chatStorage.getConversation(conversationId, ownerId);
+      if (!conversation) {
+        return res.status(404).json({ error: "Conversation not found" });
+      }
       const { audio, voice = "alloy" } = req.body;
 
       if (!audio) {
@@ -27,10 +37,10 @@ export function registerAudioRoutes(app: Express): void {
       const userTranscript = await speechToText(audioBuffer, inputFormat);
 
       // 3. Save user message
-      await chatStorage.createMessage(conversationId, "user", userTranscript);
+      await chatStorage.createMessage(conversationId, ownerId, "user", userTranscript);
 
       // 4. Get conversation history
-      const existingMessages = await chatStorage.getMessagesByConversation(conversationId);
+      const existingMessages = await chatStorage.getMessagesByConversation(conversationId, ownerId);
       const chatHistory = existingMessages.map((m) => ({
         role: m.role as "user" | "assistant",
         content: m.content,
@@ -69,7 +79,7 @@ export function registerAudioRoutes(app: Express): void {
       }
 
       // 7. Save assistant message
-      await chatStorage.createMessage(conversationId, "assistant", assistantTranscript);
+      await chatStorage.createMessage(conversationId, ownerId, "assistant", assistantTranscript);
 
       res.write(`data: ${JSON.stringify({ type: "done", transcript: assistantTranscript })}\n\n`);
       res.end();
