@@ -138,13 +138,25 @@ export function useCreateMessage() {
         botSlug: data.botSlug,
       });
 
-      const res = await fetch(url, {
-        method: api.conversations.createMessage.method,
-        headers: { "Content-Type": "application/json", "Idempotency-Key": idempotencyKey ?? crypto.randomUUID() },
-        body: JSON.stringify(validated),
-        credentials: "include",
-      });
-      if (handleConversationUnauthorized(url, res)) throw new Error("Sign-in required.");
+      const requestKey = idempotencyKey ?? crypto.randomUUID();
+      let res: Response | undefined;
+      for (let attempt = 0; attempt < 4; attempt++) {
+        res = await fetch(url, {
+          method: api.conversations.createMessage.method,
+          headers: { "Content-Type": "application/json", "Idempotency-Key": requestKey },
+          body: JSON.stringify(validated),
+          credentials: "include",
+        });
+        if (handleConversationUnauthorized(url, res)) throw new Error("Sign-in required.");
+        if (res.status !== 409) break;
+        const conflict = await res.json().catch(() => ({})) as { code?: string; turnId?: number; message?: string };
+        if (conflict.code !== "conversation_turn_in_progress" || typeof conflict.turnId !== "number") {
+          throw new Error(conflict.message ?? "Conversation turn conflict");
+        }
+        if (attempt === 3) throw new Error("Another conversation turn is still processing. Retry this message shortly.");
+        await waitForConversationTurn({ conversationId, turnId: conflict.turnId });
+      }
+      if (!res) throw new Error("Unable to submit conversation turn");
 
       if (res.status === 202) {
         const pending = await res.json() as { turnId: number };
