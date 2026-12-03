@@ -1,7 +1,7 @@
 (() => {
   "use strict";
   const REPO = "DreamCo-Technologies/Dreamcobots";
-  const API = "https://api.github.com/repos/" + REPO;
+  const API = "https://api.github.com/repos/DreamCo-Technologies/Dreamcobots";
   const PAGE_SIZE = 100;
   const REFRESH_MS = 120000;
   const state = { runs: [], page: 0, loading: false, exhausted: false, remaining: null, reset: null, jobs: new Map(), expanded: new Set() };
