@@ -31,11 +31,6 @@ import { registerAudioRoutes } from "./provider_integrations/audio";
 import { registerImageRoutes } from "./provider_integrations/image";
 import { getAuthenticatedOAuthIdentity, registerOAuthLoginRoutes } from "./oauth-login";
 
-function toPublicConversation<T extends { ownerId: string }>(conversation: T) {
-  const { ownerId, ...publicConversation } = conversation;
-  void ownerId;
-  return publicConversation;
-}
 import {
   connectionPlanRequestSchema,
   connectionStatusUpdateSchema,
@@ -497,6 +492,12 @@ async function runAutonomousTask(taskId: number, dryRun: boolean) {
 
   await storage.updateTask(taskId, { status: "complete" } as any);
   return await storage.createTaskRun(taskId, "complete", summary, parsed);
+}
+
+function toPublicConversation<T extends { ownerId: string }>(conversation: T) {
+  const { ownerId, ...publicConversation } = conversation;
+  void ownerId;
+  return publicConversation;
 }
 
 export async function registerRoutes(
