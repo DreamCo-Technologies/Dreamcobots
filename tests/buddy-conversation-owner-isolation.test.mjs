@@ -10,6 +10,7 @@ const clientHook = readFileSync(new URL("../client/src/hooks/use-conversations.t
 const appShell = readFileSync(new URL("../client/src/components/AppShell.tsx", import.meta.url), "utf8");
 const alternateChatStorage = readFileSync(new URL("../server/provider_integrations/chat/storage.ts", import.meta.url), "utf8");
 const alternateChatRoutes = readFileSync(new URL("../server/provider_integrations/chat/routes.ts", import.meta.url), "utf8");
+const audioRoutes = readFileSync(new URL("../server/provider_integrations/audio/routes.ts", import.meta.url), "utf8");
 
 test("conversation and message tables enforce PostgreSQL row-level owner isolation", () => {
   for (const table of ["conversations", "messages"]) {
