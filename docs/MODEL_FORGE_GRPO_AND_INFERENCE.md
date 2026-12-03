@@ -17,7 +17,7 @@ This document records the configuration contract for the Coding Agent Specialist
 
 ## TRL DistillationTrainer versus GRPO
 
-Use TRL DistillationTrainer for dense teacher feedback on student-generated completions; use GRPO when the task has a trustworthy reward signal and policy optimization is justified. They are complementary stages, not interchangeable trainers. The current TRL main documentation says DistillationTrainer requires installation from source, so pin an exact TRL source commit and run compatibility tests before enabling it in a production runner.
+Use TRL DistillationTrainer for dense teacher feedback on student-generated completions; use GRPO when the task has a trustworthy reward signal and policy optimization is justified. They are complementary stages, not interchangeable trainers. The repository's native on-policy distillation module remains a mutually exclusive research alternative; do not run it as a second consecutive distillation stage. The current TRL main documentation says DistillationTrainer requires installation from source, so pin an exact TRL source commit and run compatibility tests before enabling it in a production runner.
 
 DistillationConfig beta is the generalized Jensen–Shannon divergence interpolation: 0.0 is forward KL, 0.5 is standard JSD, and 1.0 is reverse KL. It is not the GRPO beta parameter. GRPO beta is the coefficient on a reference-policy KL penalty and is 0.0 by default in current TRL docs. Keep their config keys and tuning sweeps separate.
 
