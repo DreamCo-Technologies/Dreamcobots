@@ -96,7 +96,11 @@
     "self_hosted_runner_required_for_gpu": true,
     "apple_silicon_backend": "PyTorch MPS through the native PyTorch trainer; Apple MLX is not an accepted training backend until separately implemented and tested.",
     "per_lane_compute_approval_required": true,
-    "blanket_65_lane_compute_approval": false
+    "blanket_65_lane_compute_approval": false,
+    "initial_parallel_jobs": 20,
+    "max_parallel_jobs": 20,
+    "queue_status": "PLAN_ONLY_AWAITING_APPROVED_WORKERS",
+    "automatic_dispatch": false
   },
   "release_gates": [
     "canonical_registry_exactly_65_unique_divisions",

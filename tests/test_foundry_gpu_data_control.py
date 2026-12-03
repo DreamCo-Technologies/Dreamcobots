@@ -32,6 +32,22 @@ class SchedulerTests(unittest.TestCase):
         self.assertEqual(plan["scheduled_jobs"][1]["start_after_hours"],2.0)
         self.assertFalse(plan["training_started"])
 
+    def test_queue_caps_initial_parallelism_at_twenty(self):
+        offer={"provider":"gpu-cloud","instance_type":"gpu-80gb","hourly_usd":2,"vram_gb":80,"relative_throughput":1,"available":True,"slots":30}
+        jobs=[{**self.job,"job_id":f"lane-{index:02d}","division_id":index+1,"estimated_hours":1,"max_runtime_hours":2} for index in range(25)]
+        plan=scheduler.plan_queue(jobs,[offer])
+        self.assertEqual(len(plan["scheduled_jobs"]),25)
+        self.assertEqual(plan["max_parallel_jobs"],20)
+        self.assertEqual(plan["available_parallel_slots"],20)
+        self.assertEqual(plan["peak_parallel_jobs"],20)
+        self.assertEqual(sum(item["start_after_hours"] == 0 for item in plan["scheduled_jobs"]),20)
+        self.assertFalse(plan["training_started"])
+        self.assertFalse(plan["provisioning_started"])
+
+    def test_queue_rejects_parallelism_above_approved_ceiling(self):
+        with self.assertRaisesRegex(ValueError,"between 1 and 20"):
+            scheduler.plan_queue([self.job],self.offers,max_parallel_jobs=21)
+
 class SyntheticPipelineTests(unittest.TestCase):
     def row(self,**kw):
         base={"id":"1","division_id":2,"category":"lesson","prompt":"Explain recursion","response":"A function calls itself.","training_permission":True,"rights_status":"APPROVED","teacher_output_rights":True,"privacy_review":"PASSED","quality_score":0.95}

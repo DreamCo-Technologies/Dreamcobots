@@ -31,3 +31,10 @@ A 65-model claim is permitted only after 65 independent checkpoint manifests pro
 The repository currently has no approved source data to train on: `config/authorized-training-datasets/manifest.json` contains an empty `datasets` list, and the signed runtime manifest expected by the ticketed workflows (`data/clean_room/authorization_manifest.json`) is not present in the repository. Therefore no qualifying 65-lane training run can start yet. Do not manufacture approvals, signatures, or synthetic data receipts.
 
 To unblock a lane, the owner must stage rights-cleared JSONL data, tag every dataset entry and every record with the same `division_id`, record license/policy decision/split/hash provenance, sign the source manifest with the owner-controlled key, provide the public verification key through the protected GitHub environment, and issue that lane's run ticket plus compute approval. The protected Linux runner must also be configured. The pipeline now rejects untagged or mismatched data rather than allowing cross-division mixing.
+
+
+## Initial parallel training capacity
+
+The canonical offline policy caps the initial Foundry queue at **20 parallel jobs**. The provider-neutral scheduler plans no more than 20 simultaneous worker slots even if an offer inventory advertises more capacity; remaining eligible jobs are queued on those slots. The queue report records the configured ceiling, available slots, and observed peak planned concurrency.
+
+This is a plan only. It does not provision workers, start training, authorize spending, or override the per-division signed dataset, run-ticket, and compute-approval gates. The 65 independent model recipes remain separate; 20 is the initial concurrency ceiling, not a reduction in model count.

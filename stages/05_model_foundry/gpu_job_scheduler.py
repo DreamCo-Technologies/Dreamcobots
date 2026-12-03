@@ -26,8 +26,17 @@ def plan_job(job: dict[str, Any], offers: list[dict[str, Any]]) -> dict[str, Any
     return {"schema":"dreamco.foundry.gpu_dispatch_plan.v1","job_id":str(job["job_id"]),"division_id":int(job["division_id"]),"authorization_reference":job["authorization_reference"].strip(),"selected_worker":selected,"budget_cap_usd":round(budget,4),"max_runtime_hours":cap,"provisioning_started":False,"training_started":False,"dispatch_status":"PLAN_ONLY_AWAITING_APPROVED_WORKER"}
 
 
-def plan_queue(jobs: list[dict[str, Any]], offers: list[dict[str, Any]]) -> dict[str, Any]:
-    """Schedule a queue across finite worker slots without dispatching jobs."""
+MAX_PARALLEL_JOBS = 20
+
+
+def plan_queue(
+    jobs: list[dict[str, Any]],
+    offers: list[dict[str, Any]],
+    max_parallel_jobs: int = MAX_PARALLEL_JOBS,
+) -> dict[str, Any]:
+    """Plan a queue with at most 20 concurrent jobs; never dispatch or spend."""
+    if isinstance(max_parallel_jobs, bool) or not isinstance(max_parallel_jobs, int) or not 1 <= max_parallel_jobs <= MAX_PARALLEL_JOBS:
+        raise ValueError(f"max_parallel_jobs must be an integer between 1 and {MAX_PARALLEL_JOBS}")
     if not isinstance(jobs, list) or not jobs:
         raise ValueError("jobs must be a non-empty array")
     lanes = []
@@ -42,7 +51,11 @@ def plan_queue(jobs: list[dict[str, Any]], offers: list[dict[str, Any]]) -> dict
         if offer.get("available") is not True or slots < 1 or min(hourly, vram, throughput) <= 0:
             continue
         for slot in range(slots):
+            if len(lanes) >= max_parallel_jobs:
+                break
             lanes.append({"offer": offer, "slot": slot, "busy_until_hours": 0.0})
+        if len(lanes) >= max_parallel_jobs:
+            break
     if not lanes:
         raise RuntimeError("no available GPU worker slots were supplied")
     ordered = sorted(
@@ -103,8 +116,20 @@ def plan_queue(jobs: list[dict[str, Any]], offers: list[dict[str, Any]]) -> dict
             "estimated_cost_usd": round(cost, 4),
             "authorization_reference": str(job["authorization_reference"]).strip(),
         })
+    events = []
+    for item in scheduled:
+        events.append((float(item["start_after_hours"]), 1))
+        events.append((float(item["estimated_finish_hours"]), -1))
+    active_jobs = peak_parallel_jobs = 0
+    for _, delta in sorted(events, key=lambda event: (event[0], event[1])):
+        active_jobs += delta
+        peak_parallel_jobs = max(peak_parallel_jobs, active_jobs)
+
     return {
         "schema": "dreamco.foundry.gpu_queue_plan.v1",
+        "max_parallel_jobs": max_parallel_jobs,
+        "available_parallel_slots": len(lanes),
+        "peak_parallel_jobs": peak_parallel_jobs,
         "scheduled_jobs": scheduled,
         "unscheduled_jobs": unscheduled,
         "estimated_total_cost_usd": round(sum(item["estimated_cost_usd"] for item in scheduled), 4),
@@ -114,12 +139,12 @@ def plan_queue(jobs: list[dict[str, Any]], offers: list[dict[str, Any]]) -> dict
     }
 
 def main():
-    p=argparse.ArgumentParser(description=__doc__); group=p.add_mutually_exclusive_group(required=True); group.add_argument("--job",type=Path); group.add_argument("--jobs",type=Path); p.add_argument("--offers",type=Path,required=True); p.add_argument("--output",type=Path,required=True); a=p.parse_args()
+    p=argparse.ArgumentParser(description=__doc__); group=p.add_mutually_exclusive_group(required=True); group.add_argument("--job",type=Path); group.add_argument("--jobs",type=Path); p.add_argument("--offers",type=Path,required=True); p.add_argument("--output",type=Path,required=True); p.add_argument("--max-parallel-jobs",type=int,default=MAX_PARALLEL_JOBS); a=p.parse_args()
     offers=json.loads(a.offers.read_text())
     if not isinstance(offers,list): raise ValueError("offers file must contain a JSON array")
     if a.jobs:
         jobs=json.loads(a.jobs.read_text())
-        result=plan_queue(jobs,offers)
+        result=plan_queue(jobs,offers,max_parallel_jobs=a.max_parallel_jobs)
     else:
         job=json.loads(a.job.read_text())
         result=plan_job(job,offers)
