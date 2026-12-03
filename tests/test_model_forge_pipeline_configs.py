@@ -44,6 +44,11 @@ class ModelForgePipelineConfigTests(unittest.TestCase):
         registry = json.loads((ROOT / "config/masterbot-65-registry.json").read_text())
         self.assertEqual(recipe["division_id"], 41)
         self.assertEqual(next(row["name"] for row in registry["divisions"] if row["id"] == 41), "DreamCodeLab")
+        distill = next(stage for stage in payload["training_ladder"] if stage["stage"] == "trl_on_policy_distillation")["distillation_config"]
+        self.assertEqual(distill["beta"], 0.5)
+        self.assertEqual(distill["beta_ablation_values"], [0.0, 0.5, 1.0])
+        self.assertEqual(distill["vllm_mode"], "server")
+        self.assertEqual(next(stage for stage in payload["training_ladder"] if stage["stage"] == "trl_on_policy_distillation")["distribution_status"], "CURRENT_MAIN_DOCS_REQUIRE_SOURCE_INSTALL")
         config = payload["grpo_config"]
         self.assertEqual(config["beta"], 0.0)
         self.assertIn(0.001, config["beta_ablation_values"])
