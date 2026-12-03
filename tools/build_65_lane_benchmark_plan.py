@@ -51,9 +51,11 @@ def _valid_frontier_run(row: dict[str, Any], masterbot_id: int, suite_id: str, s
     score = row.get("score")
     if isinstance(score, bool) or not isinstance(score, (int, float)) or not math.isfinite(float(score)) or not 0 <= float(score) <= 1:
         return False
-    for key in ("latency_ms", "memory_mb", "cost_usd"):
+    for key, allow_zero in (("latency_ms", False), ("memory_mb", False), ("cost_usd", True)):
         value = row.get(key)
-        if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(float(value)) or float(value) < 0:
+        if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(float(value)):
+            return False
+        if float(value) < 0 or (not allow_zero and float(value) == 0):
             return False
     if not isinstance(row.get("timestamp"), str) or not row["timestamp"].strip():
         return False
@@ -98,7 +100,8 @@ def build_plan(root: Path = ROOT) -> dict[str, Any]:
         raise ValueError("frontier suite minimum_repetitions must be a positive integer")
     verified_models = [
         row for row in models
-        if isinstance(row.get("model_id"), str) and row.get("model_id")
+        if isinstance(row, dict) and isinstance(row.get("benchmark_suites"), list)
+        and isinstance(row.get("model_id"), str) and row.get("model_id")
         and _sha1(row.get("model_revision")) and row.get("adapter_id")
         and isinstance(row.get("model_card_uri"), str) and row["model_card_uri"].startswith("https://")
         and row.get("access_status") == "AVAILABLE"
@@ -141,7 +144,8 @@ def build_plan(root: Path = ROOT) -> dict[str, Any]:
             and not isinstance(evidence.get("independent_run_count"), bool)
             and evidence.get("independent_run_count", 0) >= 3
             and isinstance(independent_run_ids, list)
-            and len(set(str(x) for x in independent_run_ids)) >= 3
+            and all(isinstance(x, str) and x.strip() for x in independent_run_ids)
+            and len(set(independent_run_ids)) >= 3
             and evidence.get("dataset_rights_status") == "APPROVED"
             and bool(evidence.get("rights_review_record_id"))
             and evidence.get("evaluation_authorized") is True
