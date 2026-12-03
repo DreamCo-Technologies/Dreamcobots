@@ -153,6 +153,19 @@ test("client conversation and voice APIs preserve cookie sessions and route 401 
   assert.equal((sharedRoutes.match(/Omit<Conversation, "ownerId">/g) ?? []).length, 3);
 });
 
+test("non-streaming chat provider work is bounded and cancelled on disconnect", () => {
+  const start = routes.indexOf("app.post(api.conversations.createMessage.path");
+  const end = routes.indexOf("// Streaming SSE.", start);
+  assert.ok(start >= 0 && end > start);
+  const block = routes.slice(start, end);
+  assert.match(block, /new AbortController\\(\\)/);
+  assert.match(block, /res\\.on\\("close", abortOnDisconnect\\)/);
+  assert.match(block, /signal: abortController\\.signal/);
+  assert.match(block, /timeout: 90_000/);
+  assert.match(block, /Chat provider unavailable/);
+  assert.match(block, /res\\.off\\("close", abortOnDisconnect\\)/);
+});
+
 test("SSE provider work is bounded and cancelled on client disconnect", () => {
   assert.match(routes, /const abortController = new AbortController\(\)/);
   assert.match(routes, /res\.on\("close", abortOnDisconnect\)/);
