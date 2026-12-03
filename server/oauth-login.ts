@@ -86,6 +86,17 @@ export function readBuddyAuthSession(request: Request): BuddyAuthSession | undef
 }
 
 /** Resolves a verified, unexpired signed OAuth session to a stable opaque owner key. */
+export function isSameOriginRequest(request: Request): boolean {
+  const origin = request.get("origin");
+  const host = request.get("host");
+  if (!origin || !host) return false;
+  try {
+    return new URL(origin).host.toLowerCase() === host.toLowerCase();
+  } catch {
+    return false;
+  }
+}
+
 export function getAuthenticatedOAuthIdentity(request: Request): AuthenticatedOAuthIdentity | undefined {
   const session = unseal<{ provider: Provider; sub: string; email?: string; name?: string; exp: number }>(
     cookies(request)[COOKIE_SESSION],
