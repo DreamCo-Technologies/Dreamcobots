@@ -1,0 +1,88 @@
+name: Bootcamp freeCodeCamp GitHub Ingestion and Clean-Room Checks
+
+on:
+  pull_request:
+    paths:
+      - "tools/bootcamp/freecodecamp_github_ingest.py"
+      - "tools/bootcamp/cleanroom_overlap.py"
+      - "tests/test_bootcamp_source_compliance.py"
+      - "docs/bootcamp/FREECODECAMP_GITHUB_INGESTION.md"
+      - ".github/workflows/bootcamp-freecodecamp-compliance.yml"
+  push:
+    branches: [main]
+    paths:
+      - "tools/bootcamp/freecodecamp_github_ingest.py"
+      - "tools/bootcamp/cleanroom_overlap.py"
+      - "tests/test_bootcamp_source_compliance.py"
+      - "docs/bootcamp/FREECODECAMP_GITHUB_INGESTION.md"
+      - ".github/workflows/bootcamp-freecodecamp-compliance.yml"
+  workflow_dispatch:
+    inputs:
+      commit_sha:
+        description: Exact freeCodeCamp/freeCodeCamp Git commit SHA
+        required: true
+        type: string
+      export_candidates:
+        description: Export review candidates (never training-approved)
+        required: true
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bootcamp-freecodecamp-${ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  tests:
+    if: github.event_name != 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install parser dependency
+        run: python -m pip install "PyYAML>=6,<7"
+      - name: Run source compliance regression tests
+        run: python -m unittest discover -s tests -p 'test_bootcamp_source_compliance.py' -v
+
+  ingest-review-candidates:
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install parser dependency
+        run: python -m pip install "PyYAML>=6,<7"
+      - name: Validate immutable source commit
+        env:
+          SOURCE_COMMIT: ${ inputs.commit_sha }}
+        run: |
+          python -c "import re,os,sys; sys.exit(0 if re.fullmatch(r'[0-9a-f]{40}', os.environ['SOURCE_COMMIT']) else 1)"
+      - name: Extract review candidates from GitHub only
+        if: inputs.export_candidates
+        run: |
+          python tools/bootcamp/freecodecamp_github_ingest.py \
+            --commit "${ inputs.commit_sha }}" \
+            --export-candidates \
+            --output artifacts/freecodecamp-candidates/challenges.jsonl
+      - name: Validate source and report candidate count without exporting
+        if: ${ !inputs.export_candidates }}
+        run: |
+          python tools/bootcamp/freecodecamp_github_ingest.py \
+            --commit "${ inputs.commit_sha }}"
+      - name: Upload review-only candidate artifact
+        if: inputs.export_candidates
+        uses: actions/upload-artifact@v4
+        with:
+          name: freecodecamp-github-review-candidates-${ inputs.commit_sha }}
+          path: artifacts/freecodecamp-candidates/
+          if-no-files-found: error
+          retention-days: 14
