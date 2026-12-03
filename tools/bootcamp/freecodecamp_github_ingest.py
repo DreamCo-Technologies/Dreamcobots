@@ -31,10 +31,20 @@ def strip_external_media_and_links(value: str) -> str:
     return re.sub(r"https?://\S+", "", value).strip()
 def is_allowed_path(path: str) -> bool:
     parts = Path(path).parts
+    lower_parts = [p.lower() for p in parts]
+    known_third_party = any(
+        part.startswith("top-") or part in {"the-odin-project", "project-euler"}
+        for part in lower_parts
+    )
     return (path.startswith(ALLOWED_PREFIX) and Path(path).suffix.lower() == ".md"
-            and not any(p.lower() in BLOCKED_PARTS for p in parts)
+            and not known_third_party
+            and not any(p in BLOCKED_PARTS for p in lower_parts)
             and not Path(path).name.lower().endswith(("-video.md", "_video.md")))
 def challenge_record(path: str, raw: str, commit: str, license_sha: str) -> dict[str, Any] | None:
+    # Exclude known third-party curriculum content licensed separately from the
+    # repository root, even if its markdown file is stored under the BSD repo.
+    if re.search(r"the\\s+odin\\s+project|odin-project|project\\s+euler", raw, re.I):
+        return None
     metadata, sections = parse_front_matter(raw), split_sections(raw)
     description = strip_external_media_and_links(sections.get("description", ""))
     assignment = strip_external_media_and_links(sections.get("assignment", ""))
@@ -93,7 +103,10 @@ def write_candidates(output: Path, candidates, license_text: str, commit: str):
         "candidate_count": len(candidates), "training_approved": False,
         "rights_review": "required_per_file_and_intended_use",
         "solution_policy": "missing_or_unverified_solutions_are_null_not_generated",
-        "website_scraping_used": False}
+        "website_scraping_used": False,
+        "excluded_upstream_license_sources": [{"path": "curriculum/licenses/the-odin-project.txt",
+            "license_id": "CC-BY-NC-SA-4.0", "included": False,
+            "reason": "separate noncommercial/share-alike license"}]}
     (output.parent / "ingest-manifest.json").write_text(json.dumps(manifest, indent=2, sort_keys=True) + "\n", encoding="utf-8")
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
