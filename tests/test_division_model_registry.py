@@ -19,7 +19,11 @@ class DivisionModelRegistryTests(unittest.TestCase):
   self.assertEqual(len({x["tokenizer"]["artifact_path"] for x in payload["divisions"]}),65)
   self.assertTrue(all(x["parameter_count_target"] == 45_000_000 for x in payload["divisions"]))
   self.assertTrue(all(x["training_scope"] == "all_model_parameters_full_weight" for x in payload["divisions"]))
-  self.assertTrue(all(x["training_methods"] == ["sft", "continued_pretraining"] for x in payload["divisions"]))
+  self.assertTrue(all(x["training_methods"] == ["from_scratch", "sft", "continued_pretraining"] for x in payload["divisions"]))
+  self.assertTrue(all(x["tokenizer"]["strategy"] == "division_owned_native_byte_fallback" for x in payload["divisions"]))
+  self.assertTrue(all(x["tokenizer"]["division_owned"] is True for x in payload["divisions"]))
+  self.assertTrue(all(x["tokenizer"]["vocab_size"] == 268 for x in payload["divisions"]))
+  self.assertTrue(all(x["tokenizer"]["fit_split"] == "train" for x in payload["divisions"]))
   self.assertTrue(all(x["adapter_only_qualifies"] is False for x in payload["divisions"]))
   self.assertTrue(all(x["parameter_count_tolerance"] == 0 for x in payload["divisions"]))
  def test_identity_contains_versioned_artifacts_and_runtime_gate(self):
