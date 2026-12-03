@@ -1,0 +1,73 @@
+schema: dreamco.model_forge.pipeline.v1
+pipeline_id: synthetic-data-distilabel-magpie-v1
+version: 1
+execution_status: CONFIGURATION_ONLY_ADAPTER_NOT_CONNECTED
+purpose: Define a rights-gated synthetic-data pipeline using Distilabel and its MagpieGenerator task.
+toolchain:
+  orchestration: distilabel
+  orchestration_version: PIN_EXACT_VERSION_IN_LOCKFILE
+  generation_component: MagpieGenerator
+  teacher_model_id: REQUIRED_EXACT_MODEL_ID
+  teacher_model_revision: REQUIRED_40_CHARACTER_COMMIT_SHA
+  teacher_tokenizer_revision: REQUIRED_EXACT_REVISION
+  api_or_local_backend: MUST_BE_APPROVED_IN_SCOPE_CONTRACT
+inputs:
+  source_manifest: SIGNED_SOURCE_MANIFEST
+  source_signature: SIGNED_SOURCE_MANIFEST_SIGNATURE
+  policy_public_key: TRUSTED_POLICY_PUBLIC_KEY
+  allowed_splits:
+    - train
+  forbidden_splits:
+    - validation
+    - holdout
+stages:
+  - id: verify_sources
+    operation: verify_signed_manifest_and_dataset_hashes
+    existing_module: stages/05_model_foundry/guardrails.py
+  - id: generate_candidates
+    operation: magpie_instruction_or_conversation_generation
+    component: MagpieGenerator
+    max_records: 1000
+    max_new_tokens: 1024
+    temperature: 0.7
+    output_state: candidate
+  - id: quality_and_safety
+    operations:
+      - deterministic_schema_validation
+      - secrets_and_pii_scan
+      - duplicate_detection
+      - contamination_check
+      - domain_quality_scoring
+      - task_coverage_scoring
+      - optional_sandbox_verification
+  - id: human_review
+    required: true
+    review_dimensions:
+      - source_and_teacher_rights
+      - privacy_and_personal_data
+      - factuality_and_domain_correctness
+      - diversity_and_coverage
+      - policy_and_safety
+  - id: sign_training_manifest
+    required: true
+    signer: policy_owner
+    output_state: training_eligible_only_after_new_signed_manifest
+outputs:
+  candidate_jsonl: artifacts/model-forge/synthetic/candidates.jsonl
+  quality_report: artifacts/model-forge/synthetic/quality-report.json
+  provenance_manifest: artifacts/model-forge/synthetic/provenance-manifest.json
+  accepted_training_manifest: artifacts/model-forge/synthetic/accepted-manifest.json
+  accepted_manifest_signature: artifacts/model-forge/synthetic/accepted-manifest.sig
+  candidate_training_eligible: false
+guardrails:
+  teacher_output_training_permission: required
+  source_training_permission: required
+  human_privacy_review: required
+  candidate_rows_never_auto_promoted: true
+  private_holdout_never_loaded: true
+  no_cross_tenant_data: true
+implementation:
+  existing_generator: stages/05_model_foundry/synthetic_data_generator.py
+  existing_filter: stages/05_model_foundry/synthetic_data_pipeline.py
+  distilabel_adapter: NOT_IMPLEMENTED
+  status_note: Existing generator/filter are not a Distilabel integration; this YAML is the adapter contract.
