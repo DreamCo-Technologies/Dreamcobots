@@ -127,3 +127,12 @@ def test_repository_bootcamp_jsonl_records_load_through_adapter():
         assert guide.get("practice_lab")
         assert guide.get("assessment")
         assert guide.get("safety_notes")
+
+
+def test_empty_manifest_is_explicit_deny_all_not_license_approval(tmp_path):
+    path = tmp_path / "manifest.json"
+    path.write_text("[]", encoding="utf-8")
+    result = audit.validate_manifest(path)
+    assert result["status"] == "passed"
+    assert result["entries"] == 0
+    assert "no Hugging Face models or datasets are approved" in result["detail"]
