@@ -81,7 +81,7 @@ class GoldenDivisionRuntimeTests(unittest.TestCase):
             custom.write_text("# owner implementation\n", encoding="utf-8")
             report = bootstrap(registry, output, apply=True)
             self.assertEqual(report["status"], "APPLIED")
-            self.assertIn(str(custom), report["preserved_files"])
+            self.assertEqual(report["preserved_files"], 1)
             self.assertEqual(custom.read_text(encoding="utf-8"), "# owner implementation\n")
             audit_report = audit(registry, root / "configs", output, require_layout=True)
             self.assertEqual(audit_report["status"], "PASS_WITH_PENDING_ROLLOUT")
