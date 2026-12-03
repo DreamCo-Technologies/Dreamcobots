@@ -123,6 +123,7 @@ export const conversationTurns = pgTable("conversation_turns", {
   completedAt: timestamp("completed_at"),
 }, (table) => ({
   ownerConversationFk: foreignKey({
+    name: "conversation_turns_owner_conversation_fk",
     columns: [table.conversationId, table.ownerId],
     foreignColumns: [conversations.id, conversations.ownerId],
   }).onDelete("cascade"),
