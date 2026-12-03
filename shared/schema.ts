@@ -11,6 +11,7 @@ import {
   index,
   uniqueIndex,
   unique,
+  uniqueIndex,
   foreignKey,
   check,
 } from "drizzle-orm/pg-core";
@@ -133,6 +134,9 @@ export const conversationTurns = pgTable("conversation_turns", {
     .on(table.ownerId, table.conversationId, table.createdAt.desc()),
   leaseStatusIdx: index("conversation_turns_status_lease_idx")
     .on(table.status, table.leaseExpiresAt),
+  oneProcessingPerConversation: uniqueIndex("conversation_turns_one_processing_per_conversation_uq")
+    .on(table.ownerId, table.conversationId)
+    .where(sql`${table.status} = 'processing'`),
   statusCheck: check("conversation_turns_status_ck", sql`${table.status} IN ('processing', 'completed', 'failed', 'cancelled')`),
   idempotencyKeyCheck: check("conversation_turns_idempotency_key_ck", sql`length(${table.idempotencyKey}) BETWEEN 16 AND 128`),
   requestHashCheck: check("conversation_turns_request_hash_ck", sql`length(${table.requestHash}) = 64`),
