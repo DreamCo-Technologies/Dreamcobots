@@ -139,7 +139,7 @@ jobs:
           SIGNATURE: ${{ runner.temp }}/dreamco-foundry/source.sig
           PUBLIC_KEY: ${{ runner.temp }}/dreamco-foundry/policy-public.pem
         run: |
-unshare --net -- python stages/05_model_foundry/generate_self_play_rollouts.py \
+          unshare --net -- python stages/05_model_foundry/generate_self_play_rollouts.py \
             --manifest "$MANIFEST" --signature "$SIGNATURE" --public-key "$PUBLIC_KEY" \
             --checkpoint "$CHECKPOINT" --tokenizer "${{ steps.cache-policy.outputs.artifact_dir }}/tokenizer" \
             --division-id "$DIVISION_ID" --output "artifacts/self_play/${{ github.run_id }}/rollouts.jsonl" \
