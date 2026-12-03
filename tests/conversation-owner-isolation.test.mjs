@@ -120,7 +120,7 @@ test("cookie-authenticated conversation mutations enforce same-origin requests",
 });
 
 test("voice routes authenticate before parsing large audio payloads and scope transcripts", () => {
-  assert.match(audioRoutes, /app\.post\("\/api\/conversations\/:id\/voice", requireConversationOwner, audioBodyParser/);
+  assert.match(audioRoutes, /app\.post\("\/api\/conversations\/:id\/voice", voiceRateLimit, requireConversationOwner, audioBodyParser/);
   assert.match(audioRoutes, /getAuthenticatedOAuthIdentity\(req\)/);
   assert.match(audioRoutes, /chatStorage\.getConversation\(conversationId, ownerId\)/);
   assert.match(audioRoutes, /chatStorage\.createMessage\(conversationId, ownerId, "user"/);
