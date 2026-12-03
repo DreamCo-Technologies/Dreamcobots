@@ -75,7 +75,7 @@ class PackTokensTests(unittest.TestCase):
             output = root / "shards"
             requested_splits = []
 
-            def fake_records(_manifest, *, categories, splits):
+            def fake_records(_manifest, *, categories, splits, division_id=None):
                 category = next(iter(categories))
                 split = next(iter(splits))
                 requested_splits.append(split)
