@@ -2834,16 +2834,6 @@ export async function registerRoutes(
     const turnId = begun.turn.id;
     const turnAttempt = begun.turn.attemptCount;
     const userMsg = begun.userMessage;
-    const history = await storage.getMessages(conversationId, identity.ownerId);
-    const historyMsgs: ChatCompletionMessageParam[] = history.map((m) => ({
-      role: m.role === "assistant" ? "assistant" : "user",
-      content: m.content,
-    }));
-    const messagesForModel = [
-      { role: "system" as const, content: system },
-      ...trimHistory(historyMsgs),
-    ];
-
     const abortController = new AbortController();
     let clientDisconnected = false;
     let providerCompleted = false;
@@ -2855,6 +2845,33 @@ export async function registerRoutes(
       }
     };
     res.on("close", abortOnDisconnect);
+
+    let history;
+    try {
+      history = await storage.getMessages(conversationId, identity.ownerId);
+    } catch (error) {
+      res.off("close", abortOnDisconnect);
+      if (clientDisconnected || abortController.signal.aborted || res.destroyed) {
+        await storage.markConversationTurnCancelled(turnId, identity.ownerId, turnAttempt);
+        return;
+      }
+      await storage.markConversationTurnFailed(turnId, identity.ownerId, turnAttempt, "history_load_failed");
+      throw error;
+    }
+    if (clientDisconnected || abortController.signal.aborted || res.destroyed) {
+      res.off("close", abortOnDisconnect);
+      await storage.markConversationTurnCancelled(turnId, identity.ownerId, turnAttempt);
+      return;
+    }
+
+    const historyMsgs: ChatCompletionMessageParam[] = history.map((m) => ({
+      role: m.role === "assistant" ? "assistant" : "user",
+      content: m.content,
+    }));
+    const messagesForModel = [
+      { role: "system" as const, content: system },
+      ...trimHistory(historyMsgs),
+    ];
 
     let stream: AsyncIterable<ChatCompletionChunk>;
     try {
