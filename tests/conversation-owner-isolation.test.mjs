@@ -170,7 +170,7 @@ test("alternate chat storage requires owner identity for every operation", () =>
   assert.match(chatStorage, /import \{ storage \} from "\.\.\/\.\.\/storage"/);
   assert.match(chatStorage, /storage\.getConversation\(id, ownerId\)/);
   assert.match(chatStorage, /storage\.listConversations\(ownerId\)/);
-  assert.match(chatStorage, /storage\.createMessage\(ownerId, conversationId, role, content\)/);
+  assert.match(chatStorage, /storage\.createMessage\(conversationId, ownerId, role, content\)/);
   assert.doesNotMatch(chatStorage, /from\(conversations\)|from\(messages\)/);
 });
 
