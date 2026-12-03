@@ -19,6 +19,12 @@ export function registerAudioRoutes(app: Express): void {
   app.post("/api/conversations/:id/voice", requireConversationOwner, audioBodyParser, async (req: Request, res: Response) => {
     const ownerId = res.locals.conversationOwnerId as string;
     const conversationId = Number(req.params.id);
+    const abortController = new AbortController();
+    const abortOnDisconnect = () => {
+      if (!res.writableEnded && !res.destroyed) abortController.abort();
+    };
+    // Attach before conversion/transcription, not only after the provider stream starts.
+    res.on("close", abortOnDisconnect);
 
     try {
       const conversation = await chatStorage.getConversation(conversationId, ownerId);
@@ -29,10 +35,13 @@ export function registerAudioRoutes(app: Express): void {
         return res.status(400).json({ error: "Audio data (base64) is required" });
       }
 
-      // Convert and transcribe only after authenticating and verifying ownership.
       const rawBuffer = Buffer.from(audio, "base64");
-      const { buffer: audioBuffer, format: inputFormat } = await ensureCompatibleFormat(rawBuffer);
-      const userTranscript = await speechToText(audioBuffer, inputFormat);
+      const { buffer: audioBuffer, format: inputFormat } = await ensureCompatibleFormat(rawBuffer, abortController.signal);
+      if (abortController.signal.aborted || res.destroyed) return;
+
+      // Transcription is bounded and cancellable if the client disconnects.
+      const userTranscript = await speechToText(audioBuffer, inputFormat, abortController.signal);
+      if (abortController.signal.aborted || res.destroyed) return;
       await chatStorage.createMessage(conversationId, ownerId, "user", userTranscript);
 
       const existingMessages = await chatStorage.getMessagesByConversation(conversationId, ownerId);
@@ -40,17 +49,6 @@ export function registerAudioRoutes(app: Express): void {
         role: m.role as "user" | "assistant",
         content: m.content,
       }));
-
-      const abortController = new AbortController();
-      let disconnected = false;
-      let completed = false;
-      const abortOnDisconnect = () => {
-        if (!completed) {
-          disconnected = true;
-          abortController.abort();
-        }
-      };
-      res.on("close", abortOnDisconnect);
 
       let stream: AsyncIterable<ChatCompletionChunk>;
       try {
@@ -62,16 +60,12 @@ export function registerAudioRoutes(app: Express): void {
           stream: true,
         }, { signal: abortController.signal, timeout: 90_000 });
       } catch (error) {
-        res.off("close", abortOnDisconnect);
-        if (disconnected || res.destroyed) return;
+        if (abortController.signal.aborted || res.destroyed) return;
         console.error("Error initializing voice provider stream:", error);
         return res.status(502).json({ error: "Voice provider unavailable" });
       }
 
-      if (disconnected || res.destroyed) {
-        res.off("close", abortOnDisconnect);
-        return;
-      }
+      if (abortController.signal.aborted || res.destroyed) return;
 
       res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
       res.setHeader("Cache-Control", "no-cache, no-transform");
@@ -82,7 +76,7 @@ export function registerAudioRoutes(app: Express): void {
       let assistantTranscript = "";
       try {
         for await (const chunk of stream) {
-          if (abortController.signal.aborted || res.destroyed) break;
+          if (abortController.signal.aborted || res.destroyed) return;
           const delta = chunk.choices?.[0]?.delta as any;
           if (!delta) continue;
 
@@ -95,28 +89,27 @@ export function registerAudioRoutes(app: Express): void {
           }
         }
 
-        if (disconnected || abortController.signal.aborted || res.destroyed) return;
+        if (abortController.signal.aborted || res.destroyed) return;
         await chatStorage.createMessage(conversationId, ownerId, "assistant", assistantTranscript);
-        completed = true;
         res.write(`data: ${JSON.stringify({ type: "done", transcript: assistantTranscript })}\n\n`);
         res.end();
       } catch (error) {
-        if (disconnected || abortController.signal.aborted || res.destroyed) return;
+        if (abortController.signal.aborted || res.destroyed) return;
         console.error("Error consuming voice provider stream:", error);
-        completed = true;
         res.write(`data: ${JSON.stringify({ type: "error", error: "Failed to process voice message" })}\n\n`);
         res.end();
-      } finally {
-        res.off("close", abortOnDisconnect);
       }
     } catch (error) {
+      if (abortController.signal.aborted || res.destroyed) return;
       console.error("Error processing voice message:", error);
-      if (res.headersSent && !res.destroyed) {
+      if (res.headersSent) {
         res.write(`data: ${JSON.stringify({ type: "error", error: "Failed to process voice message" })}\n\n`);
         res.end();
-      } else if (!res.headersSent) {
+      } else {
         res.status(500).json({ error: "Failed to process voice message" });
       }
+    } finally {
+      res.off("close", abortOnDisconnect);
     }
   });
 }
