@@ -17,6 +17,10 @@ class DivisionModelRegistryTests(unittest.TestCase):
   self.assertEqual(len({x["artifacts"]["weights_path"] for x in payload["divisions"]}),65)
   self.assertEqual(len({x["artifacts"]["checkpoints_path"] for x in payload["divisions"]}),65)
   self.assertEqual(len({x["tokenizer"]["artifact_path"] for x in payload["divisions"]}),65)
+  self.assertTrue(all(x["parameter_count_target"] == 45_000_000 for x in payload["divisions"]))
+  self.assertTrue(all(x["training_scope"] == "all_model_parameters_full_weight" for x in payload["divisions"]))
+  self.assertTrue(all(x["training_methods"] == ["sft", "continued_pretraining"] for x in payload["divisions"]))
+  self.assertTrue(all(x["adapter_only_qualifies"] is False for x in payload["divisions"]))
  def test_identity_contains_versioned_artifacts_and_runtime_gate(self):
   model=get_division_model_identity(1)
   self.assertEqual(model["model_name"],"dreamco/dreamfinance-mini")
@@ -28,6 +32,16 @@ class DivisionModelRegistryTests(unittest.TestCase):
   payload=load_division_model_registry()
   payload["divisions"][1]["artifacts"]["weights_path"]=payload["divisions"][0]["artifacts"]["weights_path"]
   with self.assertRaisesRegex(ValueError,"weights_path"): validate_division_model_registry(payload)
+ def test_validator_rejects_adapter_only_model_contract(self):
+  payload=load_division_model_registry()
+  payload["divisions"][0]["training_methods"]=["sft","lora"]
+  with self.assertRaisesRegex(ValueError,"full-weight"):
+   validate_division_model_registry(payload)
+ def test_validator_rejects_missing_full_weight_scope(self):
+  payload=load_division_model_registry()
+  payload["divisions"][0]["training_scope"]="adapter_only"
+  with self.assertRaisesRegex(ValueError,"full-weight"):
+   validate_division_model_registry(payload)
  def test_validator_rejects_fabricated_training_state(self):
   payload=load_division_model_registry()
   payload["divisions"][0]["model_status"]="TRAINED"
