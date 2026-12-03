@@ -15,7 +15,7 @@ LOADER = '''\n// Shared repository controls are loaded once after the page is re
 '''
 
 def has_repository_actions_loader(text):
-    return bool(re.search(r'(?:data-repository-actions|dataset\\.repositoryActions)', text))
+    return bool(re.search(r'(?:data-repository-actions|dataset\.repositoryActions)', text))
 
 def connected(text):
     return bool(re.search(r'<script[^>]+src=["\'][^"\']*(?:nav|desk-chrome|repository-actions)\.js(?:[?][^"\']*)?["\']', text))
