@@ -91,13 +91,18 @@ app.post(
   }
 );
 
-app.use(
-  express.json({
-    verify: (req, _res, buf) => {
-      req.rawBody = buf;
-    },
-  }),
-);
+const standardJsonBodyParser = express.json({
+  verify: (req, _res, buf) => {
+    req.rawBody = buf;
+  },
+});
+
+// The voice endpoint owns its parser and authentication middleware. Skip the
+// global 100 KB JSON parser so OAuth is checked before its bounded 50 MB parser.
+app.use((req, res, next) => {
+  if (/^\/api\/conversations\/\d+\/voice$/.test(req.path)) return next();
+  return standardJsonBodyParser(req, res, next);
+});
 
 app.use(express.urlencoded({ extended: false }));
 app.use(observeRequests());

@@ -10,6 +10,7 @@ import {
   doublePrecision,
   index,
   uniqueIndex,
+  unique,
   foreignKey,
 } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
@@ -84,9 +85,14 @@ export type BotTier = (typeof BOT_TIERS)[number];
 
 export const conversations = pgTable("conversations", {
   id: serial("id").primaryKey(),
+  // Nullable only for legacy ownerless rows. New application writes always require
+  // a verified OAuth owner ID; legacy rows remain inaccessible until safely resolved.
+  ownerId: text("owner_id"),
   title: text("title").notNull(),
   createdAt: timestamp("created_at").default(sql`CURRENT_TIMESTAMP`).notNull(),
-});
+}, (table) => ({
+  ownerCreatedAtIdx: index("conversations_owner_created_at_idx").on(table.ownerId, table.createdAt.desc()),
+}));
 
 export const messages = pgTable("messages", {
   id: serial("id").primaryKey(),
@@ -746,7 +752,7 @@ export const mobileBridgeDevices = pgTable("mobile_bridge_devices", {
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
 }, (table) => ({
-  ownerDeviceUnique: uniqueIndex("mobile_bridge_devices_owner_device_uq").on(table.ownerId, table.deviceId),
+  ownerDeviceUnique: unique("mobile_bridge_devices_owner_device_uq").on(table.ownerId, table.deviceId),
   ownerEnabledIdx: index("mobile_bridge_devices_owner_enabled_idx").on(table.ownerId, table.enabled),
 }));
 
