@@ -100,7 +100,7 @@
     "test:conversation-owner": "node --test tests/conversation-owner-isolation.test.mjs",
     "test:conversation-owner-integration": "node --import tsx --test tests/conversation-owner-isolation.integration.test.ts",
     "test:conversation-turn": "node --test tests/conversation-turn-idempotency.test.mjs",
-    "test:conversation-turn-integration": "node --import tsx --test tests/conversation-turn-idempotency.integration.test.ts"
+    "test:conversation-turn-integration": "tsx --test tests/conversation-turn-idempotency.integration.test.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.9.2",
