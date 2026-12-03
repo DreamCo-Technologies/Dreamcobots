@@ -8,35 +8,39 @@
     "version_truth": "0.0.0 remains the inventory slot until an actual checkpoint and model card exist"
   },
   "student_size": {
-    "initial_parameter_target": 25000000,
+    "initial_parameter_target": 45000000,
     "planning_band": [
-      25000000,
-      500000000
+      45000000,
+      45000000
     ],
-    "selection_rule": "Choose the smallest license-compatible student that passes the division baseline and fits measured runner memory/latency/cost; this is a target, not a claim that a model is available or trained"
+    "selection_rule": "Instantiate the DreamCo architecture and measure runner memory, latency, and cost before training. The qualifying model must contain exactly 45,000,000 parameters. Any optional teacher or initialization checkpoint must be separately license-approved; shared initialization never substitutes for independent full-weight training."
   },
   "tokenizer": {
-    "default_mode": "shared_per_base_model",
-    "reference_rule": "Use the exact tokenizer shipped with the pinned base-model ID and immutable revision; store tokenizer files and SHA-256 beside each division checkpoint",
-    "division_specific_override": "Allowed only when the division benchmark proves a benefit and tokenizer compatibility/migration tests pass",
+    "default_mode": "division_owned_native_byte_fallback",
+    "reference_rule": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+    "division_specific_override": "Not applicable to the initial 65-model release: each division owns its tokenizer. Any later tokenizer change requires a versioned migration, compatibility tests, and independent holdout review.",
     "required_evidence": [
-      "tokenizer_id",
-      "tokenizer_revision",
+      "tokenizer_implementation",
+      "tokenizer_vocab_size",
+      "training_split_sha256",
       "tokenizer_file_hashes",
       "special_token_map_hash"
-    ]
+    ],
+    "vocab_size": 268,
+    "fit_split": "train",
+    "shared_across_divisions": false
   },
   "training": {
-    "strategy": "SFT plus LoRA/QLoRA by default; full fine-tuning only after compute benchmarking; DPO only with separately approved preference data",
+    "strategy": "From-scratch native PyTorch full-weight pretraining, followed by full-weight SFT or continued pretraining when separately approved. Every division trains and saves all 45,000,000 parameters independently. LoRA/QLoRA are supplemental research only and never qualify as an independent 45M model. DPO requires separately approved preference data and must also update full model weights.",
     "distillation": "Use teacher-generated targets only when teacher license, output-use terms, data classification, provenance, and human review permit it; retain teacher ID/revision and teacher-evaluation evidence",
     "checkpoint_key_template": "divisions/{division_id:03d}/models/{model_id}/v{version}/checkpoints/{run_id}/",
-    "weight_ownership": "Each division owns its adapter/full-weight checkpoint, optimizer state where retained, training config, dataset lineage, and model card; shared base weights are immutable references, not silently merged weights",
+    "weight_ownership": "Each division owns a separately trained full-weight 45M checkpoint, optimizer state where retained, training config, dataset lineage, tokenizer, and model card. A common approved initialization may seed independent runs, but all 45M parameters must be trainable and each lane must produce its own weights; a shared frozen backbone plus adapters never qualifies.",
     "required_lineage": [
       "masterbot_id",
       "model_id",
       "model_version",
-      "base_model_id",
-      "base_model_revision",
+      "initialization_source",
+      "initialization_revision_if_applicable",
       "tokenizer_revision",
       "dataset_id",
       "dataset_version",
@@ -52,9 +56,19 @@
       "planner_cron": "*/5 * * * *",
       "full_fleet_sweep_cron": "15 */6 * * *",
       "planner_behavior": "One fair-share division lane per five-minute tick; full fleet preflight every six hours",
-      "actual_weight_training_trigger": "Only when a new approved job has rights-cleared data, a pinned base model/tokenizer, an available compute slot, and an explicit compute approval",
+      "actual_weight_training_trigger": "Only when the lane has rights-cleared training data, a pinned native 45M recipe and tokenizer, an available isolated compute slot, and explicit compute approval. If a base initialization is used, its immutable revision and license review must also be approved.",
       "unconditional_retraining_every_tick": false,
       "retry_policy": "bounded retries with failure classification, quarantine, and no infinite retry loops"
+    },
+    "qualifying_parameter_count": 45000000,
+    "qualifying_training_scope": "all_model_parameters_full_weight",
+    "adapter_methods": {
+      "methods": [
+        "LoRA",
+        "QLoRA"
+      ],
+      "status": "supplemental_research_only",
+      "qualifies_as_independent_45m_model": false
     }
   },
   "teacher_policy": {
@@ -77,7 +91,7 @@
   "dataset_policy": {
     "taxonomy_source": "config/generated/division-huggingface-taxonomy-map.json",
     "mapped_subject_divisions": 55,
-    "unresolved_masterbot_mappings": 20,
+    "unresolved_masterbot_mappings": 0,
     "task_families": 37,
     "capability_packs": 10,
     "requirements": [
@@ -91,8 +105,12 @@
       "content SHA-256",
       "train/validation/test split hashes"
     ],
-    "owner_review_required_for_unresolved_mappings": true,
-    "cross_division_raw_dataset_pooling": false
+    "owner_review_required_for_unresolved_mappings": false,
+    "cross_division_raw_dataset_pooling": false,
+    "shared_platform_masterbots": 20,
+    "exact_name_crosswalk_proposals_pending_attestation": 45,
+    "unassigned_domain_profiles_pending_owner_review": 10,
+    "owner_review_required_for_pending_crosswalks": true
   },
   "evaluation": {
     "required_suites": [
