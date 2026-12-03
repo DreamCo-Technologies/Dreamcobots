@@ -20,7 +20,7 @@ The generated map contains 65 MasterBot resource bundles and 55 domain-profile r
 
 ## Per-division model strategy
 
-Every division must have its own immutable model identity, version, lineage, logical endpoint/auth scope, benchmark suite and release record. The practical starting architecture is a shared base model with division-specific adapters or compact specialists where that is more economical. It does not require training 65 huge foundation models from scratch.
+Every division must have its own immutable model identity, version, lineage, logical endpoint/auth scope, benchmark suite and release record. The required target is 65 independently trained 45,000,000-parameter full-weight models, one per canonical MasterBot. Each model has its own complete trainable parameter set, run, checkpoint lineage, benchmark suite, endpoint identity and release record. Shared infrastructure, data tooling and approved teacher models may be reused; shared trainable weights or adapter-only substitutes do not count toward the 65. Training remains blocked until lane-specific rights, compute approval, isolated execution and independent evaluation evidence exist.
 
 ## Resource routing
 
@@ -34,7 +34,7 @@ Distillation is only allowed when the exact teacher/provider terms permit use of
 
 ## Crosswalk owner review
 
-The crosswalk contains **20 unresolved MasterBot-to-domain mappings** and **10 unassigned domain profiles**. All 55 domain profiles now have resource routes: 45 reuse an explicitly mapped MasterBot bundle, while the 10 unassigned profiles receive separate domain-scoped bundles pending owner review. The owner-review file preserves both lists with empty candidate arrays. Similar names are not treated as evidence. An authorized owner must provide the mapping and supporting evidence before the canonical crosswalk changes.
+The crosswalk contains **45 exact-name proposals awaiting GitHub identity attestation**, **20 shared-platform MasterBots (IDs 46–65)**, and **10 unassigned domain profiles**. The 20 shared-platform MasterBots are cross-domain services, not unresolved primary domain owners. All 55 domain profiles have resource routes: 45 reuse an explicitly proposed MasterBot bundle, while the 10 unassigned profiles receive separate domain-scoped bundles pending owner review. Similar names are not treated as evidence. An authorized owner must provide the mapping and supporting evidence before the canonical crosswalk changes.
 
 ## Truth and rollout
 
