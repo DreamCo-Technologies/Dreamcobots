@@ -24,6 +24,9 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
       - run: npm ci
       - name: Run governed suite before generated inventory snapshot
         run: npm run test:governed
@@ -31,6 +34,10 @@ jobs:
         run: npx tsx tools/generate_bot_fleet_catalog.ts
       - name: Generate Buddy Success artifacts
         run: npx tsx tools/generate_buddy_success_program.ts
+      - name: Generate Buddy Bootcamp curriculum
+        run: python tools/build_buddy_bootcamp_curriculum.py
+      - name: Generate 65-lane Hugging Face taxonomy map
+        run: python tools/build_division_huggingface_taxonomy_map.py
       - name: Validate generated files
         run: git diff --check
       - uses: actions/upload-artifact@v4
@@ -40,6 +47,8 @@ jobs:
             config/generated/buddy_success_program.json
             website/data/buddy-success-program.js
             reports/BUDDY_SUCCESS_PROGRAM.md
+            config/generated/buddy-bootcamp-curriculum.json
+            config/generated/division-huggingface-taxonomy-map.json
           if-no-files-found: error
           retention-days: 14
 
@@ -53,7 +62,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: main
+          ref: ${{ github.sha }}
           fetch-depth: 0
       - uses: actions/download-artifact@v4
         with:
@@ -67,6 +76,8 @@ jobs:
             config/generated/buddy_success_program.json
             website/data/buddy-success-program.js
             reports/BUDDY_SUCCESS_PROGRAM.md
+            config/generated/buddy-bootcamp-curriculum.json
+            config/generated/division-huggingface-taxonomy-map.json
           )
           for file in "${files[@]}"; do
             install -D "generated-artifacts/$file" "$file"
