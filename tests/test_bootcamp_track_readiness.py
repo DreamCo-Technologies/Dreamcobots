@@ -96,7 +96,7 @@ def valid_manifest() -> dict:
 class BootcampTrackReadinessTests(unittest.TestCase):
     def fixture_root(self, root: Path, *, complete_catalog: bool = False) -> None:
         write_json(root, "registry/google_bootcamp_track.json", valid_google_track())
-        write_json(root, "buddy/bootcamp/sources/freecodecamp/catalog.json",
+        write_json(root, "config/buddy-course-track-registry.json", {\n            "schema": "dreamco.buddy_course_track_registry.v1",\n            "tracks": [{\n                "id": "google-systems-engineering",\n                "source": "registry/google_bootcamp_track.json",\n                "parser": "google_bootcamp",\n                "learner_visible": False,\n            }],\n        })\n        write_json(root, "buddy/bootcamp/sources/freecodecamp/catalog.json",
                    valid_fcc_catalog(complete=complete_catalog))
         write_json(root, "config/authorized-transcripts/manifest.json", valid_manifest())
         plan = root / "study_plans/GOOGLE_BOOTCAMP_GCAP.md"
