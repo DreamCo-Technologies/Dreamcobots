@@ -339,7 +339,8 @@
     {
       "sources": [
         "website/system-map.js",
-        "tools/generate_command_center_data.py"
+        "tools/generate_command_center_data.py",
+        "tools/connect_repository_pages.py"
       ],
       "tests": [
         "tests/system-map-organization-page.test.mjs",
@@ -634,8 +635,7 @@
         "client/src/lib/conversation-auth.ts",
         "client/src/lib/queryClient.ts",
         "client/provider_integrations/audio/useVoiceStream.ts",
-        "server/provider_integrations/audio/client.ts",
-        "website/sign-in.js"
+        "server/provider_integrations/audio/client.ts"
       ],
       "tests": [
         "tests/conversation-owner-isolation.test.mjs",
