@@ -1,0 +1,61 @@
+name: Conversation Ownership Integration
+
+on:
+  pull_request:
+    paths:
+      - "server/routes.ts"
+      - "server/storage.ts"
+      - "server/provider_integrations/chat/**"
+      - "shared/schema.ts"
+      - "shared/routes.ts"
+      - "migrations/0004_conversation_ownership.sql"
+      - "tests/conversation-ownership-*"
+      - ".github/workflows/conversation-ownership-integration.yml"
+  push:
+    branches: [main]
+    paths:
+      - "server/routes.ts"
+      - "server/storage.ts"
+      - "server/provider_integrations/chat/**"
+      - "shared/schema.ts"
+      - "shared/routes.ts"
+      - "migrations/0004_conversation_ownership.sql"
+      - "tests/conversation-ownership-*"
+      - ".github/workflows/conversation-ownership-integration.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  postgres-owner-isolation:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_USER: dreamco
+          POSTGRES_PASSWORD: dreamco_test_only
+          POSTGRES_DB: dreamco_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U dreamco -d dreamco_test"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgres://dreamco:dreamco_test_only@localhost:5432/dreamco_test
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Apply Drizzle schema and tracked SQL migrations
+        run: npm run db:push
+      - name: Verify PostgreSQL owner isolation
+        run: node --import tsx --test tests/conversation-ownership.integration.test.ts
+      - name: Verify route and migration security contracts
+        run: node --test tests/conversation-ownership-contract.test.mjs
