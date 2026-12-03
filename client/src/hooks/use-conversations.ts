@@ -189,6 +189,7 @@ export async function streamAssistantReply(opts: {
   idempotencyKey?: string;
   busyRetryCount?: number;
 }) {
+  const idempotencyKey = opts.idempotencyKey ?? crypto.randomUUID();
   const url = buildUrl(api.conversations.stream.path, { id: opts.conversationId });
   const validated = api.conversations.stream.input.parse(opts.input);
 
@@ -196,7 +197,7 @@ export async function streamAssistantReply(opts: {
     method: api.conversations.stream.method,
     headers: {
       "Content-Type": "application/json",
-      "Idempotency-Key": opts.idempotencyKey ?? crypto.randomUUID(),
+      "Idempotency-Key": idempotencyKey,
     },
     body: JSON.stringify(validated),
     credentials: "include",
@@ -214,7 +215,7 @@ export async function streamAssistantReply(opts: {
         turnId: conflict.turnId,
         signal: opts.signal,
       });
-      return streamAssistantReply({ ...opts, busyRetryCount: retryCount + 1 });
+      return streamAssistantReply({ ...opts, idempotencyKey, busyRetryCount: retryCount + 1 });
     }
     throw new Error(conflict.message ?? "Conversation turn conflict");
   }
