@@ -88,8 +88,11 @@ def load_recipe(path: Path) -> dict[str, Any]:
             raise ValueError("recipe v2 architecture and tokenizer vocabularies must match")
         if not recipe.get("model_id") or recipe.get("run_name") != recipe.get("model_id"):
             raise ValueError("recipe v2 run_name must equal its canonical model_id")
-        if recipe.get("independent_model_contract", {}).get("shared_trainable_weights") is not False:
-            raise ValueError("recipe v2 cannot share trainable model weights across divisions")
+        contract = recipe.get("independent_model_contract") or {}
+        if (contract.get("shared_trainable_weights") is not False
+                or contract.get("independent_full_weights") is not True
+                or contract.get("adapter_only_is_not_compliant") is not True):
+            raise ValueError("recipe v2 requires independent full weights and rejects adapter-only models")
     return recipe
 
 
