@@ -63,6 +63,38 @@ class ChangeImpactTestPolicyTests(unittest.TestCase):
         for source in ("website/nav.js", "website/desk-chrome.js"):
             self.assertIn("tests/shared-repository-controls.test.mjs", by_source[source])
 
+
+    def test_conversation_ownership_changes_have_domain_specific_evidence(self):
+        mappings = self.policy["focused_test_mappings"]
+        by_source = {
+            source: set(mapping["tests"])
+            for mapping in mappings
+            for source in mapping["sources"]
+        }
+        sources = {
+            "server/routes.ts",
+            "server/storage.ts",
+            "shared/schema.ts",
+            "shared/routes.ts",
+            "server/provider_integrations/chat/routes.ts",
+            "server/provider_integrations/chat/storage.ts",
+            "server/provider_integrations/audio/routes.ts",
+            "client/src/lib/conversation-auth.ts",
+            "client/src/lib/queryClient.ts",
+            "client/src/hooks/use-conversations.ts",
+            "client/provider_integrations/audio/useVoiceStream.ts",
+            "website/sign-in.js",
+            "migrations/0004_conversation_ownership.sql",
+        }
+        for source in sources:
+            self.assertTrue(
+                {"tests/conversation-ownership-contract.test.mjs", "tests/conversation-ownership.integration.test.ts"}
+                .issubset(by_source[source]),
+                source,
+            )
+        for risk in {"auth", "security", "privacy", "migration", "schema", "database", "permission", "delete", "identity"}:
+            self.assertIn("ownership", self.policy["high_risk_test_aliases"][risk])
+
     def test_colocated_learning_tests_are_explicitly_recognized(self):
         expected = {
             "buddy/learning/continuous_learning_controller_test.py",
