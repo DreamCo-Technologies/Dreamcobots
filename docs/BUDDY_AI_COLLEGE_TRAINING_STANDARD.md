@@ -122,3 +122,8 @@ The manifest builder `tools/build_dreamco_bootcamp_tokenizer_manifest.py`:
 The tokenizer smoke workflow trains a tokenizer on the ten current training examples and verifies that no model weights were trained. This is a pipeline-validation milestone, not a production tokenizer or a trained Buddy model. The remaining first-party division datasets stay pending human review, owner assignment and dataset-card approval. FreeCodeCamp videos and other third-party sources are outside this authorization.
 
 To run the owner-authorized tokenizer job manually, select the manifest path `data/buddy-authorized-corpora/dreamco-bootcamp-core-v1-manifest.json` and explicitly confirm the tokenizer run. The workflow generates the manifest from the approved source before training. Do not use the synthetic CI manifest as a substitute for first-party training evidence.
+
+
+## Sensory, animal-sound and language learning plans
+
+Buddy's curriculum now distinguishes learning plans from deployed sensor capability. The plan covers vision, hearing/audio, touch and haptics, proprioception, vestibular balance, interoception, and spatial motion. Taste and smell are intentionally outside this addition. Animal-sound study covers supported vocalization classification and bioacoustics, not claims to translate animal language or infer intent. Language study covers written and spoken language, multilingual communication, speech, validated sign-language work, dialects, scripts, code-switching, and low-resource language evaluation. Every modality requires rights-cleared data, modality-specific held-out evaluation, documented limits, and human review for high-impact decisions. Physical sensor and robot execution claims require separate hardware evidence.
