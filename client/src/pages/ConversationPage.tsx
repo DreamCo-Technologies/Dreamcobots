@@ -446,6 +446,7 @@ export default function ConversationPage() {
 
   const scrollRef = useRef<HTMLDivElement | null>(null);
   const abortRef = useRef<AbortController | null>(null);
+  const pendingTurnRef = useRef<{ content: string; key: string } | null>(null);
 
   const title = convo.data?.conversation?.title ?? `Conversation #${id}`;
 
@@ -459,6 +460,7 @@ export default function ConversationPage() {
 
   useEffect(() => {
     setLocalMessages(null);
+    pendingTurnRef.current = null;
   }, [id]);
 
   useEffect(() => {
@@ -486,6 +488,9 @@ export default function ConversationPage() {
 
     setStreamError(null);
     setStreaming(true);
+    const pending = pendingTurnRef.current;
+    const idempotencyKey = pending?.content === content ? pending.key : crypto.randomUUID();
+    pendingTurnRef.current = { content, key: idempotencyKey };
 
     abortRef.current?.abort();
     const controller = new AbortController();
@@ -525,6 +530,7 @@ export default function ConversationPage() {
       await streamAssistantReply({
         conversationId: id,
         input,
+        idempotencyKey,
         signal: controller.signal,
         onEvent: (evt) => {
           if (evt.type === "delta") {
@@ -547,7 +553,11 @@ export default function ConversationPage() {
 
       await convo.refetch();
       setLocalMessages(null);
+      pendingTurnRef.current = null;
     } catch (e: any) {
+      setComposer(content);
+      await convo.refetch().catch(() => undefined);
+      setLocalMessages(null);
       if (e?.name === "AbortError") return;
       setStreamError(e?.message ?? "Failed to stream response");
       toast({
