@@ -54,11 +54,30 @@ test("readiness is true when database and Stripe live services are configured", 
       STRIPE_WEBHOOK_SECRET: "whsec_test",
     },
     () => {
-      const snapshot = productionReadinessSnapshot();
+      const snapshot = productionReadinessSnapshot({ initialized: true, failureCode: null }, true);
       assert.equal(snapshot.ready, true);
       assert.equal(snapshot.checks.databaseConfigured, true);
       assert.equal(snapshot.checks.stripeConfigured, true);
       assert.equal(snapshot.checks.stripeWebhookConfigured, true);
+    },
+  );
+});
+
+test("readiness remains false when route registration failed even if services are configured", () => {
+  withEnv(
+    {
+      DATABASE_URL: "postgresql://user:pass@example.test:5432/dreamco",
+      STRIPE_SECRET_KEY: undefined,
+      STRIPE_LIVE_SECRET_KEY: "sk_live_test",
+      STRIPE_WEBHOOK_SECRET: "whsec_test",
+    },
+    () => {
+      const snapshot = productionReadinessSnapshot(
+        { initialized: false, failureCode: "route_registration_failed" },
+        true,
+      );
+      assert.equal(snapshot.ready, false);
+      assert.equal(snapshot.checks.routeRuntimeInitialized, false);
     },
   );
 });
