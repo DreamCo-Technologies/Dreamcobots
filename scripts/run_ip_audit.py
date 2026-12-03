@@ -17,7 +17,7 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
-TEST_PATHS = ("tests/test_license_provenance_gate.py", "tests/test_cleanroom_gate.py")
+TEST_PATHS = ("tests/test_license_provenance_gate.py", "tests/test_cleanroom_gate.py", "tests/test_run_ip_audit.py")
 TEXT_SUFFIXES = {".md", ".mdx", ".txt", ".rst", ".html", ".json", ".jsonl"}
 GUIDE_SUFFIXES = {".json", ".jsonl"}
 
