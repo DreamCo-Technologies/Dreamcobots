@@ -19,7 +19,7 @@ on:
       - "config/benchmark-adapter-map.json"
       - "config/verified-model-inventory.json"
       - "config/frontier-evidence-suite.json"
-      - "config/generated/division-benchmark-evidence-index.json"
+      - "config/generated/**"
       - "evidence/frontier/**"
       - "tools/build_65_lane_benchmark_plan.py"
       - "tools/dreamco_division_mastery_orchestrator.py"
