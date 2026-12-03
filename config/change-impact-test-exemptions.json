@@ -1,4 +1,11 @@
 {
   "schema": "dreamco.change_impact_test_exemptions.v1",
-  "exemptions": []
+  "exemptions": [
+    {
+      "path": "website/data/buddy-success-program.js",
+      "reason": "Canonical generated output from tools/generate_buddy_success_program.ts; required generator and Repository Test Matrix checks verify it matches its source.",
+      "owner": "DreamCo repository maintainers",
+      "expires": "2027-06-03"
+    }
+  ]
 }
