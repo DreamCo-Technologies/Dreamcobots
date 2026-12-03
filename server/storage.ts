@@ -66,6 +66,27 @@ import {
 } from "@shared/schema";
 import { and, desc, eq, ne, sql, count, inArray, sum, avg } from "drizzle-orm";
 
+const buddyConversationOwnerId = (ownerId: string) => {
+  if (!/^oauth_[a-f0-9]{48}$/.test(ownerId)) {
+    throw new Error("buddy_conversation_authenticated_owner_required");
+  }
+  return ownerId;
+};
+
+type BuddyConversationTx = Parameters<Parameters<typeof db.transaction>[0]>[0];
+
+/** Every private conversation query runs with a transaction-local PostgreSQL RLS owner context. */
+async function withBuddyConversationOwner<T>(
+  ownerId: string,
+  operation: (tx: BuddyConversationTx) => Promise<T>,
+): Promise<T> {
+  const safeOwnerId = buddyConversationOwnerId(ownerId);
+  return db.transaction(async (tx) => {
+    await tx.execute(sql`select set_config('app.owner_id', ${safeOwnerId}, true)`);
+    return operation(tx);
+  });
+}
+
 export interface IStorage {
   listBotProfiles(): Promise<BotProfile[]>;
   getBotProfileById(id: number): Promise<BotProfile | undefined>;
@@ -77,12 +98,12 @@ export interface IStorage {
   getBotProfileBySlug(slug: string): Promise<BotProfile | undefined>;
   getBotCountByDivision(): Promise<{ division: string; count: number }[]>;
 
-  listConversations(): Promise<(typeof conversations.$inferSelect)[]>;
-  getConversation(id: number): Promise<(typeof conversations.$inferSelect) | undefined>;
-  createConversation(title: string): Promise<(typeof conversations.$inferSelect)>;
-  deleteConversation(id: number): Promise<void>;
-  getMessages(conversationId: number): Promise<(typeof messages.$inferSelect)[]>;
-  createMessage(conversationId: number, role: "user" | "assistant", content: string): Promise<(typeof messages.$inferSelect)>;
+  listConversations(ownerId: string): Promise<(typeof conversations.$inferSelect)[]>;
+  getConversation(id: number, ownerId: string): Promise<(typeof conversations.$inferSelect) | undefined>;
+  createConversation(ownerId: string, title: string): Promise<(typeof conversations.$inferSelect)>;
+  deleteConversation(id: number, ownerId: string): Promise<void>;
+  getMessages(ownerId: string, conversationId: number): Promise<(typeof messages.$inferSelect)[]>;
+  createMessage(ownerId: string, conversationId: number, role: "user" | "assistant", content: string): Promise<(typeof messages.$inferSelect)>;
 
   listTasks(): Promise<AutonomousTask[]>;
   listTasksByDivision(division: string): Promise<AutonomousTask[]>;
@@ -241,46 +262,70 @@ export class DatabaseStorage implements IStorage {
     return result.map(r => ({ division: r.division, count: Number(r.count) }));
   }
 
-  async listConversations() {
-    return await db.select().from(conversations).orderBy(desc(conversations.createdAt));
+  async listConversations(ownerId: string) {
+    const safeOwnerId = buddyConversationOwnerId(ownerId);
+    return withBuddyConversationOwner(safeOwnerId, async (tx) =>
+      tx.select().from(conversations)
+        .where(eq(conversations.ownerId, safeOwnerId))
+        .orderBy(desc(conversations.createdAt)),
+    );
   }
 
-  async getConversation(id: number) {
-    const [conv] = await db.select().from(conversations).where(eq(conversations.id, id));
-    return conv;
+  async getConversation(id: number, ownerId: string) {
+    const safeOwnerId = buddyConversationOwnerId(ownerId);
+    return withBuddyConversationOwner(safeOwnerId, async (tx) => {
+      const [conv] = await tx.select().from(conversations).where(and(
+        eq(conversations.id, id),
+        eq(conversations.ownerId, safeOwnerId),
+      ));
+      return conv;
+    });
   }
 
-  async createConversation(title: string) {
-    const [conv] = await db
-      .insert(conversations)
-      .values({ title })
-      .returning();
-    return conv;
+  async createConversation(ownerId: string, title: string) {
+    const safeOwnerId = buddyConversationOwnerId(ownerId);
+    return withBuddyConversationOwner(safeOwnerId, async (tx) => {
+      const [conv] = await tx.insert(conversations)
+        .values({ ownerId: safeOwnerId, title })
+        .returning();
+      return conv;
+    });
   }
 
-  async deleteConversation(id: number): Promise<void> {
-    await db.delete(messages).where(eq(messages.conversationId, id));
-    await db.delete(conversations).where(eq(conversations.id, id));
+  async deleteConversation(id: number, ownerId: string): Promise<void> {
+    const safeOwnerId = buddyConversationOwnerId(ownerId);
+    await withBuddyConversationOwner(safeOwnerId, async (tx) => {
+      // PostgreSQL RLS scopes the cascade's child rows to this authenticated owner.
+      await tx.delete(messages).where(eq(messages.conversationId, id));
+      await tx.delete(conversations).where(and(
+        eq(conversations.id, id),
+        eq(conversations.ownerId, safeOwnerId),
+      ));
+    });
   }
 
-  async getMessages(conversationId: number) {
-    return await db
-      .select()
-      .from(messages)
-      .where(eq(messages.conversationId, conversationId))
-      .orderBy(messages.createdAt);
+  async getMessages(ownerId: string, conversationId: number) {
+    const safeOwnerId = buddyConversationOwnerId(ownerId);
+    return withBuddyConversationOwner(safeOwnerId, async (tx) =>
+      tx.select().from(messages)
+        .where(eq(messages.conversationId, conversationId))
+        .orderBy(messages.createdAt),
+    );
   }
 
   async createMessage(
+    ownerId: string,
     conversationId: number,
     role: "user" | "assistant",
     content: string,
   ) {
-    const [msg] = await db
-      .insert(messages)
-      .values({ conversationId, role, content })
-      .returning();
-    return msg;
+    const safeOwnerId = buddyConversationOwnerId(ownerId);
+    return withBuddyConversationOwner(safeOwnerId, async (tx) => {
+      const [msg] = await tx.insert(messages)
+        .values({ conversationId, role, content })
+        .returning();
+      return msg;
+    });
   }
 
   async listTasks(): Promise<AutonomousTask[]> {
