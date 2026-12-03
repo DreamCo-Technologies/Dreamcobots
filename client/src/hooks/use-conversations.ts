@@ -3,6 +3,7 @@ import { api, buildUrl, streams } from "@shared/routes";
 import type {
   CreateConversationRequest,
   CreateMessageRequest,
+  Message,
 } from "@shared/schema";
 import { z } from "zod";
 import { handleConversationUnauthorized } from "@/lib/conversation-auth";
