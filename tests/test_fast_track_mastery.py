@@ -144,8 +144,9 @@ class FastTrackMasteryTests(unittest.TestCase):
                 ("North", "AI_LEAD", "analyse software service"),
                 ("South", "HUMAN_LEAD", "inspect physical facility"),
             ):
+                split_prompt = prompt if split == "train" else prompt + " for independent holdout assessment"
                 rows.append({
-                    "prompt": prompt,
+                    "prompt": split_prompt,
                     "division": division,
                     "execution_mode": mode,
                     "split": split,
