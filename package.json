@@ -13,7 +13,7 @@
     "db:migrate": "node tools/apply-sql-migrations.mjs",
     "easy:check": "python3 tools/audit_actions_health.py && npx tsx tools/run_universal_verification.ts --quick",
     "easy:fleet": "python3 tools/build_bot_sandbox_curriculum.py && python3 -m unittest tests.test_bot_sandbox_curriculum && python3 tools/build_council_bot_career_paths.py && python3 tools/audit_bot_division_placement.py && npm run buddy:fleet && npm run buddy:fleet-quality",
-    "easy:resources": "python3 tools/build_resource_sandbox_matrix.py && node --import tsx --test tests/buddy-resource-sandbox.test.ts",
+    "easy:resources": "python3 tools/build_resource_sandbox_matrix.py && node --import tsx --test tests/buddy-realtime-chat-runtime.test.ts tests/buddy-resource-sandbox.test.ts",
     "buddy:site:check": "python3 tools/build_buddy_public_site.py --check",
     "buddy:command-center:data": "python3 tools/generate_command_center_data.py --check",
     "buddy:master-directive": "python3 tools/generate_master_directive_status.py --check",
