@@ -210,6 +210,28 @@ def run_cleanroom(proprietary: Path, references: Path, threshold: float) -> dict
     }
 
 
+
+def changed_curriculum_paths() -> list[str]:
+    """Find changed or untracked curriculum/reference paths; fail closed on Git errors."""
+    base = os.environ.get("GITHUB_BASE_REF")
+    commands = (
+        [["git", "diff", "--name-only", f"origin/{base}...HEAD"]]
+        if base
+        else [
+            ["git", "diff", "--name-only"],
+            ["git", "diff", "--cached", "--name-only"],
+            ["git", "ls-files", "--others", "--exclude-standard"],
+        ]
+    )
+    changed = []
+    for command in commands:
+        result = subprocess.run(command, cwd=ROOT, text=True, capture_output=True, check=False)
+        if result.returncode:
+            raise RuntimeError(f"cannot determine changed paths for --tests-only: {result.stderr.strip()}")
+        changed.extend(line for line in result.stdout.splitlines() if line)
+    return sorted(set(path for path in changed if path.startswith(("data/bootcamp/", "data/external_refs/"))))
+
+
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--skip-hub", action="store_true",
@@ -230,6 +252,19 @@ def main(argv: list[str] | None = None) -> int:
         return 2
     if not 0 <= args.threshold <= 1:
         parser.error("--threshold must be between 0 and 1")
+    if args.tests_only:
+        try:
+            changed_curriculum = changed_curriculum_paths()
+        except RuntimeError as exc:
+            print(f"FAIL-CLOSED: {exc}", file=sys.stderr)
+            return 2
+        if changed_curriculum:
+            print(
+                "FAIL-CLOSED: --tests-only is not permitted when curriculum/reference content changes: "
+                + ", ".join(changed_curriculum),
+                file=sys.stderr,
+            )
+            return 2
 
     def rooted(path: Path) -> Path:
         return path if path.is_absolute() else ROOT / path
