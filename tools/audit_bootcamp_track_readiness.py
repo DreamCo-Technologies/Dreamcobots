@@ -72,9 +72,24 @@ def audit_google_track(root: Path) -> dict[str, Any]:
     mapping = track.get("division_mapping_policy") or {}
     if mapping.get("current_main_registry_resolution") != "approved":
         blockers.append("google_canonical_division_crosswalk_not_approved")
+    course_registry = _read_json(root, Path("config/buddy-course-track-registry.json"))
+    runtime_tracks = course_registry.get("tracks") if isinstance(course_registry, dict) else []
+    runtime_track = next(
+        (row for row in runtime_tracks if isinstance(row, dict) and row.get("id") == "google-systems-engineering"),
+        None,
+    ) if isinstance(runtime_tracks, list) else None
+    runtime_track_registered = bool(
+        runtime_track
+        and runtime_track.get("parser") == "google_bootcamp"
+        and runtime_track.get("source") == GOOGLE_TRACK.as_posix()
+        and runtime_track.get("learner_visible") is False
+    )
+    if not runtime_track_registered:
+        errors.append("google_track_missing_or_misconfigured_in_buddy_course_track_registry")
     return {
         "status": "invalid" if errors else ("blocked" if blockers else "ready_for_review"),
         "registered_module_count": len(modules),
+        "buddy_runtime_track_registered": runtime_track_registered,
         "expected_module_count": 15,
         "study_plan": study_plan,
         "base_capability_file_present": base_file_exists,
