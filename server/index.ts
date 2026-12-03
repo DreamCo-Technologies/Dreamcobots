@@ -2,10 +2,12 @@ import express, { type Request, Response, NextFunction } from "express";
 import { serveStatic } from "./static";
 import { createServer } from "http";
 import { attachRequestIdToErrors, observeRequests, sendReadiness } from "./observability";
+import { buildRuntimeMode, createRouteRuntimeStatus } from "./runtime-status";
 
 const app = express();
 const httpServer = createServer(app);
 const processStartedAt = Date.now();
+const routeRuntime = createRouteRuntimeStatus();
 
 declare module "http" {
   interface IncomingMessage {
@@ -44,6 +46,7 @@ app.get('/api/health', (_req, res) => {
     process.env.OPENAI_API_KEY ||
     process.env.OPENAI_ADMIN_KEY
   );
+  const routeRuntimeSnapshot = routeRuntime.snapshot();
   res.status(200).json({
     ok: true,
     service: 'dreamco-buddy',
@@ -54,9 +57,27 @@ app.get('/api/health', (_req, res) => {
     databaseConfigured,
     openaiConfigured,
     configurationReady: stripeConfigured && stripeWebhookConfigured && databaseConfigured && openaiConfigured,
-    runtimeMode: databaseConfigured ? 'full' : 'health-only',
+    runtimeMode: buildRuntimeMode(databaseConfigured, routeRuntimeSnapshot),
+    routeRuntimeInitialized: routeRuntimeSnapshot.initialized,
+    routeRuntimeFailure: routeRuntimeSnapshot.failureCode,
     timestamp: new Date().toISOString(),
   });
+});
+
+
+app.get('/api/ready', async (_req, res) => {
+  const routeRuntimeSnapshot = routeRuntime.snapshot();
+  let databaseHealthy = false;
+  if (process.env.DATABASE_URL && routeRuntimeSnapshot.initialized) {
+    try {
+      const { pool } = await import("./db");
+      await pool.query("SELECT 1");
+      databaseHealthy = true;
+    } catch {
+      databaseHealthy = false;
+    }
+  }
+  sendReadiness(res, routeRuntimeSnapshot, databaseHealthy);
 });
 
 app.post(
@@ -118,9 +139,11 @@ export function log(message: string, source = "express") {
   try {
     const { registerRoutes } = await import("./routes");
     await registerRoutes(httpServer, app);
+    routeRuntime.markInitialized();
     console.log("DreamCo full route runtime initialized.");
   } catch (error: unknown) {
     const message = error instanceof Error ? error.message : String(error);
+    routeRuntime.markUnavailable();
     console.warn(`DreamCo full route runtime unavailable; health/static mode remains available: ${message}`);
   }
 

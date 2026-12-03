@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import type { RequestHandler, Response } from "express";
+import { buildReadinessSnapshot, type RouteRuntimeSnapshot } from "./runtime-status";
 
 type RequestCounter = {
   total: number;
@@ -61,7 +62,7 @@ export function attachRequestIdToErrors(): RequestHandler {
   };
 }
 
-export function productionReadinessSnapshot() {
+export function productionReadinessSnapshot(routeRuntime: RouteRuntimeSnapshot, databaseHealthy: boolean) {
   const databaseConfigured = Boolean(process.env.DATABASE_URL);
   const stripeConfigured = Boolean(process.env.STRIPE_SECRET_KEY || process.env.STRIPE_LIVE_SECRET_KEY);
   const stripeWebhookConfigured = Boolean(process.env.STRIPE_WEBHOOK_SECRET);
@@ -71,9 +72,18 @@ export function productionReadinessSnapshot() {
     process.env.OPENAI_ADMIN_KEY,
   );
   return {
-    ready: databaseConfigured && stripeConfigured && stripeWebhookConfigured,
+    ...buildReadinessSnapshot({
+      databaseConfigured,
+      databaseHealthy,
+      stripeConfigured,
+      stripeWebhookConfigured,
+      routeRuntime,
+    }),
     checks: {
       databaseConfigured,
+      databaseHealthy,
+      routeRuntimeInitialized: routeRuntime.initialized,
+      routeRuntimeFailure: routeRuntime.failureCode,
       stripeConfigured,
       stripeWebhookConfigured,
       openaiConfigured,
@@ -82,7 +92,7 @@ export function productionReadinessSnapshot() {
   };
 }
 
-export function sendReadiness(res: Response) {
-  const snapshot = productionReadinessSnapshot();
+export function sendReadiness(res: Response, routeRuntime: RouteRuntimeSnapshot, databaseHealthy: boolean) {
+  const snapshot = productionReadinessSnapshot(routeRuntime, databaseHealthy);
   res.status(snapshot.ready ? 200 : 503).json(snapshot);
 }

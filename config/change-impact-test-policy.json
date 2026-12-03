@@ -662,6 +662,16 @@
         "tests/test_golden_division_runtime.py"
       ],
       "reason": "Golden Division capability contracts, safe non-overwriting bootstrap, shared runtime receipts, and 65-lane audit."
+    },
+    {
+      "sources": [
+        "server/index.ts",
+        "server/observability.ts",
+        "server/runtime-status.ts"
+      ],
+      "tests": [
+        "tests/runtime-status.test.ts"
+      ]
     }
   ],
   "evidence_rules": {
