@@ -8,6 +8,8 @@ const schema = readFileSync(new URL("../shared/schema.ts", import.meta.url), "ut
 const routes = readFileSync(new URL("../server/routes.ts", import.meta.url), "utf8");
 const clientHook = readFileSync(new URL("../client/src/hooks/use-conversations.ts", import.meta.url), "utf8");
 const appShell = readFileSync(new URL("../client/src/components/AppShell.tsx", import.meta.url), "utf8");
+const alternateChatStorage = readFileSync(new URL("../server/provider_integrations/chat/storage.ts", import.meta.url), "utf8");
+const alternateChatRoutes = readFileSync(new URL("../server/provider_integrations/chat/routes.ts", import.meta.url), "utf8");
 
 test("conversation and message tables enforce PostgreSQL row-level owner isolation", () => {
   for (const table of ["conversations", "messages"]) {
@@ -70,6 +72,16 @@ test("the Buddy chat UI directs unauthenticated users to the OAuth sign-in page"
   assert.match(clientHook, /Sign in with Google or Apple at \/sign-in\.html/);
   assert.match(appShell, /Sign in to view your private chats/);
   assert.match(appShell, /href="\/sign-in\.html"/);
+});
+
+test("optional chat integration delegates to owner-scoped storage and guards every endpoint", () => {
+  assert.match(alternateChatStorage, /import \{ storage \} from "\.\.\/\.\.\/storage"/);
+  assert.doesNotMatch(alternateChatStorage, /from "\.\.\/db"|from\(conversations\)|from\(messages\)/);
+  assert.match(alternateChatRoutes, /getAuthenticatedOAuthIdentity\(req\)/);
+  assert.match(alternateChatRoutes, /Same-origin request required/);
+  assert.match(alternateChatRoutes, /chatStorage\.getAllConversations\(identity\.ownerId\)/);
+  assert.match(alternateChatRoutes, /chatStorage\.getConversation\(id, identity\.ownerId\)/);
+  assert.match(alternateChatRoutes, /chatStorage\.createMessage\(conversationId, identity\.ownerId/);
 });
 
 test("startup does not create a globally shared welcome conversation", () => {
