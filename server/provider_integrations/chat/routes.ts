@@ -1,7 +1,7 @@
 import type { Express, Request, Response } from "express";
 import type { ChatCompletionChunk } from "openai/resources/chat/completions";
 import { createOpenAIProviderClient } from "../../openaiConfig";
-import { getAuthenticatedOAuthIdentity } from "../../oauth-login";
+import { getAuthenticatedOAuthIdentity, isSameOriginRequest } from "../../oauth-login";
 import { chatStorage } from "./storage";
 
 const openai = createOpenAIProviderClient();
@@ -39,6 +39,7 @@ export function registerChatRoutes(app: Express): void {
   app.post("/api/conversations", async (req: Request, res: Response) => {
     const identity = getAuthenticatedOAuthIdentity(req);
     if (!identity) return res.status(401).json({ error: "Authentication required" });
+    if (!isSameOriginRequest(req)) return res.status(403).json({ error: "Same-origin request required" });
     try {
       const { title } = req.body;
       const conversation = await chatStorage.createConversation(title || "New Chat", identity.ownerId);
@@ -52,6 +53,7 @@ export function registerChatRoutes(app: Express): void {
   app.delete("/api/conversations/:id", async (req: Request, res: Response) => {
     const identity = getAuthenticatedOAuthIdentity(req);
     if (!identity) return res.status(401).json({ error: "Authentication required" });
+    if (!isSameOriginRequest(req)) return res.status(403).json({ error: "Same-origin request required" });
     try {
       const id = Number(req.params.id);
       const conversation = await chatStorage.getConversation(id, identity.ownerId);
@@ -67,6 +69,7 @@ export function registerChatRoutes(app: Express): void {
   app.post("/api/conversations/:id/messages", async (req: Request, res: Response) => {
     const identity = getAuthenticatedOAuthIdentity(req);
     if (!identity) return res.status(401).json({ error: "Authentication required" });
+    if (!isSameOriginRequest(req)) return res.status(403).json({ error: "Same-origin request required" });
     const conversationId = Number(req.params.id);
     try {
       const conversation = await chatStorage.getConversation(conversationId, identity.ownerId);
