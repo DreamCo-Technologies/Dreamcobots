@@ -20,7 +20,7 @@ def parse_front_matter(markdown: str) -> dict[str, Any]:
     if not isinstance(value, dict): raise IngestError("YAML front matter must be a mapping")
     return value
 def split_sections(markdown: str) -> dict[str, str]:
-    matches = list(re.finditer(r"(?m)^# --([a-z0-9_-]+)--\s*$", markdown))
+    matches = list(re.finditer(r"(?m)^#{1,6}\s+--([a-z0-9_-]+)--\s*$", markdown))
     return {m.group(1): markdown[m.end():(matches[i+1].start() if i+1 < len(matches) else len(markdown))].strip()
             for i, m in enumerate(matches)}
 def strip_external_media_and_links(value: str) -> str:
@@ -51,9 +51,10 @@ def challenge_record(path: str, raw: str, commit: str, license_sha: str) -> dict
     question = strip_external_media_and_links(sections.get("text", ""))
     instruction = "\n\n".join(p for p in (description, assignment, question) if p)
     if not instruction: return None
-    seed, tests = metadata.get("challengeSeed"), metadata.get("challengeTests")
+    seed = metadata.get("challengeSeed") or sections.get("seed") or sections.get("before-user-code")
+    tests = metadata.get("challengeTests")
     test_sections = {k: strip_external_media_and_links(v) for k, v in sections.items()
-                     if "test" in k or k in {"questions", "answers"}}
+                     if "test" in k or k in {"hints", "questions", "answers"}}
     return {
         "schema": "dreamco.bootcamp.source_candidate.v1",
         "source": {"repository": "freeCodeCamp/freeCodeCamp", "path": path, "commit_sha": commit,
