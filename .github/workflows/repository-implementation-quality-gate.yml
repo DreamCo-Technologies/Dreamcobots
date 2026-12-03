@@ -11,6 +11,7 @@ on:
       - "tools/**"
       - "scripts/**"
       - "config/implementation-quality-allowlist.json"
+      - "tests/test_implementation_quality_gate.py"
   push:
     branches: [main]
     paths:
