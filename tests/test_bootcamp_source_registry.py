@@ -6,9 +6,9 @@ def record(kind=SourceKind.BOOTCAMP, **overrides):
     values = dict(source_id="sample-1", kind=kind, title="Sample source",
         uri="https://example.org/data", license_id="CC0-1.0",
         rights_basis="Public-domain dedication verified", commercial_use=True,
-        redistribution_allowed=True, permission_evidence="Reviewed license URL",
+        redistribution_allowed=True, permission_evidence="https://example.org/license",
         content_sha256=sha256(b"sample").hexdigest(),
-        retrieved_at="2026-12-02T00:00:00Z", terms_reviewed_at="2026-12-02",
+        retrieved_at="2026-12-02T00:00:00Z", terms_reviewed_at="2026-12-02T00:00:00Z",
         attribution_text="Author, Example")
     values.update(overrides)
     return SourceRecord(**values)
