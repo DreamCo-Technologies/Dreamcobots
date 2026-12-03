@@ -48,6 +48,7 @@ class ModelForgePipelineConfigTests(unittest.TestCase):
         self.assertEqual(distill["beta"], 0.5)
         self.assertEqual(distill["beta_ablation_values"], [0.0, 0.5, 1.0])
         self.assertEqual(distill["vllm_mode"], "server")
+        self.assertTrue(payload["existing_research_implementation"]["mutually_exclusive_with_trl_distillation"])
         self.assertEqual(next(stage for stage in payload["training_ladder"] if stage["stage"] == "trl_on_policy_distillation")["distribution_status"], "CURRENT_MAIN_DOCS_REQUIRE_SOURCE_INSTALL")
         config = payload["grpo_config"]
         self.assertEqual(config["beta"], 0.0)
