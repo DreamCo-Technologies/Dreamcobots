@@ -31,6 +31,17 @@ test("every private conversation route rejects requests without a verified OAuth
   assert.match(routes, /app\.get\("\/api\/bot-activity", async \(req, res\) => \{[\s\S]*?getAuthenticatedOAuthIdentity\(req\)[\s\S]*?storage\.listConversations\(identity\.ownerId\)/);
 });
 
+test("SSE provider work is bounded and cancelled on client disconnect", () => {
+  assert.match(routes, /const abortController = new AbortController\(\)/);
+  assert.match(routes, /res\.on\("close", abortOnDisconnect\)/);
+  assert.match(routes, /abortController\.abort\(\)/);
+  assert.match(routes, /signal: abortController\.signal/);
+  assert.match(routes, /timeout: 90_000/);
+  assert.match(routes, /res\.off\("close", abortOnDisconnect\)/);
+  assert.match(routes, /if \(clientDisconnected \|\| abortController\.signal\.aborted \|\| res\.destroyed\) return/);
+  assert.match(routes, /provider stream initialization failed/);
+});
+
 test("storage scopes every conversation read, write and delete to its owner", () => {
   assert.match(storage, /listConversations\(ownerId: string\)/);
   assert.match(storage, /getConversation\(id: number, ownerId: string\)/);
