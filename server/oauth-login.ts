@@ -91,7 +91,11 @@ export function isSameOriginRequest(request: Request): boolean {
   const host = request.get("host");
   if (!origin || !host) return false;
   try {
-    return new URL(origin).host.toLowerCase() === host.toLowerCase();
+    const parsedOrigin = new URL(origin);
+    const forwardedProtocol = request.get("x-forwarded-proto")?.split(",")[0]?.trim().toLowerCase();
+    const requestProtocol = forwardedProtocol || request.protocol.toLowerCase();
+    return parsedOrigin.host.toLowerCase() === host.toLowerCase() &&
+      parsedOrigin.protocol === `${requestProtocol}:`;
   } catch {
     return false;
   }
