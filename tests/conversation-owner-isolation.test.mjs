@@ -11,6 +11,7 @@ const communicationMigration = fs.readFileSync("migrations/0003_buddy_communicat
 const chatStorage = fs.readFileSync("server/provider_integrations/chat/storage.ts", "utf8");
 const chatRoutes = fs.readFileSync("server/provider_integrations/chat/routes.ts", "utf8");
 const audioRoutes = fs.readFileSync("server/provider_integrations/audio/routes.ts", "utf8");
+const audioClient = fs.readFileSync("server/provider_integrations/audio/client.ts", "utf8");
 const serverIndex = fs.readFileSync("server/index.ts", "utf8");
 const oauthLogin = fs.readFileSync("server/oauth-login.ts", "utf8");
 const conversationAuth = fs.readFileSync("client/src/lib/conversation-auth.ts", "utf8");
@@ -107,6 +108,18 @@ test("voice routes authenticate before parsing large audio payloads and scope tr
   assert.match(audioRoutes, /chatStorage\.getMessagesByConversation\(conversationId, ownerId\)/);
   assert.match(audioRoutes, /chatStorage\.createMessage\(conversationId, ownerId, "assistant"/);
   assert.match(audioRoutes, /signal: abortController\.signal/);
+});
+
+
+test("voice disconnect cancellation covers ffmpeg conversion and speech transcription", () => {
+  const closeListener = audioRoutes.indexOf('res.on("close", abortOnDisconnect)');
+  const conversion = audioRoutes.indexOf("ensureCompatibleFormat(rawBuffer, abortController.signal)");
+  const transcription = audioRoutes.indexOf("speechToText(audioBuffer, inputFormat, abortController.signal)");
+  assert.ok(closeListener >= 0 && conversion > closeListener && transcription > conversion);
+  assert.match(audioClient, /convertToWav\(audioBuffer: Buffer, signal\?: AbortSignal\)/);
+  assert.match(audioClient, /signal \? \{ signal \} : undefined/);
+  assert.match(audioClient, /speechToText\([\s\S]*?signal\?: AbortSignal/);
+  assert.match(audioClient, /timeout: 90_000/);
 });
 
 test("the dormant alternate chat router cannot reintroduce unowned conversation access", () => {
