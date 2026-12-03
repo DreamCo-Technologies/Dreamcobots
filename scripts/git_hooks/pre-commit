@@ -84,8 +84,12 @@ def main() -> int:
             return 1
 
     python = os.environ.get("PYTHON") or sys.executable or "python3"
-    print("[pre-commit] Running offline IP and clean-room checks...", flush=True)
-    result = subprocess.run([python, "scripts/run_ip_audit.py", "--skip-hub"], check=False)
+    curriculum_changed = any(path.startswith(SENSITIVE_PREFIXES) for path in relevant)
+    command = [python, "scripts/run_ip_audit.py", "--skip-hub"]
+    if not curriculum_changed:
+        command.append("--tests-only")
+    print("[pre-commit] Running offline IP checks...", flush=True)
+    result = subprocess.run(command, check=False)
     if result.returncode:
         print("[pre-commit] COMMIT BLOCKED: offline audit failed.", file=sys.stderr)
     return result.returncode
