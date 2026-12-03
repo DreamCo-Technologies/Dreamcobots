@@ -42,6 +42,23 @@ Required closure:
 5. Keep public health/provider-discovery endpoints separate from private conversation data.
 6. Add route-level integration tests for unauthenticated and cross-owner access.
 
+### P0 — Registered voice route and alternate chat adapter also bypass ownership
+
+Evidence:
+- `server/routes.ts` registers `registerAudioRoutes(app)`.
+- `server/provider_integrations/audio/routes.ts` originally accepted voice requests without resolving a signed OAuth identity and used a separate `chatStorage` adapter.
+- `server/provider_integrations/chat/storage.ts` originally exposed global ID-based conversation/message operations.
+- `server/provider_integrations/chat/routes.ts` contains a second global text-chat router. Repository registration search indicates it is currently not registered, but it remains unsafe to register as written.
+
+Impact: securing only the primary `server/routes.ts` handlers would leave the registered voice route able to read/write transcripts by guessed conversation ID. A future registration of the dormant router could restore the same exposure.
+
+Required closure:
+1. Apply verified OAuth owner middleware before the 50 MB audio body parser.
+2. Scope voice conversation lookup, transcript reads and message writes by the derived owner.
+3. Scope the alternate chat storage adapter's entire interface and implementation by owner.
+4. Require verified OAuth identity on every handler in the dormant router; keep it unregistered until route ownership and route-collision behavior are separately reviewed.
+5. Add source-contract and runtime tests for unauthenticated voice access, cross-owner transcript access, and all alternate adapter operations.
+
 ### P1 — SSE has incomplete cancellation and reconnect semantics
 
 Evidence:
