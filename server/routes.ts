@@ -2544,12 +2544,18 @@ export async function registerRoutes(
     });
   });
 
+  const toPublicConversation = (conversation: { id: number; title: string; createdAt: Date }) => ({
+    id: conversation.id,
+    title: conversation.title,
+    createdAt: conversation.createdAt,
+  });
+
   // Private conversation routes require a verified signed OAuth session.
   app.get(api.conversations.list.path, async (req, res) => {
     const identity = getAuthenticatedOAuthIdentity(req);
     if (!identity) return res.status(401).json({ message: "Authentication required" });
     const convs = await storage.listConversations(identity.ownerId);
-    res.json(convs);
+    res.json(convs.map(toPublicConversation));
   });
 
   app.get(api.conversations.get.path, async (req, res) => {
@@ -2560,7 +2566,7 @@ export async function registerRoutes(
     const conv = await storage.getConversation(id, identity.ownerId);
     if (!conv) return res.status(404).json({ message: "Conversation not found" });
     const msgs = await storage.getMessages(id, identity.ownerId);
-    res.json({ conversation: conv, messages: msgs });
+    res.json({ conversation: toPublicConversation(conv), messages: msgs });
   });
 
   app.post(api.conversations.create.path, async (req, res) => {
@@ -2571,7 +2577,7 @@ export async function registerRoutes(
       const input = api.conversations.create.input?.parse(req.body) ?? {};
       const title = input?.title?.trim() || "New chat";
       const conv = await storage.createConversation(title, identity.ownerId);
-      res.status(201).json(conv);
+      res.status(201).json(toPublicConversation(conv));
     } catch (err) {
       if (err instanceof z.ZodError) {
         return res.status(400).json(zodValidationError(err));
