@@ -54,8 +54,15 @@ def validate_manifest(path: Path) -> dict[str, Any]:
         value = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, UnicodeError, json.JSONDecodeError) as exc:
         return {"status": "failed", "detail": f"Manifest unreadable or invalid JSON: {exc}"}
-    if not isinstance(value, list) or not value:
-        return {"status": "failed", "detail": "Manifest must be a non-empty JSON list."}
+    if not isinstance(value, list):
+        return {"status": "failed", "detail": "Manifest must be a JSON list."}
+    if not value:
+        return {
+            "status": "passed",
+            "entries": 0,
+            "errors": [],
+            "detail": "Empty allowlist: no Hugging Face models or datasets are approved for ingestion.",
+        }
     errors, seen = [], set()
     for index, item in enumerate(value):
         if not isinstance(item, dict):
