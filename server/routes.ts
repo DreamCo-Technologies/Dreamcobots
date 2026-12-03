@@ -1,6 +1,7 @@
 import type { Express, Request, Response } from "express";
 import type { Server } from "http";
 import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { resolve } from "node:path";
 import { createOpenAIProviderClient } from "./openaiConfig";
 import type { ChatCompletionChunk, ChatCompletionMessageParam } from "openai/resources/chat/completions";
@@ -337,6 +338,45 @@ function zodValidationError(err: z.ZodError) {
   return {
     message: err.issues[0]?.message ?? "Invalid request",
     field: err.issues[0]?.path?.join("."),
+  };
+}
+
+const idempotencyKeySchema = z.string().min(16).max(128).regex(/^[A-Za-z0-9._:-]+$/);
+
+function getIdempotencyKey(req: Request): string | null {
+  const parsed = idempotencyKeySchema.safeParse(req.get("Idempotency-Key"));
+  return parsed.success ? parsed.data : null;
+}
+
+function hashConversationRequest(input: { content: string; botSlug?: string; mode?: string }): string {
+  return createHash("sha256").update(JSON.stringify({
+    content: input.content,
+    botSlug: input.botSlug ?? null,
+    mode: input.mode ?? "build",
+  })).digest("hex");
+}
+
+function publicConversationTurn(turn: {
+  id: number;
+  conversationId: number;
+  status: string;
+  attemptCount: number;
+  errorCode: string | null;
+  leaseExpiresAt: Date | null;
+  createdAt: Date;
+  updatedAt: Date;
+  completedAt: Date | null;
+}) {
+  return {
+    id: turn.id,
+    conversationId: turn.conversationId,
+    status: turn.status,
+    attemptCount: turn.attemptCount,
+    errorCode: turn.errorCode,
+    leaseExpiresAt: turn.leaseExpiresAt,
+    createdAt: turn.createdAt,
+    updatedAt: turn.updatedAt,
+    completedAt: turn.completedAt,
   };
 }
 
@@ -2566,6 +2606,20 @@ export async function registerRoutes(
     if (!conv) return res.status(404).json({ message: "Conversation not found" });
     const msgs = await storage.getMessages(id, identity.ownerId);
     res.json({ conversation: toPublicConversation(conv), messages: msgs });
+  });
+
+  app.get(api.conversations.turnStatus.path, async (req, res) => {
+    const identity = getAuthenticatedOAuthIdentity(req);
+    if (!identity) return res.status(401).json({ message: "Authentication required" });
+    const conversationId = Number(req.params.id);
+    const turnId = Number(req.params.turnId);
+    const result = await storage.getConversationTurn(turnId, conversationId, identity.ownerId);
+    if (!result) return res.status(404).json({ message: "Conversation turn not found" });
+    res.json({
+      turn: publicConversationTurn(result.turn),
+      userMessage: result.userMessage ?? null,
+      assistantMessage: result.assistantMessage ?? null,
+    });
   });
 
   app.post(api.conversations.create.path, async (req, res) => {
