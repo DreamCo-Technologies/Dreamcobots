@@ -87,7 +87,7 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
                 "huggingface_dependencies_allowed": False,
                 "network_access_during_optimizer_steps": False,
             },
-            "independent_model_contract": {"shared_trainable_weights": False},
+            "independent_model_contract": {"shared_trainable_weights": False, "independent_full_weights": True, "adapter_only_is_not_compliant": True},
         }
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "recipe.json"
