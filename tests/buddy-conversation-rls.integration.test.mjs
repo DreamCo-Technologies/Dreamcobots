@@ -8,7 +8,9 @@ const databaseUrl = process.env.BUDDY_RLS_TEST_DATABASE_URL;
 test("PostgreSQL RLS isolates conversations and messages across non-bypass OAuth owners", {
   skip: !databaseUrl,
 }, async () => {
-  const { Pool } = await import("pg");
+  const pg = await import("pg");
+  const Pool = pg.Pool ?? pg.default?.Pool;
+  assert.ok(Pool, "pg.Pool must be available to run the PostgreSQL integration test");
   const schemaName = `buddy_rls_${randomBytes(6).toString("hex")}`;
   const roleName = `buddy_rls_app_${randomBytes(6).toString("hex")}`;
   const password = randomBytes(24).toString("hex");
@@ -67,6 +69,9 @@ test("PostgreSQL RLS isolates conversations and messages across non-bypass OAuth
     const role = await app.query("SELECT rolsuper, rolbypassrls FROM pg_roles WHERE rolname = current_user");
     assert.equal(role.rows[0].rolsuper, false);
     assert.equal(role.rows[0].rolbypassrls, false);
+
+    const noOwnerContext = await app.query("SELECT count(*)::int AS count FROM conversations");
+    assert.equal(noOwnerContext.rows[0].count, 0);
 
     const ownerA = "oauth_" + "a".repeat(48);
     const ownerB = "oauth_" + "b".repeat(48);
@@ -144,7 +149,10 @@ test("PostgreSQL RLS isolates conversations and messages across non-bypass OAuth
   } finally {
     if (app) await app.end();
     if (schemaCreated) await admin.query(`DROP SCHEMA "${schemaName}" CASCADE`);
-    if (roleCreated) await admin.query(`DROP ROLE "${roleName}"`);
+    if (roleCreated) {
+      await admin.query(`DROP OWNED BY "${roleName}"`);
+      await admin.query(`DROP ROLE "${roleName}"`);
+    }
     await admin.end();
   }
 });
