@@ -21,7 +21,7 @@ def test_fleet_runtime_full_audit_installs_scipy_from_declared_learning_requirem
     assert "soundfile>=0.12,<1" in install
     assert "Pillow>=10,<12" in install
     assert "scipy>=1.11,<2" in requirements
-    assert "cryptography>=49.0.0,<50" in requirements
+    assert "cryptography>=50.0.0,<51" in requirements
 
 def test_all_declared_cryptography_install_paths_exclude_vulnerable_versions():
     workflow = yaml.safe_load(
@@ -51,6 +51,9 @@ def test_all_declared_cryptography_install_paths_exclude_vulnerable_versions():
         ".github/workflows/foundry-distillation-cpu-tests.yml",
         ".github/workflows/secret-store-security.yml",
     ]
+    local_foundry_requirements = ROOT / "stages/05_model_foundry/requirements-foundry-local.txt"
+    if local_foundry_requirements.exists():
+        dependency_files.append("stages/05_model_foundry/requirements-foundry-local.txt")
     for relative in dependency_files:
         path = ROOT / relative
         lines = [
@@ -60,7 +63,7 @@ def test_all_declared_cryptography_install_paths_exclude_vulnerable_versions():
         ]
         assert lines, f"{relative} must declare its cryptography dependency"
         for line in lines:
-            assert ">=49.0.0" in line, f"{relative} has an unsafe cryptography floor: {line}"
+            assert ">=50.0.0" in line and "<51" in line, f"{relative} has an unsafe cryptography range: {line}"
     audit_source = (ROOT / "tools/fleet_runtime_audit.py").read_text(encoding="utf-8")
     assert "deferred_generated_artifact_tests" in audit_source
     assert '"deferred_tests"' in audit_source
