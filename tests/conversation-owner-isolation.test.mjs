@@ -6,6 +6,9 @@ const schema = fs.readFileSync("shared/schema.ts", "utf8");
 const storage = fs.readFileSync("server/storage.ts", "utf8");
 const routes = fs.readFileSync("server/routes.ts", "utf8");
 const migration = fs.readFileSync("migrations/20261203_buddy_conversation_owner.sql", "utf8");
+const chatStorage = fs.readFileSync("server/provider_integrations/chat/storage.ts", "utf8");
+const chatRoutes = fs.readFileSync("server/provider_integrations/chat/routes.ts", "utf8");
+const audioRoutes = fs.readFileSync("server/provider_integrations/audio/routes.ts", "utf8");
 
 test("conversation records carry a verified owner boundary while legacy rows remain nullable", () => {
   assert.match(schema, /ownerId:\s*text\("owner_id"\)/);
@@ -29,6 +32,34 @@ test("every private conversation route rejects requests without a verified OAuth
   assert.match(block, /storage\.getConversation\(conversationId, identity\.ownerId\)/);
   assert.match(block, /storage\.getMessages\(conversationId, identity\.ownerId\)/);
   assert.match(routes, /app\.get\("\/api\/bot-activity", async \(req, res\) => \{[\s\S]*?getAuthenticatedOAuthIdentity\(req\)[\s\S]*?storage\.listConversations\(identity\.ownerId\)/);
+});
+
+test("voice routes authenticate before parsing large audio payloads and scope transcripts", () => {
+  assert.match(audioRoutes, /app\.post\("\/api\/conversations\/:id\/voice", requireConversationOwner, audioBodyParser/);
+  assert.match(audioRoutes, /getAuthenticatedOAuthIdentity\(req\)/);
+  assert.match(audioRoutes, /chatStorage\.getConversation\(conversationId, ownerId\)/);
+  assert.match(audioRoutes, /chatStorage\.createMessage\(conversationId, ownerId, "user"/);
+  assert.match(audioRoutes, /chatStorage\.getMessagesByConversation\(conversationId, ownerId\)/);
+  assert.match(audioRoutes, /chatStorage\.createMessage\(conversationId, ownerId, "assistant"/);
+  assert.match(audioRoutes, /signal: abortController\.signal/);
+});
+
+test("the dormant alternate chat router cannot reintroduce unowned conversation access", () => {
+  assert.equal((chatRoutes.match(/getAuthenticatedOAuthIdentity\(req\)/g) ?? []).length, 5);
+  assert.equal((chatRoutes.match(/status\(401\)/g) ?? []).length, 5);
+  assert.match(chatRoutes, /chatStorage\.getAllConversations\(identity\.ownerId\)/);
+  assert.match(chatRoutes, /chatStorage\.getConversation\(id, identity\.ownerId\)/);
+  assert.match(chatRoutes, /chatStorage\.createConversation\(title \|\| "New Chat", identity\.ownerId\)/);
+  assert.match(chatRoutes, /chatStorage\.deleteConversation\(id, identity\.ownerId\)/);
+  assert.match(chatRoutes, /chatStorage\.getMessagesByConversation\(conversationId, identity\.ownerId\)/);
+  assert.match(chatRoutes, /chatStorage\.createMessage\(conversationId, identity\.ownerId,/);
+});
+
+test("alternate chat storage requires owner identity for every operation", () => {
+  for (const method of ["getConversation", "getAllConversations", "createConversation", "deleteConversation", "getMessagesByConversation", "createMessage"]) {
+    assert.match(chatStorage, new RegExp(method + "\\([^)]*ownerId: string"));
+  }
+  assert.match(chatStorage, /eq\(conversations\.ownerId, ownerId\)/);
 });
 
 test("SSE provider work is bounded and cancelled on client disconnect", () => {
