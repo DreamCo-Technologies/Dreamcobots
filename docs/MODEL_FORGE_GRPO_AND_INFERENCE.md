@@ -15,6 +15,14 @@ This document records the configuration contract for the Coding Agent Specialist
 7. Monitor reward mean/std, zero-variance prompt groups, clipping ratios, KL when enabled, entropy, completion length, test-pass rate, and training/inference log-probability mismatch.
 8. Keep checkpoint promotion manual. A higher training reward is not sufficient evidence of better coding ability. The effective training batch must be divisible by num_generations; for the starter config, 1 device batch × 4 accumulation steps = 4 rollouts per prompt group. Compare dr_grpo, dapo, and sapo, and compare token- versus sequence-level importance sampling before selecting a production recipe.
 
+## TRL DistillationTrainer versus GRPO
+
+Use TRL DistillationTrainer for dense teacher feedback on student-generated completions; use GRPO when the task has a trustworthy reward signal and policy optimization is justified. They are complementary stages, not interchangeable trainers. The current TRL main documentation says DistillationTrainer requires installation from source, so pin an exact TRL source commit and run compatibility tests before enabling it in a production runner.
+
+DistillationConfig beta is the generalized Jensen–Shannon divergence interpolation: 0.0 is forward KL, 0.5 is standard JSD, and 1.0 is reverse KL. It is not the GRPO beta parameter. GRPO beta is the coefficient on a reference-policy KL penalty and is 0.0 by default in current TRL docs. Keep their config keys and tuning sweeps separate.
+
+DistillationTrainer expects a prompt-only dataset and matching student/teacher vocabularies. Its environment get_reward callback is logged for monitoring but is not used in the distillation loss; do not mistake it for GRPO reward optimization. For coding, use DistillationTrainer to provide dense teacher feedback and GRPO's verified execution reward functions for optional policy optimization.
+
 ## vLLM for GRPO generation
 
 TRL supports vLLM generation for GRPO. Its current integration documentation describes colocate and server modes. Server mode uses a separate inference process/GPU pool; avoid placing the vLLM server on the same CUDA devices as the trainer when following the documented separate-server topology. TRL also enables sequence-level masked importance-sampling correction by default to address sampling/training mismatch. Preserve and log this correction unless a controlled experiment justifies changing it.
