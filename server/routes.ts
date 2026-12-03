@@ -2749,6 +2749,7 @@ export async function registerRoutes(
         await storage.markConversationTurnFailed(turnId, identity.ownerId, turnAttempt, "provider_failed");
         console.error("Buddy chat provider request failed:", error);
         return res.status(502).json({ message: "Chat provider unavailable", code: "provider_failed", turnId });
+      }
     } catch (err) {
       if (turnId) {
         if (abortController?.signal.aborted || res.destroyed) {
