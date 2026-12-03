@@ -80,7 +80,13 @@
         "baseline_requirements",
         "readiness_states",
         "promotion_rule"
-      ]
+      ],
+      "properties": {
+        "model_strategy": {
+          "type": "string",
+          "pattern": "65 canonical MasterBots.*45,000,000-parameter full-weight model"
+        }
+      }
     },
     "routes": {
       "type": "array",
