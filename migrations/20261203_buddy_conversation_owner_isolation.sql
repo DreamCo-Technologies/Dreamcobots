@@ -6,7 +6,7 @@ UPDATE conversations SET owner_id = 'legacy_unowned' WHERE owner_id IS NULL;
 ALTER TABLE conversations ALTER COLUMN owner_id SET NOT NULL;
 
 CREATE INDEX IF NOT EXISTS conversations_owner_created_idx
-  ON conversations (owner_id, created_at DESC);
+  ON conversations (owner_id, created_at);
 
 -- A conversation is visible only inside a transaction whose verified OAuth
 -- owner was placed in the transaction-local app.owner_id setting.
