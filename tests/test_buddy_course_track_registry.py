@@ -27,6 +27,7 @@ class BuddyCourseTrackRegistryTests(unittest.TestCase):
         hf_tasks = load("config/huggingface-task-taxonomy.json")
         fcc = load("config/freecodecamp-complete-learning-path.json")
         hf_full = load("config/buddy-huggingface-full-learning-map.json")
+        google = load("registry/google_bootcamp_track.json")
         fcc_catalog = load("buddy/bootcamp/sources/freecodecamp/catalog.json")
         fcc_routing = load("config/freecodecamp-division-routing-overrides.json")
         specialist_video_ids = {str(row.get("video_id")) for row in fcc_routing.get("entries", [])}
@@ -65,6 +66,7 @@ class BuddyCourseTrackRegistryTests(unittest.TestCase):
             + len(fcc["official_platform_inventory"]["curriculum_primitives"]) + 1
             + len(fcc["study_sequence"]) + len(fcc["video_learning_tracks"])
             + len(hf_full["official_courses"]) + len(hf_full["ecosystem_modules"])
+            + len(google["modules"])
             + len(fcc_catalog["videos"]) + len(specialist_video_ids) + len(triage_video_ids)
             + len(library_ecosystems["ecosystems"])
             + len(library_seed_catalog["candidates"])
@@ -79,12 +81,12 @@ class BuddyCourseTrackRegistryTests(unittest.TestCase):
         self.assertTrue(any(lesson.lesson_id == "fcc-primitive-workshops" for lesson in fcc_lessons))
         self.assertEqual(len({lesson.resource_id for lesson in lessons}), len(lessons))
         self.assertEqual(len({(lesson.track_id, lesson.lesson_id) for lesson in lessons}), len(lessons))
-        expected = {"tolkien", "tokenizer", "cpu-first-llm", "onet", "hugging-face", "freecodecamp", "huggingface-full", "freecodecamp-video-catalog", "freecodecamp-specialist-learning-paths", "freecodecamp-metadata-triage", "universal-software-libraries", "workforce-entrepreneurship", "benchmark-guides", "dreamco-division-specialist", "robotics-embodied"}
+        expected = {"tolkien", "tokenizer", "cpu-first-llm", "onet", "hugging-face", "freecodecamp", "google-systems-engineering", "huggingface-full", "freecodecamp-video-catalog", "freecodecamp-specialist-learning-paths", "freecodecamp-metadata-triage", "universal-software-libraries", "workforce-entrepreneurship", "benchmark-guides", "dreamco-division-specialist", "robotics-embodied"}
         self.assertEqual({lesson.track_id for lesson in lessons}, expected)
 
     def test_external_research_tracks_remain_internal_authoring_only(self):
         external_ids = {
-            "onet", "hugging-face", "freecodecamp", "huggingface-full",
+            "onet", "hugging-face", "freecodecamp", "google-systems-engineering", "huggingface-full",
             "freecodecamp-video-catalog", "freecodecamp-specialist-learning-paths",
             "freecodecamp-metadata-triage",
         }
@@ -96,6 +98,24 @@ class BuddyCourseTrackRegistryTests(unittest.TestCase):
                 external_titles.add(lesson.title)
         visible_names = {resource.name for resource in resources_for_division("CommandCore")}
         self.assertFalse(external_titles.intersection(visible_names))
+
+    def test_google_systems_engineering_modules_are_registered_as_owner_review_backlog(self):
+        lessons = [
+            lesson for lesson in load_course_lessons()
+            if lesson.track_id == "google-systems-engineering"
+        ]
+        self.assertEqual(len(lessons), 15)
+        self.assertEqual([lesson.lesson_id for lesson in lessons],
+                         [f"GCAP-{index:03d}" for index in range(1, 16)])
+        self.assertTrue(all(lesson.content_status == "authoring_backlog" for lesson in lessons))
+        self.assertTrue(all(lesson.review_status == "review_required" for lesson in lessons))
+        self.assertTrue(all(not lesson.learner_visible for lesson in lessons))
+        self.assertTrue(all(not lesson.source_url for lesson in lessons))
+        self.assertTrue(all(
+            lesson.training_eligibility ==
+            "not_eligible_pending_separate_source_rights_and_training_review"
+            for lesson in lessons
+        ))
 
     def test_every_canonical_division_receives_its_own_internal_curriculum(self):
         from pathlib import Path
