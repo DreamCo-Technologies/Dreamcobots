@@ -10,7 +10,7 @@ BEGIN
 END $$;
 
 CREATE TABLE IF NOT EXISTS conversation_turns (
-  id BIGSERIAL PRIMARY KEY,
+  id SERIAL PRIMARY KEY,
   conversation_id INTEGER NOT NULL,
   owner_id TEXT NOT NULL,
   idempotency_key TEXT NOT NULL CHECK (length(idempotency_key) BETWEEN 16 AND 128),
@@ -21,10 +21,10 @@ CREATE TABLE IF NOT EXISTS conversation_turns (
   user_message_id INTEGER REFERENCES messages(id) ON DELETE SET NULL,
   assistant_message_id INTEGER REFERENCES messages(id) ON DELETE SET NULL,
   error_code TEXT,
-  lease_expires_at TIMESTAMPTZ,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  completed_at TIMESTAMPTZ,
+  lease_expires_at TIMESTAMP,
+  created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMP NOT NULL DEFAULT NOW(),
+  completed_at TIMESTAMP,
   CONSTRAINT conversation_turns_owner_conversation_key_uq
     UNIQUE (owner_id, conversation_id, idempotency_key),
   CONSTRAINT conversation_turns_owner_conversation_fk
