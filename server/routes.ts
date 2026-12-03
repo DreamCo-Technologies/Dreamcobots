@@ -30,6 +30,12 @@ import { batchProcessWithSSE } from "./provider_integrations/batch";
 import { registerAudioRoutes } from "./provider_integrations/audio";
 import { registerImageRoutes } from "./provider_integrations/image";
 import { getAuthenticatedOAuthIdentity, registerOAuthLoginRoutes } from "./oauth-login";
+
+function toPublicConversation<T extends { ownerId: string }>(conversation: T) {
+  const { ownerId, ...publicConversation } = conversation;
+  void ownerId;
+  return publicConversation;
+}
 import {
   connectionPlanRequestSchema,
   connectionStatusUpdateSchema,
@@ -2547,7 +2553,7 @@ export async function registerRoutes(
     if (!identity) return;
     res.setHeader("Cache-Control", "no-store");
     const convs = await storage.listConversations(identity.ownerId);
-    res.json(convs);
+    res.json(convs.map(toPublicConversation));
   });
 
   app.get(api.conversations.get.path, leadEngineRateLimit, async (req, res) => {
@@ -2559,7 +2565,7 @@ export async function registerRoutes(
     if (!conv) return res.status(404).json({ message: "Conversation not found" });
     res.setHeader("Cache-Control", "no-store");
     const msgs = await storage.getMessages(identity.ownerId, id);
-    res.json({ conversation: conv, messages: msgs });
+    res.json({ conversation: toPublicConversation(conv), messages: msgs });
   });
 
   app.post(api.conversations.create.path, leadEngineRateLimit, async (req, res) => {
@@ -2571,7 +2577,7 @@ export async function registerRoutes(
       const title = input?.title?.trim() || "New chat";
       const conv = await storage.createConversation(identity.ownerId, title);
       res.setHeader("Cache-Control", "no-store");
-      res.status(201).json(conv);
+      res.status(201).json(toPublicConversation(conv));
     } catch (err) {
       if (err instanceof z.ZodError) {
         return res.status(400).json(zodValidationError(err));
