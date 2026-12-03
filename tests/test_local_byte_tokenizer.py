@@ -36,6 +36,8 @@ class LocalByteTokenizerTests(unittest.TestCase):
     def test_scratch_tokenizer_defaults_to_native_backend(self):
         trainer = (MODULE.parents[0] / "train_tokenizer.py").read_text(encoding="utf-8")
         self.assertIn('choices=["local_byte", "huggingface"], default="local_byte"', trainer)
+        self.assertIn('default=268', trainer)
+        self.assertIn("require_network_namespace_isolation", trainer)
         self.assertIn('"huggingface_dependency": False', trainer)
 
     def test_packer_loads_native_artifact_before_optional_transformers(self):
