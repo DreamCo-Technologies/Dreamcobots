@@ -2628,16 +2628,33 @@ export async function registerRoutes(
         ...trimHistory(historyMsgs),
       ];
 
-      const completion = await openai.chat.completions.create({
-        model: "gpt-4.1-mini",
-        messages: messagesForModel,
-        max_completion_tokens: 1800,
-      });
+      const abortController = new AbortController();
+      const abortOnDisconnect = () => {
+        if (!res.writableEnded && !res.destroyed) abortController.abort();
+      };
+      res.on("close", abortOnDisconnect);
+      try {
+        const completion = await openai.chat.completions.create({
+          model: "gpt-4.1-mini",
+          messages: messagesForModel,
+          max_completion_tokens: 1800,
+        }, {
+          signal: abortController.signal,
+          timeout: 90_000,
+        });
 
-      const assistantText = completion.choices[0]?.message?.content ?? "";
-      const assistantMsg = await storage.createMessage(conversationId, identity.ownerId, "assistant", assistantText);
-
-      res.status(201).json({ message: userMsg, assistantMessage: assistantMsg });
+        if (abortController.signal.aborted || res.destroyed) return;
+        const assistantText = completion.choices[0]?.message?.content ?? "";
+        const assistantMsg = await storage.createMessage(conversationId, identity.ownerId, "assistant", assistantText);
+        if (abortController.signal.aborted || res.destroyed) return;
+        res.status(201).json({ message: userMsg, assistantMessage: assistantMsg });
+      } catch (error) {
+        if (abortController.signal.aborted || res.destroyed) return;
+        console.error("Buddy chat provider request failed:", error);
+        return res.status(502).json({ message: "Chat provider unavailable" });
+      } finally {
+        res.off("close", abortOnDisconnect);
+      }
     } catch (err) {
       if (err instanceof z.ZodError) {
         return res.status(400).json(zodValidationError(err));
