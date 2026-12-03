@@ -2,14 +2,14 @@
 
 ## Scope
 
-Buddy's conversation list, detail, message creation, streaming, and deletion APIs are private to the authenticated Google or Apple OAuth subject. The API derives an opaque owner key from the verified, unexpired, signed OAuth session. It never accepts an owner identifier from request JSON or query parameters.
+Buddy's conversation list, detail, text/voice message creation, streaming, and deletion APIs are private to the authenticated Google or Apple OAuth subject. The API derives an opaque owner key from the verified, unexpired, signed OAuth session. It never accepts an owner identifier from request JSON or query parameters.
 
 ## Enforcement layers
 
 1. **HTTP identity:** conversation handlers require `getAuthenticatedOAuthIdentity` through the existing `leadEngineIdentity` guard.
-2. **CSRF boundary:** conversation create, delete, message, and streaming POST requests require a same-origin `Origin` header.
+2. **CSRF boundary:** conversation create, delete, text-message, text-streaming, and voice POST requests require a same-origin `Origin` header.
 3. **Rate limiting:** conversation handlers use the existing authenticated API rate limiter.
-4. **Application queries:** every conversation storage method takes an owner ID and sets transaction-local `app.owner_id` before querying.
+4. **Application queries:** every conversation storage method and the optional chat adapter takes an owner ID and sets transaction-local `app.owner_id` before querying.
 5. **Database boundary:** PostgreSQL RLS is enabled and forced on both `conversations` and `messages`. Message access is authorized through its parent conversation.
 6. **Cache behavior:** private conversation responses are marked `no-store`; SSE is private and non-cacheable.
 
