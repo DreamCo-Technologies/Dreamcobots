@@ -105,7 +105,8 @@ def build_manifest(registry: dict, source_text: str, policy: dict | None = None)
             },
             "independence_contract": {
                 "division_owned_task_runner": True,
-                "division_owned_full_weight_model_parameters": True,\n                "adapter_only_qualifies": False,
+                "division_owned_full_weight_model_parameters": True,
+                "adapter_only_qualifies": False,
                 "division_owned_checkpoint_and_optimizer_state": True,
                 "division_owned_benchmarks_and_private_holdout": True,
                 "tokenizer_policy": "shared only with the pinned base model unless benchmarked division-specific override is approved",
