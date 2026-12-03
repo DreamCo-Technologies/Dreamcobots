@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+REPO="$(git rev-parse --show-toplevel)"
+ZERO_SHA="0000000000000000000000000000000000000000"
+declare -A VERIFIED=()
+
+while read -r local_ref local_sha remote_ref remote_sha; do
+  [[ -n "${local_sha:-}" ]] || continue
+  [[ "$local_sha" == "$ZERO_SHA" ]] && continue
+  [[ -n "${VERIFIED[$local_sha]:-}" ]] && continue
+
+  echo "Pre-push committed-tree gate: $local_ref -> $remote_ref"
+  "$REPO/scripts/verify-committed-tree.sh" "$local_sha"
+  VERIFIED["$local_sha"]=1
+done
+
