@@ -47,7 +47,7 @@ def load_division_model_registry()->dict[str,Any]:
             "trainable":True,
             "training_methods":["sft","continued_pretraining"],
             "parameter_count_target":45_000_000,
-            "parameter_count_tolerance":100_000,
+            "parameter_count_tolerance":0,
             "training_scope":"all_model_parameters_full_weight",
             "adapter_only_qualifies":False,
             "base_model":{"model_id":None,"immutable_revision":None,"license_status":"UNVERIFIED","selection_requires_owner_approval":True},
@@ -91,8 +91,8 @@ def validate_division_model_registry(payload:dict[str,Any])->None:
         if model.get("parameter_count_target") != 45_000_000:
             raise ValueError("every independent division model must target the 45M parameter class")
         tolerance = model.get("parameter_count_tolerance")
-        if not isinstance(tolerance, int) or isinstance(tolerance, bool) or tolerance < 0 or tolerance > 100_000:
-            raise ValueError("45M parameter tolerance must be an explicit integer no greater than 100,000")
+        if not isinstance(tolerance, int) or isinstance(tolerance, bool) or tolerance != 0:
+            raise ValueError("45M parameter tolerance must be zero; actual instantiated tensor count must equal 45,000,000")
         if model["model_status"]!="SPECIFIED_NOT_TRAINED" or model["readiness"]["training"]!="NOT_RUN":
             raise ValueError("registry generation must not fabricate training evidence")
         if model["base_model"]["immutable_revision"] is not None:
