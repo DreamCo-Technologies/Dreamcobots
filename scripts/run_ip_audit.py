@@ -214,6 +214,8 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--skip-hub", action="store_true",
                         help="Explicitly skip live Hugging Face metadata checks; no model/data files are downloaded.")
+    parser.add_argument("--tests-only", action="store_true",
+                        help="Run regression tests and manifest structure checks without scanning curriculum. Use only when curriculum/reference files are not part of the change.")
     parser.add_argument("--manifest", type=Path, default=Path("data/hf_manifest.json"))
     parser.add_argument("--proprietary", type=Path, default=Path("data/bootcamp"))
     parser.add_argument("--reference", type=Path,
@@ -244,14 +246,27 @@ def main(argv: list[str] | None = None) -> int:
         "status": "skipped",
         "detail": "Explicit --skip-hub; no live metadata lookup and no license clearance inferred.",
     }
-    try:
-        stages["cleanroom_screen"] = run_cleanroom(rooted(args.proprietary), rooted(args.reference), args.threshold)
-    except (OSError, UnicodeError, ValueError, RuntimeError) as exc:
-        stages["cleanroom_screen"] = {"status": "failed", "detail": str(exc)}
+    if args.tests_only:
+        stages["cleanroom_screen"] = {
+            "status": "not_run_by_scope",
+            "detail": "--tests-only was selected because no curriculum/reference content is in the change. "
+                      "This is not a clean-room clearance.",
+        }
+    else:
+        try:
+            stages["cleanroom_screen"] = run_cleanroom(rooted(args.proprietary), rooted(args.reference), args.threshold)
+        except (OSError, UnicodeError, ValueError, RuntimeError) as exc:
+            stages["cleanroom_screen"] = {"status": "failed", "detail": str(exc)}
 
-    passed = stages["offline_regression_tests"]["passed"] and all(
-        stages[key].get("status") in ("passed", "not_configured")
-        for key in ("hf_manifest_structure", "cleanroom_screen")
+    cleanroom_ok = (
+        stages["cleanroom_screen"].get("status") == "not_run_by_scope"
+        if args.tests_only
+        else stages["cleanroom_screen"].get("status") in ("passed", "not_configured")
+    )
+    passed = (
+        stages["offline_regression_tests"]["passed"]
+        and stages["hf_manifest_structure"].get("status") in ("passed", "not_configured")
+        and cleanroom_ok
     )
     payload = {
         "schema": "dreamco.ip_audit_summary.v1",
