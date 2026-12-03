@@ -103,7 +103,7 @@ export function registerChatRoutes(app: Express): void {
 
       // Set up SSE
       res.setHeader("Content-Type", "text/event-stream");
-      res.setHeader("Cache-Control", "no-cache");
+      res.setHeader("Cache-Control", "no-store");
       res.setHeader("Connection", "keep-alive");
 
       // Stream response from OpenAI
