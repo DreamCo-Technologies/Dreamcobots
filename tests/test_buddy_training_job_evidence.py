@@ -59,18 +59,30 @@ class TrainingJobEvidenceTests(unittest.TestCase):
               "tokenizer_revision":"b"*40,"tested_commit_sha":"c"*40,
               "model_license":"Apache-2.0","model_license_url":"https://example.org/license",
               "model_license_status":"VERIFIED","model_license_evidence":"review-1",
-              "training_method":"sft","dataset_hub_path":str(hub),"dataset_id":"finance.dataset",
+              "training_method":"full_weight_sft","dataset_hub_path":str(hub),"dataset_id":"finance.dataset",
               "dataset_version":1,"dataset_object_path":"objects/dataset.jsonl","dataset_sha256":content_sha,
               "dataset_card_sha256":hashlib.sha256(json.dumps(card,sort_keys=True).encode()).hexdigest(),
               "split_manifest":split_manifest,"masterbot_id":1,"model_id":"base/model",
               "division_model":{"model_name":"dreamco/dreamfinance-mini","model_version":"0.1.0",
                 "division_slug":"dreamfinance","artifact_root":"artifacts/division-models/dreamfinance",
-                "database_schema":"dreamco_division_001"}}
+                "database_schema":"dreamco_division_001","target_parameter_count":45000000,
+                "trainable_weight_scope":"all_model_parameters","adapter_only_qualifies":False},
+              "training_config":{"target_parameter_count":45000000,"train_all_parameters":True,"adapter_only":False}}
             with patch("buddy.datasets.transformers_runner.DatasetHub") as hub_cls:
                 hub_cls.return_value.get.return_value=card
                 obj,lane=validate_job(job,"compute-1")
             self.assertEqual(obj,source)
             self.assertEqual(len(lane),3)
+            bad=dict(job);bad["training_method"]="lora"
+            with patch("buddy.datasets.transformers_runner.DatasetHub") as hub_cls:
+                hub_cls.return_value.get.return_value=card
+                with self.assertRaisesRegex(TrainingExecutionError,"all model weights"):
+                    validate_job(bad,"compute-1")
+            bad=dict(job);bad["division_model"]=dict(job["division_model"]);bad["division_model"]["target_parameter_count"]=25000000
+            with patch("buddy.datasets.transformers_runner.DatasetHub") as hub_cls:
+                hub_cls.return_value.get.return_value=card
+                with self.assertRaisesRegex(TrainingExecutionError,"independent 45M full-weight"):
+                    validate_job(bad,"compute-1")
             bad=dict(job);bad["tested_commit_sha"]=""
             with patch("buddy.datasets.transformers_runner.DatasetHub") as hub_cls, patch.dict("os.environ", {"GITHUB_SHA": ""}):
                 hub_cls.return_value.get.return_value=card
@@ -81,6 +93,7 @@ class TrainingJobEvidenceTests(unittest.TestCase):
                 hub_cls.return_value.get.return_value=card
                 with self.assertRaisesRegex(TrainingExecutionError,"Tokenizer revision"):
                     validate_job(bad,"compute-1")
+
 
 if __name__=="__main__":
     unittest.main()
