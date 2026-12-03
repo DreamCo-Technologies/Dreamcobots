@@ -1,0 +1,268 @@
+#!/usr/bin/env python3
+"""Run DreamCo's existing offline rights tests and clean-room screening.
+
+This orchestrator deliberately reuses tools/license_provenance_gate.py and
+stages/02_clean_room_synth/clean_room.py. It does not create a second license
+engine, download Hugging Face assets, or certify legal originality.
+"""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import json
+import os
+import subprocess
+import sys
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from stages_02_clean_room_import import load_clean_room_gate  # type: ignore  # noqa: E402
+
+
+TEXT_SUFFIXES = {".md", ".mdx", ".txt", ".rst", ".html", ".json", ".jsonl"}
+GUIDE_SUFFIXES = {".json", ".jsonl"}
+TEST_PATHS = (
+    "tests/test_license_provenance_gate.py",
+    "tests/test_cleanroom_gate.py",
+)
+
+
+def load_clean_room():
+    """Load the existing stage module without introducing a new package layout."""
+    import importlib.util
+
+    path = ROOT / "stages" / "02_clean_room_synth" / "clean_room.py"
+    spec = importlib.util.spec_from_file_location("dreamco_existing_clean_room", path)
+    if spec is None or spec.loader is None:
+        raise RuntimeError(f"cannot load existing clean-room gate: {path}")
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def run_step(name: str, command: list[str]) -> dict[str, Any]:
+    print(f"\n=== {name} ===", flush=True)
+    print("$ " + " ".join(command), flush=True)
+    try:
+        proc = subprocess.run(
+            command,
+            cwd=ROOT,
+            text=True,
+            capture_output=True,
+            check=False,
+        )
+    except OSError as exc:
+        return {"name": name, "passed": False, "returncode": None, "error": str(exc)}
+    if proc.stdout:
+        print(proc.stdout, end="" if proc.stdout.endswith("\n") else "\n")
+    if proc.stderr:
+        print(proc.stderr, file=sys.stderr, end="" if proc.stderr.endswith("\n") else "\n")
+    return {
+        "name": name,
+        "passed": proc.returncode == 0,
+        "returncode": proc.returncode,
+    }
+
+
+def validate_manifest(path: Path) -> dict[str, Any]:
+    if not path.exists():
+        return {"status": "not_configured", "detail": f"No manifest at {path}; no Hub assets declared."}
+    try:
+        value = json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, UnicodeError, json.JSONDecodeError) as exc:
+        return {"status": "failed", "detail": f"Manifest unreadable or invalid JSON: {exc}"}
+    if not isinstance(value, list) or not value:
+        return {"status": "failed", "detail": "Manifest must be a non-empty JSON list."}
+    errors = []
+    seen = set()
+    for index, item in enumerate(value):
+        if not isinstance(item, dict):
+            errors.append(f"entry {index}: expected an object")
+            continue
+        repo_id = item.get("repo_id")
+        repo_type = item.get("type", "model")
+        if not isinstance(repo_id, str) or not repo_id.strip() or "/" not in repo_id:
+            errors.append(f"entry {index}: repo_id must be a non-empty namespace/name")
+        if repo_type not in ("model", "dataset"):
+            errors.append(f"entry {index}: type must be model or dataset")
+        key = (repo_type, repo_id)
+        if key in seen:
+            errors.append(f"entry {index}: duplicate asset {repo_type}:{repo_id}")
+        seen.add(key)
+        # expected_license is a review assertion only; it is not verified offline.
+        if "expected_license" in item and not isinstance(item["expected_license"], str):
+            errors.append(f"entry {index}: expected_license must be a string")
+    return {
+        "status": "passed" if not errors else "failed",
+        "entries": len(value),
+        "errors": errors,
+        "detail": "Manifest syntax and structure only; license metadata is not verified offline.",
+    }
+
+
+def _walk_files(root: Path, suffixes: set[str]) -> list[Path]:
+    if not root.exists():
+        return []
+    if root.is_symlink() or not root.is_dir():
+        raise ValueError(f"expected a real directory: {root}")
+    files = []
+    for path in sorted(root.rglob("*")):
+        if any(part.startswith(".") for part in path.relative_to(root).parts):
+            continue
+        if path.is_symlink():
+            raise ValueError(f"symlink not allowed in audit corpus: {path}")
+        if path.is_file() and path.suffix.lower() in suffixes:
+            files.append(path)
+    return files
+
+
+def load_references(root: Path) -> list[str]:
+    files = _walk_files(root, TEXT_SUFFIXES)
+    if not files:
+        raise ValueError(f"reference corpus is missing or contains no supported text files: {root}")
+    texts = []
+    for path in files:
+        try:
+            text = path.read_text(encoding="utf-8")
+        except (OSError, UnicodeError) as exc:
+            raise ValueError(f"cannot read reference file {path}: {exc}") from exc
+        if not text.strip():
+            raise ValueError(f"empty reference file (fail-closed): {path}")
+        texts.append(text)
+    return texts
+
+
+def load_guides(root: Path) -> list[tuple[str, dict[str, Any]]]:
+    files = _walk_files(root, GUIDE_SUFFIXES)
+    if not files:
+        raise ValueError(f"proprietary curriculum directory contains no JSON/JSONL guides: {root}")
+    guides = []
+    for path in files:
+        try:
+            raw = path.read_text(encoding="utf-8")
+        except (OSError, UnicodeError) as exc:
+            raise ValueError(f"cannot read proprietary curriculum file {path}: {exc}") from exc
+        if path.suffix.lower() == ".jsonl":
+            for line_number, line in enumerate(raw.splitlines(), start=1):
+                if not line.strip():
+                    continue
+                try:
+                    item = json.loads(line)
+                except json.JSONDecodeError as exc:
+                    raise ValueError(f"invalid JSONL at {path}:{line_number}: {exc}") from exc
+                if not isinstance(item, dict):
+                    raise ValueError(f"guide at {path}:{line_number} must be a JSON object")
+                guides.append((f"{path}:{line_number}", item))
+        else:
+            try:
+                item = json.loads(raw)
+            except json.JSONDecodeError as exc:
+                raise ValueError(f"invalid JSON at {path}: {exc}") from exc
+            items = item if isinstance(item, list) else [item]
+            if not items or any(not isinstance(guide, dict) for guide in items):
+                raise ValueError(f"guides in {path} must be a non-empty object or list of objects")
+            guides.extend((str(path), guide) for guide in items)
+    if not guides:
+        raise ValueError(f"proprietary curriculum corpus contains no guide records: {root}")
+    return guides
+
+
+def run_cleanroom(proprietary: Path, references: Path, threshold: float) -> dict[str, Any]:
+    if not proprietary.exists():
+        return {"status": "not_configured", "detail": f"No proprietary curriculum at {proprietary}."}
+    guides = load_guides(proprietary)
+    reference_texts = load_references(references)
+    gate = load_clean_room()
+    results = []
+    for source_id, guide in guides:
+        result = gate.clean_room_gate(guide, reference_texts, threshold=threshold)
+        results.append({
+            "source_id": source_id,
+            "accepted_by_heuristic": result["accepted"],
+            "validation_errors": result["validation_errors"],
+            "max_ngram_jaccard": result["max_ngram_jaccard"],
+            "threshold": result["threshold"],
+            "requires_human_rights_review": True,
+        })
+    violations = [row for row in results if not row["accepted_by_heuristic"]]
+    return {
+        "status": "passed" if not violations else "failed",
+        "guides_scanned": len(results),
+        "reference_documents": len(reference_texts),
+        "violations": violations,
+        "human_review_required": True,
+        "limitation": "A heuristic pass is not proof of originality, non-infringement, or legal clearance.",
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--skip-hub", action="store_true",
+                        help="Explicitly skip live Hugging Face metadata checks; no model/data files are downloaded.")
+    parser.add_argument("--manifest", type=Path, default=Path("data/hf_manifest.json"))
+    parser.add_argument("--proprietary", type=Path, default=Path("data/bootcamp"))
+    parser.add_argument("--reference", type=Path,
+                        default=Path(os.environ.get("DREAMCO_CLEANROOM_REFERENCE_DIR", "data/external_refs")))
+    parser.add_argument("--threshold", type=float, default=0.18)
+    parser.add_argument("--artifacts-dir", type=Path, default=Path("artifacts/ip_audit"))
+    args = parser.parse_args(argv)
+
+    if not args.skip_hub:
+        print("FAIL-CLOSED: live Hugging Face metadata verification is not implemented in this orchestrator. "
+              "Use --skip-hub for an explicitly offline audit; this does not approve Hub assets.", file=sys.stderr)
+        return 2
+    if not 0 <= args.threshold <= 1:
+        parser.error("--threshold must be between 0 and 1")
+
+    artifacts = args.artifacts_dir if args.artifacts_dir.is_absolute() else ROOT / args.artifacts_dir
+    artifacts.mkdir(parents=True, exist_ok=True)
+    manifest_path = args.manifest if args.manifest.is_absolute() else ROOT / args.manifest
+    proprietary = args.proprietary if args.proprietary.is_absolute() else ROOT / args.proprietary
+    references = args.reference if args.reference.is_absolute() else ROOT / args.reference
+
+    stages: dict[str, Any] = {}
+    stages["offline_regression_tests"] = run_step(
+        "Offline rights and clean-room regression tests",
+        [sys.executable, "-m", "pytest", "-q", *TEST_PATHS],
+    )
+    stages["hf_manifest_structure"] = validate_manifest(manifest_path)
+    stages["hub_metadata_verification"] = {
+        "status": "skipped",
+        "detail": "Explicit --skip-hub; no live metadata lookup and no license clearance inferred.",
+    }
+    try:
+        stages["cleanroom_screen"] = run_cleanroom(proprietary, references, args.threshold)
+    except (OSError, UnicodeError, ValueError, RuntimeError) as exc:
+        stages["cleanroom_screen"] = {"status": "failed", "detail": str(exc)}
+
+    required_statuses = ("offline_regression_tests", "hf_manifest_structure", "cleanroom_screen")
+    passed = all(
+        stages[key].get("passed", False) if key == "offline_regression_tests"
+        else stages[key].get("status") in ("passed", "not_configured")
+        for key in required_statuses
+    )
+    payload = {
+        "schema": "dreamco.ip_audit_summary.v1",
+        "checked_at_utc": datetime.now(timezone.utc).isoformat(),
+        "overall_passed": passed,
+        "stages": stages,
+        "truth_boundary": (
+            "Offline checks only. Hub metadata was skipped; no license, training, ownership, originality, "
+            "or production-readiness clearance is implied. Human rights review remains required."
+        ),
+    }
+    canonical = json.dumps(payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    payload["summary_sha256"] = hashlib.sha256(canonical).hexdigest()
+    report = artifacts / "ip_audit_summary.json"
+    report.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
+    print(json.dumps(payload, indent=2))
+    print(f"Offline IP audit: {'PASSED' if passed else 'FAILED'}; receipt: {report}")
+    return 0 if passed else 1
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
