@@ -2561,7 +2561,6 @@ export async function registerRoutes(
   app.get(api.conversations.get.path, async (req, res) => {
     const identity = getAuthenticatedOAuthIdentity(req);
     if (!identity) return res.status(401).json({ message: "Authentication required" });
-    if (!isSameOriginRequest(req)) return res.status(403).json({ message: "Same-origin request required" });
     const id = Number(req.params.id);
     const conv = await storage.getConversation(id, identity.ownerId);
     if (!conv) return res.status(404).json({ message: "Conversation not found" });
@@ -2589,6 +2588,7 @@ export async function registerRoutes(
   app.delete(api.conversations.delete.path, async (req, res) => {
     const identity = getAuthenticatedOAuthIdentity(req);
     if (!identity) return res.status(401).json({ message: "Authentication required" });
+    if (!isSameOriginRequest(req)) return res.status(403).json({ message: "Same-origin request required" });
     const id = Number(req.params.id);
     const conv = await storage.getConversation(id, identity.ownerId);
     if (!conv) return res.status(404).json({ message: "Conversation not found" });
