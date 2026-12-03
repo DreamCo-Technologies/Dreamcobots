@@ -70,11 +70,16 @@ def build_plan(root: Path = ROOT) -> dict[str, Any]:
     training_section = training_policy.get("training") or {}
     student_section = training_policy.get("student_size") or {}
     adapter_section = training_section.get("adapter_methods") or {}
+    tokenizer_section = training_policy.get("tokenizer") or {}
     training_policy_ok = (
         student_section.get("initial_parameter_target") == 45000000
         and training_section.get("qualifying_parameter_count") == 45000000
         and training_section.get("qualifying_training_scope") == "all_model_parameters_full_weight"
         and adapter_section.get("qualifies_as_independent_45m_model") is False
+        and tokenizer_section.get("default_mode") == "division_owned_native_byte_fallback"
+        and tokenizer_section.get("vocab_size") == 268
+        and tokenizer_section.get("fit_split") == "train"
+        and tokenizer_section.get("shared_across_divisions") is False
         and "full-weight" in str(training_section.get("strategy", "")).lower()
     )
     resource_map = read_json(root, "config/generated/division-resource-readiness-map.json")
@@ -84,6 +89,8 @@ def build_plan(root: Path = ROOT) -> dict[str, Any]:
         and "45,000,000-parameter full-weight model" in resource_strategy
         and "No shared trainable weights" in resource_strategy
         and "adapter-only substitutes count toward the 65" in resource_strategy
+        and "division-owned native byte-fallback tokenizer" in resource_strategy
+        and "vocabulary 268" in resource_strategy
     )
     global_blockers = []
     if not training_policy_ok:
