@@ -32,7 +32,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: bootcamp-freecodecamp-${ github.ref }}
+  group: bootcamp-freecodecamp-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -63,26 +63,26 @@ jobs:
         run: python -m pip install "PyYAML>=6,<7"
       - name: Validate immutable source commit
         env:
-          SOURCE_COMMIT: ${ inputs.commit_sha }}
+          SOURCE_COMMIT: ${{ inputs.commit_sha }}
         run: |
           python -c "import re,os,sys; sys.exit(0 if re.fullmatch(r'[0-9a-f]{40}', os.environ['SOURCE_COMMIT']) else 1)"
       - name: Extract review candidates from GitHub only
         if: inputs.export_candidates
         run: |
           python tools/bootcamp/freecodecamp_github_ingest.py \
-            --commit "${ inputs.commit_sha }}" \
+            --commit "${{ inputs.commit_sha }}" \
             --export-candidates \
             --output artifacts/freecodecamp-candidates/challenges.jsonl
       - name: Validate source and report candidate count without exporting
-        if: ${ !inputs.export_candidates }}
+        if: ${{ !inputs.export_candidates }}
         run: |
           python tools/bootcamp/freecodecamp_github_ingest.py \
-            --commit "${ inputs.commit_sha }}"
+            --commit "${{ inputs.commit_sha }}"
       - name: Upload review-only candidate artifact
         if: inputs.export_candidates
         uses: actions/upload-artifact@v4
         with:
-          name: freecodecamp-github-review-candidates-${ inputs.commit_sha }}
+          name: freecodecamp-github-review-candidates-${{ inputs.commit_sha }}
           path: artifacts/freecodecamp-candidates/
           if-no-files-found: error
           retention-days: 14
