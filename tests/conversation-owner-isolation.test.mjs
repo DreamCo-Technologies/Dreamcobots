@@ -46,7 +46,8 @@ test("global JSON parsing is bypassed for voice uploads until route-level OAuth"
 
 test("cookie-authenticated conversation mutations enforce same-origin requests", () => {
   assert.match(oauthLogin, /export function isSameOriginRequest\(request: Request\): boolean/);
-  assert.match(oauthLogin, /new URL\(origin\)\.host\.toLowerCase\(\) === host\.toLowerCase\(\)/);
+  assert.match(oauthLogin, /parsedOrigin\.host\.toLowerCase\(\) === host\.toLowerCase\(\)/);
+  assert.match(oauthLogin, /parsedOrigin\.protocol === `\$\{requestProtocol\}:`/);
   const start = routes.indexOf("  // Private conversation routes require a verified signed OAuth session.");
   const end = routes.indexOf("  // Tasks", start);
   const block = routes.slice(start, end);
