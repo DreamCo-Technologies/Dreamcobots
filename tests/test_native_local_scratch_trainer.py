@@ -144,7 +144,18 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
             tokenizer.save_pretrained(tokenizer_path)
             save_file({key: value.detach().cpu().contiguous() for key, value in model.state_dict().items()}, str(checkpoint / "model.safetensors"))
             (checkpoint / "config.json").write_text(json.dumps(config), encoding="utf-8")
+            training_entries = [{
+                "dataset_id": "synthetic-checkpoint-fixture",
+                "division_id": "DIV-01-SOFTWARE-ENG",
+                "source_sha256": "a" * 64,
+            }]
+            training_dataset_sha256 = hashlib.sha256(
+                json.dumps(training_entries, sort_keys=True, separators=(",", ":")).encode("utf-8")
+            ).hexdigest()
             (checkpoint / "checkpoint_manifest.json").write_text(json.dumps({
+                "division_id": "DIV-01-SOFTWARE-ENG",
+                "training_dataset_entries": training_entries,
+                "training_dataset_sha256": training_dataset_sha256,
                 "checkpoint_sha256": module._checkpoint_bundle_digest(checkpoint),
                 "weights_sha256": hashlib.sha256((checkpoint / "model.safetensors").read_bytes()).hexdigest(),
             }), encoding="utf-8")

@@ -39,7 +39,7 @@ def fixture_policy():
             "final_norm": True,
             "positional_embedding": "rotary_parameter_free",
             "parameter_count_formula": "vocab_size*hidden_size + layers*(4*hidden_size^2 + 3*hidden_size*intermediate_size + norms_per_layer*hidden_size) + (final_norm ? hidden_size : 0)",
-            "parameter_count_method": "native_model_factory_tensor_count_verified_in_ci"
+            "parameter_count_method": "formula_only_model_factory_tensor_count_not_yet_measured"
         },
         "tokenizer": {
             "implementation": "DreamCo native byte-fallback tokenizer",

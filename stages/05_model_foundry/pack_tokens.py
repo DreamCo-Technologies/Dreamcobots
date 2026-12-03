@@ -5,7 +5,7 @@ from pathlib import Path
 try:
     from .guardrails import assert_training_split, iter_authorized_records, verify_signed_manifest, require_division_tokenizer, require_network_namespace_isolation
 except ImportError:
-    from guardrails import assert_training_split, iter_authorized_records, verify_signed_manifest, require_division_tokenizer
+    from guardrails import assert_training_split, iter_authorized_records, verify_signed_manifest, require_division_tokenizer, require_network_namespace_isolation
 
 try:
     from .run_ticket import verify_run_ticket
