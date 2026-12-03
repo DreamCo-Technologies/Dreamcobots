@@ -1,0 +1,52 @@
+schema: dreamco.model_forge.pipeline.v1
+pipeline_id: scope-and-rights-v1
+version: 1
+execution_status: CONFIGURATION_ONLY_NOT_EXECUTABLE
+purpose: Lock the customer task, evaluation contract, rights boundaries, privacy rules, and compute ceiling before any data processing.
+existing_contracts:
+  scope_contract_schema: config/model_forge/scope-evaluation-contract.schema.json
+  dataset_rights_schema: schemas/dataset-manifest.schema.json
+  source_rights_registry: config/buddy-source-rights-manifest.json
+  course_package_request_schema: config/trainable-course-package.schema.json
+intake:
+  max_primary_tasks: 7
+  required_fields:
+    - target_tasks_and_acceptance_criteria
+    - out_of_scope
+    - public_benchmark_versions
+    - private_holdout_definition
+    - baseline_and_target_metrics
+    - allowed_teacher_models_and_revisions
+    - compute_and_cost_ceiling
+    - privacy_and_retention_requirements
+rights_policy:
+  unknown_permission: BLOCK
+  separate_permissions:
+    - study
+    - summarize
+    - evaluate
+    - create_derivatives
+    - train
+    - commercial_use
+    - redistribute
+  customer_data:
+    tenant_isolation: required
+    cross_tenant_training: forbidden
+    private_holdout_training: forbidden
+  teacher_outputs:
+    signed_teacher_output_rights_attestation: required_if_used
+    exact_model_revision: required
+approval_gates:
+  - signed_scope_evaluation_contract
+  - customer_data_authority_confirmed
+  - signed_dataset_manifest_verified
+  - teacher_output_rights_verified_or_not_used
+  - privacy_review_passed
+  - compute_budget_approved
+  - signed_run_ticket
+fail_closed:
+  missing_scope: true
+  missing_rights_evidence: true
+  missing_privacy_approval: true
+  missing_compute_approval: true
+  missing_run_ticket: true

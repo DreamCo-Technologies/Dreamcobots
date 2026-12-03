@@ -1,0 +1,68 @@
+schema: dreamco.model_forge.pipeline.v1
+pipeline_id: inference-acceleration-vllm-v1
+version: 1
+execution_status: CONFIGURATION_ONLY_HARDWARE_COMPATIBILITY_UNVERIFIED
+purpose: Define benchmark-driven serving acceleration for approved NVIDIA CUDA deployments.
+backend:
+  engine: vllm
+  hardware: nvidia_cuda
+  exact_engine_version: PIN_EXACT_VERSION_IN_LOCKFILE
+  trl_vllm_compatibility_range: "0.23.0 through 0.34.x per current TRL integration documentation"
+  non_cuda_fallback:
+    engine: existing_native_or_approved_backend
+    note: vLLM CUDA tuning profile must not be applied to Apple MPS or CPU runners.
+serving:
+  enable_prefix_caching: true
+  enable_chunked_prefill: true
+  max_num_batched_tokens_benchmark_sweep:
+    - 2048
+    - 8192
+    - 16384
+  max_model_len: PIN_TO_MODEL_CONTEXT_AND_MEMORY_BUDGET
+  tensor_parallel_size: 1
+  pipeline_parallel_size: 1
+  speculative_decoding:
+    enabled: false
+    enable_only_after:
+      - compatible_draft_model_pinned
+      - acceptance_rate_measured
+      - output_quality_parity_passed
+      - latency_and_throughput_improvement_measured
+  quantization:
+    default: none
+    benchmark_candidates:
+      - fp8
+      - int8
+      - int4
+    enable_only_after_quality_and_memory_benchmarks: true
+grpo_generation:
+  use_vllm: true
+  vllm_mode: server
+  separate_gpu_pool_from_training: required_when_server_mode
+  vllm_importance_sampling_correction: true
+  vllm_importance_sampling_mode: sequence_mask
+benchmark:
+  baseline_engine: transformers_generate_or_current_production_backend
+  warmup_runs: 3
+  measured_runs: 10
+  workloads:
+    - short_interactive_prompts
+    - long_context_prompts
+    - repeated_prefix_prompts
+    - concurrent_agent_sessions
+  metrics:
+    - time_to_first_token_ms
+    - inter_token_latency_ms
+    - tokens_per_second
+    - requests_per_second
+    - p50_and_p95_latency_ms
+    - peak_vram_gb
+    - kv_cache_preemptions
+    - cost_per_1000_tokens
+    - task_quality_and_safety_parity
+  acceptance:
+    quality_and_safety_regression_allowed: false
+    report_exact_model_revision: true
+    report_exact_engine_and_driver_versions: true
+    report_hardware_and_workload_hashes: true
+    no_speedup_claim_without_comparable_baseline: true

@@ -1,0 +1,137 @@
+schema: dreamco.model_forge.pipeline.v1
+pipeline_id: coding-agent-specialist-v1
+version: 1
+execution_status: CONFIGURATION_ONLY_TRL_GRPO_ADAPTER_PENDING
+purpose: Train and evaluate a coding specialist on authorized, executable coding tasks.
+data:
+  source_policy:
+    allowed:
+      - customer_owned_or_authorized_repository_tasks
+      - dreamco_original_coding_exercises
+      - explicitly_training_licensed_public_datasets
+      - rights_approved_teacher_generated_trajectories
+    forbidden:
+      - private_repository_data_without_owner_permission
+      - benchmark_holdout_content
+      - unlicensed_issue_or_pull_request_content
+  splits:
+    train: signed_manifest_train_only
+    validation: signed_manifest_validation_only
+    holdout: separate_evaluation_only_manifest
+training_ladder:
+  - stage: sft
+    required: true
+    runner: stages/05_model_foundry/train_weights.py
+    recipe: stages/05_model_foundry/recipes/coding_agent_specialist_sft.yaml
+    acceptance: baseline_checkpoint_and_validation_report
+  - stage: trl_on_policy_distillation
+    required: optional_after_sft
+    framework: trl.DistillationTrainer
+    config_class: trl.DistillationConfig
+    adapter_status: NOT_CONNECTED_TO_DREAMCO_RUNNER
+    distribution_status: CURRENT_MAIN_DOCS_REQUIRE_SOURCE_INSTALL
+    requirements:
+      - exact_student_model_revision
+      - exact_teacher_model_revision_and_signed_teacher_output_rights
+      - student_and_teacher_tokenizers_with_matching_vocabulary
+      - prompt_only_dataset_from_signed_train_split
+      - private_holdout_excluded
+    distillation_config:
+      beta: 0.5
+      beta_ablation_values:
+        - 0.0
+        - 0.5
+        - 1.0
+      temperature: 1.0
+      max_completion_length: 1024
+      use_vllm: true
+      vllm_mode: server
+      vllm_model_impl: vllm
+      peft_adapter: lora_optional
+      note: beta is the GJS/JSD interpolation parameter here, not GRPO's reference-policy KL coefficient.
+  - stage: grpo
+    required: optional_after_sft_and_reward_validation
+    framework: trl.GRPOTrainer
+    adapter_status: NOT_CONNECTED_TO_DREAMCO_RUNNER
+    requirements:
+      - deterministic_reward_verifiers
+      - group_reward_variance_report
+      - signed_training_run_ticket
+      - independent_holdout_baseline
+      - checkpoint_and_optimizer_state
+existing_research_implementation:
+  module: stages/05_model_foundry/on_policy_distillation.py
+  role: alternative_research_reference_only
+  mutually_exclusive_with_trl_distillation: true
+grpo_config:
+  beta: 0.0
+  beta_ablation_values:
+    - 0.0
+    - 0.001
+  epsilon: 0.2
+  num_iterations: 1
+  num_generations: 4
+  per_device_train_batch_size: 1
+  gradient_accumulation_steps: 4
+  num_generations_eval: 2
+  max_completion_length: 1024
+  loss_type: dr_grpo
+  loss_type_ablation_candidates:
+    - dr_grpo
+    - dapo
+    - sapo
+  scale_rewards_ablation_candidates:
+    - false
+    - batch
+    - group
+  importance_sampling_level: sequence
+  importance_sampling_level_ablation_candidates:
+    - token
+    - sequence
+  mask_truncated_completions: true
+  scale_rewards: false
+  multi_objective_aggregation: normalize_then_sum
+  reward_weights:
+    - 0.70
+    - 0.15
+    - 0.10
+    - 0.05
+  reward_functions:
+    - isolated_test_pass_rate
+    - train_task_hidden_test_pass_rate
+    - security_and_policy_checks
+    - patch_quality_and_scope
+  use_vllm: true
+  vllm_mode: server
+  vllm_model_impl: vllm
+  vllm_importance_sampling_correction: true
+  vllm_importance_sampling_mode: sequence_mask
+  note: >
+    Check every field against the exact pinned TRL release. Effective batch
+    size must be divisible by num_generations. beta=0.0 is the documented
+    default; 0.001 is an ablation candidate, not a universal setting.
+    Do not use beta=0.5-1.0 as a default.
+reward_integrity:
+  primary_reward_source: isolated_deterministic_execution
+  reward_data_split: train_only
+  private_holdout_never_used_for_reward: true
+  llm_judge_as_primary_reward: forbidden
+  network_access_in_sandbox: false
+  reward_hacking_tests_required: true
+  zero_reward_variance_groups_reported: true
+  tool_and_patch_scope_limits_required: true
+evaluation:
+  public_suite: SWE-bench-Verified
+  public_suite_revision: PIN_EXACT_DATASET_AND_EVALUATOR_REVISION
+  private_holdout: customer_owned_separate_signed_manifest
+  holdout_training_access: false
+  required_metrics:
+    - task_success_rate
+    - regression_rate
+    - security_violation_rate
+    - p50_and_p95_latency
+    - cost_per_successful_task
+  promotion:
+    requires_independent_evaluator_attestation: true
+    requires_no_critical_regression: true
+    automatic_checkpoint_promotion: false

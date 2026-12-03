@@ -1,0 +1,68 @@
+schema: dreamco.model_forge.pipeline.v1
+pipeline_id: inference-acceleration-apple-silicon-v1
+version: 1
+execution_status: CONFIGURATION_ONLY_DEVICE_BENCHMARK_REQUIRED
+purpose: Define a local inference profile for Apple Silicon without applying CUDA/vLLM settings.
+backend:
+  primary_engine: mlx_lm
+  hardware: apple_silicon_unified_memory
+  exact_mlx_and_mlx_lm_versions: PIN_IN_PLATFORM_LOCKFILE
+  alternate_engine:
+    name: llama.cpp
+    build_requirement: metal_enabled
+    model_format: gguf
+    exact_commit_or_release: PIN_IN_PLATFORM_LOCKFILE
+memory:
+  unified_memory_capacity_gb: DETECT_AT_RUNTIME
+  reserve_for_os_and_other_processes_gb: DETECT_AND_CONFIGURE_AT_RUNTIME
+  model_load_must_fit_with_kv_cache_and_runtime_overhead: true
+  fail_if_memory_budget_exceeded: true
+optimization:
+  quantization_bits_benchmark_sweep:
+    - 4
+    - 6
+    - 8
+    - 16
+  quantization_group_size_candidates:
+    - 64
+    - 128
+  prompt_cache_reuse_for_multiturn_sessions: true
+  context_length_benchmark_sweep:
+    - 2048
+    - 4096
+    - 8192
+  batch_size_benchmark_sweep:
+    - 1
+    - 2
+    - 4
+  speculative_decoding:
+    enabled_by_default: false
+    enable_only_after_draft_model_compatibility_and_quality_parity: true
+  llama_cpp_server:
+    continuous_batching: benchmark_if_concurrent_sessions_required
+    parallel_slots: benchmark_against_available_memory
+    flash_attention: auto_if_supported
+benchmark:
+  baseline: same_model_revision_at_highest_supported_reference_precision
+  warmup_runs: 3
+  measured_runs: 10
+  metrics:
+    - prompt_tokens_per_second
+    - generation_tokens_per_second
+    - time_to_first_token_ms
+    - inter_token_latency_ms
+    - p50_and_p95_latency_ms
+    - peak_unified_memory_gb
+    - thermal_throttling_observed
+    - output_quality_and_safety_parity
+  acceptance:
+    quality_or_safety_regression_allowed: false
+    report_exact_model_and_tokenizer_hashes: true
+    report_exact_runtime_and_macos_versions: true
+    report_hardware_and_workload_hashes: true
+    no_speedup_claim_without_comparable_baseline: true
+guardrails:
+  inference_only_profile: true
+  training_or_fine_tuning_authorized: false
+  no_cloud_upload_of_private_prompts: true
+  vllm_cuda_profile_must_not_be_applied: true
