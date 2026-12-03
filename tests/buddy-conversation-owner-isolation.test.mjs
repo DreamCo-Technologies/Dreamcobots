@@ -59,6 +59,8 @@ test("conversation ownership is represented in the typed database schema", () =>
   const declaration = schema.slice(schema.indexOf('export const conversations = pgTable("conversations"'), schema.indexOf("export const messages"));
   assert.match(declaration, /ownerId: text\("owner_id"\)\.notNull\(\)/);
   assert.match(declaration, /conversations_owner_created_idx/);
+  assert.match(schema, /export type Conversation = Omit<typeof conversations\.\$inferSelect, "ownerId">/);
+  assert.match(routes, /toPublicConversation/);
   const insertSchema = schema.slice(schema.indexOf("export const insertConversationSchema"), schema.indexOf("export const insertMessageSchema"));
   assert.match(insertSchema, /ownerId: true/);
 });
