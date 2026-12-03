@@ -1,6 +1,6 @@
 PYTHON ?= python3
-.PHONY: test-all test-contracts test-stages test-ci-tools test-repair-stage test-watchtower test-media-foundry compile build-sandbox test-sandbox-integration test-report audit-ip audit-ip-offline test-ip install-hooks
-test-all: test-contracts test-stages test-ci-tools test-repair-stage test-watchtower test-media-foundry compile
+.PHONY: test-all test-contracts test-stages test-ci-tools test-repair-stage test-watchtower test-media-foundry compile build-sandbox test-sandbox-integration test-report audit-ip audit-ip-offline test-ip install-hooks test-bootcamp-tracks
+test-all: test-contracts test-stages test-ci-tools test-repair-stage test-watchtower test-media-foundry test-bootcamp-tracks compile
 test-contracts:
 	$(PYTHON) -m pytest -q tests/test_pipeline_contracts.py
 test-stages:
@@ -34,6 +34,15 @@ audit-ip-offline:
 test-ip:
 	$(PYTHON) -m pytest -q tests/test_license_provenance_gate.py tests/test_cleanroom_gate.py tests/test_run_ip_audit.py
 
+## Run the Google and freeCodeCamp track contracts plus the combined offline readiness preflight.
+test-bootcamp-tracks:
+	$(PYTHON) -m unittest discover -s tests -p 'test_google_bootcamp_track.py' -v
+	$(PYTHON) -m unittest discover -s tests -p 'test_freecodecamp_catalog.py' -v
+	$(PYTHON) -m unittest discover -s tests -p 'test_freecodecamp_catalog_categories.py' -v
+	$(PYTHON) -m unittest discover -s tests -p 'test_freecodecamp_study_guides.py' -v
+	$(PYTHON) -m unittest discover -s tests -p 'test_bootcamp_track_readiness.py' -v
+	$(PYTHON) tools/audit_bootcamp_track_readiness.py
+
 ## Install the committed hook into the active Git hooks directory.
 install-hooks:
-	@hooks_dir="$(git rev-parse --git-path hooks)" && mkdir -p "$hooks_dir" && target="$hooks_dir/pre-commit" && { if [ -e "$target" ] && ! cmp -s scripts/git_hooks/pre-commit "$target"; then echo "Existing pre-commit hook preserved at $target; review and chain it manually before installing DreamCo's hook." >&2; exit 1; fi; install -m 0755 scripts/git_hooks/pre-commit "$target"; echo "Installed $target"; }
+	@hooks_dir="$$(git rev-parse --git-path hooks)" && mkdir -p "$$hooks_dir" && target="$$hooks_dir/pre-commit" && { if [ -e "$$target" ] && ! cmp -s scripts/git_hooks/pre-commit "$$target"; then echo "Existing pre-commit hook preserved at $$target; review and chain it manually before installing DreamCo's hook." >&2; exit 1; fi; install -m 0755 scripts/git_hooks/pre-commit "$$target"; echo "Installed $$target"; }
