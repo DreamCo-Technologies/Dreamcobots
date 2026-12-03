@@ -80,6 +80,7 @@ export type BeginConversationTurnResult =
   | { kind: "not_found" }
   | { kind: "conflict"; turn: ConversationTurn }
   | { kind: "in_progress"; turn: ConversationTurn; userMessage?: typeof messages.$inferSelect }
+  | { kind: "busy"; turn: ConversationTurn }
   | { kind: "created" | "claimed"; turn: ConversationTurn; userMessage: typeof messages.$inferSelect }
   | { kind: "replay"; turn: ConversationTurn; userMessage: typeof messages.$inferSelect; assistantMessage: typeof messages.$inferSelect };
 
@@ -357,6 +358,29 @@ export class DatabaseStorage implements IStorage {
           return { kind: "in_progress", turn: existing, userMessage };
         }
 
+        const [otherActiveTurn] = await tx.select().from(conversationTurns)
+          .where(and(
+            eq(conversationTurns.ownerId, input.ownerId),
+            eq(conversationTurns.conversationId, input.conversationId),
+            eq(conversationTurns.status, "processing"),
+          ))
+          .for("update");
+        if (otherActiveTurn && otherActiveTurn.id !== existing.id) {
+          if (otherActiveTurn.leaseExpiresAt && otherActiveTurn.leaseExpiresAt > now) {
+            return { kind: "busy", turn: otherActiveTurn };
+          }
+          await tx.update(conversationTurns).set({
+            status: "failed",
+            errorCode: "lease_expired",
+            leaseExpiresAt: null,
+            updatedAt: now,
+          }).where(and(
+            eq(conversationTurns.id, otherActiveTurn.id),
+            eq(conversationTurns.status, "processing"),
+            eq(conversationTurns.attemptCount, otherActiveTurn.attemptCount),
+          ));
+        }
+
         if (!userMessage) return { kind: "conflict", turn: existing };
         const [claimed] = await tx.update(conversationTurns)
           .set({
@@ -370,6 +394,29 @@ export class DatabaseStorage implements IStorage {
           .where(eq(conversationTurns.id, existing.id))
           .returning();
         return { kind: "claimed", turn: claimed, userMessage };
+      }
+
+      const [activeTurn] = await tx.select().from(conversationTurns)
+        .where(and(
+          eq(conversationTurns.ownerId, input.ownerId),
+          eq(conversationTurns.conversationId, input.conversationId),
+          eq(conversationTurns.status, "processing"),
+        ))
+        .for("update");
+      if (activeTurn) {
+        if (activeTurn.leaseExpiresAt && activeTurn.leaseExpiresAt > now) {
+          return { kind: "busy", turn: activeTurn };
+        }
+        await tx.update(conversationTurns).set({
+          status: "failed",
+          errorCode: "lease_expired",
+          leaseExpiresAt: null,
+          updatedAt: now,
+        }).where(and(
+          eq(conversationTurns.id, activeTurn.id),
+          eq(conversationTurns.status, "processing"),
+          eq(conversationTurns.attemptCount, activeTurn.attemptCount),
+        ));
       }
 
       const [userMessage] = await tx.insert(messages).values({
