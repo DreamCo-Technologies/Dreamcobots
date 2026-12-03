@@ -84,9 +84,12 @@ export type BotTier = (typeof BOT_TIERS)[number];
 
 export const conversations = pgTable("conversations", {
   id: serial("id").primaryKey(),
+  ownerId: text("owner_id").notNull(),
   title: text("title").notNull(),
   createdAt: timestamp("created_at").default(sql`CURRENT_TIMESTAMP`).notNull(),
-});
+}, (table) => ({
+  ownerCreatedAtIdx: index("conversations_owner_created_idx").on(table.ownerId, table.createdAt),
+}));
 
 export const messages = pgTable("messages", {
   id: serial("id").primaryKey(),
@@ -214,6 +217,7 @@ export const alertRules = pgTable("alert_rules", {
 
 export const insertConversationSchema = createInsertSchema(conversations).omit({
   id: true,
+  ownerId: true,
   createdAt: true,
 });
 
