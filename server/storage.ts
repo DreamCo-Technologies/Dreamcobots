@@ -393,6 +393,7 @@ export class DatabaseStorage implements IStorage {
           })
           .where(eq(conversationTurns.id, existing.id))
           .returning();
+        if (!claimed) return { kind: "conflict", turn: existing };
         return { kind: "claimed", turn: claimed, userMessage };
       }
 
