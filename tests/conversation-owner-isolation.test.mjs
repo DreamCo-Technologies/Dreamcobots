@@ -10,6 +10,7 @@ const migration = fs.readFileSync("migrations/20261203_buddy_conversation_owner.
 const chatStorage = fs.readFileSync("server/provider_integrations/chat/storage.ts", "utf8");
 const chatRoutes = fs.readFileSync("server/provider_integrations/chat/routes.ts", "utf8");
 const audioRoutes = fs.readFileSync("server/provider_integrations/audio/routes.ts", "utf8");
+const serverIndex = fs.readFileSync("server/index.ts", "utf8");
 
 test("conversation records carry a verified owner boundary while legacy rows remain nullable", () => {
   assert.match(schema, /ownerId:\s*text\("owner_id"\)/);
@@ -35,6 +36,11 @@ test("every private conversation route rejects requests without a verified OAuth
   assert.match(block, /storage\.getConversation\(conversationId, identity\.ownerId\)/);
   assert.match(block, /storage\.getMessages\(conversationId, identity\.ownerId\)/);
   assert.match(routes, /app\.get\("\/api\/bot-activity", async \(req, res\) => \{[\s\S]*?getAuthenticatedOAuthIdentity\(req\)[\s\S]*?storage\.listConversations\(identity\.ownerId\)/);
+});
+
+test("global JSON parsing is bypassed for voice uploads until route-level OAuth", () => {
+  assert.match(serverIndex, /if \(\/\^\\\/api\\\/conversations\\\/\\d\+\\\/voice\$\/\.test\(req\.path\)\) return next\(\)/);
+  assert.match(audioRoutes, /app\.post\("\/api\/conversations\/:id\/voice", requireConversationOwner, audioBodyParser/);
 });
 
 test("voice routes authenticate before parsing large audio payloads and scope transcripts", () => {
