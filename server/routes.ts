@@ -2846,7 +2846,7 @@ export async function registerRoutes(
     };
     res.on("close", abortOnDisconnect);
 
-    let history;
+    let history: Awaited<ReturnType<typeof storage.getMessages>>;
     try {
       history = await storage.getMessages(conversationId, identity.ownerId);
     } catch (error) {
