@@ -60,6 +60,16 @@ test("every private conversation route rejects requests without a verified OAuth
   assert.match(routes, /app\.get\("\/api\/bot-activity", async \(req, res\) => \{[\s\S]*?getAuthenticatedOAuthIdentity\(req\)[\s\S]*?storage\.listConversations\(identity\.ownerId\)/);
 });
 
+
+test("public conversation API responses omit internal owner identifiers", () => {
+  assert.match(routes, /const toPublicConversation = \(conversation: \{ id: number; title: string; createdAt: Date \}\)/);
+  assert.match(routes, /res\.json\(convs\.map\(toPublicConversation\)\)/);
+  assert.match(routes, /res\.json\(\{ conversation: toPublicConversation\(conv\), messages: msgs \}\)/);
+  assert.match(routes, /res\.status\(201\)\.json\(toPublicConversation\(conv\)\)/);
+  assert.doesNotMatch(routes, /res\.json\(convs\)/);
+  assert.doesNotMatch(routes, /res\.json\(\{ conversation: conv, messages: msgs \}\)/);
+});
+
 test("global JSON parsing is bypassed for voice uploads until route-level OAuth", () => {
   assert.match(serverIndex, /if \(\/\^\\\/api\\\/conversations\\\/\\d\+\\\/voice\$\/\.test\(req\.path\)\) return next\(\)/);
   assert.match(audioRoutes, /app\.post\("\/api\/conversations\/:id\/voice", requireConversationOwner, audioBodyParser/);
