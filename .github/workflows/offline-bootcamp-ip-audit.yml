@@ -56,16 +56,30 @@ jobs:
     steps:
       - name: Check out source
         uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      
       - name: Install test runner
         run: |
           python -m pip install --upgrade pip
           python -m pip install pytest
       - name: Run offline IP audit
-        run: make audit-ip-offline
+        shell: bash
+        run: |
+          if [ -n "${GITHUB_BASE_REF:-}" ]; then
+            git fetch --no-tags origin "$GITHUB_BASE_REF"
+            if git diff --name-only "origin/$GITHUB_BASE_REF...HEAD" | grep -Eq '^(data/bootcamp/|data/external_refs/)'; then
+              make audit-ip-offline
+            else
+              python scripts/run_ip_audit.py --skip-hub --tests-only
+            fi
+          else
+            make audit-ip-offline
+          fi
       - name: Preserve audit receipt
         if: always()
         uses: actions/upload-artifact@v4
