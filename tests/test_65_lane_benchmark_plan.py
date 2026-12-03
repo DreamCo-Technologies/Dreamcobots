@@ -10,11 +10,24 @@ from tools.build_65_lane_benchmark_plan import build_plan
 class BenchmarkPlanTests(unittest.TestCase):
     def fixture_root(self, root):
         (root / "config").mkdir()
+        (root / "config/generated").mkdir(parents=True)
         (root / "evidence/frontier").mkdir(parents=True)
         divisions = [{"id": i, "name": f"Lane{i}"} for i in range(1, 66)]
         (root / "config/masterbot-65-registry.json").write_text(
             json.dumps({"canonical_count": 65, "divisions": divisions}), encoding="utf-8"
         )
+        (root / "config/division-model-training-policy.json").write_text(json.dumps({
+            "student_size": {"initial_parameter_target": 45000000},
+            "training": {
+                "qualifying_parameter_count": 45000000,
+                "qualifying_training_scope": "all_model_parameters_full_weight",
+                "strategy": "Full-weight SFT or full-weight continued pretraining only",
+                "adapter_methods": {"qualifies_as_independent_45m_model": False},
+            },
+        }), encoding="utf-8")
+        (root / "config/generated/division-resource-readiness-map.json").write_text(json.dumps({
+            "resource_contract": {"model_strategy": "65 canonical MasterBots each have a 45,000,000-parameter full-weight model. No shared trainable weights or adapter-only substitutes count toward the 65."}
+        }), encoding="utf-8")
         (root / "config/benchmark-adapter-map.json").write_text(json.dumps({
             "adapter_status": "planned-until-verified",
             "routing": [{"division": 1, "masterbot": "Lane1", "benchmarks": [1, 2]}],
@@ -37,12 +50,38 @@ class BenchmarkPlanTests(unittest.TestCase):
             result = build_plan(root)
             self.assertEqual(result["canonical_lane_count"], 65)
             self.assertEqual(result["mapped_lane_count"], 1)
+            self.assertTrue(result["model_training_policy_verified"])
+            self.assertTrue(result["division_resource_strategy_verified"])
             self.assertEqual(result["verified_adapter_count"], 0)
             self.assertEqual(result["blocked_lane_count"], 65)
             self.assertFalse(result["mastery_claimed"])
             self.assertFalse(result["provider_calls_performed"])
             self.assertEqual(result["independent_holdout_verified_lane_count"], 0)
             self.assertEqual(result["frontier_comparison_verified_lane_count"], 0)
+
+    def test_non_45m_training_policy_blocks_every_lane(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.fixture_root(root)
+            path = root / "config/division-model-training-policy.json"
+            policy = json.loads(path.read_text(encoding="utf-8"))
+            policy["student_size"]["initial_parameter_target"] = 25000000
+            path.write_text(json.dumps(policy), encoding="utf-8")
+            result = build_plan(root)
+            self.assertFalse(result["model_training_policy_verified"])
+            self.assertIn("model_training_policy_not_65_independent_45m_full_weight", result["lanes"][0]["blockers"])
+
+    def test_shared_adapter_resource_strategy_blocks_every_lane(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.fixture_root(root)
+            path = root / "config/generated/division-resource-readiness-map.json"
+            path.write_text(json.dumps({
+                "resource_contract": {"model_strategy": "shared base model with division-specific adapters"}
+            }), encoding="utf-8")
+            result = build_plan(root)
+            self.assertFalse(result["division_resource_strategy_verified"])
+            self.assertIn("division_resource_strategy_not_65_independent_45m_full_weight", result["lanes"][0]["blockers"])
 
     def test_frontier_suite_id_mismatch_fails_closed(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -146,7 +185,7 @@ class BenchmarkPlanTests(unittest.TestCase):
                 "model_id": "dreamco/lane-1", "model_revision": "e" * 40,
             }
             index = root / "config/generated/division-benchmark-evidence-index.json"
-            index.parent.mkdir(parents=True)
+            index.parent.mkdir(parents=True, exist_ok=True)
             index.write_text(json.dumps({"records": [record]}), encoding="utf-8")
             result = build_plan(root)
             self.assertIn("missing_verified_domain_holdout_transfer_regression_and_independent_attestation", result["lanes"][0]["blockers"])
