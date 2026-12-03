@@ -144,3 +144,44 @@ These are diagnosed blockers, not yet confirmed repaired. Generated outputs must
 ### Execution authorization and evidence rule
 
 Remote write operations are now authorized by the owner's explicit instruction in this conversation. All future work must still preserve branch protection, use reviewable commits, avoid force-push unless specifically necessary and safely justified, and leave merges/deployments to the owner. A successful API write is not a passing test. A PR is not production-ready until its current head has all required checks and applicable sandbox/live evidence.
+
+
+## Update — 2026-12-03: current-main dependency and mergeability refresh
+
+**Current main SHA inspected:** `b9578401c8181251b70653ed0c93792787c8a366`.
+
+A fresh PR metadata and commit comparison pass shows that GitHub's `mergeable` field alone is insufficient: several PRs report mergeable=true while their commit histories are still divergent from current main. Use the compare result and current required-check state as the controlling evidence.
+
+### Current PR topology
+
+| PR | Current head | Compare to current main | Merge planning decision |
+|---|---|---|---|
+| [#19003](https://github.com/DreamCo-Technologies/Dreamcobots/pull/19003) | `ca6f4b890f3d5bbdf43aac65f755ff503a6570e0` | 189 ahead / 354 behind; divergent; 32 changed files | Rebuild from current main as a clean, focused native trainer + holdout-evaluation PR. Port only unique trainer implementation after re-review; do not carry stale generated artifacts or obsolete workflow snapshots. |
+| [#19005](https://github.com/DreamCo-Technologies/Dreamcobots/pull/19005) | `c1f38de48a368cb1ca2178da92c1046bc249956c` | 67 ahead / 350 behind; divergent; 32 changed files | Keep as the full-weight training contract/registry PR, dependent on the recipe and trainer interfaces. Remove duplicate trainer/recipe code that belongs in #18994/#19003. |
+| [#18994](https://github.com/DreamCo-Technologies/Dreamcobots/pull/18994) | `2ed43026008b5998b1c91669ac731e6419c55515` | 58 ahead / 194 behind; divergent; 16 changed files | Rebuild from current main as the canonical 65-recipe generator and recipe contract. It overlaps #19003/#19005 in training_jobs.py, transformers_runner.py, model registry, policies, and generated manifests; assign each file to one owner before porting. |
+| [#18995](https://github.com/DreamCo-Technologies/Dreamcobots/pull/18995) | `f4b63ce66b55039dd426d663bb306fa93cc79ad0` | 11 ahead / 194 behind; divergent; 8 changed files | Retain as a separate benchmark-readiness PR after refreshing from main. Keep readiness-plan generation separate from actual model benchmark execution and mastery claims. |
+| [#18996](https://github.com/DreamCo-Technologies/Dreamcobots/pull/18996) | `91a440d491a0236818b9feec7322b29fb2c18026` | 8 ahead / 194 behind; divergent; 5 changed files | Retain as a separate static implementation-quality gate. Review scanner false positives/false negatives and allowlist exactness; do not represent static analysis as runtime proof. |
+| [#18997](https://github.com/DreamCo-Technologies/Dreamcobots/pull/18997) | `34e4f2678e5c7b27b85d40ff60bd87506f72647b` | 24 ahead / 194 behind; divergent; 12 changed files | Consolidate with #18992 into one hardened executor PR. Keep one implementation and one security contract; close/supersede the duplicate only after unique changes and tests are accounted for. |
+| [#18992](https://github.com/DreamCo-Technologies/Dreamcobots/pull/18992) | `0e8c502161e7830a2adeeeef1b65a50a7d40647d` | Metadata reports mergeable=false; branch ancestry must be compared before porting | Compare against #18997; select one owning PR for offline execution, candidate validation, test execution, resource limits, and evidence capture. |
+| [#19048](https://github.com/DreamCo-Technologies/Dreamcobots/pull/19048) | `1b4d0bd51656ca8ae307e5cc44e230933567e59d` | 25 ahead / 1 behind; divergent | The inspected head has 34 non-skipped workflows successful and one skipped. Keep draft until rights/source-completeness blockers are either evidenced or explicitly removed from this PR's scope. |
+| [#19049](https://github.com/DreamCo-Technologies/Dreamcobots/pull/19049) | `4d02d0be3207d1f7b93070bce9f01e0426af2fea` | 3 ahead / 0 behind; ahead | Documentation ledger is based on current main; mergeability/check status must still be checked on its exact current head. |
+| [#19050](https://github.com/DreamCo-Technologies/Dreamcobots/pull/19050) | `d07de30399f0da1b673900862b95a501fa8e0dcc` | PR metadata says mergeable=true; compare not yet recorded in this refresh | Review for overlap with this ledger. Keep one canonical execution roadmap and one audit evidence ledger; do not maintain two competing status sources. |
+
+### Canonical merge sequence
+
+This is the intended dependency order, not a statement that the PRs are already ready:
+
+1. **Safety foundation:** consolidate #18992/#18997 into one isolated capability-execution implementation. Validate no-network defaults, filesystem/process/resource boundaries, pinned offline dependencies, candidate/output hashing, and proof that generated tests actually ran.
+2. **Model recipe contract:** rebuild #18994 from current main. Generate 65 unique recipes and validate exact model parameter count, per-lane identity, independent artifacts, and no adapter-only substitution.
+3. **Native trainer and holdout:** rebuild #19003 from current main. Validate tokenizer/weights output, full-weight training, signed manifests, split isolation, checkpoint integrity, and holdout inference. Training remains unclaimed until real runs produce verifiable evidence.
+4. **65-lane full-weight enforcement:** rebuild #19005 on top of the stable recipe/trainer contracts. Ensure every lane receives an independent full-weight run ticket, data scope, artifact destination, and evidence record.
+5. **Benchmark readiness:** rebuild #18995 after the model registry/recipe/trainer contracts stabilize. It may create blocked readiness plans; it must not create synthetic scores or mastery.
+6. **Static implementation-quality gate:** rebuild #18996 independently from current main and validate its scanner against real and fixture examples.
+7. **Bootcamp source integration:** retain #19048 as a separate rights-aware source/inventory integration; do not unblock content or training without exact source records and use-specific rights.
+8. **Traceability and release:** keep #19049 as the audit ledger; reconcile #19050 so only one authoritative execution roadmap remains. Final merge order is recalculated after each merge and required-check refresh.
+
+### Branch-refresh policy
+
+The current connector exposes branch creation, commit/tree creation, and ref updates, but no safe one-call pull-request branch-update/rebase operation. Do not force-move an existing PR branch to main, because that would discard its unique commits. For each stale branch, create a new branch from current main, review and port only unique source changes, regenerate generated artifacts with canonical tools in a real checkout/CI, create a replacement PR, and close the superseded PR only after confirming no unique work was lost. If a safe port cannot be completed or tested, leave the PR open and mark it blocked rather than manufacturing mergeability.
+
+**Merge-ready means:** current-main ancestry (zero commits behind, or a documented intentional stacked dependency), no conflicts, exact-head required checks green, no unresolved review/security blockers, and all acceptance evidence linked. A metadata `mergeable=true` flag or a successful old-head workflow is not sufficient.
