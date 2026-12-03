@@ -14,6 +14,10 @@ Buddy already derives an opaque owner key from the verified, unexpired Google or
 - The optional chat adapter delegates to the same storage implementation so text, streaming, and voice paths share the same RLS context.
 - The main chat APIs are rate limited and private conversation responses are marked `no-store`.
 
+## Trust boundary
+
+The `app.owner_id` setting is trusted application context, not a cryptographic database identity. It protects against missing or weakened application query predicates when requests use the normal storage layer. It does not make arbitrary SQL execution safe: a compromised application database credential or SQL-injection primitive could attempt to set a different custom setting. Keep SQL parameterized, never expose raw SQL execution to users, keep database credentials server-side, and retain the OAuth route checks as the source of the owner identity.
+
 ## Legacy transcript handling
 
 Rows with `owner_id IS NULL` are not assigned to the first account that signs in, and the migration does not delete them. They remain inaccessible to normal authenticated owners. Any future recovery must use a separate, audited ownership-verification process.
