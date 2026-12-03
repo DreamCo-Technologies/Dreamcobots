@@ -2702,7 +2702,7 @@ export async function registerRoutes(
     ];
 
     res.setHeader("Content-Type", "text/event-stream");
-    res.setHeader("Cache-Control", "no-cache");
+    res.setHeader("Cache-Control", "no-store");
     res.setHeader("Connection", "keep-alive");
 
     const stream = await openai.chat.completions.create({
@@ -3864,7 +3864,7 @@ export async function registerRoutes(
       }
 
       res.setHeader("Content-Type", "text/event-stream");
-      res.setHeader("Cache-Control", "no-cache");
+      res.setHeader("Cache-Control", "no-store");
       res.setHeader("Connection", "keep-alive");
 
       const sendEvent = (event: { type: string; [key: string]: unknown }) => {
@@ -3985,7 +3985,7 @@ export async function registerRoutes(
       codeRunLimiter.set(clientIp, Date.now());
 
       res.setHeader("Content-Type", "text/event-stream");
-      res.setHeader("Cache-Control", "no-cache");
+      res.setHeader("Cache-Control", "no-store");
       res.setHeader("Connection", "keep-alive");
 
       const systemPrompt = prompt && !code
