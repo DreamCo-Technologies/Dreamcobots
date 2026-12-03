@@ -1,0 +1,93 @@
+name: Google and freeCodeCamp Bootcamp Readiness
+on:
+  pull_request:
+    paths:
+      - ".github/workflows/bootcamp-track-readiness.yml"
+      - "Makefile"
+      - "registry/google_bootcamp_track.json"
+      - "config/buddy-course-track-registry.json"
+      - "config/buddy-continuous-study-policy.json"
+      - "tools/sync_freecodecamp_learning_inventory.py"
+      - "tests/test_freecodecamp_learning_inventory.py"
+      - "buddy/learning/course_track_registry.py"
+      - "tests/test_buddy_course_track_registry.py"
+      - "study_plans/GOOGLE_BOOTCAMP_GCAP.md"
+      - "buddy/bootcamp/sources/freecodecamp/**"
+      - "config/authorized-transcripts/manifest.json"
+      - "config/freecodecamp-detailed-video-study-guide.schema.json"
+      - "tools/audit_bootcamp_track_readiness.py"
+      - "tools/build_freecodecamp_study_guides.py"
+      - "tests/test_google_bootcamp_track.py"
+      - "tests/test_freecodecamp_catalog.py"
+      - "tests/test_freecodecamp_catalog_categories.py"
+      - "tests/test_freecodecamp_study_guides.py"
+      - "tools/ingest_freecodecamp_github_curriculum.py"
+      - "tests/test_freecodecamp_github_curriculum_ingest.py"
+      - "docs/FREECODECAMP_GITHUB_CURRICULUM_INGESTION.md"
+      - "tests/test_bootcamp_track_readiness.py"
+  push:
+    branches: [main]
+    paths:
+      - ".github/workflows/bootcamp-track-readiness.yml"
+      - "Makefile"
+      - "registry/google_bootcamp_track.json"
+      - "study_plans/GOOGLE_BOOTCAMP_GCAP.md"
+      - "buddy/bootcamp/sources/freecodecamp/**"
+      - "config/authorized-transcripts/manifest.json"
+      - "tools/audit_bootcamp_track_readiness.py"
+      - "tools/build_freecodecamp_study_guides.py"
+      - "tests/test_google_bootcamp_track.py"
+      - "tests/test_freecodecamp_catalog.py"
+      - "tests/test_freecodecamp_catalog_categories.py"
+      - "tests/test_freecodecamp_study_guides.py"
+      - "tests/test_bootcamp_track_readiness.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bootcamp-track-readiness-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  offline-readiness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run both track test suites and integration tests
+        run: make test-bootcamp-tracks
+      - name: Generate combined readiness report
+        run: |
+          python tools/audit_bootcamp_track_readiness.py --output "$RUNNER_TEMP/bootcamp-track-readiness.json"
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          report = json.loads(Path(os.environ["RUNNER_TEMP"] + "/bootcamp-track-readiness.json").read_text(encoding="utf-8"))
+          summary = {
+              "validation_status": report["validation_status"],
+              "release_readiness": report["release_readiness"],
+              "google": report["tracks"]["google"],
+              "freecodecamp": report["tracks"]["freecodecamp"],
+              "blockers": report["blockers"],
+              "truth_boundary": report["truth_boundary"],
+          }
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as stream:
+              stream.write("# Google + freeCodeCamp Bootcamp readiness\n\n")
+              stream.write("Validation is not certification, mastery, training, or production readiness.\n\n")
+              stream.write(" ```json\n" + json.dumps(summary, indent=2) + "\n```\n")
+          PY
+      - name: Upload readiness evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: bootcamp-track-readiness
+          path: ${{ runner.temp }}/bootcamp-track-readiness.json
+          if-no-files-found: error
+          retention-days: 30
