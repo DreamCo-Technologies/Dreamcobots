@@ -280,6 +280,14 @@ export default function AppShell(props: {
                 ) : conversations.isError ? (
                   <div className="buddy-card p-4 rounded-2xl border border-destructive/30 bg-destructive/5">
                     <p className="text-sm font-medium">Couldn't load chats</p>
+                    <p className="mt-1 text-xs text-muted-foreground">
+                      {conversations.error instanceof Error ? conversations.error.message : "Check your connection and try again."}
+                    </p>
+                    {conversations.error instanceof Error && /sign in/i.test(conversations.error.message) ? (
+                      <a href="/sign-in.html" className="mt-3 inline-flex text-sm font-medium text-primary underline underline-offset-4">
+                        Sign in to view your private chats
+                      </a>
+                    ) : null}
                     <Button
                       variant="outline"
                       className="mt-3 rounded-xl"
