@@ -62,13 +62,15 @@
       "permission",
       "security",
       "session",
-      "login"
+      "login",
+      "ownership"
     ],
     "security": [
       "security",
       "auth",
       "permission",
-      "secret"
+      "secret",
+      "ownership"
     ],
     "secret": [
       "secret",
@@ -79,7 +81,8 @@
     "privacy": [
       "privacy",
       "data",
-      "permission"
+      "permission",
+      "ownership"
     ],
     "webhook": [
       "webhook",
@@ -89,18 +92,21 @@
     "migration": [
       "migration",
       "schema",
-      "database"
+      "database",
+      "ownership"
     ],
     "schema": [
       "schema",
       "database",
-      "contract"
+      "contract",
+      "ownership"
     ],
     "database": [
       "database",
       "schema",
       "storage",
-      "migration"
+      "migration",
+      "ownership"
     ],
     "deploy": [
       "deploy",
@@ -117,7 +123,8 @@
     "permission": [
       "permission",
       "auth",
-      "security"
+      "security",
+      "ownership"
     ],
     "tenant": [
       "tenant",
@@ -129,7 +136,8 @@
       "delete",
       "data",
       "storage",
-      "permission"
+      "permission",
+      "ownership"
     ],
     "consent": [
       "consent",
@@ -141,7 +149,8 @@
       "identity",
       "biometric",
       "consent",
-      "privacy"
+      "privacy",
+      "ownership"
     ]
   },
   "skip_markers": [
@@ -230,7 +239,9 @@
         "tests/buddy-model-policy.test.ts",
         "tests/demand-model-policy.test.ts",
         "tests/model-progress-policy.test.ts",
-        "tests/buddy-model-auth-notice.test.mjs"
+        "tests/buddy-model-auth-notice.test.mjs",
+        "tests/conversation-ownership-contract.test.mjs",
+        "tests/conversation-ownership.integration.test.ts"
       ]
     },
     {
@@ -306,7 +317,9 @@
         "website/sign-in.js"
       ],
       "tests": [
-        "tests/oauth-login-policy.test.mjs"
+        "tests/oauth-login-policy.test.mjs",
+        "tests/conversation-ownership-contract.test.mjs",
+        "tests/conversation-ownership.integration.test.ts"
       ]
     },
     {
@@ -520,7 +533,9 @@
         "tests/test_buddy_srs_anki_classic.py",
         "tests/test_buddy_srs_store.py",
         "tests/test_buddy_srs_service.py",
-        "tests/lead-engine-storage-contract.test.mjs"
+        "tests/lead-engine-storage-contract.test.mjs",
+        "tests/conversation-ownership-contract.test.mjs",
+        "tests/conversation-ownership.integration.test.ts"
       ],
       "reason": "Shared FSRS scheduling, legacy compatibility, offline event persistence and mastery separation; Lead Engine owner-scoped CRM tables, composite indexes, and activity foreign-key contract."
     },
@@ -679,6 +694,24 @@
         "tests/test_golden_division_runtime.py"
       ],
       "reason": "Golden Division capability contracts, safe non-overwriting bootstrap, shared runtime receipts, and 65-lane audit."
+    },
+    {
+      "sources": [
+        "shared/routes.ts",
+        "server/provider_integrations/chat/routes.ts",
+        "server/provider_integrations/chat/storage.ts",
+        "server/provider_integrations/audio/routes.ts",
+        "client/src/lib/conversation-auth.ts",
+        "client/src/lib/queryClient.ts",
+        "client/src/hooks/use-conversations.ts",
+        "client/provider_integrations/audio/useVoiceStream.ts",
+        "migrations/0004_conversation_ownership.sql"
+      ],
+      "tests": [
+        "tests/conversation-ownership-contract.test.mjs",
+        "tests/conversation-ownership.integration.test.ts"
+      ],
+      "reason": "Conversation privacy: authenticated owner isolation, cross-owner read/write/delete denial, migration ownership, and sign-in return flow."
     }
   ],
   "evidence_rules": {
