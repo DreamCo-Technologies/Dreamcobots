@@ -5205,9 +5205,11 @@ Return ONLY valid JSON with this exact shape:
   });
 
   // ===== BOT ACTIVITY =====
-  app.get("/api/bot-activity", async (_req, res) => {
+  app.get("/api/bot-activity", async (req, res) => {
+    const identity = getAuthenticatedOAuthIdentity(req);
+    if (!identity) return res.status(401).json({ message: "Authentication required" });
     const bots = await storage.listBotProfiles();
-    const convs = await storage.listConversations();
+    const convs = await storage.listConversations(identity.ownerId);
     const botItems = await Promise.all(bots.slice(0, 100).map(async (bot) => {
       const memories = await storage.listBotMemory(bot.id).catch(() => []);
       const lastActive = memories[0]?.createdAt ?? null;
