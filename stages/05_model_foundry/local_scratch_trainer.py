@@ -436,6 +436,9 @@ def train_local_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, An
     training_dataset_entries, training_dataset_sha256 = _training_dataset_evidence(manifest, active_stages, checkpoint, recipe.get("division_id"))
     model = Model(config)
     actual_parameters = sum(parameter.numel() for parameter in model.parameters())
+    trainable_parameters = sum(parameter.numel() for parameter in model.parameters() if parameter.requires_grad)
+    if trainable_parameters != actual_parameters:
+        raise ValueError(f"full-weight training requires every parameter to be trainable; {trainable_parameters:,}/{actual_parameters:,} are trainable")
     target_parameters = int(recipe.get("architecture", {}).get("parameters_target", 45_000_000))
     architecture = recipe.get("architecture", {})
     tolerance = float(architecture.get("parameter_tolerance_fraction", architecture.get("parameter_tolerance", 0.01)))
