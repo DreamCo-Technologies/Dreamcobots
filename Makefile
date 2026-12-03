@@ -37,6 +37,7 @@ test-ip:
 ## Run the Google and freeCodeCamp track contracts plus the combined offline readiness preflight.
 test-bootcamp-tracks:
 	$(PYTHON) -m unittest discover -s tests -p 'test_google_bootcamp_track.py' -v
+	$(PYTHON) -m unittest discover -s tests -p 'test_buddy_course_track_registry.py' -v
 	$(PYTHON) -m unittest discover -s tests -p 'test_freecodecamp_catalog.py' -v
 	$(PYTHON) -m unittest discover -s tests -p 'test_freecodecamp_catalog_categories.py' -v
 	$(PYTHON) -m unittest discover -s tests -p 'test_freecodecamp_study_guides.py' -v
