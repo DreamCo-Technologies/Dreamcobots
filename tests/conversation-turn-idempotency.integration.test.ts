@@ -65,6 +65,10 @@ test("durable conversation turns deduplicate retries and enforce owner scope", {
     assert.equal(reclaimed.turn.id, first.turn.id);
     assert.equal(reclaimed.turn.attemptCount, 2);
     assert.equal(reclaimed.userMessage.id, first.userMessage.id);
+    await storage.markConversationTurnFailed(first.turn.id, ownerA, first.turn.attemptCount, "stale_failure");
+    await storage.markConversationTurnCancelled(first.turn.id, ownerA, first.turn.attemptCount, "stale_cancel");
+    const afterStaleTransitions = await storage.getConversationTurn(first.turn.id, conversation.id, ownerA);
+    assert.equal(afterStaleTransitions?.turn.status, "processing");
 
     const staleCompletion = await storage.completeConversationTurn(first.turn.id, ownerA, first.turn.attemptCount, "stale reply from previous attempt");
     assert.equal(staleCompletion, undefined);
