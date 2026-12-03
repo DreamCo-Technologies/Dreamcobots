@@ -58,7 +58,7 @@ test("durable conversation turns deduplicate retries and enforce owner scope", {
     });
     assert.equal(mismatched.kind, "conflict");
 
-    await storage.markConversationTurnFailed(first.turn.id, ownerA, "test_provider_failure");
+    await storage.markConversationTurnFailed(first.turn.id, ownerA, first.turn.attemptCount, "test_provider_failure");
     const reclaimed = await storage.beginConversationTurn(input);
     assert.equal(reclaimed.kind, "claimed");
     if (reclaimed.kind !== "claimed") throw new Error("Expected failed turn to be reclaimed");
@@ -66,7 +66,10 @@ test("durable conversation turns deduplicate retries and enforce owner scope", {
     assert.equal(reclaimed.turn.attemptCount, 2);
     assert.equal(reclaimed.userMessage.id, first.userMessage.id);
 
-    const completed = await storage.completeConversationTurn(first.turn.id, ownerA, "One assistant reply");
+    const staleCompletion = await storage.completeConversationTurn(first.turn.id, ownerA, first.turn.attemptCount, "stale reply from previous attempt");
+    assert.equal(staleCompletion, undefined);
+
+    const completed = await storage.completeConversationTurn(first.turn.id, ownerA, reclaimed.turn.attemptCount, "One assistant reply");
     assert.ok(completed);
     assert.equal(completed.turn.status, "completed");
 
@@ -103,7 +106,7 @@ test("durable conversation turns deduplicate retries and enforce owner scope", {
     assert.equal(leaseReclaimed.turn.attemptCount, 2);
     assert.equal(leaseReclaimed.userMessage.id, leaseFirst.userMessage.id);
     assert.equal((await storage.getMessages(conversation.id, ownerA)).length, 3);
-    await storage.markConversationTurnCancelled(leaseFirst.turn.id, ownerA, "test_cleanup");
+    await storage.markConversationTurnCancelled(leaseFirst.turn.id, ownerA, leaseReclaimed.turn.attemptCount, "test_cleanup");
   } finally {
     await storage.deleteConversation(conversation.id, ownerA);
   }
