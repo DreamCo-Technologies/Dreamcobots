@@ -12,13 +12,10 @@ on:
         required: true
         type: string
       recipe_path:
-        description: Exact Foundry recipe to prepare
+        description: Exact Foundry recipe path; generated 65-division recipes are materialized from the canonical registry and policy
         required: true
-        type: choice
-        options:
-          - stages/05_model_foundry/recipes/scratch_45m_division.yaml
-          - stages/05_model_foundry/recipes/open_weight_cpt_sft.yaml
-          - stages/05_model_foundry/recipes/open_weight_qlora_sft.yaml
+        default: stages/05_model_foundry/recipes/scratch_45m_division.yaml
+        type: string
       backbone_id:
         description: Exact backbone ID
         required: true
@@ -67,10 +64,36 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Install tokenizer and signature dependencies
+      - name: Validate recipe path is inside the approved Foundry recipe directory
+        run: |
+          python - "$RECIPE_PATH" <<'PY'
+          import sys
+          from pathlib import Path
+          path = Path(sys.argv[1])
+          root = Path("stages/05_model_foundry/recipes")
+          resolved = path.resolve()
+          if (path.is_absolute() or ".." in path.parts or path.is_symlink()
+                  or root not in path.parents or root.resolve() not in resolved.parents):
+              raise SystemExit("recipe_path must resolve to a non-symlink file inside stages/05_model_foundry/recipes")
+          if path.suffix.lower() not in {".json", ".yaml", ".yml"}:
+              raise SystemExit("recipe_path must end in .json, .yaml, or .yml")
+          PY
+      - name: Materialize selected generated 65-division recipe when requested
+        run: |
+          case "$RECIPE_PATH" in
+            stages/05_model_foundry/recipes/65_divisions/*.json)
+              test -f tools/generate_65_division_recipes.py || {
+                echo "The pinned source commit does not include the canonical 65-division recipe generator." >&2
+                exit 1
+              }
+              python tools/generate_65_division_recipes.py
+              test -f "$RECIPE_PATH"
+              ;;
+          esac
+      - name: Install minimal local tokenizer and signature dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install "cryptography>=49.0.0,<50" "numpy>=1.26,<3" "tokenizers>=0.21,<1" "transformers>=4.48,<5" "PyYAML>=6,<7"
+          python -m pip install "cryptography>=44,<46" "numpy>=1.26,<3" "PyYAML>=6,<7"
       - name: Provision source-manifest verification and run-ticket keys
         env:
           SOURCE_SIGNATURE_B64: ${{ secrets.DREAMCO_SOURCE_MANIFEST_SIGNATURE_B64 }}
@@ -107,6 +130,23 @@ jobs:
           PY
           python -m py_compile stages/05_model_foundry/run_ticket.py stages/05_model_foundry/issue_run_ticket.py stages/05_model_foundry/train_tokenizer.py stages/05_model_foundry/pack_tokens.py
           python -m unittest discover -s tests -p 'test_foundry_run_ticket*.py' -v
+      - name: Require isolated network namespace for tokenizer and packing
+        run: |
+          command -v unshare
+          parent_ns="$(readlink /proc/self/ns/net)"
+          unshare --net -- env PARENT_NET_NS="$parent_ns" python -c '
+          import os, socket
+          if os.readlink("/proc/self/ns/net") == os.environ["PARENT_NET_NS"]:
+              raise SystemExit("network namespace did not change")
+          if {name for _, name in socket.if_nameindex()} != {"lo"}:
+              raise SystemExit("preparation namespace must expose loopback only")
+          try:
+              socket.create_connection(("1.1.1.1", 443), timeout=2)
+          except OSError:
+              print("Offline tokenizer/packing namespace verified.")
+          else:
+              raise SystemExit("external network remains available")
+          '
       - name: Pin the selected recipe and record preparation provenance
         run: |
           python - <<'PY'
@@ -185,7 +225,7 @@ jobs:
           if [ "$MODE" = "extend" ]; then
             TOKENIZER_ARGS=(--base-model "$BACKBONE_ID" --base-revision "$BACKBONE_REVISION")
           fi
-          python stages/05_model_foundry/train_tokenizer.py \
+unshare --net -- python stages/05_model_foundry/train_tokenizer.py \
             --manifest "$MANIFEST" --signature "$RUNNER_TEMP/dreamco-foundry/source.sig" \
             --public-key "$RUNNER_TEMP/dreamco-foundry/policy-public.pem" \
             --output "$ARTIFACT_DIR/tokenizer" --mode "$MODE" --vocab-size "$VOCAB" \
@@ -201,7 +241,7 @@ jobs:
           RECIPE_FILE="$RUNNER_TEMP/dreamco-foundry/recipe.yaml"
           SEQ=$(python -c 'import yaml,sys; print(yaml.safe_load(open(sys.argv[1]))["packing"]["sequence_length"])' "$RECIPE_FILE")
           SHARD_SIZE=$(python -c 'import yaml,sys; print(yaml.safe_load(open(sys.argv[1]))["packing"].get("shard_size_tokens", 5000000))' "$RECIPE_FILE")
-          python stages/05_model_foundry/pack_tokens.py \
+unshare --net -- python stages/05_model_foundry/pack_tokens.py \
             --manifest "$MANIFEST" --signature "$RUNNER_TEMP/dreamco-foundry/source.sig" \
             --public-key "$RUNNER_TEMP/dreamco-foundry/policy-public.pem" \
             --tokenizer "$ARTIFACT_DIR/tokenizer" --output "$ARTIFACT_DIR/token_shards" \
