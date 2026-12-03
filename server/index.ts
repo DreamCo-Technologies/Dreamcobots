@@ -65,21 +65,6 @@ app.get('/api/health', (_req, res) => {
 });
 
 
-app.get('/api/ready', async (_req, res) => {
-  const routeRuntimeSnapshot = routeRuntime.snapshot();
-  let databaseHealthy = false;
-  if (process.env.DATABASE_URL && routeRuntimeSnapshot.initialized) {
-    try {
-      const { pool } = await import("./db");
-      await pool.query("SELECT 1");
-      databaseHealthy = true;
-    } catch {
-      databaseHealthy = false;
-    }
-  }
-  sendReadiness(res, routeRuntimeSnapshot, databaseHealthy);
-});
-
 app.post(
   '/api/stripe/webhook',
   express.raw({ type: 'application/json' }),
@@ -118,8 +103,19 @@ app.use(express.urlencoded({ extended: false }));
 app.use(observeRequests());
 app.use(attachRequestIdToErrors());
 
-app.get('/api/ready', (_req, res) => {
-  sendReadiness(res);
+app.get('/api/ready', async (_req, res) => {
+  const routeRuntimeSnapshot = routeRuntime.snapshot();
+  let databaseHealthy = false;
+  if (process.env.DATABASE_URL && routeRuntimeSnapshot.initialized) {
+    try {
+      const { pool } = await import("./db");
+      await pool.query("SELECT 1");
+      databaseHealthy = true;
+    } catch {
+      databaseHealthy = false;
+    }
+  }
+  sendReadiness(res, routeRuntimeSnapshot, databaseHealthy);
 });
 
 export function log(message: string, source = "express") {

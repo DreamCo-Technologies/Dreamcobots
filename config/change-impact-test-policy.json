@@ -550,12 +550,16 @@
         "tools/production_readiness_gate.py",
         "server/index.ts",
         ".github/workflows/production-readiness.yml",
-        "docs/PRODUCTION_READINESS_MASTER_PLAN.md"
+        "docs/PRODUCTION_READINESS_MASTER_PLAN.md",
+        "server/observability.ts",
+        "server/runtime-status.ts"
       ],
       "tests": [
         "tests/test_production_readiness_evidence_manifest.py",
         "tests/test_production_readiness_gate.py",
-        "tests/test_production_readiness_workflow.py"
+        "tests/test_production_readiness_workflow.py",
+        "tests/runtime-status.test.ts",
+        "tests/observability.test.ts"
       ]
     },
     {
@@ -662,17 +666,6 @@
         "tests/test_golden_division_runtime.py"
       ],
       "reason": "Golden Division capability contracts, safe non-overwriting bootstrap, shared runtime receipts, and 65-lane audit."
-    },
-    {
-      "sources": [
-        "server/index.ts",
-        "server/observability.ts",
-        "server/runtime-status.ts"
-      ],
-      "tests": [
-        "tests/runtime-status.test.ts",
-        "tests/observability.test.ts"
-      ]
     }
   ],
   "evidence_rules": {
