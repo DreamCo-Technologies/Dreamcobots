@@ -13,6 +13,11 @@ const chatRoutes = fs.readFileSync("server/provider_integrations/chat/routes.ts"
 const audioRoutes = fs.readFileSync("server/provider_integrations/audio/routes.ts", "utf8");
 const serverIndex = fs.readFileSync("server/index.ts", "utf8");
 const oauthLogin = fs.readFileSync("server/oauth-login.ts", "utf8");
+const conversationAuth = fs.readFileSync("client/src/lib/conversation-auth.ts", "utf8");
+const conversationHooks = fs.readFileSync("client/src/hooks/use-conversations.ts", "utf8");
+const queryClient = fs.readFileSync("client/src/lib/queryClient.ts", "utf8");
+const voiceClient = fs.readFileSync("client/provider_integrations/audio/useVoiceStream.ts", "utf8");
+const sharedRoutes = fs.readFileSync("shared/routes.ts", "utf8");
 
 test("conversation records carry a verified owner boundary while legacy rows remain nullable", () => {
   assert.match(schema, /ownerId:\s*text\("owner_id"\)/);
@@ -120,6 +125,19 @@ test("alternate chat storage requires owner identity for every operation", () =>
     assert.match(chatStorage, new RegExp(method + "\\([^)]*ownerId: string"));
   }
   assert.match(chatStorage, /eq\(conversations\.ownerId, ownerId\)/);
+});
+
+
+test("client conversation and voice APIs preserve cookie sessions and route 401 responses to sign-in", () => {
+  assert.match(conversationAuth, /function isConversationApiUrl/);
+  assert.match(conversationAuth, /function redirectToBuddySignIn/);
+  assert.match(conversationAuth, /window\.sessionStorage\.setItem\("buddy\.returnTo"/);
+  assert.match(conversationAuth, /target\.origin !== location\.origin/);
+  assert.equal((conversationHooks.match(/handleConversationUnauthorized\(/g) ?? []).length, 6);
+  assert.match(queryClient, /handleConversationUnauthorized\(url, res\)/);
+  assert.match(queryClient, /handleConversationUnauthorized\(queryKey\.join\("\/"\), res\)/);
+  assert.match(voiceClient, /handleConversationUnauthorized\(url, response\)/);
+  assert.equal((sharedRoutes.match(/Omit<Conversation, "ownerId">/g) ?? []).length, 3);
 });
 
 test("SSE provider work is bounded and cancelled on client disconnect", () => {
