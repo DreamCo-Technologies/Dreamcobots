@@ -11,6 +11,8 @@ class FreeCodeCampIngestTests(unittest.TestCase):
         self.assertFalse(is_allowed_path("curriculum/challenges/espanol/example.md"))
         self.assertFalse(is_allowed_path("curriculum/challenges/english/assets/logo.md"))
         self.assertFalse(is_allowed_path("curriculum/challenges/english/example-video.md"))
+        self.assertFalse(is_allowed_path("curriculum/challenges/english/blocks/top-the-box-model/challenge.md"))
+        self.assertFalse(is_allowed_path("curriculum/challenges/english/blocks/project-euler/challenge.md"))
         self.assertFalse(is_allowed_path("news/example.md"))
     def test_sections_and_front_matter_are_parsed(self):
         raw = """---
@@ -44,6 +46,17 @@ Write a function that adds two values.
         self.assertIsNotNone(record); self.assertIsNone(record["target_solution"])
         self.assertFalse(record["training_approved"])
         self.assertEqual(record["solution_status"], "not_present_or_not_independently_verified")
+    def test_separately_licensed_odin_content_is_excluded(self):
+        raw = """---
+id: abc123
+---
+# --description--
+
+Study The Odin Project materials before completing this challenge.
+"""
+        record = challenge_record("curriculum/challenges/english/blocks/example/abc123.md", raw, "a"*40, "b"*64)
+        self.assertIsNone(record)
+
     def test_external_urls_and_embedded_images_are_removed(self):
         raw = """---
 id: abc123
