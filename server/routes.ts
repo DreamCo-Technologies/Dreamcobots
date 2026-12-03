@@ -29,7 +29,7 @@ import { db } from "./db";
 import { batchProcessWithSSE } from "./provider_integrations/batch";
 import { registerAudioRoutes } from "./provider_integrations/audio";
 import { registerImageRoutes } from "./provider_integrations/image";
-import { getAuthenticatedOAuthIdentity, registerOAuthLoginRoutes } from "./oauth-login";
+import { getAuthenticatedOAuthIdentity, isSameOriginRequest, registerOAuthLoginRoutes } from "./oauth-login";
 import {
   connectionPlanRequestSchema,
   connectionStatusUpdateSchema,
@@ -2555,6 +2555,7 @@ export async function registerRoutes(
   app.get(api.conversations.get.path, async (req, res) => {
     const identity = getAuthenticatedOAuthIdentity(req);
     if (!identity) return res.status(401).json({ message: "Authentication required" });
+    if (!isSameOriginRequest(req)) return res.status(403).json({ message: "Same-origin request required" });
     const id = Number(req.params.id);
     const conv = await storage.getConversation(id, identity.ownerId);
     if (!conv) return res.status(404).json({ message: "Conversation not found" });
@@ -2565,6 +2566,7 @@ export async function registerRoutes(
   app.post(api.conversations.create.path, async (req, res) => {
     const identity = getAuthenticatedOAuthIdentity(req);
     if (!identity) return res.status(401).json({ message: "Authentication required" });
+    if (!isSameOriginRequest(req)) return res.status(403).json({ message: "Same-origin request required" });
     try {
       const input = api.conversations.create.input?.parse(req.body) ?? {};
       const title = input?.title?.trim() || "New chat";
@@ -2591,6 +2593,7 @@ export async function registerRoutes(
   app.post(api.conversations.createMessage.path, async (req, res) => {
     const identity = getAuthenticatedOAuthIdentity(req);
     if (!identity) return res.status(401).json({ message: "Authentication required" });
+    if (!isSameOriginRequest(req)) return res.status(403).json({ message: "Same-origin request required" });
     const conversationId = Number(req.params.id);
     const conv = await storage.getConversation(conversationId, identity.ownerId);
     if (!conv) return res.status(404).json({ message: "Conversation not found" });
