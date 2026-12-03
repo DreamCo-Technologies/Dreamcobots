@@ -79,7 +79,8 @@ test("disconnect cancellation is attached before history retrieval", () => {
 test("first-party client reuses idempotency keys and polls an active turn", () => {
   assert.match(clientHooks, /const idempotencyKey = opts\.idempotencyKey \?\? crypto\.randomUUID\(\)/);
   assert.match(clientHooks, /"Idempotency-Key": idempotencyKey/);
-  assert.match(clientHooks, /"Idempotency-Key": idempotencyKey \?\? crypto\.randomUUID\(\)/);
+  assert.match(clientHooks, /const requestKey = idempotencyKey \?\? crypto\.randomUUID\(\)/);
+  assert.match(clientHooks, /"Idempotency-Key": requestKey/);
   assert.match(clientHooks, /waitForConversationTurn\(/);
   assert.match(clientHooks, /conversation_turn_in_progress/);
   assert.match(clientHooks, /busyRetryCount/);
