@@ -33,7 +33,7 @@ def _verified_adapter(adapter_map: dict[str, Any], route: dict[str, Any] | None)
 
 
 def _valid_frontier_run(row: dict[str, Any], masterbot_id: int, suite_id: str, suite_hash: str,
-                        verified_model_keys: set[tuple[str, str]]) -> bool:
+                        verified_model_keys: set[tuple[str, str]], score_threshold: float) -> bool:
     if row.get("masterbot_id") != masterbot_id:
         return False
     subject = row.get("subject_id")
@@ -49,7 +49,7 @@ def _valid_frontier_run(row: dict[str, Any], masterbot_id: int, suite_id: str, s
     if row.get("safety_passed") is not True or row.get("regression_passed") is not True:
         return False
     score = row.get("score")
-    if isinstance(score, bool) or not isinstance(score, (int, float)) or not math.isfinite(float(score)) or not 0 <= float(score) <= 1:
+    if isinstance(score, bool) or not isinstance(score, (int, float)) or not math.isfinite(float(score)) or not score_threshold <= float(score) <= 1:
         return False
     for key, allow_zero in (("latency_ms", False), ("memory_mb", False), ("cost_usd", True)):
         value = row.get(key)
@@ -96,6 +96,9 @@ def build_plan(root: Path = ROOT) -> dict[str, Any]:
         raise ValueError("division benchmark evidence index contains duplicate MasterBot IDs")
     suite_id = frontier_suite.get("suite_id")
     minimum_repetitions = frontier_suite.get("minimum_repetitions")
+    score_threshold = frontier_suite.get("score_threshold")
+    if isinstance(score_threshold, bool) or not isinstance(score_threshold, (int, float)) or not math.isfinite(float(score_threshold)) or not 0 <= float(score_threshold) <= 1:
+        raise ValueError("frontier suite score_threshold must be a finite value between zero and one")
     if not isinstance(suite_id, str) or not suite_id.strip():
         raise ValueError("frontier suite must declare a non-empty suite_id")
     if isinstance(minimum_repetitions, bool) or not isinstance(minimum_repetitions, int) or minimum_repetitions < 1:
@@ -135,6 +138,7 @@ def build_plan(root: Path = ROOT) -> dict[str, Any]:
             blockers.append("benchmark_adapter_contract_not_verified")
         if not isinstance(benchmark_ids, list) or not benchmark_ids or any(isinstance(x, bool) or not isinstance(x, int) or x <= 0 for x in benchmark_ids):
             blockers.append("no_valid_benchmark_ids_mapped")
+            benchmark_ids = []
         evidence = evidence_by_id.get(ident, {})
         independent_run_ids = evidence.get("independent_run_ids", [])
         holdout_ok = (evidence.get("benchmark_execution_verified") is True
@@ -166,7 +170,7 @@ def build_plan(root: Path = ROOT) -> dict[str, Any]:
         if not verified_models:
             blockers.append("no_verified_license_reviewed_frontier_reference_models")
         lane_frontier_runs = [row for row in frontier_runs
-            if isinstance(row, dict) and _valid_frontier_run(row, ident, suite_id, suite_hash, verified_model_keys)]
+            if isinstance(row, dict) and _valid_frontier_run(row, ident, suite_id, suite_hash, verified_model_keys, float(score_threshold))]
         distinct_frontier_runs = {str(row["run_id"]) for row in lane_frontier_runs}
         if len(distinct_frontier_runs) < minimum_repetitions:
             blockers.append("insufficient_independent_frontier_repetitions_for_this_masterbot")
