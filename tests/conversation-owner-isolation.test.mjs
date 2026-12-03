@@ -14,7 +14,7 @@ const audioRoutes = fs.readFileSync("server/provider_integrations/audio/routes.t
 test("conversation records carry a verified owner boundary while legacy rows remain nullable", () => {
   assert.match(schema, /ownerId:\s*text\("owner_id"\)/);
   assert.match(schema, /conversations_owner_created_at_idx/);
-  assert.match(chatSchemaMirror, /ownerId:\\s*text\\("owner_id"\\)/);
+  assert.match(chatSchemaMirror, /ownerId:\s*text\("owner_id"\)/);
   assert.match(chatSchemaMirror, /conversations_owner_created_at_idx/);
   assert.match(migration, /ADD COLUMN IF NOT EXISTS owner_id TEXT/);
   assert.match(migration, /NULL owner_id/);
