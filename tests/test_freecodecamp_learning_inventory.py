@@ -31,12 +31,15 @@ class FreeCodeCampLearningInventoryTests(unittest.TestCase):
 
     def test_google_systems_engineering_backlog_is_counted_in_course_assets(self):
         _, policy = build_payloads()
-        registry = json.loads((Path(__file__).resolve().parents[1] / "config/buddy-course-track-registry.json").read_text(encoding="utf-8"))
+        root = Path(__file__).resolve().parents[1]
+        registry = json.loads((root / "config/buddy-course-track-registry.json").read_text(encoding="utf-8"))
         google = next(row for row in registry["tracks"] if row["id"] == "google-systems-engineering")
         self.assertEqual(google["parser"], "google_bootcamp")
         self.assertFalse(google["learner_visible"])
         self.assertEqual(policy["study_assets"]["course_track_count"], 16)
-        self.assertEqual(policy["study_assets"]["course_lesson_count"], 4747)
+        from buddy.learning.course_track_registry import load_course_lessons
+        self.assertEqual(policy["study_assets"]["course_lesson_count"], len(load_course_lessons(root)))
+        self.assertEqual(policy["study_assets"]["course_lesson_count"], 4751)
         self.assertIn("15 DreamCo-authored Google Systems Engineering GCAP module drafts", policy["study_assets"]["course_track_rule"])
 
     def test_partial_inventory_never_claims_complete(self):
