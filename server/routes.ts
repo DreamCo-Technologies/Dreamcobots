@@ -3,7 +3,7 @@ import type { Server } from "http";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { createOpenAIProviderClient } from "./openaiConfig";
-import type { ChatCompletionMessageParam } from "openai/resources/chat/completions";
+import type { ChatCompletionChunk, ChatCompletionMessageParam } from "openai/resources/chat/completions";
 import { z } from "zod";
 import { sql } from "drizzle-orm";
 import multer from "multer";
@@ -2699,7 +2699,7 @@ export async function registerRoutes(
     };
     res.on("close", abortOnDisconnect);
 
-    let stream;
+    let stream: AsyncIterable<ChatCompletionChunk>;
     try {
       // The SDK timeout bounds provider setup; AbortController also covers disconnects
       // while awaiting provider setup and while consuming the returned async stream.
