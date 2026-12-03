@@ -1,6 +1,6 @@
 import express, { type Express, type NextFunction, type Request, type Response } from "express";
 import type { ChatCompletionChunk } from "openai/resources/chat/completions";
-import { getAuthenticatedOAuthIdentity } from "../../oauth-login";
+import { getAuthenticatedOAuthIdentity, isSameOriginRequest } from "../../oauth-login";
 import { chatStorage } from "../chat/storage";
 import { openai, speechToText, ensureCompatibleFormat } from "./client";
 
@@ -10,6 +10,7 @@ const audioBodyParser = express.json({ limit: "50mb" });
 function requireConversationOwner(req: Request, res: Response, next: NextFunction) {
   const identity = getAuthenticatedOAuthIdentity(req);
   if (!identity) return res.status(401).json({ error: "Authentication required" });
+  if (!isSameOriginRequest(req)) return res.status(403).json({ error: "Same-origin request required" });
   res.locals.conversationOwnerId = identity.ownerId;
   next();
 }
