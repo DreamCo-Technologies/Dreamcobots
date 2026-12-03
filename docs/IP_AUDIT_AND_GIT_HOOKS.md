@@ -14,8 +14,10 @@ make install-hooks
 ```
 
 The installer uses `git rev-parse --git-path hooks`, so it works with normal
-clones and linked worktrees. Git does not copy `.git/hooks` when cloning;
-the version-controlled source is `scripts/git_hooks/pre-commit`.
+clones and linked worktrees. It preserves an existing different pre-commit
+hook and stops rather than silently overwriting it; review and chain any
+existing hook manually. Git does not copy `.git/hooks` when cloning; the
+version-controlled source is `scripts/git_hooks/pre-commit`.
 
 The hook runs only when staged changes touch Bootcamp curriculum, the Hub
 manifest, rights/clean-room policy or implementation, their tests, notices,
