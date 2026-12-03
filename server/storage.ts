@@ -82,6 +82,18 @@ async function withBuddyConversationOwner<T>(
 ): Promise<T> {
   const safeOwnerId = buddyConversationOwnerId(ownerId);
   return db.transaction(async (tx) => {
+    // FORCE ROW LEVEL SECURITY is ineffective for superusers and BYPASSRLS roles.
+    // Fail closed rather than silently serving private conversations through a bypass role.
+    await tx.execute(sql`DO $
+      BEGIN
+        IF COALESCE(
+          (SELECT rolsuper OR rolbypassrls FROM pg_roles WHERE rolname = current_user),
+          true
+        ) THEN
+          RAISE EXCEPTION 'buddy_conversation_rls_requires_non_bypass_database_role';
+        END IF;
+      END
+    $`);
     await tx.execute(sql`select set_config('app.owner_id', ${safeOwnerId}, true)`);
     return operation(tx);
   });
