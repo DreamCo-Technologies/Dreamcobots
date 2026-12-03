@@ -565,12 +565,12 @@ def _rows(track: dict, data: dict, root: Path = ROOT, *, include_blueprint: bool
                 "objective": str(module.get("objective", "")).strip(),
                 "practice": (
                     str(module.get("technical_scope", "")).strip()
-                    + "\\n\\nPractice lab: "
+                    + "\n\nPractice lab: "
                     + str(module.get("practice_lab", "")).strip()
                 ),
                 "assessment": (
                     str(module.get("acceptance_evidence", "")).strip()
-                    + "\\n\\nSafety boundary: "
+                    + "\n\nSafety boundary: "
                     + str(module.get("safety_boundary", "")).strip()
                 ),
                 "benchmark": str(module.get("acceptance_evidence", "GCAP independent acceptance suite")).strip(),
