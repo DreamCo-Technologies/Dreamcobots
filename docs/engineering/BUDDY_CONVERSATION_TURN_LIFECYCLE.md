@@ -32,7 +32,7 @@ processing --provider success--> completed
    +--lease expires--> processing (new attempt, same user message)
 ```
 
-A key is unique within an owner and conversation. A matching key with a different request hash is a conflict, never a new turn. Reclaims increment an attempt counter and reuse the original user message.
+A key is unique within an owner and conversation. A matching key with a different request hash is a conflict, never a new turn. Reclaims increment an attempt counter and reuse the original user message. The attempt counter is a fencing token: a stale provider attempt cannot complete, fail, or cancel a newer attempt.
 
 ## Transaction boundaries
 
@@ -68,6 +68,7 @@ The database enforces uniqueness and the composite conversation-owner foreign ke
 ## Explicit non-goals
 
 - Persisted per-token SSE replay.
+- Applying this text-turn idempotency contract to the separate voice transcription endpoint; voice request idempotency remains a follow-on.
 - Redis workers or distributed provider execution.
 - Automatic provider failover.
 - Claiming production readiness before CI and deployment verification.
