@@ -24,6 +24,13 @@ SENSITIVE_FILES = {
     "NOTICE",
     "Makefile",
 }
+AUDIT_INPUTS = (
+    "scripts/run_ip_audit.py",
+    "tests/test_license_provenance_gate.py",
+    "tests/test_cleanroom_gate.py",
+    "tests/test_run_ip_audit.py",
+    "stages/02_clean_room_synth/clean_room.py",
+)
 
 
 def git(*args: str) -> subprocess.CompletedProcess:
@@ -54,14 +61,22 @@ def main() -> int:
     if not relevant:
         return 0
 
-    # Refuse to audit a different worktree version from the staged blob.
-    for path in relevant:
+    # Check every file that influences the audit, not only the staged trigger.
+    # Otherwise an unstaged test/gate edit could influence the result.
+    for path in set(relevant).union(AUDIT_INPUTS):
         diff = git("diff", "--quiet", "--", path)
-        if diff.returncode not in (0,):
+        if diff.returncode != 0:
             print(
-                f"[pre-commit] BLOCKED: {path} has unstaged changes; stage the exact content to be committed.",
+                f"[pre-commit] BLOCKED: {path} has unstaged changes; stage the exact content to be audited.",
                 file=sys.stderr,
             )
+            return 1
+
+    # Deleting the manifest while Hub assets remain declared is not an offline pass.
+    if "data/hf_manifest.json" in relevant:
+        status = git("diff", "--cached", "--name-status", "--", "data/hf_manifest.json")
+        if status.returncode or any(line.startswith(b"D\t") for line in status.stdout.splitlines()):
+            print("[pre-commit] BLOCKED: removing the Hugging Face manifest requires a separate reviewed migration.", file=sys.stderr)
             return 1
 
     python = os.environ.get("PYTHON") or sys.executable or "python3"
