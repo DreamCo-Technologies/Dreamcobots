@@ -16,6 +16,7 @@ on:
       - "client/provider_integrations/audio/useVoiceStream.ts"
       - "migrations/0004_conversation_ownership.sql"
       - "tests/conversation-ownership-*"
+      - "tests/setup-conversation-ownership-db.mjs"
       - ".github/workflows/conversation-ownership-integration.yml"
   push:
     branches: [main]
@@ -33,6 +34,7 @@ on:
       - "client/provider_integrations/audio/useVoiceStream.ts"
       - "migrations/0004_conversation_ownership.sql"
       - "tests/conversation-ownership-*"
+      - "tests/setup-conversation-ownership-db.mjs"
       - ".github/workflows/conversation-ownership-integration.yml"
 
 permissions:
@@ -65,8 +67,8 @@ jobs:
           node-version: 22
           cache: npm
       - run: npm ci
-      - name: Apply Drizzle schema and tracked SQL migrations
-        run: npm run db:push
+      - name: Provision the minimal production-shaped conversation schema and apply the ownership migration
+        run: node tests/setup-conversation-ownership-db.mjs
       - name: Verify PostgreSQL owner isolation
         run: node --import tsx --test tests/conversation-ownership.integration.test.ts
       - name: Verify route and migration security contracts
