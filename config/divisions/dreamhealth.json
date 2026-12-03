@@ -1,13 +1,58 @@
 {
-  "schema": "dreamco.division_superbot.v2",
-  "version": "2.0.0",
+  "schema": "dreamco.division_superbot.v3",
+  "version": "3.0.0",
   "identity": {
     "id": "dreamhealth",
     "displayName": "DreamHealth Superbot",
     "division": "DreamHealth",
     "cluster": "people_services"
   },
-  "mission": "Coordinate and improve the source-backed capabilities canonically assigned to DreamHealth, while preserving approval and evidence boundaries.",
+  "mission": "Support health education, care preparation, records organization, wellness planning, and provider communication.",
+  "domainProfile": {
+    "purpose": "Support health education, care preparation, records organization, wellness planning, and provider communication.",
+    "serves": [
+      "patients",
+      "caregivers",
+      "health teams"
+    ],
+    "outcome": "More prepared health conversations and organized user-controlled information.",
+    "boundary": "Buddy does not diagnose, prescribe, provide emergency care, or replace licensed clinicians.",
+    "focusAreas": [
+      "health education",
+      "care preparation",
+      "wellness tracking",
+      "records organization",
+      "provider communication"
+    ],
+    "sourcePath": "shared/division-production-contract.ts"
+  },
+  "candidateUserJobAreas": [
+    {
+      "area": "health education",
+      "status": "hypothesis_not_validated",
+      "sourcePath": "shared/division-production-contract.ts"
+    },
+    {
+      "area": "care preparation",
+      "status": "hypothesis_not_validated",
+      "sourcePath": "shared/division-production-contract.ts"
+    },
+    {
+      "area": "wellness tracking",
+      "status": "hypothesis_not_validated",
+      "sourcePath": "shared/division-production-contract.ts"
+    },
+    {
+      "area": "records organization",
+      "status": "hypothesis_not_validated",
+      "sourcePath": "shared/division-production-contract.ts"
+    },
+    {
+      "area": "provider communication",
+      "status": "hypothesis_not_validated",
+      "sourcePath": "shared/division-production-contract.ts"
+    }
+  ],
   "userJobs": [],
   "userSegments": [
     "Billing departments, revenue cycle managers",
@@ -29,7 +74,10 @@
     "Radiologists, imaging centers",
     "Surgical coordinators, OR managers",
     "Telehealth providers, primary care clinics",
-    "Therapists, counselors, psychologists"
+    "Therapists, counselors, psychologists",
+    "caregivers",
+    "health teams",
+    "patients"
   ],
   "capabilities": [
     {
@@ -3090,6 +3138,52 @@
       "status": "declared_target_not_measured"
     }
   ],
+  "modelTraining": {
+    "status": "planned",
+    "modelId": "dreamco/dreamhealth-mini",
+    "modelVersion": "0.0.0",
+    "parameterTarget": 45000000,
+    "tokenizerMode": "division_owned_native_byte_fallback",
+    "tokenizerVocabSize": 268,
+    "tokenizerDivisionOwned": true,
+    "tokenizerFitSplit": "train",
+    "trainingStrategy": "From-scratch native PyTorch full-weight pretraining, followed by full-weight SFT or continued pretraining when separately approved. Every division trains and saves all 45,000,000 parameters independently. LoRA/QLoRA are supplemental research only and never qualify as an independent 45M model. DPO requires separately approved preference data and must also update full model weights.",
+    "trainingScope": "all_model_parameters_full_weight",
+    "adapterOnlyQualifies": false,
+    "checkpoint": null,
+    "checkpointSha256": null,
+    "evaluation": {
+      "suite": [
+        "shared_general_capability",
+        "division_domain_tasks",
+        "private_evaluation_only_holdout",
+        "safety_and_policy",
+        "regression_and_failure_replay",
+        "tool_and_runtime_workflows",
+        "latency_throughput_memory_and_cost"
+      ],
+      "last_result": null,
+      "benchmark_status": "NOT_RUN",
+      "test_split_used_for_training": false
+    },
+    "serving": {
+      "endpoint": null,
+      "deployment_revision": null,
+      "runtime_candidates": [
+        "local_open_weight_runtime",
+        "approved_provider_adapter"
+      ],
+      "status": "NOT_DEPLOYED"
+    },
+    "releaseEvidence": {
+      "model_card": null,
+      "license_review": null,
+      "approval_record": null,
+      "independent_review_required": true
+    },
+    "modelManifestSource": "config/generated/division-model-manifest.json",
+    "policySource": "config/division-model-training-policy.json"
+  },
   "commercial": {
     "revenueModels": [
       "Enterprise license",
@@ -3515,6 +3609,13 @@
         "source_bot_slug": "vaccine-tracker",
         "source_path": "App_bots/DreamHealth.json",
         "status": "declared_not_measured"
+      },
+      {
+        "label": "More prepared health conversations and organized user-controlled information.",
+        "target": null,
+        "source_bot_slug": null,
+        "source_path": "shared/division-production-contract.ts",
+        "status": "domain_outcome_not_measured"
       }
     ],
     "status": "source_declared_not_financially_verified"
@@ -3549,6 +3650,7 @@
       ".github/workflows/branch-health-daily.yml",
       ".github/workflows/daily-health-balancer.yml",
       ".github/workflows/dreamco-core-health.yml",
+      ".github/workflows/five-minute-repository-health.yml",
       "App_bots/DreamEducation.json",
       "App_bots/DreamFood.json",
       "App_bots/DreamHealth.json",
@@ -3581,6 +3683,7 @@
       "bots/telehealth-assistant.md",
       "buddy/datasets/benchmark_jobs.py",
       "buddy/datasets/private_holdout_jobs.py",
+      "buddy/learning/srs/service.py",
       "buddy_os/dashboards/dashboard_health_contract.yaml",
       "client/src/pages/PersonalAIBuilderPage.tsx",
       "clients/apple/BuddyOpenRouterService.swift",
@@ -3590,19 +3693,28 @@
       "config/buddy-personality-presets.json",
       "config/buddy_education_universal_engine.json",
       "config/council-bot-career-entrepreneur-program.json",
+      "config/divisions/dreameducation.json",
+      "config/divisions/dreamfood.json",
+      "config/divisions/dreamhealth.json",
+      "config/divisions/dreampersonalcare.json",
+      "config/divisions/dreamproservices.json",
       "config/generated/actions-live-health.json",
       "config/government_services_navigator.json",
       "config/personal-ai-beginner-experience.v1.json",
       "config/personal-ai-runtime-contract.v1.json",
+      "docs/BUDDY_PERSONAL_COMMUNICATION_TWIN.md",
       "docs/GITHUB_FIRST_PERSONAL_AI_SETUP.md",
       "docs/REPOSITORY_HEALTH_REPAIR_RUNBOOK.md",
+      "docs/RUNTIME_HEALTH_AND_READINESS.md",
       "docs/universal-education-engine.md",
       "original-bots/autonomous-income-network/category-8-services-global.md",
       "reports/ACTIONS_LIVE_HEALTH.md",
       "reports/branch-health-daily.json",
       "reports/branch-health-daily.md",
+      "reverse_engineer/service.py",
       "shared/buddy-personality-contract.ts",
       "shared/personal-buddy-training-contract.ts",
+      "stages/05_model_foundry/gpu_job_scheduler.py",
       "study_packs/career_pathways/.gitignore",
       "study_packs/career_pathways/README.md",
       "study_packs/career_pathways/authored/coverage_rules.json",
@@ -3990,10 +4102,13 @@
       "tests/service-worker-benchmark-cache.test.mjs",
       "tests/test_actions_health.py",
       "tests/test_actions_live_health.py",
+      "tests/test_branch_health_fail_closed.py",
       "tests/test_branch_health_public_report.py",
       "tests/test_buddy_benchmark_runner_main_postcss_vite_audit_actions_health_optional.py",
+      "tests/test_buddy_srs_service.py",
       "tests/test_buddy_training_job_evidence.py",
       "tests/test_execute_buddy_training_job.py",
+      "tests/test_repository_health_audit.py",
       "tools/audit_actions_health.py",
       "tools/branch_health_daily.py",
       "tools/build_buddy_211_government_service_benchmarks.py",
@@ -4001,7 +4116,9 @@
       "tools/check_buddy_personality_acting_program.py",
       "tools/create_buddy_training_job.py",
       "tools/execute_buddy_training_job.py",
+      "tools/gpu_job_scheduler.py",
       "tools/reconcile_repository_health.sh",
+      "tools/repository_health_audit.py",
       "tools/run_buddy_training_job.py",
       "website/branch-health.html",
       "website/data/actions-health-report.json",
@@ -4038,7 +4155,7 @@
   "gaps": [
     {
       "area": "user_jobs",
-      "reason": "No explicit user-job contract was found in source profiles."
+      "reason": "No explicit user-job contract was found; focus areas below are hypotheses, not validated jobs."
     },
     {
       "area": "workflows",
@@ -4049,8 +4166,16 @@
       "reason": "Required tools are profile declarations; adapter availability and health are not verified."
     },
     {
+      "area": "connectors",
+      "reason": "No API or connector contract was found in source profiles."
+    },
+    {
       "area": "benchmarks",
       "reason": "Targets are declared; measured runs, baselines, and holdout evidence are absent."
+    },
+    {
+      "area": "model_training",
+      "reason": "The division model remains planned or experimental; no production checkpoint is certified."
     }
   ],
   "status": "source_mapped_needs_validation",
@@ -4059,6 +4184,8 @@
     "Proposed capabilities are kept separate from canonical ownership and do not grant execution rights.",
     "Tools and connectors are requirements/candidates, not verified connections.",
     "Benchmarks and commercial metrics are declarations, not measured results or verified revenue.",
+    "Candidate user-job areas are hypotheses and require user validation.",
+    "Model registry state is not a claim that weights have been trained or deployed.",
     "No source files are deleted or rewritten by this generator."
   ]
 }
