@@ -2613,6 +2613,9 @@ export async function registerRoutes(
     if (!identity) return res.status(401).json({ message: "Authentication required" });
     const conversationId = Number(req.params.id);
     const turnId = Number(req.params.turnId);
+    if (!Number.isSafeInteger(conversationId) || conversationId <= 0 || !Number.isSafeInteger(turnId) || turnId <= 0) {
+      return res.status(404).json({ message: "Conversation turn not found" });
+    }
     const result = await storage.getConversationTurn(turnId, conversationId, identity.ownerId);
     if (!result) return res.status(404).json({ message: "Conversation turn not found" });
     res.json({
