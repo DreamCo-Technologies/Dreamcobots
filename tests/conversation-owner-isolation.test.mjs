@@ -11,6 +11,7 @@ const chatStorage = fs.readFileSync("server/provider_integrations/chat/storage.t
 const chatRoutes = fs.readFileSync("server/provider_integrations/chat/routes.ts", "utf8");
 const audioRoutes = fs.readFileSync("server/provider_integrations/audio/routes.ts", "utf8");
 const serverIndex = fs.readFileSync("server/index.ts", "utf8");
+const oauthLogin = fs.readFileSync("server/oauth-login.ts", "utf8");
 
 test("conversation records carry a verified owner boundary while legacy rows remain nullable", () => {
   assert.match(schema, /ownerId:\s*text\("owner_id"\)/);
@@ -41,6 +42,17 @@ test("every private conversation route rejects requests without a verified OAuth
 test("global JSON parsing is bypassed for voice uploads until route-level OAuth", () => {
   assert.match(serverIndex, /if \(\/\^\\\/api\\\/conversations\\\/\\d\+\\\/voice\$\/\.test\(req\.path\)\) return next\(\)/);
   assert.match(audioRoutes, /app\.post\("\/api\/conversations\/:id\/voice", requireConversationOwner, audioBodyParser/);
+});
+
+test("cookie-authenticated conversation mutations enforce same-origin requests", () => {
+  assert.match(oauthLogin, /export function isSameOriginRequest\(request: Request\): boolean/);
+  assert.match(oauthLogin, /new URL\(origin\)\.host\.toLowerCase\(\) === host\.toLowerCase\(\)/);
+  const start = routes.indexOf("  // Private conversation routes require a verified signed OAuth session.");
+  const end = routes.indexOf("  // Tasks", start);
+  const block = routes.slice(start, end);
+  assert.equal((block.match(/isSameOriginRequest\(req\)/g) ?? []).length, 4);
+  assert.equal((chatRoutes.match(/isSameOriginRequest\(req\)/g) ?? []).length, 3);
+  assert.match(audioRoutes, /isSameOriginRequest\(req\)/);
 });
 
 test("voice routes authenticate before parsing large audio payloads and scope transcripts", () => {
