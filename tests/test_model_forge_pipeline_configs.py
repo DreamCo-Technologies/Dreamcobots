@@ -40,6 +40,10 @@ class ModelForgePipelineConfigTests(unittest.TestCase):
 
     def test_coding_agent_grpo_has_bounded_and_verifiable_rewards(self):
         payload = self.load_pipeline("03_coding_agent_sft_opd_grpo.yaml")
+        recipe = yaml.safe_load((ROOT / "stages/05_model_foundry/recipes/coding_agent_specialist_sft.yaml").read_text())
+        registry = json.loads((ROOT / "config/masterbot-65-registry.json").read_text())
+        self.assertEqual(recipe["division_id"], 41)
+        self.assertEqual(next(row["name"] for row in registry["divisions"] if row["id"] == 41), "DreamCodeLab")
         config = payload["grpo_config"]
         self.assertEqual(config["beta"], 0.0)
         self.assertIn(0.001, config["beta_ablation_values"])
