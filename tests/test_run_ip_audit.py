@@ -92,3 +92,38 @@ def test_cleanroom_requires_reference_corpus_for_existing_curriculum(tmp_path):
         assert "reference corpus is missing" in str(exc)
     else:
         raise AssertionError("missing reference corpus must fail closed")
+
+
+def test_existing_bootcamp_record_adapter_preserves_original_content():
+    record = {
+        "id": "dc-ai-001",
+        "title": "Deterministic Byte-Pair Vocabulary Merger",
+        "instruction": "Implement a deterministic BPE pair-counting helper.",
+        "starter_code": "def top_adjacent_pair(corpus):\\n    raise NotImplementedError",
+        "target_solution": "return min(counts)",
+        "rubric": "Count pairs and break ties deterministically.",
+        "training_eligible": False,
+    }
+    guide = audit.normalize_guide_record(record)
+    assert guide["guide_id"] == "dc-ai-001"
+    assert guide["lesson"] == record["instruction"]
+    assert guide["practice_lab"] == record["starter_code"]
+    assert guide["assessment"] == record["rubric"]
+    assert guide["target_solution"] == record["target_solution"]
+    assert guide["training_eligible"] is False
+    assert guide["safety_notes"]
+
+
+def test_repository_bootcamp_jsonl_records_load_through_adapter():
+    source = ROOT / "data" / "bootcamp"
+    if not source.exists():
+        return
+    guides = audit.load_guides(source)
+    assert guides
+    for _, guide in guides:
+        assert guide.get("guide_id")
+        assert guide.get("title")
+        assert guide.get("lesson")
+        assert guide.get("practice_lab")
+        assert guide.get("assessment")
+        assert guide.get("safety_notes")
