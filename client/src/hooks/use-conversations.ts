@@ -187,6 +187,7 @@ export async function streamAssistantReply(opts: {
   onEvent: (chunk: z.infer<typeof streams.chat.chunk>) => void;
   signal?: AbortSignal;
   idempotencyKey?: string;
+  busyRetryCount?: number;
 }) {
   const url = buildUrl(api.conversations.stream.path, { id: opts.conversationId });
   const validated = api.conversations.stream.input.parse(opts.input);
@@ -202,6 +203,21 @@ export async function streamAssistantReply(opts: {
     signal: opts.signal,
   });
   if (handleConversationUnauthorized(url, res)) throw new Error("Sign-in required.");
+
+  if (res.status === 409) {
+    const conflict = await res.json().catch(() => ({})) as { code?: string; turnId?: number; message?: string };
+    if (conflict.code === "conversation_turn_in_progress" && typeof conflict.turnId === "number") {
+      const retryCount = opts.busyRetryCount ?? 0;
+      if (retryCount >= 3) throw new Error("Another conversation turn is still processing. Retry this message shortly.");
+      await waitForConversationTurn({
+        conversationId: opts.conversationId,
+        turnId: conflict.turnId,
+        signal: opts.signal,
+      });
+      return streamAssistantReply({ ...opts, busyRetryCount: retryCount + 1 });
+    }
+    throw new Error(conflict.message ?? "Conversation turn conflict");
+  }
 
   if (res.status === 202) {
     const pending = await res.json() as { turnId: number };
