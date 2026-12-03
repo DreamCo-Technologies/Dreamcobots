@@ -95,3 +95,18 @@ def test_repository_test_matrix_keeps_generated_registry_read_only_on_prs():
     assert "git push origin" not in workflow_text
     assert "ref: ${{ github.event.pull_request.head.sha || github.sha }}" in workflow_text
     assert "github.event.pull_request.head.ref" not in workflow_text
+
+
+def test_buddy_success_generated_artifact_branch_workflow_is_manual_and_review_only():
+    workflow_path = ROOT / ".github/workflows/buddy-success-generated-artifact-pr.yml"
+    workflow = yaml.safe_load(workflow_path.read_text(encoding="utf-8"))
+    workflow_text = workflow_path.read_text(encoding="utf-8")
+    assert "workflow_dispatch:" in workflow_text
+    assert workflow["permissions"]["contents"] == "read"
+    publish = workflow["jobs"]["publish-generated-branch"]
+    assert publish["if"] == "github.ref == 'refs/heads/main'"
+    assert publish["permissions"]["contents"] == "write"
+    assert "git push origin" in workflow_text
+    assert "gh pr create" not in workflow_text
+    assert "git push origin main" not in workflow_text
+    assert "No merge or deployment was performed" in workflow_text
