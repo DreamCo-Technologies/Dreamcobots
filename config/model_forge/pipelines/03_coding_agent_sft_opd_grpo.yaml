@@ -24,15 +24,6 @@ training_ladder:
     runner: stages/05_model_foundry/train_weights.py
     recipe: stages/05_model_foundry/recipes/coding_agent_specialist_sft.yaml
     acceptance: baseline_checkpoint_and_validation_report
-  - stage: on_policy_distillation
-    required: optional_after_sft
-    runner: stages/05_model_foundry/on_policy_distillation.py
-    requirements:
-      - signed_teacher_output_rights
-      - pinned_teacher_and_student_revisions
-      - student_generated_rollouts
-      - verified_teacher_log_probabilities_or_supported_distillation_signal
-      - rollout_to_training_policy_mismatch_report
   - stage: trl_on_policy_distillation
     required: optional_after_sft
     framework: trl.DistillationTrainer
@@ -68,6 +59,10 @@ training_ladder:
       - signed_training_run_ticket
       - independent_holdout_baseline
       - checkpoint_and_optimizer_state
+existing_research_implementation:
+  module: stages/05_model_foundry/on_policy_distillation.py
+  role: alternative_research_reference_only
+  mutually_exclusive_with_trl_distillation: true
 grpo_config:
   beta: 0.0
   beta_ablation_values:
