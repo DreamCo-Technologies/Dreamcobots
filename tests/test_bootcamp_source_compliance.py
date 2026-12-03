@@ -32,6 +32,9 @@ assert.equal(1, 1);
         self.assertEqual(metadata["id"], "abc123")
         self.assertIn("Explain the task.", sections["description"])
         self.assertIn("assert.equal", sections["tests"])
+        self.assertIn("What is the answer?", sections["text"])
+        record = challenge_record("curriculum/challenges/english/blocks/example/abc123.md", raw, "a"*40, "b"*64)
+        self.assertIn("const answer", record["starter_code"])
     def test_missing_solution_is_never_fabricated(self):
         raw = """---
 id: abc123
