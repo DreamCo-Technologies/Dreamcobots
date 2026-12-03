@@ -229,3 +229,25 @@ The Pages-audit paths touched by #18997 already exist on current main. The branc
 - The first #19060 Actions Health run failed because the two ticketed Foundry workflows referenced `tools/generate_65_division_recipes.py`, which is intentionally owned by #19057 and absent from #19060's base-main branch.
 - Updated both workflows to locate the generator dynamically and fail closed with an explicit dependency message if it is not present. This removes a false missing-file audit finding without copying/duplicating the generator. Exact-head rerun is pending.
 - The first Code Trust Gate run also failed with two critical errors while its receipt showed no direct release blockers and six review findings; this is treated as a baseline/audit failure until the rerun clarifies the result, not as a passing gate.
+
+
+### Additional clean replacements and current merge dependencies (2026-12-03)
+
+- **#19066 — Buddy Success generated artifacts:** generated JSON, published JS, and report refreshed from the canonical generator output. Repository Test Matrix passed on the initial generated-output head. A narrow, expiring change-impact exemption now covers only the generated JS file while the canonical generator check and repository test matrix remain mandatory. The exact-head rerun after the exemption update is pending.
+- **#19067 — cryptography 50.x security floor:** upgrades every current-main declared Python install path from 49.x to `cryptography>=50.0.0,<51` and strengthens the repository regression test. This addresses GHSA-g6cj-pr64-35w5 / CVE-2026-69247; the reviewed advisory states versions below 50.0.0 are affected and 50.0.0 is patched. Exact-head checks are pending.
+- **#19065 — resource-map strategy alignment:** stacked on #19057. It updates the generator, generated resource map, schema, tests, and architecture docs so the 65 target models are independently trained 45M full-weight models; shared trainable weights and adapter-only substitutes do not count. It also clarifies the 20 shared-platform MasterBots versus the 45 domain crosswalk proposals and 10 unassigned domain profiles.
+- **#19064 — benchmark readiness:** now blocks all lanes unless both the canonical training policy and generated resource map match the 65 independent 45M full-weight requirement. It also requires verified model identity/revision, rights, suite hashes, per-lane adapter contracts, distinct repetitions, holdout rights, and independent evaluator/attestation evidence. It never promotes mastery.
+- **#19060 — native Foundry runtime:** first contract run exposed two fixture issues (missing checkpoint lane provenance and unmocked network namespace in a unit test); both were repaired. The new local Foundry requirements were upgraded to cryptography 50.x. Corrected exact-head checks are pending. Runtime remains Linux-isolated-host only; direct Apple M5 training is not enabled.
+
+### Recommended owner merge order
+
+1. **#19066** generated artifacts, then **#19067** cryptography 50.x security floor — independent foundations that remove shared CI blockers and update vulnerable install ranges.
+2. **#19057** exact-45M recipes and training policy.
+3. **#19065** resource map, merged into #19057's branch before #19057 lands (stacked PR), then retarget to main after #19057 is merged.
+4. Rebuild **#19060** on updated main, then merge after native contract tests and real isolation-host checks are satisfied.
+5. Rebuild **#19005** full-weight job orchestration on the final recipe/trainer contracts.
+6. Rebuild **#19064** benchmark readiness on the updated policy/resource map; it remains a readiness planner until independent evidence exists.
+7. **#19061** static implementation-quality gate and **#19054** executor are independent after the shared generated-artifact and dependency blockers are cleared; both still require exact-head checks and their respective runtime/security evidence.
+8. **#19049/#19050** documentation ledgers are updated last with final evidence and merge status.
+
+This sequence is a dependency plan, not a request for automatic merges. The owner still merges every PR.
