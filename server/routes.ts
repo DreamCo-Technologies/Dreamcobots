@@ -2701,6 +2701,12 @@ export async function registerRoutes(
       if (begun.kind === "replay") {
         return res.status(200).json({ message: begun.userMessage, assistantMessage: begun.assistantMessage, turnId });
       }
+      abortController = new AbortController();
+      res.on("close", abortOnDisconnect);
+      if (abortController.signal.aborted || res.destroyed) {
+        await storage.markConversationTurnCancelled(turnId, identity.ownerId, turnAttempt);
+        return;
+      }
 
       const history = await storage.getMessages(conversationId, identity.ownerId);
       const historyMsgs: ChatCompletionMessageParam[] = history.map((m) => ({
@@ -2712,8 +2718,6 @@ export async function registerRoutes(
         ...trimHistory(historyMsgs),
       ];
 
-      abortController = new AbortController();
-      res.on("close", abortOnDisconnect);
       try {
         const completion = await openai.chat.completions.create({
           model: "gpt-4.1-mini",
@@ -2745,17 +2749,20 @@ export async function registerRoutes(
         await storage.markConversationTurnFailed(turnId, identity.ownerId, turnAttempt, "provider_failed");
         console.error("Buddy chat provider request failed:", error);
         return res.status(502).json({ message: "Chat provider unavailable", code: "provider_failed", turnId });
-      } finally {
-        res.off("close", abortOnDisconnect);
-      }
     } catch (err) {
       if (turnId) {
-        await storage.markConversationTurnFailed(turnId, identity.ownerId, turnAttempt, "request_failed").catch(() => undefined);
+        if (abortController?.signal.aborted || res.destroyed) {
+          await storage.markConversationTurnCancelled(turnId, identity.ownerId, turnAttempt).catch(() => undefined);
+        } else {
+          await storage.markConversationTurnFailed(turnId, identity.ownerId, turnAttempt, "request_failed").catch(() => undefined);
+        }
       }
       if (err instanceof z.ZodError) {
         return res.status(400).json(zodValidationError(err));
       }
       throw err;
+    } finally {
+      if (abortController) res.off("close", abortOnDisconnect);
     }
   });
 
