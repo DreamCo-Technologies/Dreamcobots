@@ -1,0 +1,45 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+repo_root="$(git rev-parse --show-toplevel)"
+cd "$repo_root"
+
+# NUL-delimited paths preserve spaces and unusual characters.
+mapfile -d '' -t staged_files < <(git diff --cached --name-only --diff-filter=ACMRD -z)
+(("${#staged_files[@]}")) || exit 0
+
+needs_audit=0
+for file in "${staged_files[@]}"; do
+  case "$file" in
+    data/bootcamp/*|data/hf_manifest.json|data/external_refs/*|    scripts/run_ip_audit.py|scripts/git_hooks/pre-commit|    tools/license_provenance_gate.py|buddy/media/model_license_gate.py|    stages/02_clean_room_synth/clean_room.py|    config/license_provenance_gate.json|config/buddy-training-data-provenance-policy.json|    tests/test_license_provenance_gate.py|tests/test_cleanroom_gate.py|    docs/BOOTCAMP_COMMERCIAL_RIGHTS_AND_PROVENANCE_POLICY.md|NOTICE|Makefile)
+      needs_audit=1
+      break
+      ;;
+  esac
+done
+
+((needs_audit)) || exit 0
+
+# The audit must inspect exactly the staged content, not a different unstaged worktree version.
+for file in "${staged_files[@]}"; do
+  case "$file" in
+    data/bootcamp/*|data/hf_manifest.json|data/external_refs/*|    scripts/run_ip_audit.py|scripts/git_hooks/pre-commit|    tools/license_provenance_gate.py|buddy/media/model_license_gate.py|    stages/02_clean_room_synth/clean_room.py|    config/license_provenance_gate.json|config/buddy-training-data-provenance-policy.json|    tests/test_license_provenance_gate.py|tests/test_cleanroom_gate.py|    docs/BOOTCAMP_COMMERCIAL_RIGHTS_AND_PROVENANCE_POLICY.md|NOTICE|Makefile)
+      if ! git diff --quiet -- "$file"; then
+        echo "[pre-commit] BLOCKED: $file has unstaged changes; stage the exact version you intend to commit." >&2
+        exit 1
+      fi
+      ;;
+  esac
+done
+
+python_bin="${PYTHON:-python3}"
+if ! command -v "$python_bin" >/dev/null 2>&1; then
+  python_bin=python
+fi
+if ! command -v "$python_bin" >/dev/null 2>&1; then
+  echo "[pre-commit] BLOCKED: Python 3 was not found." >&2
+  exit 1
+fi
+
+echo "[pre-commit] Running offline rights and clean-room checks..."
+"$python_bin" scripts/run_ip_audit.py --skip-hub
