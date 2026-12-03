@@ -161,5 +161,5 @@ jobs:
         run: npm ci
       - name: Provision the Drizzle schema and apply SQL migrations
         run: npm run db:push
-      - name: Verify real PostgreSQL owner isolation and legacy quarantine
-        run: npm run test:conversation-owner-integration
+      - name: Verify PostgreSQL owner isolation, turn idempotency, and legacy quarantine
+        run: npm run test:conversation-owner-integration && npm run test:conversation-turn-integration
