@@ -30,6 +30,7 @@ ALLOWED_TASKS = {
     "registry_validation": [sys.executable, "tools/validate_dreamco_mastery_registry.py"],
     "platform_regression_suite": [sys.executable, "-m", "unittest", "tests.test_dreamco_division_mastery_orchestrator", "tests.test_buddy_failure_learning", "tests.test_buddy_conversation_learning_policy"],
     "division_lane_plan": [sys.executable, "tools/buddy_masterbot_training_lane.py"],
+    "division_contract_benchmark": [sys.executable, "tools/build_65_lane_benchmark_plan.py"],
     "markdown_capability_compile": [sys.executable, "tools/markdown_capability_compiler.py"],
 }
 # Dependencies are explicit and topologically ordered. Division-specific
@@ -618,9 +619,13 @@ def main():
     parser.add_argument("--commit-sha", default=os.environ.get("GITHUB_SHA", "unknown"))
     parser.add_argument("--promotion-evidence")
     parser.add_argument("--compile-markdown", action="store_true", help="run the structured Markdown capability compiler once")
+    parser.add_argument("--benchmark-plan", action="store_true", help="build the one-shot 65-lane benchmark/holdout/frontier readiness plan")
     args = parser.parse_args()
     if args.compile_markdown:
         completed = subprocess.run(ALLOWED_TASKS["markdown_capability_compile"], cwd=ROOT, check=False)
+        return completed.returncode
+    if args.benchmark_plan:
+        completed = subprocess.run(ALLOWED_TASKS["division_contract_benchmark"], cwd=ROOT, check=False)
         return completed.returncode
     if args.promotion_evidence:
         evidence = json.loads(Path(args.promotion_evidence).read_text(encoding="utf-8"))
