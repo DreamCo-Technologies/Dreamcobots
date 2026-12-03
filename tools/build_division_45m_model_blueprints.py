@@ -16,12 +16,12 @@ REGISTRY = ROOT / "config/masterbot-65-registry.json"
 
 ARCHITECTURE = {
     "family": "decoder_only_transformer",
-    "hidden_size": 384,
-    "layers": 19,
-    "attention_heads": 6,
-    "head_dimension": 64,
-    "intermediate_size": 1536,
-    "vocabulary_size": 512,
+    "hidden_size": 576,
+    "layers": 12,
+    "attention_heads": 8,
+    "head_dimension": 72,
+    "intermediate_size": 1394,
+    "vocabulary_size": 268,
     "max_sequence_length": 1024,
     "attention": "fused_qkv_multi_head_self_attention_with_rope",
     "feed_forward": "swiglu",
@@ -43,8 +43,12 @@ def count_parameters(config: dict) -> int:
     vocab = int(config["vocabulary_size"])
     if h <= 0 or layers <= 0 or intermediate <= 0 or vocab <= 0:
         raise ValueError("architecture dimensions must be positive")
-    if h % int(config["attention_heads"]) != 0:
+    heads = int(config["attention_heads"])
+    if h % heads != 0:
         raise ValueError("hidden_size must be divisible by attention_heads")
+    head_dimension = h // heads
+    if int(config["head_dimension"]) != head_dimension or head_dimension % 2:
+        raise ValueError("head_dimension must match hidden_size / attention_heads and be even for RoPE")
     # Q/K/V/O projections: 4*h*h. SwiGLU gate/up/down: 3*h*intermediate.
     # Two RMSNorm vectors per block and one final RMSNorm vector.
     block = 4 * h * h + 3 * h * intermediate + 2 * h
