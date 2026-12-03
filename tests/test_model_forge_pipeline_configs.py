@@ -67,6 +67,14 @@ class ModelForgePipelineConfigTests(unittest.TestCase):
         self.assertEqual(config["vllm_mode"], "server")
         self.assertFalse(payload["evaluation"]["holdout_training_access"])
 
+    def test_apple_silicon_profile_is_separate_from_cuda_vllm(self):
+        payload = self.load_pipeline("05_inference_acceleration_apple_silicon.yaml")
+        self.assertEqual(payload["backend"]["primary_engine"], "mlx_lm")
+        self.assertEqual(payload["backend"]["alternate_engine"]["name"], "llama.cpp")
+        self.assertTrue(payload["guardrails"]["vllm_cuda_profile_must_not_be_applied"])
+        self.assertFalse(payload["guardrails"]["training_or_fine_tuning_authorized"])
+        self.assertFalse(payload["benchmark"]["acceptance"]["quality_or_safety_regression_allowed"])
+
     def test_inference_profile_requires_measured_quality_parity(self):
         payload = self.load_pipeline("04_inference_acceleration_vllm.yaml")
         self.assertTrue(payload["serving"]["enable_prefix_caching"])
