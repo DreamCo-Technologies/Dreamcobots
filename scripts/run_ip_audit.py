@@ -115,6 +115,31 @@ def load_references(root: Path) -> list[str]:
     return texts
 
 
+def normalize_guide_record(record: dict[str, Any]) -> dict[str, Any]:
+    """Adapt the repository's proprietary exercise records to the existing guide contract.
+
+    All original string fields (including starter code and target solutions) are
+    retained so the similarity gate screens the complete stored record.
+    """
+    guide = dict(record)
+    guide.setdefault("guide_id", record.get("id"))
+    guide.setdefault("title", record.get("title"))
+    title = record.get("title")
+    if "learning_objectives" not in guide:
+        guide["learning_objectives"] = (
+            [f"Demonstrate the competency described by: {title}"]
+            if isinstance(title, str) and title.strip() else []
+        )
+    guide.setdefault("lesson", record.get("instruction", record.get("prompt", "")))
+    guide.setdefault("practice_lab", record.get("starter_code", record.get("exercise", "")))
+    guide.setdefault("assessment", record.get("rubric", ""))
+    guide.setdefault(
+        "safety_notes",
+        ["Use synthetic/local fixtures only; do not run untrusted code or access production systems."],
+    )
+    return guide
+
+
 def load_guides(root: Path) -> list[tuple[str, dict[str, Any]]]:
     files = walk_files(root, GUIDE_SUFFIXES)
     if not files:
@@ -135,7 +160,7 @@ def load_guides(root: Path) -> list[tuple[str, dict[str, Any]]]:
                     raise ValueError(f"invalid JSONL at {path}:{line_number}: {exc}") from exc
                 if not isinstance(item, dict):
                     raise ValueError(f"guide at {path}:{line_number} must be a JSON object")
-                guides.append((f"{path}:{line_number}", item))
+                guides.append((f"{path}:{line_number}", normalize_guide_record(item)))
         else:
             try:
                 item = json.loads(raw)
@@ -144,7 +169,7 @@ def load_guides(root: Path) -> list[tuple[str, dict[str, Any]]]:
             items = item if isinstance(item, list) else [item]
             if not items or any(not isinstance(guide, dict) for guide in items):
                 raise ValueError(f"guides in {path} must be a non-empty object or list of objects")
-            guides.extend((str(path), guide) for guide in items)
+            guides.extend((str(path), normalize_guide_record(guide)) for guide in items)
     if not guides:
         raise ValueError(f"proprietary curriculum corpus contains no guide records: {root}")
     return guides
