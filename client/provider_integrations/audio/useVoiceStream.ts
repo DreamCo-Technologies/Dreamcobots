@@ -4,6 +4,7 @@
  */
 import { useCallback } from "react";
 import { useAudioPlayback } from "./useAudioPlayback";
+import { handleConversationUnauthorized } from "@/lib/conversation-auth";
 
 interface StreamCallbacks {
   onUserTranscript?: (text: string) => void;
@@ -34,7 +35,9 @@ export function useVoiceStream(callbacks: StreamCallbacks = {}) {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ audio: base64Audio }),
+        credentials: "include",
       });
+      if (handleConversationUnauthorized(url, response)) throw new Error("Sign-in required.");
       if (!response.ok) throw new Error("Voice request failed");
 
       const streamReader = response.body?.getReader();
