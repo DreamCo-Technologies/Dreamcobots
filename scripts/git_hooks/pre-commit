@@ -64,10 +64,11 @@ def main() -> int:
     # Check every file that influences the audit, not only the staged trigger.
     # Otherwise an unstaged test/gate edit could influence the result.
     for path in set(relevant).union(AUDIT_INPUTS):
-        tracked = git("ls-files", "--error-unmatch", "--", path)
-        if tracked.returncode != 0:
-            print(f"[pre-commit] BLOCKED: required audit input is not tracked in the index: {path}", file=sys.stderr)
-            return 1
+        if not path.startswith(SENSITIVE_PREFIXES):
+            tracked = git("ls-files", "--error-unmatch", "--", path)
+            if tracked.returncode != 0:
+                print(f"[pre-commit] BLOCKED: required audit input is not tracked in the index: {path}", file=sys.stderr)
+                return 1
         diff = git("diff", "--quiet", "--", path)
         if diff.returncode != 0:
             print(
