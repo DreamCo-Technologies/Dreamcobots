@@ -195,6 +195,10 @@ jobs:
           node --check website/open-model-lab.js
           node --check website/test-center.js
           node --check website/actions.js
+          node --check website/actions-runs-monitor.js
+          node --test tests/deploy_actions_runs_live_monitor.test.mjs
+          test -s website/live-monitor.html
+          test -s website/actions-runs-monitor.js
           node --check website/actions-master-tracker.js
           node --check website/page-actions.js
           node --check website/nav.js
