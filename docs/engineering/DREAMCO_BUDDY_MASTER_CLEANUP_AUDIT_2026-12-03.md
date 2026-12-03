@@ -185,3 +185,10 @@ This is the intended dependency order, not a statement that the PRs are already 
 The current connector exposes branch creation, commit/tree creation, and ref updates, but no safe one-call pull-request branch-update/rebase operation. Do not force-move an existing PR branch to main, because that would discard its unique commits. For each stale branch, create a new branch from current main, review and port only unique source changes, regenerate generated artifacts with canonical tools in a real checkout/CI, create a replacement PR, and close the superseded PR only after confirming no unique work was lost. If a safe port cannot be completed or tested, leave the PR open and mark it blocked rather than manufacturing mergeability.
 
 **Merge-ready means:** current-main ancestry (zero commits behind, or a documented intentional stacked dependency), no conflicts, exact-head required checks green, no unresolved review/security blockers, and all acceptance evidence linked. A metadata `mergeable=true` flag or a successful old-head workflow is not sufficient.
+
+
+### New clean executor replacement
+
+A fresh current-main replacement was opened as [#19054](https://github.com/DreamCo-Technologies/Dreamcobots/pull/19054). It ports the selected #18992 executor foundation into five focused files on a branch created from main SHA b9578401c8181251b70653ed0c93792787c8a366. At first inspection it was 5 commits ahead / 0 behind; exact head b6fcef39ac9d1333fd2f364f0c3d2c5623f8fa62; no PR-event workflow runs had yet been returned. It remains draft and requires exact-head CI, independent receipt verification, pinned image provenance, and a real isolation-host run. It is not production-ready.
+
+The Pages-audit paths touched by #18997 already exist on current main. The branch versions differ, so any incremental improvements must be compared against current implementations and ported separately only when still needed. Do not create duplicate Pages audit code or copy stale generated outputs. Keep #18992/#18997 open until #19054 is validated and all unique work is accounted for.
