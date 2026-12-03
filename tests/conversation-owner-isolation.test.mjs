@@ -3,6 +3,7 @@ import fs from "node:fs";
 import test from "node:test";
 
 const schema = fs.readFileSync("shared/schema.ts", "utf8");
+const chatSchemaMirror = fs.readFileSync("shared/models/chat.ts", "utf8");
 const storage = fs.readFileSync("server/storage.ts", "utf8");
 const routes = fs.readFileSync("server/routes.ts", "utf8");
 const migration = fs.readFileSync("migrations/20261203_buddy_conversation_owner.sql", "utf8");
@@ -13,6 +14,8 @@ const audioRoutes = fs.readFileSync("server/provider_integrations/audio/routes.t
 test("conversation records carry a verified owner boundary while legacy rows remain nullable", () => {
   assert.match(schema, /ownerId:\s*text\("owner_id"\)/);
   assert.match(schema, /conversations_owner_created_at_idx/);
+  assert.match(chatSchemaMirror, /ownerId:\\s*text\\("owner_id"\\)/);
+  assert.match(chatSchemaMirror, /conversations_owner_created_at_idx/);
   assert.match(migration, /ADD COLUMN IF NOT EXISTS owner_id TEXT/);
   assert.match(migration, /NULL owner_id/);
   assert.doesNotMatch(migration, /UPDATE conversations\s+SET owner_id/i);
