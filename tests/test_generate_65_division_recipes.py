@@ -80,6 +80,7 @@ class DivisionRecipeTests(unittest.TestCase):
             self.assertFalse(recipe["offline_runtime"]["huggingface_dependencies_allowed"])
             self.assertEqual(recipe["offline_runtime"]["training_status"],
                              "BLOCKED_UNTIL_NATIVE_RUNTIME_AND_LANE_AUTHORIZATION")
+            self.assertEqual(recipe["offline_runtime"]["backend"], "native_pytorch")
 
     def test_rejects_noncanonical_count_and_duplicate_ids(self):
         registry = fixture_registry()
