@@ -293,3 +293,18 @@ This is a source-diff-based ownership decision, not a claim that #18992 is curre
 - **#19054** (`rebuild/isolated-capability-executor-current-main-20261203`) is the clean replacement for the selected #18992 executor core. It was created from current main SHA b9578401c8181251b70653ed0c93792787c8a366 and compares 5 commits ahead / 0 behind. It ports only the five executor-owned source, test, docs, and workflow files; stale generated Buddy Success artifacts were intentionally excluded. The exact PR head is b6fcef39ac9d1333fd2f364f0c3d2c5623f8fa62. No PR-event workflow runs were returned at the first check, so this is not yet test-verified or merge-ready. Keep draft until CI and real isolation-host evidence are complete.
 - The six Pages-audit paths touched by #18997 already exist on current main: tools/audit_pages_features.py, tests/test_pages_feature_audit.py, website/page-truth.js, website/data/pages-feature-audit.json, config/bots/pages-feature-baseline.json, and reports/PAGES_FEATURE_AUDIT.md. The #18997 branch versions differ from main, but they must be reviewed as deltas against the current implementations before any port; do not create a duplicate Pages audit implementation or copy stale generated JSON blindly.
 - Keep #18992 and #18997 open until #19054's diff and tests are reviewed and all unique work is accounted for. Only then may the older executor proposals be closed as superseded.
+
+
+### Model Foundry clean replacement #19057
+
+- **#19057** (`rebuild/65-independent-45m-recipes-current-main-20261203`) is the clean current-main replacement for the recipe/policy portion of stale #18994. It is 8 commits ahead / 0 behind current main at head `be119e11cda24ce48311e747bc2b4319d6b40712`.
+- It ports the exact-45M policy, deterministic 65-recipe generator, generator tests, focused workflow with 30-day generated artifact retention, lifecycle manifest generator, and regenerated lifecycle manifest. Existing main registry already enforces 65 unique identities, exact 45M target, zero tolerance, full-weight scope, and adapter exclusion, so it was not duplicated.
+- The old #18994 combines recipe generation with training job and Transformers runner changes. #19057 intentionally isolates the recipe contract; native trainer and full-weight job orchestration will be separate replacements to avoid overlapping file ownership.
+- At first inspection, no PR-event workflow runs had yet been returned for #19057. Keep it draft until focused recipe checks and exact-head repository checks complete.
+
+### Executor #19054 CI refresh
+
+- Exact head `9f9839d5bb8df8e20bd75d7abbff942d476691fd`; 6 commits ahead / 0 behind current main.
+- The dedicated Isolated Capability Executor Tests passed. Repository Test Matrix, Code Trust Gate, CodeQL, dependency review, core health, capability proof, and several other checks passed.
+- The shared Buddy Success generated-artifact refresh failed because the generated outputs on this branch differ from canonical generator output. This is a repository generated-artifact baseline issue, not an executor unit-test failure; isolate and repair it in its own generated-artifact PR. Fleet runtime truth was still pending at the time of refresh.
+- #19054 remains draft; no merge-ready or production-isolation claim is made.
