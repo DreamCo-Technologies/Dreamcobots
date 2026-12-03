@@ -62,7 +62,10 @@ export function attachRequestIdToErrors(): RequestHandler {
   };
 }
 
-export function productionReadinessSnapshot(routeRuntime: RouteRuntimeSnapshot, databaseHealthy: boolean) {
+export function productionReadinessSnapshot(
+  routeRuntime: RouteRuntimeSnapshot = { initialized: false, failureCode: null },
+  databaseHealthy = false,
+) {
   const databaseConfigured = Boolean(process.env.DATABASE_URL);
   const stripeConfigured = Boolean(process.env.STRIPE_SECRET_KEY || process.env.STRIPE_LIVE_SECRET_KEY);
   const stripeWebhookConfigured = Boolean(process.env.STRIPE_WEBHOOK_SECRET);
