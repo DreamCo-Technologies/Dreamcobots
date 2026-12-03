@@ -97,7 +97,7 @@ test("public conversation API responses omit internal owner identifiers", () => 
 
 test("global JSON parsing is bypassed for voice uploads until route-level OAuth", () => {
   assert.match(serverIndex, /if \(\/\^\\\/api\\\/conversations\\\/\\d\+\\\/voice\$\/\.test\(req\.path\)\) return next\(\)/);
-  assert.match(audioRoutes, /app\.post\("\/api\/conversations\/:id\/voice", requireConversationOwner, audioBodyParser/);
+  assert.match(audioRoutes, /app\.post\("\/api\/conversations\/:id\/voice", voiceRateLimit, requireConversationOwner, audioBodyParser/);
 });
 
 test("cookie-authenticated conversation mutations enforce same-origin requests", () => {
