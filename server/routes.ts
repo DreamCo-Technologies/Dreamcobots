@@ -2696,6 +2696,9 @@ export async function registerRoutes(
       if (begun.kind === "in_progress") {
         return res.status(202).json({ turnId: begun.turn.id, status: "processing" });
       }
+      if (begun.kind === "busy") {
+        return res.status(409).json({ message: "Another conversation turn is still processing", code: "conversation_turn_in_progress", turnId: begun.turn.id });
+      }
       turnId = begun.turn.id;
       turnAttempt = begun.turn.attemptCount;
       if (begun.kind === "replay") {
