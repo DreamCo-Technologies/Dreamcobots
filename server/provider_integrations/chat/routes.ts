@@ -1,4 +1,5 @@
 import type { Express, Request, Response } from "express";
+import type { ChatCompletionChunk } from "openai/resources/chat/completions";
 import { createOpenAIProviderClient } from "../../openaiConfig";
 import { getAuthenticatedOAuthIdentity } from "../../oauth-login";
 import { chatStorage } from "./storage";
@@ -93,7 +94,7 @@ export function registerChatRoutes(app: Express): void {
       };
       res.on("close", abortOnDisconnect);
 
-      let stream;
+      let stream: AsyncIterable<ChatCompletionChunk>;
       try {
         stream = await openai.chat.completions.create({
           model: "gpt-5.1",
