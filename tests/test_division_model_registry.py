@@ -21,6 +21,7 @@ class DivisionModelRegistryTests(unittest.TestCase):
   self.assertTrue(all(x["training_scope"] == "all_model_parameters_full_weight" for x in payload["divisions"]))
   self.assertTrue(all(x["training_methods"] == ["sft", "continued_pretraining"] for x in payload["divisions"]))
   self.assertTrue(all(x["adapter_only_qualifies"] is False for x in payload["divisions"]))
+  self.assertTrue(all(x["parameter_count_tolerance"] == 0 for x in payload["divisions"]))
  def test_identity_contains_versioned_artifacts_and_runtime_gate(self):
   model=get_division_model_identity(1)
   self.assertEqual(model["model_name"],"dreamco/dreamfinance-mini")
