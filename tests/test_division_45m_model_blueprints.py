@@ -6,7 +6,7 @@ from tools.build_division_45m_model_blueprints import ARCHITECTURE, build, count
 class DivisionModelBlueprintTests(unittest.TestCase):
     def test_reference_architecture_is_near_45_million_parameters(self):
         count = count_parameters(ARCHITECTURE)
-        self.assertEqual(count, 45038208)
+        self.assertEqual(count, 45000000)
         self.assertLess(abs(count - 45000000), 100000)
 
     def test_builds_one_design_only_blueprint_for_each_division(self):
@@ -14,7 +14,7 @@ class DivisionModelBlueprintTests(unittest.TestCase):
         result = build(registry, b'{"registry":"fixture"}')
         self.assertEqual(result["division_count"], 65)
         self.assertEqual(result["trained_model_count"], 0)
-        self.assertEqual(result["actual_parameter_count"], 45038208)
+        self.assertEqual(result["actual_parameter_count"], 45000000)
         self.assertTrue(all(row["training_status"] == "design_only_not_trained" for row in result["blueprints"]))
         self.assertTrue(all(row["training_approved"] is False for row in result["blueprints"]))
         self.assertTrue(all(row["weights_sha256"] is None for row in result["blueprints"]))
