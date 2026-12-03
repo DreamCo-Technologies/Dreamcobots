@@ -26,3 +26,8 @@ A division adapter is not counted as verified merely because the global map says
 Holdout evidence additionally requires at least three distinct run IDs, distinct SHA-256 training and holdout datasets, approved dataset rights with a review record, evaluation authorization, a pinned model revision, a tested commit, an independent evaluator identity, and a SHA-256 attestation. Even when these records are present, this planner reports evidence completeness only; cryptographic receipt verification and owner review are separate. Its verified lane count fields remain zero because the planner does not execute or independently attest exams.
 
 The frontier bundle's suite hash must match the exact bytes of the pinned suite file. The optional evidence index may be absent; absence means no holdout evidence, not a passing empty record. The generated plan is an artifact and is never treated as a benchmark result.
+
+
+## Global model-policy prerequisites
+
+Before any lane can enter owner review, the planner checks both the canonical division model-training policy and the generated division resource map. The policy must target exactly 45,000,000 parameters, require all-model-parameters full-weight training, and explicitly state that adapter-only models do not qualify. The resource map must describe 65 independent full-weight models and reject shared trainable weights/adapter-only substitutes. If either source still describes the older shared-base/adapter strategy, all 65 lanes remain blocked. This prevents a benchmark plan from silently legitimizing a training strategy that conflicts with the approved product requirement.
