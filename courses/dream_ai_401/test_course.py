@@ -31,21 +31,26 @@ def trace(
     *,
     rights: dict[str, object] | None = None,
 ) -> DistillationTrace:
-    return DistillationTrace(
+    item = DistillationTrace(
         trace_id=trace_id,
         prompt="Solve 3x - 9 = 0",
         solution_steps=["Add 9 to both sides to obtain 3x = 9.", "Divide both sides by 3 to obtain x = 3."],
         final_answer=answer,
         teacher_id="dreamco-synthetic-teacher-fixture",
-        rights_evidence=rights if rights is not None else rights_evidence(),
+        rights_evidence=rights if rights is not None else {},
     )
+    if rights is None:
+        evidence = rights_evidence()
+        evidence["trace_content_sha256"] = DreamCoDistillationStudio.trace_content_sha256(item)
+        item.rights_evidence = evidence
+    return item
 
 
-def authorization() -> HoldoutAuthorization:
+def authorization(items: list[dict[str, str]]) -> HoldoutAuthorization:
     return HoldoutAuthorization(
         evaluator_id="independent-evaluator-fixture",
         authorization_ref="EVAL-AUTH-001",
-        holdout_dataset_sha256=hashlib.sha256(b"sealed holdout fixture").hexdigest(),
+        holdout_dataset_sha256=DreamCoDistillationStudio.holdout_items_sha256(items),
         signed_receipt_ref="evidence://signed-evaluator-receipt",
         evaluator_only=True,
         training_worker_receives_holdout=False,
@@ -150,7 +155,7 @@ def test_holdout_requires_authorization_minimum_and_beats_baseline() -> None:
         ["Solve 3x - 9 = 0"],
         items,
         lambda prompt: "3" if "4x" in prompt else "2",
-        authorization=authorization(),
+        authorization=authorization(items),
         baseline_pass_rate=0.5,
     )
     assert result["pass_rate"] == 1.0
@@ -162,37 +167,37 @@ def test_holdout_requires_authorization_minimum_and_beats_baseline() -> None:
 
 def test_holdout_rejects_empty_duplicate_and_contaminated_sets() -> None:
     studio = DreamCoDistillationStudio(minimum_holdout_items=1)
+    empty_items: list[dict[str, str]] = []
     with pytest.raises(ValueError, match="at least"):
         studio.run_holdout_exam(
-            ["train prompt"], [], lambda _prompt: "ok",
-            authorization=authorization(), baseline_pass_rate=0.0,
+            ["train prompt"], empty_items, lambda _prompt: "ok",
+            authorization=authorization(empty_items), baseline_pass_rate=0.0,
         )
+    contaminated = [{"item_id": "h1", "prompt": " solve 3x - 9 = 0 ", "expected": "3"}]
     with pytest.raises(ValueError, match="contamination"):
         studio.run_holdout_exam(
-            ["Solve 3x - 9 = 0"],
-            [{"item_id": "h1", "prompt": " solve 3x - 9 = 0 ", "expected": "3"}],
-            lambda _prompt: "3",
-            authorization=authorization(), baseline_pass_rate=0.0,
+            ["Solve 3x - 9 = 0"], contaminated, lambda _prompt: "3",
+            authorization=authorization(contaminated), baseline_pass_rate=0.0,
         )
+    duplicate = [
+        {"item_id": "h1", "prompt": "same prompt", "expected": "3"},
+        {"item_id": "h2", "prompt": " SAME   PROMPT ", "expected": "3"},
+    ]
     with pytest.raises(ValueError, match="duplicate normalized"):
         studio.run_holdout_exam(
-            ["train prompt"],
-            [
-                {"item_id": "h1", "prompt": "same prompt", "expected": "3"},
-                {"item_id": "h2", "prompt": " SAME   PROMPT ", "expected": "3"},
-            ],
-            lambda _prompt: "3",
-            authorization=authorization(), baseline_pass_rate=0.0,
+            ["train prompt"], duplicate, lambda _prompt: "3",
+            authorization=authorization(duplicate), baseline_pass_rate=0.0,
         )
 
 
 def test_holdout_cannot_certify_when_it_does_not_beat_baseline() -> None:
     studio = DreamCoDistillationStudio(minimum_holdout_items=1)
+    items = [{"item_id": "h1", "prompt": "new prompt", "expected": "3"}]
     result = studio.run_holdout_exam(
         ["train prompt"],
-        [{"item_id": "h1", "prompt": "new prompt", "expected": "3"}],
+        items,
         lambda _prompt: "3",
-        authorization=authorization(),
+        authorization=authorization(items),
         baseline_pass_rate=1.0,
         minimum_items=1,
     )
