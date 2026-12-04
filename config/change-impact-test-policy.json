@@ -651,6 +651,16 @@
       "tests": [
         "tests/test_repository_browser.py"
       ]
+    },
+    {
+      "sources": [
+        "buddy/datasets/training_jobs.py",
+        "buddy/datasets/transformers_runner.py"
+      ],
+      "tests": [
+        "tests/test_buddy_training_job_evidence.py"
+      ],
+      "reason": "Fail-closed training job readiness and separate evaluator-only holdout enforcement"
     }
   ],
   "evidence_rules": {

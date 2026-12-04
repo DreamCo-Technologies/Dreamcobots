@@ -157,7 +157,9 @@ test("client conversation and voice APIs preserve cookie sessions and route 401 
   assert.match(conversationAuth, /function isConversationApiUrl/);
   assert.match(conversationAuth, /function redirectToBuddySignIn/);
   assert.match(conversationAuth, /window\.sessionStorage\.setItem\("buddy\.returnTo"/);
-  assert.match(conversationAuth, /window\.location\.origin/);
+  assert.match(conversationAuth, /const returnTo = \`\$\{window\.location\.pathname\}\$\{window\.location\.search\}\$\{window\.location\.hash\}\`/);
+  assert.match(conversationAuth, /window\.location\.assign\("\/sign-in\.html"\)/);
+  assert.doesNotMatch(conversationAuth, /location\.assign\([^)]*returnTo/);
   assert.equal((conversationHooks.match(/handleConversationUnauthorized\(/g) ?? []).length, 6);
   assert.match(queryClient, /handleConversationUnauthorized\(url, res\)/);
   assert.match(queryClient, /handleConversationUnauthorized\(queryKey\.join\("\/"\), res\)/);
