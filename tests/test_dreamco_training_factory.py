@@ -19,7 +19,9 @@ class DreamCoTrainingFactoryTests(unittest.TestCase):
         self.assertEqual(plan["coverage"]["task_families"], 37)
         self.assertEqual(plan["coverage"]["division_task_assignments"], 2405)
         self.assertEqual(plan["coverage"]["source_families"], 9)
-        self.assertEqual(plan["coverage"]["implemented_metadata_adapters"], 10)
+        adapter_map = self.configs["source_registry"]["adapter_coverage"]["metadata_discovery_implemented"]
+        self.assertEqual(plan["coverage"]["implemented_metadata_adapters"], len(adapter_map))
+        self.assertEqual(plan["coverage"]["implemented_metadata_adapters"], 8)
         self.assertEqual(plan["coverage"]["university_domains"], 45)
         self.assertEqual(plan["coverage"]["university_course_blueprints"], 190)
         self.assertEqual(plan["coverage"]["shared_core_courses"], 10)
