@@ -20,7 +20,7 @@ def validate(document: dict, registry: dict, schema: dict) -> list[str]:
     if document.get("priority_sequence") != PRIORITY: errors.append("priority sequence does not match the approved first 15")
     slugs = [x.get("slug") for x in rows if isinstance(x, dict)]
     if len(slugs) != len(set(slugs)): errors.append("package slugs must be unique")
-    priorities = [x.get("masterbot_name") for x in rows if x.get("priority") is not None]
+    priorities = [x.get("masterbot_name") for x in sorted(rows, key=lambda item: item.get("priority") or 999) if x.get("priority") is not None]
     if priorities != PRIORITY: errors.append("exactly the prioritized 15 contracts must have ordered priority values")
     for row in rows:
         name = row.get("masterbot_name", "UNKNOWN")
@@ -31,6 +31,16 @@ def validate(document: dict, registry: dict, schema: dict) -> list[str]:
         if row.get("routing", {}).get("domain_ownership") != "identity_only_until_crosswalk_owner_approval": errors.append(f"{name}: unapproved domain ownership must remain blocked")
         if row.get("package", {}).get("status") != "SPEC_ONLY": errors.append(f"{name}: package cannot claim implementation status")
     if schema.get("$id") != "https://dreamco-technologies.github.io/Dreamcobots/schemas/masterbot-65-mission-contracts.schema.json": errors.append("unexpected schema identity")
+    required = schema.get("required", [])
+    for key in required:
+        if key not in document: errors.append(f"schema: missing required top-level field {key}")
+    if document.get("schema") != schema.get("properties", {}).get("schema", {}).get("const"):
+        errors.append("schema: unsupported contract schema version")
+    for row in rows:
+        if not isinstance(row, dict): continue
+        required_division = schema.get("$defs", {}).get("division", {}).get("required", [])
+        for key in required_division:
+            if key not in row: errors.append(f"{row.get('masterbot_name', 'UNKNOWN')}: schema field {key} is required")
     return errors
 def main() -> int:
     doc=json.loads(CONTRACTS.read_text(encoding="utf-8"))
