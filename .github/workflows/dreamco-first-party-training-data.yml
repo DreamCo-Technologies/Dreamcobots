@@ -159,6 +159,8 @@ jobs:
           python - "$out/factory-plan.json" <<'PY'
           import json, pathlib, sys
           plan = json.loads(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8"))
+          source_registry = json.loads(pathlib.Path("config/dreamco-training-source-registry.json").read_text(encoding="utf-8"))
+          implemented_metadata_adapters = len(source_registry["adapter_coverage"]["metadata_discovery_implemented"])
           assert plan["coverage"]["masterbots"] == 65
           assert plan["coverage"]["task_families"] == 37
           assert plan["coverage"]["division_task_assignments"] == 2405
@@ -166,7 +168,7 @@ jobs:
           assert plan["coverage"]["university_domains"] == 45
           assert plan["coverage"]["university_course_blueprints"] == 190
           assert plan["coverage"]["shared_core_courses"] == 10
-          assert plan["coverage"]["implemented_metadata_adapters"] == 10
+          assert plan["coverage"]["implemented_metadata_adapters"] == implemented_metadata_adapters
           assert plan["truth_boundary"]["weights_trained"] is False
           print(json.dumps({
               "ok": True,
@@ -175,7 +177,7 @@ jobs:
               "university_domains": 45,
               "university_course_blueprints": 190,
               "shared_core_courses": 10,
-              "implemented_metadata_adapters": 10,
+              "implemented_metadata_adapters": implemented_metadata_adapters,
               "training_started": False
           }))
           PY
