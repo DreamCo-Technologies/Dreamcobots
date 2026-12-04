@@ -56,6 +56,25 @@ class SandboxTests(unittest.TestCase):
             with self.assertRaisesRegex(SandboxError, "candidate_root_must_not_be_a_symlink"):
                 inspect_candidate(link)
 
+    def test_rejects_symlinked_source_directory(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "candidate"
+            root.mkdir()
+            source = Path(tmp) / "source"
+            source.mkdir()
+            (source / "main.py").write_text("VALUE = 1", encoding="utf-8")
+            (root / "src").symlink_to(source, target_is_directory=True)
+            (root / "tests").mkdir()
+            (root / "tests/test_main.py").write_text("def test_ok(): assert True", encoding="utf-8")
+            (root / "capability.json").write_text(json.dumps({
+                "capabilityId": "example", "version": "1.0.0",
+                "compiler_status": "candidate_ready_for_isolated_execution",
+                "mastery_claimed": False, "production_ready": False,
+                "generated_source_count": 1, "generated_test_count": 1,
+            }), encoding="utf-8")
+            with self.assertRaisesRegex(SandboxError, "candidate_source_or_test_directory_is_a_symlink"):
+                inspect_candidate(root)
+
     def test_rejects_unexpected_top_level_entries(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
