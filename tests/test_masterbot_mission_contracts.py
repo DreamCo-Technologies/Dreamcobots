@@ -35,7 +35,7 @@ class MasterbotMissionContractTests(unittest.TestCase):
                 "focus_areas":["one","two","three"],"priority":rank,
                 "routing":{"primary_masterbot_id":i+1,"domain_ownership":"identity_only_until_crosswalk_owner_approval"},
                 "package":{"status":"SPEC_ONLY"}})
-        self.doc={"canonical_count":65,"priority_sequence":PRIORITY,"divisions":self.rows}
+        self.doc={"schema":"dreamco.masterbot_65_mission_contracts.v1","canonical_count":65,"priority_sequence":PRIORITY,"divisions":self.rows}
         self.schema={"$id":"https://dreamco-technologies.github.io/Dreamcobots/schemas/masterbot-65-mission-contracts.schema.json",
             "required":["canonical_count","divisions"],"properties":{"schema":{"const":"dreamco.masterbot_65_mission_contracts.v1"}},
             "$defs":{"division":{"required":["masterbot_id","masterbot_name","mission"]}}}
