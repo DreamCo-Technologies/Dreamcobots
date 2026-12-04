@@ -37,7 +37,7 @@ class MasterbotMissionContractTests(unittest.TestCase):
                 "package":{"status":"SPEC_ONLY"}})
         self.doc={"schema":"dreamco.masterbot_65_mission_contracts.v1","canonical_count":65,"priority_sequence":PRIORITY,"divisions":self.rows}
         self.schema={"$id":"https://dreamco-technologies.github.io/Dreamcobots/schemas/masterbot-65-mission-contracts.schema.json",
-            "required":["canonical_count","divisions"],"properties":{"schema":{"const":"dreamco.masterbot_65_mission_contracts.v1"}},
+            "required":["schema","canonical_count","divisions"],"properties":{"schema":{"const":"dreamco.masterbot_65_mission_contracts.v1"}},
             "$defs":{"division":{"required":["masterbot_id","masterbot_name","mission"]}}}
     def test_valid_contract_set(self):
         self.assertEqual(validate(self.doc,self.registry,self.schema),[])
