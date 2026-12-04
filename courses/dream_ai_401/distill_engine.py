@@ -25,6 +25,7 @@ _REQUIRED_RIGHTS_FIELDS = (
     "owner_label",
     "scope",
     "source_asset_sha256",
+    "trace_content_sha256",
 )
 
 
@@ -69,7 +70,9 @@ class DreamCoDistillationStudio:
             raise ValueError("alpha_soft must be between 0.0 and 1.0")
         if not math.isfinite(self.passing_threshold) or not 0.0 <= self.passing_threshold <= 1.0:
             raise ValueError("passing_threshold must be between 0.0 and 1.0")
-        if isinstance(self.minimum_holdout_items, bool) or self.minimum_holdout_items < 1:
+        if (isinstance(self.minimum_holdout_items, bool)
+                or not isinstance(self.minimum_holdout_items, int)
+                or self.minimum_holdout_items < 1):
             raise ValueError("minimum_holdout_items must be a positive integer")
 
     @staticmethod
@@ -83,7 +86,23 @@ class DreamCoDistillationStudio:
         return hashlib.sha256(cls._normalized_prompt(prompt).encode("utf-8")).hexdigest()
 
     @staticmethod
-    def _rights_are_approved(evidence: Mapping[str, Any]) -> bool:
+    def trace_content_sha256(trace: DistillationTrace) -> str:
+        payload = json.dumps(
+            {
+                "trace_id": trace.trace_id,
+                "prompt": trace.prompt,
+                "solution_steps": trace.solution_steps,
+                "final_answer": trace.final_answer,
+                "teacher_id": trace.teacher_id,
+            },
+            sort_keys=True,
+            separators=(",", ":"),
+            ensure_ascii=False,
+        )
+        return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+    @staticmethod
+    def _rights_are_approved(evidence: Mapping[str, Any], trace: DistillationTrace | None = None) -> bool:
         if not isinstance(evidence, Mapping):
             return False
         if evidence.get("commercial_training_allowed") is not True:
@@ -94,6 +113,10 @@ class DreamCoDistillationStudio:
                for key in _REQUIRED_RIGHTS_FIELDS):
             return False
         if not _SHA256_RE.fullmatch(str(evidence.get("source_asset_sha256", ""))):
+            return False
+        if not _SHA256_RE.fullmatch(str(evidence.get("trace_content_sha256", ""))):
+            return False
+        if trace is not None and evidence.get("trace_content_sha256") != DreamCoDistillationStudio.trace_content_sha256(trace):
             return False
         return True
 
@@ -120,7 +143,10 @@ class DreamCoDistillationStudio:
                 rejected.append({"trace_id": str(item.trace_id), "reason": "missing_or_duplicate_trace_id"})
                 continue
             seen_ids.add(item.trace_id)
-            if not self._rights_are_approved(item.rights_evidence):
+            if not isinstance(item.prompt, str) or not item.prompt.strip() or not isinstance(item.final_answer, str) or not item.final_answer.strip() or not isinstance(item.teacher_id, str) or not item.teacher_id.strip():
+                rejected.append({"trace_id": item.trace_id, "reason": "invalid_trace_content"})
+                continue
+            if not self._rights_are_approved(item.rights_evidence, item):
                 rejected.append({"trace_id": item.trace_id, "reason": "blocked_unverified_commercial_rights"})
                 continue
             if len(item.solution_steps) < 2 or any(
@@ -150,7 +176,7 @@ class DreamCoDistillationStudio:
         """Build chosen/rejected pairs only from rights-cleared same-prompt examples."""
         accepted_by_prompt: dict[str, list[DistillationTrace]] = {}
         for item in accepted:
-            if not item.sandbox_passed or not self._rights_are_approved(item.rights_evidence):
+            if not item.sandbox_passed or not self._rights_are_approved(item.rights_evidence, item):
                 continue
             accepted_by_prompt.setdefault(self._prompt_sha256(item.prompt), []).append(item)
 
@@ -161,7 +187,7 @@ class DreamCoDistillationStudio:
         }
         pairs: list[dict[str, str]] = []
         for rejected in candidates:
-            if rejected.trace_id not in failed_ids or not self._rights_are_approved(rejected.rights_evidence):
+            if rejected.trace_id not in failed_ids or not self._rights_are_approved(rejected.rights_evidence, rejected):
                 continue
             for chosen in accepted_by_prompt.get(self._prompt_sha256(rejected.prompt), []):
                 if chosen.trace_id == rejected.trace_id or chosen.final_answer == rejected.final_answer:
@@ -221,7 +247,7 @@ class DreamCoDistillationStudio:
 
     def build_teach_back_lesson(self, trace: DistillationTrace) -> dict[str, Any]:
         """Create a teach-back card from an approved, sandbox-verified solution."""
-        if not trace.sandbox_passed or not self._rights_are_approved(trace.rights_evidence):
+        if not trace.sandbox_passed or not self._rights_are_approved(trace.rights_evidence, trace):
             raise PermissionError("teach-back requires rights-approved and sandbox-verified evidence")
         canonical = json.dumps(
             {
@@ -246,6 +272,16 @@ class DreamCoDistillationStudio:
             "rights_evidence_ref": trace.rights_evidence["rights_evidence_ref"],
             "mastery_awarded": False,
         }
+
+    @staticmethod
+    def holdout_items_sha256(holdout_items: Sequence[Mapping[str, str]]) -> str:
+        canonical = json.dumps(
+            [dict(item) for item in holdout_items],
+            sort_keys=True,
+            separators=(",", ":"),
+            ensure_ascii=False,
+        )
+        return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
 
     def run_holdout_exam(
         self,
@@ -272,9 +308,10 @@ class DreamCoDistillationStudio:
         if not isinstance(authorization, HoldoutAuthorization):
             raise PermissionError("an evaluator authorization receipt is required")
         if (
-            not authorization.evaluator_id.strip()
-            or not authorization.authorization_ref.strip()
-            or not authorization.signed_receipt_ref.strip()
+            not isinstance(authorization.evaluator_id, str) or not authorization.evaluator_id.strip()
+            or not isinstance(authorization.authorization_ref, str) or not authorization.authorization_ref.strip()
+            or not isinstance(authorization.signed_receipt_ref, str) or not authorization.signed_receipt_ref.strip()
+            or not isinstance(authorization.holdout_dataset_sha256, str)
             or not _SHA256_RE.fullmatch(authorization.holdout_dataset_sha256)
             or authorization.evaluator_only is not True
             or authorization.training_worker_receives_holdout is not False
@@ -286,6 +323,8 @@ class DreamCoDistillationStudio:
             raise ValueError("minimum_items must be a positive integer")
         if len(holdout_items) < required_count:
             raise ValueError(f"holdout requires at least {required_count} items")
+        if self.holdout_items_sha256(holdout_items) != authorization.holdout_dataset_sha256:
+            raise PermissionError("holdout items do not match the evaluator-authorized dataset hash")
 
         train_hashes = {self._prompt_sha256(prompt) for prompt in train_prompts}
         holdout_hashes: set[str] = set()
