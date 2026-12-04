@@ -3,13 +3,13 @@
   "course_id": "dream-ai-401",
   "course_code": "DREAM-AI-401",
   "title": "Frontier Teacher-to-Student Distillation & Evaluation Engineering",
-  "division_id": 19,
+  "division_id": "19_dream_artificial_intelligence",
   "division_slug": "19_dream_artificial_intelligence",
   "bootcamp_lane_id": 12,
   "bootcamp_lane_slug": "12_dream_bootcamp",
   "target_divisions": [
-    19,
-    12
+    "19_dream_artificial_intelligence",
+    "12_dream_bootcamp"
   ],
   "level": "advanced",
   "status": "draft_pending_owner_rights_and_subject_matter_review",
@@ -156,5 +156,11 @@
   },
   "aliases": [
     "google-distill-401"
-  ]
+  ],
+  "bootcamp_lane": "12_dream_bootcamp",
+  "target_division_mapping_status": "pending_reconciliation_with_current_runtime_registry",
+  "masterbot_routing": {
+    "status": "NOT_MAPPED",
+    "reason": "The supplied learning-division labels do not match the current canonical MasterBot registry IDs; no automatic routing is assigned until the mapping is verified."
+  }
 }
