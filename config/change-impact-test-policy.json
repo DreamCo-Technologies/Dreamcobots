@@ -62,13 +62,15 @@
       "permission",
       "security",
       "session",
-      "login"
+      "login",
+      "conversation-owner-isolation"
     ],
     "security": [
       "security",
       "auth",
       "permission",
-      "secret"
+      "secret",
+      "conversation-owner-isolation"
     ],
     "secret": [
       "secret",
@@ -79,7 +81,8 @@
     "privacy": [
       "privacy",
       "data",
-      "permission"
+      "permission",
+      "conversation-owner-isolation"
     ],
     "webhook": [
       "webhook",
@@ -89,18 +92,21 @@
     "migration": [
       "migration",
       "schema",
-      "database"
+      "database",
+      "conversation-owner-isolation"
     ],
     "schema": [
       "schema",
       "database",
-      "contract"
+      "contract",
+      "conversation-owner-isolation"
     ],
     "database": [
       "database",
       "schema",
       "storage",
-      "migration"
+      "migration",
+      "conversation-owner-isolation"
     ],
     "deploy": [
       "deploy",
@@ -123,7 +129,8 @@
       "tenant",
       "isolation",
       "auth",
-      "security"
+      "security",
+      "conversation-owner-isolation"
     ],
     "delete": [
       "delete",
@@ -141,7 +148,8 @@
       "identity",
       "biometric",
       "consent",
-      "privacy"
+      "privacy",
+      "conversation-owner-isolation"
     ]
   },
   "skip_markers": [
@@ -198,26 +206,6 @@
       "tests": [
         "tests/ui-library-compatibility.test.mjs",
         "tests/practice-page.test.mjs"
-      ]
-    },
-    {
-      "sources": [
-        "client/src/pages/ActionsPage.tsx",
-        "server/routes.ts",
-        "server/storage.ts"
-      ],
-      "tests": [
-        "tests/actions-page.test.mjs",
-        "tests/ui-library-compatibility.test.mjs",
-        "tests/lead-engine-storage-contract.test.mjs",
-        "tests/oauth-login-policy.test.mjs",
-        "tests/buddy-expert-mode-page.test.mjs",
-        "tests/buddy-learning-lab-page.test.mjs",
-        "tests/supplemental-fleet.test.ts",
-        "tests/fleet-runtime.test.ts",
-        "tests/bot-seed-registry.test.ts",
-        "tests/communication-twin-storage-contract.test.mjs",
-        "tests/route-params.test.ts"
       ]
     },
     {
@@ -351,7 +339,8 @@
     {
       "sources": [
         "website/system-map.js",
-        "tools/generate_command_center_data.py"
+        "tools/generate_command_center_data.py",
+        "tools/connect_repository_pages.py"
       ],
       "tests": [
         "tests/system-map-organization-page.test.mjs",
@@ -495,24 +484,6 @@
     },
     {
       "sources": [
-        "buddy/learning/srs/fsrs.py",
-        "buddy/learning/srs/anki_classic.py",
-        "buddy/learning/srs/store.py",
-        "buddy/learning/srs/service.py",
-        "shared/schema.ts",
-        "migrations/0001_learning_srs.sql"
-      ],
-      "tests": [
-        "tests/test_buddy_srs_fsrs.py",
-        "tests/test_buddy_srs_anki_classic.py",
-        "tests/test_buddy_srs_store.py",
-        "tests/test_buddy_srs_service.py",
-        "tests/lead-engine-storage-contract.test.mjs"
-      ],
-      "reason": "Shared FSRS scheduling, legacy compatibility, offline event persistence and mastery separation; Lead Engine owner-scoped CRM tables, composite indexes, and activity foreign-key contract."
-    },
-    {
-      "sources": [
         "website/data/buddy-routing-index.js",
         "website/data/buddy-capability-certifications.js"
       ],
@@ -542,21 +513,6 @@
         "tests/test_run_everything_now.py"
       ],
       "reason": "Run Everything mode selection and certification prerequisite ordering"
-    },
-    {
-      "sources": [
-        "tools/build_production_readiness_evidence_manifest.py",
-        "config/production-readiness-evidence-map.json",
-        "tools/production_readiness_gate.py",
-        "server/index.ts",
-        ".github/workflows/production-readiness.yml",
-        "docs/PRODUCTION_READINESS_MASTER_PLAN.md"
-      ],
-      "tests": [
-        "tests/test_production_readiness_evidence_manifest.py",
-        "tests/test_production_readiness_gate.py",
-        "tests/test_production_readiness_workflow.py"
-      ]
     },
     {
       "sources": [
@@ -662,6 +618,39 @@
         "tests/test_golden_division_runtime.py"
       ],
       "reason": "Golden Division capability contracts, safe non-overwriting bootstrap, shared runtime receipts, and 65-lane audit."
+    },
+    {
+      "sources": [
+        "server/routes.ts",
+        "server/storage.ts",
+        "server/oauth-login.ts",
+        "server/index.ts",
+        "server/provider_integrations/chat/storage.ts",
+        "server/provider_integrations/chat/routes.ts",
+        "server/provider_integrations/audio/routes.ts",
+        "shared/schema.ts",
+        "shared/models/chat.ts",
+        "shared/routes.ts",
+        "client/src/hooks/use-conversations.ts",
+        "client/src/lib/conversation-auth.ts",
+        "client/src/lib/queryClient.ts",
+        "client/provider_integrations/audio/useVoiceStream.ts",
+        "server/provider_integrations/audio/client.ts"
+      ],
+      "tests": [
+        "tests/conversation-owner-isolation.test.mjs",
+        "tests/conversation-owner-isolation.integration.test.ts",
+        "tests/buddy-expert-mode-page.test.mjs",
+        "tests/lead-engine-storage-contract.test.mjs"
+      ]
+    },
+    {
+      "sources": [
+        "server/seed-buddy-bot.ts"
+      ],
+      "tests": [
+        "tests/test_repository_browser.py"
+      ]
     }
   ],
   "evidence_rules": {

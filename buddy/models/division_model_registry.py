@@ -45,13 +45,13 @@ def load_division_model_registry()->dict[str,Any]:
             "model_family":"division_specialist_causal_lm",
             "model_status":"SPECIFIED_NOT_TRAINED",
             "trainable":True,
-            "training_methods":["sft","continued_pretraining"],
+            "training_methods":["from_scratch","sft","continued_pretraining"],
             "parameter_count_target":45_000_000,
             "parameter_count_tolerance":0,
             "training_scope":"all_model_parameters_full_weight",
             "adapter_only_qualifies":False,
             "base_model":{"model_id":None,"immutable_revision":None,"license_status":"UNVERIFIED","selection_requires_owner_approval":True},
-            "tokenizer":{"strategy":"division_owned_snapshot_of_pinned_base_tokenizer","base_tokenizer_id":None,"immutable_revision":None,"artifact_path":f"{root}/tokenizer","shared_tokenizer_runtime":False},
+            "tokenizer":{"strategy":"division_owned_native_byte_fallback","implementation":"DreamCo native byte-fallback tokenizer","vocab_size":268,"division_owned":True,"fit_split":"train","base_tokenizer_id":None,"immutable_revision":None,"artifact_path":f"{root}/tokenizer","shared_tokenizer_runtime":False},
             "artifacts":{"root":root,"weights_path":f"{root}/weights","checkpoints_path":f"{root}/checkpoints","training_evidence_path":f"{root}/training-evidence.json","benchmark_evidence_path":f"{root}/benchmark-evidence.json","model_card_path":f"{root}/MODEL_CARD.json"},
             "data":{"database_schema":f"dreamco_division_{division_id:03d}","resource_bundle_id":route["resource_bundle_id"],"dataset_owner_masterbot_id":division_id,"holdout_isolation_required":True},
             "teacher_policy":{"teacher_selection":"buddy_coordinator_routes_only_to_explicitly_approved_provider_or_pinned_local_teacher","provider_call_requires_per_request_approval":True,"teacher_output_rights_review_required":True,"teacher_outputs_are_not_ground_truth":True},
@@ -61,7 +61,7 @@ def load_division_model_registry()->dict[str,Any]:
         })
     payload={"schema":"dreamco.independent_division_model_registry.v1","registry_version":"1.0.0",
         "canonical_division_count":65,"model_version_default":MODEL_VERSION,
-        "model_identity_policy":"Every MasterBot has its own model name, version, weights, checkpoint lineage, tokenizer snapshot, dataset lane, benchmark record and runtime identity. Shared physical infrastructure/base weights are allowed; trained division artifacts are not shared across division paths.",
+        "model_identity_policy":"Every MasterBot has its own model name, version, independently trained 45M full-weight parameters, checkpoint lineage, division-owned native tokenizer, dataset lane, benchmark record and runtime identity. Shared infrastructure and approved teacher/initialization sources may be reused, but all model parameters are trained and saved independently; adapters or shared frozen backbones never qualify.",
         "promotion_rule":"No model may be marked trained, benchmarked, certified or production-ready without immutable artifact hashes and independently verifiable evidence for the corresponding lifecycle stage.",
         "divisions":models}
     validate_division_model_registry(payload)
@@ -84,10 +84,18 @@ def validate_division_model_registry(payload:dict[str,Any])->None:
             raise ValueError("every division model must have its own explicit version")
         methods = model.get("training_methods")
         if (not isinstance(methods, list) or not methods
-                or any(method not in {"sft", "continued_pretraining"} for method in methods)
+                or any(method not in {"from_scratch", "sft", "continued_pretraining"} for method in methods)
                 or model.get("training_scope") != "all_model_parameters_full_weight"
                 or model.get("adapter_only_qualifies") is not False):
             raise ValueError("full-weight SFT or continued pretraining is required; adapter-only models do not qualify")
+        tokenizer = model.get("tokenizer") or {}
+        if (tokenizer.get("strategy") != "division_owned_native_byte_fallback"
+                or tokenizer.get("implementation") != "DreamCo native byte-fallback tokenizer"
+                or tokenizer.get("vocab_size") != 268
+                or tokenizer.get("division_owned") is not True
+                or tokenizer.get("fit_split") != "train"
+                or tokenizer.get("shared_tokenizer_runtime") is not False):
+            raise ValueError("each division requires its own native byte-fallback tokenizer fitted only on train")
         if model.get("parameter_count_target") != 45_000_000:
             raise ValueError("every independent division model must target the 45M parameter class")
         tolerance = model.get("parameter_count_tolerance")

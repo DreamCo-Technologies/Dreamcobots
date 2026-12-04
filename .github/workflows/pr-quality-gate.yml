@@ -6,8 +6,8 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: dreamco-pr-quality-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  group: ${{ github.workflow }}-${{ github.event_name }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'push' || github.event_name == 'pull_request' }}
 jobs:
   required-tests:
     name: DreamCo required tests

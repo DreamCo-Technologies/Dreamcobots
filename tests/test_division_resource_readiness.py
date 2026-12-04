@@ -75,6 +75,13 @@ class DivisionResourceReadinessTests(unittest.TestCase):
   self.assertTrue(all(x["user_approval_status"]=="APPROVED_BY_USER_IN_CHAT_PENDING_GITHUB_IDENTITY_ATTESTATION" and x["owner_approval"] is None for x in review["proposed_exact_name_matches"]))
   self.assertEqual(len(review["unassigned_domain_profiles"]),10)
   self.assertTrue(all(x["user_approval_status"]=="APPROVED_BY_USER_IN_CHAT_PENDING_GITHUB_IDENTITY_ATTESTATION" and x["proposed_collaborator_masterbot_id"] for x in review["unassigned_domain_profiles"]))
+ def test_independent_45m_full_weight_model_strategy_is_canonical(self):
+  result=self.payload();strategy=result["resource_contract"]["model_strategy"]
+  self.assertIn("65 canonical MasterBots",strategy)
+  self.assertIn("45,000,000-parameter full-weight model",strategy)
+  self.assertIn("No shared trainable weights",strategy)
+  self.assertIn("adapter-only substitutes count toward the 65",strategy)
+  self.assertTrue(any("LoRA/QLoRA are auxiliary experiments only" in x for x in result["machine_learning_practices"]))
  def test_no_training_or_provider_is_marked_live_by_resource_blueprint(self):
   result=self.payload()
   self.assertEqual(result["status"],"requirements_defined_not_provisioned")

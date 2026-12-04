@@ -3,7 +3,7 @@ import type { Server } from "http";
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { createOpenAIProviderClient } from "./openaiConfig";
-import type { ChatCompletionMessageParam } from "openai/resources/chat/completions";
+import type { ChatCompletionChunk, ChatCompletionMessageParam } from "openai/resources/chat/completions";
 import { z } from "zod";
 import { sql } from "drizzle-orm";
 import multer from "multer";
@@ -29,7 +29,7 @@ import { db } from "./db";
 import { batchProcessWithSSE } from "./provider_integrations/batch";
 import { registerAudioRoutes } from "./provider_integrations/audio";
 import { registerImageRoutes } from "./provider_integrations/image";
-import { getAuthenticatedOAuthIdentity, registerOAuthLoginRoutes } from "./oauth-login";
+import { getAuthenticatedOAuthIdentity, isSameOriginRequest, registerOAuthLoginRoutes } from "./oauth-login";
 import {
   connectionPlanRequestSchema,
   connectionStatusUpdateSchema,
@@ -118,9 +118,11 @@ import {
   runModelCatalogAudit,
 } from "./model-benchmark-policy";
 import {
+  BuddyModelAccessError,
   buddyModelSelectionRequestSchema,
   selectBuddyModelsForTask,
 } from "./buddy-model-policy";
+import { buddyModelAccessFrom, buddyModelRouteGate } from "./buddy-model-route-gate";
 import {
   createResourceOnboardingPlan,
   getModelSourceConnectionAudit,
@@ -379,15 +381,8 @@ async function ensureSeeded() {
     console.error("Buddy Bot upsert failed:", e?.message);
   }
 
-  const convs = await storage.listConversations();
-  if (convs.length === 0) {
-    const conv = await storage.createConversation("Welcome to DreamCo Empire OS");
-    await storage.createMessage(
-      conv.id,
-      "assistant",
-      "Welcome to DreamCo Empire OS. I'm your central AI brain, coordinating 250+ specialized bots across 16 divisions to build autonomous wealth-generation systems. Tell me what you want to automate first, and I'll route you to the right division and bots.",
-    );
-  }
+  // Conversations are created only after a verified user session exists.
+  // Do not seed a global welcome transcript shared across accounts.
 
   const tasks = await storage.listTasks();
   if (tasks.length === 0) {
@@ -851,7 +846,7 @@ export async function registerRoutes(
   });
 
   // ===== EXECUTABLE BOT FLEET =====
-  app.post("/api/buddy/route-capability", (req, res) => {
+  app.post("/api/buddy/route-capability", buddyModelRouteGate("plan"), (req, res) => {
     try {
       const request = buddyCapabilityRouteRequestSchema.parse(req.body);
       const result = getFleetRuntimeRegistry().routeCapability(request);
@@ -2549,26 +2544,39 @@ export async function registerRoutes(
     });
   });
 
-  // Conversations
+  const toPublicConversation = (conversation: { id: number; title: string; createdAt: Date }) => ({
+    id: conversation.id,
+    title: conversation.title,
+    createdAt: conversation.createdAt,
+  });
+
+  // Private conversation routes require a verified signed OAuth session.
   app.get(api.conversations.list.path, async (req, res) => {
-    const convs = await storage.listConversations();
-    res.json(convs);
+    const identity = getAuthenticatedOAuthIdentity(req);
+    if (!identity) return res.status(401).json({ message: "Authentication required" });
+    const convs = await storage.listConversations(identity.ownerId);
+    res.json(convs.map(toPublicConversation));
   });
 
   app.get(api.conversations.get.path, async (req, res) => {
+    const identity = getAuthenticatedOAuthIdentity(req);
+    if (!identity) return res.status(401).json({ message: "Authentication required" });
     const id = Number(req.params.id);
-    const conv = await storage.getConversation(id);
+    const conv = await storage.getConversation(id, identity.ownerId);
     if (!conv) return res.status(404).json({ message: "Conversation not found" });
-    const msgs = await storage.getMessages(id);
-    res.json({ conversation: conv, messages: msgs });
+    const msgs = await storage.getMessages(id, identity.ownerId);
+    res.json({ conversation: toPublicConversation(conv), messages: msgs });
   });
 
   app.post(api.conversations.create.path, async (req, res) => {
+    const identity = getAuthenticatedOAuthIdentity(req);
+    if (!identity) return res.status(401).json({ message: "Authentication required" });
+    if (!isSameOriginRequest(req)) return res.status(403).json({ message: "Same-origin request required" });
     try {
       const input = api.conversations.create.input?.parse(req.body) ?? {};
       const title = input?.title?.trim() || "New chat";
-      const conv = await storage.createConversation(title);
-      res.status(201).json(conv);
+      const conv = await storage.createConversation(title, identity.ownerId);
+      res.status(201).json(toPublicConversation(conv));
     } catch (err) {
       if (err instanceof z.ZodError) {
         return res.status(400).json(zodValidationError(err));
@@ -2578,16 +2586,22 @@ export async function registerRoutes(
   });
 
   app.delete(api.conversations.delete.path, async (req, res) => {
+    const identity = getAuthenticatedOAuthIdentity(req);
+    if (!identity) return res.status(401).json({ message: "Authentication required" });
+    if (!isSameOriginRequest(req)) return res.status(403).json({ message: "Same-origin request required" });
     const id = Number(req.params.id);
-    const conv = await storage.getConversation(id);
+    const conv = await storage.getConversation(id, identity.ownerId);
     if (!conv) return res.status(404).json({ message: "Conversation not found" });
-    await storage.deleteConversation(id);
+    await storage.deleteConversation(id, identity.ownerId);
     res.status(204).send();
   });
 
   app.post(api.conversations.createMessage.path, async (req, res) => {
+    const identity = getAuthenticatedOAuthIdentity(req);
+    if (!identity) return res.status(401).json({ message: "Authentication required" });
+    if (!isSameOriginRequest(req)) return res.status(403).json({ message: "Same-origin request required" });
     const conversationId = Number(req.params.id);
-    const conv = await storage.getConversation(conversationId);
+    const conv = await storage.getConversation(conversationId, identity.ownerId);
     if (!conv) return res.status(404).json({ message: "Conversation not found" });
 
     try {
@@ -2602,9 +2616,9 @@ export async function registerRoutes(
       const capabilities = Array.isArray(bot?.capabilities) ? (bot.capabilities as string[]) : [];
       const system = buildEnhancedSystemPrompt(basePrompt, botName, division, capabilities, "build", [], bot?.slug ?? "buddy-bot");
 
-      const userMsg = await storage.createMessage(conversationId, "user", input.content);
+      const userMsg = await storage.createMessage(conversationId, identity.ownerId, "user", input.content);
 
-      const history = await storage.getMessages(conversationId);
+      const history = await storage.getMessages(conversationId, identity.ownerId);
       const historyMsgs: ChatCompletionMessageParam[] = history.map((m) => ({
         role: m.role === "assistant" ? "assistant" : "user",
         content: m.content,
@@ -2614,16 +2628,33 @@ export async function registerRoutes(
         ...trimHistory(historyMsgs),
       ];
 
-      const completion = await openai.chat.completions.create({
-        model: "gpt-4.1-mini",
-        messages: messagesForModel,
-        max_completion_tokens: 1800,
-      });
+      const abortController = new AbortController();
+      const abortOnDisconnect = () => {
+        if (!res.writableEnded && !res.destroyed) abortController.abort();
+      };
+      res.on("close", abortOnDisconnect);
+      try {
+        const completion = await openai.chat.completions.create({
+          model: "gpt-4.1-mini",
+          messages: messagesForModel,
+          max_completion_tokens: 1800,
+        }, {
+          signal: abortController.signal,
+          timeout: 90_000,
+        });
 
-      const assistantText = completion.choices[0]?.message?.content ?? "";
-      const assistantMsg = await storage.createMessage(conversationId, "assistant", assistantText);
-
-      res.status(201).json({ message: userMsg, assistantMessage: assistantMsg });
+        if (abortController.signal.aborted || res.destroyed) return;
+        const assistantText = completion.choices[0]?.message?.content ?? "";
+        const assistantMsg = await storage.createMessage(conversationId, identity.ownerId, "assistant", assistantText);
+        if (abortController.signal.aborted || res.destroyed) return;
+        res.status(201).json({ message: userMsg, assistantMessage: assistantMsg });
+      } catch (error) {
+        if (abortController.signal.aborted || res.destroyed) return;
+        console.error("Buddy chat provider request failed:", error);
+        return res.status(502).json({ message: "Chat provider unavailable" });
+      } finally {
+        res.off("close", abortOnDisconnect);
+      }
     } catch (err) {
       if (err instanceof z.ZodError) {
         return res.status(400).json(zodValidationError(err));
@@ -2632,10 +2663,13 @@ export async function registerRoutes(
     }
   });
 
-  // Streaming SSE
+  // Streaming SSE. Provider work is cancelled when the client disconnects.
   app.post(api.conversations.stream.path, async (req, res) => {
+    const identity = getAuthenticatedOAuthIdentity(req);
+    if (!identity) return res.status(401).json({ message: "Authentication required" });
+    if (!isSameOriginRequest(req)) return res.status(403).json({ message: "Same-origin request required" });
     const conversationId = Number(req.params.id);
-    const conv = await storage.getConversation(conversationId);
+    const conv = await storage.getConversation(conversationId, identity.ownerId);
     if (!conv) return res.status(404).json({ message: "Conversation not found" });
 
     let input: { content: string; botSlug?: string; mode?: string };
@@ -2670,47 +2704,84 @@ export async function registerRoutes(
     }
 
     const system = buildEnhancedSystemPrompt(basePrompt, botName, division, capabilities, mode, memories, bot?.slug ?? "");
-
-    const userMsg = await storage.createMessage(conversationId, "user", input.content);
-
-    const history = await storage.getMessages(conversationId);
-    // Trim history to MAX_HISTORY_MSG — prevents unbounded token growth on long conversations
+    const userMsg = await storage.createMessage(conversationId, identity.ownerId, "user", input.content);
+    const history = await storage.getMessages(conversationId, identity.ownerId);
     const historyMsgs: ChatCompletionMessageParam[] = history.map((m) => ({
       role: m.role === "assistant" ? "assistant" : "user",
       content: m.content,
     }));
-    const trimmedHistory = trimHistory(historyMsgs);
     const messagesForModel = [
       { role: "system" as const, content: system },
-      ...trimmedHistory,
+      ...trimHistory(historyMsgs),
     ];
 
-    res.setHeader("Content-Type", "text/event-stream");
-    res.setHeader("Cache-Control", "no-cache");
-    res.setHeader("Connection", "keep-alive");
+    const abortController = new AbortController();
+    let clientDisconnected = false;
+    let streamCompleted = false;
+    const abortOnDisconnect = () => {
+      if (!streamCompleted) {
+        clientDisconnected = true;
+        abortController.abort();
+      }
+    };
+    res.on("close", abortOnDisconnect);
 
-    const stream = await openai.chat.completions.create({
-      model: CHAT_MODEL,
-      messages: messagesForModel,
-      stream: true,
-      max_completion_tokens: MAX_CHAT_TOKENS, // was 4000 — 2k saves ~50% output cost
-    });
+    let stream: AsyncIterable<ChatCompletionChunk>;
+    try {
+      // The SDK timeout bounds provider setup; AbortController also covers disconnects
+      // while awaiting provider setup and while consuming the returned async stream.
+      stream = await openai.chat.completions.create({
+        model: CHAT_MODEL,
+        messages: messagesForModel,
+        stream: true,
+        max_completion_tokens: MAX_CHAT_TOKENS,
+      }, {
+        signal: abortController.signal,
+        timeout: 90_000,
+      });
+    } catch (error) {
+      res.off("close", abortOnDisconnect);
+      if (clientDisconnected || res.destroyed) return;
+      console.error("Buddy chat provider stream initialization failed:", error);
+      return res.status(502).json({ message: "Chat provider unavailable" });
+    }
+
+    if (clientDisconnected || res.destroyed) {
+      res.off("close", abortOnDisconnect);
+      return;
+    }
+
+    res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
+    res.setHeader("Cache-Control", "no-cache, no-transform");
+    res.setHeader("Connection", "keep-alive");
+    res.setHeader("X-Accel-Buffering", "no");
 
     let assistantText = "";
     try {
       for await (const chunk of stream) {
+        if (abortController.signal.aborted || res.destroyed) break;
         const delta = chunk.choices[0]?.delta?.content ?? "";
         if (!delta) continue;
         assistantText += delta;
         res.write(`data: ${JSON.stringify({ type: "delta", content: delta, messageId: userMsg.id, conversationId })}\n\n`);
       }
 
-      const assistantMsg = await storage.createMessage(conversationId, "assistant", assistantText);
+      if (clientDisconnected || abortController.signal.aborted || res.destroyed) return;
+      const assistantMsg = await storage.createMessage(conversationId, identity.ownerId, "assistant", assistantText);
+      streamCompleted = true;
       res.write(`data: ${JSON.stringify({ type: "done", conversationId, messageId: assistantMsg.id })}\n\n`);
       res.end();
-    } catch (e) {
+    } catch (error) {
+      if (clientDisconnected || abortController.signal.aborted || res.destroyed) return;
+      console.error("Buddy chat provider stream failed:", error);
+      streamCompleted = true;
       res.write(`data: ${JSON.stringify({ type: "error", error: "Stream failed" })}\n\n`);
       res.end();
+    } finally {
+      res.off("close", abortOnDisconnect);
+      if (!res.writableEnded && !res.destroyed && (clientDisconnected || abortController.signal.aborted)) {
+        res.end();
+      }
     }
   });
 
@@ -4043,16 +4114,20 @@ Any improvements or fixes (optional, 1-2 bullet points max)`;
     res.status(201).json(createDeviceActionPlan(parsed.data));
   });
 
-  app.get("/api/buddy/model-benchmarks/catalog-audit", (_req, res) => {
+  app.get("/api/buddy/model-benchmarks/catalog-audit", buddyModelRouteGate("catalog"), (_req, res) => {
     res.json(runModelCatalogAudit());
   });
 
-  app.get("/api/buddy/models/encyclopedia", (_req, res) => {
+  app.get("/api/buddy/models/encyclopedia", buddyModelRouteGate("catalog"), (_req, res) => {
     res.json(getModelBenchmarkEncyclopedia());
   });
 
-  app.get("/api/buddy/models/connections", (_req, res) => {
+  app.get("/api/buddy/models/connections", buddyModelRouteGate("catalog"), (_req, res) => {
     res.json(getModelSourceConnectionAudit());
+  });
+
+  app.get("/api/buddy/models/progress", buddyModelRouteGate("catalog"), (_req, res) => {
+    res.json(getModelProgressCenter());
   });
 
   app.get("/api/buddy/resources/onboarding-catalog", (_req, res) => {
@@ -4077,7 +4152,7 @@ Any improvements or fixes (optional, 1-2 bullet points max)`;
     res.json(getModelProgressCenter());
   });
 
-  app.get("/api/buddy/models/council", (req, res) => {
+  app.get("/api/buddy/models/council", buddyModelRouteGate("selection"), (req, res) => {
     const parsed = modelCouncilRequestSchema.safeParse({
       taskCategory: req.query.taskCategory,
       mode: req.query.mode || "free",
@@ -4085,17 +4160,17 @@ Any improvements or fixes (optional, 1-2 bullet points max)`;
     });
     if (!parsed.success) return res.status(400).json(zodValidationError(parsed.error));
     try {
-      return res.json(selectModelCouncil(parsed.data));
+      return res.json(selectModelCouncil(parsed.data, buddyModelAccessFrom(res)));
     } catch (error) {
       return res.status(400).json({ error: error instanceof Error ? error.message : "Invalid model council" });
     }
   });
 
-  app.get("/api/buddy/models/demand-ontology", (_req, res) => {
+  app.get("/api/buddy/models/demand-ontology", buddyModelRouteGate("catalog"), (_req, res) => {
     res.json(getDemandOntology());
   });
 
-  app.post("/api/buddy/models/demand-match", async (req, res) => {
+  app.post("/api/buddy/models/demand-match", buddyModelRouteGate("selection"), async (req, res) => {
     const killSwitch = await storage.getSetting("kill_switch");
     if ((killSwitch?.value as { enabled?: boolean } | undefined)?.enabled) {
       return res.status(423).json({ message: "Demand matching is locked by the kill switch" });
@@ -4103,23 +4178,28 @@ Any improvements or fixes (optional, 1-2 bullet points max)`;
     const parsed = demandModelMatchRequestSchema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json(zodValidationError(parsed.error));
     try {
-      return res.status(201).json(matchDemandReasonToModels(parsed.data));
+      return res.status(201).json(matchDemandReasonToModels(parsed.data, process.env, buddyModelAccessFrom(res)));
     } catch (error) {
       return res.status(400).json({ error: error instanceof Error ? error.message : "Invalid demand match" });
     }
   });
 
-  app.post("/api/buddy/models/select", async (req, res) => {
+  app.post("/api/buddy/models/select", buddyModelRouteGate("selection"), async (req, res) => {
     const killSwitch = await storage.getSetting("kill_switch");
     if ((killSwitch?.value as { enabled?: boolean } | undefined)?.enabled) {
       return res.status(423).json({ message: "Model selection planning is locked by the kill switch" });
     }
     const parsed = buddyModelSelectionRequestSchema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json(zodValidationError(parsed.error));
-    return res.status(201).json(selectBuddyModelsForTask(parsed.data));
+    try {
+      return res.status(201).json(selectBuddyModelsForTask(parsed.data, process.env, buddyModelAccessFrom(res)));
+    } catch (error) {
+      if (error instanceof BuddyModelAccessError) return res.status(403).json({ error: error.message, code: error.code });
+      throw error;
+    }
   });
 
-  app.post("/api/buddy/model-benchmarks/plan", async (req, res) => {
+  app.post("/api/buddy/model-benchmarks/plan", buddyModelRouteGate("plan"), async (req, res) => {
     const killSwitch = await storage.getSetting("kill_switch");
     if ((killSwitch?.value as { enabled?: boolean } | undefined)?.enabled) {
       return res.status(423).json({ message: "Model benchmark planning is locked by the kill switch" });
@@ -4133,7 +4213,7 @@ Any improvements or fixes (optional, 1-2 bullet points max)`;
     }
   });
 
-  app.post("/api/buddy/models/improvement-plan", async (req, res) => {
+  app.post("/api/buddy/models/improvement-plan", buddyModelRouteGate("plan"), async (req, res) => {
     const killSwitch = await storage.getSetting("kill_switch");
     if ((killSwitch?.value as { enabled?: boolean } | undefined)?.enabled) {
       return res.status(423).json({ message: "Model improvement planning is locked by the kill switch" });
@@ -4147,7 +4227,7 @@ Any improvements or fixes (optional, 1-2 bullet points max)`;
     }
   });
 
-  app.get("/api/buddy/open-model-lab/catalog", (_req, res) => {
+  app.get("/api/buddy/open-model-lab/catalog", buddyModelRouteGate("catalog"), (_req, res) => {
     res.json({
       ...OPEN_MODEL_CATALOG,
       liveModelsCalled: 0,
@@ -4246,7 +4326,7 @@ Any improvements or fixes (optional, 1-2 bullet points max)`;
     }
   });
 
-  app.post("/api/buddy/open-model-lab/comparison-plan", async (req, res) => {
+  app.post("/api/buddy/open-model-lab/comparison-plan", buddyModelRouteGate("plan"), async (req, res) => {
     const killSwitch = await storage.getSetting("kill_switch");
     if ((killSwitch?.value as { enabled?: boolean } | undefined)?.enabled) {
       return res.status(423).json({ message: "Open-model comparison planning is locked by the kill switch" });
@@ -4338,7 +4418,7 @@ Any improvements or fixes (optional, 1-2 bullet points max)`;
     }
   });
 
-  app.post("/api/buddy/open-secure-ai-defense/model-discovery-plan", async (req, res) => {
+  app.post("/api/buddy/open-secure-ai-defense/model-discovery-plan", buddyModelRouteGate("discovery_plan"), async (req, res) => {
     const parsed = modelDiscoveryPlanRequestSchema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json(zodValidationError(parsed.error));
     try {
@@ -5189,9 +5269,11 @@ Return ONLY valid JSON with this exact shape:
   });
 
   // ===== BOT ACTIVITY =====
-  app.get("/api/bot-activity", async (_req, res) => {
+  app.get("/api/bot-activity", async (req, res) => {
+    const identity = getAuthenticatedOAuthIdentity(req);
+    if (!identity) return res.status(401).json({ message: "Authentication required" });
     const bots = await storage.listBotProfiles();
-    const convs = await storage.listConversations();
+    const convs = await storage.listConversations(identity.ownerId);
     const botItems = await Promise.all(bots.slice(0, 100).map(async (bot) => {
       const memories = await storage.listBotMemory(bot.id).catch(() => []);
       const lastActive = memories[0]?.createdAt ?? null;

@@ -21,7 +21,7 @@ def test_fleet_runtime_full_audit_installs_scipy_from_declared_learning_requirem
     assert "soundfile>=0.12,<1" in install
     assert "Pillow>=10,<12" in install
     assert "scipy>=1.11,<2" in requirements
-    assert "cryptography>=49.0.0,<50" in requirements
+    assert "cryptography>=50.0.0,<51" in requirements
 
 def test_all_declared_cryptography_install_paths_exclude_vulnerable_versions():
     workflow = yaml.safe_load(
@@ -51,6 +51,9 @@ def test_all_declared_cryptography_install_paths_exclude_vulnerable_versions():
         ".github/workflows/foundry-distillation-cpu-tests.yml",
         ".github/workflows/secret-store-security.yml",
     ]
+    local_foundry_requirements = ROOT / "stages/05_model_foundry/requirements-foundry-local.txt"
+    if local_foundry_requirements.exists():
+        dependency_files.append("stages/05_model_foundry/requirements-foundry-local.txt")
     for relative in dependency_files:
         path = ROOT / relative
         lines = [
@@ -60,7 +63,7 @@ def test_all_declared_cryptography_install_paths_exclude_vulnerable_versions():
         ]
         assert lines, f"{relative} must declare its cryptography dependency"
         for line in lines:
-            assert ">=49.0.0" in line, f"{relative} has an unsafe cryptography floor: {line}"
+            assert ">=50.0.0" in line and "<51" in line, f"{relative} has an unsafe cryptography range: {line}"
     audit_source = (ROOT / "tools/fleet_runtime_audit.py").read_text(encoding="utf-8")
     assert "deferred_generated_artifact_tests" in audit_source
     assert '"deferred_tests"' in audit_source
@@ -90,3 +93,24 @@ def test_repository_test_matrix_keeps_generated_registry_read_only_on_prs():
     assert any(step.get("name") == "Keep generated repository registry as inspectable CI evidence" for step in steps)
     workflow_text = (ROOT / ".github/workflows/repository-test-matrix.yml").read_text(encoding="utf-8")
     assert "git push origin" not in workflow_text
+    assert "ref: ${{ github.event.pull_request.head.sha || github.sha }}" in workflow_text
+    assert "github.event.pull_request.head.ref" not in workflow_text
+
+
+def test_buddy_success_generated_artifact_branch_workflow_is_manual_and_review_only():
+    workflow_path = ROOT / ".github/workflows/buddy-success-generated-artifact-pr.yml"
+    workflow = yaml.safe_load(workflow_path.read_text(encoding="utf-8"))
+    workflow_text = workflow_path.read_text(encoding="utf-8")
+    assert "workflow_dispatch:" in workflow_text
+    assert workflow["permissions"]["contents"] == "read"
+    publish = workflow["jobs"]["publish-generated-branch"]
+    assert publish["if"] == "github.ref == 'refs/heads/main'"
+    assert publish["permissions"]["contents"] == "write"
+    assert "git push origin" in workflow_text
+    assert "gh pr create" not in workflow_text
+    assert "git push origin main" not in workflow_text
+    assert "No merge or deployment was performed" in workflow_text
+    assert "python tools/build_buddy_bootcamp_curriculum.py" in workflow_text
+    assert "python tools/build_division_huggingface_taxonomy_map.py" in workflow_text
+    assert "config/generated/buddy-bootcamp-curriculum.json" in workflow_text
+    assert "config/generated/division-huggingface-taxonomy-map.json" in workflow_text

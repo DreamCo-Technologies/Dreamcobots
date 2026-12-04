@@ -16,14 +16,15 @@ from pathlib import Path
 from typing import Any
 
 try:
-    from .guardrails import assert_training_split, iter_authorized_records, require_model_authorization, verify_signed_manifest, verify_signed_shard_manifest
+    from .guardrails import assert_training_split, iter_authorized_records, require_model_authorization, verify_signed_manifest, verify_signed_shard_manifest, network_namespace_isolated, require_network_namespace_isolation, require_division_tokenizer
 except ImportError:  # direct script invocation from this directory
-    from guardrails import assert_training_split, iter_authorized_records, require_model_authorization, verify_signed_manifest, verify_signed_shard_manifest
+    from guardrails import assert_training_split, iter_authorized_records, require_model_authorization, verify_signed_manifest, verify_signed_shard_manifest, network_namespace_isolated, require_network_namespace_isolation, require_division_tokenizer
 
 try:
     from .run_ticket import verify_run_ticket
 except ImportError:
     from run_ticket import verify_run_ticket
+
 
 
 
@@ -66,10 +67,32 @@ def load_recipe(path: Path) -> dict[str, Any]:
     else:
         import yaml
         recipe = yaml.safe_load(text)
-    if not isinstance(recipe, dict) or recipe.get("schema") != "dreamco.foundry.recipe.v1":
+    if not isinstance(recipe, dict) or recipe.get("schema") not in {
+        "dreamco.foundry.recipe.v1", "dreamco.foundry.recipe.v2"
+    }:
         raise ValueError("unsupported or missing DreamCo Foundry recipe schema")
     if not recipe.get("artifact_dir"):
         raise ValueError("recipe must declare artifact_dir")
+    if recipe.get("schema") == "dreamco.foundry.recipe.v2":
+        architecture = recipe.get("architecture") or {}
+        runtime = recipe.get("offline_runtime") or {}
+        if recipe.get("mode") != "scratch":
+            raise ValueError("recipe v2 is reserved for independent native scratch models")
+        if runtime.get("backend") != "native_pytorch":
+            raise ValueError("recipe v2 requires the implemented native PyTorch offline backend")
+        if runtime.get("huggingface_dependencies_allowed") is not False or runtime.get("network_access_during_optimizer_steps") is not False:
+            raise PermissionError("recipe v2 prohibits Hugging Face runtime dependencies and network access during optimizer steps")
+        if architecture.get("parameters_target") != 45000000 or architecture.get("parameter_tolerance_fraction") != 0:
+            raise ValueError("recipe v2 requires an exact 45,000,000-parameter full-weight model")
+        if architecture.get("vocab_size") != (recipe.get("tokenizer") or {}).get("vocab_size"):
+            raise ValueError("recipe v2 architecture and tokenizer vocabularies must match")
+        if not recipe.get("model_id") or recipe.get("run_name") != recipe.get("model_id"):
+            raise ValueError("recipe v2 run_name must equal its canonical model_id")
+        contract = recipe.get("independent_model_contract") or {}
+        if (contract.get("shared_trainable_weights") is not False
+                or contract.get("independent_full_weights") is not True
+                or contract.get("adapter_only_is_not_compliant") is not True):
+            raise ValueError("recipe v2 requires independent full weights and rejects adapter-only models")
     return recipe
 
 
@@ -220,7 +243,7 @@ def _load_model(recipe: dict[str, Any], tokenizer, checkpoint: Path | None = Non
         model = PeftModel.from_pretrained(base_model, checkpoint, is_trainable=True)
     elif checkpoint:
         model = AutoModelForCausalLM.from_pretrained(
-            checkpoint, trust_remote_code=False, use_safetensors=True
+            checkpoint, trust_remote_code=False, local_files_only=True, use_safetensors=True
         )
     elif recipe.get("mode") == "scratch":
         arch = recipe.get("architecture", {})
@@ -376,7 +399,7 @@ def execute_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, Any],
                   output: Path, shard_payload: dict[str, Any] | None = None) -> Path:
     torch, _, AutoModelForCausalLM, AutoTokenizer, _, _, Trainer, _ = _load_runtime()
     from transformers import TrainerCallback
-    tokenizer = AutoTokenizer.from_pretrained(tokenizer_path, trust_remote_code=False)
+    tokenizer = AutoTokenizer.from_pretrained(tokenizer_path, trust_remote_code=False, local_files_only=True)
     model = _load_model(recipe, tokenizer, checkpoint, manifest)
     adapter = recipe.get("architecture", {}).get("adapter")
     if adapter in {"lora", "qlora"} and stage in {"pretrain", "sft", "dpo"} and not hasattr(model, "peft_config"):
@@ -449,8 +472,8 @@ def execute_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, Any],
             data_collator=lambda batch: _collate(batch, tokenizer),
         )
     elif stage == "sft":
-        guide_records = list(iter_authorized_records(manifest, categories={"study_guides"}, splits={"train"}))
-        trajectory_records = list(iter_authorized_records(manifest, categories={"verified_trajectories"}, splits={"train"}))
+        guide_records = list(iter_authorized_records(manifest, categories={"study_guides"}, splits={"train"}, division_id=recipe.get("division_id")))
+        trajectory_records = list(iter_authorized_records(manifest, categories={"verified_trajectories"}, splits={"train"}, division_id=recipe.get("division_id")))
         rows = study_guide_sft_rows(guide_records) + sft_rows(trajectory_records)
         dataset = _sft_dataset(rows, tokenizer, int(recipe.get("sft", {}).get("max_seq_length", 2048)))
         cfg = recipe.get("sft", {})
@@ -459,7 +482,7 @@ def execute_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, Any],
             train_dataset=dataset, data_collator=lambda batch: _collate(batch, tokenizer),
         )
     else:
-        records = list(iter_authorized_records(manifest, categories={"verified_preferences"}, splits={"train"}))
+        records = list(iter_authorized_records(manifest, categories={"verified_preferences"}, splits={"train"}, division_id=recipe.get("division_id")))
         pairs = validated_preferences(records)
         if not pairs:
             raise ValueError("DPO requires chosen LAB_PASSED + TEACH_BACK_VERIFIED and rejected LAB_FAILED pairs")
@@ -573,6 +596,7 @@ def execute_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, Any],
 def main():
     parser = argparse.ArgumentParser(description="DreamCo opt-in PT/CPT, SFT and DPO weight trainer")
     parser.add_argument("--stage", choices=["pretrain", "sft", "dpo", "all"], required=True)
+    parser.add_argument("--backend", choices=["auto", "local_torch", "transformers"], default="auto", help="native local scratch training is the default; Transformers is optional interoperability")
     parser.add_argument("--manifest", type=Path, required=True)
     parser.add_argument("--signature", type=Path, required=True)
     parser.add_argument("--public-key", type=Path, required=True)
@@ -599,8 +623,15 @@ def main():
     args = parser.parse_args()
 
     recipe = load_recipe(args.recipe)
+    if recipe.get("schema") == "dreamco.foundry.recipe.v2":
+        require_division_tokenizer(args.tokenizer, args.division_id)
+    backend = args.backend if args.backend != "auto" else ("local_torch" if recipe.get("mode") == "scratch" else "transformers")
+    if recipe.get("schema") == "dreamco.foundry.recipe.v2" and backend != "local_torch":
+        raise PermissionError("recipe v2 may execute only through the native local_torch backend")
     if recipe.get("run_name") != args.model_id:
         raise PermissionError("run-ticket model ID must match the Foundry recipe run_name")
+    if recipe.get("schema") == "dreamco.foundry.recipe.v2" and recipe.get("model_id") != args.model_id:
+        raise PermissionError("run-ticket model ID must match the recipe's canonical model_id")
     if recipe.get("division_id") != args.division_id:
         raise PermissionError("run-ticket division ID must match the Foundry recipe division_id")
     if recipe.get("mode") == "scratch":
@@ -643,7 +674,7 @@ def main():
         "dpo": {"verified_preferences"},
     }
     counts = {
-        stage: sum(1 for _ in iter_authorized_records(manifest, categories=categories[stage], splits={"train"}))
+        stage: sum(1 for _ in iter_authorized_records(manifest, categories=categories[stage], splits={"train"}, division_id=args.division_id))
         for stage in stages
     }
     if any(counts[stage] == 0 for stage in stages):
@@ -656,6 +687,8 @@ def main():
             args.shard_manifest, args.shard_signature, args.manifest, args.signature, args.public_key,
             shard_public_key_path=args.shard_public_key,
         )
+        if recipe.get("schema") == "dreamco.foundry.recipe.v2" and shard_payload.get("division_id") != args.division_id:
+            raise PermissionError("signed token-shard manifest division_id does not match the selected lane")
         if shard_payload.get("sequence_length") != int(recipe["packing"]["sequence_length"]):
             raise ValueError("signed token-shard sequence_length does not match the selected training recipe")
         if args.token_shards.resolve() != args.shard_manifest.parent.resolve():
@@ -684,6 +717,7 @@ def main():
             "stages": stages, "authorized_train_records": counts,
             "excluded_splits": ["validation", "holdout"],
             "weight_updates_started": False,
+            "backend": backend,
             "next_step": "Review the signed dataset and recipe, then pass --execute, --authorize-weight-updates and an approval reference.",
         }
         print(json.dumps(summary, sort_keys=True))
@@ -695,6 +729,48 @@ def main():
     manifest["_authorization_reference_sha256"] = hashlib.sha256(
         args.authorization_reference.strip().encode("utf-8")
     ).hexdigest()
+
+    if backend == "local_torch":
+        require_network_namespace_isolation()
+        if recipe.get("schema") == "dreamco.foundry.recipe.v2":
+            manifest["_network_isolation_verified"] = True
+            recipe["_network_isolation_verified"] = True
+        if recipe.get("mode") != "scratch":
+            raise PermissionError("native local_torch backend currently supports DreamCo scratch recipes only")
+        if recipe.get("architecture", {}).get("adapter") in {"lora", "qlora"}:
+            raise PermissionError("native local_torch backend does not load third-party adapter formats")
+        try:
+            from .local_scratch_trainer import train_local_stage
+        except ImportError:
+            from local_scratch_trainer import train_local_stage
+        active = args.input_checkpoint
+        if stages[0] in {"sft", "dpo"} and active is None:
+            previous = "pretrain" if stages[0] == "sft" else "sft"
+            candidate = Path(recipe["artifact_dir"]) / "checkpoints" / previous
+            if candidate.exists():
+                active = candidate
+            else:
+                raise ValueError(f"{stages[0]} requires --input-checkpoint or an existing {previous} checkpoint")
+        for stage_index, stage in enumerate(stages):
+            manifest["_active_training_stages"] = stages[:stage_index + 1]
+            if args.output and len(stages) > 1:
+                target = args.output / stage
+            else:
+                target = args.output or (Path(recipe["artifact_dir"]) / "checkpoints" / stage)
+            active = train_local_stage(
+                stage, recipe, manifest, args.tokenizer, shard_payload, active, target,
+            )
+        print(json.dumps({
+            "stages_completed": stages, "final_checkpoint": str(active),
+            "backend": "dreamco_native_torch",
+            "network_access": "denied" if manifest.get("_network_isolation_verified") is True else "not_verified",
+            "network_isolation_verified": manifest.get("_network_isolation_verified") is True,
+            "huggingface_dependency": False,
+        }, sort_keys=True))
+        return
+
+    if backend != "transformers":
+        raise ValueError("unsupported Foundry backend")
 
     active = args.input_checkpoint
     if stages[0] == "sft" and active is None and recipe.get("mode") != "scratch":

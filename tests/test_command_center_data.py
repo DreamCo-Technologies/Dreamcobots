@@ -11,9 +11,19 @@ SPEC = importlib.util.spec_from_file_location("command_center_generator", ROOT /
 MODULE = importlib.util.module_from_spec(SPEC)
 assert SPEC.loader
 SPEC.loader.exec_module(MODULE)
+CONNECT_SPEC = importlib.util.spec_from_file_location("repository_page_connector", ROOT / "tools" / "connect_repository_pages.py")
+CONNECT_MODULE = importlib.util.module_from_spec(CONNECT_SPEC)
+assert CONNECT_SPEC.loader
+CONNECT_SPEC.loader.exec_module(CONNECT_MODULE)
 
 
 class CommandCenterDataTests(unittest.TestCase):
+    def test_repository_controls_loader_detects_dynamic_dataset_attribute(self):
+        source = (ROOT / "website" / "desk-chrome.js").read_text(encoding="utf-8")
+        self.assertTrue(CONNECT_MODULE.has_repository_actions_loader(source))
+        self.assertTrue(CONNECT_MODULE.has_repository_actions_loader('<script data-repository-actions="true"></script>'))
+        self.assertFalse(CONNECT_MODULE.has_repository_actions_loader("const page = true;"))
+
     @classmethod
     def setUpClass(cls):
         cls.payloads = MODULE.build_bundle()

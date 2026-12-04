@@ -20,7 +20,10 @@ class RepositoryBrowserTests(unittest.TestCase):
   self.assertTrue(rows['.env.example']['protected'])
  def test_every_page_has_shared_controls(self):
   for p in (ROOT/'website').rglob('*.html'):self.assertTrue(CONNECT.connected(p.read_text()),p.name)
-  for name in ('nav.js','desk-chrome.js'):self.assertIn('data-repository-actions',(ROOT/'website'/name).read_text())
+  self.assertIn('data-repository-actions',(ROOT/'website'/'nav.js').read_text())
+  chrome=(ROOT/'website'/'desk-chrome.js').read_text()
+  self.assertIn('dataset.repositoryActions',chrome)
+  self.assertIn('repository-actions.js',chrome)
  def test_all_registered_bots_have_a_resolvable_prospectus(self):
   registry=json.loads((ROOT/'config/master_bot_registry.json').read_text());cache={};seen=set()
   for bot in registry['bots']:

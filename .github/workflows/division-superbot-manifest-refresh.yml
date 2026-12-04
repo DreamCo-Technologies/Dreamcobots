@@ -1,0 +1,56 @@
+name: Division Superbot Manifest Refresh
+
+on:
+  pull_request:
+    paths:
+      - "config/divisions/**"
+      - "config/division-model-training-policy.json"
+      - "config/generated/division-model-manifest.json"
+      - "config/superbot-consolidation-v1.json"
+      - "tools/build_division_superbot_manifests.py"
+      - "tools/build_superbot_repository_inventory.py"
+      - ".github/workflows/division-superbot-manifest-refresh.yml"
+  push:
+    branches: [main]
+    paths:
+      - "config/divisions/**"
+      - "config/division-model-training-policy.json"
+      - "config/generated/division-model-manifest.json"
+      - "config/superbot-consolidation-v1.json"
+      - "tools/build_division_superbot_manifests.py"
+
+permissions:
+  contents: read
+
+jobs:
+  regenerate-and-verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
+        with:
+          python-version: "3.12"
+      - name: Regenerate prerequisite repository inventory
+        run: python tools/build_superbot_repository_inventory.py
+      - name: Regenerate canonical division manifests
+        run: python tools/build_division_superbot_manifests.py
+      - name: Capture generated diff
+        if: always()
+        run: |
+          git diff --check
+          git diff --no-ext-diff --unified=3 -- config/divisions/ > division-superbot-manifests.patch
+          git diff --stat -- config/divisions/
+          cat division-superbot-manifests.patch
+      - name: Upload generated manifests and patch
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: division-superbot-manifests
+          path: |
+            config/divisions/*.json
+            division-superbot-manifests.patch
+          retention-days: 14
+      - name: Require generated manifests to be committed
+        run: git diff --exit-code -- config/divisions/

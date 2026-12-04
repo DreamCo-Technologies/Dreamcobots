@@ -153,7 +153,7 @@ def run_local_division_benchmark(plan_path:str|Path,holdout_path:str|Path,approv
     if weights_hash!=plan.get("weights_sha256"): raise DivisionBenchmarkExecutionError("trained_weights_hash_mismatch")
     if not tokenizer_path.is_dir() or not any(tokenizer_path.iterdir()):
         raise DivisionBenchmarkExecutionError("division_tokenizer_snapshot_missing")
-    if training_method not in {"sft","lora"} or not base_model_id.strip() or not re.fullmatch(r"[0-9a-f]{40}",base_model_revision):
+    if training_method not in {"full_weight_sft","continued_pretraining"} or not base_model_id.strip() or not re.fullmatch(r"[0-9a-f]{40}",base_model_revision):
         raise DivisionBenchmarkExecutionError("pinned_base_model_and_supported_training_method_required")
     try:
         import torch
@@ -169,6 +169,9 @@ def run_local_division_benchmark(plan_path:str|Path,holdout_path:str|Path,approv
         model=PeftModel.from_pretrained(base,str(weights),local_files_only=True)
     else:
         model=AutoModelForCausalLM.from_pretrained(str(weights),local_files_only=True)
+    measured_parameters=sum(parameter.numel() for parameter in model.parameters())
+    if measured_parameters != 45000000 or measured_parameters != plan.get("measured_parameter_count"):
+        raise DivisionBenchmarkExecutionError("benchmark_model_parameter_count_must_match_45m_training_evidence")
     device="cuda" if torch.cuda.is_available() else "cpu"
     model.to(device);model.eval()
     if tokenizer.pad_token is None: tokenizer.pad_token=tokenizer.eos_token

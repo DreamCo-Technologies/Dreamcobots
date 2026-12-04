@@ -1,0 +1,48 @@
+name: Repository Implementation Quality Gate
+
+on:
+  pull_request:
+    paths:
+      - "buddy/**"
+      - "buddy_os/**"
+      - "server/**"
+      - "media_studio/**"
+      - "dreamco_platform/**"
+      - "tools/**"
+      - "scripts/**"
+      - "config/implementation-quality-allowlist.json"
+      - "tests/test_implementation_quality_gate.py"
+  push:
+    branches: [main]
+    paths:
+      - "buddy/**"
+      - "buddy_os/**"
+      - "server/**"
+      - "media_studio/**"
+      - "dreamco_platform/**"
+      - "tools/**"
+      - "scripts/**"
+      - "config/implementation-quality-allowlist.json"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  quality-gate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          fetch-depth: 0
+      - name: Repository-wide inventory
+        run: python tools/implementation_quality_gate.py --all --report artifacts/implementation-quality/repository.json
+      - name: Gate changed production code
+        run: python tools/implementation_quality_gate.py --changed-only --base-ref origin/main --fail-on-high --report artifacts/implementation-quality/changed.json
+      - name: Upload static quality evidence
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: implementation-quality-evidence
+          path: artifacts/implementation-quality/
+          if-no-files-found: error

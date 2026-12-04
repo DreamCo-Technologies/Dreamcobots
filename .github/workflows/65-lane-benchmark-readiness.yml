@@ -1,0 +1,47 @@
+name: 65-Lane Benchmark Readiness Plan
+
+on:
+  pull_request:
+    paths:
+      - "config/masterbot-65-registry.json"
+      - "config/benchmark-adapter-map.json"
+      - "config/verified-model-inventory.json"
+      - "config/frontier-evidence-suite.json"
+      - "config/generated/**"
+      - "evidence/frontier/**"
+      - "tools/build_65_lane_benchmark_plan.py"
+      - "tools/dreamco_division_mastery_orchestrator.py"
+      - "tests/test_65_lane_benchmark_plan.py"
+  push:
+    branches: [main]
+    paths:
+      - "config/masterbot-65-registry.json"
+      - "config/benchmark-adapter-map.json"
+      - "config/verified-model-inventory.json"
+      - "config/frontier-evidence-suite.json"
+      - "config/generated/**"
+      - "evidence/frontier/**"
+      - "tools/build_65_lane_benchmark_plan.py"
+      - "tools/dreamco_division_mastery_orchestrator.py"
+      - "tests/test_65_lane_benchmark_plan.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  benchmark-readiness:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+      - name: Validate 65-lane benchmark plan
+        run: python -m unittest tests.test_65_lane_benchmark_plan -v
+      - name: Build readiness plan through mastery orchestrator
+        run: python tools/dreamco_division_mastery_orchestrator.py --benchmark-plan
+      - name: Upload plan evidence
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: 65-lane-benchmark-readiness
+          path: artifacts/benchmark-mastery/65-lane-readiness-plan.json
+          if-no-files-found: error

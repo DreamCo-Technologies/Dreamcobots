@@ -1,0 +1,121 @@
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from tools.generate_65_division_recipes import build_recipes, estimate_parameter_count, write_or_check
+
+
+def fixture_registry():
+    divisions = [{"id": index, "name": f"DreamDivision{index:02d}"} for index in range(1, 66)]
+    return {"canonical_count": 65, "divisions": divisions}
+
+
+def fixture_policy():
+    return {
+        "schema": "dreamco.division_45m_offline_policy.v1",
+        "expected_division_count": 65,
+        "identity": {
+            "model_id_pattern": "dreamco/{division_slug}-mini",
+            "model_version": "0.1.0",
+            "division_id_pattern": "DIV-{division_number:02d}-{division_slug_upper}"
+        },
+        "architecture": {
+            "family": "decoder_only_transformer",
+            "parameter_target": 45000000,
+            "parameter_tolerance_fraction": 0.0,
+            "estimated_parameters": 45000000,
+            "vocab_size": 268,
+            "hidden_size": 576,
+            "layers": 12,
+            "attention_heads": 8,
+            "intermediate_size": 1394,
+            "sequence_length": 1024,
+            "tie_word_embeddings": True,
+            "attention_bias": False,
+            "mlp_bias": False,
+            "normalization": "rmsnorm",
+            "norms_per_layer": 2,
+            "final_norm": True,
+            "positional_embedding": "rotary_parameter_free",
+            "parameter_count_formula": "vocab_size*hidden_size + layers*(4*hidden_size^2 + 3*hidden_size*intermediate_size + norms_per_layer*hidden_size) + (final_norm ? hidden_size : 0)",
+            "parameter_count_method": "formula_only_model_factory_tensor_count_not_yet_measured"
+        },
+        "tokenizer": {
+            "implementation": "DreamCo native byte-fallback tokenizer",
+            "vocab_size": 268
+        }
+    }
+
+
+class DivisionRecipeTests(unittest.TestCase):
+    def test_architecture_formula_resolves_to_exactly_45m(self):
+        architecture = fixture_policy()["architecture"]
+        self.assertEqual(estimate_parameter_count(architecture), 45_000_000)
+        architecture["intermediate_size"] += 1
+        self.assertNotEqual(estimate_parameter_count(architecture), 45_000_000)
+
+    def test_rejects_odd_rope_head_dimension(self):
+        architecture = fixture_policy()["architecture"]
+        architecture["hidden_size"] = 600
+        with self.assertRaisesRegex(ValueError, "RoPE attention head dimension must be even"):
+            estimate_parameter_count(architecture)
+
+    def test_generates_65_unique_independent_45m_recipes(self):
+        recipes = build_recipes(fixture_registry(), fixture_policy())
+        self.assertEqual(len(recipes), 65)
+        self.assertEqual(len({row["division_id"] for row in recipes}), 65)
+        self.assertEqual(len({row["model_id"] for row in recipes}), 65)
+        self.assertEqual(len({row["artifact_dir"] for row in recipes}), 65)
+        for recipe in recipes:
+            self.assertEqual(recipe["run_name"], recipe["model_id"])
+            self.assertEqual(recipe["architecture"]["parameters_target"], 45_000_000)
+            self.assertEqual(recipe["architecture"]["estimated_parameters"], 45_000_000)
+            self.assertEqual(recipe["architecture"]["formula_parameter_count"], 45_000_000)
+            self.assertEqual(recipe["architecture"]["vocab_size"], recipe["tokenizer"]["vocab_size"])
+            self.assertEqual(recipe["architecture"]["parameter_count_method"],
+                             "formula_only_model_factory_tensor_count_not_yet_measured")
+            self.assertTrue(recipe["independent_model_contract"]["independent_full_weights"])
+            self.assertFalse(recipe["independent_model_contract"]["shared_trainable_weights"])
+            self.assertFalse(recipe["offline_runtime"]["huggingface_dependencies_allowed"])
+            self.assertEqual(recipe["offline_runtime"]["training_status"],
+                             "BLOCKED_UNTIL_NATIVE_RUNTIME_AND_LANE_AUTHORIZATION")
+            self.assertEqual(recipe["offline_runtime"]["backend"], "native_pytorch")
+
+    def test_rejects_noncanonical_count_and_duplicate_ids(self):
+        registry = fixture_registry()
+        registry["divisions"].pop()
+        with self.assertRaises(ValueError):
+            build_recipes(registry, fixture_policy())
+        registry = fixture_registry()
+        registry["divisions"][1]["id"] = 1
+        with self.assertRaises(ValueError):
+            build_recipes(registry, fixture_policy())
+
+    def test_rejects_gapped_or_out_of_range_unique_ids(self):
+        for bad_ids in (list(range(2, 67)), list(range(1, 65)) + [66]):
+            registry = fixture_registry()
+            for row, division_id in zip(registry["divisions"], bad_ids):
+                row["id"] = division_id
+            with self.assertRaisesRegex(ValueError, "exactly 1..65"):
+                build_recipes(registry, fixture_policy())
+
+    def test_rejects_boolean_division_ids(self):
+        registry = fixture_registry()
+        registry["divisions"][0]["id"] = True
+        with self.assertRaisesRegex(ValueError, "booleans are not valid IDs"):
+            build_recipes(registry, fixture_policy())
+
+    def test_generated_files_are_reproducible_and_detect_stale_files(self):
+        recipes = build_recipes(fixture_registry(), fixture_policy())
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp)
+            self.assertEqual(write_or_check(recipes, output, check=False), 65)
+            self.assertEqual(write_or_check(recipes, output, check=True), 65)
+            (output / "unexpected.json").write_text("{}", encoding="utf-8")
+            with self.assertRaises(SystemExit):
+                write_or_check(recipes, output, check=True)
+
+
+if __name__ == "__main__":
+    unittest.main()

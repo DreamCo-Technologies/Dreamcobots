@@ -1,0 +1,241 @@
+#!/usr/bin/env python3
+"""Generate one isolated 45M scratch-model recipe for each canonical MasterBot lane.
+
+Generated recipes are plans, not training evidence. They deliberately use a v2
+contract so the existing Transformers-based v1 trainer cannot consume them
+until the native offline runtime is implemented and explicitly integrated.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
+DEFAULT_REGISTRY = ROOT / "config" / "masterbot-65-registry.json"
+DEFAULT_POLICY = ROOT / "config" / "division-model-45m-offline-policy.json"
+DEFAULT_OUTPUT = ROOT / "stages" / "05_model_foundry" / "recipes" / "65_divisions"
+
+
+def slugify(value: str) -> str:
+    slug = re.sub(r"[^a-z0-9]+", "-", value.lower()).strip("-")
+    if not slug:
+        raise ValueError("division name must produce a non-empty slug")
+    return slug
+
+
+def estimate_parameter_count(architecture: dict[str, Any]) -> int:
+    """Count the declared bias-free, tied-embedding decoder architecture."""
+    integer_fields = ("vocab_size", "hidden_size", "layers", "attention_heads",
+                      "intermediate_size", "norms_per_layer")
+    values: dict[str, int] = {}
+    for field in integer_fields:
+        value = architecture.get(field)
+        if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
+            raise ValueError(f"architecture {field} must be a positive integer")
+        values[field] = value
+    hidden = values["hidden_size"]
+    if hidden % values["attention_heads"] != 0:
+        raise ValueError("hidden_size must be divisible by attention_heads")
+    if (hidden // values["attention_heads"]) % 2:
+        raise ValueError("RoPE attention head dimension must be even")
+    if architecture.get("tie_word_embeddings") is not True:
+        raise ValueError("the exact 45M formula requires tied input/output embeddings")
+    if architecture.get("attention_bias") is not False or architecture.get("mlp_bias") is not False:
+        raise ValueError("the exact 45M formula requires bias-free attention and MLP projections")
+    if architecture.get("normalization") != "rmsnorm" or architecture.get("final_norm") is not True:
+        raise ValueError("the exact 45M formula requires RMSNorm and a final normalization layer")
+    if architecture.get("positional_embedding") != "rotary_parameter_free":
+        raise ValueError("the exact 45M formula requires parameter-free rotary positional encoding")
+    return (
+        values["vocab_size"] * hidden
+        + values["layers"] * (
+            4 * hidden * hidden
+            + 3 * hidden * values["intermediate_size"]
+            + values["norms_per_layer"] * hidden
+        )
+        + hidden
+    )
+
+
+def build_recipes(registry: dict[str, Any], policy: dict[str, Any]) -> list[dict[str, Any]]:
+    divisions = registry.get("divisions")
+    expected = policy.get("expected_division_count")
+    if not isinstance(divisions, list) or len(divisions) != expected:
+        raise ValueError(f"canonical registry must contain exactly {expected} divisions")
+    if registry.get("canonical_count") != expected:
+        raise ValueError("registry canonical_count does not match the offline policy")
+    if policy.get("schema") != "dreamco.division_45m_offline_policy.v1":
+        raise ValueError("unsupported 45M offline policy schema")
+
+    seen_ids: set[int] = set()
+    seen_slugs: set[str] = set()
+    recipes: list[dict[str, Any]] = []
+    architecture = policy["architecture"]
+    identity = policy["identity"]
+    formula_parameters = estimate_parameter_count(architecture)
+    if architecture.get("parameter_target") != 45000000 or architecture.get("parameter_tolerance_fraction") != 0:
+        raise ValueError("the independent division model contract requires exactly 45,000,000 parameters")
+    if formula_parameters != 45000000 or architecture.get("estimated_parameters") != formula_parameters:
+        raise ValueError(f"architecture formula must resolve to exactly 45,000,000 parameters; got {formula_parameters}")
+
+    for division in divisions:
+        if not isinstance(division, dict):
+            raise ValueError("every registry division must be an object")
+        division_number = division.get("id")
+        name = division.get("name")
+        if isinstance(division_number, bool) or not isinstance(division_number, int) or division_number < 1:
+            raise ValueError("division IDs must be positive integers (booleans are not valid IDs)")
+        if not isinstance(name, str) or not name.strip():
+            raise ValueError("division names must be non-empty strings")
+        slug = slugify(name)
+        if division_number in seen_ids or slug in seen_slugs:
+            raise ValueError("division IDs and normalized names must be unique")
+        seen_ids.add(division_number)
+        seen_slugs.add(slug)
+
+        division_id = identity["division_id_pattern"].format(
+            division_number=division_number, division_slug_upper=slug.upper()
+        )
+        model_id = identity["model_id_pattern"].format(division_slug=slug)
+        run_name = model_id
+        artifact_dir = f"artifacts/foundry/65_divisions/{division_id}/45m-v1"
+        recipes.append({
+            "schema": "dreamco.foundry.recipe.v2",
+            "status": "RECIPE_ONLY_NATIVE_RUNTIME_PENDING",
+            "run_name": run_name,
+            "model_id": model_id,
+            "model_version": identity["model_version"],
+            "division_number": division_number,
+            "division_name": name,
+            "division_id": division_id,
+            "artifact_dir": artifact_dir,
+            "mode": "scratch",
+            "independent_model_contract": {
+                "full_parameter_target": architecture["parameter_target"],
+                "parameter_tolerance_fraction": architecture["parameter_tolerance_fraction"],
+                "independent_initialization": True,
+                "independent_full_weights": True,
+                "shared_trainable_weights": False,
+                "adapter_only_is_not_compliant": True
+            },
+            "tokenizer": {
+                "algorithm": policy["tokenizer"]["implementation"],
+                "vocab_size": policy["tokenizer"]["vocab_size"],
+                "division_owned": True,
+                "fit_split": "train",
+                "special_tokens": [
+                    "<|pad|>", "<|bos|>", "<|eos|>", "<|unk|>",
+                    "<|system|>", "<|user|>", "<|assistant|>",
+                    "<|tool_call|>", "<|division_id|>", "<|teach_back|>"
+                ]
+            },
+            "packing": {
+                "sequence_length": architecture["sequence_length"],
+                "dtype": "uint32",
+                "train_split": "train",
+                "validation_split": "validation",
+                "holdout_split": "holdout",
+                "cross_division_mixing": False
+            },
+            "architecture": {
+                "family": architecture["family"],
+                "parameters_target": architecture["parameter_target"],
+                "parameter_tolerance_fraction": architecture["parameter_tolerance_fraction"],
+                "estimated_parameters": formula_parameters,
+                "formula_parameter_count": formula_parameters,
+                "parameter_count_method": architecture["parameter_count_method"],
+                "parameter_count_formula": architecture["parameter_count_formula"],
+                "vocab_size": architecture["vocab_size"],
+                "hidden_size": architecture["hidden_size"],
+                "layers": architecture["layers"],
+                "attention_heads": architecture["attention_heads"],
+                "intermediate_size": architecture["intermediate_size"],
+                "tie_word_embeddings": architecture["tie_word_embeddings"],
+                "attention_bias": architecture["attention_bias"],
+                "mlp_bias": architecture["mlp_bias"],
+                "normalization": architecture["normalization"],
+                "norms_per_layer": architecture["norms_per_layer"],
+                "final_norm": architecture["final_norm"],
+                "positional_embedding": architecture["positional_embedding"]
+            },
+            "pretrain": {"enabled": True, "epochs": 2, "learning_rate": 0.0006},
+            "sft": {"enabled": True, "epochs": 2, "learning_rate": 0.0001},
+            "dpo": {"enabled": False, "requires_separate_preference_data_authorization": True},
+            "dataset": {
+                "manifest_path": f"data/clean_room/divisions/{division_id}/authorization_manifest.json",
+                "required_splits": ["train", "validation", "holdout"],
+                "holdout_used_for_training": False,
+                "rights_review_required": True
+            },
+            "offline_runtime": {
+                "backend": "native_pytorch",
+                "huggingface_dependencies_allowed": False,
+                "network_access_during_optimizer_steps": False,
+                "native_runtime_implementation_required": True,
+                "training_status": "BLOCKED_UNTIL_NATIVE_RUNTIME_AND_LANE_AUTHORIZATION"
+            },
+            "seed": 42000 + division_number,
+            "release": {
+                "checkpoint_format": "safetensors",
+                "checkpoint_sha256_required": True,
+                "tokenizer_sha256_required": True,
+                "independent_holdout_required": True,
+                "independent_attestation_required": True,
+                "automatic_promotion": False
+            }
+        })
+
+    required_ids = set(range(1, expected + 1))
+    if seen_ids != required_ids:
+        missing = sorted(required_ids - seen_ids)
+        unexpected = sorted(seen_ids - required_ids)
+        raise ValueError(f"division IDs must be exactly 1..{expected}; missing={missing}, unexpected={unexpected}")
+    return recipes
+
+
+def render(recipe: dict[str, Any]) -> str:
+    return json.dumps(recipe, indent=2, ensure_ascii=False) + "\n"
+
+
+def write_or_check(recipes: list[dict[str, Any]], output_dir: Path, check: bool) -> int:
+    expected_files: set[str] = set()
+    for recipe in recipes:
+        filename = f"{recipe['division_id']}.json"
+        expected_files.add(filename)
+        path = output_dir / filename
+        content = render(recipe)
+        if check:
+            if not path.is_file() or path.read_text(encoding="utf-8") != content:
+                raise SystemExit(f"missing or stale division recipe: {path}")
+        else:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(content, encoding="utf-8")
+    if check:
+        actual_files = {path.name for path in output_dir.glob("*.json")} if output_dir.exists() else set()
+        extras = sorted(actual_files - expected_files)
+        if extras:
+            raise SystemExit(f"unexpected generated division recipes: {', '.join(extras)}")
+    return len(recipes)
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--registry", type=Path, default=DEFAULT_REGISTRY)
+    parser.add_argument("--policy", type=Path, default=DEFAULT_POLICY)
+    parser.add_argument("--output-dir", type=Path, default=DEFAULT_OUTPUT)
+    parser.add_argument("--check", action="store_true")
+    args = parser.parse_args()
+    registry = json.loads(args.registry.read_text(encoding="utf-8"))
+    policy = json.loads(args.policy.read_text(encoding="utf-8"))
+    recipes = build_recipes(registry, policy)
+    count = write_or_check(recipes, args.output_dir, args.check)
+    print(f"{'verified' if args.check else 'generated'} {count} isolated 45M division recipes")
+    print("Recipes are not training evidence; lane authorization and native offline runtime are still required.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

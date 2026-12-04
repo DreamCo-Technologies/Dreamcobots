@@ -1,0 +1,27 @@
+{
+  "schema": "dreamco.implementation_quality_allowlist.v1",
+  "version": "1.0.0",
+  "purpose": "Reviewed, path-scoped exceptions for static placeholder signals. Every exception requires a human-readable reason.",
+  "entries": [
+    {
+      "pattern": "tools/implementation_quality_gate.py",
+      "reason": "Literal NotImplementedError signature in the scanner's detection table; it is a pattern, not an unfinished implementation."
+    },
+    {
+      "pattern": "tools/implementation_quality_gate.py",
+      "reason": "Literal placeholder signature in the scanner's detection table; it is a pattern, not an unfinished implementation."
+    },
+    {
+      "pattern": "tools/implementation_quality_gate.py",
+      "reason": "Literal implementation-TODO signature in the scanner's detection table; it is a pattern, not an unfinished implementation."
+    },
+    {
+      "pattern": "tools/implementation_quality_gate.py",
+      "reason": "Literal unfinished-implementation signature in the scanner's detection table; it is a pattern, not an unfinished implementation."
+    },
+    {
+      "pattern": "tools/implementation_quality_gate.py",
+      "reason": "Literal generic TODO/FIXME signature in the scanner's detection table; it is a pattern, not an unfinished implementation."
+    }
+  ]
+}

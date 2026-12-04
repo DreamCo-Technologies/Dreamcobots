@@ -1,0 +1,203 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import test from "node:test";
+
+const schema = fs.readFileSync("shared/schema.ts", "utf8");
+const chatSchemaMirror = fs.readFileSync("shared/models/chat.ts", "utf8");
+const storage = fs.readFileSync("server/storage.ts", "utf8");
+const routes = fs.readFileSync("server/routes.ts", "utf8");
+const migration = fs.readFileSync("migrations/0004_buddy_conversation_owner.sql", "utf8");
+const communicationMigration = fs.readFileSync("migrations/0003_buddy_communication_twin.sql", "utf8");
+const chatStorage = fs.readFileSync("server/provider_integrations/chat/storage.ts", "utf8");
+const chatRoutes = fs.readFileSync("server/provider_integrations/chat/routes.ts", "utf8");
+const audioRoutes = fs.readFileSync("server/provider_integrations/audio/routes.ts", "utf8");
+const audioClient = fs.readFileSync("server/provider_integrations/audio/client.ts", "utf8");
+const serverIndex = fs.readFileSync("server/index.ts", "utf8");
+const oauthLogin = fs.readFileSync("server/oauth-login.ts", "utf8");
+const conversationAuth = fs.readFileSync("client/src/lib/conversation-auth.ts", "utf8");
+const conversationHooks = fs.readFileSync("client/src/hooks/use-conversations.ts", "utf8");
+const queryClient = fs.readFileSync("client/src/lib/queryClient.ts", "utf8");
+const voiceClient = fs.readFileSync("client/provider_integrations/audio/useVoiceStream.ts", "utf8");
+const sharedRoutes = fs.readFileSync("shared/routes.ts", "utf8");
+const signInScript = fs.readFileSync("website/sign-in.js", "utf8");
+
+test("conversation records carry a verified owner boundary while legacy rows remain nullable", () => {
+  assert.match(schema, /ownerId:\s*text\("owner_id"\)/);
+  assert.match(schema, /conversations_owner_created_at_idx/);
+  assert.match(schema, /ownerCreatedAtIdx: index\("conversations_owner_created_at_idx"\)\.on\(table\.ownerId, table\.createdAt\.desc\(\)\)/);
+  assert.match("0004_buddy_conversation_owner.sql", /^\d+_[a-z0-9_-]+\.sql$/i);
+  assert.match(chatSchemaMirror, /ownerId:\s*text\("owner_id"\)/);
+  assert.match(chatSchemaMirror, /conversations_owner_created_at_idx/);
+  assert.match(migration, /ADD COLUMN IF NOT EXISTS owner_id TEXT/);
+  assert.match(migration, /NULL owner_id/);
+  assert.doesNotMatch(migration, /UPDATE conversations\s+SET owner_id/i);
+  assert.doesNotMatch(migration, /SET owner_id\s*=\s*['"]/i);
+});
+
+
+test("communication-twin SQL migration is syntactically complete and retains database isolation", () => {
+  assert.match(communicationMigration, /DO \$\$[\s\S]*?END \$\$;/);
+  assert.doesNotMatch(communicationMigration, /DO \$\s*\n/);
+  assert.match(communicationMigration, /secret_reference ~ '\^\[A-Z\]\[A-Z0-9_\]\{2,127\}\$'/);
+  assert.match(communicationMigration, /FOREIGN KEY \(owner_id, device_id\)[\s\S]*?REFERENCES mobile_bridge_devices \(owner_id, device_id\)/);
+  for (const table of [
+    "communication_twin_settings",
+    "mobile_bridge_devices",
+    "mobile_bridge_contact_mappings",
+    "mobile_bridge_replay_events",
+    "communication_twin_drafts",
+    "communication_twin_audit_events",
+    "mobile_bridge_delivery_receipts",
+  ]) {
+    assert.match(communicationMigration, new RegExp(`ALTER TABLE ${table} ENABLE ROW LEVEL SECURITY`));
+  }
+  assert.match(communicationMigration, /CREATE TRIGGER communication_twin_audit_append_only/);
+});
+
+test("every private conversation route rejects requests without a verified OAuth identity", () => {
+  const start = routes.indexOf("  // Private conversation routes require a verified signed OAuth session.");
+  const end = routes.indexOf("  // Tasks", start);
+  assert.ok(start >= 0 && end > start, "conversation route block must exist");
+  const block = routes.slice(start, end);
+  assert.equal((block.match(/getAuthenticatedOAuthIdentity\(req\)/g) ?? []).length, 6);
+  assert.equal((block.match(/status\(401\)/g) ?? []).length, 6);
+  assert.doesNotMatch(block, /storage\.(?:listConversations\(\)|getConversation\(id\)|createConversation\(title\)|deleteConversation\(id\)|getMessages\(conversationId\))/);
+  assert.match(block, /storage\.listConversations\(identity\.ownerId\)/);
+  assert.match(block, /storage\.createConversation\(title, identity\.ownerId\)/);
+  assert.match(block, /storage\.getConversation\(conversationId, identity\.ownerId\)/);
+  assert.match(block, /storage\.getMessages\(conversationId, identity\.ownerId\)/);
+  assert.match(routes, /app\.get\("\/api\/bot-activity", async \(req, res\) => \{[\s\S]*?getAuthenticatedOAuthIdentity\(req\)[\s\S]*?storage\.listConversations\(identity\.ownerId\)/);
+});
+
+
+test("public conversation API responses omit internal owner identifiers", () => {
+  assert.match(routes, /const toPublicConversation = \(conversation: \{ id: number; title: string; createdAt: Date \}\)/);
+  assert.match(routes, /res\.json\(convs\.map\(toPublicConversation\)\)/);
+  assert.match(routes, /res\.json\(\{ conversation: toPublicConversation\(conv\), messages: msgs \}\)/);
+  assert.match(routes, /res\.status\(201\)\.json\(toPublicConversation\(conv\)\)/);
+  assert.doesNotMatch(routes, /res\.json\(convs\)/);
+  assert.doesNotMatch(routes, /res\.json\(\{ conversation: conv, messages: msgs \}\)/);
+});
+
+test("global JSON parsing is bypassed for voice uploads until route-level OAuth", () => {
+  assert.match(serverIndex, /if \(\/\^\\\/api\\\/conversations\\\/\\d\+\\\/voice\$\/\.test\(req\.path\)\) return next\(\)/);
+  assert.match(audioRoutes, /app\.post\("\/api\/conversations\/:id\/voice", requireConversationOwner, audioBodyParser/);
+});
+
+test("cookie-authenticated conversation mutations enforce same-origin requests", () => {
+  assert.match(oauthLogin, /export function isSameOriginRequest\(request: Request\): boolean/);
+  assert.match(oauthLogin, /parsedOrigin\.host\.toLowerCase\(\) === host\.toLowerCase\(\)/);
+  assert.match(oauthLogin, /parsedOrigin\.protocol === `\$\{requestProtocol\}:`/);
+  const start = routes.indexOf("  // Private conversation routes require a verified signed OAuth session.");
+  const end = routes.indexOf("  // Tasks", start);
+  const block = routes.slice(start, end);
+  assert.equal((block.match(/isSameOriginRequest\(req\)/g) ?? []).length, 4);
+  const getStart = block.indexOf("app.get(api.conversations.get.path");
+  const createStart = block.indexOf("app.post(api.conversations.create.path", getStart);
+  const deleteStart = block.indexOf("app.delete(api.conversations.delete.path", createStart);
+  const messageStart = block.indexOf("app.post(api.conversations.createMessage.path", deleteStart);
+  assert.ok(getStart >= 0 && createStart > getStart && deleteStart > createStart && messageStart > deleteStart);
+  assert.doesNotMatch(block.slice(getStart, createStart), /isSameOriginRequest\(req\)/);
+  assert.match(block.slice(deleteStart, messageStart), /isSameOriginRequest\(req\)/);
+  assert.equal((chatRoutes.match(/isSameOriginRequest\(req\)/g) ?? []).length, 3);
+  assert.match(audioRoutes, /isSameOriginRequest\(req\)/);
+});
+
+test("voice routes authenticate before parsing large audio payloads and scope transcripts", () => {
+  assert.match(audioRoutes, /app\.post\("\/api\/conversations\/:id\/voice", requireConversationOwner, audioBodyParser/);
+  assert.match(audioRoutes, /getAuthenticatedOAuthIdentity\(req\)/);
+  assert.match(audioRoutes, /chatStorage\.getConversation\(conversationId, ownerId\)/);
+  assert.match(audioRoutes, /chatStorage\.createMessage\(conversationId, ownerId, "user"/);
+  assert.match(audioRoutes, /chatStorage\.getMessagesByConversation\(conversationId, ownerId\)/);
+  assert.match(audioRoutes, /chatStorage\.createMessage\(conversationId, ownerId, "assistant"/);
+  assert.match(audioRoutes, /signal: abortController\.signal/);
+});
+
+
+test("sign-in return navigation is same-origin and cannot target auth endpoints", () => {
+  assert.match(signInScript, /const safeReturnTo = \(value\) =>/);
+  assert.match(signInScript, /value\.startsWith\("\/\/"\)/);
+  assert.match(signInScript, /target\.origin !== location\.origin/);
+  assert.match(signInScript, /target\.pathname\.startsWith\("\/api\/"\)/);
+  assert.match(signInScript, /sessionStorage\.removeItem\("buddy\.returnTo"\)/);
+  assert.match(signInScript, /location\.replace\(target\)/);
+});
+
+test("voice disconnect cancellation covers ffmpeg conversion and speech transcription", () => {
+  const closeListener = audioRoutes.indexOf('res.on("close", abortOnDisconnect)');
+  const conversion = audioRoutes.indexOf("ensureCompatibleFormat(rawBuffer, abortController.signal)");
+  const transcription = audioRoutes.indexOf("speechToText(audioBuffer, inputFormat, abortController.signal)");
+  assert.ok(closeListener >= 0 && conversion > closeListener && transcription > conversion);
+  assert.match(audioClient, /convertToWav\(audioBuffer: Buffer, signal\?: AbortSignal\)/);
+  assert.match(audioClient, /signal \? \{ signal \} : undefined/);
+  assert.match(audioClient, /speechToText\([\s\S]*?signal\?: AbortSignal/);
+  assert.match(audioClient, /timeout: 90_000/);
+});
+
+test("the dormant alternate chat router cannot reintroduce unowned conversation access", () => {
+  assert.equal((chatRoutes.match(/getAuthenticatedOAuthIdentity\(req\)/g) ?? []).length, 5);
+  assert.equal((chatRoutes.match(/status\(401\)/g) ?? []).length, 5);
+  assert.match(chatRoutes, /chatStorage\.getAllConversations\(identity\.ownerId\)/);
+  assert.match(chatRoutes, /chatStorage\.getConversation\(id, identity\.ownerId\)/);
+  assert.match(chatRoutes, /chatStorage\.createConversation\(title \|\| "New Chat", identity\.ownerId\)/);
+  assert.match(chatRoutes, /chatStorage\.deleteConversation\(id, identity\.ownerId\)/);
+  assert.match(chatRoutes, /chatStorage\.getMessagesByConversation\(conversationId, identity\.ownerId\)/);
+  assert.match(chatRoutes, /chatStorage\.createMessage\(conversationId, identity\.ownerId,/);
+});
+
+test("alternate chat storage requires owner identity for every operation", () => {
+  for (const method of ["getConversation", "getAllConversations", "createConversation", "deleteConversation", "getMessagesByConversation", "createMessage"]) {
+    assert.match(chatStorage, new RegExp(method + "\\([^)]*ownerId: string"));
+  }
+  assert.match(chatStorage, /eq\(conversations\.ownerId, ownerId\)/);
+});
+
+
+test("client conversation and voice APIs preserve cookie sessions and route 401 responses to sign-in", () => {
+  assert.match(conversationAuth, /function isConversationApiUrl/);
+  assert.match(conversationAuth, /function redirectToBuddySignIn/);
+  assert.match(conversationAuth, /window\.sessionStorage\.setItem\("buddy\.returnTo"/);
+  assert.match(conversationAuth, /window\.location\.origin/);
+  assert.equal((conversationHooks.match(/handleConversationUnauthorized\(/g) ?? []).length, 6);
+  assert.match(queryClient, /handleConversationUnauthorized\(url, res\)/);
+  assert.match(queryClient, /handleConversationUnauthorized\(queryKey\.join\("\/"\), res\)/);
+  assert.match(voiceClient, /handleConversationUnauthorized\(url, response\)/);
+  assert.equal((sharedRoutes.match(/Omit<Conversation, "ownerId">/g) ?? []).length, 3);
+});
+
+test("non-streaming chat provider work is bounded and cancelled on disconnect", () => {
+  const start = routes.indexOf("app.post(api.conversations.createMessage.path");
+  const end = routes.indexOf("// Streaming SSE.", start);
+  assert.ok(start >= 0 && end > start);
+  const block = routes.slice(start, end);
+  assert.match(block, /new AbortController\(\)/);
+  assert.match(block, /res\.on\("close", abortOnDisconnect\)/);
+  assert.match(block, /signal: abortController\.signal/);
+  assert.match(block, /timeout: 90_000/);
+  assert.match(block, /Chat provider unavailable/);
+  assert.match(block, /res\.off\("close", abortOnDisconnect\)/);
+});
+
+test("SSE provider work is bounded and cancelled on client disconnect", () => {
+  assert.match(routes, /const abortController = new AbortController\(\)/);
+  assert.match(routes, /res\.on\("close", abortOnDisconnect\)/);
+  assert.match(routes, /abortController\.abort\(\)/);
+  assert.match(routes, /signal: abortController\.signal/);
+  assert.match(routes, /timeout: 90_000/);
+  assert.match(routes, /res\.off\("close", abortOnDisconnect\)/);
+  assert.match(routes, /if \(clientDisconnected \|\| abortController\.signal\.aborted \|\| res\.destroyed\) return/);
+  assert.match(routes, /provider stream initialization failed/);
+});
+
+test("storage scopes every conversation read, write and delete to its owner", () => {
+  assert.match(storage, /listConversations\(ownerId: string\)/);
+  assert.match(storage, /getConversation\(id: number, ownerId: string\)/);
+  assert.match(storage, /createConversation\(title: string, ownerId: string\)/);
+  assert.match(storage, /deleteConversation\(id: number, ownerId: string\)/);
+  assert.match(storage, /getMessages\(conversationId: number, ownerId: string\)/);
+  assert.match(storage, /createMessage\(conversationId: number, ownerId: string/);
+  assert.match(storage, /eq\(conversations\.ownerId, ownerId\)/);
+  assert.match(storage, /if \(!ownedConversation\) throw new Error\("Conversation not found\."\)/);
+  assert.doesNotMatch(routes, /storage\.listConversations\(\)/);
+  assert.doesNotMatch(routes, /storage\.createConversation\([^,)]*\)/);
+});

@@ -49,7 +49,8 @@ export function detectAudioFormat(buffer: Buffer): AudioFormat {
  * Uses temp files instead of pipes because video containers (MP4/MOV)
  * require seeking to find the audio track.
  */
-export async function convertToWav(audioBuffer: Buffer): Promise<Buffer> {
+export async function convertToWav(audioBuffer: Buffer, signal?: AbortSignal): Promise<Buffer> {
+  if (signal?.aborted) throw new Error("Audio conversion aborted");
   const inputPath = join(tmpdir(), `input-${randomUUID()}`);
   const outputPath = join(tmpdir(), `output-${randomUUID()}.wav`);
 
@@ -68,7 +69,7 @@ export async function convertToWav(audioBuffer: Buffer): Promise<Buffer> {
         "-acodec", "pcm_s16le",
         "-y",               // Overwrite output
         outputPath,
-      ]);
+      ], signal ? { signal } : undefined);
 
       ffmpeg.stderr.on("data", () => {}); // Suppress logs
       ffmpeg.on("close", (code) => {
@@ -93,13 +94,15 @@ export async function convertToWav(audioBuffer: Buffer): Promise<Buffer> {
  * - WebM/MP4/OGG: Convert to WAV via ffmpeg
  */
 export async function ensureCompatibleFormat(
-  audioBuffer: Buffer
+  audioBuffer: Buffer,
+  signal?: AbortSignal,
 ): Promise<{ buffer: Buffer; format: "wav" | "mp3" }> {
+  if (signal?.aborted) throw new Error("Audio conversion aborted");
   const detected = detectAudioFormat(audioBuffer);
   if (detected === "wav") return { buffer: audioBuffer, format: "wav" };
   if (detected === "mp3") return { buffer: audioBuffer, format: "mp3" };
   // Convert WebM, MP4, OGG, or unknown to WAV
-  const wavBuffer = await convertToWav(audioBuffer);
+  const wavBuffer = await convertToWav(audioBuffer, signal);
   return { buffer: wavBuffer, format: "wav" };
 }
 
@@ -237,13 +240,15 @@ export async function textToSpeechStream(
  */
 export async function speechToText(
   audioBuffer: Buffer,
-  format: "wav" | "mp3" | "webm" = "wav"
+  format: "wav" | "mp3" | "webm" = "wav",
+  signal?: AbortSignal,
 ): Promise<string> {
+  if (signal?.aborted) throw new Error("Speech transcription aborted");
   const file = await toFile(audioBuffer, `audio.${format}`);
   const response = await openai.audio.transcriptions.create({
     file,
     model: "gpt-4o-mini-transcribe",
-  });
+  }, { signal, timeout: 90_000 });
   return response.text;
 }
 
