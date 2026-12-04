@@ -9,7 +9,8 @@ ROOT = Path(__file__).resolve().parents[1]
 def test_course_manifest_is_review_gated_and_has_four_modules() -> None:
     course = json.loads((ROOT / "courses/dream_ai_401/course.json").read_text(encoding="utf-8"))
     assert course["course_id"] == "dream-ai-401"
-    assert course["target_divisions"] == [19, 12]
+    assert course["target_divisions"] == ["19_dream_artificial_intelligence", "12_dream_bootcamp"]
+    assert course["masterbot_routing"]["status"] == "NOT_MAPPED"
     assert course["learner_visible"] is False
     assert course["training_eligible"] is False
     assert course["certification_enabled"] is False
