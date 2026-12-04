@@ -645,6 +645,14 @@
       ]
     }
   ],
+    {
+      "sources": [
+        "server/seed-buddy-bot.ts"
+      ],
+      "tests": [
+        "tests/test_repository_browser.py"
+      ]
+    },
   "evidence_rules": {
     "normal": [
       "at least one relevant changed test file or focused verification mapping",
