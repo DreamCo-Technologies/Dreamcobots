@@ -84,7 +84,7 @@ async function withBuddyConversationOwner<T>(
   return db.transaction(async (tx) => {
     // FORCE ROW LEVEL SECURITY does not constrain superusers or BYPASSRLS roles.
     // Refuse private transcript access if the effective application role can bypass policies.
-    await tx.execute(sql`DO $
+    await tx.execute(sql`DO $$
       BEGIN
         IF COALESCE(
           (SELECT rolsuper OR rolbypassrls FROM pg_roles WHERE rolname = current_user),
@@ -93,7 +93,7 @@ async function withBuddyConversationOwner<T>(
           RAISE EXCEPTION 'buddy_conversation_rls_requires_non_bypass_database_role';
         END IF;
       END
-    $`);
+    $$`);
     await tx.execute(sql`select set_config('app.owner_id', ${safeOwnerId}, true)`);
     return operation(tx);
   });
