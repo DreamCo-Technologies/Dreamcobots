@@ -1,21 +1,21 @@
 {
   "schema": "dreamco.repository_health_audit.v1",
-  "generated_at": "2026-12-04T16:01:40.375772+00:00",
+  "generated_at": "2026-12-04T23:09:51.910104+00:00",
   "repository": "DreamCo-Technologies/Dreamcobots",
-  "commit_sha": "bc1b16eb060af2cfc41c1b2d46e2d1b3c46c9552",
-  "workflow_run_id": "47371289955",
+  "commit_sha": "8f1324ddc847e4fdf34a8bb9b073d740949bd9e8",
+  "workflow_run_id": "47444417828",
   "mode": "read_only_static_inventory",
   "counts": {
-    "tracked_files": 6823,
-    "json_files": 1672,
-    "python_files": 1643,
+    "tracked_files": 6841,
+    "json_files": 1677,
+    "python_files": 1650,
     "html_files": 302,
-    "workflow_files": 272
+    "workflow_files": 273
   },
   "pull_requests": {
     "available": true,
-    "count": 57,
-    "draft_count": 17,
+    "count": 58,
+    "draft_count": 18,
     "ready_count": 40,
     "items": [
       {
@@ -23,8 +23,48 @@
         "title": "security(buddy): enforce PostgreSQL row-level isolation for conversations",
         "draft": false,
         "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19098",
-        "updated_at": "2026-12-04T07:49:02Z",
+        "updated_at": "2026-12-04T22:27:22Z",
         "head_sha": "ff41240d0f55369b92eb761ef25a8286803e7bf2",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 19100,
+        "title": "fix(training): block jobs without a separate holdout",
+        "draft": false,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19100",
+        "updated_at": "2026-12-04T22:13:47Z",
+        "head_sha": "5369886c93c77bc6eb91262fcb5b318c837124f3",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 19097,
+        "title": "Buddy: add durable idempotent conversation turns",
+        "draft": true,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19097",
+        "updated_at": "2026-12-04T21:41:26Z",
+        "head_sha": "1a93ae8834dded426b53a4b9ded3d6b9faf8e4ef",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 19125,
+        "title": "feat(bootcamp): add governed global knowledge resource catalog",
+        "draft": true,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19125",
+        "updated_at": "2026-12-04T21:08:34Z",
+        "head_sha": "cfdfb1fa82ea5dfb305724163202b66216e7fa4a",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 19102,
+        "title": "fix(foundry): repair training planner import on GitHub Actions",
+        "draft": false,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19102",
+        "updated_at": "2026-12-04T20:36:47Z",
+        "head_sha": "a9c9c3989e5b8862a052bf821d622d16a522a596",
         "mergeable": null,
         "mergeable_state": null
       },
@@ -33,8 +73,28 @@
         "title": "feat(bootcamp): add 20 platform profiles and robotics curriculum gates",
         "draft": false,
         "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19099",
-        "updated_at": "2026-12-04T07:42:29Z",
+        "updated_at": "2026-12-04T20:36:35Z",
         "head_sha": "a1a2c7e4d07f93c7004bbe0a1f7183f915309a5e",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 18997,
+        "title": "Add isolated network-disabled capability execution on current main",
+        "draft": false,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/18997",
+        "updated_at": "2026-12-04T19:42:08Z",
+        "head_sha": "84295584a2f25ed93dd1c71c566d264ef6a60c19",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 18995,
+        "title": "Connect 65-lane benchmark readiness to mastery orchestrator on current main",
+        "draft": false,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/18995",
+        "updated_at": "2026-12-04T17:53:11Z",
+        "head_sha": "73c108d7a9884dce4dd4cf68eb764c694f1a6730",
         "mergeable": null,
         "mergeable_state": null
       },
@@ -49,16 +109,6 @@
         "mergeable_state": null
       },
       {
-        "number": 18995,
-        "title": "Connect 65-lane benchmark readiness to mastery orchestrator on current main",
-        "draft": false,
-        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/18995",
-        "updated_at": "2026-12-04T06:49:28Z",
-        "head_sha": "73c108d7a9884dce4dd4cf68eb764c694f1a6730",
-        "mergeable": null,
-        "mergeable_state": null
-      },
-      {
         "number": 18996,
         "title": "Add repository-wide implementation quality gate on current main",
         "draft": false,
@@ -69,52 +119,12 @@
         "mergeable_state": null
       },
       {
-        "number": 18997,
-        "title": "Add isolated network-disabled capability execution on current main",
-        "draft": false,
-        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/18997",
-        "updated_at": "2026-12-04T06:48:12Z",
-        "head_sha": "0583e0cae42784de8774acac82a35783cb5d54e2",
-        "mergeable": null,
-        "mergeable_state": null
-      },
-      {
-        "number": 19102,
-        "title": "fix(foundry): repair training planner import on GitHub Actions",
-        "draft": false,
-        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19102",
-        "updated_at": "2026-12-04T06:46:33Z",
-        "head_sha": "a9c9c3989e5b8862a052bf821d622d16a522a596",
-        "mergeable": null,
-        "mergeable_state": null
-      },
-      {
         "number": 19092,
         "title": "docs: correct Buddy chat runtime audit after security merge",
         "draft": true,
         "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19092",
         "updated_at": "2026-12-04T06:43:12Z",
         "head_sha": "513b6a4150264195829d6b088e753a3d95920652",
-        "mergeable": null,
-        "mergeable_state": null
-      },
-      {
-        "number": 19100,
-        "title": "fix(training): block jobs without a separate holdout",
-        "draft": false,
-        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19100",
-        "updated_at": "2026-12-04T06:28:28Z",
-        "head_sha": "5369886c93c77bc6eb91262fcb5b318c837124f3",
-        "mergeable": null,
-        "mergeable_state": null
-      },
-      {
-        "number": 19097,
-        "title": "Buddy: add durable idempotent conversation turns",
-        "draft": true,
-        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19097",
-        "updated_at": "2026-12-03T21:23:03Z",
-        "head_sha": "1a93ae8834dded426b53a4b9ded3d6b9faf8e4ef",
         "mergeable": null,
         "mergeable_state": null
       },
