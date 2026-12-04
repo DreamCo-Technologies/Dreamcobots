@@ -160,7 +160,10 @@ def test_holdout_requires_authorization_minimum_and_beats_baseline() -> None:
     )
     assert result["pass_rate"] == 1.0
     assert result["beats_pinned_baseline"] is True
-    assert result["certified"] is True
+    assert result["exam_passed"] is True
+    assert result["eligible_for_independent_graduation_review"] is True
+    assert result["exam_passed"] is False
+    assert result["certified"] is False
     assert result["mastery_awarded"] is False
     assert result["production_promotion_authorized"] is False
 
@@ -202,3 +205,30 @@ def test_holdout_cannot_certify_when_it_does_not_beat_baseline() -> None:
         minimum_items=1,
     )
     assert result["certified"] is False
+
+
+
+def test_trace_content_change_invalidates_its_rights_receipt() -> None:
+    studio = DreamCoDistillationStudio()
+    item = trace("trace-mutated", "3")
+    item.final_answer = "altered after review"
+    accepted, rejected = studio.filter_and_verify_traces([item], lambda _prompt, _answer: True)
+    assert accepted == []
+    assert rejected == [
+        {"trace_id": "trace-mutated", "reason": "blocked_unverified_commercial_rights"}
+    ]
+
+
+def test_holdout_content_must_match_evaluator_manifest_hash() -> None:
+    studio = DreamCoDistillationStudio(minimum_holdout_items=1)
+    items = [{"item_id": "h1", "prompt": "new prompt", "expected": "3"}]
+    receipt = authorization(items)
+    changed = [{"item_id": "h1", "prompt": "changed prompt", "expected": "3"}]
+    with pytest.raises(PermissionError, match="dataset hash"):
+        studio.run_holdout_exam(
+            ["train prompt"],
+            changed,
+            lambda _prompt: "3",
+            authorization=receipt,
+            baseline_pass_rate=0.0,
+        )
