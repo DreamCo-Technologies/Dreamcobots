@@ -1,8 +1,10 @@
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import test, { after } from "node:test";
 
-const databaseReady = Boolean(process.env.DATABASE_URL);
+const databaseReady = Boolean(
+  process.env.DATABASE_ADMIN_URL && process.env.BUDDY_APP_DATABASE_URL,
+);
 let closeDatabase: (() => Promise<void>) | undefined;
 
 after(async () => {
@@ -12,18 +14,24 @@ after(async () => {
 test("conversation storage enforces owner isolation for list, get, messages and delete", {
   skip: !databaseReady && "DATABASE_URL is required for PostgreSQL integration coverage",
 }, async () => {
-  // Import database-backed modules only inside the non-skipped test so this file
-  // remains safely discoverable on developer machines without DATABASE_URL.
-  const [{ db, pool }, { storage }, { conversations }, { eq }] = await Promise.all([
+  // Use an admin connection only for ownerless legacy fixtures. All application
+  // storage operations run through a separate NOSUPERUSER/NOBYPASSRLS role.
+  const pg = await import("pg");
+  const AdminPool = pg.Pool ?? pg.default?.Pool;
+  assert.ok(AdminPool, "pg.Pool must be available for the admin fixture connection");
+  const admin = new AdminPool({ connectionString: process.env.DATABASE_ADMIN_URL, max: 1 });
+  process.env.DATABASE_URL = process.env.BUDDY_APP_DATABASE_URL!;
+  const [{ pool }, { storage }] = await Promise.all([
     import("../server/db"),
     import("../server/storage"),
-    import("@shared/schema"),
-    import("drizzle-orm"),
   ]);
-  closeDatabase = () => pool.end();
+  closeDatabase = async () => {
+    await pool.end();
+    await admin.end();
+  };
 
-  const ownerA = `conversation-owner-a-${randomUUID()}`;
-  const ownerB = `conversation-owner-b-${randomUUID()}`;
+  const ownerA = `oauth_${randomBytes(24).toString("hex")}`;
+  const ownerB = `oauth_${randomBytes(24).toString("hex")}`;
   const legacyTitle = `legacy-ownerless-${randomUUID()}`;
   let conversationA: { id: number } | undefined;
   let conversationB: { id: number } | undefined;
@@ -54,10 +62,11 @@ test("conversation storage enforces owner isolation for list, get, messages and 
     assert.equal((await storage.getMessages(conversationB.id, ownerB)).length, 1);
 
     // Legacy rows remain ownerless and invisible; no automatic ownership guess.
-    const [legacy] = await db.insert(conversations)
-      .values({ title: legacyTitle, ownerId: null })
-      .returning({ id: conversations.id });
-    legacyConversation = legacy;
+    const legacy = await admin.query(
+      "INSERT INTO conversations (title, owner_id) VALUES ($1, NULL) RETURNING id",
+      [legacyTitle],
+    );
+    legacyConversation = { id: legacy.rows[0].id };
     assert.equal(await storage.getConversation(legacy.id, ownerA), undefined);
     assert.equal(await storage.getConversation(legacy.id, ownerB), undefined);
     assert.ok(!(await storage.listConversations(ownerA)).some((item) => item.id === legacy.id));
@@ -65,7 +74,7 @@ test("conversation storage enforces owner isolation for list, get, messages and 
     if (conversationA) await storage.deleteConversation(conversationA.id, ownerA);
     if (conversationB) await storage.deleteConversation(conversationB.id, ownerB);
     if (legacyConversation) {
-      await db.delete(conversations).where(eq(conversations.id, legacyConversation.id));
+      await admin.query("DELETE FROM conversations WHERE id = $1", [legacyConversation.id]);
     }
   }
 });

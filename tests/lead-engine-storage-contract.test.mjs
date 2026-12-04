@@ -36,7 +36,7 @@ test("Lead Engine storage sets transaction-local owner context before each opera
 
 test("Lead Engine database schema defines owner and idempotency indexes", () => {
   assert.match(schema, /export const leadEngineRecords = pgTable\("lead_engine_records"/);
-  assert.match(schema, /lead_engine_records_owner_lead_uq/);
+  assert.match(schema, /ownerLeadUnique: unique\("lead_engine_records_owner_lead_uq"\)/);
   assert.match(schema, /export const leadEngineActivities = pgTable\("lead_engine_activities"/);
   assert.match(schema, /lead_engine_activities_owner_event_uq/);
 });

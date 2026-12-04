@@ -2550,25 +2550,34 @@ export async function registerRoutes(
     createdAt: conversation.createdAt,
   });
 
+  const conversationApiRateLimit = rateLimit({
+    windowMs: 60_000,
+    limit: 60,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+  });
+
   // Private conversation routes require a verified signed OAuth session.
-  app.get(api.conversations.list.path, async (req, res) => {
+  app.get(api.conversations.list.path, conversationApiRateLimit, async (req, res) => {
     const identity = getAuthenticatedOAuthIdentity(req);
     if (!identity) return res.status(401).json({ message: "Authentication required" });
     const convs = await storage.listConversations(identity.ownerId);
+    res.setHeader("Cache-Control", "no-store");
     res.json(convs.map(toPublicConversation));
   });
 
-  app.get(api.conversations.get.path, async (req, res) => {
+  app.get(api.conversations.get.path, conversationApiRateLimit, async (req, res) => {
     const identity = getAuthenticatedOAuthIdentity(req);
     if (!identity) return res.status(401).json({ message: "Authentication required" });
     const id = Number(req.params.id);
     const conv = await storage.getConversation(id, identity.ownerId);
     if (!conv) return res.status(404).json({ message: "Conversation not found" });
     const msgs = await storage.getMessages(id, identity.ownerId);
+    res.setHeader("Cache-Control", "no-store");
     res.json({ conversation: toPublicConversation(conv), messages: msgs });
   });
 
-  app.post(api.conversations.create.path, async (req, res) => {
+  app.post(api.conversations.create.path, conversationApiRateLimit, async (req, res) => {
     const identity = getAuthenticatedOAuthIdentity(req);
     if (!identity) return res.status(401).json({ message: "Authentication required" });
     if (!isSameOriginRequest(req)) return res.status(403).json({ message: "Same-origin request required" });
@@ -2576,6 +2585,7 @@ export async function registerRoutes(
       const input = api.conversations.create.input?.parse(req.body) ?? {};
       const title = input?.title?.trim() || "New chat";
       const conv = await storage.createConversation(title, identity.ownerId);
+      res.setHeader("Cache-Control", "no-store");
       res.status(201).json(toPublicConversation(conv));
     } catch (err) {
       if (err instanceof z.ZodError) {
@@ -2585,7 +2595,7 @@ export async function registerRoutes(
     }
   });
 
-  app.delete(api.conversations.delete.path, async (req, res) => {
+  app.delete(api.conversations.delete.path, conversationApiRateLimit, async (req, res) => {
     const identity = getAuthenticatedOAuthIdentity(req);
     if (!identity) return res.status(401).json({ message: "Authentication required" });
     if (!isSameOriginRequest(req)) return res.status(403).json({ message: "Same-origin request required" });
@@ -2596,7 +2606,7 @@ export async function registerRoutes(
     res.status(204).send();
   });
 
-  app.post(api.conversations.createMessage.path, async (req, res) => {
+  app.post(api.conversations.createMessage.path, conversationApiRateLimit, async (req, res) => {
     const identity = getAuthenticatedOAuthIdentity(req);
     if (!identity) return res.status(401).json({ message: "Authentication required" });
     if (!isSameOriginRequest(req)) return res.status(403).json({ message: "Same-origin request required" });
@@ -2647,6 +2657,7 @@ export async function registerRoutes(
         const assistantText = completion.choices[0]?.message?.content ?? "";
         const assistantMsg = await storage.createMessage(conversationId, identity.ownerId, "assistant", assistantText);
         if (abortController.signal.aborted || res.destroyed) return;
+        res.setHeader("Cache-Control", "no-store");
         res.status(201).json({ message: userMsg, assistantMessage: assistantMsg });
       } catch (error) {
         if (abortController.signal.aborted || res.destroyed) return;
@@ -2664,7 +2675,7 @@ export async function registerRoutes(
   });
 
   // Streaming SSE. Provider work is cancelled when the client disconnects.
-  app.post(api.conversations.stream.path, async (req, res) => {
+  app.post(api.conversations.stream.path, conversationApiRateLimit, async (req, res) => {
     const identity = getAuthenticatedOAuthIdentity(req);
     if (!identity) return res.status(401).json({ message: "Authentication required" });
     if (!isSameOriginRequest(req)) return res.status(403).json({ message: "Same-origin request required" });
@@ -2752,7 +2763,7 @@ export async function registerRoutes(
     }
 
     res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
-    res.setHeader("Cache-Control", "no-cache, no-transform");
+    res.setHeader("Cache-Control", "private, no-store, no-cache, no-transform");
     res.setHeader("Connection", "keep-alive");
     res.setHeader("X-Accel-Buffering", "no");
 
@@ -5269,9 +5280,10 @@ Return ONLY valid JSON with this exact shape:
   });
 
   // ===== BOT ACTIVITY =====
-  app.get("/api/bot-activity", async (req, res) => {
+  app.get("/api/bot-activity", conversationApiRateLimit, async (req, res) => {
     const identity = getAuthenticatedOAuthIdentity(req);
     if (!identity) return res.status(401).json({ message: "Authentication required" });
+    res.setHeader("Cache-Control", "no-store");
     const bots = await storage.listBotProfiles();
     const convs = await storage.listConversations(identity.ownerId);
     const botItems = await Promise.all(bots.slice(0, 100).map(async (bot) => {
