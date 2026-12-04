@@ -47,7 +47,9 @@ def inspect_candidate(candidate: Path) -> dict[str, Any]:
     source_files, test_files = [], []
     for folder, target in (("src", source_files), ("tests", test_files)):
         base = root / folder
-        if not base.is_dir() or base.is_symlink():
+        if base.is_symlink():
+            raise SandboxError(f"candidate_source_or_test_directory_is_a_symlink:{folder}")
+        if not base.is_dir():
             continue
         for path in base.rglob("*"):
             if path.is_symlink():
