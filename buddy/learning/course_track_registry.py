@@ -294,11 +294,30 @@ def _rows(track: dict, data: dict, root: Path = ROOT, *, include_blueprint: bool
             for row in data.get("lessons", [])
         ]
     if parser == "modules":
-        return [
-            {"id": row["id"], "title": row["title"], "objective": row["objective"],
-             "practice": row["practice"], "assessment": row["rubric"], "benchmark": row["benchmark"]}
-            for row in data.get("modules", [])
-        ]
+        rows = []
+        passthrough_fields = (
+            "category", "content_status", "division_targets", "masterbot_targets",
+            "capability_tags", "tool_tags", "agent_tags", "learning_modes",
+            "implementation_steps", "buddy_demo", "source_video_id", "video_categories",
+            "learner_visible", "review_status", "training_eligibility", "exercise_ids",
+            "project_ids", "assessment_ids", "retraining_policy_id", "source_url",
+            "guide_path", "rights_mode",
+        )
+        for row in data.get("modules", []):
+            lesson = {
+                "id": row["id"],
+                "title": row["title"],
+                "objective": row["objective"],
+                "practice": row["practice"],
+                "assessment": row["rubric"],
+                "benchmark": row["benchmark"],
+            }
+            # Generic module tracks must preserve their own governance metadata.
+            # Dropping these fields silently reverts review-gated courses to the
+            # loader's default approved/internal-practice state.
+            lesson.update({key: row[key] for key in passthrough_fields if key in row})
+            rows.append(lesson)
+        return rows
     if parser == "onet":
         rows = []
         for row in data.get("subject_inventory", []):
