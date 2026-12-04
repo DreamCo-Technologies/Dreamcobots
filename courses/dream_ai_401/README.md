@@ -30,3 +30,5 @@ Robot simulation, hardware-in-the-loop, emergency-stop, GGUF/ONNX, and edge-late
 ## Rights and routing status
 
 The proprietary license is proposed, not yet established: owner assignment, contributor rights, and commercial-use evidence must be reviewed before publication or training. The requested learning-division labels remain unmapped to the current runtime MasterBot registry; no incorrect numeric routing is inferred. Module-level learner visibility, review status, and training eligibility are preserved by the shared course-track parser and remain blocked until the required reviews are recorded.
+
+The holdout gate also requires a baseline model ID, immutable model SHA-256, evidence reference, baseline pass rate, and proof that the baseline was evaluated against the same holdout dataset hash. This validates receipt consistency; it does not cryptographically authenticate the referenced evaluator or baseline evidence.
