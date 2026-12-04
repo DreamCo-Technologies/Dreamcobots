@@ -46,6 +46,35 @@ class SandboxTests(unittest.TestCase):
             self.assertEqual(result["test_count"], 1)
             self.assertEqual(len(result["candidate_sha256"]), 64)
 
+    def test_rejects_candidate_root_symlink(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "candidate"
+            root.mkdir()
+            self.candidate(root)
+            link = Path(tmp) / "candidate-link"
+            link.symlink_to(root, target_is_directory=True)
+            with self.assertRaisesRegex(SandboxError, "candidate_root_must_not_be_a_symlink"):
+                inspect_candidate(link)
+
+    def test_rejects_unexpected_top_level_entries(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.candidate(root)
+            (root / "unexpected.txt").write_text("not allowed", encoding="utf-8")
+            with self.assertRaisesRegex(SandboxError, "candidate_contains_unsupported_top_level_entries"):
+                inspect_candidate(root)
+
+    def test_rejects_unsupported_source_file_types(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            self.candidate(root)
+            (root / "src/payload.bin").write_bytes(b"binary")
+            manifest = json.loads((root / "capability.json").read_text(encoding="utf-8"))
+            manifest["generated_source_count"] = 2
+            (root / "capability.json").write_text(json.dumps(manifest), encoding="utf-8")
+            with self.assertRaisesRegex(SandboxError, "candidate_contains_unsupported_file_type"):
+                inspect_candidate(root)
+
     def test_rejects_candidate_without_tests(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
