@@ -1,0 +1,27 @@
+# DREAM-AI-401 — Frontier Teacher-to-Student Distillation & Evaluation Engineering
+
+**Course ID:** `dream-ai-401`  
+**Target lanes:** Division 19 (Dream Artificial Intelligence) and Division 12 (Dream Bootcamp)  
+**Current status:** Draft; rights, subject-matter, privacy, safety, and independent assessment review remain required.
+
+## Learning path
+
+1. **M1 — Teacher example design and rights gate:** create original synthetic examples, record trace-level provenance, and quarantine anything without reviewable commercial training permission.
+2. **M2 — Rejection sampling and preference pairs:** run deterministic verifiers; form chosen/rejected pairs only from rights-cleared examples sharing the same normalized prompt.
+3. **M3 — Logit distillation:** compute temperature-scaled KL divergence plus hard-target cross entropy with PyTorch. This is a loss function exercise, not a model-training run.
+4. **M4 — Holdout and teach-back:** require evaluator-only authorization, a minimum holdout size, exact prompt disjointness, and a pinned baseline. The helper reports a course exam result; it never awards DreamCo mastery or promotes weights.
+
+## Run the tests
+
+The package uses pytest. The PyTorch numerical tests run when PyTorch is installed and are explicitly skipped otherwise; the engine raises an error rather than substituting a fake loss when PyTorch is absent.
+
+```bash
+python -m pip install pytest torch
+python -m pytest -q courses/dream_ai_401/test_course.py
+```
+
+## Governance boundary
+
+The package validates the presence and shape of rights-review metadata; it does not authenticate signatures or provide legal advice. A synthetic fixture is not automatically a legally approved training asset. Before a real training job, use DreamCo's Dataset Hub, signed dataset manifest, independent holdout registration, compute approval, and existing training executor. The training worker must never receive the private holdout path.
+
+Robot simulation, hardware-in-the-loop, emergency-stop, GGUF/ONNX, and edge-latency checks are curriculum objectives only until their respective approved adapters and evidence are present. No robot or hardware test is run by this package.
