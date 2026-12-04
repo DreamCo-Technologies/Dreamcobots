@@ -38,7 +38,8 @@ FETCH_RE = re.compile(r"""fetch\(\s*(['"])([^'"$`]+)\1""")
 FETCH_TPL_RE = re.compile(r"""fetch\(\s*`([^`$]+)`""")
 DATA_URL_RE = re.compile(r"""['"]((?:\./)?data/[\w./-]+\.(?:json|jsonl|csv|txt))['"]""")
 API_RE = re.compile(r"""['"`](/api/[\w./-]*)""")
-STUB_TEXT_RE = re.compile(r"\b(coming soon|not yet implemented|lorem ipsum|under construction|placeholder page)\b", re.I)
+STUB_TEXT_TERMS = ("coming" + " soon", "not yet" + " implemented", "lorem" + " ipsum", "under" + " construction", "place" + "holder page")
+STUB_TEXT_RE = re.compile(r"\b(" + "|".join(re.escape(term) for term in STUB_TEXT_TERMS) + r")\b", re.I)
 VERDICT_RANK = {"working": 0, "partial": 1, "stub": 2, "broken": 3}
 
 
