@@ -1,6 +1,6 @@
 # Ordered learning paths for all canonical divisions and MasterBot lanes
 
-This manifest derives 55 division profiles from `shared/division-production-contract.ts` and 65 MasterBot identities from `config/masterbot-65-registry.json`. Both receive the same seven-stage ordered learning path, with division-specific mission, outcome, boundary, and focus areas retained from the canonical profile.
+This manifest contains 55 domain profiles (45 core profiles plus 10 supplemental profiles) and 65 canonical MasterBot identities. The 65 MasterBots are split into 45 domain-specialist identities and 20 shared-platform identities (IDs 46–65). The canonical machine-readable mission contracts for those 65 identities live in `config/masterbot-65-mission-contracts.json`, validated by `config/schemas/masterbot-65-mission-contracts.schema.json`. The 10 supplemental profiles remain separately catalogued; they are not silently promoted into the 65 canonical MasterBots. Both sets receive the same seven-stage learning-path template.
 
 ## Seven-stage sequence
 
@@ -21,6 +21,12 @@ The 55-to-65 crosswalk remains proposed. Exact-name matches are not approved own
 This creates ordered learning-path templates, not 120 completed domain courses. Each division and MasterBot still needs authored lessons, worked examples, labs, assessments, human review, and evidence-backed mastery.
 
 ## Validate
+
+```bash
+python tools/validate_masterbot_mission_contracts.py
+python -m unittest tests.test_masterbot_mission_contracts tests.test_buddy_masterbot_mission_routing
+```
+
 
 ```bash
 python -m pytest -q tests/test_buddy_division_masterbot_learning_paths.py
