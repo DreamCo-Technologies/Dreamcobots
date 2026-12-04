@@ -73,8 +73,8 @@ jobs:
           summary = {
               "validation_status": report["validation_status"],
               "release_readiness": report["release_readiness"],
-              "google": report["tracks"]["google"],
-              "freecodecamp": report["tracks"]["freecodecamp"],
+              "google": report["google"],
+              "freecodecamp": report["freecodecamp"],
               "blockers": report["blockers"],
               "truth_boundary": report["truth_boundary"],
           }
