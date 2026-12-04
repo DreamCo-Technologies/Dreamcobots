@@ -92,6 +92,8 @@ class DatasetHubRuntimeTests(unittest.TestCase):
                 create_training_job(hub,card["dataset_id"],41,"buddy-student","0123456789abcdef0123456789abcdef01234567")
             job=create_training_job(hub,card["dataset_id"],41,"buddy-student","0123456789abcdef0123456789abcdef01234567","budget-approval-fixture","apache-2.0","https://example.com/license","VERIFIED","model-license-review-001",output_dir=Path(temp)/"jobs")
             self.assertEqual(job["execution_status"],"NOT_EXECUTED")
+            self.assertEqual(job["status"],"BLOCKED_MISSING_PRIVATE_HOLDOUT_BINDING")
+            self.assertFalse(job["ready_for_explicit_run"])
             self.assertFalse(job["weights_updated"])
             with self.assertRaises(TrainingExecutionError):
                 validate_job(json.loads(Path(job["manifest_path"]).read_text()),"wrong-approval")
