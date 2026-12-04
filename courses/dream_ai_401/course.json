@@ -73,7 +73,11 @@
       "passing_threshold": 0.95,
       "human_role": "Approve source, rights scope and quality rubric.",
       "buddy_role": "Generate and validate synthetic candidates; quarantine failures.",
-      "robot_role": "Provide simulator edge-case specifications only when an approved simulator is connected."
+      "robot_role": "Provide simulator edge-case specifications only when an approved simulator is connected.",
+      "content_status": "authoring_backlog",
+      "learner_visible": false,
+      "review_status": "review_required",
+      "training_eligibility": "blocked_pending_rights_and_dataset_approval"
     },
     {
       "id": "M2-REJECTION-SAMPLING",
@@ -85,7 +89,11 @@
       "passing_threshold": 0.95,
       "human_role": "Audit quarantined failures and approve the verification rubric.",
       "buddy_role": "Execute isolated verifiers and construct provenance-linked pairs.",
-      "robot_role": "Validate physical traces in a simulator; hardware checks remain unavailable until an approved HIL adapter exists."
+      "robot_role": "Validate physical traces in a simulator; hardware checks remain unavailable until an approved HIL adapter exists.",
+      "content_status": "authoring_backlog",
+      "learner_visible": false,
+      "review_status": "review_required",
+      "training_eligibility": "blocked_pending_rights_and_dataset_approval"
     },
     {
       "id": "M3-LOGIT-DISTILL",
@@ -97,7 +105,11 @@
       "passing_threshold": 0.9,
       "human_role": "Set compute caps and approve a specific training ticket.",
       "buddy_role": "Prepare the bounded training job and immutable evidence manifest.",
-      "robot_role": "Measure quantized ONNX/GGUF latency only through separately validated edge-runtime adapters."
+      "robot_role": "Measure quantized ONNX/GGUF latency only through separately validated edge-runtime adapters.",
+      "content_status": "authoring_backlog",
+      "learner_visible": false,
+      "review_status": "review_required",
+      "training_eligibility": "blocked_pending_rights_and_dataset_approval"
     },
     {
       "id": "M4-HOLDOUT-TEACHBACK",
@@ -109,7 +121,11 @@
       "passing_threshold": 0.92,
       "human_role": "Review graduation evidence and approve any promotion separately.",
       "buddy_role": "Submit model predictions to the evaluator and generate a concise teach-back card.",
-      "robot_role": "Run HIL drills only when signed hardware test authorization and safety fixtures are present."
+      "robot_role": "Run HIL drills only when signed hardware test authorization and safety fixtures are present.",
+      "content_status": "authoring_backlog",
+      "learner_visible": false,
+      "review_status": "review_required",
+      "training_eligibility": "blocked_pending_rights_and_dataset_approval"
     }
   ],
   "graduation_policy": {
