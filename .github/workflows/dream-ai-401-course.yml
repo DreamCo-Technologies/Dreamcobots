@@ -7,6 +7,7 @@ on:
       - "courses/__init__.py"
       - "config/buddy-course-track-registry.json"
       - "tests/test_dream_ai_401_course_registry.py"
+      - "tests/test_buddy_course_track_registry.py"
       - ".github/workflows/dream-ai-401-course.yml"
   push:
     branches: ["main"]
@@ -52,4 +53,4 @@ jobs:
           assert {row["module"] for row in rows} == {"M1-TEACHER-TRACE", "M2-REJECTION-SAMPLING", "M3-LOGIT-DISTILL", "M4-HOLDOUT-TEACHBACK"}
           PY
       - name: Run course engine and registry tests
-        run: python -m pytest -q courses/dream_ai_401/test_course.py tests/test_dream_ai_401_course_registry.py
+        run: python -m pytest -q courses/dream_ai_401/test_course.py tests/test_dream_ai_401_course_registry.py tests/test_buddy_course_track_registry.py
