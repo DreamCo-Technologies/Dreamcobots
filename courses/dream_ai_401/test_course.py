@@ -19,7 +19,7 @@ def rights_evidence() -> dict[str, object]:
         "review_ticket": "DCO-RIGHTS-001",
         "reviewer": "independent-reviewer",
         "reviewed_at": "2026-12-04T12:00:00Z",
-        "owner_label": "DreamCo test fixture; ownership confirmation required",
+        "owner_label": "Synthetic test fixture only; no real asset rights asserted",
         "scope": "synthetic_test_fixture",
         "source_asset_sha256": hashlib.sha256(b"synthetic fixture").hexdigest(),
     }
@@ -162,7 +162,6 @@ def test_holdout_requires_authorization_minimum_and_beats_baseline() -> None:
     assert result["beats_pinned_baseline"] is True
     assert result["exam_passed"] is True
     assert result["eligible_for_independent_graduation_review"] is True
-    assert result["exam_passed"] is False
     assert result["certified"] is False
     assert result["mastery_awarded"] is False
     assert result["production_promotion_authorized"] is False
@@ -204,6 +203,7 @@ def test_holdout_cannot_certify_when_it_does_not_beat_baseline() -> None:
         baseline_pass_rate=1.0,
         minimum_items=1,
     )
+    assert result["exam_passed"] is False
     assert result["certified"] is False
 
 
