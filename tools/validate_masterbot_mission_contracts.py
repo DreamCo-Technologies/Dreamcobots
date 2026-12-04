@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 import re
 from pathlib import Path
+from jsonschema import Draft202012Validator
 ROOT = Path(__file__).resolve().parents[1]
 CONTRACTS = ROOT / "config/masterbot-65-mission-contracts.json"
 SCHEMA = ROOT / "config/schemas/masterbot-65-mission-contracts.schema.json"
@@ -10,6 +11,8 @@ REGISTRY = ROOT / "config/masterbot-65-registry.json"
 PRIORITY = ["CommandCore", "DreamCodeLab", "DreamAIInfra", "DreamAgents", "DreamData", "DreamResearch", "DreamKnowledge", "DreamBenchmark", "DreamAutomation", "DreamSecurity", "DreamIntegration", "DreamEvolution", "DreamFinance", "DreamProduct", "DreamOperations"]
 def validate(document: dict, registry: dict, schema: dict) -> list[str]:
     errors = []
+    schema_errors = sorted(Draft202012Validator(schema).iter_errors(document), key=lambda err: list(map(str, err.absolute_path)))
+    errors.extend("JSON Schema: " + err.message for err in schema_errors)
     rows = document.get("divisions", [])
     canonical = registry.get("divisions", [])
     expected = [(x.get("id"), x.get("name")) for x in canonical]
