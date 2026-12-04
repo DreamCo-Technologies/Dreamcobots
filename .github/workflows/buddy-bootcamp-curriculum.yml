@@ -103,13 +103,13 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Checkout immutable workflow revision
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.11"
 
@@ -133,7 +133,7 @@ jobs:
         run: python tools/smoke_commandcore_bootcamp.py
 
       - name: Upload canonical curriculum manifest
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v6
         with:
           name: dreamco-canonical-bootcamp-curriculum
           path: config/generated/buddy-bootcamp-curriculum.json
