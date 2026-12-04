@@ -227,6 +227,6 @@ test("storage scopes every conversation read, write and delete to its owner", ()
 
 
 test("PostgreSQL RLS role bootstrap uses a complete dollar-quoted DO block", () => {
-  assert.match(repositoryTestMatrix, /DO \\$\\$[\\s\\S]*?END \\$\\$;/);
-  assert.doesNotMatch(repositoryTestMatrix, /DO \\$\\s*\\n/);
+  assert.match(repositoryTestMatrix, /DO \$\$[\s\S]*?END \$\$;/);
+  assert.doesNotMatch(repositoryTestMatrix, /DO \$\s*\n/);
 });
