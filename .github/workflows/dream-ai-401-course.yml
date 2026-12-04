@@ -22,7 +22,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: dream-ai-401-\${{ github.event.pull_request.number || github.ref }}
+  group: dream-ai-401-${{ github.event.pull_request.number || github.ref }}
   cancel-in-progress: true
 
 jobs:
