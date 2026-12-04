@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import hashlib
+from dataclasses import replace
 
 import pytest
 
@@ -245,8 +246,7 @@ def test_holdout_content_must_match_evaluator_manifest_hash() -> None:
 def test_holdout_baseline_must_be_pinned_to_the_same_dataset() -> None:
     studio = DreamCoDistillationStudio(minimum_holdout_items=1)
     items = [{"item_id": "h1", "prompt": "new prompt", "expected": "3"}]
-    receipt = authorization(items)
-    receipt.baseline_holdout_dataset_sha256 = "f" * 64
+    receipt = replace(authorization(items), baseline_holdout_dataset_sha256="f" * 64)
     with pytest.raises(PermissionError, match="pinned baseline"):
         studio.run_holdout_exam(
             ["train prompt"],
