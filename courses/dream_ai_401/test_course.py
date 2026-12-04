@@ -46,14 +46,24 @@ def trace(
     return item
 
 
-def authorization(items: list[dict[str, str]]) -> HoldoutAuthorization:
+def authorization(
+    items: list[dict[str, str]],
+    *,
+    baseline_pass_rate: float = 0.5,
+) -> HoldoutAuthorization:
+    dataset_sha256 = DreamCoDistillationStudio.holdout_items_sha256(items)
     return HoldoutAuthorization(
         evaluator_id="independent-evaluator-fixture",
         authorization_ref="EVAL-AUTH-001",
-        holdout_dataset_sha256=DreamCoDistillationStudio.holdout_items_sha256(items),
+        holdout_dataset_sha256=dataset_sha256,
         signed_receipt_ref="evidence://signed-evaluator-receipt",
         evaluator_only=True,
         training_worker_receives_holdout=False,
+        baseline_model_id="dreamco-baseline-fixture-v1",
+        baseline_model_sha256="a" * 64,
+        baseline_evidence_ref="evidence://pinned-baseline-receipt",
+        baseline_holdout_dataset_sha256=dataset_sha256,
+        baseline_pass_rate=baseline_pass_rate,
     )
 
 
@@ -156,7 +166,6 @@ def test_holdout_requires_authorization_minimum_and_beats_baseline() -> None:
         items,
         lambda prompt: "3" if "4x" in prompt else "2",
         authorization=authorization(items),
-        baseline_pass_rate=0.5,
     )
     assert result["pass_rate"] == 1.0
     assert result["beats_pinned_baseline"] is True
@@ -173,13 +182,13 @@ def test_holdout_rejects_empty_duplicate_and_contaminated_sets() -> None:
     with pytest.raises(ValueError, match="at least"):
         studio.run_holdout_exam(
             ["train prompt"], empty_items, lambda _prompt: "ok",
-            authorization=authorization(empty_items), baseline_pass_rate=0.0,
+            authorization=authorization(empty_items),
         )
     contaminated = [{"item_id": "h1", "prompt": " solve 3x - 9 = 0 ", "expected": "3"}]
     with pytest.raises(ValueError, match="contamination"):
         studio.run_holdout_exam(
             ["Solve 3x - 9 = 0"], contaminated, lambda _prompt: "3",
-            authorization=authorization(contaminated), baseline_pass_rate=0.0,
+            authorization=authorization(contaminated),
         )
     duplicate = [
         {"item_id": "h1", "prompt": "same prompt", "expected": "3"},
@@ -188,7 +197,7 @@ def test_holdout_rejects_empty_duplicate_and_contaminated_sets() -> None:
     with pytest.raises(ValueError, match="duplicate normalized"):
         studio.run_holdout_exam(
             ["train prompt"], duplicate, lambda _prompt: "3",
-            authorization=authorization(duplicate), baseline_pass_rate=0.0,
+            authorization=authorization(duplicate),
         )
 
 
@@ -199,8 +208,7 @@ def test_holdout_cannot_certify_when_it_does_not_beat_baseline() -> None:
         ["train prompt"],
         items,
         lambda _prompt: "3",
-        authorization=authorization(items),
-        baseline_pass_rate=1.0,
+        authorization=authorization(items, baseline_pass_rate=1.0),
         minimum_items=1,
     )
     assert result["exam_passed"] is False
@@ -230,5 +238,19 @@ def test_holdout_content_must_match_evaluator_manifest_hash() -> None:
             changed,
             lambda _prompt: "3",
             authorization=receipt,
-            baseline_pass_rate=0.0,
+        )
+
+
+
+def test_holdout_baseline_must_be_pinned_to_the_same_dataset() -> None:
+    studio = DreamCoDistillationStudio(minimum_holdout_items=1)
+    items = [{"item_id": "h1", "prompt": "new prompt", "expected": "3"}]
+    receipt = authorization(items)
+    receipt.baseline_holdout_dataset_sha256 = "f" * 64
+    with pytest.raises(PermissionError, match="pinned baseline"):
+        studio.run_holdout_exam(
+            ["train prompt"],
+            items,
+            lambda _prompt: "3",
+            authorization=receipt,
         )
