@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Offline integration preflight for DreamCo's Google and freeCodeCamp bootcamps.
+"""Offline preflight for DreamCo's Google curriculum and optional external references.
 
 Reuses the canonical Google track registry and the existing freeCodeCamp catalog
 and detailed-guide queue builder. It performs no web requests, media downloads,
@@ -211,15 +211,17 @@ def audit_freecodecamp_track(root: Path) -> dict[str, Any]:
 def build_report(root: Path = ROOT) -> dict[str, Any]:
     google = audit_google_track(root)
     freecodecamp = audit_freecodecamp_track(root)
-    errors = google["errors"] + freecodecamp["errors"]
-    blockers = google["blockers"] + freecodecamp["blockers"]
     return {
         "schema": "dreamco.bootcamp_track_readiness.v1",
-        "validation_status": "passed" if not errors else "failed",
-        "release_readiness": "blocked" if errors or blockers else "ready_for_review",
-        "tracks": {"google": google, "freecodecamp": freecodecamp},
-        "errors": errors,
-        "blockers": sorted(set(blockers)),
+        "validation_status": "passed" if not google["errors"] else "failed",
+        "release_readiness": "blocked" if google["errors"] or google["blockers"] else "ready_for_review",
+        "curriculum_tracks": {"google": google},
+        "optional_references": {"freecodecamp": freecodecamp},
+        "errors": list(google["errors"]),
+        "blockers": sorted(set(google["blockers"])),
+        "optional_reference_validation_status": "passed" if not freecodecamp["errors"] else "failed",
+        "optional_reference_errors": list(freecodecamp["errors"]),
+        "optional_reference_blockers": sorted(set(freecodecamp["blockers"])),
         "execution": {
             "network_access": False,
             "media_downloads": False,
@@ -227,7 +229,7 @@ def build_report(root: Path = ROOT) -> dict[str, Any]:
             "model_training": False,
             "cloud_jobs": False,
         },
-        "truth_boundary": "This is an offline structure and evidence preflight. A passing validation does not certify source rights, course completion, model quality, mastery, or production readiness.",
+        "truth_boundary": "This preflight gates the DreamCo-authored curriculum only. External source metadata is optional and separately rights-reviewed; its gaps never block the canonical Bootcamp or authorize study, training, mastery, or production claims.",
     }
 
 

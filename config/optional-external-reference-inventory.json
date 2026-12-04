@@ -1,0 +1,36 @@
+{
+  "schema": "dreamco.optional_external_reference_inventory.v1",
+  "status": "REFERENCE_METADATA_ONLY",
+  "canonical_taxonomy_dependency": false,
+  "canonical_course_track_dependency": false,
+  "learner_routing_enabled": false,
+  "training_ingestion_enabled": false,
+  "rights_review_required": "item_level",
+  "sources": {
+    "freeCodeCamp": {
+      "catalog_path": "buddy/bootcamp/sources/freecodecamp/catalog.json",
+      "observed_video_count": 1740,
+      "expected_video_count": null,
+      "inventory_status": "partial",
+      "reference_only": true,
+      "not_part_of_canonical_taxonomy": true,
+      "not_a_course_track": true,
+      "not_a_curriculum_dependency": true,
+      "learner_visible": false,
+      "training_permission": false,
+      "transcript_ingestion": false,
+      "media_download": false,
+      "rights_review_required": "item_level"
+    },
+    "Hugging Face": {
+      "source_paths": [
+        "config/huggingface-task-taxonomy.json",
+        "config/buddy-huggingface-full-learning-map.json"
+      ],
+      "inventory_status": "reference_only",
+      "rights_status": "not_granted",
+      "learner_routing": false,
+      "training_permission": false
+    }
+  }
+}

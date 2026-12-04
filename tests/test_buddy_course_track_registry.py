@@ -13,7 +13,7 @@ from buddy.learning.study_resource_scheduler import Capability
 
 
 class BuddyCourseTrackRegistryTests(unittest.TestCase):
-    def test_all_tracks_are_exposed_as_ordered_course_lessons(self):
+    def test_only_dreamco_governed_tracks_are_exposed_as_course_lessons(self):
         lessons = load_course_lessons()
         from pathlib import Path
         import json
@@ -24,33 +24,16 @@ class BuddyCourseTrackRegistryTests(unittest.TestCase):
         tok = load("config/buddy-tokenizer-training-curriculum.json")
         cpu = load("config/buddy-25m-cpu-llm-course.json")
         onet = load("config/buddy-onet-content-model-curriculum.json")
-        hf_tasks = load("config/huggingface-task-taxonomy.json")
-        fcc = load("config/freecodecamp-complete-learning-path.json")
-        hf_full = load("config/buddy-huggingface-full-learning-map.json")
         google = load("registry/google_bootcamp_track.json")
-        fcc_catalog = load("buddy/bootcamp/sources/freecodecamp/catalog.json")
-        fcc_routing = load("config/freecodecamp-division-routing-overrides.json")
-        specialist_video_ids = {str(row.get("video_id")) for row in fcc_routing.get("entries", [])}
-        for video in fcc_catalog["videos"]:
-            searchable = f"{video.get('title', '')} {video.get('description', '')}".casefold()
-            categories = {str(value).casefold() for value in video.get("categories", [])}
-            if any(
-                any(str(term).casefold() in searchable for term in rule.get("match_title_terms", []))
-                or bool(categories.intersection(str(value).casefold() for value in rule.get("match_categories", [])))
-                for rule in fcc_routing.get("routing_rules", [])
-            ):
-                specialist_video_ids.add(str(video["video_id"]))
-        triage_video_ids = {
-            str(video["video_id"]) for video in fcc_catalog["videos"]
-            if {str(value).casefold() for value in video.get("categories", [])} == {"other_or_unclassified"}
-            and str(video["video_id"]) not in specialist_video_ids
-        }
         library_ecosystems = load("config/library_ecosystems.json")
         library_seed_catalog = load("data/buddy-library-seed-catalog.json")
         workforce = load("config/buddy-workforce-entrepreneurship-bootcamp.json")
         benchmark_index = load("config/buddy-benchmark-index.json")
         benchmark_tasks = load("config/buddy-benchmark-task-registry.json")
         robotics = load("config/buddy-robotics-track.json")
+        division_specialist_count = sum(lesson.track_id == "dreamco-division-specialist" for lesson in lessons)
+        from buddy.learning.universal_library_registry import load_approved_guides
+        approved_library_guide_count = len(load_approved_guides(root))
         onet_task_index_path = root / "data/onet/onet-task-index.json"
         onet_task_count = 0
         if onet_task_index_path.is_file():
@@ -59,45 +42,25 @@ class BuddyCourseTrackRegistryTests(unittest.TestCase):
                 onet_task_count = len(onet_task_index.get("tasks", []))
         expected_count = (
             len(tol["curriculum"]) + len(tol["extended_study_path"])
-            + len(tok["lessons"]) + len(cpu["modules"]) + len(onet["subject_inventory"]) + onet_task_count
-            + len(hf_tasks["task_families"])
-            + len(fcc["official_platform_inventory"]["core_certifications"])
-            + len(fcc["official_platform_inventory"]["additional_certifications"])
-            + len(fcc["official_platform_inventory"]["curriculum_primitives"]) + 1
-            + len(fcc["study_sequence"]) + len(fcc["video_learning_tracks"])
-            + len(hf_full["official_courses"]) + len(hf_full["ecosystem_modules"])
+            + len(tok["lessons"]) + len(cpu["modules"])
+            + len(onet["subject_inventory"]) + onet_task_count
             + len(google["modules"])
-            + len(fcc_catalog["videos"]) + len(specialist_video_ids) + len(triage_video_ids)
             + len(library_ecosystems["ecosystems"])
-            + len(library_seed_catalog["candidates"])
+            + len(library_seed_catalog["candidates"]) + approved_library_guide_count
             + sum(len(path["subjects"]) for path in workforce["training_paths"])
             + len(benchmark_index["programs"]) + len(benchmark_tasks["tasks"])
-            + 330 + len(robotics["capabilities"])
+            + division_specialist_count + len(robotics["capabilities"])
         )
         self.assertEqual(len(lessons), expected_count)
-        fcc_lessons = [lesson for lesson in lessons if lesson.track_id == "freecodecamp"]
-        self.assertTrue(any(lesson.lesson_id == "a2-english-for-developers" for lesson in fcc_lessons))
-        self.assertTrue(any(lesson.lesson_id == "fcc-legacy-curriculum-inventory" for lesson in fcc_lessons))
-        self.assertTrue(any(lesson.lesson_id == "fcc-primitive-workshops" for lesson in fcc_lessons))
+        expected = {
+            "tolkien", "tokenizer", "cpu-first-llm", "onet",
+            "google-systems-engineering", "universal-software-libraries",
+            "workforce-entrepreneurship", "benchmark-guides",
+            "dreamco-division-specialist", "robotics-embodied",
+        }
+        self.assertEqual({lesson.track_id for lesson in lessons}, expected)
         self.assertEqual(len({lesson.resource_id for lesson in lessons}), len(lessons))
         self.assertEqual(len({(lesson.track_id, lesson.lesson_id) for lesson in lessons}), len(lessons))
-        expected = {"tolkien", "tokenizer", "cpu-first-llm", "onet", "hugging-face", "freecodecamp", "google-systems-engineering", "huggingface-full", "freecodecamp-video-catalog", "freecodecamp-specialist-learning-paths", "freecodecamp-metadata-triage", "universal-software-libraries", "workforce-entrepreneurship", "benchmark-guides", "dreamco-division-specialist", "robotics-embodied"}
-        self.assertEqual({lesson.track_id for lesson in lessons}, expected)
-
-    def test_external_research_tracks_remain_internal_authoring_only(self):
-        external_ids = {
-            "onet", "hugging-face", "freecodecamp", "google-systems-engineering", "huggingface-full",
-            "freecodecamp-video-catalog", "freecodecamp-specialist-learning-paths",
-            "freecodecamp-metadata-triage",
-        }
-        lessons = load_course_lessons()
-        external_titles = set()
-        for lesson in lessons:
-            if lesson.track_id in external_ids:
-                self.assertFalse(lesson.learner_visible)
-                external_titles.add(lesson.title)
-        visible_names = {resource.name for resource in resources_for_division("CommandCore")}
-        self.assertFalse(external_titles.intersection(visible_names))
 
     def test_google_systems_engineering_modules_are_registered_as_owner_review_backlog(self):
         lessons = [
@@ -165,48 +128,27 @@ class BuddyCourseTrackRegistryTests(unittest.TestCase):
         self.assertTrue(any("licensing" in lesson.title.casefold() for lesson in matches))
 
 
-    def test_freecodecamp_video_categories_are_preserved_in_runtime_lessons(self):
-        lessons = load_course_lessons()
-        videos = [lesson for lesson in lessons if lesson.track_id == "freecodecamp-video-catalog" and lesson.source_video_id]
-        self.assertTrue(videos)
-        self.assertTrue(all(lesson.video_categories for lesson in videos))
-        self.assertTrue(any("python_and_automation" in lesson.video_categories for lesson in videos))
-
-    def test_huggingface_full_map_includes_all_official_courses_and_ecosystem_modules(self):
+    def test_external_source_catalogs_are_optional_references_not_course_tracks(self):
         from pathlib import Path
         import json
         root = Path(__file__).resolve().parents[1]
-        data = json.loads((root / "config/buddy-huggingface-full-learning-map.json").read_text(encoding="utf-8"))
-        self.assertEqual(len(data["official_courses"]), 12)
-        self.assertEqual(len(data["ecosystem_modules"]), 18)
-        self.assertEqual(data["task_family_count"], 37)
-        self.assertTrue(any(c["id"] == "hf-context-course" for c in data["official_courses"]))
-        deep_rl = next(c for c in data["official_courses"] if c["id"] == "hf-deep-rl-course")
-        self.assertEqual(deep_rl["status"], "available_low_maintenance")
-        self.assertTrue(all(not c["training_data_authorized"] for c in data["official_courses"]))
-
-    def test_freecodecamp_video_inventory_is_queued_but_truthfully_partial(self):
-        from pathlib import Path
-        import json
-        root = Path(__file__).resolve().parents[1]
-        catalog = json.loads((root / "buddy/bootcamp/sources/freecodecamp/catalog.json").read_text(encoding="utf-8"))
-        self.assertEqual(catalog["video_count"], len(catalog["videos"]))
-        self.assertEqual(catalog["inventory"]["observed_entry_count"], len(catalog["videos"]))
-        expected_complete = (
-            catalog["inventory"].get("expected_entry_count") == len(catalog["videos"])
-            and catalog["inventory"].get("observed_entry_count") == len(catalog["videos"])
-            and catalog["inventory"].get("null_entry_count") == 0
-            and catalog["inventory"].get("duplicate_video_id_count") == 0
-        )
-        self.assertEqual(catalog["inventory"]["complete"], expected_complete)
-        self.assertEqual(catalog["inventory_status"], "complete" if expected_complete else "partial")
-        lessons = [lesson for lesson in load_course_lessons() if lesson.track_id == "freecodecamp-video-catalog"]
-        self.assertEqual(len(lessons), len(catalog["videos"]))
-        self.assertTrue(all(lesson.rights_mode == "metadata_only_until_item_level_permissions" for lesson in lessons))
-        self.assertTrue(all(lesson.source_url.startswith("https://www.youtube.com/watch?v=") for lesson in lessons))
-        self.assertTrue(all(lesson.content_status == "metadata_only" for lesson in lessons))
-        video_titles = {lesson.title for lesson in lessons}
-        self.assertFalse(any(resource.name in video_titles for resource in resources_for_division("DreamAIInfra")))
+        registry = json.loads((root / "config/buddy-course-track-registry.json").read_text(encoding="utf-8"))
+        references = registry.get("optional_reference_sources", [])
+        self.assertEqual({row["source_name"] for row in references}, {"Hugging Face", "freeCodeCamp"})
+        self.assertTrue(all(row.get("reference_only") is True for row in references))
+        self.assertTrue(all(row.get("not_part_of_canonical_taxonomy") is True for row in references))
+        self.assertTrue(all(row.get("not_a_course_track") is True for row in references))
+        self.assertTrue(all(row.get("not_a_curriculum_dependency") is True for row in references))
+        self.assertTrue(all(row.get("learner_visible") is False for row in references))
+        self.assertTrue(all(row.get("training_allowed") is False for row in references))
+        self.assertTrue(all("category" not in row and "parser" not in row for row in references))
+        external_ids = {
+            "hugging-face", "freecodecamp", "huggingface-full",
+            "freecodecamp-video-catalog", "freecodecamp-specialist-learning-paths",
+            "freecodecamp-metadata-triage",
+        }
+        self.assertFalse(external_ids.intersection({track["id"] for track in registry["tracks"]}))
+        self.assertFalse(external_ids.intersection({lesson.track_id for lesson in load_course_lessons()}))
 
     def test_course_scheduler_queues_division_lesson_with_exercises_and_retraining(self):
         from pathlib import Path

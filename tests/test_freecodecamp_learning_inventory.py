@@ -1,57 +1,45 @@
 from __future__ import annotations
 
 import json
-import unittest
-from pathlib import Path
-from pathlib import Path
 import subprocess
 import sys
-
-try:
-    from buddy.learning.course_track_registry import load_course_lessons as _course_track_adapter
-    COURSE_TRACKS_AVAILABLE = True
-except ModuleNotFoundError:
-    COURSE_TRACKS_AVAILABLE = False
+import unittest
+from pathlib import Path
 
 from tools.sync_freecodecamp_learning_inventory import build_payloads
 
+ROOT = Path(__file__).resolve().parents[1]
 
-@unittest.skipUnless(COURSE_TRACKS_AVAILABLE, "Buddy course-track adapter is added by the bootcamp curriculum PR")
-class FreeCodeCampLearningInventoryTests(unittest.TestCase):
-    def test_course_queue_counts_match_the_catalog_and_registry(self):
-        learning, policy = build_payloads()
-        self.assertEqual(
-            learning["youtube_video_inventory"]["observed_video_count"],
-            learning["youtube_video_inventory"]["expected_entry_count"] or learning["youtube_video_inventory"]["observed_video_count"],
-        )
-        registry = json.loads((Path(__file__).resolve().parents[1] / "config/buddy-course-track-registry.json").read_text(encoding="utf-8"))
-        self.assertEqual(policy["study_assets"]["course_track_count"], len(registry["tracks"]))
-        self.assertGreater(policy["study_assets"]["course_lesson_count"], learning["youtube_video_inventory"]["observed_video_count"])
-        self.assertIn(learning["youtube_video_inventory"]["inventory_status"], {"complete", "partial"})
 
-    def test_google_systems_engineering_backlog_is_counted_in_course_assets(self):
-        _, policy = build_payloads()
-        root = Path(__file__).resolve().parents[1]
-        registry = json.loads((root / "config/buddy-course-track-registry.json").read_text(encoding="utf-8"))
-        google = next(row for row in registry["tracks"] if row["id"] == "google-systems-engineering")
-        self.assertEqual(google["parser"], "google_bootcamp")
-        self.assertFalse(google["learner_visible"])
-        self.assertEqual(policy["study_assets"]["course_track_count"], 16)
-        from buddy.learning.course_track_registry import load_course_lessons
-        self.assertEqual(policy["study_assets"]["course_lesson_count"], len(load_course_lessons(root)))
-        self.assertIn("15 DreamCo-authored Google Systems Engineering GCAP module drafts", policy["study_assets"]["course_track_rule"])
+class OptionalExternalReferenceInventoryTests(unittest.TestCase):
+    def test_inventory_is_metadata_only_and_separate_from_canonical_policy(self):
+        learning, optional = build_payloads()
+        source = optional["sources"]["freeCodeCamp"]
+        self.assertEqual(learning["youtube_video_inventory"]["observed_video_count"], source["observed_video_count"])
+        self.assertIn(source["inventory_status"], {"complete", "partial"})
+        self.assertTrue(source["reference_only"])
+        self.assertTrue(source["not_part_of_canonical_taxonomy"])
+        self.assertTrue(source["not_a_course_track"])
+        self.assertTrue(source["not_a_curriculum_dependency"])
+        self.assertFalse(source["training_permission"])
+        self.assertFalse(source["learner_visible"])
+        policy = json.loads((ROOT / "config/buddy-continuous-study-policy.json").read_text(encoding="utf-8"))
+        self.assertNotIn("freecodecamp_video_count", policy["study_assets"])
+        self.assertNotIn("freecodecamp_video_inventory_status", policy["study_assets"])
+        self.assertNotIn("freeCodeCamp", policy["study_assets"]["course_track_rule"])
+        self.assertNotIn("Hugging Face", policy["study_assets"]["course_track_rule"])
 
     def test_partial_inventory_never_claims_complete(self):
-        learning, _ = build_payloads()
+        learning, optional = build_payloads()
         if learning["youtube_video_inventory"]["expected_entry_count"] is None:
             self.assertFalse(learning["youtube_video_inventory"]["inventory_complete"])
             self.assertEqual(learning["youtube_video_inventory"]["inventory_status"], "partial")
+            self.assertEqual(optional["sources"]["freeCodeCamp"]["inventory_status"], "partial")
 
     def test_cli_imports_repository_packages_when_run_from_tools_path(self):
-        root = Path(__file__).resolve().parents[1]
         result = subprocess.run(
             [sys.executable, "tools/sync_freecodecamp_learning_inventory.py", "--check"],
-            cwd=root, capture_output=True, text=True,
+            cwd=ROOT, capture_output=True, text=True,
         )
         self.assertEqual(result.returncode, 0, result.stdout + result.stderr)
 

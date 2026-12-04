@@ -13,10 +13,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 TRACKS = {
-    "huggingface": "config/buddy-huggingface-full-learning-map.json",
     "onet": "config/buddy-onet-content-model-curriculum.json",
-    "freecodecamp": "buddy/bootcamp/sources/freecodecamp/catalog.json",
-    "freecodecamp_path": "config/freecodecamp-complete-learning-path.json",
     "tokenizer": "config/buddy-tokenizer-training-curriculum.json",
     "tolkien": "config/buddy-tolkien-study-track.json",
     "masterbots": "config/masterbot-65-registry.json",
@@ -25,6 +22,11 @@ TRACKS = {
     "benchmark_index": "config/buddy-benchmark-index.json",
     "benchmark_tasks": "config/buddy-benchmark-task-registry.json",
     "model_profile": "config/buddy-25m-cpu-architecture-profile.json",
+}
+OPTIONAL_REFERENCES = {
+    "huggingface": "config/buddy-huggingface-full-learning-map.json",
+    "freecodecamp": "buddy/bootcamp/sources/freecodecamp/catalog.json",
+    "freecodecamp_path": "config/freecodecamp-complete-learning-path.json",
 }
 
 def load(path: Path) -> dict[str, Any]:
@@ -39,6 +41,7 @@ def audit(root: Path = ROOT) -> dict[str, Any]:
         "status": "inventory_only",
         "completion_claim": False,
         "tracks": {},
+        "optional_references": {},
         "errors": [],
         "warnings": [],
     }
@@ -52,12 +55,21 @@ def audit(root: Path = ROOT) -> dict[str, Any]:
             docs[name] = load(path)
         except (OSError, json.JSONDecodeError, ValueError) as exc:
             result["errors"].append(f"invalid {relative}: {exc}")
+    for name, relative in OPTIONAL_REFERENCES.items():
+        path = root / relative
+        if not path.is_file():
+            result["warnings"].append(f"optional external reference metadata unavailable: {relative}")
+            continue
+        try:
+            docs[name] = load(path)
+        except (OSError, json.JSONDecodeError, ValueError) as exc:
+            result["warnings"].append(f"optional external reference metadata invalid: {relative}: {exc}")
 
     hf = docs.get("huggingface", {})
     courses = hf.get("official_courses", [])
     modules = hf.get("ecosystem_modules", [])
-    result["tracks"]["huggingface"] = {
-        "manifest": TRACKS["huggingface"],
+    result["optional_references"]["huggingface"] = {
+        "manifest": OPTIONAL_REFERENCES["huggingface"],
         "course_records": len(courses) if isinstance(courses, list) else 0,
         "ecosystem_module_records": len(modules) if isinstance(modules, list) else 0,
         "declared_course_count": hf.get("course_count"),
@@ -65,7 +77,7 @@ def audit(root: Path = ROOT) -> dict[str, Any]:
         "status": "cataloged_not_studied",
     }
     if not isinstance(courses, list) or not courses:
-        result["errors"].append("Hugging Face official_courses must be a non-empty array")
+        result["warnings"].append("optional Hugging Face official course metadata is unavailable")
     if isinstance(courses, list) and hf.get("course_count") != len(courses):
         result["warnings"].append("Hugging Face declared course_count differs from records")
     if isinstance(modules, list) and hf.get("ecosystem_module_count") != len(modules):
@@ -85,8 +97,8 @@ def audit(root: Path = ROOT) -> dict[str, Any]:
 
     fcc = docs.get("freecodecamp", {})
     videos = fcc.get("videos", [])
-    result["tracks"]["freecodecamp"] = {
-        "manifest": TRACKS["freecodecamp"],
+    result["optional_references"]["freecodecamp"] = {
+        "manifest": OPTIONAL_REFERENCES["freecodecamp"],
         "inventory_status": fcc.get("inventory_status", "unknown"),
         "declared_video_count": fcc.get("video_count"),
         "video_records": len(videos) if isinstance(videos, list) else 0,
@@ -95,15 +107,15 @@ def audit(root: Path = ROOT) -> dict[str, Any]:
         "study_guides_complete": False,
     }
     if not isinstance(videos, list):
-        result["errors"].append("freeCodeCamp videos must be an array")
+        result["warnings"].append("optional freeCodeCamp video metadata is unavailable")
     if fcc.get("inventory_status") != "complete":
-        result["warnings"].append("freeCodeCamp channel inventory is not marked complete")
+        result["warnings"].append("optional freeCodeCamp channel inventory is not marked complete")
     if isinstance(videos, list) and fcc.get("video_count") != len(videos):
-        result["warnings"].append("freeCodeCamp declared video_count differs from video records")
+        result["warnings"].append("optional freeCodeCamp declared video_count differs from video records")
 
     fcc_path = docs.get("freecodecamp_path", {})
-    result["tracks"]["freecodecamp_path"] = {
-        "manifest": TRACKS["freecodecamp_path"],
+    result["optional_references"]["freecodecamp_path"] = {
+        "manifest": OPTIONAL_REFERENCES["freecodecamp_path"],
         "coverage_status": fcc_path.get("scope", {}).get("coverage_status", "unknown"),
         "status": "roadmap_only_unless_lessons_and_assessments_are_linked",
     }

@@ -12,19 +12,22 @@ class DivisionHuggingFaceTaxonomyMapTests(unittest.TestCase):
     def setUpClass(cls):
         cls.masterbots = json.loads((ROOT / "config/masterbot-65-registry.json").read_text())
         cls.crosswalk = json.loads((ROOT / "config/generated/masterbot-55-domain-crosswalk.json").read_text())
+        cls.platform_profiles = json.loads((ROOT / "config/masterbot-platform-training-profiles.json").read_text())
         cls.packs = json.loads((ROOT / "config/hf-capability-download-map.json").read_text())
         cls.taxonomy = json.loads((ROOT / "config/huggingface-task-taxonomy.json").read_text())
         cls.policy = json.loads((ROOT / "config/buddy-dataset-routing-policy.json").read_text())
 
     def build(self):
         return build_map(self.masterbots, self.crosswalk, self.packs, self.taxonomy,
-                         self.policy, {"fixture": "0" * 40})
+                         self.policy, {"fixture": "0" * 40}, self.platform_profiles)
 
     def test_every_masterbot_has_one_unique_discovery_lane(self):
         result = self.build()
         self.assertEqual(result["counts"]["masterbots"], 65)
         self.assertEqual(len(result["routes"]), 65)
         self.assertEqual(len({row["lane_id"] for row in result["routes"]}), 65)
+        self.assertEqual(result["counts"]["platform_training_profiles"], 20)
+        self.assertEqual(result["counts"]["training_lanes"], 65)
         self.assertEqual({row["masterbot_id"] for row in result["routes"]},
                          {row["id"] for row in self.masterbots["divisions"]})
 
@@ -35,6 +38,18 @@ class DivisionHuggingFaceTaxonomyMapTests(unittest.TestCase):
         self.assertEqual(len(unresolved), self.crosswalk["counts"]["unresolved_masterbots"])
         self.assertTrue(all(row["domain_crosswalk"]["domain_id"] is None for row in unresolved))
         self.assertTrue(all(row["domain_crosswalk"]["owner_review_required"] for row in result["routes"]))
+
+    def test_shared_platform_masterbots_have_proposed_task_profiles_without_false_domain_crosswalk(self):
+        result = self.build()
+        platform = [row for row in result["routes"] if row["platform_profile"]]
+        self.assertEqual(len(platform), 20)
+        self.assertEqual({row["masterbot_id"] for row in platform}, set(range(46, 66)))
+        self.assertTrue(all(row["domain_crosswalk"]["mapping_status"] == "unresolved" for row in platform))
+        self.assertTrue(all(row["domain_crosswalk"]["domain_id"] is None for row in platform))
+        self.assertTrue(all(row["platform_profile"]["owner_review_required"] for row in platform))
+        self.assertTrue(all(row["platform_profile"]["owner_approval"] is None for row in platform))
+        self.assertTrue(all(row["rights_status"] == "UNVERIFIED_DISCOVERY_ONLY" for row in platform))
+        self.assertTrue(all(row["training_approved"] is False for row in platform))
 
     def test_candidate_tags_are_known_and_training_never_auto_approved(self):
         result = self.build()

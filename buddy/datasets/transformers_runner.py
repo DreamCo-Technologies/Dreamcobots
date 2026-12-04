@@ -77,6 +77,8 @@ def validate_job(job: dict, approval_id: str) -> tuple[Path,list[dict]]:
         raise TrainingExecutionError("Invalid or already executed job manifest")
     if not approval_id or approval_id != job.get("compute_approval_id"):
         raise TrainingExecutionError("Compute approval ID does not match the job")
+    if job.get("status") != "APPROVED_REQUEST_READY_FOR_EXPLICIT_RUN" or job.get("ready_for_explicit_run") is not True:
+        raise TrainingExecutionError("Training job is not ready for explicit run; a separate evaluator-only holdout is required")
     if not re.fullmatch(r"[0-9a-f]{40}",str(job.get("base_model_revision",""))):
         raise TrainingExecutionError("Base model revision is not immutable")
     tokenizer_revision=job.get("tokenizer_revision") or job.get("base_model_revision")

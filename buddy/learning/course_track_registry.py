@@ -20,6 +20,7 @@ ROOT = Path(__file__).resolve().parents[2]
 REGISTRY_PATH = ROOT / "config/buddy-course-track-registry.json"
 DEFAULT_CROSSWALK = ROOT / "config/generated/masterbot-55-domain-crosswalk.json"
 DEFAULT_MASTERBOTS = ROOT / "config/masterbot-65-registry.json"
+FORBIDDEN_CANONICAL_TRACK_PARSERS = {"huggingface", "huggingface_learning_map", "freecodecamp", "freecodecamp_video_catalog", "freecodecamp_specialist_learning_paths", "freecodecamp_metadata_triage"}
 
 
 @dataclass(frozen=True)
@@ -665,6 +666,9 @@ def load_course_lessons(root: Path = ROOT) -> list[CourseLesson]:
     registry = _read(root / "config/buddy-course-track-registry.json")
     if registry.get("schema") != "dreamco.buddy_course_track_registry.v1":
         raise ValueError("unsupported Buddy course-track registry schema")
+    forbidden = sorted({str(track.get("parser")) for track in registry.get("tracks", []) if track.get("parser") in FORBIDDEN_CANONICAL_TRACK_PARSERS})
+    if forbidden:
+        raise ValueError("external provider catalogs are optional references, not canonical DreamCo course tracks: " + ", ".join(forbidden))
     crosswalk = _read(root / "config/generated/masterbot-55-domain-crosswalk.json")
     masterbots = _read(root / "config/masterbot-65-registry.json")
     if len(crosswalk.get("domains", [])) != 55 or len(masterbots.get("divisions", [])) != 65:

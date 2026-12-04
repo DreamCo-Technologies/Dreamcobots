@@ -105,9 +105,9 @@ The model has byte-level tokenization, one causal self-attention block, a residu
 
 **This is not a trained model.** No optimizer, weight update, checkpoint, external dataset, course material, private/customer content, paid compute, or model promotion is involved. The unit's tiny-batch-overfit requirement remains uncompleted until separate explicit authorization for weight updates is provided and all dataset/model rights gates pass.
 
-## Expanded CPU-first 25M-class course integration
+## Optional CPU-first 25M-class model-engineering reading reference
 
-The current course reference is [freeCodeCamp's 25M CPU LLM article](https://www.freecodecamp.org/news/build-and-train-a-25m-parameter-llm-from-scratch-on-your-cpu/) and its [linked GLM-5.3-Flash YouTube course](https://www.youtube.com/watch?v=-gfgQfw2g_E). The expanded [GLM-5.3-Flash article](https://www.freecodecamp.org/news/build-and-train-a-glm-53-flash-model-from-scratch-with-python/) provides the updated architecture example. DreamCo's original 18-module course and chapter map live in `config/buddy-25m-cpu-llm-course.json` and `docs/BUDDY_25M_CPU_LLM_STUDY_GUIDE.md`.
+This is an optional link-only reading reference, not a DreamCo taxonomy category or curriculum dependency. No third-party lesson text, transcript, or source code is ingested into the DreamCo course registry. The current reading reference is [freeCodeCamp's 25M CPU LLM article](https://www.freecodecamp.org/news/build-and-train-a-25m-parameter-llm-from-scratch-on-your-cpu/) and its [linked GLM-5.3-Flash YouTube course](https://www.youtube.com/watch?v=-gfgQfw2g_E). The expanded [GLM-5.3-Flash article](https://www.freecodecamp.org/news/build-and-train-a-glm-53-flash-model-from-scratch-with-python/) provides the updated architecture example. DreamCo's original 18-module course and chapter map live in `config/buddy-25m-cpu-llm-course.json` and `docs/BUDDY_25M_CPU_LLM_STUDY_GUIDE.md`.
 
 The track includes residual/hyperconnection paths, tied weights, RMSNorm, RoPE/NoPE, linear and sparse attention/indexers, MoE/shared experts, image patch embeddings, pretraining and data interleaving, sandboxed code-execution RL, reward functions/GRPO, parameter-efficient updates, frozen layers, temperature/group-size experiments, multiple seeds, statistical significance, regression testing and rollback.
 

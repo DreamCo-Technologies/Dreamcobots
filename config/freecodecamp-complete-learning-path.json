@@ -1155,6 +1155,11 @@
     "enumerator_version": "not-recorded-legacy-snapshot",
     "completeness_basis": "Legacy snapshot did not persist yt-dlp playlist_count or enumerator version; retained as partial until a verified resync.",
     "verified_at": "2026-11-24T13:24:35.748879+00:00",
-    "refresh_requirement": "Require playlist_count to match every unique parsed video ID; preserve partial status when count or enumerator evidence is missing."
+    "reference_only": true,
+    "not_part_of_canonical_taxonomy": true,
+    "not_a_course_track": true,
+    "not_a_curriculum_dependency": true,
+    "training_permission": false,
+    "refresh_requirement": "Keep partial status until the upstream inventory is independently verified."
   }
 }

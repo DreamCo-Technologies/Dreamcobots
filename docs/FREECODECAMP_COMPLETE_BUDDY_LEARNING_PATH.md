@@ -1,4 +1,7 @@
-# Buddy Bootcamp: complete freeCodeCamp learning path and video study program
+# Historical optional reference: freeCodeCamp source catalog research
+
+> **Not part of the canonical DreamCo Bootcamp.** This document is retained as historical source-rights research only. External course categories, structures, and services must not define DreamCo taxonomy, lesson queues, learner paths, or model-training dependencies. Any reference use requires separate item-level rights review; public visibility is not permission to copy, summarize, ingest, train, or redistribute.
+
 
 ## Mission
 
@@ -80,7 +83,7 @@ The guide pipeline produces one queue row per catalog video. It will not invent 
 
 ## Division-wide course scheduler integration
 
-The 11-track registry exposes the eight initial Tolkien, tokenizer, CPU-first LLM, O*NET, Hugging Face task-family, Hugging Face Learn course, freeCodeCamp curriculum and freeCodeCamp video paths, plus universal software libraries, workforce/entrepreneurship/sales/public-opportunity playbooks, and benchmark guides, through `buddy.learning.course_track_registry`. Every video ID in the checked-in catalog is available in the shared queue for each of the 55 canonical divisions and 65 MasterBot lanes. The legacy snapshot currently contains 1,740 metadata records; the count is derived from the catalog and changes when the verified refresh PR is merged.
+The legacy registry description in this document is superseded. The canonical course registry now contains 10 DreamCo-governed learning tracks. External source catalogs are held separately as optional reference metadata and are not loaded into Buddy's course scheduler, not used as taxonomy categories, and not routed as learner lessons. The historical video snapshot contains 1,740 metadata records; this is not a complete upstream inventory, a completed study program, or training evidence.
 
 **Important completeness boundary:** the checked-in 1,740-video catalog explicitly reports `inventory.complete=false` and `inventory_status=partial`. It is not the complete freeCodeCamp channel archive. The 14,038 challenge / 217 module / 779 unique block curriculum figures are a dated source snapshot, not proof that every current challenge's text, tests, answer keys or prerequisites have been ingested. A verified upstream playlist count and a versioned official curriculum ID inventory are required before marking full coverage complete. The new scheduled refresh workflow enumerates the uploads playlist with pinned yt-dlp, checks count/unique-ID equality and opens a review PR; it never pushes directly to main.
 

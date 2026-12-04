@@ -12,8 +12,6 @@ tracks:
   - web_mobile
   - math_statistics
   - occupational_real_world
-  - freecodecamp_source_learning
-  - hugging_face_dataset_and_model_learning
   - ollama_local_model_learning
   - division_language_model_research
   - model_foundry_from_scratch
@@ -21,10 +19,12 @@ tracks:
   - cpu_first_25m_llm_architecture
   - tolkien_studies
   - onet_full_content_model_and_task_engineering
-  - huggingface_full_learning_map
-  - freecodecamp_complete_video_catalog
+  - google_systems_engineering
   - universal_software_libraries_and_frameworks
   - robotics_embodied_systems
+  - dreamco_universal_capability_taxonomy
+  - dreamco_division_curricula
+  - daily_visual_distillation
 stages:
   - diagnose
   - select_resource
@@ -108,38 +108,6 @@ learning_sources:
     dataset_scripts_disabled_by_default: true
     model_weight_training_requires_explicit_approval: true
     mastery_evidence_required: [guide_review, sandbox_exercises, targeted_benchmark, unseen_holdout, regression]
-  - id: freecodecamp
-    name: freeCodeCamp.org
-    channel_url: https://www.youtube.com/@freecodecamp
-    channel_id: UC8butISFwT-Wl7EV0hUK0BQ
-    catalog_path: buddy/bootcamp/sources/freecodecamp/catalog.json
-    complete_routes_path: config/generated/freecodecamp-source-routes.json
-    route_builder: tools/build_freecodecamp_routes.py
-    runtime_adapter: buddy.learning.freecodecamp_source
-    scheduler_functions: [resources_for_division, select_next_for_division, plan_next_lesson]
-    catalog_access: all_videos_available_to_all_65_divisions
-    specialty_routing: recommendation_priority_only
-    taxonomy_path: buddy/bootcamp/sources/freecodecamp/catalog.schema.json
-    applies_to: all_65_divisions
-    discovery: public_video_metadata_only
-    transcript_ingestion: disabled_by_default
-    media_download: disabled_by_default
-    rights_review_required_before_training: true
-    learning_evidence_required: [sandbox_exercise, targeted_benchmark, holdout, regression]
-  - id: hugging_face
-    name: Hugging Face Hub
-    discovery_policy: config/generated/division-huggingface-taxonomy-map.json
-    capability_map: config/hf-capability-download-map.json
-    applies_to: all_65_divisions
-    discovery: metadata_and_model_dataset_cards
-    runtime_adapter: tools.refresh_buddy_technology_radar
-    catalog_path: config/generated/buddy-technology-radar.json
-    dataset_api_source_id: huggingface-datasets
-    model_api_source_id: huggingface-models
-    dataset_ingestion: requires_item_level_license_and_terms_review
-    gated_access: requires_explicit_account_and_terms_approval
-    training_approval_default: false
-    training_evidence_required: [dataset_revision, license_evidence, provenance, split_hashes, benchmark, holdout, regression]
   - id: tokenizer_engineering
     name: Buddy tokenizer engineering and training
     curriculum: config/buddy-tokenizer-training-curriculum.json
@@ -175,30 +143,44 @@ learning_sources:
     rights_policy: block_unknown_rights_and_copyrighted_text_ingestion
     copyrighted_tolkien_text_training: false
     mastery_evidence_required: [original_artifact, citations, item_level_rights_review, rubric, unseen_assessment, reviewer]
-  - id: freecodecamp_complete_video_catalog
-    name: freeCodeCamp full public video catalog and rights-gated lesson queue
-    curriculum: config/freecodecamp-complete-learning-path.json
-    video_catalog: buddy/bootcamp/sources/freecodecamp/catalog.json
-    study_guide_contract: config/freecodecamp-detailed-video-study-guide.schema.json
-    study_guide: docs/FREECODECAMP_COMPLETE_BUDDY_LEARNING_PATH.md
-    applies_to: all_55_canonical_divisions_and_65_masterbot_lanes
-    scheduler: buddy.learning.course_track_registry
-    metadata_only_until_item_level_permissions: true
-    transcript_ingestion: disabled_by_default
-    model_training_permission: separate_and_not_granted
-    inventory_completeness: partial_until_verified_playlist_count
-    mastery_evidence_required: [authorized_source, timestamped_guide, original_exercises, answer_key, independent_assessment, reviewer]
-  - id: huggingface_full_learning_map
-    name: Hugging Face full official course catalog and ecosystem engineering
-    curriculum: config/buddy-huggingface-full-learning-map.json
-    study_guide: docs/BUDDY_OPEN_SOURCE_MULTIMODAL_BOOTCAMP.md
-    task_taxonomy: config/huggingface-task-taxonomy.json
-    applies_to: all_55_canonical_divisions_and_65_masterbot_lanes
-    scheduler: buddy.learning.course_track_registry
-    transcript_ingestion: disabled_by_default
-    training_data_rights_required: true
-    specialist_ownership: preserve_existing_crosswalk
-    mastery_evidence_required: [course_assessments, original_projects, source_rights_review, independent_task, regression_benchmark]
+  - id: google_systems_engineering
+    name: DreamCo-authored Google Systems Engineering GCAP curriculum
+    curriculum: registry/google_bootcamp_track.json
+    study_plan: study_plans/GOOGLE_BOOTCAMP_GCAP.md
+    authorship: DreamCo
+    module_count: 15
+    status: owner_review_backlog
+    learner_visible: false
+    training_eligible: false
+    official_google_certification_or_endorsement: false
+    mastery_evidence_required: [original_lesson, sandbox_lab, unseen_assessment, reviewer, provenance_receipt]
+  - id: dreamco_universal_capability_taxonomy
+    name: DreamCo-owned universal capability taxonomy
+    taxonomy: config/dreamco-universal-capability-taxonomy.json
+    owner: DreamCo
+    capability_domain_count: 12
+    target_capability_count: 300
+    target_registry: registry/taxonomy_300.json
+    target_registry_status: missing
+    placeholder_capabilities_permitted: false
+  - id: dreamco_division_curricula
+    name: DreamCo 55-domain curricula and 65-lane crosswalk
+    manifest: config/dreamco-division-curricula-manifest.json
+    crosswalk: config/generated/masterbot-55-domain-crosswalk.json
+    domain_divisions: 55
+    masterbot_learning_lanes: 65
+    owner_approval_required: true
+    mapping_status: proposed_and_unresolved
+    training_eligibility: internal_sandbox_practice_only
+  - id: daily_visual_distillation
+    name: Daily Bootcamp visual distillation cycle
+    manifest_builder: tools/build_buddy_bootcamp_curriculum.py
+    cadence: daily
+    status: planned_not_executed
+    outputs: [lesson-brief.json, visual-explainer.svg, student-checkpoint.json, evaluation-receipt.json]
+    requires_owner_approved_lesson: true
+    requires_item_level_source_rights: true
+    training_weight_updates_authorized: false
   - id: onet_full_content_model
     name: O*NET full content model and task engineering
     curriculum: config/buddy-onet-content-model-curriculum.json
@@ -276,6 +258,30 @@ learning_sources:
     owner_divisions: [DreamRobotics, DreamAIInfra, DreamManufacturing, DreamCodeLab]
     mastery_evidence_required: [sensorimotor_state_transitions, sandbox_run, target_benchmark, unseen_holdout, regression, safety_review]
     pure_language_model_benchmark_sufficient: false
+optional_reference_sources:
+  - id: huggingface_metadata
+    source_name: Hugging Face
+    catalog_paths: [config/huggingface-task-taxonomy.json, config/buddy-huggingface-full-learning-map.json]
+    reference_only: true
+    not_part_of_canonical_taxonomy: true
+    not_a_course_track: true
+    not_a_curriculum_dependency: true
+    learner_visible: false
+    training_eligible: false
+    rights_review_required: item_level
+  - id: freecodecamp_metadata
+    source_name: freeCodeCamp
+    catalog_paths: [config/freecodecamp-complete-learning-path.json, buddy/bootcamp/sources/freecodecamp/catalog.json]
+    reference_only: true
+    not_part_of_canonical_taxonomy: true
+    not_a_course_track: true
+    not_a_curriculum_dependency: true
+    learner_visible: false
+    training_eligible: false
+    rights_review_required: item_level
+optional_reference_metrics:
+  - external_reference_metadata_count
+  - external_reference_rights_review_coverage
 metrics:
   - benchmark_score_delta
   - native_pass_rate
@@ -285,7 +291,6 @@ metrics:
   - retries
   - regression_failures
   - capability_mastery_count
-  - transcript_weekly_coverage
   - dataset_rights_coverage
   - model_parameter_count
   - model_training_compute_cost

@@ -10,6 +10,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 MASTERBOTS = ROOT / "config/masterbot-65-registry.json"
 CROSSWALK = ROOT / "config/generated/masterbot-55-domain-crosswalk.json"
+PLATFORM_PROFILES = ROOT / "config/masterbot-platform-training-profiles.json"
 HF_PACKS = ROOT / "config/hf-capability-download-map.json"
 TASKS = ROOT / "config/huggingface-task-taxonomy.json"
 POLICY = ROOT / "config/buddy-dataset-routing-policy.json"
@@ -49,12 +50,14 @@ def git_blob_sha(text: str) -> str:
 
 
 def build_map(masterbots: dict, crosswalk: dict, hf_packs: dict, taxonomy: dict,
-              policy: dict, source_blob_shas: dict) -> dict:
+              policy: dict, source_blob_shas: dict, platform_profiles: dict | None = None) -> dict:
     bots = masterbots.get("divisions")
     masterbot_rows = crosswalk.get("masterbots")
     domain_rows = crosswalk.get("domains")
     packs = hf_packs.get("packs")
     tasks = taxonomy.get("task_families")
+    platform_rows = (platform_profiles or {}).get("profiles", [])
+    platform_by_id = {row.get("masterbot_id"): row for row in platform_rows}
     if not isinstance(bots, list) or len(bots) != masterbots.get("canonical_count"):
         raise ValueError("canonical MasterBot registry count is invalid")
     if len(bots) != 65 or not isinstance(masterbot_rows, list) or len(masterbot_rows) != 65:
@@ -63,6 +66,19 @@ def build_map(masterbots: dict, crosswalk: dict, hf_packs: dict, taxonomy: dict,
         raise ValueError("expected 55 domain divisions in the reviewed crosswalk")
     if not isinstance(packs, list) or not isinstance(tasks, list):
         raise ValueError("Hugging Face pack and task taxonomy arrays are required")
+    if len(platform_rows) != 20 or set(platform_by_id) != set(range(46, 66)):
+        raise ValueError("platform training profiles must cover MasterBot IDs 46-65 exactly once")
+    if any(row.get("owner_review_required") is not True or row.get("owner_approval") is not None
+           or row.get("rights_status") != "UNVERIFIED_DISCOVERY_ONLY" or row.get("training_approved") is not False
+           for row in platform_rows):
+        raise ValueError("platform training profiles must remain owner-reviewed, rights-unverified and not training-approved")
+    if (platform_profiles or {}).get("profile_count") != 20:
+        raise ValueError("platform profile count metadata must be exactly 20")
+    if len({row.get("profile_id") for row in platform_rows}) != 20:
+        raise ValueError("platform profile IDs must be unique")
+    canonical_names = {bot["id"]: bot["name"] for bot in bots}
+    if any(row.get("masterbot_name") != canonical_names.get(row.get("masterbot_id")) for row in platform_rows):
+        raise ValueError("platform profile names must match the canonical MasterBot registry")
 
     pack_ids = {item.get("id") for item in packs}
     task_ids = {item.get("id") for item in tasks}
@@ -85,29 +101,41 @@ def build_map(masterbots: dict, crosswalk: dict, hf_packs: dict, taxonomy: dict,
         domain_name = row.get("primary_domain_name")
         domain_id = row.get("primary_domain_id")
         mapping_status = row.get("mapping_status", "unresolved")
-        terms = [name, re.sub(r"^dream", "", name, flags=re.I)]
-        if domain_name and mapping_status == "proposed_exact_name_match":
-            terms.append(domain_name)
-        terms = list(dict.fromkeys(term.strip() for term in terms if term and term.strip()))
-        haystack = norm(" ".join(terms))
-        selected = list(BASE_PACKS)
-        for pack_id, hints in PACK_KEYWORDS.items():
-            if any(norm(hint) in haystack for hint in hints):
-                selected.append(pack_id)
-        selected = list(dict.fromkeys(selected))
-        candidate_tasks = list(dict.fromkeys(
-            task for pack_id in selected for task in PACK_TASKS.get(pack_id, [])
-        ))
+        platform_profile = platform_by_id.get(bot["id"])
+        if platform_profile:
+            terms = list(dict.fromkeys([name, *platform_profile["subject_terms"]]))
+            search_queries = platform_profile["search_queries"]
+            selected = list(dict.fromkeys(platform_profile["capability_pack_ids"]))
+            candidate_tasks = list(dict.fromkeys(platform_profile["candidate_pipeline_tags"]))
+            platform_status = "PROPOSED_SHARED_PLATFORM_PROFILE_REQUIRES_OWNER_REVIEW"
+        else:
+            terms = [name, re.sub(r"^dream", "", name, flags=re.I)]
+            if domain_name and mapping_status == "proposed_exact_name_match":
+                terms.append(domain_name)
+            terms = list(dict.fromkeys(term.strip() for term in terms if term and term.strip()))
+            haystack = norm(" ".join(terms))
+            selected = list(BASE_PACKS)
+            for pack_id, hints in PACK_KEYWORDS.items():
+                if any(norm(hint) in haystack for hint in hints):
+                    selected.append(pack_id)
+            selected = list(dict.fromkeys(selected))
+            candidate_tasks = list(dict.fromkeys(
+                task for pack_id in selected for task in PACK_TASKS.get(pack_id, [])
+            ))
+            search_queries = [
+                f"{terms[-1]} dataset",
+                f"{terms[-1]} machine learning",
+                f"{terms[-1]} benchmark"
+            ]
+            platform_status = None
+        if set(selected) - pack_ids or set(candidate_tasks) - task_ids:
+            raise ValueError(f"MasterBot {bot['id']} platform profile references an unknown pack or task")
         routes.append({
             "masterbot_id": bot["id"],
             "masterbot_name": name,
             "lane_id": f"hf-discovery-lane-{bot['id']:03d}",
             "subject_terms": terms,
-            "search_queries": [
-                f"{terms[-1]} dataset",
-                f"{terms[-1]} machine learning",
-                f"{terms[-1]} benchmark"
-            ],
+            "search_queries": search_queries,
             "domain_crosswalk": {
                 "domain_id": domain_id,
                 "domain_name": domain_name,
@@ -115,6 +143,13 @@ def build_map(masterbots: dict, crosswalk: dict, hf_packs: dict, taxonomy: dict,
                 "owner_review_required": True,
                 "owner_approval": row.get("owner_approval")
             },
+            "platform_profile": ({
+                "profile_id": platform_profile["profile_id"],
+                "role": platform_profile["role"],
+                "status": platform_status,
+                "owner_review_required": platform_profile["owner_review_required"],
+                "owner_approval": platform_profile["owner_approval"]
+            } if platform_profile else None),
             "capability_pack_ids": selected,
             "candidate_pipeline_tags": candidate_tasks,
             "rights_status": "UNVERIFIED_DISCOVERY_ONLY",
@@ -135,6 +170,8 @@ def build_map(masterbots: dict, crosswalk: dict, hf_packs: dict, taxonomy: dict,
             "domain_divisions": len(domain_rows),
             "proposed_exact_name_matches": counts.get("proposed_exact_name_matches"),
             "unresolved_masterbots": counts.get("unresolved_masterbots"),
+            "platform_training_profiles": len(platform_by_id),
+            "training_lanes": len(routes),
             "task_families": len(tasks),
             "capability_packs": len(packs)
         },
@@ -148,7 +185,7 @@ def build_map(masterbots: dict, crosswalk: dict, hf_packs: dict, taxonomy: dict,
         "truth": (
             "This is a subject and task discovery map only. It does not approve ownership, "
             "dataset use, training, redistribution, model certification, or deployment. "
-            "Unresolved MasterBot-to-domain mappings remain unresolved."
+            "The 20 shared platform MasterBots have proposed task profiles, but their domain crosswalks remain unresolved. All 65 lanes remain discovery-only; rights and owner approval are required before training."
         )
     }
 
@@ -160,6 +197,7 @@ def main() -> int:
     paths = {
         "masterbot_registry": MASTERBOTS,
         "domain_crosswalk": CROSSWALK,
+        "platform_training_profiles": PLATFORM_PROFILES,
         "hf_capability_packs": HF_PACKS,
         "hf_task_taxonomy": TASKS,
         "dataset_routing_policy": POLICY
@@ -170,7 +208,7 @@ def main() -> int:
     payload = build_map(
         source_docs["masterbot_registry"], source_docs["domain_crosswalk"],
         source_docs["hf_capability_packs"], source_docs["hf_task_taxonomy"],
-        source_docs["dataset_routing_policy"], source_hashes
+        source_docs["dataset_routing_policy"], source_hashes, source_docs["platform_training_profiles"]
     )
     encoded = json.dumps(payload, indent=2, ensure_ascii=False) + "\n"
     if args.check:
