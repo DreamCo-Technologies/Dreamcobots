@@ -26,3 +26,7 @@ python -m pytest -q courses/dream_ai_401/test_course.py
 The package validates the presence and shape of rights-review metadata; it does not authenticate signatures or provide legal advice. A synthetic fixture is not automatically a legally approved training asset. Before a real training job, use DreamCo's Dataset Hub, signed dataset manifest, independent holdout registration, compute approval, and existing training executor. The training worker must never receive the private holdout path.
 
 Robot simulation, hardware-in-the-loop, emergency-stop, GGUF/ONNX, and edge-latency checks are curriculum objectives only until their respective approved adapters and evidence are present. No robot or hardware test is run by this package.
+
+## Rights and routing status
+
+The proprietary license is proposed, not yet established: owner assignment, contributor rights, and commercial-use evidence must be reviewed before publication or training. The requested learning-division labels remain unmapped to the current runtime MasterBot registry; no incorrect numeric routing is inferred. Module-level learner visibility, review status, and training eligibility are preserved by the shared course-track parser and remain blocked until the required reviews are recorded.
