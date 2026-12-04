@@ -12,7 +12,7 @@ import hashlib
 import json
 import math
 import re
-from dataclasses import dataclass, field
+from dataclasses import dataclass
 from typing import Any, Callable, Mapping, Sequence
 
 
@@ -149,7 +149,7 @@ class DreamCoDistillationStudio:
             if not self._rights_are_approved(item.rights_evidence, item):
                 rejected.append({"trace_id": item.trace_id, "reason": "blocked_unverified_commercial_rights"})
                 continue
-            if len(item.solution_steps) < 2 or any(
+            if not isinstance(item.solution_steps, list) or len(item.solution_steps) < 2 or any(
                 not isinstance(step, str) or not step.strip() for step in item.solution_steps
             ):
                 rejected.append({"trace_id": item.trace_id, "reason": "insufficient_auditable_solution_steps"})
@@ -323,6 +323,13 @@ class DreamCoDistillationStudio:
             raise ValueError("minimum_items must be a positive integer")
         if len(holdout_items) < required_count:
             raise ValueError(f"holdout requires at least {required_count} items")
+        for item in holdout_items:
+            if not isinstance(item, Mapping):
+                raise ValueError("each holdout item must be a mapping")
+            if (not isinstance(item.get("item_id"), str) or not item["item_id"].strip()
+                    or not isinstance(item.get("prompt"), str) or not item["prompt"].strip()
+                    or not isinstance(item.get("expected"), str) or not item["expected"].strip()):
+                raise ValueError("each holdout item requires non-empty item_id, prompt and expected fields")
         if self.holdout_items_sha256(holdout_items) != authorization.holdout_dataset_sha256:
             raise PermissionError("holdout items do not match the evaluator-authorized dataset hash")
 
@@ -331,8 +338,6 @@ class DreamCoDistillationStudio:
         holdout_ids: set[str] = set()
         passed = 0
         for item in holdout_items:
-            if not isinstance(item, Mapping):
-                raise ValueError("each holdout item must be a mapping")
             item_id = item.get("item_id")
             prompt = item.get("prompt")
             expected = item.get("expected")
@@ -357,7 +362,7 @@ class DreamCoDistillationStudio:
 
         total = len(holdout_items)
         pass_rate = round(passed / total, 4)
-        certified = (
+        exam_passed = (
             total >= required_count
             and pass_rate >= self.passing_threshold
             and pass_rate > baseline_pass_rate
@@ -371,7 +376,9 @@ class DreamCoDistillationStudio:
             "pass_rate": pass_rate,
             "baseline_pass_rate": baseline_pass_rate,
             "beats_pinned_baseline": pass_rate > baseline_pass_rate,
-            "certified": certified,
+            "exam_passed": exam_passed,
+            "eligible_for_independent_graduation_review": exam_passed,
+            "certified": False,
             "mastery_awarded": False,
             "production_promotion_authorized": False,
             "semantic_leakage_check": "NOT_PERFORMED_BY_PROMPT_HASH_CHECK",
