@@ -89,6 +89,8 @@ on:
       - "tests/test_google_bootcamp_track.py"
       - "tests/test_bootcamp_track_readiness.py"
       - "tests/test_buddy_bootcamp_model_kits_workflow.py"
+      - "tools/build_division_learning_model_kits.py"
+      - "tests/test_division_learning_model_kits.py"
       - "tests/test_buddy_bootcamp_coverage_audit.py"
       - "tests/test_commandcore_bootcamp_smoke.py"
   workflow_dispatch:
