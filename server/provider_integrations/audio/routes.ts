@@ -1,11 +1,18 @@
 import express, { type Express, type NextFunction, type Request, type Response } from "express";
 import type { ChatCompletionChunk } from "openai/resources/chat/completions";
+import { rateLimit } from "express-rate-limit";
 import { getAuthenticatedOAuthIdentity, isSameOriginRequest } from "../../oauth-login";
 import { chatStorage } from "../chat/storage";
 import { openai, speechToText, ensureCompatibleFormat } from "./client";
 
 // Body parser with 50MB limit for audio payloads. Authentication runs before parsing.
 const audioBodyParser = express.json({ limit: "50mb" });
+const voiceRateLimit = rateLimit({
+  windowMs: 60_000,
+  limit: 10,
+  standardHeaders: "draft-8",
+  legacyHeaders: false,
+});
 
 function requireConversationOwner(req: Request, res: Response, next: NextFunction) {
   const identity = getAuthenticatedOAuthIdentity(req);
@@ -16,7 +23,7 @@ function requireConversationOwner(req: Request, res: Response, next: NextFunctio
 }
 
 export function registerAudioRoutes(app: Express): void {
-  app.post("/api/conversations/:id/voice", requireConversationOwner, audioBodyParser, async (req: Request, res: Response) => {
+  app.post("/api/conversations/:id/voice", voiceRateLimit, requireConversationOwner, audioBodyParser, async (req: Request, res: Response) => {
     const ownerId = res.locals.conversationOwnerId as string;
     const conversationId = Number(req.params.id);
     const abortController = new AbortController();
@@ -68,7 +75,7 @@ export function registerAudioRoutes(app: Express): void {
       if (abortController.signal.aborted || res.destroyed) return;
 
       res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
-      res.setHeader("Cache-Control", "no-cache, no-transform");
+      res.setHeader("Cache-Control", "private, no-store, no-cache, no-transform");
       res.setHeader("Connection", "keep-alive");
       res.setHeader("X-Accel-Buffering", "no");
       res.write(`data: ${JSON.stringify({ type: "user_transcript", data: userTranscript })}\n\n`);
