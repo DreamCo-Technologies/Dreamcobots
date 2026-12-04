@@ -1,4 +1,4 @@
-name: FreeCodeCamp Complete Study Guide Coverage
+name: FreeCodeCamp Rights-Aware Reference Coverage
 on:
   workflow_dispatch:
   schedule:
@@ -51,11 +51,11 @@ permissions:
   contents: read
 
 concurrency:
-  group: freecodecamp-study-guides-${{ github.ref }}
+  group: freecodecamp-reference-rights-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
-  validate-complete-video-guide-coverage:
+  validate-rights-aware-reference-coverage:
     if: github.repository == 'DreamCo-Technologies/Dreamcobots'
     runs-on: ubuntu-latest
     timeout-minutes: 15
@@ -70,11 +70,11 @@ jobs:
         run: python -m unittest discover -s tests -p 'test_freecodecamp_study_guides.py' -v
       - name: Validate FreeCodeCamp catalog taxonomy
         run: python -m unittest discover -s tests -p 'test_freecodecamp_catalog_categories.py' -v
-      - name: Validate specialist division routing and rights-aware authoring backlog
+      - name: Validate optional reference status and no canonical video-course ingestion
         run: python -m unittest discover -s tests -p 'test_freecodecamp_specialist_routing.py' -v
       - name: Test division and video inventory audit
         run: python -m unittest discover -s tests -p 'test_freecodecamp_division_video_coverage_audit.py' -v
-      - name: Generate truthful division and video coverage report (not certification)
+      - name: Generate truthful metadata coverage report (not certification)
         run: |
           python tools/audit_freecodecamp_division_video_coverage.py --output "$RUNNER_TEMP/freecodecamp-division-video-coverage.json"
           python - <<'PY'
@@ -97,15 +97,15 @@ jobs:
               stream.write("Inventory report only; not a study, mastery, ownership, or production certification.\n\n")
               stream.write(json.dumps(summary, indent=2) + "\n")
           PY
-      - name: Upload division and video coverage audit
+      - name: Upload optional-reference coverage audit
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: freecodecamp-division-video-coverage-${{ github.run_id }}
+          name: freecodecamp-reference-coverage-${{ github.run_id }}
           path: ${{ runner.temp }}/freecodecamp-division-video-coverage.json
           if-no-files-found: warn
           retention-days: 30
-      - name: Build per-video guide queue
+      - name: Build metadata-only authoring backlog (no transcript ingestion)
         run: python tools/build_freecodecamp_study_guides.py --out-dir "$RUNNER_TEMP/freecodecamp-study-guides"
       - name: Publish coverage truth
         if: always()
@@ -115,11 +115,11 @@ jobs:
           else
             echo "Study guide queue not generated; coverage is unverified." >> "$GITHUB_STEP_SUMMARY"
           fi
-      - name: Upload per-video work queue
+      - name: Upload metadata-only authoring queue
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: freecodecamp-study-guide-queue-${{ github.run_id }}
+          name: freecodecamp-metadata-authoring-queue-${{ github.run_id }}
           path: ${{ runner.temp }}/freecodecamp-study-guides/
           if-no-files-found: warn
           retention-days: 30
