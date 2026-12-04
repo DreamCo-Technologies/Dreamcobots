@@ -115,7 +115,7 @@ test("voice routes authenticate before parsing large audio payloads and scope tr
 
 
 test("sign-in return navigation is same-origin and cannot target auth endpoints", () => {
-  assert.match(signInScript, /function safeReturnTo/);
+  assert.match(signInScript, /const safeReturnTo =/);
   assert.match(signInScript, /value\.startsWith\("\/\/"\)/);
   assert.match(signInScript, /target\.origin !== location\.origin/);
   assert.match(signInScript, /target\.pathname\.startsWith\("\/api\/"\)/);
