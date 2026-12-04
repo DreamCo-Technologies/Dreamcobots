@@ -134,10 +134,28 @@ class PostgresTrainingQueue:
 
     def complete(self,masterbot_id:int,job_id:str,worker_id:str,result:dict[str,Any])->dict[str,Any]:
         schema=f'"{schema_name(masterbot_id)}"'
-        if not isinstance(result,dict) or result.get("schema")!="dreamco.model_training_result.v2":
-            raise TrainingQueueError("verified_training_result_v2_required")
+        if not isinstance(result,dict) or result.get("schema") not in {"dreamco.model_training_result.v2","dreamco.model_training_result.v3"}:
+            raise TrainingQueueError("verified_training_result_v2_or_v3_required")
         if result.get("job_id")!=job_id or result.get("masterbot_id")!=masterbot_id or result.get("weights_trained") is not True:
             raise TrainingQueueError("training_result_job_division_or_weight_evidence_invalid")
+        if result.get("production_promoted") is True:
+            raise TrainingQueueError("training_result_must_not_promote_production")
+        if result.get("schema")=="dreamco.model_training_result.v3":
+            if result.get("production_promoted") is not False:
+                raise TrainingQueueError("training_result_v3_must_explicitly_block_production_promotion")
+            if result.get("execution_status")!="TRAINED_PENDING_INDEPENDENT_EVALUATION":
+                raise TrainingQueueError("training_result_v3_must_remain_pending_independent_evaluation")
+            if result.get("requires_independent_benchmark_and_review") is not True:
+                raise TrainingQueueError("training_result_v3_independent_review_requirement_missing")
+            if isinstance(result.get("optimizer_steps"),bool) or not isinstance(result.get("optimizer_steps"),int) or result["optimizer_steps"]<=0:
+                raise TrainingQueueError("training_result_v3_optimizer_steps_invalid")
+            for field in ("before_weights_sha256","after_weights_sha256","checkpoint_sha256","tested_commit_sha"):
+                value=str(result.get(field,""))
+                pattern=r"[0-9a-f]{40}" if field=="tested_commit_sha" else r"[0-9a-f]{64}"
+                if not re.fullmatch(pattern,value):
+                    raise TrainingQueueError(f"training_result_v3_{field}_invalid")
+            if result["before_weights_sha256"]==result["after_weights_sha256"]:
+                raise TrainingQueueError("training_result_v3_weights_unchanged")
         hashes=result.get("artifact_hashes") or {}
         for key in ("weights_directory_sha256","checkpoints_directory_sha256","tokenizer_directory_sha256"):
             if not re.fullmatch(r"[0-9a-f]{64}",str(hashes.get(key,""))):
