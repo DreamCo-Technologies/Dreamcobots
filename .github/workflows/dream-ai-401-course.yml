@@ -36,7 +36,9 @@ jobs:
           python-version: "3.12"
           cache: "pip"
       - name: Install course test dependencies
-        run: python -m pip install --disable-pip-version-check "pytest>=8,<10" "torch>=2.2,<3"
+        run: |
+          python -m pip install --disable-pip-version-check "pytest>=8,<10"
+          python -m pip install --disable-pip-version-check --index-url https://download.pytorch.org/whl/cpu "torch>=2.2,<3"
       - name: Compile course engine and tests
         run: python -m py_compile courses/dream_ai_401/distill_engine.py courses/dream_ai_401/test_course.py tests/test_dream_ai_401_course_registry.py
       - name: Validate course JSON and curriculum JSONL
