@@ -11,7 +11,7 @@ def audit(learning_map:dict[str,Any], taxonomy:dict[str,Any], registry:dict[str,
     courses=learning_map.get("official_courses")
     modules=learning_map.get("ecosystem_modules")
     families=taxonomy.get("task_families")
-    tracks=registry.get("tracks")
+    references=registry.get("optional_reference_sources")
     if learning_map.get("schema")!="dreamco.buddy_huggingface_full_learning_map.v1": errors.append("unsupported Hugging Face learning map schema")
     if taxonomy.get("schema")!="dreamco.huggingface_task_taxonomy.v1": errors.append("unsupported Hugging Face task taxonomy schema")
     if registry.get("schema")!="dreamco.buddy_course_track_registry.v1": errors.append("unsupported Buddy course track registry schema")
@@ -44,12 +44,12 @@ def audit(learning_map:dict[str,Any], taxonomy:dict[str,Any], registry:dict[str,
         for row in families:
             if not isinstance(row,dict) or not all(str(row.get(k,"")).strip() for k in ("id","family","modality","description")):
                 errors.append("every task family requires id, family, modality and description")
-    track_rows=tracks if isinstance(tracks,list) else []
-    parsers={row.get("parser"):row for row in track_rows if isinstance(row,dict)}
-    if "huggingface_learning_map" not in parsers or parsers["huggingface_learning_map"].get("source")!="config/buddy-huggingface-full-learning-map.json":
-        errors.append("course track registry must route the full Hugging Face learning map")
-    if "huggingface" not in parsers or parsers["huggingface"].get("source")!="config/huggingface-task-taxonomy.json":
-        errors.append("course track registry must route the Hugging Face task taxonomy")
+    reference_rows=references if isinstance(references,list) else []
+    hf_reference=next((row for row in reference_rows if isinstance(row,dict) and row.get("source_name")=="Hugging Face"),None)
+    if not hf_reference or hf_reference.get("reference_only") is not True or hf_reference.get("not_part_of_canonical_taxonomy") is not True or hf_reference.get("not_a_course_track") is not True:
+        errors.append("Hugging Face metadata must be isolated as an optional reference, not a curriculum dependency")
+    if any(isinstance(row,dict) and row.get("parser") in {"huggingface","huggingface_learning_map"} for row in registry.get("tracks",[])):
+        errors.append("external provider parsers cannot be canonical course tracks")
     delivery=learning_map.get("division_delivery",{})
     if delivery.get("canonical_divisions")!=55 or delivery.get("masterbot_lanes")!=65 or delivery.get("shared_foundation_available_to_all") is not True:
         errors.append("Hugging Face shared foundation must cover 55 divisions and 65 MasterBot lanes")

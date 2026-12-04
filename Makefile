@@ -1,5 +1,5 @@
 PYTHON ?= python3
-.PHONY: test-all test-contracts test-stages test-ci-tools test-repair-stage test-watchtower test-media-foundry compile build-sandbox test-sandbox-integration test-report audit-ip audit-ip-offline test-ip install-hooks test-bootcamp-tracks
+.PHONY: test-all test-contracts test-stages test-ci-tools test-repair-stage test-watchtower test-media-foundry compile build-sandbox test-sandbox-integration test-report audit-ip audit-ip-offline test-ip install-hooks test-bootcamp-tracks test-optional-external-references
 test-all: test-contracts test-stages test-ci-tools test-repair-stage test-watchtower test-media-foundry test-bootcamp-tracks compile
 test-contracts:
 	$(PYTHON) -m pytest -q tests/test_pipeline_contracts.py
@@ -34,17 +34,25 @@ audit-ip-offline:
 test-ip:
 	$(PYTHON) -m pytest -q tests/test_license_provenance_gate.py tests/test_cleanroom_gate.py tests/test_run_ip_audit.py
 
-## Run the Google and freeCodeCamp track contracts plus the combined offline readiness preflight.
+## Run DreamCo-owned curriculum contracts and the offline core readiness preflight.
 test-bootcamp-tracks:
 	$(PYTHON) -m unittest discover -s tests -p 'test_google_bootcamp_track.py' -v
 	$(PYTHON) -m unittest discover -s tests -p 'test_buddy_course_track_registry.py' -v
+	$(PYTHON) -m unittest discover -s tests -p 'test_bootcamp_track_readiness.py' -v
+	$(PYTHON) -m unittest discover -s tests -p 'test_buddy_bootcamp_coverage_audit.py' -v
+	$(PYTHON) tools/audit_bootcamp_track_readiness.py
+	$(PYTHON) tools/sync_dreamco_course_inventory.py --check
+
+## Optional external-source metadata and rights audits; never a prerequisite for the canonical Bootcamp.
+test-optional-external-references:
 	$(PYTHON) -m unittest discover -s tests -p 'test_freecodecamp_learning_inventory.py' -v
 	$(PYTHON) -m unittest discover -s tests -p 'test_freecodecamp_catalog.py' -v
 	$(PYTHON) -m unittest discover -s tests -p 'test_freecodecamp_catalog_categories.py' -v
 	$(PYTHON) -m unittest discover -s tests -p 'test_freecodecamp_study_guides.py' -v
 	$(PYTHON) -m unittest discover -s tests -p 'test_freecodecamp_github_curriculum_ingest.py' -v
-	$(PYTHON) -m unittest discover -s tests -p 'test_bootcamp_track_readiness.py' -v
-	$(PYTHON) tools/audit_bootcamp_track_readiness.py
+	$(PYTHON) -m unittest discover -s tests -p 'test_huggingface_bootcamp_coverage.py' -v
+	$(PYTHON) tools/sync_freecodecamp_learning_inventory.py --check
+	$(PYTHON) tools/audit_huggingface_bootcamp_coverage.py
 
 ## Install the committed hook into the active Git hooks directory.
 install-hooks:

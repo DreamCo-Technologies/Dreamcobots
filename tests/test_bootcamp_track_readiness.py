@@ -1,4 +1,4 @@
-"""Offline integration tests for the Google and freeCodeCamp Bootcamp tracks."""
+"""Offline tests for DreamCo curriculum readiness and optional source references."""
 from __future__ import annotations
 
 import json
@@ -119,7 +119,8 @@ class BootcampTrackReadinessTests(unittest.TestCase):
             report = build_report(root)
         self.assertEqual(report["validation_status"], "passed")
         self.assertEqual(report["release_readiness"], "blocked")
-        self.assertIn("freecodecamp_upstream_video_inventory_not_proven_complete", report["blockers"])
+        self.assertNotIn("freecodecamp_upstream_video_inventory_not_proven_complete", report["blockers"])
+        self.assertIn("freecodecamp_upstream_video_inventory_not_proven_complete", report["optional_reference_blockers"])
         self.assertIn("google_canonical_division_crosswalk_not_approved", report["blockers"])
         self.assertFalse(report["execution"]["model_training"])
 
@@ -146,8 +147,8 @@ class BootcampTrackReadinessTests(unittest.TestCase):
             catalog["inventory"]["observed_entry_count"] = 2
             catalog_path.write_text(json.dumps(catalog), encoding="utf-8")
             report = build_report(root)
-        self.assertEqual(report["validation_status"], "failed")
-        self.assertIn("freecodecamp_catalog_contains_duplicate_video_ids", report["errors"])
+        self.assertEqual(report["validation_status"], "passed")
+        self.assertIn("freecodecamp_catalog_contains_duplicate_video_ids", report["optional_reference_errors"])
 
     def test_automatic_transcript_download_cannot_be_enabled(self):
         with tempfile.TemporaryDirectory() as temporary:
@@ -158,8 +159,8 @@ class BootcampTrackReadinessTests(unittest.TestCase):
             manifest["rights_policy"]["automatic_transcript_download"] = True
             manifest_path.write_text(json.dumps(manifest), encoding="utf-8")
             report = build_report(root)
-        self.assertEqual(report["validation_status"], "failed")
-        self.assertIn("automatic_transcript_download_must_remain_disabled", report["errors"])
+        self.assertEqual(report["validation_status"], "passed")
+        self.assertIn("automatic_transcript_download_must_remain_disabled", report["optional_reference_errors"])
 
 
 if __name__ == "__main__":

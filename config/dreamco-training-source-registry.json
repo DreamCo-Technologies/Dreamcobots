@@ -21,7 +21,6 @@
       "priority": 2,
       "examples": [
         "PyTorch",
-        "Hugging Face Transformers and Datasets",
         "PEFT",
         "DeepSpeed",
         "Accelerate",
@@ -45,7 +44,6 @@
       "id": "public_dataset_catalogs",
       "priority": 3,
       "examples": [
-        "Hugging Face Hub",
         "Kaggle",
         "OpenML",
         "UCI Machine Learning Repository",
@@ -182,10 +180,6 @@
   "training_boundary": "A source catalog entry, Bootcamp lesson, synthetic candidate, or dataset card does not start training. Only the separately approved training worker may update candidate weights; promotion always requires independent holdout evaluation and human release approval.",
   "adapter_coverage": {
     "metadata_discovery_implemented": {
-      "huggingface": [
-        "search_huggingface",
-        "search_huggingface_models"
-      ],
       "openml": [
         "search_openml"
       ],
@@ -254,5 +248,30 @@
       "implementation_paths": [],
       "execution_evidence": "Distillation remains disabled until teacher output rights, student lineage, consent, and independent evaluation are implemented."
     }
-  ]
+  ],
+  "optional_reference_adapters": {
+    "enabled_by_default": false,
+    "required_for_canonical_curriculum": false,
+    "learner_routing_enabled": false,
+    "training_ingestion_enabled": false,
+    "rights_review_required": "item_level",
+    "providers": [
+      {
+        "id": "huggingface_metadata",
+        "source_name": "Hugging Face",
+        "reference_only": true,
+        "not_part_of_taxonomy": true,
+        "not_a_course_track": true,
+        "not_a_curriculum_dependency": true
+      },
+      {
+        "id": "freecodecamp_metadata",
+        "source_name": "freeCodeCamp",
+        "reference_only": true,
+        "not_part_of_taxonomy": true,
+        "not_a_course_track": true,
+        "not_a_curriculum_dependency": true
+      }
+    ]
+  }
 }

@@ -65,7 +65,9 @@ def test_audit_reports_inventory_without_claiming_mastery(tmp_path: Path):
     assert report["completion_claim"] is False
     assert report["tracks"]["masterbots"]["records"] == 65
     assert report["tracks"]["division_crosswalk"]["declared_divisions"] == 55
-    assert report["tracks"]["freecodecamp"]["transcripts_complete"] is False
+    assert report["optional_references"]["freecodecamp"]["transcripts_complete"] is False
+    assert "freecodecamp" not in report["tracks"]
+    assert "huggingface" not in report["tracks"]
     assert report["errors"] == []
     assert report["status"] == "coverage_gaps_present"
 
@@ -102,3 +104,13 @@ def test_audit_fails_when_required_manifest_is_missing(tmp_path: Path):
     (tmp_path / "config/masterbot-65-registry.json").unlink()
     report = audit(tmp_path)
     assert any("masterbot-65-registry.json" in error for error in report["errors"])
+
+
+def test_missing_optional_external_metadata_does_not_break_canonical_coverage(tmp_path: Path):
+    _fixture(tmp_path)
+    (tmp_path / "buddy/bootcamp/sources/freecodecamp/catalog.json").unlink()
+    (tmp_path / "config/buddy-huggingface-full-learning-map.json").unlink()
+    report = audit(tmp_path)
+    assert report["errors"] == []
+    assert report["optional_references"]["freecodecamp"]["video_records"] == 0
+    assert report["optional_references"]["huggingface"]["course_records"] == 0

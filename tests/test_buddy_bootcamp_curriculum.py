@@ -1,87 +1,124 @@
-import json,unittest
+import json
+import unittest
 from pathlib import Path
-from tools.build_buddy_bootcamp_curriculum import build_curriculum,validate_curriculum
 
-ROOT=Path(__file__).resolve().parents[1]
+from tools.build_buddy_bootcamp_curriculum import build_curriculum, validate_curriculum
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def load(path):
+    return json.loads((ROOT / path).read_text(encoding="utf-8"))
+
 
 class BuddyBootcampCurriculumTests(unittest.TestCase):
- @classmethod
- def setUpClass(cls):
-  cls.masterbots=json.loads((ROOT/"config/masterbot-65-registry.json").read_text())
-  cls.tasks=json.loads((ROOT/"config/huggingface-task-taxonomy.json").read_text())
-  cls.packs=json.loads((ROOT/"config/hf-capability-download-map.json").read_text())
-  cls.division_map=json.loads((ROOT/"config/generated/division-huggingface-taxonomy-map.json").read_text())
-  cls.serving=json.loads((ROOT/"config/buddy-model-serving-policy.json").read_text())
-  cls.source_registry=json.loads((ROOT/"config/dreamco-training-source-registry.json").read_text())
- def build(self):
-  return build_curriculum(self.masterbots,self.tasks,self.packs,self.division_map,self.serving,
-   {"fixture":"0"*64},self.source_registry)
- def test_curriculum_covers_all_65_divisions_37_tasks_and_10_packs(self):
-  payload=self.build();validate_curriculum(payload)
-  self.assertEqual(payload["coverage"]["divisions"],65)
-  self.assertEqual(payload["coverage"]["task_families"],37)
-  self.assertEqual(payload["coverage"]["capability_packs"],10)
-  self.assertEqual(payload["coverage"]["division_task_coverage"],65*37)
-  self.assertEqual(len(payload["divisions"]),65)
-  self.assertEqual(len(payload["core_modules"]),13)
- def test_every_division_gets_every_task_family_and_unique_model_identity(self):
-  payload=self.build()
-  for division in payload["divisions"]:
-   self.assertEqual(len(division["curriculum"]["global_task_families"]),37)
-   self.assertTrue(division["model"]["model_name"].startswith("dreamco/"))
-   self.assertTrue(division["resources"]["database_schema"].startswith("dreamco_division_"))
-  self.assertEqual(len({x["model"]["model_name"] for x in payload["divisions"]}),65)
- def test_unresolved_domain_crosswalks_remain_pending(self):
-  payload=self.build()
-  unresolved=[x for x in payload["divisions"] if x["huggingface"]["domain_crosswalk"]["mapping_status"]=="unresolved"]
-  self.assertEqual(len(unresolved),20)
-  self.assertTrue(all(x["huggingface"]["owner_review_required"] for x in unresolved))
-  self.assertTrue(all(x["huggingface"]["owner_approval"] is None for x in unresolved))
- def test_curriculum_does_not_claim_training_or_teacher_model_readiness(self):
-  payload=self.build()
-  self.assertEqual(payload["status"],"CURRICULUM_SPECIFIED_NOT_TRAINED")
-  self.assertIn("NOT_A_CLAIM",payload["teacher_model_role"]["status"])
-  self.assertTrue(all(x["model"]["status"]=="SPECIFIED_NOT_TRAINED" for x in payload["divisions"]))
- def test_structured_task_metadata_and_nine_source_families_are_preserved(self):
-  payload=self.build()
-  self.assertEqual(payload["coverage"]["training_source_families"],9)
-  tasks={item["task_family"]["id"]:item for item in payload["global_task_families"]}
-  self.assertEqual(tasks["image-classification"]["modality"],"image")
-  self.assertEqual(tasks["image-classification"]["pipeline_tag"],"image-classification")
-  self.assertEqual(tasks["reinforcement-learning"]["family"],"reinforcement_learning")
-  self.assertEqual(len(payload["training_resource_catalog"]["source_families"]),9)
-  methods={item["method"]:item["implementation_status"] for item in payload["training_resource_catalog"]["training_method_execution"]}
-  self.assertEqual(methods["sft"],"CODE_PATH_PRESENT_NOT_EXECUTED")
-  self.assertEqual(methods["lora"],"CODE_PATH_PRESENT_NOT_EXECUTED")
-  self.assertEqual(methods["teacher_student_distillation"],"NOT_IMPLEMENTED_AND_OUTPUT_RIGHTS_GATED")
-  for division in payload["divisions"]:
-   self.assertEqual(len(division["resources"]["training_source_family_ids"]),9)
-   self.assertFalse(division["resources"]["private_division_data_shared"])
-   self.assertFalse(division["resources"]["private_holdouts_shared"])
+    @classmethod
+    def setUpClass(cls):
+        cls.masterbots = load("config/masterbot-65-registry.json")
+        cls.taxonomy = load("config/dreamco-universal-capability-taxonomy.json")
+        cls.division_manifest = load("config/dreamco-division-curricula-manifest.json")
+        cls.crosswalk = load("config/generated/masterbot-55-domain-crosswalk.json")
+        cls.mastery_contract = load("config/dreamco-universal-division-mastery-contract.json")
+        cls.serving = load("config/buddy-model-serving-policy.json")
+        cls.source_registry = load("config/dreamco-training-source-registry.json")
+        cls.course_track_registry = load("config/buddy-course-track-registry.json")
 
- def test_missing_training_source_family_is_rejected(self):
-  sources=json.loads(json.dumps(self.source_registry))
-  sources["source_families"]=[x for x in sources["source_families"] if x["id"]!="teacher_outputs"]
-  with self.assertRaisesRegex(ValueError,"all nine unique governed source families"):
-   build_curriculum(self.masterbots,self.tasks,self.packs,self.division_map,self.serving,
-    {"fixture":"0"*64},sources)
+    def build(self, **overrides):
+        args = {
+            "masterbots": self.masterbots,
+            "taxonomy": self.taxonomy,
+            "division_manifest": self.division_manifest,
+            "crosswalk": self.crosswalk,
+            "mastery_contract": self.mastery_contract,
+            "serving": self.serving,
+            "source_registry": self.source_registry,
+            "course_track_registry": self.course_track_registry,
+            "source_hashes": {"fixture": "0" * 64},
+        }
+        args.update(overrides)
+        return build_curriculum(**args)
 
- def test_structured_taxonomy_duplicate_and_missing_ids_are_rejected(self):
-  tasks=json.loads(json.dumps(self.tasks))
-  tasks["task_families"][1]["id"]=tasks["task_families"][0]["id"]
-  with self.assertRaisesRegex(ValueError,"unique Hugging Face task family IDs"):
-   build_curriculum(self.masterbots,tasks,self.packs,self.division_map,self.serving,
-    {"fixture":"0"*64},self.source_registry)
-  tasks=json.loads(json.dumps(self.tasks))
-  del tasks["task_families"][0]["id"]
-  with self.assertRaisesRegex(ValueError,"stable id"):
-   build_curriculum(self.masterbots,tasks,self.packs,self.division_map,self.serving,
-    {"fixture":"0"*64},self.source_registry)
+    def test_curriculum_covers_65_lanes_55_domains_and_20_shared_platform_lanes(self):
+        payload = self.build()
+        validate_curriculum(payload)
+        self.assertEqual(payload["coverage"]["learning_lanes"], 65)
+        self.assertEqual(payload["coverage"]["domain_divisions"], 55)
+        self.assertEqual(payload["coverage"]["shared_platform_lanes"], 20)
+        self.assertEqual(len(payload["lanes"]), 65)
+        self.assertEqual(payload["coverage"]["capability_domains"], 12)
+        self.assertEqual(payload["coverage"]["universal_curriculum_modules"], 6)
 
- def test_unknown_capability_pack_is_rejected(self):
-  division_map=json.loads(json.dumps(self.division_map))
-  division_map["routes"][0]["capability_pack_ids"].append("pack.unknown")
-  with self.assertRaisesRegex(ValueError,"unknown capability packs"):
-   build_curriculum(self.masterbots,self.tasks,self.packs,division_map,self.serving)
+    def test_proposed_and_unresolved_domain_mappings_remain_unapproved(self):
+        payload = self.build()
+        self.assertEqual(payload["coverage"]["proposed_domain_matches"], 45)
+        self.assertEqual(payload["coverage"]["unresolved_domain_divisions"], 10)
+        self.assertEqual(payload["coverage"]["owner_approved_domain_matches"], 0)
+        proposed = [lane for lane in payload["lanes"] if lane["domain_mapping"]["mapping_status"] == "proposed_exact_name_match"]
+        self.assertEqual(len(proposed), 45)
+        self.assertTrue(all(lane["domain_mapping"]["owner_approval"] is None for lane in proposed))
+        self.assertTrue(all(lane["domain_mapping"]["owner_review_required"] for lane in proposed))
 
-if __name__=="__main__": unittest.main()
+    def test_shared_platform_lanes_receive_foundation_only(self):
+        payload = self.build()
+        shared = [lane for lane in payload["lanes"] if lane["lane_type"] == "shared_platform"]
+        self.assertEqual(len(shared), 20)
+        self.assertTrue(all(lane["domain_mapping"]["mapping_status"] == "shared_foundation_only" for lane in shared))
+        self.assertTrue(all(lane["curriculum"]["domain_curriculum"]["status"] == "SHARED_FOUNDATION_ONLY" for lane in shared))
+
+    def test_missing_300_capability_registry_is_explicit_and_never_fabricated(self):
+        payload = self.build()
+        catalog = payload["capability_catalog"]
+        self.assertEqual(catalog["expected_count"], 300)
+        self.assertEqual(catalog["verified_count"], 0)
+        self.assertEqual(catalog["status"], "BLOCKED_MISSING_SOURCE")
+        self.assertEqual(catalog["capability_ids"], [])
+        self.assertFalse(payload["training_authorization"]["authorized"])
+
+    def test_each_lane_has_a_45m_model_specification_but_no_training_claim(self):
+        payload = self.build()
+        self.assertEqual(payload["status"], "CURRICULUM_SPECIFIED_NOT_TRAINED")
+        self.assertIn("NOT_A_CLAIM", payload["teacher_model_role"]["status"])
+        for lane in payload["lanes"]:
+            self.assertEqual(lane["model"]["target_parameter_count"], 45_000_000)
+            self.assertEqual(lane["model"]["status"], "SPECIFIED_NOT_TRAINED")
+            self.assertTrue(lane["model"]["model_name"].startswith("dreamco/"))
+
+    def test_external_provider_taxonomies_are_not_in_canonical_lane_records(self):
+        payload = self.build()
+        for lane in payload["lanes"]:
+            rendered = json.dumps(lane).casefold()
+            self.assertNotIn("huggingface", rendered)
+            self.assertNotIn("freecodecamp", rendered)
+        optional = payload["training_resource_catalog"]["optional_reference_sources"]
+        self.assertEqual({row["source_name"] for row in optional}, {"Hugging Face", "freeCodeCamp"})
+        self.assertTrue(all(row["not_a_course_track"] is True for row in optional))
+        self.assertTrue(all(row["not_a_curriculum_dependency"] is True for row in optional))
+
+    def test_daily_visual_distillation_is_a_planned_evidence_loop_not_a_fake_execution(self):
+        payload = self.build()
+        daily = payload["daily_visual_distillation"]
+        self.assertEqual(daily["status"], "PLANNED_NOT_EXECUTED")
+        self.assertEqual(daily["cadence"], "daily")
+        self.assertIn("visual-explainer.svg", daily["expected_outputs"])
+        self.assertFalse(daily["training_weight_updates_authorized"])
+
+    def test_all_nine_governed_source_families_are_required(self):
+        payload = self.build()
+        self.assertEqual(payload["coverage"]["training_source_families"], 9)
+        self.assertEqual(len(payload["training_resource_catalog"]["source_families"]), 9)
+
+    def test_missing_source_family_is_rejected(self):
+        sources = json.loads(json.dumps(self.source_registry))
+        sources["source_families"] = [row for row in sources["source_families"] if row["id"] != "teacher_outputs"]
+        with self.assertRaisesRegex(ValueError, "all nine unique governed source families"):
+            self.build(source_registry=sources)
+
+    def test_external_parser_cannot_be_added_to_canonical_course_registry(self):
+        tracks = json.loads(json.dumps(self.course_track_registry))
+        tracks["tracks"].append({"id": "bad", "parser": "huggingface"})
+        with self.assertRaisesRegex(ValueError, "external provider parsers"):
+            self.build(course_track_registry=tracks)
+
+
+if __name__ == "__main__":
+    unittest.main()

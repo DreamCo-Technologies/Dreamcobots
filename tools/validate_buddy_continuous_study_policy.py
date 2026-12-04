@@ -52,6 +52,25 @@ def validate(policy: dict, crosswalk: dict) -> list[str]:
         errors.append("per-division parameter target must be 45,000,000")
     if model.get("no_claim_of_gpt5_equivalence") is not True:
         errors.append("parameter count must not be presented as GPT-5 equivalence")
+    if model.get("shared_training_code_reusable") is not True:
+        errors.append("shared training implementation code may be reused")
+    if model.get("shared_fitted_tokenizer") is not False:
+        errors.append("fitted tokenizers must remain division-owned")
+    tokenizer = model.get("tokenizer", {})
+    if tokenizer.get("default_mode") != "division_owned_native_byte_fallback":
+        errors.append("each division requires its own native byte-fallback tokenizer")
+    if tokenizer.get("vocab_size") != 268 or tokenizer.get("fit_split") != "train":
+        errors.append("division tokenizer must use vocabulary 268 fitted only on the training split")
+    if tokenizer.get("shared_across_divisions") is not False:
+        errors.append("fitted tokenizers must not be shared across divisions")
+    if model.get("division_specific_adapters_allowed_for_supplemental_research_only_after_base_model_validation") is not True:
+        errors.append("division adapters are supplemental research only after base-model validation")
+    if model.get("adapter_only_counts_toward_independent_45m_models") is not False:
+        errors.append("adapter-only training must not count toward independent 45M models")
+    if model.get("qualifying_training_methods") != ["full_weight_sft", "continued_pretraining"]:
+        errors.append("only full-weight SFT and continued pretraining qualify for independent models")
+    if model.get("supplemental_non_qualifying_methods") != ["lora", "qlora"]:
+        errors.append("LoRA and QLoRA must remain supplemental, non-qualifying methods")
     return errors
 
 

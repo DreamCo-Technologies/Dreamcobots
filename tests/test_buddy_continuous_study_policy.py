@@ -37,6 +37,13 @@ def fixture():
         "model_build": {
             "target_parameters_per_division": 45000000,
             "no_claim_of_gpt5_equivalence": True,
+            "shared_training_code_reusable": True,
+            "shared_fitted_tokenizer": False,
+            "qualifying_training_methods": ["full_weight_sft", "continued_pretraining"],
+            "supplemental_non_qualifying_methods": ["lora", "qlora"],
+            "division_specific_adapters_allowed_for_supplemental_research_only_after_base_model_validation": True,
+            "adapter_only_counts_toward_independent_45m_models": False,
+            "tokenizer": {"default_mode": "division_owned_native_byte_fallback", "vocab_size": 268, "fit_split": "train", "shared_across_divisions": False},
         },
     }
 
@@ -82,6 +89,22 @@ class ContinuousStudyPolicyTests(unittest.TestCase):
         errors = validate(fixture(), domains)
         self.assertIn("crosswalk must preserve 45 original core domains", errors)
         self.assertIn("crosswalk must preserve 10 supplemental domains pending owner review", errors)
+
+    def test_rejects_shared_fitted_tokenizer_or_adapter_only_qualification(self):
+        policy = fixture()
+        policy["model_build"]["shared_fitted_tokenizer"] = True
+        policy["model_build"]["adapter_only_counts_toward_independent_45m_models"] = True
+        policy["model_build"]["tokenizer"]["shared_across_divisions"] = True
+        errors = validate(policy, crosswalk_fixture())
+        self.assertIn("fitted tokenizers must remain division-owned", errors)
+        self.assertIn("adapter-only training must not count toward independent 45M models", errors)
+        self.assertIn("fitted tokenizers must not be shared across divisions", errors)
+
+    def test_rejects_adapter_only_training_methods_as_qualifying(self):
+        policy = fixture()
+        policy["model_build"]["qualifying_training_methods"] = ["sft", "lora"]
+        errors = validate(policy, crosswalk_fixture())
+        self.assertIn("only full-weight SFT and continued pretraining qualify for independent models", errors)
 
 
 if __name__ == "__main__":

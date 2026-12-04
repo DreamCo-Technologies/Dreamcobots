@@ -14,9 +14,8 @@ def fixtures():
         "ecosystem_module_count":18,"official_courses":courses,"ecosystem_modules":modules,
         "division_delivery":{"canonical_divisions":55,"masterbot_lanes":65,"shared_foundation_available_to_all":True}}
     taxonomy={"schema":"dreamco.huggingface_task_taxonomy.v1","task_family_count":37,"task_families":families}
-    registry={"schema":"dreamco.buddy_course_track_registry.v1","tracks":[
-        {"parser":"huggingface_learning_map","source":"config/buddy-huggingface-full-learning-map.json"},
-        {"parser":"huggingface","source":"config/huggingface-task-taxonomy.json"}]}
+    registry={"schema":"dreamco.buddy_course_track_registry.v1","tracks":[], "optional_reference_sources":[
+        {"source_name":"Hugging Face","reference_only":True,"not_part_of_canonical_taxonomy":True,"not_a_course_track":True,"not_a_curriculum_dependency":True}]}
     return learning,taxonomy,registry
 
 
@@ -47,11 +46,11 @@ class HuggingFaceBootcampCoverageTests(unittest.TestCase):
         report=audit(learning,taxonomy,registry)
         self.assertTrue(any("contiguous" in e for e in report["errors"]))
 
-    def test_missing_course_track_route_is_reported(self):
+    def test_missing_optional_reference_registration_is_reported(self):
         learning,taxonomy,registry=fixtures()
-        registry["tracks"].pop()
+        registry["optional_reference_sources"].clear()
         report=audit(learning,taxonomy,registry)
-        self.assertTrue(any("task taxonomy" in e for e in report["errors"]))
+        self.assertTrue(any("optional reference" in e for e in report["errors"]))
 
 
 if __name__=="__main__": unittest.main()

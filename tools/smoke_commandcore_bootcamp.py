@@ -2,9 +2,14 @@
 from __future__ import annotations
 
 import json
+import sys
 import tempfile
 from pathlib import Path
 from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 from buddy.fleet_runtime.router import complete_learning
 from buddy.learning.runtime_bridge import BuddyLearningBridge, PrivateLearningStore
