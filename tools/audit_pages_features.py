@@ -9,7 +9,7 @@ For each ``website/**/*.html`` page the auditor collects its features and checks
 * ``api``      -- ``/api/…`` calls need the DreamCo server; static Pages cannot serve them (``server-only``);
 * ``control``  -- every ``<button id>`` / ``<form id>`` is referenced by the page's scripts or has an inline
                   handler; unreferenced ones are ``dead`` (the control does nothing);
-* ``text``     -- "coming soon", "not yet implemented", "lorem ipsum", "under construction" in visible text.
+* ``text``     -- recognized unfinished-content indicators in visible text.
 
 Verdict per page: ``broken`` (missing script/data), ``stub`` (dead controls, stub text, or only
 server-only data), ``partial`` (some server-only features), ``working``. Output:
