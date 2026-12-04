@@ -21,6 +21,7 @@ const queryClient = fs.readFileSync("client/src/lib/queryClient.ts", "utf8");
 const voiceClient = fs.readFileSync("client/provider_integrations/audio/useVoiceStream.ts", "utf8");
 const sharedRoutes = fs.readFileSync("shared/routes.ts", "utf8");
 const signInScript = fs.readFileSync("website/sign-in.js", "utf8");
+const repositoryTestMatrix = fs.readFileSync(".github/workflows/repository-test-matrix.yml", "utf8");
 
 test("conversation records carry a verified owner boundary while legacy rows remain nullable", () => {
   assert.match(schema, /ownerId:\s*text\("owner_id"\)/);
@@ -222,4 +223,10 @@ test("storage scopes every conversation read, write and delete to its owner", ()
   assert.match(storage, /if \(!ownedConversation\) throw new Error\("Conversation not found\."\)/);
   assert.doesNotMatch(routes, /storage\.listConversations\(\)/);
   assert.doesNotMatch(routes, /storage\.createConversation\([^,)]*\)/);
+});
+
+
+test("PostgreSQL RLS role bootstrap uses a complete dollar-quoted DO block", () => {
+  assert.match(repositoryTestMatrix, /DO \\$\\$[\\s\\S]*?END \\$\\$;/);
+  assert.doesNotMatch(repositoryTestMatrix, /DO \\$\\s*\\n/);
 });
