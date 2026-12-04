@@ -1,7 +1,8 @@
 # DREAM-AI-401 — Frontier Teacher-to-Student Distillation & Evaluation Engineering
 
 **Course ID:** `dream-ai-401`  
-**Target lanes:** Division 19 (Dream Artificial Intelligence) and Division 12 (Dream Bootcamp)  
+**Requested learning-division labels:** `19_dream_artificial_intelligence` and `12_dream_bootcamp`  
+**Runtime mapping:** Pending reconciliation with the current canonical MasterBot registry; these labels are not assumed to be MasterBot IDs.  
 **Current status:** Draft; rights, subject-matter, privacy, safety, and independent assessment review remain required.
 
 ## Learning path
