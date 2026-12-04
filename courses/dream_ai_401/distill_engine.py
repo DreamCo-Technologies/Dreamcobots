@@ -52,6 +52,11 @@ class HoldoutAuthorization:
     signed_receipt_ref: str
     evaluator_only: bool
     training_worker_receives_holdout: bool
+    baseline_model_id: str
+    baseline_model_sha256: str
+    baseline_evidence_ref: str
+    baseline_holdout_dataset_sha256: str
+    baseline_pass_rate: float
 
 
 @dataclass
@@ -290,7 +295,6 @@ class DreamCoDistillationStudio:
         student_predict_fn: Callable[[str], str],
         *,
         authorization: HoldoutAuthorization,
-        baseline_pass_rate: float,
         minimum_items: int | None = None,
     ) -> dict[str, Any]:
         """Grade a sealed, evaluator-authorized holdout; never award mastery.
@@ -303,8 +307,6 @@ class DreamCoDistillationStudio:
             raise ValueError("training prompts must be non-empty")
         if not callable(student_predict_fn):
             raise TypeError("student_predict_fn must be callable")
-        if not math.isfinite(baseline_pass_rate) or not 0.0 <= baseline_pass_rate <= 1.0:
-            raise ValueError("baseline_pass_rate must be between 0.0 and 1.0")
         if not isinstance(authorization, HoldoutAuthorization):
             raise PermissionError("an evaluator authorization receipt is required")
         if (
@@ -313,10 +315,19 @@ class DreamCoDistillationStudio:
             or not isinstance(authorization.signed_receipt_ref, str) or not authorization.signed_receipt_ref.strip()
             or not isinstance(authorization.holdout_dataset_sha256, str)
             or not _SHA256_RE.fullmatch(authorization.holdout_dataset_sha256)
+            or not isinstance(authorization.baseline_model_id, str) or not authorization.baseline_model_id.strip()
+            or not isinstance(authorization.baseline_model_sha256, str)
+            or not _SHA256_RE.fullmatch(authorization.baseline_model_sha256)
+            or not isinstance(authorization.baseline_evidence_ref, str) or not authorization.baseline_evidence_ref.strip()
+            or authorization.baseline_holdout_dataset_sha256 != authorization.holdout_dataset_sha256
+            or isinstance(authorization.baseline_pass_rate, bool)
+            or not isinstance(authorization.baseline_pass_rate, (int, float))
+            or not math.isfinite(authorization.baseline_pass_rate)
+            or not 0.0 <= authorization.baseline_pass_rate <= 1.0
             or authorization.evaluator_only is not True
             or authorization.training_worker_receives_holdout is not False
         ):
-            raise PermissionError("holdout authorization is incomplete or not evaluator-only")
+            raise PermissionError("holdout authorization or pinned baseline evidence is incomplete")
 
         required_count = self.minimum_holdout_items if minimum_items is None else minimum_items
         if isinstance(required_count, bool) or not isinstance(required_count, int) or required_count < 1:
@@ -365,7 +376,7 @@ class DreamCoDistillationStudio:
         exam_passed = (
             total >= required_count
             and pass_rate >= self.passing_threshold
-            and pass_rate > baseline_pass_rate
+            and pass_rate > authorization.baseline_pass_rate
         )
         return {
             "course_id": "dream-ai-401",
@@ -374,8 +385,12 @@ class DreamCoDistillationStudio:
             "holdout_total": total,
             "holdout_passed": passed,
             "pass_rate": pass_rate,
-            "baseline_pass_rate": baseline_pass_rate,
-            "beats_pinned_baseline": pass_rate > baseline_pass_rate,
+            "baseline_model_id": authorization.baseline_model_id,
+            "baseline_model_sha256": authorization.baseline_model_sha256,
+            "baseline_evidence_ref": authorization.baseline_evidence_ref,
+            "baseline_holdout_dataset_sha256": authorization.baseline_holdout_dataset_sha256,
+            "baseline_pass_rate": authorization.baseline_pass_rate,
+            "beats_pinned_baseline": pass_rate > authorization.baseline_pass_rate,
             "exam_passed": exam_passed,
             "eligible_for_independent_graduation_review": exam_passed,
             "certified": False,
