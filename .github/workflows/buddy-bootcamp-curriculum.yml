@@ -30,6 +30,8 @@ on:
       - "registry/google_bootcamp_track.json"
       - "study_plans/GOOGLE_BOOTCAMP_GCAP.md"
       - "tools/build_buddy_bootcamp_curriculum.py"
+      - "tools/build_division_learning_model_kits.py"
+      - "tests/test_division_learning_model_kits.py"
       - "tools/sync_dreamco_course_inventory.py"
       - "tools/audit_bootcamp_track_readiness.py"
       - "tools/audit_buddy_bootcamp_coverage.py"
@@ -115,6 +117,14 @@ jobs:
 
       - name: Validate canonical course inventory
         run: python tools/sync_dreamco_course_inventory.py --check
+
+      - name: Generate all 195 deterministic untrained model-kit blueprints
+        run: python tools/build_division_learning_model_kits.py --write
+
+      - name: Validate all 195 model-kit blueprints
+        run: |
+          python tools/build_division_learning_model_kits.py --check
+          python -m unittest tests.test_division_learning_model_kits
 
       - name: Build DreamCo-owned 65-lane curriculum manifest
         run: python tools/build_buddy_bootcamp_curriculum.py
