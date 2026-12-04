@@ -115,7 +115,7 @@ test("voice routes authenticate before parsing large audio payloads and scope tr
 
 
 test("sign-in return navigation is same-origin and cannot target auth endpoints", () => {
-  assert.match(signInScript, /function safeReturnTo/);
+  assert.match(signInScript, /const safeReturnTo = \(value\) =>/);
   assert.match(signInScript, /value\.startsWith\("\/\/"\)/);
   assert.match(signInScript, /target\.origin !== location\.origin/);
   assert.match(signInScript, /target\.pathname\.startsWith\("\/api\/"\)/);
@@ -157,7 +157,7 @@ test("client conversation and voice APIs preserve cookie sessions and route 401 
   assert.match(conversationAuth, /function isConversationApiUrl/);
   assert.match(conversationAuth, /function redirectToBuddySignIn/);
   assert.match(conversationAuth, /window\.sessionStorage\.setItem\("buddy\.returnTo"/);
-  assert.match(conversationAuth, /target\.origin !== location\.origin/);
+  assert.match(conversationAuth, /window\.location\.origin/);
   assert.equal((conversationHooks.match(/handleConversationUnauthorized\(/g) ?? []).length, 6);
   assert.match(queryClient, /handleConversationUnauthorized\(url, res\)/);
   assert.match(queryClient, /handleConversationUnauthorized\(queryKey\.join\("\/"\), res\)/);

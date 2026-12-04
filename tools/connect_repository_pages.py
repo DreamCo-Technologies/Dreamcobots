@@ -14,6 +14,9 @@ LOADER = '''\n// Shared repository controls are loaded once after the page is re
 })();
 '''
 
+def has_repository_actions_loader(text):
+    return bool(re.search(r'(?:data-repository-actions|dataset\.repositoryActions)', text))
+
 def connected(text):
     return bool(re.search(r'<script[^>]+src=["\'][^"\']*(?:nav|desk-chrome|repository-actions)\.js(?:[?][^"\']*)?["\']', text))
 
@@ -24,7 +27,7 @@ def main():
     missing = []
     for name in ('nav.js', 'desk-chrome.js'):
         p = ROOT / 'website' / name
-        if 'data-repository-actions' not in p.read_text():
+        if not has_repository_actions_loader(p.read_text()):
             if args.check: missing.append(name)
             else: p.write_text(p.read_text() + LOADER)
     for p in sorted((ROOT / 'website').rglob('*.html')):
