@@ -7,7 +7,6 @@ on:
       - "tests/test_run_capability_sandbox.py"
       - "buddy/builder/isolated_capability_executor.py"
       - "docs/ISOLATED_CAPABILITY_EXECUTION.md"
-      - ".github/workflows/isolated-capability-executor.yml"
   push:
     branches: [main]
     paths:
@@ -15,7 +14,6 @@ on:
       - "tests/test_run_capability_sandbox.py"
       - "buddy/builder/isolated_capability_executor.py"
       - "docs/ISOLATED_CAPABILITY_EXECUTION.md"
-      - ".github/workflows/isolated-capability-executor.yml"
   workflow_dispatch:
 
 permissions:

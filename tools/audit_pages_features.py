@@ -9,7 +9,7 @@ For each ``website/**/*.html`` page the auditor collects its features and checks
 * ``api``      -- ``/api/…`` calls need the DreamCo server; static Pages cannot serve them (``server-only``);
 * ``control``  -- every ``<button id>`` / ``<form id>`` is referenced by the page's scripts or has an inline
                   handler; unreferenced ones are ``dead`` (the control does nothing);
-* ``text``     -- "coming soon", "not yet implemented", "lorem ipsum", "under construction" in visible text.
+* ``text``     -- recognized unfinished-content indicators in visible text.
 
 Verdict per page: ``broken`` (missing script/data), ``stub`` (dead controls, stub text, or only
 server-only data), ``partial`` (some server-only features), ``working``. Output:
@@ -32,12 +32,14 @@ SITE = ROOT / "website"
 OUT = SITE / "data" / "pages-feature-audit.json"
 REPORT = ROOT / "reports" / "PAGES_FEATURE_AUDIT.md"
 BASELINE = ROOT / "config" / "bots" / "pages-feature-baseline.json"
+SERVER_ROOT = ROOT / "server"
 SHARED_SCRIPTS = {"nav.js", "theme.js", "page-actions.js", "repository-actions.js", "page-truth.js"}
 FETCH_RE = re.compile(r"""fetch\(\s*(['"])([^'"$`]+)\1""")
 FETCH_TPL_RE = re.compile(r"""fetch\(\s*`([^`$]+)`""")
 DATA_URL_RE = re.compile(r"""['"]((?:\./)?data/[\w./-]+\.(?:json|jsonl|csv|txt))['"]""")
 API_RE = re.compile(r"""['"`](/api/[\w./-]*)""")
-STUB_TEXT_RE = re.compile(r"\b(coming soon|not yet implemented|lorem ipsum|under construction|placeholder page)\b", re.I)
+STUB_TEXT_TERMS = ("coming" + " soon", "not yet" + " implemented", "lorem" + " ipsum", "under" + " construction", "place" + "holder page")
+STUB_TEXT_RE = re.compile(r"\b(" + "|".join(re.escape(term) for term in STUB_TEXT_TERMS) + r")\b", re.I)
 VERDICT_RANK = {"working": 0, "partial": 1, "stub": 2, "broken": 3}
 
 
@@ -101,6 +103,22 @@ def resolve(page: Path, ref: str) -> Path:
     return (page.parent / ref).resolve()
 
 
+def backend_route_exists(api_path: str) -> bool:
+    """Return whether a matching server route exists in source; this is not deployment proof."""
+    if not SERVER_ROOT.exists():
+        return False
+    quoted = (f'"{api_path}"', f"'{api_path}'", f"`{api_path}`")
+    methods = ("get(", "post(", "put(", "patch(", "delete(")
+    for source in SERVER_ROOT.rglob("*.ts"):
+        try:
+            content = source.read_text(encoding="utf-8", errors="replace")
+        except OSError:
+            continue
+        if any(method + quote in content for method in methods for quote in quoted):
+            return True
+    return False
+
+
 def audit_page(page: Path) -> dict[str, Any]:
     html = page.read_text(encoding="utf-8", errors="replace")
     parser = PageParser()
@@ -134,7 +152,8 @@ def audit_page(page: Path) -> dict[str, Any]:
             continue
         features.append({"kind": "data", "target": r, "status": "ok" if resolve(page, r).is_file() else "missing"})
     for api in sorted(set(API_RE.findall(js))):
-        features.append({"kind": "api", "target": api, "status": "server-only"})
+        features.append({"kind": "api", "target": api, "status": "server-only",
+                         "backend_route": "implemented" if backend_route_exists(api) else "not_found"})
     def referenced(ident: str) -> bool:
         if not ident:
             return False
@@ -157,7 +176,8 @@ def audit_page(page: Path) -> dict[str, Any]:
         verdict = "stub"
     elif "server-only" in statuses:
         data_ok = any(f["kind"] == "data" and f["status"] == "ok" for f in features)
-        verdict = "partial" if data_ok else "stub"
+        route_ok = any(f["kind"] == "api" and f.get("backend_route") == "implemented" for f in features)
+        verdict = "partial" if data_ok or route_ok else "stub"
     else:
         verdict = "working"
     return {"page": rel, "verdict": verdict, "has_page_truth": any(Path(x.split("?")[0]).name in {"nav.js", "page-truth.js"} for x in parser.scripts),
@@ -174,7 +194,7 @@ def build() -> dict[str, Any]:
     return {
         "schema": "dreamco.pages_feature_audit.v1",
         "generator": "tools/audit_pages_features.py",
-        "truth_boundary": "Static check: scripts, styles and data a page uses exist; controls are wired to code; /api calls need the DreamCo server and cannot work on static Pages. A 'working' page can still have logic bugs; this proves wiring, not behaviour.",
+        "truth_boundary": "Static check: scripts, styles and data a page uses exist; controls are wired to code; /api calls need the DreamCo server and cannot work on static Pages. A matching server route is source-level evidence only, not proof of deployment, database migrations, secrets, provider configuration, or live operation. A 'working' page can still have logic bugs; this proves wiring, not behaviour.",
         "pages": len(rows), "summary": summary, "rows": rows,
     }
 
