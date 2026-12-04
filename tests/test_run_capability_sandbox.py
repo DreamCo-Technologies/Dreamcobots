@@ -86,16 +86,13 @@ class SandboxTests(unittest.TestCase):
             cmd = build_docker_command(Path(tmp), GOOD_IMAGE)
             self.assertIn("--network=none", cmd)
             self.assertIn("--read-only", cmd)
+            self.assertIn("--user=65532:65532", cmd)
             self.assertIn("--memory-swap=1g", cmd)
             self.assertIn("--cap-drop=ALL", cmd)
-            self.assertIn("--user=65532:65532", cmd)
             self.assertTrue(any("uid=65532,gid=65532" in arg for arg in cmd))
             self.assertIn("--pids-limit=128", cmd)
             self.assertIn("--memory=1g", cmd)
             self.assertIn("--pull=never", cmd)
-            self.assertIn("pytest", cmd)
-            self.assertIn("-p", cmd)
-            self.assertIn("no:cacheprovider", cmd)
 
 if __name__ == "__main__":
     unittest.main()

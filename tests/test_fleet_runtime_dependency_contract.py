@@ -28,6 +28,10 @@ def test_all_declared_cryptography_install_paths_exclude_vulnerable_versions():
         (ROOT / ".github/workflows/fleet-runtime-truth.yml").read_text(encoding="utf-8")
     )
     steps = workflow["jobs"]["full-audit"]["steps"]
+    workflow = yaml.safe_load(
+        (ROOT / ".github/workflows/fleet-runtime-truth.yml").read_text(encoding="utf-8")
+    )
+    steps = workflow["jobs"]["full-audit"]["steps"]
     install_commands = [
         str(step.get("run", ""))
         for step in steps

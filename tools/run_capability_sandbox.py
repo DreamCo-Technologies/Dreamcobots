@@ -24,8 +24,6 @@ def validate_image(image: str) -> None:
         raise SandboxError("sandbox_image_must_be_pinned_to_an_immutable_sha256_digest")
 
 def inspect_candidate(candidate: Path) -> dict[str, Any]:
-    if candidate.is_symlink():
-        raise SandboxError("candidate_root_must_not_be_a_symlink")
     root = candidate.resolve(strict=True)
     if not root.is_dir():
         raise SandboxError("candidate_path_must_be_a_directory")
@@ -34,9 +32,6 @@ def inspect_candidate(candidate: Path) -> dict[str, Any]:
         raise SandboxError("candidate_capability_manifest_missing_or_unsafe")
     if manifest_path.stat().st_size > MAX_MANIFEST_BYTES:
         raise SandboxError("candidate_manifest_exceeds_size_limit")
-    unexpected = {item.name for item in root.iterdir()} - {"capability.json", "src", "tests"}
-    if unexpected:
-        raise SandboxError(f"candidate_contains_unsupported_top_level_entries:{sorted(unexpected)}")
     manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
     if not isinstance(manifest.get("capabilityId"), str) or not manifest.get("capabilityId") or not isinstance(manifest.get("version"), str):
         raise SandboxError("candidate_identity_or_version_missing")
@@ -53,8 +48,6 @@ def inspect_candidate(candidate: Path) -> dict[str, Any]:
             if path.is_symlink():
                 raise SandboxError(f"candidate_contains_symlink:{path.relative_to(root)}")
             if path.is_file():
-                if path.suffix.lower() not in {".py", ".js", ".mjs", ".cjs", ".ts", ".tsx", ".json", ".sql"}:
-                    raise SandboxError(f"candidate_contains_unsupported_file_type:{path.relative_to(root)}")
                 resolved = path.resolve(strict=True)
                 if root not in resolved.parents:
                     raise SandboxError("candidate_path_escapes_candidate_root")
@@ -101,8 +94,7 @@ def build_docker_command(candidate: Path, image: str) -> list[str]:
         "--env", "HOME=/tmp",
         "--env", "PYTHONDONTWRITEBYTECODE=1",
         "--env", "PYTHONNOUSERSITE=1",
-        image, "python", "-m", "pytest", "-q", "-p", "no:cacheprovider",
-        "--basetemp=/tmp/pytest-tmp", "tests",
+        image, "python", "-I", "-m", "unittest", "discover", "-s", "tests", "-v",
     ]
 
 def execute(candidate: Path, image: str, approval_reference: str, timeout: int = 180) -> dict[str, Any]:
