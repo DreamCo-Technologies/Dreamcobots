@@ -138,9 +138,11 @@ class PostgresTrainingQueue:
             raise TrainingQueueError("verified_training_result_v2_or_v3_required")
         if result.get("job_id")!=job_id or result.get("masterbot_id")!=masterbot_id or result.get("weights_trained") is not True:
             raise TrainingQueueError("training_result_job_division_or_weight_evidence_invalid")
-        if result.get("production_promoted") is not False:
+        if result.get("production_promoted") is True:
             raise TrainingQueueError("training_result_must_not_promote_production")
         if result.get("schema")=="dreamco.model_training_result.v3":
+            if result.get("production_promoted") is not False:
+                raise TrainingQueueError("training_result_v3_must_explicitly_block_production_promotion")
             if result.get("execution_status")!="TRAINED_PENDING_INDEPENDENT_EVALUATION":
                 raise TrainingQueueError("training_result_v3_must_remain_pending_independent_evaluation")
             if result.get("requires_independent_benchmark_and_review") is not True:
