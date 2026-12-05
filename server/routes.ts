@@ -556,7 +556,7 @@ export async function registerRoutes(
       "capabilities.json": ["items"],
       "benchmarks.json": ["items"],
       "workflows.json": ["items"],
-      "legacy-bots.json": ["bots", "canonical_markdown_links"],
+      "legacy-bots.json": ["bots", "canonical_markdown_links", "by_division"],
       "project-coverage.json": ["items", "excluded_behaviors"],
       "repository-browser.json": ["items", "areas", "pages"],
       "system-health.json": ["checks"],
@@ -625,6 +625,14 @@ export async function registerRoutes(
             { ...document, generated_artifact: artifact.name, generated_artifact_sha256: digest },
             document.status ?? document.overall_status)) accepted += 1;
         }
+        const metadata = Object.fromEntries(Object.entries(document).filter(([, value]) =>
+          value === null || typeof value !== "object"));
+        if (appendRecord(`${recordType}_metadata`, "latest", `repository:website/data/command-center/${artifact.name}`,
+          { ...metadata, generated_artifact: artifact.name, generated_artifact_sha256: digest })) accepted += 1;
+        const summary = document.summary;
+        if (summary && typeof summary === "object" && !Array.isArray(summary) &&
+          appendRecord(`${recordType}_summary`, "latest", `repository:website/data/command-center/${artifact.name}`,
+            { ...(summary as Record<string, unknown>), generated_artifact: artifact.name, generated_artifact_sha256: digest })) accepted += 1;
         artifactCounts[artifact.name] = accepted;
       }
       const canonicalMasterbotFiles = [
