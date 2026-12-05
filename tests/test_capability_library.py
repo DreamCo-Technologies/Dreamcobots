@@ -111,6 +111,17 @@ def test_stack_matcher_applies_license_offline_hardware_constraints(tmp_path):
     assert result["catalog_scope"] == "registered_profiles_only_not_worldwide_complete"
 
 
+def test_existing_531_seed_candidates_remain_separate_and_unverified(tmp_path):
+    lib = CapabilityLibrary(tmp_path / "catalog.sqlite3", evidence_root=tmp_path)
+    assert lib.import_seed_candidates() == 531
+    assert lib.candidate_count() == 531
+    matches = lib.search_candidates("React")
+    assert matches
+    assert all(row["status"] == "seed_candidate_unverified" for row in matches)
+    assert all(row["rights"]["execution"] == "prohibited_by_seed_catalog" for row in matches)
+    assert lib.search(category="package") == []
+
+
 def test_require_verified_means_verified_not_merely_tested(tmp_path):
     lib = CapabilityLibrary(tmp_path / "catalog.sqlite3", evidence_root=tmp_path)
     lib.register_technology(profile("pkg-demo", stage="researched"))
