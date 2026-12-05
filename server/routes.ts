@@ -12,7 +12,7 @@ import { storage } from "./storage";
 import { api } from "@shared/routes";
 import { ALL_BOTS } from "./bot-seed-registry";
 import { BUDDY_BOT } from "./seed-buddy-bot";
-import { DIVISIONS, insertBotMetricSchema, insertBotErrorSchema, insertBotFinancialSchema, insertAlertRuleSchema, insertDealSchema, insertDebugEventSchema, insertAutoFixSchema, insertRevenueLeakSchema, insertSecurityScanSchema, insertFormulaSchema, insertPluginSchema, insertBotMemorySchema, insertSystemSnapshotSchema, insertCostEventSchema } from "@shared/schema";
+import { DIVISIONS, insertBotMetricSchema, insertBotErrorSchema, insertBotFinancialSchema, insertAlertRuleSchema, insertDealSchema, insertDebugEventSchema, insertAutoFixSchema, insertRevenueLeakSchema, insertSecurityScanSchema, insertFormulaSchema, insertPluginSchema, insertBotMemorySchema, insertSystemSnapshotSchema, insertCostEventSchema, commandCenterRecords } from "@shared/schema";
 import type { BotActivityResponse } from "@shared/schema";
 import { calculateRealEstate, calculateCarFlip, type RealEstateInputs, type CarFlipInputs } from "@shared/deal-calculations";
 import { FORMULA_LIBRARY } from "@shared/formula-library";
@@ -500,6 +500,66 @@ export async function registerRoutes(
   httpServer: Server,
   app: Express,
 ): Promise<Server> {
+  const commandCenterRecordSchema = z.object({
+    recordType: z.string().min(1).max(80).regex(/^[a-z0-9][a-z0-9._-]*$/),
+    recordKey: z.string().min(1).max(180),
+    source: z.string().min(1).max(180),
+    status: z.enum(["catalogued", "planned", "implemented", "verified", "failed", "needs_review"]).default("catalogued"),
+    payload: z.record(z.string(), z.unknown()).default({}),
+  }).strict();
+
+  const commandCenterReadLimit = (value: unknown) => {
+    const parsed = Number(value ?? 50);
+    return Number.isInteger(parsed) && parsed >= 1 ? Math.min(parsed, 100) : 50;
+  };
+
+  // Private, owner-scoped durable records. Static GitHub Pages data remains read-only;
+  // writes are accepted only by the authenticated application backend.
+  app.get("/api/command-center/records", async (req, res) => {
+    const identity = getAuthenticatedOAuthIdentity(req);
+    if (!identity) return res.status(401).json({ error: "Sign in is required to access private Command Center records." });
+    const query = typeof req.query.q === "string" ? req.query.q.trim().slice(0, 160) : "";
+    const type = typeof req.query.type === "string" ? req.query.type.trim().slice(0, 80) : "";
+    const limit = commandCenterReadLimit(req.query.limit);
+    const clauses = [sql`owner_id = ${identity.ownerId}`];
+    if (type) clauses.push(sql`record_type = ${type}`);
+    if (query) {
+      const pattern = `%${query.replace(/[\\%_]/g, "\\  const localTestEntitlement = getLocalTestEntitlement();")} %`.replace(" %", "%");
+      clauses.push(sql`(record_type ILIKE ${pattern} OR record_key ILIKE ${pattern} OR source ILIKE ${pattern} OR status ILIKE ${pattern} OR payload::text ILIKE ${pattern})`);
+    }
+    try {
+      const records = await db.select().from(commandCenterRecords)
+        .where(sql`${clauses.reduce((combined, clause) => sql`(${combined}) AND (${clause})`)}`)
+        .orderBy(sql`updated_at DESC`).limit(limit);
+      return res.json({ records, count: records.length, limit, scope: "owner" });
+    } catch {
+      return res.status(503).json({ error: "Command Center storage is temporarily unavailable." });
+    }
+  });
+
+  app.post("/api/command-center/records", rateLimit({ windowMs: 60_000, limit: 60, standardHeaders: true, legacyHeaders: false }), async (req, res) => {
+    if (!isSameOriginRequest(req)) return res.status(403).json({ error: "Same-origin request required." });
+    const identity = getAuthenticatedOAuthIdentity(req);
+    if (!identity) return res.status(401).json({ error: "Sign in is required to save Command Center records." });
+    const parsed = commandCenterRecordSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ error: "Invalid Command Center record.", details: zodValidationError(parsed.error) });
+    let payloadBytes = 0;
+    try { payloadBytes = Buffer.byteLength(JSON.stringify(parsed.data.payload), "utf8"); } catch { return res.status(400).json({ error: "Record payload must be JSON serializable." }); }
+    if (payloadBytes > 64 * 1024) return res.status(413).json({ error: "Record payload exceeds the 64 KiB limit." });
+    try {
+      const [record] = await db.insert(commandCenterRecords).values({
+        ownerId: identity.ownerId,
+        ...parsed.data,
+      }).onConflictDoUpdate({
+        target: [commandCenterRecords.ownerId, commandCenterRecords.recordType, commandCenterRecords.recordKey],
+        set: { source: parsed.data.source, status: parsed.data.status, payload: parsed.data.payload, updatedAt: new Date() },
+      }).returning();
+      return res.status(200).json({ record, persisted: true });
+    } catch {
+      return res.status(503).json({ error: "Command Center storage is temporarily unavailable; the record was not confirmed saved." });
+    }
+  });
+
   const localTestEntitlement = getLocalTestEntitlement();
 
   if (localTestEntitlement) {
