@@ -564,6 +564,8 @@ export async function registerRoutes(
       const index = JSON.parse(readFileSync(indexPath, "utf8")) as { artifacts?: Array<{ name: string; sha256: string }> };
       if (!Array.isArray(index.artifacts)) return res.status(503).json({ error: "Generated Command Center index is invalid." });
       const prepared: Array<{ ownerId: string; recordType: string; recordKey: string; source: string; status: string; payload: Record<string, unknown> }> = [];
+      const unsupportedArtifacts = index.artifacts.filter((artifact) => !artifactCollections[artifact.name]);
+      if (unsupportedArtifacts.length) return res.status(409).json({ error: "Command Center sync is missing handlers for generated artifacts.", unsupported: unsupportedArtifacts.map((artifact) => artifact.name) });
       const artifactCounts: Record<string, number> = {};
       const inventorySummary = { masterbots: 65, domainProfiles: 55, proposedExactMatches: 45, unresolvedDomainProfiles: 10, unresolvedMasterbotMappings: 20, sharedPlatformMasterbots: 20 };
       let skipped = 0;
@@ -574,6 +576,7 @@ export async function registerRoutes(
         prepared.push({ ownerId: identity.ownerId, recordType, recordKey, source, status, payload });
         return true;
       };
+      if (appendRecord("command_center_index", "latest", "repository:website/data/command-center/index.json", { ...index, generated_artifact: "index.json" }, "implemented")) artifactCounts["index.json"] = 1;
       const valueAtPath = (root: Record<string, unknown>, path: string): unknown =>
         path.split(".").reduce<unknown>((value, part) => value && typeof value === "object" ? (value as Record<string, unknown>)[part] : undefined, root);
       for (const artifact of index.artifacts) {
@@ -588,6 +591,9 @@ export async function registerRoutes(
         let accepted = 0;
         for (const collectionPath of collections) {
           const collection = valueAtPath(document, collectionPath);
+          if (collection === undefined || collection === null || (typeof collection !== "object")) {
+            return res.status(409).json({ error: `Generated artifact collection is missing or invalid: ${artifact.name}#${collectionPath}.` });
+          }
           if (Array.isArray(collection)) {
             for (const [position, item] of collection.entries()) {
               const row = item && typeof item === "object" && !Array.isArray(item)
