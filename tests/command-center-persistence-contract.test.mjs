@@ -25,6 +25,9 @@ test("private record API enforces OAuth ownership and same-origin writes", () =>
   assert.match(routes, /api\/command-center\/sync/);
   assert.match(routes, /createHash\("sha256"\)/);
   assert.match(routes, /artifactCollections/);
+  assert.match(routes, /unsupportedArtifacts\.length/);
+  assert.match(routes, /Generated artifact collection is missing or invalid/);
+  assert.match(routes, /command_center_index/);
   assert.match(routes, /repository-browser\.json/);
   assert.match(routes, /legacy-bots\.json/);
   assert.match(routes, /project-coverage\.json/);
