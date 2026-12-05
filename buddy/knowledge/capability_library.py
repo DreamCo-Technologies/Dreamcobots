@@ -84,8 +84,8 @@ def _validate_profile(profile: TechnologyProfile) -> None:
         raise ValueError("official_docs_url must be a valid HTTPS URL")
     if profile.min_ram_gb is not None and profile.min_ram_gb < 0:
         raise ValueError("min_ram_gb cannot be negative")
-    if profile.verification_stage not in {"researched", "documented"}:
-        raise ValueError("register_technology accepts only researched/documented profiles; use record_verification with a receipt")
+    if profile.verification_stage != "researched":
+        raise ValueError("register_technology accepts only researched profiles; use record_verification with a receipt to advance")
 
 
 class CapabilityLibrary:
@@ -348,7 +348,7 @@ def seed_core_capability_library(library: CapabilityLibrary) -> int:
             "Pin dependencies and avoid unsafe dynamic execution.", ["CPython"], "PSF-2.0", "beginner",
             "python --version", "Runtime-specific; measure target workload.", "Free / open source",
             ["TypeScript", "Go", "Rust"], "https://docs.python.org/3/", ["Original CLI and API exercises"],
-            verification_stage="documented", offline_capable=True, tags=["python", "backend", "automation", "ai"],
+            verification_stage="researched", offline_capable=True, tags=["python", "backend", "automation", "ai"],
             supported_platforms=["linux", "macos", "windows"], min_ram_gb=0.5),
         TechnologyProfile("lang-typescript", "TypeScript", "language",
             "Typed JavaScript language for web, server and tooling projects.",
