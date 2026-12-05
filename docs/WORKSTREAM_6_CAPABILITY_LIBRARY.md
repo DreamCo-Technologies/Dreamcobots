@@ -18,7 +18,7 @@ Example receipt fields: schema, tech_id, stage, result, run_id, commit_sha, arti
 
 ## Project matcher
 
-The matcher returns per-layer recommendations with matched terms, evidence stage, evidence reference, constraint exclusions, and missing core layers. require_verified=True means exactly the verified stage. License allowlists, offline-only mode, platform, RAM and accelerator constraints are applied before ranking. A stack is complete only when language, framework and database layers are present; packages and runtimes are additive.
+The matcher returns per-layer recommendations with matched terms, evidence stage, evidence reference, constraint exclusions, and missing core layers. require_verified=True means exactly the verified stage. License allowlists, offline-only mode, platform, RAM and accelerator constraints are applied before ranking. Compatibility declarations are checked against the selected language before a framework, database, package or runtime can be recommended. Up to four ranked packages are returned. A stack is complete only when language, framework and database layers are present; packages and runtimes are additive.
 
 ## Run tests
 
