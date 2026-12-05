@@ -64,8 +64,10 @@ test("conversation storage enforces owner isolation for list, get, messages and 
     const commandCenterRowsB = await db.select().from(commandCenterRecords).where(eq(commandCenterRecords.ownerId, ownerB));
     const commandCenterRowA = commandCenterRowsA.find((row) => row.recordKey === sharedRecordKey);
     const commandCenterRowB = commandCenterRowsB.find((row) => row.recordKey === sharedRecordKey);
-    assert.equal(commandCenterRowA?.payload.privateValue, "owner-a");
-    assert.equal(commandCenterRowB?.payload.privateValue, "owner-b");
+    const commandCenterPayloadA = commandCenterRowA?.payload as Record<string, unknown> | undefined;
+    const commandCenterPayloadB = commandCenterRowB?.payload as Record<string, unknown> | undefined;
+    assert.equal(commandCenterPayloadA?.privateValue, "owner-a");
+    assert.equal(commandCenterPayloadB?.privateValue, "owner-b");
     await db.insert(commandCenterRecords).values({
       ownerId: ownerA,
       recordType: "integration_test",
@@ -78,8 +80,9 @@ test("conversation storage enforces owner isolation for list, get, messages and 
       set: { status: "implemented", payload: { privateValue: "owner-a-updated", revision: 2 }, updatedAt: new Date() },
     });
     const refreshedRowsB = await db.select().from(commandCenterRecords).where(eq(commandCenterRecords.ownerId, ownerB));
-    assert.equal(refreshedRowsB.find((row) => row.recordKey === sharedRecordKey)?.payload.privateValue, "owner-b");
-    assert.equal(refreshedRowsB.find((row) => row.recordKey === sharedRecordKey)?.payload.revision, 1);
+    const refreshedPayloadB = refreshedRowsB.find((row) => row.recordKey === sharedRecordKey)?.payload as Record<string, unknown> | undefined;
+    assert.equal(refreshedPayloadB?.privateValue, "owner-b");
+    assert.equal(refreshedPayloadB?.revision, 1);
 
     // Legacy rows remain ownerless and invisible; no automatic ownership guess.
     const [legacy] = await db.insert(conversations)
