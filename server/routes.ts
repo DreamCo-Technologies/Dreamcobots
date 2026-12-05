@@ -545,40 +545,75 @@ export async function registerRoutes(
 
     // Only generator-produced, public-safe catalog files are ingested. Hashes are
     // checked against the generated index before any database write is attempted.
-    const allowedArtifacts = new Set(["bots.json", "divisions.json", "capabilities.json", "benchmarks.json", "workflows.json"]);
+    const artifactCollections: Record<string, string[]> = {
+      "bots.json": ["items"],
+      "divisions.json": ["items"],
+      "capabilities.json": ["items"],
+      "benchmarks.json": ["items"],
+      "workflows.json": ["items"],
+      "legacy-bots.json": ["bots", "canonical_markdown_links"],
+      "project-coverage.json": ["items", "excluded_behaviors"],
+      "repository-browser.json": ["items", "areas", "pages"],
+      "system-health.json": ["checks"],
+      "data-observability.json": ["sources", "observability_gaps"],
+      "release-readiness.json": ["blockers", "required_commands"],
+      "repository-inventory.json": ["evidence_refs", "evidence_taxonomy", "organization.areas", "files_by_extension", "files_by_top_level_area"],
+    };
     try {
       const indexPath = resolve(process.cwd(), "website/data/command-center/index.json");
       const index = JSON.parse(readFileSync(indexPath, "utf8")) as { artifacts?: Array<{ name: string; sha256: string }> };
       if (!Array.isArray(index.artifacts)) return res.status(503).json({ error: "Generated Command Center index is invalid." });
       const prepared: Array<{ ownerId: string; recordType: string; recordKey: string; source: string; status: string; payload: Record<string, unknown> }> = [];
       const artifactCounts: Record<string, number> = {};
-      let inventorySummary = { masterbots: 65, domainProfiles: 55, proposedExactMatches: 45, unresolvedDomainProfiles: 10, unresolvedMasterbotMappings: 20, sharedPlatformMasterbots: 20 };
+      const inventorySummary = { masterbots: 65, domainProfiles: 55, proposedExactMatches: 45, unresolvedDomainProfiles: 10, unresolvedMasterbotMappings: 20, sharedPlatformMasterbots: 20 };
       let skipped = 0;
+      const appendRecord = (recordType: string, recordKey: string, source: string, payload: Record<string, unknown>, rawStatus: unknown = "catalogued") => {
+        if (Buffer.byteLength(JSON.stringify(payload), "utf8") > 64 * 1024) { skipped += 1; return; }
+        const status = typeof rawStatus === "string" && ["catalogued", "planned", "implemented", "verified", "failed", "needs_review"].includes(rawStatus)
+          ? rawStatus : "catalogued";
+        prepared.push({ ownerId: identity.ownerId, recordType, recordKey, source, status, payload });
+      };
+      const valueAtPath = (root: Record<string, unknown>, path: string): unknown =>
+        path.split(".").reduce<unknown>((value, part) => value && typeof value === "object" ? (value as Record<string, unknown>)[part] : undefined, root);
       for (const artifact of index.artifacts) {
-        if (!allowedArtifacts.has(artifact.name)) continue;
+        const collections = artifactCollections[artifact.name];
+        if (!collections) continue;
         const path = resolve(process.cwd(), "website/data/command-center", artifact.name);
         const contents = readFileSync(path, "utf8");
         const digest = createHash("sha256").update(contents).digest("hex");
         if (digest !== artifact.sha256) return res.status(409).json({ error: `Generated artifact hash mismatch: ${artifact.name}. Regenerate the Command Center data before syncing.` });
-        const document = JSON.parse(contents) as { items?: Array<Record<string, unknown>> };
-        if (!Array.isArray(document.items)) return res.status(503).json({ error: `Generated artifact has no item list: ${artifact.name}.` });
+        const document = JSON.parse(contents) as Record<string, unknown>;
         const recordType = artifact.name.replace(/\.json$/i, "");
         let accepted = 0;
-        for (const [position, item] of document.items.entries()) {
-          const key = typeof item.id === "string" || typeof item.id === "number" ? String(item.id) : String(position);
-          const payload = { ...item, generated_artifact: artifact.name, generated_artifact_sha256: digest };
-          if (Buffer.byteLength(JSON.stringify(payload), "utf8") > 64 * 1024) { skipped += 1; continue; }
-          const rawStatus = typeof item.status === "string" ? item.status : "catalogued";
-          const status = ["catalogued", "planned", "implemented", "verified", "failed", "needs_review"].includes(rawStatus)
-            ? rawStatus : "catalogued";
-          prepared.push({
-            ownerId: identity.ownerId,
-            recordType,
-            recordKey: key,
-            source: `repository:website/data/command-center/${artifact.name}`,
-            status,
-            payload,
-          });
+        for (const collectionPath of collections) {
+          const collection = valueAtPath(document, collectionPath);
+          if (Array.isArray(collection)) {
+            for (const [position, item] of collection.entries()) {
+              const row = item && typeof item === "object" && !Array.isArray(item)
+                ? item as Record<string, unknown>
+                : { value: item };
+              const rawKey = row.id ?? row.slug ?? row.path ?? row.name ?? row.key ?? row.value;
+              const key = `${String(rawKey ?? "row")}:${position}`;
+              appendRecord(`${recordType}_${collectionPath.replaceAll(".", "_")}`, key,
+                `repository:website/data/command-center/${artifact.name}`,
+                { ...row, generated_artifact: artifact.name, generated_artifact_sha256: digest }, row.status);
+              accepted += 1;
+            }
+          } else if (collection && typeof collection === "object") {
+            for (const [key, value] of Object.entries(collection as Record<string, unknown>)) {
+              const payload = value && typeof value === "object" && !Array.isArray(value)
+                ? value as Record<string, unknown> : { value };
+              appendRecord(`${recordType}_${collectionPath.replaceAll(".", "_")}`, key,
+                `repository:website/data/command-center/${artifact.name}`,
+                { ...payload, generated_key: key, generated_artifact: artifact.name, generated_artifact_sha256: digest });
+              accepted += 1;
+            }
+          }
+        }
+        if (Buffer.byteLength(contents, "utf8") <= 64 * 1024) {
+          appendRecord(`${recordType}_snapshot`, "latest", `repository:website/data/command-center/${artifact.name}`,
+            { ...document, generated_artifact: artifact.name, generated_artifact_sha256: digest },
+            document.status ?? document.overall_status);
           accepted += 1;
         }
         artifactCounts[artifact.name] = accepted;
