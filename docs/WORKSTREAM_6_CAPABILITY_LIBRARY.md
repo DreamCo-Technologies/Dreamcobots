@@ -1,0 +1,29 @@
+# Workstream 6 — Global Capability & Software Intelligence Library
+
+## Purpose and boundaries
+
+This profile index describes languages, frameworks, packages, databases, runtimes and tools so Buddy can compare technologies for project briefs. It is a technical-profile layer over the existing config/library_ecosystems.json, 531-item unverified seed catalog, buddy.learning.universal_library_registry, study-guide schema, and Bootcamp curriculum. It does not replace those registries or the canonical capability taxonomy.
+
+The first implementation stores reviewed technical profiles in a local SQLite WAL database. It does not automatically download packages, execute third-party code, grant training rights, or claim worldwide catalog completeness. Candidate discovery metadata remains distinct from a researched profile.
+
+## Verification lifecycle
+
+researched → documented → installed → tested → benchmarked → verified
+
+New profiles may be registered only as researched or documented. Every promotion advances exactly one stage and requires an existing JSON evidence receipt inside the configured evidence root. A receipt must match the technology ID and target stage, say passed, and include a run ID, 40-character commit SHA, and SHA-256 artifact digest. Receipts are hashed into an append-only evidence ledger. The verified_at field is set only on the final verified stage.
+
+Receipt schema: dreamco.capability_evidence.v1.
+
+Example receipt fields: schema, tech_id, stage, result, run_id, commit_sha, artifact_sha256.
+
+## Project matcher
+
+The matcher returns per-layer recommendations with matched terms, evidence stage, evidence reference, constraint exclusions, and missing core layers. require_verified=True means exactly the verified stage. License allowlists, offline-only mode, platform, RAM and accelerator constraints are applied before ranking. A stack is complete only when language, framework and database layers are present; packages and runtimes are additive.
+
+## Run tests
+
+python -m pytest -q tests/test_capability_library.py
+
+## Seed policy
+
+The seed helper adds only three documented profile drafts (Python, TypeScript and SQLite). It does not call them tested or verified. The existing 531 seed candidates remain unverified until identity, version, official documentation, rights, security and sandbox evidence are separately reviewed.
