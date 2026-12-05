@@ -383,11 +383,29 @@ class CapabilityLibrary:
             buckets[item["category"]].append((score, item, hits))
         for rows in buckets.values():
             rows.sort(key=lambda row: (-row[0], row[1]["tech_id"]))
-        def explain(key: str) -> dict[str, Any] | None:
+        excluded["incompatible"] = 0
+        if buckets["language"]:
+            language = buckets["language"][0][1]
+            language_names = {language["name"].casefold(), language["tech_id"].casefold()}
+            language_compat = {x.casefold() for x in language.get("compatible_with", [])}
+            for category in ("framework", "database", "package", "runtime"):
+                compatible_rows = []
+                for row in buckets[category]:
+                    candidate = row[1]
+                    candidate_compat = {x.casefold() for x in candidate.get("compatible_with", [])}
+                    reciprocal = candidate["name"].casefold() in language_compat or candidate["tech_id"].casefold() in language_compat
+                    direct = bool(language_names & candidate_compat)
+                    if direct or reciprocal:
+                        compatible_rows.append(row)
+                    else:
+                        excluded["incompatible"] += 1
+                buckets[category] = compatible_rows
+
+        def explain(key: str, index: int = 0) -> dict[str, Any] | None:
             rows = buckets[key]
-            if not rows:
+            if index >= len(rows):
                 return None
-            score, item, hits = rows[0]
+            score, item, hits = rows[index]
             return {"profile": item, "score": score, "matched_terms": hits,
                     "verification_stage": item["verification_stage"], "evidence_ref": item.get("evidence_ref")}
         missing = [key for key in ("language", "framework", "database") if not buckets[key]]
@@ -398,7 +416,7 @@ class CapabilityLibrary:
                 "platform": platform, "available_ram_gb": available_ram_gb,
                 "available_accelerators": sorted(accelerators)},
             "recommended_stack": {"language": explain("language"), "framework": explain("framework"),
-                "database": explain("database"), "packages": [explain("package")] if buckets["package"] else [],
+                "database": explain("database"), "packages": [explain("package", i) for i in range(min(4, len(buckets["package"])))],
                 "runtime": explain("runtime")},
             "stack_complete": not missing, "missing_core_layers": missing,
             "matched_total": sum(len(rows) for rows in buckets.values()),
