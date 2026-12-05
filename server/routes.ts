@@ -515,7 +515,7 @@ export async function registerRoutes(
 
   // Private, owner-scoped durable records. Static GitHub Pages data remains read-only;
   // writes are accepted only by the authenticated application backend.
-  app.get("/api/command-center/records", async (req, res) => {
+  app.get("/api/command-center/records", rateLimit({ windowMs: 60_000, limit: 120, standardHeaders: true, legacyHeaders: false }), async (req, res) => {
     const identity = getAuthenticatedOAuthIdentity(req);
     if (!identity) return res.status(401).json({ error: "Sign in is required to access private Command Center records." });
     const query = typeof req.query.q === "string" ? req.query.q.trim().slice(0, 160) : "";
