@@ -583,35 +583,45 @@ export async function registerRoutes(
         artifactCounts[artifact.name] = accepted;
       }
       const canonicalMasterbotFiles = [
-        { name: "masterbot-65-registry.json", recordType: "masterbots" },
-        { name: "masterbot-65-mission-contracts.json", recordType: "masterbot_missions" },
+        { name: "masterbot-65-registry.json", path: resolve(process.cwd(), "config/masterbot-65-registry.json"), recordType: "masterbots", listKey: "divisions", expectedCount: 65 },
+        { name: "masterbot-65-mission-contracts.json", path: resolve(process.cwd(), "config/masterbot-65-mission-contracts.json"), recordType: "masterbot_missions", listKey: "divisions", expectedCount: 65 },
+        { name: "masterbot-55-domain-crosswalk.json", path: resolve(process.cwd(), "config/generated/masterbot-55-domain-crosswalk.json"), recordType: "domain_crosswalk", listKey: "domains", expectedCount: 55 },
       ];
       for (const file of canonicalMasterbotFiles) {
-        const path = resolve(process.cwd(), "config", file.name);
-        const contents = readFileSync(path, "utf8");
+        const contents = readFileSync(file.path, "utf8");
         const digest = createHash("sha256").update(contents).digest("hex");
-        const document = JSON.parse(contents) as { canonical_count?: number; divisions?: Array<Record<string, unknown>> };
-        if (document.canonical_count !== 65 || !Array.isArray(document.divisions) || document.divisions.length !== 65) {
-          return res.status(409).json({ error: `Canonical MasterBot registry validation failed: ${file.name} must contain exactly 65 entries.` });
+        const document = JSON.parse(contents) as {
+          canonical_count?: number;
+          counts?: { masterbots?: number; domain_divisions?: number };
+          divisions?: Array<Record<string, unknown>>;
+          domains?: Array<Record<string, unknown>>;
+        };
+        const items = file.listKey === "domains" ? document.domains : document.divisions;
+        if (!Array.isArray(items) || items.length !== file.expectedCount ||
+          (file.listKey !== "domains" && document.canonical_count !== 65) ||
+          (file.listKey === "domains" && (document.counts?.masterbots !== 65 || document.counts?.domain_divisions !== 55))) {
+          return res.status(409).json({ error: `Canonical DreamCo inventory validation failed: ${file.name}.` });
         }
-        for (const [position, item] of document.divisions.entries()) {
-          const rawKey = item.id ?? item.masterbot_id;
+        for (const [position, item] of items.entries()) {
+          const rawKey = item.id ?? item.masterbot_id ?? item.domain_id;
           const key = typeof rawKey === "string" || typeof rawKey === "number" ? String(rawKey) : String(position + 1);
-          const payload = { ...item, generated_artifact: file.name, generated_artifact_sha256: digest, canonical_count: 65 };
+          const payload = { ...item, generated_artifact: file.name, generated_artifact_sha256: digest };
           if (Buffer.byteLength(JSON.stringify(payload), "utf8") > 64 * 1024) { skipped += 1; continue; }
           const rawStatus = typeof item.status === "string" ? item.status : "catalogued";
-          const status = ["catalogued", "planned", "implemented", "verified", "failed", "needs_review"].includes(rawStatus)
-            ? rawStatus : "catalogued";
+          const status = item.review_required === true || item.owner_approval == null
+            ? "needs_review"
+            : ["catalogued", "planned", "implemented", "verified", "failed", "needs_review"].includes(rawStatus)
+              ? rawStatus : "catalogued";
           prepared.push({
             ownerId: identity.ownerId,
             recordType: file.recordType,
             recordKey: key,
-            source: `repository:config/${file.name}`,
+            source: `repository:${file.name.startsWith("masterbot-55") ? "config/generated" : "config"}/${file.name}`,
             status,
             payload,
           });
         }
-        artifactCounts[file.name] = document.divisions.length;
+        artifactCounts[file.name] = items.length;
       }
 
       await db.transaction(async (tx) => {
