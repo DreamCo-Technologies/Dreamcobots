@@ -189,15 +189,14 @@
     write('SAVED local task contract.');
   });
 
-  $("cc-search").addEventListener("click", async () => {
+  $('cc-search').addEventListener("click", async () => {
     const query = $("cc-search-query").value.trim();
     const target = $("cc-search-results");
     target.textContent = "Searching private records…";
     try {
-      const url = new URL("/api/command-center/records", window.location.origin);
-      url.searchParams.set("limit", "50");
-      if (query) url.searchParams.set("q", query);
-      const response = await fetch(url.toString(), { cache: "no-store", credentials: "same-origin" });
+      const params = new URLSearchParams({ limit: "50" });
+      if (query) params.set("q", query);
+      const response = await fetch(`/api/command-center/records?${params.toString()}`, { cache: "no-store", credentials: "same-origin" });
       if (response.status === 401) throw new Error("Sign in to search private records.");
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const result = await response.json();
