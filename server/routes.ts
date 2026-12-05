@@ -1,6 +1,7 @@
 import type { Express, Request, Response } from "express";
 import type { Server } from "http";
 import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { resolve } from "node:path";
 import { createOpenAIProviderClient } from "./openaiConfig";
 import type { ChatCompletionChunk, ChatCompletionMessageParam } from "openai/resources/chat/completions";
@@ -534,6 +535,74 @@ export async function registerRoutes(
       return res.json({ records, count: records.length, limit, scope: "owner" });
     } catch {
       return res.status(503).json({ error: "Command Center storage is temporarily unavailable." });
+    }
+  });
+
+  app.post("/api/command-center/sync", rateLimit({ windowMs: 60 * 60_000, limit: 3, standardHeaders: true, legacyHeaders: false }), async (req, res) => {
+    if (!isSameOriginRequest(req)) return res.status(403).json({ error: "Same-origin request required." });
+    const identity = getAuthenticatedOAuthIdentity(req);
+    if (!identity) return res.status(401).json({ error: "Sign in is required to synchronize private Command Center data." });
+
+    // Only generator-produced, public-safe catalog files are ingested. Hashes are
+    // checked against the generated index before any database write is attempted.
+    const allowedArtifacts = new Set(["bots.json", "divisions.json", "capabilities.json", "benchmarks.json", "workflows.json"]);
+    try {
+      const indexPath = resolve(process.cwd(), "website/data/command-center/index.json");
+      const index = JSON.parse(readFileSync(indexPath, "utf8")) as { artifacts?: Array<{ name: string; sha256: string }> };
+      if (!Array.isArray(index.artifacts)) return res.status(503).json({ error: "Generated Command Center index is invalid." });
+      const prepared: Array<{ ownerId: string; recordType: string; recordKey: string; source: string; status: string; payload: Record<string, unknown> }> = [];
+      const artifactCounts: Record<string, number> = {};
+      let skipped = 0;
+      for (const artifact of index.artifacts) {
+        if (!allowedArtifacts.has(artifact.name)) continue;
+        const path = resolve(process.cwd(), "website/data/command-center", artifact.name);
+        const contents = readFileSync(path, "utf8");
+        const digest = createHash("sha256").update(contents).digest("hex");
+        if (digest !== artifact.sha256) return res.status(409).json({ error: `Generated artifact hash mismatch: ${artifact.name}. Regenerate the Command Center data before syncing.` });
+        const document = JSON.parse(contents) as { items?: Array<Record<string, unknown>> };
+        if (!Array.isArray(document.items)) return res.status(503).json({ error: `Generated artifact has no item list: ${artifact.name}.` });
+        const recordType = artifact.name.replace(/\.json$/i, "");
+        let accepted = 0;
+        for (const [position, item] of document.items.entries()) {
+          const key = typeof item.id === "string" || typeof item.id === "number" ? String(item.id) : String(position);
+          const payload = { ...item, generated_artifact: artifact.name, generated_artifact_sha256: digest };
+          if (Buffer.byteLength(JSON.stringify(payload), "utf8") > 64 * 1024) { skipped += 1; continue; }
+          const rawStatus = typeof item.status === "string" ? item.status : "catalogued";
+          const status = ["catalogued", "planned", "implemented", "verified", "failed", "needs_review"].includes(rawStatus)
+            ? rawStatus : "catalogued";
+          prepared.push({
+            ownerId: identity.ownerId,
+            recordType,
+            recordKey: key,
+            source: `repository:website/data/command-center/${artifact.name}`,
+            status,
+            payload,
+          });
+          accepted += 1;
+        }
+        artifactCounts[artifact.name] = accepted;
+      }
+      await db.transaction(async (tx) => {
+        for (let offset = 0; offset < prepared.length; offset += 200) {
+          const batch = prepared.slice(offset, offset + 200);
+          await tx.insert(commandCenterRecords).values(batch).onConflictDoUpdate({
+            target: [commandCenterRecords.ownerId, commandCenterRecords.recordType, commandCenterRecords.recordKey],
+            set: { source: sql`excluded.source`, status: sql`excluded.status`, payload: sql`excluded.payload`, updatedAt: new Date() },
+          });
+        }
+      });
+      return res.json({
+        persisted: true,
+        complete: skipped === 0,
+        recordsPersisted: prepared.length,
+        recordsSkipped: skipped,
+        artifacts: artifactCounts,
+        source: "hash-verified generated repository catalog",
+        note: "Catalog status is preserved as metadata; synchronization does not prove runtime or production readiness.",
+      });
+    } catch (error) {
+      console.error("Command Center catalog sync failed:", error instanceof Error ? error.message : "unknown error");
+      return res.status(503).json({ error: "Command Center synchronization failed; no success is being claimed." });
     }
   });
 
