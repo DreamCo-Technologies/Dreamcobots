@@ -170,9 +170,16 @@ class CapabilityLibrary:
         with self._lock, self._connect() as conn:
             conn.execute("BEGIN IMMEDIATE")
             try:
-                existing = conn.execute("SELECT verification_stage FROM technology_profiles WHERE tech_id=?", (profile.tech_id,)).fetchone()
-                if existing and STAGE_ORDER[existing["verification_stage"]] > STAGE_ORDER[profile.verification_stage]:
-                    raise ValueError("metadata update cannot downgrade an existing verification stage")
+                existing = conn.execute("SELECT verification_stage,profile_json FROM technology_profiles WHERE tech_id=?", (profile.tech_id,)).fetchone()
+                if existing:
+                    prior = json.loads(existing["profile_json"])
+                    payload.update(
+                        verification_stage=existing["verification_stage"],
+                        evidence_ref=prior.get("evidence_ref"),
+                        verified_at=prior.get("verified_at"),
+                        tested_capabilities=prior.get("tested_capabilities", []),
+                    )
+                persisted_stage = payload["verification_stage"]
                 conn.execute("""
                     INSERT INTO technology_profiles (
                       tech_id,name,category,license_spdx,learning_difficulty,verification_stage,
@@ -181,10 +188,14 @@ class CapabilityLibrary:
                     ON CONFLICT(tech_id) DO UPDATE SET
                       name=excluded.name, category=excluded.category, license_spdx=excluded.license_spdx,
                       learning_difficulty=excluded.learning_difficulty,
+                      verification_stage=excluded.verification_stage,
+                      evidence_ref=excluded.evidence_ref, verified_at=excluded.verified_at,
+                      offline_capable=excluded.offline_capable,
                       profile_json=excluded.profile_json, updated_at=excluded.updated_at
                 """, (profile.tech_id, profile.name, profile.category, profile.license_spdx,
-                      profile.learning_difficulty, profile.verification_stage, None, None,
-                      int(profile.offline_capable), json.dumps(payload, sort_keys=True), now))
+                      profile.learning_difficulty, persisted_stage, payload.get("evidence_ref"),
+                      payload.get("verified_at"), int(profile.offline_capable),
+                      json.dumps(payload, sort_keys=True), now))
                 conn.execute("COMMIT")
             except Exception:
                 conn.execute("ROLLBACK")
