@@ -101,7 +101,7 @@ def test_stack_matcher_applies_license_offline_hardware_constraints(tmp_path):
     result = lib.match_project_stack(
         project_brief="Build an offline Python backend REST API with a local database and AI neural training",
         offline_only=True, allowed_licenses={"PSF-2.0", "MIT", "Public-Domain", "BSD-3-Clause"},
-        platform="linux", available_ram_gb=2.0)
+        platform="linux", available_ram_gb=8.0)
     stack = result["recommended_stack"]
     assert stack["language"]["profile"]["tech_id"] == "lang-python"
     assert stack["framework"]["profile"]["tech_id"] == "fw-fastapi"
@@ -109,8 +109,14 @@ def test_stack_matcher_applies_license_offline_hardware_constraints(tmp_path):
     package_ids = [entry["profile"]["tech_id"] for entry in stack["packages"]]
     assert "pkg-pytorch" in package_ids
     assert result["stack_complete"] is True
-    assert result["excluded_by_constraints"]["hardware"] >= 1
     assert result["catalog_scope"] == "registered_profiles_only_not_worldwide_complete"
+    constrained = lib.match_project_stack(
+        project_brief="Build an offline Python backend REST API with local SQL database and PyTorch AI neural training",
+        offline_only=True, allowed_licenses={"PSF-2.0", "MIT", "Public-Domain", "BSD-3-Clause"},
+        platform="linux", available_ram_gb=2.0)
+    constrained_package_ids = [entry["profile"]["tech_id"] for entry in constrained["recommended_stack"]["packages"]]
+    assert "pkg-pytorch" not in constrained_package_ids
+    assert constrained["excluded_by_constraints"]["hardware"] >= 1
 
 
 def test_stack_matcher_rejects_incompatible_frameworks(tmp_path):
