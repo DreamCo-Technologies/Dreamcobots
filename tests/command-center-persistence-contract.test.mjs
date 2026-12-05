@@ -22,6 +22,10 @@ test("private record API enforces OAuth ownership and same-origin writes", () =>
   assert.match(routes, /isSameOriginRequest\(req\)/);
   assert.match(routes, /owner_id = \$\{identity\.ownerId\}/);
   assert.match(routes, /onConflictDoUpdate/);
+  assert.match(routes, /api\/command-center\/sync/);
+  assert.match(routes, /createHash\("sha256"\)/);
+  assert.match(routes, /allowedArtifacts/);
+  assert.match(routes, /db\.transaction/);
   assert.match(routes, /64 \* 1024/);
   assert.match(routes, /Sign in is required/);
   assert.match(routes, /rateLimit\(\{ windowMs: 60_000/);
@@ -29,9 +33,11 @@ test("private record API enforces OAuth ownership and same-origin writes", () =>
 
 test("Command Center UI exposes authenticated search and reports unconfirmed writes honestly", () => {
   assert.match(page, /id="cc-search-query"/);
+  assert.match(page, /id="cc-sync"/);
   assert.match(page, /id="cc-search-results"/);
   assert.match(script, /\/api\/command-center\/records/);
   assert.match(script, /Record not confirmed saved/);
   assert.match(script, /renderSavedRecords/);
+  assert.match(script, /api\/command-center\/sync/);
   assert.match(script, /credentials: "same-origin"/);
 });
