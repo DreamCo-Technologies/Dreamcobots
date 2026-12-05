@@ -509,6 +509,11 @@ export async function registerRoutes(
     payload: z.record(z.string(), z.unknown()).default({}),
   }).strict();
 
+  const toPublicCommandCenterRecord = (record: typeof commandCenterRecords.$inferSelect) => {
+    const { ownerId: _ownerId, ...publicRecord } = record;
+    return publicRecord;
+  };
+
   const commandCenterReadLimit = (value: unknown) => {
     const parsed = Number(value ?? 50);
     return Number.isInteger(parsed) && parsed >= 1 ? Math.min(parsed, 100) : 50;
@@ -532,7 +537,7 @@ export async function registerRoutes(
       const records = await db.select().from(commandCenterRecords)
         .where(sql`${clauses.reduce((combined, clause) => sql`(${combined}) AND (${clause})`)}`)
         .orderBy(sql`updated_at DESC`).limit(limit);
-      return res.json({ records, count: records.length, limit, scope: "owner" });
+      return res.json({ records: records.map(toPublicCommandCenterRecord), count: records.length, limit, scope: "owner" });
     } catch {
       return res.status(503).json({ error: "Command Center storage is temporarily unavailable." });
     }
@@ -724,7 +729,7 @@ export async function registerRoutes(
         target: [commandCenterRecords.ownerId, commandCenterRecords.recordType, commandCenterRecords.recordKey],
         set: { source: parsed.data.source, status: parsed.data.status, payload: parsed.data.payload, updatedAt: new Date() },
       }).returning();
-      return res.status(200).json({ record, persisted: true });
+      return res.status(200).json({ record: toPublicCommandCenterRecord(record), persisted: true });
     } catch {
       return res.status(503).json({ error: "Command Center storage is temporarily unavailable; the record was not confirmed saved." });
     }
