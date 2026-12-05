@@ -1,0 +1,37 @@
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import test from "node:test";
+
+const schema = fs.readFileSync("shared/schema.ts", "utf8");
+const routes = fs.readFileSync("server/routes.ts", "utf8");
+const migration = fs.readFileSync("migrations/20261204_command_center_records.sql", "utf8");
+const page = fs.readFileSync("website/buddy-command-center.html", "utf8");
+const script = fs.readFileSync("website/buddy-command-center.js", "utf8");
+
+test("Command Center records have durable owner-scoped relational storage", () => {
+  assert.match(schema, /commandCenterRecords = pgTable\("command_center_records"/);
+  assert.match(schema, /ownerId: text\("owner_id"\)\.notNull\(\)/);
+  assert.match(schema, /ownerTypeKeyUnique: uniqueIndex/);
+  assert.match(migration, /owner_id TEXT NOT NULL/);
+  assert.match(migration, /UNIQUE \(owner_id, record_type, record_key\)/);
+  assert.match(migration, /updated_at DESC/);
+});
+
+test("private record API enforces OAuth ownership and same-origin writes", () => {
+  assert.match(routes, /getAuthenticatedOAuthIdentity\(req\)/);
+  assert.match(routes, /isSameOriginRequest\(req\)/);
+  assert.match(routes, /owner_id = \$\{identity\.ownerId\}/);
+  assert.match(routes, /onConflictDoUpdate/);
+  assert.match(routes, /64 \* 1024/);
+  assert.match(routes, /Sign in is required/);
+  assert.match(routes, /rateLimit\(\{ windowMs: 60_000/);
+});
+
+test("Command Center UI exposes authenticated search and reports unconfirmed writes honestly", () => {
+  assert.match(page, /id="cc-search-query"/);
+  assert.match(page, /id="cc-search-results"/);
+  assert.match(script, /\/api\/command-center\/records/);
+  assert.match(script, /Record not confirmed saved/);
+  assert.match(script, /renderSavedRecords/);
+  assert.match(script, /credentials: "same-origin"/);
+});
