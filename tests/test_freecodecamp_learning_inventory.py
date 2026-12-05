@@ -36,7 +36,7 @@ class FreeCodeCampLearningInventoryTests(unittest.TestCase):
         google = next(row for row in registry["tracks"] if row["id"] == "google-systems-engineering")
         self.assertEqual(google["parser"], "google_bootcamp")
         self.assertFalse(google["learner_visible"])
-        self.assertEqual(policy["study_assets"]["course_track_count"], 16)
+        self.assertEqual(policy["study_assets"]["course_track_count"], len(registry["tracks"]))
         from buddy.learning.course_track_registry import load_course_lessons
         self.assertEqual(policy["study_assets"]["course_lesson_count"], len(load_course_lessons(root)))
         self.assertIn("15 DreamCo-authored Google Systems Engineering GCAP module drafts", policy["study_assets"]["course_track_rule"])
