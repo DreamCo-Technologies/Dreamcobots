@@ -90,7 +90,9 @@ def test_evidence_path_traversal_is_rejected(tmp_path):
 
 def test_stack_matcher_applies_license_offline_hardware_constraints(tmp_path):
     lib = CapabilityLibrary(tmp_path / "catalog.sqlite3", evidence_root=tmp_path)
-    seed_core_capability_library(lib)
+    assert seed_core_capability_library(lib) == 6
+    seeded_ids = {row["tech_id"] for row in lib.search()}
+    assert {"lang-python", "lang-typescript", "db-sqlite", "fw-fastapi", "pkg-pytorch", "pkg-playwright"} <= seeded_ids
     lib.register_technology(profile("fw-fastapi", "framework", name="FastAPI",
         description="Python backend REST API framework", license_spdx="MIT", min_ram_gb=0.5))
     lib.register_technology(profile("pkg-pytorch", "package", name="PyTorch",
