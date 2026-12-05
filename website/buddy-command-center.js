@@ -46,6 +46,73 @@
     }
   }
 
+  let eventSequence = 0;
+
+  function renderSavedRecords(records) {
+    const target = $("cc-search-results");
+    target.replaceChildren();
+    if (!records.length) {
+      target.textContent = "No matching saved records.";
+      return;
+    }
+    records.forEach(record => {
+      const row = document.createElement("div");
+      const heading = document.createElement("strong");
+      heading.textContent = `${record.recordType} · ${record.status}`;
+      const detail = document.createElement("span");
+      detail.textContent = `${record.recordKey} · ${record.source} · ${new Date(record.updatedAt).toLocaleString()}`;
+      const payload = document.createElement("pre");
+      payload.textContent = JSON.stringify(record.payload, null, 2);
+      row.append(heading, detail, payload);
+      target.append(row);
+    });
+  }
+
+  async function loadPersistentRecords() {
+    const indicator = $("cc-persistence-status");
+    try {
+      const response = await fetch("/api/command-center/records?limit=20", { cache: "no-store", credentials: "same-origin" });
+      if (response.status === 401) {
+        indicator.textContent = "Private storage requires sign-in. Static repository data is still available.";
+        indicator.className = "cc-status warn";
+        return;
+      }
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const result = await response.json();
+      renderSavedRecords(Array.isArray(result.records) ? result.records : []);
+      indicator.textContent = "Connected to authenticated, owner-scoped persistent storage.";
+      indicator.className = "cc-status good";
+    } catch (error) {
+      indicator.textContent = `Persistent storage unavailable: ${error.message}. New records are not confirmed saved.`;
+      indicator.className = "cc-status warn";
+    }
+  }
+
+  async function saveRecord(recordType, recordKey, statusValue, payload) {
+    const indicator = $("cc-persistence-status");
+    try {
+      const response = await fetch("/api/command-center/records", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ recordType, recordKey, source: "buddy-command-center", status: statusValue, payload }),
+      });
+      if (!response.ok) {
+        const detail = await response.json().catch(() => ({}));
+        throw new Error(detail.error || `HTTP ${response.status}`);
+      }
+      const result = await response.json();
+      if (result.persisted !== true) throw new Error("The server did not confirm persistence.");
+      indicator.textContent = "Record saved to your private Command Center workspace.";
+      indicator.className = "cc-status good";
+      return true;
+    } catch (error) {
+      indicator.textContent = `Record not confirmed saved: ${error.message}`;
+      indicator.className = "cc-status warn";
+      return false;
+    }
+  }
+
   function write(line) {
     const stamp = new Date().toLocaleTimeString();
     log.textContent += `[${stamp}] ${line}\n`;
@@ -53,6 +120,7 @@
     const history = JSON.parse(localStorage.getItem(historyKey) || '[]');
     history.push({ stamp, line });
     localStorage.setItem(historyKey, JSON.stringify(history.slice(-200)));
+    void saveRecord("activity_event", `event-${Date.now()}-${++eventSequence}`, "planned", { message: line, occurredAt: new Date().toISOString() });
   }
 
   function renderCaps(selected = []) {
@@ -96,6 +164,7 @@
     contract.value = JSON.stringify({ task: text, acceptance_criteria: criteria, capabilities: selected, benchmark_id: `local-${Date.now()}`, runner: 'local', network: 'off-by-default', evidence_required: true }, null, 2);
     status.textContent = `Planned locally: ${selected.length} capabilities. No external model call was made.`;
     status.className = 'cc-status good';
+    void saveRecord("task_plan", JSON.parse(contract.value).benchmark_id, "planned", JSON.parse(contract.value));
     write(`PLANNED task with capabilities: ${selected.join(', ')}`);
   });
 
@@ -106,6 +175,7 @@
     contract.value = JSON.stringify({ benchmark_id: id, task: text, baseline: 'required', acceptance_criteria: ['defined before execution'], before_after: true, failure_cases: true, reproduction_metadata: true }, null, 2);
     status.textContent = `Benchmark contract created locally: ${id}`;
     status.className = 'cc-status good';
+    void saveRecord("benchmark_contract", id, "planned", JSON.parse(contract.value));
     write(`CREATED benchmark contract ${id}; execution not claimed.`);
   });
 
@@ -119,8 +189,53 @@
     write('SAVED local task contract.');
   });
 
+  $('cc-sync').addEventListener("click", async () => {
+    const indicator = $('cc-persistence-status');
+    indicator.textContent = "Verifying generated repository catalogs and synchronizing records…";
+    indicator.className = "cc-status";
+    try {
+      const response = await fetch("/api/command-center/sync", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: "{}",
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || result.persisted !== true) throw new Error(result.error || `HTTP ${response.status}`);
+      const inventory = result.inventories || {};
+      indicator.textContent = `Saved ${result.recordsPersisted} catalog records across ${Object.keys(result.artifacts || {}).length} verified artifacts. Inventory: ${inventory.masterbots || 0} MasterBots, ${inventory.domainProfiles || 0} domain profiles, including ${inventory.sharedPlatformMasterbots || 0} shared-platform MasterBots. ${result.recordsSkipped ? `${result.recordsSkipped} oversized records were skipped.` : "No records were skipped."}`;
+      indicator.className = result.complete ? "cc-status good" : "cc-status warn";
+      await loadPersistentRecords();
+    } catch (error) {
+      indicator.textContent = `Repository sync not confirmed: ${error.message}`;
+      indicator.className = "cc-status warn";
+    }
+  });
+
+  $('cc-search').addEventListener("click", async () => {
+    const query = $("cc-search-query").value.trim();
+    const target = $("cc-search-results");
+    target.textContent = "Searching private records…";
+    try {
+      const params = new URLSearchParams({ limit: "50" });
+      if (query) params.set("q", query);
+      const response = await fetch(`/api/command-center/records?${params.toString()}`, { cache: "no-store", credentials: "same-origin" });
+      if (response.status === 401) throw new Error("Sign in to search private records.");
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const result = await response.json();
+      renderSavedRecords(Array.isArray(result.records) ? result.records : []);
+      $("cc-persistence-status").textContent = `Found ${result.count || 0} matching saved records.`;
+      $("cc-persistence-status").className = "cc-status good";
+    } catch (error) {
+      target.textContent = error.message;
+      $("cc-persistence-status").textContent = "Private search is unavailable.";
+      $("cc-persistence-status").className = "cc-status warn";
+    }
+  });
+
   renderCaps();
   loadCommandCenterData();
+  loadPersistentRecords();
   const prior = JSON.parse(localStorage.getItem(historyKey) || '[]');
   if (prior.length) log.textContent += prior.slice(-20).map(x => `[${x.stamp}] ${x.line}`).join('\n') + '\n';
 })();
