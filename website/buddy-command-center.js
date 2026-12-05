@@ -189,6 +189,28 @@
     write('SAVED local task contract.');
   });
 
+  $('cc-sync').addEventListener("click", async () => {
+    const indicator = $('cc-persistence-status');
+    indicator.textContent = "Verifying generated repository catalogs and synchronizing records…";
+    indicator.className = "cc-status";
+    try {
+      const response = await fetch("/api/command-center/sync", {
+        method: "POST",
+        credentials: "same-origin",
+        headers: { "Content-Type": "application/json" },
+        body: "{}",
+      });
+      const result = await response.json().catch(() => ({}));
+      if (!response.ok || result.persisted !== true) throw new Error(result.error || `HTTP ${response.status}`);
+      indicator.textContent = `Saved ${result.recordsPersisted} catalog records across ${Object.keys(result.artifacts || {}).length} verified artifacts. ${result.recordsSkipped ? `${result.recordsSkipped} oversized records were skipped.` : "No records were skipped."}`;
+      indicator.className = result.complete ? "cc-status good" : "cc-status warn";
+      await loadPersistentRecords();
+    } catch (error) {
+      indicator.textContent = `Repository sync not confirmed: ${error.message}`;
+      indicator.className = "cc-status warn";
+    }
+  });
+
   $('cc-search').addEventListener("click", async () => {
     const query = $("cc-search-query").value.trim();
     const target = $("cc-search-results");
