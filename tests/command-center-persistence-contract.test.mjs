@@ -24,7 +24,10 @@ test("private record API enforces OAuth ownership and same-origin writes", () =>
   assert.match(routes, /onConflictDoUpdate/);
   assert.match(routes, /api\/command-center\/sync/);
   assert.match(routes, /createHash\("sha256"\)/);
-  assert.match(routes, /allowedArtifacts/);
+  assert.match(routes, /artifactCollections/);
+  assert.match(routes, /repository-browser\.json/);
+  assert.match(routes, /legacy-bots\.json/);
+  assert.match(routes, /project-coverage\.json/);
   assert.match(routes, /masterbot-65-registry\.json/);
   assert.match(routes, /masterbot-65-mission-contracts\.json/);
   assert.match(routes, /masterbot-55-domain-crosswalk\.json/);
