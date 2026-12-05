@@ -14,7 +14,7 @@ test("conversation storage enforces owner isolation for list, get, messages and 
 }, async () => {
   // Import database-backed modules only inside the non-skipped test so this file
   // remains safely discoverable on developer machines without DATABASE_URL.
-  const [{ db, pool }, { storage }, { conversations }, { eq }] = await Promise.all([
+  const [{ db, pool }, { storage }, { conversations, commandCenterRecords }, { eq }] = await Promise.all([
     import("../server/db"),
     import("../server/storage"),
     import("@shared/schema"),
@@ -53,6 +53,37 @@ test("conversation storage enforces owner isolation for list, get, messages and 
     assert.ok(await storage.getConversation(conversationB.id, ownerB));
     assert.equal((await storage.getMessages(conversationB.id, ownerB)).length, 1);
 
+    // Command Center records use the same strict owner boundary. Identical
+    // record keys are allowed across owners, but upserts never cross that boundary.
+    const sharedRecordKey = `catalog-record-${randomUUID()}`;
+    await db.insert(commandCenterRecords).values([
+      { ownerId: ownerA, recordType: "integration_test", recordKey: sharedRecordKey, source: "test", status: "catalogued", payload: { privateValue: "owner-a", revision: 1 } },
+      { ownerId: ownerB, recordType: "integration_test", recordKey: sharedRecordKey, source: "test", status: "catalogued", payload: { privateValue: "owner-b", revision: 1 } },
+    ]);
+    const commandCenterRowsA = await db.select().from(commandCenterRecords).where(eq(commandCenterRecords.ownerId, ownerA));
+    const commandCenterRowsB = await db.select().from(commandCenterRecords).where(eq(commandCenterRecords.ownerId, ownerB));
+    const commandCenterRowA = commandCenterRowsA.find((row) => row.recordKey === sharedRecordKey);
+    const commandCenterRowB = commandCenterRowsB.find((row) => row.recordKey === sharedRecordKey);
+    const commandCenterPayloadA = commandCenterRowA?.payload as Record<string, unknown> | undefined;
+    const commandCenterPayloadB = commandCenterRowB?.payload as Record<string, unknown> | undefined;
+    assert.equal(commandCenterPayloadA?.privateValue, "owner-a");
+    assert.equal(commandCenterPayloadB?.privateValue, "owner-b");
+    await db.insert(commandCenterRecords).values({
+      ownerId: ownerA,
+      recordType: "integration_test",
+      recordKey: sharedRecordKey,
+      source: "test",
+      status: "implemented",
+      payload: { privateValue: "owner-a-updated", revision: 2 },
+    }).onConflictDoUpdate({
+      target: [commandCenterRecords.ownerId, commandCenterRecords.recordType, commandCenterRecords.recordKey],
+      set: { status: "implemented", payload: { privateValue: "owner-a-updated", revision: 2 }, updatedAt: new Date() },
+    });
+    const refreshedRowsB = await db.select().from(commandCenterRecords).where(eq(commandCenterRecords.ownerId, ownerB));
+    const refreshedPayloadB = refreshedRowsB.find((row) => row.recordKey === sharedRecordKey)?.payload as Record<string, unknown> | undefined;
+    assert.equal(refreshedPayloadB?.privateValue, "owner-b");
+    assert.equal(refreshedPayloadB?.revision, 1);
+
     // Legacy rows remain ownerless and invisible; no automatic ownership guess.
     const [legacy] = await db.insert(conversations)
       .values({ title: legacyTitle, ownerId: null })
@@ -62,6 +93,8 @@ test("conversation storage enforces owner isolation for list, get, messages and 
     assert.equal(await storage.getConversation(legacy.id, ownerB), undefined);
     assert.ok(!(await storage.listConversations(ownerA)).some((item) => item.id === legacy.id));
   } finally {
+    await db.delete(commandCenterRecords).where(eq(commandCenterRecords.ownerId, ownerA));
+    await db.delete(commandCenterRecords).where(eq(commandCenterRecords.ownerId, ownerB));
     if (conversationA) await storage.deleteConversation(conversationA.id, ownerA);
     if (conversationB) await storage.deleteConversation(conversationB.id, ownerB);
     if (legacyConversation) {
