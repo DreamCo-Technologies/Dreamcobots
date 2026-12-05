@@ -6,6 +6,7 @@ study-guide registry. Candidate metadata never implies package identity,
 license approval, execution permission, or mastery.
 """
 from __future__ import annotations
+from contextlib import closing
 from dataclasses import asdict, dataclass, field
 from datetime import datetime, timezone
 import json
@@ -109,7 +110,7 @@ class CapabilityLibrary:
         return conn
 
     def _init_schema(self) -> None:
-        with self._lock, self._connect() as conn:
+        with self._lock, closing(self._connect()) as conn:
             conn.execute("""
                 CREATE TABLE IF NOT EXISTS technology_profiles (
                     tech_id TEXT PRIMARY KEY, name TEXT NOT NULL, category TEXT NOT NULL,
@@ -144,7 +145,7 @@ class CapabilityLibrary:
             receipt = json.loads(raw)
         except (OSError, json.JSONDecodeError) as exc:
             raise CapabilityEvidenceError("evidence_ref must contain a valid JSON evidence receipt") from exc
-        required = {"schema", "tech_id", "stage", "result", "run_id", "commit_sha", "artifact_sha256"}
+        required = {"schema", "tech_id", "stage", "result", "run_id", "commit_sha", "artifact_ref", "artifact_sha256"}
         if not isinstance(receipt, dict) or not required.issubset(receipt):
             raise CapabilityEvidenceError("evidence receipt is missing required fields")
         if receipt["schema"] != RECEIPT_SCHEMA or receipt["tech_id"] != tech_id or receipt["stage"] != stage:
@@ -157,7 +158,13 @@ class CapabilityLibrary:
             raise CapabilityEvidenceError("evidence receipt commit_sha must be a 40-character Git SHA")
         if not re.fullmatch(r"[0-9a-f]{64}", str(receipt["artifact_sha256"])):
             raise CapabilityEvidenceError("evidence receipt artifact_sha256 must be a SHA-256 digest")
+        artifact_path = (self.evidence_root / str(receipt["artifact_ref"])).resolve()
+        if self.evidence_root not in artifact_path.parents or not artifact_path.is_file():
+            raise CapabilityEvidenceError("evidence artifact must exist inside the evidence root")
         import hashlib
+        actual_artifact_digest = hashlib.sha256(artifact_path.read_bytes()).hexdigest()
+        if actual_artifact_digest != receipt["artifact_sha256"]:
+            raise CapabilityEvidenceError("evidence artifact digest does not match the receipt")
         return receipt, hashlib.sha256(raw).hexdigest()
 
     def register_technology(self, profile: TechnologyProfile) -> dict[str, Any]:
