@@ -552,6 +552,7 @@ export async function registerRoutes(
       if (!Array.isArray(index.artifacts)) return res.status(503).json({ error: "Generated Command Center index is invalid." });
       const prepared: Array<{ ownerId: string; recordType: string; recordKey: string; source: string; status: string; payload: Record<string, unknown> }> = [];
       const artifactCounts: Record<string, number> = {};
+      let inventorySummary = { masterbots: 65, domainProfiles: 55, proposedExactMatches: 45, unresolvedDomainProfiles: 10, unresolvedMasterbotMappings: 20, sharedPlatformMasterbots: 20 };
       let skipped = 0;
       for (const artifact of index.artifacts) {
         if (!allowedArtifacts.has(artifact.name)) continue;
@@ -592,14 +593,14 @@ export async function registerRoutes(
         const digest = createHash("sha256").update(contents).digest("hex");
         const document = JSON.parse(contents) as {
           canonical_count?: number;
-          counts?: { masterbots?: number; domain_divisions?: number };
+          counts?: { masterbots?: number; domain_divisions?: number; proposed_exact_name_matches?: number; unresolved_domain_divisions?: number; unresolved_masterbots?: number };
           divisions?: Array<Record<string, unknown>>;
           domains?: Array<Record<string, unknown>>;
         };
         const items = file.listKey === "domains" ? document.domains : document.divisions;
         if (!Array.isArray(items) || items.length !== file.expectedCount ||
           (file.listKey !== "domains" && document.canonical_count !== 65) ||
-          (file.listKey === "domains" && (document.counts?.masterbots !== 65 || document.counts?.domain_divisions !== 55))) {
+          (file.listKey === "domains" && (document.counts?.masterbots !== 65 || document.counts?.domain_divisions !== 55 || document.counts?.proposed_exact_name_matches !== 45 || document.counts?.unresolved_domain_divisions !== 10 || document.counts?.unresolved_masterbots !== 20))) {
           return res.status(409).json({ error: `Canonical DreamCo inventory validation failed: ${file.name}.` });
         }
         for (const [position, item] of items.entries()) {
@@ -639,6 +640,7 @@ export async function registerRoutes(
         recordsPersisted: prepared.length,
         recordsSkipped: skipped,
         artifacts: artifactCounts,
+        inventories: inventorySummary,
         source: "hash-verified generated repository catalog",
         note: "Catalog status is preserved as metadata; synchronization does not prove runtime or production readiness.",
       });
