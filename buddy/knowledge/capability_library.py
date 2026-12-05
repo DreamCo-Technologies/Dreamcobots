@@ -133,6 +133,14 @@ class CapabilityLibrary:
             """)
             conn.execute("CREATE INDEX IF NOT EXISTS idx_tech_category_stage ON technology_profiles(category, verification_stage)")
             conn.execute("CREATE INDEX IF NOT EXISTS idx_tech_offline ON technology_profiles(offline_capable, category)")
+            conn.execute("""
+                CREATE TABLE IF NOT EXISTS technology_candidates (
+                    candidate_id TEXT PRIMARY KEY, name TEXT NOT NULL,
+                    status TEXT NOT NULL CHECK (status='seed_candidate_unverified'),
+                    candidate_json TEXT NOT NULL, imported_at TEXT NOT NULL
+                )
+            """)
+            conn.execute("CREATE INDEX IF NOT EXISTS idx_candidate_name ON technology_candidates(name)")
 
     def _load_receipt(self, evidence_ref: str, tech_id: str, stage: str) -> tuple[dict[str, Any], str]:
         if not isinstance(evidence_ref, str) or not evidence_ref.strip():
@@ -244,8 +252,71 @@ class CapabilityLibrary:
                 conn.execute("ROLLBACK")
                 raise
 
+    def import_seed_candidates(self, catalog_path: str | Path | None = None) -> int:
+        """Import metadata-only discovery candidates without promoting or executing them."""
+        path = Path(catalog_path or ROOT / "data" / "buddy-library-seed-catalog.json").resolve()
+        if not path.is_file():
+            raise FileNotFoundError("Buddy library seed catalog was not found")
+        catalog = json.loads(path.read_text(encoding="utf-8"))
+        if catalog.get("schema") != "dreamco.buddy_library_seed_catalog.v1":
+            raise ValueError("unsupported library seed catalog schema")
+        candidates = catalog.get("candidates")
+        if not isinstance(candidates, list) or catalog.get("unique_candidate_count") != len(candidates):
+            raise ValueError("seed candidate inventory count is missing or inconsistent")
+        seen: set[str] = set()
+        rows: list[tuple[str, str, str, str, str]] = []
+        now = _utcnow()
+        for item in candidates:
+            if not isinstance(item, dict):
+                raise ValueError("seed candidate rows must be objects")
+            candidate_id = str(item.get("id", "")).strip()
+            name = str(item.get("name", "")).strip()
+            rights = item.get("rights") if isinstance(item.get("rights"), dict) else {}
+            if not candidate_id or not name or candidate_id in seen:
+                raise ValueError("seed candidates require unique IDs and non-empty names")
+            if item.get("status") != "seed_candidate_unverified":
+                raise ValueError(f"{candidate_id}: candidate status must remain unverified")
+            if rights.get("execution") != "prohibited_by_seed_catalog":
+                raise ValueError(f"{candidate_id}: execution must remain prohibited")
+            if rights.get("download") not in {"pending", "prohibited"}:
+                raise ValueError(f"{candidate_id}: download permission must remain pending or prohibited")
+            seen.add(candidate_id)
+            rows.append((candidate_id, name, "seed_candidate_unverified",
+                         json.dumps(item, sort_keys=True), now))
+        with self._lock, closing(self._connect()) as conn:
+            conn.execute("BEGIN IMMEDIATE")
+            try:
+                conn.executemany("""
+                    INSERT INTO technology_candidates(candidate_id,name,status,candidate_json,imported_at)
+                    VALUES(?,?,?,?,?)
+                    ON CONFLICT(candidate_id) DO UPDATE SET
+                      name=excluded.name, status=excluded.status,
+                      candidate_json=excluded.candidate_json, imported_at=excluded.imported_at
+                """, rows)
+                conn.execute("COMMIT")
+            except Exception:
+                conn.execute("ROLLBACK")
+                raise
+        return len(rows)
+
+    def candidate_count(self) -> int:
+        with self._lock, closing(self._connect()) as conn:
+            row = conn.execute("SELECT COUNT(*) AS count FROM technology_candidates").fetchone()
+        return int(row["count"])
+
+    def search_candidates(self, query: str) -> list[dict[str, Any]]:
+        if not isinstance(query, str) or not query.strip():
+            raise ValueError("candidate query is required")
+        pattern = f"%{query.strip()}%"
+        with self._lock, closing(self._connect()) as conn:
+            rows = conn.execute(
+                "SELECT candidate_json FROM technology_candidates WHERE name LIKE ? COLLATE NOCASE OR candidate_json LIKE ? COLLATE NOCASE ORDER BY name LIMIT 50",
+                (pattern, pattern),
+            ).fetchall()
+        return [json.loads(row["candidate_json"]) for row in rows]
+
     def get_technology(self, tech_id: str) -> dict[str, Any] | None:
-        with self._lock, self._connect() as conn:
+        with self._lock, closing(self._connect()) as conn:
             row = conn.execute("SELECT profile_json FROM technology_profiles WHERE tech_id=?", (tech_id,)).fetchone()
         return json.loads(row["profile_json"]) if row else None
 
