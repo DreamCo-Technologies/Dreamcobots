@@ -6,8 +6,8 @@ CREATE TABLE IF NOT EXISTS command_center_records (
   source TEXT NOT NULL,
   status TEXT NOT NULL DEFAULT 'catalogued',
   payload JSONB NOT NULL DEFAULT '{}'::jsonb,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  created_at TIMESTAMP NOT NULL DEFAULT NOW(),
+  updated_at TIMESTAMP NOT NULL DEFAULT NOW(),
   CONSTRAINT command_center_records_owner_type_key_uq UNIQUE (owner_id, record_type, record_key)
 );
 CREATE INDEX IF NOT EXISTS command_center_records_owner_updated_at_idx
