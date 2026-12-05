@@ -1,1 +1,0 @@
-"""Buddy knowledge catalog adapters."""
