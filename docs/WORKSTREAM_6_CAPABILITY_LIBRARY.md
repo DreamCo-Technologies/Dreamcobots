@@ -12,7 +12,7 @@ researched → documented → installed → tested → benchmarked → verified
 
 New profiles may be registered only as researched. The documented stage is reached only through a matching passing evidence receipt. Every promotion advances exactly one stage and requires an existing JSON evidence receipt inside the configured evidence root. A receipt must match the technology ID and target stage, say passed, and include a run ID, 40-character commit SHA, an artifact path inside the evidence root, and a SHA-256 digest that is recomputed against the actual artifact bytes. Receipts are hashed into an append-only evidence ledger. The verified_at field is set only on the final verified stage.
 
-Receipt schema: dreamco.capability_evidence.v1.
+Receipt schema: dreamco.capability_evidence.v1. This receipt format checks file integrity and profile/stage binding; it is not itself a cryptographic GitHub Actions attestation. The verified stage therefore means the complete local evidence lifecycle has passing, hash-bound receipts, not that DreamCo has certified the technology for production. A trusted attestation verifier is required before using this stage as a release authorization.
 
 Example receipt fields: schema, tech_id, stage, result, run_id, commit_sha, artifact_sha256.
 
