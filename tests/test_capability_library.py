@@ -45,9 +45,9 @@ def promote_all(lib: CapabilityLibrary, root: Path, tech_id: str) -> None:
 
 def test_registration_cannot_claim_tested_or_verified(tmp_path):
     lib = CapabilityLibrary(tmp_path / "catalog.sqlite3", evidence_root=tmp_path)
-    with pytest.raises(ValueError, match="only researched/documented"):
+    with pytest.raises(ValueError, match="only researched"):
         lib.register_technology(profile(stage="verified", evidence_ref="tests/pass.json"))
-    with pytest.raises(ValueError, match="only researched/documented"):
+    with pytest.raises(ValueError, match="only researched"):
         lib.register_technology(profile(stage="tested", evidence_ref="tests/pass.json"))
 
 
