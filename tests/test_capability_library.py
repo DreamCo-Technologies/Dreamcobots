@@ -123,7 +123,7 @@ def test_metadata_update_does_not_erase_existing_evidence(tmp_path):
     promote_all(lib, tmp_path, "pkg-demo")
     updated = profile(description="Updated description while preserving verification")
     saved = lib.register_technology(updated)
-    assert saved["verification_stage"] == "researched"
+    assert saved["verification_stage"] == "verified"
     current = lib.get_technology("pkg-demo")
     assert current["verification_stage"] == "verified"
     assert current["evidence_ref"].endswith("verified.json")
