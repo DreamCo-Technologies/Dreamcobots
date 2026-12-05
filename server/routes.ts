@@ -561,7 +561,7 @@ export async function registerRoutes(
     };
     try {
       const indexPath = resolve(process.cwd(), "website/data/command-center/index.json");
-      const index = JSON.parse(readFileSync(indexPath, "utf8")) as { artifacts?: Array<{ name: string; sha256: string }> };
+      const index = JSON.parse(readFileSync(indexPath, "utf8")) as { source_sha256?: string; artifacts?: Array<{ name: string; sha256: string }> };
       if (!Array.isArray(index.artifacts)) return res.status(503).json({ error: "Generated Command Center index is invalid." });
       const prepared: Array<{ ownerId: string; recordType: string; recordKey: string; source: string; status: string; payload: Record<string, unknown> }> = [];
       const unsupportedArtifacts = index.artifacts.filter((artifact) => !artifactCollections[artifact.name]);
@@ -665,6 +665,22 @@ export async function registerRoutes(
         }
         artifactCounts[file.name] = accepted;
       }
+
+      prepared.push({
+        ownerId: identity.ownerId,
+        recordType: "catalog_sync",
+        recordKey: typeof index.source_sha256 === "string" ? index.source_sha256 : "generated-index",
+        source: "repository:website/data/command-center/index.json",
+        status: skipped === 0 ? "implemented" : "needs_review",
+        payload: {
+          source_sha256: index.source_sha256 ?? null,
+          artifacts: artifactCounts,
+          inventories: inventorySummary,
+          recordsPrepared: prepared.length,
+          recordsSkipped: skipped,
+          synchronizedAt: new Date().toISOString(),
+        },
+      });
 
       await db.transaction(async (tx) => {
         for (let offset = 0; offset < prepared.length; offset += 200) {
