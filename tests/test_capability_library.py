@@ -144,6 +144,9 @@ def test_existing_531_seed_candidates_remain_separate_and_unverified(tmp_path):
     assert matches
     assert all(row["status"] == "seed_candidate_unverified" for row in matches)
     assert all(row["rights"]["execution"] == "prohibited_by_seed_catalog" for row in matches)
+    assert all(row["rights"]["download"] == "pending" for row in matches)
+    assert all(row["rights"]["evaluation"] == "pending" for row in matches)
+    assert all(row["rights"]["training"] == "pending" for row in matches)
     assert lib.search(category="package") == []
 
 
