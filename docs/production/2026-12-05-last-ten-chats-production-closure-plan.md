@@ -32,7 +32,7 @@
 
 ## Current repository and PR inventory
 
-The repository is public, uses `main` as its default branch, and the inspected main revision is `e3e09b21f1fc6655c3c7b412f562bf9c25379ed1`. The repository reports 603 open issues. That count is inventory context, not a quality metric.
+The repository is public, uses `main` as its default branch, and the inspected main revision is `e3e09b21f1fc6655c3c7b412f562bf9c25379ed1`. The repository reports 603 open issues. That count is inventory context, not a quality metric. Several active implementation branches are materially stale relative to this baseline: inspected heads for #19100, #19102, #19098, #19099, #18997, #18996 and #18995 are 105 commits behind current main; #19097 is 121 commits behind. These branches have diverged, not merely fallen behind. Do not merge them as-is. Rebase or replay each intended change onto current main, resolve overlaps, and rerun exact-head checks.
 
 ### Already merged baseline
 
@@ -149,6 +149,7 @@ A limited exact-commit check-run inspection was performed after the PR inventory
 - The new documentation PR's validation job completed successfully; its `index` and `train` jobs were skipped by path filters. This does not validate application code.
 - PR #19097's inspected check run contains failures in folder audit, trusted-code, audit, Actions Page Contract Gate, typecheck/tests/build/fleet/security, governed local tests, isolated committed-tree typecheck, certification, and required tests. Its conversation owner-isolation job passed. These results are tied to the inspected PR head/check run and must be refreshed after branch changes.
 - PR #19096's inspected check run has a CodeQL failure and a full-folder audit failure; its supply-chain job was cancelled. Keep it draft until these are understood and corrected.
+- Exact-head comparisons against current main show #19100 and #19102 are diverged and 105 commits behind. #19098 and #19099 are also diverged and 105 commits behind; #19097 is 121 commits behind. #18997, #18996 and #18995 are each 105 commits behind. Rebase/replay and conflict resolution are mandatory before merge review.
 - PRs #18997, #18996, and #18995 each have a full-folder audit failure in their inspected check runs. Their other successful checks do not erase that failure.
 
 ## Execution ledger
