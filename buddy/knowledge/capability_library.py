@@ -280,6 +280,10 @@ class CapabilityLibrary:
                 raise ValueError(f"{candidate_id}: execution must remain prohibited")
             if rights.get("download") not in {"pending", "prohibited"}:
                 raise ValueError(f"{candidate_id}: download permission must remain pending or prohibited")
+            if rights.get("evaluation") not in {"pending", "prohibited"}:
+                raise ValueError(f"{candidate_id}: evaluation permission must remain pending or prohibited")
+            if rights.get("training") not in {"pending", "prohibited"}:
+                raise ValueError(f"{candidate_id}: training permission must remain pending or prohibited")
             seen.add(candidate_id)
             rows.append((candidate_id, name, "seed_candidate_unverified",
                          json.dumps(item, sort_keys=True), now))
