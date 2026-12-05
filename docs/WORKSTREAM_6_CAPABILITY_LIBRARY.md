@@ -2,7 +2,7 @@
 
 ## Purpose and boundaries
 
-This profile index describes languages, frameworks, packages, databases, runtimes and tools so Buddy can compare technologies for project briefs. It is a technical-profile layer over the existing config/library_ecosystems.json, 531-item unverified seed catalog, buddy.learning.universal_library_registry, study-guide schema, and Bootcamp curriculum. It does not replace those registries or the canonical capability taxonomy.
+This profile index describes languages, frameworks, packages, databases, runtimes and tools so Buddy can compare technologies for project briefs. The record preserves the supplied 22-field descriptive core (including tested-capability and lifecycle fields) and adds separate evidence, timestamp, offline, tag, platform and hardware-constraint metadata. It is a technical-profile layer over the existing config/library_ecosystems.json, 531-item unverified seed catalog, buddy.learning.universal_library_registry, study-guide schema, and Bootcamp curriculum. It does not replace those registries or the canonical capability taxonomy.
 
 The first implementation stores reviewed technical profiles in a local SQLite WAL database. It does not automatically download packages, execute third-party code, grant training rights, or claim worldwide catalog completeness. Candidate discovery metadata remains distinct from a researched profile.
 
