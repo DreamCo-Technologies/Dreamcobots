@@ -608,7 +608,7 @@ export async function registerRoutes(
           const payload = { ...item, generated_artifact: file.name, generated_artifact_sha256: digest };
           if (Buffer.byteLength(JSON.stringify(payload), "utf8") > 64 * 1024) { skipped += 1; continue; }
           const rawStatus = typeof item.status === "string" ? item.status : "catalogued";
-          const status = item.review_required === true || item.owner_approval == null
+          const status = file.listKey === "domains" && (item.review_required === true || item.owner_approval == null)
             ? "needs_review"
             : ["catalogued", "planned", "implemented", "verified", "failed", "needs_review"].includes(rawStatus)
               ? rawStatus : "catalogued";
