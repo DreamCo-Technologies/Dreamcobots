@@ -596,7 +596,7 @@ export async function registerRoutes(
           }
           if (Array.isArray(collection)) {
             for (const [position, item] of collection.entries()) {
-              const row = item && typeof item === "object" && !Array.isArray(item)
+              const row: Record<string, unknown> = item && typeof item === "object" && !Array.isArray(item)
                 ? item as Record<string, unknown>
                 : { value: item };
               const rawKey = row.id ?? row.slug ?? row.path ?? row.name ?? row.key ?? row.value;
@@ -607,7 +607,7 @@ export async function registerRoutes(
             }
           } else if (collection && typeof collection === "object") {
             for (const [key, value] of Object.entries(collection as Record<string, unknown>)) {
-              const payload = value && typeof value === "object" && !Array.isArray(value)
+              const payload: Record<string, unknown> = value && typeof value === "object" && !Array.isArray(value)
                 ? value as Record<string, unknown> : { value };
               if (appendRecord(`${recordType}_${collectionPath.replaceAll(".", "_")}`, key,
                 `repository:website/data/command-center/${artifact.name}`,
