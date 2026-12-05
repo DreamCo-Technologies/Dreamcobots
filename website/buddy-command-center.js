@@ -202,7 +202,8 @@
       });
       const result = await response.json().catch(() => ({}));
       if (!response.ok || result.persisted !== true) throw new Error(result.error || `HTTP ${response.status}`);
-      indicator.textContent = `Saved ${result.recordsPersisted} catalog records across ${Object.keys(result.artifacts || {}).length} verified artifacts. ${result.recordsSkipped ? `${result.recordsSkipped} oversized records were skipped.` : "No records were skipped."}`;
+      const inventory = result.inventories || {};
+      indicator.textContent = `Saved ${result.recordsPersisted} catalog records across ${Object.keys(result.artifacts || {}).length} verified artifacts. Inventory: ${inventory.masterbots || 0} MasterBots, ${inventory.domainProfiles || 0} domain profiles, including ${inventory.sharedPlatformMasterbots || 0} shared-platform MasterBots. ${result.recordsSkipped ? `${result.recordsSkipped} oversized records were skipped.` : "No records were skipped."}`;
       indicator.className = result.complete ? "cc-status good" : "cc-status warn";
       await loadPersistentRecords();
     } catch (error) {
