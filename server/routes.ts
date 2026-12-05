@@ -567,11 +567,12 @@ export async function registerRoutes(
       const artifactCounts: Record<string, number> = {};
       const inventorySummary = { masterbots: 65, domainProfiles: 55, proposedExactMatches: 45, unresolvedDomainProfiles: 10, unresolvedMasterbotMappings: 20, sharedPlatformMasterbots: 20 };
       let skipped = 0;
-      const appendRecord = (recordType: string, recordKey: string, source: string, payload: Record<string, unknown>, rawStatus: unknown = "catalogued") => {
-        if (Buffer.byteLength(JSON.stringify(payload), "utf8") > 64 * 1024) { skipped += 1; return; }
+      const appendRecord = (recordType: string, recordKey: string, source: string, payload: Record<string, unknown>, rawStatus: unknown = "catalogued"): boolean => {
+        if (Buffer.byteLength(JSON.stringify(payload), "utf8") > 64 * 1024) { skipped += 1; return false; }
         const status = typeof rawStatus === "string" && ["catalogued", "planned", "implemented", "sandbox_verified", "benchmark_verified", "regression_verified", "production_verified", "verified", "failed", "needs_review"].includes(rawStatus)
           ? rawStatus : "catalogued";
         prepared.push({ ownerId: identity.ownerId, recordType, recordKey, source, status, payload });
+        return true;
       };
       const valueAtPath = (root: Record<string, unknown>, path: string): unknown =>
         path.split(".").reduce<unknown>((value, part) => value && typeof value === "object" ? (value as Record<string, unknown>)[part] : undefined, root);
@@ -594,27 +595,24 @@ export async function registerRoutes(
                 : { value: item };
               const rawKey = row.id ?? row.slug ?? row.path ?? row.name ?? row.key ?? row.value;
               const key = `${String(rawKey ?? "row")}:${position}`;
-              appendRecord(`${recordType}_${collectionPath.replaceAll(".", "_")}`, key,
+              if (appendRecord(`${recordType}_${collectionPath.replaceAll(".", "_")}`, key,
                 `repository:website/data/command-center/${artifact.name}`,
-                { ...row, generated_artifact: artifact.name, generated_artifact_sha256: digest }, row.status);
-              accepted += 1;
+                { ...row, generated_artifact: artifact.name, generated_artifact_sha256: digest }, row.status)) accepted += 1;
             }
           } else if (collection && typeof collection === "object") {
             for (const [key, value] of Object.entries(collection as Record<string, unknown>)) {
               const payload = value && typeof value === "object" && !Array.isArray(value)
                 ? value as Record<string, unknown> : { value };
-              appendRecord(`${recordType}_${collectionPath.replaceAll(".", "_")}`, key,
+              if (appendRecord(`${recordType}_${collectionPath.replaceAll(".", "_")}`, key,
                 `repository:website/data/command-center/${artifact.name}`,
-                { ...payload, generated_key: key, generated_artifact: artifact.name, generated_artifact_sha256: digest });
-              accepted += 1;
+                { ...payload, generated_key: key, generated_artifact: artifact.name, generated_artifact_sha256: digest })) accepted += 1;
             }
           }
         }
         if (Buffer.byteLength(contents, "utf8") <= 64 * 1024) {
-          appendRecord(`${recordType}_snapshot`, "latest", `repository:website/data/command-center/${artifact.name}`,
+          if (appendRecord(`${recordType}_snapshot`, "latest", `repository:website/data/command-center/${artifact.name}`,
             { ...document, generated_artifact: artifact.name, generated_artifact_sha256: digest },
-            document.status ?? document.overall_status);
-          accepted += 1;
+            document.status ?? document.overall_status)) accepted += 1;
         }
         artifactCounts[artifact.name] = accepted;
       }
@@ -638,6 +636,7 @@ export async function registerRoutes(
           (file.listKey === "domains" && (document.counts?.masterbots !== 65 || document.counts?.domain_divisions !== 55 || document.counts?.proposed_exact_name_matches !== 45 || document.counts?.unresolved_domain_divisions !== 10 || document.counts?.unresolved_masterbots !== 20))) {
           return res.status(409).json({ error: `Canonical DreamCo inventory validation failed: ${file.name}.` });
         }
+        let accepted = 0;
         for (const [position, item] of items.entries()) {
           const rawKey = item.id ?? item.masterbot_id ?? item.domain_id;
           const key = typeof rawKey === "string" || typeof rawKey === "number" ? String(rawKey) : String(position + 1);
@@ -656,8 +655,9 @@ export async function registerRoutes(
             status,
             payload,
           });
+          accepted += 1;
         }
-        artifactCounts[file.name] = items.length;
+        artifactCounts[file.name] = accepted;
       }
 
       await db.transaction(async (tx) => {
