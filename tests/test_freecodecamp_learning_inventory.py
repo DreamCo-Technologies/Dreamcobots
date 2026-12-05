@@ -3,7 +3,6 @@ from __future__ import annotations
 import json
 import unittest
 from pathlib import Path
-from pathlib import Path
 import subprocess
 import sys
 
@@ -24,7 +23,8 @@ class FreeCodeCampLearningInventoryTests(unittest.TestCase):
             learning["youtube_video_inventory"]["observed_video_count"],
             learning["youtube_video_inventory"]["expected_entry_count"] or learning["youtube_video_inventory"]["observed_video_count"],
         )
-        registry = json.loads((Path(__file__).resolve().parents[1] / "config/buddy-course-track-registry.json").read_text(encoding="utf-8"))
+        root = Path(__file__).resolve().parents[1]
+        registry = json.loads((root / "config/buddy-course-track-registry.json").read_text(encoding="utf-8"))
         self.assertEqual(policy["study_assets"]["course_track_count"], len(registry["tracks"]))
         stored_policy = json.loads((root / "config/buddy-continuous-study-policy.json").read_text(encoding="utf-8"))
         self.assertEqual(stored_policy["study_assets"]["course_lesson_count"], policy["study_assets"]["course_lesson_count"])
