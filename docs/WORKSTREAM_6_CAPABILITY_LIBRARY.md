@@ -26,4 +26,4 @@ python -m pytest -q tests/test_capability_library.py
 
 ## Seed policy
 
-The seed helper adds only three researched profile drafts (Python, TypeScript and SQLite). It does not call them tested or verified. The existing 531 seed candidates remain unverified until identity, version, official documentation, rights, security and sandbox evidence are separately reviewed.
+The seed helper adds only six researched profile drafts (Python, TypeScript, SQLite, FastAPI, PyTorch and Playwright). It does not call them tested or verified. The existing 531 seed candidates remain unverified until identity, version, official documentation, rights, security and sandbox evidence are separately reviewed.
