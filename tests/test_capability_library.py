@@ -106,9 +106,28 @@ def test_stack_matcher_applies_license_offline_hardware_constraints(tmp_path):
     assert stack["language"]["profile"]["tech_id"] == "lang-python"
     assert stack["framework"]["profile"]["tech_id"] == "fw-fastapi"
     assert stack["database"]["profile"]["tech_id"] == "db-sqlite"
+    package_ids = [entry["profile"]["tech_id"] for entry in stack["packages"]]
+    assert "pkg-pytorch" in package_ids
     assert result["stack_complete"] is True
     assert result["excluded_by_constraints"]["hardware"] >= 1
     assert result["catalog_scope"] == "registered_profiles_only_not_worldwide_complete"
+
+
+def test_stack_matcher_rejects_incompatible_frameworks(tmp_path):
+    lib = CapabilityLibrary(tmp_path / "catalog.sqlite3", evidence_root=tmp_path)
+    lib.register_technology(profile("lang-python", "language", name="Python",
+        description="Python programming language for backend APIs",
+        compatible_with=["FastAPI", "SQLite"]))
+    lib.register_technology(profile("fw-django-ruby", "framework", name="Django",
+        description="Django Python backend API framework",
+        compatible_with=["Ruby"]))
+    lib.register_technology(profile("db-sqlite", "database", name="SQLite",
+        description="Local SQL database for Python applications",
+        compatible_with=["Python"]))
+    result = lib.match_project_stack(project_brief="Python Django backend API with SQLite")
+    assert result["recommended_stack"]["framework"] is None
+    assert "framework" in result["missing_core_layers"]
+    assert result["excluded_by_constraints"]["incompatible"] >= 1
 
 
 def test_existing_531_seed_candidates_remain_separate_and_unverified(tmp_path):
