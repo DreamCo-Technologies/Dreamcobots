@@ -1,5 +1,6 @@
 """Tests for Workstream 6 capability profiles, evidence lifecycle and stack matching."""
 from __future__ import annotations
+import hashlib
 import json
 from pathlib import Path
 import pytest
@@ -24,11 +25,13 @@ def profile(tech_id="pkg-demo", category="package", stage="researched", **overri
 
 
 def write_receipt(root: Path, tech_id: str, stage: str, result="passed") -> str:
+    artifact = root / f"{tech_id}-{stage}.artifact"
+    artifact.write_bytes(f"artifact:{tech_id}:{stage}".encode())
     path = root / f"{tech_id}-{stage}.json"
     path.write_text(json.dumps({
         "schema": "dreamco.capability_evidence.v1", "tech_id": tech_id, "stage": stage,
         "result": result, "run_id": f"ci-{stage}-001", "commit_sha": "a" * 40,
-        "artifact_sha256": "b" * 64,
+        "artifact_ref": artifact.name, "artifact_sha256": hashlib.sha256(artifact.read_bytes()).hexdigest(),
     }), encoding="utf-8")
     return path.name
 
