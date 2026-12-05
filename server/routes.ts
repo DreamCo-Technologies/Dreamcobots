@@ -524,7 +524,7 @@ export async function registerRoutes(
     const clauses = [sql`owner_id = ${identity.ownerId}`];
     if (type) clauses.push(sql`record_type = ${type}`);
     if (query) {
-      const pattern = `%${query.replace(/[\\%_]/g, "\\  const localTestEntitlement = getLocalTestEntitlement();")} %`.replace(" %", "%");
+      const pattern = "%" + query.replace(/[\\%_]/g, "\\      const pattern = `%${query.replace(/[\\%_]/g, "\\  const localTestEntitlement = getLocalTestEntitlement();")} %`.replace(" %", "%");") + "%";
       clauses.push(sql`(record_type ILIKE ${pattern} OR record_key ILIKE ${pattern} OR source ILIKE ${pattern} OR status ILIKE ${pattern} OR payload::text ILIKE ${pattern})`);
     }
     try {
