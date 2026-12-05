@@ -30,6 +30,9 @@ test("private record API enforces OAuth ownership and same-origin writes", () =>
   assert.match(routes, /masterbot-55-domain-crosswalk\.json/);
   assert.match(routes, /domain_divisions !== 55/);
   assert.match(routes, /canonical_count !== 65/);
+  assert.match(routes, /unresolved_domain_divisions !== 10/);
+  assert.match(routes, /unresolved_masterbots !== 20/);
+  assert.match(routes, /sharedPlatformMasterbots: 20/);
   assert.match(routes, /db\.transaction/);
   assert.match(routes, /64 \* 1024/);
   assert.match(routes, /Sign in is required/);
