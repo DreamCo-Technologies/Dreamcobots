@@ -10,7 +10,7 @@ The first implementation stores reviewed technical profiles in a local SQLite WA
 
 researched → documented → installed → tested → benchmarked → verified
 
-New profiles may be registered only as researched or documented. Every promotion advances exactly one stage and requires an existing JSON evidence receipt inside the configured evidence root. A receipt must match the technology ID and target stage, say passed, and include a run ID, 40-character commit SHA, and SHA-256 artifact digest. Receipts are hashed into an append-only evidence ledger. The verified_at field is set only on the final verified stage.
+New profiles may be registered only as researched or documented. Every promotion advances exactly one stage and requires an existing JSON evidence receipt inside the configured evidence root. A receipt must match the technology ID and target stage, say passed, and include a run ID, 40-character commit SHA, an artifact path inside the evidence root, and a SHA-256 digest that is recomputed against the actual artifact bytes. Receipts are hashed into an append-only evidence ledger. The verified_at field is set only on the final verified stage.
 
 Receipt schema: dreamco.capability_evidence.v1.
 
