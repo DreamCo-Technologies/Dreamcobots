@@ -85,6 +85,8 @@ jobs:
         run: node --import tsx tools/run_bot_fleet_e2e.ts --write-only
       - name: Refresh Command Center projections from fleet evidence
         run: python3 tools/generate_command_center_data.py
+      - name: Test Command Center generated data, persistence contracts, and browser controls
+        run: npm run test:command-center
       - name: Refresh derived repository registry after all generators
         run: python3 tools/generate_repository_test_registry.py
       - name: Build bounded public technology radar projection
