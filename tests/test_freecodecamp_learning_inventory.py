@@ -26,6 +26,8 @@ class FreeCodeCampLearningInventoryTests(unittest.TestCase):
         )
         registry = json.loads((Path(__file__).resolve().parents[1] / "config/buddy-course-track-registry.json").read_text(encoding="utf-8"))
         self.assertEqual(policy["study_assets"]["course_track_count"], len(registry["tracks"]))
+        stored_policy = json.loads((root / "config/buddy-continuous-study-policy.json").read_text(encoding="utf-8"))
+        self.assertEqual(stored_policy["study_assets"]["course_lesson_count"], policy["study_assets"]["course_lesson_count"])
         self.assertGreater(policy["study_assets"]["course_lesson_count"], learning["youtube_video_inventory"]["observed_video_count"])
         self.assertIn(learning["youtube_video_inventory"]["inventory_status"], {"complete", "partial"})
 
