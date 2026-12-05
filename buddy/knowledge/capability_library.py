@@ -358,7 +358,7 @@ def seed_core_capability_library(library: CapabilityLibrary) -> int:
             "Do not expose secrets in browser bundles.", ["Node.js"], "Apache-2.0", "intermediate",
             "npm install --save-dev typescript", "Node.js and browser runtime requirements vary.", "Free / open source",
             ["JavaScript", "Dart"], "https://www.typescriptlang.org/docs/", ["Typed REST client exercise"],
-            verification_stage="documented", offline_capable=True, tags=["typescript", "javascript", "web", "dashboard"],
+            verification_stage="researched", offline_capable=True, tags=["typescript", "javascript", "web", "dashboard"],
             supported_platforms=["linux", "macos", "windows"], min_ram_gb=1.0),
         TechnologyProfile("db-sqlite", "SQLite", "database",
             "Embedded relational database suitable for local-first and single-node workloads.",
@@ -368,7 +368,7 @@ def seed_core_capability_library(library: CapabilityLibrary) -> int:
             "Benchmark the actual workload and durability settings.", "Restrict file permissions and parameterize SQL.",
             ["SQLite library"], "Public-Domain", "beginner", "sqlite3", "Minimal embedded footprint.", "Free",
             ["PostgreSQL", "DuckDB"], "https://www.sqlite.org/docs.html", ["Transactional local registry exercise"],
-            verification_stage="documented", offline_capable=True, tags=["sqlite", "database", "offline", "local"],
+            verification_stage="researched", offline_capable=True, tags=["sqlite", "database", "offline", "local"],
             supported_platforms=["linux", "macos", "windows"], min_ram_gb=0.02),
     ]
     for profile in profiles:
