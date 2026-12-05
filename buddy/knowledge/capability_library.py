@@ -402,6 +402,7 @@ def seed_core_capability_library(library: CapabilityLibrary) -> int:
             ["browser smoke tests", "form workflows", "cross-browser test suites"],
             ["Python", "TypeScript", "Node.js"], ["auto-waiting locators", "browser-context isolation"],
             ["Browser binaries require separate installation and version management"],
+            "Browser automation is I/O-bound; parallelism is constrained by browser memory and CPU.",
             "Use isolated contexts and avoid exposing stored credentials to untrusted pages.",
             ["Playwright browser binaries"], "Apache-2.0", "beginner",
             "python -m pip install playwright", "A modern CPU; browser binaries and memory requirements vary.",
