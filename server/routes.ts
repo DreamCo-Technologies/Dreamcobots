@@ -1,6 +1,7 @@
 import type { Express, Request, Response } from "express";
 import type { Server } from "http";
 import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
 import { resolve } from "node:path";
 import { createOpenAIProviderClient } from "./openaiConfig";
 import type { ChatCompletionChunk, ChatCompletionMessageParam } from "openai/resources/chat/completions";
@@ -12,7 +13,7 @@ import { storage } from "./storage";
 import { api } from "@shared/routes";
 import { ALL_BOTS } from "./bot-seed-registry";
 import { BUDDY_BOT } from "./seed-buddy-bot";
-import { DIVISIONS, insertBotMetricSchema, insertBotErrorSchema, insertBotFinancialSchema, insertAlertRuleSchema, insertDealSchema, insertDebugEventSchema, insertAutoFixSchema, insertRevenueLeakSchema, insertSecurityScanSchema, insertFormulaSchema, insertPluginSchema, insertBotMemorySchema, insertSystemSnapshotSchema, insertCostEventSchema } from "@shared/schema";
+import { DIVISIONS, insertBotMetricSchema, insertBotErrorSchema, insertBotFinancialSchema, insertAlertRuleSchema, insertDealSchema, insertDebugEventSchema, insertAutoFixSchema, insertRevenueLeakSchema, insertSecurityScanSchema, insertFormulaSchema, insertPluginSchema, insertBotMemorySchema, insertSystemSnapshotSchema, insertCostEventSchema, commandCenterRecords } from "@shared/schema";
 import type { BotActivityResponse } from "@shared/schema";
 import { calculateRealEstate, calculateCarFlip, type RealEstateInputs, type CarFlipInputs } from "@shared/deal-calculations";
 import { FORMULA_LIBRARY } from "@shared/formula-library";
@@ -500,6 +501,248 @@ export async function registerRoutes(
   httpServer: Server,
   app: Express,
 ): Promise<Server> {
+  const commandCenterRecordSchema = z.object({
+    recordType: z.string().min(1).max(80).regex(/^[a-z0-9][a-z0-9._-]*$/),
+    recordKey: z.string().min(1).max(180),
+    source: z.string().min(1).max(180),
+    status: z.enum(["catalogued", "planned", "implemented", "sandbox_verified", "benchmark_verified", "regression_verified", "production_verified", "verified", "failed", "needs_review"]).default("catalogued"),
+    payload: z.record(z.string(), z.unknown()).default({}),
+  }).strict();
+
+  const toPublicCommandCenterRecord = (record: typeof commandCenterRecords.$inferSelect) => {
+    const { ownerId: _ownerId, ...publicRecord } = record;
+    return publicRecord;
+  };
+
+  const commandCenterReadLimit = (value: unknown) => {
+    const parsed = Number(value ?? 50);
+    return Number.isInteger(parsed) && parsed >= 1 ? Math.min(parsed, 100) : 50;
+  };
+
+  // Private, owner-scoped durable records. Static GitHub Pages data remains read-only;
+  // writes are accepted only by the authenticated application backend.
+  app.get("/api/command-center/records", rateLimit({ windowMs: 60_000, limit: 120, standardHeaders: true, legacyHeaders: false }), async (req, res) => {
+    const identity = getAuthenticatedOAuthIdentity(req);
+    if (!identity) return res.status(401).json({ error: "Sign in is required to access private Command Center records." });
+    const query = typeof req.query.q === "string" ? req.query.q.trim().slice(0, 160) : "";
+    const type = typeof req.query.type === "string" ? req.query.type.trim().slice(0, 80) : "";
+    const limit = commandCenterReadLimit(req.query.limit);
+    const clauses = [sql`owner_id = ${identity.ownerId}`];
+    if (type) clauses.push(sql`record_type = ${type}`);
+    if (query) {
+      const pattern = "%" + query.replaceAll("%", "\\%").replaceAll("_", "\\_") + "%";
+      clauses.push(sql`(record_type ILIKE ${pattern} OR record_key ILIKE ${pattern} OR source ILIKE ${pattern} OR status ILIKE ${pattern} OR payload::text ILIKE ${pattern})`);
+    }
+    try {
+      const records = await db.select().from(commandCenterRecords)
+        .where(sql`${clauses.reduce((combined, clause) => sql`(${combined}) AND (${clause})`)}`)
+        .orderBy(sql`updated_at DESC`).limit(limit);
+      return res.json({ records: records.map(toPublicCommandCenterRecord), count: records.length, limit, scope: "owner" });
+    } catch {
+      return res.status(503).json({ error: "Command Center storage is temporarily unavailable." });
+    }
+  });
+
+  app.post("/api/command-center/sync", rateLimit({ windowMs: 60 * 60_000, limit: 3, standardHeaders: true, legacyHeaders: false }), async (req, res) => {
+    if (!isSameOriginRequest(req)) return res.status(403).json({ error: "Same-origin request required." });
+    const identity = getAuthenticatedOAuthIdentity(req);
+    if (!identity) return res.status(401).json({ error: "Sign in is required to synchronize private Command Center data." });
+
+    // Only generator-produced, public-safe catalog files are ingested. Hashes are
+    // checked against the generated index before any database write is attempted.
+    const artifactCollections: Record<string, string[]> = {
+      "bots.json": ["items"],
+      "divisions.json": ["items"],
+      "capabilities.json": ["items"],
+      "benchmarks.json": ["items"],
+      "workflows.json": ["items"],
+      "legacy-bots.json": ["bots", "canonical_markdown_links", "by_division"],
+      "project-coverage.json": ["items", "excluded_behaviors"],
+      "repository-browser.json": ["items", "areas", "pages"],
+      "system-health.json": ["checks"],
+      "data-observability.json": ["sources", "observability_gaps"],
+      "release-readiness.json": ["blockers", "required_commands"],
+      "repository-inventory.json": ["evidence_refs", "evidence_taxonomy", "organization.areas", "files_by_extension", "files_by_top_level_area", "summary", "security_observations"],
+    };
+    try {
+      const indexPath = resolve(process.cwd(), "website/data/command-center/index.json");
+      const index = JSON.parse(readFileSync(indexPath, "utf8")) as { source_sha256?: string; artifacts?: Array<{ name: string; sha256: string }> };
+      if (!Array.isArray(index.artifacts)) return res.status(503).json({ error: "Generated Command Center index is invalid." });
+      const prepared: Array<{ ownerId: string; recordType: string; recordKey: string; source: string; status: string; payload: Record<string, unknown> }> = [];
+      const unsupportedArtifacts = index.artifacts.filter((artifact) => !artifactCollections[artifact.name]);
+      if (unsupportedArtifacts.length) return res.status(409).json({ error: "Command Center sync is missing handlers for generated artifacts.", unsupported: unsupportedArtifacts.map((artifact) => artifact.name) });
+      const artifactCounts: Record<string, number> = {};
+      const inventorySummary = { masterbots: 65, domainProfiles: 55, proposedExactMatches: 45, unresolvedDomainProfiles: 10, unresolvedMasterbotMappings: 20, sharedPlatformMasterbots: 20 };
+      let skipped = 0;
+      const appendRecord = (recordType: string, recordKey: string, source: string, payload: Record<string, unknown>, rawStatus: unknown = "catalogued"): boolean => {
+        if (Buffer.byteLength(JSON.stringify(payload), "utf8") > 64 * 1024) { skipped += 1; return false; }
+        const status = typeof rawStatus === "string" && ["catalogued", "planned", "implemented", "sandbox_verified", "benchmark_verified", "regression_verified", "production_verified", "verified", "failed", "needs_review"].includes(rawStatus)
+          ? rawStatus : "catalogued";
+        prepared.push({ ownerId: identity.ownerId, recordType, recordKey, source, status, payload });
+        return true;
+      };
+      if (appendRecord("command_center_index", "latest", "repository:website/data/command-center/index.json", { ...index, generated_artifact: "index.json" }, "implemented")) artifactCounts["index.json"] = 1;
+      const valueAtPath = (root: Record<string, unknown>, path: string): unknown =>
+        path.split(".").reduce<unknown>((value, part) => value && typeof value === "object" ? (value as Record<string, unknown>)[part] : undefined, root);
+      for (const artifact of index.artifacts) {
+        const collections = artifactCollections[artifact.name];
+        if (!collections) continue;
+        const path = resolve(process.cwd(), "website/data/command-center", artifact.name);
+        const contents = readFileSync(path, "utf8");
+        const digest = createHash("sha256").update(contents).digest("hex");
+        if (digest !== artifact.sha256) return res.status(409).json({ error: `Generated artifact hash mismatch: ${artifact.name}. Regenerate the Command Center data before syncing.` });
+        const document = JSON.parse(contents) as Record<string, unknown>;
+        const recordType = artifact.name.replace(/\.json$/i, "");
+        let accepted = 0;
+        for (const collectionPath of collections) {
+          const collection = valueAtPath(document, collectionPath);
+          if (collection === undefined || collection === null || (typeof collection !== "object")) {
+            return res.status(409).json({ error: `Generated artifact collection is missing or invalid: ${artifact.name}#${collectionPath}.` });
+          }
+          if (Array.isArray(collection)) {
+            for (const [position, item] of collection.entries()) {
+              const row: Record<string, unknown> = item && typeof item === "object" && !Array.isArray(item)
+                ? item as Record<string, unknown>
+                : { value: item };
+              const rawKey = row.id ?? row.slug ?? row.path ?? row.name ?? row.key ?? row.value;
+              const key = `${String(rawKey ?? "row")}:${position}`;
+              if (appendRecord(`${recordType}_${collectionPath.replaceAll(".", "_")}`, key,
+                `repository:website/data/command-center/${artifact.name}`,
+                { ...row, generated_artifact: artifact.name, generated_artifact_sha256: digest }, row.status)) accepted += 1;
+            }
+          } else if (collection && typeof collection === "object") {
+            for (const [key, value] of Object.entries(collection as Record<string, unknown>)) {
+              const payload: Record<string, unknown> = value && typeof value === "object" && !Array.isArray(value)
+                ? value as Record<string, unknown> : { value };
+              if (appendRecord(`${recordType}_${collectionPath.replaceAll(".", "_")}`, key,
+                `repository:website/data/command-center/${artifact.name}`,
+                { ...payload, generated_key: key, generated_artifact: artifact.name, generated_artifact_sha256: digest })) accepted += 1;
+            }
+          }
+        }
+        if (Buffer.byteLength(contents, "utf8") <= 64 * 1024) {
+          if (appendRecord(`${recordType}_snapshot`, "latest", `repository:website/data/command-center/${artifact.name}`,
+            { ...document, generated_artifact: artifact.name, generated_artifact_sha256: digest },
+            document.status ?? document.overall_status)) accepted += 1;
+        }
+        const metadata = Object.fromEntries(Object.entries(document).filter(([, value]) =>
+          value === null || typeof value !== "object"));
+        if (appendRecord(`${recordType}_metadata`, "latest", `repository:website/data/command-center/${artifact.name}`,
+          { ...metadata, generated_artifact: artifact.name, generated_artifact_sha256: digest })) accepted += 1;
+        const summary = document.summary;
+        if (summary && typeof summary === "object" && !Array.isArray(summary) &&
+          appendRecord(`${recordType}_summary`, "latest", `repository:website/data/command-center/${artifact.name}`,
+            { ...(summary as Record<string, unknown>), generated_artifact: artifact.name, generated_artifact_sha256: digest })) accepted += 1;
+        artifactCounts[artifact.name] = accepted;
+      }
+      const canonicalMasterbotFiles = [
+        { name: "masterbot-65-registry.json", path: resolve(process.cwd(), "config/masterbot-65-registry.json"), recordType: "masterbots", listKey: "divisions", expectedCount: 65 },
+        { name: "masterbot-65-mission-contracts.json", path: resolve(process.cwd(), "config/masterbot-65-mission-contracts.json"), recordType: "masterbot_missions", listKey: "divisions", expectedCount: 65 },
+        { name: "masterbot-55-domain-crosswalk.json", path: resolve(process.cwd(), "config/generated/masterbot-55-domain-crosswalk.json"), recordType: "domain_crosswalk", listKey: "domains", expectedCount: 55 },
+      ];
+      for (const file of canonicalMasterbotFiles) {
+        const contents = readFileSync(file.path, "utf8");
+        const digest = createHash("sha256").update(contents).digest("hex");
+        const document = JSON.parse(contents) as {
+          canonical_count?: number;
+          counts?: { masterbots?: number; domain_divisions?: number; proposed_exact_name_matches?: number; unresolved_domain_divisions?: number; unresolved_masterbots?: number };
+          divisions?: Array<Record<string, unknown>>;
+          domains?: Array<Record<string, unknown>>;
+        };
+        const items = file.listKey === "domains" ? document.domains : document.divisions;
+        if (!Array.isArray(items) || items.length !== file.expectedCount ||
+          (file.listKey !== "domains" && document.canonical_count !== 65) ||
+          (file.listKey === "domains" && (document.counts?.masterbots !== 65 || document.counts?.domain_divisions !== 55 || document.counts?.proposed_exact_name_matches !== 45 || document.counts?.unresolved_domain_divisions !== 10 || document.counts?.unresolved_masterbots !== 20))) {
+          return res.status(409).json({ error: `Canonical DreamCo inventory validation failed: ${file.name}.` });
+        }
+        let accepted = 0;
+        for (const [position, item] of items.entries()) {
+          const rawKey = item.id ?? item.masterbot_id ?? item.domain_id;
+          const key = typeof rawKey === "string" || typeof rawKey === "number" ? String(rawKey) : String(position + 1);
+          const payload = { ...item, generated_artifact: file.name, generated_artifact_sha256: digest };
+          if (Buffer.byteLength(JSON.stringify(payload), "utf8") > 64 * 1024) { skipped += 1; continue; }
+          const rawStatus = typeof item.status === "string" ? item.status : "catalogued";
+          const status = file.listKey === "domains" && (item.review_required === true || item.owner_approval == null)
+            ? "needs_review"
+            : ["catalogued", "planned", "implemented", "verified", "failed", "needs_review"].includes(rawStatus)
+              ? rawStatus : "catalogued";
+          prepared.push({
+            ownerId: identity.ownerId,
+            recordType: file.recordType,
+            recordKey: key,
+            source: `repository:${file.name.startsWith("masterbot-55") ? "config/generated" : "config"}/${file.name}`,
+            status,
+            payload,
+          });
+          accepted += 1;
+        }
+        artifactCounts[file.name] = accepted;
+      }
+
+      prepared.push({
+        ownerId: identity.ownerId,
+        recordType: "catalog_sync",
+        recordKey: typeof index.source_sha256 === "string" ? index.source_sha256 : "generated-index",
+        source: "repository:website/data/command-center/index.json",
+        status: skipped === 0 ? "implemented" : "needs_review",
+        payload: {
+          source_sha256: index.source_sha256 ?? null,
+          artifacts: artifactCounts,
+          inventories: inventorySummary,
+          recordsPrepared: prepared.length,
+          recordsSkipped: skipped,
+          synchronizedAt: new Date().toISOString(),
+        },
+      });
+
+      await db.transaction(async (tx) => {
+        for (let offset = 0; offset < prepared.length; offset += 200) {
+          const batch = prepared.slice(offset, offset + 200);
+          await tx.insert(commandCenterRecords).values(batch).onConflictDoUpdate({
+            target: [commandCenterRecords.ownerId, commandCenterRecords.recordType, commandCenterRecords.recordKey],
+            set: { source: sql`excluded.source`, status: sql`excluded.status`, payload: sql`excluded.payload`, updatedAt: new Date() },
+          });
+        }
+      });
+      return res.json({
+        persisted: true,
+        complete: skipped === 0,
+        recordsPersisted: prepared.length,
+        recordsSkipped: skipped,
+        artifacts: artifactCounts,
+        inventories: inventorySummary,
+        source: "hash-verified generated repository catalog",
+        note: "Catalog status is preserved as metadata; synchronization does not prove runtime or production readiness.",
+      });
+    } catch (error) {
+      console.error("Command Center catalog sync failed:", error instanceof Error ? error.message : "unknown error");
+      return res.status(503).json({ error: "Command Center synchronization failed; no success is being claimed." });
+    }
+  });
+
+  app.post("/api/command-center/records", rateLimit({ windowMs: 60_000, limit: 60, standardHeaders: true, legacyHeaders: false }), async (req, res) => {
+    if (!isSameOriginRequest(req)) return res.status(403).json({ error: "Same-origin request required." });
+    const identity = getAuthenticatedOAuthIdentity(req);
+    if (!identity) return res.status(401).json({ error: "Sign in is required to save Command Center records." });
+    const parsed = commandCenterRecordSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ error: "Invalid Command Center record.", details: zodValidationError(parsed.error) });
+    let payloadBytes = 0;
+    try { payloadBytes = Buffer.byteLength(JSON.stringify(parsed.data.payload), "utf8"); } catch { return res.status(400).json({ error: "Record payload must be JSON serializable." }); }
+    if (payloadBytes > 64 * 1024) return res.status(413).json({ error: "Record payload exceeds the 64 KiB limit." });
+    try {
+      const [record] = await db.insert(commandCenterRecords).values({
+        ownerId: identity.ownerId,
+        ...parsed.data,
+      }).onConflictDoUpdate({
+        target: [commandCenterRecords.ownerId, commandCenterRecords.recordType, commandCenterRecords.recordKey],
+        set: { source: parsed.data.source, status: parsed.data.status, payload: parsed.data.payload, updatedAt: new Date() },
+      }).returning();
+      return res.status(200).json({ record: toPublicCommandCenterRecord(record), persisted: true });
+    } catch {
+      return res.status(503).json({ error: "Command Center storage is temporarily unavailable; the record was not confirmed saved." });
+    }
+  });
+
   const localTestEntitlement = getLocalTestEntitlement();
 
   if (localTestEntitlement) {
