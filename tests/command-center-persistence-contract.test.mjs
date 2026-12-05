@@ -22,6 +22,9 @@ test("private record API enforces OAuth ownership and same-origin writes", () =>
   assert.match(routes, /isSameOriginRequest\(req\)/);
   assert.match(routes, /owner_id = \$\{identity\.ownerId\}/);
   assert.match(routes, /onConflictDoUpdate/);
+  assert.match(routes, /toPublicCommandCenterRecord/);
+  assert.match(routes, /ownerId: _ownerId/);
+  assert.match(routes, /records\.map\(toPublicCommandCenterRecord\)/);
   assert.match(routes, /api\/command-center\/sync/);
   assert.match(routes, /createHash\("sha256"\)/);
   assert.match(routes, /artifactCollections/);
