@@ -505,7 +505,7 @@ export async function registerRoutes(
     recordType: z.string().min(1).max(80).regex(/^[a-z0-9][a-z0-9._-]*$/),
     recordKey: z.string().min(1).max(180),
     source: z.string().min(1).max(180),
-    status: z.enum(["catalogued", "planned", "implemented", "verified", "failed", "needs_review"]).default("catalogued"),
+    status: z.enum(["catalogued", "planned", "implemented", "sandbox_verified", "benchmark_verified", "regression_verified", "production_verified", "verified", "failed", "needs_review"]).default("catalogued"),
     payload: z.record(z.string(), z.unknown()).default({}),
   }).strict();
 
@@ -557,7 +557,7 @@ export async function registerRoutes(
       "system-health.json": ["checks"],
       "data-observability.json": ["sources", "observability_gaps"],
       "release-readiness.json": ["blockers", "required_commands"],
-      "repository-inventory.json": ["evidence_refs", "evidence_taxonomy", "organization.areas", "files_by_extension", "files_by_top_level_area"],
+      "repository-inventory.json": ["evidence_refs", "evidence_taxonomy", "organization.areas", "files_by_extension", "files_by_top_level_area", "summary", "security_observations"],
     };
     try {
       const indexPath = resolve(process.cwd(), "website/data/command-center/index.json");
@@ -569,7 +569,7 @@ export async function registerRoutes(
       let skipped = 0;
       const appendRecord = (recordType: string, recordKey: string, source: string, payload: Record<string, unknown>, rawStatus: unknown = "catalogued") => {
         if (Buffer.byteLength(JSON.stringify(payload), "utf8") > 64 * 1024) { skipped += 1; return; }
-        const status = typeof rawStatus === "string" && ["catalogued", "planned", "implemented", "verified", "failed", "needs_review"].includes(rawStatus)
+        const status = typeof rawStatus === "string" && ["catalogued", "planned", "implemented", "sandbox_verified", "benchmark_verified", "regression_verified", "production_verified", "verified", "failed", "needs_review"].includes(rawStatus)
           ? rawStatus : "catalogued";
         prepared.push({ ownerId: identity.ownerId, recordType, recordKey, source, status, payload });
       };
