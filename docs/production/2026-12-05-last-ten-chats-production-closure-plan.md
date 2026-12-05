@@ -139,6 +139,18 @@ Every shipped capability must provide:
 - Placeholder data, mocked integrations, skipped tests, or stale reports presented as live verification.
 - Automatic merge, production deployment, or destructive repair without explicit authorization.
 
+## Initial failure observations (2026-12-05)
+
+A limited exact-commit check-run inspection was performed after the PR inventory; this is not a complete repository-wide failure audit.
+
+- Current main `e3e09b21f1fc6655c3c7b412f562bf9c25379ed1` has a failing scheduled **Buddy Preventive Engineering** run (#47566748753). The `preflight` job fails at `Detect accidental secret-like strings`; the `summary` job then fails at `Enforce preventive gate`. The precise flagged locations/value were not available from the exposed job summary, so treat this as an unresolved finding and inspect the run log before changing scanner rules. Do not print candidate secret values into comments or artifacts.
+- Current main's **Buddy In-House Capability Certification** run (#47570763334) completed successfully. This is one workflow result, not certification of every capability or all 65 divisions.
+- **Actions Failure Watch** run (#47570871947) was skipped, not passed.
+- The new documentation PR's validation job completed successfully; its `index` and `train` jobs were skipped by path filters. This does not validate application code.
+- PR #19097's inspected check run contains failures in folder audit, trusted-code, audit, Actions Page Contract Gate, typecheck/tests/build/fleet/security, governed local tests, isolated committed-tree typecheck, certification, and required tests. Its conversation owner-isolation job passed. These results are tied to the inspected PR head/check run and must be refreshed after branch changes.
+- PR #19096's inspected check run has a CodeQL failure and a full-folder audit failure; its supply-chain job was cancelled. Keep it draft until these are understood and corrected.
+- PRs #18997, #18996, and #18995 each have a full-folder audit failure in their inspected check runs. Their other successful checks do not erase that failure.
+
 ## Execution ledger
 
 This plan does not mark any open PR production-ready. The next implementation work must be performed in focused, dependency-aware PRs against current main, with real code and tests. Existing branches should be repaired or consolidated before duplicate PRs are created.
@@ -148,7 +160,7 @@ This plan does not mark any open PR production-ready. The next implementation wo
 | Command Center persistence | Merged baseline (#19129) | Production DB/OAuth/recovery and end-to-end verification |
 | Conversation security | Open (#19098) | PostgreSQL RLS integration and negative isolation tests |
 | Durable conversation turns | Draft (#19097) | Idempotency/retry/cancellation integration tests |
-| Capability catalog | Requested in Workstream 6 | 22-field schema, provenance, truthful lifecycle, test suite |
+| Capability catalog | Present on main: `buddy/knowledge/capability_library.py` and `tests/test_capability_library.py` | Verify full suite on current main; confirm 22-field contract, receipt provenance, lifecycle monotonicity, stack matching and catalog coverage |
 | 65 divisions | Existing foundation PRs | Exactly 65 unique contracts and validated routing |
 | Bootcamp | Multiple open PRs | Rights-aware curriculum and verified labs |
 | Model Foundry | Multiple open PRs | Holdout-safe, authorized, reproducible experiments |
