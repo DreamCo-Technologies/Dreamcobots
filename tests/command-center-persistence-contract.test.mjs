@@ -5,6 +5,7 @@ import test from "node:test";
 const schema = fs.readFileSync("shared/schema.ts", "utf8");
 const routes = fs.readFileSync("server/routes.ts", "utf8");
 const migration = fs.readFileSync("migrations/20261204_command_center_records.sql", "utf8");
+const repairMigration = fs.readFileSync("migrations/20261205_repair_owner_unique_constraints.sql", "utf8");
 const page = fs.readFileSync("website/buddy-command-center.html", "utf8");
 const script = fs.readFileSync("website/buddy-command-center.js", "utf8");
 
@@ -15,6 +16,10 @@ test("Command Center records have durable owner-scoped relational storage", () =
   assert.match(migration, /owner_id TEXT NOT NULL/);
   assert.match(migration, /UNIQUE \(owner_id, record_type, record_key\)/);
   assert.match(migration, /updated_at DESC/);
+  assert.match(repairMigration, /lead_engine_records_owner_lead_uq_idx/);
+  assert.match(repairMigration, /command_center_records_owner_type_key_uq_idx/);
+  assert.match(repairMigration, /HAVING COUNT\(\*\) > 1/);
+  assert.match(repairMigration, /RAISE EXCEPTION/);
 });
 
 test("private record API enforces OAuth ownership and same-origin writes", () => {
