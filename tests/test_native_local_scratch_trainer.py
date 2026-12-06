@@ -137,7 +137,7 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
             "artifact_dir": "artifacts/legacy",
         }
         with tempfile.TemporaryDirectory() as temp:
-            path = Path(temp) / "legacy.yaml"
+            path = Path(temp) / "legacy.json"
             path.write_text(json.dumps(recipe), encoding="utf-8")
             with self.assertRaisesRegex(PermissionError, "legacy v1 scratch"):
                 weights_module.load_recipe(path)
