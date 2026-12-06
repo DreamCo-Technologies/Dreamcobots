@@ -154,3 +154,49 @@ def test_slider_values_must_be_finite_and_bounded(value, tmp_path):
         warmth=value)
     with pytest.raises(ValueError, match="warmth"):
         studio.save_persona(cfg, principal)
+
+
+def test_valid_self_and_family_friend_sources(tmp_path):
+    principal = AuthenticatedPrincipal("tenant-a", "user-a")
+    studio = CustomPersonaStudio(tmp_path / "persona.sqlite3",
+        consent_authorizer=lambda **kwargs: kwargs["consent_id"] == "grant-ok")
+    cfg = FullCustomPersonaConfig(
+        tenant_id="tenant-a", user_id="user-a", persona_id="approved-sources",
+        voice_binding=IdentityAssetBinding(
+            asset_id="self-voice", modality="voice", source_type="USER_SELF",
+            owner_user_id="user-a"),
+        avatar_binding=IdentityAssetBinding(
+            asset_id="friend-avatar", modality="avatar",
+            source_type="FAMILY_FRIEND_CONSENTED", owner_user_id="friend-a",
+            consent_grant_id="grant-ok"),
+    )
+    studio.save_persona(cfg, principal)
+    assert studio.get_persona("approved-sources", principal).avatar_binding.asset_id == "friend-avatar"
+
+
+def test_cap11_adapter_pins_grant_and_modality():
+    from buddy.server.persona_studio_api import consent_policy_authorizer
+
+    class FakePolicyStore:
+        def authorize(self, **kwargs):
+            return {"consent_id": "grant-1", "modality": "voice"}
+
+    authorize = consent_policy_authorizer(FakePolicyStore())
+    common = dict(tenant_id="tenant-a", authenticated_requester_id="user-a",
+                  asset_id="voice-a", consent_id="grant-1", purpose="persona",
+                  operation="generate")
+    assert authorize(**common, modality="voice") is True
+    assert authorize(**common, modality="avatar") is False
+
+
+def test_verified_synthetic_voice_is_accepted(tmp_path):
+    principal = AuthenticatedPrincipal("tenant-a", "user-a")
+    studio = CustomPersonaStudio(tmp_path / "persona.sqlite3")
+    cfg = FullCustomPersonaConfig(
+        tenant_id="tenant-a", user_id="user-a", persona_id="synthetic",
+        voice_binding=IdentityAssetBinding(
+            asset_id="generated-voice", modality="voice", source_type="SYNTHETIC",
+            owner_user_id="dreamco", provenance_verified=True),
+    )
+    studio.save_persona(cfg, principal)
+    assert studio.get_persona("synthetic", principal).voice_binding.source_type == "SYNTHETIC"
