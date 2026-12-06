@@ -36,8 +36,13 @@ class PersonaTraitProfile:
     allow_interruption: bool = True
 
     def validate(self) -> None:
-        if not isinstance(self.persona_name, str) or not self.persona_name.strip() or len(self.persona_name) > 64:
-            raise ValueError("persona_name must contain 1–64 non-whitespace characters")
+        if (
+            not isinstance(self.persona_name, str)
+            or not self.persona_name.strip()
+            or len(self.persona_name) > 64
+            or any(ord(char) < 32 or ord(char) == 127 for char in self.persona_name)
+        ):
+            raise ValueError("persona_name must contain 1–64 printable non-whitespace characters")
         for name in ("wit_and_curiosity", "directness", "warmth", "expressiveness"):
             value = getattr(self, name)
             if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
