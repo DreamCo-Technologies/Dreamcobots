@@ -7,6 +7,7 @@ const chatSchemaMirror = fs.readFileSync("shared/models/chat.ts", "utf8");
 const storage = fs.readFileSync("server/storage.ts", "utf8");
 const routes = fs.readFileSync("server/routes.ts", "utf8");
 const migration = fs.readFileSync("migrations/0004_buddy_conversation_owner.sql", "utf8");
+const turnsMigration = fs.readFileSync("migrations/20261206_buddy_conversation_turns.sql", "utf8");
 const communicationMigration = fs.readFileSync("migrations/0003_buddy_communication_twin.sql", "utf8");
 const chatStorage = fs.readFileSync("server/provider_integrations/chat/storage.ts", "utf8");
 const chatRoutes = fs.readFileSync("server/provider_integrations/chat/routes.ts", "utf8");
@@ -20,6 +21,7 @@ const queryClient = fs.readFileSync("client/src/lib/queryClient.ts", "utf8");
 const voiceClient = fs.readFileSync("client/provider_integrations/audio/useVoiceStream.ts", "utf8");
 const sharedRoutes = fs.readFileSync("shared/routes.ts", "utf8");
 const signInScript = fs.readFileSync("website/sign-in.js", "utf8");
+const conversationPage = fs.readFileSync("client/src/pages/ConversationPage.tsx", "utf8");
 
 test("conversation records carry a verified owner boundary while legacy rows remain nullable", () => {
   assert.match(schema, /ownerId:\s*text\("owner_id"\)/);
@@ -187,6 +189,40 @@ test("SSE provider work is bounded and cancelled on client disconnect", () => {
   assert.match(routes, /res\.off\("close", abortOnDisconnect\)/);
   assert.match(routes, /if \(clientDisconnected \|\| abortController\.signal\.aborted \|\| res\.destroyed\) return/);
   assert.match(routes, /provider stream initialization failed/);
+});
+
+
+test("text chat turns persist terminal state and enforce request idempotency", () => {
+  assert.match(schema, /export const CONVERSATION_TURN_STATUSES = \["pending", "streaming", "completed", "failed", "cancelled"\]/);
+  assert.match(schema, /export const conversationTurns = pgTable\("conversation_turns"/);
+  assert.match(schema, /conversation_turns_owner_conversation_request_uidx/);
+  assert.match(turnsMigration, /UNIQUE \(owner_id, conversation_id, request_id\)/);
+  assert.match(turnsMigration, /request_hash ~ '\^\[a-f0-9\]\{64\}\, write and delete to its owner", () => {
+  assert.match(storage, /listConversations\(ownerId: string\)/);
+  assert.match(storage, /getConversation\(id: number, ownerId: string\)/);
+  assert.match(storage, /createConversation\(title: string, ownerId: string\)/);
+  assert.match(storage, /deleteConversation\(id: number, ownerId: string\)/);
+  assert.match(storage, /getMessages\(conversationId: number, ownerId: string\)/);
+  assert.match(storage, /createMessage\(conversationId: number, ownerId: string/);
+  assert.match(storage, /eq\(conversations\.ownerId, ownerId\)/);
+  assert.match(storage, /if \(!ownedConversation\) throw new Error\("Conversation not found\."\)/);
+  assert.doesNotMatch(routes, /storage\.listConversations\(\)/);
+  assert.doesNotMatch(routes, /storage\.createConversation\([^,)]*\)/);
+});
+/);
+  assert.match(storage, /startConversationTurn\(conversationId: number, ownerId: string, requestId: string, requestHash: string, content: string\)/);
+  assert.match(storage, /onConflictDoNothing\([\s\S]*?conversationTurns\.requestId/);
+  assert.match(storage, /IDEMPOTENCY_KEY_REUSED/);
+  assert.match(storage, /completeConversationTurn\(turnId: number, ownerId: string, content: string\)/);
+  assert.match(storage, /finishConversationTurn\(turnId: number, ownerId: string, status: "failed" \| "cancelled"/);
+  assert.match(routes, /requestId = input\.requestId \?\? randomUUID\(\)/);
+  assert.match(routes, /startConversationTurn\(\s*conversationId,\s*identity\.ownerId,\s*requestId,\s*requestHash,\s*input\.content/s);
+  assert.match(routes, /status === "completed" && startedTurn\.turn\.assistantMessageId/);
+  assert.match(routes, /finishConversationTurn\(startedTurn\.turn\.id, identity\.ownerId, "failed"/);
+  assert.match(routes, /finishConversationTurn\(startedTurn\.turn\.id, identity\.ownerId, "cancelled"/);
+  assert.match(routes, /completeConversationTurn\(startedTurn\.turn\.id, identity\.ownerId, assistantText\)/);
+  assert.match(sharedRoutes, /requestId: z\.string\(\)\.uuid\(\)\.optional\(\)/);
+  assert.match(conversationPage, /requestId: crypto\.randomUUID\(\)/);
 });
 
 test("storage scopes every conversation read, write and delete to its owner", () => {
