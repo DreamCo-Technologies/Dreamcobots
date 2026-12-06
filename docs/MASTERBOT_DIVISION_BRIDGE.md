@@ -10,7 +10,7 @@ Set DREAMCO_DIVISION_API_TOKEN in the local process environment. The Command Cen
 
 Optionally set DREAMCO_BUDDY_EVIDENCE_DB to select a local SQLite file. If unset, the bridge uses artifacts/telemetry/buddy_evidence.db. Set DREAMCO_RECEIPT_HMAC_KEY to enable HMAC-SHA256 signatures on dispatch receipts; without it, receipts are explicitly marked UNSIGNED.
 
-The status endpoint is read-only. Sync and dispatch require the write token. The current local API does not establish multi-tenant identity; do not expose this local service as a public multi-tenant API.
+All three endpoints require X-Buddy-Token. Status is read-only and does not create or mutate the SQLite database; sync and dispatch are write operations. The current local API does not establish multi-tenant identity; do not expose this local service as a public multi-tenant API.
 
 ## Endpoints
 
