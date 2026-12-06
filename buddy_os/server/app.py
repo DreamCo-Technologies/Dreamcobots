@@ -498,7 +498,7 @@ bizDropzone.addEventListener('drop',event=>{
   event.preventDefault();bizDropzone.style.borderColor='#40516d';
   const file=event.dataTransfer.files[0];
   if(!file)return;
-  if(!/\.(csv|zip)$/i.test(file.name)){bizOutput.textContent='Only CSV or ZIP files are accepted.';return;}
+  if(!/\\.(csv|zip)$/i.test(file.name)){bizOutput.textContent='Only CSV or ZIP files are accepted.';return;}
   const transfer=new DataTransfer();transfer.items.add(file);bizFile.files=transfer.files;
 });
 bizGenerate.addEventListener('click',async()=>{
