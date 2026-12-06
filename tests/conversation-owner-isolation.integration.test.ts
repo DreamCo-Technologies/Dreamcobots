@@ -102,3 +102,62 @@ test("conversation storage enforces owner isolation for list, get, messages and 
     }
   }
 });
+
+
+test("durable conversation turns deduplicate requests and persist terminal states", {
+  skip: !databaseReady && "DATABASE_URL is required for PostgreSQL integration coverage",
+}, async () => {
+  const [{ pool }, { storage }] = await Promise.all([
+    import("../server/db"),
+    import("../server/storage"),
+  ]);
+  closeDatabase = () => pool.end();
+
+  const ownerId = "conversation-turn-owner-" + randomUUID();
+  const requestId = randomUUID();
+  const requestHash = "a".repeat(64);
+  const conversation = await storage.createConversation("Durable turn integration", ownerId);
+
+  try {
+    const first = await storage.startConversationTurn(
+      conversation.id, ownerId, requestId, requestHash, "hello Buddy",
+    );
+    assert.equal(first.created, true);
+    assert.equal(first.turn.status, "streaming");
+    assert.ok(first.userMessage?.id);
+
+    const duplicate = await storage.startConversationTurn(
+      conversation.id, ownerId, requestId, requestHash, "hello Buddy",
+    );
+    assert.equal(duplicate.created, false);
+    assert.equal(duplicate.turn.id, first.turn.id);
+    assert.equal(duplicate.userMessage?.id, first.userMessage?.id);
+    assert.equal((await storage.getMessages(conversation.id, ownerId)).filter((m) => m.role === "user").length, 1);
+
+    await assert.rejects(
+      storage.startConversationTurn(conversation.id, ownerId, requestId, "b".repeat(64), "different content"),
+      /IDEMPOTENCY_KEY_REUSED/,
+    );
+
+    const completed = await storage.completeConversationTurn(first.turn.id, ownerId, "Hello! How can I help?");
+    assert.equal(completed.turn.status, "completed");
+    assert.ok(completed.assistantMessage?.id);
+    const repeatedCompletion = await storage.completeConversationTurn(first.turn.id, ownerId, "must not duplicate");
+    assert.equal(repeatedCompletion.assistantMessage?.id, completed.assistantMessage?.id);
+    assert.equal((await storage.getMessages(conversation.id, ownerId)).filter((m) => m.role === "assistant").length, 1);
+
+    const cancelledStart = await storage.startConversationTurn(
+      conversation.id, ownerId, randomUUID(), "c".repeat(64), "cancel me",
+    );
+    const cancelled = await storage.finishConversationTurn(cancelledStart.turn.id, ownerId, "cancelled", "client_disconnected");
+    assert.equal(cancelled?.status, "cancelled");
+
+    const failedStart = await storage.startConversationTurn(
+      conversation.id, ownerId, randomUUID(), "d".repeat(64), "fail me",
+    );
+    const failed = await storage.finishConversationTurn(failedStart.turn.id, ownerId, "failed", "provider_unavailable");
+    assert.equal(failed?.status, "failed");
+  } finally {
+    await storage.deleteConversation(conversation.id, ownerId);
+  }
+});
