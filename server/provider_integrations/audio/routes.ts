@@ -60,7 +60,7 @@ export function registerAudioRoutes(app: Express): void {
       }));
       const personaPrompt = personaProfile ? compilePersonaPreferences(personaProfile) : "";
       const voiceMessages = personaPrompt
-        ? [{ role: "system" as const, content: personaPrompt }, ...chatHistory]
+        ? [{ role: "user" as const, content: personaPrompt }, ...chatHistory]
         : chatHistory;
 
       let stream: AsyncIterable<ChatCompletionChunk>;
