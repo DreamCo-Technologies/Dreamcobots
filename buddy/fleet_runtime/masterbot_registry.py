@@ -90,6 +90,20 @@ class MasterBotRegistryBridge:
                 )
                 """
             )
+            connection.executescript(
+                """
+                CREATE TRIGGER IF NOT EXISTS masterbot_dispatch_receipts_no_update
+                BEFORE UPDATE ON masterbot_dispatch_receipts
+                BEGIN
+                    SELECT RAISE(ABORT, 'dispatch receipts are append-only');
+                END;
+                CREATE TRIGGER IF NOT EXISTS masterbot_dispatch_receipts_no_delete
+                BEFORE DELETE ON masterbot_dispatch_receipts
+                BEGIN
+                    SELECT RAISE(ABORT, 'dispatch receipts are append-only');
+                END;
+                """
+            )
 
     def _load_executor(self) -> Any:
         if self._executor is None:
