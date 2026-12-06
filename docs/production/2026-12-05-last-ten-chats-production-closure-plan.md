@@ -352,3 +352,13 @@ Restore is deliberately **merge-only**. It never deletes records. Existing match
 - Authentication, same-origin checks, per-route rate limits, owner scoping, and strict schema validation apply.
 - This feature does not configure automated backups, retention, encryption-at-rest, PITR, or restore drills. Those must be provided and verified by the PostgreSQL hosting environment before production certification.
 - Test the export and restore endpoints against a disposable PostgreSQL database for two distinct owners before enabling production writes.
+
+
+### Data source boundaries
+
+- The 12 generated repository catalogs are read-only snapshots from the repository generator; they are not represented as live GitHub state.
+- Owner-scoped PostgreSQL records are available through authenticated search and stable ID-cursor pagination, including all private records, MasterBot lanes, mission contracts, domain crosswalks, task plans, benchmark contracts, activity, and prior snapshots.
+- Live GitHub status, pull-request, workflow/run, and latest dashboard-run endpoints are shown separately from generated catalogs. GitHub Actions endpoints may require a configured GitHub token; the public pull-request/status fallback is explicitly indicated by the endpoint response.
+- Live Buddy model progress, model encyclopedia, model connections, and model benchmark audit endpoints are shown separately and remain subject to their existing model-route authorization gates.
+- The **Save live snapshot** action stores a bounded owner-scoped snapshot. The existing 64 KiB per-record payload limit applies; oversized snapshots are shown but not persisted.
+- Endpoint errors or missing credentials are shown as unavailable. They are never converted into fabricated healthy/connected statuses.
