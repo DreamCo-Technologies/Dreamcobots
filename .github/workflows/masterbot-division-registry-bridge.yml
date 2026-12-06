@@ -40,5 +40,6 @@ jobs:
         run: |
           python -m py_compile buddy/fleet_runtime/masterbot_registry.py
           python -m py_compile buddy_os/server/division_registry_api.py
+          python -m py_compile buddy_os/server/app.py
       - name: Run offline registry and API tests
         run: python -m pytest -q tests/test_masterbot_registry_bridge.py tests/test_implementation_quality_gate_html_placeholders.py
