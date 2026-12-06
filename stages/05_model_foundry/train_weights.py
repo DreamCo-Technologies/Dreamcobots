@@ -713,6 +713,9 @@ def main():
 
     recipe = load_recipe(args.recipe)
     if recipe.get("schema") == "dreamco.foundry.recipe.v2":
+        expected_manifest = (Path(__file__).resolve().parents[2] / recipe["dataset"]["manifest_path"]).resolve()
+        if args.manifest.resolve() != expected_manifest:
+            raise PermissionError("native v2 training must use the signed authorization manifest bound by the recipe")
         require_division_tokenizer(args.tokenizer, args.division_id)
     backend = args.backend if args.backend != "auto" else ("local_torch" if recipe.get("mode") == "scratch" else "transformers")
     if recipe.get("schema") == "dreamco.foundry.recipe.v2" and backend != "local_torch":
