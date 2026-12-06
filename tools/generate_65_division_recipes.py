@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Generate one isolated 45M scratch-model recipe for each canonical MasterBot lane.
 
-Generated recipes are plans, not training evidence. They deliberately use a v2
-contract so the existing Transformers-based v1 trainer cannot consume them
-until the native offline runtime is implemented and explicitly integrated.
+Generated recipes are plans, not training evidence. They use the implemented
+native PyTorch v2 path. Every lane remains blocked until signed, rights-cleared
+data, a division-owned tokenizer, and a matching signed run ticket are present.
 """
 from __future__ import annotations
 
@@ -104,7 +104,7 @@ def build_recipes(registry: dict[str, Any], policy: dict[str, Any]) -> list[dict
         artifact_dir = f"artifacts/foundry/65_divisions/{division_id}/45m-v1"
         recipes.append({
             "schema": "dreamco.foundry.recipe.v2",
-            "status": "RECIPE_ONLY_NATIVE_RUNTIME_PENDING",
+            "status": "RECIPE_ONLY_NATIVE_RUNTIME_IMPLEMENTED",
             "run_name": run_name,
             "model_id": model_id,
             "model_version": identity["model_version"],
@@ -126,11 +126,7 @@ def build_recipes(registry: dict[str, Any], policy: dict[str, Any]) -> list[dict
                 "vocab_size": policy["tokenizer"]["vocab_size"],
                 "division_owned": True,
                 "fit_split": "train",
-                "special_tokens": [
-                    "<|pad|>", "<|bos|>", "<|eos|>", "<|unk|>",
-                    "<|system|>", "<|user|>", "<|assistant|>",
-                    "<|tool_call|>", "<|division_id|>", "<|teach_back|>"
-                ]
+                "special_tokens": policy["tokenizer"]["special_tokens"]
             },
             "packing": {
                 "sequence_length": architecture["sequence_length"],
@@ -174,8 +170,8 @@ def build_recipes(registry: dict[str, Any], policy: dict[str, Any]) -> list[dict
                 "backend": "native_pytorch",
                 "huggingface_dependencies_allowed": False,
                 "network_access_during_optimizer_steps": False,
-                "native_runtime_implementation_required": True,
-                "training_status": "BLOCKED_UNTIL_NATIVE_RUNTIME_AND_LANE_AUTHORIZATION"
+                "native_runtime_implementation_required": False,
+                "training_status": "BLOCKED_UNTIL_LANE_DATA_AND_SIGNED_RUN_TICKET"
             },
             "seed": 42000 + division_number,
             "release": {
@@ -233,7 +229,7 @@ def main() -> int:
     recipes = build_recipes(registry, policy)
     count = write_or_check(recipes, args.output_dir, args.check)
     print(f"{'verified' if args.check else 'generated'} {count} isolated 45M division recipes")
-    print("Recipes are not training evidence; lane authorization and native offline runtime are still required.")
+    print("Recipes are not training evidence; rights-cleared lane data and signed run-ticket authorization are still required.")
     return 0
 
 
