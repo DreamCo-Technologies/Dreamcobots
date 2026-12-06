@@ -73,26 +73,73 @@ def load_recipe(path: Path) -> dict[str, Any]:
         raise ValueError("unsupported or missing DreamCo Foundry recipe schema")
     if not recipe.get("artifact_dir"):
         raise ValueError("recipe must declare artifact_dir")
+    if recipe.get("mode") == "scratch" and recipe.get("schema") != "dreamco.foundry.recipe.v2":
+        raise PermissionError("legacy v1 scratch recipes are blocked; independent division training requires the exact native v2 contract")
     if recipe.get("schema") == "dreamco.foundry.recipe.v2":
         architecture = recipe.get("architecture") or {}
         runtime = recipe.get("offline_runtime") or {}
+        tokenizer = recipe.get("tokenizer") or {}
+        contract = recipe.get("independent_model_contract") or {}
         if recipe.get("mode") != "scratch":
             raise ValueError("recipe v2 is reserved for independent native scratch models")
-        if runtime.get("backend") != "native_pytorch":
-            raise ValueError("recipe v2 requires the implemented native PyTorch offline backend")
+        if recipe.get("status") != "RECIPE_ONLY_NATIVE_RUNTIME_IMPLEMENTED":
+            raise PermissionError("recipe v2 must identify the implemented native runtime; stale pending-runtime recipes are blocked")
+        if runtime.get("backend") != "native_pytorch" or runtime.get("native_runtime_implementation_required") is not False:
+            raise PermissionError("recipe v2 requires the implemented native PyTorch offline backend")
+        if runtime.get("training_status") != "BLOCKED_UNTIL_LANE_DATA_AND_SIGNED_RUN_TICKET":
+            raise ValueError("recipe v2 must remain blocked until lane data and signed run-ticket authorization exist")
         if runtime.get("huggingface_dependencies_allowed") is not False or runtime.get("network_access_during_optimizer_steps") is not False:
             raise PermissionError("recipe v2 prohibits Hugging Face runtime dependencies and network access during optimizer steps")
         if architecture.get("parameters_target") != 45000000 or architecture.get("parameter_tolerance_fraction") != 0:
             raise ValueError("recipe v2 requires an exact 45,000,000-parameter full-weight model")
-        if architecture.get("vocab_size") != (recipe.get("tokenizer") or {}).get("vocab_size"):
-            raise ValueError("recipe v2 architecture and tokenizer vocabularies must match")
-        if not recipe.get("model_id") or recipe.get("run_name") != recipe.get("model_id"):
-            raise ValueError("recipe v2 run_name must equal its canonical model_id")
-        contract = recipe.get("independent_model_contract") or {}
-        if (contract.get("shared_trainable_weights") is not False
+        dimensions = ("vocab_size", "hidden_size", "layers", "attention_heads", "intermediate_size", "norms_per_layer")
+        if any(isinstance(architecture.get(key), bool) or not isinstance(architecture.get(key), int) or architecture[key] <= 0 for key in dimensions):
+            raise ValueError("recipe v2 architecture dimensions must be positive integers")
+        hidden = architecture["hidden_size"]
+        if hidden % architecture["attention_heads"] or (hidden // architecture["attention_heads"]) % 2:
+            raise ValueError("recipe v2 architecture must use divisible, even RoPE attention head dimensions")
+        if (architecture.get("tie_word_embeddings") is not True
+                or architecture.get("attention_bias") is not False
+                or architecture.get("mlp_bias") is not False
+                or architecture.get("normalization") != "rmsnorm"
+                or architecture.get("final_norm") is not True
+                or architecture.get("positional_embedding") != "rotary_parameter_free"):
+            raise ValueError("recipe v2 architecture differs from the approved bias-free tied-embedding RMSNorm/RoPE contract")
+        formula_count = (
+            architecture["vocab_size"] * hidden
+            + architecture["layers"] * (
+                4 * hidden * hidden
+                + 3 * hidden * architecture["intermediate_size"]
+                + architecture["norms_per_layer"] * hidden
+            )
+            + hidden
+        )
+        if formula_count != 45000000 or architecture.get("estimated_parameters") != formula_count or architecture.get("formula_parameter_count") != formula_count:
+            raise ValueError("recipe v2 formula must resolve to exactly 45,000,000 parameters")
+        if architecture.get("parameter_count_method") != "formula_plus_runtime_tensor_count":
+            raise ValueError("recipe v2 must declare runtime tensor-count verification")
+        if architecture.get("vocab_size") != tokenizer.get("vocab_size") or tokenizer.get("vocab_size") != 268:
+            raise ValueError("recipe v2 architecture and native tokenizer must use the exact 268-token vocabulary")
+        try:
+            from .local_byte_tokenizer import SPECIAL_TOKENS
+        except ImportError:
+            from local_byte_tokenizer import SPECIAL_TOKENS
+        if (tokenizer.get("special_tokens") != list(SPECIAL_TOKENS)
+                or tokenizer.get("division_owned") is not True
+                or tokenizer.get("fit_split") != "train"):
+            raise ValueError("recipe v2 tokenizer must match the native 12-token byte fallback and be division-owned")
+        if not recipe.get("model_id") or recipe.get("run_name") != recipe.get("model_id") or not recipe.get("model_version"):
+            raise ValueError("recipe v2 requires a canonical model ID, matching run_name, and version")
+        if (contract.get("full_parameter_target") != 45000000
+                or contract.get("parameter_tolerance_fraction") != 0
+                or contract.get("independent_initialization") is not True
+                or contract.get("shared_trainable_weights") is not False
                 or contract.get("independent_full_weights") is not True
                 or contract.get("adapter_only_is_not_compliant") is not True):
-            raise ValueError("recipe v2 requires independent full weights and rejects adapter-only models")
+            raise ValueError("recipe v2 requires 45M independently initialized full weights and rejects adapter-only models")
+        dataset = recipe.get("dataset") or {}
+        if dataset.get("holdout_used_for_training") is not False or set(dataset.get("required_splits", [])) != {"train", "validation", "holdout"}:
+            raise ValueError("recipe v2 must separate train, validation, and evaluation-only holdout splits")
     return recipe
 
 
@@ -206,14 +253,16 @@ def _load_runtime():
 
 
 
-def validate_parameter_count(actual: int, target: int, tolerance: float = 0.01) -> None:
-    """Reject scratch architectures whose parameter count drifts beyond the recipe tolerance."""
-    if target <= 0 or not 0 < tolerance <= 0.1:
-        raise ValueError("parameter target and tolerance must be positive and bounded")
-    if abs(actual - target) / target > tolerance:
+def validate_parameter_count(actual: int, target: int, tolerance: float = 0.0) -> None:
+    """Require the exact parameter count; the 65-division contract has zero tolerance."""
+    if (isinstance(actual, bool) or not isinstance(actual, int) or actual <= 0
+            or isinstance(target, bool) or not isinstance(target, int) or target <= 0):
+        raise ValueError("actual and target parameter counts must be positive integers")
+    if tolerance != 0.0:
+        raise ValueError("the independent 45M division contract requires zero parameter-count tolerance")
+    if actual != target:
         raise ValueError(
-            f"scratch architecture has {actual:,} parameters; target is {target:,} "
-            f"({tolerance:.1%} tolerance)"
+            f"scratch architecture has {actual:,} parameters; exactly {target:,} are required (zero tolerance)"
         )
 
 def _load_model(recipe: dict[str, Any], tokenizer, checkpoint: Path | None = None, manifest: dict[str, Any] | None = None):
@@ -262,7 +311,7 @@ def _load_model(recipe: dict[str, Any], tokenizer, checkpoint: Path | None = Non
         model = LlamaForCausalLM(config)
         target = int(arch.get("parameters_target", 45_000_000))
         actual = sum(parameter.numel() for parameter in model.parameters())
-        validate_parameter_count(actual, target, tolerance=0.01)
+        validate_parameter_count(actual, target, tolerance=float(arch.get("parameter_tolerance_fraction", 0.0)))
         print(f"Initialized scratch model with {actual:,} parameters (target {target:,})")
     else:
         base = recipe.get("base_model", {})
