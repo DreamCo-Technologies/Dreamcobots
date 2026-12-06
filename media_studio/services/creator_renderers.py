@@ -59,7 +59,9 @@ class MossVoiceoverRenderer:
                 "voice cloning requires the user's own voice or an explicitly consented collaborator voice"
             )
         engine_model_id = getattr(self.voice_studio.engine, "model_id", None)
-        if not isinstance(engine_model_id, str) or engine_model_id not in request.get("model_ids", []):
+        if engine_model_id != MOSS_MODEL_ID:
+            raise CreatorAuthorizationError("MOSS voiceover adapter requires the pinned MOSS-TTS-Nano model")
+        if engine_model_id not in request.get("model_ids", []):
             raise CreatorAuthorizationError("the configured voice engine is not included in the approved model set")
         commercial = request.get("commercial_intent") is True
         purpose = "commercials" if commercial else PURPOSE_BY_TYPE.get(production_type)
