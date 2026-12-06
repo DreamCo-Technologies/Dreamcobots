@@ -4,9 +4,8 @@ import os
 import unittest
 from unittest.mock import patch
 
-from fastapi import FastAPI
+from fastapi import FastAPI, WebSocketDisconnect
 from fastapi.testclient import TestClient
-from starlette.websockets import WebSocketDisconnect
 
 from buddy_os.persona.duplex import DuplexPersonaEngine, DuplexSessionController, PersonaTraitProfile
 from buddy_os.server.duplex_gateway import duplex_router, resolve_consent_bindings
