@@ -2,7 +2,8 @@ import express, { type Express, type NextFunction, type Request, type Response }
 import type { ChatCompletionChunk } from "openai/resources/chat/completions";
 import { getAuthenticatedOAuthIdentity, isSameOriginRequest } from "../../oauth-login";
 import { chatStorage } from "../chat/storage";
-import { getPersonaStudioProfile, getPersonaStudioSystemPrompt } from "../../persona-studio";
+import { getPersonaStudioProfile } from "../../persona-studio";
+import { compilePersonaPreferences } from "@shared/persona-studio";
 import { openai, speechToText, ensureCompatibleFormat } from "./client";
 
 // Body parser with 50MB limit for audio payloads. Authentication runs before parsing.
@@ -57,7 +58,7 @@ export function registerAudioRoutes(app: Express): void {
         role: m.role as "user" | "assistant",
         content: m.content,
       }));
-      const personaPrompt = await getPersonaStudioSystemPrompt(ownerId);
+      const personaPrompt = personaProfile ? compilePersonaPreferences(personaProfile) : "";
       const voiceMessages = personaPrompt
         ? [{ role: "system" as const, content: personaPrompt }, ...chatHistory]
         : chatHistory;
