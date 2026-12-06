@@ -124,7 +124,7 @@ class ConsentVaultContractTests(unittest.TestCase):
         fields = list(row)
         fields[5] = str(legacy_path)
         fields[7] = self.vault._file_hash(legacy_path)
-        signature = self.vault._signature_fields([identity, *fields])
+        signature = self.vault._signature_fields([identity, *fields[:10]])
         with self.vault._connect() as db:
             db.execute("""UPDATE identities SET face_path=?,face_sha256=?,signature=?
                 WHERE identity_id=?""", (str(legacy_path), fields[7], signature, identity))
