@@ -212,6 +212,85 @@
     }
   });
 
+  $('cc-export').addEventListener("click", async () => {
+    const indicator = $("cc-persistence-status");
+    indicator.textContent = "Preparing your private Command Center backup…";
+    indicator.className = "cc-status";
+    try {
+      const response = await fetch("/api/command-center/export", { cache: "no-store", credentials: "same-origin" });
+      const backup = await response.json().catch(() => ({}));
+      if (!response.ok || backup.schema !== "dreamco.command_center.backup.v1" || !Array.isArray(backup.records)) {
+        throw new Error(backup.error || `HTTP ${response.status}`);
+      }
+      if (backup.recordCount !== backup.records.length) throw new Error("Backup record count does not match its contents.");
+      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = `dreamco-command-center-backup-${new Date().toISOString().slice(0, 10)}.json`;
+      link.click();
+      URL.revokeObjectURL(url);
+      indicator.textContent = `Exported ${backup.records.length.toLocaleString()} private records. Keep this file somewhere secure.`;
+      indicator.className = "cc-status good";
+    } catch (error) {
+      indicator.textContent = `Backup not created: ${error.message}`;
+      indicator.className = "cc-status warn";
+    }
+  });
+
+  $('cc-restore').addEventListener("click", () => $("cc-restore-file").click());
+
+  $("cc-restore-file").addEventListener("change", async (event) => {
+    const file = event.target.files?.[0];
+    const indicator = $("cc-persistence-status");
+    if (!file) return;
+    indicator.textContent = "Validating backup before restoring…";
+    indicator.className = "cc-status";
+    try {
+      if (file.size > 25 * 1024 * 1024) throw new Error("Backup file exceeds the 25 MiB limit.");
+      const backup = JSON.parse(await file.text());
+      if (backup.schema !== "dreamco.command_center.backup.v1" || !Array.isArray(backup.records) ||
+          backup.recordCount !== backup.records.length || backup.records.length > 5000) {
+        throw new Error("File is not a supported, complete Command Center backup.");
+      }
+      const chunks = [];
+      let batch = [];
+      for (const record of backup.records) {
+        const candidate = [...batch, record];
+        const bytes = new TextEncoder().encode(JSON.stringify({ schema: backup.schema, records: candidate })).length;
+        if (candidate.length > 20 || bytes > 64 * 1024) {
+          if (!batch.length) throw new Error("A backup record is too large to restore safely.");
+          chunks.push(batch);
+          batch = [record];
+        } else {
+          batch = candidate;
+        }
+      }
+      if (batch.length) chunks.push(batch);
+      let restored = 0;
+      for (const chunk of chunks) {
+        const response = await fetch("/api/command-center/restore", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ schema: backup.schema, records: chunk }),
+        });
+        const result = await response.json().catch(() => ({}));
+        if (!response.ok || result.persisted !== true) throw new Error(result.error || `HTTP ${response.status}; ${restored} records restored before the failure`);
+        restored += result.restored;
+        indicator.textContent = `Restoring backup: ${restored.toLocaleString()} of ${backup.records.length.toLocaleString()} records…`;
+      }
+      indicator.textContent = `Restored ${restored.toLocaleString()} records using merge-only recovery. Existing records were not deleted.`;
+      indicator.className = "cc-status good";
+      await loadPersistentRecords();
+    } catch (error) {
+      indicator.textContent = `Restore incomplete or rejected: ${error.message}. Re-running the same backup is safe.`;
+      indicator.className = "cc-status warn";
+    } finally {
+      event.target.value = "";
+    }
+  });
+
   $('cc-search').addEventListener("click", async () => {
     const query = $("cc-search-query").value.trim();
     const target = $("cc-search-results");
