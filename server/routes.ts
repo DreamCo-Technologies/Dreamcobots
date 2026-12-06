@@ -31,6 +31,7 @@ import { batchProcessWithSSE } from "./provider_integrations/batch";
 import { registerAudioRoutes } from "./provider_integrations/audio";
 import { registerImageRoutes } from "./provider_integrations/image";
 import { getAuthenticatedOAuthIdentity, isSameOriginRequest, registerOAuthLoginRoutes } from "./oauth-login";
+import { getPersonaStudioProfile, getPersonaStudioSystemPrompt, savePersonaStudioProfile } from "./persona-studio";
 import {
   connectionPlanRequestSchema,
   connectionStatusUpdateSchema,
@@ -513,6 +514,31 @@ export async function registerRoutes(
     const { ownerId: _ownerId, ...publicRecord } = record;
     return publicRecord;
   };
+
+  // Persona Studio profiles use the existing signed OAuth identity and owner-scoped PostgreSQL records.
+  app.get("/api/buddy/persona-studio", rateLimit({ windowMs: 60_000, limit: 60, standardHeaders: true, legacyHeaders: false }), async (req, res) => {
+    const identity = getAuthenticatedOAuthIdentity(req);
+    if (!identity) return res.status(401).json({ message: "Authentication required" });
+    try {
+      const profile = await getPersonaStudioProfile(identity.ownerId);
+      return res.json({ profile, persistence: "postgres_owner_scoped" });
+    } catch {
+      return res.status(503).json({ message: "Persona Studio storage is temporarily unavailable." });
+    }
+  });
+
+  app.put("/api/buddy/persona-studio", rateLimit({ windowMs: 60_000, limit: 20, standardHeaders: true, legacyHeaders: false }), async (req, res) => {
+    if (!isSameOriginRequest(req)) return res.status(403).json({ message: "Same-origin request required" });
+    const identity = getAuthenticatedOAuthIdentity(req);
+    if (!identity) return res.status(401).json({ message: "Authentication required" });
+    try {
+      const profile = await savePersonaStudioProfile(identity.ownerId, req.body);
+      return res.json({ profile, persistence: "postgres_owner_scoped" });
+    } catch (error) {
+      if (error instanceof z.ZodError) return res.status(400).json(zodValidationError(error));
+      return res.status(503).json({ message: "Persona Studio profile could not be saved." });
+    }
+  });
 
   const commandCenterReadLimit = (value: unknown) => {
     const parsed = Number(value ?? 50);
@@ -2857,7 +2883,7 @@ export async function registerRoutes(
       const botName = bot?.displayName ?? "Buddy";
       const division = bot?.division ?? "CommandCore";
       const capabilities = Array.isArray(bot?.capabilities) ? (bot.capabilities as string[]) : [];
-      const system = buildEnhancedSystemPrompt(basePrompt, botName, division, capabilities, "build", [], bot?.slug ?? "buddy-bot");
+      const personaPrompt = await getPersonaStudioSystemPrompt(identity.ownerId);\n      const system = [buildEnhancedSystemPrompt(basePrompt, botName, division, capabilities, "build", [], bot?.slug ?? "buddy-bot"), personaPrompt].filter(Boolean).join("\\n\\n");
 
       const userMsg = await storage.createMessage(conversationId, identity.ownerId, "user", input.content);
 
@@ -2946,7 +2972,7 @@ export async function registerRoutes(
       } catch (_) {}
     }
 
-    const system = buildEnhancedSystemPrompt(basePrompt, botName, division, capabilities, mode, memories, bot?.slug ?? "");
+    const personaPrompt = await getPersonaStudioSystemPrompt(identity.ownerId);\n    const system = [buildEnhancedSystemPrompt(basePrompt, botName, division, capabilities, mode, memories, bot?.slug ?? ""), personaPrompt].filter(Boolean).join("\\n\\n");
     const userMsg = await storage.createMessage(conversationId, identity.ownerId, "user", input.content);
     const history = await storage.getMessages(conversationId, identity.ownerId);
     const historyMsgs: ChatCompletionMessageParam[] = history.map((m) => ({
