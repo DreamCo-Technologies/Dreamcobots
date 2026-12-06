@@ -204,6 +204,13 @@ class CreatorPipeline:
                 raise CreatorAuthorizationError("model-rights verification failed") from exc
             if not isinstance(decision, dict) or decision.get("decision") != "approved":
                 raise CreatorAuthorizationError(f"model is not approved: {model_id}")
+            if decision.get("model_id") != model_id:
+                raise CreatorAuthorizationError(f"model registry returned evidence for a different model: {model_id}")
+            checkpoint_hash = decision.get("checkpoint_sha256")
+            if not isinstance(checkpoint_hash, str) or not re.fullmatch(r"[0-9a-f]{64}", checkpoint_hash):
+                raise CreatorAuthorizationError(f"model lacks an immutable checkpoint digest: {model_id}")
+            if not isinstance(decision.get("license_id"), str) or not decision["license_id"].strip():
+                raise CreatorAuthorizationError(f"model lacks verified license evidence: {model_id}")
             if commercial and decision.get("commercial_use_allowed") is not True:
                 raise CreatorAuthorizationError(f"model lacks verified commercial rights: {model_id}")
 
@@ -343,6 +350,40 @@ class CreatorPipeline:
             "sha256": hashlib.sha256(artifact.data).hexdigest(),
             "relative_path": str(destination.relative_to(self.artifact_root)),
         }
+
+    def recover_stale_jobs(self, *, stale_after_seconds: int = 900) -> int:
+        """Fail abandoned RUNNING jobs and remove their incomplete local artifacts.
+
+        Invoke from a trusted maintenance worker. This method never retries a render
+        automatically because model/runtime failures may not be transient.
+        """
+        if type(stale_after_seconds) is not int or not 30 <= stale_after_seconds <= 86400:
+            raise ValueError("stale_after_seconds must be an integer from 30 to 86400")
+        cutoff = self.clock() - stale_after_seconds
+        with self._connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            rows = db.execute(
+                "SELECT job_id, tenant_id FROM creator_jobs WHERE status='RUNNING' AND updated_at<=?",
+                (cutoff,),
+            ).fetchall()
+            for row in rows:
+                db.execute(
+                    "UPDATE creator_jobs SET status='FAILED',error_code='WorkerInterrupted',updated_at=? "
+                    "WHERE job_id=? AND status='RUNNING'",
+                    (self.clock(), row["job_id"]),
+                )
+            db.execute("COMMIT")
+        root = self.artifact_root.resolve(strict=True)
+        for row in rows:
+            tenant_key = hashlib.sha256(row["tenant_id"].encode("utf-8")).hexdigest()
+            directory = self.artifact_root / tenant_key / row["job_id"]
+            if directory.is_symlink():
+                continue
+            if directory.exists():
+                resolved = directory.resolve(strict=True)
+                if resolved != root and root in resolved.parents:
+                    shutil.rmtree(resolved, ignore_errors=True)
+        return len(rows)
 
     def execute(self, *, tenant_id: str, authenticated_owner_id: str, job_id: str) -> dict[str, Any]:
         if self.renderer is None:
