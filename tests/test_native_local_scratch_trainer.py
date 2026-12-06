@@ -26,9 +26,11 @@ def exact_45m_recipe():
         "division_number": 1,
         "division_name": "DreamFinance",
         "division_id": "DIV-01-DREAMFINANCE",
+        "seed": 42001,
         "mode": "scratch",
         "artifact_dir": "artifacts/foundry/65_divisions/DIV-01-DREAMFINANCE/45m-v1",
         "architecture": {
+            "family": "decoder_only_transformer",
             "parameters_target": 45000000,
             "parameter_tolerance_fraction": 0.0,
             "estimated_parameters": 45000000,
