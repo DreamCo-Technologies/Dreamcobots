@@ -1,9 +1,19 @@
+import importlib.util
 import json
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 
 from tools.generate_65_division_recipes import build_recipes, estimate_parameter_count, write_or_check
+
+ROOT = Path(__file__).resolve().parents[1]
+FOUNDRY_DIR = ROOT / "stages" / "05_model_foundry"
+sys.path.insert(0, str(ROOT))
+sys.path.insert(0, str(FOUNDRY_DIR))
+weights_spec = importlib.util.spec_from_file_location("dreamco_recipe_gate_train_weights", FOUNDRY_DIR / "train_weights.py")
+weights_module = importlib.util.module_from_spec(weights_spec)
+weights_spec.loader.exec_module(weights_module)
 
 
 def fixture_registry():
@@ -87,6 +97,19 @@ class DivisionRecipeTests(unittest.TestCase):
             self.assertEqual(recipe["status"], "RECIPE_ONLY_NATIVE_RUNTIME_IMPLEMENTED")
             self.assertEqual(len(recipe["tokenizer"]["special_tokens"]), 12)
             self.assertEqual(recipe["offline_runtime"]["backend"], "native_pytorch")
+
+    def test_all_65_canonical_recipes_pass_native_execution_gate(self):
+        registry = json.loads((ROOT / "config/masterbot-65-registry.json").read_text(encoding="utf-8"))
+        policy = json.loads((ROOT / "config/division-model-45m-offline-policy.json").read_text(encoding="utf-8"))
+        recipes = build_recipes(registry, policy)
+        self.assertEqual(len(recipes), 65)
+        with tempfile.TemporaryDirectory() as temp:
+            for recipe in recipes:
+                path = Path(temp) / f"{recipe['division_id']}.json"
+                path.write_text(json.dumps(recipe), encoding="utf-8")
+                loaded = weights_module.load_recipe(path)
+                self.assertEqual(loaded["division_id"], recipe["division_id"])
+                self.assertEqual(loaded["architecture"]["parameters_target"], 45_000_000)
 
     def test_rejects_noncanonical_count_and_duplicate_ids(self):
         registry = fixture_registry()
