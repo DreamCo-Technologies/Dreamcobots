@@ -1,3 +1,5 @@
+import hashlib
+import json
 import os
 import tempfile
 import unittest
@@ -84,15 +86,26 @@ class BoundedQueueWorkerTests(unittest.TestCase):
         raw_result = {"schema": "dreamco.model_training_result.v3", "job_id": manifest["job_id"],
                       "masterbot_id": 7, "execution_status": "TRAINED_PENDING_INDEPENDENT_EVALUATION",
                       "weights_trained": True, "production_promoted": False}
-        package = {"status": "TRAINED_PENDING_BENCHMARK_AND_REVIEW"}
+        def fake_package(_result, evidence_root):
+            evidence_root.mkdir(parents=True)
+            durable = dict(raw_result)
+            durable["artifact_paths"] = {"weights": "checkpoints/division-007/weights",
+                                         "checkpoints": "checkpoints/division-007/training-checkpoints",
+                                         "tokenizer": "checkpoints/division-007/tokenizer"}
+            payload = json.dumps(durable, sort_keys=True).encode("utf-8")
+            (evidence_root / "training-result.json").write_bytes(payload)
+            return {"status": "TRAINED_PENDING_BENCHMARK_AND_REVIEW",
+                    "training_result_sha256": hashlib.sha256(payload).hexdigest()}
         with tempfile.TemporaryDirectory() as tmp, \
              patch.dict(os.environ, {"DREAMCO_ALLOW_TRAINING_EXECUTION": "1"}), \
              patch("tools.run_bounded_training_queue.execute_job", return_value=raw_result), \
-             patch("tools.run_bounded_training_queue.package_training_evidence", return_value=package):
+             patch("tools.run_bounded_training_queue.package_training_evidence", side_effect=fake_package):
             result = run_bounded_queue(7, "worker-01", Path(tmp) / "evidence", queue=queue)
         self.assertEqual(result["jobs_completed"], 1)
         self.assertFalse(result["production_promotion_enabled"])
-        self.assertEqual(queue.completed[0][3], raw_result)
+        stored_result = queue.completed[0][3]
+        self.assertEqual(stored_result["artifact_paths"]["weights"], "checkpoints/division-007/weights")
+        self.assertNotEqual(stored_result["artifact_paths"], raw_result.get("artifact_paths"))
         self.assertFalse(queue.failed)
 
     def test_training_exception_releases_job_through_queue_failure_path(self):
