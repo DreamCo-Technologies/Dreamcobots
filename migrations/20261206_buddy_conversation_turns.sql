@@ -1,8 +1,11 @@
 -- Durable text-chat turn lifecycle and request idempotency.
 -- Owner identity is always derived from the verified OAuth session in application code.
+CREATE UNIQUE INDEX IF NOT EXISTS conversations_id_owner_uidx
+  ON conversations (id, owner_id);
+
 CREATE TABLE IF NOT EXISTS conversation_turns (
   id SERIAL PRIMARY KEY,
-  conversation_id INTEGER NOT NULL REFERENCES conversations(id) ON DELETE CASCADE,
+  conversation_id INTEGER NOT NULL,
   owner_id TEXT NOT NULL,
   request_id TEXT NOT NULL CHECK (length(request_id) BETWEEN 1 AND 128),
   request_hash TEXT NOT NULL CHECK (request_hash ~ '^[a-f0-9]{64}$'),
@@ -11,11 +14,14 @@ CREATE TABLE IF NOT EXISTS conversation_turns (
   user_message_id INTEGER,
   assistant_message_id INTEGER,
   error_code TEXT,
-  created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
   completed_at TIMESTAMPTZ,
   CONSTRAINT conversation_turns_owner_conversation_request_uidx
-    UNIQUE (owner_id, conversation_id, request_id)
+    UNIQUE (owner_id, conversation_id, request_id),
+  CONSTRAINT conversation_turns_owner_conversation_fk
+    FOREIGN KEY (conversation_id, owner_id)
+    REFERENCES conversations (id, owner_id) ON DELETE CASCADE
 );
 
 CREATE INDEX IF NOT EXISTS conversation_turns_owner_status_created_idx
