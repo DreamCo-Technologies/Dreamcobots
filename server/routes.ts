@@ -3101,9 +3101,12 @@ export async function registerRoutes(
         timeout: 90_000,
       });
     } catch (error) {
-      await storage.finishConversationTurn(startedTurn.turn.id, identity.ownerId, "failed", "provider_unavailable");
       res.off("close", abortOnDisconnect);
-      if (clientDisconnected || res.destroyed) return;
+      if (clientDisconnected || abortController.signal.aborted || res.destroyed) {
+        await storage.finishConversationTurn(startedTurn.turn.id, identity.ownerId, "cancelled", "client_disconnected");
+        return;
+      }
+      await storage.finishConversationTurn(startedTurn.turn.id, identity.ownerId, "failed", "provider_unavailable");
       console.error("Buddy chat provider stream initialization failed:", error);
       return res.status(502).json({ message: "Chat provider unavailable" });
     }
