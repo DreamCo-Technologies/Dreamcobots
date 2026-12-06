@@ -229,6 +229,14 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
             self.assertEqual(sampled.shape[0], 2)
 
 
+    def test_production_trainer_rejects_non_v2_recipe_before_optimizer_steps(self):
+        with tempfile.TemporaryDirectory() as temp:
+            with self.assertRaisesRegex(PermissionError, "validated exact 45M v2"):
+                module.train_local_stage(
+                    "pretrain", {"mode": "scratch"}, {}, Path(temp) / "tokenizer",
+                    None, None, Path(temp) / "checkpoint",
+                )
+
     def test_local_pretraining_smoke_writes_native_checkpoint_without_hf(self):
         tokenizer_module = importlib.util.spec_from_file_location("dreamco_local_tokenizer_smoke", STAGE_DIR / "local_byte_tokenizer.py")
         tokenizer_module_obj = importlib.util.module_from_spec(tokenizer_module)
@@ -256,7 +264,7 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
             result = module.train_local_stage(
                 "pretrain", recipe, manifest, tokenizer_path,
                 {"train": [{"_resolved_path": str(shard)}], "validation": [{"_resolved_path": str(validation_shard)}]},
-                None, output,
+                None, output, test_only_allow_noncanonical=True,
             )
             self.assertTrue((result / "model.safetensors").is_file())
             evidence = json.loads((result / "checkpoint_manifest.json").read_text(encoding="utf-8"))
