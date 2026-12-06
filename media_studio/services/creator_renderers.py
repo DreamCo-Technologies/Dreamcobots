@@ -16,7 +16,6 @@ from .creator_pipeline import (
     CreatorRequestError,
     RenderedArtifact,
 )
-from .voice_studio import VoiceStudio
 
 
 MOSS_MODEL_ID = "OpenMOSS-Team/MOSS-TTS-Nano-100M-ONNX"
@@ -27,9 +26,9 @@ VOICEOVER_TYPES = frozenset({"voiceover", "podcast", "audiobook"})
 class MossVoiceoverRenderer:
     """Render narrated audio using a consent-gated local VoiceStudio engine."""
 
-    def __init__(self, voice_studio: VoiceStudio) -> None:
-        if not isinstance(voice_studio, VoiceStudio):
-            raise TypeError("voice_studio must be a configured VoiceStudio instance")
+    def __init__(self, voice_studio: Any) -> None:
+        if not callable(getattr(voice_studio, "synthesize", None)) or not getattr(voice_studio, "engine", None):
+            raise TypeError("voice_studio must provide a configured engine and synthesize method")
         self.voice_studio = voice_studio
 
     def render(
