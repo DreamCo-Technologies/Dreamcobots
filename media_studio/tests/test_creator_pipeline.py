@@ -12,6 +12,7 @@ from services.creator_pipeline import (
     CreatorAuthorizationError,
     CreatorBackendUnavailable,
     CreatorPipeline,
+    CreatorPipelineError,
     CreatorProductionRequest,
     CreatorStateError,
     RenderedArtifact,
@@ -23,7 +24,7 @@ class ApprovedModels:
         return {"decision": "approved", "commercial_use_allowed": True, "model_id": model_id, "checkpoint_sha256": "a" * 64, "license_id": "Apache-2.0"}
 
 
-class TestRenderer:
+class StubRenderer:
     def __init__(self, callback=None):
         self.callback = callback
 
@@ -73,7 +74,7 @@ def pipeline(tmp_path, store, renderer=None, models=None):
     return CreatorPipeline(
         consent_store=store,
         model_verifier=models or ApprovedModels(),
-        renderer=renderer or TestRenderer(),
+        renderer=renderer or StubRenderer(),
         db_path=tmp_path / "jobs.db",
         artifact_root=tmp_path / "artifacts",
     )
@@ -134,7 +135,7 @@ def test_revocation_during_render_prevents_artifact_persistence(tmp_path):
     def revoke():
         store.revoke(tenant_id="tenant-1", authenticated_actor_id="creator-1", asset_id="voice-1")
 
-    service = pipeline(tmp_path, store, renderer=TestRenderer(revoke))
+    service = pipeline(tmp_path, store, renderer=StubRenderer(revoke))
     job = service.submit(
         tenant_id="tenant-1", authenticated_owner_id="creator-1",
         idempotency_key="revoke-mid-render", request=request(),
@@ -223,7 +224,7 @@ def test_renderer_output_names_and_types_are_validated(tmp_path):
         tenant_id="tenant-1", authenticated_owner_id="creator-1",
         idempotency_key="unsafe-output", request=request(),
     )
-    with pytest.raises(Exception):
+    with pytest.raises(CreatorPipelineError):
         service.execute(
             tenant_id="tenant-1", authenticated_owner_id="creator-1", job_id=job["job_id"],
         )
@@ -259,7 +260,7 @@ def test_stale_running_jobs_are_failed_and_incomplete_artifacts_removed(tmp_path
     store = build_store(tmp_path)
     grant(store)
     service = CreatorPipeline(
-        consent_store=store, model_verifier=ApprovedModels(), renderer=TestRenderer(),
+        consent_store=store, model_verifier=ApprovedModels(), renderer=StubRenderer(),
         db_path=tmp_path / "jobs.db", artifact_root=tmp_path / "artifacts",
         clock=lambda: now[0],
     )
@@ -308,7 +309,7 @@ def test_aggregate_artifact_limit_fails_before_persisting_outputs(tmp_path):
         tenant_id="tenant-1", authenticated_owner_id="creator-1",
         idempotency_key="aggregate-limit", request=request(),
     )
-    with pytest.raises(Exception, match="aggregate size limit"):
+    with pytest.raises(CreatorPipelineError, match="aggregate size limit"):
         service.execute(
             tenant_id="tenant-1", authenticated_owner_id="creator-1", job_id=job["job_id"],
         )
