@@ -30,6 +30,8 @@ jobs:
           tests/lead-engine-storage-contract.test.mjs
           tests/oauth-login-policy.test.mjs
           tests/outbound-adapters.test.ts
+          tests/persona-studio.test.ts
+          tests/persona-studio-runtime.test.ts
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
