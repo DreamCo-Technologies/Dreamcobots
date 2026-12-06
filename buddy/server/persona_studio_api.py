@@ -141,7 +141,8 @@ def consent_policy_authorizer(consent_policy_store):
     modality to the exact grant returned by that authorization decision.
     """
     def authorize(*, tenant_id: str, authenticated_requester_id: str, asset_id: str,
-                  consent_id: str, modality: str, purpose: str, operation: str) -> bool:
+                  asset_owner_id: str, consent_id: str, modality: str,
+                  purpose: str, operation: str) -> bool:
         record = consent_policy_store.authorize(
             tenant_id=tenant_id,
             authenticated_requester_id=authenticated_requester_id,
@@ -150,5 +151,9 @@ def consent_policy_authorizer(consent_policy_store):
             operation=operation,
             require_commercial=False,
         )
-        return record.get("consent_id") == consent_id and record.get("modality") == modality
+        return (
+            record.get("consent_id") == consent_id
+            and record.get("modality") == modality
+            and record.get("owner_id") == asset_owner_id
+        )
     return authorize
