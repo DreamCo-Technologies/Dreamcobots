@@ -92,3 +92,30 @@ Every specialist repository should help Buddy through shared interfaces, not its
 6. Add verified MP4 retrieval and provenance-backed certificate ZIP.
 7. Run cross-repository contract tests, then sandbox/E2E tests with synthetic identities first.
 8. Verify live providers and deployment before any production-ready claim.
+
+
+## Active PR dependency and overlap snapshot (2026-12-06)
+
+This is a targeted review of PRs directly affecting Markdown governance, Buddy, Creator Studio, Command Center persistence, and model training. It is not yet a line-by-line reconciliation of every open PR returned by organization search.
+
+| PR | Current metadata | Overlap / dependency | Reconciliation action |
+|---|---|---|---|
+| [#19185](https://github.com/DreamCo-Technologies/Dreamcobots/pull/19185) | Draft; mergeable | This approval and inventory baseline | Review and merge before treating the register/snapshot as canonical. |
+| [#19186](https://github.com/DreamCo-Technologies/Dreamcobots/pull/19186) | Draft; mergeable | Adds natural-language planner facade and authenticated plan route; tests require the existing FastAPI/TestClient dependency chain | Keep separate from docs PR; verify media test dependencies and provider configuration before promotion. |
+| [#19184](https://github.com/DreamCo-Technologies/Dreamcobots/pull/19184) | Draft; mergeable | Adds FastAPI API extra, httpx development dependency, and dependency contract tests | Candidate dependency prerequisite for Creator Studio API tests; verify that the media-studio test workflow installs the declared extras. |
+| [#19167](https://github.com/DreamCo-Technologies/Dreamcobots/pull/19167) | Open; not mergeable | Overlaps #19162 in `.github/workflows/media-studio-tests.yml`, `media_studio/pyproject.toml`, and `media_studio/tests/test_creator_pipeline.py` | Consolidate with #19162; do not merge both independently. |
+| [#19162](https://github.com/DreamCo-Technologies/Dreamcobots/pull/19162) | Open; not mergeable | Same media CI files as #19167 plus separate CI-tooling repair | Split unrelated CI-tooling repair from the shared media dependency/test fix, then rebase one canonical media repair. |
+| [#18975](https://github.com/DreamCo-Technologies/Dreamcobots/pull/18975) | Draft; mergeable against feature branch | Base is `feat/cap11-consent-vault-phase1-20261201`, not main; that branch's foundation is represented by #18978 | Resolve and merge/rebase the CAP-11 base first; do not treat as mainline-ready. |
+| [#18978](https://github.com/DreamCo-Technologies/Dreamcobots/pull/18978) | Open; not mergeable | CAP-11 consent API, browser console, and media CI; overlaps media workflow and consent-vault owners | Reconcile against current main and #19167/#19162 before promotion. |
+| [#19183](https://github.com/DreamCo-Technologies/Dreamcobots/pull/19183) | Draft; mergeable | Command Center data explorer, persistence and recovery; changes Node routes and dashboard assets | Relevant to durable Command Center data, but not a substitute for the separate authenticated Media Studio API bridge. |
+| [#19181](https://github.com/DreamCo-Technologies/Dreamcobots/pull/19181) | Draft; mergeable | Overlaps #19178 in 45M recipe workflows, config, generator and training tests | Choose one canonical training recipe implementation after comparing acceptance gates; avoid merging both copies. |
+| [#19178](https://github.com/DreamCo-Technologies/Dreamcobots/pull/19178) | Draft; mergeable | Same 65-division native training workflow/config family as #19181 | Reconcile with #19181 and the unresolved shared-backbone vs independent-model decision before merge. |
+| [#18993](https://github.com/DreamCo-Technologies/Dreamcobots/pull/18993) | Draft; not mergeable | Reworks Markdown compiler and gap auditor files that already exist on main | Compare against main's compiler contract and keep only missing, tested integration changes. |
+
+### Merge sequencing rules
+
+1. Resolve same-file conflicts before asking the owner to merge any overlapping PRs.
+2. Merge foundational dependencies before feature branches based on them; rebase dependent PRs to current main.
+3. Do not merge duplicate training recipes, consent APIs, or media test workflow edits together without one canonical owner.
+4. Recheck all dependent workflows after each merge; the pre-merge status of a dependent PR is not post-merge evidence.
+5. PR mergeability metadata is not test evidence. At this snapshot, CI runs for #19185 and #19186 remain queued/pending; the PR review/MR issue gate has reported a `startup_failure` on #19186.
