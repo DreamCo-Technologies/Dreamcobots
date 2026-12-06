@@ -11,12 +11,14 @@ workflows. It is deliberately renderer-agnostic.
 - Typed production requests with bounded formats, durations, aspect ratios and model lists.
 - Tenant- and authenticated-owner-scoped job reads.
 - SQLite-backed job persistence and idempotent submission.
+- Model identity, checkpoint SHA-256 and license evidence are bound to each approved model decision.
 - Explicit pending, running, succeeded and failed transitions.
 - Fail-closed per-asset CAP-11 authorization for the requested purpose and operation.
 - Separate model-registry decisions for commercial model use.
 - Consent and model-rights rechecks before and after rendering.
 - Bounded, validated artifact outputs, atomic writes, SHA-256 manifests and private file modes.
 - Revocation during rendering prevents output persistence.
+- Authenticated worker heartbeats and stale-job recovery prevent abandoned RUNNING jobs from remaining indefinitely; recovery marks them failed and removes partial artifacts.
 - No ownership transfer is implied by a successful rights check.
 
 ## Integration contract
