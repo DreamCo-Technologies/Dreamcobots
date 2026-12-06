@@ -289,7 +289,7 @@ GitHub per-repository searches returned **57 open PRs** in the primary repositor
 
 - The 14 specialist foundation PRs (#1) report successful test checks on their inspected heads.
 - The 14 federation manifest PRs (#2) are drafts with no check runs in the inspected snapshot. They are not merge-ready.
-- The 14 domain implementation PRs (#4) initially included three CI issues: Go Cloud #4 had invalid escaped struct tags; Rust Runtime #4 failed `cargo fmt --check`; Swift Platform #4's test job was cancelled. The Go and Rust source fixes have been committed to their existing PR branches, and the Swift test job has been re-run. All three new exact-head check runs were pending at the latest inspection; do not mark them ready until they finish successfully.
+- The 14 domain implementation PRs (#4) initially included three CI issues: Go Cloud #4 had invalid escaped struct tags; Rust Runtime #4 failed `cargo fmt --check`; Swift Platform #4's test job was cancelled. The Go Cloud #4 exact head now passes its test check after correcting escaped struct tags. Rust Runtime #4 now passes its test check after applying rustfmt. Swift Platform #4 was cancelled twice before any test steps started; its API naming was clarified from `remoteDownloadApproved` to `remoteDownloadRequested`, and a new exact-head run is queued. Do not mark Swift ready until a real `swift test` result is available.
 - Rust Runtime #3 has no check runs on its inspected head. It needs a workflow-backed validation path before merge.
 - All 43 specialist PRs inspected reported a non-dirty GitHub mergeability state. A clean/unstable mergeability result does not replace tests, review, or production verification.
 
