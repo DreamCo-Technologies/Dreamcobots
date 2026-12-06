@@ -28,7 +28,8 @@ class FakeS3:
         if self.fail_manifest_once and Key.endswith("/manifest.json"):
             self.fail_manifest_once = False
             raise RuntimeError("simulated manifest write failure")
-        self.objects[(Bucket, Key)] = {"body": bytes(Body), "metadata": dict(Metadata),
+        payload = Body.read() if hasattr(Body, "read") else bytes(Body)
+        self.objects[(Bucket, Key)] = {"body": payload, "metadata": dict(Metadata),
                                        "content_type": ContentType}
 
     def get_object(self, Bucket, Key):
