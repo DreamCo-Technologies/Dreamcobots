@@ -8,7 +8,7 @@ The local Buddy OS Command Center exposes a governed view of the canonical 65 Ma
 
 Set DREAMCO_DIVISION_API_TOKEN in the local process environment. The Command Center sends this value as X-Buddy-Token for SQLite sync and sandbox dispatch. Do not commit the token or place it in repository files.
 
-Optionally set DREAMCO_BUDDY_EVIDENCE_DB to select a local SQLite file. If unset, the bridge uses artifacts/telemetry/buddy_evidence.db.
+Optionally set DREAMCO_BUDDY_EVIDENCE_DB to select a local SQLite file. If unset, the bridge uses artifacts/telemetry/buddy_evidence.db. Set DREAMCO_RECEIPT_HMAC_KEY to enable HMAC-SHA256 signatures on dispatch receipts; without it, receipts are explicitly marked UNSIGNED.
 
 The status endpoint is read-only. Sync and dispatch require the write token. The current local API does not establish multi-tenant identity; do not expose this local service as a public multi-tenant API.
 
@@ -31,7 +31,7 @@ Dispatch body fields:
 - A runtime candidate is not dispatch authorization.
 - Dispatch is allowed only when the existing resolver supplies one unique runtime mapping and both owner approval and GitHub identity attestation gates are explicitly clear.
 - Unmapped, ambiguous, unapproved, or unattested divisions return a fail-closed response without starting execution.
-- Successful sandbox dispatch writes an integrity receipt to masterbot_dispatch_receipts. Its status is UNSIGNED: SHA-256 detects payload changes but does not authenticate a sender.
+- Successful sandbox dispatch writes an append-only integrity receipt to masterbot_dispatch_receipts. With DREAMCO_RECEIPT_HMAC_KEY configured, the digest is authenticated with HMAC-SHA256 and marked SIGNED; without the key it is marked UNSIGNED. A bare SHA-256 digest detects payload changes but does not authenticate a sender.
 - The sync process never writes PRODUCTION_READY. Production certification remains governed by the repository's existing release evidence gates.
 
 ## Verification
