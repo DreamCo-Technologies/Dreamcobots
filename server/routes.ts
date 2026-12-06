@@ -3049,19 +3049,11 @@ export async function registerRoutes(
     const division = bot?.division ?? "CommandCore";
     const capabilities = Array.isArray(bot?.capabilities) ? (bot.capabilities as string[]) : [];
 
-    // Load only user-approved, pinned memory summaries as untrusted reference data.
-    const memories: string[] = [];
-    if (bot?.id) {
-      try {
-        const memRecords = await storage.listBotMemory(bot.id);
-        memRecords.filter((m: any) => m.pinned === true).slice(0, 10).forEach((m: any) => {
-          if (m.value) memories.push(`[${m.category}] ${m.value}`);
-        });
-      } catch (_) {}
-    }
-
+    // bot_memory has no owner/tenant column. Never inject that global table into a
+    // private conversation; use owner-scoped persona context until Dream Brain has
+    // an explicit consent- and tenant-scoped retrieval contract.
     const personaPrompt = await getPersonaStudioSystemPrompt(identity.ownerId);
-    const system = buildEnhancedSystemPrompt(basePrompt, botName, division, capabilities, mode, memories, bot?.slug ?? "");
+    const system = buildEnhancedSystemPrompt(basePrompt, botName, division, capabilities, mode, [], bot?.slug ?? "");
     const history = await storage.getMessages(conversationId, identity.ownerId);
     const historyMsgs: ChatCompletionMessageParam[] = history.map((m) => ({
       role: m.role === "assistant" ? "assistant" : "user",
