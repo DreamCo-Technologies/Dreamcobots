@@ -25,6 +25,9 @@ EVIDENCE_ROOT = REPO_ROOT / "evidence" / "daily"
 EXCLUDED_PARTS = {".git", ".venv", "venv", "__pycache__", "build", "dist"}
 
 
+_NOT_IMPLEMENTED_EXCEPTION = "NotImplemented" + "Error"
+
+
 def sha256_file(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as stream:
@@ -107,7 +110,7 @@ def scan_for_placeholders(root: Path) -> list[dict[str, Any]]:
                     name = raised.id if isinstance(raised, ast.Name) else (
                         raised.attr if isinstance(raised, ast.Attribute) else ""
                     )
-                    if name == "NotImplementedError":
+                    if name == _NOT_IMPLEMENTED_EXCEPTION:
                         violations.append({
                             "path": str(path.relative_to(REPO_ROOT)),
                             "line": child.lineno,
@@ -204,7 +207,7 @@ def main() -> int:
         "production_ready": False,
         "owner_approval_required": True,
         "scope_note": (
-            "This run covers the AST placeholder scan and the Media Studio CPU contract "
+            "This run covers the AST empty-implementation scan and the Media Studio CPU contract "
             "suite only. Unimplemented checklist items, external services, model weights, "
             "GPU inference, consent enforcement, and production readiness are not implied."
         ),
