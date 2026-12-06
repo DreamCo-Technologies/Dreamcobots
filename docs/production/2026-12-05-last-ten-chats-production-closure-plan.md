@@ -307,3 +307,8 @@ At that exact main SHA, the latest poll reported 3 successful checks, 13 skipped
 - Keep federation PRs draft until their manifests, schemas, signature contracts, test suites, and downstream integration checks are present.
 - A passing CI run is repository evidence only. Production readiness additionally requires live integration, authorization, persistence, observability, backup/restore, rollback, and owner sign-off.
 - The user retains merge control. No production deployment, training execution, model promotion, paid compute, or external side effects are authorized by this plan.
+
+
+### Duplicate specialist manifest PRs — merge blocker
+
+A full path-and-content comparison across all 14 specialist repositories confirmed that PR #1 and PR #2 both add `.dreamco/capability.json` using the same schema and capability ID. In every repository, PR #1's manifest already records `status=implemented`, `implementation_status=implemented_unverified`, at least one implementation entrypoint, and test evidence. PR #2 replaces that with `status=catalogued`, `implementation_status=not_verified`, empty entrypoints/operations, and empty test evidence. Thus PR #2 is not a complementary integration; it is a duplicate that would overwrite the stronger, evidence-backed manifest from PR #1 and create a same-path conflict after #1 merges. A review comment was posted on all 14 PR #2s instructing maintainers to keep them draft and not merge them as-is. PR #1 is the canonical foundation; PR #2 should be closed as superseded or reduced to genuinely unique metadata after review.
