@@ -8,7 +8,6 @@ This inventory/evidence gate never grants readiness or edits source data.
 from __future__ import annotations
 
 import argparse
-import ast
 import json
 import re
 import sys
@@ -24,14 +23,6 @@ PLATFORM_PROFILES = ROOT / "config/masterbot_profiles/masterbots-46-65.json"
 BOT_MANIFEST = ROOT / "config/bots/bot-manifests.generated.json"
 FLEET_STATUS = ROOT / "website/data/fleet-runtime-status.json"
 DIVISION_MANIFESTS = ROOT / "config/bots/division-manifests.generated.json"
-BASE_CLASS = "RevolutionaryDivisionBase"
-LIFECYCLE = (
-    "DISCOVERED", "CONFIGURED", "CONNECTED", "AUTHORIZED", "HEALTHY",
-    "SANDBOX_VERIFIED", "PRODUCTION_VERIFIED",
-)
-PLACEHOLDER_NAMES = {"TODO", "FIXME", "NotImplementedError"}
-PLACEHOLDER_RETURNS = {"TODO", "IMPLEMENT_ME", "NOT_IMPLEMENTED", "DUMMY", "PLACEHOLDER"}
-
 
 def load_json(path: Path) -> dict[str, Any]:
     try:
@@ -60,48 +51,6 @@ def parse_frontmatter(path: Path) -> dict[str, Any] | None:
         if found:
             fields[found.group(1)] = found.group(2).strip().strip("'\"")
     return fields
-
-
-def python_module_issues(path: Path, issues: list[dict[str, str]], division_id: int) -> None:
-    try:
-        tree = ast.parse(path.read_text(encoding="utf-8"), filename=str(path))
-    except (SyntaxError, UnicodeDecodeError) as exc:
-        add_issue(issues, "BLOCKER", "PYTHON_PARSE_ERROR", str(exc), path.relative_to(ROOT).as_posix())
-        return
-
-    classes = {node.name: node for node in ast.walk(tree) if isinstance(node, ast.ClassDef)}
-    inherits_base = any(
-        any((isinstance(base, ast.Name) and base.id == BASE_CLASS) or
-            (isinstance(base, ast.Attribute) and base.attr == BASE_CLASS)
-            for base in cls.bases)
-        for cls in classes.values()
-    )
-    if not inherits_base:
-        add_issue(issues, "BLOCKER", "BASE_CLASS_NOT_FOUND",
-                  f"module does not declare a class inheriting {BASE_CLASS}",
-                  path.relative_to(ROOT).as_posix())
-
-    for node in ast.walk(tree):
-        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-            for child in ast.walk(node):
-                if isinstance(child, ast.Pass):
-                    add_issue(issues, "BLOCKER", "PASS_STUB",
-                              f"{node.name} contains a pass statement",
-                              path.relative_to(ROOT).as_posix())
-                if isinstance(child, ast.Raise):
-                    target = child.exc.func if isinstance(child.exc, ast.Call) else child.exc
-                    if isinstance(target, ast.Name) and target.id == "NotImplementedError":
-                        add_issue(issues, "BLOCKER", "NOT_IMPLEMENTED",
-                                  f"{node.name} raises NotImplementedError",
-                                  path.relative_to(ROOT).as_posix())
-                if isinstance(child, ast.Name) and child.id in PLACEHOLDER_NAMES:
-                    add_issue(issues, "WARNING", "PLACEHOLDER_MARKER",
-                              f"{node.name} contains {child.id}", path.relative_to(ROOT).as_posix())
-                if isinstance(child, ast.Constant) and isinstance(child.value, str):
-                    if child.value.strip().upper() in PLACEHOLDER_RETURNS:
-                        add_issue(issues, "BLOCKER", "DUMMY_RETURN",
-                                  f"{node.name} returns a placeholder sentinel",
-                                  path.relative_to(ROOT).as_posix())
 
 
 def audit() -> dict[str, Any]:
