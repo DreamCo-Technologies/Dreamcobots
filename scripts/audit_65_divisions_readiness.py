@@ -17,6 +17,11 @@ from typing import Any
 ROOT = Path(__file__).resolve().parents[1]
 REGISTRY = ROOT / "config/masterbot-65-registry.json"
 CONTRACTS = ROOT / "config/masterbot-65-mission-contracts.json"
+MODEL_MANIFEST = ROOT / "config/generated/division-model-manifest.json"
+PLATFORM_PROFILES = ROOT / "config/masterbot_profiles/masterbots-46-65.json"
+BOT_MANIFEST = ROOT / "config/bots/bot-manifests.generated.json"
+FLEET_STATUS = ROOT / "website/data/fleet-runtime-status.json"
+DIVISION_MANIFESTS = ROOT / "config/bots/division-manifests.generated.json"
 BASE_CLASS = "RevolutionaryDivisionBase"
 LIFECYCLE = (
     "DISCOVERED", "CONFIGURED", "CONNECTED", "AUTHORIZED", "HEALTHY",
@@ -101,6 +106,11 @@ def audit() -> dict[str, Any]:
     global_issues: list[dict[str, str]] = []
     registry = load_json(REGISTRY)
     contracts = load_json(CONTRACTS)
+    model_manifest = load_json(MODEL_MANIFEST)
+    platform_profiles = load_json(PLATFORM_PROFILES)
+    bot_manifest = load_json(BOT_MANIFEST)
+    fleet_status = load_json(FLEET_STATUS)
+    division_manifests = load_json(DIVISION_MANIFESTS)
     registry_rows = registry.get("divisions")
     contract_rows = contracts.get("divisions")
     if not isinstance(registry_rows, list) or registry.get("canonical_count") != 65:
@@ -135,6 +145,13 @@ def audit() -> dict[str, Any]:
         add_issue(global_issues, "BLOCKER", "CONTRACT_ID_SET_MISMATCH",
                   f"expected IDs 1..65; missing={sorted(expected-set(contract_by_id))}, extra={sorted(set(contract_by_id)-expected)}")
 
+    models_by_id = {row.get("division_id"): row for row in model_manifest.get("records", []) if isinstance(row, dict)}
+    platform_by_id = {row.get("id"): row for row in platform_profiles.get("masterbots", []) if isinstance(row, dict)}
+    fleet_by_name = {row.get("name"): row for row in fleet_status.get("divisions", []) if isinstance(row, dict)}
+    runtime_by_name = {row.get("name"): row for row in division_manifests.get("divisions", []) if isinstance(row, dict)}
+    digest_matches = fleet_status.get("manifest_digest") == bot_manifest.get("source_digest")
+    if not digest_matches:
+        add_issue(global_issues, "BLOCKER", "FLEET_STATUS_STALE", "fleet runtime status digest does not match the generated bot manifest")
     lanes: list[dict[str, Any]] = []
     for ident in sorted(expected):
         registry_row = by_id.get(ident, {})
@@ -150,47 +167,90 @@ def audit() -> dict[str, Any]:
         for field in ("mission", "authority_boundary"):
             if not str(contract.get(field, "")).strip():
                 add_issue(issues, "BLOCKER", "MISSING_CONTRACT_FIELD", f"contract field {field!r} is missing")
-        package = contract.get("package") if isinstance(contract.get("package"), dict) else {}
-        package_path = str(package.get("path", "")).strip()
-        entrypoint = str(package.get("entrypoint", "")).strip()
-        if not package_path or not entrypoint:
-            add_issue(issues, "BLOCKER", "MISSING_PACKAGE_MAPPING", "package.path and package.entrypoint are required")
-            entry_path = None
+        runtime_state = "PROFILE_ONLY"
+        runtime_detail: dict[str, Any] = {}
+        if ident <= 45:
+            domain_path = ROOT / "config" / "divisions" / f"{name.lower()}.json"
+            source_path = ROOT / "App_bots" / f"{name}.json"
+            if not domain_path.is_file():
+                add_issue(issues, "BLOCKER", "DOMAIN_MANIFEST_MISSING",
+                          "canonical domain superbot manifest is missing", domain_path.relative_to(ROOT).as_posix())
+            else:
+                try:
+                    domain_manifest = load_json(domain_path)
+                    identity = domain_manifest.get("identity", {})
+                    if domain_manifest.get("schema") != "dreamco.division_superbot.v3" or identity.get("division") != name:
+                        add_issue(issues, "BLOCKER", "DOMAIN_MANIFEST_IDENTITY_INVALID",
+                                  "domain manifest schema or identity does not match canonical lane",
+                                  domain_path.relative_to(ROOT).as_posix())
+                except ValueError as exc:
+                    add_issue(issues, "BLOCKER", "DOMAIN_MANIFEST_INVALID", str(exc),
+                              domain_path.relative_to(ROOT).as_posix())
+            if not source_path.is_file():
+                add_issue(issues, "BLOCKER", "APP_BOT_SOURCE_MISSING",
+                          "canonical App_bots division source is missing", source_path.relative_to(ROOT).as_posix())
+            else:
+                try:
+                    source = load_json(source_path)
+                    if source.get("division") != name or not isinstance(source.get("bots"), list):
+                        add_issue(issues, "BLOCKER", "APP_BOT_SOURCE_INVALID",
+                                  "App_bots source division or bots array is invalid",
+                                  source_path.relative_to(ROOT).as_posix())
+                except ValueError as exc:
+                    add_issue(issues, "BLOCKER", "APP_BOT_SOURCE_INVALID", str(exc),
+                              source_path.relative_to(ROOT).as_posix())
+            fleet_row = fleet_by_name.get(name)
+            if not digest_matches:
+                add_issue(issues, "BLOCKER", "RUNTIME_EVIDENCE_STALE",
+                          "fleet status is not bound to the generated bot manifest")
+            elif not fleet_row:
+                add_issue(issues, "BLOCKER", "RUNTIME_DIVISION_NOT_AUDITED",
+                          "no fleet runtime division result exists for this lane")
+            elif fleet_row.get("state") not in {"TESTED", "CONNECTED", "VERIFIED", "PRODUCTION"} or fleet_row.get("smoke_passed") is not True:
+                add_issue(issues, "BLOCKER", "RUNTIME_SMOKE_NOT_PASSED",
+                          f"runtime state={fleet_row.get('state')!r}; smoke_passed={fleet_row.get('smoke_passed')!r}")
+            else:
+                runtime_state = str(fleet_row.get("state"))
+                runtime_detail = {"bots": fleet_row.get("bots"), "smoke_bots": fleet_row.get("smoke_bots"),
+                                  "smoke_passed": fleet_row.get("smoke_passed"), "sources": fleet_row.get("sources")}
+            route = runtime_by_name.get(name)
+            if route and route.get("primary_masterbot_id") not in (None, ident):
+                add_issue(issues, "BLOCKER", "OWNER_ROUTE_MISMATCH",
+                          f"runtime division is primarily owned by MasterBot {route.get('primary_masterbot_id')}, expected {ident}")
+            elif not route:
+                add_issue(issues, "BLOCKER", "RUNTIME_OWNER_ROUTE_MISSING",
+                          "generated shared-runtime division manifest has no matching owner route")
         else:
-            entry_path = ROOT / package_path / entrypoint
-            resolved_root = ROOT.resolve()
-            resolved_entry = entry_path.resolve()
-            if resolved_root not in resolved_entry.parents and resolved_entry != resolved_root:
-                add_issue(issues, "BLOCKER", "ENTRYPOINT_PATH_ESCAPE",
-                          "declared entrypoint resolves outside the repository root")
-                entry_path = None
-            elif not entry_path.exists():
-                add_issue(issues, "BLOCKER", "ENTRYPOINT_MISSING",
-                          f"declared entrypoint does not exist: {package_path}/{entrypoint}")
-        package_status = str(package.get("status", "UNKNOWN"))
-        if package_status not in {"IMPLEMENTED", "TESTED", "VERIFIED", "PRODUCTION_VERIFIED"}:
-            add_issue(issues, "BLOCKER", "PACKAGE_NOT_IMPLEMENTED",
-                      f"package status is {package_status!r}; declaration is not runtime evidence")
-        if entry_path and entry_path.suffix == ".py" and entry_path.is_file():
-            python_module_issues(entry_path, issues, ident)
-        if entry_path and entry_path.is_file() and entry_path.suffix == ".json":
-            try:
-                manifest = load_json(entry_path)
-                caps = manifest.get("capabilities", [])
-                if isinstance(caps, list):
-                    for cap in caps:
-                        if isinstance(cap, dict) and cap.get("id") and not re.fullmatch(r"CAP-\d{3}", str(cap["id"])):
-                            add_issue(issues, "BLOCKER", "INVALID_CAPABILITY_ID",
-                                      f"capability id must match CAP-NNN: {cap.get('id')!r}")
-            except ValueError as exc:
-                add_issue(issues, "BLOCKER", "INVALID_ENTRYPOINT_JSON", str(exc), entry_path.relative_to(ROOT).as_posix())
+            platform = platform_by_id.get(ident)
+            if not platform or platform.get("name") != name:
+                add_issue(issues, "BLOCKER", "PLATFORM_PROFILE_MISSING",
+                          "shared-platform profile is missing or mismatched")
+            add_issue(issues, "BLOCKER", "SHARED_PLATFORM_RUNTIME_MAPPING_MISSING",
+                      "IDs 46-65 are shared-platform identities; their profile exists but no independent runtime/health/benchmark mapping is certified")
 
         training = contract.get("training") if isinstance(contract.get("training"), dict) else {}
         evidence = contract.get("evidence") if isinstance(contract.get("evidence"), dict) else {}
-        status = str(contract.get("status", "UNKNOWN"))
-        if status not in {"IMPLEMENTED", "TESTED", "VERIFIED", "PRODUCTION_VERIFIED"}:
-            add_issue(issues, "BLOCKER", "CONTRACT_NOT_IMPLEMENTED",
-                      f"contract status is {status!r}")
+        model = models_by_id.get(ident, {})
+        model_training = model.get("training") if isinstance(model.get("training"), dict) else {}
+        evaluation = model.get("evaluation") if isinstance(model.get("evaluation"), dict) else {}
+        serving = model.get("serving") if isinstance(model.get("serving"), dict) else {}
+        if model.get("lifecycle_state") != "trained" or model_training.get("weights_trained") is not True:
+            add_issue(issues, "BLOCKER", "MODEL_WEIGHTS_NOT_TRAINED",
+                      f"model lifecycle={model.get('lifecycle_state')!r}; weights_trained={model_training.get('weights_trained')!r}")
+        if not model_training.get("checkpoint_sha256"):
+            add_issue(issues, "BLOCKER", "MODEL_CHECKPOINT_MISSING", "no independently hashed model checkpoint exists")
+        if evaluation.get("benchmark_status") != "PASSED" or not evaluation.get("last_result"):
+            add_issue(issues, "BLOCKER", "MODEL_BENCHMARK_NOT_PASSED",
+                      f"benchmark_status={evaluation.get('benchmark_status')!r}; no qualifying result recorded")
+        if not evaluation.get("private_holdout_result") and not evaluation.get("holdout_evidence_ref"):
+            add_issue(issues, "BLOCKER", "PRIVATE_HOLDOUT_EVIDENCE_MISSING",
+                      "no independent private holdout result is recorded")
+        if serving.get("status") != "DEPLOYED" or not serving.get("endpoint") or not serving.get("deployment_revision"):
+            add_issue(issues, "BLOCKER", "MODEL_NOT_DEPLOYED",
+                      "no verified model endpoint and deployment revision are recorded")
+        if not (model.get("release_evidence") or {}).get("approval_record"):
+            add_issue(issues, "BLOCKER", "OWNER_RELEASE_APPROVAL_MISSING",
+                      "model release has no owner approval evidence")
         if evidence.get("independent_holdout_required") is not True:
             add_issue(issues, "BLOCKER", "HOLDOUT_POLICY_MISSING", "independent holdout requirement is not true")
         if training.get("requires_authorized_sources") is not True:
@@ -199,10 +259,11 @@ def audit() -> dict[str, Any]:
         lanes.append({
             "division_id": ident,
             "division_name": name,
-            "package_path": package_path or None,
-            "entrypoint": f"{package_path}/{entrypoint}" if package_path and entrypoint else None,
-            "declared_status": status,
-            "readiness": "BLOCKED" if any(i["severity"] == "BLOCKER" for i in issues) else "EVIDENCE_REQUIRED",
+            "runtime_state": runtime_state,
+            "runtime_evidence": runtime_detail,
+            "model_id": model.get("model_id"),
+            "model_lifecycle": model.get("lifecycle_state"),
+            "readiness": "PRODUCTION_READY" if not any(i["severity"] == "BLOCKER" for i in issues) else ("TESTED_BLOCKED_FOR_PRODUCTION" if runtime_state in {"TESTED", "CONNECTED", "VERIFIED", "PRODUCTION"} else "BLOCKED"),
             "blocker_count": sum(i["severity"] == "BLOCKER" for i in issues),
             "issues": issues,
         })
@@ -239,8 +300,17 @@ def audit() -> dict[str, Any]:
         "source_contracts": CONTRACTS.relative_to(ROOT).as_posix(),
         "canonical_division_count": 65,
         "audited_division_count": len(lanes),
+        "domain_division_count": 45,
+        "shared_platform_masterbot_count": 20,
+        "runtime_tested_count": sum(row["runtime_state"] in {"TESTED", "CONNECTED", "VERIFIED", "PRODUCTION"} for row in lanes),
+        "platform_profile_only_count": sum(row["runtime_state"] == "PROFILE_ONLY" for row in lanes if row["division_id"] >= 46),
         "production_ready_count": sum(row["readiness"] == "PRODUCTION_READY" for row in lanes),
-        "blocked_division_count": sum(row["readiness"] == "BLOCKED" for row in lanes),
+        "blocked_division_count": sum(row["readiness"] != "PRODUCTION_READY" for row in lanes),
+        "blockers_by_code": dict(sorted(Counter(i["code"] for row in lanes for i in row["issues"] if i["severity"] == "BLOCKER").items())),
+        "fleet_manifest_digest_matches": digest_matches,
+        "fleet_status_digest": fleet_status.get("manifest_digest"),
+        "bot_manifest_source_digest": bot_manifest.get("source_digest"),
+        "model_manifest_status": model_manifest.get("status"),
         "blocker_count": blocker_total,
         "unmapped_markdown_specs": unmapped,
         "global_issues": global_issues,
@@ -267,8 +337,9 @@ def main() -> int:
         destination.write_text(rendered, encoding="utf-8")
     print(json.dumps({key: report[key] for key in (
         "status", "canonical_division_count", "audited_division_count",
+        "runtime_tested_count", "platform_profile_only_count",
         "production_ready_count", "blocked_division_count", "blocker_count",
-        "unmapped_markdown_specs"
+        "blockers_by_code", "unmapped_markdown_specs"
     )}, indent=2))
     if args.fail_on_blockers and report["blocker_count"]:
         return 1
