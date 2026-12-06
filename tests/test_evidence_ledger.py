@@ -37,6 +37,9 @@ def test_evidence_ledger_persists_structural_only_scope(tmp_path: Path):
             ("ledger-scope-001",),
         ).fetchone()
     assert row == ("VERIFIED", "STRUCTURAL_ONLY")
+    weak = ledger.fetch_weak_trajectories()
+    assert len(weak) == 1
+    assert weak[0]["verification_scope"] == "STRUCTURAL_ONLY"
 
 
 def test_evidence_ledger_migrates_legacy_schema_fail_closed(tmp_path: Path):
