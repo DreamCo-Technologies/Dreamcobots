@@ -9,7 +9,7 @@ from __future__ import annotations
 from typing import Callable
 
 from fastapi import APIRouter, Depends, Header, HTTPException, status
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from buddy.persona.custom_persona_studio import AuthenticatedPrincipal
 from media_studio.services.creator_pipeline import (
