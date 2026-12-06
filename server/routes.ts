@@ -1941,28 +1941,70 @@ export async function registerRoutes(
     }
   });
 
-  // ===== REVOLUTIONARY: MEMORY SYSTEM =====
-  const buddyMemory: Array<{ id: string; category: string; key: string; value: string; savedAt: string }> = [];
+  // ===== OWNER-SCOPED PERSISTENT BUDDY MEMORY =====
+  const buddyMemoryWriteSchema = z.object({
+    key: z.string().trim().min(1).max(180),
+    value: z.string().min(1).max(8192),
+    category: z.string().trim().min(1).max(80).default("general"),
+  }).strict();
 
-  app.post("/api/buddy/memory/save", async (req, res) => {
-    const { key, value, category = "general" } = req.body ?? {};
-    if (!key || !value) return res.status(400).json({ error: "key and value required" });
-    const existing = buddyMemory.findIndex(m => m.key === key);
-    const entry = { id: existing >= 0 ? buddyMemory[existing].id : `mem_${Date.now()}`, category: String(category), key: String(key), value: String(value), savedAt: new Date().toISOString() };
-    if (existing >= 0) buddyMemory[existing] = entry;
-    else buddyMemory.push(entry);
-    res.json({ saved: true, entry });
+  app.post("/api/buddy/memory/save", rateLimit({ windowMs: 60_000, limit: 60, standardHeaders: true, legacyHeaders: false }), async (req, res) => {
+    if (!isSameOriginRequest(req)) return res.status(403).json({ error: "Same-origin request required." });
+    const identity = getAuthenticatedOAuthIdentity(req);
+    if (!identity) return res.status(401).json({ error: "Sign in is required to save Buddy memory." });
+    const parsed = buddyMemoryWriteSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ error: "Invalid Buddy memory entry.", details: zodValidationError(parsed.error) });
+    const savedAt = new Date().toISOString();
+    const payload = { ...parsed.data, savedAt };
+    try {
+      const [record] = await db.insert(commandCenterRecords).values({
+        ownerId: identity.ownerId,
+        recordType: "buddy_memory",
+        recordKey: parsed.data.key,
+        source: "buddy-memory-api",
+        status: "catalogued",
+        payload,
+      }).onConflictDoUpdate({
+        target: [commandCenterRecords.ownerId, commandCenterRecords.recordType, commandCenterRecords.recordKey],
+        set: { source: "buddy-memory-api", status: "catalogued", payload, updatedAt: new Date() },
+      }).returning();
+      return res.json({ saved: true, entry: { id: record.recordKey, ...(record.payload as typeof payload) } });
+    } catch {
+      return res.status(503).json({ error: "Buddy memory was not confirmed saved." });
+    }
   });
 
-  app.get("/api/buddy/memory", (_req, res) => {
-    res.json({ memories: buddyMemory, total: buddyMemory.length });
+  app.get("/api/buddy/memory", rateLimit({ windowMs: 60_000, limit: 60, standardHeaders: true, legacyHeaders: false }), async (req, res) => {
+    res.setHeader("Cache-Control", "no-store, private");
+    const identity = getAuthenticatedOAuthIdentity(req);
+    if (!identity) return res.status(401).json({ error: "Sign in is required to view Buddy memory." });
+    try {
+      const records = await db.select().from(commandCenterRecords)
+        .where(sql`owner_id = ${identity.ownerId} AND record_type = 'buddy_memory'`)
+        .orderBy(sql`id DESC`);
+      const memories = records.map((record) => ({
+        id: record.recordKey,
+        ...(record.payload as { key: string; value: string; category: string; savedAt: string }),
+      }));
+      return res.json({ memories, total: memories.length, scope: "owner" });
+    } catch {
+      return res.status(503).json({ error: "Buddy memory storage is temporarily unavailable." });
+    }
   });
 
-  app.delete("/api/buddy/memory/:id", (req, res) => {
-    const idx = buddyMemory.findIndex(m => m.id === req.params.id);
-    if (idx < 0) return res.status(404).json({ error: "Memory not found" });
-    buddyMemory.splice(idx, 1);
-    res.json({ deleted: true });
+  app.delete("/api/buddy/memory/:id", rateLimit({ windowMs: 60_000, limit: 30, standardHeaders: true, legacyHeaders: false }), async (req, res) => {
+    if (!isSameOriginRequest(req)) return res.status(403).json({ error: "Same-origin request required." });
+    const identity = getAuthenticatedOAuthIdentity(req);
+    if (!identity) return res.status(401).json({ error: "Sign in is required to delete Buddy memory." });
+    try {
+      const deleted = await db.delete(commandCenterRecords)
+        .where(sql`owner_id = ${identity.ownerId} AND record_type = 'buddy_memory' AND record_key = ${req.params.id}`)
+        .returning({ id: commandCenterRecords.id });
+      if (!deleted.length) return res.status(404).json({ error: "Memory not found" });
+      return res.json({ deleted: true });
+    } catch {
+      return res.status(503).json({ error: "Buddy memory was not confirmed deleted." });
+    }
   });
 
   // ===== REVOLUTIONARY: CODE REFACTOR ENGINE =====
