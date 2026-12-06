@@ -418,12 +418,13 @@ class MasterBotRegistryBridge:
                 INSERT INTO masterbot_dispatch_receipts
                 (receipt_sha256, division_id, runtime_slug, task_type, status,
                  input_sha256, output_sha256, evidence_json, signature_status, created_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'UNSIGNED', ?)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
                 """,
                 (
                     receipt_hash, target["division_id"], candidates[0]["slug"], task_type,
                     result["status"], input_digest, output_digest,
                     json.dumps(receipt_body, sort_keys=True, default=str),
+                    receipt_body["signature_status"],
                     receipt_body["created_at"],
                 ),
             )
