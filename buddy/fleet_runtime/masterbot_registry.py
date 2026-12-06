@@ -179,24 +179,27 @@ class MasterBotRegistryBridge:
         executor = self._load_executor()
         from buddy.fleet_runtime.routing import resolve_route
 
+        runtime_by_division: dict[int, list[dict[str, Any]]] = {key: [] for key in normalized}
+        for slug in sorted(executor.bots):
+            try:
+                manifest = executor.manifest(slug)
+                route = resolve_route(manifest)
+            except Exception:
+                continue
+            route_id = route.get("primary_masterbot_id")
+            if isinstance(route_id, int) and not isinstance(route_id, bool) and route_id in runtime_by_division:
+                runtime_by_division[route_id].append({
+                    "slug": slug,
+                    "engine": manifest.get("engine"),
+                    "run_policy": manifest.get("run_policy"),
+                    "route_status": route.get("route_status"),
+                    "owner_approval_required": route.get("owner_approval_required", True),
+                    "github_identity_attestation_required": route.get("github_identity_attestation_required", True),
+                })
+
         results = []
         for division_id, name in sorted(normalized.items()):
-            candidates = []
-            for slug in sorted(executor.bots):
-                try:
-                    manifest = executor.manifest(slug)
-                    route = resolve_route(manifest)
-                except Exception:
-                    continue
-                if route.get("primary_masterbot_id") == division_id:
-                    candidates.append({
-                        "slug": slug,
-                        "engine": manifest.get("engine"),
-                        "run_policy": manifest.get("run_policy"),
-                        "route_status": route.get("route_status"),
-                        "owner_approval_required": route.get("owner_approval_required", True),
-                        "github_identity_attestation_required": route.get("github_identity_attestation_required", True),
-                    })
+            candidates = runtime_by_division[division_id]
             if not candidates:
                 runtime_status = "NO_VERIFIED_RUNTIME_MAPPING"
             elif any(
