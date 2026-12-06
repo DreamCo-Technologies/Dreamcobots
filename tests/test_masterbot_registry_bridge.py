@@ -1,6 +1,8 @@
 """Offline tests for the canonical MasterBot registry bridge and API."""
 from __future__ import annotations
 
+import hashlib
+import hmac
 import json
 import sqlite3
 from pathlib import Path
@@ -29,12 +31,81 @@ def write_registry(root: Path, count: int = 65) -> None:
         }),
         encoding="utf-8",
     )
+    missions = []
+    for i in range(1, count + 1):
+        slug = f"masterbot-{i:02d}"
+        missions.append({
+            "masterbot_id": i,
+            "masterbot_name": f"MasterBot{i:02d}",
+            "slug": slug,
+            "mission": f"Mission statement for MasterBot{i:02d} with enough detail for a bounded test contract.",
+            "outcome": f"Outcome statement for MasterBot{i:02d} describing a measurable user result.",
+            "authority_boundary": f"MasterBot{i:02d} cannot bypass consent, approvals, or safety gates.",
+            "serves": ["test operators"],
+            "focus_areas": ["offline testing", "evidence validation"],
+            "priority": None,
+            "package": {
+                "path": f"masterbots/{slug}",
+                "entrypoint": "manifest.json",
+                "runtime": "buddy/fleet_runtime",
+                "status": "SPEC_ONLY",
+            },
+            "routing": {
+                "orchestrator": "Buddy",
+                "command_core": "CommandCore",
+                "primary_masterbot_id": i,
+                "domain_ownership": "identity_only_until_crosswalk_owner_approval",
+            },
+            "training": {"requires_authorized_sources": True},
+            "evidence": {"benchmark_required": True, "independent_holdout_required": True},
+            "status": "MISSION_DEFINED_NOT_IMPLEMENTED_OR_CERTIFIED",
+        })
     (root / "config" / "masterbot-65-mission-contracts.json").write_text(
-        json.dumps({"divisions": [
-            {"masterbot_id": i, "masterbot_name": f"MasterBot{i:02d}", "status": "MISSION_DEFINED"}
-            for i in range(1, count + 1)
-        ]}),
+        json.dumps({
+            "schema": "dreamco.masterbot_65_mission_contracts.v1",
+            "canonical_count": count,
+            "divisions": missions,
+        }),
         encoding="utf-8",
+    )
+
+
+def write_sandbox_package(root: Path, division_id: int, runtime_slugs: list[str], signing_key: str) -> None:
+    mission_path = root / "config" / "masterbot-65-mission-contracts.json"
+    mission_doc = json.loads(mission_path.read_text(encoding="utf-8"))
+    mission = mission_doc["divisions"][division_id - 1]
+    runtime_entrypoint = f"tests/fixtures/masterbot-{division_id:02d}-runtime.py"
+    runtime_path = root / runtime_entrypoint
+    runtime_path.parent.mkdir(parents=True, exist_ok=True)
+    runtime_path.write_text("# synthetic runtime entrypoint for offline attestation tests\n", encoding="utf-8")
+    mission_digest = hashlib.sha256(json.dumps(
+        mission, sort_keys=True, separators=(",", ":"), ensure_ascii=False, default=str,
+    ).encode("utf-8")).hexdigest()
+    manifest = {
+        "schema": "dreamco.masterbot.package_manifest.v1",
+        "masterbot_id": division_id,
+        "masterbot_name": mission["masterbot_name"],
+        "slug": mission["slug"],
+        "package_status": "SANDBOX_VERIFIED",
+        "mission_contract_sha256": mission_digest,
+        "runtime_entrypoint": runtime_entrypoint,
+        "runtime_slugs": runtime_slugs,
+        "evidence": {
+            "repository_test_run": "offline-unit-test-run",
+            "sandbox_test_run": "offline-sandbox-attestation",
+            "verified_at": "2026-12-06T00:00:00Z",
+            "attestation_sha256": hashlib.sha256(b"synthetic-sandbox-attestation").hexdigest(),
+        },
+    }
+    manifest["signature"] = hmac.new(
+        signing_key.encode("utf-8"),
+        json.dumps(manifest, sort_keys=True, separators=(",", ":"), ensure_ascii=False, default=str).encode("utf-8"),
+        hashlib.sha256,
+    ).hexdigest()
+    package_dir = root / mission["package"]["path"]
+    package_dir.mkdir(parents=True, exist_ok=True)
+    (package_dir / mission["package"]["entrypoint"]).write_text(
+        json.dumps(manifest, sort_keys=True, indent=2) + "\n", encoding="utf-8",
     )
 
 
