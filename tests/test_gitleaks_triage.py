@@ -64,6 +64,15 @@ class GitleaksTriageTests(unittest.TestCase):
             self.assertNotIn("must-not-be-copied", serialized)
             self.assertNotIn("must not be copied", serialized)
 
+    def test_identical_secret_values_at_distinct_fingerprints_are_not_correlated(self):
+        _, triage = build_triage([
+            self.finding(),
+            self.finding(Fingerprint="tests/other.py:bbbbbbbb:7", File="tests/other.py"),
+        ])
+        self.assertEqual(triage["finding_count"], 2)
+        self.assertEqual(triage["redacted_occurrence_group_count"], 2)
+        self.assertTrue(all("secret_sha256" not in group for group in triage["groups"]))
+
     def test_redacted_input_does_not_claim_secret_identity(self):
         redacted, triage = build_triage([
             self.finding(Secret="[REDACTED]", Match="[REDACTED]"),
