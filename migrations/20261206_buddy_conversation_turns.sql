@@ -15,8 +15,8 @@ CREATE TABLE IF NOT EXISTS conversation_turns (
   assistant_message_id INTEGER,
   error_code TEXT,
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  updated_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP,
-  completed_at TIMESTAMPTZ,
+  updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
+  completed_at TIMESTAMP,
   CONSTRAINT conversation_turns_owner_conversation_request_uidx
     UNIQUE (owner_id, conversation_id, request_id),
   CONSTRAINT conversation_turns_owner_conversation_fk
