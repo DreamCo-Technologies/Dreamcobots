@@ -207,7 +207,23 @@ def test_mission_contract_identity_mismatch_is_not_attached_to_wrong_masterbot(t
 def test_package_attestation_fails_closed_without_key_or_on_fleet_digest_change(tmp_path: Path, monkeypatch):
     write_registry(tmp_path)
     write_sandbox_package(tmp_path, 1, ["retail-bot"], "test-only-package-key")
-    bridge = MasterBotRegistryBridge(repository_root=tmp_path, db_path=tmp_path / "state.sqlite", executor=EmptyExecutor())
+
+    class AttestedExecutor:
+        bots = {"retail-bot": {}}
+
+        def manifest(self, slug: str):
+            return {"engine": "analysis", "run_policy": "allowed"}
+
+    monkeypatch.setattr(
+        "buddy.fleet_runtime.routing.resolve_route",
+        lambda manifest: {
+            "primary_masterbot_id": 1,
+            "owner_approval_required": False,
+            "github_identity_attestation_required": False,
+            "route_status": "attested_test_route",
+        },
+    )
+    bridge = MasterBotRegistryBridge(repository_root=tmp_path, db_path=tmp_path / "state.sqlite", executor=AttestedExecutor())
 
     monkeypatch.delenv("DREAMCO_PACKAGE_ATTESTATION_KEY", raising=False)
     missing_key = bridge.assess()["divisions"][0]
