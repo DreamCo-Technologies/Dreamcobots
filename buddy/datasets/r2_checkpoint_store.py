@@ -208,6 +208,8 @@ class R2CheckpointStore:
             signed = json.loads(manifest_bytes.decode("utf-8"))
         except (UnicodeDecodeError, json.JSONDecodeError) as exc:
             raise R2CheckpointStoreError("r2_manifest_is_not_valid_json") from exc
+        if not isinstance(signed, dict):
+            raise R2CheckpointStoreError("r2_manifest_root_must_be_an_object")
         signature = signed.pop("manifest_hmac_sha256", None)
         expected = hmac.new(self.key, _canonical_json(signed), hashlib.sha256).hexdigest()
         if not isinstance(signature, str) or not hmac.compare_digest(signature, expected):
