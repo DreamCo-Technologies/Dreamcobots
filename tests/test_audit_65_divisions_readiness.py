@@ -38,5 +38,12 @@ class ReadinessAuditTests(unittest.TestCase):
         self.assertEqual(report["blockers_by_code"]["MODEL_WEIGHTS_NOT_TRAINED"], 65)
         self.assertEqual(report["blockers_by_code"]["PRIVATE_HOLDOUT_EVIDENCE_MISSING"], 65)
 
+    def test_markdown_report_is_bound_to_the_same_audit_snapshot(self) -> None:
+        report = AUDIT.audit()
+        markdown = AUDIT.render_markdown(report)
+        self.assertIn(report["source_commit_sha"], markdown)
+        self.assertIn("Per-division status", markdown)
+        self.assertEqual(markdown.count("| PRODUCTION_READY |"), report["production_ready_count"])
+
 if __name__ == "__main__":
     unittest.main()
