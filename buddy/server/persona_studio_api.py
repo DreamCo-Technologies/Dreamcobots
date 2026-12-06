@@ -137,8 +137,8 @@ def consent_policy_authorizer(consent_policy_store):
     """Adapt the existing CAP-11 ConsentPolicyStore to the registry's strict callback.
 
     The existing store authorizes the authenticated actor, tenant, asset, purpose,
-    operation and commercial scope. This adapter additionally pins consent ID and
-    modality to the exact grant returned by that authorization decision.
+    operation and commercial scope. This adapter additionally pins consent ID,
+    modality, and identity owner to the exact grant returned by that decision.
     """
     def authorize(*, tenant_id: str, authenticated_requester_id: str, asset_id: str,
                   asset_owner_id: str, consent_id: str, modality: str,
