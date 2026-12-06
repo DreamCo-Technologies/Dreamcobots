@@ -44,7 +44,9 @@ class RuntimeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as tmp:
             ledger = BuddyEvidenceLedger(Path(tmp) / "evidence.db")
             ledger.record_receipt(receipt)
-            self.assertEqual(ledger.fetch_weak_trajectories(), [])
+            weak = ledger.fetch_weak_trajectories()
+            self.assertEqual(len(weak), 1)
+            self.assertEqual(weak[0]["verification_scope"], "STRUCTURAL_ONLY")
             import sqlite3
             with sqlite3.connect(Path(tmp) / "evidence.db") as conn:
                 scope = conn.execute("SELECT verification_scope FROM execution_receipts").fetchone()[0]
