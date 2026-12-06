@@ -172,7 +172,7 @@ class CreatorPipeline:
     def _validate(self, request: CreatorProductionRequest) -> dict[str, Any]:
         if not isinstance(request, CreatorProductionRequest):
             raise CreatorRequestError("request must be a CreatorProductionRequest")
-        if request.production_type not in PRODUCTION_TYPES:
+        if not isinstance(request.production_type, str) or request.production_type not in PRODUCTION_TYPES:
             raise CreatorRequestError("unsupported production_type")
         if not isinstance(request.title, str) or not request.title.strip() or len(request.title) > 160:
             raise CreatorRequestError("title must contain 1 to 160 characters")
@@ -180,20 +180,23 @@ class CreatorPipeline:
             raise CreatorRequestError("brief must contain 1 to 12000 characters")
         if type(request.duration_seconds) is not int or not 1 <= request.duration_seconds <= 7200:
             raise CreatorRequestError("duration_seconds must be an integer from 1 to 7200")
-        if request.aspect_ratio not in ASPECT_RATIOS:
+        if not isinstance(request.aspect_ratio, str) or request.aspect_ratio not in ASPECT_RATIOS:
             raise CreatorRequestError("unsupported aspect_ratio")
         if type(request.commercial_intent) is not bool:
             raise CreatorRequestError("commercial_intent must be a boolean")
         purpose = "commercials" if request.commercial_intent else PURPOSE_BY_TYPE[request.production_type]
-        if not request.model_ids or len(request.model_ids) > 8:
+        if not isinstance(request.model_ids, (tuple, list)) or not 1 <= len(request.model_ids) <= 8:
             raise CreatorRequestError("one to eight model_ids are required")
         if any(not isinstance(model_id, str) or not model_id.strip() or len(model_id) > 256 for model_id in request.model_ids):
             raise CreatorRequestError("model_ids must be non-empty identifiers")
         if len(set(request.model_ids)) != len(request.model_ids):
             raise CreatorRequestError("model_ids must be unique")
+        if not isinstance(request.assets, (tuple, list)) or len(request.assets) > 32:
+            raise CreatorRequestError("assets must be a list of at most 32 bindings")
         seen_assets: set[str] = set()
         for asset in request.assets:
-            if not isinstance(asset, AssetBinding) or not asset.asset_id or len(asset.asset_id) > 256:
+            if (not isinstance(asset, AssetBinding) or not isinstance(asset.asset_id, str)
+                    or not asset.asset_id.strip() or len(asset.asset_id) > 256):
                 raise CreatorRequestError("each asset requires a valid asset_id")
             if asset.modality not in ASSET_MODALITIES:
                 raise CreatorRequestError("asset modality is unsupported")
@@ -252,7 +255,9 @@ class CreatorPipeline:
         self, *, tenant_id: str, authenticated_owner_id: str,
         idempotency_key: str, request: CreatorProductionRequest,
     ) -> dict[str, Any]:
-        if not tenant_id or not authenticated_owner_id:
+        if (not isinstance(tenant_id, str) or not tenant_id.strip() or len(tenant_id) > 256
+                or not isinstance(authenticated_owner_id, str) or not authenticated_owner_id.strip()
+                or len(authenticated_owner_id) > 256):
             raise CreatorRequestError("trusted tenant and authenticated owner IDs are required")
         if not isinstance(idempotency_key, str) or not _NAME.fullmatch(idempotency_key):
             raise CreatorRequestError("idempotency_key must contain 1 to 128 safe characters")
