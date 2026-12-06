@@ -12,6 +12,7 @@ from services.creator_pipeline import (
     AssetBinding,
     CreatorAuthorizationError,
     CreatorPipeline,
+    CreatorRequestError,
     CreatorProductionRequest,
 )
 from services.creator_renderers import MOSS_MODEL_ID, MossVoiceoverRenderer
@@ -126,7 +127,7 @@ def test_moss_voiceover_rejects_missing_script_and_non_voice_asset(tmp_path):
         "assets": [{"asset_id": "voice-1", "modality": "voice", "source_type": "self"}],
         "commercial_intent": True,
     }
-    with pytest.raises(Exception, match="script_text"):
+    with pytest.raises(CreatorRequestError, match="script_text"):
         list(renderer.render(
             {**base, "script_text": ""},
             tenant_id="tenant-1",
