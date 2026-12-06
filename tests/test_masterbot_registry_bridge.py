@@ -9,7 +9,7 @@ import pytest
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
-from buddy.fleet_runtime.masterbot_registry import MasterBotRegistryBridge
+from buddy.fleet_runtime.masterbot_registry import MasterBotRegistryBridge, verify_masterbot_dispatch_receipt
 from buddy_os.server import division_registry_api as api
 
 
@@ -124,6 +124,7 @@ def test_dispatch_blocks_unmapped_division(tmp_path: Path):
 
 def test_attested_sandbox_dispatch_persists_integrity_receipt(tmp_path: Path, monkeypatch):
     write_registry(tmp_path)
+    monkeypatch.delenv("DREAMCO_RECEIPT_HMAC_KEY", raising=False)
 
     class AttestedExecutor:
         bots = {"retail-bot": {}}
@@ -160,9 +161,13 @@ def test_attested_sandbox_dispatch_persists_integrity_receipt(tmp_path: Path, mo
     assert result["receipt_signature_status"] == "UNSIGNED"
     with sqlite3.connect(db) as connection:
         row = connection.execute(
-            "SELECT receipt_sha256, signature_status FROM masterbot_dispatch_receipts"
+            "SELECT receipt_sha256, signature_status, evidence_json FROM masterbot_dispatch_receipts"
         ).fetchone()
-    assert row == (result["receipt_sha256"], "UNSIGNED")
+    assert row[:2] == (result["receipt_sha256"], "UNSIGNED")
+    unsigned_receipt = json.loads(row[2])
+    assert verify_masterbot_dispatch_receipt(unsigned_receipt) is True
+    unsigned_receipt["status"] = "TAMPERED"
+    assert verify_masterbot_dispatch_receipt(unsigned_receipt) is False
     with sqlite3.connect(db) as connection:
         with pytest.raises(sqlite3.IntegrityError, match="append-only"):
             connection.execute(
@@ -174,6 +179,49 @@ def test_attested_sandbox_dispatch_persists_integrity_receipt(tmp_path: Path, mo
                 "DELETE FROM masterbot_dispatch_receipts WHERE receipt_sha256=?",
                 (result["receipt_sha256"],),
             )
+
+def test_signed_sandbox_dispatch_receipt_uses_hmac_key(tmp_path: Path, monkeypatch):
+    write_registry(tmp_path)
+    monkeypatch.setenv("DREAMCO_RECEIPT_HMAC_KEY", "test-only-hmac-key")
+
+    class AttestedExecutor:
+        bots = {"retail-bot": {}}
+
+        def manifest(self, slug: str):
+            return {"engine": "analysis", "run_policy": "allowed"}
+
+        def run(self, slug: str, task: dict, *, stamp: bool = False):
+            return {
+                "status": "ok",
+                "mode": "offline_deterministic",
+                "live_external_action_taken": False,
+                "evidence": {"run_id": "signed-offline-test"},
+                "result": {"status": "ok"},
+            }
+
+    monkeypatch.setattr(
+        "buddy.fleet_runtime.routing.resolve_route",
+        lambda manifest: {
+            "primary_masterbot_id": 1,
+            "owner_approval_required": False,
+            "github_identity_attestation_required": False,
+            "route_status": "attested_test_route",
+        },
+    )
+    db = tmp_path / "signed-dispatch.sqlite"
+    bridge = MasterBotRegistryBridge(repository_root=tmp_path, db_path=db, executor=AttestedExecutor())
+    result = bridge.dispatch(lane=1, task_type="signed offline smoke", parameters={})
+    with sqlite3.connect(db) as connection:
+        stored = connection.execute(
+            "SELECT evidence_json, signature_status FROM masterbot_dispatch_receipts"
+        ).fetchone()
+    receipt = json.loads(stored[0])
+    assert stored[1] == "SIGNED"
+    assert result["receipt_signature_status"] == "SIGNED"
+    assert verify_masterbot_dispatch_receipt(receipt, "test-only-hmac-key") is True
+    receipt["status"] = "TAMPERED"
+    assert verify_masterbot_dispatch_receipt(receipt, "test-only-hmac-key") is False
+
 
 def test_api_sync_status_and_fail_closed_dispatch(tmp_path: Path, monkeypatch):
     write_registry(tmp_path)
