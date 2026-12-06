@@ -59,6 +59,10 @@
     "release-readiness": { path: "release-readiness.json" },
     "data-observability": { path: "data-observability.json" },
     "repository-inventory": { path: "repository-inventory.json" },
+    github_status: { livePath: "/api/github/status", snapshotName: "github-status" },
+    github_pulls: { livePath: "/api/github/pulls", snapshotName: "github-pulls" },
+    github_workflows: { livePath: "/api/github/workflows", snapshotName: "github-workflows" },
+    github_dashboard_run: { livePath: "/api/github/last-dashboard-run", snapshotName: "github-dashboard-run" },
     all_private_records: { privateRecords: true },
     masterbots: { privateType: "masterbots" },
     masterbot_missions: { privateType: "masterbot_missions" },
@@ -67,12 +71,14 @@
     benchmark_contract: { privateType: "benchmark_contract" },
     activity_event: { privateType: "activity_event" },
     catalog_sync: { privateType: "catalog_sync" },
+    github_snapshot: { privateType: "github_snapshot" },
   };
   let catalogRows = [];
   let catalogNextCursor = null;
   let catalogPrivateType = null;
   let catalogPrivateRecords = false;
   let catalogPrivateQuery = "";
+  let currentLiveSnapshot = null;
 
   function flattenCatalogDocument(documentData) {
     const rows = [];
@@ -114,7 +120,7 @@
         target.append(details);
       });
     }
-    const provenance = catalogPrivateRecords ? "your private PostgreSQL records" : "a generated repository snapshot";
+    const provenance = catalogPrivateRecords ? "your private PostgreSQL records" : currentLiveSnapshot ? "a live GitHub API response" : "a generated repository snapshot";
     statusLine.textContent = `${catalogRows.length.toLocaleString()} entries loaded from ${provenance}; ${matches.length.toLocaleString()} match(es).${catalogNextCursor !== null ? " More private records are available." : ""}${matches.length > 100 ? " Showing the first 100 matches; filter to narrow results." : ""}`;
     $("cc-catalog-more").hidden = catalogNextCursor === null;
     statusLine.className = "cc-status good";
@@ -133,6 +139,8 @@
       catalogPrivateType = source.privateType || null;
       catalogPrivateRecords = source.privateRecords === true || Boolean(source.privateType);
       catalogPrivateQuery = $("cc-catalog-query").value.trim();
+      currentLiveSnapshot = null;
+      $("cc-catalog-save").hidden = true;
       if (catalogPrivateRecords) {
         const params = new URLSearchParams({ limit: "100" });
         if (catalogPrivateType) params.set("type", catalogPrivateType);
@@ -150,6 +158,18 @@
           updatedAt: record.updatedAt,
           value: record.payload,
         }));
+      } else if (source.livePath) {
+        const response = await fetch(source.livePath, { cache: "no-store", credentials: "same-origin" });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const liveData = await response.json();
+        currentLiveSnapshot = {
+          source: source.snapshotName,
+          endpoint: source.livePath,
+          capturedAt: new Date().toISOString(),
+          data: liveData,
+        };
+        catalogRows = flattenCatalogDocument(liveData);
+        $("cc-catalog-save").hidden = false;
       } else {
         const response = await fetch(`data/command-center/${source.path}`, { cache: "no-store" });
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -285,6 +305,25 @@
   }
 
   $('cc-catalog-load').addEventListener("click", () => { void loadSelectedCatalog(); });
+  $('cc-catalog-save').addEventListener("click", async () => {
+    if (!currentLiveSnapshot) return;
+    const statusLine = $("cc-catalog-status");
+    const bytes = new TextEncoder().encode(JSON.stringify(currentLiveSnapshot)).length;
+    if (bytes > 64 * 1024) {
+      statusLine.textContent = "Snapshot exceeds the 64 KiB record limit; it was not saved.";
+      statusLine.className = "cc-status warn";
+      return;
+    }
+    const saved = await saveRecord(
+      "github_snapshot",
+      `${currentLiveSnapshot.source}-${Date.now()}`,
+      "captured",
+      currentLiveSnapshot,
+    );
+    statusLine.textContent = saved ? "Live GitHub snapshot saved to your private PostgreSQL workspace." : "Snapshot was not confirmed saved; sign in and try again.";
+    statusLine.className = saved ? "cc-status good" : "cc-status warn";
+  });
+
   $("cc-catalog-type").addEventListener("change", () => { void loadSelectedCatalog(); });
   $('cc-catalog-more').addEventListener("click", async () => {
     if (catalogNextCursor === null || !catalogPrivateRecords) return;
