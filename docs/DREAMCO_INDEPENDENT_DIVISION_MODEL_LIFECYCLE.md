@@ -1,31 +1,65 @@
 # DreamCo independent division model lifecycle
 
-The canonical MasterBot registry defines 65 divisions. This lifecycle gives every division a distinct versioned model identity, weights directory, checkpoint directory, tokenizer snapshot, dataset lane, benchmark record and serving identity. The registry is a specification: it deliberately reports every division as not trained until real evidence exists.
+## Product requirement
 
-## Model identity and artifacts
+The canonical \`config/masterbot-65-registry.json\` defines 65 independently owned specialist-model lanes: 45 domain divisions and 20 shared platform MasterBots. Every lane must produce its own complete, independently trainable **45,000,000-parameter full-weight model**. A prompt, retrieval index, routing rule, hosted API alias, shared frozen backbone, or adapter-only artifact does not satisfy this requirement.
 
-Each division receives `dreamco/{division-slug}-mini`, version `0.1.0`, with isolated paths under `artifacts/division-models/masterbot-NNN-{division-slug}/v0.1.0/`. A common, license-reviewed base model is allowed to reduce cost, but each division's trained SFT weights or LoRA adapter, checkpoints and tokenizer snapshot must be independently stored and hashed. The base model ID and immutable revision remain unset until owner-approved model selection is complete.
+Shared orchestration, source code, hardware pools, evaluation harnesses, and approved initialization sources may be reused. Every division must nevertheless train and retain its own complete parameter tensors, checkpoint lineage, optimizer state or documented non-resumable policy, dataset lineage, tokenizer artifact, benchmarks, and release record. If a common initialization is used, all 45M parameters must be trainable during the independent division run and the resulting checkpoint must be independently loadable and trainable.
 
-## Teacher and student flow
+## Architecture and tokenizer contract
 
-Buddy coordinates the curriculum, routes to approved teachers, reviews generated examples and tracks evidence. A teacher is not presumed to be trained or connected. Provider calls require explicit per-request paid approval; local teachers require pinned model revisions and license review. Teacher outputs are untrusted candidates, not ground truth. Dataset provenance, output-use rights, quality filtering, deduplication, privacy screening and holdout contamination checks precede student training.
+The reference native decoder is defined in \`buddy/models/native_45m.py\`:
+
+- 45,000,000 parameters exactly, measured from the instantiated PyTorch module graph.
+- Hidden size 576, 12 decoder layers, 8 attention heads, 72 dimensions per head, and SwiGLU intermediate size 1,394.
+- Bias-free Q/K/V/O and SwiGLU projections, pre-norm RMSNorm, parameter-free rotary positions, and tied token embedding/output projection.
+- A 268-token native byte-fallback tokenizer: 12 structural tokens followed by 256 UTF-8 byte IDs.
+- A division-owned tokenizer file and checkpoint snapshot for each lane. The tokenizer implementation may be shared as code; stored artifacts and dataset lineage remain lane-specific.
+- No separate adapter-only model qualifies as an independent 45M model.
+
+The Foundry contract tests instantiate the reference architecture and measure exactly 45,000,000 parameters. The native worker uses the v2 recipe path, signed data manifests, a signed run ticket, and Linux network-namespace isolation before optimizer steps. These implementation and test results do not prove that any division has completed a training run, passed evaluation, or been deployed.
+
+## Current implementation boundary
+
+The native PyTorch scratch trainer, tokenizer, and ticketed execution path already exist. The legacy v1 scratch recipe and its permissive tolerance are not acceptable for the independent 45M program; only the exact v2 contract is eligible. The following remain separate work and evidence gates:
+
+- Immutable division-owned dataset manifests, item-level rights evidence, privacy review, and isolated private holdouts.
+- A pinned training recipe, reproducible seed/configuration, optimizer and checkpoint-resume behavior, and compute approval.
+- 65 independent, actually executed training runs and checkpoint manifests with distinct hashes and exact measured parameter counts.
+- Division-specific general/domain/safety/regression benchmarks and independent private-holdout results.
+- Model cards, license and distribution reviews, serving health, rollback tests, and independent release approval.
+
+The existing job planner and evidence validators remain fail-closed. A planned job, blueprint, CI test, or architecture instantiation must never be reported as a trained model.
 
 ## Training sequence
 
-1. Verify the division's PostgreSQL namespace and least-privilege service identity.
-2. Ingest rights-cleared, privacy-reviewed data into that division's dataset lane.
-3. Pin train, validation and test manifests and hashes; keep private benchmark holdouts separate.
-4. Select an immutable base-model revision and verify its license and hardware requirements.
-5. Create a training job with compute approval, division model identity, seed and hyperparameters.
-6. Run SFT or LoRA in an isolated worker, save periodic checkpoints, final weights and a division-owned tokenizer snapshot.
-7. Record hardware, duration, token counts, memory, cost, training logs, dataset/model hashes and checkpoint hashes.
-8. Run independent baseline, domain, general capability, safety, privacy, latency and cost benchmarks.
-9. Promote only after review and separate explicit approval; keep previous weights available for rollback.
+1. Resolve and review the division's canonical owner and exact data scope.
+2. Verify the division's isolated dataset namespace and least-privilege service identity.
+3. Ingest only rights-cleared, privacy-reviewed data assigned to that division.
+4. Pin train and validation manifests; keep private evaluation holdouts in a separate data plane inaccessible to the training worker.
+5. Generate the division-owned tokenizer artifact and hash it with the model configuration.
+6. Obtain explicit compute approval and reserve an isolated, network-restricted training slot.
+7. Instantiate the native 45M architecture and measure actual tensor parameters before training; reject any mismatch or frozen parameter.
+8. Train all parameters for that division, save reproducible checkpoints, and record the optimizer/update evidence, seed, hardware, duration, memory, tokens, and cost.
+9. Evaluate against pre-registered general, domain, safety, privacy, regression, and private holdout suites.
+10. Package the model card, rights manifest, immutable hashes, serving configuration, health checks, rollback evidence, and independent reviewer decision.
+11. Promote only through a separate explicit release approval; never auto-promote on a passing unit test.
 
-## Evidence truth
+## Lifecycle evidence
 
-`SPECIFIED_NOT_TRAINED` is the generated starting state. A CI test of the registry proves only that identities and paths are structurally valid. It does not prove a GPU, database, dataset, model download, training run, checkpoint, benchmark or endpoint is available. Never advance lifecycle state without corresponding immutable artifacts and evidence.
+| Stage | Minimum evidence |
+|---|---|
+| Catalogued | Canonical division ID and owner mapping |
+| Designed | Architecture/configuration and tokenizer contract |
+| Implemented | Native model factory and executable contract tests |
+| Repository-tested | Exact commit CI and test evidence |
+| Sandbox-tested | Isolated full-weight training and load/resume evidence |
+| Integration-tested | Dataset, benchmark, serving, and telemetry integration |
+| Live-verified | Real endpoint smoke test and health evidence |
+| Production-ready | Independent review, rights, safety, rollback, monitoring, and release approval |
 
-## Current scope
+A stage may advance only when its own evidence exists and is bound to the exact division, model version, dataset, checkpoint, and tested commit.
 
-This phase adds the 65-division identity registry and checkpoint/evidence-aware training execution contract. It does not provision GPUs, configure paid providers, create production tables, download base models, or launch training. Those require credentials, hardware capacity, rights-reviewed data and explicit compute approval.
+## Current truth
+
+The repository currently has 65 planned model identities. The native architecture factory in this change is an implementation milestone, not a trained release. No division is production-ready merely because the architecture or registry passes tests. Training, datasets, private holdouts, compute approvals, benchmarks, serving endpoints, and release approvals must be evidenced independently for all 65 divisions.
