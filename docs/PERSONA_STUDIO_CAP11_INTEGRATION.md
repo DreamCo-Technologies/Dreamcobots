@@ -52,7 +52,7 @@ Do not implement these dependencies by reading tenant/user IDs from request head
 ## Asset policy
 
 - Family/friend assets require an active CAP-11 grant at save and every retrieval/resolve operation. Revocation and expiry are rechecked through CAP-11.
-- User-self assets must name the authenticated user as owner.
+- User-self assets must name the authenticated user as owner and carry an active CAP-11 self-enrollment grant.
 - Synthetic assets require verified generation provenance.
 - Open-source assets require verified provenance, an explicit approved SPDX license, commercial-use permission, and attribution where required. Unknown, copyleft, noncommercial, and unverified packs are rejected.
 - Raw voice/image data is not stored in this preference registry; store governed media through the existing encrypted media asset path.
