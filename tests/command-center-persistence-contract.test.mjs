@@ -150,6 +150,11 @@ test("Universal Data Explorer covers generated artifacts and private learning re
     assert.ok(script.includes(endpoint), `missing live source ${endpoint}`);
   }
   assert.match(script, /github_snapshot/);
+  for (const endpoint of [
+    "/api/buddy/models/progress", "/api/buddy/models/encyclopedia",
+    "/api/buddy/models/connections", "/api/buddy/model-benchmarks/catalog-audit",
+  ]) assert.ok(script.includes(endpoint), `missing model source ${endpoint}`);
+  assert.match(script, /model_snapshot/);
   assert.match(script, /live GitHub API response/);
   assert.match(routes, /commandCenterReadCursor/);
   assert.match(routes, /Invalid pagination cursor/);
