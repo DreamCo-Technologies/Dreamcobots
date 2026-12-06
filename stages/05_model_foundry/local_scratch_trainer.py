@@ -421,7 +421,24 @@ def _model_state_sha256(model: Any) -> str:
 
 def train_local_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, Any],
                       tokenizer_path: Path, shard_payload: dict[str, Any] | None,
-                      checkpoint: Path | None, output: Path) -> Path:
+                      checkpoint: Path | None, output: Path, *,
+                      test_only_allow_noncanonical: bool = False) -> Path:
+    """Execute one native stage; production calls require the validated v2 45M contract.
+
+    The noncanonical override exists only for tiny deterministic unit-test fixtures;
+    the production CLI never sets it.
+    """
+    if not test_only_allow_noncanonical:
+        architecture_contract = recipe.get("architecture", {})
+        runtime_contract = recipe.get("offline_runtime", {})
+        if (recipe.get("schema") != "dreamco.foundry.recipe.v2"
+                or recipe.get("status") != "RECIPE_ONLY_NATIVE_RUNTIME_IMPLEMENTED"
+                or recipe.get("mode") != "scratch"
+                or runtime_contract.get("backend") != "native_pytorch"
+                or runtime_contract.get("native_runtime_implementation_required") is not False
+                or architecture_contract.get("parameters_target") != 45_000_000
+                or architecture_contract.get("parameter_tolerance_fraction") != 0.0):
+            raise PermissionError("native optimizer steps require the validated exact 45M v2 recipe contract")
     import torch
     from torch.utils.data import DataLoader
     from safetensors.torch import save_file, load_file
@@ -441,12 +458,11 @@ def train_local_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, An
         raise ValueError(f"full-weight training requires every parameter to be trainable; {trainable_parameters:,}/{actual_parameters:,} are trainable")
     target_parameters = int(recipe.get("architecture", {}).get("parameters_target", 45_000_000))
     architecture = recipe.get("architecture", {})
-    tolerance = float(architecture.get("parameter_tolerance_fraction", architecture.get("parameter_tolerance", 0.01)))
-    if (target_parameters <= 0 or not math.isfinite(tolerance)
-            or not 0 <= tolerance <= 0.1):
-        raise ValueError("scratch parameter target and tolerance must be finite and within [0, 0.1]")
-    if abs(actual_parameters - target_parameters) / target_parameters > tolerance:
-        raise ValueError(f"native scratch architecture has {actual_parameters:,} parameters; target is {target_parameters:,} ({tolerance:.1%} tolerance)")
+    tolerance = float(architecture.get("parameter_tolerance_fraction", 0.0))
+    if target_parameters <= 0 or not math.isfinite(tolerance) or tolerance != 0.0:
+        raise ValueError("native scratch parameter target must use a finite zero tolerance")
+    if actual_parameters != target_parameters:
+        raise ValueError(f"native scratch architecture has {actual_parameters:,} parameters; exactly {target_parameters:,} are required")
     if recipe.get("schema") == "dreamco.foundry.recipe.v2" and not recipe.get("division_id"):
         raise PermissionError("recipe v2 training requires an explicit division_id")
     if checkpoint is not None:
