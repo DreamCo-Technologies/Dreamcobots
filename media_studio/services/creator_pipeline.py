@@ -241,9 +241,10 @@ class CreatorPipeline:
             seen_assets.add(asset.asset_id)
         return {"payload": self._request_dict(request), "purpose": purpose}
 
-    def _verify_models(self, model_ids: tuple[str, ...], commercial: bool) -> None:
+    def _verify_models(self, model_ids: tuple[str, ...], commercial: bool) -> list[dict[str, Any]]:
         if self.model_verifier is None:
             raise CreatorBackendUnavailable("trusted model-rights verifier is not configured")
+        verified: list[dict[str, Any]] = []
         for model_id in model_ids:
             try:
                 decision = self.model_verifier.verify_model(model_id, commercial_use=commercial)
@@ -256,10 +257,19 @@ class CreatorPipeline:
             checkpoint_hash = decision.get("checkpoint_sha256")
             if not isinstance(checkpoint_hash, str) or not re.fullmatch(r"[0-9a-f]{64}", checkpoint_hash):
                 raise CreatorAuthorizationError(f"model lacks an immutable checkpoint digest: {model_id}")
-            if not isinstance(decision.get("license_id"), str) or not decision["license_id"].strip():
+            license_id = decision.get("license_id")
+            if not isinstance(license_id, str) or not license_id.strip():
                 raise CreatorAuthorizationError(f"model lacks verified license evidence: {model_id}")
-            if commercial and decision.get("commercial_use_allowed") is not True:
+            commercial_allowed = decision.get("commercial_use_allowed") is True
+            if commercial and not commercial_allowed:
                 raise CreatorAuthorizationError(f"model lacks verified commercial rights: {model_id}")
+            verified.append({
+                "model_id": model_id,
+                "checkpoint_sha256": checkpoint_hash,
+                "license_id": license_id,
+                "commercial_use_allowed": commercial_allowed,
+            })
+        return verified
 
     def _authorize_assets(
         self, *, tenant_id: str, owner_id: str, assets: list[dict[str, str]],
@@ -562,7 +572,8 @@ class CreatorPipeline:
             payload = json.loads(row["request_json"])
             purpose = "commercials" if payload["commercial_intent"] else PURPOSE_BY_TYPE[payload["production_type"]]
             self._verify_models(tuple(payload["model_ids"]), payload["commercial_intent"])
-            consents_before = self._authorize_assets(
+            models_before = self._verify_models(tuple(payload["model_ids"]), payload["commercial_intent"])
+            asset_authorizations_before = self._authorize_assets(
                 tenant_id=tenant_id, owner_id=authenticated_owner_id, assets=payload["assets"],
                 purpose=purpose, commercial=payload["commercial_intent"],
             )
@@ -585,20 +596,23 @@ class CreatorPipeline:
             names = [item.name for item in rendered if isinstance(item, RenderedArtifact)]
             if len(names) != len(set(names)) or len(names) != len(rendered):
                 raise CreatorPipelineError("renderer artifact names must be unique and valid")
-            consents_after = self._authorize_assets(
+            asset_authorizations_after = self._authorize_assets(
                 tenant_id=tenant_id, owner_id=authenticated_owner_id, assets=payload["assets"],
                 purpose=purpose, commercial=payload["commercial_intent"],
             )
-            self._verify_models(tuple(payload["model_ids"]), payload["commercial_intent"])
+            models_after = self._verify_models(tuple(payload["model_ids"]), payload["commercial_intent"])
             directory = self._artifact_directory(tenant_id, job_id)
             artifacts = [self._write_artifact(directory, item) for item in rendered]
             manifest = {
                 "schema_version": 1,
                 "job_id": job_id,
                 "request_sha256": row["request_sha256"],
-                "model_ids": payload["model_ids"],
-                "asset_authorizations": consents_after,
-                "pre_render_asset_authorizations": consents_before,
+                "production_type": payload["production_type"],
+                "purpose": purpose,
+                "model_authorizations": models_after,
+                "pre_render_model_authorizations": models_before,
+                "asset_authorizations": asset_authorizations_after,
+                "pre_render_asset_authorizations": asset_authorizations_before,
                 "commercial_intent": payload["commercial_intent"],
                 "rights_statement": "Requested-scope checks passed; this is not a transfer or guarantee of ownership.",
                 "artifacts": artifacts,
