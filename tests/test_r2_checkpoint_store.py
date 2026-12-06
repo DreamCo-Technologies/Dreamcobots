@@ -16,6 +16,7 @@ class FakeS3Error(RuntimeError):
 class FakeS3:
     def __init__(self):
         self.objects = {}
+        self.fail_manifest_once = False
 
     def head_object(self, Bucket, Key):
         item = self.objects.get((Bucket, Key))
@@ -24,6 +25,9 @@ class FakeS3:
         return {"Metadata": item["metadata"]}
 
     def put_object(self, Bucket, Key, Body, ContentType, Metadata):
+        if self.fail_manifest_once and Key.endswith("/manifest.json"):
+            self.fail_manifest_once = False
+            raise RuntimeError("simulated manifest write failure")
         self.objects[(Bucket, Key)] = {"body": bytes(Body), "metadata": dict(Metadata),
                                        "content_type": ContentType}
 
@@ -130,6 +134,22 @@ class R2CheckpointStoreTests(unittest.TestCase):
                     masterbot_id=7, job_id="train-0123456789abcdef", run_id="run-126",
                     destination=Path(tmp) / "restored",
                 )
+
+
+    def test_interrupted_upload_can_resume_only_when_existing_objects_match_hashes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            source = Path(tmp) / "evidence"
+            source.mkdir()
+            make_evidence(source)
+            self.client.fail_manifest_once = True
+            kwargs = dict(masterbot_id=7, job_id="train-0123456789abcdef",
+                          run_id="run-resume", tested_commit_sha="a" * 40,
+                          checkpoint_sha256="b" * 64)
+            with self.assertRaisesRegex(RuntimeError, "manifest write failure"):
+                self.store.upload_evidence(source, **kwargs)
+            result = self.store.upload_evidence(source, **kwargs)
+            self.assertEqual(result["status"], "UPLOADED")
+            self.assertEqual(result["file_count"], 3)
 
     def test_rejects_unsafe_object_identity_and_short_hmac_key(self):
         with self.assertRaisesRegex(R2CheckpointStoreError, "hmac_key"):
