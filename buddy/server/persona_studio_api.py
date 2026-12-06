@@ -124,7 +124,7 @@ def create_persona_studio_router(
                     "compiled_preferences": compiled,
                     "voice_asset_id": config.voice_binding.asset_id if config.voice_binding else None,
                     "avatar_asset_id": config.avatar_binding.asset_id if config.avatar_binding else None,
-                    "engine": engine}
+                    "engine_type": type(engine).__name__}
         except KeyError as exc:
             raise HTTPException(status_code=404, detail="Persona not found.") from exc
         except PersonaGovernanceError as exc:
