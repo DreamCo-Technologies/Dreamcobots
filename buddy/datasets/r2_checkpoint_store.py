@@ -11,6 +11,7 @@ import json
 import os
 import re
 import tempfile
+import shutil
 from pathlib import Path, PurePosixPath
 from typing import Any
 
@@ -227,62 +228,81 @@ class R2CheckpointStore:
         }
         if "training-result.json" not in manifest_paths or "training-evidence-fragment.json" not in manifest_paths:
             raise R2CheckpointStoreError("r2_manifest_missing_required_training_evidence")
-        root_arg = Path(destination)
-        root_arg.mkdir(parents=True, exist_ok=True)
-        if root_arg.is_symlink():
+
+        destination_path = Path(destination)
+        if destination_path.is_symlink():
             raise R2CheckpointStoreError("download_destination_must_not_be_a_symlink")
-        root = root_arg.resolve(strict=True)
+        if not destination_path.name:
+            raise R2CheckpointStoreError("download_destination_path_invalid")
+        destination_path.parent.mkdir(parents=True, exist_ok=True)
+        destination_parent = destination_path.parent.resolve(strict=True)
+        destination_path = destination_parent / destination_path.name
+        if destination_path.exists():
+            if destination_path.is_symlink() or not destination_path.is_dir() or any(destination_path.iterdir()):
+                raise R2CheckpointStoreError("download_destination_must_be_absent_or_empty")
+        stage = Path(tempfile.mkdtemp(prefix=".dreamco-r2-restore-", dir=destination_parent))
+        root = stage.resolve(strict=True)
         seen = set()
-        for item in signed["files"]:
-            if not isinstance(item, dict):
-                raise R2CheckpointStoreError("r2_manifest_file_entry_invalid")
-            relative = _safe_relative_path(item.get("path", ""))
-            if relative in seen:
-                raise R2CheckpointStoreError("r2_manifest_contains_duplicate_paths")
-            seen.add(relative)
-            expected_key = f"{prefix}/files/{relative}"
-            if item.get("key") != expected_key:
-                raise R2CheckpointStoreError("r2_manifest_object_key_outside_run_prefix")
-            expected_digest = str(item.get("sha256", ""))
-            if not re.fullmatch(r"[0-9a-f]{64}", expected_digest):
-                raise R2CheckpointStoreError("r2_manifest_file_digest_invalid")
-            if isinstance(item.get("bytes"), bool) or not isinstance(item.get("bytes"), int) or item["bytes"] < 0:
-                raise R2CheckpointStoreError("r2_manifest_file_size_invalid")
-            target = root.joinpath(*PurePosixPath(relative).parts)
-            target.parent.mkdir(parents=True, exist_ok=True)
-            resolved_parent = target.parent.resolve(strict=True)
-            if root != resolved_parent and root not in resolved_parent.parents:
-                raise R2CheckpointStoreError("download_path_escapes_destination")
-            digest = hashlib.sha256()
-            byte_count = 0
-            response = self.client.get_object(Bucket=self.bucket, Key=expected_key)
-            body = response["Body"]
-            temporary_path = None
-            try:
-                with tempfile.NamedTemporaryFile(mode="wb", dir=target.parent, prefix=".dreamco-", delete=False) as stream:
-                    temporary_path = Path(stream.name)
-                    while True:
-                        chunk = body.read(1024 * 1024)
-                        if not chunk:
-                            break
-                        stream.write(chunk)
-                        digest.update(chunk)
-                        byte_count += len(chunk)
-                if byte_count != item["bytes"] or digest.hexdigest() != expected_digest:
-                    raise R2CheckpointStoreError("r2_downloaded_checkpoint_hash_or_size_mismatch")
-                os.replace(temporary_path, target)
-            except Exception:
-                if temporary_path is not None:
-                    temporary_path.unlink(missing_ok=True)
-                raise
-            finally:
-                close = getattr(body, "close", None)
-                if callable(close):
-                    close()
+        try:
+            for item in signed["files"]:
+                if not isinstance(item, dict):
+                    raise R2CheckpointStoreError("r2_manifest_file_entry_invalid")
+                relative = _safe_relative_path(item.get("path", ""))
+                if relative in seen:
+                    raise R2CheckpointStoreError("r2_manifest_contains_duplicate_paths")
+                seen.add(relative)
+                expected_key = f"{prefix}/files/{relative}"
+                if item.get("key") != expected_key:
+                    raise R2CheckpointStoreError("r2_manifest_object_key_outside_run_prefix")
+                expected_digest = str(item.get("sha256", ""))
+                if not re.fullmatch(r"[0-9a-f]{64}", expected_digest):
+                    raise R2CheckpointStoreError("r2_manifest_file_digest_invalid")
+                if isinstance(item.get("bytes"), bool) or not isinstance(item.get("bytes"), int) or item["bytes"] < 0:
+                    raise R2CheckpointStoreError("r2_manifest_file_size_invalid")
+                target = root.joinpath(*PurePosixPath(relative).parts)
+                target.parent.mkdir(parents=True, exist_ok=True)
+                resolved_parent = target.parent.resolve(strict=True)
+                if root != resolved_parent and root not in resolved_parent.parents:
+                    raise R2CheckpointStoreError("download_path_escapes_destination")
+                digest = hashlib.sha256()
+                byte_count = 0
+                response = self.client.get_object(Bucket=self.bucket, Key=expected_key)
+                body = response["Body"]
+                temporary_path = None
+                try:
+                    with tempfile.NamedTemporaryFile(mode="wb", dir=target.parent, prefix=".dreamco-", delete=False) as stream:
+                        temporary_path = Path(stream.name)
+                        while True:
+                            chunk = body.read(1024 * 1024)
+                            if not chunk:
+                                break
+                            stream.write(chunk)
+                            digest.update(chunk)
+                            byte_count += len(chunk)
+                    if byte_count != item["bytes"] or digest.hexdigest() != expected_digest:
+                        raise R2CheckpointStoreError("r2_downloaded_checkpoint_hash_or_size_mismatch")
+                    os.replace(temporary_path, target)
+                except Exception:
+                    if temporary_path is not None:
+                        temporary_path.unlink(missing_ok=True)
+                    raise
+                finally:
+                    close = getattr(body, "close", None)
+                    if callable(close):
+                        close()
+
+            if "training-result.json" not in seen or "training-evidence-fragment.json" not in seen:
+                raise R2CheckpointStoreError("r2_manifest_missing_required_training_evidence")
+            if destination_path.exists():
+                destination_path.rmdir()
+            os.replace(stage, destination_path)
+        except Exception:
+            shutil.rmtree(stage, ignore_errors=True)
+            raise
 
         return {
             "status": "VERIFIED_DOWNLOADED",
-            "destination": str(root),
+            "destination": str(destination_path),
             "file_count": len(seen),
             "tested_commit_sha": signed["tested_commit_sha"],
             "checkpoint_sha256": signed["checkpoint_sha256"],
