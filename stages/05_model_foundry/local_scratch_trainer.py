@@ -421,42 +421,43 @@ def _model_state_sha256(model: Any) -> str:
 
 def train_local_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, Any],
                       tokenizer_path: Path, shard_payload: dict[str, Any] | None,
-                      checkpoint: Path | None, output: Path, *,
-                      test_only_allow_noncanonical: bool = False) -> Path:
-    """Execute one native stage; production calls require the validated v2 45M contract.
+                      checkpoint: Path | None, output: Path) -> Path:
+    """Production entry point: only the validated exact 45M native v2 contract may train."""
+    architecture_contract = recipe.get("architecture", {})
+    runtime_contract = recipe.get("offline_runtime", {})
+    tokenizer_contract = recipe.get("tokenizer", {})
+    packing_contract = recipe.get("packing", {})
+    independent_contract = recipe.get("independent_model_contract", {})
+    expected_dimensions = {
+        "family": "decoder_only_transformer", "vocab_size": 268, "hidden_size": 576,
+        "layers": 12, "attention_heads": 8, "intermediate_size": 1394, "norms_per_layer": 2,
+    }
+    if (recipe.get("schema") != "dreamco.foundry.recipe.v2"
+            or recipe.get("status") != "RECIPE_ONLY_NATIVE_RUNTIME_IMPLEMENTED"
+            or recipe.get("mode") != "scratch"
+            or runtime_contract.get("backend") != "native_pytorch"
+            or runtime_contract.get("native_runtime_implementation_required") is not False
+            or runtime_contract.get("huggingface_dependencies_allowed") is not False
+            or runtime_contract.get("network_access_during_optimizer_steps") is not False
+            or architecture_contract.get("parameters_target") != 45_000_000
+            or architecture_contract.get("parameter_tolerance_fraction") != 0.0
+            or any(architecture_contract.get(key) != value for key, value in expected_dimensions.items())
+            or tokenizer_contract.get("vocab_size") != 268
+            or tokenizer_contract.get("division_owned") is not True
+            or tokenizer_contract.get("fit_split") != "train"
+            or packing_contract.get("sequence_length") != 1024
+            or packing_contract.get("cross_division_mixing") is not False
+            or independent_contract.get("independent_full_weights") is not True
+            or independent_contract.get("shared_trainable_weights") is not False
+            or independent_contract.get("adapter_only_is_not_compliant") is not True):
+        raise PermissionError("native optimizer steps require the validated exact 45M v2 recipe contract")
+    return _train_local_stage_impl(stage, recipe, manifest, tokenizer_path, shard_payload, checkpoint, output)
 
-    The noncanonical override exists only for tiny deterministic unit-test fixtures;
-    the production CLI never sets it.
-    """
-    if not test_only_allow_noncanonical:
-        architecture_contract = recipe.get("architecture", {})
-        runtime_contract = recipe.get("offline_runtime", {})
-        tokenizer_contract = recipe.get("tokenizer", {})
-        packing_contract = recipe.get("packing", {})
-        independent_contract = recipe.get("independent_model_contract", {})
-        expected_dimensions = {
-            "family": "decoder_only_transformer", "vocab_size": 268, "hidden_size": 576,
-            "layers": 12, "attention_heads": 8, "intermediate_size": 1394, "norms_per_layer": 2,
-        }
-        if (recipe.get("schema") != "dreamco.foundry.recipe.v2"
-                or recipe.get("status") != "RECIPE_ONLY_NATIVE_RUNTIME_IMPLEMENTED"
-                or recipe.get("mode") != "scratch"
-                or runtime_contract.get("backend") != "native_pytorch"
-                or runtime_contract.get("native_runtime_implementation_required") is not False
-                or runtime_contract.get("huggingface_dependencies_allowed") is not False
-                or runtime_contract.get("network_access_during_optimizer_steps") is not False
-                or architecture_contract.get("parameters_target") != 45_000_000
-                or architecture_contract.get("parameter_tolerance_fraction") != 0.0
-                or any(architecture_contract.get(key) != value for key, value in expected_dimensions.items())
-                or tokenizer_contract.get("vocab_size") != 268
-                or tokenizer_contract.get("division_owned") is not True
-                or tokenizer_contract.get("fit_split") != "train"
-                or packing_contract.get("sequence_length") != 1024
-                or packing_contract.get("cross_division_mixing") is not False
-                or independent_contract.get("independent_full_weights") is not True
-                or independent_contract.get("shared_trainable_weights") is not False
-                or independent_contract.get("adapter_only_is_not_compliant") is not True):
-            raise PermissionError("native optimizer steps require the validated exact 45M v2 recipe contract")
+
+def _train_local_stage_impl(stage: str, recipe: dict[str, Any], manifest: dict[str, Any],
+                            tokenizer_path: Path, shard_payload: dict[str, Any] | None,
+                            checkpoint: Path | None, output: Path) -> Path:
+    """Internal training implementation; tests call this only with synthetic fixtures."""
     import torch
     from torch.utils.data import DataLoader
     from safetensors.torch import save_file, load_file
