@@ -45,6 +45,7 @@ The media identity vault must encrypt embedding bytes before writing them to dis
 ## Asset and identity policy
 
 - Family/friend assets require an active CAP-11 grant at save and every retrieval/resolve operation. Revocation and expiry must be rechecked through CAP-11.
+- CAP-11 binding must match the exact consent ID, modality, tenant, authenticated requester, and identity owner returned by the consent record; a caller-supplied owner label is never accepted as proof.
 - User-self assets must name the authenticated user as owner and carry an active CAP-11 self-enrollment grant.
 - Synthetic assets require verified generation provenance.
 - Open-source assets require verified provenance, an explicit approved SPDX license, commercial-use permission, and attribution where required. Unknown, copyleft, noncommercial, and unverified packs must be rejected.
