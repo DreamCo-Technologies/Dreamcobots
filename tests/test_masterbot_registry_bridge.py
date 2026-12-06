@@ -64,6 +64,20 @@ def test_sync_upserts_65_rows_without_creating_universal_index(tmp_path: Path):
     assert bridge.status()["synced_count"] == 65
 
 
+def test_status_marks_sqlite_snapshot_stale_when_source_fingerprint_changes(tmp_path: Path):
+    write_registry(tmp_path)
+    db = tmp_path / "state.sqlite"
+    bridge = MasterBotRegistryBridge(repository_root=tmp_path, db_path=db, executor=EmptyExecutor())
+    bridge.sync()
+    missions_path = tmp_path / "config" / "masterbot-65-mission-contracts.json"
+    missions = json.loads(missions_path.read_text(encoding="utf-8"))
+    missions["revision_note"] = "source changed after sync"
+    missions_path.write_text(json.dumps(missions), encoding="utf-8")
+    status = bridge.status()
+    assert status["synced_count"] == 0
+    assert all(item["sqlite_sync_status"] == "STALE" for item in status["divisions"])
+
+
 def test_invalid_or_duplicate_registry_fails_closed(tmp_path: Path):
     write_registry(tmp_path, count=64)
     bridge = MasterBotRegistryBridge(repository_root=tmp_path, db_path=tmp_path / "state.sqlite", executor=EmptyExecutor())
