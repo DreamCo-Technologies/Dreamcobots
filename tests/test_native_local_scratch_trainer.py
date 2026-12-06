@@ -12,28 +12,78 @@ from safetensors.torch import save_file
 
 
 def exact_45m_recipe():
+    special_tokens = [
+        "<|pad|>", "<|bos|>", "<|eos|>", "<|unk|>", "<|system|>", "<|user|>",
+        "<|assistant|>", "<|tool_call|>", "<|division_id|>", "<|sandbox_stdout|>",
+        "<|teach_back|>", "<|rubric_pass|>",
+    ]
     return {
         "schema": "dreamco.foundry.recipe.v2",
-        "status": "RECIPE_ONLY_NATIVE_RUNTIME_PENDING",
+        "status": "RECIPE_ONLY_NATIVE_RUNTIME_IMPLEMENTED",
         "run_name": "dreamco/dreamfinance-mini",
         "model_id": "dreamco/dreamfinance-mini",
         "model_version": "0.1.0",
+        "division_number": 1,
+        "division_name": "DreamFinance",
         "division_id": "DIV-01-DREAMFINANCE",
+        "seed": 42001,
         "mode": "scratch",
-        "artifact_dir": "artifacts/dreamfinance",
+        "artifact_dir": "artifacts/foundry/65_divisions/DIV-01-DREAMFINANCE/45m-v1",
         "architecture": {
-            "parameters_target": 45000000, "parameter_tolerance_fraction": 0.0,
-            "vocab_size": 268, "hidden_size": 576, "layers": 12,
-            "attention_heads": 8, "intermediate_size": 1394,
+            "family": "decoder_only_transformer",
+            "parameters_target": 45000000,
+            "parameter_tolerance_fraction": 0.0,
+            "estimated_parameters": 45000000,
+            "formula_parameter_count": 45000000,
+            "parameter_count_method": "formula_plus_runtime_tensor_count",
+            "parameter_count_formula": "vocab_size*hidden_size + layers*(4*hidden_size^2 + 3*hidden_size*intermediate_size + norms_per_layer*hidden_size) + (final_norm ? hidden_size : 0)",
+            "vocab_size": 268,
+            "hidden_size": 576,
+            "layers": 12,
+            "attention_heads": 8,
+            "intermediate_size": 1394,
+            "norms_per_layer": 2,
+            "tie_word_embeddings": True,
+            "attention_bias": False,
+            "mlp_bias": False,
+            "normalization": "rmsnorm",
+            "final_norm": True,
+            "positional_embedding": "rotary_parameter_free",
         },
-        "tokenizer": {"vocab_size": 268},
-        "packing": {"sequence_length": 1024},
+        "tokenizer": {
+            "algorithm": "DreamCo native byte-fallback tokenizer",
+            "vocab_size": 268,
+            "division_owned": True,
+            "fit_split": "train",
+            "special_tokens": special_tokens,
+        },
+        "packing": {
+            "sequence_length": 1024,
+            "shard_size_tokens": 5000000,
+            "dtype": "uint32",
+            "train_split": "train",
+            "validation_split": "validation",
+            "holdout_split": "holdout",
+            "cross_division_mixing": False,
+        },
+        "dataset": {
+            "manifest_path": "data/clean_room/authorization_manifest.json",
+            "division_scope": "DIV-01-DREAMFINANCE",
+            "required_splits": ["train", "validation", "holdout"],
+            "holdout_used_for_training": False,
+            "rights_review_required": True,
+        },
         "offline_runtime": {
             "backend": "native_pytorch",
             "huggingface_dependencies_allowed": False,
             "network_access_during_optimizer_steps": False,
+            "native_runtime_implementation_required": False,
+            "training_status": "BLOCKED_UNTIL_LANE_DATA_AND_SIGNED_RUN_TICKET",
         },
         "independent_model_contract": {
+            "full_parameter_target": 45000000,
+            "parameter_tolerance_fraction": 0.0,
+            "independent_initialization": True,
             "independent_full_weights": True,
             "shared_trainable_weights": False,
             "adapter_only_is_not_compliant": True,
@@ -69,26 +119,7 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
             self.assertEqual(loaded["tokenizer"]["vocab_size"], 268)
 
     def test_native_loader_accepts_only_offline_full_weight_recipe_v2(self):
-        recipe = {
-            "schema": "dreamco.foundry.recipe.v2",
-            "status": "RECIPE_ONLY_NATIVE_RUNTIME_PENDING",
-            "run_name": "dreamco/dreamfinance-mini",
-            "model_id": "dreamco/dreamfinance-mini",
-            "mode": "scratch",
-            "artifact_dir": "artifacts/dreamfinance",
-            "architecture": {
-                "parameters_target": 45000000,
-                "parameter_tolerance_fraction": 0.0,
-                "vocab_size": 268,
-            },
-            "tokenizer": {"vocab_size": 268},
-            "offline_runtime": {
-                "backend": "native_pytorch",
-                "huggingface_dependencies_allowed": False,
-                "network_access_during_optimizer_steps": False,
-            },
-            "independent_model_contract": {"shared_trainable_weights": False, "independent_full_weights": True, "adapter_only_is_not_compliant": True},
-        }
+        recipe = exact_45m_recipe()
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "recipe.json"
             path.write_text(json.dumps(recipe), encoding="utf-8")
@@ -97,6 +128,27 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
             recipe["offline_runtime"]["huggingface_dependencies_allowed"] = True
             path.write_text(json.dumps(recipe), encoding="utf-8")
             with self.assertRaisesRegex(PermissionError, "prohibits Hugging Face"):
+                weights_module.load_recipe(path)
+
+    def test_legacy_v1_scratch_recipe_is_rejected(self):
+        recipe = {
+            "schema": "dreamco.foundry.recipe.v1",
+            "mode": "scratch",
+            "artifact_dir": "artifacts/legacy",
+        }
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "legacy.yaml"
+            path.write_text(json.dumps(recipe), encoding="utf-8")
+            with self.assertRaisesRegex(PermissionError, "legacy v1 scratch"):
+                weights_module.load_recipe(path)
+
+    def test_stale_native_runtime_pending_recipe_is_rejected(self):
+        recipe = exact_45m_recipe()
+        recipe["status"] = "RECIPE_ONLY_NATIVE_RUNTIME_PENDING"
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "pending.json"
+            path.write_text(json.dumps(recipe), encoding="utf-8")
+            with self.assertRaisesRegex(PermissionError, "stale pending-runtime"):
                 weights_module.load_recipe(path)
 
     @classmethod
@@ -177,6 +229,14 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
             self.assertEqual(sampled.shape[0], 2)
 
 
+    def test_production_trainer_rejects_non_v2_recipe_before_optimizer_steps(self):
+        with tempfile.TemporaryDirectory() as temp:
+            with self.assertRaisesRegex(PermissionError, "validated exact 45M v2"):
+                module.train_local_stage(
+                    "pretrain", {"mode": "scratch"}, {}, Path(temp) / "tokenizer",
+                    None, None, Path(temp) / "checkpoint",
+                )
+
     def test_local_pretraining_smoke_writes_native_checkpoint_without_hf(self):
         tokenizer_module = importlib.util.spec_from_file_location("dreamco_local_tokenizer_smoke", STAGE_DIR / "local_byte_tokenizer.py")
         tokenizer_module_obj = importlib.util.module_from_spec(tokenizer_module)
@@ -204,7 +264,7 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
             result = module.train_local_stage(
                 "pretrain", recipe, manifest, tokenizer_path,
                 {"train": [{"_resolved_path": str(shard)}], "validation": [{"_resolved_path": str(validation_shard)}]},
-                None, output,
+                None, output, test_only_allow_noncanonical=True,
             )
             self.assertTrue((result / "model.safetensors").is_file())
             evidence = json.loads((result / "checkpoint_manifest.json").read_text(encoding="utf-8"))
@@ -283,7 +343,7 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
                     "train": [{"_resolved_path": str(train_shard)}],
                     "validation": [{"_resolved_path": str(validation_shard)}],
                 },
-                None, output,
+                None, output, test_only_allow_noncanonical=True,
             )
             evidence = json.loads((result / "checkpoint_manifest.json").read_text(encoding="utf-8"))
             with self.assertRaisesRegex(PermissionError, "does not match the requested lane"):
