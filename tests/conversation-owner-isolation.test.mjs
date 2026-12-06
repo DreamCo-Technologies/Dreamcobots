@@ -187,7 +187,7 @@ test("SSE provider work is bounded and cancelled on client disconnect", () => {
   assert.match(routes, /signal: abortController\.signal/);
   assert.match(routes, /timeout: 90_000/);
   assert.match(routes, /res\.off\("close", abortOnDisconnect\)/);
-  assert.match(routes, /if \(clientDisconnected \|\| abortController\.signal\.aborted \|\| res\.destroyed\) return/);
+  assert.match(routes, /if \(clientDisconnected \|\| abortController\.signal\.aborted \|\| res\.destroyed\) \{/);
   assert.match(routes, /provider stream initialization failed/);
 });
 
