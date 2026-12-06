@@ -115,8 +115,13 @@ def test_real_repository_bridge_assesses_canonical_registry_with_existing_fleet_
     assert snapshot["canonical_count"] == 65
     assert snapshot["assessed_count"] == 65
     assert snapshot["production_ready_count"] == 0
+    assert snapshot["dispatch_eligible_count"] == 0
     assert len({item["division_name"] for item in snapshot["divisions"]}) == 65
     assert all(item["production_ready"] is False for item in snapshot["divisions"])
+    assert all(item["package_manifest_status"] == "PACKAGE_MANIFEST_MISSING" for item in snapshot["divisions"])
+    assert all(item["dispatch_status"] == "BLOCKED_PACKAGE_ATTESTATION" for item in snapshot["divisions"])
+    assert all(item["authority_boundary"] for item in snapshot["divisions"])
+    assert all(item["outcome"] and item["evidence_requirements"] for item in snapshot["divisions"])
     assert all(item["runtime_status"] in {
         "NO_VERIFIED_RUNTIME_MAPPING",
         "ROUTE_REVIEW_OR_RUNTIME_GATE_REQUIRED",
@@ -205,6 +210,8 @@ def test_dispatch_blocks_unmapped_division(tmp_path: Path):
 def test_attested_sandbox_dispatch_persists_integrity_receipt(tmp_path: Path, monkeypatch):
     write_registry(tmp_path)
     monkeypatch.delenv("DREAMCO_RECEIPT_HMAC_KEY", raising=False)
+    monkeypatch.setenv("DREAMCO_PACKAGE_ATTESTATION_KEY", "test-only-package-key")
+    write_sandbox_package(tmp_path, 1, ["retail-bot"], "test-only-package-key")
 
     class AttestedExecutor:
         bots = {"retail-bot": {}}
@@ -263,6 +270,8 @@ def test_attested_sandbox_dispatch_persists_integrity_receipt(tmp_path: Path, mo
 def test_signed_sandbox_dispatch_receipt_uses_hmac_key(tmp_path: Path, monkeypatch):
     write_registry(tmp_path)
     monkeypatch.setenv("DREAMCO_RECEIPT_HMAC_KEY", "test-only-hmac-key")
+    monkeypatch.setenv("DREAMCO_PACKAGE_ATTESTATION_KEY", "test-only-package-key")
+    write_sandbox_package(tmp_path, 1, ["retail-bot"], "test-only-package-key")
 
     class AttestedExecutor:
         bots = {"retail-bot": {}}
