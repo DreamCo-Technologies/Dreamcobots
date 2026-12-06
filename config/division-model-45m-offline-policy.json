@@ -92,7 +92,8 @@
       "native_pytorch"
     ],
     "future_backends_not_implemented": [
-      "apple_mlx"
+      "apple_mlx",
+      "apple_mps"
     ],
     "hugging_face_export": "optional_post-training_export_only",
     "offline_execution_evidence_required": true
@@ -101,7 +102,7 @@
     "github_actions_role": "orchestration_and_evidence",
     "github_hosted_gpu_assumed": false,
     "self_hosted_runner_required_for_gpu": true,
-    "apple_silicon_backend": "MLX or verified PyTorch MPS",
+    "apple_silicon_backend": "not_enabled_until_macos_network_isolation_and_MPS_or_MLX_CI_are_verified",
     "per_lane_compute_approval_required": true,
     "blanket_65_lane_compute_approval": false
   },
