@@ -364,3 +364,8 @@ Restore is deliberately **merge-only**. It never deletes records. Existing match
 - Endpoint errors or missing credentials are shown as unavailable. They are never converted into fabricated healthy/connected statuses.
 
 - The PostgreSQL integration test verifies owner isolation, merge-only upserts, preservation of unrelated records, and idempotent replay at the storage layer. It does not yet drive HTTP requests through Express; an authenticated deployment smoke test of export/restore, CSRF handling, request limits, and file transfer remains required before production certification.
+
+### Dream Brain memory boundary
+
+- Buddy memory is now stored as owner-scoped PostgreSQL `buddy_memory` records through authenticated, same-origin save/delete routes and authenticated read routes. The Command Center Data Explorer exposes only the signed-in owner's memory records.
+- Legacy process-local memory is not migrated automatically because it has no reliable owner attribution. No owner is guessed for legacy entries; they must be reviewed and re-entered by the appropriate owner if they need to be retained.
