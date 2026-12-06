@@ -7,7 +7,7 @@ const boundedText = (max: number) => z.string().trim().max(max).refine(
 const slider = z.number().finite().min(0).max(1);
 
 export const personaStudioProfileSchema = z.object({
-  personaId: z.string().trim().min(1).max(128).regex(/^[a-zA-Z0-9_-]+$/).default("default"),
+  personaId: z.literal("default").default("default"),
   personaName: boundedText(64).default("Buddy"),
   primaryLanguage: boundedText(64).default("en-US"),
   secondaryLanguages: z.array(boundedText(64)).max(10).default([]),
