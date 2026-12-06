@@ -82,6 +82,8 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: Generate canonical 65-division recipes from the pinned source commit
+        run: python tools/generate_65_division_recipes.py
       - name: Install minimal native Foundry dependencies
         run: |
           python -m pip install --upgrade pip
@@ -119,6 +121,9 @@ jobs:
                   raise SystemExit(f"Preparation metadata mismatch for {key}")
           if hashlib.sha256(recipe.read_bytes()).hexdigest() != metadata.get("recipe_sha256"):
               raise SystemExit("Pinned recipe digest does not match preparation metadata")
+          source_recipe = Path(metadata.get("recipe_path", ""))
+          if not source_recipe.is_file() or hashlib.sha256(source_recipe.read_bytes()).hexdigest() != metadata.get("source_recipe_sha256"):
+              raise SystemExit("Original recipe does not match the source-commit recipe digest")
           with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env:
               env.write(f"RECIPE={recipe.resolve()}\n")
           PY
