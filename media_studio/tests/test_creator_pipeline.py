@@ -314,3 +314,27 @@ def test_aggregate_artifact_limit_fails_before_persisting_outputs(tmp_path):
             tenant_id="tenant-1", authenticated_owner_id="creator-1", job_id=job["job_id"],
         )
     assert not list((tmp_path / "artifacts").rglob("final.mp4"))
+
+
+
+def test_trusted_worker_runs_a_bounded_pending_job_batch(tmp_path):
+    store = build_store(tmp_path)
+    grant(store)
+    service = pipeline(tmp_path, store)
+    first = service.submit(
+        tenant_id="tenant-1", authenticated_owner_id="creator-1",
+        idempotency_key="worker-batch-1", request=request(),
+    )
+    second = service.submit(
+        tenant_id="tenant-1", authenticated_owner_id="creator-1",
+        idempotency_key="worker-batch-2", request=request(),
+    )
+    results = service.run_pending(limit=1)
+    assert len(results) == 1
+    assert results[0]["status"] == "SUCCEEDED"
+    assert service.get_job(
+        tenant_id="tenant-1", authenticated_owner_id="creator-1", job_id=first["job_id"],
+    )["status"] == "SUCCEEDED"
+    assert service.get_job(
+        tenant_id="tenant-1", authenticated_owner_id="creator-1", job_id=second["job_id"],
+    )["status"] == "PENDING"
