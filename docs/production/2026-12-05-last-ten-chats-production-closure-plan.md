@@ -170,3 +170,77 @@ This plan does not mark any open PR production-ready. The next implementation wo
 | Pages/product surfaces | Existing historical PRs | Truthful read-only status and asset parity |
 
 **Final status:** Planning and repository inventory are recorded. Implementation, repository tests, sandbox tests, integration tests, live verification and production certification remain separate required stages.
+
+## Complete open-PR register snapshot (2026-12-05)
+
+The following is the complete open pull-request set returned by GitHub search at the time this section was prepared (59 PRs). This is an inventory, not an approval or merge recommendation. Every entry requires a fresh diff review, exact-head CI, conflict check, dependency review, and confirmation that its claims match implementation. PRs outside the ten-chat scope still matter because they may overlap or block the same files.
+
+| PR | Title | Review state |
+|---:|---|---|
+| [#19139](https://github.com/DreamCo-Technologies/Dreamcobots/pull/19139) | test: preserve secret-redaction coverage without scanner false positives | Needs exact-head review |
+| [#19138](https://github.com/DreamCo-Technologies/Dreamcobots/pull/19138) | docs: coordinate last ten chats into production closure plan | Needs exact-head review |
+| [#19098](https://github.com/DreamCo-Technologies/Dreamcobots/pull/19098) | security(buddy): enforce PostgreSQL row-level isolation for conversations | Needs exact-head review |
+| [#19100](https://github.com/DreamCo-Technologies/Dreamcobots/pull/19100) | fix(training): block jobs without a separate holdout | Needs exact-head review |
+| [#19097](https://github.com/DreamCo-Technologies/Dreamcobots/pull/19097) | Buddy: add durable idempotent conversation turns | Needs exact-head review |
+| [#19102](https://github.com/DreamCo-Technologies/Dreamcobots/pull/19102) | fix(foundry): repair training planner import on GitHub Actions | Needs exact-head review |
+| [#19099](https://github.com/DreamCo-Technologies/Dreamcobots/pull/19099) | feat(bootcamp): add 20 platform profiles and robotics curriculum gates | Needs exact-head review |
+| [#18997](https://github.com/DreamCo-Technologies/Dreamcobots/pull/18997) | Add isolated network-disabled capability execution on current main | Needs exact-head review |
+| [#18995](https://github.com/DreamCo-Technologies/Dreamcobots/pull/18995) | Connect 65-lane benchmark readiness to mastery orchestrator on current main | Needs exact-head review |
+| [#19096](https://github.com/DreamCo-Technologies/Dreamcobots/pull/19096) | security: add redacted fingerprinted Gitleaks triage | Needs exact-head review |
+| [#18996](https://github.com/DreamCo-Technologies/Dreamcobots/pull/18996) | Add repository-wide implementation quality gate on current main | Needs exact-head review |
+| [#19092](https://github.com/DreamCo-Technologies/Dreamcobots/pull/19092) | docs: correct Buddy chat runtime audit after security merge | Needs exact-head review |
+| [#19005](https://github.com/DreamCo-Technologies/Dreamcobots/pull/19005) | Enforce full-weight 45M training jobs for all 65 divisions | Needs exact-head review |
+| [#18992](https://github.com/DreamCo-Technologies/Dreamcobots/pull/18992) | Add hardened offline executor for generated capability candidates | Needs exact-head review |
+| [#18975](https://github.com/DreamCo-Technologies/Dreamcobots/pull/18975) | feat(media): build consent-gated local Voice Studio Phase 2 | Needs exact-head review |
+| [#18951](https://github.com/DreamCo-Technologies/Dreamcobots/pull/18951) | feat(divisions): add shared runtime and non-overwriting 65-division bootstrapper | Needs exact-head review |
+| [#18981](https://github.com/DreamCo-Technologies/Dreamcobots/pull/18981) | Expand Buddy world knowledge, permissioned research, named avatars & speech | Needs exact-head review |
+| [#18978](https://github.com/DreamCo-Technologies/Dreamcobots/pull/18978) | Secure Media Studio consent API, browser console and CAP-11 gate | Needs exact-head review |
+| [#18887](https://github.com/DreamCo-Technologies/Dreamcobots/pull/18887) | Add GPU scheduling, QLoRA and distillation control plane | Needs exact-head review |
+| [#18993](https://github.com/DreamCo-Technologies/Dreamcobots/pull/18993) | Integrate Markdown capability compiler with current builder and audit | Needs exact-head review |
+| [#18917](https://github.com/DreamCo-Technologies/Dreamcobots/pull/18917) | Add Buddy global programming language and execution intelligence bootcamp | Needs exact-head review |
+| [#18943](https://github.com/DreamCo-Technologies/Dreamcobots/pull/18943) | feat(ci): add PR Sentinel and controlled branch healer | Needs exact-head review |
+| [#18938](https://github.com/DreamCo-Technologies/Dreamcobots/pull/18938) | Add fail-closed universal model family router | Needs exact-head review |
+| [#18948](https://github.com/DreamCo-Technologies/Dreamcobots/pull/18948) | feat(divisions): establish Golden Division Blueprint audit gate | Needs exact-head review |
+| [#18937](https://github.com/DreamCo-Technologies/Dreamcobots/pull/18937) | DreamCo Frontier v2: curriculum contracts and specialist registry | Needs exact-head review |
+| [#18908](https://github.com/DreamCo-Technologies/Dreamcobots/pull/18908) | Keep proposed curriculum files out of Buddy resource inventory | Needs exact-head review |
+| [#18919](https://github.com/DreamCo-Technologies/Dreamcobots/pull/18919) | deps: bump the npm-patch-minor group with 8 updates | Needs exact-head review |
+| [#18920](https://github.com/DreamCo-Technologies/Dreamcobots/pull/18920) | actions: bump github/codeql-action from 4.39.3 to 4.39.4 in the github-actions group | Needs exact-head review |
+| [#18916](https://github.com/DreamCo-Technologies/Dreamcobots/pull/18916) | Register the separate C competition repository | Needs exact-head review |
+| [#18211](https://github.com/DreamCo-Technologies/Dreamcobots/pull/18211) | docs(audit): record 2026-11-24 DreamCo reconciliation | Needs exact-head review |
+| [#12082](https://github.com/DreamCo-Technologies/Dreamcobots/pull/12082) | Add personal Buddy setup and learning evidence; fix full-fleet certification | Needs exact-head review |
+| [#13901](https://github.com/DreamCo-Technologies/Dreamcobots/pull/13901) | Add human-reviewed capability evaluation and approval console | Needs exact-head review |
+| [#469](https://github.com/DreamCo-Technologies/Dreamcobots/pull/469) | Add DreamCo intelligence, continuous expansion, and 100-update research gate | Needs exact-head review |
+| [#682](https://github.com/DreamCo-Technologies/Dreamcobots/pull/682) | Add evidence-based model benchmark scorecard | Needs exact-head review |
+| [#830](https://github.com/DreamCo-Technologies/Dreamcobots/pull/830) | Buddy frontier growth + universal navigation platform | Needs exact-head review |
+| [#1961](https://github.com/DreamCo-Technologies/Dreamcobots/pull/1961) | feat: standardize Buddy repository scan update reporting | Needs exact-head review |
+| [#14397](https://github.com/DreamCo-Technologies/Dreamcobots/pull/14397) | pages: link eight orphaned product pages in nav and sitemap | Needs exact-head review |
+| [#476](https://github.com/DreamCo-Technologies/Dreamcobots/pull/476) | Publish every user-facing page on GitHub Pages and attach backend | Needs exact-head review |
+| [#3684](https://github.com/DreamCo-Technologies/Dreamcobots/pull/3684) | feat: safely add 20 MasterBots to homepage architecture | Needs exact-head review |
+| [#467](https://github.com/DreamCo-Technologies/Dreamcobots/pull/467) | Expand Buddy universal benchmarks, revenue, workforce, government and sandbox systems | Needs exact-head review |
+| [#5123](https://github.com/DreamCo-Technologies/Dreamcobots/pull/5123) | feat: publish DreamCo AI research portal and control-plane updates | Needs exact-head review |
+| [#8847](https://github.com/DreamCo-Technologies/Dreamcobots/pull/8847) | Build the DreamCo inventions hub, specialist intakes and live Actions | Needs exact-head review |
+| [#8702](https://github.com/DreamCo-Technologies/Dreamcobots/pull/8702) | Build readiness + self-build/self-fix for every repository part | Needs exact-head review |
+| [#8701](https://github.com/DreamCo-Technologies/Dreamcobots/pull/8701) | Recovery systems: eight lanes, one incident bus | Needs exact-head review |
+| [#474](https://github.com/DreamCo-Technologies/Dreamcobots/pull/474) | Repair Actions control center behavior and status truth | Needs exact-head review |
+| [#7973](https://github.com/DreamCo-Technologies/Dreamcobots/pull/7973) | feat: Grok twin router + Build Updates Now pipeline | Needs exact-head review |
+| [#8925](https://github.com/DreamCo-Technologies/Dreamcobots/pull/8925) | Pages mirrors: Goals, desks, sources, learn, devices, OS | Needs exact-head review |
+| [#730](https://github.com/DreamCo-Technologies/Dreamcobots/pull/730) | DreamPayments + Buddy: merchant-first processing, O*NET bootcamp and evidence-driven agents | Needs exact-head review |
+| [#13176](https://github.com/DreamCo-Technologies/Dreamcobots/pull/13176) | Gate model routes on caller identity; make Buddy model selection allowlist-only (plan-model-access Path D) | Needs exact-head review |
+| [#13195](https://github.com/DreamCo-Technologies/Dreamcobots/pull/13195) | security(api): require auth on /api with small public allowlist (DRAFT for owner review) | Needs exact-head review |
+| [#14014](https://github.com/DreamCo-Technologies/Dreamcobots/pull/14014) | Consolidate Buddy runtime, training workbench and fail-closed evidence controls | Needs exact-head review |
+| [#13889](https://github.com/DreamCo-Technologies/Dreamcobots/pull/13889) | Connect existing bots to the proposal registry and add bounded fleet verification | Needs exact-head review |
+| [#17173](https://github.com/DreamCo-Technologies/Dreamcobots/pull/17173) | docs: add independent DreamCo conversation checklists and master registry | Needs exact-head review |
+| [#14668](https://github.com/DreamCo-Technologies/Dreamcobots/pull/14668) | fix(ci): Evidence gate runs the existing Buddy OS unittest | Needs exact-head review |
+| [#14849](https://github.com/DreamCo-Technologies/Dreamcobots/pull/14849) | fix(ci): regenerate pages feature audit for 223 pages (was 205) | Needs exact-head review |
+| [#16913](https://github.com/DreamCo-Technologies/Dreamcobots/pull/16913) | Add five-minute read-only repository health audit | Needs exact-head review |
+| [#13278](https://github.com/DreamCo-Technologies/Dreamcobots/pull/13278) | Bundle safe unmerged work: bot slugs, control plane, F0, deps | Needs exact-head review |
+| [#14603](https://github.com/DreamCo-Technologies/Dreamcobots/pull/14603) | evidence(hf): SST-2 Day-1 dual runs (acc 0.91055, claimable false) | Needs exact-head review |
+| [#928](https://github.com/DreamCo-Technologies/Dreamcobots/pull/928) | feat: add DreamCo Money OS revenue integration | Needs exact-head review |
+
+### Portfolio completeness rules
+
+- Do not close or merge an entry solely because it is old, duplicated by title, or currently marked mergeable.
+- Compare changed-file overlap and dependency order before deciding whether to consolidate, supersede, or preserve each PR.
+- Where two PRs implement the same responsibility, select one canonical implementation and port only unique, reviewed changes from the other.
+- Re-check the open-PR inventory after each merge because base SHAs, conflicts, and required checks change as main advances.
+- This snapshot includes PRs that may be unrelated to the ten recent chats; it exists to prevent silent omission, not to imply every PR belongs in the same release.
