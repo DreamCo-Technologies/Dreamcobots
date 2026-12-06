@@ -248,7 +248,9 @@ def test_api_sync_status_and_fail_closed_dispatch(tmp_path: Path, monkeypatch):
     synced = client.post("/api/buddy/divisions/sync", headers=headers)
     assert synced.status_code == 200
     assert synced.json()["persisted_rows"] == 65
-    status = client.get("/api/buddy/divisions/status")
+    unauthorized_status = client.get("/api/buddy/divisions/status")
+    assert unauthorized_status.status_code == 401
+    status = client.get("/api/buddy/divisions/status", headers=headers)
     assert status.status_code == 200
     assert status.json()["assessed_count"] == 65
     assert status.json()["synced_count"] == 65
