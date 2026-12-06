@@ -117,6 +117,20 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
             self.assertEqual(loaded["architecture"]["parameters_target"], 45000000)
             self.assertEqual(loaded["tokenizer"]["vocab_size"], 268)
 
+    def test_all_65_generated_recipes_pass_the_native_execution_gate(self):
+        from tools.generate_65_division_recipes import build_recipes
+        registry = json.loads((ROOT / "config/masterbot-65-registry.json").read_text(encoding="utf-8"))
+        policy = json.loads((ROOT / "config/division-model-45m-offline-policy.json").read_text(encoding="utf-8"))
+        recipes = build_recipes(registry, policy)
+        self.assertEqual(len(recipes), 65)
+        with tempfile.TemporaryDirectory() as temp:
+            for recipe in recipes:
+                path = Path(temp) / f"{recipe['division_id']}.json"
+                path.write_text(json.dumps(recipe), encoding="utf-8")
+                loaded = weights_module.load_recipe(path)
+                self.assertEqual(loaded["division_id"], recipe["division_id"])
+                self.assertEqual(loaded["architecture"]["parameters_target"], 45000000)
+
     def test_native_loader_accepts_only_offline_full_weight_recipe_v2(self):
         recipe = exact_45m_recipe()
         with tempfile.TemporaryDirectory() as temp:
