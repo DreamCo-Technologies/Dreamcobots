@@ -9,6 +9,7 @@ from fastapi.testclient import TestClient
 
 from buddy_os.persona.duplex import DuplexPersonaEngine, DuplexSessionController, PersonaTraitProfile
 from buddy_os.server.duplex_gateway import duplex_router, resolve_consent_bindings
+import buddy_os.server.duplex_gateway as gateway_module
 
 
 class PersonaEngineTests(unittest.TestCase):
@@ -120,6 +121,90 @@ class GatewayTests(unittest.TestCase):
                 self.assertEqual(ready["media_transport"], "NOT_IMPLEMENTED")
                 ws.send_json({"type": "assistant_draft", "text": "Hello."})
                 self.assertEqual(ws.receive_json()["type"], "buddy_turn_directive")
+
+    def test_gateway_rejects_unconfigured_browser_origin(self):
+        env = {
+            "DREAMCO_DUPLEX_WS_TOKEN": "test-token-" * 4,
+            "DREAMCO_DUPLEX_PROJECT_ID": "project-a",
+            "DREAMCO_DUPLEX_ALLOWED_ORIGINS": "",
+        }
+        with patch.dict(os.environ, env):
+            with self.assertRaises(WebSocketDisconnect) as caught:
+                with self.client.websocket_connect(
+                    "/api/buddy/duplex/ws/project-a/session-origin",
+                    headers={
+                        "Authorization": "Bearer " + env["DREAMCO_DUPLEX_WS_TOKEN"],
+                        "Origin": "https://attacker.example",
+                    },
+                ):
+                    pass
+            self.assertEqual(caught.exception.code, 4403)
+
+    def test_gateway_accepts_only_exact_configured_browser_origin(self):
+        env = {
+            "DREAMCO_DUPLEX_WS_TOKEN": "test-token-" * 4,
+            "DREAMCO_DUPLEX_PROJECT_ID": "project-a",
+            "DREAMCO_DUPLEX_ALLOWED_ORIGINS": "https://app.example",
+        }
+        with patch.dict(os.environ, env):
+            with self.client.websocket_connect(
+                "/api/buddy/duplex/ws/project-a/session-origin-ok",
+                headers={
+                    "Authorization": "Bearer " + env["DREAMCO_DUPLEX_WS_TOKEN"],
+                    "Origin": "https://app.example",
+                },
+            ) as ws:
+                self.assertEqual(ws.receive_json()["type"], "session_ready")
+
+    def test_gateway_rejects_oversized_events(self):
+        env = {
+            "DREAMCO_DUPLEX_WS_TOKEN": "test-token-" * 4,
+            "DREAMCO_DUPLEX_PROJECT_ID": "project-a",
+        }
+        with patch.dict(os.environ, env), patch.object(gateway_module, "MAX_EVENT_BYTES", 8):
+            with self.assertRaises(WebSocketDisconnect) as caught:
+                with self.client.websocket_connect(
+                    "/api/buddy/duplex/ws/project-a/session-large",
+                    headers={"Authorization": "Bearer " + env["DREAMCO_DUPLEX_WS_TOKEN"]},
+                ) as ws:
+                    ws.receive_json()
+                    ws.send_text('{"type":"assistant_draft","text":"too large"}')
+                    ws.receive_json()
+            self.assertEqual(caught.exception.code, 4409)
+
+    def test_gateway_rejects_malformed_json(self):
+        env = {
+            "DREAMCO_DUPLEX_WS_TOKEN": "test-token-" * 4,
+            "DREAMCO_DUPLEX_PROJECT_ID": "project-a",
+        }
+        with patch.dict(os.environ, env):
+            with self.assertRaises(WebSocketDisconnect) as caught:
+                with self.client.websocket_connect(
+                    "/api/buddy/duplex/ws/project-a/session-json",
+                    headers={"Authorization": "Bearer " + env["DREAMCO_DUPLEX_WS_TOKEN"]},
+                ) as ws:
+                    ws.receive_json()
+                    ws.send_text("{not-json")
+                    ws.receive_json()
+            self.assertEqual(caught.exception.code, 4400)
+
+    def test_gateway_rate_limits_events_per_connection(self):
+        env = {
+            "DREAMCO_DUPLEX_WS_TOKEN": "test-token-" * 4,
+            "DREAMCO_DUPLEX_PROJECT_ID": "project-a",
+        }
+        with patch.dict(os.environ, env), patch.object(gateway_module, "MAX_EVENTS_PER_MINUTE", 1):
+            with self.assertRaises(WebSocketDisconnect) as caught:
+                with self.client.websocket_connect(
+                    "/api/buddy/duplex/ws/project-a/session-rate",
+                    headers={"Authorization": "Bearer " + env["DREAMCO_DUPLEX_WS_TOKEN"]},
+                ) as ws:
+                    ws.receive_json()
+                    ws.send_json({"type": "assistant_draft", "text": "Hello."})
+                    ws.receive_json()
+                    ws.send_json({"type": "playback_finished"})
+                    ws.receive_json()
+            self.assertEqual(caught.exception.code, 4429)
 
 
 if __name__ == "__main__":
