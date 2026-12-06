@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 
 const routes = readFileSync(new URL("../server/routes.ts", import.meta.url), "utf8");
+const audioRoutes = readFileSync(new URL("../server/provider_integrations/audio/routes.ts", import.meta.url), "utf8");
 const service = readFileSync(new URL("../server/persona-studio.ts", import.meta.url), "utf8");
 const builder = readFileSync(new URL("../client/src/components/PersonaStudioPanel.tsx", import.meta.url), "utf8");
 const page = readFileSync(new URL("../client/src/pages/PersonalAIBuilderPage.tsx", import.meta.url), "utf8");
