@@ -250,3 +250,10 @@ The following is the complete open pull-request set returned by GitHub search at
 ### Training planner port and change-coverage gate
 
 The unique import-path repair from overlapping PR #19102 is now isolated in [PR #19140](https://github.com/DreamCo-Technologies/Dreamcobots/pull/19140). Its first CI attempt failed the repository change-coverage gate because a workflow smoke step alone did not count as a dedicated test for the executable planner. A focused `tests/test_build_division_training_matrix.py` regression test was added and wired into the workflow. The test invokes only `--help`, asserts the CLI contract, and does not read private datasets, create training plans, or launch training. PR #19102 was converted to draft because its holdout changes overlap #19100 and its unique import repair is now tracked in #19140; remaining unique edits in #19102 still need triage.
+
+
+### Open-PR mergeability audit
+
+A direct GitHub PR metadata audit was run across all 60 open PRs in the refreshed register. At the time of inspection, 49 were reported with `mergeable_state=dirty` (conflicting), while 11 were not marked dirty. The latter group includes `unstable` and `clean` states; neither is a substitute for exact-head required checks and review. Several older PRs target main using base SHAs far behind the current `main` tip, and one media PR (#18975) is intentionally stacked on a consent-vault feature branch. Do not attempt a bulk merge. Resolve each dirty branch through a reviewed port/rebase, respecting dependencies and preserving only unique changes.
+
+For the newly created repair PRs: #19139 has no failing checks on its corrected head at the latest snapshot, but several checks were still running; #19140 is also awaiting its new exact-head checks after adding a dedicated CLI regression test. Both remain drafts until their complete check suites finish successfully.
