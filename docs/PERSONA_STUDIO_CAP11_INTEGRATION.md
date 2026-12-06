@@ -32,6 +32,16 @@ The repository contains `buddy_os/persona/duplex.py`, which produces conversatio
 
 The gateway explicitly reports `media_transport: NOT_IMPLEMENTED`. It is a control protocol, not an audio/video streaming service. It is not a multi-tenant public customer endpoint. The Express chat integration currently applies text preferences; it does not connect the customer profile to the local WebSocket gateway or bind custom voice/avatar media.
 
+## ConsentVault encryption hardening
+
+The media identity vault must encrypt embedding bytes before writing them to disk. The accompanying encrypted-vault change uses AES-256-GCM with a random 96-bit nonce, a domain-separated key derived from DREAMCO_VAULT_KEY, and associated data bound to the identity ID and modality. The ledger continues to use HMAC-SHA-256 for metadata integrity; the HMAC is not treated as encryption.
+
+- New face/voice embedding files use the authenticated DCV1 envelope and restrictive file permissions.
+- Decryption verifies the AEAD tag before torch.load(weights_only=True) is called.
+- Plaintext legacy .pt files are blocked from normal loading. Operators must run the explicit migrate_legacy_plaintext_embeddings() maintenance operation and verify its legacy_plaintext_files_remaining result is zero before enabling the vault.
+- The SQLite ledger and embedding directory require restrictive filesystem permissions. The key must come from deployment secret management and must not be committed or written to the database.
+- Key rotation, encrypted backups, recovery testing, and secure deletion/retention remain separate operational requirements; AES-GCM at-rest encryption alone does not complete those controls.
+
 ## Asset and identity policy
 
 - Family/friend assets require an active CAP-11 grant at save and every retrieval/resolve operation. Revocation and expiry must be rechecked through CAP-11.
