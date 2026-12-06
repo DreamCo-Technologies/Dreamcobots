@@ -153,7 +153,7 @@ export default function PersonaStudioPanel() {
 
       <label className="mt-5 flex items-center gap-3 text-sm">
         <input type="checkbox" checked={profile.allowInterruption} onChange={(event) => update("allowInterruption", event.target.checked)} />
-        Allow interruption / barge-in during voice conversations
+        Preferred interruption setting when a supported voice transport is connected
       </label>
 
       <div className="mt-6 rounded-xl border p-4 text-sm text-muted-foreground">
