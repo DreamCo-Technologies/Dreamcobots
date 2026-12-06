@@ -539,7 +539,10 @@ class CreatorPipeline:
             if directory.exists():
                 resolved = directory.resolve(strict=True)
                 if resolved != root and root in resolved.parents:
-                    shutil.rmtree(resolved, ignore_errors=True)
+                    if resolved.is_dir():
+                        shutil.rmtree(resolved, ignore_errors=True)
+                    elif resolved.is_file():
+                        resolved.unlink(missing_ok=True)
         return len(rows)
 
     def execute(self, *, tenant_id: str, authenticated_owner_id: str, job_id: str) -> dict[str, Any]:
