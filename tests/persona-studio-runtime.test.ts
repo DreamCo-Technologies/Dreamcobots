@@ -36,5 +36,6 @@ test("Personal AI Builder mounts the authenticated Persona Studio UI", () => {
   assert.match(builder, /GET|fetch\("\/api\/buddy\/persona-studio"/);
   assert.match(builder, /method: "PUT"/);
   assert.match(builder, /Save not confirmed/);
+  assert.match(builder, /Connection unavailable/);
   assert.match(builder, /not activated by this panel/);
 });
