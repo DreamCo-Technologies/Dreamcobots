@@ -255,7 +255,7 @@
     return [...selected];
   }
 
-  $("cc-catalog-load").addEventListener("click", () => { void loadSelectedCatalog(); });
+  $('cc-catalog-load').addEventListener("click", () => { void loadSelectedCatalog(); });
   $("cc-catalog-type").addEventListener("change", () => { void loadSelectedCatalog(); });
   $("cc-catalog-query").addEventListener("input", renderCatalogRows);
 
