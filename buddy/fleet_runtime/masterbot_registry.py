@@ -76,7 +76,6 @@ class MasterBotRegistryBridge:
         self.missions_path = self.root / "config" / "masterbot-65-mission-contracts.json"
         self.db_path = Path(db_path) if db_path is not None else self.root / "artifacts" / "telemetry" / "buddy_evidence.db"
         self._executor = executor
-        self._initialize_db()
 
     def _connect(self) -> sqlite3.Connection:
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
@@ -259,6 +258,7 @@ class MasterBotRegistryBridge:
 
     def sync(self) -> dict[str, Any]:
         snapshot = self.assess()
+        self._initialize_db()
         synced_at = snapshot["assessed_at"]
         with closing(self._connect()) as connection, connection:
             connection.execute("BEGIN IMMEDIATE")
@@ -296,12 +296,18 @@ class MasterBotRegistryBridge:
 
     def status(self) -> dict[str, Any]:
         snapshot = self.assess()
-        with closing(self._connect()) as connection, connection:
-            rows = connection.execute(
-                "SELECT division_id, division_name, mission_status, runtime_status, "
-                "runtime_candidates_json, evidence_json, synced_at FROM masterbot_division_registry "
-                "ORDER BY division_id"
-            ).fetchall()
+        rows = []
+        if self.db_path.exists():
+            with closing(self._connect()) as connection, connection:
+                table_exists = connection.execute(
+                    "SELECT 1 FROM sqlite_master WHERE type='table' AND name='masterbot_division_registry'"
+                ).fetchone()
+                if table_exists:
+                    rows = connection.execute(
+                        "SELECT division_id, division_name, mission_status, runtime_status, "
+                        "runtime_candidates_json, evidence_json, synced_at FROM masterbot_division_registry "
+                        "ORDER BY division_id"
+                    ).fetchall()
         persisted = {row["division_id"]: row for row in rows}
         for item in snapshot["divisions"]:
             stored = persisted.get(item["lane"])
@@ -402,6 +408,7 @@ class MasterBotRegistryBridge:
         )
         receipt_body["receipt_sha256"] = receipt_hash
         receipt_body["signature"] = signature
+        self._initialize_db()
         with closing(self._connect()) as connection, connection:
             connection.execute(
                 """
