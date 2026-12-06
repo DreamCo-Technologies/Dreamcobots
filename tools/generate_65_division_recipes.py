@@ -1,9 +1,8 @@
 #!/usr/bin/env python3
-"""Generate one isolated 45M scratch-model recipe for each canonical MasterBot lane.
+"""Generate one isolated native 45M scratch-model recipe for each canonical MasterBot lane.
 
-Generated recipes are plans, not training evidence. They deliberately use a v2
-contract so the existing Transformers-based v1 trainer cannot consume them
-until the native offline runtime is implemented and explicitly integrated.
+The native PyTorch runtime is implemented. Generated recipes remain plans until
+each lane has rights-cleared data, signed tickets, isolated compute and evidence.
 """
 from __future__ import annotations
 
@@ -69,6 +68,9 @@ def build_recipes(registry: dict[str, Any], policy: dict[str, Any]) -> list[dict
         raise ValueError("registry canonical_count does not match the offline policy")
     if policy.get("schema") != "dreamco.division_45m_offline_policy.v1":
         raise ValueError("unsupported 45M offline policy schema")
+    native_runtime = policy.get("native_runtime", {})
+    if native_runtime.get("backend") != "native_pytorch" or native_runtime.get("status") != "IMPLEMENTED_CODE_CONTRACT_TESTED_NOT_TRAINED":
+        raise ValueError("the native PyTorch runtime must be implemented and code-contract tested before generating 65-lane recipes")
 
     seen_ids: set[int] = set()
     seen_slugs: set[str] = set()
@@ -104,7 +106,7 @@ def build_recipes(registry: dict[str, Any], policy: dict[str, Any]) -> list[dict
         artifact_dir = f"artifacts/foundry/65_divisions/{division_id}/45m-v1"
         recipes.append({
             "schema": "dreamco.foundry.recipe.v2",
-            "status": "RECIPE_ONLY_NATIVE_RUNTIME_PENDING",
+            "status": "RECIPE_ONLY_AWAITING_SIGNED_LANE_AUTHORIZATION",
             "run_name": run_name,
             "model_id": model_id,
             "model_version": identity["model_version"],
@@ -170,12 +172,13 @@ def build_recipes(registry: dict[str, Any], policy: dict[str, Any]) -> list[dict
                 "holdout_used_for_training": False,
                 "rights_review_required": True
             },
+            "native_runtime": native_runtime,
             "offline_runtime": {
                 "backend": "native_pytorch",
                 "huggingface_dependencies_allowed": False,
                 "network_access_during_optimizer_steps": False,
-                "native_runtime_implementation_required": True,
-                "training_status": "BLOCKED_UNTIL_NATIVE_RUNTIME_AND_LANE_AUTHORIZATION"
+                "native_runtime_implementation_required": False,
+                "training_status": "BLOCKED_UNTIL_LANE_AUTHORIZATION_AND_ISOLATED_RUNNER"
             },
             "seed": 42000 + division_number,
             "release": {
@@ -233,7 +236,7 @@ def main() -> int:
     recipes = build_recipes(registry, policy)
     count = write_or_check(recipes, args.output_dir, args.check)
     print(f"{'verified' if args.check else 'generated'} {count} isolated 45M division recipes")
-    print("Recipes are not training evidence; lane authorization and native offline runtime are still required.")
+    print("Recipes are plans, not training evidence; signed lane authorization and isolated compute are still required.")
     return 0
 
 

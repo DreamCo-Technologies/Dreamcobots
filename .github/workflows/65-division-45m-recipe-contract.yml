@@ -39,9 +39,18 @@ jobs:
           rows = [json.loads(path.read_text(encoding="utf-8")) for path in files]
           assert len({row["division_id"] for row in rows}) == 65
           assert len({row["model_id"] for row in rows}) == 65
+          assert all(row["schema"] == "dreamco.foundry.recipe.v2" for row in rows)
+          assert all(row["native_runtime"]["status"] == "IMPLEMENTED_CODE_CONTRACT_TESTED_NOT_TRAINED" for row in rows)
+          assert all(row["native_runtime"]["backend"] == "native_pytorch" for row in rows)
           assert all(row["architecture"]["parameters_target"] == 45_000_000 for row in rows)
-          assert all(row["offline_runtime"]["training_status"] == "BLOCKED_UNTIL_NATIVE_RUNTIME_AND_LANE_AUTHORIZATION" for row in rows)
-          print("Verified 65 unique, independent 45M recipe contracts; no training is claimed.")
+          assert all(row["architecture"]["parameter_tolerance_fraction"] == 0 for row in rows)
+          assert all(row["independent_model_contract"]["independent_full_weights"] is True for row in rows)
+          assert all(row["independent_model_contract"]["shared_trainable_weights"] is False for row in rows)
+          assert all(row["offline_runtime"]["backend"] == "native_pytorch" for row in rows)
+          assert all(row["offline_runtime"]["huggingface_dependencies_allowed"] is False for row in rows)
+          assert all(row["offline_runtime"]["native_runtime_implementation_required"] is False for row in rows)
+          assert all(row["offline_runtime"]["training_status"] == "BLOCKED_UNTIL_LANE_AUTHORIZATION_AND_ISOLATED_RUNNER" for row in rows)
+          print("Verified 65 unique native full-weight 45M recipes; runtime exists, but no lane training is claimed.")
           PY
       - name: Preserve generated recipe artifact
         uses: actions/upload-artifact@v4
