@@ -67,7 +67,8 @@ def exact_45m_recipe():
             "cross_division_mixing": False,
         },
         "dataset": {
-            "manifest_path": "data/clean_room/divisions/DIV-01-DREAMFINANCE/authorization_manifest.json",
+            "manifest_path": "data/clean_room/authorization_manifest.json",
+            "division_scope": "DIV-01-DREAMFINANCE",
             "required_splits": ["train", "validation", "holdout"],
             "holdout_used_for_training": False,
             "rights_review_required": True,
