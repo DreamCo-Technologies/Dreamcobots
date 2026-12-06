@@ -73,7 +73,8 @@ dpo:
   enabled: false
   requires_separate_preference_data_authorization: true
 dataset:
-  manifest_path: data/clean_room/divisions/DIV-01-DREAMFINANCE/authorization_manifest.json
+  manifest_path: data/clean_room/authorization_manifest.json
+  division_scope: DIV-01-DREAMFINANCE
   required_splits: [train, validation, holdout]
   holdout_used_for_training: false
   rights_review_required: true
