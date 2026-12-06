@@ -299,7 +299,7 @@ def validate_parameter_count(actual: int, target: int, tolerance: float = 0.0) -
             or isinstance(target, bool) or not isinstance(target, int) or target <= 0):
         raise ValueError("actual and target parameter counts must be positive integers")
     if tolerance != 0.0:
-        raise ValueError("the independent 45M division contract requires zero parameter-count tolerance")
+        raise ValueError("the independent 45M division contract requires zero tolerance")
     if actual != target:
         raise ValueError(
             f"scratch architecture has {actual:,} parameters; exactly {target:,} are required (zero tolerance)"
