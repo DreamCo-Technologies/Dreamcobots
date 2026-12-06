@@ -28,10 +28,13 @@ The application must inject:
 2. A trusted model-rights verifier backed by the canonical DreamCo model registry.
 3. A real renderer adapter whose models, weights, runtime dependencies and licenses have
    been independently approved and whose quality has been evaluated.
-4. Durable storage and an authenticated download API before exposing artifacts to customers.\n5. A supervised internal worker that invokes run_pending, refreshes heartbeats, and runs stale-job recovery.
+4. Durable storage and an authenticated download API before exposing artifacts to customers.
+5. A supervised internal worker that invokes run_pending, refreshes heartbeats, and runs stale-job recovery.
 
 CreatorPipeline is not an HTTP router and must not receive user IDs from untrusted
-payloads. The calling API must obtain them from its authentication middleware.
+payloads. The calling API must obtain them from its authentication middleware. The authenticated router factory lives in buddy/server/creator_studio_api.py and requires the host to inject both principal and pipeline dependencies. It exposes job submission and owner-scoped status reads only; it never trusts tenant/user fields in request JSON.
+
+A trusted internal worker calls CreatorPipeline.run_pending(limit=...) to process a bounded batch. This method must never be exposed as a public customer endpoint. Workers should heartbeat long-running jobs and call recover_stale_jobs from a separate maintenance task with a timeout larger than the expected render duration.
 
 ## Not claimed
 
