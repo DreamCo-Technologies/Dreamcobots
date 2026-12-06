@@ -94,7 +94,7 @@ def scan_file(root: Path, relative: str, allowlist: list[dict[str, str]]) -> lis
     for line_no, line in enumerate(text.splitlines(), 1):
         # HTML's standard lowercase placeholder="..." input attribute is UI
         # hint text, not a source-code implementation placeholder.
-        scan_line = re.sub(r"\\bplaceholder\\s*=", "input_hint=", line)
+        scan_line = re.sub(r"\bplaceholder\s*=", "input_hint=", line)
         for pattern, code, severity in HIGH_PATTERNS:
             if pattern.search(scan_line):
                 findings.append({"path": relative, "line": line_no, "code": code, "severity": "info" if test_file else severity, "excerpt": line.strip()[:220]})
