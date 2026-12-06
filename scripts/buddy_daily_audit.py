@@ -102,10 +102,10 @@ def scan_for_placeholders(root: Path) -> list[dict[str, Any]]:
                     "function": node.name,
                 })
             for child in ast.walk(node):
-                if isinstance(child, ast.Raise) and isinstance(child.exc, ast.Call):
-                    func = child.exc.func
-                    name = func.id if isinstance(func, ast.Name) else (
-                        func.attr if isinstance(func, ast.Attribute) else ""
+                if isinstance(child, ast.Raise) and child.exc is not None:
+                    raised = child.exc.func if isinstance(child.exc, ast.Call) else child.exc
+                    name = raised.id if isinstance(raised, ast.Name) else (
+                        raised.attr if isinstance(raised, ast.Attribute) else ""
                     )
                     if name == "NotImplementedError":
                         violations.append({
