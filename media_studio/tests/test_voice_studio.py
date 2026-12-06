@@ -297,3 +297,15 @@ def test_generated_silence_is_rejected(consent_store):
             tenant_id="tenant-1", authenticated_requester_id="voice-owner",
             voice_asset_id="voice-asset-1", text="No silence.", purpose="movies",
         )
+
+def test_moss_engine_rejects_symlink_model_root(tmp_path, monkeypatch):
+    model_dir = tmp_path / "models"
+    model_dir.mkdir()
+    _manifest(model_dir)
+    link = tmp_path / "models-link"
+    link.symlink_to(model_dir, target_is_directory=True)
+    monkeypatch.setattr("engines.moss_tts_nano.shutil.which", lambda _: "/usr/bin/true")
+    with pytest.raises(ModelArtifactError, match="root cannot be a symlink"):
+        MossTTSNanoEngine(models_root=link, license_verifier=lambda _: True)
+
+
