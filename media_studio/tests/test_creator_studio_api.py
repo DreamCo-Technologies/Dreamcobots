@@ -58,6 +58,10 @@ def payload():
         "duration_seconds": 45,
         "aspect_ratio": "16:9",
         "commercial_intent": False,
+        "visual_style": "1990s hip-hop noir",
+        "music_genre": "hip-hop",
+        "target_platform": "youtube",
+        "script_text": "A short original creator introduction.",
     }
 
 
@@ -75,6 +79,10 @@ def test_submit_uses_verified_principal_and_returns_accepted_job():
     assert pipeline.submitted["idempotency_key"] == "creator-video-001"
     assert pipeline.submitted["request"].production_type == "youtube_video"
     assert pipeline.submitted["request"].assets[0].source_type == "self"
+    assert pipeline.submitted["request"].visual_style == "1990s hip-hop noir"
+    assert pipeline.submitted["request"].music_genre == "hip-hop"
+    assert pipeline.submitted["request"].target_platform == "youtube"
+    assert pipeline.submitted["request"].script_text.startswith("A short original")
 
 
 def test_request_cannot_override_tenant_or_owner_identity():
