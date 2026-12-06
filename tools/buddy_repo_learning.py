@@ -93,16 +93,18 @@ def dataset(db,out,commit,policy_path=POLICY):
  if n<p["minimum_training_records"]: raise ValueError(f"not enough approved repository chunks: {n}")
  return {"records":n,"sha256":sha_file(out)}
 def canonical(v): return json.dumps(v,sort_keys=True,separators=(",",":"),ensure_ascii=False).encode()
-def authorize(data,manifest,sig,private,public,commit,run_id,approver):
+def authorize(data,manifest,sig,private,public,commit,run_id,initiated_by):
  from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PrivateKey
  from cryptography.hazmat.primitives.serialization import Encoding,PrivateFormat,PublicFormat,NoEncryption
  key=Ed25519PrivateKey.generate(); private.parent.mkdir(parents=True,exist_ok=True)
  private.write_bytes(key.private_bytes(Encoding.PEM,PrivateFormat.PKCS8,NoEncryption()))
  public.write_bytes(key.public_key().public_bytes(Encoding.PEM,PublicFormat.SubjectPublicKeyInfo))
- obj={"schema":"dreamco.foundry.authorization.v1","created_at":int(time.time()),"source":"DreamCo-Technologies/Dreamcobots","source_commit":commit,"approval_reference":f"owner-approved-dreamco-repository-training:workflow-run-{run_id}","datasets":[{"dataset_id":"dreamco-repository-study-guides","category":"study_guides","path":data.name,"sha256":sha_file(data),"license_tier":"DREAMCO_ORIGINAL","commercial_use":True,"policy_decision_id":f"workflow-run-{run_id}","approved_by":approver}],"models":[]}
+ approval_reference=f"github-environment:buddy-training-approval:workflow-run-{run_id}"
+ approval_gate="GitHub protected environment reviewer gate (reviewer identity not exposed to runner)"
+ obj={"schema":"dreamco.foundry.authorization.v1","created_at":int(time.time()),"source":"DreamCo-Technologies/Dreamcobots","source_commit":commit,"authorization_mechanism":"github_protected_environment","approval_reference":approval_reference,"initiated_by":initiated_by,"datasets":[{"dataset_id":"dreamco-repository-study-guides","category":"study_guides","path":data.name,"sha256":sha_file(data),"license_tier":"DREAMCO_ORIGINAL","commercial_use":True,"policy_decision_id":f"workflow-run-{run_id}","approved_by":approval_gate,"initiated_by":initiated_by}],"models":[]}
  manifest.write_text(json.dumps(obj,indent=2)+"\n"); sig.write_text(base64.b64encode(key.sign(canonical(obj))).decode()+"\n")
  ledger=ROOT/"config/buddy-teacher-permissions.json"; ticket=manifest.with_name("run-ticket.json"); tsig=manifest.with_name("run-ticket.sig")
- payload={"schema":"dreamco.foundry.run_ticket.v1","issued_at":int(time.time()),"expires_at":int(time.time())+43200,"git_commit_sha":commit,"manifest_sha256":sha_file(manifest),"teacher_policy_sha256":sha_file(ledger),"target_model_id":"buddy-repo-lm-char-gru-64","division_id":"buddy-core","backbone_id":"dreamco-cpu-gru-v1","backbone_revision":commit,"run_mode":"repository_pretraining","max_token_budget":2000000,"approved_teacher_ids":[],"approval_reference":f"owner-approved-dreamco-repository-training:workflow-run-{run_id}"}
+ payload={"schema":"dreamco.foundry.run_ticket.v1","issued_at":int(time.time()),"expires_at":int(time.time())+43200,"git_commit_sha":commit,"manifest_sha256":sha_file(manifest),"teacher_policy_sha256":sha_file(ledger),"target_model_id":"buddy-repo-lm-char-gru-64","division_id":"buddy-core","backbone_id":"dreamco-cpu-gru-v1","backbone_revision":commit,"run_mode":"repository_pretraining","max_token_budget":2000000,"approved_teacher_ids":[],"authorization_mechanism":"github_protected_environment","initiated_by":initiated_by,"approval_reference":approval_reference}
  ticket.write_text(json.dumps(payload,indent=2)+"\n"); tsig.write_text(base64.b64encode(key.sign(canonical(payload))).decode()+"\n")
  return {"manifest_sha256":sha_file(manifest),"ticket_sha256":sha_file(ticket),"signature":"Ed25519"}
 def verify(manifest,sig,pub):
@@ -121,6 +123,11 @@ def verify(manifest,sig,pub):
  if payload.get("target_model_id")!="buddy-repo-lm-char-gru-64" or payload.get("division_id")!="buddy-core" or payload.get("backbone_id")!="dreamco-cpu-gru-v1" or payload.get("backbone_revision")!=m.get("source_commit") or payload.get("run_mode")!="repository_pretraining": raise PermissionError("run ticket target binding mismatch")
  if payload.get("approved_teacher_ids")!=[] or not isinstance(payload.get("max_token_budget"),int) or not 0<payload["max_token_budget"]<=2000000: raise PermissionError("run ticket teacher scope or token budget invalid")
  if payload.get("approval_reference")!=m.get("approval_reference"): raise PermissionError("run ticket approval reference mismatch")
+ approval_gate="GitHub protected environment reviewer gate (reviewer identity not exposed to runner)"
+ expected_prefix="github-environment:buddy-training-approval:workflow-run-"
+ if m.get("authorization_mechanism")!="github_protected_environment" or payload.get("authorization_mechanism")!="github_protected_environment": raise PermissionError("training authorization must originate from the protected GitHub environment")
+ if not str(m.get("approval_reference","")).startswith(expected_prefix) or not m.get("initiated_by") or payload.get("initiated_by")!=m.get("initiated_by"): raise PermissionError("protected environment approval provenance is incomplete")
+ if not m.get("datasets") or any(row.get("approved_by")!=approval_gate or row.get("initiated_by")!=m.get("initiated_by") for row in m["datasets"]): raise PermissionError("dataset approval metadata does not match the protected environment gate")
  return {"verified":True,"manifest_sha256":m["_source_manifest_sha256"],"ticket_sha256":sha_file(ticket),"dataset_count":len(m["datasets"]),"target_model_id":payload["target_model_id"]}
 def build_character_vocabulary(train_text):
  vocab=sorted(set(train_text))
@@ -196,14 +203,14 @@ def main():
  q=s.add_parser("ingest"); q.add_argument("--repo",type=Path,default=ROOT); q.add_argument("--db",type=Path,required=True); q.add_argument("--commit",required=True)
  q=s.add_parser("search"); q.add_argument("--db",type=Path,required=True); q.add_argument("--query",required=True); q.add_argument("--limit",type=int,default=8)
  q=s.add_parser("dataset"); q.add_argument("--db",type=Path,required=True); q.add_argument("--out",type=Path,required=True); q.add_argument("--commit",required=True)
- q=s.add_parser("authorize"); q.add_argument("--dataset",type=Path,required=True); q.add_argument("--manifest",type=Path,required=True); q.add_argument("--signature",type=Path,required=True); q.add_argument("--private-key",type=Path,required=True); q.add_argument("--public-key",type=Path,required=True); q.add_argument("--commit",required=True); q.add_argument("--run-id",required=True); q.add_argument("--approver",required=True)
+ q=s.add_parser("authorize"); q.add_argument("--dataset",type=Path,required=True); q.add_argument("--manifest",type=Path,required=True); q.add_argument("--signature",type=Path,required=True); q.add_argument("--private-key",type=Path,required=True); q.add_argument("--public-key",type=Path,required=True); q.add_argument("--commit",required=True); q.add_argument("--run-id",required=True); q.add_argument("--initiated-by",required=True)
  q=s.add_parser("verify"); q.add_argument("--manifest",type=Path,required=True); q.add_argument("--signature",type=Path,required=True); q.add_argument("--public-key",type=Path,required=True)
  q=s.add_parser("train"); q.add_argument("--manifest",type=Path,required=True); q.add_argument("--signature",type=Path,required=True); q.add_argument("--public-key",type=Path,required=True); q.add_argument("--artifacts",type=Path,required=True); q.add_argument("--epochs",type=int,default=3)
  a=p.parse_args()
  if a.cmd=="ingest": r=ingest(a.repo,a.db,a.commit)
  elif a.cmd=="search": r=search(a.db,a.query,a.limit)
  elif a.cmd=="dataset": r=dataset(a.db,a.out,a.commit)
- elif a.cmd=="authorize": r=authorize(a.dataset,a.manifest,a.signature,a.private_key,a.public_key,a.commit,a.run_id,a.approver)
+ elif a.cmd=="authorize": r=authorize(a.dataset,a.manifest,a.signature,a.private_key,a.public_key,a.commit,a.run_id,a.initiated_by)
  elif a.cmd=="verify": r=verify(a.manifest,a.signature,a.public_key)
  else: r=train(a.manifest,a.signature,a.public_key,a.artifacts,a.epochs)
  print(json.dumps(r,indent=2,ensure_ascii=False))
