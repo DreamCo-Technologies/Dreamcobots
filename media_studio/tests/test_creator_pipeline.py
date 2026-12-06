@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import hashlib
 import json
+import stat
 
 import pytest
 
@@ -285,3 +286,30 @@ def test_stale_running_jobs_are_failed_and_incomplete_artifacts_removed(tmp_path
     assert recovered["status"] == "FAILED"
     assert recovered["error_code"] == "WorkerInterrupted"
     assert not directory.exists()
+
+
+
+def test_database_and_artifact_roots_are_private(tmp_path):
+    store = build_store(tmp_path)
+    service = pipeline(tmp_path, store)
+    assert stat.S_IMODE((tmp_path / "jobs.db").stat().st_mode) == 0o600
+    assert stat.S_IMODE((tmp_path / "artifacts").stat().st_mode) == 0o700
+
+
+def test_aggregate_artifact_limit_fails_before_persisting_outputs(tmp_path):
+    store = build_store(tmp_path)
+    grant(store)
+    service = CreatorPipeline(
+        consent_store=store, model_verifier=ApprovedModels(), renderer=TestRenderer(),
+        db_path=tmp_path / "jobs.db", artifact_root=tmp_path / "artifacts",
+        max_artifact_bytes=24, max_total_artifact_bytes=24,
+    )
+    job = service.submit(
+        tenant_id="tenant-1", authenticated_owner_id="creator-1",
+        idempotency_key="aggregate-limit", request=request(),
+    )
+    with pytest.raises(Exception, match="aggregate size limit"):
+        service.execute(
+            tenant_id="tenant-1", authenticated_owner_id="creator-1", job_id=job["job_id"],
+        )
+    assert not list((tmp_path / "artifacts").rglob("final.mp4"))
