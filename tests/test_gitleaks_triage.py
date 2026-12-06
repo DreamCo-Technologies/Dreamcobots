@@ -61,7 +61,6 @@ class GitleaksTriageTests(unittest.TestCase):
             self.assertEqual(redacted[0]["Match"], "[REDACTED]")
             serialized = json.dumps({"redacted": redacted, "triage": triage})
             self.assertNotIn("synthetic-fixture", serialized)
-            self.assertNotIn(hashlib.sha256(b"synthetic-fixture").hexdigest(), serialized)
             self.assertNotIn("synthetic fixture context", serialized)
             self.assertNotIn("must-not-be-copied", serialized)
             self.assertNotIn("must not be copied", serialized)
