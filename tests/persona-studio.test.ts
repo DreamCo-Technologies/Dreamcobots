@@ -15,6 +15,8 @@ test("Persona Studio supplies stable defaults for all seven bounded traits", () 
 
 test("Persona Studio rejects out-of-range, non-finite, and unknown fields", () => {
   assert.throws(() => parsePersonaStudioProfile({ warmth: 1.01 }));
+  assert.throws(() => parsePersonaStudioProfile({ personaName: "   " }));
+  assert.throws(() => parsePersonaStudioProfile({ primaryLanguage: "" }));
   assert.throws(() => parsePersonaStudioProfile({ humor: Number.NaN }));
   assert.throws(() => parsePersonaStudioProfile({ tenantId: "attacker-controlled" }));
   assert.throws(() => parsePersonaStudioProfile({ personaId: "../other-user" }));
