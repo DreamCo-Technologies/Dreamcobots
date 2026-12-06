@@ -246,8 +246,18 @@ class ConsentVault:
         for row in rows:
             identity_id, owner, project, name, kind, status, face_path, voice_path, face_hash, voice_hash, created, signature = row
             fields = [identity_id, owner, project, name, kind, status, face_path, voice_path, face_hash, voice_hash, created]
+            signature_is_legacy_revocation = False
             if not hmac.compare_digest(self._signature_fields(fields), signature):
-                raise ConsentVaultError(f"Legacy consent ledger signature mismatch for {identity_id}.")
+                # Older ConsentVault versions changed status to revoked without
+                # re-signing the ledger. Accept only the exact prior verified record.
+                if status == "revoked":
+                    prior_fields = list(fields)
+                    prior_fields[5] = "verified"
+                    signature_is_legacy_revocation = hmac.compare_digest(
+                        self._signature_fields(prior_fields), signature
+                    )
+                if not signature_is_legacy_revocation:
+                    raise ConsentVaultError(f"Legacy consent ledger signature mismatch for {identity_id}.")
             replacements = {}
             old_paths = []
             new_paths = []
@@ -273,6 +283,13 @@ class ConsentVault:
                     replacements[f"{label}_sha256"] = self._file_hash(target)
                     old_paths.append(source)
                 if not replacements:
+                    if signature_is_legacy_revocation:
+                        repaired_signature = self._signature_fields(fields)
+                        with self._connect() as db:
+                            db.execute(
+                                "UPDATE identities SET signature=? WHERE identity_id=? AND signature=?",
+                                (repaired_signature, identity_id, signature),
+                            )
                     continue
                 next_face_path = replacements.get("face_path", face_path)
                 next_voice_path = replacements.get("voice_path", voice_path)
