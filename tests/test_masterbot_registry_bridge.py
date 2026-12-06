@@ -78,6 +78,49 @@ def test_dispatch_blocks_unmapped_division(tmp_path: Path):
         bridge.dispatch(lane=1, task_type="smoke_check", parameters={})
 
 
+
+def test_attested_sandbox_dispatch_persists_integrity_receipt(tmp_path: Path, monkeypatch):
+    write_registry(tmp_path)
+
+    class AttestedExecutor:
+        bots = {"retail-bot": {}}
+
+        def manifest(self, slug: str):
+            return {"engine": "analysis", "run_policy": "allowed"}
+
+        def run(self, slug: str, task: dict, *, stamp: bool = False):
+            assert slug == "retail-bot"
+            assert stamp is True
+            return {
+                "status": "ok",
+                "mode": "offline_deterministic",
+                "live_external_action_taken": False,
+                "evidence": {"run_id": "offline-test"},
+                "result": {"status": "ok", "summary": "fixture completed"},
+            }
+
+    monkeypatch.setattr(
+        "buddy.fleet_runtime.routing.resolve_route",
+        lambda manifest: {
+            "primary_masterbot_id": 1,
+            "owner_approval_required": False,
+            "github_identity_attestation_required": False,
+            "route_status": "attested_test_route",
+        },
+    )
+    db = tmp_path / "dispatch.sqlite"
+    bridge = MasterBotRegistryBridge(repository_root=tmp_path, db_path=db, executor=AttestedExecutor())
+    result = bridge.dispatch(lane=1, task_type="offline smoke", parameters={"fixture": "test"})
+    assert result["status"] == "ok"
+    assert result["live_external_action_taken"] is False
+    assert len(result["receipt_sha256"]) == 64
+    assert result["receipt_signature_status"] == "UNSIGNED"
+    with sqlite3.connect(db) as connection:
+        row = connection.execute(
+            "SELECT receipt_sha256, signature_status FROM masterbot_dispatch_receipts"
+        ).fetchone()
+    assert row == (result["receipt_sha256"], "UNSIGNED")
+
 def test_api_sync_status_and_fail_closed_dispatch(tmp_path: Path, monkeypatch):
     write_registry(tmp_path)
     bridge = MasterBotRegistryBridge(repository_root=tmp_path, db_path=tmp_path / "api.sqlite", executor=EmptyExecutor())
