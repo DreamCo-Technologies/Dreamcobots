@@ -1,0 +1,81 @@
+import os
+import tempfile
+import unittest
+from unittest.mock import patch
+
+from tools.run_bounded_training_queue import QueueWorkerError, run_bounded_queue
+
+
+class FakeQueue:
+    def __init__(self, manifest):
+        self.manifest = manifest
+        self.leased = False
+        self.completed = []
+        self.failed = []
+        self.heartbeats = []
+
+    def lease_next(self, masterbot_id, worker_id, lease_seconds):
+        if self.leased:
+            return None
+        self.leased = True
+        return {"job_id": self.manifest["job_id"], "approval_ref": self.manifest["compute_approval_id"],
+                "manifest": self.manifest}
+
+    def heartbeat(self, *args):
+        self.heartbeats.append(args)
+        return True
+
+    def complete(self, *args):
+        self.completed.append(args)
+        return {"status": "COMPLETED"}
+
+    def fail(self, *args):
+        self.failed.append(args)
+        return {"status": "QUEUED"}
+
+
+def approved_manifest():
+    return {"schema": "dreamco.model_training_job.v1", "job_id": "train-0123456789abcdef",
+            "masterbot_id": 7, "compute_approval_id": "approval-123456",
+            "execution_status": "NOT_EXECUTED"}
+
+
+class BoundedQueueWorkerTests(unittest.TestCase):
+    def test_requires_explicit_training_enable(self):
+        queue = FakeQueue(approved_manifest())
+        with patch.dict(os.environ, {}, clear=True):
+            with self.assertRaisesRegex(QueueWorkerError, "explicit_training_execution_enable"):
+                run_bounded_queue(7, "worker-01", tempfile.mkdtemp(), queue=queue)
+        self.assertFalse(queue.leased)
+
+    def test_enforces_small_finite_job_budget(self):
+        queue = FakeQueue(approved_manifest())
+        with patch.dict(os.environ, {"DREAMCO_ALLOW_TRAINING_EXECUTION": "1"}):
+            with self.assertRaisesRegex(QueueWorkerError, "max_jobs"):
+                run_bounded_queue(7, "worker-01", tempfile.mkdtemp(), max_jobs=99, queue=queue)
+        self.assertFalse(queue.leased)
+
+    def test_rejects_mismatched_leased_manifest_and_fails_lease(self):
+        manifest = approved_manifest()
+        manifest["masterbot_id"] = 8
+        queue = FakeQueue(manifest)
+        with patch.dict(os.environ, {"DREAMCO_ALLOW_TRAINING_EXECUTION": "1"}):
+            with self.assertRaisesRegex(QueueWorkerError, "identity_mismatch"):
+                run_bounded_queue(7, "worker-01", tempfile.mkdtemp(), queue=queue)
+        self.assertEqual(queue.failed[0][3], "LeasedManifestIdentityMismatch")
+        self.assertFalse(queue.completed)
+
+    def test_idle_queue_returns_without_claiming_work(self):
+        class EmptyQueue(FakeQueue):
+            def lease_next(self, *_args, **_kwargs):
+                return None
+        queue = EmptyQueue(approved_manifest())
+        with patch.dict(os.environ, {"DREAMCO_ALLOW_TRAINING_EXECUTION": "1"}):
+            result = run_bounded_queue(7, "worker-01", tempfile.mkdtemp(), queue=queue)
+        self.assertTrue(result["idle"])
+        self.assertEqual(result["jobs_completed"], 0)
+        self.assertFalse(result["automatic_chaining_enabled"])
+
+
+if __name__ == "__main__":
+    unittest.main()
