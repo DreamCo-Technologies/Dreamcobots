@@ -114,7 +114,8 @@
         target.append(details);
       });
     }
-    statusLine.textContent = `${catalogRows.length.toLocaleString()} entries loaded; ${matches.length.toLocaleString()} match(es).${catalogNextCursor !== null ? " More private records are available." : ""}${matches.length > 100 ? " Showing the first 100 matches; filter to narrow results." : ""}`;
+    const provenance = catalogPrivateRecords ? "your private PostgreSQL records" : "a generated repository snapshot";
+    statusLine.textContent = `${catalogRows.length.toLocaleString()} entries loaded from ${provenance}; ${matches.length.toLocaleString()} match(es).${catalogNextCursor !== null ? " More private records are available." : ""}${matches.length > 100 ? " Showing the first 100 matches; filter to narrow results." : ""}`;
     $("cc-catalog-more").hidden = catalogNextCursor === null;
     statusLine.className = "cc-status good";
   }
