@@ -77,8 +77,12 @@ def python_module_issues(path: Path, issues: list[dict[str, str]], division_id: 
     for node in ast.walk(tree):
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
             for child in ast.walk(node):
-                if isinstance(child, ast.Raise) and isinstance(child.exc, ast.Call):
-                    target = child.exc.func
+                if isinstance(child, ast.Pass):
+                    add_issue(issues, "BLOCKER", "PASS_STUB",
+                              f"{node.name} contains a pass statement",
+                              path.relative_to(ROOT).as_posix())
+                if isinstance(child, ast.Raise):
+                    target = child.exc.func if isinstance(child.exc, ast.Call) else child.exc
                     if isinstance(target, ast.Name) and target.id == "NotImplementedError":
                         add_issue(issues, "BLOCKER", "NOT_IMPLEMENTED",
                                   f"{node.name} raises NotImplementedError",
