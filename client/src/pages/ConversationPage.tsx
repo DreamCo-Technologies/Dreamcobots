@@ -516,10 +516,13 @@ export default function ConversationPage() {
     setComposer("");
 
     try {
+      // Keep one idempotency key for this send attempt so a transport retry cannot
+      // create a duplicate assistant turn.
       const input = api.conversations.stream.input.parse({
         content,
         botSlug: effectiveBotSlug,
         mode: mode === "vibe" ? "build" : mode,
+        requestId: crypto.randomUUID(),
       });
 
       await streamAssistantReply({
