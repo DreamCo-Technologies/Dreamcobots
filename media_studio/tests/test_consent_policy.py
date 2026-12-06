@@ -214,7 +214,10 @@ def test_deleted_lifecycle_fields_are_authenticated(store, tmp_path):
 
 
 def test_commercial_purpose_requires_commercial_permission_without_optional_flag(store):
-    token = invite(store)
+    token = store.create_invite(
+        tenant_id="tenant-a", inviter_id="owner-a", requested_purposes=["commercials"],
+        requested_operations=["generate"], commercial_requested=True,
+    )
     store.accept_invite(
         token, authenticated_subject_id="friend-b", modality="voice", asset_id="voice-1",
         approved_purposes=["commercials"], approved_operations=["generate"],
