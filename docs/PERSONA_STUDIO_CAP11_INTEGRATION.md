@@ -11,6 +11,7 @@ The customer-facing application uses the canonical Express application and its e
 - Standard chat, streaming chat, and the existing audio chat route all append the owner's compiled preferences to the system prompt.
 - Preferences are serialized as untrusted data and cannot override system/developer policy, safety, privacy, or permissions.
 - The Personal AI Builder mounts the Persona Studio controls and displays the actual account/save state.
+- The profile includes a validated built-in audio voice preset (Alloy, Echo, Fable, Onyx, Nova, or Shimmer), applied by the existing audio chat route.
 
 This app currently has an OAuth `ownerId`, not a verified multi-tenant membership model. The Express implementation therefore enforces per-owner isolation and does not invent tenant IDs.
 
@@ -40,7 +41,7 @@ The gateway explicitly reports `media_transport: NOT_IMPLEMENTED`. It is a contr
 - Raw voice/image data must not be stored in the preference record; governed media must use the encrypted media asset path.
 - Customer-supplied cultural identity and notes are preferences only. Never infer identity or stereotype a group. They do not override system safety or privacy rules.
 
-The current Express panel intentionally does not accept voice/avatar asset IDs. Those bindings remain unavailable until the customer authentication identity can be securely mapped to CAP-11's requester/tenant model and the actual encrypted media pipeline is integrated.
+The current Express panel intentionally does not accept custom voice/avatar asset IDs. It exposes only the six built-in provider voice presets; these are not cloned or customer-owned voices. Those bindings remain unavailable until the customer authentication identity can be securely mapped to CAP-11's requester/tenant model and the actual encrypted media pipeline is integrated.
 
 ## Verification
 
