@@ -563,7 +563,7 @@ export async function registerRoutes(
       const records = await db.select().from(commandCenterRecords)
         .where(sql`${clauses.reduce((combined, clause) => sql`(${combined}) AND (${clause})`)}`)
         .orderBy(sql`updated_at DESC`).limit(limit);
-      return res.json({ records: records.map(({ recordType, recordKey, source, status, payload, createdAt, updatedAt }) => ({ recordType, recordKey, source, status, payload, createdAt, updatedAt })), count: records.length, limit, scope: "owner" });
+      return res.json({ records: records.map(toPublicCommandCenterRecord), count: records.length, limit, scope: "owner" });
     } catch {
       return res.status(503).json({ error: "Command Center storage is temporarily unavailable." });
     }
@@ -584,7 +584,7 @@ export async function registerRoutes(
         schema: "dreamco.command_center.backup.v1",
         exportedAt: new Date().toISOString(),
         recordCount: records.length,
-        records: records.map(toPublicCommandCenterRecord),
+        records: records.map(({ recordType, recordKey, source, status, payload, createdAt, updatedAt }) => ({ recordType, recordKey, source, status, payload, createdAt, updatedAt })),
       };
       if (Buffer.byteLength(JSON.stringify(backup), "utf8") > 25 * 1024 * 1024) {
         return res.status(413).json({ error: "Backup exceeds the 25 MiB export limit. Use the database backup procedure for larger workspaces." });
