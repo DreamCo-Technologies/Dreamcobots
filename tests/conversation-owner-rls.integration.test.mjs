@@ -88,6 +88,28 @@ test("PostgreSQL RLS isolates Buddy conversations and messages for non-bypass OA
 
     const ownerA = "oauth_" + "a".repeat(48);
     const ownerB = "oauth_" + "b".repeat(48);
+
+    // Exercise the real application storage guard with a BYPASSRLS connection.
+    // It must reject the role before attempting any transcript query.
+    const previousDatabaseUrl = process.env.DATABASE_URL;
+    process.env.DATABASE_URL = bypassConnection.toString();
+    try {
+      const [{ storage }, { pool: runtimePool }] = await Promise.all([
+        import("../server/storage"),
+        import("../server/db"),
+      ]);
+      try {
+        await assert.rejects(
+          storage.listConversations(ownerA),
+          /buddy_conversation_rls_requires_non_bypass_database_role/,
+        );
+      } finally {
+        await runtimePool.end();
+      }
+    } finally {
+      if (previousDatabaseUrl === undefined) delete process.env.DATABASE_URL;
+      else process.env.DATABASE_URL = previousDatabaseUrl;
+    }
     const noContext = await app.query("SELECT count(*)::int AS count FROM conversations");
     assert.equal(noContext.rows[0].count, 0);
 
