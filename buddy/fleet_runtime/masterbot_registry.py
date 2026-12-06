@@ -73,6 +73,22 @@ class MasterBotRegistryBridge:
                 "CREATE INDEX IF NOT EXISTS idx_masterbot_registry_runtime_status "
                 "ON masterbot_division_registry(runtime_status)"
             )
+            connection.execute(
+                """
+                CREATE TABLE IF NOT EXISTS masterbot_dispatch_receipts (
+                    receipt_sha256 TEXT PRIMARY KEY,
+                    division_id TEXT NOT NULL,
+                    runtime_slug TEXT NOT NULL,
+                    task_type TEXT NOT NULL,
+                    status TEXT NOT NULL,
+                    input_sha256 TEXT NOT NULL,
+                    output_sha256 TEXT NOT NULL,
+                    evidence_json TEXT NOT NULL,
+                    signature_status TEXT NOT NULL CHECK(signature_status = 'UNSIGNED'),
+                    created_at TEXT NOT NULL
+                )
+                """
+            )
 
     def _load_executor(self) -> Any:
         if self._executor is None:
@@ -281,13 +297,52 @@ class MasterBotRegistryBridge:
         )
         if result.get("status") not in {"ok", "needs_input"} or result.get("live_external_action_taken") is not False:
             raise RuntimeError("Sandbox execution did not return an accepted no-live-side-effect result")
-        return {
+        safe_output = {
             "division_id": target["division_id"],
             "division_name": target["division_name"],
             "runtime": candidates[0]["slug"],
             "status": result["status"],
             "mode": result.get("mode"),
             "live_external_action_taken": False,
+            "runtime_evidence": result.get("evidence"),
+        }
+        input_digest = hashlib.sha256(json.dumps(
+            {"task_type": task_type, "parameters": parameters},
+            sort_keys=True, separators=(",", ":"), ensure_ascii=False, default=str,
+        ).encode("utf-8")).hexdigest()
+        output_digest = hashlib.sha256(json.dumps(
+            safe_output, sort_keys=True, separators=(",", ":"), ensure_ascii=False, default=str,
+        ).encode("utf-8")).hexdigest()
+        receipt_body = {
+            **safe_output,
+            "task_type": task_type,
+            "input_sha256": input_digest,
+            "output_sha256": output_digest,
+            "created_at": datetime.now(timezone.utc).isoformat(),
+            "signature_status": "UNSIGNED",
+        }
+        receipt_hash = hashlib.sha256(json.dumps(
+            receipt_body, sort_keys=True, separators=(",", ":"), ensure_ascii=False, default=str,
+        ).encode("utf-8")).hexdigest()
+        with self._connect() as connection:
+            connection.execute(
+                """
+                INSERT INTO masterbot_dispatch_receipts
+                (receipt_sha256, division_id, runtime_slug, task_type, status,
+                 input_sha256, output_sha256, evidence_json, signature_status, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'UNSIGNED', ?)
+                """,
+                (
+                    receipt_hash, target["division_id"], candidates[0]["slug"], task_type,
+                    result["status"], input_digest, output_digest,
+                    json.dumps(receipt_body, sort_keys=True, default=str),
+                    receipt_body["created_at"],
+                ),
+            )
+        return {
+            **safe_output,
+            "receipt_sha256": receipt_hash,
+            "receipt_signature_status": "UNSIGNED",
             "evidence": result.get("evidence"),
             "result": result.get("result"),
         }
