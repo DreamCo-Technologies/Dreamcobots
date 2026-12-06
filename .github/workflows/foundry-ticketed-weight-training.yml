@@ -127,6 +127,9 @@ jobs:
           if hashlib.sha256(recipe.read_bytes()).hexdigest() != metadata.get("recipe_sha256"):
               raise SystemExit("Pinned recipe digest does not match preparation metadata")
           source_recipe = Path(metadata.get("recipe_path", ""))
+          if (source_recipe.is_absolute() or ".." in source_recipe.parts
+                  or not source_recipe.as_posix().startswith("stages/05_model_foundry/recipes/")):
+              raise SystemExit("Preparation metadata contains a noncanonical recipe path")
           if not source_recipe.is_file() or hashlib.sha256(source_recipe.read_bytes()).hexdigest() != metadata.get("source_recipe_sha256"):
               raise SystemExit("Original recipe does not match the source-commit recipe digest")
           load_recipe(source_recipe)
