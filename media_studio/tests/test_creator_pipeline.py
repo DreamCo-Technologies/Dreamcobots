@@ -24,6 +24,19 @@ class ApprovedModels:
         return {"decision": "approved", "commercial_use_allowed": True, "model_id": model_id, "checkpoint_sha256": "a" * 64, "license_id": "Apache-2.0"}
 
 
+class ApprovedAssetRights:
+    def __init__(self, license_id="CC0-1.0", attribution_notice=None):
+        self.license_id = license_id
+        self.attribution_notice = attribution_notice
+
+    def verify_asset(self, asset_id, modality, *, source_type, commercial_use):
+        return {
+            "decision": "approved", "asset_id": asset_id, "modality": modality,
+            "license_id": self.license_id, "provenance_sha256": "b" * 64,
+            "commercial_use_allowed": True, "attribution_notice": self.attribution_notice,
+        }
+
+
 class StubRenderer:
     def __init__(self, callback=None):
         self.callback = callback
@@ -57,23 +70,24 @@ def grant(store, *, commercial=True):
     )
 
 
-def request(*, commercial=True):
+def request(*, commercial=True, assets=None):
     return CreatorProductionRequest(
         production_type="commercial",
         title="DreamCo launch spot",
         brief="A cinematic 30 second product launch video with narration.",
         model_ids=("approved-video-model", "approved-voice-model"),
-        assets=(AssetBinding("voice-1", "voice"),),
+        assets=assets if assets is not None else (AssetBinding("voice-1", "voice"),),
         duration_seconds=30,
         aspect_ratio="16:9",
         commercial_intent=commercial,
     )
 
 
-def pipeline(tmp_path, store, renderer=None, models=None):
+def pipeline(tmp_path, store, renderer=None, models=None, asset_rights=None):
     return CreatorPipeline(
         consent_store=store,
         model_verifier=models or ApprovedModels(),
+        asset_rights_verifier=asset_rights,
         renderer=renderer or StubRenderer(),
         db_path=tmp_path / "jobs.db",
         artifact_root=tmp_path / "artifacts",
@@ -338,3 +352,62 @@ def test_trusted_worker_runs_a_bounded_pending_job_batch(tmp_path):
     assert service.get_job(
         tenant_id="tenant-1", authenticated_owner_id="creator-1", job_id=second["job_id"],
     )["status"] == "PENDING"
+
+
+
+def test_open_source_asset_requires_trusted_provenance_and_commercial_license(tmp_path):
+    store = build_store(tmp_path)
+    service = pipeline(tmp_path, store, asset_rights=ApprovedAssetRights())
+    job = service.submit(
+        tenant_id="tenant-1", authenticated_owner_id="creator-1",
+        idempotency_key="open-source-voice", request=request(
+            assets=(AssetBinding("cc0-voice", "voice", "open_source_licensed"),),
+        ),
+    )
+    result = service.execute(
+        tenant_id="tenant-1", authenticated_owner_id="creator-1", job_id=job["job_id"],
+    )
+    assert result["status"] == "SUCCEEDED"
+    manifest = json.loads(
+        (tmp_path / "artifacts" / result["result"]["manifest_relative_path"]).read_text()
+    )
+    assert manifest["asset_authorizations"][0]["license_id"] == "CC0-1.0"
+    assert manifest["asset_authorizations"][0]["provenance_sha256"] == "b" * 64
+
+
+def test_open_source_asset_without_registry_is_blocked(tmp_path):
+    store = build_store(tmp_path)
+    service = pipeline(tmp_path, store)
+    with pytest.raises(CreatorBackendUnavailable, match="asset provenance"):
+        service.submit(
+            tenant_id="tenant-1", authenticated_owner_id="creator-1",
+            idempotency_key="unverified-open-source", request=request(
+                assets=(AssetBinding("unknown-open-source", "voice", "open_source_licensed"),),
+            ),
+        )
+
+
+def test_open_source_noncommercial_license_is_blocked_for_commercial_job(tmp_path):
+    store = build_store(tmp_path)
+    service = pipeline(tmp_path, store, asset_rights=ApprovedAssetRights("CC-BY-NC-4.0"))
+    with pytest.raises(CreatorAuthorizationError, match="not commercially approved"):
+        service.submit(
+            tenant_id="tenant-1", authenticated_owner_id="creator-1",
+            idempotency_key="noncommercial-license", request=request(
+                assets=(AssetBinding("nc-voice", "voice", "open_source_licensed"),),
+            ),
+        )
+
+
+def test_cc_by_asset_requires_attribution_evidence(tmp_path):
+    store = build_store(tmp_path)
+    service = pipeline(
+        tmp_path, store, asset_rights=ApprovedAssetRights("CC-BY-4.0", attribution_notice=None),
+    )
+    with pytest.raises(CreatorAuthorizationError, match="attribution"):
+        service.submit(
+            tenant_id="tenant-1", authenticated_owner_id="creator-1",
+            idempotency_key="missing-attribution", request=request(
+                assets=(AssetBinding("cc-by-avatar", "likeness", "open_source_licensed"),),
+            ),
+        )
