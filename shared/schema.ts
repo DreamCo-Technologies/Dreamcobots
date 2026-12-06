@@ -291,7 +291,7 @@ export type EmpireSetting = typeof empireSettings.$inferSelect;
 export type InsertEmpireSetting = z.infer<typeof insertEmpireSettingSchema>;
 
 export type CreateConversationRequest = InsertConversation;
-export type CreateMessageRequest = { content: string; botSlug?: string };
+export type CreateMessageRequest = { content: string; botSlug?: string; requestId?: string };
 export type CreateMessageResponse = { message: Message; assistantMessage?: Message };
 
 export type CreateBotProfileRequest = InsertBotProfile;
