@@ -263,20 +263,26 @@ class MasterBotRegistryBridge:
         if set(normalized) != set(range(1, 66)) or len(set(normalized.values())) != 65:
             raise ValueError("Canonical registry must contain unique IDs 1..65 and unique names")
 
+        if not self.missions_path.is_file():
+            raise ValueError("Canonical 65 MasterBot mission contracts are required for runtime assessment")
+        mission_doc = _read_json(self.missions_path)
+        mission_rows = mission_doc.get("divisions", [])
+        if (mission_doc.get("schema") != "dreamco.masterbot_65_mission_contracts.v1"
+                or mission_doc.get("canonical_count") != 65
+                or not isinstance(mission_rows, list) or len(mission_rows) != 65):
+            raise ValueError("Mission contracts must use the canonical v1 schema and contain exactly 65 divisions")
         missions: dict[int, dict[str, Any]] = {}
-        if self.missions_path.exists():
-            mission_doc = _read_json(self.missions_path)
-            mission_rows = mission_doc.get("divisions", [])
-            if not isinstance(mission_rows, list):
-                raise ValueError("Mission contracts divisions must be a list")
-            for mission in mission_rows:
-                if not isinstance(mission, dict):
-                    continue
-                raw_id = mission.get("masterbot_id")
-                if isinstance(raw_id, int) and not isinstance(raw_id, bool):
-                    if raw_id in missions:
-                        raise ValueError(f"Duplicate mission contract for MasterBot {raw_id}")
-                    missions[raw_id] = mission
+        for mission in mission_rows:
+            if not isinstance(mission, dict):
+                raise ValueError("Every mission contract must be a JSON object")
+            raw_id = mission.get("masterbot_id")
+            if isinstance(raw_id, bool) or not isinstance(raw_id, int) or not 1 <= raw_id <= 65:
+                raise ValueError("Every mission contract requires a canonical integer MasterBot ID")
+            if raw_id in missions:
+                raise ValueError(f"Duplicate mission contract for MasterBot {raw_id}")
+            missions[raw_id] = mission
+        if set(missions) != set(range(1, 66)):
+            raise ValueError("Mission contracts must cover every canonical MasterBot ID from 1 through 65")
 
         executor = self._load_executor()
         from buddy.fleet_runtime.routing import resolve_route
@@ -317,20 +323,79 @@ class MasterBotRegistryBridge:
 
             mission = missions.get(division_id, {})
             mission_name = str(mission.get("masterbot_name", "")).strip()
-            mission_matches_identity = not mission or mission_name == name
-            mission_status = (
-                str(mission.get("status", "MISSION_CONTRACT_NOT_FOUND"))
-                if mission_matches_identity else "MISSION_IDENTITY_MISMATCH"
+            mission_matches_identity = mission_name == name
+            required_text = ("mission", "outcome", "authority_boundary")
+            mission_fields_valid = (
+                all(isinstance(mission.get(key), str) and len(mission[key].strip()) >= 20 for key in required_text)
+                and isinstance(mission.get("serves"), list) and bool(mission["serves"])
+                and isinstance(mission.get("focus_areas"), list) and bool(mission["focus_areas"])
+                and mission.get("routing", {}).get("primary_masterbot_id") == division_id
+                and mission.get("package", {}).get("status") == "SPEC_ONLY"
             )
+            if not mission_matches_identity:
+                mission_status = "MISSION_IDENTITY_MISMATCH"
+            elif not mission_fields_valid:
+                mission_status = "MISSION_CONTRACT_INVALID"
+            else:
+                mission_status = str(mission.get("status", "MISSION_CONTRACT_STATUS_MISSING"))
+
+            mission_digest = _canonical_digest(mission) if mission_matches_identity and mission_fields_valid else None
+            package_attestation_status = "MISSION_CONTRACT_INVALID"
+            package_manifest: dict[str, Any] | None = None
+            if mission_digest:
+                package_attestation_status, package_manifest = self._verify_package_manifest(
+                    mission, division_id, name, mission_digest, candidates,
+                )
+            package_status = (
+                package_manifest.get("package_status")
+                if package_manifest else package_attestation_status
+            )
+            package_runtime_entrypoint = package_manifest.get("runtime_entrypoint") if package_manifest else None
+            package_runtime_slugs = package_manifest.get("runtime_slugs", []) if package_manifest else []
+            package_evidence = package_manifest.get("evidence", {}) if package_manifest else {}
+            if mission_status in {"MISSION_IDENTITY_MISMATCH", "MISSION_CONTRACT_INVALID"}:
+                dispatch_status = "BLOCKED_MISSION_CONTRACT"
+                dispatch_block_reason = "A complete, identity-matched mission contract is required."
+            elif package_attestation_status not in {"SANDBOX_VERIFIED", "PRODUCTION_VERIFIED"}:
+                dispatch_status = "BLOCKED_PACKAGE_ATTESTATION"
+                dispatch_block_reason = f"Implementation package attestation is {package_attestation_status}."
+            elif runtime_status != "SANDBOX_DISPATCH_ELIGIBLE":
+                dispatch_status = "BLOCKED_RUNTIME_GATE"
+                dispatch_block_reason = f"Runtime route is {runtime_status}."
+            elif len(candidates) != 1:
+                dispatch_status = "BLOCKED_AMBIGUOUS_RUNTIME"
+                dispatch_block_reason = "Exactly one attested runtime candidate is required."
+            else:
+                dispatch_status = "SANDBOX_DISPATCH_ELIGIBLE"
+                dispatch_block_reason = None
+            dispatch_eligible = dispatch_status == "SANDBOX_DISPATCH_ELIGIBLE"
+
             results.append({
                 "division_id": f"DIV-{division_id:02d}",
                 "lane": division_id,
                 "division_name": name,
                 "mission_status": mission_status,
-                "mission": str(mission.get("mission", "")) if mission_matches_identity else "",
+                "mission": mission.get("mission", "") if mission_matches_identity else "",
+                "outcome": mission.get("outcome", "") if mission_matches_identity else "",
+                "authority_boundary": mission.get("authority_boundary", "") if mission_matches_identity else "",
+                "serves": mission.get("serves", []) if mission_matches_identity else [],
+                "focus_areas": mission.get("focus_areas", []) if mission_matches_identity else [],
+                "priority": mission.get("priority") if mission_matches_identity else None,
+                "routing_contract": mission.get("routing", {}) if mission_matches_identity else {},
+                "training_requirements": mission.get("training", {}) if mission_matches_identity else {},
+                "evidence_requirements": mission.get("evidence", {}) if mission_matches_identity else {},
+                "package_spec_status": mission.get("package", {}).get("status") if mission_matches_identity else None,
+                "mission_contract_sha256": mission_digest,
+                "package_manifest_status": package_attestation_status,
+                "package_status": package_status,
+                "package_runtime_entrypoint": package_runtime_entrypoint,
+                "package_runtime_slugs": package_runtime_slugs,
+                "package_evidence": package_evidence,
                 "runtime_status": runtime_status,
                 "runtime_candidates": candidates,
-                "dispatch_eligible": runtime_status == "SANDBOX_DISPATCH_ELIGIBLE",
+                "dispatch_status": dispatch_status,
+                "dispatch_block_reason": dispatch_block_reason,
+                "dispatch_eligible": dispatch_eligible,
                 "production_ready": False,
             })
 
@@ -355,7 +420,8 @@ class MasterBotRegistryBridge:
             "assessed_at": datetime.now(timezone.utc).isoformat(),
             "truth_boundary": (
                 "Canonical identity and mission presence are not runtime verification. "
-                "Only an explicitly attested, executable sandbox route is dispatch-eligible. "
+                "Dispatch additionally requires a signed package attestation bound to the exact mission contract "
+                "and a uniquely attested executable sandbox route. Missing package manifests or attestation keys fail closed. "
                 "This registry sync never certifies production readiness."
             ),
             "divisions": results,
