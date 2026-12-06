@@ -171,12 +171,13 @@ def load_recipe(path: Path) -> dict[str, Any]:
         expected_division_id = f"DIV-{division_number:02d}-{slug.upper()}"
         expected_model_id = f"dreamco/{slug}-mini"
         expected_artifact_dir = f"artifacts/foundry/65_divisions/{expected_division_id}/45m-v1"
-        expected_manifest = f"data/clean_room/divisions/{expected_division_id}/authorization_manifest.json"
+        expected_manifest = "data/clean_room/authorization_manifest.json"
         if (recipe.get("division_name") != division["name"]
                 or recipe.get("division_id") != expected_division_id
                 or recipe.get("model_id") != expected_model_id
                 or recipe.get("artifact_dir") != expected_artifact_dir
                 or dataset.get("manifest_path") != expected_manifest
+                or dataset.get("division_scope") != expected_division_id
                 or recipe.get("seed") != 42000 + division_number):
             raise PermissionError("recipe v2 model, artifact, dataset, or seed identity does not match the canonical division registry")
     return recipe
