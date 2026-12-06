@@ -16,6 +16,7 @@ workflows. It is deliberately renderer-agnostic.
 - Explicit pending, running, succeeded and failed transitions.
 - Fail-closed per-asset CAP-11 authorization for self and collaborator voice/likeness/character assets.
 - Separate trusted provenance/license verification for original synthetic and open-source licensed assets, including a commercial-safe SPDX allowlist and CC-BY attribution evidence.
+- Local MOSS-TTS-Nano voiceover adapter through the existing VoiceStudio, including encrypted reference-audio retrieval and CAP-11 rechecks.
 - Separate model-registry decisions for commercial model use.
 - Consent and model-rights rechecks before and after rendering.
 - Bounded, validated artifact outputs, atomic writes, SHA-256 manifests and private file modes.
@@ -50,7 +51,7 @@ closed rather than returning a simulated success.
 ## Required next integrations
 
 - Buddy intent-to-storyboard planner and validated scene graph.
-- Approved MOSS speech and additional model adapters.
+- Independently approved MOSS model weights, real CPU inference, speech quality evaluation, and additional voice adapters.
 - Music generation with a verified waveform codec/vocoder.
 - Image/video inference and temporal consistency evaluation.
 - Lip-sync evaluation and dubbing/localization.
