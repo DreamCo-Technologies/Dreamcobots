@@ -23,7 +23,7 @@ DEFAULT_DB_PATH = ROOT / "artifacts" / "telemetry" / "buddy_evidence.db"
 def _read_json(path: Path) -> dict[str, Any]:
     value = json.loads(path.read_text(encoding="utf-8"))
     if not isinstance(value, dict):
-        raise ValueError(f"{path.relative_to(ROOT)} must contain a JSON object")
+        raise ValueError(f"{path.name} must contain a JSON object")
     return value
 
 
@@ -129,6 +129,8 @@ class MasterBotRegistryBridge:
                     continue
                 raw_id = mission.get("masterbot_id")
                 if isinstance(raw_id, int) and not isinstance(raw_id, bool):
+                    if raw_id in missions:
+                        raise ValueError(f"Duplicate mission contract for MasterBot {raw_id}")
                     missions[raw_id] = mission
 
         executor = self._load_executor()
@@ -166,12 +168,18 @@ class MasterBotRegistryBridge:
                 runtime_status = "ROUTE_REVIEW_OR_RUNTIME_GATE_REQUIRED"
 
             mission = missions.get(division_id, {})
+            mission_name = str(mission.get("masterbot_name", "")).strip()
+            mission_matches_identity = not mission or mission_name == name
+            mission_status = (
+                str(mission.get("status", "MISSION_CONTRACT_NOT_FOUND"))
+                if mission_matches_identity else "MISSION_IDENTITY_MISMATCH"
+            )
             results.append({
                 "division_id": f"DIV-{division_id:02d}",
                 "lane": division_id,
                 "division_name": name,
-                "mission_status": str(mission.get("status", "MISSION_CONTRACT_NOT_FOUND")),
-                "mission": str(mission.get("mission", "")),
+                "mission_status": mission_status,
+                "mission": str(mission.get("mission", "")) if mission_matches_identity else "",
                 "runtime_status": runtime_status,
                 "runtime_candidates": candidates,
                 "dispatch_eligible": runtime_status == "SANDBOX_DISPATCH_ELIGIBLE",
@@ -187,6 +195,14 @@ class MasterBotRegistryBridge:
             "source_sha256": {
                 "masterbot_registry": _sha256(self.registry_path),
                 "mission_contracts": _sha256(self.missions_path) if self.missions_path.exists() else None,
+                "fleet_manifests": _sha256(self.root / "config" / "bots" / "bot-manifests.generated.json")
+                    if (self.root / "config" / "bots" / "bot-manifests.generated.json").exists() else None,
+                "fleet_routing": _sha256(self.root / "buddy" / "fleet_runtime" / "routing.py")
+                    if (self.root / "buddy" / "fleet_runtime" / "routing.py").exists() else None,
+                "domain_crosswalk": _sha256(self.root / "config" / "generated" / "masterbot-55-domain-crosswalk.json")
+                    if (self.root / "config" / "generated" / "masterbot-55-domain-crosswalk.json").exists() else None,
+                "core_crosswalk": _sha256(self.root / "config" / "generated" / "masterbot-45-domain-crosswalk.json")
+                    if (self.root / "config" / "generated" / "masterbot-45-domain-crosswalk.json").exists() else None,
             },
             "assessed_at": datetime.now(timezone.utc).isoformat(),
             "truth_boundary": (
@@ -245,7 +261,13 @@ class MasterBotRegistryBridge:
         persisted = {row["division_id"]: row for row in rows}
         for item in snapshot["divisions"]:
             stored = persisted.get(item["lane"])
-            item["sqlite_sync_status"] = "SYNCED" if stored and stored["division_name"] == item["division_name"] else "NOT_SYNCED"
+            is_current = bool(
+                stored
+                and stored["division_name"] == item["division_name"]
+                and stored["mission_status"] == item["mission_status"]
+                and stored["runtime_status"] == item["runtime_status"]
+            )
+            item["sqlite_sync_status"] = "SYNCED" if is_current else ("STALE" if stored else "NOT_SYNCED")
             item["last_synced_at"] = stored["synced_at"] if stored else None
         snapshot["synced_count"] = sum(item["sqlite_sync_status"] == "SYNCED" for item in snapshot["divisions"])
         return snapshot
