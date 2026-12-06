@@ -351,6 +351,17 @@ class CreatorPipeline:
             "relative_path": str(destination.relative_to(self.artifact_root)),
         }
 
+    def heartbeat(self, *, tenant_id: str, authenticated_owner_id: str, job_id: str) -> None:
+        """Refresh a RUNNING job lease from its trusted worker process."""
+        with self._connect() as db:
+            changed = db.execute(
+                "UPDATE creator_jobs SET updated_at=? "
+                "WHERE job_id=? AND tenant_id=? AND owner_id=? AND status='RUNNING'",
+                (self.clock(), job_id, tenant_id, authenticated_owner_id),
+            )
+        if changed.rowcount != 1:
+            raise CreatorStateError("heartbeat is only valid for an owned RUNNING job")
+
     def recover_stale_jobs(self, *, stale_after_seconds: int = 900) -> int:
         """Fail abandoned RUNNING jobs and remove their incomplete local artifacts.
 
