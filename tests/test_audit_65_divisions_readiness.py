@@ -26,6 +26,7 @@ class ReadinessAuditTests(unittest.TestCase):
 
     def test_real_repository_audit_preserves_65_lane_boundaries(self) -> None:
         report = AUDIT.audit()
+        self.assertRegex(report["source_commit_sha"], r"^[0-9a-f]{40}$")
         self.assertEqual(report["canonical_division_count"], 65)
         self.assertEqual(report["audited_division_count"], 65)
         self.assertEqual(report["domain_division_count"], 45)
