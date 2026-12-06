@@ -163,6 +163,17 @@ def test_attested_sandbox_dispatch_persists_integrity_receipt(tmp_path: Path, mo
             "SELECT receipt_sha256, signature_status FROM masterbot_dispatch_receipts"
         ).fetchone()
     assert row == (result["receipt_sha256"], "UNSIGNED")
+    with sqlite3.connect(db) as connection:
+        with pytest.raises(sqlite3.IntegrityError, match="append-only"):
+            connection.execute(
+                "UPDATE masterbot_dispatch_receipts SET status='TAMPERED' WHERE receipt_sha256=?",
+                (result["receipt_sha256"],),
+            )
+        with pytest.raises(sqlite3.IntegrityError, match="append-only"):
+            connection.execute(
+                "DELETE FROM masterbot_dispatch_receipts WHERE receipt_sha256=?",
+                (result["receipt_sha256"],),
+            )
 
 def test_api_sync_status_and_fail_closed_dispatch(tmp_path: Path, monkeypatch):
     write_registry(tmp_path)
