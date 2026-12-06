@@ -156,6 +156,7 @@ test("Universal Data Explorer covers generated artifacts and private learning re
   ]) assert.ok(script.includes(endpoint), `missing model source ${endpoint}`);
   assert.match(script, /model_snapshot/);
   assert.match(script, /live GitHub API response/);
+  assert.match(script, /Live source snapshot saved/);
   assert.match(routes, /commandCenterReadCursor/);
   assert.match(routes, /Invalid pagination cursor/);
   assert.match(routes, /nextCursor: records.length === limit/);
