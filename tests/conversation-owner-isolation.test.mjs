@@ -222,6 +222,9 @@ test("text chat turns persist terminal state and enforce request idempotency", (
   assert.match(routes, /startConversationTurn\(/);
   assert.match(routes, /completeConversationTurn\(/);
   assert.match(routes, /finishConversationTurn\(/);
+  const streamRouteStart = routes.indexOf("// Streaming SSE.");
+  const tasksStart = routes.indexOf("// Tasks", streamRouteStart);
+  assert.doesNotMatch(routes.slice(streamRouteStart, tasksStart), /storage\.listBotMemory\(/);
   assert.match(sharedRoutes, /requestId: z\.string\(\)\.uuid\(\)\.optional\(\)/);
   assert.match(conversationPage, /requestId: crypto\.randomUUID\(\)/);
   assert.match(conversationHooks, /requestId: data\.requestId \?\? crypto\.randomUUID\(\)/);
