@@ -359,7 +359,7 @@ class CapabilityLibrary:
         licenses = {x.casefold().strip() for x in allowed_licenses} if allowed_licenses is not None else None
         accelerators = {x.casefold() for x in (available_accelerators or set())}
         buckets: dict[str, list[tuple[float, dict[str, Any], list[str]]]] = {
-            key: [] for key in ("language", "framework", "database", "package", "runtime")
+            key: [] for key in ("language", "framework", "database", "package", "runtime", "tool")
         }
         excluded = {"license": 0, "platform": 0, "hardware": 0}
         for item in candidates:
@@ -392,7 +392,7 @@ class CapabilityLibrary:
             language = buckets["language"][0][1]
             language_names = {language["name"].casefold(), language["tech_id"].casefold()}
             language_compat = {x.casefold() for x in language.get("compatible_with", [])}
-            for category in ("framework", "database", "package", "runtime"):
+            for category in ("framework", "database", "package", "runtime", "tool"):
                 compatible_rows = []
                 for row in buckets[category]:
                     candidate = row[1]
@@ -421,7 +421,7 @@ class CapabilityLibrary:
                 "available_accelerators": sorted(accelerators)},
             "recommended_stack": {"language": explain("language"), "framework": explain("framework"),
                 "database": explain("database"), "packages": [explain("package", i) for i in range(min(4, len(buckets["package"])))],
-                "runtime": explain("runtime")},
+                "runtime": explain("runtime"), "tools": [explain("tool", i) for i in range(min(4, len(buckets["tool"]))) ]},
             "stack_complete": not missing, "missing_core_layers": missing,
             "matched_total": sum(len(rows) for rows in buckets.values()),
             "excluded_by_constraints": excluded,
