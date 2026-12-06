@@ -39,7 +39,9 @@ class GeneratedSpeech:
 class SpeechEngine(Protocol):
     model_id: str
 
-    def synthesize(self, *, text: str, reference_audio: bytes) -> bytes: ...
+    def synthesize(self, *, text: str, reference_audio: bytes) -> bytes:
+        """Generate speech from text and an authorized reference recording."""
+        raise NotImplementedError
 
 
 def inspect_pcm_wav(
