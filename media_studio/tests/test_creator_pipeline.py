@@ -41,7 +41,7 @@ class StubRenderer:
     def __init__(self, callback=None):
         self.callback = callback
 
-    def render(self, request):
+    def render(self, request, *, tenant_id, authenticated_owner_id):
         if self.callback:
             self.callback()
         return [
@@ -228,7 +228,7 @@ def test_tenant_and_owner_scoping_prevents_job_disclosure(tmp_path):
 
 def test_renderer_output_names_and_types_are_validated(tmp_path):
     class UnsafeRenderer:
-        def render(self, request):
+        def render(self, request, *, tenant_id, authenticated_owner_id):
             return [RenderedArtifact("../escape", "video/mp4", b"bad")]
 
     store = build_store(tmp_path)
