@@ -37,7 +37,9 @@ class TestRenderer:
 
 def build_store(tmp_path):
     return ConsentPolicyStore(
-        tmp_path / "consent.db", b"c" * 32,\n        consent_verifier=lambda subject, attestation, context: attestation == "creator confirms authorized voice use",\n    )
+        tmp_path / "consent.db", b"c" * 32,
+        consent_verifier=lambda subject, attestation, context: attestation == "creator confirms authorized voice use",
+    )
 
 
 def grant(store, *, commercial=True):
