@@ -30,6 +30,7 @@ from buddy_os.builders.vibe_engine import BuddyVibeEngine, DOMAINS, VibeBuildReq
 from server.routes.vibe_studio_factory import router as business_factory_router
 from server.routes.github_branch_publisher import router as business_publisher_router
 from buddy_os.server.division_registry_api import division_router
+from buddy_os.server.duplex_gateway import duplex_router
 
 app = FastAPI(
     title="DreamCo Buddy OS — Local Vibe Coding Studio",
@@ -39,6 +40,7 @@ app = FastAPI(
 app.include_router(business_factory_router)
 app.include_router(business_publisher_router)
 app.include_router(division_router)
+app.include_router(duplex_router)
 
 BUILDS_ROOT = Path(os.getenv("DREAMCO_VIBE_BUILDS_ROOT", "workspace/builds"))
 DB_PATH = Path("artifacts/telemetry/buddy_evidence.db")
