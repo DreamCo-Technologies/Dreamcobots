@@ -602,7 +602,7 @@ export async function registerRoutes(
     records: z.array(commandCenterRecordSchema.extend({ createdAt: z.coerce.date().optional(), updatedAt: z.coerce.date().optional() }).strict()).min(1).max(20),
   }).strict();
 
-  app.post("/api/command-center/restore", rateLimit({ windowMs: 60_000, limit: 30, standardHeaders: true, legacyHeaders: false }), async (req, res) => {
+  app.post("/api/command-center/restore", rateLimit({ windowMs: 15 * 60_000, limit: 600, standardHeaders: true, legacyHeaders: false }), async (req, res) => {
     if (!isSameOriginRequest(req)) return res.status(403).json({ error: "Same-origin request required." });
     const identity = getAuthenticatedOAuthIdentity(req);
     if (!identity) return res.status(401).json({ error: "Sign in is required to restore Command Center records." });
