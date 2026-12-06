@@ -200,7 +200,7 @@ class MasterBotRegistryBridge:
     def sync(self) -> dict[str, Any]:
         snapshot = self.assess()
         synced_at = snapshot["assessed_at"]
-        with self._connect() as connection:
+        with closing(self._connect()) as connection, connection:
             connection.execute("BEGIN IMMEDIATE")
             for item in snapshot["divisions"]:
                 connection.execute(
@@ -236,7 +236,7 @@ class MasterBotRegistryBridge:
 
     def status(self) -> dict[str, Any]:
         snapshot = self.assess()
-        with self._connect() as connection:
+        with closing(self._connect()) as connection, connection:
             rows = connection.execute(
                 "SELECT division_id, division_name, mission_status, runtime_status, "
                 "runtime_candidates_json, synced_at FROM masterbot_division_registry "
@@ -325,7 +325,7 @@ class MasterBotRegistryBridge:
         receipt_hash = hashlib.sha256(json.dumps(
             receipt_body, sort_keys=True, separators=(",", ":"), ensure_ascii=False, default=str,
         ).encode("utf-8")).hexdigest()
-        with self._connect() as connection:
+        with closing(self._connect()) as connection, connection:
             connection.execute(
                 """
                 INSERT INTO masterbot_dispatch_receipts
