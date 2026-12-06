@@ -1,0 +1,107 @@
+"""Offline tests for the canonical MasterBot registry bridge and API."""
+from __future__ import annotations
+
+import json
+import sqlite3
+from pathlib import Path
+
+import pytest
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+
+from buddy.fleet_runtime.masterbot_registry import MasterBotRegistryBridge
+from buddy_os.server import division_registry_api as api
+
+
+class EmptyExecutor:
+    bots: dict[str, dict] = {}
+
+    def manifest(self, slug: str):
+        raise KeyError(slug)
+
+
+def write_registry(root: Path, count: int = 65) -> None:
+    (root / "config").mkdir(parents=True, exist_ok=True)
+    (root / "config" / "masterbot-65-registry.json").write_text(
+        json.dumps({
+            "canonical_count": count,
+            "divisions": [{"id": i, "name": f"MasterBot{i:02d}"} for i in range(1, count + 1)],
+        }),
+        encoding="utf-8",
+    )
+    (root / "config" / "masterbot-65-mission-contracts.json").write_text(
+        json.dumps({"divisions": [
+            {"masterbot_id": i, "masterbot_name": f"MasterBot{i:02d}", "status": "MISSION_DEFINED"}
+            for i in range(1, count + 1)
+        ]}),
+        encoding="utf-8",
+    )
+
+
+def test_assessment_preserves_all_65_identities_and_never_claims_ready(tmp_path: Path):
+    write_registry(tmp_path)
+    bridge = MasterBotRegistryBridge(repository_root=tmp_path, db_path=tmp_path / "state.sqlite", executor=EmptyExecutor())
+    snapshot = bridge.assess()
+    assert snapshot["canonical_count"] == 65
+    assert snapshot["assessed_count"] == 65
+    assert snapshot["production_ready_count"] == 0
+    assert [row["lane"] for row in snapshot["divisions"]] == list(range(1, 66))
+    assert all(row["production_ready"] is False for row in snapshot["divisions"])
+    assert all(row["runtime_status"] == "NO_VERIFIED_RUNTIME_MAPPING" for row in snapshot["divisions"])
+
+
+def test_sync_upserts_65_rows_without_creating_universal_index(tmp_path: Path):
+    write_registry(tmp_path)
+    db = tmp_path / "state.sqlite"
+    bridge = MasterBotRegistryBridge(repository_root=tmp_path, db_path=db, executor=EmptyExecutor())
+    result = bridge.sync()
+    assert result["persisted_rows"] == 65
+    with sqlite3.connect(db) as connection:
+        count = connection.execute("SELECT COUNT(*) FROM masterbot_division_registry").fetchone()[0]
+        tables = {row[0] for row in connection.execute("SELECT name FROM sqlite_master WHERE type='table'")}
+    assert count == 65
+    assert "universal_index" not in tables
+    assert bridge.status()["synced_count"] == 65
+
+
+def test_invalid_or_duplicate_registry_fails_closed(tmp_path: Path):
+    write_registry(tmp_path, count=64)
+    bridge = MasterBotRegistryBridge(repository_root=tmp_path, db_path=tmp_path / "state.sqlite", executor=EmptyExecutor())
+    with pytest.raises(ValueError, match="exactly 65"):
+        bridge.assess()
+
+
+def test_dispatch_blocks_unmapped_division(tmp_path: Path):
+    write_registry(tmp_path)
+    bridge = MasterBotRegistryBridge(repository_root=tmp_path, db_path=tmp_path / "state.sqlite", executor=EmptyExecutor())
+    with pytest.raises(PermissionError, match="FAIL_CLOSED"):
+        bridge.dispatch(lane=1, task_type="smoke_check", parameters={})
+
+
+def test_api_sync_status_and_fail_closed_dispatch(tmp_path: Path, monkeypatch):
+    write_registry(tmp_path)
+    bridge = MasterBotRegistryBridge(repository_root=tmp_path, db_path=tmp_path / "api.sqlite", executor=EmptyExecutor())
+    api.set_division_bridge_for_tests(bridge)
+    app = FastAPI()
+    app.include_router(api.division_router)
+    client = TestClient(app)
+
+    synced = client.post("/api/buddy/divisions/sync")
+    assert synced.status_code == 200
+    assert synced.json()["persisted_rows"] == 65
+    status = client.get("/api/buddy/divisions/status")
+    assert status.status_code == 200
+    assert status.json()["assessed_count"] == 65
+    assert status.json()["synced_count"] == 65
+
+    blocked = client.post("/api/buddy/divisions/dispatch", json={
+        "lane": 1, "task_type": "smoke_check", "parameters": {},
+    })
+    assert blocked.status_code == 403
+    assert "FAIL_CLOSED" in blocked.json()["detail"]
+
+    invalid = client.post("/api/buddy/divisions/dispatch", json={
+        "lane": 1, "division_id": "DIV-01", "task_type": "smoke_check",
+    })
+    assert invalid.status_code == 400
+    api.set_division_bridge_for_tests(None)
