@@ -2875,31 +2875,46 @@ export async function registerRoutes(
 
     try {
       const input = api.conversations.createMessage.input.parse(req.body);
+      let messagesForModel: ChatCompletionMessageParam[];
+    try {
       const bot = input.botSlug
         ? await storage.getBotProfileBySlug(input.botSlug)
         : await storage.getDefaultBotProfile();
-
+      const mode = input.mode ?? "build";
       const basePrompt = bot?.systemPrompt ?? "You are the central AI brain of DreamCo Empire OS.";
-      const botName = bot?.displayName ?? "Buddy";
+      const botName = bot?.displayName ?? "Empire AI";
       const division = bot?.division ?? "CommandCore";
       const capabilities = Array.isArray(bot?.capabilities) ? (bot.capabilities as string[]) : [];
+
+      // Load only user-approved, pinned memory summaries as untrusted reference data.
+      const memories: string[] = [];
+      if (bot?.id) {
+        try {
+          const memRecords = await storage.listBotMemory(bot.id);
+          memRecords.filter((m: any) => m.pinned === true).slice(0, 10).forEach((m: any) => {
+            if (m.value) memories.push(`[${m.category}] ${m.value}`);
+          });
+        } catch (_) {}
+      }
+
       const personaPrompt = await getPersonaStudioSystemPrompt(identity.ownerId);
-      const system = buildEnhancedSystemPrompt(basePrompt, botName, division, capabilities, "build", [], bot?.slug ?? "buddy-bot");
-
-      const userMsg = await storage.createMessage(conversationId, identity.ownerId, "user", input.content);
-
+      const system = buildEnhancedSystemPrompt(basePrompt, botName, division, capabilities, mode, memories, bot?.slug ?? "");
       const history = await storage.getMessages(conversationId, identity.ownerId);
       const historyMsgs: ChatCompletionMessageParam[] = history.map((m) => ({
         role: m.role === "assistant" ? "assistant" : "user",
         content: m.content,
       }));
-      const messagesForModel = [
+      messagesForModel = [
         { role: "system" as const, content: system },
         ...(personaPrompt ? [{ role: "user" as const, content: personaPrompt }] : []),
         ...trimHistory(historyMsgs),
       ];
+    } catch (error) {
+      await storage.finishConversationTurn(startedTurn.turn.id, identity.ownerId, "failed", "context_preparation_failed");
+      throw error;
+    }
 
-      const abortController = new AbortController();
+    const abortController = new AbortController();
       const abortOnDisconnect = () => {
         if (!res.writableEnded && !res.destroyed) abortController.abort();
       };
