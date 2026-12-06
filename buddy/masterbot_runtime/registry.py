@@ -76,6 +76,10 @@ class MasterBotRuntime:
             raise MasterBotContractError(f"{name} package must remain SPEC_ONLY until verified implementation evidence exists")
 
     def _validate_all(self) -> None:
+        if self.package_schema.get("$schema") != "https://json-schema.org/draft/2020-12/schema" or self.package_schema.get("$id") != "https://dreamco-technologies.github.io/Dreamcobots/schemas/masterbot-package-manifest.schema.json":
+            raise MasterBotContractError("The shared package JSON Schema identity is invalid")
+        if not {"schema", "masterbot_id", "masterbot_name", "slug", "contract_path", "runtime", "priority", "role_type", "focus_areas", "training_path", "evidence_gates", "execution_policy", "status"}.issubset(set(self.package_schema.get("required", []))):
+            raise MasterBotContractError("The shared package JSON Schema is missing required fields")
         rows = self.contracts.get("divisions", [])
         canonical = self.registry.get("divisions", [])
         if len(rows) != 65 or len(canonical) != 65:
@@ -93,6 +97,7 @@ class MasterBotRuntime:
         stage_template = self.learning_paths.get("stage_template", [])
         if len(stage_template) != 7:
             raise MasterBotContractError("The canonical learning-path template must contain exactly seven stages")
+        expected_stage_ids = [item.get("id") for item in stage_template]
         for row in rows:
             for key in ("mission", "outcome", "authority_boundary", "serves", "focus_areas", "package", "routing", "training", "evidence"):
                 if key not in row:
@@ -106,6 +111,10 @@ class MasterBotRuntime:
             self._validate_manifest(manifest, row["masterbot_name"])
             if manifest["masterbot_id"] != row["masterbot_id"] or manifest["masterbot_name"] != row["masterbot_name"] or manifest["slug"] != row["slug"]:
                 raise MasterBotContractError(f"{row['masterbot_name']} package identity mismatch")
+            if manifest["role_type"] != row["role_type"] or manifest["priority"] != row["priority"] or manifest["focus_areas"] != row["focus_areas"]:
+                raise MasterBotContractError(f"{row['masterbot_name']} package mission metadata drifted from its canonical contract")
+            if manifest["training_path"]["stages"] != expected_stage_ids:
+                raise MasterBotContractError(f"{row['masterbot_name']} package learning stages drifted from the canonical template")
 
     def get(self, identifier: int | str) -> dict[str, Any]:
         if isinstance(identifier, bool):
