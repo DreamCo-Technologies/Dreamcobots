@@ -36,7 +36,7 @@ Using paper cards or a whiteboard, arrange six component labels into the flow pa
 6. Why is this image insufficient to build or service a real machine?
 
 ## Accessibility alt text
-Original schematic on a pale background. A blue line shows fluid leaving a reservoir, passing through a pump and directional control valve, and entering a cylinder actuator. A return line runs back to the reservoir. An orange branch labels a pressure-relief valve. A footer summarizes energy transfer from prime mover to pump, fluid, actuator, and useful motion. The drawing is marked conceptual, not a construction or service drawing.
+Original schematic on a pale background. A blue line shows fluid leaving a reservoir, passing through a pump and directional control valve, and entering a cylinder actuator. A blue return line runs back to the reservoir. An orange branch rises from the pressure line, passes visibly through a labeled pressure-relief valve symbol, and returns to the reservoir. A footer summarizes energy transfer from prime mover to pump, fluid, actuator, and useful motion. The drawing is marked conceptual, not a construction or service drawing.
 
 ## Assessment rubric (0–3 each; 12 total)
 - Component identification: 0 mostly incorrect; 1 some correct; 2 all major components; 3 all components and functions.
@@ -55,4 +55,4 @@ Proposed review threshold: 9/12, with no safety-critical misconception. This is 
 - Introductory factual content requires subject-matter review before instructional release.
 
 ## Evidence boundaries
-Locally authored: yes. Hashes recorded: yes. Repository integration: PR review pending. Lab executed: no. Automated learner assessment: no. Human engineering review: pending. Model training: not performed. Mastery: not established.
+Locally authored: yes. Hashes recorded: yes. Repository integration: merged via PR #19106. Repository CI: selected workflows succeeded; other unrelated workflows were cancelled. Lab executed: no. Automated learner assessment: no. Engineering SME review: pending. Learner accessibility review: pending. Model training: not performed. Mastery: not established.
