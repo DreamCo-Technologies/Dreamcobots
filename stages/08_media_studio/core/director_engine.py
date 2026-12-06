@@ -108,7 +108,7 @@ class BuddyDirectorEngine:
     def produce_scene(self, plan: ScenePlan, *, cast_profiles: Mapping[str, Mapping[str, Any]] | None = None,
                       rights_manifest: list[Mapping[str, Any]], model_records: list[Mapping[str, Any]],
                       license_evidence_root: str | Path, project_id: str | None = None,
-                      purpose: str = "commercial_render") -> dict[str, Any]:
+                      purpose: str = "commercials") -> dict[str, Any]:
         if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{0,100}", plan.scene_id):
             raise DirectorError("invalid_scene_id")
         if plan.mode not in {"movie", "commercial", "music_video"}:
