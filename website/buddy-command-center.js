@@ -323,7 +323,7 @@
     const saved = await saveRecord(
       currentLiveSnapshot.recordType,
       `${currentLiveSnapshot.source}-${Date.now()}`,
-      "captured",
+      "catalogued",
       currentLiveSnapshot,
     );
     statusLine.textContent = saved ? "Live source snapshot saved to your private PostgreSQL workspace." : "Snapshot was not confirmed saved; sign in and try again.";
