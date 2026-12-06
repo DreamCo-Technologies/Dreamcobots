@@ -81,7 +81,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: dreamco-training-queue-\${{ inputs.masterbot_id }}
+  group: dreamco-training-queue-${{ inputs.masterbot_id }}
   cancel-in-progress: false
 jobs:
   drain-approved-queue:
@@ -97,12 +97,12 @@ jobs:
         run: python -c "import torch, transformers, peft, psycopg; print('torch', torch.__version__, 'transformers', transformers.__version__, 'psycopg', psycopg.__version__)"
       - name: Execute a bounded number of owner-approved queued jobs
         env:
-          DREAMCO_POSTGRES_DSN: \${{ secrets.DREAMCO_POSTGRES_DSN }}
-          DREAMCO_ALLOW_TRAINING_EXECUTION: \${{ secrets.DREAMCO_ALLOW_TRAINING_EXECUTION }}
-          DREAMCO_ALLOW_MODEL_DOWNLOAD: \${{ secrets.DREAMCO_ALLOW_MODEL_DOWNLOAD }}
-          GITHUB_SHA: \${{ github.sha }}
-          MASTERBOT_ID: \${{ inputs.masterbot_id }}
-          MAX_JOBS: \${{ inputs.max_jobs }}
+          DREAMCO_POSTGRES_DSN: ${{ secrets.DREAMCO_POSTGRES_DSN }}
+          DREAMCO_ALLOW_TRAINING_EXECUTION: ${{ secrets.DREAMCO_ALLOW_TRAINING_EXECUTION }}
+          DREAMCO_ALLOW_MODEL_DOWNLOAD: ${{ secrets.DREAMCO_ALLOW_MODEL_DOWNLOAD }}
+          GITHUB_SHA: ${{ github.sha }}
+          MASTERBOT_ID: ${{ inputs.masterbot_id }}
+          MAX_JOBS: ${{ inputs.max_jobs }}
         run: |
           python tools/run_bounded_training_queue.py \
             --masterbot-id "$MASTERBOT_ID" \
@@ -113,7 +113,7 @@ jobs:
         if: always()
         uses: actions/upload-artifact@v4
         with:
-          name: dreamco-queued-training-evidence-\${{ github.run_id }}
-          path: artifacts/training-evidence/\${{ github.run_id }}
+          name: dreamco-queued-training-evidence-${{ github.run_id }}
+          path: artifacts/training-evidence/${{ github.run_id }}
           if-no-files-found: warn
           retention-days: 90
