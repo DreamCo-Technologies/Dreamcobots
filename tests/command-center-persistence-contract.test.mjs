@@ -140,6 +140,8 @@ test("Universal Data Explorer covers generated artifacts and private learning re
   ]) assert.ok(script.includes(`privateType: "${recordType}"`), `missing private record type ${recordType}`);
   assert.match(script, /heading\.textContent/);
   assert.match(script, /body\.textContent/);
+  assert.match(script, /generated repository snapshot/);
+  assert.match(page, /Generated Command Center index/);
   assert.match(script, /loadSelectedCatalog\(\)/);
   assert.match(script, /matches\.slice\(0, 100\)/);
   assert.match(page, /id="cc-catalog-more"/);
