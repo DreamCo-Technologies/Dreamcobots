@@ -15,6 +15,8 @@ on:
     branches: [main]
     paths:
       - "media_studio/services/creator_pipeline.py"
+      - "media_studio/services/creator_renderers.py"
+      - "media_studio/tests/test_creator_renderers.py"
       - "buddy/server/creator_studio_api.py"
       - "media_studio/docs/CREATOR_PIPELINE.md"
       - "media_studio/tests/test_creator_pipeline.py"
