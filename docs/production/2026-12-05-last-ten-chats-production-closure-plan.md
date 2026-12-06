@@ -244,3 +244,8 @@ The following is the complete open pull-request set returned by GitHub search at
 - Where two PRs implement the same responsibility, select one canonical implementation and port only unique, reviewed changes from the other.
 - Re-check the open-PR inventory after each merge because base SHAs, conflicts, and required checks change as main advances.
 - This snapshot includes PRs that may be unrelated to the ten recent chats; it exists to prevent silent omission, not to imply every PR belongs in the same release.
+
+
+### Confirmed preventive-scan root cause and repair PR
+
+The 2026-12-05 Buddy Preventive Engineering run (#47566748753) failed because the repository-wide pattern scan found three synthetic credential examples embedded contiguously in tests, not because an exposed production credential was confirmed. The exact matches were in `tests/test_buddy_repo_learning.py`, `tests/test_foundry_training_pipeline.py`, and `tests/test_reverse_engineer.py`. The repair is tracked in [PR #19139](https://github.com/DreamCo-Technologies/Dreamcobots/pull/19139): construct synthetic values at runtime while leaving the scanner enabled across the repository. Its first CI attempt caught a test-fixture regression in the redaction test; the fixture was corrected so the full synthetic value is reconstructed before calling the scrubber. The corrected head must pass a fresh exact-head test run before the PR can be considered mergeable.
