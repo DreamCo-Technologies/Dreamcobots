@@ -10,6 +10,14 @@ class MasterBotRuntimeTests(unittest.TestCase):
         for row in self.runtime.contracts["divisions"]:
             record=self.runtime.get(row["masterbot_id"])
             self.assertEqual(record["package"]["masterbot_name"],row["masterbot_name"])
+    def test_all_package_training_stages_match_the_canonical_template(self):
+        expected = [stage["id"] for stage in self.runtime.learning_paths["stage_template"]]
+        for row in self.runtime.contracts["divisions"]:
+            package = self.runtime.get(row["masterbot_id"])["package"]
+            self.assertEqual(package["training_path"]["stages"], expected)
+            self.assertEqual(package["status"], "SPEC_ONLY")
+            self.assertFalse(package["runtime"]["dispatch_enabled"])
+
     def test_lookup_by_name_and_slug(self):
         self.assertEqual(self.runtime.get("DreamCodeLab")["contract"]["masterbot_id"],41)
         self.assertEqual(self.runtime.get("dream-code-lab")["contract"]["masterbot_id"],41)
