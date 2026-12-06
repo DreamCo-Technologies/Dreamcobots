@@ -118,6 +118,11 @@ export default function PersonaStudioPanel() {
             <option value="balanced">Balanced</option><option value="concise">Concise</option><option value="teacher">Patient teacher</option><option value="professional">Professional</option><option value="creative">Creative</option>
           </select>
         </label>
+        <label className="text-sm font-medium">Built-in voice preset (not voice cloning)
+          <select className="mt-2 w-full rounded-md border bg-background px-3 py-2" value={profile.voicePreset} onChange={(event) => update("voicePreset", event.target.value as PersonaStudioProfile["voicePreset"])}>
+            <option value="alloy">Alloy</option><option value="echo">Echo</option><option value="fable">Fable</option><option value="onyx">Onyx</option><option value="nova">Nova</option><option value="shimmer">Shimmer</option>
+          </select>
+        </label>
         <label className="text-sm font-medium md:col-span-2">Cultural presentation (user-defined)
           <Input className="mt-2" maxLength={160} value={profile.culturalPresentation} onChange={(event) => update("culturalPresentation", event.target.value)} />
         </label>
