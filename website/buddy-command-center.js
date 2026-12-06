@@ -46,6 +46,112 @@
     }
   }
 
+  const catalogSources = {
+    bots: { path: "bots.json" },
+    divisions: { path: "divisions.json" },
+    capabilities: { path: "capabilities.json" },
+    benchmarks: { path: "benchmarks.json" },
+    workflows: { path: "workflows.json" },
+    repositories: { path: "repository-browser.json" },
+    "legacy-bots": { path: "legacy-bots.json" },
+    "project-coverage": { path: "project-coverage.json" },
+    "system-health": { path: "system-health.json" },
+    "release-readiness": { path: "release-readiness.json" },
+    "data-observability": { path: "data-observability.json" },
+    "repository-inventory": { path: "repository-inventory.json" },
+    masterbots: { privateType: "masterbots" },
+    masterbot_missions: { privateType: "masterbot_missions" },
+    domain_crosswalk: { privateType: "domain_crosswalk" },
+    task_plan: { privateType: "task_plan" },
+    benchmark_contract: { privateType: "benchmark_contract" },
+    activity_event: { privateType: "activity_event" },
+    catalog_sync: { privateType: "catalog_sync" },
+  };
+  let catalogRows = [];
+
+  function flattenCatalogDocument(documentData) {
+    const rows = [];
+    for (const [section, value] of Object.entries(documentData || {})) {
+      if (section === "schema" || section === "source_sha256") continue;
+      if (Array.isArray(value)) {
+        value.forEach((item, index) => {
+          const key = item && typeof item === "object"
+            ? item.id ?? item.slug ?? item.path ?? item.name ?? item.key ?? index
+            : index;
+          rows.push({ section, key: String(key), value: item });
+        });
+      } else if (value && typeof value === "object") {
+        for (const [key, item] of Object.entries(value)) rows.push({ section, key, value: item });
+      } else {
+        rows.push({ section, key: section, value });
+      }
+    }
+    return rows;
+  }
+
+  function renderCatalogRows() {
+    const target = $("cc-catalog-results");
+    const statusLine = $("cc-catalog-status");
+    const query = $("cc-catalog-query").value.trim().toLowerCase();
+    const matches = catalogRows.filter(row => JSON.stringify(row).toLowerCase().includes(query));
+    target.replaceChildren();
+    if (!matches.length) {
+      target.textContent = "No matching entries in this catalog.";
+    } else {
+      matches.slice(0, 100).forEach(row => {
+        const details = document.createElement("details");
+        const heading = document.createElement("summary");
+        const statusText = row.status || (row.value && typeof row.value === "object" ? row.value.status : "");
+        heading.textContent = `${row.section} · ${row.key}${statusText ? ` · ${statusText}` : ""}`;
+        const body = document.createElement("pre");
+        body.textContent = JSON.stringify(row.value, null, 2);
+        details.append(heading, body);
+        target.append(details);
+      });
+    }
+    statusLine.textContent = matches.length > 100
+      ? `Loaded ${catalogRows.length.toLocaleString()} entries; ${matches.length.toLocaleString()} match. Showing the first 100. Use the filter to narrow results.`
+      : `Loaded ${catalogRows.length.toLocaleString()} entries; ${matches.length.toLocaleString()} match(es).`;
+    statusLine.className = "cc-status good";
+  }
+
+  async function loadSelectedCatalog() {
+    const selector = $("cc-catalog-type");
+    const statusLine = $("cc-catalog-status");
+    const source = catalogSources[selector.value];
+    if (!source) return;
+    statusLine.textContent = "Loading selected data catalog…";
+    statusLine.className = "cc-status";
+    $("cc-catalog-results").textContent = "Loading…";
+    try {
+      if (source.privateType) {
+        const params = new URLSearchParams({ type: source.privateType, limit: "100" });
+        const response = await fetch(`/api/command-center/records?${params.toString()}`, { cache: "no-store", credentials: "same-origin" });
+        if (response.status === 401) throw new Error("Sign in and synchronize the repository catalog to view private records.");
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const result = await response.json();
+        catalogRows = (result.records || []).map(record => ({
+          section: record.recordType,
+          key: record.recordKey,
+          status: record.status,
+          source: record.source,
+          updatedAt: record.updatedAt,
+          value: record.payload,
+        }));
+      } else {
+        const response = await fetch(`data/command-center/${source.path}`, { cache: "no-store" });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        catalogRows = flattenCatalogDocument(await response.json());
+      }
+      renderCatalogRows();
+    } catch (error) {
+      catalogRows = [];
+      $("cc-catalog-results").textContent = error.message;
+      statusLine.textContent = `Catalog unavailable: ${error.message}`;
+      statusLine.className = "cc-status warn";
+    }
+  }
+
   let eventSequence = 0;
 
   function renderSavedRecords(records) {
@@ -148,6 +254,10 @@
     selected.add('Recovery');
     return [...selected];
   }
+
+  $("cc-catalog-load").addEventListener("click", () => { void loadSelectedCatalog(); });
+  $("cc-catalog-type").addEventListener("change", () => { void loadSelectedCatalog(); });
+  $("cc-catalog-query").addEventListener("input", renderCatalogRows);
 
   $('cc-plan').addEventListener('click', () => {
     const text = task.value.trim();
@@ -314,6 +424,7 @@
 
   renderCaps();
   loadCommandCenterData();
+  loadSelectedCatalog();
   loadPersistentRecords();
   const prior = JSON.parse(localStorage.getItem(historyKey) || '[]');
   if (prior.length) log.textContent += prior.slice(-20).map(x => `[${x.stamp}] ${x.line}`).join('\n') + '\n';
