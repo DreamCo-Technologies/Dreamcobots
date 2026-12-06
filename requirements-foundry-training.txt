@@ -5,3 +5,5 @@ torch>=2.4,<3
 datasets>=3,<5
 trl>=0.12,<1
 peft>=0.13,<1
+# Optional authenticated S3-compatible checkpoint storage (including Cloudflare R2).
+boto3>=1.35,<2
