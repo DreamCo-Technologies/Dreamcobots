@@ -179,14 +179,15 @@ def test_cap11_adapter_pins_grant_and_modality():
 
     class FakePolicyStore:
         def authorize(self, **kwargs):
-            return {"consent_id": "grant-1", "modality": "voice"}
+            return {"consent_id": "grant-1", "modality": "voice", "owner_id": "friend-a"}
 
     authorize = consent_policy_authorizer(FakePolicyStore())
     common = dict(tenant_id="tenant-a", authenticated_requester_id="user-a",
-                  asset_id="voice-a", consent_id="grant-1", purpose="persona",
-                  operation="generate")
+                  asset_id="voice-a", asset_owner_id="friend-a", consent_id="grant-1",
+                  purpose="persona", operation="generate")
     assert authorize(**common, modality="voice") is True
     assert authorize(**common, modality="avatar") is False
+    assert authorize(**{**common, "asset_owner_id": "attacker"}, modality="voice") is False
 
 
 def test_verified_synthetic_voice_is_accepted(tmp_path):
