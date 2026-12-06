@@ -16,6 +16,7 @@ export const personaStudioProfileSchema = z.object({
   culturalPresentation: boundedText(160, 1).default("User-defined"),
   culturalCommunicationNotes: boundedText(1200).default(""),
   communicationStyle: z.enum(["balanced", "concise", "teacher", "professional", "creative"]).default("balanced"),
+  voicePreset: z.enum(["alloy", "echo", "fable", "onyx", "nova", "shimmer"]).default("alloy"),
   witAndCuriosity: slider.default(0.75),
   directness: slider.default(0.8),
   warmth: slider.default(0.7),
@@ -43,6 +44,7 @@ export function compilePersonaPreferences(profile: PersonaStudioProfile): string
     culturalPresentation: profile.culturalPresentation,
     culturalCommunicationNotes: profile.culturalCommunicationNotes,
     communicationStyle: profile.communicationStyle,
+    voice: { preset: profile.voicePreset, source: "built_in_provider_voice" },
     personality: {
       witAndCuriosity: profile.witAndCuriosity, directness: profile.directness, warmth: profile.warmth,
       expressiveness: profile.expressiveness, humor: profile.humor, formality: profile.formality, empathy: profile.empathy,
