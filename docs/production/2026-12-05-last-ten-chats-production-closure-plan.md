@@ -362,3 +362,5 @@ Restore is deliberately **merge-only**. It never deletes records. Existing match
 - Live Buddy model progress, model encyclopedia, model connections, and model benchmark audit endpoints are shown separately and remain subject to their existing model-route authorization gates.
 - The **Save live snapshot** action stores a bounded owner-scoped snapshot. The existing 64 KiB per-record payload limit applies; oversized snapshots are shown but not persisted.
 - Endpoint errors or missing credentials are shown as unavailable. They are never converted into fabricated healthy/connected statuses.
+
+- The PostgreSQL integration test verifies owner isolation, merge-only upserts, preservation of unrelated records, and idempotent replay at the storage layer. It does not yet drive HTTP requests through Express; an authenticated deployment smoke test of export/restore, CSRF handling, request limits, and file transfer remains required before production certification.
