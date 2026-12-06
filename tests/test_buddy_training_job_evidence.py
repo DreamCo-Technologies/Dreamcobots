@@ -44,6 +44,11 @@ class TrainingJobEvidenceTests(unittest.TestCase):
             self.assertEqual(job["tokenizer_revision"],"a"*40)
             self.assertEqual(job["tested_commit_sha"],"b"*40)
             self.assertEqual(job["division_model"]["database_schema"],"dreamco_division_001")
+            self.assertEqual(job["status"], "BLOCKED_MISSING_PRIVATE_HOLDOUT_BINDING")
+            self.assertFalse(job["ready_for_explicit_run"])
+            self.assertEqual(job["readiness_blockers"], ["MISSING_PRIVATE_HOLDOUT_BINDING"])
+            self.assertEqual(job["execution_status"], "NOT_EXECUTED")
+            self.assertFalse(job["weights_updated"])
 
     def test_validate_job_requires_immutable_commit_and_tokenizer(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -71,7 +76,8 @@ class TrainingJobEvidenceTests(unittest.TestCase):
                 if dataset_id==holdout_card["dataset_id"] and version in (None,holdout_card["version"]): return holdout_card
                 return None
             job={"schema":"dreamco.model_training_job.v1","job_id":"train-1111111111111111","execution_status":"NOT_EXECUTED",
-              "compute_approval_id":"compute-1","base_model_revision":"a"*40,
+              "compute_approval_id":"compute-1","status":"APPROVED_REQUEST_READY_FOR_EXPLICIT_RUN",
+              "ready_for_explicit_run":True,"base_model_revision":"a"*40,
               "tokenizer_revision":"b"*40,"tested_commit_sha":"c"*40,
               "model_license":"Apache-2.0","model_license_url":"https://example.org/license",
               "model_license_status":"VERIFIED","model_license_evidence":"review-1",
@@ -115,6 +121,17 @@ class TrainingJobEvidenceTests(unittest.TestCase):
                 hub_cls.return_value.get.side_effect=hub_get
                 with self.assertRaisesRegex(TrainingExecutionError,"Tokenizer revision"):
                     validate_job(bad,"compute-1")
+
+    def test_validate_job_rejects_blocked_manifest_before_dataset_access(self):
+        job = {
+            "schema": "dreamco.model_training_job.v1",
+            "execution_status": "NOT_EXECUTED",
+            "compute_approval_id": "compute-1",
+            "status": "BLOCKED_MISSING_PRIVATE_HOLDOUT_BINDING",
+            "ready_for_explicit_run": False,
+        }
+        with self.assertRaisesRegex(TrainingExecutionError, "not ready for explicit run"):
+            validate_job(job, "compute-1")
 
 
 if __name__=="__main__":
