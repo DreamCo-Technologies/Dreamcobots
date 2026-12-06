@@ -32,7 +32,9 @@ PURPOSE_BY_TYPE = {
     "music": "music", "music_video": "music", "short_video": "social",
     "youtube_video": "social", "commercial": "commercials",
     "short_film": "movies", "feature_film": "movies",
-    "animation": "movies", "trailer": "movies",
+    "animation": "movies", "trailer": "movies", "jingle": "commercials",
+    "radio_spot": "commercials", "social_ad": "commercials", "livestream": "social",
+    "tutorial": "social", "explainer": "social", "sound_effect": "music",
 }
 ASPECT_RATIOS = frozenset({"16:9", "9:16", "1:1", "4:5", "4:3", "21:9"})
 ASSET_MODALITIES = frozenset({"voice", "likeness", "character"})
@@ -79,6 +81,10 @@ class CreatorProductionRequest:
     duration_seconds: int = 60
     aspect_ratio: str = "16:9"
     commercial_intent: bool = False
+    visual_style: str = ""
+    music_genre: str = ""
+    target_platform: str = "youtube"
+    script_text: str = ""
 
 
 @dataclass(frozen=True)
@@ -178,6 +184,10 @@ class CreatorPipeline:
             "duration_seconds": request.duration_seconds,
             "aspect_ratio": request.aspect_ratio,
             "commercial_intent": request.commercial_intent,
+            "visual_style": request.visual_style,
+            "music_genre": request.music_genre,
+            "target_platform": request.target_platform,
+            "script_text": request.script_text,
         }
 
     def _validate(self, request: CreatorProductionRequest) -> dict[str, Any]:
@@ -195,6 +205,16 @@ class CreatorPipeline:
             raise CreatorRequestError("unsupported aspect_ratio")
         if type(request.commercial_intent) is not bool:
             raise CreatorRequestError("commercial_intent must be a boolean")
+        if not isinstance(request.visual_style, str) or len(request.visual_style) > 128:
+            raise CreatorRequestError("visual_style must be a string of at most 128 characters")
+        if not isinstance(request.music_genre, str) or len(request.music_genre) > 64:
+            raise CreatorRequestError("music_genre must be a string of at most 64 characters")
+        if not isinstance(request.target_platform, str) or request.target_platform not in {
+            "youtube", "youtube_shorts", "tiktok", "instagram_reels", "podcast", "web", "television", "radio", "other"
+        }:
+            raise CreatorRequestError("target_platform is unsupported")
+        if not isinstance(request.script_text, str) or len(request.script_text) > 12000:
+            raise CreatorRequestError("script_text must be a string of at most 12000 characters")
         purpose = "commercials" if request.commercial_intent else PURPOSE_BY_TYPE[request.production_type]
         if not isinstance(request.model_ids, (tuple, list)) or not 1 <= len(request.model_ids) <= 8:
             raise CreatorRequestError("one to eight model_ids are required")
