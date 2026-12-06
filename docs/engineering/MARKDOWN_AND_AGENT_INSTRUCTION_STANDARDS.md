@@ -70,5 +70,10 @@ This guidance uses the supplied Markdown syntax and organization references as p
 - [CommonMark specification](https://spec.commonmark.org/spec/)
 - [GitHub Flavored Markdown specification](https://github.github.io/gfm/)
 - [Agent Skills overview and specification](https://agentskills.io/specification)
+- [ExplainX: agent Markdown files and instruction formats](https://explainx.ai/blog/agent-markdown-files-complete-guide-2026)
+- [Builder.io: writing concise, maintainable project agent instructions](https://www.builder.io/blog/claude-md-guide)
+- [LinkedIn: Markdown documentation categories and architecture records](https://www.linkedin.com/pulse/complete-guide-all-md-files-claude-rajarajacholan-krishnamurthy-nkzec)
+- [Skillable: creating and editing Markdown instructions](https://docs.skillable.com/)
+- [EDTR.md: Markdown editing and preview capabilities](https://edtr.md/)
 
-Third-party cheat sheets and editorial guides are useful examples, not normative standards. Recheck renderer support before relying on an extension.
+Apply only transferable practices: concise project context and commands, scoped instructions, modular references, ADRs for durable decisions, and clear documentation indexes. Tool-specific filenames and loading behavior are not universal. Third-party cheat sheets and editorial guides are useful examples, not normative standards. Recheck renderer support before relying on an extension.
