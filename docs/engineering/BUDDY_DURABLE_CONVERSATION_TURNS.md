@@ -18,6 +18,8 @@ The `conversation_turns` table records:
 - user and assistant message IDs;
 - bounded error class, timestamps and completion time.
 
+The existing global `bot_memory` table has no owner/tenant column, so this implementation deliberately stops injecting those records into private text-chat prompts. It uses the owner-scoped persona context instead. Dream Brain retrieval must not be re-enabled on this path until its source records, consent, tenant scope, deletion, and retrieval authorization are enforced.
+
 The composite foreign key binds `(conversation_id, owner_id)` to the same owner on the parent conversation. A unique constraint on `(owner_id, conversation_id, request_id)` is the database idempotency boundary. Legacy ownerless conversations remain inaccessible and are not backfilled.
 
 ## Request behavior
