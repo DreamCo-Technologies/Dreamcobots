@@ -70,7 +70,9 @@ jobs:
           scripts/poll_youtube_rss.py
 
       - name: Smoke-test the training planner entry point
-        run: python tools/build_division_training_matrix.py --help >/dev/null
+        run: |
+          python tools/build_division_training_matrix.py --help >/dev/null
+          python -m unittest tests.test_build_division_training_matrix -v
 
       - name: Test rights-aware intake inventory
         run: |
