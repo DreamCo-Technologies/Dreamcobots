@@ -1,0 +1,441 @@
+"""Durable, rights-gated orchestration for creator media production.
+
+This is a control plane, not a neural renderer. Real model adapters and the trusted
+model registry are injected by the application. Missing adapters fail closed.
+Callers must pass tenant and subject IDs from authenticated server context.
+"""
+from __future__ import annotations
+
+import hashlib
+import json
+import os
+import re
+import shutil
+import sqlite3
+import tempfile
+import time
+import uuid
+from dataclasses import asdict, dataclass
+from pathlib import Path
+from typing import Any, Iterable, Protocol
+
+from core.consent_policy import ConsentPolicyStore
+
+PRODUCTION_TYPES = frozenset({
+    "voiceover", "podcast", "audiobook", "music", "music_video",
+    "short_video", "youtube_video", "commercial", "short_film",
+    "feature_film", "animation", "trailer",
+})
+PURPOSE_BY_TYPE = {
+    "voiceover": "movies", "podcast": "social", "audiobook": "movies",
+    "music": "music", "music_video": "music", "short_video": "social",
+    "youtube_video": "social", "commercial": "commercials",
+    "short_film": "movies", "feature_film": "movies",
+    "animation": "movies", "trailer": "movies",
+}
+ASPECT_RATIOS = frozenset({"16:9", "9:16", "1:1", "4:5", "4:3", "21:9"})
+ASSET_MODALITIES = frozenset({"voice", "likeness", "character"})
+_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
+_MIME = re.compile(r"^[A-Za-z0-9.+-]+/[A-Za-z0-9.+-]+$")
+
+
+class CreatorPipelineError(RuntimeError):
+    """Base class for creator-pipeline errors."""
+
+
+class CreatorRequestError(CreatorPipelineError, ValueError):
+    """The requested production is invalid."""
+
+
+class CreatorAuthorizationError(CreatorPipelineError, PermissionError):
+    """Consent or model rights could not be proven."""
+
+
+class CreatorStateError(CreatorPipelineError):
+    """The requested job state transition is invalid."""
+
+
+class CreatorBackendUnavailable(CreatorPipelineError):
+    """A real, approved production backend is not configured."""
+
+
+@dataclass(frozen=True)
+class AssetBinding:
+    asset_id: str
+    modality: str
+
+
+@dataclass(frozen=True)
+class CreatorProductionRequest:
+    production_type: str
+    title: str
+    brief: str
+    model_ids: tuple[str, ...]
+    assets: tuple[AssetBinding, ...] = ()
+    duration_seconds: int = 60
+    aspect_ratio: str = "16:9"
+    commercial_intent: bool = False
+
+
+@dataclass(frozen=True)
+class RenderedArtifact:
+    name: str
+    content_type: str
+    data: bytes
+
+
+class CreatorRenderer(Protocol):
+    def render(self, request: dict[str, Any]) -> Iterable[RenderedArtifact]: ...
+
+
+class ModelRightsVerifier(Protocol):
+    def verify_model(self, model_id: str, *, commercial_use: bool) -> dict[str, Any]: ...
+
+
+class CreatorPipeline:
+    """Persisted idempotent job lifecycle with pre/post-render rights checks."""
+
+    def __init__(
+        self, *, consent_store: ConsentPolicyStore,
+        model_verifier: ModelRightsVerifier | None,
+        renderer: CreatorRenderer | None,
+        db_path: str | os.PathLike[str],
+        artifact_root: str | os.PathLike[str],
+        clock=time.time,
+        max_artifact_bytes: int = 512 * 1024 * 1024,
+    ) -> None:
+        self.consent_store = consent_store
+        self.model_verifier = model_verifier
+        self.renderer = renderer
+        self.db_path = Path(db_path)
+        self.artifact_root = Path(artifact_root)
+        self.clock = clock
+        self.max_artifact_bytes = max_artifact_bytes
+        if max_artifact_bytes < 1:
+            raise ValueError("max_artifact_bytes must be positive")
+        self.db_path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+        self.artifact_root.mkdir(parents=True, exist_ok=True, mode=0o700)
+        if self.db_path.is_symlink() or self.artifact_root.is_symlink():
+            raise ValueError("database and artifact roots cannot be symlinks")
+        os.chmod(self.db_path.parent, 0o700)
+        os.chmod(self.artifact_root, 0o700)
+        self._init_db()
+
+    def _connect(self):
+        db = sqlite3.connect(self.db_path, timeout=15, isolation_level=None)
+        db.row_factory = sqlite3.Row
+        db.execute("PRAGMA busy_timeout=15000")
+        db.execute("PRAGMA foreign_keys=ON")
+        return db
+
+    def _init_db(self) -> None:
+        with self._connect() as db:
+            db.execute("""
+                CREATE TABLE IF NOT EXISTS creator_jobs (
+                    job_id TEXT PRIMARY KEY,
+                    tenant_id TEXT NOT NULL,
+                    owner_id TEXT NOT NULL,
+                    idempotency_key TEXT NOT NULL,
+                    request_json TEXT NOT NULL,
+                    request_sha256 TEXT NOT NULL,
+                    status TEXT NOT NULL,
+                    result_json TEXT,
+                    error_code TEXT,
+                    created_at REAL NOT NULL,
+                    updated_at REAL NOT NULL,
+                    UNIQUE(tenant_id, owner_id, idempotency_key)
+                )
+            """)
+            db.execute("CREATE INDEX IF NOT EXISTS idx_creator_jobs_owner ON creator_jobs(tenant_id, owner_id, created_at DESC)")
+
+    @staticmethod
+    def _request_dict(request: CreatorProductionRequest) -> dict[str, Any]:
+        return {
+            "production_type": request.production_type,
+            "title": request.title,
+            "brief": request.brief,
+            "model_ids": list(request.model_ids),
+            "assets": [asdict(asset) for asset in request.assets],
+            "duration_seconds": request.duration_seconds,
+            "aspect_ratio": request.aspect_ratio,
+            "commercial_intent": request.commercial_intent,
+        }
+
+    def _validate(self, request: CreatorProductionRequest) -> dict[str, Any]:
+        if not isinstance(request, CreatorProductionRequest):
+            raise CreatorRequestError("request must be a CreatorProductionRequest")
+        if request.production_type not in PRODUCTION_TYPES:
+            raise CreatorRequestError("unsupported production_type")
+        if not isinstance(request.title, str) or not request.title.strip() or len(request.title) > 160:
+            raise CreatorRequestError("title must contain 1 to 160 characters")
+        if not isinstance(request.brief, str) or not request.brief.strip() or len(request.brief) > 12000:
+            raise CreatorRequestError("brief must contain 1 to 12000 characters")
+        if type(request.duration_seconds) is not int or not 1 <= request.duration_seconds <= 7200:
+            raise CreatorRequestError("duration_seconds must be an integer from 1 to 7200")
+        if request.aspect_ratio not in ASPECT_RATIOS:
+            raise CreatorRequestError("unsupported aspect_ratio")
+        if type(request.commercial_intent) is not bool:
+            raise CreatorRequestError("commercial_intent must be a boolean")
+        purpose = "commercials" if request.commercial_intent else PURPOSE_BY_TYPE[request.production_type]
+        if not request.model_ids or len(request.model_ids) > 8:
+            raise CreatorRequestError("one to eight model_ids are required")
+        if any(not isinstance(model_id, str) or not model_id.strip() or len(model_id) > 256 for model_id in request.model_ids):
+            raise CreatorRequestError("model_ids must be non-empty identifiers")
+        if len(set(request.model_ids)) != len(request.model_ids):
+            raise CreatorRequestError("model_ids must be unique")
+        seen_assets: set[str] = set()
+        for asset in request.assets:
+            if not isinstance(asset, AssetBinding) or not asset.asset_id or len(asset.asset_id) > 256:
+                raise CreatorRequestError("each asset requires a valid asset_id")
+            if asset.modality not in ASSET_MODALITIES:
+                raise CreatorRequestError("asset modality is unsupported")
+            if asset.asset_id in seen_assets:
+                raise CreatorRequestError("asset bindings must be unique")
+            seen_assets.add(asset.asset_id)
+        return {"payload": self._request_dict(request), "purpose": purpose}
+
+    def _verify_models(self, model_ids: tuple[str, ...], commercial: bool) -> None:
+        if self.model_verifier is None:
+            raise CreatorBackendUnavailable("trusted model-rights verifier is not configured")
+        for model_id in model_ids:
+            try:
+                decision = self.model_verifier.verify_model(model_id, commercial_use=commercial)
+            except Exception as exc:
+                raise CreatorAuthorizationError("model-rights verification failed") from exc
+            if not isinstance(decision, dict) or decision.get("decision") != "approved":
+                raise CreatorAuthorizationError(f"model is not approved: {model_id}")
+            if commercial and decision.get("commercial_use_allowed") is not True:
+                raise CreatorAuthorizationError(f"model lacks verified commercial rights: {model_id}")
+
+    def _authorize_assets(
+        self, *, tenant_id: str, owner_id: str, assets: list[dict[str, str]],
+        purpose: str, commercial: bool,
+    ) -> list[dict[str, str]]:
+        verified = []
+        for asset in assets:
+            try:
+                record = self.consent_store.authorize(
+                    tenant_id=tenant_id,
+                    authenticated_requester_id=owner_id,
+                    asset_id=asset["asset_id"],
+                    purpose=purpose,
+                    operation="generate",
+                    require_commercial=commercial,
+                )
+            except Exception as exc:
+                raise CreatorAuthorizationError("asset consent is missing, expired, revoked, or out of scope") from exc
+            if record.get("modality") != asset["modality"]:
+                raise CreatorAuthorizationError("asset modality does not match its consent record")
+            verified.append({
+                "asset_id": asset["asset_id"],
+                "consent_id": record["consent_id"],
+                "modality": asset["modality"],
+            })
+        return verified
+
+    def submit(
+        self, *, tenant_id: str, authenticated_owner_id: str,
+        idempotency_key: str, request: CreatorProductionRequest,
+    ) -> dict[str, Any]:
+        if not tenant_id or not authenticated_owner_id:
+            raise CreatorRequestError("trusted tenant and authenticated owner IDs are required")
+        if not isinstance(idempotency_key, str) or not _NAME.fullmatch(idempotency_key):
+            raise CreatorRequestError("idempotency_key must contain 1 to 128 safe characters")
+        validated = self._validate(request)
+        payload, purpose = validated["payload"], validated["purpose"]
+        self._verify_models(request.model_ids, request.commercial_intent)
+        self._authorize_assets(
+            tenant_id=tenant_id, owner_id=authenticated_owner_id,
+            assets=payload["assets"], purpose=purpose,
+            commercial=request.commercial_intent,
+        )
+        canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+        digest = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+        with self._connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            try:
+                existing = db.execute(
+                    "SELECT * FROM creator_jobs WHERE tenant_id=? AND owner_id=? AND idempotency_key=?",
+                    (tenant_id, authenticated_owner_id, idempotency_key),
+                ).fetchone()
+                if existing:
+                    if existing["request_sha256"] != digest:
+                        raise CreatorStateError("idempotency key was already used for a different request")
+                    db.execute("COMMIT")
+                    return self._row_dict(existing)
+                job_id = "crj_" + uuid.uuid4().hex
+                now = self.clock()
+                db.execute(
+                    "INSERT INTO creator_jobs VALUES (?,?,?,?,?,?,?,?,?,?,?)",
+                    (job_id, tenant_id, authenticated_owner_id, idempotency_key, canonical,
+                     digest, "PENDING", None, None, now, now),
+                )
+                db.execute("COMMIT")
+            except Exception:
+                if db.in_transaction:
+                    db.execute("ROLLBACK")
+                raise
+        return self.get_job(tenant_id=tenant_id, authenticated_owner_id=authenticated_owner_id, job_id=job_id)
+
+    @staticmethod
+    def _row_dict(row: sqlite3.Row) -> dict[str, Any]:
+        return {
+            "job_id": row["job_id"], "status": row["status"],
+            "request_sha256": row["request_sha256"],
+            "result": json.loads(row["result_json"]) if row["result_json"] else None,
+            "error_code": row["error_code"],
+            "created_at": row["created_at"], "updated_at": row["updated_at"],
+        }
+
+    def get_job(self, *, tenant_id: str, authenticated_owner_id: str, job_id: str) -> dict[str, Any]:
+        with self._connect() as db:
+            row = db.execute(
+                "SELECT * FROM creator_jobs WHERE job_id=? AND tenant_id=? AND owner_id=?",
+                (job_id, tenant_id, authenticated_owner_id),
+            ).fetchone()
+        if row is None:
+            raise KeyError(job_id)
+        return self._row_dict(row)
+
+    def _artifact_directory(self, tenant_id: str, job_id: str) -> Path:
+        tenant_key = hashlib.sha256(tenant_id.encode("utf-8")).hexdigest()
+        directory = self.artifact_root / tenant_key / job_id
+        directory.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+        if directory.parent.is_symlink() or directory.is_symlink():
+            raise CreatorPipelineError("artifact directory cannot be a symlink")
+        directory.mkdir(mode=0o700, exist_ok=True)
+        resolved = directory.resolve(strict=True)
+        resolved.relative_to(self.artifact_root.resolve(strict=True))
+        return resolved
+
+    def _write_artifact(self, directory: Path, artifact: RenderedArtifact) -> dict[str, Any]:
+        if not isinstance(artifact, RenderedArtifact):
+            raise CreatorPipelineError("renderer returned an invalid artifact object")
+        if not _NAME.fullmatch(artifact.name) or artifact.name in {".", "..", "manifest.json"}:
+            raise CreatorPipelineError("renderer returned an unsafe artifact name")
+        if not isinstance(artifact.content_type, str) or not _MIME.fullmatch(artifact.content_type):
+            raise CreatorPipelineError("renderer returned an invalid content type")
+        if not isinstance(artifact.data, bytes) or not artifact.data:
+            raise CreatorPipelineError("renderer returned an empty or invalid artifact")
+        if len(artifact.data) > self.max_artifact_bytes:
+            raise CreatorPipelineError("renderer artifact exceeds the configured size limit")
+        destination = directory / artifact.name
+        if destination.exists() or destination.is_symlink():
+            raise CreatorPipelineError("renderer returned a duplicate artifact name")
+        fd, temp_name = tempfile.mkstemp(prefix=".artifact-", dir=directory)
+        try:
+            os.fchmod(fd, 0o600)
+            with os.fdopen(fd, "wb") as stream:
+                stream.write(artifact.data)
+                stream.flush()
+                os.fsync(stream.fileno())
+            os.replace(temp_name, destination)
+        except Exception:
+            try:
+                os.unlink(temp_name)
+            except FileNotFoundError:
+                pass
+            raise
+        return {
+            "name": artifact.name,
+            "content_type": artifact.content_type,
+            "bytes": len(artifact.data),
+            "sha256": hashlib.sha256(artifact.data).hexdigest(),
+            "relative_path": str(destination.relative_to(self.artifact_root)),
+        }
+
+    def execute(self, *, tenant_id: str, authenticated_owner_id: str, job_id: str) -> dict[str, Any]:
+        if self.renderer is None:
+            raise CreatorBackendUnavailable("no approved media renderer is configured")
+        with self._connect() as db:
+            db.execute("BEGIN IMMEDIATE")
+            row = db.execute(
+                "SELECT * FROM creator_jobs WHERE job_id=? AND tenant_id=? AND owner_id=?",
+                (job_id, tenant_id, authenticated_owner_id),
+            ).fetchone()
+            if row is None:
+                db.execute("ROLLBACK")
+                raise KeyError(job_id)
+            if row["status"] == "SUCCEEDED":
+                db.execute("COMMIT")
+                return self._row_dict(row)
+            if row["status"] != "PENDING":
+                db.execute("ROLLBACK")
+                raise CreatorStateError(f"job cannot execute from state {row['status']}")
+            db.execute(
+                "UPDATE creator_jobs SET status='RUNNING',updated_at=? WHERE job_id=? AND status='PENDING'",
+                (self.clock(), job_id),
+            )
+            db.execute("COMMIT")
+
+        directory = None
+        try:
+            with self._connect() as db:
+                row = db.execute("SELECT * FROM creator_jobs WHERE job_id=?", (job_id,)).fetchone()
+            payload = json.loads(row["request_json"])
+            purpose = "commercials" if payload["commercial_intent"] else PURPOSE_BY_TYPE[payload["production_type"]]
+            self._verify_models(tuple(payload["model_ids"]), payload["commercial_intent"])
+            consents_before = self._authorize_assets(
+                tenant_id=tenant_id, owner_id=authenticated_owner_id, assets=payload["assets"],
+                purpose=purpose, commercial=payload["commercial_intent"],
+            )
+            rendered = []
+            for artifact in self.renderer.render(payload):
+                if len(rendered) >= 50:
+                    raise CreatorPipelineError("renderer returned more than 50 artifacts")
+                rendered.append(artifact)
+            if not rendered:
+                raise CreatorPipelineError("renderer returned no artifacts")
+            names = [item.name for item in rendered if isinstance(item, RenderedArtifact)]
+            if len(names) != len(set(names)) or len(names) != len(rendered):
+                raise CreatorPipelineError("renderer artifact names must be unique and valid")
+            consents_after = self._authorize_assets(
+                tenant_id=tenant_id, owner_id=authenticated_owner_id, assets=payload["assets"],
+                purpose=purpose, commercial=payload["commercial_intent"],
+            )
+            self._verify_models(tuple(payload["model_ids"]), payload["commercial_intent"])
+            directory = self._artifact_directory(tenant_id, job_id)
+            artifacts = [self._write_artifact(directory, item) for item in rendered]
+            manifest = {
+                "schema_version": 1,
+                "job_id": job_id,
+                "request_sha256": row["request_sha256"],
+                "model_ids": payload["model_ids"],
+                "asset_consents": consents_after,
+                "pre_render_consent_ids": [item["consent_id"] for item in consents_before],
+                "commercial_intent": payload["commercial_intent"],
+                "rights_statement": "Requested-scope checks passed; this is not a transfer or guarantee of ownership.",
+                "artifacts": artifacts,
+                "created_at": self.clock(),
+            }
+            manifest_bytes = json.dumps(manifest, sort_keys=True, separators=(",", ":")).encode("utf-8")
+            manifest_path = directory / "manifest.json"
+            fd = os.open(manifest_path, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+            with os.fdopen(fd, "wb") as stream:
+                stream.write(manifest_bytes)
+                stream.flush()
+                os.fsync(stream.fileno())
+            result = {
+                "artifacts": artifacts,
+                "manifest_relative_path": str(manifest_path.relative_to(self.artifact_root)),
+                "manifest_sha256": hashlib.sha256(manifest_bytes).hexdigest(),
+            }
+            with self._connect() as db:
+                db.execute("BEGIN IMMEDIATE")
+                db.execute(
+                    "UPDATE creator_jobs SET status='SUCCEEDED',result_json=?,updated_at=? WHERE job_id=? AND status='RUNNING'",
+                    (json.dumps(result, sort_keys=True), self.clock(), job_id),
+                )
+                db.execute("COMMIT")
+            return self.get_job(tenant_id=tenant_id, authenticated_owner_id=authenticated_owner_id, job_id=job_id)
+        except Exception as exc:
+            if directory is not None:
+                shutil.rmtree(directory, ignore_errors=True)
+            with self._connect() as db:
+                db.execute("BEGIN IMMEDIATE")
+                db.execute(
+                    "UPDATE creator_jobs SET status='FAILED',error_code=?,updated_at=? WHERE job_id=? AND status='RUNNING'",
+                    (type(exc).__name__, self.clock(), job_id),
+                )
+                db.execute("COMMIT")
+            raise
