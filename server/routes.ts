@@ -563,7 +563,7 @@ export async function registerRoutes(
       const records = await db.select().from(commandCenterRecords)
         .where(sql`${clauses.reduce((combined, clause) => sql`(${combined}) AND (${clause})`)}`)
         .orderBy(sql`updated_at DESC`).limit(limit);
-      return res.json({ records: records.map(toPublicCommandCenterRecord), count: records.length, limit, scope: "owner" });
+      return res.json({ records: records.map(({ recordType, recordKey, source, status, payload, createdAt, updatedAt }) => ({ recordType, recordKey, source, status, payload, createdAt, updatedAt })), count: records.length, limit, scope: "owner" });
     } catch {
       return res.status(503).json({ error: "Command Center storage is temporarily unavailable." });
     }
@@ -599,7 +599,7 @@ export async function registerRoutes(
   // imported rows to the authenticated owner, ignoring any owner/id fields in a file.
   const commandCenterRestoreSchema = z.object({
     schema: z.literal("dreamco.command_center.backup.v1"),
-    records: z.array(commandCenterRecordSchema).min(1).max(20),
+    records: z.array(commandCenterRecordSchema.extend({ createdAt: z.coerce.date().optional(), updatedAt: z.coerce.date().optional() }).strict()).min(1).max(20),
   }).strict();
 
   app.post("/api/command-center/restore", rateLimit({ windowMs: 60_000, limit: 30, standardHeaders: true, legacyHeaders: false }), async (req, res) => {
@@ -621,9 +621,11 @@ export async function registerRoutes(
     }
     try {
       await db.transaction(async (tx) => {
-        await tx.insert(commandCenterRecords).values(parsed.data.records.map((record) => ({
+        await tx.insert(commandCenterRecords).values(parsed.data.records.map(({ createdAt, updatedAt, ...record }) => ({
           ownerId: identity.ownerId,
           ...record,
+          ...(createdAt ? { createdAt } : {}),
+          ...(updatedAt ? { updatedAt } : {}),
         }))).onConflictDoUpdate({
           target: [commandCenterRecords.ownerId, commandCenterRecords.recordType, commandCenterRecords.recordKey],
           set: { source: sql`excluded.source`, status: sql`excluded.status`, payload: sql`excluded.payload`, updatedAt: new Date() },
