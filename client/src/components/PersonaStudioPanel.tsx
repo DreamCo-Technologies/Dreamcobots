@@ -94,7 +94,7 @@ export default function PersonaStudioPanel() {
           <h2 className="text-2xl font-semibold">Persona Studio</h2>
           <p className="mt-1 max-w-2xl text-sm text-muted-foreground">Customize how Buddy communicates. Preferences are saved to your signed-in account and applied to standard, streaming, and audio chat prompts.</p>
         </div>
-        <span className="rounded-full border px-3 py-1 text-xs">{loading ? "Loading" : authenticated ? "Account connected" : "Sign-in required"}</span>
+        <span className="rounded-full border px-3 py-1 text-xs">{loading ? "Loading" : authenticated === true ? "Account connected" : authenticated === false ? "Sign-in required" : "Connection unavailable"}</span>
       </div>
 
       <div className="mt-6 grid gap-4 md:grid-cols-2">
