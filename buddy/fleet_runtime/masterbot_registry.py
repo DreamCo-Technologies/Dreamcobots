@@ -188,16 +188,12 @@ class MasterBotRegistryBridge:
         if any(manifest.get(key) != value for key, value in expected_identity.items()):
             return "PACKAGE_MISSION_CONTRACT_MISMATCH", None
 
-        runtime_entrypoint = _safe_relative_path(manifest.get("runtime_entrypoint"))
-        if runtime_entrypoint is None:
-            return "PACKAGE_RUNTIME_ENTRYPOINT_INVALID", None
-        runtime_path = (self.root / runtime_entrypoint).resolve()
-        try:
-            runtime_path.relative_to(self.root)
-        except ValueError:
-            return "PACKAGE_RUNTIME_ENTRYPOINT_INVALID", None
-        if runtime_path.is_symlink() or not runtime_path.is_file():
-            return "PACKAGE_RUNTIME_ENTRYPOINT_MISSING", None
+        fleet_manifest_path = self.root / "config" / "bots" / "bot-manifests.generated.json"
+        if not fleet_manifest_path.is_file():
+            return "FLEET_MANIFEST_MISSING", None
+        fleet_digest = _sha256(fleet_manifest_path)
+        if manifest.get("fleet_manifest_sha256") != fleet_digest:
+            return "PACKAGE_FLEET_MANIFEST_DIGEST_MISMATCH", None
 
         runtime_slugs = manifest.get("runtime_slugs")
         if (not isinstance(runtime_slugs, list) or not runtime_slugs
@@ -350,7 +346,6 @@ class MasterBotRegistryBridge:
                 package_manifest.get("package_status")
                 if package_manifest else package_attestation_status
             )
-            package_runtime_entrypoint = package_manifest.get("runtime_entrypoint") if package_manifest else None
             package_runtime_slugs = package_manifest.get("runtime_slugs", []) if package_manifest else []
             package_evidence = package_manifest.get("evidence", {}) if package_manifest else {}
             if mission_status in {"MISSION_IDENTITY_MISMATCH", "MISSION_CONTRACT_INVALID"}:
@@ -388,7 +383,7 @@ class MasterBotRegistryBridge:
                 "mission_contract_sha256": mission_digest,
                 "package_manifest_status": package_attestation_status,
                 "package_status": package_status,
-                "package_runtime_entrypoint": package_runtime_entrypoint,
+                "package_fleet_manifest_sha256": package_manifest.get("fleet_manifest_sha256") if package_manifest else None,
                 "package_runtime_slugs": package_runtime_slugs,
                 "package_evidence": package_evidence,
                 "runtime_status": runtime_status,
