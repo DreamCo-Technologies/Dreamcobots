@@ -198,7 +198,7 @@ class CreatorPipeline:
             if (not isinstance(asset, AssetBinding) or not isinstance(asset.asset_id, str)
                     or not asset.asset_id.strip() or len(asset.asset_id) > 256):
                 raise CreatorRequestError("each asset requires a valid asset_id")
-            if asset.modality not in ASSET_MODALITIES:
+            if not isinstance(asset.modality, str) or asset.modality not in ASSET_MODALITIES:
                 raise CreatorRequestError("asset modality is unsupported")
             if asset.asset_id in seen_assets:
                 raise CreatorRequestError("asset bindings must be unique")
