@@ -182,3 +182,74 @@ def test_consent_record_tampering_is_detected(store, tmp_path):
             tenant_id="tenant-a", authenticated_requester_id="owner-a", asset_id="voice-1",
             purpose="movies", operation="generate",
         )
+
+
+def test_consent_lifecycle_fields_are_authenticated_after_revocation(store, tmp_path):
+    token = invite(store)
+    accept(store, token)
+    store.revoke(tenant_id="tenant-a", authenticated_actor_id="friend-b", asset_id="voice-1")
+    assert store.verify_audit_chain()
+    with sqlite3.connect(tmp_path / "consent.db") as db:
+        db.execute("UPDATE media_consents SET revoked_at=NULL WHERE asset_id='voice-1'")
+    with pytest.raises(ConsentIntegrityError, match="integrity"):
+        store.authorize(
+            tenant_id="tenant-a", authenticated_requester_id="owner-a", asset_id="voice-1",
+            purpose="movies", operation="generate",
+        )
+
+
+def test_deleted_lifecycle_fields_are_authenticated(store, tmp_path):
+    token = invite(store)
+    accept(store, token)
+    store.delete_identity(tenant_id="tenant-a", authenticated_actor_id="friend-b", asset_id="voice-1")
+    with sqlite3.connect(tmp_path / "consent.db") as db:
+        db.execute(
+            "UPDATE media_consents SET revoked_at=NULL, deleted_at=NULL WHERE asset_id='voice-1'"
+        )
+    with pytest.raises(ConsentIntegrityError, match="integrity"):
+        store.authorize(
+            tenant_id="tenant-a", authenticated_requester_id="owner-a", asset_id="voice-1",
+            purpose="movies", operation="generate",
+        )
+
+
+def test_commercial_purpose_requires_commercial_permission_without_optional_flag(store):
+    token = invite(store)
+    store.accept_invite(
+        token, authenticated_subject_id="friend-b", modality="voice", asset_id="voice-1",
+        approved_purposes=["commercials"], approved_operations=["generate"],
+        commercial_approved=False, consent_attestation="consent:friend-b:voice-1",
+        liveness_attestation="live:friend-b:voice-1",
+    )
+    with pytest.raises(ConsentPolicyError, match="commercial use not permitted"):
+        store.authorize(
+            tenant_id="tenant-a", authenticated_requester_id="owner-a", asset_id="voice-1",
+            purpose="commercials", operation="generate", require_commercial=False,
+        )
+
+
+def test_denied_authorization_audit_is_committed(store):
+    with pytest.raises(ConsentPolicyError, match="no consent"):
+        store.authorize(
+            tenant_id="tenant-a", authenticated_requester_id="owner-a", asset_id="missing",
+            purpose="movies", operation="generate",
+        )
+    assert store.verify_audit_chain()
+
+
+def test_encrypted_asset_round_trip_with_delimiter_characters(store):
+    asset_id = "asset:two"
+    store.create_self_consent(
+        tenant_id="tenant:one", authenticated_subject_id="owner-a", asset_id=asset_id,
+        modality="voice", allowed_purposes=["movies"],
+        allowed_operations=["enroll", "generate"], commercial_permitted=False,
+        consent_attestation=f"consent:owner-a:{asset_id}",
+    )
+    store.store_encrypted_asset(
+        tenant_id="tenant:one", authenticated_owner_id="owner-a", asset_id=asset_id,
+        asset_name="voice:sample.bin", plaintext=b"identity payload", purpose="movies",
+    )
+    assert store.load_encrypted_asset(
+        tenant_id="tenant:one", authenticated_requester_id="owner-a", asset_id=asset_id,
+        asset_name="voice:sample.bin", purpose="movies",
+    ) == b"identity payload"
