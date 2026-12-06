@@ -411,3 +411,17 @@ def test_cc_by_asset_requires_attribution_evidence(tmp_path):
                 assets=(AssetBinding("cc-by-avatar", "likeness", "open_source_licensed"),),
             ),
         )
+
+
+
+def test_self_owned_asset_cannot_be_mislabeled_as_collaborator_consent(tmp_path):
+    store = build_store(tmp_path)
+    grant(store)
+    service = pipeline(tmp_path, store)
+    with pytest.raises(CreatorAuthorizationError, match="distinct consenting owner"):
+        service.submit(
+            tenant_id="tenant-1", authenticated_owner_id="creator-1",
+            idempotency_key="false-collaborator-label", request=request(
+                assets=(AssetBinding("voice-1", "voice", "collaborator_approved"),),
+            ),
+        )
