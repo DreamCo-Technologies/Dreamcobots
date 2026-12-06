@@ -68,6 +68,21 @@ class BoundedQueueWorkerTests(unittest.TestCase):
         self.assertEqual(queue.failed[0][3], "LeasedManifestIdentityMismatch")
         self.assertFalse(queue.completed)
 
+
+    def test_rejects_noncanonical_leased_job_id_before_using_it_as_a_path(self):
+        manifest = approved_manifest()
+        queue = FakeQueue(manifest)
+        original = queue.lease_next
+        def unsafe_lease(*args, **kwargs):
+            leased = original(*args, **kwargs)
+            leased["job_id"] = "../outside"
+            return leased
+        queue.lease_next = unsafe_lease
+        with patch.dict(os.environ, {"DREAMCO_ALLOW_TRAINING_EXECUTION": "1"}):
+            with self.assertRaisesRegex(QueueWorkerError, "leased_job_id_invalid"):
+                run_bounded_queue(7, "worker-01", tempfile.mkdtemp(), queue=queue)
+        self.assertEqual(queue.failed[0][3], "InvalidLeasedJobId")
+
     def test_idle_queue_returns_without_claiming_work(self):
         class EmptyQueue(FakeQueue):
             def lease_next(self, *_args, **_kwargs):
