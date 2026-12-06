@@ -173,7 +173,7 @@ This plan does not mark any open PR production-ready. The next implementation wo
 
 ## Complete open-PR register snapshot (refreshed 2026-12-06)
 
-GitHub per-repository searches returned **57 open PRs** in the primary repository and **43 open PRs** across the 14 specialist repositories, for **100 open PRs across 15 repositories**. This is a point-in-time inventory, not a merge recommendation. Every PR requires exact-head checks, conflict review, dependency review, and evidence-backed scope validation.
+GitHub per-repository searches returned **58 open PRs** in the primary repository (including this audit PR) and **43 open PRs** across the 14 specialist repositories, for **101 open PRs across 15 repositories**. This is a point-in-time inventory, not a merge recommendation. Every PR requires exact-head checks, conflict review, dependency review, and evidence-backed scope validation.
 
 ### Primary repository: Dreamcobots
 
@@ -236,6 +236,7 @@ GitHub per-repository searches returned **57 open PRs** in the primary repositor
 | `Dreamcobots` | [#13278](https://github.com/DreamCo-Technologies/Dreamcobots/pull/13278) | Bundle safe unmerged work: bot slugs, control plane, F0, deps | Open |
 | `Dreamcobots` | [#14603](https://github.com/DreamCo-Technologies/Dreamcobots/pull/14603) | evidence(hf): SST-2 Day-1 dual runs (acc 0.91055, claimable false) | Open |
 | `Dreamcobots` | [#928](https://github.com/DreamCo-Technologies/Dreamcobots/pull/928) | feat: add DreamCo Money OS revenue integration | Open |
+| `Dreamcobots` | [#19143](https://github.com/DreamCo-Technologies/Dreamcobots/pull/19143) | docs: audit all DreamCo repositories and production PR portfolio | Draft |
 
 ### Specialist repositories
 
@@ -297,11 +298,11 @@ GitHub per-repository searches returned **57 open PRs** in the primary repositor
 
 Five primary-repository PRs have since merged: #19138 (closure register), #19139 (secret-scan test fixtures), #19140 (training planner import), #19141 (capability tool recommendations), and #19142 (training holdout readiness). The current main SHA at the last inspection is `31d1e3a40a2766c8e47080fe91456a6e9ba9be75`.
 
-At that exact main SHA, GitHub reported 2 successful checks, 8 skipped checks, and 7 queued checks, with no completed failing checks in the returned check-run set. The queued checks are not passes. Recheck main after they complete and run integration tests across the merged changes.
+At that exact main SHA, the latest poll reported 3 successful checks, 13 skipped checks, 2 in progress, and 4 queued checks, with no completed failing checks in the returned check-run set. Skipped checks are not test passes, and queued/in-progress checks are not passes. Recheck main after they complete and run integration tests across the merged changes.
 
 ### Merge and release rules
 
-- Never bulk-merge the remaining PR portfolio. Main-repository audit previously found 49 dirty/conflicting branches in a 60-PR snapshot; the 14 specialist repositories had no dirty PRs in their inspected snapshot.
+- Never bulk-merge the remaining PR portfolio. The refreshed primary-repository audit found 49 of 58 open PRs marked `dirty` (conflicting), 1 `clean`, and 8 `unstable`; the 14 specialist repositories had no dirty PRs in their inspected snapshot.
 - The primary repository's old PRs must be rebased or ported individually. Resolve duplicate migrations, overlapping training/holdout changes, and stacked media dependencies before merge.
 - Keep federation PRs draft until their manifests, schemas, signature contracts, test suites, and downstream integration checks are present.
 - A passing CI run is repository evidence only. Production readiness additionally requires live integration, authorization, persistence, observability, backup/restore, rollback, and owner sign-off.
