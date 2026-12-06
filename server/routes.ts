@@ -569,6 +569,72 @@ export async function registerRoutes(
     }
   });
 
+  // A single bounded owner-scoped export produces a portable backup from one database read.
+  app.get("/api/command-center/export", rateLimit({ windowMs: 60_000, limit: 20, standardHeaders: true, legacyHeaders: false }), async (req, res) => {
+    const identity = getAuthenticatedOAuthIdentity(req);
+    if (!identity) return res.status(401).json({ error: "Sign in is required to export private Command Center records." });
+    try {
+      const records = await db.select().from(commandCenterRecords)
+        .where(sql`owner_id = ${identity.ownerId}`)
+        .orderBy(sql`id ASC`).limit(5001);
+      if (records.length > 5000) {
+        return res.status(413).json({ error: "Backup exceeds the 5,000-record export limit. Use the database backup procedure for larger workspaces." });
+      }
+      const backup = {
+        schema: "dreamco.command_center.backup.v1",
+        exportedAt: new Date().toISOString(),
+        recordCount: records.length,
+        records: records.map(toPublicCommandCenterRecord),
+      };
+      if (Buffer.byteLength(JSON.stringify(backup), "utf8") > 25 * 1024 * 1024) {
+        return res.status(413).json({ error: "Backup exceeds the 25 MiB export limit. Use the database backup procedure for larger workspaces." });
+      }
+      return res.json(backup);
+    } catch {
+      return res.status(503).json({ error: "Command Center backup could not be read." });
+    }
+  });
+
+  // Restore is deliberately merge-only: it never deletes records and always binds
+  // imported rows to the authenticated owner, ignoring any owner/id fields in a file.
+  const commandCenterRestoreSchema = z.object({
+    schema: z.literal("dreamco.command_center.backup.v1"),
+    records: z.array(commandCenterRecordSchema).min(1).max(20),
+  }).strict();
+
+  app.post("/api/command-center/restore", rateLimit({ windowMs: 60_000, limit: 30, standardHeaders: true, legacyHeaders: false }), async (req, res) => {
+    if (!isSameOriginRequest(req)) return res.status(403).json({ error: "Same-origin request required." });
+    const identity = getAuthenticatedOAuthIdentity(req);
+    if (!identity) return res.status(401).json({ error: "Sign in is required to restore Command Center records." });
+    const parsed = commandCenterRestoreSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ error: "Invalid Command Center backup batch.", details: zodValidationError(parsed.error) });
+    const encoded = JSON.stringify(parsed.data.records);
+    if (Buffer.byteLength(encoded, "utf8") > 80 * 1024) return res.status(413).json({ error: "Restore batch exceeds the 80 KiB request limit." });
+    const keys = new Set<string>();
+    for (const record of parsed.data.records) {
+      const key = `${record.recordType}\0${record.recordKey}`;
+      if (keys.has(key)) return res.status(400).json({ error: "Restore batch contains duplicate record identities." });
+      keys.add(key);
+      if (Buffer.byteLength(JSON.stringify(record.payload), "utf8") > 64 * 1024) {
+        return res.status(413).json({ error: "A restored record exceeds the 64 KiB payload limit." });
+      }
+    }
+    try {
+      await db.transaction(async (tx) => {
+        await tx.insert(commandCenterRecords).values(parsed.data.records.map((record) => ({
+          ownerId: identity.ownerId,
+          ...record,
+        }))).onConflictDoUpdate({
+          target: [commandCenterRecords.ownerId, commandCenterRecords.recordType, commandCenterRecords.recordKey],
+          set: { source: sql`excluded.source`, status: sql`excluded.status`, payload: sql`excluded.payload`, updatedAt: new Date() },
+        });
+      });
+      return res.json({ persisted: true, restored: parsed.data.records.length, mode: "merge_only", deletions: 0 });
+    } catch {
+      return res.status(503).json({ error: "Restore batch failed; no success is being claimed." });
+    }
+  });
+
   app.post("/api/command-center/sync", rateLimit({ windowMs: 60 * 60_000, limit: 3, standardHeaders: true, legacyHeaders: false }), async (req, res) => {
     if (!isSameOriginRequest(req)) return res.status(403).json({ error: "Same-origin request required." });
     const identity = getAuthenticatedOAuthIdentity(req);
