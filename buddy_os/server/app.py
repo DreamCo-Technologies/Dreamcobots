@@ -443,7 +443,7 @@ function renderMasterbotStatus(data){
 async function loadMasterbotStatus(){
   masterbotSummary.textContent='Assessing canonical registry and runtime mappings...';
   try{
-    const response=await fetch('/api/buddy/divisions/status');
+    const response=await fetch('/api/buddy/divisions/status',{headers:{'X-Buddy-Token':document.getElementById('masterbot-api-token').value}});
     const data=await response.json();if(!response.ok)throw new Error(data.detail||'Status request failed');
     renderMasterbotStatus(data);
   }catch(error){masterbotSummary.textContent='Readiness unavailable: '+error.message;}
