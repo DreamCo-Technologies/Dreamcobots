@@ -156,7 +156,13 @@ class BuddyDirectorEngine:
 
         control = _load_control_plane()
         control.authorize_render_assets(rights_manifest, purpose=purpose)
-        verified_models = control.authorize_model_checkpoints(model_records, license_evidence_root)
+        # This engine always composes music, synthesizes voice, generates a keyframe,
+        # animates video, and runs lip-sync. Require every role independently of the
+        # supplied manifest so omitting a model cannot silently skip a pipeline stage.
+        verified_models = control.authorize_model_checkpoints(
+            model_records, license_evidence_root,
+            required_components=("music", "voice", "image", "video", "lip_sync"),
+        )
 
         music_result = self.music.compose(genre=plan.music_genre, bpm=plan.bpm,
                                           lyrics=plan.lyrics_or_dialogue, output_dir=self.output_dir)
