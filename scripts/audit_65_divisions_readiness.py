@@ -9,7 +9,9 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
+import subprocess
 import sys
 from pathlib import Path
 from collections import Counter
@@ -51,6 +53,20 @@ def parse_frontmatter(path: Path) -> dict[str, Any] | None:
         if found:
             fields[found.group(1)] = found.group(2).strip().strip("'\"")
     return fields
+
+
+def source_commit_sha() -> str:
+    """Return the exact workflow commit, or the checked-out Git commit locally."""
+    supplied = os.environ.get("GITHUB_SHA", "").strip().lower()
+    if re.fullmatch(r"[0-9a-f]{40}", supplied):
+        return supplied
+    try:
+        value = subprocess.check_output(
+            ["git", "rev-parse", "HEAD"], cwd=ROOT, stderr=subprocess.DEVNULL, text=True
+        ).strip().lower()
+    except (OSError, subprocess.CalledProcessError):
+        return "UNCOMMITTED_WORKTREE"
+    return value if re.fullmatch(r"[0-9a-f]{40}", value) else "UNCOMMITTED_WORKTREE"
 
 
 def audit() -> dict[str, Any]:
@@ -247,6 +263,7 @@ def audit() -> dict[str, Any]:
     )
     return {
         "schema": "dreamco.division_readiness_audit.v1",
+        "source_commit_sha": source_commit_sha(),
         "source_registry": REGISTRY.relative_to(ROOT).as_posix(),
         "source_contracts": CONTRACTS.relative_to(ROOT).as_posix(),
         "canonical_division_count": 65,
