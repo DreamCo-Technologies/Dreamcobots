@@ -133,6 +133,7 @@ test("Universal Data Explorer covers generated artifacts and private learning re
   assert.match(script, /matches\.slice\(0, 100\)/);
   assert.match(page, /id="cc-catalog-more"/);
   assert.match(routes, /commandCenterReadCursor/);
+  assert.match(routes, /Invalid pagination cursor/);
   assert.match(routes, /nextCursor: records.length === limit/);
   assert.match(script, /beforeId: String\(catalogNextCursor\)/);
 });
