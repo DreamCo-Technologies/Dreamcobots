@@ -38,6 +38,21 @@ def write_registry(root: Path, count: int = 65) -> None:
     )
 
 
+def test_real_repository_bridge_assesses_canonical_registry_with_existing_fleet_runtime(tmp_path: Path):
+    bridge = MasterBotRegistryBridge(db_path=tmp_path / "repository.sqlite")
+    snapshot = bridge.assess()
+    assert snapshot["canonical_count"] == 65
+    assert snapshot["assessed_count"] == 65
+    assert snapshot["production_ready_count"] == 0
+    assert len({item["division_name"] for item in snapshot["divisions"]}) == 65
+    assert all(item["production_ready"] is False for item in snapshot["divisions"])
+    assert all(item["runtime_status"] in {
+        "NO_VERIFIED_RUNTIME_MAPPING",
+        "ROUTE_REVIEW_OR_RUNTIME_GATE_REQUIRED",
+        "SANDBOX_DISPATCH_ELIGIBLE",
+    } for item in snapshot["divisions"])
+
+
 def test_assessment_preserves_all_65_identities_and_never_claims_ready(tmp_path: Path):
     write_registry(tmp_path)
     bridge = MasterBotRegistryBridge(repository_root=tmp_path, db_path=tmp_path / "state.sqlite", executor=EmptyExecutor())
