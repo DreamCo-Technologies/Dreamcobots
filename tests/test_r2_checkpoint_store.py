@@ -130,11 +130,13 @@ class R2CheckpointStoreTests(unittest.TestCase):
             prefix = uploaded["uri"].rsplit("/manifest.json", 1)[0]
             object_key = prefix + "/files/weights/model.safetensors"
             self.client.objects[("dreamco-checkpoints", object_key)]["body"] = b"tampered"
+            destination = Path(tmp) / "restored"
             with self.assertRaisesRegex(R2CheckpointStoreError, "hash_or_size_mismatch"):
                 self.store.download_evidence(
                     masterbot_id=7, job_id="train-0123456789abcdef", run_id="run-126",
-                    destination=Path(tmp) / "restored",
+                    destination=destination,
                 )
+            self.assertFalse(destination.exists())
 
 
     def test_interrupted_upload_can_resume_only_when_existing_objects_match_hashes(self):
