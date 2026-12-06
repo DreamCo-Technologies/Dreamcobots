@@ -14,11 +14,12 @@ def _scan(tmp_path, monkeypatch, source):
 def test_protocol_ellipsis_is_an_interface_not_an_unimplemented_function(tmp_path, monkeypatch):
     source = """
 from typing import Protocol as Contract
+import typing as t
 
 class Renderer(Contract):
     def render(self, request: dict) -> bytes: ...
 
-class QualifiedRenderer(__import__("typing").Protocol):
+class QualifiedRenderer(t.Protocol):
     def render(self, request: dict) -> bytes: ...
 """
     assert _scan(tmp_path, monkeypatch, source) == []
