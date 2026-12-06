@@ -288,9 +288,64 @@ def audit() -> dict[str, Any]:
     }
 
 
+
+def render_markdown(report: dict[str, Any]) -> str:
+    """Render a human-readable blocker report from the same audited snapshot."""
+    lines = [
+        "# DreamCo 65-MasterBot Readiness Audit",
+        "",
+        f"- Source commit: {report['source_commit_sha']}",
+        f"- Status: **{report['status']}**",
+        f"- Audited identities: {report['audited_division_count']} / 65",
+        f"- Runtime-tested domain divisions: {report['runtime_tested_count']} / 45",
+        f"- Shared-platform profiles only: {report['platform_profile_only_count']} / 20",
+        f"- Production-ready: {report['production_ready_count']} / 65",
+        f"- Blocked divisions: {report['blocked_division_count']} / 65",
+        f"- Total blockers: {report['blocker_count']}",
+        "",
+        "## Blockers by rule",
+        "",
+        "| Rule | Count |",
+        "|---|---:|",
+    ]
+    for code, count in sorted(report["blockers_by_code"].items()):
+        lines.append(f"| {code} | {count} |")
+    lines.extend([
+        "",
+        "## Per-division status",
+        "",
+        "| ID | MasterBot | Runtime | Model lifecycle | Readiness | Blockers |",
+        "|---:|---|---|---|---|---:|",
+    ])
+    for row in report["divisions"]:
+        name = str(row["division_name"]).replace("|", "\\|")
+        lines.append(
+            f"| {row['division_id']} | {name} | {row['runtime_state']} | "
+            f"{row['model_lifecycle'] or 'unknown'} | {row['readiness']} | {row['blocker_count']} |"
+        )
+    lines.extend(["", "## Global blockers", ""])
+    if report["global_issues"]:
+        for issue in report["global_issues"]:
+            lines.append(f"- **{issue['code']}** ({issue['severity']}): {issue['message']} — {issue['path']}")
+    else:
+        lines.append("- None")
+    lines.extend([
+        "",
+        "## Evidence boundary",
+        "",
+        report["note"],
+        "",
+        "This report is a static inventory/evidence gate. A successful audit workflow does not itself establish runtime, sandbox, integration, model mastery, or production readiness.",
+        "",
+    ])
+    return "\n".join(lines)
+
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--json-out", type=Path, help="write the full machine-readable report")
+    parser.add_argument("--markdown-out", type=Path, default=Path("artifacts/65-division-readiness.md"), help="write the human-readable blocker report")
     parser.add_argument("--fail-on-blockers", action="store_true", help="exit 1 when any blocker is found")
     args = parser.parse_args()
     try:
@@ -303,6 +358,9 @@ def main() -> int:
         destination = args.json_out if args.json_out.is_absolute() else ROOT / args.json_out
         destination.parent.mkdir(parents=True, exist_ok=True)
         destination.write_text(rendered, encoding="utf-8")
+    markdown_destination = args.markdown_out if args.markdown_out.is_absolute() else ROOT / args.markdown_out
+    markdown_destination.parent.mkdir(parents=True, exist_ok=True)
+    markdown_destination.write_text(render_markdown(report), encoding="utf-8")
     print(json.dumps({key: report[key] for key in (
         "status", "canonical_division_count", "audited_division_count",
         "runtime_tested_count", "platform_profile_only_count",
