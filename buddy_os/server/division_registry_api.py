@@ -1,11 +1,12 @@
 """Local FastAPI endpoints for canonical 65-MasterBot status and governed dispatch."""
 from __future__ import annotations
 
+import hmac
 import os
 from pathlib import Path
 from typing import Any
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Header, HTTPException
 from pydantic import BaseModel, Field
 
 from buddy.fleet_runtime.masterbot_registry import MasterBotRegistryBridge
@@ -28,6 +29,14 @@ def set_division_bridge_for_tests(bridge: MasterBotRegistryBridge | None) -> Non
     _bridge = bridge
 
 
+def _require_write_token(token: str | None) -> None:
+    expected = os.getenv("DREAMCO_DIVISION_API_TOKEN")
+    if not expected:
+        raise HTTPException(status_code=503, detail="Division API write token is not configured.")
+    if not token or not hmac.compare_digest(token, expected):
+        raise HTTPException(status_code=401, detail="A valid X-Buddy-Token is required.")
+
+
 class DivisionDispatchRequest(BaseModel):
     lane: int | None = Field(default=None, ge=1, le=65)
     division_id: str | None = Field(default=None, min_length=6, max_length=6, pattern=r"^DIV-(0[1-9]|[1-5][0-9]|6[0-5])$")
@@ -41,8 +50,9 @@ class DivisionDispatchRequest(BaseModel):
 
 
 @division_router.post("/sync")
-def sync_divisions() -> dict[str, Any]:
+def sync_divisions(x_buddy_token: str | None = Header(default=None, alias="X-Buddy-Token")) -> dict[str, Any]:
     """Assess all canonical identities and persist the snapshot to local SQLite."""
+    _require_write_token(x_buddy_token)
     try:
         return get_division_bridge().sync()
     except (OSError, ValueError) as exc:
@@ -59,8 +69,12 @@ def division_status() -> dict[str, Any]:
 
 
 @division_router.post("/dispatch")
-def dispatch_division(req: DivisionDispatchRequest) -> dict[str, Any]:
+def dispatch_division(
+    req: DivisionDispatchRequest,
+    x_buddy_token: str | None = Header(default=None, alias="X-Buddy-Token"),
+) -> dict[str, Any]:
     """Dispatch only to a uniquely attested sandbox runtime; all other routes fail closed."""
+    _require_write_token(x_buddy_token)
     selectors = sum(value is not None for value in (req.lane, req.division_id, req.objective))
     if selectors != 1:
         raise HTTPException(status_code=400, detail="Provide exactly one of lane, division_id, or objective.")
