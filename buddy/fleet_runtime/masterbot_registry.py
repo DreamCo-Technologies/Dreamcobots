@@ -9,6 +9,8 @@ from __future__ import annotations
 from contextlib import closing
 from datetime import datetime, timezone
 import hashlib
+import hmac
+import os
 import json
 from pathlib import Path
 import sqlite3
@@ -29,6 +31,34 @@ def _read_json(path: Path) -> dict[str, Any]:
 
 def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def verify_masterbot_dispatch_receipt(
+    receipt: dict[str, Any], signing_key: str | bytes | None = None
+) -> bool:
+    """Verify receipt integrity and HMAC authenticity when the receipt is signed."""
+    body = dict(receipt)
+    digest = body.pop("receipt_sha256", None)
+    signature = body.pop("signature", None)
+    body["signature"] = None
+    if not isinstance(digest, str):
+        return False
+    expected_digest = hashlib.sha256(json.dumps(
+        body, sort_keys=True, separators=(",", ":"), ensure_ascii=False, default=str,
+    ).encode("utf-8")).hexdigest()
+    if not hmac.compare_digest(expected_digest, digest):
+        return False
+    status = body.get("signature_status")
+    if status == "UNSIGNED":
+        return signature is None
+    if status != "SIGNED":
+        return False
+    key = signing_key or os.getenv("DREAMCO_RECEIPT_HMAC_KEY")
+    if not key:
+        return False
+    key_bytes = key.encode("utf-8") if isinstance(key, str) else key
+    expected_signature = hmac.new(key_bytes, digest.encode("ascii"), hashlib.sha256).hexdigest()
+    return isinstance(signature, str) and hmac.compare_digest(expected_signature, signature)
 
 
 class MasterBotRegistryBridge:
@@ -85,7 +115,7 @@ class MasterBotRegistryBridge:
                     input_sha256 TEXT NOT NULL,
                     output_sha256 TEXT NOT NULL,
                     evidence_json TEXT NOT NULL,
-                    signature_status TEXT NOT NULL CHECK(signature_status = 'UNSIGNED'),
+                    signature_status TEXT NOT NULL CHECK(signature_status IN ('SIGNED', 'UNSIGNED')),
                     created_at TEXT NOT NULL
                 )
                 """
@@ -352,17 +382,26 @@ class MasterBotRegistryBridge:
         output_digest = hashlib.sha256(json.dumps(
             safe_output, sort_keys=True, separators=(",", ":"), ensure_ascii=False, default=str,
         ).encode("utf-8")).hexdigest()
+        signing_key = os.getenv("DREAMCO_RECEIPT_HMAC_KEY")
         receipt_body = {
             **safe_output,
             "task_type": task_type,
             "input_sha256": input_digest,
             "output_sha256": output_digest,
             "created_at": datetime.now(timezone.utc).isoformat(),
-            "signature_status": "UNSIGNED",
+            "signature_status": "SIGNED" if signing_key else "UNSIGNED",
+            "signature": None,
         }
-        receipt_hash = hashlib.sha256(json.dumps(
+        canonical_receipt = json.dumps(
             receipt_body, sort_keys=True, separators=(",", ":"), ensure_ascii=False, default=str,
-        ).encode("utf-8")).hexdigest()
+        ).encode("utf-8")
+        receipt_hash = hashlib.sha256(canonical_receipt).hexdigest()
+        signature = (
+            hmac.new(signing_key.encode("utf-8"), receipt_hash.encode("ascii"), hashlib.sha256).hexdigest()
+            if signing_key else None
+        )
+        receipt_body["receipt_sha256"] = receipt_hash
+        receipt_body["signature"] = signature
         with closing(self._connect()) as connection, connection:
             connection.execute(
                 """
@@ -381,7 +420,8 @@ class MasterBotRegistryBridge:
         return {
             **safe_output,
             "receipt_sha256": receipt_hash,
-            "receipt_signature_status": "UNSIGNED",
+            "receipt_signature_status": receipt_body["signature_status"],
+            "receipt_signature": signature,
             "evidence": result.get("evidence"),
             "result": result.get("result"),
         }
