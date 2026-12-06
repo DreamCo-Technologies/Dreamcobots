@@ -9,8 +9,11 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
+import json
+from collections.abc import Callable
 from typing import Any
 
+from buddy.models.provider_runtime import chat_completion
 from media_studio.services.storyboard_planner import (
     Storyboard,
     StoryboardPlanner,
@@ -157,3 +160,66 @@ class NaturalLanguageScriptWriter:
             storyboard=storyboard,
             trusted_asset_ids=trusted_asset_ids,
         )
+
+
+
+class BuddyStoryboardProvider:
+    """Structured-output adapter over Buddy's existing governed model-serving layer.
+
+    Paid provider use requires an explicit approval ID. Only public-classified
+    creative briefs are eligible for this adapter; sensitive/private inputs must
+    use an approved local provider instead.
+    """
+
+    def __init__(
+        self,
+        *,
+        provider_id: str,
+        model: str,
+        paid_approval_id: str,
+        completion: Callable[..., dict[str, Any]] = chat_completion,
+        max_tokens: int = 4096,
+    ) -> None:
+        if provider_id not in {"openai", "openrouter"}:
+            raise ValueError("provider_id must be an allowlisted Buddy provider")
+        if not isinstance(model, str) or not model.strip():
+            raise ValueError("an explicitly allowlisted model ID is required")
+        if not isinstance(paid_approval_id, str) or not paid_approval_id.strip():
+            raise PermissionError("paid provider use requires an explicit approval ID")
+        if type(max_tokens) is not int or not 1 <= max_tokens <= 8192:
+            raise ValueError("max_tokens must be between 1 and 8192")
+        self.provider_id = provider_id
+        self.model = model
+        self.paid_approval_id = paid_approval_id.strip()
+        self.completion = completion
+        self.max_tokens = max_tokens
+
+    def create_storyboard(self, *, prompt: str, schema_version: str) -> dict[str, Any]:
+        if schema_version != "dreamco.storyboard.v1":
+            raise ValueError("unsupported storyboard schema version")
+        if not isinstance(prompt, str) or not prompt.strip() or len(prompt) > 100000:
+            raise ValueError("storyboard prompt must contain 1 to 100000 characters")
+        result = self.completion(
+            self.provider_id,
+            self.model,
+            [
+                {
+                    "role": "system",
+                    "content": (
+                        "Return only one valid JSON object matching the requested "
+                        "DreamCo storyboard schema. Do not use Markdown fences."
+                    ),
+                },
+                {"role": "user", "content": prompt},
+            ],
+            paid_approval_id=self.paid_approval_id,
+            max_tokens=self.max_tokens,
+            data_classification="public",
+        )
+        response_text = result.get("response_text") if isinstance(result, dict) else None
+        if not isinstance(response_text, str) or not response_text.strip():
+            raise ValueError("Buddy model provider returned no storyboard text")
+        decoded = json.loads(response_text)
+        if not isinstance(decoded, dict):
+            raise ValueError("Buddy model provider response must be a JSON object")
+        return decoded
