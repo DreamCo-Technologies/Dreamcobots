@@ -13,7 +13,8 @@ workflows. It is deliberately renderer-agnostic.
 - SQLite-backed job persistence and idempotent submission.
 - Model identity, checkpoint SHA-256 and license evidence are bound to each approved model decision.
 - Explicit pending, running, succeeded and failed transitions.
-- Fail-closed per-asset CAP-11 authorization for the requested purpose and operation.
+- Fail-closed per-asset CAP-11 authorization for self and collaborator voice/likeness/character assets.
+- Separate trusted provenance/license verification for original synthetic and open-source licensed assets, including a commercial-safe SPDX allowlist and CC-BY attribution evidence.
 - Separate model-registry decisions for commercial model use.
 - Consent and model-rights rechecks before and after rendering.
 - Bounded, validated artifact outputs, atomic writes, SHA-256 manifests and private file modes.
@@ -25,11 +26,12 @@ workflows. It is deliberately renderer-agnostic.
 
 The application must inject:
 1. A configured ConsentPolicyStore using the authenticated server subject and tenant.
-2. A trusted model-rights verifier backed by the canonical DreamCo model registry.
-3. A real renderer adapter whose models, weights, runtime dependencies and licenses have
+2. A trusted asset-rights verifier backed by the canonical asset/provenance registry for synthetic and open-source assets.
+3. A trusted model-rights verifier backed by the canonical DreamCo model registry.
+4. A real renderer adapter whose models, weights, runtime dependencies and licenses have
    been independently approved and whose quality has been evaluated.
-4. Durable storage and an authenticated download API before exposing artifacts to customers.
-5. A supervised internal worker that invokes run_pending, refreshes heartbeats, and runs stale-job recovery.
+5. Durable storage and an authenticated download API before exposing artifacts to customers.
+6. A supervised internal worker that invokes run_pending, refreshes heartbeats, and runs stale-job recovery.
 
 CreatorPipeline is not an HTTP router and must not receive user IDs from untrusted
 payloads. The calling API must obtain them from its authentication middleware. The authenticated router factory lives in buddy/server/creator_studio_api.py and requires the host to inject both principal and pipeline dependencies. It exposes job submission and owner-scoped status reads only; it never trusts tenant/user fields in request JSON.
