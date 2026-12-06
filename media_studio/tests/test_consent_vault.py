@@ -165,7 +165,6 @@ class ConsentVaultContractTests(unittest.TestCase):
         fields = list(row)
         fields[5] = str(legacy_path)
         fields[7] = self.vault._file_hash(legacy_path)
-        verified_signature = self.vault._signature_fields([identity, *fields[:10]])
         with self.vault._connect() as db:
             # Reproduce the old implementation: revoke status without updating HMAC.
             db.execute("""UPDATE identities SET status='revoked',face_path=?,face_sha256=?
