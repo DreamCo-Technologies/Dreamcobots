@@ -111,6 +111,8 @@ def test_submit_execute_persists_artifacts_and_provenance_manifest(tmp_path):
     manifest = json.loads(manifest_path.read_text())
     assert manifest["request_sha256"] == job["request_sha256"]
     assert manifest["commercial_intent"] is True
+    assert manifest["model_authorizations"][0]["checkpoint_sha256"] == "a" * 64
+    assert manifest["asset_authorizations"][0]["source_type"] == "self"
     assert manifest["rights_statement"].startswith("Requested-scope checks passed")
     artifact = manifest["artifacts"][0]
     stored = tmp_path / "artifacts" / artifact["relative_path"]
