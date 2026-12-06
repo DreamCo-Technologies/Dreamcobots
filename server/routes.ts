@@ -544,6 +544,10 @@ export async function registerRoutes(
     const parsed = Number(value ?? 50);
     return Number.isInteger(parsed) && parsed >= 1 ? Math.min(parsed, 100) : 50;
   };
+  const commandCenterReadOffset = (value: unknown) => {
+    const parsed = Number(value ?? 0);
+    return Number.isSafeInteger(parsed) && parsed >= 0 ? Math.min(parsed, 1_000_000) : 0;
+  };
 
   // Private, owner-scoped durable records. Static GitHub Pages data remains read-only;
   // writes are accepted only by the authenticated application backend.
@@ -553,6 +557,7 @@ export async function registerRoutes(
     const query = typeof req.query.q === "string" ? req.query.q.trim().slice(0, 160) : "";
     const type = typeof req.query.type === "string" ? req.query.type.trim().slice(0, 80) : "";
     const limit = commandCenterReadLimit(req.query.limit);
+    const offset = commandCenterReadOffset(req.query.offset);
     const clauses = [sql`owner_id = ${identity.ownerId}`];
     if (type) clauses.push(sql`record_type = ${type}`);
     if (query) {
@@ -562,8 +567,15 @@ export async function registerRoutes(
     try {
       const records = await db.select().from(commandCenterRecords)
         .where(sql`${clauses.reduce((combined, clause) => sql`(${combined}) AND (${clause})`)}`)
-        .orderBy(sql`updated_at DESC`).limit(limit);
-      return res.json({ records: records.map(toPublicCommandCenterRecord), count: records.length, limit, scope: "owner" });
+        .orderBy(sql`updated_at DESC, id DESC`).limit(limit).offset(offset);
+      return res.json({
+        records: records.map(toPublicCommandCenterRecord),
+        count: records.length,
+        limit,
+        offset,
+        nextOffset: records.length === limit ? offset + records.length : null,
+        scope: "owner",
+      });
     } catch {
       return res.status(503).json({ error: "Command Center storage is temporarily unavailable." });
     }
