@@ -101,7 +101,9 @@
     "test:sales-processing": "node --import tsx --test tests/sales-processing-policy.test.ts",
     "test:conversation-owner": "node --test tests/conversation-owner-isolation.test.mjs",
     "test:conversation-owner-integration": "node --import tsx --test tests/conversation-owner-isolation.integration.test.ts",
-    "test:persona-studio": "node --import tsx --test tests/persona-studio.test.ts tests/persona-studio-runtime.test.ts"
+    "test:persona-studio": "node --import tsx --test tests/persona-studio.test.ts tests/persona-studio-runtime.test.ts",
+    "buddy:masterbot-packages": "python3 tools/validate_masterbot_packages.py",
+    "test:masterbot-runtime": "npm run buddy:masterbot-missions && npm run buddy:masterbot-packages && python3 -m unittest tests.test_masterbot_mission_contracts tests.test_buddy_masterbot_mission_routing tests.test_masterbot_runtime tests.test_commandcore_masterbot_orchestration"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.9.2",
