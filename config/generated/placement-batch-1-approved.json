@@ -1,0 +1,70 @@
+{
+  "schema": "dreamco.placement_batch.v1",
+  "batch_id": "placement-batch-1",
+  "status": "approved_for_owner_apply",
+  "created": "2026-12-05",
+  "branch": "chore/division-55-alignment-placement-batch1",
+  "rule": "Do not auto-move bots in App_bots without updating fleet manifests, capability tests, benchmarks, and collaboration metadata together. This file records owner-approved recommendations from BOT_DIVISION_PLACEMENT_AUDIT.md.",
+  "moves": [
+    {
+      "slug": "self-debug-engine",
+      "from": "CommandCore",
+      "to": "DreamCodeLab",
+      "reason": "debug/developer/software/test signals; margin supports CodeLab primary"
+    },
+    {
+      "slug": "data-quality-engine",
+      "from": "DreamAIInfra",
+      "to": "DreamData",
+      "reason": "data quality/pipeline/analytics ownership"
+    },
+    {
+      "slug": "finetune-orchestrator",
+      "from": "DreamAIInfra",
+      "to": "DreamData",
+      "reason": "dataset/pipeline scoring; keep AIInfra as collaborator"
+    },
+    {
+      "slug": "openagents-web3",
+      "from": "DreamAgents",
+      "to": "DreamCrypto",
+      "reason": "blockchain/crypto/defi/token/wallet primary domain"
+    },
+    {
+      "slug": "stripe-billing",
+      "from": "DreamSalesPro",
+      "to": "DreamPayments",
+      "reason": "billing/payment/stripe/subscription primary domain"
+    },
+    {
+      "slug": "rental-cashflow-bot",
+      "from": "DreamLoans",
+      "to": "DreamRealEstate",
+      "reason": "rental/landlord/property primary; loans remains collaborator"
+    },
+    {
+      "slug": "scheduling-bot",
+      "from": "DreamAutomation",
+      "to": "DreamAdmin",
+      "reason": "calendar/email/meeting/scheduling admin ownership"
+    },
+    {
+      "slug": "social-scheduler",
+      "from": "DreamAutomation",
+      "to": "DreamSocial",
+      "reason": "social media publishing primary"
+    }
+  ],
+  "apply_checklist": [
+    "Move bot object between App_bots/{from}.json and App_bots/{to}.json",
+    "Set payload division field to destination",
+    "Regenerate fleet catalogs (npm run buddy:fleet / easy:fleet)",
+    "Re-run tools/audit_bot_division_placement.py",
+    "Update any hardcoded slug ownership in tests",
+    "Record evidence in reports/BOT_DIVISION_PLACEMENT_AUDIT.md"
+  ],
+  "not_in_this_batch": [
+    "Remaining 27 move_candidates pending second review",
+    "keep_low_confidence and review_cross_division only"
+  ]
+}
