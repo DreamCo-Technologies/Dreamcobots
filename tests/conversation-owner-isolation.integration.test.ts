@@ -180,6 +180,22 @@ test("Command Center backup restore is owner-bound, merge-only, and idempotent",
     const unchangedSourceOwner = await db.select().from(commandCenterRecords)
       .where(eq(commandCenterRecords.ownerId, sourceOwner));
     assert.equal((unchangedSourceOwner[0].payload as Record<string, unknown>).revision, 7);
+
+    const memoryKey = `memory-owner-check-${randomUUID()}`;
+    await db.insert(commandCenterRecords).values([
+      { ownerId: sourceOwner, recordType: "buddy_memory", recordKey: memoryKey, source: "buddy-memory-api", status: "catalogued", payload: { value: "source memory" } },
+      { ownerId: otherOwner, recordType: "buddy_memory", recordKey: memoryKey, source: "buddy-memory-api", status: "catalogued", payload: { value: "other memory" } },
+    ]);
+    const sourceMemory = await db.select().from(commandCenterRecords)
+      .where(sql`owner_id = ${sourceOwner} AND record_type = 'buddy_memory'`);
+    assert.equal(sourceMemory.length, 1);
+    assert.equal((sourceMemory[0].payload as Record<string, unknown>).value, "source memory");
+    await db.delete(commandCenterRecords)
+      .where(sql`owner_id = ${sourceOwner} AND record_type = 'buddy_memory' AND record_key = ${memoryKey}`);
+    const otherMemory = await db.select().from(commandCenterRecords)
+      .where(sql`owner_id = ${otherOwner} AND record_type = 'buddy_memory'`);
+    assert.equal(otherMemory.length, 1, "deleting one owner's memory must not delete another owner's entry");
+    assert.equal((otherMemory[0].payload as Record<string, unknown>).value, "other memory");
   } finally {
     await db.delete(commandCenterRecords).where(eq(commandCenterRecords.ownerId, sourceOwner));
     await db.delete(commandCenterRecords).where(eq(commandCenterRecords.ownerId, otherOwner));
