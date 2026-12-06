@@ -8,7 +8,7 @@ The customer-facing application uses the canonical Express application and its e
 - `PUT /api/buddy/persona-studio` validates and saves that profile using the existing PostgreSQL `command_center_records` table.
 - Both routes derive ownership from `getAuthenticatedOAuthIdentity(req)`; clients cannot supply an owner ID.
 - Writes require same-origin validation and are rate limited.
-- Standard chat and streaming chat both append the owner's compiled preferences to the system prompt.
+- Standard chat, streaming chat, and the existing audio chat route all append the owner's compiled preferences to the system prompt.
 - Preferences are serialized as untrusted data and cannot override system/developer policy, safety, privacy, or permissions.
 - The Personal AI Builder mounts the Persona Studio controls and displays the actual account/save state.
 
