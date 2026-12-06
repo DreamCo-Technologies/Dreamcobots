@@ -245,3 +245,8 @@ The following is the complete open pull-request set returned by GitHub search at
 - Where two PRs implement the same responsibility, select one canonical implementation and port only unique, reviewed changes from the other.
 - Re-check the open-PR inventory after each merge because base SHAs, conflicts, and required checks change as main advances.
 - This snapshot includes PRs that may be unrelated to the ten recent chats; it exists to prevent silent omission, not to imply every PR belongs in the same release.
+
+
+### Training planner port and change-coverage gate
+
+The unique import-path repair from overlapping PR #19102 is now isolated in [PR #19140](https://github.com/DreamCo-Technologies/Dreamcobots/pull/19140). Its first CI attempt failed the repository change-coverage gate because a workflow smoke step alone did not count as a dedicated test for the executable planner. A focused `tests/test_build_division_training_matrix.py` regression test was added and wired into the workflow. The test invokes only `--help`, asserts the CLI contract, and does not read private datasets, create training plans, or launch training. PR #19102 was converted to draft because its holdout changes overlap #19100 and its unique import repair is now tracked in #19140; remaining unique edits in #19102 still need triage.
