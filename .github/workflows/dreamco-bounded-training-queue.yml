@@ -110,6 +110,7 @@ jobs:
             --worker-id "github-actions-$GITHUB_RUN_ID" \
             --evidence-root "artifacts/training-evidence/$GITHUB_RUN_ID"
       - name: Preserve immutable evidence and checkpoints
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: dreamco-queued-training-evidence-\${{ github.run_id }}
