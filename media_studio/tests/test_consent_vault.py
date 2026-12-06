@@ -117,6 +117,7 @@ class ConsentVaultContractTests(unittest.TestCase):
             row = db.execute("""SELECT owner_id,project_id,display_name,identity_type,status,
                 face_path,voice_path,face_sha256,voice_sha256,created_at,signature
                 FROM identities WHERE identity_id=?""", (identity,)).fetchone()
+        encrypted_path = Path(row[5])
         legacy_path = self.root / "embeddings" / f"{identity}_face.pt"
         torch.save(embedding, legacy_path)
         os.chmod(legacy_path, 0o600)
@@ -127,6 +128,7 @@ class ConsentVaultContractTests(unittest.TestCase):
         with self.vault._connect() as db:
             db.execute("""UPDATE identities SET face_path=?,face_sha256=?,signature=?
                 WHERE identity_id=?""", (str(legacy_path), fields[7], signature, identity))
+        encrypted_path.unlink()
         with self.assertRaises(ConsentVaultError):
             self.vault.load_verified_embeddings(identity, "project-1")
 
