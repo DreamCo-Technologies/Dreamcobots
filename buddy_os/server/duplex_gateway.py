@@ -8,9 +8,13 @@ multi-tenant and must not be exposed as a public endpoint.
 from __future__ import annotations
 
 import hmac
+import json
 import os
 import re
+import time
+from collections import deque
 from typing import Any
+from urllib.parse import urlsplit
 
 from fastapi import APIRouter, WebSocket, WebSocketDisconnect
 
@@ -19,6 +23,9 @@ from buddy_os.persona.duplex import DuplexPersonaEngine, DuplexSessionController
 
 duplex_router = APIRouter(prefix="/api/buddy/duplex", tags=["Buddy Duplex Control"])
 _SESSION_RE = re.compile(r"^[A-Za-z0-9_-]{1,96}$")
+MAX_EVENT_BYTES = 64 * 1024
+MAX_EVENTS_PER_MINUTE = 120
+EVENT_WINDOW_SECONDS = 60.0
 
 
 def resolve_consent_bindings(vault: Any, project_id: str, voice_identity_id: str | None, avatar_identity_id: str | None) -> dict[str, str]:
@@ -48,6 +55,38 @@ def _authorize(websocket: WebSocket, project_id: str) -> bool:
     return hmac.compare_digest(supplied[7:], expected)
 
 
+def _origin_allowed(websocket: WebSocket) -> bool:
+    """Allow configured browser origins; native clients may omit Origin."""
+    origin = websocket.headers.get("origin")
+    if origin is None:
+        return True
+    configured = {
+        value.strip()
+        for value in os.getenv("DREAMCO_DUPLEX_ALLOWED_ORIGINS", "").split(",")
+        if value.strip()
+    }
+    if not configured or "*" in configured:
+        return False
+    try:
+        parsed = urlsplit(origin)
+    except ValueError:
+        return False
+    if parsed.scheme not in {"http", "https"} or not parsed.netloc:
+        return False
+    if parsed.path or parsed.query or parsed.fragment or parsed.username or parsed.password:
+        return False
+    return origin in configured
+
+
+def _event_rate_limited(received_at: deque[float], now: float) -> bool:
+    while received_at and now - received_at[0] >= EVENT_WINDOW_SECONDS:
+        received_at.popleft()
+    if len(received_at) >= MAX_EVENTS_PER_MINUTE:
+        return True
+    received_at.append(now)
+    return False
+
+
 def _load_vault():
     # Lazy import avoids loading torch/model dependencies for ordinary Buddy OS startup.
     from media_studio.core.consent_vault import ConsentVault
@@ -69,6 +108,9 @@ async def duplex_conversation_ws(
 ) -> None:
     if not _SESSION_RE.fullmatch(session_id) or not _authorize(websocket, project_id):
         await websocket.close(code=4401, reason="Unauthorized or invalid session.")
+        return
+    if not _origin_allowed(websocket):
+        await websocket.close(code=4403, reason="Browser origin is not allowed.")
         return
     bindings: dict[str, str] = {}
     if voice_identity_id or avatar_identity_id:
@@ -99,9 +141,21 @@ async def duplex_conversation_ws(
         "custom_voice_authorized": "voice_identity_id" in bindings,
         "custom_avatar_authorized": "avatar_identity_id" in bindings,
     })
+    received_at: deque[float] = deque()
     try:
         while True:
-            event = await websocket.receive_json()
+            raw_event = await websocket.receive_text()
+            if len(raw_event.encode("utf-8")) > MAX_EVENT_BYTES:
+                await websocket.close(code=4409, reason="Event exceeds the configured size limit.")
+                return
+            if _event_rate_limited(received_at, time.monotonic()):
+                await websocket.close(code=4429, reason="Event rate limit exceeded.")
+                return
+            try:
+                event = json.loads(raw_event)
+            except (TypeError, ValueError):
+                await websocket.close(code=4400, reason="Malformed JSON event.")
+                return
             if not isinstance(event, dict):
                 await websocket.send_json({"type": "error", "detail": "Event must be a JSON object."})
                 continue
