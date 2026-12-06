@@ -153,7 +153,7 @@ test("Universal Data Explorer covers generated artifacts and private learning re
   assert.match(script, /all_private_records: \{ privateRecords: true \}/);
   for (const recordType of [
     "masterbots", "masterbot_missions", "domain_crosswalk",
-    "task_plan", "benchmark_contract", "activity_event", "catalog_sync", "github_snapshot", "model_snapshot",
+    "task_plan", "benchmark_contract", "activity_event", "catalog_sync", "github_snapshot", "model_snapshot", "buddy_memory",
   ]) assert.ok(script.includes(`privateType: "${recordType}"`), `missing private record type ${recordType}`);
   assert.match(script, /heading\.textContent/);
   assert.match(script, /body\.textContent/);
