@@ -26,7 +26,7 @@ Restore is deliberately **merge-only**. It never deletes records. Existing match
 ## Limits and operational requirements
 
 - Maximum export: 5,000 records and 25 MiB.
-- Maximum restore batch: 20 records and 80 KiB server-side; the browser targets 64 KiB.
+- Maximum restore batch: 20 records and 80 KiB server-side; the browser targets 64 KiB. Restore is rate-limited to 600 requests per 15 minutes so a maximum-size backup can be replayed in bounded batches.
 - Each record payload remains subject to the existing 64 KiB limit.
 - Authentication, same-origin checks, per-route rate limits, owner scoping, and strict schema validation apply.
 - This feature does not configure automated backups, retention, encryption-at-rest, PITR, or restore drills. Those must be provided and verified by the PostgreSQL hosting environment before production certification.
