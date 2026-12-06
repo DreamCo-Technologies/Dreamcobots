@@ -255,17 +255,19 @@ class MasterBotRegistryBridge:
         with closing(self._connect()) as connection, connection:
             rows = connection.execute(
                 "SELECT division_id, division_name, mission_status, runtime_status, "
-                "runtime_candidates_json, synced_at FROM masterbot_division_registry "
+                "runtime_candidates_json, evidence_json, synced_at FROM masterbot_division_registry "
                 "ORDER BY division_id"
             ).fetchall()
         persisted = {row["division_id"]: row for row in rows}
         for item in snapshot["divisions"]:
             stored = persisted.get(item["lane"])
+            stored_evidence = json.loads(stored["evidence_json"]) if stored else {}
             is_current = bool(
                 stored
                 and stored["division_name"] == item["division_name"]
                 and stored["mission_status"] == item["mission_status"]
                 and stored["runtime_status"] == item["runtime_status"]
+                and stored_evidence.get("source_sha256") == snapshot["source_sha256"]
             )
             item["sqlite_sync_status"] = "SYNCED" if is_current else ("STALE" if stored else "NOT_SYNCED")
             item["last_synced_at"] = stored["synced_at"] if stored else None
