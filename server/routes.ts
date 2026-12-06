@@ -2875,46 +2875,63 @@ export async function registerRoutes(
 
     try {
       const input = api.conversations.createMessage.input.parse(req.body);
-      let messagesForModel: ChatCompletionMessageParam[];
-    try {
       const bot = input.botSlug
         ? await storage.getBotProfileBySlug(input.botSlug)
         : await storage.getDefaultBotProfile();
-      const mode = input.mode ?? "build";
       const basePrompt = bot?.systemPrompt ?? "You are the central AI brain of DreamCo Empire OS.";
-      const botName = bot?.displayName ?? "Empire AI";
+      const botName = bot?.displayName ?? "Buddy";
       const division = bot?.division ?? "CommandCore";
       const capabilities = Array.isArray(bot?.capabilities) ? (bot.capabilities as string[]) : [];
-
-      // Load only user-approved, pinned memory summaries as untrusted reference data.
-      const memories: string[] = [];
-      if (bot?.id) {
-        try {
-          const memRecords = await storage.listBotMemory(bot.id);
-          memRecords.filter((m: any) => m.pinned === true).slice(0, 10).forEach((m: any) => {
-            if (m.value) memories.push(`[${m.category}] ${m.value}`);
-          });
-        } catch (_) {}
-      }
-
       const personaPrompt = await getPersonaStudioSystemPrompt(identity.ownerId);
-      const system = buildEnhancedSystemPrompt(basePrompt, botName, division, capabilities, mode, memories, bot?.slug ?? "");
+      const system = buildEnhancedSystemPrompt(basePrompt, botName, division, capabilities, "build", [], bot?.slug ?? "buddy-bot");
       const history = await storage.getMessages(conversationId, identity.ownerId);
       const historyMsgs: ChatCompletionMessageParam[] = history.map((m) => ({
         role: m.role === "assistant" ? "assistant" : "user",
         content: m.content,
       }));
-      messagesForModel = [
+      const messagesForModel = [
         { role: "system" as const, content: system },
         ...(personaPrompt ? [{ role: "user" as const, content: personaPrompt }] : []),
-        ...trimHistory(historyMsgs),
+        ...trimHistory([...historyMsgs, { role: "user" as const, content: input.content }]),
       ];
-    } catch (error) {
-      await storage.finishConversationTurn(startedTurn.turn.id, identity.ownerId, "failed", "context_preparation_failed");
-      throw error;
-    }
 
-    const abortController = new AbortController();
+      const requestId = input.requestId ?? randomUUID();
+      const requestHash = createHash("sha256").update(JSON.stringify({
+        content: input.content,
+        botSlug: input.botSlug ?? null,
+        mode: "build",
+      })).digest("hex");
+      let startedTurn: Awaited<ReturnType<typeof storage.startConversationTurn>>;
+      try {
+        startedTurn = await storage.startConversationTurn(
+          conversationId, identity.ownerId, requestId, requestHash, input.content,
+        );
+      } catch (error) {
+        if (error instanceof Error && error.message === "IDEMPOTENCY_KEY_REUSED") {
+          return res.status(409).json({ message: "This request ID was already used for different content." });
+        }
+        throw error;
+      }
+
+      if (!startedTurn.created) {
+        if (startedTurn.turn.status === "completed" && startedTurn.turn.assistantMessageId && startedTurn.userMessage) {
+          const priorMessages = await storage.getMessages(conversationId, identity.ownerId);
+          const assistantMessage = priorMessages.find((message) => message.id === startedTurn.turn.assistantMessageId);
+          if (assistantMessage) return res.status(201).json({
+            message: startedTurn.userMessage,
+            assistantMessage,
+          });
+        }
+        res.setHeader("Retry-After", "2");
+        return res.status(409).json({
+          message: "This request has already been accepted. Refresh the conversation before submitting a new request.",
+          turnStatus: startedTurn.turn.status,
+        });
+      }
+
+      const userMessage = startedTurn.userMessage;
+      if (!userMessage) throw new Error("New conversation turn is missing its persisted user message.");
+      const abortController = new AbortController();
       const abortOnDisconnect = () => {
         if (!res.writableEnded && !res.destroyed) abortController.abort();
       };
@@ -2929,22 +2946,30 @@ export async function registerRoutes(
           timeout: 90_000,
         });
 
-        if (abortController.signal.aborted || res.destroyed) return;
+        if (abortController.signal.aborted || res.destroyed) {
+          await storage.finishConversationTurn(startedTurn.turn.id, identity.ownerId, "cancelled", "client_disconnected");
+          return;
+        }
         const assistantText = completion.choices[0]?.message?.content ?? "";
-        const assistantMsg = await storage.createMessage(conversationId, identity.ownerId, "assistant", assistantText);
+        const completed = await storage.completeConversationTurn(startedTurn.turn.id, identity.ownerId, assistantText);
+        if (completed.turn.status !== "completed" || !completed.assistantMessage) {
+          throw new Error("Conversation turn could not be committed as completed.");
+        }
         if (abortController.signal.aborted || res.destroyed) return;
-        res.status(201).json({ message: userMsg, assistantMessage: assistantMsg });
+        res.status(201).json({ message: userMessage, assistantMessage: completed.assistantMessage });
       } catch (error) {
-        if (abortController.signal.aborted || res.destroyed) return;
+        if (abortController.signal.aborted || res.destroyed) {
+          await storage.finishConversationTurn(startedTurn.turn.id, identity.ownerId, "cancelled", "client_disconnected");
+          return;
+        }
+        await storage.finishConversationTurn(startedTurn.turn.id, identity.ownerId, "failed", "provider_request_failed");
         console.error("Buddy chat provider request failed:", error);
         return res.status(502).json({ message: "Chat provider unavailable" });
       } finally {
         res.off("close", abortOnDisconnect);
       }
     } catch (err) {
-      if (err instanceof z.ZodError) {
-        return res.status(400).json(zodValidationError(err));
-      }
+      if (err instanceof z.ZodError) return res.status(400).json(zodValidationError(err));
       throw err;
     }
   });
