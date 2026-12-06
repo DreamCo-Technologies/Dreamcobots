@@ -65,8 +65,8 @@ class Stage3ContractTests(unittest.TestCase):
                 engine.produce_scene(plan, cast_profiles=profile, rights_manifest=[],
                     model_records=[], license_evidence_root=folder)
             self.assertEqual(consent.calls, [
-                ("face.png", "image", "commercial_render"),
-                ("voice.wav", "voice", "commercial_render"),
+                ("face.png", "image", "commercials"),
+                ("voice.wav", "voice", "commercials"),
             ])
 
     def test_control_plane_module_loads_with_dataclass_registration(self):
