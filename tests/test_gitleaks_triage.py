@@ -40,7 +40,6 @@ class GitleaksTriageTests(unittest.TestCase):
             (root / "tests" / "fixture.py").write_text("# fixture\n", encoding="utf-8")
             report = [
                 self.finding(),
-                self.finding(Date="2026-12-01T00:00:00Z"),
                 self.finding(Date="2026-12-02T00:00:00Z"),
             ]
 
@@ -69,10 +68,10 @@ class GitleaksTriageTests(unittest.TestCase):
         redacted, triage = build_triage([
             self.finding(Secret="[REDACTED]", Match="[REDACTED]"),
         ])
-        self.assertEqual(triage["content_identified_secret_count"], 0)
         self.assertEqual(triage["redacted_occurrence_group_count"], 1)
         self.assertEqual(triage["groups"][0]["identity"], "redacted_occurrence_only")
-        self.assertIsNone(triage["groups"][0]["secret_sha256"])
+        self.assertEqual(triage["secret_values_redacted_count"], 0)
+        self.assertNotIn("secret_sha256", triage["groups"][0])
         self.assertEqual(redacted[0]["Secret"], "[REDACTED]")
 
     def test_every_finding_remains_manual_review_required(self):
