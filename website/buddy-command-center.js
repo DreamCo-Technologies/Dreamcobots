@@ -223,13 +223,30 @@
     }
   }
 
+  function readLocalHistory() {
+    try {
+      const history = JSON.parse(localStorage.getItem(historyKey) || "[]");
+      return Array.isArray(history) ? history : [];
+    } catch {
+      return [];
+    }
+  }
+
+  function persistLocalHistory(history) {
+    try {
+      localStorage.setItem(historyKey, JSON.stringify(history.slice(-200)));
+    } catch {
+      // Browser storage is only a convenience cache; PostgreSQL remains authoritative.
+    }
+  }
+
   function write(line) {
     const stamp = new Date().toLocaleTimeString();
     log.textContent += `[${stamp}] ${line}\n`;
     log.scrollTop = log.scrollHeight;
-    const history = JSON.parse(localStorage.getItem(historyKey) || '[]');
+    const history = readLocalHistory();
     history.push({ stamp, line });
-    localStorage.setItem(historyKey, JSON.stringify(history.slice(-200)));
+    persistLocalHistory(history);
     void saveRecord("activity_event", `event-${Date.now()}-${++eventSequence}`, "planned", { message: line, occurredAt: new Date().toISOString() });
   }
 
@@ -459,6 +476,6 @@
   loadCommandCenterData();
   loadSelectedCatalog();
   loadPersistentRecords();
-  const prior = JSON.parse(localStorage.getItem(historyKey) || '[]');
+  const prior = readLocalHistory();
   if (prior.length) log.textContent += prior.slice(-20).map(x => `[${x.stamp}] ${x.line}`).join('\n') + '\n';
 })();
