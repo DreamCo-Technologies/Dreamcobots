@@ -33,6 +33,20 @@ def _sha256(path: Path) -> str:
     return hashlib.sha256(path.read_bytes()).hexdigest()
 
 
+def _canonical_digest(value: dict[str, Any]) -> str:
+    payload = json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False, default=str)
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
+
+
+def _safe_relative_path(value: Any) -> Path | None:
+    if not isinstance(value, str) or not value.strip():
+        return None
+    path = Path(value)
+    if path.is_absolute() or ".." in path.parts:
+        return None
+    return path
+
+
 def verify_masterbot_dispatch_receipt(
     receipt: dict[str, Any], signing_key: str | bytes | None = None
 ) -> bool:
@@ -133,6 +147,94 @@ class MasterBotRegistryBridge:
                 END;
                 """
             )
+
+    def _verify_package_manifest(
+        self,
+        mission: dict[str, Any],
+        division_id: int,
+        division_name: str,
+        mission_digest: str,
+        runtime_candidates: list[dict[str, Any]],
+    ) -> tuple[str, dict[str, Any] | None]:
+        """Verify a separately signed implementation package before dispatch eligibility."""
+        package = mission.get("package")
+        if not isinstance(package, dict):
+            return "PACKAGE_SPEC_MISSING", None
+        package_dir = _safe_relative_path(package.get("path"))
+        entrypoint = _safe_relative_path(package.get("entrypoint"))
+        if package_dir is None or entrypoint is None:
+            return "PACKAGE_MANIFEST_PATH_INVALID", None
+        manifest_path = (self.root / package_dir / entrypoint).resolve()
+        try:
+            manifest_path.relative_to(self.root)
+        except ValueError:
+            return "PACKAGE_MANIFEST_PATH_INVALID", None
+        if manifest_path.is_symlink():
+            return "PACKAGE_MANIFEST_PATH_INVALID", None
+        if not manifest_path.is_file():
+            return "PACKAGE_MANIFEST_MISSING", None
+        try:
+            manifest = _read_json(manifest_path)
+        except (OSError, ValueError, json.JSONDecodeError):
+            return "PACKAGE_MANIFEST_INVALID", None
+
+        expected_identity = {
+            "schema": "dreamco.masterbot.package_manifest.v1",
+            "masterbot_id": division_id,
+            "masterbot_name": division_name,
+            "slug": mission.get("slug"),
+            "mission_contract_sha256": mission_digest,
+        }
+        if any(manifest.get(key) != value for key, value in expected_identity.items()):
+            return "PACKAGE_MISSION_CONTRACT_MISMATCH", None
+
+        runtime_entrypoint = _safe_relative_path(manifest.get("runtime_entrypoint"))
+        if runtime_entrypoint is None:
+            return "PACKAGE_RUNTIME_ENTRYPOINT_INVALID", None
+        runtime_path = (self.root / runtime_entrypoint).resolve()
+        try:
+            runtime_path.relative_to(self.root)
+        except ValueError:
+            return "PACKAGE_RUNTIME_ENTRYPOINT_INVALID", None
+        if runtime_path.is_symlink() or not runtime_path.is_file():
+            return "PACKAGE_RUNTIME_ENTRYPOINT_MISSING", None
+
+        runtime_slugs = manifest.get("runtime_slugs")
+        if (not isinstance(runtime_slugs, list) or not runtime_slugs
+                or any(not isinstance(slug, str) or not slug.strip() for slug in runtime_slugs)
+                or len(runtime_slugs) != len(set(runtime_slugs))):
+            return "PACKAGE_RUNTIME_BINDING_INVALID", None
+        candidate_slugs = {item.get("slug") for item in runtime_candidates}
+        if len(runtime_candidates) != 1 or not candidate_slugs.issubset(set(runtime_slugs)):
+            return "PACKAGE_RUNTIME_NOT_UNIQUELY_BOUND", None
+
+        package_status = manifest.get("package_status")
+        if package_status not in {"SANDBOX_VERIFIED", "PRODUCTION_VERIFIED"}:
+            return "PACKAGE_NOT_SANDBOX_VERIFIED", None
+        evidence = manifest.get("evidence")
+        if not isinstance(evidence, dict):
+            return "PACKAGE_EVIDENCE_MISSING", None
+        required_evidence = ("repository_test_run", "sandbox_test_run", "verified_at", "attestation_sha256")
+        if any(not isinstance(evidence.get(key), str) or not evidence[key].strip() for key in required_evidence):
+            return "PACKAGE_EVIDENCE_INCOMPLETE", None
+        attestation_digest = evidence["attestation_sha256"]
+        if len(attestation_digest) != 64 or any(ch not in "0123456789abcdef" for ch in attestation_digest.lower()):
+            return "PACKAGE_ATTESTATION_DIGEST_INVALID", None
+
+        signing_key = os.getenv("DREAMCO_PACKAGE_ATTESTATION_KEY")
+        if not signing_key:
+            return "PACKAGE_ATTESTATION_KEY_MISSING", None
+        signature = manifest.get("signature")
+        unsigned = dict(manifest)
+        unsigned.pop("signature", None)
+        expected_signature = hmac.new(
+            signing_key.encode("utf-8"),
+            json.dumps(unsigned, sort_keys=True, separators=(",", ":"), ensure_ascii=False, default=str).encode("utf-8"),
+            hashlib.sha256,
+        ).hexdigest()
+        if not isinstance(signature, str) or not hmac.compare_digest(expected_signature, signature):
+            return "PACKAGE_SIGNATURE_INVALID", None
+        return package_status, manifest
 
     def _load_executor(self) -> Any:
         if self._executor is None:
