@@ -317,10 +317,12 @@ class FoundryGuardrailTests(unittest.TestCase):
                 hashlib.sha256(b"adapter_model.safetensors\0weights\0").hexdigest(),
             )
 
-    def test_scratch_model_parameter_target_is_enforced(self):
-        TRAIN_WEIGHTS.validate_parameter_count(45_148_256, 45_148_864, tolerance=0.01)
-        with self.assertRaises(ValueError):
-            TRAIN_WEIGHTS.validate_parameter_count(40_000_000, 45_148_864, tolerance=0.01)
+    def test_scratch_model_parameter_target_requires_exact_45m_count(self):
+        TRAIN_WEIGHTS.validate_parameter_count(45_000_000, 45_000_000)
+        with self.assertRaisesRegex(ValueError, "zero tolerance"):
+            TRAIN_WEIGHTS.validate_parameter_count(45_148_864, 45_000_000)
+        with self.assertRaisesRegex(ValueError, "zero tolerance"):
+            TRAIN_WEIGHTS.validate_parameter_count(45_000_000, 45_000_000, tolerance=0.01)
 
     def test_sft_rows_require_assistant_or_tool_targets(self):
         rows = [
