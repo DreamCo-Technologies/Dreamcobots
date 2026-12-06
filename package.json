@@ -100,7 +100,8 @@
     "markdown:audit:check": "python3 tools/validate_markdown_requirements_audit.py",
     "test:sales-processing": "node --import tsx --test tests/sales-processing-policy.test.ts",
     "test:conversation-owner": "node --test tests/conversation-owner-isolation.test.mjs",
-    "test:conversation-owner-integration": "node --import tsx --test tests/conversation-owner-isolation.integration.test.ts"
+    "test:conversation-owner-integration": "node --import tsx --test tests/conversation-owner-isolation.integration.test.ts",
+    "test:persona-studio": "node --import tsx --test tests/persona-studio.test.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.9.2",
