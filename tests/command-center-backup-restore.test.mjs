@@ -6,15 +6,16 @@ const routes = fs.readFileSync("server/routes.ts", "utf8");
 const page = fs.readFileSync("website/buddy-command-center.html", "utf8");
 const script = fs.readFileSync("website/buddy-command-center.js", "utf8");
 
-test("backup export is authenticated, owner-scoped, bounded, and excludes owner identity", () => {
+test("backup export is authenticated, owner-scoped, bounded, and portable", () => {
   const start = routes.indexOf('app.get("/api/command-center/export"');
-  const end = routes.indexOf('const commandCenterRestoreSchema', start);
+  const end = routes.indexOf("const commandCenterRestoreSchema", start);
   assert.ok(start >= 0 && end > start);
   const route = routes.slice(start, end);
   assert.match(route, /getAuthenticatedOAuthIdentity\(req\)/);
   assert.match(route, /owner_id = \$\{identity\.ownerId\}/);
   assert.match(route, /limit\(5001\)/);
-  assert.match(route, /records\.map\(toPublicCommandCenterRecord\)/);
+  assert.match(route, /records: records\.map\(\(\{ recordType, recordKey, source, status, payload, createdAt, updatedAt \}\)/);
+  assert.doesNotMatch(route, /ownerId|\bid:/);
   assert.match(route, /25 \* 1024 \* 1024/);
   assert.match(route, /dreamco\.command_center\.backup\.v1/);
 });
@@ -33,6 +34,7 @@ test("restore validates backup records, binds authenticated ownership, and is me
   assert.match(route, /duplicate record identities/);
   assert.match(route, /deletions: 0/);
   assert.doesNotMatch(route, /delete\(commandCenterRecords\)/);
+  assert.match(route, /createdAt, updatedAt/);
 });
 
 test("Command Center exposes usable export and restore controls", () => {
