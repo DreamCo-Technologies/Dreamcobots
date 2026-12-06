@@ -6,7 +6,14 @@ on:
       - "config/masterbot-65-registry.json"
       - "config/division-model-45m-offline-policy.json"
       - "tools/generate_65_division_recipes.py"
+      - "stages/05_model_foundry/train_weights.py"
+      - "stages/05_model_foundry/local_scratch_trainer.py"
+      - "stages/05_model_foundry/local_byte_tokenizer.py"
+      - "stages/05_model_foundry/recipes/scratch_45m_division.yaml"
       - "tests/test_generate_65_division_recipes.py"
+      - "tests/test_native_local_scratch_trainer.py"
+      - ".github/workflows/foundry-ticketed-preparation.yml"
+      - ".github/workflows/foundry-ticketed-weight-training.yml"
       - ".github/workflows/65-division-45m-recipe-contract.yml"
   workflow_dispatch:
 
