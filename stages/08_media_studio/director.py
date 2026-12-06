@@ -240,7 +240,9 @@ def render_production(plan: ProductionPlan, *, assets: Sequence[Mapping[str, Any
                       purpose: str = "commercial_render") -> dict[str, Any]:
     """Render only after asset rights and exact model checkpoint licenses pass."""
     rights = authorize_render_assets(assets, purpose=purpose)
-    models = authorize_model_checkpoints(\n        model_records, license_evidence_root, required_components=required_model_components(plan)\n    )
+    models = authorize_model_checkpoints(
+        model_records, license_evidence_root, required_components=required_model_components(plan)
+    )
     outputs, context = [], dict(context or {})
     context.update({"job_id": plan.job_id, "media_type": plan.media_type, "title": plan.title})
     for shot in plan.shots:
