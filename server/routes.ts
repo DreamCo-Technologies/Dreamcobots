@@ -3040,31 +3040,6 @@ export async function registerRoutes(
     const userMsg = startedTurn.userMessage;
     if (!userMsg) throw new Error("New conversation turn is missing its persisted user message.");
 
-    const bot = input.botSlug
-      ? await storage.getBotProfileBySlug(input.botSlug)
-      : await storage.getDefaultBotProfile();
-    const mode = input.mode ?? "build";
-    const basePrompt = bot?.systemPrompt ?? "You are the central AI brain of DreamCo Empire OS.";
-    const botName = bot?.displayName ?? "Empire AI";
-    const division = bot?.division ?? "CommandCore";
-    const capabilities = Array.isArray(bot?.capabilities) ? (bot.capabilities as string[]) : [];
-
-    // bot_memory has no owner/tenant column. Never inject that global table into a
-    // private conversation; use owner-scoped persona context until Dream Brain has
-    // an explicit consent- and tenant-scoped retrieval contract.
-    const personaPrompt = await getPersonaStudioSystemPrompt(identity.ownerId);
-    const system = buildEnhancedSystemPrompt(basePrompt, botName, division, capabilities, mode, [], bot?.slug ?? "");
-    const history = await storage.getMessages(conversationId, identity.ownerId);
-    const historyMsgs: ChatCompletionMessageParam[] = history.map((m) => ({
-      role: m.role === "assistant" ? "assistant" : "user",
-      content: m.content,
-    }));
-    const messagesForModel = [
-      { role: "system" as const, content: system },
-      ...(personaPrompt ? [{ role: "user" as const, content: personaPrompt }] : []),
-      ...trimHistory(historyMsgs),
-    ];
-
     const abortController = new AbortController();
     let clientDisconnected = false;
     let streamCompleted = false;
@@ -3075,6 +3050,44 @@ export async function registerRoutes(
       }
     };
     res.on("close", abortOnDisconnect);
+
+    let messagesForModel: ChatCompletionMessageParam[];
+    try {
+      const bot = input.botSlug
+        ? await storage.getBotProfileBySlug(input.botSlug)
+        : await storage.getDefaultBotProfile();
+      const mode = input.mode ?? "build";
+      const basePrompt = bot?.systemPrompt ?? "You are the central AI brain of DreamCo Empire OS.";
+      const botName = bot?.displayName ?? "Empire AI";
+      const division = bot?.division ?? "CommandCore";
+      const capabilities = Array.isArray(bot?.capabilities) ? (bot.capabilities as string[]) : [];
+
+      // bot_memory has no owner/tenant column. Never inject that global table into a
+      // private conversation; use owner-scoped persona context until Dream Brain has
+      // an explicit consent- and tenant-scoped retrieval contract.
+      const personaPrompt = await getPersonaStudioSystemPrompt(identity.ownerId);
+      const system = buildEnhancedSystemPrompt(basePrompt, botName, division, capabilities, mode, [], bot?.slug ?? "");
+      const history = await storage.getMessages(conversationId, identity.ownerId);
+      const historyMsgs: ChatCompletionMessageParam[] = history.map((m) => ({
+        role: m.role === "assistant" ? "assistant" : "user",
+        content: m.content,
+      }));
+      messagesForModel = [
+        { role: "system" as const, content: system },
+        ...(personaPrompt ? [{ role: "user" as const, content: personaPrompt }] : []),
+        ...trimHistory(historyMsgs),
+      ];
+    } catch (error) {
+      await storage.finishConversationTurn(startedTurn.turn.id, identity.ownerId, "failed", "context_preparation_failed");
+      res.off("close", abortOnDisconnect);
+      throw error;
+    }
+
+    if (clientDisconnected || abortController.signal.aborted || res.destroyed) {
+      await storage.finishConversationTurn(startedTurn.turn.id, identity.ownerId, "cancelled", "client_disconnected");
+      res.off("close", abortOnDisconnect);
+      return;
+    }
 
     let stream: AsyncIterable<ChatCompletionChunk>;
     try {
