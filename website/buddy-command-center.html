@@ -25,6 +25,10 @@
       <option value="release-readiness">Release readiness</option>
       <option value="data-observability">Data observability</option>
       <option value="repository-inventory">Repository inventory</option>
+      <option value="github_status">Live GitHub repository status</option>
+      <option value="github_pulls">Live GitHub pull requests</option>
+      <option value="github_workflows">Live GitHub Actions workflows and runs</option>
+      <option value="github_dashboard_run">Latest dashboard run and jobs</option>
       <option value="all_private_records">All private records (owner scoped)</option>
       <option value="masterbots">MasterBots · 65 learning lanes (private)</option>
       <option value="masterbot_missions">MasterBot mission contracts (private)</option>
@@ -39,7 +43,7 @@
   </div>
   <p id="cc-catalog-status" class="cc-status">Loading bot catalog…</p>
   <div id="cc-catalog-results" class="cc-log" aria-live="polite">Catalog entries will appear here.</div>
-  <div class="cc-controls"><button class="btn btn-outline" id="cc-catalog-more" hidden>Load more records</button></div>
+  <div class="cc-controls"><button class="btn btn-outline" id="cc-catalog-more" hidden>Load more records</button><button class="btn btn-outline" id="cc-catalog-save" hidden>Save live snapshot</button></div>
 </section>
 <section class="cc-panel" style="margin-top:16px" aria-labelledby="cc-search-heading">
   <p class="actions-kicker">Private persistent workspace</p><h2 id="cc-search-heading">Search saved Command Center records</h2>
