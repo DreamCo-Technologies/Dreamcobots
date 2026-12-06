@@ -223,7 +223,7 @@
         throw new Error(backup.error || `HTTP ${response.status}`);
       }
       if (backup.recordCount !== backup.records.length) throw new Error("Backup record count does not match its contents.");
-      const blob = new Blob([JSON.stringify(backup, null, 2)], { type: "application/json" });
+      const blob = new Blob([JSON.stringify(backup)], { type: "application/json" });
       const url = URL.createObjectURL(blob);
       const link = document.createElement("a");
       link.href = url;
