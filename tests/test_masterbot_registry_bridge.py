@@ -65,6 +65,15 @@ def test_assessment_preserves_all_65_identities_and_never_claims_ready(tmp_path:
     assert all(row["runtime_status"] == "NO_VERIFIED_RUNTIME_MAPPING" for row in snapshot["divisions"])
 
 
+def test_status_read_does_not_create_or_mutate_sqlite_database(tmp_path: Path):
+    write_registry(tmp_path)
+    db = tmp_path / "read-only.sqlite"
+    bridge = MasterBotRegistryBridge(repository_root=tmp_path, db_path=db, executor=EmptyExecutor())
+    status = bridge.status()
+    assert status["synced_count"] == 0
+    assert not db.exists()
+
+
 def test_sync_upserts_65_rows_without_creating_universal_index(tmp_path: Path):
     write_registry(tmp_path)
     db = tmp_path / "state.sqlite"
