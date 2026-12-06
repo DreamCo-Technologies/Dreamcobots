@@ -101,7 +101,7 @@
     "test:sales-processing": "node --import tsx --test tests/sales-processing-policy.test.ts",
     "test:conversation-owner": "node --test tests/conversation-owner-isolation.test.mjs",
     "test:conversation-owner-integration": "node --import tsx --test tests/conversation-owner-isolation.integration.test.ts",
-    "test:persona-studio": "node --import tsx --test tests/persona-studio.test.ts"
+    "test:persona-studio": "node --import tsx --test tests/persona-studio.test.ts tests/persona-studio-runtime.test.ts"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.9.2",
