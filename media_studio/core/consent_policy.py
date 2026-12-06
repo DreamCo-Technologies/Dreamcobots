@@ -22,7 +22,7 @@ from typing import Callable, Iterable
 
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
-PURPOSES = frozenset({"movies", "commercials", "music", "social"})
+PURPOSES = frozenset({"movies", "commercials", "music", "social", "persona"})
 OPERATIONS = frozenset({"enroll", "generate", "train", "share", "export"})
 MODALITIES = frozenset({"voice", "likeness", "character"})
 
