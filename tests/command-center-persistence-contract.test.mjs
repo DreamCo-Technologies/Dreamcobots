@@ -131,6 +131,7 @@ test("Universal Data Explorer covers generated artifacts and private learning re
     "project-coverage.json", "system-health.json", "release-readiness.json",
     "data-observability.json", "repository-inventory.json",
   ]) assert.ok(script.includes(`path: "${artifact}"`), `missing catalog ${artifact}`);
+  assert.match(script, /all_private_records: \{ privateRecords: true \}/);
   for (const recordType of [
     "masterbots", "masterbot_missions", "domain_crosswalk",
     "task_plan", "benchmark_contract", "activity_event", "catalog_sync",
