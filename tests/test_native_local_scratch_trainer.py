@@ -261,10 +261,10 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
                 "sha256": hashlib.sha256(shard.read_bytes()).hexdigest(),
             }]}
             output = root / "checkpoint"
-            result = module.train_local_stage(
+            result = module._train_local_stage_impl(
                 "pretrain", recipe, manifest, tokenizer_path,
                 {"train": [{"_resolved_path": str(shard)}], "validation": [{"_resolved_path": str(validation_shard)}]},
-                None, output, test_only_allow_noncanonical=True,
+                None, output,
             )
             self.assertTrue((result / "model.safetensors").is_file())
             evidence = json.loads((result / "checkpoint_manifest.json").read_text(encoding="utf-8"))
