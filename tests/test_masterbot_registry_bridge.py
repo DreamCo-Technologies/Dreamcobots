@@ -71,6 +71,20 @@ def test_invalid_or_duplicate_registry_fails_closed(tmp_path: Path):
         bridge.assess()
 
 
+def test_mission_contract_identity_mismatch_is_not_attached_to_wrong_masterbot(tmp_path: Path):
+    write_registry(tmp_path)
+    missions_path = tmp_path / "config" / "masterbot-65-mission-contracts.json"
+    missions = json.loads(missions_path.read_text(encoding="utf-8"))
+    missions["divisions"][0]["masterbot_name"] = "WrongMasterBot"
+    missions_path.write_text(json.dumps(missions), encoding="utf-8")
+    bridge = MasterBotRegistryBridge(
+        repository_root=tmp_path, db_path=tmp_path / "state.sqlite", executor=EmptyExecutor()
+    )
+    first = bridge.assess()["divisions"][0]
+    assert first["mission_status"] == "MISSION_IDENTITY_MISMATCH"
+    assert first["mission"] == ""
+
+
 def test_dispatch_blocks_unmapped_division(tmp_path: Path):
     write_registry(tmp_path)
     bridge = MasterBotRegistryBridge(repository_root=tmp_path, db_path=tmp_path / "state.sqlite", executor=EmptyExecutor())
@@ -130,6 +144,9 @@ def test_api_sync_status_and_fail_closed_dispatch(tmp_path: Path, monkeypatch):
     app = FastAPI()
     app.include_router(api.division_router)
     client = TestClient(app)
+
+    unauthorized = client.post("/api/buddy/divisions/sync")
+    assert unauthorized.status_code == 401
 
     synced = client.post("/api/buddy/divisions/sync", headers=headers)
     assert synced.status_code == 200
