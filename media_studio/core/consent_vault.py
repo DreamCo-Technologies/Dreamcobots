@@ -234,6 +234,7 @@ class ConsentVault:
             replacements = {}
             old_paths = []
             new_paths = []
+            committed = False
             try:
                 for label, old_path, old_hash in (("face", face_path, face_hash), ("voice", voice_path, voice_hash)):
                     if not old_path or old_path.endswith(".pt.enc"):
@@ -269,24 +270,41 @@ class ConsentVault:
                          next_signature, identity_id, signature))
                     if result.rowcount != 1:
                         raise ConsentVaultError("Legacy identity changed during migration; no plaintext was removed.")
+                committed = True
                 migrated += 1
-                for old_path in old_paths:
-                    old_path.unlink(missing_ok=True)
             except Exception:
-                for new_path in new_paths:
-                    new_path.unlink(missing_ok=True)
+                if not committed:
+                    for new_path in new_paths:
+                        new_path.unlink(missing_ok=True)
                 raise
+            # Metadata now points only to ciphertext. Cleanup failure is reported below;
+            # it must never delete the newly committed encrypted files.
+            for old_path in old_paths:
+                try:
+                    old_path.unlink(missing_ok=True)
+                except OSError:
+                    pass
         # Recover plaintext leftovers if a previous process stopped after committing metadata.
         with self._connect() as db:
             referenced = {Path(row[0]).resolve() for row in db.execute(
                 "SELECT face_path FROM identities WHERE face_path IS NOT NULL UNION SELECT voice_path FROM identities WHERE voice_path IS NOT NULL"
             ).fetchall()}
         removed = 0
+        remaining = 0
         for candidate in self.vault_dir.glob("*.pt"):
             if candidate.resolve() not in referenced:
-                candidate.unlink(missing_ok=True)
-                removed += 1
-        return {"identities_migrated": migrated, "orphan_plaintext_files_removed": removed}
+                try:
+                    candidate.unlink(missing_ok=True)
+                    removed += 1
+                except OSError:
+                    remaining += 1
+            elif not candidate.name.endswith(".pt.enc"):
+                remaining += 1
+        return {
+            "identities_migrated": migrated,
+            "orphan_plaintext_files_removed": removed,
+            "legacy_plaintext_files_remaining": remaining,
+        }
 
     def load_verified_embeddings(self, identity_id: str, project_id: str, device: str = "cpu"):
         with self._connect() as db:
