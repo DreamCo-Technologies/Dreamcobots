@@ -7,7 +7,7 @@ from pathlib import Path
 from typing import Any
 
 from fastapi import APIRouter, Header, HTTPException
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, ConfigDict, Field
 
 from buddy.fleet_runtime.masterbot_registry import MasterBotRegistryBridge
 
@@ -45,8 +45,7 @@ class DivisionDispatchRequest(BaseModel):
     parameters: dict[str, Any] = Field(default_factory=dict)
     action_level: str = Field(default="sandbox", pattern=r"^(read_only|sandbox)$")
 
-    class Config:
-        extra = "forbid"
+    model_config = ConfigDict(extra="forbid")
 
 
 @division_router.post("/sync")
