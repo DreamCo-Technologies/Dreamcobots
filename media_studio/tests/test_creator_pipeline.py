@@ -273,7 +273,11 @@ def test_stale_running_jobs_are_failed_and_incomplete_artifacts_removed(tmp_path
         )
     directory = service._artifact_directory("tenant-1", job["job_id"])
     (directory / "partial.mp4").write_bytes(b"partial")
-    now[0] = 2000.0
+    now[0] = 1100.0
+    service.heartbeat(tenant_id="tenant-1", authenticated_owner_id="creator-1", job_id=job["job_id"])
+    now[0] = 1300.0
+    assert service.recover_stale_jobs(stale_after_seconds=300) == 0
+    now[0] = 1500.0
     assert service.recover_stale_jobs(stale_after_seconds=300) == 1
     recovered = service.get_job(
         tenant_id="tenant-1", authenticated_owner_id="creator-1", job_id=job["job_id"],
