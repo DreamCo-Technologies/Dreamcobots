@@ -1,7 +1,7 @@
 import { and, eq } from "drizzle-orm";
 import { commandCenterRecords } from "@shared/schema";
 import { db } from "./db";
-import { parsePersonaStudioProfile, type PersonaStudioProfile } from "@shared/persona-studio";
+import { compilePersonaPreferences, parsePersonaStudioProfile, personaStudioProfileSchema, type PersonaStudioProfile } from "@shared/persona-studio";
 
 const RECORD_TYPE = "persona.studio.profile";
 const RECORD_SOURCE = "buddy-persona-studio";
@@ -14,8 +14,8 @@ export async function getPersonaStudioProfile(ownerId: string): Promise<PersonaS
     eq(commandCenterRecords.recordKey, "default"),
   )).limit(1);
   if (!record || !record.payload || typeof record.payload !== "object") return null;
-  const parsed = parsePersonaStudioProfile(record.payload);
-  return parsed;
+  const parsed = personaStudioProfileSchema.safeParse(record.payload);
+  return parsed.success ? parsed.data : null;
 }
 
 export async function savePersonaStudioProfile(ownerId: string, input: unknown): Promise<PersonaStudioProfile> {
@@ -35,6 +35,5 @@ export async function savePersonaStudioProfile(ownerId: string, input: unknown):
 export async function getPersonaStudioSystemPrompt(ownerId: string): Promise<string> {
   const profile = await getPersonaStudioProfile(ownerId);
   if (!profile) return "";
-  const { compilePersonaPreferences } = await import("@shared/persona-studio");
   return compilePersonaPreferences(profile);
 }
