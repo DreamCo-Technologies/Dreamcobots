@@ -360,6 +360,41 @@ class CreatorPipeline:
             "relative_path": str(destination.relative_to(self.artifact_root)),
         }
 
+    def run_pending(self, *, limit: int = 5) -> list[dict[str, Any]]:
+        """Run a bounded batch of queued jobs from a trusted worker process.
+
+        This method intentionally has no HTTP route. Only an internal worker with
+        configured model, consent and renderer dependencies should call it.
+        """
+        if type(limit) is not int or not 1 <= limit <= 50:
+            raise ValueError("limit must be an integer from 1 to 50")
+        if self.renderer is None or self.model_verifier is None:
+            raise CreatorBackendUnavailable("approved renderer and model-rights verifier are required")
+        with self._connect() as db:
+            rows = db.execute(
+                "SELECT job_id, tenant_id, owner_id FROM creator_jobs "
+                "WHERE status='PENDING' ORDER BY created_at, job_id LIMIT ?",
+                (limit,),
+            ).fetchall()
+        outcomes = []
+        for row in rows:
+            try:
+                outcomes.append(self.execute(
+                    tenant_id=row["tenant_id"],
+                    authenticated_owner_id=row["owner_id"],
+                    job_id=row["job_id"],
+                ))
+            except CreatorStateError:
+                # Another worker may have claimed this job after the bounded read.
+                continue
+            except Exception:
+                outcomes.append(self.get_job(
+                    tenant_id=row["tenant_id"],
+                    authenticated_owner_id=row["owner_id"],
+                    job_id=row["job_id"],
+                ))
+        return outcomes
+
     def heartbeat(self, *, tenant_id: str, authenticated_owner_id: str, job_id: str) -> None:
         """Refresh a RUNNING job lease from its trusted worker process."""
         with self._connect() as db:
