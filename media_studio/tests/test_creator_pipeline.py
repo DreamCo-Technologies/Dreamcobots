@@ -1,0 +1,226 @@
+from __future__ import annotations
+
+import hashlib
+import json
+
+import pytest
+
+from core.consent_policy import ConsentPolicyStore
+from services.creator_pipeline import (
+    AssetBinding,
+    CreatorAuthorizationError,
+    CreatorBackendUnavailable,
+    CreatorPipeline,
+    CreatorProductionRequest,
+    CreatorStateError,
+    RenderedArtifact,
+)
+
+
+class ApprovedModels:
+    def verify_model(self, model_id, *, commercial_use):
+        return {"decision": "approved", "commercial_use_allowed": True, "model_id": model_id}
+
+
+class TestRenderer:
+    def __init__(self, callback=None):
+        self.callback = callback
+
+    def render(self, request):
+        if self.callback:
+            self.callback()
+        return [
+            RenderedArtifact("final.mp4", "video/mp4", b"validated-test-render"),
+            RenderedArtifact("captions.vtt", "text/vtt", b"WEBVTT\n\n"),
+        ]
+
+
+def build_store(tmp_path):
+    return ConsentPolicyStore(tmp_path / "consent.db", b"c" * 32)
+
+
+def grant(store, *, commercial=True):
+    store.create_self_consent(
+        tenant_id="tenant-1",
+        authenticated_subject_id="creator-1",
+        asset_id="voice-1",
+        modality="voice",
+        allowed_purposes=["commercials"],
+        allowed_operations=["generate"],
+        commercial_permitted=commercial,
+        consent_attestation="creator confirms authorized voice use",
+    )
+
+
+def request(*, commercial=True):
+    return CreatorProductionRequest(
+        production_type="commercial",
+        title="DreamCo launch spot",
+        brief="A cinematic 30 second product launch video with narration.",
+        model_ids=("approved-video-model", "approved-voice-model"),
+        assets=(AssetBinding("voice-1", "voice"),),
+        duration_seconds=30,
+        aspect_ratio="16:9",
+        commercial_intent=commercial,
+    )
+
+
+def pipeline(tmp_path, store, renderer=None, models=None):
+    return CreatorPipeline(
+        consent_store=store,
+        model_verifier=models or ApprovedModels(),
+        renderer=renderer or TestRenderer(),
+        db_path=tmp_path / "jobs.db",
+        artifact_root=tmp_path / "artifacts",
+    )
+
+
+def test_submit_execute_persists_artifacts_and_provenance_manifest(tmp_path):
+    store = build_store(tmp_path)
+    grant(store)
+    service = pipeline(tmp_path, store)
+    job = service.submit(
+        tenant_id="tenant-1", authenticated_owner_id="creator-1",
+        idempotency_key="youtube-launch-001", request=request(),
+    )
+    assert job["status"] == "PENDING"
+    result = service.execute(
+        tenant_id="tenant-1", authenticated_owner_id="creator-1", job_id=job["job_id"],
+    )
+    assert result["status"] == "SUCCEEDED"
+    manifest_path = tmp_path / "artifacts" / result["result"]["manifest_relative_path"]
+    manifest = json.loads(manifest_path.read_text())
+    assert manifest["request_sha256"] == job["request_sha256"]
+    assert manifest["commercial_intent"] is True
+    assert manifest["rights_statement"].startswith("Requested-scope checks passed")
+    artifact = manifest["artifacts"][0]
+    stored = tmp_path / "artifacts" / artifact["relative_path"]
+    assert hashlib.sha256(stored.read_bytes()).hexdigest() == artifact["sha256"]
+
+
+def test_idempotency_reuses_same_job_but_rejects_different_request(tmp_path):
+    store = build_store(tmp_path)
+    grant(store)
+    service = pipeline(tmp_path, store)
+    first = service.submit(
+        tenant_id="tenant-1", authenticated_owner_id="creator-1",
+        idempotency_key="same-key", request=request(),
+    )
+    again = service.submit(
+        tenant_id="tenant-1", authenticated_owner_id="creator-1",
+        idempotency_key="same-key", request=request(),
+    )
+    assert first["job_id"] == again["job_id"]
+    changed = CreatorProductionRequest(
+        production_type="commercial", title="Changed", brief="Changed brief",
+        model_ids=("approved-video-model",), assets=(AssetBinding("voice-1", "voice"),),
+        duration_seconds=30, commercial_intent=True,
+    )
+    with pytest.raises(CreatorStateError, match="different request"):
+        service.submit(
+            tenant_id="tenant-1", authenticated_owner_id="creator-1",
+            idempotency_key="same-key", request=changed,
+        )
+
+
+def test_revocation_during_render_prevents_artifact_persistence(tmp_path):
+    store = build_store(tmp_path)
+    grant(store)
+
+    def revoke():
+        store.revoke(tenant_id="tenant-1", authenticated_actor_id="creator-1", asset_id="voice-1")
+
+    service = pipeline(tmp_path, store, renderer=TestRenderer(revoke))
+    job = service.submit(
+        tenant_id="tenant-1", authenticated_owner_id="creator-1",
+        idempotency_key="revoke-mid-render", request=request(),
+    )
+    with pytest.raises(CreatorAuthorizationError):
+        service.execute(
+            tenant_id="tenant-1", authenticated_owner_id="creator-1", job_id=job["job_id"],
+        )
+    failed = service.get_job(
+        tenant_id="tenant-1", authenticated_owner_id="creator-1", job_id=job["job_id"],
+    )
+    assert failed["status"] == "FAILED"
+    assert failed["error_code"] == "CreatorAuthorizationError"
+    assert not list((tmp_path / "artifacts").rglob("final.mp4"))
+
+
+def test_commercial_rights_are_required_for_each_identity_asset(tmp_path):
+    store = build_store(tmp_path)
+    grant(store, commercial=False)
+    service = pipeline(tmp_path, store)
+    with pytest.raises(CreatorAuthorizationError):
+        service.submit(
+            tenant_id="tenant-1", authenticated_owner_id="creator-1",
+            idempotency_key="no-commercial-rights", request=request(),
+        )
+
+
+def test_model_registry_must_approve_commercial_use(tmp_path):
+    class PersonalOnly:
+        def verify_model(self, model_id, *, commercial_use):
+            return {"decision": "approved", "commercial_use_allowed": False}
+
+    store = build_store(tmp_path)
+    grant(store)
+    service = pipeline(tmp_path, store, models=PersonalOnly())
+    with pytest.raises(CreatorAuthorizationError, match="commercial rights"):
+        service.submit(
+            tenant_id="tenant-1", authenticated_owner_id="creator-1",
+            idempotency_key="model-rights-denied", request=request(),
+        )
+
+
+def test_missing_renderer_fails_closed_without_claiming_a_job_completed(tmp_path):
+    store = build_store(tmp_path)
+    grant(store)
+    service = CreatorPipeline(
+        consent_store=store, model_verifier=ApprovedModels(), renderer=None,
+        db_path=tmp_path / "jobs.db", artifact_root=tmp_path / "artifacts",
+    )
+    job = service.submit(
+        tenant_id="tenant-1", authenticated_owner_id="creator-1",
+        idempotency_key="renderer-unavailable", request=request(),
+    )
+    with pytest.raises(CreatorBackendUnavailable):
+        service.execute(
+            tenant_id="tenant-1", authenticated_owner_id="creator-1", job_id=job["job_id"],
+        )
+    assert service.get_job(
+        tenant_id="tenant-1", authenticated_owner_id="creator-1", job_id=job["job_id"],
+    )["status"] == "PENDING"
+
+
+def test_tenant_and_owner_scoping_prevents_job_disclosure(tmp_path):
+    store = build_store(tmp_path)
+    grant(store)
+    service = pipeline(tmp_path, store)
+    job = service.submit(
+        tenant_id="tenant-1", authenticated_owner_id="creator-1",
+        idempotency_key="private-job", request=request(),
+    )
+    with pytest.raises(KeyError):
+        service.get_job(tenant_id="tenant-2", authenticated_owner_id="creator-1", job_id=job["job_id"])
+    with pytest.raises(KeyError):
+        service.get_job(tenant_id="tenant-1", authenticated_owner_id="intruder", job_id=job["job_id"])
+
+
+def test_renderer_output_names_and_types_are_validated(tmp_path):
+    class UnsafeRenderer:
+        def render(self, request):
+            return [RenderedArtifact("../escape", "video/mp4", b"bad")]
+
+    store = build_store(tmp_path)
+    grant(store)
+    service = pipeline(tmp_path, store, renderer=UnsafeRenderer())
+    job = service.submit(
+        tenant_id="tenant-1", authenticated_owner_id="creator-1",
+        idempotency_key="unsafe-output", request=request(),
+    )
+    with pytest.raises(Exception):
+        service.execute(
+            tenant_id="tenant-1", authenticated_owner_id="creator-1", job_id=job["job_id"],
+        )
+    assert not list(tmp_path.rglob("escape"))
