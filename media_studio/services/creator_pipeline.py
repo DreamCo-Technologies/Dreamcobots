@@ -96,7 +96,9 @@ class RenderedArtifact:
 
 
 class CreatorRenderer(Protocol):
-    def render(self, request: dict[str, Any]) -> Iterable[RenderedArtifact]: ...
+    def render(
+        self, request: dict[str, Any], *, tenant_id: str, authenticated_owner_id: str
+    ) -> Iterable[RenderedArtifact]: ...
 
 
 class ModelRightsVerifier(Protocol):
@@ -566,7 +568,9 @@ class CreatorPipeline:
             )
             rendered = []
             total_artifact_bytes = 0
-            for artifact in self.renderer.render(payload):
+            for artifact in self.renderer.render(
+                payload, tenant_id=tenant_id, authenticated_owner_id=authenticated_owner_id
+            ):
                 if len(rendered) >= 50:
                     raise CreatorPipelineError("renderer returned more than 50 artifacts")
                 if isinstance(artifact, RenderedArtifact) and isinstance(artifact.data, bytes):
