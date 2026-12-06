@@ -145,12 +145,11 @@ class R2CheckpointStore:
             digest = _sha256(payload)
             object_key = f"{prefix}/files/{safe_relative}"
             existing = self._head_metadata(object_key)
-            if existing is not None:
-                if existing.get("sha256") != digest:
-                    raise R2CheckpointStoreError("immutable_r2_object_key_conflicts_with_different_content")
-                raise R2CheckpointStoreError("r2_run_contains_preexisting_objects_without_manifest")
+            if existing is not None and existing.get("sha256") != digest:
+                raise R2CheckpointStoreError("immutable_r2_object_key_conflicts_with_different_content")
             files.append({"path": safe_relative, "key": object_key, "bytes": len(payload), "sha256": digest})
-            local_files.append((object_key, payload, path.suffix.lower()))
+            if existing is None:
+                local_files.append((object_key, payload, path.suffix.lower()))
 
         if not any(item["path"] == "training-result.json" for item in files):
             raise R2CheckpointStoreError("training_result_missing_from_evidence_manifest")
@@ -206,6 +205,8 @@ class R2CheckpointStore:
                 or signed.get("masterbot_id") != masterbot_id
                 or signed.get("job_id") != job_id
                 or signed.get("run_id") != run_id
+                or not re.fullmatch(r"[0-9a-f]{40}", str(signed.get("tested_commit_sha", "")))
+                or not re.fullmatch(r"[0-9a-f]{64}", str(signed.get("checkpoint_sha256", "")))
                 or not isinstance(signed.get("files"), list)
                 or not signed["files"]):
             raise R2CheckpointStoreError("r2_manifest_identity_or_schema_invalid")
@@ -217,6 +218,8 @@ class R2CheckpointStore:
         root = root_arg.resolve(strict=True)
         seen = set()
         for item in signed["files"]:
+            if not isinstance(item, dict):
+                raise R2CheckpointStoreError("r2_manifest_file_entry_invalid")
             relative = _safe_relative_path(item.get("path", ""))
             if relative in seen:
                 raise R2CheckpointStoreError("r2_manifest_contains_duplicate_paths")
@@ -241,6 +244,8 @@ class R2CheckpointStore:
             temporary.write_bytes(body)
             temporary.replace(target)
 
+        if "training-result.json" not in seen or "training-evidence-fragment.json" not in seen:
+            raise R2CheckpointStoreError("r2_manifest_missing_required_training_evidence")
         return {
             "status": "VERIFIED_DOWNLOADED",
             "destination": str(root),
