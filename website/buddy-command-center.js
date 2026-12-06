@@ -77,6 +77,7 @@
     catalog_sync: { privateType: "catalog_sync" },
     github_snapshot: { privateType: "github_snapshot" },
     model_snapshot: { privateType: "model_snapshot" },
+    buddy_memory: { privateType: "buddy_memory" },
   };
   let catalogRows = [];
   let catalogNextCursor = null;
