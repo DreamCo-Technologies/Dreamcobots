@@ -19,7 +19,7 @@ from services.creator_pipeline import (
 
 class ApprovedModels:
     def verify_model(self, model_id, *, commercial_use):
-        return {"decision": "approved", "commercial_use_allowed": True, "model_id": model_id}
+        return {"decision": "approved", "commercial_use_allowed": True, "model_id": model_id, "checkpoint_sha256": "a" * 64, "license_id": "Apache-2.0"}
 
 
 class TestRenderer:
@@ -164,7 +164,7 @@ def test_commercial_rights_are_required_for_each_identity_asset(tmp_path):
 def test_model_registry_must_approve_commercial_use(tmp_path):
     class PersonalOnly:
         def verify_model(self, model_id, *, commercial_use):
-            return {"decision": "approved", "commercial_use_allowed": False}
+            return {"decision": "approved", "commercial_use_allowed": False, "model_id": model_id, "checkpoint_sha256": "a" * 64, "license_id": "Apache-2.0"}
 
     store = build_store(tmp_path)
     grant(store)
@@ -227,3 +227,57 @@ def test_renderer_output_names_and_types_are_validated(tmp_path):
             tenant_id="tenant-1", authenticated_owner_id="creator-1", job_id=job["job_id"],
         )
     assert not list(tmp_path.rglob("escape"))
+
+
+
+def test_model_registry_cannot_substitute_a_different_model_or_unhashed_checkpoint(tmp_path):
+    class MismatchedModel:
+        def verify_model(self, model_id, *, commercial_use):
+            return {
+                "decision": "approved",
+                "commercial_use_allowed": True,
+                "model_id": "different-model",
+                "checkpoint_sha256": "a" * 64,
+                "license_id": "Apache-2.0",
+            }
+
+    store = build_store(tmp_path)
+    grant(store)
+    service = pipeline(tmp_path, store, models=MismatchedModel())
+    with pytest.raises(CreatorAuthorizationError, match="different model"):
+        service.submit(
+            tenant_id="tenant-1", authenticated_owner_id="creator-1",
+            idempotency_key="model-substitution", request=request(),
+        )
+
+
+def test_stale_running_jobs_are_failed_and_incomplete_artifacts_removed(tmp_path):
+    import sqlite3
+
+    now = [1000.0]
+    store = build_store(tmp_path)
+    grant(store)
+    service = CreatorPipeline(
+        consent_store=store, model_verifier=ApprovedModels(), renderer=TestRenderer(),
+        db_path=tmp_path / "jobs.db", artifact_root=tmp_path / "artifacts",
+        clock=lambda: now[0],
+    )
+    job = service.submit(
+        tenant_id="tenant-1", authenticated_owner_id="creator-1",
+        idempotency_key="interrupted-worker", request=request(),
+    )
+    with sqlite3.connect(tmp_path / "jobs.db") as db:
+        db.execute(
+            "UPDATE creator_jobs SET status='RUNNING',updated_at=? WHERE job_id=?",
+            (1000.0, job["job_id"]),
+        )
+    directory = service._artifact_directory("tenant-1", job["job_id"])
+    (directory / "partial.mp4").write_bytes(b"partial")
+    now[0] = 2000.0
+    assert service.recover_stale_jobs(stale_after_seconds=300) == 1
+    recovered = service.get_job(
+        tenant_id="tenant-1", authenticated_owner_id="creator-1", job_id=job["job_id"],
+    )
+    assert recovered["status"] == "FAILED"
+    assert recovered["error_code"] == "WorkerInterrupted"
+    assert not directory.exists()
