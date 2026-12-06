@@ -305,6 +305,7 @@ class CreatorPipeline:
                     "consent_id": record["consent_id"],
                     "modality": asset["modality"],
                     "commercial_permitted": bool(record.get("commercial_permitted", False)),
+                    "reference_sha256": record.get("reference_sha256"),
                 })
                 continue
 
@@ -571,7 +572,6 @@ class CreatorPipeline:
                 row = db.execute("SELECT * FROM creator_jobs WHERE job_id=?", (job_id,)).fetchone()
             payload = json.loads(row["request_json"])
             purpose = "commercials" if payload["commercial_intent"] else PURPOSE_BY_TYPE[payload["production_type"]]
-            self._verify_models(tuple(payload["model_ids"]), payload["commercial_intent"])
             models_before = self._verify_models(tuple(payload["model_ids"]), payload["commercial_intent"])
             asset_authorizations_before = self._authorize_assets(
                 tenant_id=tenant_id, owner_id=authenticated_owner_id, assets=payload["assets"],
