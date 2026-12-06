@@ -29,7 +29,7 @@ def set_division_bridge_for_tests(bridge: MasterBotRegistryBridge | None) -> Non
     _bridge = bridge
 
 
-def _require_write_token(token: str | None) -> None:
+def _require_api_token(token: str | None) -> None:
     expected = os.getenv("DREAMCO_DIVISION_API_TOKEN")
     if not expected:
         raise HTTPException(status_code=503, detail="Division API write token is not configured.")
@@ -52,7 +52,7 @@ class DivisionDispatchRequest(BaseModel):
 @division_router.post("/sync")
 def sync_divisions(x_buddy_token: str | None = Header(default=None, alias="X-Buddy-Token")) -> dict[str, Any]:
     """Assess all canonical identities and persist the snapshot to local SQLite."""
-    _require_write_token(x_buddy_token)
+    _require_api_token(x_buddy_token)
     try:
         return get_division_bridge().sync()
     except (OSError, ValueError) as exc:
@@ -60,8 +60,9 @@ def sync_divisions(x_buddy_token: str | None = Header(default=None, alias="X-Bud
 
 
 @division_router.get("/status")
-def division_status() -> dict[str, Any]:
+def division_status(x_buddy_token: str | None = Header(default=None, alias="X-Buddy-Token")) -> dict[str, Any]:
     """Return fresh readiness assessment and the last persisted SQLite sync state."""
+    _require_api_token(x_buddy_token)
     try:
         return get_division_bridge().status()
     except (OSError, ValueError) as exc:
