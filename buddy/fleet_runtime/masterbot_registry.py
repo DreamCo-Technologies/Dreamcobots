@@ -6,6 +6,7 @@ contracts, fleet manifests, and routing resolver.
 """
 from __future__ import annotations
 
+from contextlib import closing
 from datetime import datetime, timezone
 import hashlib
 import json
@@ -55,7 +56,7 @@ class MasterBotRegistryBridge:
         return connection
 
     def _initialize_db(self) -> None:
-        with self._connect() as connection:
+        with closing(self._connect()) as connection, connection:
             connection.execute(
                 """
                 CREATE TABLE IF NOT EXISTS masterbot_division_registry (
