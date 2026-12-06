@@ -134,6 +134,7 @@ class ConsentVaultContractTests(unittest.TestCase):
 
         report = self.vault.migrate_legacy_plaintext_embeddings()
         self.assertEqual(report["identities_migrated"], 1)
+        self.assertEqual(report["legacy_plaintext_files_remaining"], 0)
         self.assertFalse(legacy_path.exists())
         self.assertTrue(torch.equal(
             self.vault.load_verified_embeddings(identity, "project-1")["face_emb"],
