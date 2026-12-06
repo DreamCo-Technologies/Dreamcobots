@@ -10,6 +10,7 @@ import hmac
 import json
 import os
 import re
+import tempfile
 from pathlib import Path, PurePosixPath
 from typing import Any
 
@@ -24,6 +25,14 @@ def _canonical_json(value: dict[str, Any]) -> bytes:
 
 def _sha256(data: bytes) -> str:
     return hashlib.sha256(data).hexdigest()
+
+
+def _sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
 
 
 def _safe_component(value: str, label: str) -> str:
@@ -141,15 +150,15 @@ class R2CheckpointStore:
                 raise R2CheckpointStoreError("training_evidence_file_escapes_root")
             relative = path.relative_to(root).as_posix()
             safe_relative = _safe_relative_path(relative)
-            payload = resolved.read_bytes()
-            digest = _sha256(payload)
+            digest = _sha256_file(resolved)
+            byte_count = resolved.stat().st_size
             object_key = f"{prefix}/files/{safe_relative}"
             existing = self._head_metadata(object_key)
             if existing is not None and existing.get("sha256") != digest:
                 raise R2CheckpointStoreError("immutable_r2_object_key_conflicts_with_different_content")
-            files.append({"path": safe_relative, "key": object_key, "bytes": len(payload), "sha256": digest})
+            files.append({"path": safe_relative, "key": object_key, "bytes": byte_count, "sha256": digest})
             if existing is None:
-                local_files.append((object_key, payload, path.suffix.lower()))
+                local_files.append((object_key, resolved, path.suffix.lower(), digest))
 
         if not any(item["path"] == "training-result.json" for item in files):
             raise R2CheckpointStoreError("training_result_missing_from_evidence_manifest")
@@ -167,12 +176,13 @@ class R2CheckpointStore:
         manifest_bytes = json.dumps(signed_manifest, sort_keys=True, indent=2, ensure_ascii=False).encode("utf-8")
 
         # The signed manifest is the commit marker: publish it only after all data objects.
-        for object_key, payload, suffix in local_files:
+        for object_key, file_path, suffix, digest in local_files:
             content_type = "application/json" if suffix == ".json" else "application/octet-stream"
-            self.client.put_object(
-                Bucket=self.bucket, Key=object_key, Body=payload, ContentType=content_type,
-                Metadata={"sha256": _sha256(payload), "job-id": job_id, "masterbot-id": str(masterbot_id)},
-            )
+            with file_path.open("rb") as stream:
+                self.client.put_object(
+                    Bucket=self.bucket, Key=object_key, Body=stream, ContentType=content_type,
+                    Metadata={"sha256": digest, "job-id": job_id, "masterbot-id": str(masterbot_id)},
+                )
         self.client.put_object(
             Bucket=self.bucket, Key=manifest_key, Body=manifest_bytes,
             ContentType="application/json",
@@ -238,17 +248,37 @@ class R2CheckpointStore:
                 raise R2CheckpointStoreError("r2_manifest_file_digest_invalid")
             if isinstance(item.get("bytes"), bool) or not isinstance(item.get("bytes"), int) or item["bytes"] < 0:
                 raise R2CheckpointStoreError("r2_manifest_file_size_invalid")
-            body = self.client.get_object(Bucket=self.bucket, Key=expected_key)["Body"].read()
-            if len(body) != item["bytes"] or _sha256(body) != expected_digest:
-                raise R2CheckpointStoreError("r2_downloaded_checkpoint_hash_or_size_mismatch")
             target = root.joinpath(*PurePosixPath(relative).parts)
             target.parent.mkdir(parents=True, exist_ok=True)
             resolved_parent = target.parent.resolve(strict=True)
             if root != resolved_parent and root not in resolved_parent.parents:
                 raise R2CheckpointStoreError("download_path_escapes_destination")
-            temporary = target.with_name(target.name + ".dreamco-tmp")
-            temporary.write_bytes(body)
-            temporary.replace(target)
+            digest = hashlib.sha256()
+            byte_count = 0
+            response = self.client.get_object(Bucket=self.bucket, Key=expected_key)
+            body = response["Body"]
+            temporary_path = None
+            try:
+                with tempfile.NamedTemporaryFile(mode="wb", dir=target.parent, prefix=".dreamco-", delete=False) as stream:
+                    temporary_path = Path(stream.name)
+                    while True:
+                        chunk = body.read(1024 * 1024)
+                        if not chunk:
+                            break
+                        stream.write(chunk)
+                        digest.update(chunk)
+                        byte_count += len(chunk)
+                if byte_count != item["bytes"] or digest.hexdigest() != expected_digest:
+                    raise R2CheckpointStoreError("r2_downloaded_checkpoint_hash_or_size_mismatch")
+                os.replace(temporary_path, target)
+            except Exception:
+                if temporary_path is not None:
+                    temporary_path.unlink(missing_ok=True)
+                raise
+            finally:
+                close = getattr(body, "close", None)
+                if callable(close):
+                    close()
 
         return {
             "status": "VERIFIED_DOWNLOADED",
