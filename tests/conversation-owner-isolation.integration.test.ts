@@ -113,7 +113,7 @@ test("durable conversation turns deduplicate requests and persist terminal state
   ]);
   closeDatabase = () => pool.end();
 
-  const ownerId = \`conversation-turn-owner-\${randomUUID()}\`;
+  const ownerId = "conversation-turn-owner-" + randomUUID();
   const requestId = randomUUID();
   const requestHash = "a".repeat(64);
   const conversation = await storage.createConversation("Durable turn integration", ownerId);
