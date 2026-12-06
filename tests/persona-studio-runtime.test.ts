@@ -1,0 +1,33 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+
+const routes = readFileSync(new URL("../server/routes.ts", import.meta.url), "utf8");
+const service = readFileSync(new URL("../server/persona-studio.ts", import.meta.url), "utf8");
+const builder = readFileSync(new URL("../client/src/components/PersonaStudioPanel.tsx", import.meta.url), "utf8");
+const page = readFileSync(new URL("../client/src/pages/PersonalAIBuilderPage.tsx", import.meta.url), "utf8");
+
+test("Persona Studio HTTP routes derive owner identity from signed OAuth sessions", () => {
+  const getRoute = routes.slice(routes.indexOf('app.get("/api/buddy/persona-studio"'), routes.indexOf('app.put("/api/buddy/persona-studio"'));
+  const putRoute = routes.slice(routes.indexOf('app.put("/api/buddy/persona-studio"'), routes.indexOf("const commandCenterReadLimit"));
+  assert.match(getRoute, /getAuthenticatedOAuthIdentity\(req\)/);
+  assert.match(getRoute, /getPersonaStudioProfile\(identity\.ownerId\)/);
+  assert.match(putRoute, /isSameOriginRequest\(req\)/);
+  assert.match(putRoute, /getAuthenticatedOAuthIdentity\(req\)/);
+  assert.match(putRoute, /savePersonaStudioProfile\(identity\.ownerId, req\.body\)/);
+  assert.doesNotMatch(putRoute, /req\.body\.ownerId|req\.body\.tenantId|X-User-ID|X-Tenant-ID/);
+});
+
+test("Both standard and streaming Buddy chat apply the authenticated owner's preferences", () => {
+  assert.equal((routes.match(/getPersonaStudioSystemPrompt\(identity\.ownerId\)/g) ?? []).length, 2);
+  assert.match(routes, /buildEnhancedSystemPrompt\([\s\S]{0,260}personaPrompt/);
+  assert.match(service, /eq\(commandCenterRecords\.ownerId, ownerId\)/);
+});
+
+test("Personal AI Builder mounts the authenticated Persona Studio UI", () => {
+  assert.match(page, /PersonaStudioPanel/);
+  assert.match(builder, /GET|fetch\("\/api\/buddy\/persona-studio"/);
+  assert.match(builder, /method: "PUT"/);
+  assert.match(builder, /Save not confirmed/);
+  assert.match(builder, /not activated by this panel/);
+});
