@@ -70,6 +70,8 @@ class DivisionRecipeTests(unittest.TestCase):
         self.assertEqual(len({row["artifact_dir"] for row in recipes}), 65)
         for recipe in recipes:
             self.assertEqual(recipe["run_name"], recipe["model_id"])
+            self.assertEqual(recipe["dataset"]["manifest_path"], "data/clean_room/authorization_manifest.json")
+            self.assertEqual(recipe["dataset"]["division_scope"], recipe["division_id"])
             self.assertEqual(recipe["architecture"]["parameters_target"], 45_000_000)
             self.assertEqual(recipe["architecture"]["estimated_parameters"], 45_000_000)
             self.assertEqual(recipe["architecture"]["formula_parameter_count"], 45_000_000)
