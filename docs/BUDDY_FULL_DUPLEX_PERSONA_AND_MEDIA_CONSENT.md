@@ -23,7 +23,7 @@ Set these only in the trusted local runtime environment:
 - DREAMCO_VAULT_KEY: the existing ConsentVault HMAC key (minimum 32 bytes).
 - Optional DREAMCO_CONSENT_VAULT_DB and DREAMCO_CONSENT_VAULT_DIR: existing vault locations.
 
-Do not expose this single-project endpoint publicly or treat a shared bearer token as multi-tenant authentication. A future public service requires per-user authentication, owner binding, origin policy, rate limits, abuse controls, and explicit tenant isolation.
+Do not expose this single-project endpoint publicly or treat a shared bearer token as multi-tenant authentication. A future public service requires per-user authentication, owner binding, origin policy, rate limits, abuse controls, and explicit tenant isolation. The current bearer-header handshake is intended for native or server-side clients; the browser WebSocket API does not allow arbitrary Authorization headers. A browser client needs a separate authenticated HTTPS flow that issues a short-lived, single-use WebSocket ticket before a frontend can connect. That ticket flow is not implemented here.
 
 ## Control event protocol
 
