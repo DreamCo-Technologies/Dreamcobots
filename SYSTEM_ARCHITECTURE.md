@@ -1,7 +1,13 @@
 # DreamCo Empire OS
 
 ## Overview
-DreamCo Empire OS is a 6-layer autonomous wealth-generation system orchestrating over 875+ AI bots across 45 divisions (including the new DreamAgents autonomous agent division). Its primary purpose is revenue generation through a SaaS model, covering a vast array of job categories, including specialized areas like crypto, payments, coding, business launch, and loan services. The system features three autonomy modes (Guided, Semi-Autonomous, Full Autonomy) and provides comprehensive bot tracking and metrics. The vision is to offer a powerful, adaptive, and revenue-focused AI ecosystem.
+DreamCo Empire OS is a multi-layer autonomous workbench orchestrating **1,051+ specialist bot profiles** across **55 domain divisions** (45 original core + 10 promoted supplemental portfolios). Shared **MasterBots 46–65** provide platform capabilities to every domain; they are not extra business divisions. The primary purpose is governed capability delivery and revenue-capable SaaS operation across job categories including crypto, payments, coding, business launch, and loans. The system features three autonomy modes (Guided, Semi-Autonomous, Full Autonomy) and comprehensive bot tracking and metrics.
+
+**Canonical counts (do not hard-code older figures):**
+
+- **55 domain divisions** — see `config/division-reconciliation-policy.json` and `reports/DIVISION_55_ALIGNMENT.md`
+- **65 MasterBot registry entries** — domain-aligned masters plus platform specialists 46–65 (`config/masterbot-65-registry.json`)
+- Structural inclusion is **not** production readiness; evidence gates still apply
 
 ## User Preferences
 I prefer detailed explanations.
@@ -16,47 +22,45 @@ The system employs a modern web stack:
 - **AI**: Uses Buddy Native for free planning and routing, with optional owner-configured model provider adapters.
 
 **Core Architectural Decisions & Design Patterns:**
-- **Modular Design**: The system is structured into 45 divisions, each comprising multiple specialized AI bots, allowing for scalability and clear separation of concerns.
-- **Autonomy Modes**: Three distinct operational modes (Guided, Semi-Autonomous, Full Autonomy) offer flexibility in bot control and user intervention, with tier-based access.
-- **Data Schemas**: A centralized `shared/schema.ts` defines 17 core database tables for managing conversations, bots, tasks, metrics, financials, system settings, platform connections, plugins, bot memory, system snapshots, and cost events.
-- **API-Driven Control**: All bot and system controls, including autonomy levels and operational modes (sandbox/live/offline), are managed via a comprehensive RESTful API.
-- **Revenue Architecture**: Built-in SaaS pricing tiers (Free, Pro, Enterprise, Elite) gate access to features and higher autonomy levels. A dedicated API Integration Registry supports diverse service connections.
-- **Debug Intelligence System (DIS)**: A robust error handling and monitoring system with 12 error categories, an auto-fix engine, revenue leak detection, and security scanning, all presented through an 8-tab dashboard.
-- **Deal Analyzer System**: Specialized calculators for real estate and car flipping, featuring KPI aggregation, scoring, and capital efficiency comparisons.
-- **AI Ecosystem & Orchestration (MOE)**: A registry of 200+ AI providers, a Model Orchestration Engine for intelligent task routing based on various criteria (accuracy, speed, cost), and a marketplace for subscription tiers, skill packs, and industry verticals.
-- **Global AI Learning Matrix**: A sophisticated system for tracking global AI developments, learning methods, features, and labs across multiple countries, designed to inform the evolution of the Empire OS. It also houses a vast library of division-specific, high-profit formulas.
+- **Modular Design**: Structured into **55 domain divisions**, each with specialized AI bot profiles, for scalability and separation of concerns. Ten supplemental portfolios (Affiliate, Agency, Foundry, Franchise, Integrations, Licensing, Robotics, SaaS, Streaming, Travel) are first-class domains.
+- **Platform MasterBots (46–65)**: Shared services available to all domains; not counted as business divisions.
+- **Autonomy Modes**: Guided, Semi-Autonomous, and Full Autonomy with tier-based access and approval gates for external side effects.
+- **Data Schemas**: Centralized `shared/schema.ts` defines core tables for conversations, bots, tasks, metrics, financials, settings, connections, plugins, memory, snapshots, and cost events.
+- **API-Driven Control**: REST API for bots, divisions, chat, normalize, and operational modes (sandbox/live/offline).
+- **Revenue Architecture**: SaaS tiers gate features and autonomy. Payment and money paths require explicit evidence before live claims.
+- **Debug Intelligence System (DIS)**: Error categories, auto-fix hooks, revenue-leak detection, and security scanning.
+- **Deal Analyzer**: Real estate and car-flip calculators with KPI aggregation.
+- **AI Ecosystem & Orchestration**: Provider registry, model routing, and marketplace concepts kept separate from verified live adapters.
 
 **UI/UX Decisions:**
-- A consistent `AppShell` with sidebar navigation ensures easy access to all system modules.
-- Dedicated pages for Dashboard, Divisions, Bots, Autonomy, Chat (with Plan/Build/Execute/Teach mode selector), Ecosystem, Orchestration, Marketplace (with Plugins tab), Formulas, Deals, Debug, Learning Matrix, AI Leaders (Top 100 AI companies), AI Models Hub (100 models with free/paid tiers, package deals, Stripe checkout), Connections (multi-platform access + kill switch), Time Capsule (system snapshots), and Cost Tracking provide specialized views and controls.
-- **Universal Tool Belt** (`shared/tool-belt.ts`): Runtime-injected system prompt enhancement giving all 857 bots entrepreneurship tools, AI safety principles, mode-specific instructions, and Top 100 AI companies context. Uses `buildEnhancedSystemPrompt()` to compose final prompts.
-- **Chat Mode Selector**: Plan/Build/Execute/Teach modes shape bot behavior and suggested prompts. Mode is passed in streaming requests and injected into system prompts at runtime.
-- **Bot Normalization Endpoint**: POST `/api/bots/normalize` validates and fills missing fields across all bot profiles.
-- Bot cards are interactive, leading to detailed profile pages with control panels, metrics, and capabilities.
-- Color-coded status indicators are used in the Deal Analyzer for quick assessment of deal viability.
+- Consistent `AppShell` with sidebar navigation.
+- Dedicated pages for Dashboard, Divisions, Bots, Autonomy, Chat, Ecosystem, Orchestration, Marketplace, Formulas, Deals, Debug, Learning, Models, Connections, Time Capsule, and Cost Tracking.
+- **Universal Tool Belt** (`shared/tool-belt.ts`): Runtime system-prompt enhancement for entrepreneurship tools, safety principles, and mode-specific instructions.
+- **Chat Mode Selector**: Plan/Build/Execute/Teach modes shape behavior.
+- **Bot Normalization Endpoint**: `POST /api/bots/normalize` validates and fills missing profile fields.
 
-## Bot Sources (1,051+ Total Bots)
-- `server/seed-bots.ts` — 884 original DreamCo bots across all 45 divisions
-- `server/seed-github-bots.ts` — 67 bots merged from github.com/DreamCo-Technologies/Dreamcobots (App_bots + specialty bots from bots/ directory)
-- `server/seed-codelabs.ts` — 100+ coding library bots in DreamCodeLab division, one bot per major library/framework/tool
-- Deduplication logic in `server/routes.ts` merges all three sources and removes slugs already present
-- **Buddy Bot** (`slug: buddy-bot`, `server/seed-buddy-bot.ts`) — Elite CommandCore master coding brain. System prompt covers 500+ libraries across every language, framework, and tool in existence. All 1,051 bots are wired to route coding tasks through Buddy. Always upserted on startup so curriculum stays current.
-- Every non-Buddy bot's system prompt now contains `BUDDY_BOT_PROTOCOL` (from `shared/tool-belt.ts`) instructing them to route coding tasks to Buddy Bot
-- Frontend: "Call Buddy" button on every ConversationPage toolbar; "Buddy Bot" quick-switch shortcut in AppShell sidebar
+## Bot Sources (1,051+ Total Profiles)
+- `App_bots/` — division JSON portfolios (canonical live registry)
+- `bots/` — specialty Markdown profiles
+- `server/seed-*.ts` — runtime seed paths where present
+- **Buddy Bot** — CommandCore routing brain; coding tasks may route through Buddy
+- Deduplication merges sources by slug
+
+## Placement and reconciliation
+- Audit: `tools/audit_bot_division_placement.py` (55-domain expected list)
+- Policy: `config/division-reconciliation-policy.json`
+- Alignment report: `reports/DIVISION_55_ALIGNMENT.md`
+- Approved moves are staged in `config/generated/placement-batch-1-approved.json` and must not be applied without fleet regen and tests
 
 ## PWA (Progressive Web App)
-- `client/public/manifest.json` — Full PWA manifest with shortcuts to Dashboard, Bots, Divisions, Chat
-- `client/public/sw.js` — Service worker for offline caching (skips /api/ routes)
-- `client/index.html` — Updated with PWA meta tags for iOS, Android, Windows, Open Graph, Twitter Card
-- `client/src/main.tsx` — Registers service worker on load
-- **ConnectionsPage** — New "Install App" tab with step-by-step install guides for: Android, iPhone/iPad, Windows, Mac, Smart TV (Samsung/LG/Fire TV), Gaming Consoles (Xbox/PS5/Switch), Chromebook, Roku/Apple TV/Streaming Sticks. Includes a live "Install Now" button that triggers the browser's native PWA install prompt when available.
+- `client/public/manifest.json` — PWA manifest
+- `client/public/sw.js` — Service worker (skips `/api/`)
+- Install guidance on Connections / related pages
 
 ## GitHub Integration
-- GitHub OAuth integration (`connector:ccfg_github_01K4B9XD3VRVD2F99YM91YTCAF`) was proposed but dismissed by the user.
-- Push through the configured repository remote and GitHub Desktop credential helper. Keep personal access tokens out of commands, URLs, logs, and committed files.
+- Push through configured repository remote. Keep tokens out of commands, URLs, logs, and committed files.
 
 ## External Dependencies
-- **OpenAI GPT-4.1-mini**: Utilized for core AI functionalities and integrations.
-- **PostgreSQL (Neon-backed)**: The primary database solution, offering scalable and managed data storage.
-- **Drizzle ORM**: Used for interacting with the PostgreSQL database.
-- **Various Third-Party APIs**: Over 200 APIs are integrated across all divisions, especially within DreamSalesPro (e.g., CRM, Lead Databases, Email, SMS, Payments).
+- Optional model providers (owner-configured)
+- PostgreSQL (Neon-backed) + Drizzle ORM
+- Third-party APIs only when adapters and approvals exist; catalog entries are not live connections
