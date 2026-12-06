@@ -68,7 +68,7 @@
     catalog_sync: { privateType: "catalog_sync" },
   };
   let catalogRows = [];
-  let catalogNextOffset = null;
+  let catalogNextCursor = null;
   let catalogPrivateType = null;
 
   function flattenCatalogDocument(documentData) {
@@ -111,8 +111,8 @@
         target.append(details);
       });
     }
-    statusLine.textContent = `${catalogRows.length.toLocaleString()} entries loaded; ${matches.length.toLocaleString()} match(es).${catalogNextOffset !== null ? " More private records are available." : ""}${matches.length > 100 ? " Showing the first 100 matches; filter to narrow results." : ""}`;
-    $("cc-catalog-more").hidden = catalogNextOffset === null;
+    statusLine.textContent = `${catalogRows.length.toLocaleString()} entries loaded; ${matches.length.toLocaleString()} match(es).${catalogNextCursor !== null ? " More private records are available." : ""}${matches.length > 100 ? " Showing the first 100 matches; filter to narrow results." : ""}`;
+    $("cc-catalog-more").hidden = catalogNextCursor === null;
     statusLine.className = "cc-status good";
   }
 
@@ -125,15 +125,15 @@
     statusLine.className = "cc-status";
     $("cc-catalog-results").textContent = "Loading…";
     try {
-      catalogNextOffset = null;
+      catalogNextCursor = null;
       catalogPrivateType = source.privateType || null;
       if (source.privateType) {
-        const params = new URLSearchParams({ type: source.privateType, limit: "100", offset: "0" });
+        const params = new URLSearchParams({ type: source.privateType, limit: "100" });
         const response = await fetch(`/api/command-center/records?${params.toString()}`, { cache: "no-store", credentials: "same-origin" });
         if (response.status === 401) throw new Error("Sign in and synchronize the repository catalog to view private records.");
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const result = await response.json();
-        catalogNextOffset = result.nextOffset ?? null;
+        catalogNextCursor = result.nextCursor ?? null;
         catalogRows = (result.records || []).map(record => ({
           section: record.recordType,
           key: record.recordKey,
@@ -262,13 +262,13 @@
   $('cc-catalog-load').addEventListener("click", () => { void loadSelectedCatalog(); });
   $("cc-catalog-type").addEventListener("change", () => { void loadSelectedCatalog(); });
   $('cc-catalog-more').addEventListener("click", async () => {
-    if (catalogNextOffset === null || !catalogPrivateType) return;
+    if (catalogNextCursor === null || !catalogPrivateType) return;
     const button = $("cc-catalog-more");
     const statusLine = $("cc-catalog-status");
     button.disabled = true;
     statusLine.textContent = "Loading more private records…";
     try {
-      const params = new URLSearchParams({ type: catalogPrivateType, limit: "100", offset: String(catalogNextOffset) });
+      const params = new URLSearchParams({ type: catalogPrivateType, limit: "100", beforeId: String(catalogNextCursor) });
       const response = await fetch(`/api/command-center/records?${params.toString()}`, { cache: "no-store", credentials: "same-origin" });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const result = await response.json();
@@ -280,7 +280,7 @@
         updatedAt: record.updatedAt,
         value: record.payload,
       })));
-      catalogNextOffset = result.nextOffset ?? null;
+      catalogNextCursor = result.nextCursor ?? null;
       renderCatalogRows();
     } catch (error) {
       statusLine.textContent = `Could not load more records: ${error.message}`;
