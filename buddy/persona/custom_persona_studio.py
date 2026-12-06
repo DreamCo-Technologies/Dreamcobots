@@ -7,7 +7,9 @@ is injected by the application and fails closed when unavailable.
 from __future__ import annotations
 
 import hashlib
+import hmac
 import json
+import os
 import math
 import sqlite3
 from dataclasses import asdict, dataclass, field
@@ -65,6 +67,22 @@ class IdentityAssetBinding:
         elif self.source_type == "USER_SELF":
             if self.owner_user_id != principal.user_id:
                 raise PersonaGovernanceError("USER_SELF assets must belong to the authenticated user.")
+            if not self.consent_grant_id or consent_authorizer is None:
+                raise PersonaGovernanceError("USER_SELF assets require an active enrollment grant; binding denied.")
+            try:
+                allowed = consent_authorizer(
+                    tenant_id=principal.tenant_id,
+                    authenticated_requester_id=principal.user_id,
+                    asset_id=self.asset_id,
+                    consent_id=self.consent_grant_id,
+                    modality=self.modality,
+                    purpose="persona",
+                    operation="generate",
+                )
+            except Exception as exc:
+                raise PersonaGovernanceError("USER_SELF enrollment authorization failed; asset binding denied.") from exc
+            if allowed is not True:
+                raise PersonaGovernanceError("USER_SELF enrollment grant is invalid, expired, revoked, or out of scope.")
         elif self.source_type == "FAMILY_FRIEND_CONSENTED":
             if not self.consent_grant_id or consent_authorizer is None:
                 raise PersonaGovernanceError("CAP-11 consent is unavailable; family/friend assets are denied.")
@@ -161,8 +179,10 @@ class CustomPersonaStudio:
                  consent_authorizer: Callable[..., bool] | None = None) -> None:
         self.db_path = Path(db_path)
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
+        os.chmod(self.db_path.parent, 0o700)
         self.consent_authorizer = consent_authorizer
         self._init_db()
+        os.chmod(self.db_path, 0o600)
 
     def _connect(self) -> sqlite3.Connection:
         db = sqlite3.connect(self.db_path, timeout=10)
@@ -215,11 +235,14 @@ class CustomPersonaStudio:
 
     def get_persona(self, persona_id: str, principal: AuthenticatedPrincipal) -> FullCustomPersonaConfig:
         with self._connect() as db:
-            row = db.execute("""SELECT config_json FROM custom_buddy_personas
+            row = db.execute("""SELECT config_json,config_sha256 FROM custom_buddy_personas
                 WHERE tenant_id=? AND user_id=? AND persona_id=?""",
                 (principal.tenant_id, principal.user_id, persona_id)).fetchone()
         if row is None:
             raise KeyError(persona_id)
+        actual_digest = hashlib.sha256(row["config_json"].encode("utf-8")).hexdigest()
+        if not hmac.compare_digest(actual_digest, row["config_sha256"]):
+            raise PersonaGovernanceError("Stored persona integrity check failed.")
         config = _config_from_json(row["config_json"])
         config.validate(principal, self.consent_authorizer)
         return config
