@@ -22,6 +22,8 @@ on:
       - "tests/test_verify_capability_release_attestation.py"
       - "schemas/capability-release-request.schema.json"
       - "docs/CAPABILITY_RELEASE_VALIDATION.md"
+      - "tools/triage_gitleaks_findings.py"
+      - "tests/test_gitleaks_triage.py"
       - "requirements*.txt"
       - "package-lock.json"
   workflow_dispatch:
