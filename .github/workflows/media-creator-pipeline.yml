@@ -5,6 +5,8 @@ on:
     paths:
       - "media_studio/services/creator_pipeline.py"
       - "buddy/server/creator_studio_api.py"
+      - "media_studio/services/creator_renderers.py"
+      - "media_studio/tests/test_creator_renderers.py"
       - "media_studio/docs/CREATOR_PIPELINE.md"
       - "media_studio/tests/test_creator_pipeline.py"
       - "media_studio/tests/test_creator_studio_api.py"
@@ -41,12 +43,12 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install "cryptography>=42" pytest "fastapi>=0.110,<1" "httpx>=0.27,<1"
       - name: Compile creator pipeline
-        run: python -m py_compile media_studio/services/creator_pipeline.py buddy/server/creator_studio_api.py
+        run: python -m py_compile media_studio/services/creator_pipeline.py media_studio/services/creator_renderers.py buddy/server/creator_studio_api.py
       - name: Run creator pipeline and consent regression tests
         env:
           PYTHONPATH: media_studio
         run: |
-          python -m pytest media_studio/tests/test_creator_pipeline.py media_studio/tests/test_creator_studio_api.py media_studio/tests/test_consent_policy.py -q --junitxml=media-creator-pipeline-junit.xml
+          python -m pytest media_studio/tests/test_creator_pipeline.py media_studio/tests/test_creator_studio_api.py media_studio/tests/test_creator_renderers.py media_studio/tests/test_consent_policy.py -q --junitxml=media-creator-pipeline-junit.xml
       - name: Upload test evidence
         if: always()
         uses: actions/upload-artifact@v4
