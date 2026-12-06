@@ -64,7 +64,10 @@ def run_bounded_queue(masterbot_id: int, worker_id: str, evidence_root: str | Pa
     if queue is None:
         queue = PostgresTrainingQueue()
 
-    root = Path(evidence_root).resolve()
+    root_arg = Path(evidence_root)
+    if root_arg.is_symlink():
+        raise QueueWorkerError("evidence_root_must_not_be_a_symlink")
+    root = root_arg.resolve()
     root.mkdir(parents=True, exist_ok=True)
     completed = []
     for _ in range(max_jobs):
@@ -72,6 +75,9 @@ def run_bounded_queue(masterbot_id: int, worker_id: str, evidence_root: str | Pa
         if leased is None:
             break
         job_id = str(leased["job_id"])
+        if not re.fullmatch(r"train-[a-f0-9]{16}", job_id):
+            queue.fail(masterbot_id, job_id, worker_id, "InvalidLeasedJobId")
+            raise QueueWorkerError("leased_job_id_invalid")
         approval_id = str(leased["approval_ref"])
         manifest = leased["manifest"]
         if manifest.get("job_id") != job_id or manifest.get("masterbot_id") != masterbot_id:
