@@ -51,6 +51,6 @@ closed rather than returning a simulated success.
 - Music generation with a verified waveform codec/vocoder.
 - Image/video inference and temporal consistency evaluation.
 - Lip-sync evaluation and dubbing/localization.
-- Authenticated FastAPI routes, customer quotas, job cancellation and worker recovery.
+- Host application mounting, customer quotas, job cancellation and worker supervision.
 - Object storage, secure artifact delivery, and YouTube OAuth/publishing.
 - End-to-end quality, rights, privacy, load and cost tests.
