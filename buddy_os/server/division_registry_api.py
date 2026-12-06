@@ -75,7 +75,7 @@ def dispatch_division(
     x_buddy_token: str | None = Header(default=None, alias="X-Buddy-Token"),
 ) -> dict[str, Any]:
     """Dispatch only to a uniquely attested sandbox runtime; all other routes fail closed."""
-    _require_write_token(x_buddy_token)
+    _require_api_token(x_buddy_token)
     selectors = sum(value is not None for value in (req.lane, req.division_id, req.objective))
     if selectors != 1:
         raise HTTPException(status_code=400, detail="Provide exactly one of lane, division_id, or objective.")
