@@ -1,6 +1,7 @@
 """Bounded, lease-safe executor for owner-approved PostgreSQL training jobs."""
 from __future__ import annotations
 import argparse
+import hashlib
 import json
 import os
 import re
@@ -101,7 +102,13 @@ def run_bounded_queue(masterbot_id: int, worker_id: str, evidence_root: str | Pa
                     package = package_training_evidence(result, job_evidence)
                     if heartbeat.lost.is_set():
                         raise QueueWorkerError("training_lease_heartbeat_lost_before_queue_completion")
-                    queue.complete(masterbot_id, job_id, worker_id, result)
+                    evidence_result_path = job_evidence / "training-result.json"
+                    evidence_bytes = evidence_result_path.read_bytes()
+                    evidence_digest = hashlib.sha256(evidence_bytes).hexdigest()
+                    if package.get("training_result_sha256") != evidence_digest:
+                        raise QueueWorkerError("packaged_training_result_digest_mismatch")
+                    durable_result = json.loads(evidence_bytes.decode("utf-8"))
+                    queue.complete(masterbot_id, job_id, worker_id, durable_result)
                 except Exception as exc:
                     queue.fail(masterbot_id, job_id, worker_id, type(exc).__name__)
                     raise
