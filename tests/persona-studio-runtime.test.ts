@@ -24,9 +24,10 @@ test("Standard, streaming, and audio chat apply the authenticated owner's prefer
   assert.match(audioRoutes, /getPersonaStudioProfile\(ownerId\)/);
   assert.match(audioRoutes, /compilePersonaPreferences\(personaProfile\)/);
   assert.match(audioRoutes, /messages: voiceMessages/);
+  assert.match(audioRoutes, /role: "user" as const, content: personaPrompt/);
   assert.match(audioRoutes, /personaProfile\?\.voicePreset/);
   assert.match(audioRoutes, /Unsupported voice preset/);
-  assert.match(routes, /buildEnhancedSystemPrompt\([\s\S]{0,260}personaPrompt/);
+  assert.equal((routes.match(/role: "user" as const, content: personaPrompt/g) ?? []).length, 2);
   assert.match(service, /eq\(commandCenterRecords\.ownerId, ownerId\)/);
 });
 
