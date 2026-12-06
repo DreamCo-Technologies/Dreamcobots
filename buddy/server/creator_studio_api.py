@@ -42,6 +42,10 @@ class CreatorJobPayload(BaseModel):
     duration_seconds: int = Field(default=60, ge=1, le=7200)
     aspect_ratio: str = Field(default="16:9", max_length=8)
     commercial_intent: bool = False
+    visual_style: str = Field(default="", max_length=128)
+    music_genre: str = Field(default="", max_length=64)
+    target_platform: str = Field(default="youtube", max_length=32)
+    script_text: str = Field(default="", max_length=12000)
 
     class Config:
         extra = "forbid"
@@ -76,6 +80,10 @@ def create_creator_studio_router(
                 duration_seconds=payload.duration_seconds,
                 aspect_ratio=payload.aspect_ratio,
                 commercial_intent=payload.commercial_intent,
+                visual_style=payload.visual_style,
+                music_genre=payload.music_genre,
+                target_platform=payload.target_platform,
+                script_text=payload.script_text,
             )
             job = pipeline.submit(
                 tenant_id=principal.tenant_id,
