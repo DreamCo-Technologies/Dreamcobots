@@ -210,7 +210,7 @@ test("text chat turns persist terminal state and enforce request idempotency", (
   assert.match(schema, /conversationTurns = pgTable\("conversation_turns"/);
   assert.match(schema, /conversation_turns_owner_conversation_request_uidx/);
   assert.match(schema, /conversationOwnerFk: foreignKey/);
-  assert.match(turnsMigration, /REFERENCES conversations \\(id, owner_id\\)/);
+  assert.match(turnsMigration, /REFERENCES conversations \(id, owner_id\)/);
   assert.match(turnsMigration, /UNIQUE \(owner_id, conversation_id, request_id\)/);
   assert.match(turnsMigration, /request_hash/);
   assert.match(storage, /startConversationTurn\(conversationId: number, ownerId: string, requestId: string, requestHash: string, content: string\)/);
