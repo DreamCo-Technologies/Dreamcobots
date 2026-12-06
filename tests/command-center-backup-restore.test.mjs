@@ -49,3 +49,23 @@ test("Command Center exposes usable export and restore controls", () => {
   assert.match(script, /Re-running the same backup is safe/);
   assert.match(script, /loadPersistentRecords\(\)/);
 });
+
+test("Universal Data Explorer covers generated artifacts and private learning records", () => {
+  assert.match(page, /id="cc-catalog-type"/);
+  assert.match(page, /id="cc-catalog-query"/);
+  assert.match(page, /id="cc-catalog-results"/);
+  for (const artifact of [
+    "bots.json", "divisions.json", "capabilities.json", "benchmarks.json",
+    "workflows.json", "repository-browser.json", "legacy-bots.json",
+    "project-coverage.json", "system-health.json", "release-readiness.json",
+    "data-observability.json", "repository-inventory.json",
+  ]) assert.ok(script.includes(`path: "${artifact}"`), `missing catalog ${artifact}`);
+  for (const recordType of [
+    "masterbots", "masterbot_missions", "domain_crosswalk",
+    "task_plan", "benchmark_contract", "activity_event", "catalog_sync",
+  ]) assert.ok(script.includes(`privateType: "${recordType}"`), `missing private record type ${recordType}`);
+  assert.match(script, /heading\.textContent/);
+  assert.match(script, /body\.textContent/);
+  assert.match(script, /loadSelectedCatalog\(\)/);
+  assert.match(script, /matches\.slice\(0, 100\)/);
+});
