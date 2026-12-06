@@ -1957,7 +1957,7 @@ export async function registerRoutes(
     const savedAt = new Date().toISOString();
     const payload = { ...parsed.data, savedAt };
     try {
-      const [record] = await db.insert(commandCenterRecords).values({
+      const savedRecords = await db.insert(commandCenterRecords).values({
         ownerId: identity.ownerId,
         recordType: "buddy_memory",
         recordKey: parsed.data.key,
@@ -1968,6 +1968,8 @@ export async function registerRoutes(
         target: [commandCenterRecords.ownerId, commandCenterRecords.recordType, commandCenterRecords.recordKey],
         set: { source: "buddy-memory-api", status: "catalogued", payload, updatedAt: new Date() },
       }).returning();
+      const record = savedRecords[0];
+      if (!record) return res.status(503).json({ error: "Buddy memory was not confirmed saved." });
       return res.json({ saved: true, entry: { id: record.recordKey, ...(record.payload as typeof payload) } });
     } catch {
       return res.status(503).json({ error: "Buddy memory was not confirmed saved." });
