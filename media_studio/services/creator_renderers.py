@@ -19,6 +19,8 @@ from .creator_pipeline import (
 from .voice_studio import VoiceStudio
 
 
+MOSS_MODEL_ID = "OpenMOSS-Team/MOSS-TTS-Nano-100M-ONNX"
+
 VOICEOVER_TYPES = frozenset({"voiceover", "podcast", "audiobook"})
 
 
