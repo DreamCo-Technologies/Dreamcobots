@@ -206,12 +206,29 @@ class ConsentVault:
 
     def revoke(self, identity_id: str, actor_user_id: str):
         with self._connect() as db:
-            row = db.execute("SELECT owner_id FROM identities WHERE identity_id=?", (identity_id,)).fetchone()
+            row = db.execute("""SELECT owner_id,project_id,display_name,identity_type,status,
+                face_path,voice_path,face_sha256,voice_sha256,created_at,signature
+                FROM identities WHERE identity_id=?""", (identity_id,)).fetchone()
             if row is None:
                 raise KeyError(identity_id)
-            if row[0] != actor_user_id:
+            owner, project, name, kind, status, face_path, voice_path, face_hash, voice_hash, created, signature = row
+            fields = [identity_id, owner, project, name, kind, status,
+                      face_path, voice_path, face_hash, voice_hash, created]
+            if not hmac.compare_digest(self._signature_fields(fields), signature):
+                raise ConsentVaultError("Consent ledger signature mismatch; revocation metadata was not trusted.")
+            if owner != actor_user_id:
                 raise PermissionError("Only the enrolled identity owner may revoke this consent.")
-            db.execute("UPDATE identities SET status='revoked' WHERE identity_id=?", (identity_id,))
+            if status == "revoked":
+                return
+            revoked_fields = [identity_id, owner, project, name, kind, "revoked",
+                              face_path, voice_path, face_hash, voice_hash, created]
+            revoked_signature = self._signature_fields(revoked_fields)
+            result = db.execute(
+                "UPDATE identities SET status='revoked',signature=? WHERE identity_id=? AND signature=?",
+                (revoked_signature, identity_id, signature),
+            )
+            if result.rowcount != 1:
+                raise ConsentVaultError("Identity changed during revocation; retry after reloading the record.")
 
     def migrate_legacy_plaintext_embeddings(self) -> dict[str, int]:
         """Encrypt legacy .pt files in place logically, then remove old plaintext files.
@@ -224,7 +241,7 @@ class ConsentVault:
         with self._connect() as db:
             rows = db.execute("""SELECT identity_id,owner_id,project_id,display_name,identity_type,status,
                 face_path,voice_path,face_sha256,voice_sha256,created_at,signature
-                FROM identities WHERE status='verified'""").fetchall()
+                FROM identities""").fetchall()
         migrated = 0
         for row in rows:
             identity_id, owner, project, name, kind, status, face_path, voice_path, face_hash, voice_hash, created, signature = row
@@ -242,7 +259,8 @@ class ConsentVault:
                     source = Path(old_path).resolve()
                     if source.parent != self.vault_dir.resolve() or not source.is_file():
                         raise ConsentVaultError("Legacy embedding path is invalid or missing.")
-                    if not hmac.compare_digest(self._file_hash(source), old_hash):
+                    actual_hash = self._file_hash(source)
+                    if not old_hash or not hmac.compare_digest(actual_hash, old_hash):
                         raise ConsentVaultError("Legacy embedding integrity check failed; migration stopped.")
                     tensor = torch.load(source, map_location="cpu", weights_only=True)
                     if not isinstance(tensor, torch.Tensor) or not torch.isfinite(tensor).all():
@@ -329,7 +347,8 @@ class ConsentVault:
                     raise ConsentVaultError("Embedding path is invalid or missing.")
                 if not path.endswith(".pt.enc"):
                     raise ConsentVaultError("Legacy plaintext embedding is blocked; run migrate_legacy_plaintext_embeddings().")
-                if not hmac.compare_digest(self._file_hash(p), digest):
+                actual_hash = self._file_hash(p)
+                if not digest or not hmac.compare_digest(actual_hash, digest):
                     raise ConsentVaultError("Embedding file integrity check failed.")
                 result[label + "_emb"] = self._decrypt_tensor(identity_id, label, p.read_bytes(), device)
         return result
