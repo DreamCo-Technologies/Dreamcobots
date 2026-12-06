@@ -12,8 +12,8 @@ class HtmlPlaceholderQualityGateTests(unittest.TestCase):
             source = root / "buddy_os" / "server" / "app.py"
             source.parent.mkdir(parents=True)
             source.write_text(
-                '<input id="mission" placeholder="Describe the task">\\n'
-                'PLACEHOLDER_IMPLEMENTATION = True\\n',
+                '<input id="mission" placeholder="Describe the task">\n'
+                'PLACEHOLDER_IMPLEMENTATION = True\n',
                 encoding="utf-8",
             )
             findings = scan_file(root, "buddy_os/server/app.py", [])
