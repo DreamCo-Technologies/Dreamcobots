@@ -317,7 +317,7 @@ def test_aggregate_artifact_limit_fails_before_persisting_outputs(tmp_path):
     store = build_store(tmp_path)
     grant(store)
     service = CreatorPipeline(
-        consent_store=store, model_verifier=ApprovedModels(), renderer=TestRenderer(),
+        consent_store=store, model_verifier=ApprovedModels(), renderer=StubRenderer(),
         db_path=tmp_path / "jobs.db", artifact_root=tmp_path / "artifacts",
         max_artifact_bytes=24, max_total_artifact_bytes=24,
     )

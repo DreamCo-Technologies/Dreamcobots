@@ -4,11 +4,13 @@ on:
   pull_request:
     paths:
       - "media_studio/**"
+      - "buddy/server/creator_studio_api.py"
       - ".github/workflows/media-studio-tests.yml"
   push:
     branches: [main]
     paths:
       - "media_studio/**"
+      - "buddy/server/creator_studio_api.py"
       - ".github/workflows/media-studio-tests.yml"
 
 permissions:
@@ -31,8 +33,8 @@ jobs:
           # Mixing a CPU torch wheel with a PyPI torchvision wheel caused
           # torchvision::nms registration failures during test collection.
           python -m pip install --index-url https://download.pytorch.org/whl/cpu torch torchaudio torchvision
-          python -m pip install -e "./media_studio[media]" pytest
-      - name: Compile dataset, checkpoint, and training modules
+          python -m pip install -e "./media_studio[media]" pytest "fastapi>=0.110,<1" "httpx>=0.27,<1"
+      - name: Compile dataset, checkpoint, training and storyboard modules
         run: |
           python -m py_compile \
             media_studio/training/prepare_datasets.py \
@@ -40,7 +42,8 @@ jobs:
             media_studio/core/checkpoint_loader.py \
             media_studio/core/model_runtime.py \
             media_studio/core/media_assembler.py \
-            media_studio/engines/music_composer.py
+            media_studio/engines/music_composer.py \
+            media_studio/services/storyboard_planner.py
       - name: Validate Bash bootstrap script syntax
         run: bash -n media_studio/scripts/init_and_push.sh
       - name: Validate PowerShell bootstrap script syntax
