@@ -54,7 +54,7 @@ def payload():
         "title": "First Creator Video",
         "brief": "Create a short educational video with original narration.",
         "model_ids": ["approved-voice", "approved-video"],
-        "assets": [{"asset_id": "voice-1", "modality": "voice"}],
+        "assets": [{"asset_id": "voice-1", "modality": "voice", "source_type": "self"}],
         "duration_seconds": 45,
         "aspect_ratio": "16:9",
         "commercial_intent": False,
@@ -74,6 +74,7 @@ def test_submit_uses_verified_principal_and_returns_accepted_job():
     assert pipeline.submitted["authenticated_owner_id"] == "owner-auth"
     assert pipeline.submitted["idempotency_key"] == "creator-video-001"
     assert pipeline.submitted["request"].production_type == "youtube_video"
+    assert pipeline.submitted["request"].assets[0].source_type == "self"
 
 
 def test_request_cannot_override_tenant_or_owner_identity():
@@ -133,3 +134,21 @@ def test_invalid_state_maps_to_conflict():
         json=payload(),
     )
     assert response.status_code == 409
+
+
+
+def test_open_source_asset_source_type_is_preserved_for_registry_verification():
+    client, pipeline = build_client()
+    request = payload()
+    request["assets"] = [{
+        "asset_id": "licensed-voice",
+        "modality": "voice",
+        "source_type": "open_source_licensed",
+    }]
+    response = client.post(
+        "/api/buddy/creator/jobs",
+        headers={"Idempotency-Key": "licensed-voice-001"},
+        json=request,
+    )
+    assert response.status_code == 202
+    assert pipeline.submitted["request"].assets[0].source_type == "open_source_licensed"
