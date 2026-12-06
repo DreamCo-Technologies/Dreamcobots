@@ -117,6 +117,7 @@ export const conversationTurns = pgTable("conversation_turns", {
   ownerStatusIdx: index("conversation_turns_owner_status_created_idx")
     .on(table.ownerId, table.status, table.createdAt.desc()),
   conversationOwnerFk: foreignKey({
+    name: "conversation_turns_owner_conversation_fk",
     columns: [table.conversationId, table.ownerId],
     foreignColumns: [conversations.id, conversations.ownerId],
   }).onDelete("cascade"),
