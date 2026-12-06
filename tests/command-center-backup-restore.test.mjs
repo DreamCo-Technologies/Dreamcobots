@@ -15,7 +15,8 @@ test("backup export is authenticated, owner-scoped, bounded, and portable", () =
   assert.match(route, /owner_id = \$\{identity\.ownerId\}/);
   assert.match(route, /limit\(5001\)/);
   assert.match(route, /records: records\.map\(\(\{ recordType, recordKey, source, status, payload, createdAt, updatedAt \}\)/);
-  assert.doesNotMatch(route, /ownerId|\bid:/);
+  const exportedRecordShape = route.match(/records: records\.map\([^\n]+/)?.[0] || "";
+  assert.doesNotMatch(exportedRecordShape, /ownerId|\bid:/);
   assert.match(route, /25 \* 1024 \* 1024/);
   assert.match(route, /dreamco\.command_center\.backup\.v1/);
 });
