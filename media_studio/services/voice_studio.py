@@ -38,8 +38,7 @@ class GeneratedSpeech:
 
 class SpeechEngine(Protocol):
     model_id: str
-
-    def synthesize(self, *, text: str, reference_audio: bytes) -> bytes: ...
+    synthesize: Callable[..., bytes]
 
 
 def inspect_pcm_wav(

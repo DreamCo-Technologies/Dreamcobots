@@ -48,7 +48,7 @@ jobs:
         env:
           PYTHONPATH: media_studio
         run: |
-          python -m pytest media_studio/tests/test_consent_policy.py media_studio/tests/test_voice_studio.py -q --junitxml=media-voice-studio-junit.xml
+          python -m pytest media_studio/tests/test_consent_policy.py media_studio/tests/test_voice_studio.py media_studio/tests/test_moss_tts_nano.py media_studio/tests/test_prepare_moss_tts_nano.py media_studio/tests/test_services_package.py -q --junitxml=media-voice-studio-junit.xml
       - name: Upload test evidence
         if: always()
         uses: actions/upload-artifact@v4
