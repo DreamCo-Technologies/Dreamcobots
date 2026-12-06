@@ -36,7 +36,7 @@ def exact_45m_recipe():
             "estimated_parameters": 45000000,
             "formula_parameter_count": 45000000,
             "parameter_count_method": "formula_plus_runtime_tensor_count",
-            "parameter_count_formula": "vocab_size*hidden_size + layers*(4*hidden_size^2 + 3*hidden_size*intermediate_size + norms_per_layer*hidden_size) + hidden_size",
+            "parameter_count_formula": "vocab_size*hidden_size + layers*(4*hidden_size^2 + 3*hidden_size*intermediate_size + norms_per_layer*hidden_size) + (final_norm ? hidden_size : 0)",
             "vocab_size": 268,
             "hidden_size": 576,
             "layers": 12,
