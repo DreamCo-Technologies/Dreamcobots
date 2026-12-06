@@ -123,7 +123,7 @@ def load_recipe(path: Path) -> dict[str, Any]:
         }
         if any(architecture.get(key) != value for key, value in expected_architecture.items()):
             raise ValueError("recipe v2 dimensions must match the canonical 576/12/8/1394 45M architecture")
-        if architecture.get("parameter_count_formula") != "vocab_size*hidden_size + layers*(4*hidden_size^2 + 3*hidden_size*intermediate_size + norms_per_layer*hidden_size) + hidden_size":
+        if architecture.get("parameter_count_formula") != "vocab_size*hidden_size + layers*(4*hidden_size^2 + 3*hidden_size*intermediate_size + norms_per_layer*hidden_size) + (final_norm ? hidden_size : 0)":
             raise ValueError("recipe v2 parameter-count formula must match the canonical decoder formula")
         if (recipe.get("packing") or {}).get("sequence_length") != 1024:
             raise ValueError("recipe v2 requires the canonical 1,024-token context window")
