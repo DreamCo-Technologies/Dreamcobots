@@ -68,16 +68,18 @@ def write_registry(root: Path, count: int = 65) -> None:
         }),
         encoding="utf-8",
     )
+    (root / "config" / "bots").mkdir(parents=True, exist_ok=True)
+    (root / "config" / "bots" / "bot-manifests.generated.json").write_text(
+        json.dumps({"bots": [{"slug": "retail-bot"}]}), encoding="utf-8",
+    )
 
 
 def write_sandbox_package(root: Path, division_id: int, runtime_slugs: list[str], signing_key: str) -> None:
     mission_path = root / "config" / "masterbot-65-mission-contracts.json"
     mission_doc = json.loads(mission_path.read_text(encoding="utf-8"))
     mission = mission_doc["divisions"][division_id - 1]
-    runtime_entrypoint = f"tests/fixtures/masterbot-{division_id:02d}-runtime.py"
-    runtime_path = root / runtime_entrypoint
-    runtime_path.parent.mkdir(parents=True, exist_ok=True)
-    runtime_path.write_text("# synthetic runtime entrypoint for offline attestation tests\n", encoding="utf-8")
+    fleet_manifest_path = root / "config" / "bots" / "bot-manifests.generated.json"
+    fleet_manifest_digest = hashlib.sha256(fleet_manifest_path.read_bytes()).hexdigest()
     mission_digest = hashlib.sha256(json.dumps(
         mission, sort_keys=True, separators=(",", ":"), ensure_ascii=False, default=str,
     ).encode("utf-8")).hexdigest()
@@ -88,7 +90,7 @@ def write_sandbox_package(root: Path, division_id: int, runtime_slugs: list[str]
         "slug": mission["slug"],
         "package_status": "SANDBOX_VERIFIED",
         "mission_contract_sha256": mission_digest,
-        "runtime_entrypoint": runtime_entrypoint,
+        "fleet_manifest_sha256": fleet_manifest_digest,
         "runtime_slugs": runtime_slugs,
         "evidence": {
             "repository_test_run": "offline-unit-test-run",
