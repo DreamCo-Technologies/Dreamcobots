@@ -22,6 +22,14 @@ test("Command Center records have durable owner-scoped relational storage", () =
   assert.match(repairMigration, /RAISE EXCEPTION/);
 });
 
+test("browser history storage is optional and cannot block persistent writes", () => {
+  assert.match(script, /function readLocalHistory\(\)/);
+  assert.match(script, /function persistLocalHistory\(history\)/);
+  assert.match(script, /Browser storage is only a convenience cache/);
+  assert.match(script, /void saveRecord\("activity_event"/);
+  assert.match(script, /const prior = readLocalHistory\(\)/);
+});
+
 test("private record API enforces OAuth ownership and same-origin writes", () => {
   assert.match(routes, /getAuthenticatedOAuthIdentity\(req\)/);
   assert.match(routes, /isSameOriginRequest\(req\)/);
