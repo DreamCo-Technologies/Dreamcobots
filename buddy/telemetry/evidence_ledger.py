@@ -85,7 +85,7 @@ class BuddyEvidenceLedger:
             conn.row_factory = sqlite3.Row
             rows = conn.execute("""
                 SELECT * FROM execution_receipts
-                WHERE quality_score < ? OR status != 'VERIFIED'
+                WHERE quality_score < ? OR status != 'VERIFIED' OR verification_scope != 'DOMAIN_VERIFIED'
                 ORDER BY timestamp_utc DESC LIMIT ?
             """, (min_score, limit)).fetchall()
             return [dict(row) for row in rows]
