@@ -72,6 +72,7 @@
   let catalogNextCursor = null;
   let catalogPrivateType = null;
   let catalogPrivateRecords = false;
+  let catalogPrivateQuery = "";
 
   function flattenCatalogDocument(documentData) {
     const rows = [];
@@ -130,9 +131,11 @@
       catalogNextCursor = null;
       catalogPrivateType = source.privateType || null;
       catalogPrivateRecords = source.privateRecords === true || Boolean(source.privateType);
+      catalogPrivateQuery = $("cc-catalog-query").value.trim();
       if (catalogPrivateRecords) {
         const params = new URLSearchParams({ limit: "100" });
         if (catalogPrivateType) params.set("type", catalogPrivateType);
+        if (catalogPrivateQuery) params.set("q", catalogPrivateQuery);
         const response = await fetch(`/api/command-center/records?${params.toString()}`, { cache: "no-store", credentials: "same-origin" });
         if (response.status === 401) throw new Error("Sign in and synchronize the repository catalog to view private records.");
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -291,6 +294,7 @@
     try {
       const params = new URLSearchParams({ limit: "100", beforeId: String(catalogNextCursor) });
       if (catalogPrivateType) params.set("type", catalogPrivateType);
+      if (catalogPrivateQuery) params.set("q", catalogPrivateQuery);
       const response = await fetch(`/api/command-center/records?${params.toString()}`, { cache: "no-store", credentials: "same-origin" });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const result = await response.json();
