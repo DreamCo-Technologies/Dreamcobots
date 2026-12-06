@@ -1,9 +1,9 @@
 """Validated, fail-closed access to the canonical DreamCo MasterBot packages."""
 from __future__ import annotations
 import json
+import re
 from pathlib import Path
 from typing import Any
-from jsonschema import Draft202012Validator
 
 ROOT = Path(__file__).resolve().parents[2]
 CONTRACTS_PATH = Path("config/masterbot-65-mission-contracts.json")
@@ -29,22 +29,53 @@ class MasterBotRuntime:
         self._by_name = {str(row["masterbot_name"]).casefold(): row for row in self.contracts["divisions"]}
         self._validate_all()
 
+    def _validate_manifest(self, manifest: dict[str, Any], name: str) -> None:
+        required = {
+            "schema", "masterbot_id", "masterbot_name", "slug", "contract_path",
+            "runtime", "priority", "role_type", "focus_areas", "training_path",
+            "evidence_gates", "execution_policy", "status"
+        }
+        missing = sorted(required - set(manifest))
+        if missing:
+            raise MasterBotContractError(f"{name} package is missing required fields: {missing}")
+        if manifest.get("schema") != "dreamco.masterbot_package_manifest.v1":
+            raise MasterBotContractError(f"{name} package schema version is unsupported")
+        if isinstance(manifest.get("masterbot_id"), bool) or not isinstance(manifest.get("masterbot_id"), int) or not 1 <= manifest["masterbot_id"] <= 65:
+            raise MasterBotContractError(f"{name} package ID must be an integer from 1 through 65")
+        if not isinstance(manifest.get("masterbot_name"), str) or not manifest["masterbot_name"].strip():
+            raise MasterBotContractError(f"{name} package name is invalid")
+        if not isinstance(manifest.get("slug"), str) or not re.fullmatch(r"[a-z0-9]+(?:-[a-z0-9]+)*", manifest["slug"]):
+            raise MasterBotContractError(f"{name} package slug is invalid")
+        if manifest.get("contract_path") != str(CONTRACTS_PATH):
+            raise MasterBotContractError(f"{name} package contract path is invalid")
+        runtime = manifest.get("runtime")
+        if not isinstance(runtime, dict) or runtime.get("adapter") != "buddy.masterbot_runtime.registry.MasterBotRuntime":
+            raise MasterBotContractError(f"{name} package runtime adapter is invalid")
+        if runtime.get("mode") != "plan_only" or runtime.get("dispatch_enabled") is not False:
+            raise MasterBotContractError(f"{name} package must remain plan-only with dispatch disabled")
+        priority = manifest.get("priority")
+        if priority is not None and (isinstance(priority, bool) or not isinstance(priority, int) or not 1 <= priority <= 15):
+            raise MasterBotContractError(f"{name} package priority is invalid")
+        if manifest.get("role_type") not in {"domain_specialist", "shared_platform"}:
+            raise MasterBotContractError(f"{name} package role_type is invalid")
+        focus = manifest.get("focus_areas")
+        if not isinstance(focus, list) or len(focus) < 3 or not all(isinstance(x, str) and x.strip() for x in focus):
+            raise MasterBotContractError(f"{name} package focus_areas must contain at least three non-empty strings")
+        training = manifest.get("training_path")
+        if not isinstance(training, dict) or training.get("template") != "config/buddy-division-masterbot-learning-paths.json#stage_template":
+            raise MasterBotContractError(f"{name} package training template is invalid")
+        if not isinstance(training.get("stages"), list) or len(training["stages"]) != 7 or training.get("execution_status") != "NOT_STARTED":
+            raise MasterBotContractError(f"{name} package training path must have seven unstarted stages")
+        gates = manifest.get("evidence_gates")
+        if not isinstance(gates, list) or len(gates) < 4 or not all(isinstance(x, str) and x.strip() for x in gates):
+            raise MasterBotContractError(f"{name} package evidence gates are invalid")
+        policy = manifest.get("execution_policy")
+        if not isinstance(policy, dict) or policy.get("owner_review_required") is not True or policy.get("source_rights_required") is not True or policy.get("human_approval_required") is not True or policy.get("external_side_effects_allowed") is not False:
+            raise MasterBotContractError(f"{name} package execution policy is not fail-closed")
+        if manifest.get("status") != "SPEC_ONLY":
+            raise MasterBotContractError(f"{name} package must remain SPEC_ONLY until verified implementation evidence exists")
+
     def _validate_all(self) -> None:
-        errors = list(Draft202012Validator(self.package_schema).iter_errors({
-            "schema": "dreamco.masterbot_package_manifest.v1",
-            "masterbot_id": 1, "masterbot_name": "fixture", "slug": "fixture",
-            "contract_path": str(CONTRACTS_PATH),
-            "runtime": {"adapter": "buddy.masterbot_runtime.registry.MasterBotRuntime", "mode": "plan_only", "dispatch_enabled": False},
-            "priority": None, "role_type": "domain_specialist", "focus_areas": ["a", "b", "c"],
-            "training_path": {"template": "config/buddy-division-masterbot-learning-paths.json#stage_template",
-                "stages": ["mission_and_boundaries","domain_fundamentals","tools_and_software","professional_workflows","specialist_capabilities","benchmark_and_transfer","instructor_and_improvement"],
-                "execution_status": "NOT_STARTED"},
-            "evidence_gates": ["rights_cleared_training_sources","owner_approved_primary_route","sandbox_test_results","independent_holdout_benchmark"],
-            "execution_policy": {"owner_review_required": True,"source_rights_required": True,"human_approval_required": True,"external_side_effects_allowed": False},
-            "status": "SPEC_ONLY"
-        }))
-        if errors:
-            raise MasterBotContractError("Package schema is invalid: " + "; ".join(e.message for e in errors))
         rows = self.contracts.get("divisions", [])
         canonical = self.registry.get("divisions", [])
         if len(rows) != 65 or len(canonical) != 65:
@@ -53,18 +84,28 @@ class MasterBotRuntime:
             raise MasterBotContractError("Mission contracts do not match canonical registry identity/order")
         if len(self._by_id) != 65 or len(self._by_name) != 65:
             raise MasterBotContractError("Duplicate MasterBot ID or name")
+        priority_sequence = self.contracts.get("priority_sequence", [])
+        if len(priority_sequence) != 15 or len(set(priority_sequence)) != 15:
+            raise MasterBotContractError("The canonical first-15 priority sequence must contain 15 unique MasterBots")
+        prioritized = [row["masterbot_name"] for row in sorted(rows, key=lambda item: item.get("priority") or 999) if row.get("priority") is not None]
+        if prioritized != priority_sequence:
+            raise MasterBotContractError("Mission contract priority values do not match the canonical priority sequence")
+        stage_template = self.learning_paths.get("stage_template", [])
+        if len(stage_template) != 7:
+            raise MasterBotContractError("The canonical learning-path template must contain exactly seven stages")
         for row in rows:
+            for key in ("mission", "outcome", "authority_boundary", "serves", "focus_areas", "package", "routing", "training", "evidence"):
+                if key not in row:
+                    raise MasterBotContractError(f"{row['masterbot_name']} mission contract is missing {key}")
+            if row.get("status") != "MISSION_DEFINED_NOT_IMPLEMENTED_OR_CERTIFIED":
+                raise MasterBotContractError(f"{row['masterbot_name']} mission status must not imply implementation or certification")
             path = self.root / row["package"]["path"] / "manifest.json"
             if not path.is_file():
                 raise MasterBotContractError(f"Missing package manifest for {row['masterbot_name']}: {path}")
             manifest = json.loads(path.read_text(encoding="utf-8"))
-            problems = list(Draft202012Validator(self.package_schema).iter_errors(manifest))
-            if problems:
-                raise MasterBotContractError(f"{row['masterbot_name']} package schema: " + "; ".join(e.message for e in problems))
+            self._validate_manifest(manifest, row["masterbot_name"])
             if manifest["masterbot_id"] != row["masterbot_id"] or manifest["masterbot_name"] != row["masterbot_name"] or manifest["slug"] != row["slug"]:
                 raise MasterBotContractError(f"{row['masterbot_name']} package identity mismatch")
-            if manifest["status"] != "SPEC_ONLY" or manifest["runtime"]["dispatch_enabled"] is not False:
-                raise MasterBotContractError(f"{row['masterbot_name']} must remain fail-closed until implemented and certified")
 
     def get(self, identifier: int | str) -> dict[str, Any]:
         if isinstance(identifier, bool):
