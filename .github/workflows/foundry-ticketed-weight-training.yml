@@ -102,11 +102,16 @@ jobs:
           import hashlib
           import json
           import os
+          import sys
           from pathlib import Path
+
+          sys.path.insert(0, str(Path("stages/05_model_foundry").resolve()))
+          from train_weights import load_recipe
 
           prep = Path(os.environ["PREPARATION_DIR"])
           metadata = json.loads((prep / "preparation-metadata.json").read_text(encoding="utf-8"))
           recipe = prep / "recipe.yaml"
+          load_recipe(recipe)
           expected = {
               "source_commit_sha": os.environ["SOURCE_COMMIT_SHA"],
               "recipe_path": os.environ["RECIPE"],
@@ -124,6 +129,7 @@ jobs:
           source_recipe = Path(metadata.get("recipe_path", ""))
           if not source_recipe.is_file() or hashlib.sha256(source_recipe.read_bytes()).hexdigest() != metadata.get("source_recipe_sha256"):
               raise SystemExit("Original recipe does not match the source-commit recipe digest")
+          load_recipe(source_recipe)
           with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env:
               env.write(f"RECIPE={recipe.resolve()}\n")
           PY
