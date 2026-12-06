@@ -77,5 +77,34 @@ class BoundedQueueWorkerTests(unittest.TestCase):
         self.assertFalse(result["automatic_chaining_enabled"])
 
 
+    def test_success_completes_queue_with_original_runner_result(self):
+        manifest = approved_manifest()
+        queue = FakeQueue(manifest)
+        raw_result = {"schema": "dreamco.model_training_result.v3", "job_id": manifest["job_id"],
+                      "masterbot_id": 7, "execution_status": "TRAINED_PENDING_INDEPENDENT_EVALUATION",
+                      "weights_trained": True, "production_promoted": False}
+        package = {"status": "TRAINED_PENDING_BENCHMARK_AND_REVIEW"}
+        with tempfile.TemporaryDirectory() as tmp, \
+             patch.dict(os.environ, {"DREAMCO_ALLOW_TRAINING_EXECUTION": "1"}), \
+             patch("tools.run_bounded_training_queue.execute_job", return_value=raw_result), \
+             patch("tools.run_bounded_training_queue.package_training_evidence", return_value=package):
+            result = run_bounded_queue(7, "worker-01", Path(tmp) / "evidence", queue=queue)
+        self.assertEqual(result["jobs_completed"], 1)
+        self.assertFalse(result["production_promotion_enabled"])
+        self.assertEqual(queue.completed[0][3], raw_result)
+        self.assertFalse(queue.failed)
+
+    def test_training_exception_releases_job_through_queue_failure_path(self):
+        manifest = approved_manifest()
+        queue = FakeQueue(manifest)
+        with tempfile.TemporaryDirectory() as tmp, \
+             patch.dict(os.environ, {"DREAMCO_ALLOW_TRAINING_EXECUTION": "1"}), \
+             patch("tools.run_bounded_training_queue.execute_job", side_effect=RuntimeError("training failed")):
+            with self.assertRaisesRegex(RuntimeError, "training failed"):
+                run_bounded_queue(7, "worker-01", Path(tmp) / "evidence", queue=queue)
+        self.assertEqual(queue.failed[0][3], "RuntimeError")
+        self.assertFalse(queue.completed)
+
+
 if __name__ == "__main__":
     unittest.main()
