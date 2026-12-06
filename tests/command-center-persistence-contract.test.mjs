@@ -118,6 +118,8 @@ test("Command Center exposes usable export and restore controls", () => {
   assert.match(script, /JSON\.stringify\(backup\)/);
   assert.match(script, /\/api\/command-center\/restore/);
   assert.match(script, /Re-running the same backup is safe/);
+  assert.match(script, /Backup contains duplicate record identities/);
+  assert.match(script, /window\.confirm/);
   assert.match(script, /loadPersistentRecords\(\)/);
 });
 
