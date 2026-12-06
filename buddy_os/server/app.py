@@ -1,7 +1,8 @@
-"""Loopback-friendly local API and dashboard for Buddy's Vibe Coding Studio.
+"""Local API for Buddy's Vibe Coding Studio and governed offline fleet dispatch.
 
-The API only scaffolds projects and exports their generated files. It does not
-execute generated code, dispatch production missions, or certify designs.
+The API scaffolds and exports projects and exposes read-only/sandbox fleet tasks.
+It does not execute generated project code, dispatch production missions, or
+certify divisions or designs.
 """
 from __future__ import annotations
 
@@ -32,7 +33,7 @@ from buddy_os.server.division_registry_api import division_router
 
 app = FastAPI(
     title="DreamCo Buddy OS — Local Vibe Coding Studio",
-    description="Local project scaffolding and safe ZIP export API.",
+    description="Local project scaffolding, safe ZIP export, and governed offline fleet API.",
     version="1.3.0",
 )
 app.include_router(business_factory_router)
