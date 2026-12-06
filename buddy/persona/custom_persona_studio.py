@@ -74,6 +74,7 @@ class IdentityAssetBinding:
                     tenant_id=principal.tenant_id,
                     authenticated_requester_id=principal.user_id,
                     asset_id=self.asset_id,
+                    asset_owner_id=self.owner_user_id,
                     consent_id=self.consent_grant_id,
                     modality=self.modality,
                     purpose="persona",
