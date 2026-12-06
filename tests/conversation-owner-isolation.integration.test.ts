@@ -107,7 +107,7 @@ test("conversation storage enforces owner isolation for list, get, messages and 
 test("Command Center backup restore is owner-bound, merge-only, and idempotent", {
   skip: !databaseReady && "DATABASE_URL is required for PostgreSQL integration coverage",
 }, async () => {
-  const [{ db, pool }, { commandCenterRecords }, { eq }] = await Promise.all([
+  const [{ db, pool }, { commandCenterRecords }, { eq, sql }] = await Promise.all([
     import("../server/db"),
     import("@shared/schema"),
     import("drizzle-orm"),
