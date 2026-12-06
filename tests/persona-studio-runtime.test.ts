@@ -23,6 +23,8 @@ test("Standard, streaming, and audio chat apply the authenticated owner's prefer
   assert.equal((routes.match(/getPersonaStudioSystemPrompt\(identity\.ownerId\)/g) ?? []).length, 2);
   assert.match(audioRoutes, /getPersonaStudioSystemPrompt\(ownerId\)/);
   assert.match(audioRoutes, /messages: voiceMessages/);
+  assert.match(audioRoutes, /personaProfile\?\.voicePreset/);
+  assert.match(audioRoutes, /Unsupported voice preset/);
   assert.match(routes, /buildEnhancedSystemPrompt\([\s\S]{0,260}personaPrompt/);
   assert.match(service, /eq\(commandCenterRecords\.ownerId, ownerId\)/);
 });
