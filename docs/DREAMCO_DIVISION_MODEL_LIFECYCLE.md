@@ -1,45 +1,46 @@
-# DreamCo per-division model lifecycle
+# DreamCo division model lifecycle
 
-The generated division model manifest now gives every canonical MasterBot a distinct model ID and a concrete lifecycle plan. The manifest remains plan-only until the evidence fields are populated by real runs.
+## Canonical requirement
 
-## Per-division contract
+The canonical 65-MasterBot registry defines 65 independent model lanes. Every division must own and train a complete **45,000,000-parameter full-weight model** with its own unique checkpoint, optimizer/run lineage, tokenizer artifact, dataset manifest, benchmark record, model card, and release evidence.
 
-Each of the 65 division records has:
-- A stable model ID, a planned first release version, and a current version that remains 0.0.0 until a real checkpoint exists.
-- A division-owned adapter or full-weight checkpoint path, with a distinct object-storage key namespace.
-- A shared-per-base-model tokenizer rule: the exact tokenizer ID/revision is pinned to the selected base model and its tokenizer files are hashed beside the division checkpoint. A division-specific tokenizer is allowed only after benchmark and migration evidence.
-- An SFT plus LoRA/QLoRA default recipe; full fine-tuning only after compute benchmarking; DPO only with separately approved preference data.
-- A teacher plan coordinated by Buddy Bootcamp, using only license-verified and pinned teacher models whose output-use terms and data-classification rules allow the intended distillation.
-- A schedule policy, domain evaluation plan, private evaluation-only holdout, safety/regression suites, and runtime candidate modes.
-- Explicit release evidence slots for data, training, benchmark, runtime, license, and independent review.
+Shared training code, schedulers, hardware pools, storage services, evaluation harnesses, and approved compatible initialization sources may be reused. Trainable model weights may not be shared between divisions. If a compatible initialization is used, it must match the exact architecture and parameter contract; every division must update and save all 45M parameters independently.
+
+A LoRA/QLoRA adapter, prompt, retrieval index, API alias, routing rule, or frozen shared backbone is not an independent division model. Adapters may be used for supplemental experiments only and never count toward the 65-model deliverable.
+
+## Native architecture and tokenizer
+
+The reference implementation is \`buddy/models/native_45m.py\`. Its exact configuration is hidden size 576, 12 layers, 8 heads, intermediate size 1,394, and a 268-token byte-fallback vocabulary. The module graph is checked against the exact 45,000,000-parameter formula. The tokenizer maps UTF-8 bytes directly and defines twelve structural tokens; each division stores and hashes its own tokenizer snapshot.
+
+The native trainer is wired through the v2 recipe path in `stages/05_model_foundry/train_weights.py`; it requires signed dataset evidence, a signed run ticket, explicit weight-update authorization, and Linux network-namespace isolation. The v2 path is implementation evidence only. It does not mean any of the 65 divisions has completed a run or passed evaluation.
+
+## Training prerequisites
+
+A qualifying training job requires all of the following:
+
+1. Canonical division ownership and an approved domain/data scope.
+2. A versioned Dataset Hub card with verified item-level training rights, privacy review, content hash, and train/validation split hashes.
+3. A separate evaluation-only private holdout with its own rights and hash evidence; the training worker must never receive the holdout path or contents.
+4. A pinned architecture/configuration, division-owned tokenizer artifact, reproducible seed, and tested commit.
+5. Explicit compute approval and an isolated network-restricted runner.
+6. An executor that measures the instantiated tensor count, verifies all 45M parameters are trainable, records actual optimizer updates, and saves resumable full-weight checkpoints.
+
+Only the exact v2 scratch recipe is eligible for the independent 45M program. The legacy v1 scratch recipe and its permissive parameter tolerance are not qualifying evidence and must be blocked or migrated before use.
 
 ## Scheduling semantics
 
-The planner runs every five minutes and rotates a fair-share division lane. A six-hour full-fleet sweep preflights all 65 divisions. These are orchestration and evidence cycles, not a command to retrain every model every five minutes.
+The five-minute planner and six-hour fleet sweep are readiness/preflight cycles. They do not authorize unconditional training or imply that any model was trained. A training job runs only after its data, rights, model, compute, and sandbox requirements are satisfied.
 
-Actual weight training is eligible only when a new approved job has:
-1. A rights-cleared, versioned dataset with immutable split hashes.
-2. A license-verified base model at an immutable revision.
-3. A compatible tokenizer revision and recorded hashes.
-4. A compute approval and available runner capacity.
-5. A per-division training manifest and isolated output/checkpoint namespace.
+## Evidence and promotion
 
-The current planner workflow still records plan-only lane evidence; it does not itself execute model training. The separate governed Transformers runner can execute an approved manifest when the dataset, model files, compute, and approvals are available. No division is marked trained merely because a schedule fired.
-
-## Model size and growth
-
-The policy uses 25 million parameters as an initial student target and a 25M–500M planning band. Final size is selected only after licensing, memory, throughput, and domain benchmark measurements. This is a planning target, not evidence that a 25M model has already been built.
-
-## Hugging Face coverage and unresolved ownership
-
-The existing taxonomy map covers 37 task families and 10 capability packs across 65 MasterBots, with 55 proposed domain routes. Twenty MasterBot-to-domain mappings and ten standalone domain profiles remain pending owner review. They are deliberately not guessed or auto-assigned. The generated model plan preserves that unresolved status.
-
-## Promotion
-
-A division remains BLOCKED until its exact checkpoint, dataset lineage, test commit, general/domain/private-holdout/safety/regression benchmarks, object storage and backup/restore evidence, runtime health, and independent approval are joined by the release gate. A successful unit test or schedule run is not a trained model.
+A division remains blocked until its own checkpoint hashes, measured parameter count, training run, tokenizer hash, dataset lineage, benchmark scores, independent private-holdout result, safety/regression evidence, serving health, rollback test, license review, and independent approval are joined by the release gate. A successful unit test, schedule tick, architecture blueprint, or empty manifest is not a trained model.
 
 ## Resource bundles and reverse engineering
 
-Every model profile references its matching division-resource-NNN bundle. Required services include the per-division PostgreSQL catalog, encrypted/versioned object storage and backup, rights-cleared dataset ingestion, teacher registry, model resource router, isolated training sandbox, general/domain benchmarks, private holdout, safety/regression suite, serving runtime, and cross-run evidence ledger. Resource status remains requirements_defined_not_provisioned until live health evidence exists.
+Each division references its own resource-readiness bundle. Required services include an isolated dataset catalog, encrypted/versioned object storage and tested backup/restore, rights-cleared ingestion, teacher registry, resource router, isolated training sandbox, benchmark/holdout services, safety/regression suite, serving runtime, and evidence ledger. Resource status remains unprovisioned until live health evidence exists.
 
-Reverse engineering is contract-first and sandbox-only: analyze authorized public interfaces and documentation, extract API/schema behavior, build reproducible fixtures, test failure modes, and record benchmark evidence. Credential/access-control bypass, private-data exfiltration, copying proprietary weights/code, and license circumvention are explicitly blocked.
+Reverse engineering is contract-first and sandbox-only: inspect authorized public interfaces and documentation, extract API/schema behavior, build reproducible fixtures, test failure modes, and record benchmark evidence. Credential/access-control bypass, private-data exfiltration, copying proprietary weights/code, and license circumvention are prohibited.
+
+## Current truth
+
+All 65 model identities remain planned until real division-specific training and release evidence exists. No division is production-ready merely because its registry, recipe, tokenizer, trainer, or architecture tests pass.
