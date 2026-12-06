@@ -27,6 +27,7 @@ from media_studio.services.creator_pipeline import (
 class CreatorAssetPayload(BaseModel):
     asset_id: str = Field(min_length=1, max_length=256)
     modality: str = Field(min_length=1, max_length=32)
+    source_type: str = Field(default="self", min_length=1, max_length=32)
 
     class Config:
         extra = "forbid"
