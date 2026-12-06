@@ -116,6 +116,17 @@ def load_recipe(path: Path) -> dict[str, Any]:
         )
         if formula_count != 45000000 or architecture.get("estimated_parameters") != formula_count or architecture.get("formula_parameter_count") != formula_count:
             raise ValueError("recipe v2 formula must resolve to exactly 45,000,000 parameters")
+        expected_architecture = {
+            "family": "decoder_only_transformer", "vocab_size": 268, "hidden_size": 576,
+            "layers": 12, "attention_heads": 8, "intermediate_size": 1394,
+            "norms_per_layer": 2,
+        }
+        if any(architecture.get(key) != value for key, value in expected_architecture.items()):
+            raise ValueError("recipe v2 dimensions must match the canonical 576/12/8/1394 45M architecture")
+        if architecture.get("parameter_count_formula") != "vocab_size*hidden_size + layers*(4*hidden_size^2 + 3*hidden_size*intermediate_size + norms_per_layer*hidden_size) + hidden_size":
+            raise ValueError("recipe v2 parameter-count formula must match the canonical decoder formula")
+        if (recipe.get("packing") or {}).get("sequence_length") != 1024:
+            raise ValueError("recipe v2 requires the canonical 1,024-token context window")
         if architecture.get("parameter_count_method") != "formula_plus_runtime_tensor_count":
             raise ValueError("recipe v2 must declare runtime tensor-count verification")
         if architecture.get("vocab_size") != tokenizer.get("vocab_size") or tokenizer.get("vocab_size") != 268:
@@ -128,6 +139,8 @@ def load_recipe(path: Path) -> dict[str, Any]:
                 or tokenizer.get("division_owned") is not True
                 or tokenizer.get("fit_split") != "train"):
             raise ValueError("recipe v2 tokenizer must match the native 12-token byte fallback and be division-owned")
+        if tokenizer.get("algorithm") != "DreamCo native byte-fallback tokenizer":
+            raise ValueError("recipe v2 must use the canonical native byte-fallback tokenizer")
         if not recipe.get("model_id") or recipe.get("run_name") != recipe.get("model_id") or not recipe.get("model_version"):
             raise ValueError("recipe v2 requires a canonical model ID, matching run_name, and version")
         if (contract.get("full_parameter_target") != 45000000
@@ -140,6 +153,32 @@ def load_recipe(path: Path) -> dict[str, Any]:
         dataset = recipe.get("dataset") or {}
         if dataset.get("holdout_used_for_training") is not False or set(dataset.get("required_splits", [])) != {"train", "validation", "holdout"}:
             raise ValueError("recipe v2 must separate train, validation, and evaluation-only holdout splits")
+        if dataset.get("rights_review_required") is not True:
+            raise PermissionError("recipe v2 requires a rights review for every division dataset")
+        packing = recipe.get("packing") or {}
+        if (packing.get("train_split") != "train" or packing.get("validation_split") != "validation"
+                or packing.get("holdout_split") != "holdout" or packing.get("cross_division_mixing") is not False):
+            raise ValueError("recipe v2 must keep division data splits isolated")
+        division_number = recipe.get("division_number")
+        if isinstance(division_number, bool) or not isinstance(division_number, int) or not 1 <= division_number <= 65:
+            raise ValueError("recipe v2 must identify one canonical division number from 1 to 65")
+        registry_path = Path(__file__).resolve().parents[2] / "config" / "masterbot-65-registry.json"
+        registry = json.loads(registry_path.read_text(encoding="utf-8"))
+        division = next((row for row in registry.get("divisions", []) if row.get("id") == division_number), None)
+        if not division:
+            raise ValueError("recipe v2 division number is absent from the canonical 65-division registry")
+        slug = re.sub(r"[^a-z0-9]+", "-", division["name"].lower()).strip("-")
+        expected_division_id = f"DIV-{division_number:02d}-{slug.upper()}"
+        expected_model_id = f"dreamco/{slug}-mini"
+        expected_artifact_dir = f"artifacts/foundry/65_divisions/{expected_division_id}/45m-v1"
+        expected_manifest = f"data/clean_room/divisions/{expected_division_id}/authorization_manifest.json"
+        if (recipe.get("division_name") != division["name"]
+                or recipe.get("division_id") != expected_division_id
+                or recipe.get("model_id") != expected_model_id
+                or recipe.get("artifact_dir") != expected_artifact_dir
+                or dataset.get("manifest_path") != expected_manifest
+                or recipe.get("seed") != 42000 + division_number):
+            raise PermissionError("recipe v2 model, artifact, dataset, or seed identity does not match the canonical division registry")
     return recipe
 
 
