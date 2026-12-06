@@ -8,7 +8,8 @@ workflows. It is deliberately renderer-agnostic.
 
 ## Implemented in this phase
 
-- Typed production requests with bounded formats, durations, aspect ratios and model lists.
+- Typed production requests for voiceovers, podcasts, audiobooks, songs, music videos, YouTube videos, Shorts, commercials, jingles, radio spots, tutorials, explainers, trailers, films and animation.
+- Free-form visual styles and music genres, target-platform selection, optional supplied script text, and bounded durations/aspect ratios.
 - Tenant- and authenticated-owner-scoped job reads.
 - SQLite-backed job persistence and idempotent submission.
 - Model identity, checkpoint SHA-256 and license evidence are bound to each approved model decision.
