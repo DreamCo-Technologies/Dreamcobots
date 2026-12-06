@@ -164,7 +164,7 @@ def test_valid_self_and_family_friend_sources(tmp_path):
         tenant_id="tenant-a", user_id="user-a", persona_id="approved-sources",
         voice_binding=IdentityAssetBinding(
             asset_id="self-voice", modality="voice", source_type="USER_SELF",
-            owner_user_id="user-a"),
+            owner_user_id="user-a", consent_grant_id="grant-ok"),
         avatar_binding=IdentityAssetBinding(
             asset_id="friend-avatar", modality="avatar",
             source_type="FAMILY_FRIEND_CONSENTED", owner_user_id="friend-a",
@@ -200,3 +200,17 @@ def test_verified_synthetic_voice_is_accepted(tmp_path):
     )
     studio.save_persona(cfg, principal)
     assert studio.get_persona("synthetic", principal).voice_binding.source_type == "SYNTHETIC"
+
+
+def test_detects_tampered_persona_record(tmp_path):
+    import sqlite3
+
+    principal = AuthenticatedPrincipal("tenant-a", "user-a")
+    db_path = tmp_path / "persona.sqlite3"
+    studio = CustomPersonaStudio(db_path)
+    studio.save_persona(FullCustomPersonaConfig(
+        tenant_id="tenant-a", user_id="user-a", persona_id="integrity"), principal)
+    with sqlite3.connect(db_path) as db:
+        db.execute("UPDATE custom_buddy_personas SET config_json='{}' WHERE persona_id='integrity'")
+    with pytest.raises(PersonaGovernanceError, match="integrity"):
+        studio.get_persona("integrity", principal)
