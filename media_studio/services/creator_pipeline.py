@@ -36,6 +36,8 @@ PURPOSE_BY_TYPE = {
 }
 ASPECT_RATIOS = frozenset({"16:9", "9:16", "1:1", "4:5", "4:3", "21:9"})
 ASSET_MODALITIES = frozenset({"voice", "likeness", "character"})
+ASSET_SOURCE_TYPES = frozenset({"self", "collaborator_approved", "synthetic_original", "open_source_licensed"})
+OPEN_SOURCE_LICENSES = frozenset({"CC0-1.0", "MIT", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "CC-BY-4.0"})
 _NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$")
 _MIME = re.compile(r"^[A-Za-z0-9.+-]+/[A-Za-z0-9.+-]+$")
 
@@ -64,6 +66,7 @@ class CreatorBackendUnavailable(CreatorPipelineError):
 class AssetBinding:
     asset_id: str
     modality: str
+    source_type: str = "self"
 
 
 @dataclass(frozen=True)
@@ -93,12 +96,19 @@ class ModelRightsVerifier(Protocol):
     def verify_model(self, model_id: str, *, commercial_use: bool) -> dict[str, Any]: ...
 
 
+class AssetRightsVerifier(Protocol):
+    def verify_asset(
+        self, asset_id: str, modality: str, *, source_type: str, commercial_use: bool
+    ) -> dict[str, Any]: ...
+
+
 class CreatorPipeline:
     """Persisted idempotent job lifecycle with pre/post-render rights checks."""
 
     def __init__(
         self, *, consent_store: ConsentPolicyStore,
         model_verifier: ModelRightsVerifier | None,
+        asset_rights_verifier: AssetRightsVerifier | None = None,
         renderer: CreatorRenderer | None,
         db_path: str | os.PathLike[str],
         artifact_root: str | os.PathLike[str],
@@ -108,6 +118,7 @@ class CreatorPipeline:
     ) -> None:
         self.consent_store = consent_store
         self.model_verifier = model_verifier
+        self.asset_rights_verifier = asset_rights_verifier
         self.renderer = renderer
         self.db_path = Path(db_path)
         self.artifact_root = Path(artifact_root)
@@ -200,6 +211,8 @@ class CreatorPipeline:
                 raise CreatorRequestError("each asset requires a valid asset_id")
             if not isinstance(asset.modality, str) or asset.modality not in ASSET_MODALITIES:
                 raise CreatorRequestError("asset modality is unsupported")
+            if not isinstance(asset.source_type, str) or asset.source_type not in ASSET_SOURCE_TYPES:
+                raise CreatorRequestError("asset source_type is unsupported")
             if asset.asset_id in seen_assets:
                 raise CreatorRequestError("asset bindings must be unique")
             seen_assets.add(asset.asset_id)
@@ -228,29 +241,79 @@ class CreatorPipeline:
     def _authorize_assets(
         self, *, tenant_id: str, owner_id: str, assets: list[dict[str, str]],
         purpose: str, commercial: bool,
-    ) -> list[dict[str, str]]:
-        verified = []
+    ) -> list[dict[str, Any]]:
+        verified: list[dict[str, Any]] = []
         for asset in assets:
+            source_type = asset["source_type"]
+            if source_type in {"self", "collaborator_approved"}:
+                try:
+                    record = self.consent_store.authorize(
+                        tenant_id=tenant_id,
+                        authenticated_requester_id=owner_id,
+                        asset_id=asset["asset_id"],
+                        purpose=purpose,
+                        operation="generate",
+                        require_commercial=commercial,
+                    )
+                except Exception as exc:
+                    raise CreatorAuthorizationError(
+                        "asset consent is missing, expired, revoked, or out of scope"
+                    ) from exc
+                if record.get("modality") != asset["modality"]:
+                    raise CreatorAuthorizationError("asset modality does not match its consent record")
+                asset_owner = record.get("owner_id")
+                if source_type == "self" and asset_owner != owner_id:
+                    raise CreatorAuthorizationError("self assets must be owned by the authenticated user")
+                if source_type == "collaborator_approved" and asset_owner == owner_id:
+                    raise CreatorAuthorizationError("collaborator assets must have a distinct consenting owner")
+                verified.append({
+                    "asset_id": asset["asset_id"],
+                    "source_type": source_type,
+                    "consent_id": record["consent_id"],
+                    "modality": asset["modality"],
+                    "commercial_permitted": bool(record.get("commercial_permitted", False)),
+                })
+                continue
+
+            if self.asset_rights_verifier is None:
+                raise CreatorBackendUnavailable("trusted asset provenance and license verifier is not configured")
             try:
-                record = self.consent_store.authorize(
-                    tenant_id=tenant_id,
-                    authenticated_requester_id=owner_id,
-                    asset_id=asset["asset_id"],
-                    purpose=purpose,
-                    operation="generate",
-                    require_commercial=commercial,
+                evidence = self.asset_rights_verifier.verify_asset(
+                    asset["asset_id"], asset["modality"],
+                    source_type=source_type, commercial_use=commercial,
                 )
             except Exception as exc:
-                raise CreatorAuthorizationError("asset consent is missing, expired, revoked, or out of scope") from exc
-            if record.get("modality") != asset["modality"]:
-                raise CreatorAuthorizationError("asset modality does not match its consent record")
+                raise CreatorAuthorizationError("asset provenance/license verification failed") from exc
+            if not isinstance(evidence, dict) or evidence.get("decision") != "approved":
+                raise CreatorAuthorizationError("asset provenance or license is not approved")
+            if evidence.get("asset_id") != asset["asset_id"] or evidence.get("modality") != asset["modality"]:
+                raise CreatorAuthorizationError("asset registry returned evidence for a different asset or modality")
+            provenance_hash = evidence.get("provenance_sha256")
+            if not isinstance(provenance_hash, str) or not re.fullmatch(r"[0-9a-f]{64}", provenance_hash):
+                raise CreatorAuthorizationError("asset lacks an immutable provenance digest")
+            license_id = evidence.get("license_id")
+            if not isinstance(license_id, str) or not license_id.strip():
+                raise CreatorAuthorizationError("asset lacks license evidence")
+            if source_type == "open_source_licensed":
+                if license_id not in OPEN_SOURCE_LICENSES:
+                    raise CreatorAuthorizationError(f"open-source asset license is not commercially approved: {license_id}")
+                if commercial and evidence.get("commercial_use_allowed") is not True:
+                    raise CreatorAuthorizationError("open-source asset lacks verified commercial-use permission")
+                if license_id == "CC-BY-4.0" and not str(evidence.get("attribution_notice") or "").strip():
+                    raise CreatorAuthorizationError("CC-BY-4.0 asset is missing required attribution")
+            elif source_type == "synthetic_original" and commercial and evidence.get("commercial_use_allowed") is not True:
+                raise CreatorAuthorizationError("synthetic asset lacks verified commercial-use provenance")
             verified.append({
                 "asset_id": asset["asset_id"],
-                "consent_id": record["consent_id"],
+                "source_type": source_type,
+                "consent_id": None,
                 "modality": asset["modality"],
+                "license_id": license_id,
+                "provenance_sha256": provenance_hash,
+                "commercial_permitted": evidence.get("commercial_use_allowed") is True,
+                "attribution_notice": evidence.get("attribution_notice"),
             })
         return verified
-
     def submit(
         self, *, tenant_id: str, authenticated_owner_id: str,
         idempotency_key: str, request: CreatorProductionRequest,
@@ -509,8 +572,8 @@ class CreatorPipeline:
                 "job_id": job_id,
                 "request_sha256": row["request_sha256"],
                 "model_ids": payload["model_ids"],
-                "asset_consents": consents_after,
-                "pre_render_consent_ids": [item["consent_id"] for item in consents_before],
+                "asset_authorizations": consents_after,
+                "pre_render_asset_authorizations": consents_before,
                 "commercial_intent": payload["commercial_intent"],
                 "rights_statement": "Requested-scope checks passed; this is not a transfer or guarantee of ownership.",
                 "artifacts": artifacts,
