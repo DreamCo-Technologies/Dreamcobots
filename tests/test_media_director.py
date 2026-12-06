@@ -186,4 +186,5 @@ class MediaDirectorTests(unittest.TestCase):
                 DIRECTOR.authorize_model_checkpoints(
                     [model_record, model_record], folder, required_components=["video"]
                 )
-\nif __name__ == "__main__": unittest.main()
+
+if __name__ == "__main__": unittest.main()
