@@ -2884,7 +2884,7 @@ export async function registerRoutes(
       const division = bot?.division ?? "CommandCore";
       const capabilities = Array.isArray(bot?.capabilities) ? (bot.capabilities as string[]) : [];
       const personaPrompt = await getPersonaStudioSystemPrompt(identity.ownerId);
-      const system = [buildEnhancedSystemPrompt(basePrompt, botName, division, capabilities, "build", [], bot?.slug ?? "buddy-bot"), personaPrompt].filter(Boolean).join("\n\n");
+      const system = buildEnhancedSystemPrompt(basePrompt, botName, division, capabilities, "build", [], bot?.slug ?? "buddy-bot");
 
       const userMsg = await storage.createMessage(conversationId, identity.ownerId, "user", input.content);
 
@@ -2895,6 +2895,7 @@ export async function registerRoutes(
       }));
       const messagesForModel = [
         { role: "system" as const, content: system },
+        ...(personaPrompt ? [{ role: "user" as const, content: personaPrompt }] : []),
         ...trimHistory(historyMsgs),
       ];
 
@@ -2974,7 +2975,7 @@ export async function registerRoutes(
     }
 
     const personaPrompt = await getPersonaStudioSystemPrompt(identity.ownerId);
-    const system = [buildEnhancedSystemPrompt(basePrompt, botName, division, capabilities, mode, memories, bot?.slug ?? ""), personaPrompt].filter(Boolean).join("\n\n");
+    const system = buildEnhancedSystemPrompt(basePrompt, botName, division, capabilities, mode, memories, bot?.slug ?? "");
     const userMsg = await storage.createMessage(conversationId, identity.ownerId, "user", input.content);
     const history = await storage.getMessages(conversationId, identity.ownerId);
     const historyMsgs: ChatCompletionMessageParam[] = history.map((m) => ({
@@ -2983,6 +2984,7 @@ export async function registerRoutes(
     }));
     const messagesForModel = [
       { role: "system" as const, content: system },
+      ...(personaPrompt ? [{ role: "user" as const, content: personaPrompt }] : []),
       ...trimHistory(historyMsgs),
     ];
 
