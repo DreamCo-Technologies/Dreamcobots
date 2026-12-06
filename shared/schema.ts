@@ -94,6 +94,30 @@ export const conversations = pgTable("conversations", {
   ownerCreatedAtIdx: index("conversations_owner_created_at_idx").on(table.ownerId, table.createdAt.desc()),
 }));
 
+export const CONVERSATION_TURN_STATUSES = ["pending", "streaming", "completed", "failed", "cancelled"] as const;
+export type ConversationTurnStatus = (typeof CONVERSATION_TURN_STATUSES)[number];
+
+export const conversationTurns = pgTable("conversation_turns", {
+  id: serial("id").primaryKey(),
+  conversationId: integer("conversation_id").notNull()
+    .references(() => conversations.id, { onDelete: "cascade" }),
+  ownerId: text("owner_id").notNull(),
+  requestId: text("request_id").notNull(),
+  requestHash: text("request_hash").notNull(),
+  status: text("status").$type<ConversationTurnStatus>().notNull().default("pending"),
+  userMessageId: integer("user_message_id"),
+  assistantMessageId: integer("assistant_message_id"),
+  errorCode: text("error_code"),
+  createdAt: timestamp("created_at").default(sql`CURRENT_TIMESTAMP`).notNull(),
+  updatedAt: timestamp("updated_at").default(sql`CURRENT_TIMESTAMP`).notNull(),
+  completedAt: timestamp("completed_at"),
+}, (table) => ({
+  requestUniqueIdx: uniqueIndex("conversation_turns_owner_conversation_request_uidx")
+    .on(table.ownerId, table.conversationId, table.requestId),
+  ownerStatusIdx: index("conversation_turns_owner_status_created_idx")
+    .on(table.ownerId, table.status, table.createdAt.desc()),
+}));
+
 export const messages = pgTable("messages", {
   id: serial("id").primaryKey(),
   conversationId: integer("conversation_id")
