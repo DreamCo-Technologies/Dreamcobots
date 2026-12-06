@@ -121,6 +121,8 @@ jobs:
           from train_weights import load_recipe
 
           recipe_path = Path(os.environ["RECIPE_PATH"])
+          if recipe_path.is_absolute() or ".." in recipe_path.parts or not recipe_path.as_posix().startswith("stages/05_model_foundry/recipes/"):
+              raise SystemExit("recipe_path must be a relative path inside the canonical Foundry recipes directory")
           recipe = load_recipe(recipe_path)
           if recipe.get("run_name") != os.environ["MODEL_ID"]:
               raise SystemExit("model_id must exactly match the selected recipe run_name")
