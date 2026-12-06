@@ -53,6 +53,7 @@ class Storyboard:
     music_cues: tuple[str, ...]
     production_notes: tuple[str, ...]
     total_duration_seconds: int
+    lyrics: str = ""
 
     def to_dict(self) -> dict[str, Any]:
         return asdict(self)
@@ -72,7 +73,7 @@ has been generated. Do not imitate a living artist or reproduce copyrighted
 lyrics, scripts, or dialogue. Do not infer permission to use a person's voice,
 face, or likeness: use only asset IDs explicitly supplied by the application.
 Keep scene and shot durations internally consistent and within the requested
-runtime. Return JSON only."""
+runtime. When the brief requests a song or sung commercial, include original lyrics in the optional lyrics string. Never imitate a living artist or reproduce existing lyrics. Return JSON only."""
 
 
 def _text(value: Any, field: str, *, required: bool = True, limit: int = MAX_TEXT) -> str:
@@ -218,4 +219,5 @@ class StoryboardPlanner:
             music_cues=_string_list(raw.get("music_cues", []), "music_cues"),
             production_notes=_string_list(raw.get("production_notes", []), "production_notes"),
             total_duration_seconds=actual_duration,
+            lyrics=_text(raw.get("lyrics", ""), "lyrics", required=False, limit=12000),
         )
