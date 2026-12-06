@@ -545,7 +545,8 @@ export async function registerRoutes(
     return Number.isInteger(parsed) && parsed >= 1 ? Math.min(parsed, 100) : 50;
   };
   const commandCenterReadCursor = (value: unknown): number | null => {
-    if (value === undefined || value === null || value === "") return null;
+    if (value === undefined || value === null) return null;
+    if (typeof value !== "string" || value.trim() === "") return null;
     const parsed = Number(value);
     return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : null;
   };
@@ -559,7 +560,7 @@ export async function registerRoutes(
     const type = typeof req.query.type === "string" ? req.query.type.trim().slice(0, 80) : "";
     const limit = commandCenterReadLimit(req.query.limit);
     const beforeId = commandCenterReadCursor(req.query.beforeId);
-    if (typeof req.query.beforeId === "string" && beforeId === null) return res.status(400).json({ error: "Invalid pagination cursor." });
+    if (req.query.beforeId !== undefined && beforeId === null) return res.status(400).json({ error: "Invalid pagination cursor." });
     const clauses = [sql`owner_id = ${identity.ownerId}`];
     if (type) clauses.push(sql`record_type = ${type}`);
     if (beforeId !== null) clauses.push(sql`id < ${beforeId}`);
