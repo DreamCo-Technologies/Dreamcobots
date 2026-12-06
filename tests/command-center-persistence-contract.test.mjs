@@ -83,6 +83,7 @@ test("backup export is authenticated, owner-scoped, bounded, and portable", () =
   assert.ok(start >= 0 && end > start);
   const route = routes.slice(start, end);
   assert.match(route, /getAuthenticatedOAuthIdentity\(req\)/);
+  assert.match(route, /Cache-Control", "no-store, private/);
   assert.match(route, /owner_id = \$\{identity\.ownerId\}/);
   assert.match(route, /limit\(5001\)/);
   assert.match(route, /records: records\.map\(\(\{ recordType, recordKey, source, status, payload, createdAt, updatedAt \}\)/);
