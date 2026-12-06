@@ -21,7 +21,8 @@ test("Persona Studio HTTP routes derive owner identity from signed OAuth session
 
 test("Standard, streaming, and audio chat apply the authenticated owner's preferences", () => {
   assert.equal((routes.match(/getPersonaStudioSystemPrompt\(identity\.ownerId\)/g) ?? []).length, 2);
-  assert.match(audioRoutes, /getPersonaStudioSystemPrompt\(ownerId\)/);
+  assert.match(audioRoutes, /getPersonaStudioProfile\(ownerId\)/);
+  assert.match(audioRoutes, /compilePersonaPreferences\(personaProfile\)/);
   assert.match(audioRoutes, /messages: voiceMessages/);
   assert.match(audioRoutes, /personaProfile\?\.voicePreset/);
   assert.match(audioRoutes, /Unsupported voice preset/);
