@@ -1,77 +1,65 @@
-# Persona Studio integration and production gates
+# Persona Studio: application integration and production gates
 
-## What this change provides
+## Implemented application path
 
-- A tenant- and user-scoped SQLite registry for seven bounded personality traits, language/dialect, region, customer-directed cultural presentation, communication preferences, catchphrases, and boundaries.
-- Four asset source types: synthetic, authenticated user's own asset, family/friend with active CAP-11 grant, and commercially licensed open-source asset.
-- An adapter for the existing `media_studio.core.consent_policy.ConsentPolicyStore`.
-- An authenticated FastAPI router factory. It deliberately does not trust `X-Tenant-ID` or `X-User-ID` headers and has no permissive default authentication dependency.
-- A fail-closed Duplex resolution endpoint that returns HTTP 503 until the host supplies a real Duplex engine factory.
+The customer-facing application uses the canonical Express application and its existing signed OAuth session:
 
-## CAP-11 setup
+- `GET /api/buddy/persona-studio` loads the signed-in owner's default profile.
+- `PUT /api/buddy/persona-studio` validates and saves that profile using the existing PostgreSQL `command_center_records` table.
+- Both routes derive ownership from `getAuthenticatedOAuthIdentity(req)`; clients cannot supply an owner ID.
+- Writes require same-origin validation and are rate limited.
+- Standard chat, streaming chat, and the existing audio chat route pass the owner's compiled preferences as a separate user-level context message; they are not elevated into the system prompt.
+- Preferences are serialized as untrusted data in a separate user-level message, not elevated into system/developer authority; higher-priority policy, safety, privacy, and permissions remain authoritative.
+- The Personal AI Builder mounts the Persona Studio controls and displays the actual account/save state.
+- The profile includes a validated built-in audio voice preset (Alloy, Echo, Fable, Onyx, Nova, or Shimmer), applied by the existing audio chat route.
 
-The existing CAP-11 store now recognizes the explicit `persona` purpose. Initialize the existing `ConsentPolicyStore` with the production key and trusted consent/liveness verifiers already required by that store. Do not use browser booleans, self-attested callback stubs, development keys, or an unverified identity service.
+This app currently has an OAuth `ownerId`, not a verified multi-tenant membership model. The Express implementation therefore enforces per-owner isolation and does not invent tenant IDs.
 
-Build the registry with the adapter:
+## Python CAP-11 media registry
 
-```python
-from buddy.persona.custom_persona_studio import CustomPersonaStudio
-from buddy.server.persona_studio_api import consent_policy_authorizer
+The Python registry in `buddy/persona/custom_persona_studio.py` remains the governed foundation for future media references. It supports:
 
-studio = CustomPersonaStudio(
-    db_path=persona_database_path,
-    consent_authorizer=consent_policy_authorizer(cap11_store),
-)
-```
+- Bounded personality and communication preferences.
+- `SYNTHETIC`, `USER_SELF`, `FAMILY_FRIEND_CONSENTED`, and `OPEN_SOURCE_LICENSED` asset source classes.
+- Fail-closed CAP-11 authorization adapter contracts, including revalidation and license/provenance checks.
+- Tenant/user-scoped SQLite records and integrity checks.
 
-The adapter checks the active authorization record returned by CAP-11 and pins both consent ID and modality. CAP-11's authenticated requester, tenant, asset, purpose, operation, expiry, revocation, and integrity checks remain authoritative.
+The Python FastAPI router factory in `buddy/server/persona_studio_api.py` is not mounted in the customer Express application. Do not expose it with placeholder authentication or treat its separate SQLite store as the customer's profile database. The customer profile flow described above uses the Express OAuth session and PostgreSQL.
 
-## FastAPI mounting requirement
+## Existing Duplex capability and its limits
 
-The host must supply an authentication dependency that returns `AuthenticatedPrincipal` from a verified session/JWT or equivalent trusted server-side identity. The host must also supply a studio dependency and a Duplex engine factory that uses the repository's actual runtime interfaces.
+The repository contains `buddy_os/persona/duplex.py`, which produces conversational text, expression cues, and prosody directives, and `buddy_os/server/duplex_gateway.py`, which exposes a project-token-protected local WebSocket control protocol. The local Buddy OS app mounts that gateway.
 
-```python
-from buddy.server.persona_studio_api import create_persona_studio_router
+The gateway explicitly reports `media_transport: NOT_IMPLEMENTED`. It is a control protocol, not an audio/video streaming service. It is not a multi-tenant public customer endpoint. The Express chat integration currently applies text preferences; it does not connect the customer profile to the local WebSocket gateway or bind custom voice/avatar media.
 
-app.include_router(create_persona_studio_router(
-    principal_dependency=verified_principal_dependency,
-    studio_dependency=persona_studio_dependency,
-    duplex_engine_factory=verified_duplex_engine_factory,
-))
-```
+## Asset and identity policy
 
-Do not implement these dependencies by reading tenant/user IDs from request headers or request JSON. Do not mount the router with placeholder dependencies. If authentication, CAP-11, or the Duplex runtime is unavailable, keep the feature unavailable rather than weakening the gate.
-
-## API
-
-- `POST /api/buddy/persona/profiles` — create/update a profile for the authenticated owner.
-- `GET /api/buddy/persona/profiles` — list only the authenticated owner's profiles.
-- `GET /api/buddy/persona/profiles/{persona_id}` — retrieve only the authenticated owner's profile.
-- `POST /api/buddy/persona/resolve-duplex` — revalidate current asset governance and resolve through the injected runtime. Returns 503 when the engine factory is not configured.
-
-## Asset policy
-
-- Family/friend assets require an active CAP-11 grant at save and every retrieval/resolve operation. Revocation and expiry are rechecked through CAP-11.
+- Family/friend assets require an active CAP-11 grant at save and every retrieval/resolve operation. Revocation and expiry must be rechecked through CAP-11.
 - User-self assets must name the authenticated user as owner and carry an active CAP-11 self-enrollment grant.
 - Synthetic assets require verified generation provenance.
-- Open-source assets require verified provenance, an explicit approved SPDX license, commercial-use permission, and attribution where required. Unknown, copyleft, noncommercial, and unverified packs are rejected.
-- Raw voice/image data is not stored in this preference registry; store governed media through the existing encrypted media asset path.
+- Open-source assets require verified provenance, an explicit approved SPDX license, commercial-use permission, and attribution where required. Unknown, copyleft, noncommercial, and unverified packs must be rejected.
+- Raw voice/image data must not be stored in the preference record; governed media must use the encrypted media asset path.
 - Customer-supplied cultural identity and notes are preferences only. Never infer identity or stereotype a group. They do not override system safety or privacy rules.
+
+The current Express panel intentionally does not accept custom voice/avatar asset IDs. It exposes only the six built-in provider voice presets; these are not cloned or customer-owned voices. Those bindings remain unavailable until the customer authentication identity can be securely mapped to CAP-11's requester/tenant model and the actual encrypted media pipeline is integrated.
 
 ## Verification
 
-Run in the repository's supported Python environment:
+Focused validation command:
 
 ```bash
-pytest -q --disable-socket tests/test_custom_persona_studio.py
-pytest -q --disable-socket media_studio/tests/test_consent_policy.py
+npm run test:persona-studio
+npm run check
 ```
 
-Before production enablement, the integrating PR must additionally demonstrate:
-1. Real authenticated principal dependency and negative tests for forged tenant/user headers.
-2. CAP-11 end-to-end tests for invite acceptance, consent scope, expiry, revocation, tampering, and tenant separation.
-3. Actual Duplex engine construction and voice/avatar binding tests against the repository's implementation.
-4. Frontend save/load/preview tests and accessibility checks.
-5. Production key management, encrypted database/storage backups, retention/deletion behavior, and operational audit monitoring.
+The repository CI must pass on the exact PR head. Before production activation of custom voice/avatar and full media experiences, the integrating work must additionally demonstrate:
 
-This change is a registry/API foundation, not a production activation attestation. Do not label Persona Studio production-ready until all integration gates above pass.
+1. A documented owner-to-CAP-11 principal mapping and tenant-membership policy.
+2. CAP-11 end-to-end tests for invite acceptance, self-enrollment, scope, expiry, revocation, tampering, and cross-owner separation.
+3. A real customer-safe media asset upload/storage path with encryption, access controls, deletion, retention, and audit evidence.
+4. A production multi-tenant Duplex transport with authenticated owner/project binding, limits, cancellation, and lifecycle cleanup; do not expose the current project-token gateway as a public customer API.
+5. Actual speech synthesis, voice authorization, avatar rendering, and audio/video transport tests. Directive generation alone is not speech or video generation.
+6. Frontend save/load/preview tests, accessibility checks, and failure-state coverage.
+7. Production key management, encrypted backups, retention/deletion behavior, observability, and incident response.
+
+The profile preference flow is implemented in the application code. The full custom media and production Duplex experience is not yet production-ready and must remain disabled until these gates are evidenced.

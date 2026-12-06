@@ -2,6 +2,8 @@ import express, { type Express, type NextFunction, type Request, type Response }
 import type { ChatCompletionChunk } from "openai/resources/chat/completions";
 import { getAuthenticatedOAuthIdentity, isSameOriginRequest } from "../../oauth-login";
 import { chatStorage } from "../chat/storage";
+import { getPersonaStudioProfile } from "../../persona-studio";
+import { compilePersonaPreferences } from "@shared/persona-studio";
 import { openai, speechToText, ensureCompatibleFormat } from "./client";
 
 // Body parser with 50MB limit for audio payloads. Authentication runs before parsing.
@@ -30,7 +32,14 @@ export function registerAudioRoutes(app: Express): void {
       const conversation = await chatStorage.getConversation(conversationId, ownerId);
       if (!conversation) return res.status(404).json({ error: "Conversation not found" });
 
-      const { audio, voice = "alloy" } = req.body;
+      const { audio } = req.body;
+      const allowedVoices = ["alloy", "echo", "fable", "onyx", "nova", "shimmer"] as const;
+      const requestedVoice: unknown = req.body?.voice;
+      if (requestedVoice !== undefined && (typeof requestedVoice !== "string" || !allowedVoices.includes(requestedVoice as (typeof allowedVoices)[number]))) {
+        return res.status(400).json({ error: "Unsupported voice preset." });
+      }
+      const personaProfile = await getPersonaStudioProfile(ownerId);
+      const voice = personaProfile?.voicePreset ?? (requestedVoice as (typeof allowedVoices)[number] | undefined) ?? "alloy";
       if (typeof audio !== "string" || !audio) {
         return res.status(400).json({ error: "Audio data (base64) is required" });
       }
@@ -49,6 +58,10 @@ export function registerAudioRoutes(app: Express): void {
         role: m.role as "user" | "assistant",
         content: m.content,
       }));
+      const personaPrompt = personaProfile ? compilePersonaPreferences(personaProfile) : "";
+      const voiceMessages = personaPrompt
+        ? [{ role: "user" as const, content: personaPrompt }, ...chatHistory]
+        : chatHistory;
 
       let stream: AsyncIterable<ChatCompletionChunk>;
       try {
@@ -56,7 +69,7 @@ export function registerAudioRoutes(app: Express): void {
           model: "gpt-audio",
           modalities: ["text", "audio"],
           audio: { voice, format: "pcm16" },
-          messages: chatHistory,
+          messages: voiceMessages,
           stream: true,
         }, { signal: abortController.signal, timeout: 90_000 });
       } catch (error) {
