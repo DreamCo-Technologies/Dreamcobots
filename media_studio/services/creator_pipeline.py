@@ -15,6 +15,7 @@ import sqlite3
 import tempfile
 import time
 import uuid
+from contextlib import contextmanager
 from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any, Iterable, Protocol
@@ -120,13 +121,18 @@ class CreatorPipeline:
         os.chmod(self.db_path.parent, 0o700)
         os.chmod(self.artifact_root, 0o700)
         self._init_db()
+        os.chmod(self.db_path, 0o600)
 
+    @contextmanager
     def _connect(self):
         db = sqlite3.connect(self.db_path, timeout=15, isolation_level=None)
         db.row_factory = sqlite3.Row
         db.execute("PRAGMA busy_timeout=15000")
         db.execute("PRAGMA foreign_keys=ON")
-        return db
+        try:
+            yield db
+        finally:
+            db.close()
 
     def _init_db(self) -> None:
         with self._connect() as db:
@@ -308,6 +314,7 @@ class CreatorPipeline:
         tenant_key = hashlib.sha256(tenant_id.encode("utf-8")).hexdigest()
         directory = self.artifact_root / tenant_key / job_id
         directory.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
+        os.chmod(directory.parent, 0o700)
         if directory.parent.is_symlink() or directory.is_symlink():
             raise CreatorPipelineError("artifact directory cannot be a symlink")
         directory.mkdir(mode=0o700, exist_ok=True)
