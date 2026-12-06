@@ -25,7 +25,8 @@ from core.consent_policy import ConsentPolicyStore
 PRODUCTION_TYPES = frozenset({
     "voiceover", "podcast", "audiobook", "music", "music_video",
     "short_video", "youtube_video", "commercial", "short_film",
-    "feature_film", "animation", "trailer",
+    "feature_film", "animation", "trailer", "jingle", "radio_spot", "social_ad",
+    "livestream", "tutorial", "explainer", "sound_effect",
 })
 PURPOSE_BY_TYPE = {
     "voiceover": "movies", "podcast": "social", "audiobook": "movies",
