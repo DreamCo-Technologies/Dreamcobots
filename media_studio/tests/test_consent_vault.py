@@ -148,5 +148,36 @@ class ConsentVaultContractTests(unittest.TestCase):
         self.assertEqual(self.vault.vault_dir.stat().st_mode & 0o777, 0o700)
 
 
+    def test_legacy_revoked_plaintext_is_migrated_without_reactivating_consent(self):
+        embedding = torch.tensor([0.7, 0.8, 0.9])
+        identity = self.vault.enroll_self(
+            "owner-1", "project-1", "Revoked legacy identity",
+            face_emb=embedding, explicit_consent=True,
+        )
+        with self.vault._connect() as db:
+            row = db.execute("""SELECT owner_id,project_id,display_name,identity_type,status,
+                face_path,voice_path,face_sha256,voice_sha256,created_at,signature
+                FROM identities WHERE identity_id=?""", (identity,)).fetchone()
+        encrypted_path = Path(row[5])
+        legacy_path = self.root / "embeddings" / f"{identity}_face.pt"
+        torch.save(embedding, legacy_path)
+        os.chmod(legacy_path, 0o600)
+        fields = list(row)
+        fields[5] = str(legacy_path)
+        fields[7] = self.vault._file_hash(legacy_path)
+        verified_signature = self.vault._signature_fields([identity, *fields[:10]])
+        with self.vault._connect() as db:
+            # Reproduce the old implementation: revoke status without updating HMAC.
+            db.execute("""UPDATE identities SET status='revoked',face_path=?,face_sha256=?
+                WHERE identity_id=?""", (str(legacy_path), fields[7], identity))
+        encrypted_path.unlink()
+
+        report = self.vault.migrate_legacy_plaintext_embeddings()
+        self.assertEqual(report["identities_migrated"], 1)
+        self.assertEqual(report["legacy_plaintext_files_remaining"], 0)
+        with self.assertRaises(PermissionError):
+            self.vault.load_verified_embeddings(identity, "project-1")
+
+
 if __name__ == "__main__":
     unittest.main()
