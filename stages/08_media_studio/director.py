@@ -136,7 +136,7 @@ def _rights_decision(asset: Mapping[str, Any]) -> Mapping[str, Any]:
         raise MediaRightsError(f"Asset {asset.get('asset_id', '<unknown>')} blocked: {result.get('reasons')}")
     return result
 
-def authorize_render_assets(assets: Sequence[Mapping[str, Any]], *, purpose: str = "commercial_render") -> list[dict[str, Any]]:
+def authorize_render_assets(assets: Sequence[Mapping[str, Any]], *, purpose: str = "commercials") -> list[dict[str, Any]]:
     """Check every supplied asset before rendering; empty manifests are denied."""
     if not isinstance(assets, (list, tuple)) or not assets:
         raise MediaRightsError("Rendering requires an explicit, non-empty rights manifest")
@@ -237,7 +237,7 @@ def required_model_components(plan: ProductionPlan) -> frozenset[str]:
 def render_production(plan: ProductionPlan, *, assets: Sequence[Mapping[str, Any]],
                       model_records: Sequence[Mapping[str, Any]], license_evidence_root: str | Path,
                       adapters: Mapping[str, RenderAdapter], context: Mapping[str, Any] | None = None,
-                      purpose: str = "commercial_render") -> dict[str, Any]:
+                      purpose: str = "commercials") -> dict[str, Any]:
     """Render only after asset rights and exact model checkpoint licenses pass."""
     rights = authorize_render_assets(assets, purpose=purpose)
     models = authorize_model_checkpoints(
