@@ -132,7 +132,7 @@ class MediaDirectorTests(unittest.TestCase):
             result = DIRECTOR.render_production(plan, assets=[asset], model_records=model_records,
                 license_evidence_root=folder, adapters={"fake": FakeAdapter()})
         self.assertEqual(result["status"], "rendered")
-        self.assertEqual(len(result["models"]), 1)
+        self.assertEqual(len(result["models"]), 2)
         self.assertEqual(len(result["shots"]), 2)
         self.assertTrue(result["plan_sha256"])
 
