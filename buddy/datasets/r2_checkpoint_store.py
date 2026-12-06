@@ -45,7 +45,7 @@ def _safe_relative_path(value: str) -> str:
 
 class R2CheckpointStore:
     def __init__(self, client: Any, bucket: str, manifest_hmac_key: bytes, prefix: str = "dreamco/training-evidence/v1"):
-        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._-]{1,62}", bucket):
+        if not re.fullmatch(r"[a-z0-9][a-z0-9-]{1,61}[a-z0-9]", bucket):
             raise R2CheckpointStoreError("r2_bucket_name_invalid")
         if not isinstance(manifest_hmac_key, bytes) or len(manifest_hmac_key) < 32:
             raise R2CheckpointStoreError("manifest_hmac_key_must_be_at_least_32_bytes")
@@ -211,6 +211,12 @@ class R2CheckpointStore:
                 or not signed["files"]):
             raise R2CheckpointStoreError("r2_manifest_identity_or_schema_invalid")
 
+        manifest_paths = {
+            _safe_relative_path(item.get("path", ""))
+            for item in signed["files"] if isinstance(item, dict)
+        }
+        if "training-result.json" not in manifest_paths or "training-evidence-fragment.json" not in manifest_paths:
+            raise R2CheckpointStoreError("r2_manifest_missing_required_training_evidence")
         root_arg = Path(destination)
         root_arg.mkdir(parents=True, exist_ok=True)
         if root_arg.is_symlink():
@@ -244,8 +250,6 @@ class R2CheckpointStore:
             temporary.write_bytes(body)
             temporary.replace(target)
 
-        if "training-result.json" not in seen or "training-evidence-fragment.json" not in seen:
-            raise R2CheckpointStoreError("r2_manifest_missing_required_training_evidence")
         return {
             "status": "VERIFIED_DOWNLOADED",
             "destination": str(root),
