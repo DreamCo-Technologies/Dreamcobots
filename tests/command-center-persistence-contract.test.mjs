@@ -145,6 +145,12 @@ test("Universal Data Explorer covers generated artifacts and private learning re
   assert.match(script, /loadSelectedCatalog\(\)/);
   assert.match(script, /matches\.slice\(0, 100\)/);
   assert.match(page, /id="cc-catalog-more"/);
+  assert.match(page, /id="cc-catalog-save"/);
+  for (const endpoint of ["/api/github/status", "/api/github/pulls", "/api/github/workflows", "/api/github/last-dashboard-run"]) {
+    assert.ok(script.includes(endpoint), `missing live source ${endpoint}`);
+  }
+  assert.match(script, /github_snapshot/);
+  assert.match(script, /live GitHub API response/);
   assert.match(routes, /commandCenterReadCursor/);
   assert.match(routes, /Invalid pagination cursor/);
   assert.match(routes, /nextCursor: records.length === limit/);
