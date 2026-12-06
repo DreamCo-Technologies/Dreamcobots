@@ -29,6 +29,7 @@ test("restore validates backup records, binds authenticated ownership, and is me
   assert.match(route, /isSameOriginRequest\(req\)/);
   assert.match(route, /getAuthenticatedOAuthIdentity\(req\)/);
   assert.match(route, /commandCenterRestoreSchema\.safeParse\(req\.body\)/);
+  assert.match(route, /windowMs: 15 \* 60_000, limit: 600/);
   assert.match(route, /ownerId: identity\.ownerId/);
   assert.match(route, /db\.transaction/);
   assert.match(route, /onConflictDoUpdate/);
