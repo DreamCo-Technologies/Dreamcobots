@@ -455,6 +455,13 @@ class MasterBotRegistryBridge:
                         json.dumps({
                             "division_id": item["division_id"],
                             "source_sha256": snapshot["source_sha256"],
+                            "mission_contract_sha256": item["mission_contract_sha256"],
+                            "package_manifest_status": item["package_manifest_status"],
+                            "package_status": item["package_status"],
+                            "dispatch_status": item["dispatch_status"],
+                            "dispatch_block_reason": item["dispatch_block_reason"],
+                            "authority_boundary": item["authority_boundary"],
+                            "evidence_requirements": item["evidence_requirements"],
                             "assessed_at": synced_at,
                             "production_ready": False,
                         }, sort_keys=True),
@@ -489,6 +496,9 @@ class MasterBotRegistryBridge:
                 and stored["mission_status"] == item["mission_status"]
                 and stored["runtime_status"] == item["runtime_status"]
                 and stored_evidence.get("source_sha256") == snapshot["source_sha256"]
+                and stored_evidence.get("mission_contract_sha256") == item["mission_contract_sha256"]
+                and stored_evidence.get("package_manifest_status") == item["package_manifest_status"]
+                and stored_evidence.get("dispatch_status") == item["dispatch_status"]
             )
             item["sqlite_sync_status"] = "SYNCED" if is_current else ("STALE" if stored else "NOT_SYNCED")
             item["last_synced_at"] = stored["synced_at"] if stored else None
@@ -528,8 +538,8 @@ class MasterBotRegistryBridge:
         target = snapshot["divisions"][lane - 1]
         if not target["dispatch_eligible"]:
             raise PermissionError(
-                f"FAIL_CLOSED: {target['division_id']} is {target['runtime_status']}; "
-                "no execution was started."
+                f"FAIL_CLOSED: {target['division_id']} is {target['dispatch_status']} "
+                f"({target['dispatch_block_reason']}); no execution was started."
             )
         # The only eligible path is a uniquely attested sandbox route.
         candidates = target["runtime_candidates"]
