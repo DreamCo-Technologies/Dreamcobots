@@ -63,6 +63,10 @@
     github_pulls: { livePath: "/api/github/pulls", snapshotName: "github-pulls" },
     github_workflows: { livePath: "/api/github/workflows", snapshotName: "github-workflows" },
     github_dashboard_run: { livePath: "/api/github/last-dashboard-run", snapshotName: "github-dashboard-run" },
+    model_progress: { livePath: "/api/buddy/models/progress", snapshotName: "model-progress", recordType: "model_snapshot" },
+    model_encyclopedia: { livePath: "/api/buddy/models/encyclopedia", snapshotName: "model-encyclopedia", recordType: "model_snapshot" },
+    model_connections: { livePath: "/api/buddy/models/connections", snapshotName: "model-connections", recordType: "model_snapshot" },
+    model_benchmark_audit: { livePath: "/api/buddy/model-benchmarks/catalog-audit", snapshotName: "model-benchmark-audit", recordType: "model_snapshot" },
     all_private_records: { privateRecords: true },
     masterbots: { privateType: "masterbots" },
     masterbot_missions: { privateType: "masterbot_missions" },
@@ -72,6 +76,7 @@
     activity_event: { privateType: "activity_event" },
     catalog_sync: { privateType: "catalog_sync" },
     github_snapshot: { privateType: "github_snapshot" },
+    model_snapshot: { privateType: "model_snapshot" },
   };
   let catalogRows = [];
   let catalogNextCursor = null;
@@ -164,6 +169,7 @@
         const liveData = await response.json();
         currentLiveSnapshot = {
           source: source.snapshotName,
+          recordType: source.recordType || "github_snapshot",
           endpoint: source.livePath,
           capturedAt: new Date().toISOString(),
           data: liveData,
@@ -315,7 +321,7 @@
       return;
     }
     const saved = await saveRecord(
-      "github_snapshot",
+      currentLiveSnapshot.recordType,
       `${currentLiveSnapshot.source}-${Date.now()}`,
       "captured",
       currentLiveSnapshot,
