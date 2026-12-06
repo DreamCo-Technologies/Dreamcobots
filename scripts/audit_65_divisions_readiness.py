@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
-"""Audit the canonical 65 MasterBot contracts without granting readiness.
+"""Audit 65 MasterBot identities against the existing shared runtime.
 
-This is an inventory/evidence gate, not a runtime certification. It deliberately
-fails closed when implementation or evidence is absent and never edits source data.
+IDs 1-45 are domain divisions backed by config/divisions and App_bots manifests.
+IDs 46-65 are shared-platform profiles, not duplicate standalone runtimes.
+This inventory/evidence gate never grants readiness or edits source data.
 """
 from __future__ import annotations
 
@@ -12,6 +13,7 @@ import json
 import re
 import sys
 from pathlib import Path
+from collections import Counter
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
