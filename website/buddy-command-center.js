@@ -59,6 +59,7 @@
     "release-readiness": { path: "release-readiness.json" },
     "data-observability": { path: "data-observability.json" },
     "repository-inventory": { path: "repository-inventory.json" },
+    all_private_records: { privateRecords: true },
     masterbots: { privateType: "masterbots" },
     masterbot_missions: { privateType: "masterbot_missions" },
     domain_crosswalk: { privateType: "domain_crosswalk" },
@@ -70,6 +71,7 @@
   let catalogRows = [];
   let catalogNextCursor = null;
   let catalogPrivateType = null;
+  let catalogPrivateRecords = false;
 
   function flattenCatalogDocument(documentData) {
     const rows = [];
@@ -127,8 +129,10 @@
     try {
       catalogNextCursor = null;
       catalogPrivateType = source.privateType || null;
-      if (source.privateType) {
-        const params = new URLSearchParams({ type: source.privateType, limit: "100" });
+      catalogPrivateRecords = source.privateRecords === true || Boolean(source.privateType);
+      if (catalogPrivateRecords) {
+        const params = new URLSearchParams({ limit: "100" });
+        if (catalogPrivateType) params.set("type", catalogPrivateType);
         const response = await fetch(`/api/command-center/records?${params.toString()}`, { cache: "no-store", credentials: "same-origin" });
         if (response.status === 401) throw new Error("Sign in and synchronize the repository catalog to view private records.");
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
@@ -279,13 +283,14 @@
   $('cc-catalog-load').addEventListener("click", () => { void loadSelectedCatalog(); });
   $("cc-catalog-type").addEventListener("change", () => { void loadSelectedCatalog(); });
   $('cc-catalog-more').addEventListener("click", async () => {
-    if (catalogNextCursor === null || !catalogPrivateType) return;
+    if (catalogNextCursor === null || !catalogPrivateRecords) return;
     const button = $("cc-catalog-more");
     const statusLine = $("cc-catalog-status");
     button.disabled = true;
     statusLine.textContent = "Loading more private records…";
     try {
-      const params = new URLSearchParams({ type: catalogPrivateType, limit: "100", beforeId: String(catalogNextCursor) });
+      const params = new URLSearchParams({ limit: "100", beforeId: String(catalogNextCursor) });
+      if (catalogPrivateType) params.set("type", catalogPrivateType);
       const response = await fetch(`/api/command-center/records?${params.toString()}`, { cache: "no-store", credentials: "same-origin" });
       if (!response.ok) throw new Error(`HTTP ${response.status}`);
       const result = await response.json();
