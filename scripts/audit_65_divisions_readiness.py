@@ -158,7 +158,13 @@ def audit() -> dict[str, Any]:
             entry_path = None
         else:
             entry_path = ROOT / package_path / entrypoint
-            if not entry_path.exists():
+            resolved_root = ROOT.resolve()
+            resolved_entry = entry_path.resolve()
+            if resolved_root not in resolved_entry.parents and resolved_entry != resolved_root:
+                add_issue(issues, "BLOCKER", "ENTRYPOINT_PATH_ESCAPE",
+                          "declared entrypoint resolves outside the repository root")
+                entry_path = None
+            elif not entry_path.exists():
                 add_issue(issues, "BLOCKER", "ENTRYPOINT_MISSING",
                           f"declared entrypoint does not exist: {package_path}/{entrypoint}")
         package_status = str(package.get("status", "UNKNOWN"))
