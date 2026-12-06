@@ -418,6 +418,16 @@
           backup.recordCount !== backup.records.length || backup.records.length > 5000) {
         throw new Error("File is not a supported, complete Command Center backup.");
       }
+      const seenKeys = new Set();
+      for (const record of backup.records) {
+        const key = `${record.recordType}\0${record.recordKey}`;
+        if (seenKeys.has(key)) throw new Error("Backup contains duplicate record identities.");
+        seenKeys.add(key);
+      }
+      if (!window.confirm(`Restore ${backup.records.length.toLocaleString()} records? Matching records will be updated; no existing records will be deleted.`)) {
+        indicator.textContent = "Restore cancelled; no records were changed.";
+        return;
+      }
       const chunks = [];
       let batch = [];
       for (const record of backup.records) {
