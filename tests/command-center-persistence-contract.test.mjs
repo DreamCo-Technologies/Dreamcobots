@@ -22,6 +22,22 @@ test("Command Center records have durable owner-scoped relational storage", () =
   assert.match(repairMigration, /RAISE EXCEPTION/);
 });
 
+test("Buddy memory uses authenticated owner-scoped PostgreSQL records", () => {
+  const start = routes.indexOf('app.post("/api/buddy/memory/save"');
+  const end = routes.indexOf("// ===== REVOLUTIONARY: CODE REFACTOR ENGINE =====", start);
+  assert.ok(start >= 0 && end > start);
+  const memoryRoutes = routes.slice(start, end);
+  assert.match(memoryRoutes, /isSameOriginRequest\(req\)/);
+  assert.match(memoryRoutes, /getAuthenticatedOAuthIdentity\(req\)/);
+  assert.match(memoryRoutes, /recordType: "buddy_memory"/);
+  assert.match(memoryRoutes, /owner_id = \$\{identity\.ownerId\}/);
+  assert.match(memoryRoutes, /record_type = 'buddy_memory'/);
+  assert.match(memoryRoutes, /record_key = \$\{req\.params\.id\}/);
+  assert.match(memoryRoutes, /Cache-Control", "no-store, private/);
+  assert.doesNotMatch(memoryRoutes, /buddyMemory\.push|buddyMemory\.splice|const buddyMemory:/);
+  assert.match(script, /privateType: "buddy_memory"/);
+});
+
 test("browser history storage is optional and cannot block persistent writes", () => {
   assert.match(script, /function readLocalHistory\(\)/);
   assert.match(script, /function persistLocalHistory\(history\)/);
