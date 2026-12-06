@@ -92,6 +92,7 @@ export const conversations = pgTable("conversations", {
   createdAt: timestamp("created_at").default(sql`CURRENT_TIMESTAMP`).notNull(),
 }, (table) => ({
   ownerCreatedAtIdx: index("conversations_owner_created_at_idx").on(table.ownerId, table.createdAt.desc()),
+  idOwnerUniqueIdx: uniqueIndex("conversations_id_owner_uidx").on(table.id, table.ownerId),
 }));
 
 export const CONVERSATION_TURN_STATUSES = ["pending", "streaming", "completed", "failed", "cancelled"] as const;
@@ -99,8 +100,7 @@ export type ConversationTurnStatus = (typeof CONVERSATION_TURN_STATUSES)[number]
 
 export const conversationTurns = pgTable("conversation_turns", {
   id: serial("id").primaryKey(),
-  conversationId: integer("conversation_id").notNull()
-    .references(() => conversations.id, { onDelete: "cascade" }),
+  conversationId: integer("conversation_id").notNull(),
   ownerId: text("owner_id").notNull(),
   requestId: text("request_id").notNull(),
   requestHash: text("request_hash").notNull(),
@@ -116,6 +116,10 @@ export const conversationTurns = pgTable("conversation_turns", {
     .on(table.ownerId, table.conversationId, table.requestId),
   ownerStatusIdx: index("conversation_turns_owner_status_created_idx")
     .on(table.ownerId, table.status, table.createdAt.desc()),
+  conversationOwnerFk: foreignKey({
+    columns: [table.conversationId, table.ownerId],
+    foreignColumns: [conversations.id, conversations.ownerId],
+  }).onDelete("cascade"),
 }));
 
 export const messages = pgTable("messages", {
