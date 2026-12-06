@@ -10,7 +10,7 @@ on:
       checkpoint_path:
         description: Existing local checkpoint directory on the isolated runner
         required: true
-        default: /opt/dreamco/checkpoints/buddy-division-45m-v1/dpo
+        default: /opt/dreamco/checkpoints/65_divisions/DIV-01-DREAMFINANCE/45m-v1/checkpoints/dpo
       max_tasks:
         description: Maximum authorized training tasks
         required: true
@@ -27,13 +27,14 @@ concurrency:
 
 jobs:
   self-play:
+    if: github.event_name == 'workflow_dispatch' || vars.DREAMCO_FOUNDRY_SELFPLAY_ENABLED == 'true'
     # Dedicated runner label: rootless Docker is required to execute model output.
     runs-on: [self-hosted, linux, x64, dreamco-rootless-sandbox]
     timeout-minutes: 30
     env:
       PYTHONUNBUFFERED: "1"
       RECIPE: ${{ inputs.recipe_path || 'stages/05_model_foundry/recipes/scratch_45m_division.yaml' }}
-      CHECKPOINT: ${{ inputs.checkpoint_path || 'artifacts/foundry/buddy-division-45m-v1/checkpoints/03_aligned_final' }}
+      CHECKPOINT: ${{ inputs.checkpoint_path || '/opt/dreamco/checkpoints/65_divisions/DIV-01-DREAMFINANCE/45m-v1/checkpoints/dpo' }}
       MANIFEST: data/clean_room/authorization_manifest.json
     steps:
       - uses: actions/checkout@v4
