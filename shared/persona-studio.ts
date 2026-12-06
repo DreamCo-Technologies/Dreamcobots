@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-const boundedText = (max: number) => z.string().trim().max(max).refine(
+const boundedText = (max: number, min = 0) => z.string().trim().min(min).max(max).refine(
   (value) => !/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/.test(value),
   "Control characters are not allowed.",
 );
@@ -8,12 +8,12 @@ const slider = z.number().finite().min(0).max(1);
 
 export const personaStudioProfileSchema = z.object({
   personaId: z.literal("default").default("default"),
-  personaName: boundedText(64).default("Buddy"),
-  primaryLanguage: boundedText(64).default("en-US"),
-  secondaryLanguages: z.array(boundedText(64)).max(10).default([]),
+  personaName: boundedText(64, 1).default("Buddy"),
+  primaryLanguage: boundedText(64, 2).default("en-US"),
+  secondaryLanguages: z.array(boundedText(64, 2)).max(10).default([]),
   dialect: boundedText(96).default(""),
   regionLocale: boundedText(96).default(""),
-  culturalPresentation: boundedText(160).default("User-defined"),
+  culturalPresentation: boundedText(160, 1).default("User-defined"),
   culturalCommunicationNotes: boundedText(1200).default(""),
   communicationStyle: z.enum(["balanced", "concise", "teacher", "professional", "creative"]).default("balanced"),
   witAndCuriosity: slider.default(0.75),
