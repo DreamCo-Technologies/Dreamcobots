@@ -14,7 +14,7 @@ Buddy coordinates the curriculum, routes to approved teachers, reviews generated
 
 1. Verify the division's PostgreSQL namespace and least-privilege service identity.
 2. Ingest rights-cleared, privacy-reviewed data into that division's dataset lane.
-3. Pin train, validation and test manifests and hashes; keep private benchmark holdouts separate.
+3. Pin the signed authorization manifest and division-specific train/validation/holdout record hashes; keep private benchmark holdouts separate and inaccessible to training.
 4. Select an immutable base-model revision and verify its license and hardware requirements.
 5. Create a training job with compute approval, division model identity, seed and hyperparameters.
 6. Run SFT or LoRA in an isolated worker, save periodic checkpoints, final weights and a division-owned tokenizer snapshot.
