@@ -122,6 +122,7 @@ export const api = {
       input: z.object({
         content: z.string().min(1).max(8000),
         botSlug: z.string().optional(),
+        requestId: z.string().uuid().optional(),
       }),
       responses: {
         201: z.object({
@@ -139,6 +140,7 @@ export const api = {
         content: z.string().min(1).max(8000),
         botSlug: z.string().optional(),
         mode: z.enum(["plan", "build", "execute", "teach"]).optional(),
+        requestId: z.string().uuid().optional(),
       }),
       responses: {
         200: z.unknown(),
