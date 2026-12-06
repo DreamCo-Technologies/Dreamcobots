@@ -16,7 +16,7 @@ This resolves to exactly 45,000,000 parameters. The recipe generator calculates 
 
 ## Offline requirement
 
-The intended training runtime is native PyTorch on supported Linux hardware or Apple MLX / verified PyTorch MPS on Apple Silicon. Hugging Face Hub, Transformers, Tokenizers, Datasets, TRL, and PEFT are prohibited runtime dependencies. Hugging Face may be used only as an optional export destination after local training and release review.
+The currently implemented ticketed worker is Linux-only and requires a verified network-isolated namespace; its protected weight-training workflow also requires the configured CUDA runner. Apple MLX and PyTorch MPS are not enabled training backends yet. The Apple M5 laptop must not be treated as an authorized training runner until a macOS-specific network-isolation adapter, MPS/MLX tests, and checkpoint-resume evidence are implemented. Hugging Face Hub, Transformers, Tokenizers, Datasets, TRL, and PEFT are prohibited runtime dependencies for the native v2 path. Hugging Face may be used only as an optional export destination after local training and release review.
 
 All dependencies, authorized datasets, tokenizer artifacts, and run tickets must be staged before training. Optimizer execution must occur with network access denied and produce evidence that the isolation was active.
 
