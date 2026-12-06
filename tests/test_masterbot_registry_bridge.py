@@ -8,6 +8,7 @@ import sqlite3
 from pathlib import Path
 
 import pytest
+from jsonschema import validate as validate_json_schema
 from fastapi import FastAPI
 from fastapi.testclient import TestClient
 
@@ -109,6 +110,8 @@ def write_sandbox_package(root: Path, division_id: int, runtime_slugs: list[str]
     (package_dir / mission["package"]["entrypoint"]).write_text(
         json.dumps(manifest, sort_keys=True, indent=2) + "\n", encoding="utf-8",
     )
+    schema = json.loads((root / "config" / "schemas" / "masterbot-package-manifest.schema.json").read_text(encoding="utf-8"))
+    validate_json_schema(manifest, schema)
 
 
 def test_real_repository_bridge_assesses_canonical_registry_with_existing_fleet_runtime(tmp_path: Path):
@@ -199,6 +202,29 @@ def test_mission_contract_identity_mismatch_is_not_attached_to_wrong_masterbot(t
     first = bridge.assess()["divisions"][0]
     assert first["mission_status"] == "MISSION_IDENTITY_MISMATCH"
     assert first["mission"] == ""
+
+
+def test_package_attestation_fails_closed_without_key_or_on_fleet_digest_change(tmp_path: Path, monkeypatch):
+    write_registry(tmp_path)
+    write_sandbox_package(tmp_path, 1, ["retail-bot"], "test-only-package-key")
+    bridge = MasterBotRegistryBridge(repository_root=tmp_path, db_path=tmp_path / "state.sqlite", executor=EmptyExecutor())
+
+    monkeypatch.delenv("DREAMCO_PACKAGE_ATTESTATION_KEY", raising=False)
+    missing_key = bridge.assess()["divisions"][0]
+    assert missing_key["package_manifest_status"] == "PACKAGE_ATTESTATION_KEY_MISSING"
+    assert missing_key["dispatch_eligible"] is False
+
+    monkeypatch.setenv("DREAMCO_PACKAGE_ATTESTATION_KEY", "wrong-key")
+    invalid_signature = bridge.assess()["divisions"][0]
+    assert invalid_signature["package_manifest_status"] == "PACKAGE_SIGNATURE_INVALID"
+    assert invalid_signature["dispatch_eligible"] is False
+
+    monkeypatch.setenv("DREAMCO_PACKAGE_ATTESTATION_KEY", "test-only-package-key")
+    fleet_path = tmp_path / "config" / "bots" / "bot-manifests.generated.json"
+    fleet_path.write_text(json.dumps({"bots": [{"slug": "retail-bot", "engine": "changed"}]}), encoding="utf-8")
+    changed_fleet = bridge.assess()["divisions"][0]
+    assert changed_fleet["package_manifest_status"] == "PACKAGE_FLEET_MANIFEST_DIGEST_MISMATCH"
+    assert changed_fleet["dispatch_eligible"] is False
 
 
 def test_dispatch_blocks_unmapped_division(tmp_path: Path):
