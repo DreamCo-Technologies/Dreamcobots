@@ -544,6 +544,12 @@ export async function registerRoutes(
     const parsed = Number(value ?? 50);
     return Number.isInteger(parsed) && parsed >= 1 ? Math.min(parsed, 100) : 50;
   };
+  const commandCenterReadCursor = (value: unknown): number | null => {
+    if (value === undefined || value === null) return null;
+    if (typeof value !== "string" || value.trim() === "") return null;
+    const parsed = Number(value);
+    return Number.isSafeInteger(parsed) && parsed > 0 ? parsed : null;
+  };
 
   // Private, owner-scoped durable records. Static GitHub Pages data remains read-only;
   // writes are accepted only by the authenticated application backend.
@@ -553,8 +559,11 @@ export async function registerRoutes(
     const query = typeof req.query.q === "string" ? req.query.q.trim().slice(0, 160) : "";
     const type = typeof req.query.type === "string" ? req.query.type.trim().slice(0, 80) : "";
     const limit = commandCenterReadLimit(req.query.limit);
+    const beforeId = commandCenterReadCursor(req.query.beforeId);
+    if (req.query.beforeId !== undefined && beforeId === null) return res.status(400).json({ error: "Invalid pagination cursor." });
     const clauses = [sql`owner_id = ${identity.ownerId}`];
     if (type) clauses.push(sql`record_type = ${type}`);
+    if (beforeId !== null) clauses.push(sql`id < ${beforeId}`);
     if (query) {
       const pattern = "%" + query.replaceAll("%", "\\%").replaceAll("_", "\\_") + "%";
       clauses.push(sql`(record_type ILIKE ${pattern} OR record_key ILIKE ${pattern} OR source ILIKE ${pattern} OR status ILIKE ${pattern} OR payload::text ILIKE ${pattern})`);
@@ -562,10 +571,84 @@ export async function registerRoutes(
     try {
       const records = await db.select().from(commandCenterRecords)
         .where(sql`${clauses.reduce((combined, clause) => sql`(${combined}) AND (${clause})`)}`)
-        .orderBy(sql`updated_at DESC`).limit(limit);
-      return res.json({ records: records.map(toPublicCommandCenterRecord), count: records.length, limit, scope: "owner" });
+        .orderBy(sql`id DESC`).limit(limit);
+      return res.json({
+        records: records.map(toPublicCommandCenterRecord),
+        count: records.length,
+        limit,
+        nextCursor: records.length === limit ? records[records.length - 1]?.id ?? null : null,
+        scope: "owner",
+      });
     } catch {
       return res.status(503).json({ error: "Command Center storage is temporarily unavailable." });
+    }
+  });
+
+  // A single bounded owner-scoped export produces a portable backup from one database read.
+  app.get("/api/command-center/export", rateLimit({ windowMs: 60_000, limit: 20, standardHeaders: true, legacyHeaders: false }), async (req, res) => {
+    const identity = getAuthenticatedOAuthIdentity(req);
+    if (!identity) return res.status(401).json({ error: "Sign in is required to export private Command Center records." });
+    try {
+      const records = await db.select().from(commandCenterRecords)
+        .where(sql`owner_id = ${identity.ownerId}`)
+        .orderBy(sql`id ASC`).limit(5001);
+      if (records.length > 5000) {
+        return res.status(413).json({ error: "Backup exceeds the 5,000-record export limit. Use the database backup procedure for larger workspaces." });
+      }
+      const backup = {
+        schema: "dreamco.command_center.backup.v1",
+        exportedAt: new Date().toISOString(),
+        recordCount: records.length,
+        records: records.map(({ recordType, recordKey, source, status, payload, createdAt, updatedAt }) => ({ recordType, recordKey, source, status, payload, createdAt, updatedAt })),
+      };
+      if (Buffer.byteLength(JSON.stringify(backup), "utf8") > 25 * 1024 * 1024) {
+        return res.status(413).json({ error: "Backup exceeds the 25 MiB export limit. Use the database backup procedure for larger workspaces." });
+      }
+      return res.json(backup);
+    } catch {
+      return res.status(503).json({ error: "Command Center backup could not be read." });
+    }
+  });
+
+  // Restore is deliberately merge-only: it never deletes records and always binds
+  // imported rows to the authenticated owner, ignoring any owner/id fields in a file.
+  const commandCenterRestoreSchema = z.object({
+    schema: z.literal("dreamco.command_center.backup.v1"),
+    records: z.array(commandCenterRecordSchema.extend({ createdAt: z.coerce.date().optional(), updatedAt: z.coerce.date().optional() }).strict()).min(1).max(20),
+  }).strict();
+
+  app.post("/api/command-center/restore", rateLimit({ windowMs: 15 * 60_000, limit: 600, standardHeaders: true, legacyHeaders: false }), async (req, res) => {
+    if (!isSameOriginRequest(req)) return res.status(403).json({ error: "Same-origin request required." });
+    const identity = getAuthenticatedOAuthIdentity(req);
+    if (!identity) return res.status(401).json({ error: "Sign in is required to restore Command Center records." });
+    const parsed = commandCenterRestoreSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json({ error: "Invalid Command Center backup batch.", details: zodValidationError(parsed.error) });
+    const encoded = JSON.stringify(parsed.data.records);
+    if (Buffer.byteLength(encoded, "utf8") > 80 * 1024) return res.status(413).json({ error: "Restore batch exceeds the 80 KiB request limit." });
+    const keys = new Set<string>();
+    for (const record of parsed.data.records) {
+      const key = `${record.recordType}\0${record.recordKey}`;
+      if (keys.has(key)) return res.status(400).json({ error: "Restore batch contains duplicate record identities." });
+      keys.add(key);
+      if (Buffer.byteLength(JSON.stringify(record.payload), "utf8") > 64 * 1024) {
+        return res.status(413).json({ error: "A restored record exceeds the 64 KiB payload limit." });
+      }
+    }
+    try {
+      await db.transaction(async (tx) => {
+        await tx.insert(commandCenterRecords).values(parsed.data.records.map(({ createdAt, updatedAt, ...record }) => ({
+          ownerId: identity.ownerId,
+          ...record,
+          ...(createdAt ? { createdAt } : {}),
+          ...(updatedAt ? { updatedAt } : {}),
+        }))).onConflictDoUpdate({
+          target: [commandCenterRecords.ownerId, commandCenterRecords.recordType, commandCenterRecords.recordKey],
+          set: { source: sql`excluded.source`, status: sql`excluded.status`, payload: sql`excluded.payload`, updatedAt: new Date() },
+        });
+      });
+      return res.json({ persisted: true, restored: parsed.data.records.length, mode: "merge_only", deletions: 0 });
+    } catch {
+      return res.status(503).json({ error: "Restore batch failed; no success is being claimed." });
     }
   });
 
