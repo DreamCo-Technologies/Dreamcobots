@@ -179,14 +179,15 @@ def test_cap11_adapter_pins_grant_and_modality():
 
     class FakePolicyStore:
         def authorize(self, **kwargs):
-            return {"consent_id": "grant-1", "modality": "voice"}
+            return {"consent_id": "grant-1", "modality": "voice", "owner_id": "friend-a"}
 
     authorize = consent_policy_authorizer(FakePolicyStore())
     common = dict(tenant_id="tenant-a", authenticated_requester_id="user-a",
-                  asset_id="voice-a", consent_id="grant-1", purpose="persona",
-                  operation="generate")
+                  asset_id="voice-a", asset_owner_id="friend-a", consent_id="grant-1",
+                  purpose="persona", operation="generate")
     assert authorize(**common, modality="voice") is True
     assert authorize(**common, modality="avatar") is False
+    assert authorize(**{**common, "asset_owner_id": "attacker"}, modality="voice") is False
 
 
 def test_verified_synthetic_voice_is_accepted(tmp_path):
@@ -214,3 +215,60 @@ def test_detects_tampered_persona_record(tmp_path):
         db.execute("UPDATE custom_buddy_personas SET config_json='{}' WHERE persona_id='integrity'")
     with pytest.raises(PersonaGovernanceError, match="integrity"):
         studio.get_persona("integrity", principal)
+
+
+def test_persona_family_binding_uses_real_cap11_owner_scope_and_revocation(tmp_path):
+    from media_studio.core.consent_policy import ConsentPolicyStore
+    from buddy.server.persona_studio_api import consent_policy_authorizer
+
+    consent_store = ConsentPolicyStore(
+        tmp_path / "cap11.sqlite3",
+        b"cap11-test-master-key-32-bytes!!",
+        consent_verifier=lambda subject, attestation, context:
+            attestation == f"consent:{subject}:{context['asset_id']}",
+        liveness_verifier=lambda subject, attestation, context:
+            attestation == f"live:{subject}:{context['asset_id']}",
+    )
+    token = consent_store.create_invite(
+        tenant_id="tenant-a", inviter_id="user-a",
+        requested_purposes=["persona"], requested_operations=["generate"],
+        commercial_requested=False,
+    )
+    consent_id = consent_store.accept_invite(
+        token, authenticated_subject_id="friend-a", modality="voice",
+        asset_id="friend-voice", approved_purposes=["persona"],
+        approved_operations=["generate"], commercial_approved=False,
+        consent_attestation="consent:friend-a:friend-voice",
+        liveness_attestation="live:friend-a:friend-voice",
+    )
+    principal = AuthenticatedPrincipal("tenant-a", "user-a")
+    studio = CustomPersonaStudio(
+        tmp_path / "persona.sqlite3",
+        consent_authorizer=consent_policy_authorizer(consent_store),
+    )
+
+    wrong_owner = FullCustomPersonaConfig(
+        tenant_id="tenant-a", user_id="user-a", persona_id="wrong-owner",
+        voice_binding=IdentityAssetBinding(
+            asset_id="friend-voice", modality="voice",
+            source_type="FAMILY_FRIEND_CONSENTED", owner_user_id="attacker",
+            consent_grant_id=consent_id),
+    )
+    with pytest.raises(PersonaGovernanceError):
+        studio.save_persona(wrong_owner, principal)
+
+    approved = FullCustomPersonaConfig(
+        tenant_id="tenant-a", user_id="user-a", persona_id="approved-friend",
+        voice_binding=IdentityAssetBinding(
+            asset_id="friend-voice", modality="voice",
+            source_type="FAMILY_FRIEND_CONSENTED", owner_user_id="friend-a",
+            consent_grant_id=consent_id),
+    )
+    studio.save_persona(approved, principal)
+    assert studio.get_persona("approved-friend", principal).voice_binding.asset_id == "friend-voice"
+
+    consent_store.revoke(
+        tenant_id="tenant-a", authenticated_actor_id="friend-a", asset_id="friend-voice",
+    )
+    with pytest.raises(PersonaGovernanceError):
+        studio.get_persona("approved-friend", principal)
