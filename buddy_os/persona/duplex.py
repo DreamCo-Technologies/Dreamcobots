@@ -180,7 +180,10 @@ class DuplexSessionController:
                 return {"type": "duplex_ack", "barge_in_triggered": False, "reason": "interruption_disabled"}
             interrupted = self.is_speaking
             if interrupted and self.cancel_playback is not None:
-                self.cancel_playback()
+                try:
+                    self.cancel_playback()
+                except Exception:
+                    return {"type": "error", "detail": "Playback cancellation failed; speaking state was retained."}
             self.is_speaking = False
             self._was_interrupted = self._was_interrupted or interrupted
             reaction = self.engine.compute_backchannel_reaction(
