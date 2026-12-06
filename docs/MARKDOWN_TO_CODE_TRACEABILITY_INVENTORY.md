@@ -1,0 +1,94 @@
+# Markdown-to-code traceability inventory
+
+**Status:** Baseline map; semantic review remains partial  
+**Generated:** 2026-12-06  
+**Full path snapshot:** `reports/repository-markdown-inventory-2026-12-06.json`
+
+## Inventory coverage
+
+Recursive Git trees were read from the default branch of all 19 repositories returned by the authenticated DreamCo-Technologies organization listing. All returned trees reported `truncated: false`.
+
+| Repository | Branch | .md / .mdx / .txt |
+|---|---|---:|
+| Dreamcobots | main | 2,103 |
+| DreamCo-Command-Center | main | 23 |
+| Dreamco | main | 6 |
+| Ai-bots | main | 2 |
+| demo-repository | main | 1 |
+| dreamco-game-simulation | main | 1 |
+| dreamco-rust-runtime | main | 1 |
+| dreamco-cpp-inference | main | 1 |
+| dreamco-c-embedded | main | 1 |
+| dreamco-swift-platform | main | 1 |
+| dreamco-kotlin-android | main | 1 |
+| dreamco-go-cloud | main | 1 |
+| dreamco-data-science | main | 1 |
+| dreamco-robotics | main | 1 |
+| dreamco-gpu-compute | main | 1 |
+| dreamco-devops-infrastructure | main | 1 |
+| dreamco-security-engineering | main | 1 |
+| dreamco-industrial-automation | main | 1 |
+| dreamco-language-labs | main | 1 |
+| **Total** | **19** | **2,149** |
+
+Snapshot totals: 1,951 `.md`, 198 `.txt`, and no `.mdx` files returned. It records repository, branch, path, blob SHA and byte size. This is a complete path inventory of the returned default-branch trees, not a semantic review of every file, all branches, inaccessible repositories, untracked files or private conversation transcripts.
+
+## Existing traceability infrastructure
+
+| Layer | Existing owner | Evidence / path | Next action |
+|---|---|---|---|
+| Conversation decisions | This register | `docs/CONVERSATION_APPROVAL_REGISTER.md` | Reconcile every accessible historic conversation and attach source references; unknown states remain unknown. |
+| Markdown checklist | Existing audit | `docs/MARKDOWN_REQUIREMENTS_AUDIT.md`, `config/markdown-requirements-audit.json` | Regenerate against current main; prior 1,816 count is historical and not current. |
+| Markdown gap audit | Existing tool | `tools/audit_markdown_implementation_gaps.py`, `config/buddy/markdown-implementation-gap-policy.json`, `reports/MARKDOWN_IMPLEMENTATION_GAP_AUDIT.md`, `.github/workflows/buddy-markdown-gap-audit.yml` | Validate current outputs, false positives/negatives and generated artifacts; do not hand-edit generated reports. |
+| Structured capability compiler | Existing tool | `tools/markdown_capability_compiler.py`, `docs/MARKDOWN_TO_CAPABILITY_COMPILER.md`, `.github/workflows/markdown-capability-compiler.yml` | Keep explicit fenced-block-only compilation; link candidate IDs to tasks, tests and isolated execution evidence. |
+| Requirement lifecycle | Buddy OS | `buddy_os/learning/requirement_traceability.yaml` | Extend records with source ref, approval state, repo owner, dependencies, PR, evidence and rollback. |
+| Bot ownership | Canonical 65-MasterBot registry | Compiler validates owners against registry | Resolve 45/46/55/65 historic counts using registry data. |
+
+## Media Studio requirement-to-code map
+
+| Requirement | Canonical candidate | Existing code | Tests / workflows | Status / gap |
+|---|---|---|---|---|
+| Natural-language brief to scenes, shots, script and cues | Dreamcobots `media_studio` | `media_studio/services/storyboard_planner.py`; `media_studio/docs/STORYBOARD_PLANNER.md` | `media_studio/tests/test_storyboard_planner.py`; `.github/workflows/media-creator-pipeline.yml`; `.github/workflows/media-studio-tests.yml` | Planner is typed/provider-injected; its own doc says no production LLM provider is wired and it is not mounted into customer API. PARTIAL. |
+| Authenticated storyboard-to-job submission | Dreamcobots Creator Studio | `buddy/server/creator_studio_api.py`; `media_studio/services/creator_pipeline.py` | `media_studio/tests/test_creator_studio_api.py`; creator-pipeline workflows | Typed job API exists; planner integration not yet wired. PARTIAL. |
+| Approved voice/avatar bindings | Dreamcobots rights services | `media_studio/core/consent_policy.py`; `media_studio/core/consent_vault.py`; `buddy/media/consent.py`; `buddy/media/model_license_gate.py`; `buddy/media/provenance.py` | CAP-11 consent tests; `.github/workflows/cap11-media-studio-phase1.yml`; `.github/workflows/media-voice-studio-phase2.yml` | Trusted asset IDs only; recheck tenant, exact-file hash, purpose, expiry, revocation, commercial scope and model license. NOT AUTHORIZED from prompt text alone. |
+| Final MP4 render and download | Creator Pipeline / verified renderers | `media_studio/services/creator_pipeline.py`; `media_studio/services/creator_renderers.py`; `media_studio/core/media_assembler.py`; Stage 08 director engine | Media pipeline and renderer tests; Stage 3 CI | Actual provider/model availability and end-to-end MP4 artifact retrieval need verification. UNVERIFIED E2E. |
+| Ownership Certificate ZIP | Provenance / sellability boundary | `buddy/media/provenance.py`; `buddy/media/sellability_gate.py`; creator pipeline | Provenance/sellability tests and workflows | Inspected evidence does not yet establish a complete downloadable MP4 + certificate ZIP contract. Certificate must derive from actual rights, source, consent, model and artifact evidence. GAP TO VERIFY. |
+| Production Media Studio UI | DreamCo-Command-Center | `artifacts/dreamco-dashboard/src/pages/studio.tsx`; `artifacts/api-server/src/routes/media.ts`; `artifacts/api-server/src/lib/mediaProviders.ts`; `lib/db/src/schema/media_jobs.ts` | Command Center UI/API CI; media route tests to inspect | Existing UI has media kind/prompt and job history; it does not yet provide full storyboard editor, trusted voice/avatar picker, or MP4 + certificate ZIP. PARTIAL. |
+| Legacy/static Command Center | Dreamcobots | `command-center.html`; `command-center/app.js`; `command-center/styles.css` | `tests/command-center-page.test.mjs`; `tests/command-center-persistence-contract.test.mjs` | Static fallback is not authenticated production Media Studio. Do not create a duplicate `client/mesh_control_center.html` until its owning app is confirmed. |
+
+## Duplicate implementations to reconcile without deleting history
+
+| Concern | Current candidates | Consolidation rule |
+|---|---|---|
+| Storyboard / shot planning | `media_studio/services/storyboard_planner.py`; `stages/08_media_studio/director.py`; `stages/10_media_studio/shot_planner.py`; `stages/10_media_studio/storyboard.py` | Use typed Creator Studio planner as application contract; retain Stage 08/10 as legacy/adapters until parity tests justify retirement. |
+| Rendering / orchestration | `media_studio/services/creator_pipeline.py`; `stages/08_media_studio/core/director_engine.py`; `stages/10_media_studio/render_orchestrator.py` | One durable job lifecycle and consistent rights gate per operation. |
+| Voice / identity | `buddy/media/consent.py`; `media_studio/core/consent_policy.py`; `media_studio/core/consent_vault.py`; `buddy/persona/custom_persona_studio.py` | One canonical identity/consent contract; storage adapters cannot weaken tenant, subject, file hash, purpose, expiry or revocation. |
+| Command Center | Dreamcobots static `command-center.html`; separate Command Center React Studio page | Production creator UI candidate is authenticated React Studio; static UI remains a separate status/navigation surface. |
+
+## Cross-repository efficiency contract
+
+Every specialist repository should help Buddy through shared interfaces, not its own orchestrator:
+
+1. Versioned capability manifest: canonical owner, task types, inputs/outputs, permissions, dependencies, health and evidence.
+2. Stable task contract and idempotency key; async job IDs for long-running work.
+3. Structured lifecycle events and trace IDs for queued/running/blocked/failed/succeeded states.
+4. Honest resource, cost, latency, quality, model/license and offline-availability reporting.
+5. Shared auth, consent, provenance, logging, retries, cancellation and error contracts.
+6. Local unit tests in each repo; impact-based contract/integration tests from Dreamcobots.
+7. Keep secrets and model/data artifacts out of Git; use immutable evidence references.
+8. Independent build/version lifecycle per repo, with Buddy as cross-repo planner and policy gate.
+
+## Required structured requirement fields
+
+`requirement_id`, `source_type`, `source_ref`, `decision_date`, `approval_state`, `canonical_owner`, `repository`, `capability_id`, `implementation_paths`, `task_or_issue`, `dependencies`, `test_paths`, `workflow_paths`, `pr_refs`, `evidence_refs`, `status`, `rollback`, `last_verified_at`.
+
+## Execution order
+
+1. Regenerate and validate Markdown inventory/gap audit on current main.
+2. Reconcile accessible conversation history and existing project notes into the approval register.
+3. Freeze canonical media ownership and API contract before adding planner or UI code.
+4. Add a natural-language adapter over StoryboardPlanner; asset IDs come from trusted server context.
+5. Extend authenticated Command Center Studio UI/API to submit storyboard-backed Creator Pipeline jobs.
+6. Add verified MP4 retrieval and provenance-backed certificate ZIP.
+7. Run cross-repository contract tests, then sandbox/E2E tests with synthetic identities first.
+8. Verify live providers and deployment before any production-ready claim.
