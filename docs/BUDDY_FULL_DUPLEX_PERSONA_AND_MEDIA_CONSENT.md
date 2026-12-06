@@ -20,6 +20,7 @@ Set these only in the trusted local runtime environment:
 
 - DREAMCO_DUPLEX_PROJECT_ID: the one project authorized for this gateway process.
 - DREAMCO_DUPLEX_WS_TOKEN: a high-entropy bearer token; never commit it or place it in browser URLs.
+- DREAMCO_DUPLEX_ALLOWED_ORIGINS: comma-separated exact `http://` or `https://` origins for browser clients. A browser `Origin` is rejected unless it exactly matches this allowlist; wildcards and URL paths are not accepted. Native clients that omit `Origin` still require the bearer token.
 - DREAMCO_VAULT_KEY: the existing ConsentVault HMAC key (minimum 32 bytes).
 - Optional DREAMCO_CONSENT_VAULT_DB and DREAMCO_CONSENT_VAULT_DIR: existing vault locations.
 
@@ -53,7 +54,7 @@ Run:
 pytest -q tests/test_buddy_duplex_persona.py
 ~~~
 
-Tests cover trait validation, AI disclosure, anti-sycophancy normalization, bounded cues, barge-in cancellation, interruption settings, consent embedding-kind checks, project-token fail-closed behavior, and the explicit non-media control protocol.
+Tests cover trait validation, AI disclosure, anti-sycophancy normalization, bounded cues, barge-in cancellation, interruption settings, consent embedding-kind checks, project-token fail-closed behavior, exact browser-origin policy, malformed/oversized event rejection, per-connection rate limiting, and the explicit non-media control protocol.
 
 ## Markdown and agent-instruction conventions
 
