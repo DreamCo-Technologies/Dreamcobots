@@ -1,0 +1,59 @@
+name: 65-division-readiness-audit
+on:
+  pull_request:
+    paths:
+      - 'config/masterbot-65-registry.json'
+      - 'config/masterbot-65-mission-contracts.json'
+      - 'config/divisions/**'
+      - 'divisions/**'
+      - 'masterbots/**'
+      - 'scripts/audit_65_divisions_readiness.py'
+      - 'tests/test_audit_65_divisions_readiness.py'
+      - '.github/workflows/65-division-readiness-audit.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'config/masterbot-65-registry.json'
+      - 'config/masterbot-65-mission-contracts.json'
+      - 'config/divisions/**'
+      - 'divisions/**'
+      - 'masterbots/**'
+      - 'scripts/audit_65_divisions_readiness.py'
+      - 'tests/test_audit_65_divisions_readiness.py'
+      - '.github/workflows/65-division-readiness-audit.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: read
+concurrency:
+  group: division-readiness-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Verify exact checked-out commit
+        run: test "$(git rev-parse HEAD)" = "${GITHUB_SHA}"
+      - name: Test readiness-audit failure detectors
+        run: python -m unittest discover -s tests -p test_audit_65_divisions_readiness.py -v
+      - name: Generate full 65-division blocker report
+        id: audit
+        run: python scripts/audit_65_divisions_readiness.py --json-out artifacts/65-division-readiness.json --markdown-out artifacts/65-division-readiness.md --fail-on-blockers
+      - name: Upload blocker report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: 65-division-readiness-${{ github.sha }}
+          path: |
+            artifacts/65-division-readiness.json
+            artifacts/65-division-readiness.md
+          if-no-files-found: warn
+          retention-days: 30
