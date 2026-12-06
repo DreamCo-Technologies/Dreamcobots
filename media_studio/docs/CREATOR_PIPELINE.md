@@ -1,0 +1,51 @@
+# Buddy Creator Pipeline
+
+## Purpose
+
+This package adds the durable creator-production job control plane used by Buddy's
+future YouTube, podcast, music-video, commercial, film, audiobook and short-form
+workflows. It is deliberately renderer-agnostic.
+
+## Implemented in this phase
+
+- Typed production requests with bounded formats, durations, aspect ratios and model lists.
+- Tenant- and authenticated-owner-scoped job reads.
+- SQLite-backed job persistence and idempotent submission.
+- Explicit pending, running, succeeded and failed transitions.
+- Fail-closed per-asset CAP-11 authorization for the requested purpose and operation.
+- Separate model-registry decisions for commercial model use.
+- Consent and model-rights rechecks before and after rendering.
+- Bounded, validated artifact outputs, atomic writes, SHA-256 manifests and private file modes.
+- Revocation during rendering prevents output persistence.
+- No ownership transfer is implied by a successful rights check.
+
+## Integration contract
+
+The application must inject:
+1. A configured ConsentPolicyStore using the authenticated server subject and tenant.
+2. A trusted model-rights verifier backed by the canonical DreamCo model registry.
+3. A real renderer adapter whose models, weights, runtime dependencies and licenses have
+   been independently approved and whose quality has been evaluated.
+4. Durable storage and an authenticated download API before exposing artifacts to customers.
+
+CreatorPipeline is not an HTTP router and must not receive user IDs from untrusted
+payloads. The calling API must obtain them from its authentication middleware.
+
+## Not claimed
+
+This phase does not include natural-language script generation, neural inference,
+voice cloning, music synthesis, image/video generation, lip synchronization, YouTube
+publishing, payment processing, or a production web editor. The tests use deterministic
+test renderers and do not establish neural output quality. Missing real adapters fail
+closed rather than returning a simulated success.
+
+## Required next integrations
+
+- Buddy intent-to-storyboard planner and validated scene graph.
+- Approved MOSS speech and additional model adapters.
+- Music generation with a verified waveform codec/vocoder.
+- Image/video inference and temporal consistency evaluation.
+- Lip-sync evaluation and dubbing/localization.
+- Authenticated FastAPI routes, customer quotas, job cancellation and worker recovery.
+- Object storage, secure artifact delivery, and YouTube OAuth/publishing.
+- End-to-end quality, rights, privacy, load and cost tests.
