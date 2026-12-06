@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+import hashlib
+import hmac
+import json
 import sqlite3
 
 import pytest
@@ -256,3 +259,31 @@ def test_encrypted_asset_round_trip_with_delimiter_characters(store):
         tenant_id="tenant:one", authenticated_requester_id="owner-a", asset_id=asset_id,
         asset_name="voice:sample.bin", purpose="movies",
     ) == b"identity payload"
+
+
+def test_active_legacy_consent_is_verified_then_upgraded(store):
+    token = invite(store)
+    accept(store, token)
+    with sqlite3.connect(store.db_path) as db:
+        db.row_factory = sqlite3.Row
+        row = db.execute("SELECT * FROM media_consents WHERE asset_id='voice-1'").fetchone()
+        legacy_payload = store._legacy_consent_record_payload(row)
+        legacy_digest = hmac.new(
+            store._audit_key,
+            json.dumps(legacy_payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode(),
+            hashlib.sha256,
+        ).hexdigest()
+        db.execute(
+            "UPDATE media_consents SET record_hmac=? WHERE asset_id='voice-1'", (legacy_digest,)
+        )
+
+    authorized = store.authorize(
+        tenant_id="tenant-a", authenticated_requester_id="owner-a", asset_id="voice-1",
+        purpose="movies", operation="generate",
+    )
+    assert authorized["asset_id"] == "voice-1"
+    with sqlite3.connect(store.db_path) as db:
+        upgraded = db.execute(
+            "SELECT record_hmac FROM media_consents WHERE asset_id='voice-1'"
+        ).fetchone()[0]
+    assert upgraded != legacy_digest
