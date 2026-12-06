@@ -1,9 +1,9 @@
 {
   "schema": "dreamco.repository_health_audit.v1",
-  "generated_at": "2026-12-06T10:55:51.997310+00:00",
+  "generated_at": "2026-12-06T19:07:15.963293+00:00",
   "repository": "DreamCo-Technologies/Dreamcobots",
-  "commit_sha": "ea27eafdd2f8b469a53b62370a175c1e83003550",
-  "workflow_run_id": "47641035036",
+  "commit_sha": "c5e68f3992ae675ef5a6ebbf2f8f985d5071aaf6",
+  "workflow_run_id": "47689409621",
   "mode": "read_only_static_inventory",
   "counts": {
     "tracked_files": 6855,
@@ -14,10 +14,20 @@
   },
   "pull_requests": {
     "available": true,
-    "count": 57,
-    "draft_count": 18,
+    "count": 58,
+    "draft_count": 19,
     "ready_count": 39,
     "items": [
+      {
+        "number": 19144,
+        "title": "feat(audit): add fail-closed readiness audit for all 65 divisions",
+        "draft": true,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19144",
+        "updated_at": "2026-12-06T19:02:00Z",
+        "head_sha": "e802e9bb6fe24e15d3763582ac93b1343e974fc2",
+        "mergeable": null,
+        "mergeable_state": null
+      },
       {
         "number": 19102,
         "title": "fix(foundry): repair training planner import on GitHub Actions",
