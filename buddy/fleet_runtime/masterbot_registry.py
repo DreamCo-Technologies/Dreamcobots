@@ -47,6 +47,15 @@ def _safe_relative_path(value: Any) -> Path | None:
     return path
 
 
+def _has_symlink_component(path: Path, root: Path) -> bool:
+    current = path
+    while current != root and current != current.parent:
+        if current.is_symlink():
+            return True
+        current = current.parent
+    return False
+
+
 def verify_masterbot_dispatch_receipt(
     receipt: dict[str, Any], signing_key: str | bytes | None = None
 ) -> bool:
@@ -164,12 +173,13 @@ class MasterBotRegistryBridge:
         entrypoint = _safe_relative_path(package.get("entrypoint"))
         if package_dir is None or entrypoint is None:
             return "PACKAGE_MANIFEST_PATH_INVALID", None
-        manifest_path = (self.root / package_dir / entrypoint).resolve()
+        manifest_candidate = self.root / package_dir / entrypoint
+        if _has_symlink_component(manifest_candidate, self.root):
+            return "PACKAGE_MANIFEST_PATH_INVALID", None
+        manifest_path = manifest_candidate.resolve()
         try:
             manifest_path.relative_to(self.root)
         except ValueError:
-            return "PACKAGE_MANIFEST_PATH_INVALID", None
-        if manifest_path.is_symlink():
             return "PACKAGE_MANIFEST_PATH_INVALID", None
         if not manifest_path.is_file():
             return "PACKAGE_MANIFEST_MISSING", None
