@@ -125,11 +125,13 @@ def test_api_sync_status_and_fail_closed_dispatch(tmp_path: Path, monkeypatch):
     write_registry(tmp_path)
     bridge = MasterBotRegistryBridge(repository_root=tmp_path, db_path=tmp_path / "api.sqlite", executor=EmptyExecutor())
     api.set_division_bridge_for_tests(bridge)
+    monkeypatch.setenv("DREAMCO_DIVISION_API_TOKEN", "test-token")
+    headers = {"X-Buddy-Token": "test-token"}
     app = FastAPI()
     app.include_router(api.division_router)
     client = TestClient(app)
 
-    synced = client.post("/api/buddy/divisions/sync")
+    synced = client.post("/api/buddy/divisions/sync", headers=headers)
     assert synced.status_code == 200
     assert synced.json()["persisted_rows"] == 65
     status = client.get("/api/buddy/divisions/status")
@@ -137,13 +139,13 @@ def test_api_sync_status_and_fail_closed_dispatch(tmp_path: Path, monkeypatch):
     assert status.json()["assessed_count"] == 65
     assert status.json()["synced_count"] == 65
 
-    blocked = client.post("/api/buddy/divisions/dispatch", json={
+    blocked = client.post("/api/buddy/divisions/dispatch", headers=headers, json={
         "lane": 1, "task_type": "smoke_check", "parameters": {},
     })
     assert blocked.status_code == 403
     assert "FAIL_CLOSED" in blocked.json()["detail"]
 
-    invalid = client.post("/api/buddy/divisions/dispatch", json={
+    invalid = client.post("/api/buddy/divisions/dispatch", headers=headers, json={
         "lane": 1, "division_id": "DIV-01", "task_type": "smoke_check",
     })
     assert invalid.status_code == 400
