@@ -67,6 +67,16 @@ class PersonaEngineTests(unittest.TestCase):
         self.assertFalse(ack["barge_in_triggered"])
         self.assertTrue(controller.is_speaking)
 
+    def test_failed_playback_cancellation_does_not_claim_to_stop_speech(self):
+        def fail_cancel():
+            raise RuntimeError("renderer unavailable")
+
+        controller = DuplexSessionController(cancel_playback=fail_cancel)
+        controller.handle_incoming_event({"type": "assistant_draft", "text": "Still speaking."})
+        result = controller.handle_incoming_event({"type": "user_speech_start"})
+        self.assertEqual(result["type"], "error")
+        self.assertTrue(controller.is_speaking)
+
 
 class ConsentBindingTests(unittest.TestCase):
     class FakeVault:
