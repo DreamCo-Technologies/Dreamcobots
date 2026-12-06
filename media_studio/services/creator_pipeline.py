@@ -104,6 +104,7 @@ class CreatorPipeline:
         artifact_root: str | os.PathLike[str],
         clock=time.time,
         max_artifact_bytes: int = 512 * 1024 * 1024,
+        max_total_artifact_bytes: int = 1024 * 1024 * 1024,
     ) -> None:
         self.consent_store = consent_store
         self.model_verifier = model_verifier
@@ -112,8 +113,9 @@ class CreatorPipeline:
         self.artifact_root = Path(artifact_root)
         self.clock = clock
         self.max_artifact_bytes = max_artifact_bytes
-        if max_artifact_bytes < 1:
-            raise ValueError("max_artifact_bytes must be positive")
+        self.max_total_artifact_bytes = max_total_artifact_bytes
+        if max_artifact_bytes < 1 or max_total_artifact_bytes < max_artifact_bytes:
+            raise ValueError("artifact byte limits must be positive and aggregate limit must cover one artifact")
         self.db_path.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
         self.artifact_root.mkdir(parents=True, exist_ok=True, mode=0o700)
         if self.db_path.is_symlink() or self.artifact_root.is_symlink():
@@ -439,9 +441,16 @@ class CreatorPipeline:
                 purpose=purpose, commercial=payload["commercial_intent"],
             )
             rendered = []
+            total_artifact_bytes = 0
             for artifact in self.renderer.render(payload):
                 if len(rendered) >= 50:
                     raise CreatorPipelineError("renderer returned more than 50 artifacts")
+                if isinstance(artifact, RenderedArtifact) and isinstance(artifact.data, bytes):
+                    if len(artifact.data) > self.max_artifact_bytes:
+                        raise CreatorPipelineError("renderer artifact exceeds the configured size limit")
+                    total_artifact_bytes += len(artifact.data)
+                    if total_artifact_bytes > self.max_total_artifact_bytes:
+                        raise CreatorPipelineError("renderer output exceeds the aggregate size limit")
                 rendered.append(artifact)
             if not rendered:
                 raise CreatorPipelineError("renderer returned no artifacts")
