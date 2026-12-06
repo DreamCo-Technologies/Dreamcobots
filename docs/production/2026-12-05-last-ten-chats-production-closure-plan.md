@@ -173,14 +173,15 @@ This plan does not mark any open PR production-ready. The next implementation wo
 
 ## Complete open-PR register snapshot (refreshed 2026-12-05)
 
-The following is the complete open pull-request set returned by GitHub search at the time this section was refreshed (61 PRs). This is an inventory, not an approval or merge recommendation. Every entry requires a fresh diff review, exact-head CI, conflict check, dependency review, and confirmation that its claims match implementation.
+The following is the complete open pull-request set returned by GitHub search at the time this section was refreshed (62 PRs). This is an inventory, not an approval or merge recommendation. Every entry requires a fresh diff review, exact-head CI, conflict check, dependency review, and confirmation that its claims match implementation.
 
 | PR | Title | Current state |
 |---:|---|---|
-| [#19141](https://github.com/DreamCo-Technologies/Dreamcobots/pull/19141) | \\|f\\|e\\|a\\|t\\|(\\|k\\|n\\|o\\|w\\|l\\|e\\|d\\|g\\|e\\|)\\|:\\| \\|r\\|e\\|c\\|o\\|m\\|m\\|e\\|n\\|d\\| \\|t\\|o\\|o\\|l\\|s\\| \\|i\\|n\\| \\|p\\|r\\|o\\|j\\|e\\|c\\|t\\| \\|s\\|t\\|a\\|c\\|k\\| \\|m\\|a\\|t\\|c\\|h\\|i\\|n\\|g\\| | Draft — review required |
+| [#19139](https://github.com/DreamCo-Technologies/Dreamcobots/pull/19139) | \\|t\\|e\\|s\\|t\\|:\\| \\|p\\|r\\|e\\|s\\|e\\|r\\|v\\|e\\| \\|s\\|e\\|c\\|r\\|e\\|t\\|-\\|r\\|e\\|d\\|a\\|c\\|t\\|i\\|o\\|n\\| \\|c\\|o\\|v\\|e\\|r\\|a\\|g\\|e\\| \\|w\\|i\\|t\\|h\\|o\\|u\\|t\\| \\|s\\|c\\|a\\|n\\|n\\|e\\|r\\| \\|f\\|a\\|l\\|s\\|e\\| \\|p\\|o\\|s\\|i\\|t\\|i\\|v\\|e\\|s\\| | Open — review required |
 | [#19138](https://github.com/DreamCo-Technologies/Dreamcobots/pull/19138) | \\|d\\|o\\|c\\|s\\|:\\| \\|c\\|o\\|o\\|r\\|d\\|i\\|n\\|a\\|t\\|e\\| \\|l\\|a\\|s\\|t\\| \\|t\\|e\\|n\\| \\|c\\|h\\|a\\|t\\|s\\| \\|i\\|n\\|t\\|o\\| \\|p\\|r\\|o\\|d\\|u\\|c\\|t\\|i\\|o\\|n\\| \\|c\\|l\\|o\\|s\\|u\\|r\\|e\\| \\|p\\|l\\|a\\|n\\| | Open — review required |
+| [#19142](https://github.com/DreamCo-Technologies/Dreamcobots/pull/19142) | \\|f\\|i\\|x\\|(\\|t\\|r\\|a\\|i\\|n\\|i\\|n\\|g\\|)\\|:\\| \\|f\\|a\\|i\\|l\\| \\|c\\|l\\|o\\|s\\|e\\|d\\| \\|u\\|n\\|t\\|i\\|l\\| \\|s\\|e\\|p\\|a\\|r\\|a\\|t\\|e\\| \\|e\\|v\\|a\\|l\\|u\\|a\\|t\\|o\\|r\\| \\|h\\|o\\|l\\|d\\|o\\|u\\|t\\| \\|i\\|s\\| \\|r\\|e\\|g\\|i\\|s\\|t\\|e\\|r\\|e\\|d\\| | Draft — review required |
 | [#19140](https://github.com/DreamCo-Technologies/Dreamcobots/pull/19140) | \\|f\\|i\\|x\\|(\\|f\\|o\\|u\\|n\\|d\\|r\\|y\\|)\\|:\\| \\|m\\|a\\|k\\|e\\| \\|d\\|i\\|v\\|i\\|s\\|i\\|o\\|n\\| \\|t\\|r\\|a\\|i\\|n\\|i\\|n\\|g\\| \\|p\\|l\\|a\\|n\\|n\\|e\\|r\\| \\|i\\|m\\|p\\|o\\|r\\|t\\|a\\|b\\|l\\|e\\| \\|f\\|r\\|o\\|m\\| \\|c\\|l\\|e\\|a\\|n\\| \\|c\\|h\\|e\\|c\\|k\\|o\\|u\\|t\\| | Draft — review required |
-| [#19139](https://github.com/DreamCo-Technologies/Dreamcobots/pull/19139) | \\|t\\|e\\|s\\|t\\|:\\| \\|p\\|r\\|e\\|s\\|e\\|r\\|v\\|e\\| \\|s\\|e\\|c\\|r\\|e\\|t\\|-\\|r\\|e\\|d\\|a\\|c\\|t\\|i\\|o\\|n\\| \\|c\\|o\\|v\\|e\\|r\\|a\\|g\\|e\\| \\|w\\|i\\|t\\|h\\|o\\|u\\|t\\| \\|s\\|c\\|a\\|n\\|n\\|e\\|r\\| \\|f\\|a\\|l\\|s\\|e\\| \\|p\\|o\\|s\\|i\\|t\\|i\\|v\\|e\\|s\\| | Draft — review required |
+| [#19141](https://github.com/DreamCo-Technologies/Dreamcobots/pull/19141) | \\|f\\|e\\|a\\|t\\|(\\|k\\|n\\|o\\|w\\|l\\|e\\|d\\|g\\|e\\|)\\|:\\| \\|r\\|e\\|c\\|o\\|m\\|m\\|e\\|n\\|d\\| \\|t\\|o\\|o\\|l\\|s\\| \\|i\\|n\\| \\|p\\|r\\|o\\|j\\|e\\|c\\|t\\| \\|s\\|t\\|a\\|c\\|k\\| \\|m\\|a\\|t\\|c\\|h\\|i\\|n\\|g\\| | Draft — review required |
 | [#19102](https://github.com/DreamCo-Technologies/Dreamcobots/pull/19102) | \\|f\\|i\\|x\\|(\\|f\\|o\\|u\\|n\\|d\\|r\\|y\\|)\\|:\\| \\|r\\|e\\|p\\|a\\|i\\|r\\| \\|t\\|r\\|a\\|i\\|n\\|i\\|n\\|g\\| \\|p\\|l\\|a\\|n\\|n\\|e\\|r\\| \\|i\\|m\\|p\\|o\\|r\\|t\\| \\|o\\|n\\| \\|G\\|i\\|t\\|H\\|u\\|b\\| \\|A\\|c\\|t\\|i\\|o\\|n\\|s\\| | Draft — review required |
 | [#19098](https://github.com/DreamCo-Technologies/Dreamcobots/pull/19098) | \\|s\\|e\\|c\\|u\\|r\\|i\\|t\\|y\\|(\\|b\\|u\\|d\\|d\\|y\\|)\\|:\\| \\|e\\|n\\|f\\|o\\|r\\|c\\|e\\| \\|P\\|o\\|s\\|t\\|g\\|r\\|e\\|S\\|Q\\|L\\| \\|r\\|o\\|w\\|-\\|l\\|e\\|v\\|e\\|l\\| \\|i\\|s\\|o\\|l\\|a\\|t\\|i\\|o\\|n\\| \\|f\\|o\\|r\\| \\|c\\|o\\|n\\|v\\|e\\|r\\|s\\|a\\|t\\|i\\|o\\|n\\|s\\| | Open — review required |
 | [#19100](https://github.com/DreamCo-Technologies/Dreamcobots/pull/19100) | \\|f\\|i\\|x\\|(\\|t\\|r\\|a\\|i\\|n\\|i\\|n\\|g\\|)\\|:\\| \\|b\\|l\\|o\\|c\\|k\\| \\|j\\|o\\|b\\|s\\| \\|w\\|i\\|t\\|h\\|o\\|u\\|t\\| \\|a\\| \\|s\\|e\\|p\\|a\\|r\\|a\\|t\\|e\\| \\|h\\|o\\|l\\|d\\|o\\|u\\|t\\| | Open — review required |
@@ -248,6 +249,14 @@ The following is the complete open pull-request set returned by GitHub search at
 - This snapshot includes PRs that may be unrelated to the ten recent chats; it exists to prevent silent omission, not to imply every PR belongs in the same release.
 
 
-### Capability-library tool recommendation fix
+### Training readiness correction
 
-The Workstream 6 catalog accepts `tool` as a technology category, but the project stack matcher originally omitted it from its scoring buckets and response. [PR #19141](https://github.com/DreamCo-Technologies/Dreamcobots/pull/19141) adds compatible tool recommendations under `recommended_stack.tools` and a regression test. It does not change verification tiers or claim a worldwide-complete catalog.
+The current-main training builder previously labeled a job ready even when no separate private evaluator-only holdout was bound. The runner already rejected missing holdouts later, but the manifest status was misleading and downstream planners could misread it. [PR #19142](https://github.com/DreamCo-Technologies/Dreamcobots/pull/19142) now sets an explicit blocked state, machine-readable blocker, and `ready_for_explicit_run=false`, and rejects blocked manifests before dataset validation. It also adds regression tests. The older overlapping #19100/#19102 branches still require reconciliation and must not be merged as-is.
+
+
+### Latest new-PR validation snapshot
+
+- [PR #19139](https://github.com/DreamCo-Technologies/Dreamcobots/pull/19139) is no longer draft. Its inspected exact head has 19 successful checks, 4 skipped checks, no failed checks, and GitHub reports a clean merge state. It is ready for owner review, not automatically merged.
+- [PR #19140](https://github.com/DreamCo-Technologies/Dreamcobots/pull/19140) has no failures at the latest snapshot, but checks remain queued or in progress.
+- [PR #19141](https://github.com/DreamCo-Technologies/Dreamcobots/pull/19141) has no failures at the latest snapshot, but checks remain queued or in progress.
+- [PR #19142](https://github.com/DreamCo-Technologies/Dreamcobots/pull/19142) has no failures at the latest snapshot, but its checks are queued. All three remain drafts until their full exact-head suites finish.
