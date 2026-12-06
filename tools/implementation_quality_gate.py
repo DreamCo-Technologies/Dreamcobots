@@ -92,10 +92,13 @@ def scan_file(root: Path, relative: str, allowlist: list[dict[str, str]]) -> lis
                         line = node.lineno
                         findings.append({"path": relative, "line": line, "code": "pass_only_function", "severity": "high" if not test_file else "info", "excerpt": f"def {node.name}(...) contains only pass"})
     for line_no, line in enumerate(text.splitlines(), 1):
+        # HTML's standard lowercase placeholder="..." input attribute is UI
+        # hint text, not a source-code implementation placeholder.
+        scan_line = re.sub(r"\bplaceholder\s*=", "input_hint=", line)
         for pattern, code, severity in HIGH_PATTERNS:
-            if pattern.search(line):
+            if pattern.search(scan_line):
                 findings.append({"path": relative, "line": line_no, "code": code, "severity": "info" if test_file else severity, "excerpt": line.strip()[:220]})
-        if MEDIUM_PATTERN.search(line) and not any(p.search(line) for p, _, _ in HIGH_PATTERNS):
+        if MEDIUM_PATTERN.search(scan_line) and not any(p.search(scan_line) for p, _, _ in HIGH_PATTERNS):
             findings.append({"path": relative, "line": line_no, "code": "unfinished_work_marker", "severity": "info" if test_file else "medium", "excerpt": line.strip()[:220]})
     return [item for item in findings if not allowed(relative, item["line"], item["code"], allowlist)]
 
