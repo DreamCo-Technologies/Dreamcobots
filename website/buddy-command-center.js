@@ -326,7 +326,7 @@
       "captured",
       currentLiveSnapshot,
     );
-    statusLine.textContent = saved ? "Live GitHub snapshot saved to your private PostgreSQL workspace." : "Snapshot was not confirmed saved; sign in and try again.";
+    statusLine.textContent = saved ? "Live source snapshot saved to your private PostgreSQL workspace." : "Snapshot was not confirmed saved; sign in and try again.";
     statusLine.className = saved ? "cc-status good" : "cc-status warn";
   });
 
