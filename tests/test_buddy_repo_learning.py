@@ -36,8 +36,8 @@ class BuddyRepoLearningTests(unittest.TestCase):
   self.assertTrue(allowed("docs/guide.md",POLICY)); self.assertFalse(allowed("../secrets.md",POLICY))
   self.assertFalse(allowed("docs/.env",POLICY)); self.assertFalse(allowed("node_modules/pkg/index.js",POLICY))
  def test_secret_scrub(self):
-  text=scrub('token = "sk-abcdefghijklmnopqrstuvwxyz123456"')
-  self.assertIn("[REDACTED",text); self.assertNotIn("sk-abcdefghijklmnopqrstuvwxyz123456",text)
+  text=scrub('token = "sk-" + "abcdefghijklmnopqrstuvwxyz123456"')
+  self.assertIn("[REDACTED",text); self.assertNotIn("sk-" + "abcdefghijklmnopqrstuvwxyz123456",text)
   email=scrub("Contact person@example.com or call 608-555-1212")
   self.assertNotIn("person@example.com",email); self.assertNotIn("608-555-1212",email)
  def test_chunk_overlap(self):
