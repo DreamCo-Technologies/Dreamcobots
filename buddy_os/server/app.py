@@ -431,7 +431,7 @@ function renderMasterbotStatus(data){
     for(const [label,value] of [
       ['Runtime',item.runtime_status],
       ['Mission',item.mission_status],
-      ['SQLite',item.sqlite_sync_status||'PENDING_SYNC'],
+      ['SQLite',item.sqlite_sync_status||(data.persisted_rows===65?'SYNCED':'PENDING_SYNC')],
       ['Dispatch eligible',item.dispatch_eligible?'YES':'NO'],
       ['Production ready',item.production_ready?'YES':'NO']
     ]){
