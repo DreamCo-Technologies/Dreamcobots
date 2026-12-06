@@ -92,7 +92,7 @@ export default function PersonaStudioPanel() {
       <div className="flex flex-wrap items-start justify-between gap-3">
         <div>
           <h2 className="text-2xl font-semibold">Persona Studio</h2>
-          <p className="mt-1 max-w-2xl text-sm text-muted-foreground">Customize how Buddy communicates. Preferences are saved to your signed-in account and applied to standard and streaming chat prompts.</p>
+          <p className="mt-1 max-w-2xl text-sm text-muted-foreground">Customize how Buddy communicates. Preferences are saved to your signed-in account and applied to standard, streaming, and audio chat prompts.</p>
         </div>
         <span className="rounded-full border px-3 py-1 text-xs">{loading ? "Loading" : authenticated ? "Account connected" : "Sign-in required"}</span>
       </div>
