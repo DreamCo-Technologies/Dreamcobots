@@ -135,7 +135,7 @@ export const conversationTurns = pgTable("conversation_turns", {
   requestIdCheck: check("conversation_turns_request_id_ck", sql`length(${table.requestId}) BETWEEN 1 AND 128`),
   requestHashCheck: check("conversation_turns_request_hash_ck", sql`length(${table.requestHash}) = 64 AND ${table.requestHash} ~ '^[a-f0-9]{64}'`),
   statusCheck: check("conversation_turns_status_ck", sql`${table.status} IN ('pending', 'streaming', 'completed', 'failed', 'cancelled')`),
-  errorCodeCheck: check("conversation_turns_error_code_ck", sql`${table.errorCode} IS NULL OR (length(${table.errorCode}) BETWEEN 1 AND 64 AND ${table.errorCode} ~ '^[a-z0-9_]{1,64}')`),
+  errorCodeCheck: check("conversation_turns_error_code_ck", sql`${table.errorCode} IS NULL OR (length(${table.errorCode}) BETWEEN 1 AND 64 AND ${table.errorCode} !~ '[^a-z0-9_]')`),
 }));
 
 export const BOT_OPERATIONAL_MODES = [
