@@ -551,6 +551,8 @@ export default function ConversationPage() {
       await convo.refetch();
       setLocalMessages(null);
     } catch (e: any) {
+      await convo.refetch();
+      setLocalMessages(null);
       if (e?.name === "AbortError") return;
       setStreamError(e?.message ?? "Failed to stream response");
       toast({
