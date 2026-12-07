@@ -49,7 +49,7 @@ def run_bounded_training_batch(
     execute_fn: Callable[..., dict[str, Any]] = execute_approved_training_job,
     monotonic: Callable[[], float] = time.monotonic,
 ) -> dict[str, Any]:
-    """Lease and execute at most max_jobs; stop at the wall-clock start deadline."""
+    """Lease and execute at most max_jobs; the runtime budget stops additional job starts."""
     _validate_limits(max_jobs, max_runtime_seconds, masterbot_id, worker_id)
     if os.environ.get("DREAMCO_ALLOW_TRAINING_EXECUTION") != "1":
         raise QueueWorkerError("explicit_training_execution_approval_required")
@@ -81,8 +81,10 @@ def run_bounded_training_batch(
         ):
             try:
                 queue.fail(masterbot_id, job_id, worker_id, "InvalidLeasedManifest")
-            except Exception:
-                pass
+            except Exception as fail_exc:
+                raise QueueWorkerError(
+                    f"leased_job_manifest_invalid_and_queue_failure_record_failed:{type(fail_exc).__name__}"
+                ) from None
             raise QueueWorkerError("leased_job_manifest_or_approval_invalid")
 
         stop_heartbeat = threading.Event()
@@ -146,8 +148,10 @@ def run_bounded_training_batch(
             if not lease_lost.is_set():
                 try:
                     queue.fail(masterbot_id, job_id, worker_id, type(exc).__name__)
-                except Exception:
-                    pass
+                except Exception as fail_exc:
+                    raise QueueWorkerError(
+                        f"training_job_failed:{type(exc).__name__};queue_failure_record_failed:{type(fail_exc).__name__}"
+                    ) from None
             if isinstance(exc, QueueWorkerError):
                 raise
             raise QueueWorkerError(f"training_job_failed:{type(exc).__name__}") from None
