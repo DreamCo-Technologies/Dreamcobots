@@ -41,7 +41,7 @@ class FakeProvider:
         self.error = error
         self.calls = []
 
-    def create_storyboard(self, *, prompt, schema_version):
+    def create_storyboard(self, *, prompt, schema_version, provider_context=None):
         self.calls.append((prompt, schema_version))
         if self.error:
             raise self.error
