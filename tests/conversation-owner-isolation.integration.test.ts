@@ -3,10 +3,10 @@ import { randomBytes, randomUUID } from "node:crypto";
 import test, { after } from "node:test";
 
 const databaseReady = Boolean(process.env.DATABASE_ADMIN_URL && process.env.BUDDY_APP_DATABASE_URL);
-let closeDatabase: (() => Promise<void>) | undefined;
+const closeDatabases: Array<() => Promise<void>> = [];
 
 after(async () => {
-  await closeDatabase?.();
+  await Promise.all(closeDatabases.map((close) => close()));
 });
 
 test("conversation storage enforces owner isolation for list, get, messages and delete", {
@@ -19,13 +19,13 @@ test("conversation storage enforces owner isolation for list, get, messages and 
   assert.ok(AdminPool, "pg.Pool must be available for the admin fixture connection");
   const admin = new AdminPool({ connectionString: process.env.DATABASE_ADMIN_URL, max: 1 });
   process.env.DATABASE_URL = process.env.BUDDY_APP_DATABASE_URL!;
-  const [{ db, pool }, { storage }, { conversations, commandCenterRecords }, { eq }] = await Promise.all([
+  const [{ db, pool }, { storage }, { conversations, conversationTurns, commandCenterRecords }, { eq, sql }] = await Promise.all([
     import("../server/db"),
     import("../server/storage"),
     import("@shared/schema"),
     import("drizzle-orm"),
   ]);
-  closeDatabase = async () => { await pool.end(); await admin.end(); };
+  closeDatabases.push(async () => { await pool.end(); await admin.end(); });
 
   const ownerA = `oauth_${randomBytes(24).toString("hex")}`;
   const ownerB = `oauth_${randomBytes(24).toString("hex")}`;
@@ -39,6 +39,15 @@ test("conversation storage enforces owner isolation for list, get, messages and 
     conversationB = await storage.createConversation("Owner B private chat", ownerB);
     await storage.createMessage(conversationA.id, ownerA, "user", "private message for owner A");
     await storage.createMessage(conversationB.id, ownerB, "user", "private message for owner B");
+
+    const turnA = await storage.startConversationTurn(conversationA.id, ownerA, randomUUID(), "a".repeat(64), "owner A turn");
+    const turnB = await storage.startConversationTurn(conversationB.id, ownerB, randomUUID(), "b".repeat(64), "owner B turn");
+    await db.transaction(async (tx) => {
+      await tx.execute(sql`select set_config('app.owner_id', ${ownerA}, true)`);
+      const visibleTurns = await tx.select().from(conversationTurns);
+      assert.ok(visibleTurns.some((turn) => turn.id === turnA.turn.id));
+      assert.ok(!visibleTurns.some((turn) => turn.id === turnB.turn.id));
+    });
 
     const listA = await storage.listConversations(ownerA);
     const listB = await storage.listConversations(ownerB);
@@ -117,9 +126,10 @@ test("durable conversation turns deduplicate requests and persist terminal state
     import("../server/db"),
     import("../server/storage"),
   ]);
-  closeDatabase = () => pool.end();
+  closeDatabases.push(() => pool.end());
 
-  const ownerId = "conversation-turn-owner-" + randomUUID();
+  process.env.DATABASE_URL = process.env.BUDDY_APP_DATABASE_URL!;
+  const ownerId = `oauth_${randomBytes(24).toString("hex")}`;
   const requestId = randomUUID();
   const requestHash = "a".repeat(64);
   const conversation = await storage.createConversation("Durable turn integration", ownerId);
