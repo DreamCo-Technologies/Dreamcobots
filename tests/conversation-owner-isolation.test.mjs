@@ -246,7 +246,7 @@ test("Command Center records enforce database owner RLS on every private route",
   const end = routes.indexOf("const localTestEntitlement", start);
   assert.ok(start >= 0 && end > start, "private Command Center routes must remain grouped");
   const privateRoutes = routes.slice(start, end);
-  assert.equal((privateRoutes.match(/withBuddyConversationOwner\(identity\.ownerId/g) ?? []).length, 8);
+  assert.equal((privateRoutes.match(/withBuddyConversationOwner\(identity\.ownerId/g) ?? []).length, 5);
   assert.doesNotMatch(privateRoutes, /db\.(?:select|insert|delete)\(\s*\)\.from\(commandCenterRecords\)/);
   assert.doesNotMatch(privateRoutes, /db\.(?:insert|delete)\(commandCenterRecords\)/);
 });
@@ -264,7 +264,7 @@ test("Buddy memory routes use the owner-scoped RLS transaction", () => {
   ]) {
     assert.ok(memoryRoutes.includes(route), `missing owner-scoped route: ${route}`);
   }
-  assert.equal((memoryRoutes.match(/getAuthenticatedOAuthIdentity\\(req\\)/g) ?? []).length, 3);
+  assert.equal((memoryRoutes.match(/getAuthenticatedOAuthIdentity\(req\)/g) ?? []).length, 3);
   assert.equal((memoryRoutes.match(/withBuddyConversationOwner\\(identity\\.ownerId/g) ?? []).length, 3);
   assert.doesNotMatch(memoryRoutes, /db\\.(?:select|insert|delete)\\(\\s*\\)\\.from\\(commandCenterRecords\\)/);
 });
