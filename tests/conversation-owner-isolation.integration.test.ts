@@ -3,10 +3,10 @@ import { randomBytes, randomUUID } from "node:crypto";
 import test, { after } from "node:test";
 
 const databaseReady = Boolean(process.env.DATABASE_ADMIN_URL && process.env.BUDDY_APP_DATABASE_URL);
-const closeDatabases: Array<() => Promise<void>> = [];
+let closeDatabase: (() => Promise<void>) | undefined;
 
 after(async () => {
-  await Promise.all(closeDatabases.map((close) => close()));
+  await closeDatabase?.();
 });
 
 test("conversation storage enforces owner isolation for list, get, messages and delete", {
@@ -25,7 +25,7 @@ test("conversation storage enforces owner isolation for list, get, messages and 
     import("@shared/schema"),
     import("drizzle-orm"),
   ]);
-  closeDatabases.push(async () => { await pool.end(); await admin.end(); });
+  closeDatabase = async () => { await pool.end(); await admin.end(); };
 
   const ownerA = `oauth_${randomBytes(24).toString("hex")}`;
   const ownerB = `oauth_${randomBytes(24).toString("hex")}`;
@@ -122,7 +122,7 @@ test("Command Center backup restore is owner-bound, merge-only, and idempotent",
     import("@shared/schema"),
     import("drizzle-orm"),
   ]);
-  closeDatabases.push(() => pool.end());
+  closeDatabase ??= () => pool.end();
 
   const sourceOwner = `oauth_${randomBytes(24).toString("hex")}`;
   const otherOwner = `oauth_${randomBytes(24).toString("hex")}`;
