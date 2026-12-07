@@ -68,6 +68,7 @@ class ChangeImpactTestPolicyTests(unittest.TestCase):
             "buddy/learning/continuous_learning_controller_test.py",
             "buddy/learning/registered_runner_test.py",
             "buddy/learning/workflow_benchmark_readiness_test.py",
+            "buddy/bootcamp/live_learning_bridge_test.py",
         }
         self.assertTrue(expected.issubset(set(self.policy["test_paths"])))
         mappings = self.policy["focused_test_mappings"]
