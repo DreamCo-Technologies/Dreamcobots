@@ -12,13 +12,10 @@ on:
         required: true
         type: string
       recipe_path:
-        description: Exact Foundry recipe to prepare
+        description: Exact Foundry recipe path; run generated 65-division recipes from stages/05_model_foundry/recipes/65_divisions/
         required: true
-        type: choice
-        options:
-          - stages/05_model_foundry/recipes/scratch_45m_division.yaml
-          - stages/05_model_foundry/recipes/open_weight_cpt_sft.yaml
-          - stages/05_model_foundry/recipes/open_weight_qlora_sft.yaml
+        default: stages/05_model_foundry/recipes/scratch_45m_division.yaml
+        type: string
       backbone_id:
         description: Exact backbone ID
         required: true
@@ -67,10 +64,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: Generate canonical 65-division recipes
+        run: python tools/generate_65_division_recipes.py
       - name: Install tokenizer and signature dependencies
         run: |
           python -m pip install --upgrade pip
-          python -m pip install "cryptography>=50.0.0,<51" "numpy>=1.26,<3" "tokenizers>=0.21,<1" "transformers>=4.48,<5" "PyYAML>=6,<7"
+          python -m pip install "cryptography>=50.0.0,<51" "numpy>=1.26,<3" "PyYAML>=6,<7"
       - name: Provision source-manifest verification and run-ticket keys
         env:
           SOURCE_SIGNATURE_B64: ${{ secrets.DREAMCO_SOURCE_MANIFEST_SIGNATURE_B64 }}
@@ -114,11 +113,17 @@ jobs:
           import json
           import os
           import re
+          import sys
           from pathlib import Path
           import yaml
 
+          sys.path.insert(0, str(Path("stages/05_model_foundry").resolve()))
+          from train_weights import load_recipe
+
           recipe_path = Path(os.environ["RECIPE_PATH"])
-          recipe = yaml.safe_load(recipe_path.read_text(encoding="utf-8"))
+          if recipe_path.is_absolute() or ".." in recipe_path.parts or not recipe_path.as_posix().startswith("stages/05_model_foundry/recipes/"):
+              raise SystemExit("recipe_path must be a relative path inside the canonical Foundry recipes directory")
+          recipe = load_recipe(recipe_path)
           if recipe.get("run_name") != os.environ["MODEL_ID"]:
               raise SystemExit("model_id must exactly match the selected recipe run_name")
           if recipe.get("division_id") != os.environ["DIVISION_ID"]:
@@ -127,6 +132,10 @@ jobs:
           if not re.fullmatch(r"[0-9a-f]{40}", revision):
               raise SystemExit("backbone_revision must be an exact 40-character commit SHA")
           if recipe.get("mode") == "scratch":
+              if recipe.get("schema") != "dreamco.foundry.recipe.v2":
+                  raise SystemExit("scratch training requires the exact native v2 recipe contract")
+              if os.environ["BACKBONE_ID"] != "dreamco-scratch-llama":
+                  raise SystemExit("native scratch recipes require backbone_id=dreamco-scratch-llama")
               if revision != os.environ["GITHUB_SHA"]:
                   raise SystemExit("scratch backbone_revision must equal the checked-out source commit")
           else:
@@ -144,6 +153,7 @@ jobs:
           metadata = {
               "schema": "dreamco.foundry.preparation.v1",
               "recipe_path": str(recipe_path),
+              "source_recipe_sha256": hashlib.sha256(recipe_path.read_bytes()).hexdigest(),
               "recipe_sha256": hashlib.sha256(pinned.read_bytes()).hexdigest(),
               "source_commit_sha": os.environ["GITHUB_SHA"],
               "source_manifest_sha256": hashlib.sha256(Path(os.environ["MANIFEST"]).read_bytes()).hexdigest(),
@@ -158,6 +168,14 @@ jobs:
           }
           (artifact_dir / "preparation-metadata.json").write_text(json.dumps(metadata, indent=2) + "\n", encoding="utf-8")
           PY
+      - name: Install optional tokenizer interoperability dependencies
+        run: |
+          MODE=$(python -c 'import yaml,sys; print(yaml.safe_load(open(sys.argv[1], encoding="utf-8"))["tokenizer"].get("mode", "scratch"))' "$RUNNER_TEMP/dreamco-foundry/recipe.yaml")
+          if [ "$MODE" = "extend" ]; then
+            python -m pip install "tokenizers>=0.21,<1" "transformers>=4.48,<5"
+          else
+            echo "Native byte-fallback tokenizer selected; no Hugging Face packages installed."
+          fi
       - name: Issue operation-specific short-lived tickets
         run: |
           python stages/05_model_foundry/issue_run_ticket.py \
@@ -181,9 +199,9 @@ jobs:
           RECIPE_FILE="$RUNNER_TEMP/dreamco-foundry/recipe.yaml"
           MODE=$(python -c 'import yaml,sys; print(yaml.safe_load(open(sys.argv[1]))["tokenizer"].get("mode", "scratch"))' "$RECIPE_FILE")
           VOCAB=$(python -c 'import yaml,sys; print(yaml.safe_load(open(sys.argv[1]))["tokenizer"].get("vocab_size", 16384))' "$RECIPE_FILE")
-          TOKENIZER_ARGS=()
+          TOKENIZER_ARGS=(--backend local_byte)
           if [ "$MODE" = "extend" ]; then
-            TOKENIZER_ARGS=(--base-model "$BACKBONE_ID" --base-revision "$BACKBONE_REVISION")
+            TOKENIZER_ARGS=(--backend huggingface --base-model "$BACKBONE_ID" --base-revision "$BACKBONE_REVISION")
           fi
           python stages/05_model_foundry/train_tokenizer.py \
             --manifest "$MANIFEST" --signature "$RUNNER_TEMP/dreamco-foundry/source.sig" \
