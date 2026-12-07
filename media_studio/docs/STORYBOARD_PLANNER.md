@@ -10,7 +10,7 @@ content.
 ## Contract
 
 - Schema version: `dreamco.storyboard.v1`
-- Output: title, logline, script, scenes, shots, music cues and production notes.
+- Output: title, logline, script, optional original lyrics, scenes, shots, music cues and production notes.
 - Scene and shot IDs must be unique.
 - Shot durations must reconcile with scene durations; scene durations must
   reconcile with the requested runtime within a small rounding tolerance.
@@ -22,8 +22,10 @@ content.
 
 ## Integration status
 
-The service is provider-injected and has deterministic contract tests. It is
-not yet mounted into the customer API and no production LLM provider is wired.
+The service is provider-injected and has deterministic contract tests. A Buddy
+natural-language facade and authenticated `POST /api/buddy/creator/plan` route
+are being added, but the router factory is not yet mounted into a production
+customer API and no production LLM provider is wired.
 A host integration must select an approved provider, enforce tenant isolation,
 persist the validated storyboard with the job, and test prompt-injection
 resistance and content policy behavior before customer exposure.
