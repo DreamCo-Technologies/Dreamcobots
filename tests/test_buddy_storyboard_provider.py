@@ -155,6 +155,47 @@ def test_paid_approval_must_match_tenant_user_provider_and_model():
 
 
 @pytest.mark.parametrize("change", ["revoked", "expired", "no_budget", "no_reservation", "insufficient_tokens"])
+def test_classification_evidence_must_match_the_exact_prompt_hash():
+    def stale_classification(*, prompt, tenant_id, authenticated_owner_id):
+        evidence = public_classification(
+            prompt=prompt, tenant_id=tenant_id, authenticated_owner_id=authenticated_owner_id,
+        )
+        evidence["prompt_sha256"] = "0" * 64
+        return evidence
+
+    called = []
+    adapter = build_adapter(
+        completion=lambda *args, **kwargs: called.append(True),
+        classification_verifier=stale_classification,
+    )
+    with pytest.raises(PermissionError, match="public data only"):
+        adapter.create_storyboard(
+            prompt="Build a storyboard.",
+            schema_version="dreamco.storyboard.v1",
+            provider_context=CONTEXT,
+        )
+    assert called == []
+
+
+def test_paid_approval_must_match_the_exact_prompt_hash():
+    def wrong_prompt_approval(**kwargs):
+        evidence = approved_spend(**kwargs)
+        evidence["prompt_sha256"] = "f" * 64
+        return evidence
+
+    called = []
+    adapter = build_adapter(
+        completion=lambda *args, **kwargs: called.append(True),
+        approval_verifier=wrong_prompt_approval,
+    )
+    with pytest.raises(PermissionError, match="scope"):
+        adapter.create_storyboard(
+            prompt="Build a storyboard.",
+            schema_version="dreamco.storyboard.v1",
+            provider_context=CONTEXT,
+        )
+    assert called == []
+
 def test_paid_approval_must_be_current_unrevoked_and_budget_reserved(change):
     def invalid_approval(**kwargs):
         evidence = approved_spend(**kwargs)
