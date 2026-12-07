@@ -31,13 +31,23 @@ uses bounded phrase matching for common creative formats. The authenticated
 a trusted principal, an injected planner, and a trusted asset-ID resolver for
 selected identity assets.
 
-`BuddyStoryboardProvider` adapts Buddy's governed model-serving layer, but paid
-provider calls require an explicit approval ID and are limited to public-classified
-briefs. Sensitive/private briefs require a separately approved local provider.
-The router factory is not mounted into the customer Express application, no
-production provider configuration is committed, and plans are not yet persisted
-as part of durable creator jobs. A host integration must mount through real
-authentication, configure an approved provider, persist the validated storyboard
+`BuddyStoryboardProvider` adapts Buddy's governed model-serving layer only
+when three trusted dependencies are injected: a data-classification verifier, a
+scoped paid-approval verifier, and a usage-reservation settlement recorder.
+The classification verifier must approve the complete prompt as `public` for
+the authenticated tenant and user; the adapter never relabels confidential or
+personal content as public. The approval verifier must bind the approval to the
+exact tenant, user, provider, model and token limit, verify expiry/revocation,
+and atomically reserve a positive request budget. The usage recorder settles
+that reservation after both successful and failed provider calls. Missing or
+mismatched evidence blocks the external request.
+
+Sensitive/private briefs remain ineligible for these external providers and
+need a separately approved local provider. The router factory is not mounted
+into the customer Express application, no production verifier/ledger
+configuration is committed, and plans are not yet persisted as part of durable
+creator jobs. A host integration must mount through real authentication,
+configure the trusted verifiers and ledger, persist the validated storyboard
 with the job, and test prompt-injection resistance and content policy behavior
 before customer exposure.
 
