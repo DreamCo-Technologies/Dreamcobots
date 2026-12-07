@@ -235,7 +235,7 @@ def test_renderer_without_requested_production_type_is_blocked_before_queueing(t
     store = build_store(tmp_path)
     grant(store)
     service = pipeline(tmp_path, store, renderer=VoiceOnlyRenderer())
-    with pytest.raises(CreatorBackendUnavailable, match="does not support production type"):
+    with pytest.raises(CreatorBackendUnavailable, match="supports production type"):
         service.submit(
             tenant_id="tenant-1", authenticated_owner_id="creator-1",
             idempotency_key="unsupported-commercial", request=request(),
