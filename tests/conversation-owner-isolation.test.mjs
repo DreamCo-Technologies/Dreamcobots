@@ -18,6 +18,7 @@ const serverIndex = fs.readFileSync("server/index.ts", "utf8");
 const oauthLogin = fs.readFileSync("server/oauth-login.ts", "utf8");
 const conversationAuth = fs.readFileSync("client/src/lib/conversation-auth.ts", "utf8");
 const conversationHooks = fs.readFileSync("client/src/hooks/use-conversations.ts", "utf8");
+const conversationPage = fs.readFileSync("client/src/pages/ConversationPage.tsx", "utf8");
 const queryClient = fs.readFileSync("client/src/lib/queryClient.ts", "utf8");
 const voiceClient = fs.readFileSync("client/provider_integrations/audio/useVoiceStream.ts", "utf8");
 const sharedRoutes = fs.readFileSync("shared/routes.ts", "utf8");
@@ -249,4 +250,17 @@ test("durable conversation turns remain owner-scoped, idempotent and terminal-st
   assert.match(storage, /withBuddyConversationOwner\(safeOwnerId, async \(tx\) =>/);
   assert.match(storage, /IDEMPOTENCY_KEY_REUSED/);
   assert.match(storage, /CONVERSATION_TURN_TERMINAL/);
+});
+
+
+test("primary Buddy text chat routes use the durable idempotency ledger", () => {
+  assert.match(sharedRoutes, /requestId: z\.string\(\)\.uuid\(\)\.optional\(\)/);
+  assert.match(routes, /storage\.startConversationTurn\(/);
+  assert.match(routes, /storage\.completeConversationTurn\(/);
+  assert.match(routes, /storage\.finishConversationTurn\(/);
+  assert.match(routes, /IDEMPOTENCY_KEY_REUSED/);
+  assert.match(routes, /startedTurn\.turn\.status === "completed"/);
+  assert.match(conversationHooks, /requestId: data\.requestId \?\? crypto\.randomUUID\(\)/);
+  assert.match(conversationPage, /requestId: crypto\.randomUUID\(\)/);
+  assert.match(routes, /conversationApiRateLimit/);
 });
