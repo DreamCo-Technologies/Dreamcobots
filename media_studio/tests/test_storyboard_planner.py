@@ -127,13 +127,12 @@ class StoryboardPlannerTests(unittest.TestCase):
             )
 
 
-if __name__ == "__main__":
-    unittest.main()
-
-
-
     def test_optional_lyrics_are_bounded(self):
         raw = valid_plan()
         raw["lyrics"] = "x" * 12001
         with self.assertRaises(StoryboardError):
             StoryboardPlanner._validate(raw, title="x", duration_seconds=30)
+
+
+if __name__ == "__main__":
+    unittest.main()
