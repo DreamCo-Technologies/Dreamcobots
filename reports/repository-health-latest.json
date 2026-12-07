@@ -1,9 +1,9 @@
 {
   "schema": "dreamco.repository_health_audit.v1",
-  "generated_at": "2026-12-07T09:52:16.384735+00:00",
+  "generated_at": "2026-12-07T23:30:08.356615+00:00",
   "repository": "DreamCo-Technologies/Dreamcobots",
   "commit_sha": "8b2c6c79f0ad86a5e251ab220e4cebe6d465705e",
-  "workflow_run_id": "47794321711",
+  "workflow_run_id": "47944903951",
   "mode": "read_only_static_inventory",
   "counts": {
     "tracked_files": 7027,
@@ -14,10 +14,40 @@
   },
   "pull_requests": {
     "available": true,
-    "count": 59,
-    "draft_count": 26,
+    "count": 60,
+    "draft_count": 27,
     "ready_count": 33,
     "items": [
+      {
+        "number": 18920,
+        "title": "actions: bump github/codeql-action from 4.39.3 to 4.39.5 in the github-actions group across 1 directory",
+        "draft": false,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/18920",
+        "updated_at": "2026-12-07T20:30:20Z",
+        "head_sha": "ab983b805118bce9f250a867374eb055f752084d",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 19213,
+        "title": "fix: enforce evidence-backed Buddy learning promotion",
+        "draft": true,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19213",
+        "updated_at": "2026-12-07T18:40:09Z",
+        "head_sha": "66ea10f61e47585f14da01426e2d898462f50ca9",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 19212,
+        "title": "deps: bump the npm-patch-minor group across 1 directory with 13 updates",
+        "draft": false,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19212",
+        "updated_at": "2026-12-07T17:31:08Z",
+        "head_sha": "431f7a283becd595c50ad2938b2555c59568bd0e",
+        "mergeable": null,
+        "mergeable_state": null
+      },
       {
         "number": 19207,
         "title": "fix(ci): repair native trainer, command center auth, and R2 test regressions",
@@ -275,26 +305,6 @@
         "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/18908",
         "updated_at": "2026-12-01T00:56:40Z",
         "head_sha": "437be3a17bcb3e5bbaa0872fffff88cea5bcb4ae",
-        "mergeable": null,
-        "mergeable_state": null
-      },
-      {
-        "number": 18919,
-        "title": "deps: bump the npm-patch-minor group with 8 updates",
-        "draft": false,
-        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/18919",
-        "updated_at": "2026-11-30T19:23:15Z",
-        "head_sha": "22643206e3537c4b397ff4881f452d06a64e9d7f",
-        "mergeable": null,
-        "mergeable_state": null
-      },
-      {
-        "number": 18920,
-        "title": "actions: bump github/codeql-action from 4.39.3 to 4.39.4 in the github-actions group",
-        "draft": false,
-        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/18920",
-        "updated_at": "2026-11-30T17:30:40Z",
-        "head_sha": "05b4321232db27e9bf239e4278a98f0dcd55e632",
         "mergeable": null,
         "mergeable_state": null
       },
