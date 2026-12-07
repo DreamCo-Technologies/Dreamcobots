@@ -7,6 +7,9 @@ on:
       - "tools/execute_buddy_training_job.py"
       - "tests/test_buddy_training_job_evidence.py"
       - "tests/test_execute_buddy_training_job.py"
+      - "tools/run_buddy_training_queue_worker.py"
+      - "tests/test_buddy_training_queue_worker.py"
+      - ".github/workflows/dreamco-bounded-training-queue-worker.yml"
       - ".github/workflows/dreamco-training-worker-contract.yml"
   push:
     branches: [main]
@@ -16,6 +19,9 @@ on:
       - "tools/execute_buddy_training_job.py"
       - "tests/test_buddy_training_job_evidence.py"
       - "tests/test_execute_buddy_training_job.py"
+      - "tools/run_buddy_training_queue_worker.py"
+      - "tests/test_buddy_training_queue_worker.py"
+      - ".github/workflows/dreamco-bounded-training-queue-worker.yml"
 permissions:
   contents: read
 jobs:
@@ -31,5 +37,6 @@ jobs:
         run: |
           python -m unittest discover -s tests -p 'test_buddy_training_job_evidence.py' -v
           python -m unittest discover -s tests -p 'test_execute_buddy_training_job.py' -v
+          python -m unittest discover -s tests -p 'test_buddy_training_queue_worker.py' -v
       - name: Compile training worker
-        run: python -m py_compile buddy/datasets/training_jobs.py buddy/datasets/transformers_runner.py tools/execute_buddy_training_job.py
+        run: python -m py_compile buddy/datasets/training_jobs.py buddy/datasets/transformers_runner.py tools/execute_buddy_training_job.py tools/run_buddy_training_queue_worker.py
