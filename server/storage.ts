@@ -73,7 +73,7 @@ const buddyConversationOwnerId = (ownerId: string) => {
   return ownerId;
 };
 
-type BuddyConversationTx = Parameters<Parameters<typeof db.transaction>[0]>[0];
+export type BuddyConversationTx = Parameters<Parameters<typeof db.transaction>[0]>[0];
 
 /** Set a transaction-local owner context so PostgreSQL RLS protects every private transcript query. */
 export async function withBuddyConversationOwner<T>(
