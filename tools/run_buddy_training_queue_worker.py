@@ -87,28 +87,28 @@ def run_bounded_training_batch(
 
         stop_heartbeat = threading.Event()
         lease_lost = threading.Event()
-        heartbeat_errors: list[str] = []
 
         def heartbeat_loop() -> None:
             while not stop_heartbeat.wait(60):
                 try:
                     if not queue.heartbeat(masterbot_id, job_id, worker_id, lease_seconds):
                         lease_lost.set()
-                        heartbeat_errors.append("lease_lost")
                         return
                 except Exception as exc:  # record the type only; never hide the lease failure
                     lease_lost.set()
-                    heartbeat_errors.append(type(exc).__name__)
                     return
 
         heartbeat = threading.Thread(target=heartbeat_loop, name=f"heartbeat-{job_id}", daemon=True)
         heartbeat.start()
         try:
             with tempfile.TemporaryDirectory(prefix="dreamco-training-job-") as temp:
-                temp_root = Path(temp)
-                manifest_path = temp_root / "approved-job.json"
+                manifest_path = Path(temp) / "approved-job.json"
                 manifest_path.write_text(json.dumps(manifest, sort_keys=True, indent=2) + "\n", encoding="utf-8")
-                evidence_root = temp_root / "evidence"
+                evidence_base = Path(os.environ.get("DREAMCO_TRAINING_EVIDENCE_ROOT", "artifacts/training-evidence")).resolve()
+                evidence_root = evidence_base / job_id
+                if evidence_root.exists():
+                    raise QueueWorkerError("training_evidence_destination_already_exists")
+                evidence_base.mkdir(parents=True, exist_ok=True)
                 execute_fn(
                     manifest_path,
                     approval_ref,
@@ -137,6 +137,7 @@ def run_bounded_training_batch(
                     "queue_status": queue_result.get("status"),
                     "result_sha256": queue_result.get("result_sha256"),
                     "training_status": "TRAINED_PENDING_INDEPENDENT_EVALUATION",
+                    "evidence_root": str(evidence_root),
                     "production_promoted": False,
                 })
         except Exception as exc:
