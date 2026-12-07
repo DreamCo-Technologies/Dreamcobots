@@ -11,6 +11,11 @@ import hashlib
 import json
 from pathlib import Path, PurePosixPath
 from typing import Any
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 from tools.buddy_failure_learning import recommend
 
