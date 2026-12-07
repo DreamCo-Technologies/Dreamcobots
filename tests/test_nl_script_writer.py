@@ -48,7 +48,7 @@ class FakeProvider:
 
     def create_storyboard(self, *, prompt, schema_version, provider_context=None):
         self.prompt = prompt
-        marker = "Input context JSON follows:\\n"
+        marker = "Input context JSON follows:\n"
         if marker not in prompt:
             raise AssertionError("planner prompt is missing its bounded JSON context")
         context = json.loads(prompt.split(marker, 1)[1])
