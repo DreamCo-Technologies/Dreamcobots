@@ -87,15 +87,19 @@ class NaturalLanguageScriptWriter:
                 raise NaturalLanguageBriefError("unsupported production type")
             return override
         text = brief.casefold()
-        # Prefer specific formats before broad words such as music, ad, film or video.
+        # Specific ad formats take precedence over generic ads.
+        if any(phrase in text for phrase in ("radio spot", "radio ad", "radio advertisement")):
+            return "radio_spot"
+        if any(phrase in text for phrase in ("social ad", "social advertisement")):
+            return "social_ad"
+        if re.search(r'\\bad\\b', text):
+            return "commercial"
         rules = (
-            (("radio spot", "radio ad", "radio advertisement"), "radio_spot"),
-            (("jingle",), "jingle"),
             (("music video",), "music_video"),
-            (("social ad", "social advertisement"), "social_ad"),
+            (("movie trailer", "film trailer", "trailer"), "trailer"),
             (("feature film", "feature-length film", "feature movie"), "feature_film"),
             (("short film",), "short_film"),
-            (("movie trailer", "film trailer", "trailer"), "trailer"),
+            (("jingle",), "jingle"),
             (("audiobook", "audio book"), "audiobook"),
             (("voiceover", "voice over", "narration"), "voiceover"),
             (("podcast",), "podcast"),
@@ -114,9 +118,8 @@ class NaturalLanguageScriptWriter:
         for phrases, production_type in rules:
             if any(phrase in text for phrase in phrases):
                 return production_type
-        if re.search(r'\\bad\\b', text):
-            return "commercial"
         return "short_video"
+
     @classmethod
     def _genre(cls, brief: str, selected: str) -> str:
         if selected:
