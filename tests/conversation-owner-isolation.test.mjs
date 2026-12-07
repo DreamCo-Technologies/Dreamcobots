@@ -247,6 +247,17 @@ test("text chat turns persist terminal state and enforce request idempotency", (
   assert.match(turnsMigration, /current_setting\('app\.owner_id', true\)/);
   assert.match(turnsMigration, /UNIQUE \(owner_id, conversation_id, request_id\)/);
   assert.match(turnsMigration, /request_hash/);
+  assert.match(schema, /conversation_turns_request_id_ck/);
+  assert.match(schema, /conversation_turns_request_hash_ck/);
+  assert.match(schema, /conversation_turns_status_ck/);
+  assert.match(schema, /conversation_turns_error_code_ck/);
+  assert.match(schema, /references\(\(\) => messages\.id/);
+  assert.match(turnsMigration, /owner_id TEXT NOT NULL CHECK/);
+  assert.match(turnsMigration, /user_message_id INTEGER REFERENCES messages\(id\)/);
+  assert.match(turnsMigration, /assistant_message_id INTEGER REFERENCES messages\(id\)/);
+  assert.match(storage, /buddyConversationOwnerId\(ownerId\)/);
+  assert.match(storage, /content\.length > 8000/);
+  assert.match(storage, /CONVERSATION_TURN_TERMINAL/);
   assert.match(storage, /startConversationTurn\(conversationId: number, ownerId: string, requestId: string, requestHash: string, content: string\)/);
   assert.match(storage, /onConflictDoNothing/);
   assert.match(storage, /IDEMPOTENCY_KEY_REUSED/);
