@@ -59,7 +59,7 @@ class FakeStoryboardProvider:
         }
 
 
-def build_client(planner=None):
+def build_client(planner=None, resolver=None):
     pipeline = FakePipeline()
     principal = AuthenticatedPrincipal(tenant_id="tenant-auth", user_id="owner-auth")
 
@@ -74,6 +74,7 @@ def build_client(planner=None):
         principal_dependency=principal_dependency,
         pipeline_dependency=pipeline_dependency,
         storyboard_planner_dependency=(lambda: planner) if planner is not None else None,
+        trusted_asset_ids_resolver=resolver,
     ))
     return TestClient(app), pipeline
 
@@ -230,3 +231,41 @@ def test_plan_endpoint_fails_closed_on_invalid_planner_dependency():
         "brief": "Make a 30-second commercial.",
     })
     assert response.status_code == 503
+
+
+
+def test_plan_endpoint_requires_trusted_asset_resolver_for_selected_cast():
+    client, _ = build_client(StoryboardPlanner(FakeStoryboardProvider()))
+    response = client.post("/api/buddy/creator/plan", json={
+        "brief": "Make a 30-second commercial with narration.",
+        "asset_selection_ids": ["voice-enrollment-1"],
+    })
+    assert response.status_code == 503
+
+
+def test_plan_endpoint_returns_only_registry_verified_cast_bindings():
+    client, _ = build_client(
+        StoryboardPlanner(FakeStoryboardProvider()),
+        resolver=lambda principal, ids: tuple(ids),
+    )
+    response = client.post("/api/buddy/creator/plan", json={
+        "brief": "Make a 30-second commercial with narration.",
+        "asset_selection_ids": ["voice-enrollment-1"],
+    })
+    assert response.status_code == 200
+    assert response.json()["plan"]["cast_bindings"] == [{
+        "asset_id": "voice-enrollment-1",
+        "authorization": "must_be_reverified_before_render",
+    }]
+
+
+def test_plan_endpoint_rejects_unverified_or_partial_cast_resolution():
+    client, _ = build_client(
+        StoryboardPlanner(FakeStoryboardProvider()),
+        resolver=lambda principal, ids: (),
+    )
+    response = client.post("/api/buddy/creator/plan", json={
+        "brief": "Make a 30-second commercial.",
+        "asset_selection_ids": ["voice-enrollment-1"],
+    })
+    assert response.status_code == 403
