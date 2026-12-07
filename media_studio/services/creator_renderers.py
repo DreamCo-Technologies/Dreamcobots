@@ -26,6 +26,8 @@ VOICEOVER_TYPES = frozenset({"voiceover", "podcast", "audiobook"})
 class MossVoiceoverRenderer:
     """Render narrated audio using a consent-gated local VoiceStudio engine."""
 
+    supported_production_types = VOICEOVER_TYPES
+
     def __init__(self, voice_studio: Any) -> None:
         if not callable(getattr(voice_studio, "synthesize", None)) or not getattr(voice_studio, "engine", None):
             raise TypeError("voice_studio must provide a configured engine and synthesize method")
