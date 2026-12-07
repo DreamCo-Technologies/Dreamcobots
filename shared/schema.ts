@@ -12,6 +12,7 @@ import {
   uniqueIndex,
   unique,
   foreignKey,
+  check,
 } from "drizzle-orm/pg-core";
 import { createInsertSchema } from "drizzle-zod";
 import { z } from "zod";
@@ -95,6 +96,16 @@ export const conversations = pgTable("conversations", {
   idOwnerUnique: unique("conversations_id_owner_uidx").on(table.id, table.ownerId),
 }));
 
+export const messages = pgTable("messages", {
+  id: serial("id").primaryKey(),
+  conversationId: integer("conversation_id")
+    .notNull()
+    .references(() => conversations.id, { onDelete: "cascade" }),
+  role: text("role").notNull(),
+  content: text("content").notNull(),
+  createdAt: timestamp("created_at").default(sql`CURRENT_TIMESTAMP`).notNull(),
+});
+
 export const CONVERSATION_TURN_STATUSES = ["pending", "streaming", "completed", "failed", "cancelled"] as const;
 export type ConversationTurnStatus = (typeof CONVERSATION_TURN_STATUSES)[number];
 
@@ -105,33 +116,27 @@ export const conversationTurns = pgTable("conversation_turns", {
   requestId: text("request_id").notNull(),
   requestHash: text("request_hash").notNull(),
   status: text("status").$type<ConversationTurnStatus>().notNull().default("pending"),
-  userMessageId: integer("user_message_id"),
-  assistantMessageId: integer("assistant_message_id"),
+  userMessageId: integer("user_message_id").references(() => messages.id, { onDelete: "set null" }),
+  assistantMessageId: integer("assistant_message_id").references(() => messages.id, { onDelete: "set null" }),
   errorCode: text("error_code"),
-  createdAt: timestamp("created_at").default(sql`CURRENT_TIMESTAMP`).notNull(),
-  updatedAt: timestamp("updated_at").default(sql`CURRENT_TIMESTAMP`).notNull(),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
   completedAt: timestamp("completed_at"),
 }, (table) => ({
-  requestUniqueIdx: uniqueIndex("conversation_turns_owner_conversation_request_uidx")
+  ownerConversationRequestUnique: uniqueIndex("conversation_turns_owner_conversation_request_uidx")
     .on(table.ownerId, table.conversationId, table.requestId),
-  ownerStatusIdx: index("conversation_turns_owner_status_created_idx")
+  ownerStatusCreatedIdx: index("conversation_turns_owner_status_created_idx")
     .on(table.ownerId, table.status, table.createdAt.desc()),
-  conversationOwnerFk: foreignKey({
+  ownerConversationFk: foreignKey({
     name: "conversation_turns_owner_conversation_fk",
     columns: [table.conversationId, table.ownerId],
     foreignColumns: [conversations.id, conversations.ownerId],
   }).onDelete("cascade"),
+  requestIdCheck: check("conversation_turns_request_id_ck", sql`length(${table.requestId}) BETWEEN 1 AND 128`),
+  requestHashCheck: check("conversation_turns_request_hash_ck", sql`length(${table.requestHash}) = 64 AND ${table.requestHash} ~ '^[a-f0-9]{64}'`),
+  statusCheck: check("conversation_turns_status_ck", sql`${table.status} IN ('pending', 'streaming', 'completed', 'failed', 'cancelled')`),
+  errorCodeCheck: check("conversation_turns_error_code_ck", sql`${table.errorCode} IS NULL OR (length(${table.errorCode}) BETWEEN 1 AND 64 AND ${table.errorCode} !~ '[^a-z0-9_]')`),
 }));
-
-export const messages = pgTable("messages", {
-  id: serial("id").primaryKey(),
-  conversationId: integer("conversation_id")
-    .notNull()
-    .references(() => conversations.id, { onDelete: "cascade" }),
-  role: text("role").notNull(),
-  content: text("content").notNull(),
-  createdAt: timestamp("created_at").default(sql`CURRENT_TIMESTAMP`).notNull(),
-});
 
 export const BOT_OPERATIONAL_MODES = [
   "sandbox",
