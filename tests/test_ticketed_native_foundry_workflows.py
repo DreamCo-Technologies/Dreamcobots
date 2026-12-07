@@ -6,6 +6,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 PREP = ROOT / ".github/workflows/foundry-ticketed-preparation.yml"
 WEIGHT = ROOT / ".github/workflows/foundry-ticketed-weight-training.yml"
+PREFLIGHT = ROOT / ".github/workflows/foundry-training-preflight.yml"
 
 def load(path):
     return yaml.load(path.read_text(encoding="utf-8"), Loader=yaml.BaseLoader)
@@ -90,3 +91,15 @@ class TicketedNativeFoundryWorkflowTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+def test_cpu_preflight_accepts_supported_v1_and_v2_recipe_schemas():
+    workflow = load(PREFLIGHT)
+    all_steps = [step for job in workflow["jobs"].values() for step in job["steps"]]
+    validation = next(step for step in all_steps if step.get("name") == "Validate all foundry recipe files")
+    script = validation["run"]
+    assert "dreamco.foundry.recipe.v1" in script
+    assert "dreamco.foundry.recipe.v2" in script
+    assert "holdout_used_for_training" in script
+    assert "huggingface_dependencies_allowed" in script
+    assert "unsupported Foundry recipe schema" in script
