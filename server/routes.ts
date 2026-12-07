@@ -1,7 +1,7 @@
 import type { Express, Request, Response } from "express";
 import type { Server } from "http";
 import { readFileSync } from "node:fs";
-import { createHash } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { resolve } from "node:path";
 import { createOpenAIProviderClient } from "./openaiConfig";
 import type { ChatCompletionChunk, ChatCompletionMessageParam } from "openai/resources/chat/completions";
@@ -3017,16 +3017,12 @@ export async function registerRoutes(
       const bot = input.botSlug
         ? await storage.getBotProfileBySlug(input.botSlug)
         : await storage.getDefaultBotProfile();
-
       const basePrompt = bot?.systemPrompt ?? "You are the central AI brain of DreamCo Empire OS.";
       const botName = bot?.displayName ?? "Buddy";
       const division = bot?.division ?? "CommandCore";
       const capabilities = Array.isArray(bot?.capabilities) ? (bot.capabilities as string[]) : [];
       const personaPrompt = await getPersonaStudioSystemPrompt(identity.ownerId);
       const system = buildEnhancedSystemPrompt(basePrompt, botName, division, capabilities, "build", [], bot?.slug ?? "buddy-bot");
-
-      const userMsg = await storage.createMessage(conversationId, identity.ownerId, "user", input.content);
-
       const history = await storage.getMessages(conversationId, identity.ownerId);
       const historyMsgs: ChatCompletionMessageParam[] = history.map((m) => ({
         role: m.role === "assistant" ? "assistant" : "user",
@@ -3035,9 +3031,45 @@ export async function registerRoutes(
       const messagesForModel = [
         { role: "system" as const, content: system },
         ...(personaPrompt ? [{ role: "user" as const, content: personaPrompt }] : []),
-        ...trimHistory(historyMsgs),
+        ...trimHistory([...historyMsgs, { role: "user" as const, content: input.content }]),
       ];
 
+      const requestId = input.requestId ?? randomUUID();
+      const requestHash = createHash("sha256").update(JSON.stringify({
+        content: input.content,
+        botSlug: input.botSlug ?? null,
+        mode: "build",
+      })).digest("hex");
+      let startedTurn: Awaited<ReturnType<typeof storage.startConversationTurn>>;
+      try {
+        startedTurn = await storage.startConversationTurn(
+          conversationId, identity.ownerId, requestId, requestHash, input.content,
+        );
+      } catch (error) {
+        if (error instanceof Error && error.message === "IDEMPOTENCY_KEY_REUSED") {
+          return res.status(409).json({ message: "This request ID was already used for different content." });
+        }
+        throw error;
+      }
+
+      if (!startedTurn.created) {
+        if (startedTurn.turn.status === "completed" && startedTurn.turn.assistantMessageId && startedTurn.userMessage) {
+          const priorMessages = await storage.getMessages(conversationId, identity.ownerId);
+          const assistantMessage = priorMessages.find((message) => message.id === startedTurn.turn.assistantMessageId);
+          if (assistantMessage) return res.status(201).json({
+            message: startedTurn.userMessage,
+            assistantMessage,
+          });
+        }
+        res.setHeader("Retry-After", "2");
+        return res.status(409).json({
+          message: "This request has already been accepted. Refresh the conversation before submitting a new request.",
+          turnStatus: startedTurn.turn.status,
+        });
+      }
+
+      const userMessage = startedTurn.userMessage;
+      if (!userMessage) throw new Error("New conversation turn is missing its persisted user message.");
       const abortController = new AbortController();
       const abortOnDisconnect = () => {
         if (!res.writableEnded && !res.destroyed) abortController.abort();
@@ -3053,14 +3085,24 @@ export async function registerRoutes(
           timeout: 90_000,
         });
 
-        if (abortController.signal.aborted || res.destroyed) return;
+        if (abortController.signal.aborted || res.destroyed) {
+          await storage.finishConversationTurn(startedTurn.turn.id, identity.ownerId, "cancelled", "client_disconnected");
+          return;
+        }
         const assistantText = completion.choices[0]?.message?.content ?? "";
-        const assistantMsg = await storage.createMessage(conversationId, identity.ownerId, "assistant", assistantText);
+        const completed = await storage.completeConversationTurn(startedTurn.turn.id, identity.ownerId, assistantText);
+        if (completed.turn.status !== "completed" || !completed.assistantMessage) {
+          throw new Error("Conversation turn could not be committed as completed.");
+        }
         if (abortController.signal.aborted || res.destroyed) return;
         res.setHeader("Cache-Control", "no-store");
-        res.status(201).json({ message: userMsg, assistantMessage: assistantMsg });
+        res.status(201).json({ message: userMessage, assistantMessage: completed.assistantMessage });
       } catch (error) {
-        if (abortController.signal.aborted || res.destroyed) return;
+        if (abortController.signal.aborted || res.destroyed) {
+          await storage.finishConversationTurn(startedTurn.turn.id, identity.ownerId, "cancelled", "client_disconnected");
+          return;
+        }
+        await storage.finishConversationTurn(startedTurn.turn.id, identity.ownerId, "failed", "provider_request_failed");
         console.error("Buddy chat provider request failed:", error);
         return res.status(502).json({ message: "Chat provider unavailable" });
       } finally {
@@ -3083,50 +3125,62 @@ export async function registerRoutes(
     const conv = await storage.getConversation(conversationId, identity.ownerId);
     if (!conv) return res.status(404).json({ message: "Conversation not found" });
 
-    let input: { content: string; botSlug?: string; mode?: string };
+    let input: { content: string; botSlug?: string; mode?: string; requestId?: string };
     try {
       input = api.conversations.stream.input.parse(req.body);
     } catch (err) {
-      if (err instanceof z.ZodError) {
-        return res.status(400).json(zodValidationError(err));
-      }
+      if (err instanceof z.ZodError) return res.status(400).json(zodValidationError(err));
       throw err;
     }
 
-    const bot = input.botSlug
-      ? await storage.getBotProfileBySlug(input.botSlug)
-      : await storage.getDefaultBotProfile();
+    const requestId = input.requestId ?? randomUUID();
+    const requestHash = createHash("sha256").update(JSON.stringify({
+      content: input.content,
+      botSlug: input.botSlug ?? null,
+      mode: input.mode ?? "build",
+    })).digest("hex");
 
-    const mode = (input as any).mode ?? "build";
-    const basePrompt = bot?.systemPrompt ?? "You are the central AI brain of DreamCo Empire OS.";
-    const botName = bot?.displayName ?? "Empire AI";
-    const division = bot?.division ?? "CommandCore";
-    const capabilities = Array.isArray(bot?.capabilities) ? (bot.capabilities as string[]) : [];
-
-    // Load only user-approved, pinned memory summaries as untrusted reference data.
-    const memories: string[] = [];
-    if (bot?.id) {
-      try {
-        const memRecords = await storage.listBotMemory(bot.id);
-        memRecords.filter((m: any) => m.pinned === true).slice(0, 10).forEach((m: any) => {
-          if (m.value) memories.push(`[${m.category}] ${m.value}`);
-        });
-      } catch (_) {}
+    let startedTurn: Awaited<ReturnType<typeof storage.startConversationTurn>>;
+    try {
+      startedTurn = await storage.startConversationTurn(
+        conversationId,
+        identity.ownerId,
+        requestId,
+        requestHash,
+        input.content,
+      );
+    } catch (error) {
+      if (error instanceof Error && error.message === "IDEMPOTENCY_KEY_REUSED") {
+        return res.status(409).json({ message: "This request ID was already used for different content." });
+      }
+      throw error;
     }
 
-    const personaPrompt = await getPersonaStudioSystemPrompt(identity.ownerId);
-    const system = buildEnhancedSystemPrompt(basePrompt, botName, division, capabilities, mode, memories, bot?.slug ?? "");
-    const userMsg = await storage.createMessage(conversationId, identity.ownerId, "user", input.content);
-    const history = await storage.getMessages(conversationId, identity.ownerId);
-    const historyMsgs: ChatCompletionMessageParam[] = history.map((m) => ({
-      role: m.role === "assistant" ? "assistant" : "user",
-      content: m.content,
-    }));
-    const messagesForModel = [
-      { role: "system" as const, content: system },
-      ...(personaPrompt ? [{ role: "user" as const, content: personaPrompt }] : []),
-      ...trimHistory(historyMsgs),
-    ];
+    if (!startedTurn.created) {
+      if (startedTurn.turn.status === "completed" && startedTurn.turn.assistantMessageId) {
+        const priorMessages = await storage.getMessages(conversationId, identity.ownerId);
+        const priorAssistant = priorMessages.find((message) => message.id === startedTurn.turn.assistantMessageId);
+        if (priorAssistant) {
+          res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
+          res.setHeader("Cache-Control", "no-cache, no-transform");
+          res.setHeader("Connection", "keep-alive");
+          res.setHeader("X-Accel-Buffering", "no");
+          if (priorAssistant.content) {
+            res.write(`data: ${JSON.stringify({ type: "delta", content: priorAssistant.content, messageId: priorAssistant.id, conversationId })}\n\n`);
+          }
+          res.write(`data: ${JSON.stringify({ type: "done", conversationId, messageId: priorAssistant.id, replayed: true })}\n\n`);
+          return res.end();
+        }
+      }
+      res.setHeader("Retry-After", "2");
+      return res.status(409).json({
+        message: "This request has already been accepted. Refresh the conversation before submitting a new request.",
+        turnStatus: startedTurn.turn.status,
+      });
+    }
+
+    const userMsg = startedTurn.userMessage;
+    if (!userMsg) throw new Error("New conversation turn is missing its persisted user message.");
 
     const abortController = new AbortController();
     let clientDisconnected = false;
@@ -3139,10 +3193,46 @@ export async function registerRoutes(
     };
     res.on("close", abortOnDisconnect);
 
+    let messagesForModel: ChatCompletionMessageParam[];
+    try {
+      const bot = input.botSlug
+        ? await storage.getBotProfileBySlug(input.botSlug)
+        : await storage.getDefaultBotProfile();
+      const mode = input.mode ?? "build";
+      const basePrompt = bot?.systemPrompt ?? "You are the central AI brain of DreamCo Empire OS.";
+      const botName = bot?.displayName ?? "Empire AI";
+      const division = bot?.division ?? "CommandCore";
+      const capabilities = Array.isArray(bot?.capabilities) ? (bot.capabilities as string[]) : [];
+
+      // bot_memory has no owner/tenant column. Never inject that global table into a
+      // private conversation; use owner-scoped persona context until Dream Brain has
+      // an explicit consent- and tenant-scoped retrieval contract.
+      const personaPrompt = await getPersonaStudioSystemPrompt(identity.ownerId);
+      const system = buildEnhancedSystemPrompt(basePrompt, botName, division, capabilities, mode, [], bot?.slug ?? "");
+      const history = await storage.getMessages(conversationId, identity.ownerId);
+      const historyMsgs: ChatCompletionMessageParam[] = history.map((m) => ({
+        role: m.role === "assistant" ? "assistant" : "user",
+        content: m.content,
+      }));
+      messagesForModel = [
+        { role: "system" as const, content: system },
+        ...(personaPrompt ? [{ role: "user" as const, content: personaPrompt }] : []),
+        ...trimHistory(historyMsgs),
+      ];
+    } catch (error) {
+      await storage.finishConversationTurn(startedTurn.turn.id, identity.ownerId, "failed", "context_preparation_failed");
+      res.off("close", abortOnDisconnect);
+      throw error;
+    }
+
+    if (clientDisconnected || abortController.signal.aborted || res.destroyed) {
+      await storage.finishConversationTurn(startedTurn.turn.id, identity.ownerId, "cancelled", "client_disconnected");
+      res.off("close", abortOnDisconnect);
+      return;
+    }
+
     let stream: AsyncIterable<ChatCompletionChunk>;
     try {
-      // The SDK timeout bounds provider setup; AbortController also covers disconnects
-      // while awaiting provider setup and while consuming the returned async stream.
       stream = await openai.chat.completions.create({
         model: CHAT_MODEL,
         messages: messagesForModel,
@@ -3154,12 +3244,17 @@ export async function registerRoutes(
       });
     } catch (error) {
       res.off("close", abortOnDisconnect);
-      if (clientDisconnected || res.destroyed) return;
+      if (clientDisconnected || abortController.signal.aborted || res.destroyed) {
+        await storage.finishConversationTurn(startedTurn.turn.id, identity.ownerId, "cancelled", "client_disconnected");
+        return;
+      }
+      await storage.finishConversationTurn(startedTurn.turn.id, identity.ownerId, "failed", "provider_unavailable");
       console.error("Buddy chat provider stream initialization failed:", error);
       return res.status(502).json({ message: "Chat provider unavailable" });
     }
 
     if (clientDisconnected || res.destroyed) {
+      await storage.finishConversationTurn(startedTurn.turn.id, identity.ownerId, "cancelled", "client_disconnected");
       res.off("close", abortOnDisconnect);
       return;
     }
@@ -3179,22 +3274,33 @@ export async function registerRoutes(
         res.write(`data: ${JSON.stringify({ type: "delta", content: delta, messageId: userMsg.id, conversationId })}\n\n`);
       }
 
-      if (clientDisconnected || abortController.signal.aborted || res.destroyed) return;
-      const assistantMsg = await storage.createMessage(conversationId, identity.ownerId, "assistant", assistantText);
+      if (clientDisconnected || abortController.signal.aborted || res.destroyed) {
+        await storage.finishConversationTurn(startedTurn.turn.id, identity.ownerId, "cancelled", "client_disconnected");
+        return;
+      }
+      const completed = await storage.completeConversationTurn(startedTurn.turn.id, identity.ownerId, assistantText);
+      if (completed.turn.status !== "completed" || !completed.assistantMessage) {
+        throw new Error("Conversation turn could not be committed as completed.");
+      }
       streamCompleted = true;
-      res.write(`data: ${JSON.stringify({ type: "done", conversationId, messageId: assistantMsg.id })}\n\n`);
+      res.write(`data: ${JSON.stringify({ type: "done", conversationId, messageId: completed.assistantMessage.id, turnId: completed.turn.id })}\n\n`);
       res.end();
     } catch (error) {
-      if (clientDisconnected || abortController.signal.aborted || res.destroyed) return;
+      if (clientDisconnected || abortController.signal.aborted || res.destroyed) {
+        await storage.finishConversationTurn(startedTurn.turn.id, identity.ownerId, "cancelled", "client_disconnected");
+        return;
+      }
+      await storage.finishConversationTurn(startedTurn.turn.id, identity.ownerId, "failed", "provider_stream_failed");
       console.error("Buddy chat provider stream failed:", error);
       streamCompleted = true;
       res.write(`data: ${JSON.stringify({ type: "error", error: "Stream failed" })}\n\n`);
       res.end();
     } finally {
       res.off("close", abortOnDisconnect);
-      if (!res.writableEnded && !res.destroyed && (clientDisconnected || abortController.signal.aborted)) {
-        res.end();
+      if (!streamCompleted && (clientDisconnected || abortController.signal.aborted)) {
+        await storage.finishConversationTurn(startedTurn.turn.id, identity.ownerId, "cancelled", "client_disconnected");
       }
+      if (!res.writableEnded && !res.destroyed && (clientDisconnected || abortController.signal.aborted)) res.end();
     }
   });
 
