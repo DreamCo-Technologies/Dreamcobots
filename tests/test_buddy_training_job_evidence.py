@@ -6,6 +6,7 @@ from pathlib import Path
 from unittest.mock import patch
 from buddy.datasets.training_jobs import create_training_job
 from buddy.datasets.transformers_runner import TrainingExecutionError,validate_job
+from buddy.models.division_model_registry import get_division_model_identity
 
 class FakeHub:
     def __init__(self,home,card):
@@ -75,6 +76,7 @@ class TrainingJobEvidenceTests(unittest.TestCase):
                 if dataset_id==card["dataset_id"] and version in (None,card["version"]): return card
                 if dataset_id==holdout_card["dataset_id"] and version in (None,holdout_card["version"]): return holdout_card
                 return None
+            canonical=get_division_model_identity(1)
             job={"schema":"dreamco.model_training_job.v1","job_id":"train-1111111111111111","execution_status":"NOT_EXECUTED",
               "compute_approval_id":"compute-1","status":"APPROVED_REQUEST_READY_FOR_EXPLICIT_RUN",
               "ready_for_explicit_run":True,"base_model_revision":"a"*40,
@@ -85,9 +87,9 @@ class TrainingJobEvidenceTests(unittest.TestCase):
               "dataset_version":1,"dataset_object_path":"objects/dataset.jsonl","dataset_sha256":content_sha,
               "dataset_card_sha256":hashlib.sha256(json.dumps(card,sort_keys=True).encode()).hexdigest(),
               "split_manifest":split_manifest,"masterbot_id":1,"model_id":"base/model",
-              "division_model":{"model_name":"dreamco/dreamfinance-mini","model_version":"0.1.0",
-                "division_slug":"dreamfinance","artifact_root":"artifacts/division-models/masterbot-001-dreamfinance/v0.1.0",
-                "database_schema":"dreamco_division_001","tokenizer_strategy":"division_owned_native_byte_fallback",
+              "division_model":{"model_name":canonical["model_name"],"model_version":canonical["model_version"],
+                "division_slug":canonical["division_slug"],"artifact_root":canonical["artifacts"]["root"],
+                "database_schema":canonical["data"]["database_schema"],"tokenizer_strategy":canonical["tokenizer"]["strategy"],
                 "target_parameter_count":45000000,
                 "trainable_weight_scope":"all_model_parameters","adapter_only_qualifies":False},
               "training_config":{"target_parameter_count":45000000,"train_all_parameters":True,"adapter_only":False},
