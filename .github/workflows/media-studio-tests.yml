@@ -33,7 +33,7 @@ jobs:
           # Mixing a CPU torch wheel with a PyPI torchvision wheel caused
           # torchvision::nms registration failures during test collection.
           python -m pip install --index-url https://download.pytorch.org/whl/cpu torch torchaudio torchvision
-          python -m pip install -e "./media_studio[media]" pytest "fastapi>=0.110,<1" "httpx>=0.27,<1"
+          python -m pip install -e "./media_studio[media,test]"
       - name: Compile dataset, checkpoint, training and storyboard modules
         run: |
           python -m py_compile \

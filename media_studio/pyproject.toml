@@ -11,6 +11,7 @@ dependencies = ["torch>=2.2", "torchaudio>=2.2", "cryptography>=42,<47"]
 
 [project.optional-dependencies]
 media = ["numpy>=1.26,<3", "torchvision>=0.29", "av>=12", "soundfile>=0.12"]
+test = ["pytest>=8,<10", "fastapi>=0.110,<1", "httpx>=0.27,<1"]
 api = ["fastapi>=0.115,<1"]
 
 [tool.setuptools.packages.find]
