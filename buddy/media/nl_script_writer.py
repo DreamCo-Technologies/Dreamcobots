@@ -87,7 +87,7 @@ class NaturalLanguageScriptWriter:
                 raise NaturalLanguageBriefError("unsupported production type")
             return override
         text = brief.casefold()
-        if any(word in text for word in ("commercial", "advertisement")) or re.search(r"\\bad\\b", text):
+        if any(word in text for word in ("commercial", "advertisement")) or re.search(r"\bad\b", text):
             return "commercial"
         if "music video" in text:
             return "music_video"
