@@ -122,7 +122,13 @@ class NaturalLanguageScriptWriter:
         if selected:
             return selected.strip()[:64]
         text = brief.casefold()
-        return next((genre for genre in cls.GENRES if genre in text), "")
+        known = next((genre for genre in cls.GENRES if genre in text), None)
+        if known:
+            return known
+        match = re.search(r'\b([a-z][a-z0-9-]{1,31})\s+(?:song|track|jingle)\b', text)
+        if match and match.group(1) not in {"original", "custom", "new", "upbeat", "slow"}:
+            return match.group(1)
+        return ""
 
     def plan(
         self,
