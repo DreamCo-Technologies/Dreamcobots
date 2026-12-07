@@ -46,11 +46,20 @@ def test_all_declared_cryptography_install_paths_exclude_vulnerable_versions():
         ".github/workflows/release-supply-chain-evidence.yml",
         ".github/workflows/foundry-training-preflight.yml",
         ".github/workflows/bootcamp-completion-stages.yml",
-        ".github/workflows/foundry-ticketed-preparation.yml",
-        ".github/workflows/foundry-ticketed-weight-training.yml",
+        "stages/05_model_foundry/requirements-foundry-preparation.txt",
+        "stages/05_model_foundry/requirements-foundry-local-worker.txt",
         ".github/workflows/foundry-distillation-cpu-tests.yml",
         ".github/workflows/secret-store-security.yml",
     ]
+    ticketed_workflow_requirements = {
+        ".github/workflows/foundry-ticketed-preparation.yml": "stages/05_model_foundry/requirements-foundry-preparation.txt",
+        ".github/workflows/foundry-ticketed-weight-training.yml": "stages/05_model_foundry/requirements-foundry-local-worker.txt",
+    }
+    for workflow_relative, requirements_relative in ticketed_workflow_requirements.items():
+        workflow_text = (ROOT / workflow_relative).read_text(encoding="utf-8")
+        assert f"-r {requirements_relative}" in workflow_text, workflow_relative
+        assert requirements_relative in dependency_files
+
     local_foundry_requirements = ROOT / "stages/05_model_foundry/requirements-foundry-local.txt"
     if local_foundry_requirements.exists():
         dependency_files.append("stages/05_model_foundry/requirements-foundry-local.txt")
