@@ -58,6 +58,7 @@ def test_one_sentence_becomes_valid_storyboard_and_original_lyrics():
     assert result.music_genre == "country"
     assert result.storyboard.lyrics == "Under wide skies, we make it right."
     assert result.to_dict()["status"] == "planned_not_rendered"
+    assert "lyrics" in provider.prompt
 
 
 def test_identity_is_never_inferred_from_a_person_name_in_the_prompt():
@@ -104,3 +105,10 @@ def test_invalid_runtime_is_rejected():
     writer = NaturalLanguageScriptWriter(StoryboardPlanner(FakeProvider()))
     with pytest.raises(NaturalLanguageBriefError):
         writer.plan("Make a commercial.", duration_seconds=0)
+
+
+
+def test_short_ad_phrase_is_classified_as_commercial():
+    writer = NaturalLanguageScriptWriter(StoryboardPlanner(FakeProvider()))
+    result = writer.plan("Make a 30-second ad with an original country jingle.")
+    assert result.production_type == "commercial"
