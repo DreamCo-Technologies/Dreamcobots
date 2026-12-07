@@ -37,6 +37,7 @@ class StoryboardPlanPayload(BaseModel):
     target_platform: str = Field(default="youtube", min_length=1, max_length=32)
     visual_style: str = Field(default="", max_length=128)
     music_genre: str = Field(default="", max_length=64)
+    asset_selection_ids: list[str] = Field(default_factory=list, max_length=32)
 
     class Config:
         extra = "forbid"
@@ -78,6 +79,7 @@ def create_creator_studio_router(
     principal_dependency: Callable,
     pipeline_dependency: Callable,
     storyboard_planner_dependency: Callable | None = None,
+    trusted_asset_ids_resolver: Callable | None = None,
 ) -> APIRouter:
     """Build routes only when trusted principal and pipeline dependencies exist."""
     router = APIRouter(prefix="/api/buddy/creator", tags=["Buddy Creator Studio"])
@@ -100,6 +102,22 @@ def create_creator_studio_router(
         planner: StoryboardPlanner = Depends(require_storyboard_planner),
     ):
         try:
+            requested_asset_ids = tuple(payload.asset_selection_ids)
+            if len(set(requested_asset_ids)) != len(requested_asset_ids):
+                raise HTTPException(status_code=422, detail="asset_selection_ids must be unique.")
+            trusted_asset_ids: tuple[str, ...] = ()
+            if requested_asset_ids:
+                if trusted_asset_ids_resolver is None:
+                    raise HTTPException(
+                        status_code=503,
+                        detail="Trusted voice/avatar asset lookup is not configured.",
+                    )
+                try:
+                    trusted_asset_ids = trusted_asset_ids_resolver(principal, requested_asset_ids)
+                except PermissionError as exc:
+                    raise HTTPException(status_code=403, detail="Selected voice/avatar assets are not authorized.") from exc
+                if not isinstance(trusted_asset_ids, tuple) or set(trusted_asset_ids) != set(requested_asset_ids):
+                    raise HTTPException(status_code=403, detail="Selected voice/avatar assets could not be verified.")
             plan = NaturalLanguageScriptWriter(planner).plan(
                 payload.brief,
                 duration_seconds=payload.duration_seconds,
@@ -107,6 +125,7 @@ def create_creator_studio_router(
                 target_platform=payload.target_platform,
                 visual_style=payload.visual_style,
                 music_genre=payload.music_genre,
+                trusted_asset_ids=trusted_asset_ids,
             )
             return {"plan": plan.to_dict()}
         except NaturalLanguageBriefError as exc:
