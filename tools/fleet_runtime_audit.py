@@ -454,7 +454,7 @@ def tsc_check(timeout: int) -> dict[str, Any]:
 
 
 def node_test_candidates_for(folder: str) -> list[str]:
-    needle = re.compile(rf"(\\.\\./|['\"\\x60]){re.escape(folder)}/")
+    needle = re.compile(rf"(\.\./|['\"\x60]){re.escape(folder)}/")
     return sorted(rel(p) for p in (ROOT / "tests").glob("*.test.*")
                   if p.suffix in {".ts", ".mjs", ".js"} and needle.search(p.read_text(encoding="utf-8", errors="replace")))
 
