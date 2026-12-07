@@ -123,6 +123,10 @@ export function useCreateMessage() {
           const err = parseWithLogging(api.conversations.createMessage.responses[404], await res.json(), "conversations.createMessage[404]");
           throw new Error(err.message);
         }
+        if (res.status === 409) {
+          const err = parseWithLogging(api.conversations.createMessage.responses[409], await res.json(), "conversations.createMessage[409]");
+          throw new Error(err.message);
+        }
         throw new Error("Failed to send message");
       }
 
@@ -166,6 +170,10 @@ export async function streamAssistantReply(opts: {
     }
     if (res.status === 404) {
       const err = parseWithLogging(api.conversations.stream.responses[404], await res.json(), "conversations.stream[404]");
+      throw new Error(err.message);
+    }
+    if (res.status === 409) {
+      const err = parseWithLogging(api.conversations.stream.responses[409], await res.json(), "conversations.stream[409]");
       throw new Error(err.message);
     }
     throw new Error("Failed to start stream");
