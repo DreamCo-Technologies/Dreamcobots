@@ -19,7 +19,10 @@ class StoryboardBackendUnavailable(RuntimeError):
 
 
 class StoryboardProvider(Protocol):
-    def create_storyboard(self, *, prompt: str, schema_version: str) -> dict[str, Any]: ...
+    def create_storyboard(
+        self, *, prompt: str, schema_version: str,
+        provider_context: dict[str, str] | None = None,
+    ) -> dict[str, Any]: ...
 
 
 @dataclass(frozen=True)
@@ -117,6 +120,7 @@ class StoryboardPlanner:
         music_genre: str = "",
         script_text: str = "",
         approved_asset_ids: tuple[str, ...] = (),
+        provider_context: dict[str, str] | None = None,
     ) -> Storyboard:
         if self.provider is None:
             raise StoryboardBackendUnavailable("an approved storyboard provider is not configured")
@@ -132,6 +136,16 @@ class StoryboardPlanner:
             raise StoryboardError("approved_asset_ids must be a tuple of at most 32 asset IDs")
         if any(not isinstance(asset_id, str) or not asset_id.strip() or len(asset_id) > 256 for asset_id in approved_asset_ids):
             raise StoryboardError("approved_asset_ids contains an invalid asset ID")
+        if provider_context is not None:
+            if (
+                not isinstance(provider_context, dict)
+                or set(provider_context) != {"tenant_id", "authenticated_owner_id"}
+                or any(
+                    not isinstance(value, str) or not value.strip() or len(value) > 256
+                    for value in provider_context.values()
+                )
+            ):
+                raise StoryboardError("provider_context must contain trusted tenant and authenticated owner IDs")
         context = {
             "title": title,
             "brief": brief,
@@ -154,7 +168,11 @@ class StoryboardPlanner:
             + __import__("json").dumps(context, ensure_ascii=False, sort_keys=True)
         )
         try:
-            raw = self.provider.create_storyboard(prompt=prompt, schema_version=SCHEMA_VERSION)
+            raw = self.provider.create_storyboard(
+                prompt=prompt,
+                schema_version=SCHEMA_VERSION,
+                provider_context=provider_context,
+            )
         except Exception as exc:
             raise StoryboardBackendUnavailable("storyboard provider failed") from exc
         return self._validate(raw, title=title, duration_seconds=duration_seconds)
