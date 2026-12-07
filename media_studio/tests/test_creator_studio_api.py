@@ -221,3 +221,12 @@ def test_plan_endpoint_does_not_accept_client_supplied_identity_bindings():
         "trusted_asset_ids": ["arbitrary-voice-id"],
     })
     assert response.status_code == 422
+
+
+
+def test_plan_endpoint_fails_closed_on_invalid_planner_dependency():
+    client, _ = build_client("not-a-storyboard-planner")
+    response = client.post("/api/buddy/creator/plan", json={
+        "brief": "Make a 30-second commercial.",
+    })
+    assert response.status_code == 503
