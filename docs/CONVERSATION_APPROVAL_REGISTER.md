@@ -66,3 +66,23 @@ This register separates explicit user approval from proposals, preferences, exam
 3. Extend the authenticated Command Center Studio page and API.
 4. Implement final MP4 retrieval and a provenance-backed ownership-certificate ZIP from actual consent, license, source and artifact hashes. A hash is not a digital signature.
 5. Test with synthetic identities first; verify real provider/model availability before claiming production readiness.
+
+
+## Additional recovered constraints and decisions (2026-12-06 reconciliation)
+
+These entries preserve relevant directions recovered from earlier project context. The original conversation transcripts still need message-level linking before this can be called an exhaustive chat audit.
+
+| ID | Decision / constraint | Status | Implementation consequence |
+|---|---|---|---|
+| APR-011 | DreamCo has 14 specialist assistant repositories in its broader architecture; the current 19-repository GitHub organization inventory is a separate repository count. | APPROVED ARCHITECTURE DIRECTION | Keep the 14 assistant roles distinct from the 19 accessible repositories; verify actual manifests and do not conflate either count with the 65 learning lanes. |
+| APR-012 | The Bootcamp is an in-house AI/model-learning program using original lessons and rights-cleared sources, not an external-link-only course catalog. | APPROVED DIRECTION | Require authored/reviewed lesson content, source provenance, licensing, assessments and demonstrated learning evidence. |
+| APR-013 | Buddy should use the Command Center as an operational view with durable, authenticated records; GitHub Pages is secondary and must not masquerade as the production database. | APPROVED CONSTRAINT | Keep application persistence, access control, backup/restore and live status separate from static generated dashboards. |
+| APR-014 | User prefers complete end-to-end plans delivered in one coherent pass, with required PRs prepared before unrelated new ideas are introduced. | APPROVED WORKFLOW PREFERENCE | Group work by dependency order and finish the current feature slice before proposing unrelated expansions. |
+| APR-015 | Cloudflare must not be a required dependency or blocker for core DreamCo work. | EXCLUDED | Keep deploy/runtime contracts provider-neutral and use already approved infrastructure. |
+| APR-016 | DigitalOcean Managed Agents was an informational question only; user stated there is no account and did not approve integration. | NOT APPROVED | Do not add account setup, credentials, paid usage or deployment dependencies. |
+| APR-017 | The example “my brother's voice” is a creative brief, not proof of the brother's consent or an approved voice asset. | NOT AUTHORIZED | Resolve the request to an unbound cast role; require the subject's own active, scoped, revocable consent and verified asset provenance before any voice/likeness generation. |
+| APR-018 | Model architecture remains undecided between a shared ~45M backbone with 65 LoRA adapters and independent per-division models; older model-size proposals remain historical candidates. | OPEN OWNER DECISION | Do not freeze a training recipe or spend compute until alternatives are benchmarked under the same dataset, holdout and resource constraints and the owner selects a canonical design. |
+
+### Provenance boundary
+
+The additional rows above are recovered from available project memory and repository decisions, not a complete message-by-message transcript export. Keep their source class as `recovered_context` until exact conversation/message references are attached. Do not upgrade any row to a stronger approval state based solely on assistant summaries.
