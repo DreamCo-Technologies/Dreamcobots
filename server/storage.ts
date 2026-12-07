@@ -2,6 +2,7 @@ import { db } from "./db";
 import {
   botProfiles,
   conversations,
+  conversationTurns,
   messages,
   autonomousTasks,
   taskRuns,
@@ -116,6 +117,10 @@ export interface IStorage {
   deleteConversation(id: number, ownerId: string): Promise<void>;
   getMessages(conversationId: number, ownerId: string): Promise<(typeof messages.$inferSelect)[]>;
   createMessage(conversationId: number, ownerId: string, role: "user" | "assistant", content: string): Promise<(typeof messages.$inferSelect)>;
+  startConversationTurn(conversationId: number, ownerId: string, requestId: string, requestHash: string, content: string): Promise<{ turn: typeof conversationTurns.$inferSelect; userMessage?: typeof messages.$inferSelect; created: boolean }>;
+  getConversationTurn(conversationId: number, ownerId: string, requestId: string): Promise<typeof conversationTurns.$inferSelect | undefined>;
+  completeConversationTurn(turnId: number, ownerId: string, content: string): Promise<{ turn: typeof conversationTurns.$inferSelect; assistantMessage?: typeof messages.$inferSelect }>;
+  finishConversationTurn(turnId: number, ownerId: string, status: "failed" | "cancelled", errorCode?: string): Promise<typeof conversationTurns.$inferSelect | undefined>;
 
   listTasks(): Promise<AutonomousTask[]>;
   listTasksByDivision(division: string): Promise<AutonomousTask[]>;
@@ -357,6 +362,126 @@ export class DatabaseStorage implements IStorage {
       return msg;
     });
   }
+
+
+  async startConversationTurn(conversationId: number, ownerId: string, requestId: string, requestHash: string, content: string) {
+    if (!ownerId.trim()) throw new Error("A verified conversation owner is required.");
+    if (!requestId.trim() || requestId.length > 128) throw new Error("A valid idempotency request ID is required.");
+    if (!/^[a-f0-9]{64}$/.test(requestHash)) throw new Error("A valid request hash is required.");
+
+    return withBuddyConversationOwner(ownerId, async (tx) => {
+      const [ownedConversation] = await tx.select({ id: conversations.id })
+        .from(conversations)
+        .where(and(eq(conversations.id, conversationId), eq(conversations.ownerId, ownerId)));
+      if (!ownedConversation) throw new Error("Conversation not found.");
+
+      const [createdTurn] = await tx.insert(conversationTurns).values({
+        conversationId,
+        ownerId,
+        requestId,
+        requestHash,
+        status: "pending",
+      }).onConflictDoNothing({
+        target: [conversationTurns.ownerId, conversationTurns.conversationId, conversationTurns.requestId],
+      }).returning();
+
+      if (!createdTurn) {
+        const [existingTurn] = await tx.select().from(conversationTurns).where(and(
+          eq(conversationTurns.ownerId, ownerId),
+          eq(conversationTurns.conversationId, conversationId),
+          eq(conversationTurns.requestId, requestId),
+        ));
+        if (!existingTurn) throw new Error("Unable to resolve idempotent conversation turn.");
+        if (existingTurn.requestHash !== requestHash) throw new Error("IDEMPOTENCY_KEY_REUSED");
+        const [existingUserMessage] = existingTurn.userMessageId
+          ? await tx.select().from(messages).where(eq(messages.id, existingTurn.userMessageId))
+          : [];
+        return { turn: existingTurn, userMessage: existingUserMessage, created: false };
+      }
+
+      const [userMessage] = await tx.insert(messages).values({
+        conversationId,
+        role: "user",
+        content,
+      }).returning();
+      const [turn] = await tx.update(conversationTurns).set({
+        userMessageId: userMessage.id,
+        status: "streaming",
+        updatedAt: new Date(),
+      }).where(and(
+        eq(conversationTurns.id, createdTurn.id),
+        eq(conversationTurns.ownerId, ownerId),
+      )).returning();
+      if (!turn) throw new Error("Conversation turn could not be moved to streaming.");
+      return { turn, userMessage, created: true };
+    });
+  }
+
+  async getConversationTurn(conversationId: number, ownerId: string, requestId: string) {
+    return withBuddyConversationOwner(ownerId, async (tx) => {
+      const [turn] = await tx.select().from(conversationTurns).where(and(
+        eq(conversationTurns.conversationId, conversationId),
+        eq(conversationTurns.ownerId, ownerId),
+        eq(conversationTurns.requestId, requestId),
+      ));
+      return turn;
+    });
+  }
+
+  async completeConversationTurn(turnId: number, ownerId: string, content: string) {
+    return withBuddyConversationOwner(ownerId, async (tx) => {
+      const [turn] = await tx.select().from(conversationTurns).where(and(
+        eq(conversationTurns.id, turnId),
+        eq(conversationTurns.ownerId, ownerId),
+      )).for("update");
+      if (!turn) throw new Error("Conversation turn not found.");
+      if (turn.status === "completed" && turn.assistantMessageId) {
+        const [assistantMessage] = await tx.select().from(messages).where(and(
+          eq(messages.id, turn.assistantMessageId),
+          eq(messages.conversationId, turn.conversationId),
+        ));
+        return { turn, assistantMessage };
+      }
+      if (turn.status !== "streaming") return { turn, assistantMessage: undefined };
+
+      const [assistantMessage] = await tx.insert(messages).values({
+        conversationId: turn.conversationId,
+        role: "assistant",
+        content,
+      }).returning();
+      const now = new Date();
+      const [completedTurn] = await tx.update(conversationTurns).set({
+        status: "completed",
+        assistantMessageId: assistantMessage.id,
+        errorCode: null,
+        updatedAt: now,
+        completedAt: now,
+      }).where(and(
+        eq(conversationTurns.id, turn.id),
+        eq(conversationTurns.ownerId, ownerId),
+      )).returning();
+      if (!completedTurn) throw new Error("Conversation turn completion could not be committed.");
+      return { turn: completedTurn, assistantMessage };
+    });
+  }
+
+  async finishConversationTurn(turnId: number, ownerId: string, status: "failed" | "cancelled", errorCode?: string) {
+    return withBuddyConversationOwner(ownerId, async (tx) => {
+      const now = new Date();
+      const [turn] = await tx.update(conversationTurns).set({
+        status,
+        errorCode: errorCode ?? null,
+        updatedAt: now,
+        completedAt: now,
+      }).where(and(
+        eq(conversationTurns.id, turnId),
+        eq(conversationTurns.ownerId, ownerId),
+        inArray(conversationTurns.status, ["pending", "streaming"]),
+      )).returning();
+      return turn;
+    });
+  }
+
 
   async listTasks(): Promise<AutonomousTask[]> {
     return await db.select().from(autonomousTasks).orderBy(desc(autonomousTasks.createdAt));
