@@ -1,3 +1,6 @@
+import json
+from pathlib import Path
+
 from buddy.bootcamp.live_learning_bridge import (
     evaluate_learning_completion,
     prepare_learning_execution,
@@ -172,3 +175,20 @@ def test_external_assistance_can_be_recorded_but_never_promotes_native_mastery()
     assert result["external_assistance"] is True
     assert result["promote"] is False
     assert result["promotion_reason"] == "external_assistance_is_not_native_mastery"
+
+
+def test_learning_execution_contract_requires_promotion_provenance():
+    root = Path(__file__).resolve().parents[2]
+    contract = json.loads(
+        (root / "buddy" / "bootcamp" / "learning_execution_contract.json").read_text(encoding="utf-8")
+    )
+    required = set(contract["required_result_fields"])
+    assert {
+        "commit_sha",
+        "baseline_ref",
+        "holdout_ref",
+        "regression_ref",
+        "safety_ref",
+    } <= required
+    assert contract["evidence_rules"]["completion_bridge_does_not_verify_checkpoint_bytes"] is True
+    assert contract["evidence_rules"]["weight_training_claim_requires_independent_checkpoint_verification"] is True
