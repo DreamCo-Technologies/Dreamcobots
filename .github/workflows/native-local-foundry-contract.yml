@@ -4,6 +4,13 @@ on:
   pull_request:
     paths:
       - "stages/05_model_foundry/**"
+      - "tools/generate_65_division_recipes.py"
+      - "tests/test_generate_65_division_recipes.py"
+      - "tests/test_ticketed_native_foundry_workflows.py"
+      - "stages/05_model_foundry/requirements-foundry-preparation.txt"
+      - "stages/05_model_foundry/requirements-foundry-local-worker.txt"
+      - ".github/workflows/foundry-ticketed-preparation.yml"
+      - ".github/workflows/foundry-ticketed-weight-training.yml"
       - "tests/test_foundry_training_pipeline.py"
       - "tests/test_native_local_scratch_trainer.py"
       - "tests/test_local_byte_tokenizer.py"
@@ -15,6 +22,13 @@ on:
     branches: [main]
     paths:
       - "stages/05_model_foundry/**"
+      - "tools/generate_65_division_recipes.py"
+      - "tests/test_generate_65_division_recipes.py"
+      - "tests/test_ticketed_native_foundry_workflows.py"
+      - "stages/05_model_foundry/requirements-foundry-preparation.txt"
+      - "stages/05_model_foundry/requirements-foundry-local-worker.txt"
+      - ".github/workflows/foundry-ticketed-preparation.yml"
+      - ".github/workflows/foundry-ticketed-weight-training.yml"
       - "tests/test_foundry_training_pipeline.py"
       - "tests/test_native_local_scratch_trainer.py"
       - "tests/test_local_byte_tokenizer.py"
@@ -52,6 +66,8 @@ jobs:
           tests.test_pack_tokens
           tests.test_run_holdout_eval
           tests.test_foundry_training_pipeline
+          tests.test_generate_65_division_recipes
+          tests.test_ticketed_native_foundry_workflows
           -v
       - name: Compile native Foundry modules
         run: >-
