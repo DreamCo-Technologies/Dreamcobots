@@ -8,6 +8,7 @@ const storage = fs.readFileSync("server/storage.ts", "utf8");
 const routes = fs.readFileSync("server/routes.ts", "utf8");
 const migration = fs.readFileSync("migrations/0004_buddy_conversation_owner.sql", "utf8");
 const rlsMigration = fs.readFileSync("migrations/0005_buddy_conversation_rls.sql", "utf8");
+const commandCenterRlsMigration = fs.readFileSync("migrations/20261207_command_center_records_rls.sql", "utf8");
 const communicationMigration = fs.readFileSync("migrations/0003_buddy_communication_twin.sql", "utf8");
 const chatStorage = fs.readFileSync("server/provider_integrations/chat/storage.ts", "utf8");
 const chatRoutes = fs.readFileSync("server/provider_integrations/chat/routes.ts", "utf8");
@@ -231,4 +232,21 @@ test("PostgreSQL RLS role bootstrap uses a complete dollar-quoted DO block", () 
   assert.doesNotMatch(repositoryTestMatrix, /DO \$\s*\n/);
   assert.match(storage, /DO \$\$[\s\S]*?END\s+\$\$/);
   assert.doesNotMatch(storage, /DO \$\s*\n/);
+});
+
+
+test("Command Center records enforce database owner RLS on every private route", () => {
+  assert.match(commandCenterRlsMigration, /ALTER TABLE command_center_records ENABLE ROW LEVEL SECURITY/);
+  assert.match(commandCenterRlsMigration, /ALTER TABLE command_center_records FORCE ROW LEVEL SECURITY/);
+  assert.match(commandCenterRlsMigration, /CREATE POLICY command_center_records_owner_isolation/);
+  assert.match(commandCenterRlsMigration, /current_setting\('app\.owner_id', true\)/);
+  assert.match(storage, /export async function withBuddyConversationOwner/);
+
+  const start = routes.indexOf('app.get("/api/command-center/records"');
+  const end = routes.indexOf("const localTestEntitlement", start);
+  assert.ok(start >= 0 && end > start, "private Command Center routes must remain grouped");
+  const privateRoutes = routes.slice(start, end);
+  assert.equal((privateRoutes.match(/withBuddyConversationOwner\(identity\.ownerId/g) ?? []).length, 8);
+  assert.doesNotMatch(privateRoutes, /db\.(?:select|insert|delete)\(\s*\)\.from\(commandCenterRecords\)/);
+  assert.doesNotMatch(privateRoutes, /db\.(?:insert|delete)\(commandCenterRecords\)/);
 });
