@@ -5,6 +5,7 @@ import test from "node:test";
 const schema = fs.readFileSync("shared/schema.ts", "utf8");
 const routes = fs.readFileSync("server/routes.ts", "utf8");
 const migration = fs.readFileSync("migrations/20261204_command_center_records.sql", "utf8");
+const rlsMigration = fs.readFileSync("migrations/20261207_command_center_records_rls.sql", "utf8");
 const repairMigration = fs.readFileSync("migrations/20261205_repair_owner_unique_constraints.sql", "utf8");
 const page = fs.readFileSync("website/buddy-command-center.html", "utf8");
 const script = fs.readFileSync("website/buddy-command-center.js", "utf8");
@@ -16,6 +17,10 @@ test("Command Center records have durable owner-scoped relational storage", () =
   assert.match(migration, /owner_id TEXT NOT NULL/);
   assert.match(migration, /UNIQUE \(owner_id, record_type, record_key\)/);
   assert.match(migration, /updated_at DESC/);
+  assert.match(rlsMigration, /ALTER TABLE command_center_records ENABLE ROW LEVEL SECURITY/);
+  assert.match(rlsMigration, /ALTER TABLE command_center_records FORCE ROW LEVEL SECURITY/);
+  assert.match(rlsMigration, /CREATE POLICY command_center_records_owner_isolation/);
+  assert.match(rlsMigration, /current_setting\('app\.owner_id', true\)/);
   assert.match(repairMigration, /lead_engine_records_owner_lead_uq_idx/);
   assert.match(repairMigration, /command_center_records_owner_type_key_uq_idx/);
   assert.match(repairMigration, /HAVING COUNT\(\*\) > 1/);
@@ -119,7 +124,7 @@ test("restore validates backup records, binds authenticated ownership, and is me
   assert.match(route, /commandCenterRestoreSchema\.safeParse\(req\.body\)/);
   assert.match(route, /windowMs: 15 \* 60_000, limit: 600/);
   assert.match(route, /ownerId: identity\.ownerId/);
-  assert.match(route, /db\.transaction/);
+  assert.match(route, /withBuddyConversationOwner\(identity\.ownerId/);
   assert.match(route, /onConflictDoUpdate/);
   assert.match(route, /duplicate record identities/);
   assert.match(route, /deletions: 0/);
