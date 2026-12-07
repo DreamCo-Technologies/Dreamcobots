@@ -131,6 +131,10 @@ def create_creator_studio_router(
                 visual_style=payload.visual_style,
                 music_genre=payload.music_genre,
                 trusted_asset_ids=trusted_asset_ids,
+                provider_context={
+                    "tenant_id": principal.tenant_id,
+                    "authenticated_owner_id": principal.user_id,
+                },
             )
             return {"plan": plan.to_dict()}
         except NaturalLanguageBriefError as exc:
