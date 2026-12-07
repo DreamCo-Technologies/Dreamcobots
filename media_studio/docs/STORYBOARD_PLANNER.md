@@ -10,6 +10,7 @@ content.
 ## Contract
 
 - Schema version: `dreamco.storyboard.v1`
+- Natural-language classification accepts the canonical Creator Pipeline production catalog; this is planning support, not proof that a matching renderer is installed.
 - Output: title, logline, script, optional original lyrics, scenes, shots, music cues and production notes.
 - Scene and shot IDs must be unique.
 - Shot durations must reconcile with scene durations; scene durations must
@@ -23,13 +24,32 @@ content.
 
 ## Integration status
 
-The service is provider-injected and has deterministic contract tests. A Buddy
-natural-language facade and authenticated `POST /api/buddy/creator/plan` route
-are being added, but the router factory is not yet mounted into a production
-customer API and no production LLM provider is wired.
-A host integration must select an approved provider, enforce tenant isolation,
-persist the validated storyboard with the job, and test prompt-injection
-resistance and content policy behavior before customer exposure.
+The service is provider-injected and has deterministic contract tests. A Buddy natural-language facade now classifies every canonical Creator
+Pipeline production type, preserves caller-selected free-form music genres, and
+uses bounded phrase matching for common creative formats. The authenticated
+`POST /api/buddy/creator/plan` route exists in the router factory and requires
+a trusted principal, an injected planner, and a trusted asset-ID resolver for
+selected identity assets.
+
+`BuddyStoryboardProvider` adapts Buddy's governed model-serving layer only
+when three trusted dependencies are injected: a data-classification verifier, a
+scoped paid-approval verifier, and a usage-reservation settlement recorder.
+The classification verifier must approve the exact prompt hash as `public` for
+the authenticated tenant and user; the adapter never relabels confidential or
+personal content as public. The approval verifier must bind the approval to the
+exact tenant, user, provider, model and token limit, verify expiry/revocation,
+and atomically reserve a positive request budget. The usage recorder settles
+that reservation after both successful and failed provider calls. Missing or
+mismatched evidence blocks the external request.
+
+Sensitive/private briefs remain ineligible for these external providers and
+need a separately approved local provider. The router factory is not mounted
+into the customer Express application, no production verifier/ledger
+configuration is committed, and plans are not yet persisted as part of durable
+creator jobs. A host integration must mount through real authentication,
+configure the trusted verifiers and ledger, persist the validated storyboard
+with the job, and test prompt-injection resistance and content policy behavior
+before customer exposure.
 
 No media generation, voice quality, or production-readiness claim follows from
 a successful storyboard plan.

@@ -32,7 +32,11 @@ class FakePipeline:
 
 
 class FakeStoryboardProvider:
-    def create_storyboard(self, *, prompt, schema_version):
+    def __init__(self):
+        self.provider_context = None
+
+    def create_storyboard(self, *, prompt, schema_version, provider_context=None):
+        self.provider_context = provider_context
         return {
             "title": "Country Commercial",
             "logline": "An original, warm brand story.",
@@ -206,6 +210,18 @@ def test_plan_endpoint_returns_validated_storyboard_without_claiming_render():
     assert plan["production_type"] == "commercial"
     assert plan["storyboard"]["lyrics"] == "Under wide skies, we make it right."
 
+
+def test_plan_endpoint_passes_authenticated_identity_to_provider_not_request_fields():
+    provider = FakeStoryboardProvider()
+    client, _ = build_client(StoryboardPlanner(provider))
+    response = client.post("/api/buddy/creator/plan", json={
+        "brief": "Make a 30-second country commercial.",
+    })
+    assert response.status_code == 200
+    assert provider.provider_context == {
+        "tenant_id": "tenant-auth",
+        "authenticated_owner_id": "owner-auth",
+    }
 
 def test_plan_endpoint_fails_closed_without_configured_provider():
     client, _ = build_client()

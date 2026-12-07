@@ -39,8 +39,7 @@ class StoryboardPlanPayload(BaseModel):
     music_genre: str = Field(default="", max_length=64)
     asset_selection_ids: list[str] = Field(default_factory=list, max_length=32)
 
-    class Config:
-        extra = "forbid"
+    model_config = ConfigDict(extra="forbid")
 
 
 class CreatorAssetPayload(BaseModel):
@@ -131,6 +130,10 @@ def create_creator_studio_router(
                 visual_style=payload.visual_style,
                 music_genre=payload.music_genre,
                 trusted_asset_ids=trusted_asset_ids,
+                provider_context={
+                    "tenant_id": principal.tenant_id,
+                    "authenticated_owner_id": principal.user_id,
+                },
             )
             return {"plan": plan.to_dict()}
         except NaturalLanguageBriefError as exc:
