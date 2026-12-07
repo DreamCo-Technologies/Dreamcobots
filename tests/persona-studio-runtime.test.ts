@@ -29,6 +29,7 @@ test("Standard, streaming, and audio chat apply the authenticated owner's prefer
   assert.match(audioRoutes, /Unsupported voice preset/);
   assert.equal((routes.match(/role: "user" as const, content: personaPrompt/g) ?? []).length, 2);
   assert.match(service, /eq\(commandCenterRecords\.ownerId, ownerId\)/);
+  assert.match(service, /withBuddyConversationOwner\(ownerId/);
 });
 
 test("Personal AI Builder mounts the authenticated Persona Studio UI", () => {
