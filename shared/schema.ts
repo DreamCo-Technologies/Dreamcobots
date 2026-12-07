@@ -92,6 +92,35 @@ export const conversations = pgTable("conversations", {
   createdAt: timestamp("created_at").default(sql`CURRENT_TIMESTAMP`).notNull(),
 }, (table) => ({
   ownerCreatedAtIdx: index("conversations_owner_created_at_idx").on(table.ownerId, table.createdAt.desc()),
+  idOwnerUnique: unique("conversations_id_owner_uidx").on(table.id, table.ownerId),
+}));
+
+export const CONVERSATION_TURN_STATUSES = ["pending", "streaming", "completed", "failed", "cancelled"] as const;
+export type ConversationTurnStatus = (typeof CONVERSATION_TURN_STATUSES)[number];
+
+export const conversationTurns = pgTable("conversation_turns", {
+  id: serial("id").primaryKey(),
+  conversationId: integer("conversation_id").notNull(),
+  ownerId: text("owner_id").notNull(),
+  requestId: text("request_id").notNull(),
+  requestHash: text("request_hash").notNull(),
+  status: text("status").$type<ConversationTurnStatus>().notNull().default("pending"),
+  userMessageId: integer("user_message_id"),
+  assistantMessageId: integer("assistant_message_id"),
+  errorCode: text("error_code"),
+  createdAt: timestamp("created_at").default(sql`CURRENT_TIMESTAMP`).notNull(),
+  updatedAt: timestamp("updated_at").default(sql`CURRENT_TIMESTAMP`).notNull(),
+  completedAt: timestamp("completed_at"),
+}, (table) => ({
+  requestUniqueIdx: uniqueIndex("conversation_turns_owner_conversation_request_uidx")
+    .on(table.ownerId, table.conversationId, table.requestId),
+  ownerStatusIdx: index("conversation_turns_owner_status_created_idx")
+    .on(table.ownerId, table.status, table.createdAt.desc()),
+  conversationOwnerFk: foreignKey({
+    name: "conversation_turns_owner_conversation_fk",
+    columns: [table.conversationId, table.ownerId],
+    foreignColumns: [conversations.id, conversations.ownerId],
+  }).onDelete("cascade"),
 }));
 
 export const messages = pgTable("messages", {
@@ -267,7 +296,7 @@ export type EmpireSetting = typeof empireSettings.$inferSelect;
 export type InsertEmpireSetting = z.infer<typeof insertEmpireSettingSchema>;
 
 export type CreateConversationRequest = InsertConversation;
-export type CreateMessageRequest = { content: string; botSlug?: string };
+export type CreateMessageRequest = { content: string; botSlug?: string; requestId?: string };
 export type CreateMessageResponse = { message: Message; assistantMessage?: Message };
 
 export type CreateBotProfileRequest = InsertBotProfile;
