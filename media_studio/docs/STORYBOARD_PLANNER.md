@@ -34,7 +34,7 @@ selected identity assets.
 `BuddyStoryboardProvider` adapts Buddy's governed model-serving layer only
 when three trusted dependencies are injected: a data-classification verifier, a
 scoped paid-approval verifier, and a usage-reservation settlement recorder.
-The classification verifier must approve the complete prompt as `public` for
+The classification verifier must approve the exact prompt hash as `public` for
 the authenticated tenant and user; the adapter never relabels confidential or
 personal content as public. The approval verifier must bind the approval to the
 exact tenant, user, provider, model and token limit, verify expiry/revocation,
