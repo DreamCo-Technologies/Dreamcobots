@@ -18,6 +18,7 @@ from media_studio.services.storyboard_planner import (
     Storyboard,
     StoryboardPlanner,
 )
+from media_studio.services.creator_pipeline import PRODUCTION_TYPES
 
 
 class NaturalLanguageBriefError(ValueError):
@@ -55,10 +56,9 @@ class NaturalLanguageScriptWriter:
 
     DEFAULT_DURATION_SECONDS = 30
     MAX_BRIEF_LENGTH = 12000
-    ALLOWED_TYPES = frozenset({
-        "commercial", "youtube_video", "short_video", "music_video",
-        "podcast", "short_film", "explainer", "tutorial",
-    })
+    # Keep classification aligned with the canonical job contract.
+    # Planning support does not imply a renderer is installed.
+    ALLOWED_TYPES = PRODUCTION_TYPES
     GENRES = (
         "country", "pop", "rock", "hip-hop", "r&b", "jazz", "blues",
         "folk", "electronic", "classical", "ambient", "gospel",
