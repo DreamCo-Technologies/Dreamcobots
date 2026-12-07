@@ -238,6 +238,7 @@ def evaluate_learning_completion(event: Mapping[str, Any]) -> dict[str, Any]:
         and event["status"] == "succeeded"
         and promotion_evidence_present
         and not external_assistance
+        and not weights_claimed
     )
 
     raw_training_job_id = event.get("training_job_id")
@@ -261,14 +262,16 @@ def evaluate_learning_completion(event: Mapping[str, Any]) -> dict[str, Any]:
         and training_refs_valid
     )
 
-    if promote:
-        promotion_reason = "verified_success_with_holdout_regression_safety_and_complete_provenance"
-    elif external_assistance:
+    if external_assistance:
         promotion_reason = "external_assistance_is_not_native_mastery"
+    elif weights_claimed:
+        promotion_reason = "unverified_weight_training_claim_blocks_promotion"
     elif not decision.promote:
         promotion_reason = decision.reason
-    else:
+    elif not holdout_passed or not promotion_evidence_present:
         promotion_reason = "holdout_execution_or_evidence_blocks_promotion"
+    else:
+        promotion_reason = "verified_success_with_holdout_regression_safety_and_complete_provenance"
 
     unverified_claims = []
     if weights_claimed and not weights_evidence_present:
