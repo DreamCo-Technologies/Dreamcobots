@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { randomBytes, randomUUID } from "node:crypto";
+import { createHash, randomBytes, randomUUID } from "node:crypto";
 import test, { after } from "node:test";
 
 const databaseReady = Boolean(process.env.DATABASE_ADMIN_URL && process.env.BUDDY_APP_DATABASE_URL);
@@ -206,5 +206,57 @@ test("Command Center backup restore is owner-bound, merge-only, and idempotent",
     await db.delete(commandCenterRecords).where(eq(commandCenterRecords.ownerId, sourceOwner));
     await db.delete(commandCenterRecords).where(eq(commandCenterRecords.ownerId, otherOwner));
     await db.delete(commandCenterRecords).where(eq(commandCenterRecords.ownerId, targetOwner));
+  }
+});
+
+
+test("durable conversation turns deduplicate requests and persist owner-scoped terminal states", {
+  skip: !databaseReady && "DATABASE_ADMIN_URL and BUDDY_APP_DATABASE_URL are required for PostgreSQL turn integration coverage",
+}, async () => {
+  process.env.DATABASE_URL = process.env.BUDDY_APP_DATABASE_URL!;
+  const { storage } = await import("../server/storage");
+  const ownerA = `oauth_${randomBytes(24).toString("hex")}`;
+  const ownerB = `oauth_${randomBytes(24).toString("hex")}`;
+  const conversation = await storage.createConversation("Durable turn integration", ownerA);
+  const requestId = randomUUID();
+  const requestHash = createHash("sha256").update(JSON.stringify({ content: "hello Buddy", botSlug: null, mode: "build" })).digest("hex");
+
+  try {
+    const first = await storage.startConversationTurn(conversation.id, ownerA, requestId, requestHash, "hello Buddy");
+    assert.equal(first.created, true);
+    assert.equal(first.turn.status, "streaming");
+    assert.ok(first.userMessage?.id);
+
+    const duplicate = await storage.startConversationTurn(conversation.id, ownerA, requestId, requestHash, "hello Buddy");
+    assert.equal(duplicate.created, false);
+    assert.equal(duplicate.turn.id, first.turn.id);
+    assert.equal(duplicate.userMessage?.id, first.userMessage?.id);
+    assert.equal((await storage.getMessages(conversation.id, ownerA)).filter((message) => message.role === "user").length, 1);
+
+    await assert.rejects(
+      storage.startConversationTurn(conversation.id, ownerA, requestId, "b".repeat(64), "different content"),
+      /IDEMPOTENCY_KEY_REUSED/,
+    );
+    assert.equal(await storage.getConversationTurn(conversation.id, ownerB, requestId), undefined);
+    await assert.rejects(storage.completeConversationTurn(first.turn.id, ownerB, "cross-owner response"), /Conversation turn not found/);
+
+    const completed = await storage.completeConversationTurn(first.turn.id, ownerA, "Hello! How can I help?");
+    assert.equal(completed.turn.status, "completed");
+    assert.ok(completed.assistantMessage?.id);
+    const replayed = await storage.completeConversationTurn(first.turn.id, ownerA, "must not duplicate");
+    assert.equal(replayed.assistantMessage?.id, completed.assistantMessage?.id);
+    assert.equal((await storage.getMessages(conversation.id, ownerA)).filter((message) => message.role === "assistant").length, 1);
+
+    const failedStart = await storage.startConversationTurn(conversation.id, ownerA, randomUUID(), "c".repeat(64), "fail me");
+    const failed = await storage.finishConversationTurn(failedStart.turn.id, ownerA, "failed", "provider_unavailable");
+    assert.equal(failed?.status, "failed");
+    assert.equal(failed?.errorCode, "provider_unavailable");
+
+    const cancelledStart = await storage.startConversationTurn(conversation.id, ownerA, randomUUID(), "d".repeat(64), "cancel me");
+    const cancelled = await storage.finishConversationTurn(cancelledStart.turn.id, ownerA, "cancelled", "client_disconnected");
+    assert.equal(cancelled?.status, "cancelled");
+    assert.equal(cancelled?.errorCode, "client_disconnected");
+  } finally {
+    await storage.deleteConversation(conversation.id, ownerA);
   }
 });
