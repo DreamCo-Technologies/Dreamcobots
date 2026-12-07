@@ -103,6 +103,7 @@ export function useCreateMessage() {
       const validated = api.conversations.createMessage.input.parse({
         content: data.content,
         botSlug: data.botSlug,
+        requestId: data.requestId ?? crypto.randomUUID(),
       });
 
       const res = await fetch(url, {
