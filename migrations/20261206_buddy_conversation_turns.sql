@@ -27,6 +27,13 @@ CREATE TABLE IF NOT EXISTS conversation_turns (
 CREATE INDEX IF NOT EXISTS conversation_turns_owner_status_created_idx
   ON conversation_turns (owner_id, status, created_at DESC);
 
+ALTER TABLE conversation_turns ENABLE ROW LEVEL SECURITY;
+ALTER TABLE conversation_turns FORCE ROW LEVEL SECURITY;
+DROP POLICY IF EXISTS conversation_turns_owner_isolation ON conversation_turns;
+CREATE POLICY conversation_turns_owner_isolation ON conversation_turns
+  USING (owner_id = current_setting('app.owner_id', true))
+  WITH CHECK (owner_id = current_setting('app.owner_id', true));
+
 COMMENT ON TABLE conversation_turns IS
   'Durable state and idempotency ledger for user-initiated text chat turns. Does not store provider secrets or raw error details.';
 COMMENT ON COLUMN conversation_turns.request_hash IS
