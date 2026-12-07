@@ -1,0 +1,186 @@
+{
+  "schema": "dreamco.approval_register.v1",
+  "status": "initial_reconciliation_in_progress",
+  "source_of_truth": "DreamCo-Technologies/Dreamcobots",
+  "created_at": "2026-12-06",
+  "policy": [
+    "Only explicit user requests or approvals are approved; assistant suggestions, drafts, and inferred intent are not approvals.",
+    "Every decision retains source provenance, scope, constraints, and current status.",
+    "A request to use a person's voice or likeness is not consent from that person.",
+    "A code path, test file, workflow, PR, or green check is not proof of production readiness.",
+    "Historical decisions are preserved; newer decisions supersede only the specific scope they explicitly address."
+  ],
+  "decisions": [
+    {
+      "id": "DCO-001",
+      "topic": "DreamCo repository architecture",
+      "decision": "Maintain Dreamcobots as the primary integration/source-of-truth repository and use specialist repositories for bounded capabilities; reuse shared contracts and avoid duplicate orchestrators.",
+      "status": "approved",
+      "basis": "Recovered user project instructions and current explicit request to make all repositories help Buddy efficiently.",
+      "constraints": [
+        "Do not assume all repositories are already integrated or operational.",
+        "Cross-repository integrations require contracts, tests, and evidence."
+      ],
+      "source_evidence": "conversation_summary_and_current_user_request"
+    },
+    {
+      "id": "DCO-002",
+      "topic": "Specialist repository fleet",
+      "decision": "Use the accessible DreamCo repositories as specialist capability owners where their code and manifests support it; make their verified outputs discoverable to Buddy through shared contracts.",
+      "status": "approved",
+      "basis": "Current explicit request: all repositories should do everything they can to make Buddy more efficient.",
+      "constraints": [
+        "Inventory and verify each repository before assigning runtime ownership.",
+        "No duplicate central orchestrators or duplicated registries."
+      ],
+      "source_evidence": "current_user_request"
+    },
+    {
+      "id": "DCO-003",
+      "topic": "Learning divisions",
+      "decision": "Preserve the 65-lane/division learning direction, with registry-driven discovery rather than hard-coded counts.",
+      "status": "approved_with_reconciliation_required",
+      "basis": "Recovered user project decisions.",
+      "constraints": [
+        "Resolve conflicting 45/46/55/65 taxonomy snapshots against the canonical registry.",
+        "Do not fabricate missing divisions or mark catalog entries as implemented."
+      ],
+      "source_evidence": "conversation_summary_and_historical_repository_docs"
+    },
+    {
+      "id": "DCO-004",
+      "topic": "Buddy Bootcamp",
+      "decision": "Build an evidence-based in-house AI/model-learning Bootcamp; source discovery and metadata are not completed lessons or model training.",
+      "status": "approved",
+      "basis": "Recovered user project decisions.",
+      "constraints": [
+        "Respect source rights, licensing, privacy, and commercial permissions.",
+        "Training claims require real runs, reproducible receipts, sealed holdouts, and evaluation."
+      ],
+      "source_evidence": "conversation_summary_and_historical_repository_docs"
+    },
+    {
+      "id": "DCO-005",
+      "topic": "Command Center",
+      "decision": "Build the Command Center as the operational view of verified repository, task, workflow, evidence, and capability state; persist data through an authenticated durable store.",
+      "status": "approved",
+      "basis": "User request to build the Command Center to show and store all data.",
+      "constraints": [
+        "Do not expose secrets or private raw conversation data.",
+        "Do not label stale/generated/demo data as live."
+      ],
+      "source_evidence": "recent_conversation_summary"
+    },
+    {
+      "id": "DCO-006",
+      "topic": "Media Studio natural-language planner",
+      "decision": "Connect a one-sentence brief to Buddy planning, validated script/storyboard scenes, shot timing, style/genre and cast/asset bindings.",
+      "status": "approved",
+      "basis": "Explicit current user request to connect the Buddy Intent-to-Storyboard Planner directly to Buddy's natural-language planner and Command Center UI.",
+      "constraints": [
+        "Planning must remain separate from rendering.",
+        "Fail closed when no approved planner provider is configured.",
+        "Do not imitate copyrighted lyrics/scripts or infer voice/likeness permission."
+      ],
+      "source_evidence": "current_user_message"
+    },
+    {
+      "id": "DCO-007",
+      "topic": "Media Studio UI and exports",
+      "decision": "Add a customer-facing Media Studio experience for approved voice/avatar selection, style/genre selection, and delivery of rendered MP4 plus an ownership/provenance certificate ZIP.",
+      "status": "approved_with_safety_and_scope_constraints",
+      "basis": "Explicit current user request.",
+      "constraints": [
+        "Only show identity assets with active CAP-11 authorization and verified rights.",
+        "Export only actual rendered artifacts; no placeholder MP4 or fabricated certificate.",
+        "Certificate records provenance, permissions, hashes, attribution and rights decisions; it does not guarantee legal title or transfer ownership.",
+        "Private authenticated download, tenant isolation, retention and revocation checks are required."
+      ],
+      "source_evidence": "current_user_message"
+    },
+    {
+      "id": "DCO-008",
+      "topic": "Family/friend voice and likeness",
+      "decision": "A prompt mentioning a brother, family member, friend, or other person does not authorize voice cloning or likeness generation.",
+      "status": "approved_safety_constraint",
+      "basis": "Existing CAP-11 integration policy and user-approved Persona Studio direction.",
+      "constraints": [
+        "Require the subject's active scoped consent, consent receipt, source hash, attestation, expiry/revocation checks, and owner/requester binding before generation.",
+        "If consent is absent, offer licensed or synthetic alternatives without impersonation."
+      ],
+      "source_evidence": "docs/PERSONA_STUDIO_CAP11_INTEGRATION.md_and_current_user_example"
+    },
+    {
+      "id": "DCO-009",
+      "topic": "Cloudflare",
+      "decision": "Do not introduce Cloudflare as a dependency or blocker for DreamCo production work.",
+      "status": "approved_constraint",
+      "basis": "Recovered explicit user instruction.",
+      "constraints": [
+        "Use existing supported GitHub/local infrastructure or a separately approved provider."
+      ],
+      "source_evidence": "conversation_summary"
+    },
+    {
+      "id": "DCO-010",
+      "topic": "DigitalOcean Managed Agents",
+      "decision": "Do not integrate DigitalOcean Managed Agents; user asked only who the provider was and stated no account exists.",
+      "status": "not_approved",
+      "basis": "Recovered explicit user clarification.",
+      "constraints": [
+        "No account, credential, spend, or deployment assumptions."
+      ],
+      "source_evidence": "recent_conversation_summary"
+    },
+    {
+      "id": "DCO-011",
+      "topic": "PR and release governance",
+      "decision": "Prepare reviewable PRs for the user to merge; do not write directly to main or claim merge/deployment without evidence.",
+      "status": "approved",
+      "basis": "Recovered user workflow instructions and repository governance documents.",
+      "constraints": [
+        "Exact-head checks, review, dependency/security analysis, rollback and evidence required.",
+        "Recheck after user merges."
+      ],
+      "source_evidence": "conversation_summary_and_docs/PRODUCTION_READINESS_EXECUTION_PLAN.md"
+    },
+    {
+      "id": "DCO-012",
+      "topic": "Model architecture",
+      "decision": "No final canonical choice yet between one shared ~45M backbone with 65 LoRA adapters, independent 45M models, and older smaller-model proposals.",
+      "status": "requires_owner_decision",
+      "basis": "Conflicting proposals and PR directions exist.",
+      "constraints": [
+        "Do not train or promote any architecture as canonical until reconciled against current model registry, recipes, and owner decision."
+      ],
+      "source_evidence": "recovered_conversation_summaries_and_open_pr_history"
+    },
+    {
+      "id": "DCO-013",
+      "topic": "Division count and identity",
+      "decision": "The final canonical taxonomy needs reconciliation across 45, 46, 55, and 65 count references.",
+      "status": "requires_registry_reconciliation",
+      "basis": "Historical repository audits show inconsistent registries and reports.",
+      "constraints": [
+        "Canonical runtime reads one authoritative registry; reports derive counts from it."
+      ],
+      "source_evidence": "docs/engineering/PR_RECONCILIATION_LEDGER.md_and_historical_audits"
+    },
+    {
+      "id": "DCO-014",
+      "topic": "GitHub Pages",
+      "decision": "Do not prioritize GitHub Pages over application/runtime correctness; Pages status must remain truthful.",
+      "status": "approved_constraint",
+      "basis": "Recovered explicit user instruction.",
+      "constraints": [
+        "No demo/fake live status; do not use Pages as a substitute for authenticated persistence."
+      ],
+      "source_evidence": "conversation_summary"
+    }
+  ],
+  "unresolved_scope": [
+    "The current accessible conversation summaries and repository corpus do not prove that every historical DreamCo conversation has been read; the corpus document itself states that its chat index is partial.",
+    "Exact transcript/message provenance is missing for several recovered decisions and must be attached as the source corpus is expanded.",
+    "The exact target customer UI named client/mesh_control_center.html was not found by indexed repository search; identify the maintained Command Center entrypoint before wiring the panel."
+  ]
+}
