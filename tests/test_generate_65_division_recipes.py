@@ -49,12 +49,18 @@ def fixture_policy():
             "final_norm": True,
             "positional_embedding": "rotary_parameter_free",
             "parameter_count_formula": "vocab_size*hidden_size + layers*(4*hidden_size^2 + 3*hidden_size*intermediate_size + norms_per_layer*hidden_size) + (final_norm ? hidden_size : 0)",
-            "parameter_count_method": "formula_plus_runtime_tensor_count"
+            "parameter_count_method": "native_model_factory_tensor_count_verified_by_unit_tests; per_lane_checkpoint_tensor_count_pending"
         },
         "tokenizer": {
             "implementation": "DreamCo native byte-fallback tokenizer",
             "vocab_size": 268,
             "special_tokens": ["<|pad|>", "<|bos|>", "<|eos|>", "<|unk|>", "<|system|>", "<|user|>", "<|assistant|>", "<|tool_call|>", "<|division_id|>", "<|sandbox_stdout|>", "<|teach_back|>", "<|rubric_pass|>"]
+        },
+        "native_runtime": {
+            "backend": "native_pytorch",
+            "entrypoint": "stages/05_model_foundry/train_weights.py --backend local_torch",
+            "implementation": "stages/05_model_foundry/local_scratch_trainer.py",
+            "status": "IMPLEMENTED_CODE_CONTRACT_TESTED_NOT_TRAINED"
         }
     }
 
@@ -92,9 +98,11 @@ class DivisionRecipeTests(unittest.TestCase):
             self.assertFalse(recipe["independent_model_contract"]["shared_trainable_weights"])
             self.assertFalse(recipe["offline_runtime"]["huggingface_dependencies_allowed"])
             self.assertEqual(recipe["offline_runtime"]["training_status"],
-                             "BLOCKED_UNTIL_LANE_DATA_AND_SIGNED_RUN_TICKET")
+                             "BLOCKED_UNTIL_LANE_AUTHORIZATION_AND_ISOLATED_RUNNER")
             self.assertFalse(recipe["offline_runtime"]["native_runtime_implementation_required"])
-            self.assertEqual(recipe["status"], "RECIPE_ONLY_NATIVE_RUNTIME_IMPLEMENTED")
+            self.assertEqual(recipe["native_runtime"]["status"], "IMPLEMENTED_CODE_CONTRACT_TESTED_NOT_TRAINED")
+            self.assertEqual(recipe["native_runtime"]["backend"], "native_pytorch")
+            self.assertEqual(recipe["status"], "RECIPE_ONLY_AWAITING_SIGNED_LANE_AUTHORIZATION")
             self.assertEqual(len(recipe["tokenizer"]["special_tokens"]), 12)
             self.assertEqual(recipe["offline_runtime"]["backend"], "native_pytorch")
 
