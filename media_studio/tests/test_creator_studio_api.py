@@ -32,7 +32,7 @@ class FakePipeline:
 
 
 class FakeStoryboardProvider:
-    def create_storyboard(self, *, prompt, schema_version):
+    def create_storyboard(self, *, prompt, schema_version, provider_context=None):
         return {
             "title": "Country Commercial",
             "logline": "An original, warm brand story.",
