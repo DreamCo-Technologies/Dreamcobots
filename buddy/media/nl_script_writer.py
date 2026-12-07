@@ -92,7 +92,7 @@ class NaturalLanguageScriptWriter:
             return "radio_spot"
         if any(phrase in text for phrase in ("social ad", "social advertisement")):
             return "social_ad"
-        if re.search(r'\\bad\\b', text):
+        if re.search(r'\bad\b', text):
             return "commercial"
         rules = (
             (("music video",), "music_video"),
