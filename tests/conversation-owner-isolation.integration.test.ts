@@ -233,6 +233,16 @@ test("durable conversation turns deduplicate requests and persist owner-scoped t
     assert.equal(duplicate.userMessage?.id, first.userMessage?.id);
     assert.equal((await storage.getMessages(conversation.id, ownerA)).filter((message) => message.role === "user").length, 1);
 
+    const concurrentRequestId = randomUUID();
+    const concurrentHash = createHash("sha256").update("same concurrent request").digest("hex");
+    const concurrent = await Promise.all([
+      storage.startConversationTurn(conversation.id, ownerA, concurrentRequestId, concurrentHash, "same concurrent request"),
+      storage.startConversationTurn(conversation.id, ownerA, concurrentRequestId, concurrentHash, "same concurrent request"),
+    ]);
+    assert.equal(concurrent.filter((result) => result.created).length, 1);
+    assert.equal(concurrent[0].turn.id, concurrent[1].turn.id);
+    assert.equal(concurrent[0].userMessage?.id, concurrent[1].userMessage?.id);
+
     await assert.rejects(
       storage.startConversationTurn(conversation.id, ownerA, requestId, "b".repeat(64), "different content"),
       /IDEMPOTENCY_KEY_REUSED/,
