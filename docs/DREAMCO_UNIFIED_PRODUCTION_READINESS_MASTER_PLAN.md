@@ -200,7 +200,7 @@ This is the initial PR map from the current open-PR snapshot. It is not a merge 
 | #18887 | GPU scheduling, QLoRA and distillation control plane | Keep behind model-topology, compute-budget and data-rights gates |
 | #18993 | Markdown capability compiler | Reuse the existing compiler; integrate only after current-main compatibility tests |
 
-The 14 domain/language repositories currently have foundation PRs (#1), capability-manifest PRs (#2) and domain implementation PRs (#4) in the active PR inventory. Audit each PR's contents and exact-head checks; do not create a second set of equivalent PRs. The Command Center currently has no open PR in the inspected search result, so cross-service integration may need its own PR after the repo is audited.
+The 14 domain/language repositories currently have foundation PRs (#1), capability-manifest PRs (#2) and domain implementation PRs (#4) in the active PR inventory. The inspected #4 heads were mergeable; their CI runs passed in 13 repositories and were cancelled in `dreamco-swift-platform`. This is scaffold/domain-core evidence only, not proof of full specialist production capability. Audit #1/#2/#4 for overlap, branch ancestry, actual domain implementation and integration tests; rerun the cancelled Swift CI. Do not create a second set of equivalent PRs. The Command Center currently has no open PR in the inspected search result, so cross-service integration may need its own PR after the repo is audited.
 
 ### Planned sequence
 1. **Batch A — Plan and traceability:** finish #19185; publish the canonical dependency/PR matrix and approval ledger.
@@ -216,14 +216,14 @@ Each batch may be split into repository-specific PRs where GitHub boundaries req
 
 ## 6. Current verified blockers from the latest inspected Actions snapshot
 
-- PR #19185 and #19184 repository test matrix fail because the PostgreSQL conversation RLS integration test imports a missing `server/storage` module. This is a shared baseline issue and should be fixed once in the canonical conversation/storage implementation, not papered over in unrelated PRs.
+- PR #19185 and #19184 repository test matrix fail because `tests/conversation-owner-rls.integration.test.mjs` imports `/server/storage`, which does not exist at that path. This is a shared baseline issue; fix the canonical storage module/import contract once, then rerun the real PostgreSQL RLS isolation test rather than weakening or skipping it.
 - PR #19185 Code Trust Gate reports a Buddy public-site preflight failure; the exact preflight finding must be read from its artifact/log and resolved rather than waived.
-- PR #19185 daily capability audit reports failed required checks; inspect its emitted report before deciding whether the source issue or the audit contract is wrong.
-- PR #19183 Fleet runtime truth reports one failing test in a 624-test run (621 pass, 2 skipped); identify and fix the specific failed subtest before treating the audit as green.
+- PR #19185 daily capability audit reports `pytest_contract_suite` failed (exit code 2) while the AST placeholder scan passed across 25 files. The failing command targets `media_studio/tests`; retrieve the pytest artifact/traceback, fix the import/collection or test failure, and rerun the exact-head audit.
+- PR #19183 Fleet runtime truth reports one failing test in a 624-test run (621 pass, 2 skipped): `tests/buddy-model-auth-notice.test.mjs` rejects `website/buddy-command-center.js` as an additional caller of gated model routes. Decide whether to route these calls through the approved gated client or update the contract only if the additional caller is genuinely authorized; then add the corresponding auth notice and regression tests.
 - PR #19178 repository test matrix repeats the missing `server/storage` RLS import failure; its generated-output workflow also fails because expected generated outputs are not committed to the reviewed branch; Fleet runtime truth reports a failed full-audit dependency contract.
 - PR #19181 native Foundry CPU preflight and native contract checks fail; the exact recipe validation and tokenizer/training/packing/holdout test output must be corrected on the exact head.
 - PR #19179 has multiple failures including core health, test matrix, quality gate, Code Trust and full-system certification, plus a non-mergeable branch; it must be reconciled with #19097 rather than independently promoted.
-- PR #19186 has a CodeQL polynomial-regex finding in duration parsing, in addition to the previously recorded prompt-classification, spend-approval, API-host mounting and CAP-11 integration blockers. Its media workflow checks were still queued/in progress at the inspected snapshot.
+- PR #19186 has a CodeQL polynomial-regex finding in duration parsing (unbounded/overlapping whitespace matching on user input), in addition to the previously recorded prompt-classification, spend-approval, API-host mounting and CAP-11 integration blockers. Replace the regex with a bounded linear parser and add long-whitespace adversarial tests. Its media workflow checks were still queued/in progress at the inspected snapshot.
 - #19162 and #19167 had successful listed checks at their inspected heads but were reported non-mergeable; branch ancestry and current-main compatibility still need repair.
 - PR status and workflow results are time-sensitive. Re-fetch them before each PR handoff; queued, pending, cancelled or skipped checks are not passes.
 
