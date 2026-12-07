@@ -112,3 +112,16 @@ def test_short_ad_phrase_is_classified_as_commercial():
     writer = NaturalLanguageScriptWriter(StoryboardPlanner(FakeProvider()))
     result = writer.plan("Make a 30-second ad with an original country jingle.")
     assert result.production_type == "commercial"
+
+
+def test_duration_parser_handles_supported_spacing_without_unbounded_whitespace_regex():
+    writer = NaturalLanguageScriptWriter(StoryboardPlanner(FakeProvider()))
+    assert writer.plan("Make a 30-second commercial.").duration_seconds == 30
+    assert writer.plan("Make a 45 seconds commercial.").duration_seconds == 45
+    assert writer.plan("Make a 60 - second commercial.").duration_seconds == 60
+
+
+def test_duration_parser_does_not_treat_excessive_whitespace_as_a_duration_token():
+    writer = NaturalLanguageScriptWriter(StoryboardPlanner(FakeProvider()))
+    brief = "Make a 30" + (" " * 10000) + "seconds commercial."
+    assert writer.plan(brief).duration_seconds == writer.DEFAULT_DURATION_SECONDS
