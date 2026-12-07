@@ -6,6 +6,7 @@ from buddy.media.nl_script_writer import (
     NaturalLanguageBriefError,
     NaturalLanguageScriptWriter,
 )
+from media_studio.services.creator_pipeline import PRODUCTION_TYPES
 from media_studio.services.storyboard_planner import (
     StoryboardBackendUnavailable,
     StoryboardPlanner,
@@ -126,7 +127,7 @@ def test_duration_parser_does_not_treat_excessive_whitespace_as_a_duration_token
     brief = "Make a 30" + (" " * 10000) + "seconds commercial."
     assert writer.plan(brief).duration_seconds == writer.DEFAULT_DURATION_SECONDS
 
-@pytest.mark.parametrize("production_type", sorted(__import__("media_studio.services.creator_pipeline", fromlist=["PRODUCTION_TYPES"]).PRODUCTION_TYPES))
+@pytest.mark.parametrize("production_type", sorted(PRODUCTION_TYPES))
 def test_every_canonical_production_type_can_be_planned(production_type):
     writer = NaturalLanguageScriptWriter(StoryboardPlanner(FakeProvider()))
     result = writer.plan(
@@ -156,7 +157,7 @@ def test_every_canonical_production_type_can_be_planned(production_type):
     ("Make a 30-second TikTok.", "short_video"),
     ("Make a 30-second country commercial.", "commercial"),
     ("Make a 30-second podcast.", "podcast"),
-]) 
+])
 def test_natural_language_classifies_creator_formats(brief, expected):
     writer = NaturalLanguageScriptWriter(StoryboardPlanner(FakeProvider()))
     assert writer.plan(brief).production_type == expected
