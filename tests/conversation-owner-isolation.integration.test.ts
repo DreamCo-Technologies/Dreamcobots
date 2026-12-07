@@ -130,6 +130,7 @@ test("durable conversation turns deduplicate requests and persist terminal state
 
   process.env.DATABASE_URL = process.env.BUDDY_APP_DATABASE_URL!;
   const ownerId = `oauth_${randomBytes(24).toString("hex")}`;
+  const otherOwnerId = `oauth_${randomBytes(24).toString("hex")}`;
   const requestId = randomUUID();
   const requestHash = "a".repeat(64);
   const conversation = await storage.createConversation("Durable turn integration", ownerId);
@@ -149,6 +150,18 @@ test("durable conversation turns deduplicate requests and persist terminal state
     assert.equal(duplicate.turn.id, first.turn.id);
     assert.equal(duplicate.userMessage?.id, first.userMessage?.id);
     assert.equal((await storage.getMessages(conversation.id, ownerId)).filter((m) => m.role === "user").length, 1);
+
+    const concurrentRequestId = randomUUID();
+    const concurrentHash = "e".repeat(64);
+    const concurrent = await Promise.all([
+      storage.startConversationTurn(conversation.id, ownerId, concurrentRequestId, concurrentHash, "same concurrent request"),
+      storage.startConversationTurn(conversation.id, ownerId, concurrentRequestId, concurrentHash, "same concurrent request"),
+    ]);
+    assert.equal(concurrent.filter((result) => result.created).length, 1);
+    assert.equal(concurrent[0].turn.id, concurrent[1].turn.id);
+    assert.equal(concurrent[0].userMessage?.id, concurrent[1].userMessage?.id);
+    assert.equal(await storage.getConversationTurn(conversation.id, otherOwnerId, requestId), undefined);
+    await assert.rejects(storage.completeConversationTurn(first.turn.id, otherOwnerId, "cross-owner response"), /Conversation turn not found/);
 
     await assert.rejects(
       storage.startConversationTurn(conversation.id, ownerId, requestId, "b".repeat(64), "different content"),
