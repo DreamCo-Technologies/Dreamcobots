@@ -17,10 +17,24 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
+      - name: Install focused test-discovery dependency
+        run: python -m pip install "pytest>=8,<10"
       - name: Connect workflows and benchmarks
         run: python buddy/learning/workflow_benchmark_readiness.py
-      - name: Validate learning controller
-        run: python -m unittest buddy.learning.continuous_learning_controller_test buddy.learning.registered_runner_test buddy.learning.workflow_benchmark_readiness_test
+      - name: Verify focused pytest test discovery
+        run: |
+          python -m pytest --collect-only -q \
+            buddy/learning/continuous_learning_controller_test.py \
+            buddy/learning/registered_runner_test.py \
+            buddy/learning/workflow_benchmark_readiness_test.py \
+            buddy/bootcamp/live_learning_bridge_test.py
+      - name: Validate learning controller and Bootcamp bridge
+        run: |
+          python -m unittest \
+            buddy.learning.continuous_learning_controller_test \
+            buddy.learning.registered_runner_test \
+            buddy.learning.workflow_benchmark_readiness_test \
+            buddy.bootcamp.live_learning_bridge_test
       - name: Run registered evidence runner
         shell: bash
         run: |
@@ -34,3 +48,4 @@ jobs:
         with:
           name: buddy-continuous-learning-evidence
           path: artifacts/continuous-learning-evidence.json
+          if-no-files-found: error
