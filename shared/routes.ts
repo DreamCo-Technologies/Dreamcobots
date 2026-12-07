@@ -131,6 +131,7 @@ export const api = {
         }),
         400: errorSchemas.validation,
         404: errorSchemas.notFound,
+        409: z.object({ message: z.string(), turnStatus: z.string().optional() }),
       },
     },
     stream: {
@@ -146,6 +147,7 @@ export const api = {
         200: z.unknown(),
         400: errorSchemas.validation,
         404: errorSchemas.notFound,
+        409: z.object({ message: z.string(), turnStatus: z.string().optional() }),
       },
     },
   },
