@@ -16,7 +16,7 @@ class RecipeContractWorkflowTests(unittest.TestCase):
     def test_all_65_division_assertions_remain_inside_heredoc(self):
         workflow = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
         steps = workflow["jobs"]["recipe-contract"]["steps"]
-        step = next(item for item in steps if item["name"] == "Verify one recipe per canonical division")
+        step = next(item for item in steps if item.get("name") == "Verify one recipe per canonical division")
         script = step["run"]
         required = (
             'assert all(row["offline_runtime"]["native_runtime_implementation_required"] is False for row in rows)',
