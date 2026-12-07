@@ -187,7 +187,7 @@ test("Command Center backup restore is owner-bound, merge-only, and idempotent",
     import("@shared/schema"),
     import("drizzle-orm"),
   ]);
-  closeDatabase ??= () => pool.end();
+  closeDatabases.push(() => pool.end());
 
   const sourceOwner = `backup-source-${randomUUID()}`;
   const otherOwner = `backup-other-${randomUUID()}`;
