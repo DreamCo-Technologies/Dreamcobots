@@ -1,30 +1,110 @@
 {
   "schema": "dreamco.repository_health_audit.v1",
-  "generated_at": "2026-12-06T19:07:15.963293+00:00",
+  "generated_at": "2026-12-07T01:11:01.592344+00:00",
   "repository": "DreamCo-Technologies/Dreamcobots",
-  "commit_sha": "c5e68f3992ae675ef5a6ebbf2f8f985d5071aaf6",
-  "workflow_run_id": "47689409621",
+  "commit_sha": "90d369e8f945a146f767620cccf06fd1b32d2a78",
+  "workflow_run_id": "47727288722",
   "mode": "read_only_static_inventory",
   "counts": {
-    "tracked_files": 6855,
-    "json_files": 1678,
-    "python_files": 1656,
+    "tracked_files": 7015,
+    "json_files": 1746,
+    "python_files": 1706,
     "html_files": 302,
-    "workflow_files": 274
+    "workflow_files": 280
   },
   "pull_requests": {
     "available": true,
-    "count": 58,
-    "draft_count": 19,
-    "ready_count": 39,
+    "count": 65,
+    "draft_count": 24,
+    "ready_count": 41,
     "items": [
       {
-        "number": 19144,
-        "title": "feat(audit): add fail-closed readiness audit for all 65 divisions",
+        "number": 19189,
+        "title": "docs: unify DreamCo seven pillars into an eight-PR production execution plan",
         "draft": true,
-        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19144",
-        "updated_at": "2026-12-06T19:02:00Z",
-        "head_sha": "e802e9bb6fe24e15d3763582ac93b1343e974fc2",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19189",
+        "updated_at": "2026-12-07T01:10:39Z",
+        "head_sha": "8c62a789be76811de075a8f7f7aa99c34feda3a5",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 19184,
+        "title": "Fix Media Studio Creator API test dependencies",
+        "draft": true,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19184",
+        "updated_at": "2026-12-06T23:31:54Z",
+        "head_sha": "9077bb00ca3e65468e8b37dedcb25ab08faab6cf",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 19178,
+        "title": "Connect native offline Foundry training to all 65 model recipes",
+        "draft": true,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19178",
+        "updated_at": "2026-12-06T23:26:58Z",
+        "head_sha": "a6bff969fbd26a145c3ea5cdddf8f334bf67cf02",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 19183,
+        "title": "Build out the DreamCo Command Center data explorer and recovery",
+        "draft": true,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19183",
+        "updated_at": "2026-12-06T23:18:44Z",
+        "head_sha": "dd589c27f4c619f6b1afa9b35f8726c3abf64416",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 19181,
+        "title": "fix(foundry): enforce exact independent 45M native training recipes",
+        "draft": true,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19181",
+        "updated_at": "2026-12-06T23:18:23Z",
+        "head_sha": "86d36bb95b946337a31581c9ea90b767ff6804d6",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 19179,
+        "title": "Buddy: durable chat turns, idempotent retries, and failure states",
+        "draft": true,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19179",
+        "updated_at": "2026-12-06T23:11:32Z",
+        "head_sha": "0ddbe4b9644c7408459dc7e50c07d3b89f73f4e0",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 19167,
+        "title": "fix(media): repair mainline creator and contract CI",
+        "draft": false,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19167",
+        "updated_at": "2026-12-06T23:08:26Z",
+        "head_sha": "48fb5b2f47c6add4d3bdc1e2bbfd6e67065e2bfb",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 19162,
+        "title": "fix(ci): repair media contracts and Python tooling dependencies",
+        "draft": false,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19162",
+        "updated_at": "2026-12-06T23:07:33Z",
+        "head_sha": "5d2951da1a0e058917004dd9cc7c0fcd5f58422d",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 19096,
+        "title": "security: add redacted fingerprinted Gitleaks triage",
+        "draft": true,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19096",
+        "updated_at": "2026-12-06T22:28:47Z",
+        "head_sha": "97dc95387d8644144818f73767172de18bccd3cd",
         "mergeable": null,
         "mergeable_state": null
       },
@@ -33,7 +113,7 @@
         "title": "fix(foundry): repair training planner import on GitHub Actions",
         "draft": true,
         "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19102",
-        "updated_at": "2026-12-06T04:26:11Z",
+        "updated_at": "2026-12-06T22:28:45Z",
         "head_sha": "a9c9c3989e5b8862a052bf821d622d16a522a596",
         "mergeable": null,
         "mergeable_state": null
@@ -95,16 +175,6 @@
         "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/18995",
         "updated_at": "2026-12-04T17:53:11Z",
         "head_sha": "73c108d7a9884dce4dd4cf68eb764c694f1a6730",
-        "mergeable": null,
-        "mergeable_state": null
-      },
-      {
-        "number": 19096,
-        "title": "security: add redacted fingerprinted Gitleaks triage",
-        "draft": true,
-        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19096",
-        "updated_at": "2026-12-04T07:32:24Z",
-        "head_sha": "97dc95387d8644144818f73767172de18bccd3cd",
         "mergeable": null,
         "mergeable_state": null
       },
