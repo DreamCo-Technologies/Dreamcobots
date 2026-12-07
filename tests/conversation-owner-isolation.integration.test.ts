@@ -120,7 +120,7 @@ test("conversation storage enforces owner isolation for list, get, messages and 
 
 
 test("durable conversation turns deduplicate requests and persist terminal states", {
-  skip: !databaseReady && "DATABASE_URL is required for PostgreSQL integration coverage",
+  skip: !databaseReady && "DATABASE_ADMIN_URL and BUDDY_APP_DATABASE_URL are required for PostgreSQL integration coverage",
 }, async () => {
   const [{ pool }, { storage }] = await Promise.all([
     import("../server/db"),
