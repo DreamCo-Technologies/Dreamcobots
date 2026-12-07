@@ -131,14 +131,25 @@ class FolderVerdictTests(unittest.TestCase):
         with mock.patch.object(audit, "run", return_value={"code": 1}):
             self.assertFalse(audit.unit_tests_pass(skip=False))
 
-    def test_buddy_folder_defers_prospectus_freshness_until_post_audit_refresh(self):
+    def test_generated_python_artifact_suites_are_deferred_for_every_importing_folder(self):
         probe = json.dumps({"modules": 0, "failed": {}, "missing_deps": {}, "script_style": {}})
         with mock.patch.object(
             audit, "run",
             return_value={"code": 0, "out": probe, "err": "", "timeout": False},
         ):
-            result = audit.python_checks("buddy", timeout=1, skip_tests=True)
+            result = audit.python_checks("tools", timeout=1, skip_tests=True)
         self.assertNotIn("tests/test_run_prospectus.py", result["test_files"])
+        self.assertIn("tests/test_run_prospectus.py", result["deferred_tests"])
+        self.assertIn("tests/test_buddy_learning_os_connections.py", result["deferred_tests"])
+
+    def test_generated_node_catalog_suites_are_deferred_until_post_audit_refresh(self):
+        tools_deferred = audit.deferred_node_tests_for("tools")
+        website_deferred = audit.deferred_node_tests_for("website")
+        self.assertIn("tests/bot-fleet-catalog.test.ts", tools_deferred)
+        self.assertIn("tests/dreamco-search.test.ts", website_deferred)
+        self.assertIn("tests/dream-search-page.test.mjs", website_deferred)
+        self.assertNotIn("tests/bot-fleet-catalog.test.ts", audit.node_tests_for("tools"))
+        self.assertNotIn("tests/dream-search-page.test.mjs", audit.node_tests_for("website"))
 
     def test_deferred_generated_artifact_tests_prevent_fully_tested_verdict(self):
         entry = {
