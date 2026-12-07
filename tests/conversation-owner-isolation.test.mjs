@@ -263,4 +263,7 @@ test("primary Buddy text chat routes use the durable idempotency ledger", () => 
   assert.match(conversationHooks, /requestId: data\.requestId \?\? crypto\.randomUUID\(\)/);
   assert.match(conversationPage, /requestId: crypto\.randomUUID\(\)/);
   assert.match(routes, /conversationApiRateLimit/);
+  assert.match(sharedRoutes, /409: z\.object\(\{ message: z\.string\(\), turnStatus: z\.string\(\)\.optional\(\) \}\)/);
+  assert.match(conversationHooks, /responses\[409\]/);
+  assert.match(conversationPage, /await convo\.refetch\(\);[\s\S]*?setLocalMessages\(null\)/);
 });
