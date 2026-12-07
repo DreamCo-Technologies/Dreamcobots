@@ -34,9 +34,21 @@ jobs:
           from pathlib import Path
           for path in Path("stages/05_model_foundry/recipes").glob("*.yaml"):
               data = yaml.safe_load(path.read_text(encoding="utf-8"))
-              assert data.get("schema") == "dreamco.foundry.recipe.v1", path
+              schema = data.get("schema")
               assert data.get("artifact_dir"), path
-          print("Foundry recipes valid")
+              if schema == "dreamco.foundry.recipe.v1":
+                  continue
+              if schema == "dreamco.foundry.recipe.v2":
+                  architecture = data.get("architecture", {})
+                  dataset = data.get("dataset", {})
+                  offline = data.get("offline_runtime", {})
+                  assert data.get("model_id"), path
+                  assert isinstance(architecture.get("parameters_target"), int) and architecture["parameters_target"] > 0, path
+                  assert dataset.get("holdout_used_for_training") is False, path
+                  assert offline.get("huggingface_dependencies_allowed") is False, path
+                  continue
+              raise AssertionError(f"unsupported Foundry recipe schema {schema!r}: {path}")
+          print("Foundry v1 and v2 recipes valid")
           PY
       - name: Run offline guardrail tests
         run: python -m unittest discover -s tests -p 'test_foundry_training_pipeline.py' -v
