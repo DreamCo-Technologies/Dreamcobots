@@ -1,19 +1,19 @@
--- Durable text-chat turn lifecycle and request idempotency.
--- Owner identity is always derived from the verified OAuth session in application code.
+-- Durable owner-scoped turn lifecycle and idempotency ledger for Buddy text chat.
+-- The composite owner foreign key and RLS policy preserve the existing conversation boundary.
 CREATE UNIQUE INDEX IF NOT EXISTS conversations_id_owner_uidx
   ON conversations (id, owner_id);
 
 CREATE TABLE IF NOT EXISTS conversation_turns (
   id SERIAL PRIMARY KEY,
   conversation_id INTEGER NOT NULL,
-  owner_id TEXT NOT NULL,
+  owner_id TEXT NOT NULL CHECK (owner_id ~ '^oauth_[a-f0-9]{48}$'),
   request_id TEXT NOT NULL CHECK (length(request_id) BETWEEN 1 AND 128),
   request_hash TEXT NOT NULL CHECK (request_hash ~ '^[a-f0-9]{64}$'),
   status TEXT NOT NULL DEFAULT 'pending'
     CHECK (status IN ('pending', 'streaming', 'completed', 'failed', 'cancelled')),
-  user_message_id INTEGER,
-  assistant_message_id INTEGER,
-  error_code TEXT,
+  user_message_id INTEGER REFERENCES messages(id) ON DELETE SET NULL,
+  assistant_message_id INTEGER REFERENCES messages(id) ON DELETE SET NULL,
+  error_code TEXT CHECK (error_code IS NULL OR error_code ~ '^[a-z0-9_]{1,64}$'),
   created_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   updated_at TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   completed_at TIMESTAMP,
@@ -31,10 +31,8 @@ ALTER TABLE conversation_turns ENABLE ROW LEVEL SECURITY;
 ALTER TABLE conversation_turns FORCE ROW LEVEL SECURITY;
 DROP POLICY IF EXISTS conversation_turns_owner_isolation ON conversation_turns;
 CREATE POLICY conversation_turns_owner_isolation ON conversation_turns
-  USING (owner_id = current_setting('app.owner_id', true))
-  WITH CHECK (owner_id = current_setting('app.owner_id', true));
+  USING (owner_id = NULLIF(current_setting('app.owner_id', true), ''))
+  WITH CHECK (owner_id = NULLIF(current_setting('app.owner_id', true), ''));
 
 COMMENT ON TABLE conversation_turns IS
-  'Durable state and idempotency ledger for user-initiated text chat turns. Does not store provider secrets or raw error details.';
-COMMENT ON COLUMN conversation_turns.request_hash IS
-  'SHA-256 of normalized request content and routing options; prevents reusing an idempotency key for a different request.';
+  'Durable state and idempotency ledger for owner-scoped text-chat turns. It stores bounded error codes, not raw provider errors or secrets.';
