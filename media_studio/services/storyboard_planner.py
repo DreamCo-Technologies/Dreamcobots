@@ -145,7 +145,7 @@ class StoryboardPlanner:
         }
         prompt = (
             SYSTEM_PROMPT
-            + "\n\nReturn an object with keys: title, logline, script, scenes, "
+            + "\n\nReturn an object with keys: title, logline, script, lyrics, scenes, "
               "music_cues, production_notes. Each scene has scene_id, duration_seconds, "
               "location, visual_description, shots. Each shot has shot_id, duration_seconds, "
               "framing, camera_motion, visual_action, dialogue, audio_cues, captions. "
