@@ -8,6 +8,7 @@ const storage = fs.readFileSync("server/storage.ts", "utf8");
 const routes = fs.readFileSync("server/routes.ts", "utf8");
 const migration = fs.readFileSync("migrations/0004_buddy_conversation_owner.sql", "utf8");
 const rlsMigration = fs.readFileSync("migrations/0005_buddy_conversation_rls.sql", "utf8");
+const turnsMigration = fs.readFileSync("migrations/0006_buddy_conversation_turns.sql", "utf8");
 const communicationMigration = fs.readFileSync("migrations/0003_buddy_communication_twin.sql", "utf8");
 const chatStorage = fs.readFileSync("server/provider_integrations/chat/storage.ts", "utf8");
 const chatRoutes = fs.readFileSync("server/provider_integrations/chat/routes.ts", "utf8");
@@ -231,4 +232,21 @@ test("PostgreSQL RLS role bootstrap uses a complete dollar-quoted DO block", () 
   assert.doesNotMatch(repositoryTestMatrix, /DO \$\s*\n/);
   assert.match(storage, /DO \$\$[\s\S]*?END\s+\$\$/);
   assert.doesNotMatch(storage, /DO \$\s*\n/);
+});
+
+
+test("durable conversation turns remain owner-scoped, idempotent and terminal-state safe", () => {
+  assert.match(schema, /export const conversationTurns = pgTable\("conversation_turns"/);
+  assert.match(schema, /conversation_turns_owner_conversation_request_uidx/);
+  assert.match(schema, /conversation_turns_status_ck/);
+  assert.match(turnsMigration, /ALTER TABLE conversation_turns ENABLE ROW LEVEL SECURITY/);
+  assert.match(turnsMigration, /ALTER TABLE conversation_turns FORCE ROW LEVEL SECURITY/);
+  assert.match(turnsMigration, /conversation_turns_owner_isolation/);
+  assert.match(turnsMigration, /FOREIGN KEY \(conversation_id, owner_id\)/);
+  assert.match(storage, /async startConversationTurn\(/);
+  assert.match(storage, /async completeConversationTurn\(/);
+  assert.match(storage, /async finishConversationTurn\(/);
+  assert.match(storage, /withBuddyConversationOwner\(safeOwnerId, async \(tx\) =>/);
+  assert.match(storage, /IDEMPOTENCY_KEY_REUSED/);
+  assert.match(storage, /CONVERSATION_TURN_TERMINAL/);
 });
