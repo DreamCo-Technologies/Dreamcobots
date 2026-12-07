@@ -1,5 +1,7 @@
 from __future__ import annotations
 
+import json
+
 import pytest
 
 from buddy.media.nl_script_writer import (
@@ -46,7 +48,15 @@ class FakeProvider:
 
     def create_storyboard(self, *, prompt, schema_version, provider_context=None):
         self.prompt = prompt
-        return valid_storyboard()
+        marker = "Input context JSON follows:\\n"
+        if marker not in prompt:
+            raise AssertionError("planner prompt is missing its bounded JSON context")
+        context = json.loads(prompt.split(marker, 1)[1])
+        duration = context["duration_seconds"]
+        plan = valid_storyboard()
+        plan["scenes"][0]["duration_seconds"] = duration
+        plan["scenes"][0]["shots"][0]["duration_seconds"] = duration
+        return plan
 
 
 def test_one_sentence_becomes_valid_storyboard_and_original_lyrics():
