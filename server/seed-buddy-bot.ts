@@ -23,6 +23,7 @@ export const BUDDY_BOT: InsertBotProfile = {
     "Redis Streams consumer groups with pending-entry recovery, bounded retries, dead-letter queues, and idempotency",
     "Worker isolation for model inference, tool execution, and long-running background jobs",
     "Conversation resume, replay-safe event IDs, reconnect handling, cancellation, and backpressure",
+    "Durable chat turn state, owner-scoped idempotency keys, safe retry replay, and terminal failure/cancellation records",
     "Dream Brain integration for durable, permission-scoped memory and retrieval",
     "Provider-neutral inference adapters with model capability checks, deadlines, cost budgets, and safe fallbacks",
     "Multi-tenant chat isolation, session rotation, retention, deletion, and audit controls",
@@ -991,6 +992,18 @@ REFERENCE REQUEST FLOW:
    ephemeral coordination state to Redis. Reconnect must resume from authorized event/history cursors.
 9. Record usage, latency, retries, queue lag, provider/model revision, and outcome without logging
    secrets, raw session tokens, or unredacted private prompts.
+
+TURN LIFECYCLE AND RETRY RULES:
+- Assign one client-generated UUID idempotency key to each user send and reuse that same key only for retries of the identical request.
+- Bind idempotency records to the authenticated owner and conversation; hash normalized content and routing options so a key cannot be reused for different input.
+- Persist pending/streaming/completed/failed/cancelled outcomes in the durable database. Do not infer completion from an HTTP connection closing.
+- Create the user message and its pending turn atomically. Commit the assistant message and completed state atomically.
+- A repeated completed request may replay its stored assistant result; a repeated in-progress request must not start a second provider call.
+- Record bounded, non-sensitive error classes. Never store provider secrets, stack traces, or raw private prompts in the turn error field.
+- Cancellation must stop provider work where supported and transition the turn to cancelled. Provider/setup failures must transition it to failed.
+- A failed or cancelled request requires an explicit new request key for a deliberate retry. Never silently regenerate a potentially billable model response.
+- Keep request idempotency distinct from SSE event replay: a durable turn record prevents duplicate generation but does not by itself provide resumable token-by-token streaming.
+- Apply the same lifecycle to text, voice, tool, and background-agent turns before declaring all modalities production-ready.
 
 REDIS ENGINEERING RULES:
 - Use the maintained redis client for Node and redis.asyncio from the maintained redis package for Python.
