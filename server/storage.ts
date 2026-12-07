@@ -121,7 +121,7 @@ export interface IStorage {
   startConversationTurn(conversationId: number, ownerId: string, requestId: string, requestHash: string, content: string): Promise<{ turn: typeof conversationTurns.$inferSelect; userMessage?: typeof messages.$inferSelect; created: boolean }>;
   getConversationTurn(conversationId: number, ownerId: string, requestId: string): Promise<typeof conversationTurns.$inferSelect | undefined>;
   completeConversationTurn(turnId: number, ownerId: string, content: string): Promise<{ turn: typeof conversationTurns.$inferSelect; assistantMessage?: typeof messages.$inferSelect }>;
-  finishConversationTurn(turnId: number, ownerId: string, status: "failed" | "cancelled", errorCode?: string): Promise<typeof conversationTurns.$inferSelect | undefined>;
+  finishConversationTurn(turnId: number, ownerId: string, status: Extract<ConversationTurnStatus, "failed" | "cancelled">, errorCode?: string): Promise<typeof conversationTurns.$inferSelect | undefined>;
 
   listTasks(): Promise<AutonomousTask[]>;
   listTasksByDivision(division: string): Promise<AutonomousTask[]>;
@@ -479,7 +479,7 @@ export class DatabaseStorage implements IStorage {
   async finishConversationTurn(
     turnId: number,
     ownerId: string,
-    status: "failed" | "cancelled",
+    status: Extract<ConversationTurnStatus, "failed" | "cancelled">,
     errorCode?: string,
   ) {
     const safeOwnerId = buddyConversationOwnerId(ownerId);
