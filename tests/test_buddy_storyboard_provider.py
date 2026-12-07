@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 from datetime import datetime, timedelta, timezone
 
@@ -19,6 +20,7 @@ def public_classification(*, prompt, tenant_id, authenticated_owner_id):
         "tenant_id": tenant_id,
         "authenticated_owner_id": authenticated_owner_id,
         "evidence_id": "class-evidence-1",
+        "prompt_sha256": hashlib.sha256(prompt.encode("utf-8")).hexdigest(),
     }
 
 
@@ -30,6 +32,7 @@ def approved_spend(**kwargs):
         "model": kwargs["model"],
         "tenant_id": kwargs["tenant_id"],
         "authenticated_owner_id": kwargs["authenticated_owner_id"],
+        "prompt_sha256": kwargs["prompt_sha256"],
         "max_tokens": kwargs["max_tokens"],
         "reserved_budget_usd": 0.05,
         "reservation_id": "reservation-1",
@@ -109,6 +112,7 @@ def test_private_brief_is_not_downgraded_to_public_or_sent_to_provider():
             "tenant_id": tenant_id,
             "authenticated_owner_id": authenticated_owner_id,
             "evidence_id": "class-evidence-private",
+            "prompt_sha256": hashlib.sha256(prompt.encode("utf-8")).hexdigest(),
         }
 
     adapter = build_adapter(
