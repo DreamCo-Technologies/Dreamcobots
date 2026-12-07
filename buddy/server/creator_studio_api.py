@@ -88,7 +88,10 @@ def create_creator_studio_router(
                 status_code=503,
                 detail="Natural-language storyboard provider is not configured.",
             )
-        return storyboard_planner_dependency()
+        planner = storyboard_planner_dependency()
+        if not isinstance(planner, StoryboardPlanner):
+            raise HTTPException(status_code=503, detail="Storyboard planner dependency is invalid.")
+        return planner
 
     @router.post("/plan", status_code=status.HTTP_200_OK)
     def plan_storyboard(
