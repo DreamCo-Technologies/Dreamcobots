@@ -13,6 +13,7 @@ on:
       - "tests/test_generate_65_division_recipes.py"
       - "tests/test_native_local_scratch_trainer.py"
       - "tests/test_65_division_recipe_contract_workflow.py"
+      - "tests/test_ticketed_native_foundry_workflows.py"
       - ".github/workflows/foundry-ticketed-preparation.yml"
       - ".github/workflows/foundry-ticketed-weight-training.yml"
       - ".github/workflows/65-division-45m-recipe-contract.yml"
@@ -31,7 +32,7 @@ jobs:
         with:
           python-version: "3.11"
       - name: Install signature-verification dependency for native recipe gate
-        run: python -m pip install "cryptography>=50.0.0,<51"
+        run: python -m pip install "cryptography>=50.0.0,<51" "PyYAML>=6.0.2,<7"
       - name: Validate this workflow's YAML and contract assertions
         run: python -m unittest tests.test_65_division_recipe_contract_workflow -v
       - name: Run 65-division generator contract tests
@@ -54,10 +55,12 @@ jobs:
           assert all(row["architecture"]["parameters_target"] == 45_000_000 for row in rows)
           assert all(row["dataset"]["manifest_path"] == "data/clean_room/authorization_manifest.json" for row in rows)
           assert all(row["dataset"]["division_scope"] == row["division_id"] for row in rows)
-          assert all(row["offline_runtime"]["training_status"] == "BLOCKED_UNTIL_LANE_DATA_AND_SIGNED_RUN_TICKET" for row in rows)
+          assert all(row["offline_runtime"]["training_status"] == "BLOCKED_UNTIL_LANE_AUTHORIZATION_AND_ISOLATED_RUNNER" for row in rows)
           assert all(row["offline_runtime"]["native_runtime_implementation_required"] is False for row in rows)
-          assert all(row["status"] == "RECIPE_ONLY_NATIVE_RUNTIME_IMPLEMENTED" for row in rows)
-          assert all(row["architecture"]["parameter_count_method"] == "formula_plus_runtime_tensor_count" for row in rows)
+          assert all(row["status"] == "RECIPE_ONLY_AWAITING_SIGNED_LANE_AUTHORIZATION" for row in rows)
+          assert all(row["native_runtime"]["status"] == "IMPLEMENTED_CODE_CONTRACT_TESTED_NOT_TRAINED" for row in rows)
+          assert all(row["native_runtime"]["backend"] == "native_pytorch" for row in rows)
+          assert all(row["architecture"]["parameter_count_method"] == "native_model_factory_tensor_count_verified_by_unit_tests; per_lane_checkpoint_tensor_count_pending" for row in rows)
           assert all(len(row["tokenizer"]["special_tokens"]) == 12 for row in rows)
           print("Verified 65 unique native v2 45M recipes; lane data and signed run tickets remain required; no training is claimed.")
           PY
