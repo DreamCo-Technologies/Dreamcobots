@@ -74,7 +74,7 @@ class NaturalLanguageScriptWriter:
         if override is not None:
             duration = override
         else:
-            match = re.search(r"\b(\d{1,4})\s*[- ]?\s*(?:seconds?|secs?)\b", brief, re.I)
+            match = re.search(r"\b(\d{1,4})[ \t]{0,8}(?:-[ \t]{0,8})?(?:seconds?|secs?)\b", brief, re.I)
             duration = int(match.group(1)) if match else cls.DEFAULT_DURATION_SECONDS
         if type(duration) is not int or not 1 <= duration <= 7200:
             raise NaturalLanguageBriefError("duration must be an integer from 1 to 7200 seconds")
