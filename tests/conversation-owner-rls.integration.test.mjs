@@ -3,6 +3,12 @@ import { readFileSync } from "node:fs";
 import { randomBytes } from "node:crypto";
 import test from "node:test";
 
+const packageJson = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+
+test("OAuth login suite loads the TypeScript runtime for RLS integration imports", () => {
+  assert.match(packageJson.scripts["test:oauth-login"], /node --import tsx --test/);
+});
+
 const databaseUrl = process.env.BUDDY_RLS_TEST_DATABASE_URL;
 test("PostgreSQL RLS isolates Buddy conversations and messages for non-bypass OAuth owners", {
   skip: !databaseUrl,
