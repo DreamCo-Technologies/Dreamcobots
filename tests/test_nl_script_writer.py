@@ -125,3 +125,55 @@ def test_duration_parser_does_not_treat_excessive_whitespace_as_a_duration_token
     writer = NaturalLanguageScriptWriter(StoryboardPlanner(FakeProvider()))
     brief = "Make a 30" + (" " * 10000) + "seconds commercial."
     assert writer.plan(brief).duration_seconds == writer.DEFAULT_DURATION_SECONDS
+
+@pytest.mark.parametrize("production_type", sorted(__import__("media_studio.services.creator_pipeline", fromlist=["PRODUCTION_TYPES"]).PRODUCTION_TYPES))
+def test_every_canonical_production_type_can_be_planned(production_type):
+    writer = NaturalLanguageScriptWriter(StoryboardPlanner(FakeProvider()))
+    result = writer.plan(
+        "Create an original production package.",
+        production_type=production_type,
+    )
+    assert result.production_type == production_type
+
+
+@pytest.mark.parametrize("brief, expected", [
+    ("Make a 30-second song.", "music"),
+    ("Make a 30-second music video.", "music_video"),
+    ("Make a 30-second feature film.", "feature_film"),
+    ("Make a 30-second short film.", "short_film"),
+    ("Make a 30-second movie trailer.", "trailer"),
+    ("Make a 30-second animated short.", "animation"),
+    ("Make a 30-second radio spot.", "radio_spot"),
+    ("Make a 30-second jingle.", "jingle"),
+    ("Make a 30-second sound effect.", "sound_effect"),
+    ("Make a 30-second voiceover.", "voiceover"),
+    ("Make a 30-second audiobook.", "audiobook"),
+    ("Make a 30-second livestream.", "livestream"),
+    ("Make a 30-second social ad.", "social_ad"),
+    ("Make a 30-second explainer.", "explainer"),
+    ("Make a 30-second tutorial.", "tutorial"),
+    ("Make a 30-second YouTube video.", "youtube_video"),
+    ("Make a 30-second TikTok.", "short_video"),
+    ("Make a 30-second country commercial.", "commercial"),
+    ("Make a 30-second podcast.", "podcast"),
+]) 
+def test_natural_language_classifies_creator_formats(brief, expected):
+    writer = NaturalLanguageScriptWriter(StoryboardPlanner(FakeProvider()))
+    assert writer.plan(brief).production_type == expected
+
+
+def test_natural_language_accepts_open_ended_music_genres():
+    writer = NaturalLanguageScriptWriter(StoryboardPlanner(FakeProvider()))
+    result = writer.plan("Make a 30-second neo-soul song.")
+    assert result.production_type == "music"
+    assert result.music_genre == "neo-soul"
+
+
+def test_explicit_custom_music_genre_is_preserved():
+    writer = NaturalLanguageScriptWriter(StoryboardPlanner(FakeProvider()))
+    result = writer.plan(
+        "Make an original song.",
+        production_type="music",
+        music_genre="ambient folk trap fusion",
+    )
+    assert result.music_genre == "ambient folk trap fusion"
