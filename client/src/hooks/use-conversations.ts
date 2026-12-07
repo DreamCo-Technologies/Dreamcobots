@@ -168,6 +168,10 @@ export async function streamAssistantReply(opts: {
       const err = parseWithLogging(api.conversations.stream.responses[404], await res.json(), "conversations.stream[404]");
       throw new Error(err.message);
     }
+    if (res.status === 409) {
+      const err = await res.json() as { message?: string };
+      throw new Error(err.message ?? "This request is already being processed. Refresh the conversation.");
+    }
     throw new Error("Failed to start stream");
   }
 
