@@ -87,22 +87,36 @@ class NaturalLanguageScriptWriter:
                 raise NaturalLanguageBriefError("unsupported production type")
             return override
         text = brief.casefold()
-        if any(word in text for word in ("commercial", "advertisement")) or re.search(r"\bad\b", text):
+        # Prefer specific formats before broad words such as music, ad, film or video.
+        rules = (
+            (("radio spot", "radio ad", "radio advertisement"), "radio_spot"),
+            (("jingle",), "jingle"),
+            (("music video",), "music_video"),
+            (("social ad", "social advertisement"), "social_ad"),
+            (("feature film", "feature-length film", "feature movie"), "feature_film"),
+            (("short film",), "short_film"),
+            (("movie trailer", "film trailer", "trailer"), "trailer"),
+            (("audiobook", "audio book"), "audiobook"),
+            (("voiceover", "voice over", "narration"), "voiceover"),
+            (("podcast",), "podcast"),
+            (("sound effect", "sound effects", "foley"), "sound_effect"),
+            (("livestream", "live stream", "live-stream"), "livestream"),
+            (("animation", "animated", "cartoon"), "animation"),
+            (("commercial", "advertisement", "advertising"), "commercial"),
+            (("tutorial",), "tutorial"),
+            (("explainer",), "explainer"),
+            (("song", "music track", "instrumental", "beat", "album"), "music"),
+            (("youtube",), "youtube_video"),
+            (("tiktok", "reel", "short video"), "short_video"),
+            (("movie",), "feature_film"),
+            (("film",), "short_film"),
+        )
+        for phrases, production_type in rules:
+            if any(phrase in text for phrase in phrases):
+                return production_type
+        if re.search(r'\\bad\\b', text):
             return "commercial"
-        if "music video" in text:
-            return "music_video"
-        if "podcast" in text:
-            return "podcast"
-        if "explainer" in text:
-            return "explainer"
-        if "tutorial" in text:
-            return "tutorial"
-        if "film" in text or "movie" in text:
-            return "short_film"
-        if "youtube" in text:
-            return "youtube_video"
         return "short_video"
-
     @classmethod
     def _genre(cls, brief: str, selected: str) -> str:
         if selected:
