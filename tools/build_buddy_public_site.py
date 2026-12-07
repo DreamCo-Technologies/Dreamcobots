@@ -279,6 +279,15 @@ def resolve_reference(source: Path, raw: str) -> tuple[Path | None, str]:
     return target.resolve(), split.fragment
 
 
+def is_archival_inventory_snapshot(relative: str) -> bool:
+    """Return True only for dated, generated repository inventory snapshots.
+
+    These files are historical source metadata, not public-facing product branding.
+    Keep the exception narrow so ordinary reports and source files remain scanned.
+    """
+    return bool(re.fullmatch(r"reports/repository-markdown-inventory-\d{4}-\d{2}-\d{2}\.json", relative))
+
+
 def validate_site() -> dict[str, Any]:
     errors: list[str] = []
     warnings: list[str] = []
@@ -628,6 +637,9 @@ def validate_site() -> dict[str, Any]:
             continue
         # Historical pull-request inventory is archival metadata, not public-site branding.
         if relative.startswith("docs/engineering/pr-inventory-snapshots/"):
+            continue
+        # Dated full-repository inventory snapshots preserve factual source names for audit.
+        if is_archival_inventory_snapshot(relative):
             continue
         if LEGACY_PROVIDER_NAME.search(relative):
             branding_hits.append(relative)
