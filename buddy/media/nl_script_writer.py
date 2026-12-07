@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
+import hashlib
 import json
 from datetime import datetime, timezone
 from collections.abc import Callable
@@ -253,19 +254,21 @@ class BuddyStoryboardProvider:
             )
         except Exception as exc:
             raise PermissionError("trusted data classification could not be verified") from exc
+        prompt_sha256 = hashlib.sha256(prompt.encode("utf-8")).hexdigest()
         if (
             not isinstance(evidence, dict)
             or evidence.get("decision") != "approved"
             or evidence.get("classification") != "public"
             or evidence.get("tenant_id") != tenant_id
             or evidence.get("authenticated_owner_id") != owner_id
+            or evidence.get("prompt_sha256") != prompt_sha256
             or not isinstance(evidence.get("evidence_id"), str)
             or not evidence["evidence_id"].strip()
         ):
             raise PermissionError("external storyboard provider accepts verified public data only")
         return "public"
 
-    def _reserve_paid_approval(self, tenant_id: str, owner_id: str) -> str:
+    def _reserve_paid_approval(self, tenant_id: str, owner_id: str, prompt: str) -> str:
         try:
             approval = self.approval_verifier(
                 approval_id=self.paid_approval_id,
@@ -273,6 +276,7 @@ class BuddyStoryboardProvider:
                 model=self.model,
                 tenant_id=tenant_id,
                 authenticated_owner_id=owner_id,
+                prompt_sha256=hashlib.sha256(prompt.encode("utf-8")).hexdigest(),
                 max_tokens=self.max_tokens,
             )
         except Exception as exc:
@@ -285,6 +289,7 @@ class BuddyStoryboardProvider:
             "model": self.model,
             "tenant_id": tenant_id,
             "authenticated_owner_id": owner_id,
+            "prompt_sha256": hashlib.sha256(prompt.encode("utf-8")).hexdigest(),
         }
         if any(approval.get(key) != value for key, value in exact_scope.items()):
             raise PermissionError("paid provider approval scope does not match this request")
@@ -334,7 +339,7 @@ class BuddyStoryboardProvider:
             raise ValueError("storyboard prompt must contain 1 to 100000 characters")
         tenant_id, owner_id = self._context(provider_context)
         classification = self._verify_public_classification(prompt, tenant_id, owner_id)
-        reservation_id = self._reserve_paid_approval(tenant_id, owner_id)
+        reservation_id = self._reserve_paid_approval(tenant_id, owner_id, prompt)
         result = None
         try:
             result = self.completion(
