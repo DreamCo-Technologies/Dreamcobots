@@ -44,7 +44,7 @@ class FakeProvider:
     def __init__(self):
         self.prompt = None
 
-    def create_storyboard(self, *, prompt, schema_version):
+    def create_storyboard(self, *, prompt, schema_version, provider_context=None):
         self.prompt = prompt
         return valid_storyboard()
 
