@@ -92,7 +92,7 @@ export const conversations = pgTable("conversations", {
   createdAt: timestamp("created_at").default(sql`CURRENT_TIMESTAMP`).notNull(),
 }, (table) => ({
   ownerCreatedAtIdx: index("conversations_owner_created_at_idx").on(table.ownerId, table.createdAt.desc()),
-  idOwnerUniqueIdx: uniqueIndex("conversations_id_owner_uidx").on(table.id, table.ownerId),
+  idOwnerUnique: unique("conversations_id_owner_uidx").on(table.id, table.ownerId),
 }));
 
 export const CONVERSATION_TURN_STATUSES = ["pending", "streaming", "completed", "failed", "cancelled"] as const;
