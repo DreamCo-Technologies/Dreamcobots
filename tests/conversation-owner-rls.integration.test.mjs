@@ -95,8 +95,8 @@ test("PostgreSQL RLS isolates Buddy conversations and messages for non-bypass OA
     process.env.DATABASE_URL = bypassConnection.toString();
     try {
       const [{ storage }, { pool: runtimePool }] = await Promise.all([
-        import("../server/storage"),
-        import("../server/db"),
+        import("../server/storage.ts"),
+        import("../server/db.ts"),
       ]);
       try {
         await assert.rejects(
