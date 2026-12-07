@@ -12,6 +12,12 @@ from fastapi import APIRouter, Depends, Header, HTTPException, status
 from pydantic import BaseModel, ConfigDict, Field
 
 from buddy.persona.custom_persona_studio import AuthenticatedPrincipal
+from buddy.media.nl_script_writer import NaturalLanguageBriefError, NaturalLanguageScriptWriter
+from media_studio.services.storyboard_planner import (
+    StoryboardBackendUnavailable,
+    StoryboardError,
+    StoryboardPlanner,
+)
 from media_studio.services.creator_pipeline import (
     AssetBinding,
     CreatorAuthorizationError,
@@ -22,6 +28,19 @@ from media_studio.services.creator_pipeline import (
     CreatorRequestError,
     CreatorStateError,
 )
+
+
+class StoryboardPlanPayload(BaseModel):
+    brief: str = Field(min_length=1, max_length=12000)
+    duration_seconds: int | None = Field(default=None, ge=1, le=7200)
+    production_type: str | None = Field(default=None, max_length=64)
+    target_platform: str = Field(default="youtube", min_length=1, max_length=32)
+    visual_style: str = Field(default="", max_length=128)
+    music_genre: str = Field(default="", max_length=64)
+    asset_selection_ids: list[str] = Field(default_factory=list, max_length=32)
+
+    class Config:
+        extra = "forbid"
 
 
 class CreatorAssetPayload(BaseModel):
@@ -59,9 +78,70 @@ def create_creator_studio_router(
     *,
     principal_dependency: Callable,
     pipeline_dependency: Callable,
+    storyboard_planner_dependency: Callable | None = None,
+    trusted_asset_ids_resolver: Callable | None = None,
 ) -> APIRouter:
     """Build routes only when trusted principal and pipeline dependencies exist."""
     router = APIRouter(prefix="/api/buddy/creator", tags=["Buddy Creator Studio"])
+
+    def require_storyboard_planner():
+        if storyboard_planner_dependency is None:
+            raise HTTPException(
+                status_code=503,
+                detail="Natural-language storyboard provider is not configured.",
+            )
+        planner = storyboard_planner_dependency()
+        if not isinstance(planner, StoryboardPlanner):
+            raise HTTPException(status_code=503, detail="Storyboard planner dependency is invalid.")
+        return planner
+
+    @router.post("/plan", status_code=status.HTTP_200_OK)
+    def plan_storyboard(
+        payload: StoryboardPlanPayload,
+        principal: AuthenticatedPrincipal = Depends(principal_dependency),
+        planner: StoryboardPlanner = Depends(require_storyboard_planner),
+    ):
+        try:
+            requested_asset_ids = tuple(payload.asset_selection_ids)
+            if len(set(requested_asset_ids)) != len(requested_asset_ids):
+                raise HTTPException(status_code=422, detail="asset_selection_ids must be unique.")
+            trusted_asset_ids: tuple[str, ...] = ()
+            if requested_asset_ids:
+                if trusted_asset_ids_resolver is None:
+                    raise HTTPException(
+                        status_code=503,
+                        detail="Trusted voice/avatar asset lookup is not configured.",
+                    )
+                try:
+                    trusted_asset_ids = trusted_asset_ids_resolver(principal, requested_asset_ids)
+                except PermissionError as exc:
+                    raise HTTPException(status_code=403, detail="Selected voice/avatar assets are not authorized.") from exc
+                if (
+                    not isinstance(trusted_asset_ids, tuple)
+                    or len(trusted_asset_ids) != len(requested_asset_ids)
+                    or any(not isinstance(item, str) or not item.strip() for item in trusted_asset_ids)
+                    or set(trusted_asset_ids) != set(requested_asset_ids)
+                ):
+                    raise HTTPException(status_code=403, detail="Selected voice/avatar assets could not be verified.")
+            plan = NaturalLanguageScriptWriter(planner).plan(
+                payload.brief,
+                duration_seconds=payload.duration_seconds,
+                production_type=payload.production_type,
+                target_platform=payload.target_platform,
+                visual_style=payload.visual_style,
+                music_genre=payload.music_genre,
+                trusted_asset_ids=trusted_asset_ids,
+            )
+            return {"plan": plan.to_dict()}
+        except NaturalLanguageBriefError as exc:
+            raise HTTPException(status_code=422, detail=str(exc)) from exc
+        except StoryboardBackendUnavailable as exc:
+            raise HTTPException(
+                status_code=503,
+                detail="The approved storyboard model provider is unavailable.",
+            ) from exc
+        except StoryboardError as exc:
+            raise HTTPException(status_code=502, detail="The storyboard provider returned an invalid plan.") from exc
 
     @router.post("/jobs", status_code=status.HTTP_202_ACCEPTED)
     def submit_job(

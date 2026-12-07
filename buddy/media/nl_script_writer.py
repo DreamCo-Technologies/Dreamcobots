@@ -1,0 +1,225 @@
+"""Buddy-facing natural-language facade over the canonical Creator Studio storyboard planner.
+
+This module converts a short creative brief into a validated storyboard plan.
+It does not render media, select a person's identity from prose, or grant consent.
+Asset IDs must be supplied separately by trusted authenticated application context;
+the CreatorPipeline must re-check consent and rights before any render.
+"""
+from __future__ import annotations
+
+import re
+from dataclasses import dataclass
+import json
+from collections.abc import Callable
+from typing import Any
+
+from buddy.models.provider_runtime import chat_completion
+from media_studio.services.storyboard_planner import (
+    Storyboard,
+    StoryboardPlanner,
+)
+
+
+class NaturalLanguageBriefError(ValueError):
+    """The user's natural-language media brief is invalid."""
+
+
+@dataclass(frozen=True)
+class NaturalLanguageMediaPlan:
+    production_type: str
+    target_platform: str
+    duration_seconds: int
+    visual_style: str
+    music_genre: str
+    storyboard: Storyboard
+    trusted_asset_ids: tuple[str, ...]
+
+    def to_dict(self) -> dict[str, Any]:
+        return {
+            "status": "planned_not_rendered",
+            "production_type": self.production_type,
+            "target_platform": self.target_platform,
+            "duration_seconds": self.duration_seconds,
+            "visual_style": self.visual_style,
+            "music_genre": self.music_genre,
+            "storyboard": self.storyboard.to_dict(),
+            "cast_bindings": [
+                {"asset_id": asset_id, "authorization": "must_be_reverified_before_render"}
+                for asset_id in self.trusted_asset_ids
+            ],
+        }
+
+
+class NaturalLanguageScriptWriter:
+    """Translate one user sentence into the existing typed storyboard contract."""
+
+    DEFAULT_DURATION_SECONDS = 30
+    MAX_BRIEF_LENGTH = 12000
+    ALLOWED_TYPES = frozenset({
+        "commercial", "youtube_video", "short_video", "music_video",
+        "podcast", "short_film", "explainer", "tutorial",
+    })
+    GENRES = (
+        "country", "pop", "rock", "hip-hop", "r&b", "jazz", "blues",
+        "folk", "electronic", "classical", "ambient", "gospel",
+    )
+
+    def __init__(self, planner: StoryboardPlanner) -> None:
+        if not isinstance(planner, StoryboardPlanner):
+            raise TypeError("planner must be the canonical StoryboardPlanner")
+        self.planner = planner
+
+    @classmethod
+    def _duration(cls, brief: str, override: int | None) -> int:
+        if override is not None:
+            duration = override
+        else:
+            match = re.search(r"\b(\d{1,4})[ \t]{0,8}(?:-[ \t]{0,8})?(?:seconds?|secs?)\b", brief, re.I)
+            duration = int(match.group(1)) if match else cls.DEFAULT_DURATION_SECONDS
+        if type(duration) is not int or not 1 <= duration <= 7200:
+            raise NaturalLanguageBriefError("duration must be an integer from 1 to 7200 seconds")
+        return duration
+
+    @classmethod
+    def _production_type(cls, brief: str, override: str | None) -> str:
+        if override is not None:
+            if override not in cls.ALLOWED_TYPES:
+                raise NaturalLanguageBriefError("unsupported production type")
+            return override
+        text = brief.casefold()
+        if any(word in text for word in ("commercial", "advertisement")) or re.search(r"\bad\b", text):
+            return "commercial"
+        if "music video" in text:
+            return "music_video"
+        if "podcast" in text:
+            return "podcast"
+        if "explainer" in text:
+            return "explainer"
+        if "tutorial" in text:
+            return "tutorial"
+        if "film" in text or "movie" in text:
+            return "short_film"
+        if "youtube" in text:
+            return "youtube_video"
+        return "short_video"
+
+    @classmethod
+    def _genre(cls, brief: str, selected: str) -> str:
+        if selected:
+            return selected.strip()[:64]
+        text = brief.casefold()
+        return next((genre for genre in cls.GENRES if genre in text), "")
+
+    def plan(
+        self,
+        sentence: str,
+        *,
+        duration_seconds: int | None = None,
+        production_type: str | None = None,
+        target_platform: str = "youtube",
+        visual_style: str = "",
+        music_genre: str = "",
+        trusted_asset_ids: tuple[str, ...] = (),
+    ) -> NaturalLanguageMediaPlan:
+        if not isinstance(sentence, str) or not sentence.strip():
+            raise NaturalLanguageBriefError("brief must be non-empty text")
+        brief = sentence.strip()
+        if len(brief) > self.MAX_BRIEF_LENGTH:
+            raise NaturalLanguageBriefError("brief exceeds 12000 characters")
+        if not isinstance(target_platform, str) or not target_platform.strip() or len(target_platform) > 32:
+            raise NaturalLanguageBriefError("target_platform must contain 1 to 32 characters")
+        if not isinstance(visual_style, str) or len(visual_style) > 128:
+            raise NaturalLanguageBriefError("visual_style must be at most 128 characters")
+        if not isinstance(music_genre, str) or len(music_genre) > 64:
+            raise NaturalLanguageBriefError("music_genre must be at most 64 characters")
+        if not isinstance(trusted_asset_ids, tuple) or len(trusted_asset_ids) > 32:
+            raise NaturalLanguageBriefError("trusted_asset_ids must be a tuple of at most 32 IDs")
+        if any(not isinstance(item, str) or not item.strip() or len(item) > 256 for item in trusted_asset_ids):
+            raise NaturalLanguageBriefError("trusted_asset_ids contains an invalid ID")
+
+        duration = self._duration(brief, duration_seconds)
+        media_type = self._production_type(brief, production_type)
+        genre = self._genre(brief, music_genre)
+        title = brief.splitlines()[0][:160].strip()
+        storyboard = self.planner.plan(
+            title=title,
+            brief=brief,
+            production_type=media_type,
+            target_platform=target_platform.strip(),
+            duration_seconds=duration,
+            visual_style=visual_style.strip(),
+            music_genre=genre,
+            approved_asset_ids=trusted_asset_ids,
+        )
+        return NaturalLanguageMediaPlan(
+            production_type=media_type,
+            target_platform=target_platform.strip(),
+            duration_seconds=duration,
+            visual_style=visual_style.strip(),
+            music_genre=genre,
+            storyboard=storyboard,
+            trusted_asset_ids=trusted_asset_ids,
+        )
+
+
+
+class BuddyStoryboardProvider:
+    """Structured-output adapter over Buddy's existing governed model-serving layer.
+
+    Paid provider use requires an explicit approval ID. Only public-classified
+    creative briefs are eligible for this adapter; sensitive/private inputs must
+    use an approved local provider instead.
+    """
+
+    def __init__(
+        self,
+        *,
+        provider_id: str,
+        model: str,
+        paid_approval_id: str,
+        completion: Callable[..., dict[str, Any]] = chat_completion,
+        max_tokens: int = 4096,
+    ) -> None:
+        if provider_id not in {"openai", "openrouter"}:
+            raise ValueError("provider_id must be an allowlisted Buddy provider")
+        if not isinstance(model, str) or not model.strip():
+            raise ValueError("an explicitly allowlisted model ID is required")
+        if not isinstance(paid_approval_id, str) or not paid_approval_id.strip():
+            raise PermissionError("paid provider use requires an explicit approval ID")
+        if type(max_tokens) is not int or not 1 <= max_tokens <= 8192:
+            raise ValueError("max_tokens must be between 1 and 8192")
+        self.provider_id = provider_id
+        self.model = model
+        self.paid_approval_id = paid_approval_id.strip()
+        self.completion = completion
+        self.max_tokens = max_tokens
+
+    def create_storyboard(self, *, prompt: str, schema_version: str) -> dict[str, Any]:
+        if schema_version != "dreamco.storyboard.v1":
+            raise ValueError("unsupported storyboard schema version")
+        if not isinstance(prompt, str) or not prompt.strip() or len(prompt) > 100000:
+            raise ValueError("storyboard prompt must contain 1 to 100000 characters")
+        result = self.completion(
+            self.provider_id,
+            self.model,
+            [
+                {
+                    "role": "system",
+                    "content": (
+                        "Return only one valid JSON object matching the requested "
+                        "DreamCo storyboard schema. Do not use Markdown fences."
+                    ),
+                },
+                {"role": "user", "content": prompt},
+            ],
+            paid_approval_id=self.paid_approval_id,
+            max_tokens=self.max_tokens,
+            data_classification="public",
+        )
+        response_text = result.get("response_text") if isinstance(result, dict) else None
+        if not isinstance(response_text, str) or not response_text.strip():
+            raise ValueError("Buddy model provider returned no storyboard text")
+        decoded = json.loads(response_text)
+        if not isinstance(decoded, dict):
+            raise ValueError("Buddy model provider response must be a JSON object")
+        return decoded

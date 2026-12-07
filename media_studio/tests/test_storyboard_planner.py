@@ -13,6 +13,7 @@ def valid_plan():
         "title": "Launch Film",
         "logline": "A founder introduces a new idea.",
         "script": "Welcome to the future.",
+        "lyrics": "An original song for this launch.",
         "scenes": [{
             "scene_id": "scene-1",
             "duration_seconds": 30,
@@ -58,6 +59,8 @@ class StoryboardPlannerTests(unittest.TestCase):
         self.assertEqual(result.schema_version, SCHEMA_VERSION)
         self.assertEqual(result.total_duration_seconds, 30)
         self.assertEqual(result.scenes[0].shots[0].shot_id, "shot-1")
+        self.assertEqual(result.lyrics, "An original song for this launch.")
+        self.assertIn("lyrics", provider.calls[0][0])
         self.assertEqual(provider.calls[0][1], SCHEMA_VERSION)
         self.assertIn("brand-logo-1", provider.calls[0][0])
 
@@ -122,6 +125,13 @@ class StoryboardPlannerTests(unittest.TestCase):
                 target_platform="youtube", duration_seconds=30,
                 approved_asset_ids=["asset-id"],
             )
+
+
+    def test_optional_lyrics_are_bounded(self):
+        raw = valid_plan()
+        raw["lyrics"] = "x" * 12001
+        with self.assertRaises(StoryboardError):
+            StoryboardPlanner._validate(raw, title="x", duration_seconds=30)
 
 
 if __name__ == "__main__":

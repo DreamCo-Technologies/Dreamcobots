@@ -5,6 +5,7 @@ from fastapi.testclient import TestClient
 
 from buddy.persona.custom_persona_studio import AuthenticatedPrincipal
 from buddy.server.creator_studio_api import create_creator_studio_router
+from media_studio.services.storyboard_planner import StoryboardPlanner
 from media_studio.services.creator_pipeline import (
     CreatorAuthorizationError,
     CreatorBackendUnavailable,
@@ -30,7 +31,35 @@ class FakePipeline:
         return self.job
 
 
-def build_client():
+class FakeStoryboardProvider:
+    def create_storyboard(self, *, prompt, schema_version):
+        return {
+            "title": "Country Commercial",
+            "logline": "An original, warm brand story.",
+            "script": "Made with care.",
+            "lyrics": "Under wide skies, we make it right.",
+            "scenes": [{
+                "scene_id": "scene-1",
+                "duration_seconds": 30,
+                "location": "Country road",
+                "visual_description": "Golden-hour fields.",
+                "shots": [{
+                    "shot_id": "shot-1",
+                    "duration_seconds": 30,
+                    "framing": "wide",
+                    "camera_motion": "slow tracking",
+                    "visual_action": "A truck travels along a country road.",
+                    "dialogue": "Made with care.",
+                    "audio_cues": ["original country guitar"],
+                    "captions": "Made with care.",
+                }],
+            }],
+            "music_cues": ["original country guitar"],
+            "production_notes": ["Use approved assets only."],
+        }
+
+
+def build_client(planner=None, resolver=None):
     pipeline = FakePipeline()
     principal = AuthenticatedPrincipal(tenant_id="tenant-auth", user_id="owner-auth")
 
@@ -44,6 +73,8 @@ def build_client():
     app.include_router(create_creator_studio_router(
         principal_dependency=principal_dependency,
         pipeline_dependency=pipeline_dependency,
+        storyboard_planner_dependency=(lambda: planner) if planner is not None else None,
+        trusted_asset_ids_resolver=resolver,
     ))
     return TestClient(app), pipeline
 
@@ -160,3 +191,81 @@ def test_open_source_asset_source_type_is_preserved_for_registry_verification():
     )
     assert response.status_code == 202
     assert pipeline.submitted["request"].assets[0].source_type == "open_source_licensed"
+
+
+
+def test_plan_endpoint_returns_validated_storyboard_without_claiming_render():
+    client, _ = build_client(StoryboardPlanner(FakeStoryboardProvider()))
+    response = client.post("/api/buddy/creator/plan", json={
+        "brief": "Make a 30-second country commercial.",
+    })
+    assert response.status_code == 200
+    plan = response.json()["plan"]
+    assert plan["status"] == "planned_not_rendered"
+    assert plan["duration_seconds"] == 30
+    assert plan["production_type"] == "commercial"
+    assert plan["storyboard"]["lyrics"] == "Under wide skies, we make it right."
+
+
+def test_plan_endpoint_fails_closed_without_configured_provider():
+    client, _ = build_client()
+    response = client.post("/api/buddy/creator/plan", json={
+        "brief": "Make a 30-second country commercial.",
+    })
+    assert response.status_code == 503
+
+
+def test_plan_endpoint_does_not_accept_client_supplied_identity_bindings():
+    client, _ = build_client(StoryboardPlanner(FakeStoryboardProvider()))
+    response = client.post("/api/buddy/creator/plan", json={
+        "brief": "Make a 30-second commercial using my brother's voice.",
+        "trusted_asset_ids": ["arbitrary-voice-id"],
+    })
+    assert response.status_code == 422
+
+
+
+def test_plan_endpoint_fails_closed_on_invalid_planner_dependency():
+    client, _ = build_client("not-a-storyboard-planner")
+    response = client.post("/api/buddy/creator/plan", json={
+        "brief": "Make a 30-second commercial.",
+    })
+    assert response.status_code == 503
+
+
+
+def test_plan_endpoint_requires_trusted_asset_resolver_for_selected_cast():
+    client, _ = build_client(StoryboardPlanner(FakeStoryboardProvider()))
+    response = client.post("/api/buddy/creator/plan", json={
+        "brief": "Make a 30-second commercial with narration.",
+        "asset_selection_ids": ["voice-enrollment-1"],
+    })
+    assert response.status_code == 503
+
+
+def test_plan_endpoint_returns_only_registry_verified_cast_bindings():
+    client, _ = build_client(
+        StoryboardPlanner(FakeStoryboardProvider()),
+        resolver=lambda principal, ids: tuple(ids),
+    )
+    response = client.post("/api/buddy/creator/plan", json={
+        "brief": "Make a 30-second commercial with narration.",
+        "asset_selection_ids": ["voice-enrollment-1"],
+    })
+    assert response.status_code == 200
+    assert response.json()["plan"]["cast_bindings"] == [{
+        "asset_id": "voice-enrollment-1",
+        "authorization": "must_be_reverified_before_render",
+    }]
+
+
+def test_plan_endpoint_rejects_unverified_or_partial_cast_resolution():
+    client, _ = build_client(
+        StoryboardPlanner(FakeStoryboardProvider()),
+        resolver=lambda principal, ids: (),
+    )
+    response = client.post("/api/buddy/creator/plan", json={
+        "brief": "Make a 30-second commercial.",
+        "asset_selection_ids": ["voice-enrollment-1"],
+    })
+    assert response.status_code == 403
