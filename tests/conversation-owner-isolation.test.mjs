@@ -241,6 +241,10 @@ test("text chat turns persist terminal state and enforce request idempotency", (
   assert.match(schema, /conversation_turns_owner_conversation_request_uidx/);
   assert.match(schema, /conversationOwnerFk: foreignKey/);
   assert.match(turnsMigration, /REFERENCES conversations \(id, owner_id\)/);
+  assert.match(turnsMigration, /ALTER TABLE conversation_turns ENABLE ROW LEVEL SECURITY/);
+  assert.match(turnsMigration, /ALTER TABLE conversation_turns FORCE ROW LEVEL SECURITY/);
+  assert.match(turnsMigration, /CREATE POLICY conversation_turns_owner_isolation/);
+  assert.match(turnsMigration, /current_setting\('app\\.owner_id', true\)/);
   assert.match(turnsMigration, /UNIQUE \(owner_id, conversation_id, request_id\)/);
   assert.match(turnsMigration, /request_hash/);
   assert.match(storage, /startConversationTurn\(conversationId: number, ownerId: string, requestId: string, requestHash: string, content: string\)/);
