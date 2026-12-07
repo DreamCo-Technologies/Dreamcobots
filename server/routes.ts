@@ -9,7 +9,7 @@ import { z } from "zod";
 import { sql } from "drizzle-orm";
 import multer from "multer";
 import { rateLimit } from "express-rate-limit";
-import { storage } from "./storage";
+import { storage, withBuddyConversationOwner } from "./storage";
 import { api } from "@shared/routes";
 import { ALL_BOTS } from "./bot-seed-registry";
 import { BUDDY_BOT } from "./seed-buddy-bot";
@@ -570,9 +570,11 @@ export async function registerRoutes(
       clauses.push(sql`(record_type ILIKE ${pattern} OR record_key ILIKE ${pattern} OR source ILIKE ${pattern} OR status ILIKE ${pattern} OR payload::text ILIKE ${pattern})`);
     }
     try {
-      const records = await db.select().from(commandCenterRecords)
-        .where(sql`${clauses.reduce((combined, clause) => sql`(${combined}) AND (${clause})`)}`)
-        .orderBy(sql`id DESC`).limit(limit);
+      const records = await withBuddyConversationOwner(identity.ownerId, (tx) =>
+        tx.select().from(commandCenterRecords)
+          .where(sql`${clauses.reduce((combined, clause) => sql`(${combined}) AND (${clause})`)}`)
+          .orderBy(sql`id DESC`).limit(limit)
+      );
       return res.json({
         records: records.map(toPublicCommandCenterRecord),
         count: records.length,
@@ -591,9 +593,11 @@ export async function registerRoutes(
     const identity = getAuthenticatedOAuthIdentity(req);
     if (!identity) return res.status(401).json({ error: "Sign in is required to export private Command Center records." });
     try {
-      const records = await db.select().from(commandCenterRecords)
-        .where(sql`owner_id = ${identity.ownerId}`)
-        .orderBy(sql`id ASC`).limit(5001);
+      const records = await withBuddyConversationOwner(identity.ownerId, (tx) =>
+        tx.select().from(commandCenterRecords)
+          .where(sql`owner_id = ${identity.ownerId}`)
+          .orderBy(sql`id ASC`).limit(5001)
+      );
       if (records.length > 5000) {
         return res.status(413).json({ error: "Backup exceeds the 5,000-record export limit. Use the database backup procedure for larger workspaces." });
       }
@@ -637,7 +641,7 @@ export async function registerRoutes(
       }
     }
     try {
-      await db.transaction(async (tx) => {
+      await withBuddyConversationOwner(identity.ownerId, async (tx) => {
         await tx.insert(commandCenterRecords).values(parsed.data.records.map(({ createdAt, updatedAt, ...record }) => ({
           ownerId: identity.ownerId,
           ...record,
@@ -806,7 +810,7 @@ export async function registerRoutes(
         },
       });
 
-      await db.transaction(async (tx) => {
+      await withBuddyConversationOwner(identity.ownerId, async (tx) => {
         for (let offset = 0; offset < prepared.length; offset += 200) {
           const batch = prepared.slice(offset, offset + 200);
           await tx.insert(commandCenterRecords).values(batch).onConflictDoUpdate({
@@ -841,13 +845,15 @@ export async function registerRoutes(
     try { payloadBytes = Buffer.byteLength(JSON.stringify(parsed.data.payload), "utf8"); } catch { return res.status(400).json({ error: "Record payload must be JSON serializable." }); }
     if (payloadBytes > 64 * 1024) return res.status(413).json({ error: "Record payload exceeds the 64 KiB limit." });
     try {
-      const [record] = await db.insert(commandCenterRecords).values({
-        ownerId: identity.ownerId,
-        ...parsed.data,
-      }).onConflictDoUpdate({
-        target: [commandCenterRecords.ownerId, commandCenterRecords.recordType, commandCenterRecords.recordKey],
-        set: { source: parsed.data.source, status: parsed.data.status, payload: parsed.data.payload, updatedAt: new Date() },
-      }).returning();
+      const [record] = await withBuddyConversationOwner(identity.ownerId, (tx) =>
+        tx.insert(commandCenterRecords).values({
+          ownerId: identity.ownerId,
+          ...parsed.data,
+        }).onConflictDoUpdate({
+          target: [commandCenterRecords.ownerId, commandCenterRecords.recordType, commandCenterRecords.recordKey],
+          set: { source: parsed.data.source, status: parsed.data.status, payload: parsed.data.payload, updatedAt: new Date() },
+        }).returning()
+      );
       return res.status(200).json({ record: toPublicCommandCenterRecord(record), persisted: true });
     } catch {
       return res.status(503).json({ error: "Command Center storage is temporarily unavailable; the record was not confirmed saved." });
@@ -1957,17 +1963,19 @@ export async function registerRoutes(
     const savedAt = new Date().toISOString();
     const payload = { ...parsed.data, savedAt };
     try {
-      const savedRecords = await db.insert(commandCenterRecords).values({
-        ownerId: identity.ownerId,
-        recordType: "buddy_memory",
-        recordKey: parsed.data.key,
-        source: "buddy-memory-api",
-        status: "catalogued",
-        payload,
-      }).onConflictDoUpdate({
-        target: [commandCenterRecords.ownerId, commandCenterRecords.recordType, commandCenterRecords.recordKey],
-        set: { source: "buddy-memory-api", status: "catalogued", payload, updatedAt: new Date() },
-      }).returning();
+      const savedRecords = await withBuddyConversationOwner(identity.ownerId, (tx) =>
+        tx.insert(commandCenterRecords).values({
+          ownerId: identity.ownerId,
+          recordType: "buddy_memory",
+          recordKey: parsed.data.key,
+          source: "buddy-memory-api",
+          status: "catalogued",
+          payload,
+        }).onConflictDoUpdate({
+          target: [commandCenterRecords.ownerId, commandCenterRecords.recordType, commandCenterRecords.recordKey],
+          set: { source: "buddy-memory-api", status: "catalogued", payload, updatedAt: new Date() },
+        }).returning()
+      );
       const record = savedRecords[0];
       if (!record) return res.status(503).json({ error: "Buddy memory was not confirmed saved." });
       return res.json({ saved: true, entry: { id: record.recordKey, ...(record.payload as typeof payload) } });
@@ -1981,9 +1989,11 @@ export async function registerRoutes(
     const identity = getAuthenticatedOAuthIdentity(req);
     if (!identity) return res.status(401).json({ error: "Sign in is required to view Buddy memory." });
     try {
-      const records = await db.select().from(commandCenterRecords)
-        .where(sql`owner_id = ${identity.ownerId} AND record_type = 'buddy_memory'`)
-        .orderBy(sql`id DESC`);
+      const records = await withBuddyConversationOwner(identity.ownerId, (tx) =>
+        tx.select().from(commandCenterRecords)
+          .where(sql`owner_id = ${identity.ownerId} AND record_type = 'buddy_memory'`)
+          .orderBy(sql`id DESC`)
+      );
       const memories = records.map((record) => ({
         id: record.recordKey,
         ...(record.payload as { key: string; value: string; category: string; savedAt: string }),
@@ -1999,9 +2009,11 @@ export async function registerRoutes(
     const identity = getAuthenticatedOAuthIdentity(req);
     if (!identity) return res.status(401).json({ error: "Sign in is required to delete Buddy memory." });
     try {
-      const deleted = await db.delete(commandCenterRecords)
-        .where(sql`owner_id = ${identity.ownerId} AND record_type = 'buddy_memory' AND record_key = ${req.params.id}`)
-        .returning({ id: commandCenterRecords.id });
+      const deleted = await withBuddyConversationOwner(identity.ownerId, (tx) =>
+        tx.delete(commandCenterRecords)
+          .where(sql`owner_id = ${identity.ownerId} AND record_type = 'buddy_memory' AND record_key = ${req.params.id}`)
+          .returning({ id: commandCenterRecords.id })
+      );
       if (!deleted.length) return res.status(404).json({ error: "Memory not found" });
       return res.json({ deleted: true });
     } catch {
