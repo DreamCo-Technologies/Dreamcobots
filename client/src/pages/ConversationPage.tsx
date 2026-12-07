@@ -520,6 +520,7 @@ export default function ConversationPage() {
         content,
         botSlug: effectiveBotSlug,
         mode: mode === "vibe" ? "build" : mode,
+        requestId: crypto.randomUUID(),
       });
 
       await streamAssistantReply({
