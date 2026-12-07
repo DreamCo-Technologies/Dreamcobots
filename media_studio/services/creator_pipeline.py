@@ -96,6 +96,8 @@ class RenderedArtifact:
 
 
 class CreatorRenderer(Protocol):
+    supported_production_types: frozenset[str]
+
     def render(
         self, request: dict[str, Any], *, tenant_id: str, authenticated_owner_id: str
     ) -> Iterable[RenderedArtifact]: ...
@@ -241,6 +243,21 @@ class CreatorPipeline:
             seen_assets.add(asset.asset_id)
         return {"payload": self._request_dict(request), "purpose": purpose}
 
+    def _ensure_renderer_supports(self, production_type: str) -> None:
+        if self.renderer is None:
+            raise CreatorBackendUnavailable("no approved media renderer is configured")
+        supported = getattr(self.renderer, "supported_production_types", None)
+        if not isinstance(supported, (set, frozenset)) or not supported:
+            raise CreatorBackendUnavailable(
+                "configured renderer does not declare an explicit production capability set"
+            )
+        if not all(isinstance(item, str) and item in PRODUCTION_TYPES for item in supported):
+            raise CreatorBackendUnavailable("configured renderer declares invalid production capabilities")
+        if production_type not in supported:
+            raise CreatorBackendUnavailable(
+                f"no configured renderer supports production type: {production_type}"
+            )
+
     def _verify_models(self, model_ids: tuple[str, ...], commercial: bool) -> list[dict[str, Any]]:
         if self.model_verifier is None:
             raise CreatorBackendUnavailable("trusted model-rights verifier is not configured")
@@ -360,6 +377,7 @@ class CreatorPipeline:
             raise CreatorRequestError("idempotency_key must contain 1 to 128 safe characters")
         validated = self._validate(request)
         payload, purpose = validated["payload"], validated["purpose"]
+        self._ensure_renderer_supports(request.production_type)
         self._verify_models(request.model_ids, request.commercial_intent)
         self._authorize_assets(
             tenant_id=tenant_id, owner_id=authenticated_owner_id,
@@ -574,6 +592,7 @@ class CreatorPipeline:
             with self._connect() as db:
                 row = db.execute("SELECT * FROM creator_jobs WHERE job_id=?", (job_id,)).fetchone()
             payload = json.loads(row["request_json"])
+            self._ensure_renderer_supports(payload["production_type"])
             purpose = "commercials" if payload["commercial_intent"] else PURPOSE_BY_TYPE[payload["production_type"]]
             models_before = self._verify_models(tuple(payload["model_ids"]), payload["commercial_intent"])
             asset_authorizations_before = self._authorize_assets(
