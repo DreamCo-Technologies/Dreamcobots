@@ -70,6 +70,7 @@ class BoundedTrainingQueueWorkerTests(unittest.TestCase):
             result = run_bounded_training_batch(1, "worker-001", queue=queue, execute_fn=execute_fn)
 
         self.assertEqual(result["jobs_completed"], 1)
+        self.assertTrue(Path(result["jobs"][0]["evidence_root"]).is_dir())
         self.assertFalse(result["mastery_updated"])
         self.assertFalse(result["production_promoted"])
         self.assertFalse(result["automatic_chaining_enabled"])
