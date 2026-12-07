@@ -346,7 +346,7 @@ export class DatabaseStorage implements IStorage {
       }).where(eq(conversationTurns.id, createdTurn.id)).returning();
       return { turn, userMessage, created: true };
     });
-  },
+  }
 
   async getConversationTurn(conversationId: number, ownerId: string, requestId: string) {
     const [turn] = await db.select().from(conversationTurns).where(and(
@@ -355,7 +355,7 @@ export class DatabaseStorage implements IStorage {
       eq(conversationTurns.requestId, requestId),
     ));
     return turn;
-  },
+  }
 
   async completeConversationTurn(turnId: number, ownerId: string, content: string) {
     return db.transaction(async (tx) => {
@@ -385,7 +385,7 @@ export class DatabaseStorage implements IStorage {
       }).where(eq(conversationTurns.id, turn.id)).returning();
       return { turn: completedTurn, assistantMessage };
     });
-  },
+  }
 
   async finishConversationTurn(turnId: number, ownerId: string, status: "failed" | "cancelled", errorCode?: string) {
     const now = new Date();
@@ -400,7 +400,7 @@ export class DatabaseStorage implements IStorage {
       inArray(conversationTurns.status, ["pending", "streaming"]),
     )).returning();
     return turn;
-  },
+  }
 
   async listTasks(): Promise<AutonomousTask[]> {
     return await db.select().from(autonomousTasks).orderBy(desc(autonomousTasks.createdAt));
