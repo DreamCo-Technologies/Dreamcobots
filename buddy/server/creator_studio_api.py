@@ -39,8 +39,7 @@ class StoryboardPlanPayload(BaseModel):
     music_genre: str = Field(default="", max_length=64)
     asset_selection_ids: list[str] = Field(default_factory=list, max_length=32)
 
-    class Config:
-        extra = "forbid"
+    model_config = ConfigDict(extra="forbid")
 
 
 class CreatorAssetPayload(BaseModel):
