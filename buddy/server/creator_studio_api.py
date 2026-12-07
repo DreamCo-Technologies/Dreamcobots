@@ -116,7 +116,12 @@ def create_creator_studio_router(
                     trusted_asset_ids = trusted_asset_ids_resolver(principal, requested_asset_ids)
                 except PermissionError as exc:
                     raise HTTPException(status_code=403, detail="Selected voice/avatar assets are not authorized.") from exc
-                if not isinstance(trusted_asset_ids, tuple) or set(trusted_asset_ids) != set(requested_asset_ids):
+                if (
+                    not isinstance(trusted_asset_ids, tuple)
+                    or len(trusted_asset_ids) != len(requested_asset_ids)
+                    or any(not isinstance(item, str) or not item.strip() for item in trusted_asset_ids)
+                    or set(trusted_asset_ids) != set(requested_asset_ids)
+                ):
                     raise HTTPException(status_code=403, detail="Selected voice/avatar assets could not be verified.")
             plan = NaturalLanguageScriptWriter(planner).plan(
                 payload.brief,
