@@ -16,9 +16,10 @@ content.
   reconcile with the requested runtime within a small rounding tolerance.
 - Text, list sizes, scene count, shot count and runtime are bounded.
 - Provider failures and missing providers fail closed.
-- Approved asset IDs are passed from trusted application context only. A
-  storyboard mention is not consent; CAP-11 authorization remains the
-  responsibility of CreatorPipeline immediately before rendering.
+- Clients may submit asset selection IDs, but the API must resolve them through
+  an authenticated trusted-asset resolver. Clients cannot submit trusted asset
+  IDs directly. A storyboard mention is not consent; CAP-11 authorization and
+  revocation must be rechecked by CreatorPipeline immediately before rendering.
 
 ## Integration status
 
