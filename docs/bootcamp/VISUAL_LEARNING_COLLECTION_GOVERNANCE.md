@@ -29,3 +29,24 @@ The validator fails closed on invalid schema, missing assets, SHA-256 mismatch, 
 - Visual assets remain training-ineligible by schema default. Changing that requires a separately reviewed policy/schema change and explicit owner authorization.
 - A successful validator run proves only the automated checks it performs. It does not prove engineering correctness, learner accessibility, lesson mastery, or production readiness.
 - The validator reports observed school coverage; it does not invent or enforce a 12-school taxonomy. The canonical school registry must be reconciled before a 12-school rotation can be claimed.
+
+## Canonical routing and learner-release enforcement
+
+The validator cross-checks every school ID/name against
+`config/buddy-universal-departments-and-technical-tiers.json` and every division
+ID/name against `config/masterbot-65-registry.json`. It fails if the canonical
+65 division IDs (1–65) are incomplete or if a lesson uses an unknown or mismatched
+school/division identifier.
+
+The current universal-school registry contains **8 canonical schools**. This
+validator reports the registry count and observed collection coverage; it does
+not fabricate the additional four schools in a requested 12-school target.
+Reconciliation of the target taxonomy requires an explicit owner-approved update
+to the canonical registry and mappings.
+
+An entry marked `approved_for_learner_release` must have owner-approved school
+mapping, human-reviewed novelty clearance, only owner-approved division routes,
+approved human review, passing tests, and display permission for every asset.
+These checks prevent a draft record from promoting itself by changing only its
+status field. Model-training permission remains separate and all collection
+assets remain training-ineligible.
