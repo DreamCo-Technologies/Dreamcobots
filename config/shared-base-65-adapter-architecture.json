@@ -2,11 +2,11 @@
   "schema": "dreamco.shared_base_division_adapter_architecture.v1",
   "version": "1.0.0",
   "status": "SUPERSEDED_NON_CANONICAL_RESEARCH_ONLY",
-  "objective": "Historical optional comparison experiment only. This shared-backbone-plus-adapter design is superseded by owner decision APR-019 and does not count toward DreamCo's 65 independent full-weight MasterBot models.",
+  "objective": "Historical shared-backbone-plus-adapter comparison only. It does not satisfy or count toward the canonical 120-model fleet.",
   "backbone": {
     "model_id": "dreamco/shared-core-45m",
     "initialization": "random",
-    "target_parameter_count": 45000000,
+    "target_parameter_count": 45038208,
     "verified_parameter_count": null,
     "tokenizer": {
       "strategy": "shared_byte_level_or_pinned_tokenizer",
@@ -101,7 +101,7 @@
       "65 full-weight independent models"
     ]
   },
-  "superseded_by": "APR-019",
+  "superseded_by": "APR-020",
   "superseded_on": "2026-12-07",
-  "canonical_architecture": "65 independent fully trainable 45,000,000-parameter MasterBot models"
+  "canonical_architecture": "120 independent full-weight models (65 MasterBots + 55 domain profiles), each 45,038,208 parameters"
 }
