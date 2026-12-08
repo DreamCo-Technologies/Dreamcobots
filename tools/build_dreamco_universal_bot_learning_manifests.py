@@ -92,14 +92,14 @@ def make_slots(bot_id: str, name: str, division: str, focus: list[str], source_r
     return slots
 
 def model_profile(capability_count: int, source_kind: str) -> dict[str, Any]:
-    target = 45_000_000 if capability_count >= 12 else 18_500_000
+    target = 45_038_208
     return {
-        "family": "45M-edge-agent" if target==45_000_000 else "18.5M-domain-micro-model",
+        "family": "45.038M-independent-full-weight-model",
         "target_parameters": target,
         "parameter_count_status": "TARGET_NOT_VERIFIED_BY_INSTANTIATED_TENSORS",
         "weights_included": False,
         "weights_status": "UNTRAINED_BLUEPRINT_READY_FOR_TRAINING",
-        "selection_reason": "Broad capability surface; 45M target requires benchmark confirmation." if target==45_000_000 else "Focused specialist scope; 18.5M target is the initial efficiency hypothesis.",
+        "selection_reason": "Broad capability surface; 45M target requires benchmark confirmation." if target==45_038_208 else "Focused specialist scope; 18.5M target is the initial efficiency hypothesis.",
         "source_kind": source_kind
     }
 
