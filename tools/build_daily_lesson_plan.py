@@ -21,6 +21,20 @@ def build_plan(crosswalk: dict, day: str, lessons_per_domain: int = 5, queues: d
         date.fromisoformat(day)
     except ValueError as exc:
         raise ValueError("day must be an ISO date") from exc
+    if crosswalk.get("status") != "owner_approved_github_identity_attested":
+        raise ValueError("daily plan requires owner-approved 45/10/20 crosswalk")
+    counts = crosswalk.get("counts", {})
+    expected_counts = {
+        "masterbots": 65,
+        "domain_divisions": 55,
+        "approved_primary_domain_mappings": 45,
+        "approved_collaborator_mappings": 10,
+        "approved_shared_platform_services": 20,
+        "unresolved_domain_divisions": 0,
+        "unresolved_masterbots": 0,
+    }
+    if any(counts.get(key) != value for key, value in expected_counts.items()):
+        raise ValueError("daily plan crosswalk counts must be 65/55, 45/10/20, and zero unresolved")
     domains = crosswalk.get("domains")
     if not isinstance(domains, list) or len(domains) != 55:
         raise ValueError("canonical crosswalk must contain exactly 55 domain divisions")
