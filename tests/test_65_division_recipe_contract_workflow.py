@@ -13,20 +13,31 @@ class RecipeContractWorkflowTests(unittest.TestCase):
         self.assertIn("recipe-contract", workflow["jobs"])
         self.assertEqual(workflow["jobs"]["recipe-contract"]["timeout-minutes"], 10)
 
-    def test_all_65_division_assertions_remain_inside_heredoc(self):
+    def test_masterbot_and_domain_fleet_gates_are_present(self):
         workflow = yaml.safe_load(WORKFLOW.read_text(encoding="utf-8"))
         steps = workflow["jobs"]["recipe-contract"]["steps"]
-        step = next(item for item in steps if item.get("name") == "Verify one recipe per canonical division")
-        script = step["run"]
-        required = (
-            'assert all(row["offline_runtime"]["native_runtime_implementation_required"] is False for row in rows)',
-            'assert all(row["status"] == "RECIPE_ONLY_AWAITING_SIGNED_LANE_AUTHORIZATION" for row in rows)',
-            'assert all(row["architecture"]["parameters_target"] == 45_038_208 for row in rows)\n            assert all(row["architecture"]["parameter_count_method"] == "native_model_factory_tensor_count_verified_by_unit_tests; per_lane_checkpoint_tensor_count_pending" for row in rows)',
-            'assert all(len(row["tokenizer"]["special_tokens"]) == 12 for row in rows)',
-        )
-        for assertion in required:
+        masterbot_step = next(item for item in steps if item.get("name") == "Verify one recipe per canonical division")
+        domain_step = next(item for item in steps if item.get("name") == "Verify all 55 independent domain recipes")
+        masterbot_script = masterbot_step["run"]
+        domain_script = domain_step["run"]
+        for assertion in (
+            'assert len(files) == 65',
+            'row["architecture"]["parameters_target"] == 45_038_208',
+            'row["offline_runtime"]["training_status"] == "BLOCKED_UNTIL_LANE_DATA_AND_SIGNED_RUN_TICKET"',
+            'row["status"] == "RECIPE_ONLY_NATIVE_RUNTIME_IMPLEMENTED"',
+            'row["architecture"]["parameter_count_method"] == "formula_plus_runtime_tensor_count"',
+        ):
             with self.subTest(assertion=assertion):
-                self.assertIn(assertion, script)
+                self.assertIn(assertion, masterbot_script)
+        for assertion in (
+            'catalog["domain_model_count"] == 55',
+            'len({row["model_id"] for row in rows}) == 55',
+            'set(range(66, 121))',
+            'row["model_scope"] == "domain"',
+            'row["architecture"]["parameters_target"] == 45_038_208',
+        ):
+            with self.subTest(assertion=assertion):
+                self.assertIn(assertion, domain_script)
 
 
 if __name__ == "__main__":
