@@ -22,7 +22,7 @@ def valid_job():
         "model_license_evidence": "review-1",
         "training_method": "full_weight_sft",
         "training_config": {
-            "target_parameter_count": 45000000,
+            "target_parameter_count": 45038208,
             "train_all_parameters": True,
             "adapter_only": False,
         },
@@ -32,7 +32,7 @@ def valid_job():
             "division_slug": "dreamfinance",
             "artifact_root": "artifacts/division-models/dreamfinance",
             "database_schema": "dreamco_division_001",
-            "target_parameter_count": 45000000,
+            "target_parameter_count": 45038208,
             "trainable_weight_scope": "all_model_parameters",
             "adapter_only_qualifies": False,
         },
