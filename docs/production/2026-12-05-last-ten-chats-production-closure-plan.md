@@ -11,7 +11,7 @@
 2. Every capability moves through explicit states: `planned → implemented → repository-tested → sandbox-tested → integration-tested → live-verified → production-ready`. A skipped, missing, stale, or unrelated check is not a pass.
 3. Never fabricate training, benchmark, dataset-rights, runtime, integration, or deployment evidence. Keep private holdouts isolated and fail closed when rights, owner authorization, approval, or compute budget are missing.
 4. Keep the canonical registry at 65 MasterBot identities (45 domain divisions + 20 shared platform MasterBots). Treat the 55-domain crosswalk as a separate mapping layer; unresolved mappings remain `needs_review`.
-5. **Superseded by owner approval APR-019 (2026-12-07):** the canonical target is 65 independent, fully trainable 45,000,000-parameter MasterBot models. A shared backbone plus adapters is not the product architecture and cannot count toward the 65-model target. This approval does not claim training has occurred.
+5. **Superseded by owner approval APR-020 (2026-12-07):** the canonical target is 120 independent, fully trainable 45,038,208-parameter models: 65 MasterBots plus 55 domain-specialist models. A shared backbone plus adapters is not the product architecture and cannot count toward the 120-model target. This approval does not claim training has occurred.
 6. GitHub Pages is not the priority deployment target. Static pages must remain read-only and must not imply that backend persistence, live integrations, or production operations exist when they do not.
 7. Prefer consolidating overlapping branches and fixing the existing PR portfolio over opening duplicate PRs.
 
