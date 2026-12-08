@@ -754,20 +754,60 @@ export async function registerRoutes(
         { name: "masterbot-65-registry.json", path: resolve(process.cwd(), "config/masterbot-65-registry.json"), recordType: "masterbots", listKey: "divisions", expectedCount: 65 },
         { name: "masterbot-65-mission-contracts.json", path: resolve(process.cwd(), "config/masterbot-65-mission-contracts.json"), recordType: "masterbot_missions", listKey: "divisions", expectedCount: 65 },
         { name: "masterbot-55-domain-crosswalk.json", path: resolve(process.cwd(), "config/generated/masterbot-55-domain-crosswalk.json"), recordType: "domain_crosswalk", listKey: "domains", expectedCount: 55 },
+        { name: "canonical-120-division-catalog.json", path: resolve(process.cwd(), "config/generated/canonical-120-division-catalog.json"), recordType: "divisions", listKey: "divisions", expectedCount: 120 },
       ];
       for (const file of canonicalMasterbotFiles) {
         const contents = readFileSync(file.path, "utf8");
         const digest = createHash("sha256").update(contents).digest("hex");
         const document = JSON.parse(contents) as {
           canonical_count?: number;
-          counts?: { masterbots?: number; domain_divisions?: number; proposed_exact_name_matches?: number; unresolved_domain_divisions?: number; unresolved_masterbots?: number };
+          canonical_division_count?: number;
+          counts?: {
+            masterbots?: number;
+            domain_divisions?: number;
+            proposed_exact_name_matches?: number;
+            approved_primary_domain_mappings?: number;
+            approved_collaborator_mappings?: number;
+            approved_shared_platform_services?: number;
+            unresolved_domain_divisions?: number;
+            unresolved_masterbots?: number;
+            masterbot_divisions?: number;
+            total_independent_training_targets?: number;
+            approved_primary_links?: number;
+            approved_collaborator_links?: number;
+            shared_platform_masterbots?: number;
+            unresolved_domain_mappings?: number;
+            unresolved_masterbot_mappings?: number;
+          };
           divisions?: Array<Record<string, unknown>>;
           domains?: Array<Record<string, unknown>>;
         };
         const items = file.listKey === "domains" ? document.domains : document.divisions;
-        if (!Array.isArray(items) || items.length !== file.expectedCount ||
-          (file.listKey !== "domains" && document.canonical_count !== 65) ||
-          (file.listKey === "domains" && (document.counts?.masterbots !== 65 || document.counts?.domain_divisions !== 55 || document.counts?.proposed_exact_name_matches !== 45 || document.counts?.unresolved_domain_divisions !== 10 || document.counts?.unresolved_masterbots !== 20))) {
+        const invalidInventory =
+          !Array.isArray(items) || items.length !== file.expectedCount ||
+          (file.name === "masterbot-65-registry.json" && document.canonical_count !== 65) ||
+          (file.name === "masterbot-65-mission-contracts.json" && document.canonical_count !== 65) ||
+          (file.name === "masterbot-55-domain-crosswalk.json" && (
+            document.counts?.masterbots !== 65 ||
+            document.counts?.domain_divisions !== 55 ||
+            document.counts?.approved_primary_domain_mappings !== 45 ||
+            document.counts?.approved_collaborator_mappings !== 10 ||
+            document.counts?.approved_shared_platform_services !== 20 ||
+            document.counts?.unresolved_domain_divisions !== 0 ||
+            document.counts?.unresolved_masterbots !== 0
+          )) ||
+          (file.name === "canonical-120-division-catalog.json" && (
+            document.canonical_division_count !== 120 ||
+            document.counts?.masterbot_divisions !== 65 ||
+            document.counts?.domain_divisions !== 55 ||
+            document.counts?.total_independent_training_targets !== 120 ||
+            document.counts?.approved_primary_links !== 45 ||
+            document.counts?.approved_collaborator_links !== 10 ||
+            document.counts?.shared_platform_masterbots !== 20 ||
+            document.counts?.unresolved_domain_mappings !== 0 ||
+            document.counts?.unresolved_masterbot_mappings !== 0
+          ));
+        if (invalidInventory) {
           return res.status(409).json({ error: `Canonical DreamCo inventory validation failed: ${file.name}.` });
         }
         let accepted = 0;
@@ -785,7 +825,7 @@ export async function registerRoutes(
             ownerId: identity.ownerId,
             recordType: file.recordType,
             recordKey: key,
-            source: `repository:${file.name.startsWith("masterbot-55") ? "config/generated" : "config"}/${file.name}`,
+            source: `repository:${file.name.startsWith("masterbot-55") || file.name.startsWith("canonical-120") ? "config/generated" : "config"}/${file.name}`,
             status,
             payload,
           });
