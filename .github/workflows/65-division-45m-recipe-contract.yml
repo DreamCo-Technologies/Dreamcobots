@@ -56,7 +56,7 @@ jobs:
           assert all(row["architecture"]["parameters_target"] == 45_038_208 for row in rows)
           assert all(row["dataset"]["manifest_path"] == "data/clean_room/authorization_manifest.json" for row in rows)
           assert all(row["dataset"]["division_scope"] == row["division_id"] for row in rows)
-          assert all(row["offline_runtime"]["training_status"] == "BLOCKED_UNTIL_LANE_AUTHORIZATION_AND_ISOLATED_RUNNER" for row in rows)
+          assert all(row["offline_runtime"]["training_status"] == "BLOCKED_UNTIL_LANE_DATA_AND_SIGNED_RUN_TICKET" for row in rows)
           assert all(row["offline_runtime"]["native_runtime_implementation_required"] is False for row in rows)
           assert all(row["status"] == "RECIPE_ONLY_AWAITING_SIGNED_LANE_AUTHORIZATION" for row in rows)
           assert all(row["native_runtime"]["status"] == "IMPLEMENTED_CODE_CONTRACT_TESTED_NOT_TRAINED" for row in rows)
