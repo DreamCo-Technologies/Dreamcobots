@@ -16,7 +16,7 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
-REGISTRY = ROOT / "config" / "model-fleet-120-registry.json"
+REGISTRY = ROOT / "config" / "masterbot-65-registry.json"
 EXPECTED_PARAMETERS = 45_038_208
 
 
