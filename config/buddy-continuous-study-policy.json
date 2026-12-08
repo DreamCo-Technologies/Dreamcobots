@@ -3,17 +3,22 @@
   "status": "policy_ready_runtime_and_authorized_corpus_required",
   "schedule": {
     "mode": "continuous_24x7_with_resource_governors",
-    "daily_planned_slots": 275,
+    "daily_planned_slots": 600,
     "repeat_unmastered_topics": true,
     "weekly_transcript_evaluation": true,
     "timezone": "UTC",
     "domain_count": 55,
     "masterbot_count": 65,
     "shared_platform_masterbot_count": 20,
-    "daily_lesson_slots_per_domain": 5
+    "daily_lesson_slots_per_domain": 5,
+    "model_target_count": 120,
+    "daily_lesson_slots_per_model": 5,
+    "domain_model_count": 55,
+    "masterbot_model_count": 65
   },
   "study_loop": [
     "diagnose_capability_gap",
+    "route_domain_specialist_model_training_and_masterbot_model_training_as_separate_model_identities",
     "route_shared_course_lessons_to_all_55_domains_and_65_masterbot_lanes",
     "load_versioned_course_track_registry",
     "select_authorized_source",
@@ -29,7 +34,9 @@
     "record_evidence",
     "schedule_spaced_retrieval",
     "record_append_only_progress_and_evidence",
-    "allow_weight_training_only_with_asset_level_training_permission"
+    "allow_weight_training_only_with_asset_level_training_permission",
+    "train_each_domain_specialist_model_only_with_its_own_authorized_dataset_and_run_ticket",
+    "train_each_masterbot_model_only_with_its_own_authorized_dataset_and_run_ticket"
   ],
   "mastery": {
     "minimum_targeted_pass_rate": 0.9,
@@ -129,5 +136,15 @@
     "course_lesson_count_updated_at": "2026-12-03T14:47:00+00:00",
     "freecodecamp_video_inventory_status": "partial",
     "freecodecamp_video_count": 1740
+  },
+  "model_training": {
+    "canonical_model_count": 120,
+    "masterbot_models": 65,
+    "domain_specialist_models": 55,
+    "parameter_count_target": 45038208,
+    "parameter_count_tolerance": 0,
+    "full_weight_training_required": true,
+    "shared_trainable_weights_allowed": false,
+    "training_status": "BLOCKED_UNTIL_RUNTIME_MIGRATION_AND_PER_MODEL_RIGHTS_APPROVAL"
   }
 }
