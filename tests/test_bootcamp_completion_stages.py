@@ -44,8 +44,10 @@ class TestCompletionStages(unittest.TestCase):
         self.assertEqual(out["domain_division_count"],55)
         self.assertEqual(out["inventory_scope"],"all_120_divisions")
         self.assertEqual(len({row["division_id"] for row in out["divisions"]}),120)
+        self.assertEqual(out["mapped_curricula"],55)
         self.assertEqual(out["verified_onet_mappings"],0)
         self.assertTrue(all(row["onet_mapping_status"]=="unverified_not_mapped" for row in out["divisions"]))
+        self.assertTrue(all(row["curriculum_status"]=="not_yet_mapped" for row in out["divisions"] if row["division_type"]=="masterbot"))
 
     def test_holdout_is_deterministic_and_disjoint(self):
         tasks=[{"task_id":f"t{i}","prompt":str(i)} for i in range(100)]
