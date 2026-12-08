@@ -2,10 +2,12 @@
   "schema": "dreamco.division_model_training_policy.v1",
   "status": "PLAN_DEFINED_NOT_EXECUTED",
   "identity": {
-    "model_id_pattern": "dreamco/{division_slug}-mini",
+    "model_id_pattern": "dreamco/{masterbot_slug}-mini",
     "planned_first_release_version": "0.1.0",
     "current_manifest_version": "0.0.0",
-    "version_truth": "0.0.0 remains the inventory slot until an actual checkpoint and model card exist"
+    "version_truth": "0.0.0 remains the inventory slot until an actual checkpoint and model card exist",
+    "model_identity_scope": "one_independent_model_per_masterbot_registry_id",
+    "canonical_masterbot_registry": "config/masterbot-65-registry.json"
   },
   "student_size": {
     "initial_parameter_target": 45000000,
