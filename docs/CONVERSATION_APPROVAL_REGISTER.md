@@ -86,4 +86,4 @@ These entries preserve relevant directions recovered from earlier project contex
 
 ### Provenance boundary
 
-Historical rows above are recovered from available project memory and repository decisions, not a complete message-by-message transcript export. APR-019 is separately supported by the owner's direct 2026-12-07 instruction recorded in its decision document. Keep other recovered rows classified as `recovered_context` until exact conversation/message references are attached. Do not upgrade any row to a stronger approval state based solely on assistant summaries.
+Historical rows above are recovered from available project memory and repository decisions, not a complete message-by-message transcript export. APR-019 and APR-020 are superseded/current architecture decisions respectively, both supported by the owner's direct 2026-12-07 instructions recorded in their decision documents. Keep other recovered rows classified as `recovered_context` until exact conversation/message references are attached. Do not upgrade any row to a stronger approval state based solely on assistant summaries.
