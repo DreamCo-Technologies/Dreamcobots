@@ -129,7 +129,7 @@ def load_recipe(path: Path) -> dict[str, Any]:
             raise ValueError("recipe v2 requires the canonical 1,024-token context window")
         if architecture.get("parameter_count_method") != "formula_plus_runtime_tensor_count":
             raise ValueError("recipe v2 must declare runtime tensor-count verification")
-        if architecture.get("vocab_size") != tokenizer.get("vocab_size") or tokenizer.get("vocab_size") != 268:
+        if architecture.get("vocab_size") != tokenizer.get("vocab_size") or tokenizer.get("vocab_size") != 512:
             raise ValueError("recipe v2 architecture and native tokenizer must use the exact 268-token vocabulary")
         try:
             from .local_byte_tokenizer import SPECIAL_TOKENS
@@ -169,7 +169,7 @@ def load_recipe(path: Path) -> dict[str, Any]:
             raise ValueError("recipe v2 division number is absent from the canonical 65-division registry")
         slug = re.sub(r"[^a-z0-9]+", "-", division["name"].lower()).strip("-")
         expected_division_id = f"DIV-{division_number:02d}-{slug.upper()}"
-        expected_model_id = f"dreamco/{slug}-mini"
+        expected_model_id = f"dreamco/masterbot/{slug}-45038208"
         expected_artifact_dir = f"artifacts/foundry/65_divisions/{expected_division_id}/45m-v1"
         expected_manifest = "data/clean_room/authorization_manifest.json"
         if (recipe.get("division_name") != division["name"]

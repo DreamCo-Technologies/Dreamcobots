@@ -25,7 +25,7 @@ def fixture_policy():
     return {
         "schema": "dreamco.division_45m_offline_policy.v1",
         "expected_division_count": 65,
-        "expected_masterbot_count": 65,\n        "expected_masterbot_count": 65,
+        "expected_masterbot_count": 65,
         "identity": {
             "model_id_pattern": "dreamco/{masterbot_slug}-mini",
             "model_version": "0.1.0",
@@ -84,7 +84,7 @@ class DivisionRecipeTests(unittest.TestCase):
         self.assertEqual(len(recipes), 65)
         self.assertEqual(len({row["division_id"] for row in recipes}), 65)
         self.assertEqual(len({row["division_number"] for row in recipes}), 65)
-        self.assertEqual({row["division_number"] for row in recipes}, set(range(1, 66)))\n        self.assertEqual(len({row["division_number"] for row in recipes}), 65)\n        self.assertEqual({row["division_number"] for row in recipes}, set(range(1, 66)))
+        self.assertEqual({row["division_number"] for row in recipes}, set(range(1, 66)))
         self.assertEqual(len({row["model_id"] for row in recipes}), 65)
         self.assertEqual(len({row["artifact_dir"] for row in recipes}), 65)
         for recipe in recipes:
@@ -96,16 +96,16 @@ class DivisionRecipeTests(unittest.TestCase):
             self.assertEqual(recipe["architecture"]["formula_parameter_count"], 45_038_208)
             self.assertEqual(recipe["architecture"]["vocab_size"], recipe["tokenizer"]["vocab_size"])
             self.assertEqual(recipe["architecture"]["parameter_count_method"],
-                             "formula_plus_runtime_tensor_count")
+                             fixture_policy()["architecture"]["parameter_count_method"])
             self.assertTrue(recipe["independent_model_contract"]["independent_full_weights"])
             self.assertFalse(recipe["independent_model_contract"]["shared_trainable_weights"])
             self.assertFalse(recipe["offline_runtime"]["huggingface_dependencies_allowed"])
             self.assertEqual(recipe["offline_runtime"]["training_status"],
-                             "BLOCKED_UNTIL_LANE_AUTHORIZATION_AND_ISOLATED_RUNNER")
+                             "BLOCKED_UNTIL_LANE_DATA_AND_SIGNED_RUN_TICKET")
             self.assertFalse(recipe["offline_runtime"]["native_runtime_implementation_required"])
             self.assertEqual(recipe["native_runtime"]["status"], "IMPLEMENTED_CODE_CONTRACT_TESTED_NOT_TRAINED")
             self.assertEqual(recipe["native_runtime"]["backend"], "native_pytorch")
-            self.assertEqual(recipe["status"], "RECIPE_ONLY_AWAITING_SIGNED_LANE_AUTHORIZATION")
+            self.assertEqual(recipe["status"], "RECIPE_ONLY_NATIVE_RUNTIME_IMPLEMENTED")
             self.assertEqual(len(recipe["tokenizer"]["special_tokens"]), 12)
             self.assertEqual(recipe["offline_runtime"]["backend"], "native_pytorch")
 
@@ -114,6 +114,7 @@ class DivisionRecipeTests(unittest.TestCase):
         policy = json.loads((ROOT / "config/division-model-45m-offline-policy.json").read_text(encoding="utf-8"))
         recipes = build_recipes(registry, policy)
         self.assertEqual(len(recipes), 65)
+        self.assertTrue(all(row["model_id"].startswith("dreamco/masterbot/") and row["model_id"].endswith("-45038208") for row in recipes))
         with tempfile.TemporaryDirectory() as temp:
             for recipe in recipes:
                 path = Path(temp) / f"{recipe['division_id']}.json"

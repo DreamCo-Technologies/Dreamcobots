@@ -104,12 +104,14 @@ def build_recipes(registry: dict[str, Any], policy: dict[str, Any]) -> list[dict
         division_id = identity["division_id_pattern"].format(
             division_number=division_number, division_slug_upper=slug.upper()
         )
-        model_id = identity["model_id_pattern"].format(division_slug=slug, masterbot_slug=slug)
+        model_id = identity["model_id_pattern"].format(
+            division_slug=slug, masterbot_slug=slug, model_scope="masterbot", model_slug=slug
+        )
         run_name = model_id
         artifact_dir = f"artifacts/foundry/65_divisions/{division_id}/45m-v1"
         recipes.append({
             "schema": "dreamco.foundry.recipe.v2",
-            "status": "RECIPE_ONLY_AWAITING_SIGNED_LANE_AUTHORIZATION",
+            "status": "RECIPE_ONLY_NATIVE_RUNTIME_IMPLEMENTED",
             "run_name": run_name,
             "model_id": model_id,
             "model_version": identity["model_version"],
@@ -178,7 +180,7 @@ def build_recipes(registry: dict[str, Any], policy: dict[str, Any]) -> list[dict
                 "huggingface_dependencies_allowed": False,
                 "network_access_during_optimizer_steps": False,
                 "native_runtime_implementation_required": False,
-                "training_status": "BLOCKED_UNTIL_LANE_AUTHORIZATION_AND_ISOLATED_RUNNER"
+                "training_status": "BLOCKED_UNTIL_LANE_DATA_AND_SIGNED_RUN_TICKET"
             },
             "seed": 42000 + division_number,
             "release": {
