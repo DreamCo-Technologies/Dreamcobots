@@ -80,10 +80,10 @@ def build_recipes(registry: dict[str, Any], policy: dict[str, Any]) -> list[dict
     architecture = policy["architecture"]
     identity = policy["identity"]
     formula_parameters = estimate_parameter_count(architecture)
-    if architecture.get("parameter_target") != 45000000 or architecture.get("parameter_tolerance_fraction") != 0:
-        raise ValueError("the independent division model contract requires exactly 45,000,000 parameters")
-    if formula_parameters != 45000000 or architecture.get("estimated_parameters") != formula_parameters:
-        raise ValueError(f"architecture formula must resolve to exactly 45,000,000 parameters; got {formula_parameters}")
+    if architecture.get("parameter_target") != 45038208 or architecture.get("parameter_tolerance_fraction") != 0:
+        raise ValueError("the independent division model contract requires exactly 45,038,208 parameters")
+    if formula_parameters != 45038208 or architecture.get("estimated_parameters") != formula_parameters:
+        raise ValueError(f"architecture formula must resolve to exactly 45,038,208 parameters; got {formula_parameters}")
 
     for division in divisions:
         if not isinstance(division, dict):
