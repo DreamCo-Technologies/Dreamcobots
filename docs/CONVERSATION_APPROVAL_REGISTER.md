@@ -35,7 +35,7 @@ This register separates explicit user approval from proposals, preferences, exam
 
 | ID | Conflict | Safe interim resolution | Status |
 |---|---|---|---|
-| CON-001 | Shared ~45M backbone + 65 LoRAs vs 65 independent ~45M models vs older smaller-model recipes | Keep shared-backbone/adapter as a candidate; benchmark alternatives on identical fixtures before freezing. | OPEN |
+| CON-001 | Shared ~45M backbone + 65 LoRAs vs 65 independent ~45M models vs older smaller-model recipes | Owner approved APR-019: 65 independent, fully trainable 45,000,000-parameter MasterBot models; shared-backbone/adapter is superseded and non-canonical. | RESOLVED — CANONICAL ARCHITECTURE APPROVED |
 | CON-002 | 45 domain divisions + 20 platform bots vs historic 46/55/65 lane counts | Canonical registry is authoritative; preserve historical counts with source/date. | OPEN REGISTRY AUDIT |
 | CON-003 | Media code in `media_studio/`, `stages/08_media_studio/`, `stages/10_media_studio/`, and `buddy/media/` | Reuse current creator contracts; assign one canonical owner per layer only after parity tests. Preserve all implementations meanwhile. | OPEN CONSOLIDATION |
 | CON-004 | Requested `client/mesh_control_center.html` path not found in either current Dreamcobots or DreamCo-Command-Center main tree | Existing UI candidates are Dreamcobots `command-center.html` and Command Center `artifacts/dreamco-dashboard/src/pages/studio.tsx`. Use the latter for production Studio unless another path is identified. | PATH RECONCILED |
