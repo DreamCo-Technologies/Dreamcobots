@@ -16,6 +16,8 @@ tracks:
   - hugging_face_dataset_and_model_learning
   - ollama_local_model_learning
   - division_language_model_research
+  - domain_specialist_model_foundry
+  - masterbot_model_foundry
   - model_foundry_from_scratch
   - tokenizer_engineering
   - cpu_first_25m_llm_architecture
@@ -289,3 +291,16 @@ metrics:
   - dataset_rights_coverage
   - model_parameter_count
   - model_training_compute_cost
+
+model_fleet:
+  registry: config/model-fleet-120-registry.json
+  domain_registry: config/domain-55-training-registry.json
+  masterbot_registry: config/masterbot-65-registry.json
+  total_independent_models: 120
+  domain_specialist_models: 55
+  masterbot_models: 65
+  parameters_per_model: 45038208
+  training_requires_independent_rights_and_run_ticket: true
+  shared_trainable_weights_allowed: false
+  adapter_only_models_count: false
+  status: BLOCKED_UNTIL_RUNTIME_MIGRATION_AND_PER_MODEL_AUTHORIZATION
