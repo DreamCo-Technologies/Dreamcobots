@@ -2,7 +2,7 @@
 
 ## What we are building
 
-DreamCo trains model weights from random initialization. No pretrained base model is silently imported. The owner controls the training code, model configuration, tokenizer strategy, local data, checkpoints, evaluation records and release decision. The first implementation is a small byte-level decoder-only research model; the existing 45,038,208-parameter division configurations remain architecture blueprints until a real run produces checkpoint hashes and evaluation evidence.
+DreamCo trains model weights from random initialization. No pretrained base model is silently imported. The owner controls the training code, model configuration, tokenizer strategy, local data, checkpoints, evaluation records and release decision. The first implementation is a small byte-level decoder-only research model; the existing 45,000,000-parameter MasterBot model recipes remain architecture blueprints until a real run produces checkpoint hashes and evaluation evidence.
 
 ## FreeCodeCamp course concepts to implement
 
