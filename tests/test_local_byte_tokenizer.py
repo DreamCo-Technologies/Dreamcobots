@@ -28,7 +28,13 @@ class LocalByteTokenizerTests(unittest.TestCase):
             self.assertEqual(len(loaded), 4096)
             self.assertEqual(loaded.encode("DreamCo <|tool_call|> <|domain_token_00000|>"), tokenizer.encode("DreamCo <|tool_call|> <|domain_token_00000|>"))
 
-    def test_reserved_vocabulary_tokens_round_trip(self):\n        tokenizer = LocalByteTokenizer(512)\n        token = "<|domain_token_00243|>"\n        self.assertEqual(tokenizer.decode(tokenizer.encode(token)), token)\n        self.assertEqual(len(tokenizer.reserved_to_id), 244)\n\n    def test_rejects_vocab_smaller_than_special_tokens_and_byte_alphabet(self):
+    def test_reserved_vocabulary_tokens_round_trip(self):
+        tokenizer = LocalByteTokenizer(512)
+        token = "<|domain_token_00243|>"
+        self.assertEqual(tokenizer.decode(tokenizer.encode(token)), token)
+        self.assertEqual(len(tokenizer.reserved_to_id), 244)
+
+    def test_rejects_vocab_smaller_than_special_tokens_and_byte_alphabet(self):
         with self.assertRaises(ValueError):
             LocalByteTokenizer(128)
 
