@@ -78,6 +78,17 @@ class IndependentTrainingTargetContractTests(unittest.TestCase):
         with self.assertRaisesRegex(ContractError, "cannot be counted as a second primary link"):
             validate_documents(*docs)
 
+    def test_legacy_mapping_artifacts_cannot_override_approved_crosswalk(self):
+        report = validate_repository()
+        alignment = report["mapping_artifact_alignment"]
+        self.assertEqual(alignment["approved_crosswalk_status"], "owner_approved_github_identity_attested")
+        self.assertEqual(alignment["reconciliation_status"], "owner_approved_crosswalk_aligned_zero_unresolved")
+        self.assertTrue(alignment["training_policy_aligned"])
+        self.assertTrue(alignment["legacy_45_domain_crosswalk_superseded"])
+        self.assertTrue(alignment["historical_owner_review_queue_superseded"])
+        self.assertEqual(alignment["unresolved_domain_mappings"], 0)
+        self.assertEqual(alignment["unresolved_masterbot_mappings"], 0)
+
     def test_no_training_or_production_claim_is_derived_from_inventory(self):
         report = validate_repository()
         self.assertEqual(report["status"], "INVENTORY_CONTRACT_VALIDATED_NOT_TRAINED")
