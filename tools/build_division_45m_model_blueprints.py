@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate auditable 45M-class architecture blueprints for the 65 MasterBots.
+"""Generate auditable 45.038M-class architecture blueprints for the 65 MasterBots.
 
 This produces configuration metadata only. It does not train weights or approve
 any dataset. Parameter counts are calculated from the explicit architecture.
@@ -93,7 +93,7 @@ def build(registry: dict, registry_bytes: bytes) -> dict:
         "schema": "dreamco.division_45m_model_blueprints.v1",
         "status": "architecture_blueprints_only",
         "source_registry_sha256": hashlib.sha256(registry_bytes).hexdigest(),
-        "target_parameter_count": 45_000_000,
+        "target_parameter_count": 45_038_208,
         "actual_parameter_count": parameters,
         "actual_parameter_count_millions": round(parameters / 1_000_000, 6),
         "division_count": len(rows),
@@ -102,7 +102,7 @@ def build(registry: dict, registry_bytes: bytes) -> dict:
         "truth_boundary": (
             "These are architecture blueprints only. No model weights, tokenizer, "
             "authorized training corpus, training run, or mastery result is implied. "
-            "45M parameters does not imply GPT-5 equivalence."
+            "45.038M parameters does not imply GPT-5 equivalence."
         ),
     }
 
@@ -117,7 +117,7 @@ def main() -> int:
     rendered = json.dumps(output, indent=2, ensure_ascii=False) + "\n"
     if args.check:
         if not args.out.exists() or args.out.read_text(encoding="utf-8") != rendered:
-            raise SystemExit("45M division model blueprint output is stale; regenerate it")
+            raise SystemExit("45.038M model blueprint output is stale; regenerate it")
         print(f"Validated {output['division_count']} blueprints at {output['actual_parameter_count']:,} parameters each.")
         return 0
     args.out.parent.mkdir(parents=True, exist_ok=True)
