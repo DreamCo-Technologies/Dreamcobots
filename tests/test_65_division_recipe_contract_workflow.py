@@ -21,7 +21,7 @@ class RecipeContractWorkflowTests(unittest.TestCase):
         required = (
             'assert all(row["offline_runtime"]["native_runtime_implementation_required"] is False for row in rows)',
             'assert all(row["status"] == "RECIPE_ONLY_AWAITING_SIGNED_LANE_AUTHORIZATION" for row in rows)',
-            'assert all(row["architecture"]["parameters_target"] == 45_000_000 for row in rows)\n            assert all(row["architecture"]["parameter_count_method"] == "native_model_factory_tensor_count_verified_by_unit_tests; per_lane_checkpoint_tensor_count_pending" for row in rows)',
+            'assert all(row["architecture"]["parameters_target"] == 45_038_208 for row in rows)\n            assert all(row["architecture"]["parameter_count_method"] == "native_model_factory_tensor_count_verified_by_unit_tests; per_lane_checkpoint_tensor_count_pending" for row in rows)',
             'assert all(len(row["tokenizer"]["special_tokens"]) == 12 for row in rows)',
         )
         for assertion in required:
