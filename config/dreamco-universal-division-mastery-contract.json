@@ -8,7 +8,9 @@
     "domain_division_registry": "config/generated/division-reconciliation.json",
     "domain_to_masterbot_crosswalk": "config/generated/masterbot-55-domain-crosswalk.json",
     "commercial_microbot_roster": "config/dreamco-business-bot-55-roster.json",
-    "mapping_policy": "proposed mappings remain review-required; no fuzzy or semantic ownership assignment"
+    "mapping_policy": "owner-approved primary and collaborator mappings; no unresolved domain or MasterBot role mappings",
+    "domain_model_registry": "config/domain-55-training-registry.json",
+    "model_fleet_registry": "config/model-fleet-120-registry.json"
   },
   "inventory_contract": {
     "masterbot_learning_lanes_expected": 65,
@@ -21,12 +23,13 @@
       "first_id": 46,
       "last_id": 65,
       "count": 20,
-      "ownership": "shared services; not additional domain divisions"
+      "ownership": "shared services available to all 55 domains; each shared-platform MasterBot still owns an independent model"
     },
-    "lane_model_kits_expected": 195,
-    "calculation": "65 learning lanes x 3 learning model tiers",
+    "lane_model_kits_expected": 360,
+    "calculation": "120 independent model identities x 3 learning model tiers",
     "specialist_profile_count": "derive from canonical generated fleet manifests; never hardcode a historical total",
-    "missing_or_ambiguous_mapping": "BLOCKED_OWNER_REVIEW"
+    "missing_or_ambiguous_mapping": "BLOCKED_OWNER_REVIEW",
+    "independent_model_targets_expected": 120
   },
   "universal_mastery_loop": [
     {
@@ -266,5 +269,16 @@
     "external_site_navigation": false,
     "reference_usage": "References may inform internal authoring and provenance review; learner-facing content must be independently authored and delivered inside DreamCo.",
     "no_external_model_routing": true
+  },
+  "model_training": {
+    "parameter_count_target": 45038208,
+    "parameter_count_tolerance": 0,
+    "masterbot_model_count": 65,
+    "domain_model_count": 55,
+    "total_model_count": 120,
+    "full_weight_training_required": true,
+    "shared_trainable_weights_allowed": false,
+    "adapter_only_models_count": false,
+    "architecture_runtime_status": "MIGRATION_REQUIRED"
   }
 }
