@@ -8,11 +8,11 @@ def crosswalk_fixture():
     domains = []
     for index, name in enumerate(core_names, 1):
         domains.append({"domain_id": name.casefold(), "domain_name": name, "masterbot_id": index,
-                        "mapping_status": "proposed_exact_name_match", "review_required": True})
+                        "mapping_status": "approved_exact_name_match", "review_required": False})
     for name in supplemental_names:
         domains.append({"domain_id": name.casefold(), "domain_name": name, "masterbot_id": None,
-                        "mapping_status": "unresolved", "review_required": True})
-    return {"domains": domains}
+                        "mapping_status": "approved_collaborator_mapping", "collaborator_masterbot_ids": [46], "review_required": False})
+    return {"status": "owner_approved_github_identity_attested", "counts": {"approved_primary_domain_mappings": 45, "approved_collaborator_mappings": 10, "unresolved_domain_divisions": 0, "unresolved_masterbots": 0}, "domains": domains}
 
 
 class DailyLessonPlanTests(unittest.TestCase):
