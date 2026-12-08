@@ -2,11 +2,11 @@
 
 Status: architecture and implementation plan; NOT a claim that models have already been trained.
 Owner: DreamCo Technologies
-Baseline: 65 canonical MasterBot identities. The live `config/masterbot-65-registry.json` remains the source of truth. The 55 domain profiles are a separate mapping layer.
+Baseline: 65 canonical MasterBot identities plus 55 independently trainable domain profiles (120 models total). The live `config/masterbot-65-registry.json` remains the MasterBot source of truth; `config/domain-55-training-registry.json` is the domain model source of truth. The owner-approved crosswalk maps the populations but never merges model identities.
 
 ## Product requirement
 
-Every canonical MasterBot ID must have its own independently trainable 45,000,000-parameter full-weight specialist model, including all 20 shared-platform MasterBots. A MasterBot model is not a prompt, API alias, routing rule, shared-backbone adapter, or third-party hosted endpoint. Each model must have its own full trainable tensor set, unique checkpoint digest, independent training run, resumable optimizer state (or documented non-resumable policy), tokenizer/configuration, dataset manifest, evaluation results, model card, license/rights manifest, and reproducible inference package. A shared 45M backbone plus 65 adapters is one shared model with 65 specializations and does not satisfy this requirement.
+Every canonical MasterBot ID and every one of the 55 domain profiles must have its own independently trainable 45,038,208-parameter full-weight model, including all 20 shared-platform MasterBots. A MasterBot model is not a prompt, API alias, routing rule, shared-backbone adapter, or third-party hosted endpoint. Each model must have its own full trainable tensor set, unique checkpoint digest, independent training run, resumable optimizer state (or documented non-resumable policy), tokenizer/configuration, dataset manifest, evaluation results, model card, license/rights manifest, and reproducible inference package. A shared 45M backbone plus 65 adapters is one shared model with 65 specializations and does not satisfy this requirement.
 
 "Owned" means DreamCo controls the original training outputs, checkpoints, release process, and license for the original DreamCo-authored contributions. When a model is derived from a third-party base, upstream copyright, license, attribution, use restrictions, and redistribution conditions continue to apply. DreamCo must not claim exclusive ownership of upstream weights or data.
 
@@ -74,7 +74,7 @@ Track separately: planned, data-cleared, base-selected, trained, benchmarked, sa
 
 Every active canonical division has a separately registered first-party model product, even when several divisions share a compatible base architecture or tokenizer. The division record must expose:
 - Stable model name and immutable model ID, canonical division ID, semantic version, release channel, owner, and lifecycle state.
-- Independently versioned trainable parameters: all 45,000,000 full-weight tensors for that division, with a unique checkpoint digest and training run. Supplemental adapters never satisfy this requirement. Checkpoints include optimizer/scheduler state where resumption is supported, or a documented non-resumable policy.
+- Independently versioned trainable parameters: all 45,038,208 full-weight tensors for that model, with a unique checkpoint digest and training run. Supplemental adapters never satisfy this requirement. Checkpoints include optimizer/scheduler state where resumption is supported, or a documented non-resumable policy.
 - A division-owned tokenizer artifact and revision, with its own vocabulary/configuration and hashes. The initial 65-model contract does not silently share fitted vocabularies or tokenizer artifacts across divisions.
 - Dataset manifest and exact versioned training/evaluation data lineage, rights snapshot, provenance, transformations, deduplication, split strategy, and hashes.
 - Reproducible training recipe, code/container/dependency lock, seed, compute/hardware, budget, run logs, checkpoints, and evaluation outputs.
@@ -125,3 +125,7 @@ Buddy must adapt depth to learner level, explain tradeoffs, generate exercises, 
 ## Per-division release manifest additions
 
 The signed manifest must additionally include model display name, immutable model ID, semantic version, canonical division ID, weight/checkpoint URI and hashes, base-model lineage, tokenizer ownership/shared reference and hashes, endpoint/API schema version, deployment revision, benchmark suite/version and thresholds, continuous-learning lane ID, last successful evaluation, current champion pointer, rollback target, and license approval evidence.
+
+## Domain specialist model fleet
+
+Every domain profile in `shared/division-production-contract.ts` has a distinct model ID, complete trainable weights, tokenizer artifact, rights-cleared data splits, training run, checkpoint, holdout, evaluation and release identity. A same-name or collaborator MasterBot mapping is a routing/collaboration relationship only. The canonical total is 65 MasterBot models plus 55 domain models, each at exactly 45,038,208 parameters. Runtime migration and evidence remain required before any model is trained or promoted.
