@@ -13,7 +13,8 @@ ROOT = Path(__file__).resolve().parents[1]
 MANIFESTS = ROOT / "config/bots/bot-manifests.generated.json"
 DOMAIN_SOURCE = ROOT / "shared/division-production-contract.ts"
 MASTERBOTS = ROOT / "config/masterbot-65-registry.json"
-CROSSWALK = ROOT / "config/generated/masterbot-45-domain-crosswalk.json"
+CROSSWALK = ROOT / "config/generated/masterbot-55-domain-crosswalk.json"
+DOMAIN_MODELS = ROOT / "config/domain-55-training-registry.json"
 CHARTERS = ROOT / "config/supplemental-portfolio-capability-charters.json"
 TEAMMATE_CROSSWALK = ROOT / "config/bots/teammate-lane-division-crosswalk.json"
 MONEY_REGISTRY = ROOT / "money_os/config/bot_registry.json"
@@ -359,8 +360,14 @@ def build() -> dict[str, Any]:
     if manifests.get("summary", {}).get("bots") != len(manifests.get("bots", [])):
         raise ValueError("Bot manifest summary count does not match its profile list")
     crosswalk = json.loads(CROSSWALK.read_text(encoding="utf-8"))
-    if len(crosswalk.get("domains", [])) != 45:
-        raise ValueError("Expected 45 domain crosswalk rows")
+    counts = crosswalk.get("counts", {})
+    expected = {"masterbots": 65, "domain_divisions": 55, "approved_primary_domain_mappings": 45,
+                "approved_collaborator_mappings": 10, "approved_shared_platform_services": 20,
+                "unresolved_domain_divisions": 0, "unresolved_masterbots": 0}
+    if crosswalk.get("status") != "owner_approved_github_identity_attested" or any(counts.get(k) != v for k, v in expected.items()):
+        raise ValueError("Expected owner-approved 45/10/20 crosswalk with zero unresolved mappings")
+    if len(crosswalk.get("domains", [])) != 55:
+        raise ValueError("Expected all 55 independent domain crosswalk rows")
     canonical_domain_keys = {norm(row["domain_name"]) for row in crosswalk.get("domains", [])}
     domains = domain_names(DOMAIN_SOURCE.read_text(encoding="utf-8"), canonical_domain_keys)
     domain_by_key = {norm(x): x for x in domains}
@@ -368,7 +375,15 @@ def build() -> dict[str, Any]:
     if master.get("canonical_count") != 65 or len(master.get("divisions", [])) != 65:
         raise ValueError("Expected the 65-entry MasterBot registry")
     master_by_domain = {norm(row["domain_name"]): row.get("masterbot_id")
-                        for row in crosswalk.get("domains", [])}
+                        for row in crosswalk.get("domains", [])
+                        if row.get("mapping_status") == "approved_exact_name_match"}
+    collaborator_by_domain = {norm(row["domain_name"]): list(row.get("collaborator_masterbot_ids") or [])
+                              for row in crosswalk.get("domains", [])
+                              if row.get("mapping_status") == "approved_collaborator_mapping"}
+    domain_models = json.loads(DOMAIN_MODELS.read_text(encoding="utf-8"))
+    domain_model_by_domain = {norm(row["domain_name"]): row for row in domain_models.get("domains", [])}
+    if len(domain_model_by_domain) != 55 or len({row["model_id"] for row in domain_model_by_domain.values()}) != 55:
+        raise ValueError("Expected 55 independent domain model identities")
     charters = json.loads(CHARTERS.read_text(encoding="utf-8"))
     portfolio_by_name = {row["portfolio"]: row for row in charters.get("portfolios", [])}
     if len(portfolio_by_name) != 11:
@@ -419,8 +434,8 @@ def build() -> dict[str, Any]:
         proposed_owner = None
         owner_for_capabilities = None
         if charter:
-            proposed_owner = charter["owner"]
-            owner_for_capabilities = proposed_owner
+            related_domain = charter["owner"]
+            owner_for_capabilities = related_domain
             specialist = next((item for item in charter["bots"] if item[0] == slug), None)
             if specialist is None:
                 raise ValueError(f"Supplemental bot {slug} has no specialist capability charter")
@@ -428,10 +443,11 @@ def build() -> dict[str, Any]:
             if exact_overlap:
                 raise ValueError(f"Specialist scope duplicates canonical owner capabilities for {slug}: {exact_overlap}")
             if charter.get("classification") == "supplemental_domain_profile":
-                # The ten supplemental domain profiles remain unassigned until owner approval.
-                owner = "UNASSIGNED"
+                owner = source_portfolio
+                proposed_owner = None
             else:
-                owner = proposed_owner
+                owner = related_domain
+                proposed_owner = related_domain
         elif is_teammate:
             owner = teammate_owner_by_slug.get(slug, "DreamDiscovery")
             owner_for_capabilities = owner
@@ -448,23 +464,23 @@ def build() -> dict[str, Any]:
         if is_teammate:
             shared_teammate_masterbot_id, teammate_route = teammate_masterbot_route(teammate)
             masterbot_id = master_by_domain.get(norm(owner)) if owner != "DreamDiscovery" else None
-            proposed_masterbot_id = masterbot_id
-            route_status = "proposed_domain_masterbot_match_requires_owner_review" if owner != "DreamDiscovery" and masterbot_id else "discovery_review_required"
+            proposed_masterbot_id = None
+            route_status = "approved_primary_domain_model_route_not_trained" if masterbot_id else "discovery_review_required"
         elif charter and charter.get("classification") == "supplemental_domain_profile":
             shared_teammate_masterbot_id = None
             teammate_route = None
             masterbot_id = None
-            proposed_masterbot_id = master_by_domain.get(norm(proposed_owner))
-            route_status = "supplemental_domain_unassigned_pending_owner_review"
+            proposed_masterbot_id = None
+            route_status = "approved_collaborator_domain_model_route_not_trained" if collaborator_by_domain.get(norm(owner)) else "blocked_missing_approved_collaborator_link"
         else:
             shared_teammate_masterbot_id = None
             teammate_route = None
             masterbot_id = master_by_domain.get(norm(owner)) if owner != "DreamDiscovery" else None
-            proposed_masterbot_id = masterbot_id
+            proposed_masterbot_id = None
             route_status = (
                 "proposed_specialist_subportfolio_route_pending_owner_review"
                 if charter and charter.get("portfolio") == "Dream3D" and masterbot_id
-                else "proposed_domain_masterbot_match_requires_owner_review"
+                else "approved_primary_domain_model_route_not_trained"
                 if owner != "DreamDiscovery" and masterbot_id
                 else "discovery_review_required"
             )
