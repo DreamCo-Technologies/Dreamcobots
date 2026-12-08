@@ -1,10 +1,9 @@
-"""Canonical 65-MasterBot routing with 55-domain ownership safeguards.
+"""Canonical routing for 65 MasterBots and 55 independent domain models.
 
-A structurally resolved route is not an authorization grant. The 45 core
-name matches remain pending GitHub identity attestation/owner review; ten
-supplemental domain profiles remain unassigned; twenty shared services never
-become primary domain owners. Dream3D is a proposed subportfolio, not a new
-canonical or supplemental domain.
+The 45 primary and 10 collaborator links are owner-approved relationships.
+Every domain keeps its own independent model identity. A structurally valid
+route does not imply trained weights, a live endpoint, or execution authority.
+Dream3D remains a specialist subportfolio, not an additional domain model.
 """
 from __future__ import annotations
 
@@ -18,7 +17,7 @@ MASTERBOTS = ROOT / "config" / "masterbot-65-registry.json"
 DOMAINS = ROOT / "config" / "generated" / "masterbot-55-domain-crosswalk.json"
 CHARTERS = ROOT / "config" / "supplemental-portfolio-capability-charters.json"
 TEAMMATE_CROSSWALK = ROOT / "config" / "bots" / "teammate-lane-division-crosswalk.json"
-CORE_CROSSWALK = ROOT / "config" / "generated" / "masterbot-45-domain-crosswalk.json"
+DOMAIN_MODELS = ROOT / "config" / "domain-55-training-registry.json"
 
 
 @lru_cache(maxsize=1)
@@ -30,6 +29,12 @@ def _masterbot_index() -> dict[int, str]:
 @lru_cache(maxsize=1)
 def _domain_index() -> dict[str, dict[str, Any]]:
     data = json.loads(DOMAINS.read_text(encoding="utf-8"))
+    return {str(row["domain_name"]): row for row in data.get("domains", [])}
+
+
+@lru_cache(maxsize=1)
+def _domain_model_index() -> dict[str, dict[str, Any]]:
+    data = json.loads(DOMAIN_MODELS.read_text(encoding="utf-8"))
     return {str(row["domain_name"]): row for row in data.get("domains", [])}
 
 
@@ -66,7 +71,7 @@ def _safe_int(value: Any) -> tuple[int | None, bool]:
 
 
 def resolve_route(manifest: dict[str, Any]) -> dict[str, Any]:
-    """Resolve only structurally valid core routes; keep supplemental domains unassigned."""
+    """Resolve approved domain-model routes without confusing collaborator links with primary ownership."""
     division = str(manifest.get("division") or "")
     source_division = str(manifest.get("source_division") or "")
     portfolio_name = str(manifest.get("supplemental_portfolio") or source_division or division)
@@ -74,6 +79,7 @@ def resolve_route(manifest: dict[str, Any]) -> dict[str, Any]:
         division = source_division
     masterbots = _masterbot_index()
     domains = _domain_index()
+    domain_models = _domain_model_index()
     portfolios = _portfolio_index()
     teammates = _teammate_index()
 
@@ -89,13 +95,10 @@ def resolve_route(manifest: dict[str, Any]) -> dict[str, Any]:
     shared_route_status = "not_requested"
 
     if is_supplemental_domain:
-        # Charter owner is a proposal only. The 55-domain crosswalk remains unresolved.
         owner = portfolio_name
-        proposed_owner = str(portfolio.get("owner") or "") or None
-        row = domains.get(portfolio_name)
-        status = "supplemental_domain_unassigned_pending_owner_review"
+        row = domains.get(owner)
+        status = "approved_collaborator_domain_model_route_not_trained"
     elif is_dream3d:
-        # Dream3D is a specialist portfolio under a core owner, not a new domain.
         owner = str((portfolio or {}).get("owner") or manifest.get("primary_domain_owner") or "")
         proposed_owner = owner or None
         row = domains.get(owner)
@@ -108,33 +111,41 @@ def resolve_route(manifest: dict[str, Any]) -> dict[str, Any]:
         else:
             owner = str(manifest.get("primary_domain_owner") or "")
         row = domains.get(owner)
-        status = "proposed_core_route_pending_github_identity_attestation" if row else "blocked_domain_not_in_canonical_crosswalk"
+        status = "approved_primary_domain_model_route_not_trained" if row else "blocked_domain_not_in_canonical_crosswalk"
     else:
         owner = str(manifest.get("primary_domain_owner") or division)
         row = domains.get(owner)
-        status = "proposed_core_route_pending_github_identity_attestation" if row else "blocked_domain_not_in_canonical_crosswalk"
+        status = "approved_primary_domain_model_route_not_trained" if row else "blocked_domain_not_in_canonical_crosswalk"
 
+    domain_model = domain_models.get(owner)
     proposed_id = row.get("masterbot_id") if row else None
     raw_supplied_id = manifest.get("primary_masterbot_id")
     supplied_id, invalid_supplied_id = _safe_int(raw_supplied_id)
+    collaborator_ids = list(row.get("collaborator_masterbot_ids") or []) if row else []
 
     if is_supplemental_domain:
-        # A proposed owner/ID must never be promoted to an actual primary route.
-        proposed_id = _core_masterbot_index().get(str(proposed_owner)) if proposed_owner else None
-        route_valid = False
+        route_valid = bool(
+            row
+            and row.get("mapping_status") == "approved_collaborator_mapping"
+            and row.get("review_required") is False
+            and len(collaborator_ids) > 0
+            and all(isinstance(value, int) and value in masterbots for value in collaborator_ids)
+            and domain_model
+            and isinstance(domain_model.get("model_id"), str)
+            and domain_model.get("model_status") == "SPECIFIED_NOT_TRAINED"
+        )
         primary_id = None
+        if not route_valid:
+            status = "blocked_unapproved_or_missing_domain_model_route"
     elif invalid_supplied_id:
         status = "blocked_invalid_primary_masterbot_id"
         route_valid = False
         primary_id = None
-    elif row is None:
+    elif row is None or domain_model is None:
+        status = "blocked_domain_model_not_in_canonical_registry"
         route_valid = False
         primary_id = None
-    elif row.get("mapping_status") == "unresolved" or proposed_id is None:
-        status = "supplemental_domain_unassigned_pending_owner_review"
-        route_valid = False
-        primary_id = None
-    elif row.get("mapping_status") == "proposed_exact_name_match" and proposed_id in range(1, 46):
+    elif row.get("mapping_status") == "approved_exact_name_match" and proposed_id in range(1, 46):
         if supplied_id is not None and supplied_id != proposed_id:
             status = "blocked_inconsistent_primary_masterbot"
             route_valid = False
@@ -143,9 +154,14 @@ def resolve_route(manifest: dict[str, Any]) -> dict[str, Any]:
             status = "blocked_invalid_domain_masterbot_mapping"
             route_valid = False
             primary_id = None
+        elif row.get("review_required") is not False:
+            status = "blocked_domain_mapping_not_owner_approved"
+            route_valid = False
+            primary_id = None
         else:
             route_valid = True
             primary_id = int(proposed_id)
+            status = "approved_primary_domain_model_route_not_trained"
     else:
         status = "blocked_invalid_domain_masterbot_mapping"
         route_valid = False
@@ -169,25 +185,40 @@ def resolve_route(manifest: dict[str, Any]) -> dict[str, Any]:
         else:
             shared_route_status = "proposed_shared_service_collaboration_pending_owner_confirmation"
 
+    if shared_id and shared_id not in collaborator_ids:
+        collaborator_ids.append(shared_id)
+    mapping_approved = bool(
+        row
+        and row.get("mapping_status") in {"approved_exact_name_match", "approved_collaborator_mapping"}
+        and row.get("review_required") is False
+    )
+    domain_artifacts = (domain_model or {}).get("artifacts") or {}
     return {
         "orchestrator": "Buddy",
         "execution_division": division or None,
         "canonical_domain_owner": owner if route_valid else None,
         "proposed_domain_owner": proposed_owner,
         "domain_id": row.get("domain_id") if row else None,
+        "model_route_type": "independent_full_weight_domain_model" if domain_model else "unassigned",
+        "domain_model_id": domain_model.get("model_id") if domain_model else None,
+        "domain_model_artifact_root": domain_artifacts.get("root"),
+        "domain_model_status": domain_model.get("model_status") if domain_model else None,
+        "domain_model_route_valid": bool(route_valid and domain_model),
+        "domain_model_inference_enabled": False,
+        "domain_model_training_enabled": False,
         "primary_masterbot_id": primary_id,
         "primary_masterbot_name": masterbots.get(primary_id) if primary_id else None,
-        "proposed_primary_masterbot_id": proposed_id if not route_valid else None,
+        "proposed_primary_masterbot_id": proposed_id if not route_valid and not is_supplemental_domain else None,
         "shared_teammate_masterbot_id": shared_id,
         "shared_route_status": shared_route_status,
         "shared_route_valid": shared_id is not None,
         "shared_platform_masterbot_ids": list(range(46, 66)),
-        "collaborating_masterbot_ids": [shared_id] if shared_id else [],
+        "collaborating_masterbot_ids": collaborator_ids,
         "mapping_status": row.get("mapping_status") if row else "unresolved",
         "route_status": status,
         "route_valid": route_valid,
-        "owner_approval_required": True,
-        "github_identity_attestation_required": route_valid,
+        "owner_approval_required": not mapping_approved or is_dream3d,
+        "github_identity_attestation_required": not mapping_approved,
         "privileged_execution_enabled": False,
         "live_external_actions_enabled": False,
         "training_execution_enabled": False,
