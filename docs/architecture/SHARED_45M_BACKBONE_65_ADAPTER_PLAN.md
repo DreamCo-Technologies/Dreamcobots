@@ -1,3 +1,5 @@
+> **SUPERSEDED — NON-CANONICAL RESEARCH ONLY (owner decision APR-019, 2026-12-07).** Do not implement this as DreamCo's product/training architecture or count it toward the 65 independent models. The canonical design is documented in `docs/architecture/CANONICAL_65_INDEPENDENT_45M_MASTERBOT_ARCHITECTURE.md`. This file is retained only as historical research context; any comparison experiment requires separate approval and must remain isolated from canonical model identities and releases.
+
 # Research-Only: Shared 45M Backbone + 65 Division Adapters
 
 **Status:** research-only alternative; explicitly NOT accepted as satisfying DreamCo's 65 independent 45M full-weight model requirement. No training run is claimed.  
