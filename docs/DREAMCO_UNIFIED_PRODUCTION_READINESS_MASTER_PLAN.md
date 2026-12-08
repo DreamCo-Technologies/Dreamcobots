@@ -266,15 +266,3 @@ The following is the minimum **documentation-and-curriculum readiness milestone*
 - **Truth boundary:** this milestone does **not** claim real training datasets, trained model weights, completed continuous training runs, model mastery, live service integrations, or deployment. Those remain separate evidence-gated workstreams. Dataset, tokenizer, checkpoint, weight and training-run claims require the actual artifacts, hashes, run logs, exact commit, rights review and independent evaluation defined in WS-4.
 
 The detailed contributor-facing contract is `docs/PRODUCTION_READY_DEFINITION_AND_CONTRIBUTOR_CONTRACT.md`. All coding assistants and human contributors must follow it together with the repository-root `AGENTS.md` and `CONTRIBUTING.md`.
-
-## 10. User merge and post-merge operating loop
-
-1. Present PRs in dependency order with exact evidence and any remaining external prerequisites.
-2. User merges the approved PRs.
-3. Re-fetch main, merged commit, workflow runs and changed files.
-4. Run downstream contract and integration checks against the merged SHA.
-5. Open focused follow-up PRs for regressions, conflicts or newly exposed failures.
-6. Update the traceability ledger and readiness lifecycle only after evidence is attached.
-7. Repeat until all scoped capabilities meet their release gates.
-
-**Non-goals:** direct main-branch writes, automatic merge, bypassing required checks, fabricating training, making Cloudflare or DigitalOcean a dependency, treating static Pages as the operational database, or asserting that all historical conversations have been exhaustively reviewed.
