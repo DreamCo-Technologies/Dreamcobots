@@ -53,7 +53,7 @@ def create_domain_training_job(
         raise DatasetPolicyError("Domain dataset is not approved for training")
     if card.get("holdout") or card.get("data_plane") == "evaluation_only_holdout":
         raise DatasetPolicyError("Evaluation holdouts can never enter training")
-    if card.get("domain_id") != domain_id:
+    if card.get("domain_id") != domain_id or card.get("division_id") != domain_id:
         raise DatasetPolicyError("Dataset is not assigned to this domain model")
     if not card.get("content_sha256") or not card.get("object_path"):
         raise DatasetPolicyError("A content-addressed domain dataset object is required")
@@ -93,6 +93,7 @@ def create_domain_training_job(
         "created_at": datetime.now(timezone.utc).isoformat(),
         "model_scope": "domain",
         "domain_id": domain_id,
+        "division_id": domain_id,
         "domain_name": identity["domain_name"],
         "model_id": identity["model_id"],
         "model_version": identity["model_version"],
