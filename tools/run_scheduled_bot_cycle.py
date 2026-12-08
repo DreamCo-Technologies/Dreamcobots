@@ -179,7 +179,28 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     if args.max_retries < 0 or args.max_retries > 5 or args.retry_delay < 0:
         parser.error("--max-retries must be 0..5 and --retry-delay must be non-negative")
-    report, exit_code = run_cycle(args.max_retries, args.retry_delay)
+    try:
+        report, exit_code = run_cycle(args.max_retries, args.retry_delay)
+    except Exception as exc:
+        report = {
+            "schema": "dreamco.scheduled_fleet_cycle.v1",
+            "cycle_id": utc_now(),
+            "started_at": None,
+            "completed_at": utc_now(),
+            "execution_mode": "offline_sandbox",
+            "single_cycle": True,
+            "daemon_started": False,
+            "live_external_actions_taken": False,
+            "eligible_count": 0,
+            "passed_count": 0,
+            "failed_count": 1,
+            "policy_skipped_count": 0,
+            "failed_bots": [],
+            "status": "initialization_error",
+            "error": {"type": type(exc).__name__, "message": str(exc)[:500]},
+        }
+        report["discord_alert"] = send_discord_alert(report)
+        exit_code = 1
     rendered = json.dumps(report, indent=2, sort_keys=True)
     if args.out:
         output = Path(args.out)
