@@ -35,38 +35,68 @@ class BuddyFleetRoutingTests(unittest.TestCase):
         self.assertEqual(sum(1 for row in charters["portfolios"] if row["classification"] == "supplemental_domain_profile"), 10)
         self.assertEqual({row["division"] for row in self.bots}, self.domains | portfolios | {"GrokTeammates"})
         self.assertTrue(all(row["owner_approval_required"] for row in self.bots))
+        domain_registry = json.loads((ROOT / "config/domain-55-training-registry.json").read_text())
+        self.assertEqual(len(domain_registry["domains"]), 55)
+        self.assertEqual(len({row["model_id"] for row in domain_registry["domains"]}), 55)
+        self.assertEqual(len({row["artifacts"]["root"] for row in domain_registry["domains"]}), 55)
+        self.assertEqual(sum(row["mapping_status"] == "approved_exact_name_match" for row in json.loads((ROOT / "config/generated/masterbot-55-domain-crosswalk.json").read_text())["domains"]), 45)
+        self.assertEqual(sum(row["mapping_status"] == "approved_collaborator_mapping" for row in json.loads((ROOT / "config/generated/masterbot-55-domain-crosswalk.json").read_text())["domains"]), 10)
         self.assertTrue(all(row["shared_platform_masterbot_ids"] == list(range(46, 66)) for row in self.bots))
 
-    def test_45_core_domain_routes_are_structural_proposals_not_authorization(self):
+    def test_45_primary_domain_routes_use_independent_domain_models_and_approved_masterbot_links(self):
         core = [row for row in self.bots if row["division"] in self.domains]
         self.assertGreater(len(core), 0)
         for row in core:
             self.assertIn(row["primary_domain_owner"], self.domains)
             self.assertIn(row["primary_masterbot_id"], range(1, 46))
-            self.assertEqual(row["division_route_status"], "proposed_domain_masterbot_match_requires_owner_review")
+            self.assertEqual(row["division_route_status"], "approved_primary_domain_model_route_not_trained")
             route = resolve_route(row)
             self.assertTrue(route["route_valid"])
-            self.assertEqual(route["route_status"], "proposed_core_route_pending_github_identity_attestation")
-            self.assertTrue(route["github_identity_attestation_required"])
+            self.assertEqual(route["route_status"], "approved_primary_domain_model_route_not_trained")
+            self.assertFalse(route["github_identity_attestation_required"])
+            self.assertFalse(route["owner_approval_required"])
+            self.assertEqual(route["model_route_type"], "independent_full_weight_domain_model")
+            self.assertIsNotNone(route["domain_model_id"])
+            self.assertEqual(route["domain_model_status"], "SPECIFIED_NOT_TRAINED")
+            self.assertFalse(route["domain_model_inference_enabled"])
+            self.assertFalse(route["domain_model_training_enabled"])
             self.assertFalse(route["privileged_execution_enabled"])
             self.assertFalse(route["live_external_actions_enabled"])
             self.assertFalse(route["training_execution_enabled"])
 
-    def test_ten_supplemental_domain_profiles_remain_unassigned(self):
-        supplemental = [row for row in self.bots if row.get("flags") and "supplemental_domain_unassigned_pending_owner_review" in row["flags"]]
-        self.assertEqual(len({row["division"] for row in supplemental}), 10)
+    def test_ten_collaborator_domains_route_to_their_own_models_without_primary_masterbots(self):
+        charters = json.loads((ROOT / "config/supplemental-portfolio-capability-charters.json").read_text())
+        supplemental_domains = {
+            row["portfolio"] for row in charters["portfolios"]
+            if row["classification"] == "supplemental_domain_profile"
+        }
+        supplemental = [row for row in self.bots if row["division"] in supplemental_domains]
+        self.assertEqual(len(supplemental_domains), 10)
         self.assertEqual(len(supplemental), 50)
+        crosswalk = json.loads((ROOT / "config/generated/masterbot-55-domain-crosswalk.json").read_text())
+        by_name = {row["domain_name"]: row for row in crosswalk["domains"]}
+        model_registry = json.loads((ROOT / "config/domain-55-training-registry.json").read_text())
+        models = {row["domain_name"]: row for row in model_registry["domains"]}
         for row in supplemental:
-            self.assertIsNone(row["primary_domain_owner"])
+            domain = row["division"]
+            mapping = by_name[domain]
+            model = models[domain]
+            self.assertEqual(row["primary_domain_owner"], domain)
             self.assertIsNone(row["primary_masterbot_id"])
-            self.assertIn(row["proposed_domain_owner"], self.domains)
-            self.assertIn(row["proposed_primary_masterbot_id"], range(1, 46))
+            self.assertEqual(row["collaborating_masterbot_ids"], mapping["collaborator_masterbot_ids"])
+            self.assertEqual(row["domain_model_id"], model["model_id"])
+            self.assertIn("approved_collaborator_domain_model", row["flags"])
             route = resolve_route(row)
-            self.assertFalse(route["route_valid"])
+            self.assertTrue(route["route_valid"])
             self.assertIsNone(route["primary_masterbot_id"])
-            self.assertEqual(route["route_status"], "supplemental_domain_unassigned_pending_owner_review")
-            self.assertEqual(route["proposed_domain_owner"], row["proposed_domain_owner"])
+            self.assertEqual(route["collaborating_masterbot_ids"], mapping["collaborator_masterbot_ids"])
+            self.assertEqual(route["domain_model_id"], model["model_id"])
+            self.assertEqual(route["domain_model_status"], "SPECIFIED_NOT_TRAINED")
+            self.assertEqual(route["route_status"], "approved_collaborator_domain_model_route_not_trained")
+            self.assertFalse(route["owner_approval_required"])
             self.assertFalse(route["privileged_execution_enabled"])
+            self.assertFalse(route["live_external_actions_enabled"])
+            self.assertFalse(route["training_execution_enabled"])
 
     def test_dream3d_is_a_specialist_subportfolio_under_dreamcodelab(self):
         threejs = [row for row in self.bots if row["slug"].startswith("threejs-")]
@@ -110,14 +140,16 @@ class BuddyFleetRoutingTests(unittest.TestCase):
         self.assertTrue(result["routing"]["owner_approval_required"])
         self.assertFalse(result["routing"]["privileged_execution_enabled"])
 
-    def test_supplemental_executor_result_does_not_promote_proposed_owner(self):
+    def test_supplemental_executor_routes_to_own_model_without_primary_masterbot(self):
         executor = FleetExecutor(collection=self.collection, customizations={})
         result = executor.run("offer-researcher", {"objective": "Plan an offline affiliate-link audit"})
         route = result["routing"]
-        self.assertFalse(route["route_valid"])
+        self.assertTrue(route["route_valid"])
         self.assertIsNone(route["primary_masterbot_id"])
-        self.assertEqual(route["route_status"], "supplemental_domain_unassigned_pending_owner_review")
+        self.assertIsNotNone(route["domain_model_id"])
+        self.assertEqual(route["route_status"], "approved_collaborator_domain_model_route_not_trained")
         self.assertFalse(route["privileged_execution_enabled"])
+        self.assertFalse(route["training_execution_enabled"])
 
     def test_shared_masterbot_cannot_be_primary_domain_owner(self):
         route = resolve_route({"division": "DreamAIInfra", "primary_domain_owner": "DreamAIInfra", "primary_masterbot_id": 47})
