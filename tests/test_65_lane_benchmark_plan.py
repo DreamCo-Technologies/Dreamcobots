@@ -27,7 +27,7 @@ class BenchmarkPlanTests(unittest.TestCase):
             },
         }), encoding="utf-8")
         (root / "config/generated/division-resource-readiness-map.json").write_text(json.dumps({
-            "resource_contract": {"model_strategy": "120 independent models (65 MasterBots plus 55 domain profiles) each have a 45,038,208-parameter full-weight model. No shared trainable weights or adapter-only substitutes count toward the 120. Each lane owns a division-owned native byte-fallback tokenizer, vocabulary 268."}
+            "resource_contract": {"model_strategy": "120 independent models (65 MasterBots plus 55 domain profiles) each have a 45,038,208-parameter full-weight model. No shared trainable weights or adapter-only substitutes count toward the 120. Each lane owns a division-owned native byte-fallback tokenizer, vocabulary 512."}
         }), encoding="utf-8")
         (root / "config/benchmark-adapter-map.json").write_text(json.dumps({
             "adapter_status": "planned-until-verified",
