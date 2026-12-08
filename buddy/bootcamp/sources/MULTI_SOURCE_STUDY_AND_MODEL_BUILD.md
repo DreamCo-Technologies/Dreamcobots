@@ -144,7 +144,7 @@ For this explicit no-bias architecture, the count is:
 
 `vocab × hidden + layers × (4 × hidden² + 3 × hidden × intermediate + 2 × hidden) + hidden`
 
-The canonical native recipe is defined in `config/division-model-45m-offline-policy.json` and must instantiate exactly 45,000,000 trainable parameters per MasterBot. The generator validates all 65 MasterBot IDs and writes a JSON blueprint artifact. This is an architecture calculation—not a trained model, not a 45M weight file, and not evidence of GPT-5-level capability. The output intentionally leaves tokenizer/weight hashes and authorized dataset manifests empty and sets training approval false.
+The canonical native recipe is defined in `config/division-model-45m-offline-policy.json` and must instantiate exactly 45,038,208 trainable parameters per MasterBot. The generator validates all 65 MasterBot IDs and writes a JSON blueprint artifact. This is an architecture calculation—not a trained model, not a 45M weight file, and not evidence of GPT-5-level capability. The output intentionally leaves tokenizer/weight hashes and authorized dataset manifests empty and sets training approval false.
 
 The separate Ollama and blueprint workflows validate the adapter contract and exact parameter arithmetic. They do not incur GPU charges or start a training run.
 
