@@ -37,7 +37,8 @@ APP_BOTS = ROOT / "App_bots"
 CATALOG = ROOT / "config" / "generated" / "bots.catalog.json"
 OUT = ROOT / "config" / "bots" / "bot-manifests.generated.json"
 DIV_OUT = ROOT / "config" / "bots" / "division-manifests.generated.json"
-MASTERBOT_CROSSWALK = ROOT / "config" / "generated" / "masterbot-45-domain-crosswalk.json"
+MASTERBOT_CROSSWALK = ROOT / "config" / "generated" / "masterbot-55-domain-crosswalk.json"
+DOMAIN_MODEL_REGISTRY = ROOT / "config" / "domain-55-training-registry.json"
 SUPPLEMENTAL_CHARTERS = ROOT / "config" / "supplemental-portfolio-capability-charters.json"
 TEAMMATE_CROSSWALK = ROOT / "config" / "bots" / "teammate-lane-division-crosswalk.json"
 
@@ -218,13 +219,31 @@ def run_policy(text: str, engine: str) -> str:
 
 def load_route_metadata() -> dict[str, Any]:
     master = json.loads(MASTERBOT_CROSSWALK.read_text(encoding="utf-8"))
+    domain_models = json.loads(DOMAIN_MODEL_REGISTRY.read_text(encoding="utf-8"))
     charters = json.loads(SUPPLEMENTAL_CHARTERS.read_text(encoding="utf-8"))
     teammates = json.loads(TEAMMATE_CROSSWALK.read_text(encoding="utf-8"))
     domains = master.get("domains", [])
     domain_names = {str(row["domain_name"]) for row in domains}
+    counts = master.get("counts", {})
+    if master.get("status") != "owner_approved_github_identity_attested":
+        raise ValueError("owner-approved 55-domain crosswalk required")
+    if counts.get("approved_primary_domain_mappings") != 45 or counts.get("approved_collaborator_mappings") != 10:
+        raise ValueError("approved crosswalk must contain 45 primary and 10 collaborator links")
+    if counts.get("approved_shared_platform_services") != 20 or counts.get("unresolved_domain_divisions") != 0 or counts.get("unresolved_masterbots") != 0:
+        raise ValueError("approved crosswalk must preserve 20 shared-platform MasterBots and zero unresolved mappings")
     masterbot_by_domain = {
         re.sub(r"[^a-z0-9]", "", str(row["domain_name"]).casefold()): int(row["masterbot_id"])
         for row in domains
+        if row.get("mapping_status") == "approved_exact_name_match" and row.get("masterbot_id") is not None
+    }
+    collaborator_by_domain = {
+        re.sub(r"[^a-z0-9]", "", str(row["domain_name"]).casefold()): list(row.get("collaborator_masterbot_ids") or [])
+        for row in domains
+        if row.get("mapping_status") == "approved_collaborator_mapping"
+    }
+    domain_model_by_domain = {
+        re.sub(r"[^a-z0-9]", "", str(row["domain_name"]).casefold()): row
+        for row in domain_models.get("domains", [])
     }
     portfolio_by_name = {row["portfolio"]: row for row in charters.get("portfolios", [])}
     specialist_by_slug: dict[str, dict[str, Any]] = {}
@@ -242,7 +261,7 @@ def load_route_metadata() -> dict[str, Any]:
                 "capabilities": item[2],
             }
     teammate_by_slug = {row["lane_slug"]: row for row in teammates.get("lanes", [])}
-    if len(domain_names) != 45 or len(portfolio_by_name) != 11 or len(specialist_by_slug) != 69:
+    if len(domain_names) != 55 or len(masterbot_by_domain) != 45 or len(collaborator_by_domain) != 10 or len(domain_model_by_domain) != 55 or len(portfolio_by_name) != 11 or len(specialist_by_slug) != 69:
         raise ValueError("Canonical domains or specialist charter registry is incomplete")
     if len(teammate_by_slug) != 112:
         raise ValueError("All 112 GrokTeammates lanes must have a division crosswalk")
@@ -259,6 +278,8 @@ def load_route_metadata() -> dict[str, Any]:
         "domain_names": domain_names,
         "division_names": division_names,
         "masterbot_by_domain": masterbot_by_domain,
+        "collaborator_by_domain": collaborator_by_domain,
+        "domain_model_by_domain": domain_model_by_domain,
         "portfolio_by_name": portfolio_by_name,
         "specialist_by_slug": specialist_by_slug,
         "teammate_by_slug": teammate_by_slug,
@@ -288,11 +309,14 @@ def build_manifest(slug: str, entry: dict[str, Any], api: dict[str, list[str]], 
         division = source_division if source_division in route_metadata["portfolio_by_name"] else specialist["portfolio"]
         portfolio = route_metadata["portfolio_by_name"][specialist["portfolio"]]
         if portfolio.get("classification") == "supplemental_domain_profile":
-            # The ten supplemental domains remain unassigned; charter owners are proposals only.
-            primary_domain_owner = None
-            proposed_domain_owner = specialist["owner"]
-            proposed_primary_masterbot_id = route_metadata["masterbot_by_domain"].get(re.sub(r"[^a-z0-9]", "", proposed_domain_owner.casefold()))
-            flags.add("supplemental_domain_unassigned_pending_owner_review")
+            # The domain is its own model owner; the approved MasterBot link is collaboration only.
+            primary_domain_owner = division if division in route_metadata["domain_names"] else specialist["portfolio"]
+            collaborator_ids = route_metadata["collaborator_by_domain"].get(
+                re.sub(r"[^a-z0-9]", "", primary_domain_owner.casefold()), []
+            )
+            if not collaborator_ids:
+                raise ValueError(f"Approved collaborator MasterBot link missing for {primary_domain_owner}")
+            flags.add("approved_collaborator_domain_model")
         else:
             primary_domain_owner = specialist["owner"]
         flags.add("supplemental_specialist_portfolio")
@@ -359,9 +383,14 @@ def build_manifest(slug: str, entry: dict[str, Any], api: dict[str, list[str]], 
         "source_division": source_division,
         "primary_domain_owner": primary_domain_owner,
         "primary_masterbot_id": route_metadata["masterbot_by_domain"].get(re.sub(r"[^a-z0-9]", "", primary_domain_owner.casefold())) if primary_domain_owner else None,
+        "domain_model_id": route_metadata["domain_model_by_domain"].get(re.sub(r"[^a-z0-9]", "", primary_domain_owner.casefold()), {}).get("model_id") if primary_domain_owner else None,
+        "domain_model_status": route_metadata["domain_model_by_domain"].get(re.sub(r"[^a-z0-9]", "", primary_domain_owner.casefold()), {}).get("model_status") if primary_domain_owner else None,
+        "model_route_type": "independent_full_weight_domain_model" if primary_domain_owner in route_metadata["domain_names"] else "unassigned",
         "division_route_status": (
-            "supplemental_domain_unassigned_pending_owner_review" if proposed_domain_owner else
-            "proposed_domain_masterbot_match_requires_owner_review" if primary_domain_owner in route_metadata["domain_names"] else
+            "approved_collaborator_domain_model_route_not_trained"
+            if primary_domain_owner and re.sub(r"[^a-z0-9]", "", primary_domain_owner.casefold()) in route_metadata["collaborator_by_domain"] else
+            "approved_primary_domain_model_route_not_trained"
+            if primary_domain_owner in route_metadata["domain_names"] else
             "discovery_review_required"
         ),
         "owner_approval_required": True,
@@ -386,6 +415,11 @@ def build_manifest(slug: str, entry: dict[str, Any], api: dict[str, list[str]], 
     if supplemental_portfolio:
         entry_out["supplemental_portfolio"] = supplemental_portfolio
         entry_out["specialist_capability_domain"] = specialist["unique_domain"]
+    if primary_domain_owner:
+        domain_key = re.sub(r"[^a-z0-9]", "", primary_domain_owner.casefold())
+        collaborator_ids = route_metadata["collaborator_by_domain"].get(domain_key, [])
+        if collaborator_ids:
+            entry_out["collaborating_masterbot_ids"] = collaborator_ids
     if proposed_domain_owner:
         entry_out["proposed_domain_owner"] = proposed_domain_owner
         entry_out["proposed_primary_masterbot_id"] = proposed_primary_masterbot_id
