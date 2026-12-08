@@ -61,7 +61,7 @@ jobs:
           assert all(row["status"] == "RECIPE_ONLY_NATIVE_RUNTIME_IMPLEMENTED" for row in rows)
           assert all(row["native_runtime"]["status"] == "IMPLEMENTED_CODE_CONTRACT_TESTED_NOT_TRAINED" for row in rows)
           assert all(row["native_runtime"]["backend"] == "native_pytorch" for row in rows)
-          assert all(row["architecture"]["parameter_count_method"] == "formula_verified_runtime_tensor_count_migration_required" for row in rows)
+          assert all(row["architecture"]["parameter_count_method"] == "formula_plus_runtime_tensor_count" for row in rows)
           assert all(len(row["tokenizer"]["special_tokens"]) == 12 for row in rows)
           print("Verified 65 unique native v2 45M recipes; lane data and signed run tickets remain required; no training is claimed.")
           PY
