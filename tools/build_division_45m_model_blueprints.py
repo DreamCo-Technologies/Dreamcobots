@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Generate auditable 45M-class architecture blueprints for the 65 divisions.
+"""Generate auditable 45M-class architecture blueprints for the 65 MasterBots.
 
 This produces configuration metadata only. It does not train weights or approve
 any dataset. Parameter counts are calculated from the explicit architecture.
@@ -16,12 +16,12 @@ REGISTRY = ROOT / "config/masterbot-65-registry.json"
 
 ARCHITECTURE = {
     "family": "decoder_only_transformer",
-    "hidden_size": 576,
-    "layers": 12,
+    "hidden_size": 384,
+    "layers": 19,
     "attention_heads": 8,
-    "head_dimension": 72,
-    "intermediate_size": 1394,
-    "vocabulary_size": 268,
+    "head_dimension": 48,
+    "intermediate_size": 1536,
+    "vocabulary_size": 512,
     "max_sequence_length": 1024,
     "attention": "fused_qkv_multi_head_self_attention_with_rope",
     "feed_forward": "swiglu",
