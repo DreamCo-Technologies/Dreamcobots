@@ -1,0 +1,4059 @@
+{
+  "schema": "dreamco.model_fleet_120.v1",
+  "version": "1.0.0",
+  "status": "OWNER_APPROVED_TARGET_NOT_TRAINED",
+  "canonical_model_count": 120,
+  "parameter_count_target": 45038208,
+  "parameter_count_tolerance": 0,
+  "architecture_spec": "docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md",
+  "architecture_runtime_status": "MIGRATION_REQUIRED_TRAINING_BLOCKED",
+  "masterbot_registry": "config/masterbot-65-registry.json",
+  "domain_registry": "config/domain-55-training-registry.json",
+  "crosswalk": "config/generated/masterbot-55-domain-crosswalk.json",
+  "counts": {
+    "masterbot_models": 65,
+    "domain_specialist_models": 55,
+    "total_independent_models": 120,
+    "shared_trainable_backbones": 0,
+    "adapter_only_models_counted": 0
+  },
+  "independence": {
+    "full_weight_per_model": true,
+    "independent_initialization": true,
+    "independent_tokenizer_artifact": true,
+    "independent_dataset_lineage": true,
+    "independent_optimizer_state": true,
+    "independent_checkpoint": true,
+    "independent_holdout": true,
+    "shared_trainable_weights_allowed": false
+  },
+  "architecture": {
+    "family": "decoder_only_transformer",
+    "vocab_size": 512,
+    "hidden_size": 384,
+    "layers": 19,
+    "attention_heads": 8,
+    "head_dimension": 48,
+    "intermediate_size": 1536,
+    "norms_per_layer": 2,
+    "tie_word_embeddings": true,
+    "attention_bias": false,
+    "mlp_bias": false,
+    "normalization": "rmsnorm",
+    "final_norm": true,
+    "positional_embedding": "rotary_parameter_free",
+    "sequence_length": 1024,
+    "parameter_count_formula": "vocab_size*hidden_size + layers*(4*hidden_size^2 + 3*hidden_size*intermediate_size + norms_per_layer*hidden_size) + hidden_size",
+    "formula_parameter_count": 45038208,
+    "measured_runtime_parameter_count": null
+  },
+  "masterbot_models": [
+    {
+      "masterbot_id": 1,
+      "masterbot_name": "DreamFinance",
+      "model_id": "dreamco/masterbot/001-dreamfinance-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "artifacts": {
+        "root": "artifacts/model-fleet/masterbots/001-dreamfinance/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_masterbot_dataset_manifest",
+        "masterbot-owned_train_validation_private_holdout",
+        "masterbot-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_masterbot_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "masterbot_id": 2,
+      "masterbot_name": "DreamRealEstate",
+      "model_id": "dreamco/masterbot/002-dreamrealestate-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "artifacts": {
+        "root": "artifacts/model-fleet/masterbots/002-dreamrealestate/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_masterbot_dataset_manifest",
+        "masterbot-owned_train_validation_private_holdout",
+        "masterbot-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_masterbot_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "masterbot_id": 3,
+      "masterbot_name": "DreamSalesPro",
+      "model_id": "dreamco/masterbot/003-dreamsalespro-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "artifacts": {
+        "root": "artifacts/model-fleet/masterbots/003-dreamsalespro/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_masterbot_dataset_manifest",
+        "masterbot-owned_train_validation_private_holdout",
+        "masterbot-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_masterbot_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "masterbot_id": 4,
+      "masterbot_name": "DreamAIInfra",
+      "model_id": "dreamco/masterbot/004-dreamaiinfra-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "artifacts": {
+        "root": "artifacts/model-fleet/masterbots/004-dreamaiinfra/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_masterbot_dataset_manifest",
+        "masterbot-owned_train_validation_private_holdout",
+        "masterbot-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_masterbot_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "masterbot_id": 5,
+      "masterbot_name": "DreamRetail",
+      "model_id": "dreamco/masterbot/005-dreamretail-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "artifacts": {
+        "root": "artifacts/model-fleet/masterbots/005-dreamretail/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_masterbot_dataset_manifest",
+        "masterbot-owned_train_validation_private_holdout",
+        "masterbot-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_masterbot_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "masterbot_id": 6,
+      "masterbot_name": "DreamProServices",
+      "model_id": "dreamco/masterbot/006-dreamproservices-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "artifacts": {
+        "root": "artifacts/model-fleet/masterbots/006-dreamproservices/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_masterbot_dataset_manifest",
+        "masterbot-owned_train_validation_private_holdout",
+        "masterbot-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_masterbot_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "masterbot_id": 7,
+      "masterbot_name": "DreamData",
+      "model_id": "dreamco/masterbot/007-dreamdata-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "artifacts": {
+        "root": "artifacts/model-fleet/masterbots/007-dreamdata/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_masterbot_dataset_manifest",
+        "masterbot-owned_train_validation_private_holdout",
+        "masterbot-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_masterbot_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "masterbot_id": 8,
+      "masterbot_name": "DreamGlobal",
+      "model_id": "dreamco/masterbot/008-dreamglobal-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "artifacts": {
+        "root": "artifacts/model-fleet/masterbots/008-dreamglobal/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_masterbot_dataset_manifest",
+        "masterbot-owned_train_validation_private_holdout",
+        "masterbot-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_masterbot_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "masterbot_id": 9,
+      "masterbot_name": "DreamAutomation",
+      "model_id": "dreamco/masterbot/009-dreamautomation-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "artifacts": {
+        "root": "artifacts/model-fleet/masterbots/009-dreamautomation/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_masterbot_dataset_manifest",
+        "masterbot-owned_train_validation_private_holdout",
+        "masterbot-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_masterbot_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "masterbot_id": 10,
+      "masterbot_name": "DreamEmpire",
+      "model_id": "dreamco/masterbot/010-dreamempire-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "artifacts": {
+        "root": "artifacts/model-fleet/masterbots/010-dreamempire/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_masterbot_dataset_manifest",
+        "masterbot-owned_train_validation_private_holdout",
+        "masterbot-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_masterbot_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "masterbot_id": 11,
+      "masterbot_name": "DreamContent",
+      "model_id": "dreamco/masterbot/011-dreamcontent-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "artifacts": {
+        "root": "artifacts/model-fleet/masterbots/011-dreamcontent/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_masterbot_dataset_manifest",
+        "masterbot-owned_train_validation_private_holdout",
+        "masterbot-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_masterbot_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "masterbot_id": 12,
+      "masterbot_name": "DreamTrade",
+      "model_id": "dreamco/masterbot/012-dreamtrade-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "artifacts": {
+        "root": "artifacts/model-fleet/masterbots/012-dreamtrade/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_masterbot_dataset_manifest",
+        "masterbot-owned_train_validation_private_holdout",
+        "masterbot-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_masterbot_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "masterbot_id": 13,
+      "masterbot_name": "DreamFlow",
+      "model_id": "dreamco/masterbot/013-dreamflow-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "artifacts": {
+        "root": "artifacts/model-fleet/masterbots/013-dreamflow/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_masterbot_dataset_manifest",
+        "masterbot-owned_train_validation_private_holdout",
+        "masterbot-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_masterbot_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "masterbot_id": 14,
+      "masterbot_name": "DreamMarket",
+      "model_id": "dreamco/masterbot/014-dreammarket-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "artifacts": {
+        "root": "artifacts/model-fleet/masterbots/014-dreammarket/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_masterbot_dataset_manifest",
+        "masterbot-owned_train_validation_private_holdout",
+        "masterbot-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_masterbot_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "masterbot_id": 15,
+      "masterbot_name": "CommandCore",
+      "model_id": "dreamco/masterbot/015-commandcore-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "artifacts": {
+        "root": "artifacts/model-fleet/masterbots/015-commandcore/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_masterbot_dataset_manifest",
+        "masterbot-owned_train_validation_private_holdout",
+        "masterbot-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_masterbot_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "masterbot_id": 16,
+      "masterbot_name": "GameTitan",
+      "model_id": "dreamco/masterbot/016-gametitan-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "artifacts": {
+        "root": "artifacts/model-fleet/masterbots/016-gametitan/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_masterbot_dataset_manifest",
+        "masterbot-owned_train_validation_private_holdout",
+        "masterbot-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_masterbot_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "masterbot_id": 17,
+      "masterbot_name": "DreamInfluence",
+      "model_id": "dreamco/masterbot/017-dreaminfluence-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "artifacts": {
+        "root": "artifacts/model-fleet/masterbots/017-dreaminfluence/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_masterbot_dataset_manifest",
+        "masterbot-owned_train_validation_private_holdout",
+        "masterbot-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_masterbot_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "masterbot_id": 18,
+      "masterbot_name": "DreamDecision",
+      "model_id": "dreamco/masterbot/018-dreamdecision-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "artifacts": {
+        "root": "artifacts/model-fleet/masterbots/018-dreamdecision/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_masterbot_dataset_manifest",
+        "masterbot-owned_train_validation_private_holdout",
+        "masterbot-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_masterbot_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "masterbot_id": 19,
+      "masterbot_name": "DreamOps",
+      "model_id": "dreamco/masterbot/019-dreamops-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "artifacts": {
+        "root": "artifacts/model-fleet/masterbots/019-dreamops/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_masterbot_dataset_manifest",
+        "masterbot-owned_train_validation_private_holdout",
+        "masterbot-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_masterbot_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "masterbot_id": 20,
+      "masterbot_name": "DreamPlanetary",
+      "model_id": "dreamco/masterbot/020-dreamplanetary-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "artifacts": {
+        "root": "artifacts/model-fleet/masterbots/020-dreamplanetary/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_masterbot_dataset_manifest",
+        "masterbot-owned_train_validation_private_holdout",
+        "masterbot-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_masterbot_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "masterbot_id": 21,
+      "masterbot_name": "DreamEntFinance",
+      "model_id": "dreamco/masterbot/021-dreamentfinance-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "artifacts": {
+        "root": "artifacts/model-fleet/masterbots/021-dreamentfinance/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_masterbot_dataset_manifest",
+        "masterbot-owned_train_validation_private_holdout",
+        "masterbot-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_masterbot_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "masterbot_id": 22,
+      "masterbot_name": "DreamCustIntel",
+      "model_id": "dreamco/masterbot/022-dreamcustintel-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "artifacts": {
+        "root": "artifacts/model-fleet/masterbots/022-dreamcustintel/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_masterbot_dataset_manifest",
+        "masterbot-owned_train_validation_private_holdout",
+        "masterbot-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_masterbot_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "masterbot_id": 23,
+      "masterbot_name": "DreamLegal",
+      "model_id": "dreamco/masterbot/023-dreamlegal-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "artifacts": {
+        "root": "artifacts/model-fleet/masterbots/023-dreamlegal/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_masterbot_dataset_manifest",
+        "masterbot-owned_train_validation_private_holdout",
+        "masterbot-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_masterbot_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "masterbot_id": 24,
+      "masterbot_name": "DreamCyber",
+      "model_id": "dreamco/masterbot/024-dreamcyber-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "artifacts": {
+        "root": "artifacts/model-fleet/masterbots/024-dreamcyber/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_masterbot_dataset_manifest",
+        "masterbot-owned_train_validation_private_holdout",
+        "masterbot-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_masterbot_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "masterbot_id": 25,
+      "masterbot_name": "DreamHealth",
+      "model_id": "dreamco/masterbot/025-dreamhealth-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "artifacts": {
+        "root": "artifacts/model-fleet/masterbots/025-dreamhealth/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_masterbot_dataset_manifest",
+        "masterbot-owned_train_validation_private_holdout",
+        "masterbot-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_masterbot_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "masterbot_id": 26,
+      "masterbot_name": "DreamEducation",
+      "model_id": "dreamco/masterbot/026-dreameducation-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "artifacts": {
+        "root": "artifacts/model-fleet/masterbots/026-dreameducation/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_masterbot_dataset_manifest",
+        "masterbot-owned_train_validation_private_holdout",
+        "masterbot-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_masterbot_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "masterbot_id": 27,
+      "masterbot_name": "DreamConstruction",
+      "model_id": "dreamco/masterbot/027-dreamconstruction-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "artifacts": {
+        "root": "artifacts/model-fleet/masterbots/027-dreamconstruction/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_masterbot_dataset_manifest",
+        "masterbot-owned_train_validation_private_holdout",
+        "masterbot-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_masterbot_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "masterbot_id": 28,
+      "masterbot_name": "DreamTransport",
+      "model_id": "dreamco/masterbot/028-dreamtransport-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "artifacts": {
+        "root": "artifacts/model-fleet/masterbots/028-dreamtransport/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_masterbot_dataset_manifest",
+        "masterbot-owned_train_validation_private_holdout",
+        "masterbot-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_masterbot_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "masterbot_id": 29,
+      "masterbot_name": "DreamFood",
+      "model_id": "dreamco/masterbot/029-dreamfood-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "artifacts": {
+        "root": "artifacts/model-fleet/masterbots/029-dreamfood/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_masterbot_dataset_manifest",
+        "masterbot-owned_train_validation_private_holdout",
+        "masterbot-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_masterbot_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "masterbot_id": 30,
+      "masterbot_name": "DreamScience",
+      "model_id": "dreamco/masterbot/030-dreamscience-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "artifacts": {
+        "root": "artifacts/model-fleet/masterbots/030-dreamscience/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_masterbot_dataset_manifest",
+        "masterbot-owned_train_validation_private_holdout",
+        "masterbot-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_masterbot_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "masterbot_id": 31,
+      "masterbot_name": "DreamArts",
+      "model_id": "dreamco/masterbot/031-dreamarts-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "artifacts": {
+        "root": "artifacts/model-fleet/masterbots/031-dreamarts/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_masterbot_dataset_manifest",
+        "masterbot-owned_train_validation_private_holdout",
+        "masterbot-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_masterbot_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "masterbot_id": 32,
+      "masterbot_name": "DreamProtection",
+      "model_id": "dreamco/masterbot/032-dreamprotection-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "artifacts": {
+        "root": "artifacts/model-fleet/masterbots/032-dreamprotection/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_masterbot_dataset_manifest",
+        "masterbot-owned_train_validation_private_holdout",
+        "masterbot-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_masterbot_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "masterbot_id": 33,
+      "masterbot_name": "DreamAgriculture",
+      "model_id": "dreamco/masterbot/033-dreamagriculture-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "artifacts": {
+        "root": "artifacts/model-fleet/masterbots/033-dreamagriculture/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_masterbot_dataset_manifest",
+        "masterbot-owned_train_validation_private_holdout",
+        "masterbot-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_masterbot_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "masterbot_id": 34,
+      "masterbot_name": "DreamMaintenance",
+      "model_id": "dreamco/masterbot/034-dreammaintenance-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "artifacts": {
+        "root": "artifacts/model-fleet/masterbots/034-dreammaintenance/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_masterbot_dataset_manifest",
+        "masterbot-owned_train_validation_private_holdout",
+        "masterbot-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_masterbot_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "masterbot_id": 35,
+      "masterbot_name": "DreamProduction",
+      "model_id": "dreamco/masterbot/035-dreamproduction-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "artifacts": {
+        "root": "artifacts/model-fleet/masterbots/035-dreamproduction/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_masterbot_dataset_manifest",
+        "masterbot-owned_train_validation_private_holdout",
+        "masterbot-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_masterbot_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "masterbot_id": 36,
+      "masterbot_name": "DreamSocial",
+      "model_id": "dreamco/masterbot/036-dreamsocial-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "artifacts": {
+        "root": "artifacts/model-fleet/masterbots/036-dreamsocial/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_masterbot_dataset_manifest",
+        "masterbot-owned_train_validation_private_holdout",
+        "masterbot-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_masterbot_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "masterbot_id": 37,
+      "masterbot_name": "DreamAdmin",
+      "model_id": "dreamco/masterbot/037-dreamadmin-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "artifacts": {
+        "root": "artifacts/model-fleet/masterbots/037-dreamadmin/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_masterbot_dataset_manifest",
+        "masterbot-owned_train_validation_private_holdout",
+        "masterbot-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_masterbot_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "masterbot_id": 38,
+      "masterbot_name": "DreamCrypto",
+      "model_id": "dreamco/masterbot/038-dreamcrypto-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "artifacts": {
+        "root": "artifacts/model-fleet/masterbots/038-dreamcrypto/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_masterbot_dataset_manifest",
+        "masterbot-owned_train_validation_private_holdout",
+        "masterbot-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_masterbot_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "masterbot_id": 39,
+      "masterbot_name": "DreamPayments",
+      "model_id": "dreamco/masterbot/039-dreampayments-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "artifacts": {
+        "root": "artifacts/model-fleet/masterbots/039-dreampayments/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_masterbot_dataset_manifest",
+        "masterbot-owned_train_validation_private_holdout",
+        "masterbot-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_masterbot_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "masterbot_id": 40,
+      "masterbot_name": "DreamBizLaunch",
+      "model_id": "dreamco/masterbot/040-dreambizlaunch-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "artifacts": {
+        "root": "artifacts/model-fleet/masterbots/040-dreambizlaunch/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_masterbot_dataset_manifest",
+        "masterbot-owned_train_validation_private_holdout",
+        "masterbot-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_masterbot_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "masterbot_id": 41,
+      "masterbot_name": "DreamCodeLab",
+      "model_id": "dreamco/masterbot/041-dreamcodelab-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "artifacts": {
+        "root": "artifacts/model-fleet/masterbots/041-dreamcodelab/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_masterbot_dataset_manifest",
+        "masterbot-owned_train_validation_private_holdout",
+        "masterbot-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_masterbot_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "masterbot_id": 42,
+      "masterbot_name": "DreamLoans",
+      "model_id": "dreamco/masterbot/042-dreamloans-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "artifacts": {
+        "root": "artifacts/model-fleet/masterbots/042-dreamloans/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_masterbot_dataset_manifest",
+        "masterbot-owned_train_validation_private_holdout",
+        "masterbot-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_masterbot_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "masterbot_id": 43,
+      "masterbot_name": "DreamPersonalCare",
+      "model_id": "dreamco/masterbot/043-dreampersonalcare-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "artifacts": {
+        "root": "artifacts/model-fleet/masterbots/043-dreampersonalcare/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_masterbot_dataset_manifest",
+        "masterbot-owned_train_validation_private_holdout",
+        "masterbot-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_masterbot_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "masterbot_id": 44,
+      "masterbot_name": "DreamMilitary",
+      "model_id": "dreamco/masterbot/044-dreammilitary-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "artifacts": {
+        "root": "artifacts/model-fleet/masterbots/044-dreammilitary/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_masterbot_dataset_manifest",
+        "masterbot-owned_train_validation_private_holdout",
+        "masterbot-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_masterbot_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "masterbot_id": 45,
+      "masterbot_name": "DreamAgents",
+      "model_id": "dreamco/masterbot/045-dreamagents-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "artifacts": {
+        "root": "artifacts/model-fleet/masterbots/045-dreamagents/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_masterbot_dataset_manifest",
+        "masterbot-owned_train_validation_private_holdout",
+        "masterbot-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_masterbot_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "masterbot_id": 46,
+      "masterbot_name": "DreamResearch",
+      "model_id": "dreamco/masterbot/046-dreamresearch-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "artifacts": {
+        "root": "artifacts/model-fleet/masterbots/046-dreamresearch/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_masterbot_dataset_manifest",
+        "masterbot-owned_train_validation_private_holdout",
+        "masterbot-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_masterbot_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "masterbot_id": 47,
+      "masterbot_name": "DreamBenchmark",
+      "model_id": "dreamco/masterbot/047-dreambenchmark-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "artifacts": {
+        "root": "artifacts/model-fleet/masterbots/047-dreambenchmark/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_masterbot_dataset_manifest",
+        "masterbot-owned_train_validation_private_holdout",
+        "masterbot-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_masterbot_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "masterbot_id": 48,
+      "masterbot_name": "DreamKnowledge",
+      "model_id": "dreamco/masterbot/048-dreamknowledge-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "artifacts": {
+        "root": "artifacts/model-fleet/masterbots/048-dreamknowledge/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_masterbot_dataset_manifest",
+        "masterbot-owned_train_validation_private_holdout",
+        "masterbot-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_masterbot_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "masterbot_id": 49,
+      "masterbot_name": "DreamEvolution",
+      "model_id": "dreamco/masterbot/049-dreamevolution-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "artifacts": {
+        "root": "artifacts/model-fleet/masterbots/049-dreamevolution/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_masterbot_dataset_manifest",
+        "masterbot-owned_train_validation_private_holdout",
+        "masterbot-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_masterbot_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "masterbot_id": 50,
+      "masterbot_name": "DreamIntegration",
+      "model_id": "dreamco/masterbot/050-dreamintegration-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "artifacts": {
+        "root": "artifacts/model-fleet/masterbots/050-dreamintegration/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_masterbot_dataset_manifest",
+        "masterbot-owned_train_validation_private_holdout",
+        "masterbot-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_masterbot_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "masterbot_id": 51,
+      "masterbot_name": "DreamReason",
+      "model_id": "dreamco/masterbot/051-dreamreason-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "artifacts": {
+        "root": "artifacts/model-fleet/masterbots/051-dreamreason/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_masterbot_dataset_manifest",
+        "masterbot-owned_train_validation_private_holdout",
+        "masterbot-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_masterbot_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "masterbot_id": 52,
+      "masterbot_name": "DreamWorld",
+      "model_id": "dreamco/masterbot/052-dreamworld-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "artifacts": {
+        "root": "artifacts/model-fleet/masterbots/052-dreamworld/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_masterbot_dataset_manifest",
+        "masterbot-owned_train_validation_private_holdout",
+        "masterbot-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_masterbot_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "masterbot_id": 53,
+      "masterbot_name": "DreamVision",
+      "model_id": "dreamco/masterbot/053-dreamvision-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "artifacts": {
+        "root": "artifacts/model-fleet/masterbots/053-dreamvision/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_masterbot_dataset_manifest",
+        "masterbot-owned_train_validation_private_holdout",
+        "masterbot-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_masterbot_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "masterbot_id": 54,
+      "masterbot_name": "DreamVoice",
+      "model_id": "dreamco/masterbot/054-dreamvoice-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "artifacts": {
+        "root": "artifacts/model-fleet/masterbots/054-dreamvoice/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_masterbot_dataset_manifest",
+        "masterbot-owned_train_validation_private_holdout",
+        "masterbot-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_masterbot_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "masterbot_id": 55,
+      "masterbot_name": "DreamHuman",
+      "model_id": "dreamco/masterbot/055-dreamhuman-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "artifacts": {
+        "root": "artifacts/model-fleet/masterbots/055-dreamhuman/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_masterbot_dataset_manifest",
+        "masterbot-owned_train_validation_private_holdout",
+        "masterbot-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_masterbot_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "masterbot_id": 56,
+      "masterbot_name": "DreamSecurity",
+      "model_id": "dreamco/masterbot/056-dreamsecurity-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "artifacts": {
+        "root": "artifacts/model-fleet/masterbots/056-dreamsecurity/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_masterbot_dataset_manifest",
+        "masterbot-owned_train_validation_private_holdout",
+        "masterbot-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_masterbot_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "masterbot_id": 57,
+      "masterbot_name": "DreamProduct",
+      "model_id": "dreamco/masterbot/057-dreamproduct-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "artifacts": {
+        "root": "artifacts/model-fleet/masterbots/057-dreamproduct/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_masterbot_dataset_manifest",
+        "masterbot-owned_train_validation_private_holdout",
+        "masterbot-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_masterbot_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "masterbot_id": 58,
+      "masterbot_name": "DreamOperations",
+      "model_id": "dreamco/masterbot/058-dreamoperations-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "artifacts": {
+        "root": "artifacts/model-fleet/masterbots/058-dreamoperations/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_masterbot_dataset_manifest",
+        "masterbot-owned_train_validation_private_holdout",
+        "masterbot-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_masterbot_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "masterbot_id": 59,
+      "masterbot_name": "DreamStrategy",
+      "model_id": "dreamco/masterbot/059-dreamstrategy-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "artifacts": {
+        "root": "artifacts/model-fleet/masterbots/059-dreamstrategy/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_masterbot_dataset_manifest",
+        "masterbot-owned_train_validation_private_holdout",
+        "masterbot-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_masterbot_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "masterbot_id": 60,
+      "masterbot_name": "DreamExperiment",
+      "model_id": "dreamco/masterbot/060-dreamexperiment-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "artifacts": {
+        "root": "artifacts/model-fleet/masterbots/060-dreamexperiment/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_masterbot_dataset_manifest",
+        "masterbot-owned_train_validation_private_holdout",
+        "masterbot-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_masterbot_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "masterbot_id": 61,
+      "masterbot_name": "DreamSimulation",
+      "model_id": "dreamco/masterbot/061-dreamsimulation-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "artifacts": {
+        "root": "artifacts/model-fleet/masterbots/061-dreamsimulation/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_masterbot_dataset_manifest",
+        "masterbot-owned_train_validation_private_holdout",
+        "masterbot-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_masterbot_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "masterbot_id": 62,
+      "masterbot_name": "DreamDiscovery",
+      "model_id": "dreamco/masterbot/062-dreamdiscovery-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "artifacts": {
+        "root": "artifacts/model-fleet/masterbots/062-dreamdiscovery/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_masterbot_dataset_manifest",
+        "masterbot-owned_train_validation_private_holdout",
+        "masterbot-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_masterbot_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "masterbot_id": 63,
+      "masterbot_name": "DreamQuality",
+      "model_id": "dreamco/masterbot/063-dreamquality-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "artifacts": {
+        "root": "artifacts/model-fleet/masterbots/063-dreamquality/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_masterbot_dataset_manifest",
+        "masterbot-owned_train_validation_private_holdout",
+        "masterbot-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_masterbot_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "masterbot_id": 64,
+      "masterbot_name": "DreamResource",
+      "model_id": "dreamco/masterbot/064-dreamresource-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "artifacts": {
+        "root": "artifacts/model-fleet/masterbots/064-dreamresource/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_masterbot_dataset_manifest",
+        "masterbot-owned_train_validation_private_holdout",
+        "masterbot-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_masterbot_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "masterbot_id": 65,
+      "masterbot_name": "DreamFuture",
+      "model_id": "dreamco/masterbot/065-dreamfuture-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "artifacts": {
+        "root": "artifacts/model-fleet/masterbots/065-dreamfuture/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_masterbot_dataset_manifest",
+        "masterbot-owned_train_validation_private_holdout",
+        "masterbot-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_masterbot_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    }
+  ],
+  "domain_models": [
+    {
+      "domain_id": "commandcore",
+      "domain_name": "CommandCore",
+      "model_id": "dreamco/domain/commandcore-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "masterbot_mapping": {
+        "masterbot_id": 15,
+        "masterbot_name": "CommandCore",
+        "mapping_status": "approved_exact_name_match",
+        "collaborator_masterbot_ids": [],
+        "relationship": "primary"
+      },
+      "artifacts": {
+        "root": "artifacts/model-fleet/domains/commandcore/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_domain_dataset_manifest",
+        "domain-owned_train_validation_private_holdout",
+        "domain-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_domain_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "domain_id": "dreamaiinfra",
+      "domain_name": "DreamAIInfra",
+      "model_id": "dreamco/domain/dreamaiinfra-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "masterbot_mapping": {
+        "masterbot_id": 4,
+        "masterbot_name": "DreamAIInfra",
+        "mapping_status": "approved_exact_name_match",
+        "collaborator_masterbot_ids": [],
+        "relationship": "primary"
+      },
+      "artifacts": {
+        "root": "artifacts/model-fleet/domains/dreamaiinfra/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_domain_dataset_manifest",
+        "domain-owned_train_validation_private_holdout",
+        "domain-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_domain_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "domain_id": "dreamadmin",
+      "domain_name": "DreamAdmin",
+      "model_id": "dreamco/domain/dreamadmin-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "masterbot_mapping": {
+        "masterbot_id": 37,
+        "masterbot_name": "DreamAdmin",
+        "mapping_status": "approved_exact_name_match",
+        "collaborator_masterbot_ids": [],
+        "relationship": "primary"
+      },
+      "artifacts": {
+        "root": "artifacts/model-fleet/domains/dreamadmin/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_domain_dataset_manifest",
+        "domain-owned_train_validation_private_holdout",
+        "domain-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_domain_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "domain_id": "dreamagents",
+      "domain_name": "DreamAgents",
+      "model_id": "dreamco/domain/dreamagents-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "masterbot_mapping": {
+        "masterbot_id": 45,
+        "masterbot_name": "DreamAgents",
+        "mapping_status": "approved_exact_name_match",
+        "collaborator_masterbot_ids": [],
+        "relationship": "primary"
+      },
+      "artifacts": {
+        "root": "artifacts/model-fleet/domains/dreamagents/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_domain_dataset_manifest",
+        "domain-owned_train_validation_private_holdout",
+        "domain-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_domain_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "domain_id": "dreamagriculture",
+      "domain_name": "DreamAgriculture",
+      "model_id": "dreamco/domain/dreamagriculture-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "masterbot_mapping": {
+        "masterbot_id": 33,
+        "masterbot_name": "DreamAgriculture",
+        "mapping_status": "approved_exact_name_match",
+        "collaborator_masterbot_ids": [],
+        "relationship": "primary"
+      },
+      "artifacts": {
+        "root": "artifacts/model-fleet/domains/dreamagriculture/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_domain_dataset_manifest",
+        "domain-owned_train_validation_private_holdout",
+        "domain-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_domain_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "domain_id": "dreamarts",
+      "domain_name": "DreamArts",
+      "model_id": "dreamco/domain/dreamarts-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "masterbot_mapping": {
+        "masterbot_id": 31,
+        "masterbot_name": "DreamArts",
+        "mapping_status": "approved_exact_name_match",
+        "collaborator_masterbot_ids": [],
+        "relationship": "primary"
+      },
+      "artifacts": {
+        "root": "artifacts/model-fleet/domains/dreamarts/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_domain_dataset_manifest",
+        "domain-owned_train_validation_private_holdout",
+        "domain-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_domain_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "domain_id": "dreamautomation",
+      "domain_name": "DreamAutomation",
+      "model_id": "dreamco/domain/dreamautomation-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "masterbot_mapping": {
+        "masterbot_id": 9,
+        "masterbot_name": "DreamAutomation",
+        "mapping_status": "approved_exact_name_match",
+        "collaborator_masterbot_ids": [],
+        "relationship": "primary"
+      },
+      "artifacts": {
+        "root": "artifacts/model-fleet/domains/dreamautomation/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_domain_dataset_manifest",
+        "domain-owned_train_validation_private_holdout",
+        "domain-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_domain_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "domain_id": "dreambizlaunch",
+      "domain_name": "DreamBizLaunch",
+      "model_id": "dreamco/domain/dreambizlaunch-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "masterbot_mapping": {
+        "masterbot_id": 40,
+        "masterbot_name": "DreamBizLaunch",
+        "mapping_status": "approved_exact_name_match",
+        "collaborator_masterbot_ids": [],
+        "relationship": "primary"
+      },
+      "artifacts": {
+        "root": "artifacts/model-fleet/domains/dreambizlaunch/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_domain_dataset_manifest",
+        "domain-owned_train_validation_private_holdout",
+        "domain-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_domain_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "domain_id": "dreamcodelab",
+      "domain_name": "DreamCodeLab",
+      "model_id": "dreamco/domain/dreamcodelab-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "masterbot_mapping": {
+        "masterbot_id": 41,
+        "masterbot_name": "DreamCodeLab",
+        "mapping_status": "approved_exact_name_match",
+        "collaborator_masterbot_ids": [],
+        "relationship": "primary"
+      },
+      "artifacts": {
+        "root": "artifacts/model-fleet/domains/dreamcodelab/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_domain_dataset_manifest",
+        "domain-owned_train_validation_private_holdout",
+        "domain-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_domain_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "domain_id": "dreamconstruction",
+      "domain_name": "DreamConstruction",
+      "model_id": "dreamco/domain/dreamconstruction-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "masterbot_mapping": {
+        "masterbot_id": 27,
+        "masterbot_name": "DreamConstruction",
+        "mapping_status": "approved_exact_name_match",
+        "collaborator_masterbot_ids": [],
+        "relationship": "primary"
+      },
+      "artifacts": {
+        "root": "artifacts/model-fleet/domains/dreamconstruction/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_domain_dataset_manifest",
+        "domain-owned_train_validation_private_holdout",
+        "domain-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_domain_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "domain_id": "dreamcontent",
+      "domain_name": "DreamContent",
+      "model_id": "dreamco/domain/dreamcontent-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "masterbot_mapping": {
+        "masterbot_id": 11,
+        "masterbot_name": "DreamContent",
+        "mapping_status": "approved_exact_name_match",
+        "collaborator_masterbot_ids": [],
+        "relationship": "primary"
+      },
+      "artifacts": {
+        "root": "artifacts/model-fleet/domains/dreamcontent/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_domain_dataset_manifest",
+        "domain-owned_train_validation_private_holdout",
+        "domain-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_domain_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "domain_id": "dreamcrypto",
+      "domain_name": "DreamCrypto",
+      "model_id": "dreamco/domain/dreamcrypto-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "masterbot_mapping": {
+        "masterbot_id": 38,
+        "masterbot_name": "DreamCrypto",
+        "mapping_status": "approved_exact_name_match",
+        "collaborator_masterbot_ids": [],
+        "relationship": "primary"
+      },
+      "artifacts": {
+        "root": "artifacts/model-fleet/domains/dreamcrypto/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_domain_dataset_manifest",
+        "domain-owned_train_validation_private_holdout",
+        "domain-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_domain_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "domain_id": "dreamcustintel",
+      "domain_name": "DreamCustIntel",
+      "model_id": "dreamco/domain/dreamcustintel-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "masterbot_mapping": {
+        "masterbot_id": 22,
+        "masterbot_name": "DreamCustIntel",
+        "mapping_status": "approved_exact_name_match",
+        "collaborator_masterbot_ids": [],
+        "relationship": "primary"
+      },
+      "artifacts": {
+        "root": "artifacts/model-fleet/domains/dreamcustintel/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_domain_dataset_manifest",
+        "domain-owned_train_validation_private_holdout",
+        "domain-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_domain_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "domain_id": "dreamcyber",
+      "domain_name": "DreamCyber",
+      "model_id": "dreamco/domain/dreamcyber-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "masterbot_mapping": {
+        "masterbot_id": 24,
+        "masterbot_name": "DreamCyber",
+        "mapping_status": "approved_exact_name_match",
+        "collaborator_masterbot_ids": [],
+        "relationship": "primary"
+      },
+      "artifacts": {
+        "root": "artifacts/model-fleet/domains/dreamcyber/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_domain_dataset_manifest",
+        "domain-owned_train_validation_private_holdout",
+        "domain-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_domain_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "domain_id": "dreamdata",
+      "domain_name": "DreamData",
+      "model_id": "dreamco/domain/dreamdata-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "masterbot_mapping": {
+        "masterbot_id": 7,
+        "masterbot_name": "DreamData",
+        "mapping_status": "approved_exact_name_match",
+        "collaborator_masterbot_ids": [],
+        "relationship": "primary"
+      },
+      "artifacts": {
+        "root": "artifacts/model-fleet/domains/dreamdata/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_domain_dataset_manifest",
+        "domain-owned_train_validation_private_holdout",
+        "domain-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_domain_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "domain_id": "dreamdecision",
+      "domain_name": "DreamDecision",
+      "model_id": "dreamco/domain/dreamdecision-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "masterbot_mapping": {
+        "masterbot_id": 18,
+        "masterbot_name": "DreamDecision",
+        "mapping_status": "approved_exact_name_match",
+        "collaborator_masterbot_ids": [],
+        "relationship": "primary"
+      },
+      "artifacts": {
+        "root": "artifacts/model-fleet/domains/dreamdecision/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_domain_dataset_manifest",
+        "domain-owned_train_validation_private_holdout",
+        "domain-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_domain_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "domain_id": "dreameducation",
+      "domain_name": "DreamEducation",
+      "model_id": "dreamco/domain/dreameducation-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "masterbot_mapping": {
+        "masterbot_id": 26,
+        "masterbot_name": "DreamEducation",
+        "mapping_status": "approved_exact_name_match",
+        "collaborator_masterbot_ids": [],
+        "relationship": "primary"
+      },
+      "artifacts": {
+        "root": "artifacts/model-fleet/domains/dreameducation/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_domain_dataset_manifest",
+        "domain-owned_train_validation_private_holdout",
+        "domain-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_domain_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "domain_id": "dreamempire",
+      "domain_name": "DreamEmpire",
+      "model_id": "dreamco/domain/dreamempire-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "masterbot_mapping": {
+        "masterbot_id": 10,
+        "masterbot_name": "DreamEmpire",
+        "mapping_status": "approved_exact_name_match",
+        "collaborator_masterbot_ids": [],
+        "relationship": "primary"
+      },
+      "artifacts": {
+        "root": "artifacts/model-fleet/domains/dreamempire/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_domain_dataset_manifest",
+        "domain-owned_train_validation_private_holdout",
+        "domain-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_domain_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "domain_id": "dreamentfinance",
+      "domain_name": "DreamEntFinance",
+      "model_id": "dreamco/domain/dreamentfinance-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "masterbot_mapping": {
+        "masterbot_id": 21,
+        "masterbot_name": "DreamEntFinance",
+        "mapping_status": "approved_exact_name_match",
+        "collaborator_masterbot_ids": [],
+        "relationship": "primary"
+      },
+      "artifacts": {
+        "root": "artifacts/model-fleet/domains/dreamentfinance/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_domain_dataset_manifest",
+        "domain-owned_train_validation_private_holdout",
+        "domain-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_domain_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "domain_id": "dreamfinance",
+      "domain_name": "DreamFinance",
+      "model_id": "dreamco/domain/dreamfinance-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "masterbot_mapping": {
+        "masterbot_id": 1,
+        "masterbot_name": "DreamFinance",
+        "mapping_status": "approved_exact_name_match",
+        "collaborator_masterbot_ids": [],
+        "relationship": "primary"
+      },
+      "artifacts": {
+        "root": "artifacts/model-fleet/domains/dreamfinance/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_domain_dataset_manifest",
+        "domain-owned_train_validation_private_holdout",
+        "domain-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_domain_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "domain_id": "dreamflow",
+      "domain_name": "DreamFlow",
+      "model_id": "dreamco/domain/dreamflow-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "masterbot_mapping": {
+        "masterbot_id": 13,
+        "masterbot_name": "DreamFlow",
+        "mapping_status": "approved_exact_name_match",
+        "collaborator_masterbot_ids": [],
+        "relationship": "primary"
+      },
+      "artifacts": {
+        "root": "artifacts/model-fleet/domains/dreamflow/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_domain_dataset_manifest",
+        "domain-owned_train_validation_private_holdout",
+        "domain-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_domain_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "domain_id": "dreamfood",
+      "domain_name": "DreamFood",
+      "model_id": "dreamco/domain/dreamfood-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "masterbot_mapping": {
+        "masterbot_id": 29,
+        "masterbot_name": "DreamFood",
+        "mapping_status": "approved_exact_name_match",
+        "collaborator_masterbot_ids": [],
+        "relationship": "primary"
+      },
+      "artifacts": {
+        "root": "artifacts/model-fleet/domains/dreamfood/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_domain_dataset_manifest",
+        "domain-owned_train_validation_private_holdout",
+        "domain-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_domain_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "domain_id": "dreamglobal",
+      "domain_name": "DreamGlobal",
+      "model_id": "dreamco/domain/dreamglobal-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "masterbot_mapping": {
+        "masterbot_id": 8,
+        "masterbot_name": "DreamGlobal",
+        "mapping_status": "approved_exact_name_match",
+        "collaborator_masterbot_ids": [],
+        "relationship": "primary"
+      },
+      "artifacts": {
+        "root": "artifacts/model-fleet/domains/dreamglobal/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_domain_dataset_manifest",
+        "domain-owned_train_validation_private_holdout",
+        "domain-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_domain_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "domain_id": "dreamhealth",
+      "domain_name": "DreamHealth",
+      "model_id": "dreamco/domain/dreamhealth-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "masterbot_mapping": {
+        "masterbot_id": 25,
+        "masterbot_name": "DreamHealth",
+        "mapping_status": "approved_exact_name_match",
+        "collaborator_masterbot_ids": [],
+        "relationship": "primary"
+      },
+      "artifacts": {
+        "root": "artifacts/model-fleet/domains/dreamhealth/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_domain_dataset_manifest",
+        "domain-owned_train_validation_private_holdout",
+        "domain-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_domain_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "domain_id": "dreaminfluence",
+      "domain_name": "DreamInfluence",
+      "model_id": "dreamco/domain/dreaminfluence-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "masterbot_mapping": {
+        "masterbot_id": 17,
+        "masterbot_name": "DreamInfluence",
+        "mapping_status": "approved_exact_name_match",
+        "collaborator_masterbot_ids": [],
+        "relationship": "primary"
+      },
+      "artifacts": {
+        "root": "artifacts/model-fleet/domains/dreaminfluence/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_domain_dataset_manifest",
+        "domain-owned_train_validation_private_holdout",
+        "domain-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_domain_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "domain_id": "dreamlegal",
+      "domain_name": "DreamLegal",
+      "model_id": "dreamco/domain/dreamlegal-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "masterbot_mapping": {
+        "masterbot_id": 23,
+        "masterbot_name": "DreamLegal",
+        "mapping_status": "approved_exact_name_match",
+        "collaborator_masterbot_ids": [],
+        "relationship": "primary"
+      },
+      "artifacts": {
+        "root": "artifacts/model-fleet/domains/dreamlegal/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_domain_dataset_manifest",
+        "domain-owned_train_validation_private_holdout",
+        "domain-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_domain_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "domain_id": "dreamloans",
+      "domain_name": "DreamLoans",
+      "model_id": "dreamco/domain/dreamloans-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "masterbot_mapping": {
+        "masterbot_id": 42,
+        "masterbot_name": "DreamLoans",
+        "mapping_status": "approved_exact_name_match",
+        "collaborator_masterbot_ids": [],
+        "relationship": "primary"
+      },
+      "artifacts": {
+        "root": "artifacts/model-fleet/domains/dreamloans/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_domain_dataset_manifest",
+        "domain-owned_train_validation_private_holdout",
+        "domain-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_domain_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "domain_id": "dreammaintenance",
+      "domain_name": "DreamMaintenance",
+      "model_id": "dreamco/domain/dreammaintenance-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "masterbot_mapping": {
+        "masterbot_id": 34,
+        "masterbot_name": "DreamMaintenance",
+        "mapping_status": "approved_exact_name_match",
+        "collaborator_masterbot_ids": [],
+        "relationship": "primary"
+      },
+      "artifacts": {
+        "root": "artifacts/model-fleet/domains/dreammaintenance/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_domain_dataset_manifest",
+        "domain-owned_train_validation_private_holdout",
+        "domain-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_domain_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "domain_id": "dreammarket",
+      "domain_name": "DreamMarket",
+      "model_id": "dreamco/domain/dreammarket-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "masterbot_mapping": {
+        "masterbot_id": 14,
+        "masterbot_name": "DreamMarket",
+        "mapping_status": "approved_exact_name_match",
+        "collaborator_masterbot_ids": [],
+        "relationship": "primary"
+      },
+      "artifacts": {
+        "root": "artifacts/model-fleet/domains/dreammarket/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_domain_dataset_manifest",
+        "domain-owned_train_validation_private_holdout",
+        "domain-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_domain_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "domain_id": "dreammilitary",
+      "domain_name": "DreamMilitary",
+      "model_id": "dreamco/domain/dreammilitary-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "masterbot_mapping": {
+        "masterbot_id": 44,
+        "masterbot_name": "DreamMilitary",
+        "mapping_status": "approved_exact_name_match",
+        "collaborator_masterbot_ids": [],
+        "relationship": "primary"
+      },
+      "artifacts": {
+        "root": "artifacts/model-fleet/domains/dreammilitary/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_domain_dataset_manifest",
+        "domain-owned_train_validation_private_holdout",
+        "domain-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_domain_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "domain_id": "dreamops",
+      "domain_name": "DreamOps",
+      "model_id": "dreamco/domain/dreamops-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "masterbot_mapping": {
+        "masterbot_id": 19,
+        "masterbot_name": "DreamOps",
+        "mapping_status": "approved_exact_name_match",
+        "collaborator_masterbot_ids": [],
+        "relationship": "primary"
+      },
+      "artifacts": {
+        "root": "artifacts/model-fleet/domains/dreamops/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_domain_dataset_manifest",
+        "domain-owned_train_validation_private_holdout",
+        "domain-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_domain_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "domain_id": "dreampayments",
+      "domain_name": "DreamPayments",
+      "model_id": "dreamco/domain/dreampayments-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "masterbot_mapping": {
+        "masterbot_id": 39,
+        "masterbot_name": "DreamPayments",
+        "mapping_status": "approved_exact_name_match",
+        "collaborator_masterbot_ids": [],
+        "relationship": "primary"
+      },
+      "artifacts": {
+        "root": "artifacts/model-fleet/domains/dreampayments/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_domain_dataset_manifest",
+        "domain-owned_train_validation_private_holdout",
+        "domain-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_domain_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "domain_id": "dreampersonalcare",
+      "domain_name": "DreamPersonalCare",
+      "model_id": "dreamco/domain/dreampersonalcare-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "masterbot_mapping": {
+        "masterbot_id": 43,
+        "masterbot_name": "DreamPersonalCare",
+        "mapping_status": "approved_exact_name_match",
+        "collaborator_masterbot_ids": [],
+        "relationship": "primary"
+      },
+      "artifacts": {
+        "root": "artifacts/model-fleet/domains/dreampersonalcare/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_domain_dataset_manifest",
+        "domain-owned_train_validation_private_holdout",
+        "domain-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_domain_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "domain_id": "dreamplanetary",
+      "domain_name": "DreamPlanetary",
+      "model_id": "dreamco/domain/dreamplanetary-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "masterbot_mapping": {
+        "masterbot_id": 20,
+        "masterbot_name": "DreamPlanetary",
+        "mapping_status": "approved_exact_name_match",
+        "collaborator_masterbot_ids": [],
+        "relationship": "primary"
+      },
+      "artifacts": {
+        "root": "artifacts/model-fleet/domains/dreamplanetary/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_domain_dataset_manifest",
+        "domain-owned_train_validation_private_holdout",
+        "domain-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_domain_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "domain_id": "dreamproservices",
+      "domain_name": "DreamProServices",
+      "model_id": "dreamco/domain/dreamproservices-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "masterbot_mapping": {
+        "masterbot_id": 6,
+        "masterbot_name": "DreamProServices",
+        "mapping_status": "approved_exact_name_match",
+        "collaborator_masterbot_ids": [],
+        "relationship": "primary"
+      },
+      "artifacts": {
+        "root": "artifacts/model-fleet/domains/dreamproservices/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_domain_dataset_manifest",
+        "domain-owned_train_validation_private_holdout",
+        "domain-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_domain_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "domain_id": "dreamproduction",
+      "domain_name": "DreamProduction",
+      "model_id": "dreamco/domain/dreamproduction-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "masterbot_mapping": {
+        "masterbot_id": 35,
+        "masterbot_name": "DreamProduction",
+        "mapping_status": "approved_exact_name_match",
+        "collaborator_masterbot_ids": [],
+        "relationship": "primary"
+      },
+      "artifacts": {
+        "root": "artifacts/model-fleet/domains/dreamproduction/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_domain_dataset_manifest",
+        "domain-owned_train_validation_private_holdout",
+        "domain-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_domain_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "domain_id": "dreamprotection",
+      "domain_name": "DreamProtection",
+      "model_id": "dreamco/domain/dreamprotection-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "masterbot_mapping": {
+        "masterbot_id": 32,
+        "masterbot_name": "DreamProtection",
+        "mapping_status": "approved_exact_name_match",
+        "collaborator_masterbot_ids": [],
+        "relationship": "primary"
+      },
+      "artifacts": {
+        "root": "artifacts/model-fleet/domains/dreamprotection/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_domain_dataset_manifest",
+        "domain-owned_train_validation_private_holdout",
+        "domain-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_domain_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "domain_id": "dreamrealestate",
+      "domain_name": "DreamRealEstate",
+      "model_id": "dreamco/domain/dreamrealestate-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "masterbot_mapping": {
+        "masterbot_id": 2,
+        "masterbot_name": "DreamRealEstate",
+        "mapping_status": "approved_exact_name_match",
+        "collaborator_masterbot_ids": [],
+        "relationship": "primary"
+      },
+      "artifacts": {
+        "root": "artifacts/model-fleet/domains/dreamrealestate/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_domain_dataset_manifest",
+        "domain-owned_train_validation_private_holdout",
+        "domain-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_domain_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "domain_id": "dreamretail",
+      "domain_name": "DreamRetail",
+      "model_id": "dreamco/domain/dreamretail-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "masterbot_mapping": {
+        "masterbot_id": 5,
+        "masterbot_name": "DreamRetail",
+        "mapping_status": "approved_exact_name_match",
+        "collaborator_masterbot_ids": [],
+        "relationship": "primary"
+      },
+      "artifacts": {
+        "root": "artifacts/model-fleet/domains/dreamretail/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_domain_dataset_manifest",
+        "domain-owned_train_validation_private_holdout",
+        "domain-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_domain_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "domain_id": "dreamsalespro",
+      "domain_name": "DreamSalesPro",
+      "model_id": "dreamco/domain/dreamsalespro-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "masterbot_mapping": {
+        "masterbot_id": 3,
+        "masterbot_name": "DreamSalesPro",
+        "mapping_status": "approved_exact_name_match",
+        "collaborator_masterbot_ids": [],
+        "relationship": "primary"
+      },
+      "artifacts": {
+        "root": "artifacts/model-fleet/domains/dreamsalespro/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_domain_dataset_manifest",
+        "domain-owned_train_validation_private_holdout",
+        "domain-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_domain_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "domain_id": "dreamscience",
+      "domain_name": "DreamScience",
+      "model_id": "dreamco/domain/dreamscience-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "masterbot_mapping": {
+        "masterbot_id": 30,
+        "masterbot_name": "DreamScience",
+        "mapping_status": "approved_exact_name_match",
+        "collaborator_masterbot_ids": [],
+        "relationship": "primary"
+      },
+      "artifacts": {
+        "root": "artifacts/model-fleet/domains/dreamscience/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_domain_dataset_manifest",
+        "domain-owned_train_validation_private_holdout",
+        "domain-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_domain_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "domain_id": "dreamsocial",
+      "domain_name": "DreamSocial",
+      "model_id": "dreamco/domain/dreamsocial-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "masterbot_mapping": {
+        "masterbot_id": 36,
+        "masterbot_name": "DreamSocial",
+        "mapping_status": "approved_exact_name_match",
+        "collaborator_masterbot_ids": [],
+        "relationship": "primary"
+      },
+      "artifacts": {
+        "root": "artifacts/model-fleet/domains/dreamsocial/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_domain_dataset_manifest",
+        "domain-owned_train_validation_private_holdout",
+        "domain-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_domain_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "domain_id": "dreamtrade",
+      "domain_name": "DreamTrade",
+      "model_id": "dreamco/domain/dreamtrade-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "masterbot_mapping": {
+        "masterbot_id": 12,
+        "masterbot_name": "DreamTrade",
+        "mapping_status": "approved_exact_name_match",
+        "collaborator_masterbot_ids": [],
+        "relationship": "primary"
+      },
+      "artifacts": {
+        "root": "artifacts/model-fleet/domains/dreamtrade/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_domain_dataset_manifest",
+        "domain-owned_train_validation_private_holdout",
+        "domain-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_domain_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "domain_id": "dreamtransport",
+      "domain_name": "DreamTransport",
+      "model_id": "dreamco/domain/dreamtransport-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "masterbot_mapping": {
+        "masterbot_id": 28,
+        "masterbot_name": "DreamTransport",
+        "mapping_status": "approved_exact_name_match",
+        "collaborator_masterbot_ids": [],
+        "relationship": "primary"
+      },
+      "artifacts": {
+        "root": "artifacts/model-fleet/domains/dreamtransport/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_domain_dataset_manifest",
+        "domain-owned_train_validation_private_holdout",
+        "domain-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_domain_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "domain_id": "gametitan",
+      "domain_name": "GameTitan",
+      "model_id": "dreamco/domain/gametitan-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "masterbot_mapping": {
+        "masterbot_id": 16,
+        "masterbot_name": "GameTitan",
+        "mapping_status": "approved_exact_name_match",
+        "collaborator_masterbot_ids": [],
+        "relationship": "primary"
+      },
+      "artifacts": {
+        "root": "artifacts/model-fleet/domains/gametitan/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_domain_dataset_manifest",
+        "domain-owned_train_validation_private_holdout",
+        "domain-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_domain_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "domain_id": "dreamaffiliate",
+      "domain_name": "DreamAffiliate",
+      "model_id": "dreamco/domain/dreamaffiliate-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "masterbot_mapping": {
+        "masterbot_id": null,
+        "masterbot_name": null,
+        "mapping_status": "approved_collaborator_mapping",
+        "collaborator_masterbot_ids": [
+          3
+        ],
+        "relationship": "collaborator"
+      },
+      "artifacts": {
+        "root": "artifacts/model-fleet/domains/dreamaffiliate/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_domain_dataset_manifest",
+        "domain-owned_train_validation_private_holdout",
+        "domain-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_domain_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "domain_id": "dreamagency",
+      "domain_name": "DreamAgency",
+      "model_id": "dreamco/domain/dreamagency-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "masterbot_mapping": {
+        "masterbot_id": null,
+        "masterbot_name": null,
+        "mapping_status": "approved_collaborator_mapping",
+        "collaborator_masterbot_ids": [
+          6
+        ],
+        "relationship": "collaborator"
+      },
+      "artifacts": {
+        "root": "artifacts/model-fleet/domains/dreamagency/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_domain_dataset_manifest",
+        "domain-owned_train_validation_private_holdout",
+        "domain-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_domain_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "domain_id": "dreamfoundry",
+      "domain_name": "DreamFoundry",
+      "model_id": "dreamco/domain/dreamfoundry-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "masterbot_mapping": {
+        "masterbot_id": null,
+        "masterbot_name": null,
+        "mapping_status": "approved_collaborator_mapping",
+        "collaborator_masterbot_ids": [
+          4
+        ],
+        "relationship": "collaborator"
+      },
+      "artifacts": {
+        "root": "artifacts/model-fleet/domains/dreamfoundry/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_domain_dataset_manifest",
+        "domain-owned_train_validation_private_holdout",
+        "domain-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_domain_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "domain_id": "dreamfranchise",
+      "domain_name": "DreamFranchise",
+      "model_id": "dreamco/domain/dreamfranchise-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "masterbot_mapping": {
+        "masterbot_id": null,
+        "masterbot_name": null,
+        "mapping_status": "approved_collaborator_mapping",
+        "collaborator_masterbot_ids": [
+          40
+        ],
+        "relationship": "collaborator"
+      },
+      "artifacts": {
+        "root": "artifacts/model-fleet/domains/dreamfranchise/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_domain_dataset_manifest",
+        "domain-owned_train_validation_private_holdout",
+        "domain-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_domain_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "domain_id": "dreamintegrations",
+      "domain_name": "DreamIntegrations",
+      "model_id": "dreamco/domain/dreamintegrations-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "masterbot_mapping": {
+        "masterbot_id": null,
+        "masterbot_name": null,
+        "mapping_status": "approved_collaborator_mapping",
+        "collaborator_masterbot_ids": [
+          41
+        ],
+        "relationship": "collaborator"
+      },
+      "artifacts": {
+        "root": "artifacts/model-fleet/domains/dreamintegrations/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_domain_dataset_manifest",
+        "domain-owned_train_validation_private_holdout",
+        "domain-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_domain_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "domain_id": "dreamlicensing",
+      "domain_name": "DreamLicensing",
+      "model_id": "dreamco/domain/dreamlicensing-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "masterbot_mapping": {
+        "masterbot_id": null,
+        "masterbot_name": null,
+        "mapping_status": "approved_collaborator_mapping",
+        "collaborator_masterbot_ids": [
+          23
+        ],
+        "relationship": "collaborator"
+      },
+      "artifacts": {
+        "root": "artifacts/model-fleet/domains/dreamlicensing/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_domain_dataset_manifest",
+        "domain-owned_train_validation_private_holdout",
+        "domain-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_domain_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "domain_id": "dreamrobotics",
+      "domain_name": "DreamRobotics",
+      "model_id": "dreamco/domain/dreamrobotics-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "masterbot_mapping": {
+        "masterbot_id": null,
+        "masterbot_name": null,
+        "mapping_status": "approved_collaborator_mapping",
+        "collaborator_masterbot_ids": [
+          4
+        ],
+        "relationship": "collaborator"
+      },
+      "artifacts": {
+        "root": "artifacts/model-fleet/domains/dreamrobotics/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_domain_dataset_manifest",
+        "domain-owned_train_validation_private_holdout",
+        "domain-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_domain_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "domain_id": "dreamsaas",
+      "domain_name": "DreamSaaS",
+      "model_id": "dreamco/domain/dreamsaas-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "masterbot_mapping": {
+        "masterbot_id": null,
+        "masterbot_name": null,
+        "mapping_status": "approved_collaborator_mapping",
+        "collaborator_masterbot_ids": [
+          9
+        ],
+        "relationship": "collaborator"
+      },
+      "artifacts": {
+        "root": "artifacts/model-fleet/domains/dreamsaas/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_domain_dataset_manifest",
+        "domain-owned_train_validation_private_holdout",
+        "domain-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_domain_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "domain_id": "dreamstreaming",
+      "domain_name": "DreamStreaming",
+      "model_id": "dreamco/domain/dreamstreaming-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "masterbot_mapping": {
+        "masterbot_id": null,
+        "masterbot_name": null,
+        "mapping_status": "approved_collaborator_mapping",
+        "collaborator_masterbot_ids": [
+          11
+        ],
+        "relationship": "collaborator"
+      },
+      "artifacts": {
+        "root": "artifacts/model-fleet/domains/dreamstreaming/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_domain_dataset_manifest",
+        "domain-owned_train_validation_private_holdout",
+        "domain-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_domain_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "domain_id": "dreamtravel",
+      "domain_name": "DreamTravel",
+      "model_id": "dreamco/domain/dreamtravel-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "masterbot_mapping": {
+        "masterbot_id": null,
+        "masterbot_name": null,
+        "mapping_status": "approved_collaborator_mapping",
+        "collaborator_masterbot_ids": [
+          28
+        ],
+        "relationship": "collaborator"
+      },
+      "artifacts": {
+        "root": "artifacts/model-fleet/domains/dreamtravel/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_domain_dataset_manifest",
+        "domain-owned_train_validation_private_holdout",
+        "domain-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_domain_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    }
+  ]
+}
