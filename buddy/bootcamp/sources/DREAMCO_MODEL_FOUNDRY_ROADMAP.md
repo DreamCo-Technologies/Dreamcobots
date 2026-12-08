@@ -2,7 +2,7 @@
 
 ## What we are building
 
-DreamCo trains model weights from random initialization. No pretrained base model is silently imported. The owner controls the training code, model configuration, tokenizer strategy, local data, checkpoints, evaluation records and release decision. The first implementation is a small byte-level decoder-only research model; the existing 45,000,000-parameter MasterBot model recipes remain architecture blueprints until a real run produces checkpoint hashes and evaluation evidence.
+DreamCo trains model weights from random initialization. No pretrained base model is silently imported. The owner controls the training code, model configuration, tokenizer strategy, local data, checkpoints, evaluation records and release decision. The first implementation is a small byte-level decoder-only research model; the existing 45,038,208-parameter MasterBot model recipes remain architecture blueprints until a real run produces checkpoint hashes and evaluation evidence.
 
 ## FreeCodeCamp course concepts to implement
 
@@ -49,3 +49,7 @@ The storefront at `website/pretrained-model-store.html` includes a first-pass we
 Buyers choose their own local compute for local inference. DreamCo does not charge inference usage for local execution; electricity and hardware remain the buyer's responsibility. Hosted inference, if offered, is separately metered. Very large models may require multiple GPUs, distributed inference, CPU/RAM offload, quantization, or cloud compute; an unlimited catalog does not mean every model fits every device.
 
 Checkout is intentionally disabled until payments, signed model-package delivery, entitlement enforcement, license display/acceptance, refund handling, and download integrity checks are implemented. The current catalog is empty and the storefront clearly says no models are available for purchase yet.
+
+## APR-020 — 120 independent models
+
+The canonical target is 65 MasterBots plus 55 domain-specialist models, each at exactly 45,038,208 trainable parameters. Every domain profile is trained as an independent full-weight model. Shared infrastructure is allowed; shared trainable weights are not. Runtime migration, rights-cleared datasets, tokenizer validation, per-model compute/run approval, full checkpoints and private-holdout evaluation remain mandatory.
