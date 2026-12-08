@@ -8,52 +8,52 @@
     "DreamAffiliate": {
       "portfolio": "App_bots/DreamAffiliate.json",
       "related_domain": "DreamSalesPro",
-      "proposed_collaborator_masterbot_id": 3
+      "collaborator_masterbot_id": 3
     },
     "DreamAgency": {
       "portfolio": "App_bots/DreamAgency.json",
       "related_domain": "DreamProServices",
-      "proposed_collaborator_masterbot_id": 6
+      "collaborator_masterbot_id": 6
     },
     "DreamFoundry": {
       "portfolio": "App_bots/DreamFoundry.json",
       "related_domain": "DreamAIInfra",
-      "proposed_collaborator_masterbot_id": 4
+      "collaborator_masterbot_id": 4
     },
     "DreamFranchise": {
       "portfolio": "App_bots/DreamFranchise.json",
       "related_domain": "DreamBizLaunch",
-      "proposed_collaborator_masterbot_id": 40
+      "collaborator_masterbot_id": 40
     },
     "DreamIntegrations": {
       "portfolio": "App_bots/DreamIntegrations.json",
       "related_domain": "DreamCodeLab",
-      "proposed_collaborator_masterbot_id": 41
+      "collaborator_masterbot_id": 41
     },
     "DreamLicensing": {
       "portfolio": "App_bots/DreamLicensing.json",
       "related_domain": "DreamLegal",
-      "proposed_collaborator_masterbot_id": 23
+      "collaborator_masterbot_id": 23
     },
     "DreamRobotics": {
       "portfolio": "App_bots/DreamRobotics.json",
       "related_domain": "DreamAIInfra",
-      "proposed_collaborator_masterbot_id": 4
+      "collaborator_masterbot_id": 4
     },
     "DreamSaaS": {
       "portfolio": "App_bots/DreamSaaS.json",
       "related_domain": "DreamAutomation",
-      "proposed_collaborator_masterbot_id": 9
+      "collaborator_masterbot_id": 9
     },
     "DreamStreaming": {
       "portfolio": "App_bots/DreamStreaming.json",
       "related_domain": "DreamContent",
-      "proposed_collaborator_masterbot_id": 11
+      "collaborator_masterbot_id": 11
     },
     "DreamTravel": {
       "portfolio": "App_bots/DreamTravel.json",
       "related_domain": "DreamTransport",
-      "proposed_collaborator_masterbot_id": 28
+      "collaborator_masterbot_id": 28
     }
   },
   "platform_masterbots": {
@@ -89,7 +89,7 @@
       "website/data/bot-fleet manifest",
       "website/data/bot-capability-tests manifest"
     ],
-    "owner_collaboration_status": "proposed_requires_owner_review",
+    "owner_collaboration_status": "approved_collaborator_mapping",
     "production_ready_default": false
   },
   "safeguards": [
@@ -97,8 +97,16 @@
     "Promote ten existing supplemental portfolios as ten additional first-class domain divisions; do not collapse their identities into existing divisions.",
     "Keep all existing five-bot portfolios, fleet manifests, and capability-test manifests attached to their original division names.",
     "All 55 divisions inherit the same ten discover-to-improve operating stages.",
-    "The ten related MasterBot links are proposed collaborators only and require owner review.",
+    "The ten related MasterBot links are owner-approved collaborator mappings; each supplemental domain retains its own independent model identity.",
     "MasterBots 46-65 remain shared platform specialists available across all 55 divisions.",
     "Structural inclusion is not evidence of live integrations, training, benchmark mastery, or production readiness."
-  ]
+  ],
+  "approved_crosswalk": "config/generated/masterbot-55-domain-crosswalk.json",
+  "approved_mapping_counts": {
+    "primary_domain_links": 45,
+    "collaborator_domain_links": 10,
+    "shared_platform_masterbots": 20,
+    "unresolved_domain_mappings": 0,
+    "unresolved_masterbot_mappings": 0
+  }
 }
