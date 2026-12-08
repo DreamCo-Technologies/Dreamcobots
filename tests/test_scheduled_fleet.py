@@ -25,8 +25,7 @@ class ScheduledFleetTests(unittest.TestCase):
     def test_one_cycle_records_allowed_and_policy_blocked_bots(self):
         from buddy.fleet_runtime import smoke
         fake = FakeExecutor()
-        with mock.patch.object(smoke, "generic_smoke", return_value={"passed": True, "failures": []}), \\
-             mock.patch("buddy.fleet_runtime.contract.load_fixtures", return_value={"fixtures": {}}):
+        with mock.patch.object(smoke, "generic_smoke", return_value={"passed": True, "failures": []}), mock.patch("buddy.fleet_runtime.contract.load_fixtures", return_value={"fixtures": {}}):
             report = run_cycle(fake)
         self.assertEqual(report["status"], "completed")
         self.assertEqual(report["counts"], {
@@ -37,8 +36,7 @@ class ScheduledFleetTests(unittest.TestCase):
 
     def test_failed_bot_is_recorded_and_returns_nonzero(self):
         from buddy.fleet_runtime import smoke
-        with mock.patch.object(smoke, "generic_smoke", return_value={"passed": False, "failures": ["fixture mismatch"]}), \\
-             mock.patch("buddy.fleet_runtime.contract.load_fixtures", return_value={"fixtures": {}}):
+        with mock.patch.object(smoke, "generic_smoke", return_value={"passed": False, "failures": ["fixture mismatch"]}), mock.patch("buddy.fleet_runtime.contract.load_fixtures", return_value={"fixtures": {}}):
             report = run_cycle(FakeExecutor())
         self.assertEqual(report["counts"]["failed"], 1)
         self.assertEqual(report["exit_code"], 1)
