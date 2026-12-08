@@ -15,7 +15,7 @@ Select the project's interpreter with **Python: Select Interpreter** instead.
 
 ## Repository defaults
 
-- `pytest.ini` sets the repository test root and conventional Python test names.
+- `pytest.ini` sets conventional Python test names without restricting discovery to one folder; nested division and study-pack suites remain discoverable from the repository root.
 - `.vscode/settings.json` enables pytest only, uses the workspace root as the
   working directory, and disables pytest's cache plugin for discovery.
 - The selected VS Code interpreter is authoritative. Install pytest and the
