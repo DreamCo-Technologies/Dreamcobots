@@ -30,6 +30,7 @@ def build_catalog(masterbot_doc: dict[str, Any], domain_doc: dict[str, Any],
                   crosswalk: dict[str, Any]) -> dict[str, Any]:
     masterbots = masterbot_doc.get("masterbot_models")
     domains = domain_doc.get("domains")
+    fleet_domains = masterbot_doc.get("domain_models")
     domain_links = crosswalk.get("domains")
     masterbot_links = crosswalk.get("masterbots")
     counts = crosswalk.get("counts", {})
@@ -39,6 +40,12 @@ def build_catalog(masterbot_doc: dict[str, Any], domain_doc: dict[str, Any],
         raise ValueError("expected exactly 65 MasterBot model records")
     if domain_doc.get("canonical_count") != 55 or not isinstance(domains, list) or len(domains) != 55:
         raise ValueError("expected exactly 55 independent domain-model records")
+    if not isinstance(fleet_domains, list) or len(fleet_domains) != 55:
+        raise ValueError("120-model fleet registry must also contain exactly 55 domain-model records")
+    if {row.get("model_id") for row in fleet_domains} != {row.get("model_id") for row in domains}:
+        raise ValueError("domain registry and 120-model fleet registry model IDs do not match")
+    if {row.get("model_id") for row in masterbots} != {row.get("model_id") for row in masterbot_doc.get("masterbot_models", [])}:
+        raise ValueError("MasterBot model identities are inconsistent")
     if not isinstance(domain_links, list) or len(domain_links) != 55:
         raise ValueError("crosswalk must contain exactly 55 domain relationship rows")
     if not isinstance(masterbot_links, list) or len(masterbot_links) != 65:
@@ -58,6 +65,14 @@ def build_catalog(masterbot_doc: dict[str, Any], domain_doc: dict[str, Any],
 
     domain_link_by_id = {row.get("domain_id"): row for row in domain_links}
     masterbot_link_by_id = {str(row.get("masterbot_id")): row for row in masterbot_links}
+    if sum(row.get("mapping_status") == "approved_exact_name_match" for row in domain_links) != 45:
+        raise ValueError("crosswalk must contain exactly 45 approved primary domain links")
+    if sum(row.get("mapping_status") == "approved_collaborator_mapping" for row in domain_links) != 10:
+        raise ValueError("crosswalk must contain exactly 10 approved collaborator domain links")
+    if sum(row.get("shared_platform_service") is True for row in masterbot_links) != 20:
+        raise ValueError("crosswalk must retain exactly 20 shared-platform MasterBots")
+    if any(row.get("review_required") is True for row in domain_links + masterbot_links):
+        raise ValueError("crosswalk contains a division mapping that still requires review")
     if len(domain_link_by_id) != 55 or len(masterbot_link_by_id) != 65:
         raise ValueError("crosswalk identities must be unique")
 
