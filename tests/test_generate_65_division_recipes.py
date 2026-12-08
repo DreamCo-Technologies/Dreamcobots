@@ -101,11 +101,11 @@ class DivisionRecipeTests(unittest.TestCase):
             self.assertFalse(recipe["independent_model_contract"]["shared_trainable_weights"])
             self.assertFalse(recipe["offline_runtime"]["huggingface_dependencies_allowed"])
             self.assertEqual(recipe["offline_runtime"]["training_status"],
-                             "BLOCKED_UNTIL_LANE_AUTHORIZATION_AND_ISOLATED_RUNNER")
+                             "BLOCKED_UNTIL_LANE_DATA_AND_SIGNED_RUN_TICKET")
             self.assertFalse(recipe["offline_runtime"]["native_runtime_implementation_required"])
             self.assertEqual(recipe["native_runtime"]["status"], "IMPLEMENTED_CODE_CONTRACT_TESTED_NOT_TRAINED")
             self.assertEqual(recipe["native_runtime"]["backend"], "native_pytorch")
-            self.assertEqual(recipe["status"], "RECIPE_ONLY_AWAITING_SIGNED_LANE_AUTHORIZATION")
+            self.assertEqual(recipe["status"], "RECIPE_ONLY_NATIVE_RUNTIME_IMPLEMENTED")
             self.assertEqual(len(recipe["tokenizer"]["special_tokens"]), 12)
             self.assertEqual(recipe["offline_runtime"]["backend"], "native_pytorch")
 
