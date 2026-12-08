@@ -50,6 +50,8 @@ jobs:
           assert len(files) == 65, f"expected 65 recipes, found {len(files)}"
           rows = [json.loads(path.read_text(encoding="utf-8")) for path in files]
           assert len({row["division_id"] for row in rows}) == 65
+          assert len({row["division_number"] for row in rows}) == 65
+          assert {row["division_number"] for row in rows} == set(range(1, 66))
           assert len({row["model_id"] for row in rows}) == 65
           assert all(row["architecture"]["parameters_target"] == 45_000_000 for row in rows)
           assert all(row["dataset"]["manifest_path"] == "data/clean_room/authorization_manifest.json" for row in rows)
