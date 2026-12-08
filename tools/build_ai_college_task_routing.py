@@ -57,8 +57,22 @@ def load_registry(path: Path = DEFAULT_REGISTRY) -> list[dict[str, Any]]:
 
 
 def load_domain_crosswalk(path: Path = DEFAULT_DOMAIN_CROSSWALK) -> dict[int, dict[str, Any]]:
-    """Load proposed domain-to-MasterBot matches without treating them as approved."""
+    """Load only owner-approved primary domain links for the 45 primary MasterBot lanes."""
     data = read_json(path)
+    counts = data.get("counts", {})
+    if data.get("status") != "owner_approved_github_identity_attested":
+        raise ValueError("domain crosswalk must be owner-approved before course routing")
+    expected_counts = {
+        "masterbots": 65,
+        "domain_divisions": 55,
+        "approved_primary_domain_mappings": 45,
+        "approved_collaborator_mappings": 10,
+        "approved_shared_platform_services": 20,
+        "unresolved_domain_divisions": 0,
+        "unresolved_masterbots": 0,
+    }
+    if any(counts.get(key) != value for key, value in expected_counts.items()):
+        raise ValueError("approved crosswalk must be 45 primary, 10 collaborator, 20 shared-platform, and zero unresolved")
     rows = data.get("domains")
     if not isinstance(rows, list):
         raise ValueError("Domain crosswalk must contain a domains list")
@@ -67,13 +81,21 @@ def load_domain_crosswalk(path: Path = DEFAULT_DOMAIN_CROSSWALK) -> dict[int, di
         if not isinstance(row, dict):
             raise ValueError("Each domain crosswalk row must be an object")
         lane_id = row.get("masterbot_id")
-        if lane_id is None:
+        if row.get("mapping_status") == "approved_collaborator_mapping":
+            if lane_id is not None or row.get("review_required") is not False:
+                raise ValueError(f"Collaborator domain mapping must remain independent and approved: {row.get('domain_id')}")
             continue
+        if lane_id is None:
+            raise ValueError(f"Approved domain mapping has no primary or collaborator role: {row.get('domain_id')}")
+        if row.get("mapping_status") != "approved_exact_name_match" or row.get("review_required") is not False:
+            raise ValueError(f"Primary domain mapping is not approved: {row.get('domain_id')}")
         if not isinstance(lane_id, int) or not 1 <= lane_id <= 45:
             raise ValueError(f"Domain crosswalk contains invalid canonical domain lane: {lane_id}")
         if lane_id in matches:
             raise ValueError(f"Multiple domain mappings target MasterBot lane {lane_id}")
         matches[lane_id] = row
+    if len(matches) != 45:
+        raise ValueError("approved crosswalk must provide exactly 45 unique primary domain links")
     return matches
 
 
@@ -244,6 +266,7 @@ def generate(
     assignments = load_assignments(assignments_path)
     domain_crosswalk = load_domain_crosswalk(crosswalk_path) if crosswalk_path.exists() else {}
     crosswalk_rows = read_json(crosswalk_path).get("domains", []) if crosswalk_path.exists() else []
+    approved_collaborator_domains = sum(1 for row in crosswalk_rows if isinstance(row, dict) and row.get("mapping_status") == "approved_collaborator_mapping")
     unresolved_supplemental_domains = sum(1 for row in crosswalk_rows if isinstance(row, dict) and row.get("mapping_status") == "unresolved")
     output_dir.mkdir(parents=True, exist_ok=True)
     entries = []
@@ -267,7 +290,11 @@ def generate(
         "generated_manifest_count": len(entries),
         "domain_division_lane_count": sum(1 for lane in lanes if lane["id"] <= 45),
         "shared_platform_lane_count": sum(1 for lane in lanes if lane["id"] > 45),
-        "proposed_domain_mapping_count": len(domain_crosswalk),
+        "approved_primary_domain_mapping_count": len(domain_crosswalk),
+        "approved_collaborator_domain_mapping_count": approved_collaborator_domains,
+        "domain_model_count": len(crosswalk_rows),
+        "independent_training_target_count": 120,
+        "unresolved_domain_mapping_count": unresolved_supplemental_domains,
         "unresolved_supplemental_domain_count": unresolved_supplemental_domains,
         "domain_mappings_owner_approved": sum(1 for row in domain_crosswalk.values() if row.get("owner_approval") is True),
         "lanes_with_validation_errors": invalid,
