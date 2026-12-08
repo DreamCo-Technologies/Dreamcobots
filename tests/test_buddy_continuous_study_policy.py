@@ -86,7 +86,7 @@ class ContinuousStudyPolicyTests(unittest.TestCase):
         domains["domains"][0]["mapping_status"] = "unresolved"
         errors = validate(fixture(), domains)
         self.assertIn("approved crosswalk must preserve 45 primary domain links", errors)
-        self.assertIn("approved crosswalk must preserve 10 collaborator domain links", errors)
+        self.assertIn("approved crosswalk must have zero unresolved or unapproved domain mappings", errors)
 
 
 if __name__ == "__main__":
