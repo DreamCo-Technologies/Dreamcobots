@@ -6,10 +6,10 @@ model_version: "0.1.0"
 division_number: 1
 division_name: DreamFinance
 division_id: DIV-01-DREAMFINANCE
-artifact_dir: artifacts/foundry/65_divisions/DIV-01-DREAMFINANCE/45m-v1
+artifact_dir: artifacts/foundry/masterbots/DIV-01-DREAMFINANCE/45m-v1
 mode: scratch
 independent_model_contract:
-  full_parameter_target: 45000000
+  full_parameter_target: 45038208
   parameter_tolerance_fraction: 0.0
   independent_initialization: true
   independent_full_weights: true
@@ -17,7 +17,7 @@ independent_model_contract:
   adapter_only_is_not_compliant: true
 tokenizer:
   algorithm: DreamCo native byte-fallback tokenizer
-  vocab_size: 268
+  vocab_size: 512
   division_owned: true
   fit_split: train
   special_tokens:
@@ -43,17 +43,17 @@ packing:
   cross_division_mixing: false
 architecture:
   family: decoder_only_transformer
-  parameters_target: 45000000
+  parameters_target: 45038208
   parameter_tolerance_fraction: 0.0
-  estimated_parameters: 45000000
-  formula_parameter_count: 45000000
+  estimated_parameters: 45038208
+  formula_parameter_count: 45038208
   parameter_count_method: formula_plus_runtime_tensor_count
   parameter_count_formula: "vocab_size*hidden_size + layers*(4*hidden_size^2 + 3*hidden_size*intermediate_size + norms_per_layer*hidden_size) + (final_norm ? hidden_size : 0)"
-  vocab_size: 268
-  hidden_size: 576
-  layers: 12
+  vocab_size: 512
+  hidden_size: 384
+  layers: 19
   attention_heads: 8
-  intermediate_size: 1394
+  intermediate_size: 1536
   norms_per_layer: 2
   tie_word_embeddings: true
   attention_bias: false
