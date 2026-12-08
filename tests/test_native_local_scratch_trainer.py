@@ -116,7 +116,7 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
             loaded = weights_module.load_recipe(path)
             self.assertEqual(loaded["model_id"], loaded["run_name"])
             self.assertEqual(loaded["architecture"]["parameters_target"], 45038208)
-            self.assertEqual(loaded["tokenizer"]["vocab_size"], 268)
+            self.assertEqual(loaded["tokenizer"]["vocab_size"], 512)
 
     def test_native_loader_accepts_only_offline_full_weight_recipe_v2(self):
         recipe = exact_45m_recipe()
@@ -296,7 +296,7 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
     def test_exact_45m_cpu_one_step_training_is_offline_and_updates_weights(self):
         from local_byte_tokenizer import LocalByteTokenizer
         self.torch.set_num_threads(2)
-        tokenizer = LocalByteTokenizer(268)
+        tokenizer = LocalByteTokenizer(512)
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             tokenizer_path = root / "tokenizer"
