@@ -56,8 +56,8 @@
     "domain_owned_checkpoint": true
   },
   "tokenizer": {
-    "implementation": "DreamCo native byte-fallback tokenizer",
-    "vocab_size": 268,
+    "implementation": "DreamCo local byte tokenizer v2 with 244 reserved domain tokens and UTF-8 byte fallback",
+    "vocab_size": 512,
     "fit_split": "train_only",
     "external_tokenizer_downloads": false,
     "division_owned": true,
@@ -74,7 +74,8 @@
       "<|sandbox_stdout|>",
       "<|teach_back|>",
       "<|rubric_pass|>"
-    ]
+    ],
+    "schema": "dreamco.local_byte_tokenizer.v2"
   },
   "training": {
     "stages": [
