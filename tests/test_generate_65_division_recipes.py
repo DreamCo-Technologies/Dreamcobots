@@ -25,7 +25,7 @@ def fixture_policy():
     return {
         "schema": "dreamco.division_45m_offline_policy.v1",
         "expected_division_count": 65,
-        "expected_masterbot_count": 65,\n        "expected_masterbot_count": 65,
+        "expected_masterbot_count": 65,
         "identity": {
             "model_id_pattern": "dreamco/{masterbot_slug}-mini",
             "model_version": "0.1.0",
@@ -84,7 +84,7 @@ class DivisionRecipeTests(unittest.TestCase):
         self.assertEqual(len(recipes), 65)
         self.assertEqual(len({row["division_id"] for row in recipes}), 65)
         self.assertEqual(len({row["division_number"] for row in recipes}), 65)
-        self.assertEqual({row["division_number"] for row in recipes}, set(range(1, 66)))\n        self.assertEqual(len({row["division_number"] for row in recipes}), 65)\n        self.assertEqual({row["division_number"] for row in recipes}, set(range(1, 66)))
+        self.assertEqual({row["division_number"] for row in recipes}, set(range(1, 66)))
         self.assertEqual(len({row["model_id"] for row in recipes}), 65)
         self.assertEqual(len({row["artifact_dir"] for row in recipes}), 65)
         for recipe in recipes:
