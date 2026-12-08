@@ -104,15 +104,20 @@ class GeneratorTests(unittest.TestCase):
         bot = self.by_slug["ad-copy"]
         self.assertGreater(bot["tier_features_dropped"], 0)
 
-    def test_ten_supplemental_domains_keep_proposed_owners_but_no_primary_owner(self):
-        supplemental = [b for b in self.collection["bots"] if "supplemental_domain_unassigned_pending_owner_review" in b["flags"]]
+    def test_ten_collaborator_domains_keep_independent_models_and_no_primary_masterbot(self):
+        supplemental = [b for b in self.collection["bots"] if "approved_collaborator_domain_model" in b["flags"]]
         self.assertEqual(len(supplemental), 50)
         self.assertEqual(len({b["division"] for b in supplemental}), 10)
         for bot in supplemental:
-            self.assertIsNone(bot["primary_domain_owner"])
+            self.assertEqual(bot["primary_domain_owner"], bot["division"])
             self.assertIsNone(bot["primary_masterbot_id"])
-            self.assertIn(bot["proposed_domain_owner"], gen.load_route_metadata()["domain_names"])
-            self.assertIn(bot["proposed_primary_masterbot_id"], range(1, 46))
+            self.assertEqual(len(bot["collaborating_masterbot_ids"]), 1)
+            self.assertTrue(bot["domain_model_id"])
+            self.assertEqual(bot["domain_model_status"], "SPECIFIED_NOT_TRAINED")
+            self.assertEqual(bot["model_route_type"], "independent_full_weight_domain_model")
+            self.assertNotIn("supplemental_domain_unassigned_pending_owner_review", bot["flags"])
+            self.assertNotIn("proposed_domain_owner", bot)
+            self.assertNotIn("proposed_primary_masterbot_id", bot)
 
     def test_threejs_markdown_specs_are_specialized_and_owned_by_dreamcodelab(self):
         bot = self.by_slug["threejs-core"]
