@@ -9,12 +9,12 @@ def crosswalk_fixture():
     domains = []
     for index, name in enumerate(core_names, 1):
         domains.append({"domain_id": name.casefold(), "domain_name": name, "masterbot_id": index,
-                        "mapping_status": "proposed_exact_name_match", "review_required": True,
+                        "mapping_status": "approved_exact_name_match", "review_required": False,
                         "owner_approval": None})
     for name in supplemental_names:
         domains.append({"domain_id": name.casefold(), "domain_name": name, "masterbot_id": None,
-                        "mapping_status": "unresolved", "review_required": True, "owner_approval": None})
-    return {"domains": domains}
+                        "mapping_status": "approved_collaborator_mapping", "collaborator_masterbot_ids": [46 + supplemental_names.index(name)], "review_required": False, "owner_approval": None})
+    return {"status": "owner_approved_github_identity_attested", "counts": {"masterbots": 65, "domain_divisions": 55, "approved_primary_domain_mappings": 45, "approved_collaborator_mappings": 10, "approved_shared_platform_services": 20, "unresolved_domain_divisions": 0, "unresolved_masterbots": 0}, "domains": domains}
 
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -49,11 +49,11 @@ class FreeCodeCampDomainQueueTests(unittest.TestCase):
         self.assertEqual(result["domain_count"], 55)
         self.assertEqual(len(result["domains"]), 55)
         self.assertEqual(len({x["domain_id"] for x in result["domains"]}), 55)
-        self.assertEqual(sum(x["mapping_status"] == "proposed_exact_name_match" for x in result["domains"]), 45)
-        self.assertEqual(sum(x["mapping_status"] == "unresolved" for x in result["domains"]), 10)
+        self.assertEqual(sum(x["mapping_status"] == "approved_exact_name_match" for x in result["domains"]), 45)
+        self.assertEqual(sum(x["mapping_status"] == "approved_collaborator_mapping" for x in result["domains"]), 10)
         # Only the three fixture domains with explicit category signals are specialist-routed.
         self.assertEqual(sum(x["queue_status"] == "subject_routed" for x in result["domains"]), 3)
-        self.assertEqual(sum(x["queue_status"] == "foundation_only_owner_mapping_pending" for x in result["domains"]), 52)
+        self.assertEqual(sum(x["queue_status"] == "foundation_only" for x in result["domains"]), 42)\n        self.assertEqual(sum(x["queue_status"] == "foundation_only_learning_approval_pending" for x in result["domains"]), 10)
 
     def test_domain_hints_route_specialist_content(self):
         result = build_queues(self.catalog, self.crosswalk, limit=10)
@@ -61,17 +61,32 @@ class FreeCodeCampDomainQueueTests(unittest.TestCase):
         self.assertIn("cybersecurity_and_privacy", cyber["target_categories"])
         self.assertTrue(any("cybersecurity_and_privacy" in x["categories"] for x in cyber["items"]))
 
-    def test_unassigned_supplemental_domain_keeps_owner_review_pending(self):
+    def test_collaborator_domain_keeps_separate_learning_category_approval_pending(self):
         result = build_queues(self.catalog, self.crosswalk, limit=10)
         food = next(x for x in result["domains"] if x["domain_name"] == "DreamFood")
-        self.assertEqual(food["mapping_status"], "unresolved")
+        self.assertEqual(food["mapping_status"], "approved_collaborator_mapping")
         self.assertIsNone(food["masterbot_id"])
-        self.assertTrue(food["owner_review_required"])
-        self.assertEqual(food["queue_status"], "foundation_only_owner_mapping_pending")
+        self.assertFalse(food["owner_review_required"])
+        self.assertTrue(food["learning_approval_required"])
+        self.assertEqual(food["masterbot_ownership_status"], "approved_collaborator_mapping")
+        self.assertEqual(food["queue_status"], "foundation_only_learning_approval_pending")
         self.assertEqual(food["target_categories"], [])
         foundation = set(food["shared_foundation_categories"])
         self.assertTrue(all(foundation.intersection(item["categories"]) for item in food["items"]))
         self.assertTrue(all(x["assignment_status"] == "queued_not_studied" for x in food["items"]))
+
+    def test_canonical_collaborator_domains_keep_learning_approval_separate_from_mapping(self):
+        catalog = json.loads((ROOT / "buddy/bootcamp/sources/freecodecamp/catalog.json").read_text())
+        crosswalk = json.loads((ROOT / "config/generated/masterbot-55-domain-crosswalk.json").read_text())
+        known = {row["id"] for row in catalog["categories"]}
+        approved = _approved_supplemental_learning_routes(known, crosswalk["domains"])
+        collaborator_ids = {row["domain_id"] for row in crosswalk["domains"] if row["mapping_status"] == "approved_collaborator_mapping"}
+        self.assertEqual(set(approved), collaborator_ids)
+        self.assertEqual(len(approved), 10)
+        for row in crosswalk["domains"]:
+            if row["domain_id"] in collaborator_ids:
+                self.assertIsNone(row["masterbot_id"])
+                self.assertFalse(row["review_required"])
 
     def test_camel_case_domain_name_routes_real_estate_specialty(self):
         result = build_queues(self.catalog, self.crosswalk, limit=10)
