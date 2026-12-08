@@ -14,7 +14,7 @@ def crosswalk_fixture():
                         "owner_approval": None})
     for name in supplemental_names:
         domains.append({"domain_id": name.casefold(), "domain_name": name, "masterbot_id": None,
-                        "mapping_status": "approved_collaborator_mapping", "collaborator_masterbot_ids": [46 + supplemental_names.index(name)], "review_required": False, "owner_approval": None})
+                        "mapping_status": "approved_collaborator_mapping", "collaborator_masterbot_ids": [[3, 6, 4, 40, 41, 23, 4, 9, 11, 28][supplemental_names.index(name)]], "review_required": False, "owner_approval": None})
     return {"status": "owner_approved_github_identity_attested", "counts": {"masterbots": 65, "domain_divisions": 55, "approved_primary_domain_mappings": 45, "approved_collaborator_mappings": 10, "approved_shared_platform_services": 20, "unresolved_domain_divisions": 0, "unresolved_masterbots": 0}, "domains": domains}
 
 
