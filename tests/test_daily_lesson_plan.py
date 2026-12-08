@@ -12,7 +12,7 @@ def crosswalk_fixture():
     for name in supplemental_names:
         domains.append({"domain_id": name.casefold(), "domain_name": name, "masterbot_id": None,
                         "mapping_status": "approved_collaborator_mapping", "collaborator_masterbot_ids": [46], "review_required": False})
-    return {"status": "owner_approved_github_identity_attested", "counts": {"approved_primary_domain_mappings": 45, "approved_collaborator_mappings": 10, "unresolved_domain_divisions": 0, "unresolved_masterbots": 0}, "domains": domains}
+    return {"status": "owner_approved_github_identity_attested", "counts": {"masterbots": 65, "domain_divisions": 55, "approved_primary_domain_mappings": 45, "approved_collaborator_mappings": 10, "approved_shared_platform_services": 20, "unresolved_domain_divisions": 0, "unresolved_masterbots": 0}, "domains": domains}
 
 
 class DailyLessonPlanTests(unittest.TestCase):
@@ -83,6 +83,12 @@ class DailyLessonPlanTests(unittest.TestCase):
         broken = {"domains": list(self.crosswalk["domains"])}
         broken["domains"][-1] = {**broken["domains"][-1], "domain_id": broken["domains"][0]["domain_id"]}
         with self.assertRaisesRegex(ValueError, "unique"):
+            build_plan(broken, "2026-11-24")
+
+    def test_rejects_unresolved_mapping_in_approved_crosswalk(self):
+        broken = {"status": self.crosswalk["status"], "counts": dict(self.crosswalk["counts"]), "domains": list(self.crosswalk["domains"])}
+        broken["domains"][-1] = {**broken["domains"][-1], "mapping_status": "unresolved"}
+        with self.assertRaisesRegex(ValueError, "collaborator domain links"):
             build_plan(broken, "2026-11-24")
 
     def test_rejects_invalid_date_and_quota(self):
