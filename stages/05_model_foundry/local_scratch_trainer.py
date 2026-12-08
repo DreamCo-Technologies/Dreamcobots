@@ -429,8 +429,8 @@ def train_local_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, An
     packing_contract = recipe.get("packing", {})
     independent_contract = recipe.get("independent_model_contract", {})
     expected_dimensions = {
-        "family": "decoder_only_transformer", "vocab_size": 268, "hidden_size": 576,
-        "layers": 12, "attention_heads": 8, "intermediate_size": 1394, "norms_per_layer": 2,
+        "family": "decoder_only_transformer", "vocab_size": 512, "hidden_size": 384,
+        "layers": 19, "attention_heads": 8, "intermediate_size": 1536, "norms_per_layer": 2,
     }
     if (recipe.get("schema") != "dreamco.foundry.recipe.v2"
             or recipe.get("status") != "RECIPE_ONLY_NATIVE_RUNTIME_IMPLEMENTED"
@@ -439,7 +439,7 @@ def train_local_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, An
             or runtime_contract.get("native_runtime_implementation_required") is not False
             or runtime_contract.get("huggingface_dependencies_allowed") is not False
             or runtime_contract.get("network_access_during_optimizer_steps") is not False
-            or architecture_contract.get("parameters_target") != 45_000_000
+            or architecture_contract.get("parameters_target") != 45_038_208
             or architecture_contract.get("parameter_tolerance_fraction") != 0.0
             or any(architecture_contract.get(key) != value for key, value in expected_dimensions.items())
             or tokenizer_contract.get("vocab_size") != 268
@@ -475,7 +475,7 @@ def _train_local_stage_impl(stage: str, recipe: dict[str, Any], manifest: dict[s
     trainable_parameters = sum(parameter.numel() for parameter in model.parameters() if parameter.requires_grad)
     if trainable_parameters != actual_parameters:
         raise ValueError(f"full-weight training requires every parameter to be trainable; {trainable_parameters:,}/{actual_parameters:,} are trainable")
-    target_parameters = int(recipe.get("architecture", {}).get("parameters_target", 45_000_000))
+    target_parameters = int(recipe.get("architecture", {}).get("parameters_target", 45_038_208))
     architecture = recipe.get("architecture", {})
     tolerance = float(architecture.get("parameter_tolerance_fraction", 0.0))
     if target_parameters <= 0 or not math.isfinite(tolerance) or tolerance != 0.0:
