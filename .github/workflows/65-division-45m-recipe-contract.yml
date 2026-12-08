@@ -1,21 +1,30 @@
-name: DreamCo 65-Division 45M Recipe Contract
+name: DreamCo 120-Model 45.038M Recipe Contract
 
 on:
   pull_request:
     paths:
       - "config/masterbot-65-registry.json"
+      - "config/domain-55-training-registry.json"
+      - "config/model-fleet-120-registry.json"
+      - "config/generated/domain-55-model-recipes.json"
       - "config/division-model-45m-offline-policy.json"
       - "tools/generate_65_division_recipes.py"
+      - "tools/generate_55_domain_model_recipes.py"
+      - "tools/select_domain_model_recipe.py"
       - "stages/05_model_foundry/train_weights.py"
       - "stages/05_model_foundry/local_scratch_trainer.py"
       - "stages/05_model_foundry/local_byte_tokenizer.py"
       - "stages/05_model_foundry/recipes/scratch_45m_division.yaml"
       - "tests/test_generate_65_division_recipes.py"
+      - "tests/test_domain_model_recipe_generator.py"
+      - "tests/test_domain_model_training_jobs.py"
       - "tests/test_native_local_scratch_trainer.py"
       - "tests/test_65_division_recipe_contract_workflow.py"
       - ".github/workflows/foundry-ticketed-preparation.yml"
       - ".github/workflows/foundry-ticketed-weight-training.yml"
       - ".github/workflows/65-division-45m-recipe-contract.yml"
+      - ".github/workflows/foundry-ticketed-preparation.yml"
+      - ".github/workflows/foundry-ticketed-weight-training.yml"
   workflow_dispatch:
 
 permissions:
@@ -34,12 +43,20 @@ jobs:
         run: python -m pip install "cryptography>=50.0.0,<51" "PyYAML>=6.0.2,<7"
       - name: Validate this workflow's YAML and contract assertions
         run: python -m unittest tests.test_65_division_recipe_contract_workflow -v
-      - name: Run 65-division generator contract tests
+      - name: Run MasterBot and domain recipe contract tests
         run: python -m unittest discover -s tests -p "test_generate_65_division_recipes.py" -v
-      - name: Generate all 65 isolated recipes
+      - name: Generate all 65 MasterBot recipes
         run: python tools/generate_65_division_recipes.py
-      - name: Verify deterministic recipe output
+      - name: Verify deterministic MasterBot recipe output
         run: python tools/generate_65_division_recipes.py --check
+      - name: Generate all 55 domain model recipes
+        run: python tools/generate_55_domain_model_recipes.py
+      - name: Verify deterministic domain recipe output
+        run: python tools/generate_55_domain_model_recipes.py --check
+      - name: Run domain model recipe and job tests
+        run: |
+          python -m unittest discover -s tests -p "test_domain_model_recipe_generator.py" -v
+          python -m unittest discover -s tests -p "test_domain_model_training_jobs.py" -v
       - name: Verify one recipe per canonical division
         run: |
           python - <<'PY'
