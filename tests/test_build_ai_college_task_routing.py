@@ -9,6 +9,8 @@ from tools.build_ai_college_task_routing import (
     build_manifest,
     generate,
     load_registry,
+    load_domain_crosswalk,
+    DEFAULT_DOMAIN_CROSSWALK,
     validate_task,
 )
 
@@ -141,6 +143,17 @@ class AITaskRoutingTests(unittest.TestCase):
             self.assertEqual(report["shared_platform_lane_count"], 20)
             self.assertFalse(report["graduation_claimed"])
             self.assertEqual(len(list(output.glob("*.json"))), 66)
+
+    def test_approved_crosswalk_keeps_45_primary_and_10_collaborator_domains_independent(self):
+        primary = load_domain_crosswalk(DEFAULT_DOMAIN_CROSSWALK)
+        self.assertEqual(len(primary), 45)
+        from pathlib import Path
+        crosswalk = json.loads(DEFAULT_DOMAIN_CROSSWALK.read_text(encoding="utf-8"))
+        self.assertEqual(len(crosswalk["domains"]), 55)
+        self.assertEqual(sum(row["mapping_status"] == "approved_collaborator_mapping" for row in crosswalk["domains"]), 10)
+        self.assertEqual(sum(row["mapping_status"] == "approved_exact_name_match" for row in crosswalk["domains"]), 45)
+        self.assertEqual(sum(row["mapping_status"] == "unresolved" for row in crosswalk["domains"]), 0)
+        self.assertEqual(crosswalk["counts"]["approved_shared_platform_services"], 20)
 
     def test_registry_rejects_missing_canonical_lane(self):
         with tempfile.TemporaryDirectory() as tmp:
