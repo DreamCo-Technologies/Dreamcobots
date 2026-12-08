@@ -96,7 +96,7 @@ class DivisionRecipeTests(unittest.TestCase):
             self.assertEqual(recipe["architecture"]["formula_parameter_count"], 45_038_208)
             self.assertEqual(recipe["architecture"]["vocab_size"], recipe["tokenizer"]["vocab_size"])
             self.assertEqual(recipe["architecture"]["parameter_count_method"],
-                             "formula_plus_runtime_tensor_count")
+                             fixture_policy()["architecture"]["parameter_count_method"])
             self.assertTrue(recipe["independent_model_contract"]["independent_full_weights"])
             self.assertFalse(recipe["independent_model_contract"]["shared_trainable_weights"])
             self.assertFalse(recipe["offline_runtime"]["huggingface_dependencies_allowed"])
@@ -114,6 +114,7 @@ class DivisionRecipeTests(unittest.TestCase):
         policy = json.loads((ROOT / "config/division-model-45m-offline-policy.json").read_text(encoding="utf-8"))
         recipes = build_recipes(registry, policy)
         self.assertEqual(len(recipes), 65)
+        self.assertTrue(all(row["model_id"].startswith("dreamco/masterbot/") and row["model_id"].endswith("-45038208") for row in recipes))
         with tempfile.TemporaryDirectory() as temp:
             for recipe in recipes:
                 path = Path(temp) / f"{recipe['division_id']}.json"
