@@ -55,7 +55,14 @@ def build_matrix(registry_path: str | Path, curriculum_path: str | Path | None =
     for division in divisions:
         division_id = str(division["division_id"])
         division_name = division["division_name"]
-        curriculum = curricula_by_id.get(division_id) or curricula_by_name.get(division_name.casefold()) or {}
+        if division["division_type"] == "domain":
+            domain_key = division_id.removeprefix("domain-")
+            curriculum = curricula_by_id.get(domain_key) or curricula_by_id.get(division_id) or curricula_by_name.get(division_name.casefold()) or {}
+        else:
+            # Domain courses must never be copied onto similarly named MasterBot divisions.
+            # MasterBot-specific learning paths are a separate curriculum source and are not
+            # represented by this 55-domain curriculum manifest.
+            curriculum = {}
         task_codes = curriculum.get("onet_task_codes", [])
         if not isinstance(task_codes, list):
             task_codes = []
