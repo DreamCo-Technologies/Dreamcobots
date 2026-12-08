@@ -104,7 +104,9 @@ def build_recipes(registry: dict[str, Any], policy: dict[str, Any]) -> list[dict
         division_id = identity["division_id_pattern"].format(
             division_number=division_number, division_slug_upper=slug.upper()
         )
-        model_id = identity["model_id_pattern"].format(\n            division_slug=slug, masterbot_slug=slug, model_scope="masterbot", model_slug=slug\n        )
+        model_id = identity["model_id_pattern"].format(
+            division_slug=slug, masterbot_slug=slug, model_scope="masterbot", model_slug=slug
+        )
         run_name = model_id
         artifact_dir = f"artifacts/foundry/65_divisions/{division_id}/45m-v1"
         recipes.append({
