@@ -1,10 +1,12 @@
+> **SUPERSEDED BY APR-020 (2026-12-07).** The current fleet is 65 independent MasterBot models plus 55 independent domain-specialist models, each targeting 45,038,208 parameters. See `docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md`.
+
 > **SUPERSEDED BY APR-020 (2026-12-07).** This lifecycle document predates the 120-model fleet. Current canonical scope is 65 independent MasterBots plus 55 independent domain-specialist models, each targeting 45,038,208 parameters. See `docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md`.
 
 # DreamCo independent division model lifecycle
 
 ## Product requirement
 
-The canonical \`config/masterbot-65-registry.json\` defines 65 independently owned specialist-model lanes: 45 domain divisions and 20 shared platform MasterBots. Every lane must produce its own complete, independently trainable **45,038,208-parameter full-weight model**. A prompt, retrieval index, routing rule, hosted API alias, shared frozen backbone, or adapter-only artifact does not satisfy this requirement.
+The canonical \`config/masterbot-65-registry.json\` defines 65 independently owned specialist-model lanes: 65 MasterBots and 55 domain profiles. Every lane must produce its own complete, independently trainable **45,038,208-parameter full-weight model**. A prompt, retrieval index, routing rule, hosted API alias, shared frozen backbone, or adapter-only artifact does not satisfy this requirement.
 
 Shared orchestration, source code, hardware pools, evaluation harnesses, and approved initialization sources may be reused. Every division must nevertheless train and retain its own complete parameter tensors, checkpoint lineage, optimizer state or documented non-resumable policy, dataset lineage, tokenizer artifact, benchmarks, and release record. If a common initialization is used, all 45M parameters must be trainable during the independent division run and the resulting checkpoint must be independently loadable and trainable.
 
