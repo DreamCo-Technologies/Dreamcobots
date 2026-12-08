@@ -6,9 +6,10 @@
     "planned_first_release_version": "0.1.0",
     "current_manifest_version": "0.0.0",
     "version_truth": "0.0.0 remains the inventory slot until an actual checkpoint and model card exist",
-    "model_identity_scope": "one_independent_full_weight_model_per_masterbot_and_per_domain_profile",
+    "model_identity_scope": "one independent full-weight model per MasterBot and per domain profile",
     "canonical_masterbot_registry": "config/masterbot-65-registry.json",
-    "canonical_domain_registry": "config/domain-55-training-registry.json"
+    "canonical_domain_registry": "config/domain-55-training-registry.json",
+    "domain_registry": "config/domain-55-training-registry.json"
   },
   "student_size": {
     "initial_parameter_target": 45038208,
@@ -19,8 +20,8 @@
     "selection_rule": "All 65 MasterBot and 55 domain models must instantiate exactly 45,038,208 trainable parameters. The runtime and tokenizer migration must pass before training. Each model requires separate rights-cleared data, tokenizer, optimizer state, checkpoint, holdout and run evidence."
   },
   "tokenizer": {
-    "default_mode": "division_owned_native_byte_fallback",
-    "reference_rule": "Each of the 120 model identities owns its own tokenizer artifact and hash. Vocabulary size 512; complete round-trip coverage is required. No fitted tokenizer state is shared across models.",
+    "default_mode": "division_owned_native_byte_fallback_v2_reserved512",
+    "reference_rule": "Each of 120 model identities owns its own tokenizer artifact and SHA-256; schema dreamco.local_byte_tokenizer.v2 has 512 IDs, 12 special tokens, 256 byte tokens and 244 reserved domain tokens. The tokenizer must round-trip every ID.",
     "division_specific_override": "Not applicable to the initial 65-model release: each division owns its tokenizer. Any later tokenizer change requires a versioned migration, compatibility tests, and independent holdout review.",
     "required_evidence": [
       "tokenizer_implementation",
@@ -29,12 +30,12 @@
       "tokenizer_file_hashes",
       "special_token_map_hash"
     ],
-    "vocab_size": 268,
+    "vocab_size": 512,
     "fit_split": "train",
     "shared_across_divisions": false
   },
   "training": {
-    "strategy": "From-scratch native PyTorch full-weight training for 65 MasterBots plus all 55 domain profiles. Every model targets exactly 45,038,208 parameters and owns its tokenizer, dataset, optimizer state, checkpoint, private holdout and run evidence. Shared trainable weights and adapter-only substitutes do not qualify.",
+    "strategy": "120 independent full-weight models: 65 MasterBots plus 55 domain profiles; each 45,038,208 parameters",
     "distillation": "Use teacher-generated targets only when teacher license, output-use terms, data classification, provenance, and human review permit it; retain teacher ID/revision and teacher-evaluation evidence",
     "checkpoint_key_template": "divisions/{division_id:03d}/models/{model_id}/v{version}/checkpoints/{run_id}/",
     "weight_ownership": "Each division owns a separately trained full-weight 45M checkpoint, optimizer state where retained, training config, dataset lineage, tokenizer, and model card. A common approved initialization may seed independent runs, but all 45M parameters must be trainable and each lane must produce its own weights; a shared frozen backbone plus adapters never qualifies.",
@@ -63,7 +64,7 @@
       "unconditional_retraining_every_tick": false,
       "retry_policy": "bounded retries with failure classification, quarantine, and no infinite retry loops"
     },
-    "qualifying_parameter_count": 45000000,
+    "qualifying_parameter_count": 45038208,
     "qualifying_training_scope": "all_model_parameters_full_weight",
     "adapter_methods": {
       "methods": [
