@@ -541,27 +541,35 @@ def build() -> dict[str, Any]:
             "existing_run_policy": bot.get("run"),
             "profile_flags": flags,
             "division_review": {
-                "required": route_status in {"discovery_review_required", "supplemental_domain_unassigned_pending_owner_review", "proposed_specialist_subportfolio_route_pending_owner_review"},
+                "required": route_status not in {"approved_primary_domain_model_route_not_trained", "approved_collaborator_domain_model_route_not_trained"},
                 "suggested_domains_for_owner_review": suggested_divisions,
                 "suggestion_reason": "Three.js library component profiles appear to be developer tooling with 3D/visualization collaboration; placeholder descriptions prevent automatic primary ownership." if suggested_divisions else None,
-                "owner_approval_required": True,
+                "owner_approval_required": route_status not in {"approved_primary_domain_model_route_not_trained", "approved_collaborator_domain_model_route_not_trained"},
             },
             "duplicate_review_status": duplicate_status,
             "division_route": {
                 "status": route_status,
-                "route_scope": "discovery_only" if route_status in {"discovery_review_required", "supplemental_domain_unassigned_pending_owner_review"} else "non_privileged_planning_only_until_owner_approval",
+                "route_scope": "non_privileged_planning_only_until_training_evidence" if route_status in {"approved_primary_domain_model_route_not_trained", "approved_collaborator_domain_model_route_not_trained"} else "non_privileged_planning_only_until_owner_approval" if route_status == "proposed_specialist_subportfolio_route_pending_owner_review" else "discovery_only",
                 "primary_masterbot_id": masterbot_id,
                 "primary_masterbot_name": master["divisions"][masterbot_id - 1]["name"] if masterbot_id else None,
                 "proposed_primary_masterbot_id": proposed_masterbot_id if masterbot_id is None else None,
                 "execution_division": bot.get("division"),
                 "primary_domain_owner": owner if owner != "UNASSIGNED" else None,
                 "proposed_domain_owner": proposed_owner,
+                "collaborating_masterbot_ids": list(collaborator_by_domain.get(norm(owner), [])) + ([shared_teammate_masterbot_id] if shared_teammate_masterbot_id and shared_teammate_masterbot_id not in collaborator_by_domain.get(norm(owner), []) else []),
+                "model_route_type": "independent_full_weight_domain_model" if norm(owner) in domain_model_by_domain else "unassigned",
+                "domain_model_id": domain_model_by_domain.get(norm(owner), {}).get("model_id"),
+                "domain_model_artifact_root": (domain_model_by_domain.get(norm(owner), {}).get("artifacts") or {}).get("root"),
+                "domain_model_status": domain_model_by_domain.get(norm(owner), {}).get("model_status"),
+                "domain_model_route_valid": route_status in {"approved_primary_domain_model_route_not_trained", "approved_collaborator_domain_model_route_not_trained"} and norm(owner) in domain_model_by_domain,
+                "domain_model_inference_enabled": False,
+                "domain_model_training_enabled": False,
                 "shared_workforce_group": "GrokTeammates" if is_teammate else None,
                 "teammate_route_rule": teammate_route,
                 "shared_teammate_masterbot_id": shared_teammate_masterbot_id,
                 "shared_platform_masterbot_ids": shared_ids,
                 "unresolved_owner_goes_to": "DreamDiscovery" if route_status == "discovery_review_required" else None,
-                "owner_approval_required_for_remap": True,
+                "owner_approval_required_for_remap": route_status not in {"approved_primary_domain_model_route_not_trained", "approved_collaborator_domain_model_route_not_trained"},
                 "owner_approval_required_for_privileged_work": True,
                 "privileged_execution_enabled": False,
             },
@@ -601,7 +609,7 @@ def build() -> dict[str, Any]:
         if row["division_route"]["status"] == "supplemental_domain_unassigned_pending_owner_review"
     })
     unassigned_supplemental_bots = status_counts["supplemental_domain_unassigned_pending_owner_review"]
-    unresolved_owner_count = status_counts["discovery_review_required"] + unassigned_supplemental_bots
+    unresolved_owner_count = status_counts["discovery_review_required"] + status_counts["proposed_specialist_subportfolio_route_pending_owner_review"]
     app_bot_count = sum(1 for row in records if any(str(x).startswith("App_bots/") for x in row["source_paths"]))
     review_groups = {}
     for row in records:
@@ -627,7 +635,14 @@ def build() -> dict[str, Any]:
         "status": "full_catalog_planned_runtime_evidence_pending",
         "counts": {
             "manifest_bot_profiles": len(records),
-            "canonical_business_divisions": 45,
+            "canonical_business_divisions": 55,
+            "masterbot_model_records": 65,
+            "domain_model_records": 55,
+            "independent_training_targets": 120,
+            "approved_primary_domain_model_profiles": status_counts["approved_primary_domain_model_route_not_trained"],
+            "approved_collaborator_domain_model_profiles": status_counts["approved_collaborator_domain_model_route_not_trained"],
+            "unresolved_domain_mappings": 0,
+            "unresolved_masterbot_mappings": 0,
             "supplemental_domain_profiles": sum(1 for row in charters["portfolios"] if row.get("classification") == "supplemental_domain_profile"),
             "specialist_subportfolios": sum(1 for row in charters["portfolios"] if row.get("classification") == "supplemental_portfolio"),
             "execution_division_labels": len(set(row["execution_division"] for row in records)),
