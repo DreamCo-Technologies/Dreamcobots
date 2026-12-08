@@ -17,11 +17,11 @@
     "domains_without_primary_owner": 10
   },
   "rules": [
-    "Forty-five exact-name MasterBot/domain relationships are owner-approved primary mappings.",
-    "Ten supplemental domain profiles retain their own identity and resource bundle and have an owner-approved collaborator link to an existing primary-domain MasterBot; they do not receive invented new MasterBot IDs.",
-    "MasterBots 46-65 are owner-approved shared-platform services available across all 55 domains and have no primary domain owner.",
-    "Each of the first 45 MasterBots has at most one primary domain; collaborator links are separate relationships.",
-    "Mapping approval does not authorize model training, privileged routing, or production promotion without their independent rights, security, runtime, compute, and evaluation gates."
+    "Forty-five exact-name MasterBot/domain relationships are approved primary mappings.",
+    "Ten supplemental domains retain their own identities and approved collaborator links; no new MasterBot IDs are invented.",
+    "MasterBots 46-65 are shared-platform services available to all 55 domains and have no primary domain owner.",
+    "Each of the first 45 MasterBots has at most one primary domain; collaborator relationships are separate.",
+    "Mapping approval does not imply training, runtime integration, evaluation, or production readiness."
   ],
   "domains": [
     {
@@ -43,7 +43,10 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null
     },
     {
       "domain_id": "dreamaiinfra",
@@ -64,7 +67,10 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null
     },
     {
       "domain_id": "dreamadmin",
@@ -85,7 +91,10 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null
     },
     {
       "domain_id": "dreamagents",
@@ -106,7 +115,10 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null
     },
     {
       "domain_id": "dreamagriculture",
@@ -127,7 +139,10 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null
     },
     {
       "domain_id": "dreamarts",
@@ -148,7 +163,10 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null
     },
     {
       "domain_id": "dreamautomation",
@@ -169,7 +187,10 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null
     },
     {
       "domain_id": "dreambizlaunch",
@@ -190,7 +211,10 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null
     },
     {
       "domain_id": "dreamcodelab",
@@ -211,7 +235,10 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null
     },
     {
       "domain_id": "dreamconstruction",
@@ -232,7 +259,10 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null
     },
     {
       "domain_id": "dreamcontent",
@@ -253,7 +283,10 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null
     },
     {
       "domain_id": "dreamcrypto",
@@ -274,7 +307,10 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null
     },
     {
       "domain_id": "dreamcustintel",
@@ -295,7 +331,10 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null
     },
     {
       "domain_id": "dreamcyber",
@@ -316,7 +355,10 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null
     },
     {
       "domain_id": "dreamdata",
@@ -337,7 +379,10 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null
     },
     {
       "domain_id": "dreamdecision",
@@ -358,7 +403,10 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null
     },
     {
       "domain_id": "dreameducation",
@@ -379,7 +427,10 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null
     },
     {
       "domain_id": "dreamempire",
@@ -400,7 +451,10 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null
     },
     {
       "domain_id": "dreamentfinance",
@@ -421,7 +475,10 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null
     },
     {
       "domain_id": "dreamfinance",
@@ -442,7 +499,10 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null
     },
     {
       "domain_id": "dreamflow",
@@ -463,7 +523,10 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null
     },
     {
       "domain_id": "dreamfood",
@@ -484,7 +547,10 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null
     },
     {
       "domain_id": "dreamglobal",
@@ -505,7 +571,10 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null
     },
     {
       "domain_id": "dreamhealth",
@@ -526,7 +595,10 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null
     },
     {
       "domain_id": "dreaminfluence",
@@ -547,7 +619,10 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null
     },
     {
       "domain_id": "dreamlegal",
@@ -568,7 +643,10 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null
     },
     {
       "domain_id": "dreamloans",
@@ -589,7 +667,10 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null
     },
     {
       "domain_id": "dreammaintenance",
@@ -610,7 +691,10 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null
     },
     {
       "domain_id": "dreammarket",
@@ -631,7 +715,10 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null
     },
     {
       "domain_id": "dreammilitary",
@@ -652,7 +739,10 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null
     },
     {
       "domain_id": "dreamops",
@@ -673,7 +763,10 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null
     },
     {
       "domain_id": "dreampayments",
@@ -694,7 +787,10 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null
     },
     {
       "domain_id": "dreampersonalcare",
@@ -715,7 +811,10 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null
     },
     {
       "domain_id": "dreamplanetary",
@@ -736,7 +835,10 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null
     },
     {
       "domain_id": "dreamproservices",
@@ -757,7 +859,10 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null
     },
     {
       "domain_id": "dreamproduction",
@@ -778,7 +883,10 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null
     },
     {
       "domain_id": "dreamprotection",
@@ -799,7 +907,10 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null
     },
     {
       "domain_id": "dreamrealestate",
@@ -820,7 +931,10 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null
     },
     {
       "domain_id": "dreamretail",
@@ -841,7 +955,10 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null
     },
     {
       "domain_id": "dreamsalespro",
@@ -862,7 +979,10 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null
     },
     {
       "domain_id": "dreamscience",
@@ -883,7 +1003,10 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null
     },
     {
       "domain_id": "dreamsocial",
@@ -904,7 +1027,10 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null
     },
     {
       "domain_id": "dreamtrade",
@@ -925,7 +1051,10 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null
     },
     {
       "domain_id": "dreamtransport",
@@ -946,7 +1075,10 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null
     },
     {
       "domain_id": "gametitan",
@@ -967,7 +1099,10 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "collaborator_masterbot_ids": [],
+      "collaborator_masterbot_names": [],
+      "related_primary_domain": null
     },
     {
       "domain_id": "dreamaffiliate",
@@ -1268,7 +1403,9 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false
     },
     {
       "masterbot_id": 2,
@@ -1287,7 +1424,9 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false
     },
     {
       "masterbot_id": 3,
@@ -1308,7 +1447,9 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false
     },
     {
       "masterbot_id": 4,
@@ -1330,7 +1471,9 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false
     },
     {
       "masterbot_id": 5,
@@ -1349,7 +1492,9 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false
     },
     {
       "masterbot_id": 6,
@@ -1370,7 +1515,9 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false
     },
     {
       "masterbot_id": 7,
@@ -1389,7 +1536,9 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false
     },
     {
       "masterbot_id": 8,
@@ -1408,7 +1557,9 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false
     },
     {
       "masterbot_id": 9,
@@ -1429,7 +1580,9 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false
     },
     {
       "masterbot_id": 10,
@@ -1448,7 +1601,9 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false
     },
     {
       "masterbot_id": 11,
@@ -1469,7 +1624,9 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false
     },
     {
       "masterbot_id": 12,
@@ -1488,7 +1645,9 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false
     },
     {
       "masterbot_id": 13,
@@ -1507,7 +1666,9 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false
     },
     {
       "masterbot_id": 14,
@@ -1526,7 +1687,9 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false
     },
     {
       "masterbot_id": 15,
@@ -1545,7 +1708,9 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false
     },
     {
       "masterbot_id": 16,
@@ -1564,7 +1729,9 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false
     },
     {
       "masterbot_id": 17,
@@ -1583,7 +1750,9 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false
     },
     {
       "masterbot_id": 18,
@@ -1602,7 +1771,9 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false
     },
     {
       "masterbot_id": 19,
@@ -1621,7 +1792,9 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false
     },
     {
       "masterbot_id": 20,
@@ -1640,7 +1813,9 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false
     },
     {
       "masterbot_id": 21,
@@ -1659,7 +1834,9 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false
     },
     {
       "masterbot_id": 22,
@@ -1678,7 +1855,9 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false
     },
     {
       "masterbot_id": 23,
@@ -1699,7 +1878,9 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false
     },
     {
       "masterbot_id": 24,
@@ -1718,7 +1899,9 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false
     },
     {
       "masterbot_id": 25,
@@ -1737,7 +1920,9 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false
     },
     {
       "masterbot_id": 26,
@@ -1756,7 +1941,9 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false
     },
     {
       "masterbot_id": 27,
@@ -1775,7 +1962,9 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false
     },
     {
       "masterbot_id": 28,
@@ -1796,7 +1985,9 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false
     },
     {
       "masterbot_id": 29,
@@ -1815,7 +2006,9 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false
     },
     {
       "masterbot_id": 30,
@@ -1834,7 +2027,9 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false
     },
     {
       "masterbot_id": 31,
@@ -1853,7 +2048,9 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false
     },
     {
       "masterbot_id": 32,
@@ -1872,7 +2069,9 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false
     },
     {
       "masterbot_id": 33,
@@ -1891,7 +2090,9 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false
     },
     {
       "masterbot_id": 34,
@@ -1910,7 +2111,9 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false
     },
     {
       "masterbot_id": 35,
@@ -1929,7 +2132,9 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false
     },
     {
       "masterbot_id": 36,
@@ -1948,7 +2153,9 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false
     },
     {
       "masterbot_id": 37,
@@ -1967,7 +2174,9 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false
     },
     {
       "masterbot_id": 38,
@@ -1986,7 +2195,9 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false
     },
     {
       "masterbot_id": 39,
@@ -2005,7 +2216,9 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false
     },
     {
       "masterbot_id": 40,
@@ -2026,7 +2239,9 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false
     },
     {
       "masterbot_id": 41,
@@ -2047,7 +2262,9 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false
     },
     {
       "masterbot_id": 42,
@@ -2066,7 +2283,9 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false
     },
     {
       "masterbot_id": 43,
@@ -2085,7 +2304,9 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false
     },
     {
       "masterbot_id": 44,
@@ -2104,7 +2325,9 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false
     },
     {
       "masterbot_id": 45,
@@ -2123,7 +2346,9 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "shared_platform_service": false,
+      "available_to_all_domain_divisions": false
     },
     {
       "masterbot_id": 46,
