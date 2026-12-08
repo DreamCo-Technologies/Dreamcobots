@@ -1,0 +1,15 @@
+{
+  // Use the interpreter selected for this workspace (Python: Select Interpreter).
+  // Do not pin a machine-specific virtualenv path in shared settings.
+  "python.testing.pytestEnabled": true,
+  "python.testing.unittestEnabled": false,
+  "python.testing.nosetestsEnabled": false,
+  "python.testing.cwd": "${workspaceFolder}",
+  "python.testing.pytestArgs": [
+    "-p",
+    "no:cacheprovider",
+    "--rootdir=${workspaceFolder}",
+    "tests"
+  ],
+  "python.testing.autoTestDiscoverOnSaveEnabled": true
+}
