@@ -105,7 +105,7 @@ def create_domain_training_job(
         "dataset_object_path": card["object_path"],
         "split_manifest": splits,
         "dataset_card_sha256": hashlib.sha256(json.dumps(card, sort_keys=True).encode()).hexdigest(),
-        "tokenizer_artifact": identity["artifacts"]["tokenizer"],
+        "tokenizer_artifact": str(Path(identity["artifacts"]["root"]) / identity["artifacts"]["tokenizer"]),
         "checkpoint_root": identity["artifacts"]["root"],
         "private_holdout": {
             "dataset_id": holdout_id,
