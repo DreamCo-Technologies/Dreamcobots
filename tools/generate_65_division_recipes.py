@@ -62,11 +62,11 @@ def estimate_parameter_count(architecture: dict[str, Any]) -> int:
 
 def build_recipes(registry: dict[str, Any], policy: dict[str, Any]) -> list[dict[str, Any]]:
     divisions = registry.get("divisions")
-    expected = policy.get("expected_division_count")
+    expected = policy.get("expected_masterbot_count", policy.get("expected_division_count"))
     if not isinstance(divisions, list) or len(divisions) != expected:
-        raise ValueError(f"canonical registry must contain exactly {expected} divisions")
+        raise ValueError(f"canonical MasterBot registry must contain exactly {expected} models")
     if registry.get("canonical_count") != expected:
-        raise ValueError("registry canonical_count does not match the offline policy")
+        raise ValueError("MasterBot registry canonical_count does not match the offline policy")
     if policy.get("schema") != "dreamco.division_45m_offline_policy.v1":
         raise ValueError("unsupported 45M offline policy schema")
 
@@ -88,7 +88,7 @@ def build_recipes(registry: dict[str, Any], policy: dict[str, Any]) -> list[dict
     for division in divisions:
         if not isinstance(division, dict):
             raise ValueError("every registry division must be an object")
-        division_number = division.get("id")
+        # The registry `id` is the stable numeric MasterBot identity; legacy recipe field names remain compatible.\n        division_number = division.get("id")
         name = division.get("name")
         if isinstance(division_number, bool) or not isinstance(division_number, int) or division_number < 1:
             raise ValueError("division IDs must be positive integers (booleans are not valid IDs)")
