@@ -20,8 +20,8 @@ def exact_45m_recipe():
     return {
         "schema": "dreamco.foundry.recipe.v2",
         "status": "RECIPE_ONLY_NATIVE_RUNTIME_IMPLEMENTED",
-        "run_name": "dreamco/dreamfinance-mini",
-        "model_id": "dreamco/dreamfinance-mini",
+        "run_name": "dreamco/masterbot/dreamfinance-45038208",
+        "model_id": "dreamco/masterbot/dreamfinance-45038208",
         "model_version": "0.1.0",
         "division_number": 1,
         "division_name": "DreamFinance",
