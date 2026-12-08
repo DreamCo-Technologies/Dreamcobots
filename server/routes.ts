@@ -787,7 +787,7 @@ export async function registerRoutes(
           domains?: Array<Record<string, unknown>>;
           records?: Array<Record<string, unknown>>;
         };
-        const items = document[file.listKey] as Array<Record<string, unknown>> | undefined;
+        const items = (file.listKey === "records" ? document.records : file.listKey === "domains" ? document.domains : document.divisions) as Array<Record<string, unknown>> | undefined;
         const expectedCountField = file.contract === "masterbot_model_manifest"
           ? document.division_count === 65
           : file.contract === "domain_model_registry"
