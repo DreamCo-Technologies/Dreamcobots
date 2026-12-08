@@ -22,6 +22,10 @@ def validate(policy: dict, crosswalk: dict) -> list[str]:
         errors.append("approved crosswalk must preserve 45 primary domain links")
     if sum(row.get("mapping_status") == "approved_collaborator_mapping" for row in domains) != 10:
         errors.append("approved crosswalk must preserve 10 collaborator domain links")
+    if crosswalk.get("status") != "owner_approved_github_identity_attested":
+        errors.append("crosswalk must carry owner-approved status")
+    if any(row.get("mapping_status") not in {"approved_exact_name_match", "approved_collaborator_mapping"} for row in domains):
+        errors.append("approved crosswalk must have zero unresolved or unapproved domain mappings")
     if any(row.get("review_required") is not False for row in domains):
         errors.append("approved crosswalk must have zero unresolved or review-required domain mappings")
     counts = crosswalk.get("counts", {})
