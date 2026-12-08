@@ -2,7 +2,7 @@
 
 Every canonical MasterBot uses `checkpoints/buddy-<div_key>-45m/` and must provide three non-empty artifacts:
 
-- `model.safetensors`: parseable safetensors with complete, non-overlapping tensor byte ranges and exactly 45,000,000 parameters.
+- `model.safetensors`: parseable safetensors with complete, non-overlapping tensor byte ranges and exactly 45,038,208 parameters.
 - `tokenizer.json`: parseable tokenizer object with a populated model vocabulary.
 - `evidence_stamp.json`: at least 100 completed steps, a run ID, dataset-manifest and training-config hashes, exact checkpoint/tokenizer hashes, and finite loss observations whose final value is below the initial value.
 
