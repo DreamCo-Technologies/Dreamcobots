@@ -28,6 +28,7 @@ class DomainTrainingJobTests(unittest.TestCase):
         train = {
             "dataset_id": "domain-train",
             "domain_id": domain_id,
+            "division_id": domain_id,
             "version": "1.0.0",
             "training_approved": True,
             "rights_status": "VERIFIED",
@@ -43,6 +44,7 @@ class DomainTrainingJobTests(unittest.TestCase):
         holdout = {
             "dataset_id": "domain-holdout",
             "domain_id": domain_id,
+            "division_id": domain_id,
             "version": "1.0.0",
             "training_approved": False,
             "evaluation_approved": True,
