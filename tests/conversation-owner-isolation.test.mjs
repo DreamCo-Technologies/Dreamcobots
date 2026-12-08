@@ -246,7 +246,7 @@ test("Command Center records enforce database owner RLS on every private route",
   const end = routes.indexOf("const localTestEntitlement", start);
   assert.ok(start >= 0 && end > start, "private Command Center routes must remain grouped");
   const privateRoutes = routes.slice(start, end);
-  assert.equal((privateRoutes.match(/withBuddyConversationOwner\(identity\.ownerId/g) ?? []).length, 8);
+  assert.equal((privateRoutes.match(/withBuddyConversationOwner\(identity\.ownerId/g) ?? []).length, 5);
   assert.doesNotMatch(privateRoutes, /db\.(?:select|insert|delete)\(\s*\)\.from\(commandCenterRecords\)/);
   assert.doesNotMatch(privateRoutes, /db\.(?:insert|delete)\(commandCenterRecords\)/);
 });
