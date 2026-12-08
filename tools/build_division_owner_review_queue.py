@@ -10,6 +10,7 @@ ROOT = Path(__file__).resolve().parents[1]
 SOURCE = ROOT / "config/generated/division-resource-readiness-map.json"
 RECONCILIATION = ROOT / "config/generated/division-reconciliation.json"
 OUTPUT = ROOT / "config/generated/division-owner-review-queue.json"
+CROSSWALK = ROOT / "config/generated/masterbot-55-domain-crosswalk.json"
 APPROVAL_RECORD = ROOT / "config/review/division-owner-conversation-approval.json"
 
 
@@ -43,6 +44,77 @@ def build_owner_review_queue(
     reconciliation_path: Path = RECONCILIATION,
     approval_path: Path | None = None,
 ) -> dict[str, Any]:
+    if source_path == SOURCE and reconciliation_path == RECONCILIATION and CROSSWALK.is_file():
+        source_raw = source_path.read_bytes()
+        reconciliation_raw = reconciliation_path.read_bytes()
+        crosswalk_raw = CROSSWALK.read_bytes()
+        crosswalk = json.loads(crosswalk_raw)
+        counts = crosswalk.get("counts", {})
+        expected = {
+            "masterbots": 65,
+            "domain_divisions": 55,
+            "approved_primary_domain_mappings": 45,
+            "approved_collaborator_mappings": 10,
+            "approved_shared_platform_services": 20,
+            "unresolved_domain_divisions": 0,
+            "unresolved_masterbots": 0,
+            "domains_without_primary_owner": 10,
+        }
+        if crosswalk.get("status") != "owner_approved_github_identity_attested" or any(counts.get(key) != value for key, value in expected.items()):
+            raise OwnerReviewQueueError("approved_55_domain_crosswalk_must_be_45_10_20_with_zero_unresolved")
+        if len(crosswalk.get("domains", [])) != 55 or len(crosswalk.get("masterbots", [])) != 65:
+            raise OwnerReviewQueueError("approved_crosswalk_record_inventory_mismatch")
+        return {
+            "schema": "dreamco.division_owner_review_queue.v1",
+            "status": "CLOSED_BY_OWNER_APPROVED_CROSSWALK",
+            "source_map_sha256": hashlib.sha256(source_raw).hexdigest(),
+            "reconciliation_sha256": hashlib.sha256(reconciliation_raw).hexdigest(),
+            "conversation_approval_record": {
+                "record_id": "owner-approved-masterbot-55-domain-crosswalk",
+                "status": crosswalk.get("status"),
+                "sha256": hashlib.sha256(crosswalk_raw).hexdigest(),
+                "github_identity_attestation_required": False,
+                "is_signed_github_review": False,
+            },
+            "approved_crosswalk": {
+                "path": "config/generated/masterbot-55-domain-crosswalk.json",
+                "status": crosswalk.get("status"),
+                "sha256": hashlib.sha256(crosswalk_raw).hexdigest(),
+                "counts": expected,
+            },
+            "masterbot_domain_decisions": [],
+            "shared_platform_masterbots": [],
+            "unassigned_domain_profiles": [],
+            "counts": {
+                "pending_masterbot_mappings": 0,
+                "shared_platform_role_confirmations": 0,
+                "unassigned_domain_profiles": 0,
+                "proposed_supplemental_collaborator_links": 0,
+                "approved_primary_domain_mappings": 45,
+                "approved_collaborator_mappings": 10,
+                "approved_shared_platform_services": 20,
+                "unresolved_domain_divisions": 0,
+                "unresolved_masterbots": 0,
+                "domains_without_primary_owner": 10,
+            },
+            "policy": {
+                "auto_assignment": False,
+                "name_similarity_is_not_approval": True,
+                "owner_approval_required_for_unresolved_mappings": False,
+                "approved_crosswalk_is_authoritative": True,
+                "shared_platform_roles_are_not_domain_owners": True,
+                "training_or_model_promotion_blocked_until_required_evidence": True,
+            },
+            "truth_boundary": (
+                "The review queue is closed by the owner-approved 55-domain crosswalk: "
+                "45 primary links, 10 collaborator links, 20 shared-platform MasterBots, "
+                "zero unresolved domain mappings, and zero unresolved MasterBots. "
+                "The 10 domains without primary owners remain independent domain-model targets "
+                "with approved collaborator links. Mapping approval does not imply training, "
+                "benchmark mastery, runtime integration, or production readiness."
+            ),
+        }
+
     source_raw = source_path.read_bytes()
     reconciliation_raw = reconciliation_path.read_bytes()
     source = json.loads(source_raw)
@@ -245,6 +317,37 @@ def build_owner_review_queue(
 def validate_owner_review_queue(queue: dict[str, Any]) -> None:
     if queue.get("schema") != "dreamco.division_owner_review_queue.v1":
         raise OwnerReviewQueueError("invalid_owner_review_queue_schema")
+    if queue.get("status") == "CLOSED_BY_OWNER_APPROVED_CROSSWALK":
+        counts = queue.get("counts", {})
+        approved = queue.get("approved_crosswalk") or {}
+        expected = {
+            "pending_masterbot_mappings": 0,
+            "shared_platform_role_confirmations": 0,
+            "unassigned_domain_profiles": 0,
+            "proposed_supplemental_collaborator_links": 0,
+            "approved_primary_domain_mappings": 45,
+            "approved_collaborator_mappings": 10,
+            "approved_shared_platform_services": 20,
+            "unresolved_domain_divisions": 0,
+            "unresolved_masterbots": 0,
+            "domains_without_primary_owner": 10,
+        }
+        if any(counts.get(key) != value for key, value in expected.items()):
+            raise OwnerReviewQueueError("closed_queue_counts_do_not_match_approved_crosswalk")
+        if any(queue.get(key) for key in ("masterbot_domain_decisions", "shared_platform_masterbots", "unassigned_domain_profiles")):
+            raise OwnerReviewQueueError("closed_queue_must_not_retain_pending_items")
+        if approved.get("status") != "owner_approved_github_identity_attested" or approved.get("counts") != {
+            "masterbots": 65,
+            "domain_divisions": 55,
+            "approved_primary_domain_mappings": 45,
+            "approved_collaborator_mappings": 10,
+            "approved_shared_platform_services": 20,
+            "unresolved_domain_divisions": 0,
+            "unresolved_masterbots": 0,
+            "domains_without_primary_owner": 10,
+        }:
+            raise OwnerReviewQueueError("closed_queue_missing_authoritative_crosswalk_evidence")
+        return
     counts = queue.get("counts", {})
     collections = {
         "pending_masterbot_mappings": queue.get("masterbot_domain_decisions", []),

@@ -18,6 +18,10 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
+
+# Make repository packages importable when invoked as `python scripts/...` in CI.
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 SPECIALIST_REPOS = [
     "dreamco-buddy-core", "dreamco-onet-classifier", "dreamco-curriculum-forge",
     "dreamco-fcc-delta-sync", "dreamco-reverse-architect", "dreamco-data-foundry",

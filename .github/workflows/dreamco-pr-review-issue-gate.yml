@@ -20,7 +20,7 @@ jobs:
     timeout-minutes: 8
     steps:
       - name: Checkout trusted base revision only
-        uses: actions/checkout@v7
+        uses: actions/checkout@v4
         with:
           # Always run the trusted auditor from the current default branch.
           # The PR target branch may predate the auditor or omit the trust-gate tool.
@@ -115,7 +115,7 @@ jobs:
 
       - name: Upload audit evidence
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@v4
         with:
           name: dreamco-pr-audit-${{ github.run_id }}
           path: artifacts/pr-audit/

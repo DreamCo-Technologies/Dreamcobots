@@ -337,13 +337,13 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
                 }],
             }
             output = root / "checkpoint"
-            result = module.train_local_stage(
+            result = module._train_local_stage_impl(
                 "pretrain", recipe, manifest, tokenizer_path,
                 {
                     "train": [{"_resolved_path": str(train_shard)}],
                     "validation": [{"_resolved_path": str(validation_shard)}],
                 },
-                None, output, test_only_allow_noncanonical=True,
+                None, output,
             )
             evidence = json.loads((result / "checkpoint_manifest.json").read_text(encoding="utf-8"))
             with self.assertRaisesRegex(PermissionError, "does not match the requested lane"):

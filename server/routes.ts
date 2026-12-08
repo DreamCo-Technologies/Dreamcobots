@@ -687,7 +687,18 @@ export async function registerRoutes(
       const unsupportedArtifacts = index.artifacts.filter((artifact) => !artifactCollections[artifact.name]);
       if (unsupportedArtifacts.length) return res.status(409).json({ error: "Command Center sync is missing handlers for generated artifacts.", unsupported: unsupportedArtifacts.map((artifact) => artifact.name) });
       const artifactCounts: Record<string, number> = {};
-      const inventorySummary = { masterbots: 65, domainProfiles: 55, proposedExactMatches: 45, unresolvedDomainProfiles: 10, unresolvedMasterbotMappings: 20, sharedPlatformMasterbots: 20 };
+      const inventorySummary = {
+        masterbots: 65,
+        masterbotModelRecords: 65,
+        domainModelRecords: 55,
+        independentTrainingTargets: 120,
+        domainProfiles: 55,
+        approvedPrimaryMappings: 45,
+        approvedCollaboratorMappings: 10,
+        unresolvedDomainMappings: 0,
+        unresolvedMasterbotMappings: 0,
+        sharedPlatformMasterbots: 20,
+      };
       let skipped = 0;
       const appendRecord = (recordType: string, recordKey: string, source: string, payload: Record<string, unknown>, rawStatus: unknown = "catalogued"): boolean => {
         if (Buffer.byteLength(JSON.stringify(payload), "utf8") > 64 * 1024) { skipped += 1; return false; }
@@ -751,33 +762,60 @@ export async function registerRoutes(
         artifactCounts[artifact.name] = accepted;
       }
       const canonicalMasterbotFiles = [
-        { name: "masterbot-65-registry.json", path: resolve(process.cwd(), "config/masterbot-65-registry.json"), recordType: "masterbots", listKey: "divisions", expectedCount: 65 },
-        { name: "masterbot-65-mission-contracts.json", path: resolve(process.cwd(), "config/masterbot-65-mission-contracts.json"), recordType: "masterbot_missions", listKey: "divisions", expectedCount: 65 },
-        { name: "masterbot-55-domain-crosswalk.json", path: resolve(process.cwd(), "config/generated/masterbot-55-domain-crosswalk.json"), recordType: "domain_crosswalk", listKey: "domains", expectedCount: 55 },
+        { name: "masterbot-65-registry.json", source: "config/masterbot-65-registry.json", recordType: "masterbots", listKey: "divisions", expectedCount: 65, contract: "masterbot_registry" },
+        { name: "masterbot-65-mission-contracts.json", source: "config/masterbot-65-mission-contracts.json", recordType: "masterbot_missions", listKey: "divisions", expectedCount: 65, contract: "masterbot_registry" },
+        { name: "masterbot-55-domain-crosswalk.json", source: "config/generated/masterbot-55-domain-crosswalk.json", recordType: "domain_crosswalk", listKey: "domains", expectedCount: 55, contract: "approved_crosswalk" },
+        { name: "division-model-manifest.json", source: "config/generated/division-model-manifest.json", recordType: "masterbot_models", listKey: "records", expectedCount: 65, contract: "masterbot_model_manifest" },
+        { name: "domain-55-training-registry.json", source: "config/domain-55-training-registry.json", recordType: "domain_models", listKey: "domains", expectedCount: 55, contract: "domain_model_registry" },
       ];
       for (const file of canonicalMasterbotFiles) {
-        const contents = readFileSync(file.path, "utf8");
+        const contents = readFileSync(resolve(process.cwd(), file.source), "utf8");
         const digest = createHash("sha256").update(contents).digest("hex");
         const document = JSON.parse(contents) as {
           canonical_count?: number;
-          counts?: { masterbots?: number; domain_divisions?: number; proposed_exact_name_matches?: number; unresolved_domain_divisions?: number; unresolved_masterbots?: number };
+          division_count?: number;
+          counts?: {
+            masterbots?: number;
+            domain_divisions?: number;
+            approved_primary_domain_mappings?: number;
+            approved_collaborator_mappings?: number;
+            approved_shared_platform_services?: number;
+            unresolved_domain_divisions?: number;
+            unresolved_masterbots?: number;
+          };
           divisions?: Array<Record<string, unknown>>;
           domains?: Array<Record<string, unknown>>;
+          records?: Array<Record<string, unknown>>;
         };
-        const items = file.listKey === "domains" ? document.domains : document.divisions;
-        if (!Array.isArray(items) || items.length !== file.expectedCount ||
-          (file.listKey !== "domains" && document.canonical_count !== 65) ||
-          (file.listKey === "domains" && (document.counts?.masterbots !== 65 || document.counts?.domain_divisions !== 55 || document.counts?.proposed_exact_name_matches !== 45 || document.counts?.unresolved_domain_divisions !== 10 || document.counts?.unresolved_masterbots !== 20))) {
+        const items = (file.listKey === "records" ? document.records : file.listKey === "domains" ? document.domains : document.divisions) as Array<Record<string, unknown>> | undefined;
+        const expectedCountField = file.contract === "masterbot_model_manifest"
+          ? document.division_count === 65
+          : file.contract === "domain_model_registry"
+            ? document.canonical_count === 55
+            : file.contract === "masterbot_registry"
+              ? document.canonical_count === 65
+              : document.counts?.masterbots === 65 && document.counts?.domain_divisions === 55
+                && document.counts?.approved_primary_domain_mappings === 45
+                && document.counts?.approved_collaborator_mappings === 10
+                && document.counts?.approved_shared_platform_services === 20
+                && document.counts?.unresolved_domain_divisions === 0
+                && document.counts?.unresolved_masterbots === 0;
+        if (!Array.isArray(items) || items.length !== file.expectedCount || !expectedCountField) {
           return res.status(409).json({ error: `Canonical DreamCo inventory validation failed: ${file.name}.` });
         }
         let accepted = 0;
         for (const [position, item] of items.entries()) {
-          const rawKey = item.id ?? item.masterbot_id ?? item.domain_id;
+          const rawKey = item.id ?? item.masterbot_id ?? item.domain_id ?? item.division_id;
           const key = typeof rawKey === "string" || typeof rawKey === "number" ? String(rawKey) : String(position + 1);
           const payload = { ...item, generated_artifact: file.name, generated_artifact_sha256: digest };
           if (Buffer.byteLength(JSON.stringify(payload), "utf8") > 64 * 1024) { skipped += 1; continue; }
-          const rawStatus = typeof item.status === "string" ? item.status : "catalogued";
-          const status = file.listKey === "domains" && (item.review_required === true || item.owner_approval == null)
+          const mapping = item.masterbot_mapping && typeof item.masterbot_mapping === "object"
+            ? item.masterbot_mapping as Record<string, unknown> : item;
+          const mappingStatus = mapping.mapping_status;
+          const mappingApproved = mappingStatus === "approved_exact_name_match" || mappingStatus === "approved_collaborator_mapping";
+          const rawStatus = item.model_status === "SPECIFIED_NOT_TRAINED" || item.lifecycle_state === "planned"
+            ? "planned" : typeof item.status === "string" ? item.status : "catalogued";
+          const status = (file.contract === "approved_crosswalk" || file.contract === "domain_model_registry") && !mappingApproved
             ? "needs_review"
             : ["catalogued", "planned", "implemented", "verified", "failed", "needs_review"].includes(rawStatus)
               ? rawStatus : "catalogued";
@@ -785,7 +823,7 @@ export async function registerRoutes(
             ownerId: identity.ownerId,
             recordType: file.recordType,
             recordKey: key,
-            source: `repository:${file.name.startsWith("masterbot-55") ? "config/generated" : "config"}/${file.name}`,
+            source: `repository:${file.source}`,
             status,
             payload,
           });

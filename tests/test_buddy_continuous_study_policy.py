@@ -6,10 +6,10 @@ from tools.validate_buddy_continuous_study_policy import validate
 def crosswalk_fixture():
     domains = []
     for index in range(1, 46):
-        domains.append({"domain_id": f"core-{index}", "mapping_status": "proposed_exact_name_match"})
+        domains.append({"domain_id": f"core-{index}", "mapping_status": "approved_exact_name_match", "review_required": False})
     for index in range(1, 11):
-        domains.append({"domain_id": f"supplemental-{index}", "mapping_status": "unresolved"})
-    return {"domains": domains}
+        domains.append({"domain_id": f"supplemental-{index}", "mapping_status": "approved_collaborator_mapping", "review_required": False})
+    return {"status": "owner_approved_github_identity_attested", "counts": {"approved_primary_domain_mappings": 45, "approved_collaborator_mappings": 10, "approved_shared_platform_services": 20, "unresolved_domain_divisions": 0, "unresolved_masterbots": 0}, "domains": domains}
 
 
 def fixture():
@@ -21,7 +21,12 @@ def fixture():
             "masterbot_count": 65,
             "shared_platform_masterbot_count": 20,
             "daily_lesson_slots_per_domain": 5,
-            "daily_planned_slots": 275,
+            "daily_domain_lesson_slots": 275,
+            "daily_lesson_slots_per_model": 5,
+            "model_target_count": 120,
+            "domain_model_count": 55,
+            "masterbot_model_count": 65,
+            "daily_planned_slots": 600,
         },
         "mastery": {"require_holdout_for_mastery": True, "regression_must_pass": True},
         "resource_governors": {
@@ -49,7 +54,7 @@ class ContinuousStudyPolicyTests(unittest.TestCase):
         policy = fixture()
         policy["schedule"]["daily_planned_slots"] = 320
         self.assertIn(
-            "daily_planned_slots must equal per-domain slots times the 55 domain profiles",
+            "daily_planned_slots must equal per-model slots times all 120 independent training targets",
             validate(policy, crosswalk_fixture()),
         )
 
@@ -80,8 +85,8 @@ class ContinuousStudyPolicyTests(unittest.TestCase):
         domains = crosswalk_fixture()
         domains["domains"][0]["mapping_status"] = "unresolved"
         errors = validate(fixture(), domains)
-        self.assertIn("crosswalk must preserve 45 original core domains", errors)
-        self.assertIn("crosswalk must preserve 10 supplemental domains pending owner review", errors)
+        self.assertIn("approved crosswalk must preserve 45 primary domain links", errors)
+        self.assertIn("approved crosswalk must have zero unresolved or unapproved domain mappings", errors)
 
 
 if __name__ == "__main__":

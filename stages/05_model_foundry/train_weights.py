@@ -129,8 +129,8 @@ def load_recipe(path: Path) -> dict[str, Any]:
             raise ValueError("recipe v2 requires the canonical 1,024-token context window")
         if architecture.get("parameter_count_method") != "formula_plus_runtime_tensor_count":
             raise ValueError("recipe v2 must declare runtime tensor-count verification")
-        if architecture.get("vocab_size") != tokenizer.get("vocab_size") or tokenizer.get("vocab_size") != 268:
-            raise ValueError("recipe v2 architecture and native tokenizer must use the exact 268-token vocabulary")
+        if architecture.get("vocab_size") != tokenizer.get("vocab_size") or tokenizer.get("vocab_size") != 512:
+            raise ValueError("recipe v2 architecture and native tokenizer must use the exact 512-token vocabulary")
         try:
             from .local_byte_tokenizer import SPECIAL_TOKENS
         except ImportError:

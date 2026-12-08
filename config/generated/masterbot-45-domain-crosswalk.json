@@ -1,6 +1,6 @@
 {
   "schema": "dreamco.masterbot_domain_crosswalk.v1",
-  "status": "proposed_requires_owner_review",
+  "status": "superseded_by_owner_approved_masterbot_55_domain_crosswalk",
   "source_refs": [
     "config/masterbot-65-registry.json",
     "shared/division-production-contract.ts"
@@ -1211,5 +1211,8 @@
       "review_required": true,
       "owner_approval": null
     }
-  ]
+  ],
+  "superseded_by": "config/generated/masterbot-55-domain-crosswalk.json",
+  "superseded_reason": "Legacy 45-domain proposal predates the approved 55-domain crosswalk; its unresolved_masterbots count is historical and is not an active mapping status.",
+  "truth": "Historical 45-domain proposal only. Do not use for current model ownership, training, or routing decisions; use config/generated/masterbot-55-domain-crosswalk.json, which records 45 primary links, 10 collaborator links, 20 shared-platform MasterBots, and zero unresolved mappings."
 }

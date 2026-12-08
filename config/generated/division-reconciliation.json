@@ -1,27 +1,35 @@
 {
   "schema": "dreamco.division_reconciliation.v2",
-  "status": "55_DOMAIN_DIVISIONS_STRUCTURALLY_RECONCILED_EVIDENCE_GATES_REMAIN",
+  "status": "owner_approved_crosswalk_aligned_zero_unresolved",
   "source_refs": [
     "shared/division-production-contract.ts",
     "config/division-reconciliation-policy.json",
     "config/masterbot-65-registry.json",
-    "website/data/masterbot-homepage-featured.json"
+    "website/data/masterbot-homepage-featured.json",
+    "config/generated/masterbot-55-domain-crosswalk.json",
+    "config/review/masterbot-domain-crosswalk-owner-review.json"
   ],
   "counts": {
     "original_core_divisions": 45,
     "promoted_supplemental_divisions": 10,
     "total_domain_divisions": 55,
     "supplemental_bot_profiles": 50,
-    "shared_platform_masterbots": 20
+    "shared_platform_masterbots": 20,
+    "approved_primary_domain_mappings": 45,
+    "approved_collaborator_mappings": 10,
+    "approved_shared_platform_masterbots": 20,
+    "unresolved_domain_mappings": 0,
+    "unresolved_masterbot_mappings": 0
   },
   "rules": [
-    "Preserve all 45 original domain divisions unchanged.",
-    "Promote ten existing supplemental portfolios as ten additional first-class domain divisions; do not collapse their identities into existing divisions.",
-    "Keep all existing five-bot portfolios, fleet manifests, and capability-test manifests attached to their original division names.",
-    "All 55 divisions inherit the same ten discover-to-improve operating stages.",
-    "The ten related MasterBot links are proposed collaborators only and require owner review.",
-    "MasterBots 46-65 remain shared platform specialists available across all 55 divisions.",
-    "Structural inclusion is not evidence of live integrations, training, benchmark mastery, or production readiness."
+    "Preserve all 45 original domain divisions as independent domain-model targets.",
+    "Promote ten supplemental portfolios as ten additional first-class domain divisions; never merge their model identities into the 45 original domains or the MasterBots.",
+    "The 45 primary links and 10 collaborator links are owner-approved and recorded in config/generated/masterbot-55-domain-crosswalk.json.",
+    "The ten collaborator relationships do not create additional primary owners; the 10 domains retain their own domain IDs and independent models.",
+    "MasterBots 46-65 remain shared-platform services available across all 55 domains.",
+    "All 55 domains inherit the same ten discover-to-improve operating stages.",
+    "The approved mapping has zero unresolved domain mappings and zero unresolved MasterBot mappings.",
+    "Mapping approval does not imply live integrations, model training, benchmark mastery, or production readiness."
   ],
   "domain_divisions": [
     {
@@ -61,7 +69,13 @@
         "integrate",
         "operate",
         "improve"
-      ]
+      ],
+      "masterbot_id": 15,
+      "masterbot_name": "CommandCore",
+      "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "related_primary_domain": null,
+      "review_required": false
     },
     {
       "id": "dreamaiinfra",
@@ -100,7 +114,13 @@
         "integrate",
         "operate",
         "improve"
-      ]
+      ],
+      "masterbot_id": 4,
+      "masterbot_name": "DreamAIInfra",
+      "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "related_primary_domain": null,
+      "review_required": false
     },
     {
       "id": "dreamadmin",
@@ -139,7 +159,13 @@
         "integrate",
         "operate",
         "improve"
-      ]
+      ],
+      "masterbot_id": 37,
+      "masterbot_name": "DreamAdmin",
+      "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "related_primary_domain": null,
+      "review_required": false
     },
     {
       "id": "dreamagents",
@@ -178,7 +204,13 @@
         "integrate",
         "operate",
         "improve"
-      ]
+      ],
+      "masterbot_id": 45,
+      "masterbot_name": "DreamAgents",
+      "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "related_primary_domain": null,
+      "review_required": false
     },
     {
       "id": "dreamagriculture",
@@ -217,7 +249,13 @@
         "integrate",
         "operate",
         "improve"
-      ]
+      ],
+      "masterbot_id": 33,
+      "masterbot_name": "DreamAgriculture",
+      "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "related_primary_domain": null,
+      "review_required": false
     },
     {
       "id": "dreamarts",
@@ -256,7 +294,13 @@
         "integrate",
         "operate",
         "improve"
-      ]
+      ],
+      "masterbot_id": 31,
+      "masterbot_name": "DreamArts",
+      "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "related_primary_domain": null,
+      "review_required": false
     },
     {
       "id": "dreamautomation",
@@ -295,7 +339,13 @@
         "integrate",
         "operate",
         "improve"
-      ]
+      ],
+      "masterbot_id": 9,
+      "masterbot_name": "DreamAutomation",
+      "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "related_primary_domain": null,
+      "review_required": false
     },
     {
       "id": "dreambizlaunch",
@@ -334,7 +384,13 @@
         "integrate",
         "operate",
         "improve"
-      ]
+      ],
+      "masterbot_id": 40,
+      "masterbot_name": "DreamBizLaunch",
+      "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "related_primary_domain": null,
+      "review_required": false
     },
     {
       "id": "dreamcodelab",
@@ -373,7 +429,13 @@
         "integrate",
         "operate",
         "improve"
-      ]
+      ],
+      "masterbot_id": 41,
+      "masterbot_name": "DreamCodeLab",
+      "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "related_primary_domain": null,
+      "review_required": false
     },
     {
       "id": "dreamconstruction",
@@ -412,7 +474,13 @@
         "integrate",
         "operate",
         "improve"
-      ]
+      ],
+      "masterbot_id": 27,
+      "masterbot_name": "DreamConstruction",
+      "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "related_primary_domain": null,
+      "review_required": false
     },
     {
       "id": "dreamcontent",
@@ -451,7 +519,13 @@
         "integrate",
         "operate",
         "improve"
-      ]
+      ],
+      "masterbot_id": 11,
+      "masterbot_name": "DreamContent",
+      "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "related_primary_domain": null,
+      "review_required": false
     },
     {
       "id": "dreamcrypto",
@@ -490,7 +564,13 @@
         "integrate",
         "operate",
         "improve"
-      ]
+      ],
+      "masterbot_id": 38,
+      "masterbot_name": "DreamCrypto",
+      "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "related_primary_domain": null,
+      "review_required": false
     },
     {
       "id": "dreamcustintel",
@@ -529,7 +609,13 @@
         "integrate",
         "operate",
         "improve"
-      ]
+      ],
+      "masterbot_id": 22,
+      "masterbot_name": "DreamCustIntel",
+      "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "related_primary_domain": null,
+      "review_required": false
     },
     {
       "id": "dreamcyber",
@@ -568,7 +654,13 @@
         "integrate",
         "operate",
         "improve"
-      ]
+      ],
+      "masterbot_id": 24,
+      "masterbot_name": "DreamCyber",
+      "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "related_primary_domain": null,
+      "review_required": false
     },
     {
       "id": "dreamdata",
@@ -607,7 +699,13 @@
         "integrate",
         "operate",
         "improve"
-      ]
+      ],
+      "masterbot_id": 7,
+      "masterbot_name": "DreamData",
+      "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "related_primary_domain": null,
+      "review_required": false
     },
     {
       "id": "dreamdecision",
@@ -646,7 +744,13 @@
         "integrate",
         "operate",
         "improve"
-      ]
+      ],
+      "masterbot_id": 18,
+      "masterbot_name": "DreamDecision",
+      "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "related_primary_domain": null,
+      "review_required": false
     },
     {
       "id": "dreameducation",
@@ -685,7 +789,13 @@
         "integrate",
         "operate",
         "improve"
-      ]
+      ],
+      "masterbot_id": 26,
+      "masterbot_name": "DreamEducation",
+      "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "related_primary_domain": null,
+      "review_required": false
     },
     {
       "id": "dreamempire",
@@ -724,7 +834,13 @@
         "integrate",
         "operate",
         "improve"
-      ]
+      ],
+      "masterbot_id": 10,
+      "masterbot_name": "DreamEmpire",
+      "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "related_primary_domain": null,
+      "review_required": false
     },
     {
       "id": "dreamentfinance",
@@ -763,7 +879,13 @@
         "integrate",
         "operate",
         "improve"
-      ]
+      ],
+      "masterbot_id": 21,
+      "masterbot_name": "DreamEntFinance",
+      "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "related_primary_domain": null,
+      "review_required": false
     },
     {
       "id": "dreamfinance",
@@ -802,7 +924,13 @@
         "integrate",
         "operate",
         "improve"
-      ]
+      ],
+      "masterbot_id": 1,
+      "masterbot_name": "DreamFinance",
+      "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "related_primary_domain": null,
+      "review_required": false
     },
     {
       "id": "dreamflow",
@@ -841,7 +969,13 @@
         "integrate",
         "operate",
         "improve"
-      ]
+      ],
+      "masterbot_id": 13,
+      "masterbot_name": "DreamFlow",
+      "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "related_primary_domain": null,
+      "review_required": false
     },
     {
       "id": "dreamfood",
@@ -880,7 +1014,13 @@
         "integrate",
         "operate",
         "improve"
-      ]
+      ],
+      "masterbot_id": 29,
+      "masterbot_name": "DreamFood",
+      "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "related_primary_domain": null,
+      "review_required": false
     },
     {
       "id": "dreamglobal",
@@ -919,7 +1059,13 @@
         "integrate",
         "operate",
         "improve"
-      ]
+      ],
+      "masterbot_id": 8,
+      "masterbot_name": "DreamGlobal",
+      "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "related_primary_domain": null,
+      "review_required": false
     },
     {
       "id": "dreamhealth",
@@ -958,7 +1104,13 @@
         "integrate",
         "operate",
         "improve"
-      ]
+      ],
+      "masterbot_id": 25,
+      "masterbot_name": "DreamHealth",
+      "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "related_primary_domain": null,
+      "review_required": false
     },
     {
       "id": "dreaminfluence",
@@ -997,7 +1149,13 @@
         "integrate",
         "operate",
         "improve"
-      ]
+      ],
+      "masterbot_id": 17,
+      "masterbot_name": "DreamInfluence",
+      "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "related_primary_domain": null,
+      "review_required": false
     },
     {
       "id": "dreamlegal",
@@ -1036,7 +1194,13 @@
         "integrate",
         "operate",
         "improve"
-      ]
+      ],
+      "masterbot_id": 23,
+      "masterbot_name": "DreamLegal",
+      "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "related_primary_domain": null,
+      "review_required": false
     },
     {
       "id": "dreamloans",
@@ -1075,7 +1239,13 @@
         "integrate",
         "operate",
         "improve"
-      ]
+      ],
+      "masterbot_id": 42,
+      "masterbot_name": "DreamLoans",
+      "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "related_primary_domain": null,
+      "review_required": false
     },
     {
       "id": "dreammaintenance",
@@ -1114,7 +1284,13 @@
         "integrate",
         "operate",
         "improve"
-      ]
+      ],
+      "masterbot_id": 34,
+      "masterbot_name": "DreamMaintenance",
+      "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "related_primary_domain": null,
+      "review_required": false
     },
     {
       "id": "dreammarket",
@@ -1153,7 +1329,13 @@
         "integrate",
         "operate",
         "improve"
-      ]
+      ],
+      "masterbot_id": 14,
+      "masterbot_name": "DreamMarket",
+      "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "related_primary_domain": null,
+      "review_required": false
     },
     {
       "id": "dreammilitary",
@@ -1192,7 +1374,13 @@
         "integrate",
         "operate",
         "improve"
-      ]
+      ],
+      "masterbot_id": 44,
+      "masterbot_name": "DreamMilitary",
+      "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "related_primary_domain": null,
+      "review_required": false
     },
     {
       "id": "dreamops",
@@ -1231,7 +1419,13 @@
         "integrate",
         "operate",
         "improve"
-      ]
+      ],
+      "masterbot_id": 19,
+      "masterbot_name": "DreamOps",
+      "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "related_primary_domain": null,
+      "review_required": false
     },
     {
       "id": "dreampayments",
@@ -1270,7 +1464,13 @@
         "integrate",
         "operate",
         "improve"
-      ]
+      ],
+      "masterbot_id": 39,
+      "masterbot_name": "DreamPayments",
+      "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "related_primary_domain": null,
+      "review_required": false
     },
     {
       "id": "dreampersonalcare",
@@ -1309,7 +1509,13 @@
         "integrate",
         "operate",
         "improve"
-      ]
+      ],
+      "masterbot_id": 43,
+      "masterbot_name": "DreamPersonalCare",
+      "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "related_primary_domain": null,
+      "review_required": false
     },
     {
       "id": "dreamplanetary",
@@ -1348,7 +1554,13 @@
         "integrate",
         "operate",
         "improve"
-      ]
+      ],
+      "masterbot_id": 20,
+      "masterbot_name": "DreamPlanetary",
+      "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "related_primary_domain": null,
+      "review_required": false
     },
     {
       "id": "dreamproservices",
@@ -1387,7 +1599,13 @@
         "integrate",
         "operate",
         "improve"
-      ]
+      ],
+      "masterbot_id": 6,
+      "masterbot_name": "DreamProServices",
+      "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "related_primary_domain": null,
+      "review_required": false
     },
     {
       "id": "dreamproduction",
@@ -1426,7 +1644,13 @@
         "integrate",
         "operate",
         "improve"
-      ]
+      ],
+      "masterbot_id": 35,
+      "masterbot_name": "DreamProduction",
+      "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "related_primary_domain": null,
+      "review_required": false
     },
     {
       "id": "dreamprotection",
@@ -1465,7 +1689,13 @@
         "integrate",
         "operate",
         "improve"
-      ]
+      ],
+      "masterbot_id": 32,
+      "masterbot_name": "DreamProtection",
+      "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "related_primary_domain": null,
+      "review_required": false
     },
     {
       "id": "dreamrealestate",
@@ -1504,7 +1734,13 @@
         "integrate",
         "operate",
         "improve"
-      ]
+      ],
+      "masterbot_id": 2,
+      "masterbot_name": "DreamRealEstate",
+      "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "related_primary_domain": null,
+      "review_required": false
     },
     {
       "id": "dreamretail",
@@ -1543,7 +1779,13 @@
         "integrate",
         "operate",
         "improve"
-      ]
+      ],
+      "masterbot_id": 5,
+      "masterbot_name": "DreamRetail",
+      "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "related_primary_domain": null,
+      "review_required": false
     },
     {
       "id": "dreamsalespro",
@@ -1582,7 +1824,13 @@
         "integrate",
         "operate",
         "improve"
-      ]
+      ],
+      "masterbot_id": 3,
+      "masterbot_name": "DreamSalesPro",
+      "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "related_primary_domain": null,
+      "review_required": false
     },
     {
       "id": "dreamscience",
@@ -1621,7 +1869,13 @@
         "integrate",
         "operate",
         "improve"
-      ]
+      ],
+      "masterbot_id": 30,
+      "masterbot_name": "DreamScience",
+      "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "related_primary_domain": null,
+      "review_required": false
     },
     {
       "id": "dreamsocial",
@@ -1660,7 +1914,13 @@
         "integrate",
         "operate",
         "improve"
-      ]
+      ],
+      "masterbot_id": 36,
+      "masterbot_name": "DreamSocial",
+      "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "related_primary_domain": null,
+      "review_required": false
     },
     {
       "id": "dreamtrade",
@@ -1699,7 +1959,13 @@
         "integrate",
         "operate",
         "improve"
-      ]
+      ],
+      "masterbot_id": 12,
+      "masterbot_name": "DreamTrade",
+      "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "related_primary_domain": null,
+      "review_required": false
     },
     {
       "id": "dreamtransport",
@@ -1738,7 +2004,13 @@
         "integrate",
         "operate",
         "improve"
-      ]
+      ],
+      "masterbot_id": 28,
+      "masterbot_name": "DreamTransport",
+      "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "related_primary_domain": null,
+      "review_required": false
     },
     {
       "id": "gametitan",
@@ -1777,7 +2049,13 @@
         "integrate",
         "operate",
         "improve"
-      ]
+      ],
+      "masterbot_id": 16,
+      "masterbot_name": "GameTitan",
+      "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "related_primary_domain": null,
+      "review_required": false
     },
     {
       "id": "dreamaffiliate",
@@ -1816,7 +2094,15 @@
         "integrate",
         "operate",
         "improve"
-      ]
+      ],
+      "masterbot_id": null,
+      "masterbot_name": null,
+      "mapping_status": "approved_collaborator_mapping",
+      "collaborator_masterbot_ids": [
+        3
+      ],
+      "related_primary_domain": "DreamSalesPro",
+      "review_required": false
     },
     {
       "id": "dreamagency",
@@ -1855,7 +2141,15 @@
         "integrate",
         "operate",
         "improve"
-      ]
+      ],
+      "masterbot_id": null,
+      "masterbot_name": null,
+      "mapping_status": "approved_collaborator_mapping",
+      "collaborator_masterbot_ids": [
+        6
+      ],
+      "related_primary_domain": "DreamProServices",
+      "review_required": false
     },
     {
       "id": "dreamfoundry",
@@ -1894,7 +2188,15 @@
         "integrate",
         "operate",
         "improve"
-      ]
+      ],
+      "masterbot_id": null,
+      "masterbot_name": null,
+      "mapping_status": "approved_collaborator_mapping",
+      "collaborator_masterbot_ids": [
+        4
+      ],
+      "related_primary_domain": "DreamAIInfra",
+      "review_required": false
     },
     {
       "id": "dreamfranchise",
@@ -1933,7 +2235,15 @@
         "integrate",
         "operate",
         "improve"
-      ]
+      ],
+      "masterbot_id": null,
+      "masterbot_name": null,
+      "mapping_status": "approved_collaborator_mapping",
+      "collaborator_masterbot_ids": [
+        40
+      ],
+      "related_primary_domain": "DreamBizLaunch",
+      "review_required": false
     },
     {
       "id": "dreamintegrations",
@@ -1972,7 +2282,15 @@
         "integrate",
         "operate",
         "improve"
-      ]
+      ],
+      "masterbot_id": null,
+      "masterbot_name": null,
+      "mapping_status": "approved_collaborator_mapping",
+      "collaborator_masterbot_ids": [
+        41
+      ],
+      "related_primary_domain": "DreamCodeLab",
+      "review_required": false
     },
     {
       "id": "dreamlicensing",
@@ -2011,7 +2329,15 @@
         "integrate",
         "operate",
         "improve"
-      ]
+      ],
+      "masterbot_id": null,
+      "masterbot_name": null,
+      "mapping_status": "approved_collaborator_mapping",
+      "collaborator_masterbot_ids": [
+        23
+      ],
+      "related_primary_domain": "DreamLegal",
+      "review_required": false
     },
     {
       "id": "dreamrobotics",
@@ -2050,7 +2376,15 @@
         "integrate",
         "operate",
         "improve"
-      ]
+      ],
+      "masterbot_id": null,
+      "masterbot_name": null,
+      "mapping_status": "approved_collaborator_mapping",
+      "collaborator_masterbot_ids": [
+        4
+      ],
+      "related_primary_domain": "DreamAIInfra",
+      "review_required": false
     },
     {
       "id": "dreamsaas",
@@ -2089,7 +2423,15 @@
         "integrate",
         "operate",
         "improve"
-      ]
+      ],
+      "masterbot_id": null,
+      "masterbot_name": null,
+      "mapping_status": "approved_collaborator_mapping",
+      "collaborator_masterbot_ids": [
+        9
+      ],
+      "related_primary_domain": "DreamAutomation",
+      "review_required": false
     },
     {
       "id": "dreamstreaming",
@@ -2128,7 +2470,15 @@
         "integrate",
         "operate",
         "improve"
-      ]
+      ],
+      "masterbot_id": null,
+      "masterbot_name": null,
+      "mapping_status": "approved_collaborator_mapping",
+      "collaborator_masterbot_ids": [
+        11
+      ],
+      "related_primary_domain": "DreamContent",
+      "review_required": false
     },
     {
       "id": "dreamtravel",
@@ -2167,7 +2517,15 @@
         "integrate",
         "operate",
         "improve"
-      ]
+      ],
+      "masterbot_id": null,
+      "masterbot_name": null,
+      "mapping_status": "approved_collaborator_mapping",
+      "collaborator_masterbot_ids": [
+        28
+      ],
+      "related_primary_domain": "DreamTransport",
+      "review_required": false
     }
   ],
   "promoted_supplemental_divisions": [
@@ -2179,8 +2537,7 @@
       "fleet_manifest": "website/data/bot-fleet/DreamAffiliate.json",
       "capability_test_manifest": "website/data/bot-capability-tests/DreamAffiliate.json",
       "related_domain": "DreamSalesPro",
-      "proposed_collaborator_masterbot_id": 3,
-      "masterbot_link_status": "proposed_requires_owner_review",
+      "masterbot_link_status": "approved_collaborator_mapping",
       "shared_platform_masterbot_ids": [
         46,
         47,
@@ -2204,7 +2561,10 @@
         65
       ],
       "all_ten_capability_operations_inherited": true,
-      "production_ready": false
+      "production_ready": false,
+      "collaborator_masterbot_id": 3,
+      "mapping_status": "approved_collaborator_mapping",
+      "owner_review_required": false
     },
     {
       "name": "DreamAgency",
@@ -2214,8 +2574,7 @@
       "fleet_manifest": "website/data/bot-fleet/DreamAgency.json",
       "capability_test_manifest": "website/data/bot-capability-tests/DreamAgency.json",
       "related_domain": "DreamProServices",
-      "proposed_collaborator_masterbot_id": 6,
-      "masterbot_link_status": "proposed_requires_owner_review",
+      "masterbot_link_status": "approved_collaborator_mapping",
       "shared_platform_masterbot_ids": [
         46,
         47,
@@ -2239,7 +2598,10 @@
         65
       ],
       "all_ten_capability_operations_inherited": true,
-      "production_ready": false
+      "production_ready": false,
+      "collaborator_masterbot_id": 6,
+      "mapping_status": "approved_collaborator_mapping",
+      "owner_review_required": false
     },
     {
       "name": "DreamFoundry",
@@ -2249,8 +2611,7 @@
       "fleet_manifest": "website/data/bot-fleet/DreamFoundry.json",
       "capability_test_manifest": "website/data/bot-capability-tests/DreamFoundry.json",
       "related_domain": "DreamAIInfra",
-      "proposed_collaborator_masterbot_id": 4,
-      "masterbot_link_status": "proposed_requires_owner_review",
+      "masterbot_link_status": "approved_collaborator_mapping",
       "shared_platform_masterbot_ids": [
         46,
         47,
@@ -2274,7 +2635,10 @@
         65
       ],
       "all_ten_capability_operations_inherited": true,
-      "production_ready": false
+      "production_ready": false,
+      "collaborator_masterbot_id": 4,
+      "mapping_status": "approved_collaborator_mapping",
+      "owner_review_required": false
     },
     {
       "name": "DreamFranchise",
@@ -2284,8 +2648,7 @@
       "fleet_manifest": "website/data/bot-fleet/DreamFranchise.json",
       "capability_test_manifest": "website/data/bot-capability-tests/DreamFranchise.json",
       "related_domain": "DreamBizLaunch",
-      "proposed_collaborator_masterbot_id": 40,
-      "masterbot_link_status": "proposed_requires_owner_review",
+      "masterbot_link_status": "approved_collaborator_mapping",
       "shared_platform_masterbot_ids": [
         46,
         47,
@@ -2309,7 +2672,10 @@
         65
       ],
       "all_ten_capability_operations_inherited": true,
-      "production_ready": false
+      "production_ready": false,
+      "collaborator_masterbot_id": 40,
+      "mapping_status": "approved_collaborator_mapping",
+      "owner_review_required": false
     },
     {
       "name": "DreamIntegrations",
@@ -2319,8 +2685,7 @@
       "fleet_manifest": "website/data/bot-fleet/DreamIntegrations.json",
       "capability_test_manifest": "website/data/bot-capability-tests/DreamIntegrations.json",
       "related_domain": "DreamCodeLab",
-      "proposed_collaborator_masterbot_id": 41,
-      "masterbot_link_status": "proposed_requires_owner_review",
+      "masterbot_link_status": "approved_collaborator_mapping",
       "shared_platform_masterbot_ids": [
         46,
         47,
@@ -2344,7 +2709,10 @@
         65
       ],
       "all_ten_capability_operations_inherited": true,
-      "production_ready": false
+      "production_ready": false,
+      "collaborator_masterbot_id": 41,
+      "mapping_status": "approved_collaborator_mapping",
+      "owner_review_required": false
     },
     {
       "name": "DreamLicensing",
@@ -2354,8 +2722,7 @@
       "fleet_manifest": "website/data/bot-fleet/DreamLicensing.json",
       "capability_test_manifest": "website/data/bot-capability-tests/DreamLicensing.json",
       "related_domain": "DreamLegal",
-      "proposed_collaborator_masterbot_id": 23,
-      "masterbot_link_status": "proposed_requires_owner_review",
+      "masterbot_link_status": "approved_collaborator_mapping",
       "shared_platform_masterbot_ids": [
         46,
         47,
@@ -2379,7 +2746,10 @@
         65
       ],
       "all_ten_capability_operations_inherited": true,
-      "production_ready": false
+      "production_ready": false,
+      "collaborator_masterbot_id": 23,
+      "mapping_status": "approved_collaborator_mapping",
+      "owner_review_required": false
     },
     {
       "name": "DreamRobotics",
@@ -2389,8 +2759,7 @@
       "fleet_manifest": "website/data/bot-fleet/DreamRobotics.json",
       "capability_test_manifest": "website/data/bot-capability-tests/DreamRobotics.json",
       "related_domain": "DreamAIInfra",
-      "proposed_collaborator_masterbot_id": 4,
-      "masterbot_link_status": "proposed_requires_owner_review",
+      "masterbot_link_status": "approved_collaborator_mapping",
       "shared_platform_masterbot_ids": [
         46,
         47,
@@ -2414,7 +2783,10 @@
         65
       ],
       "all_ten_capability_operations_inherited": true,
-      "production_ready": false
+      "production_ready": false,
+      "collaborator_masterbot_id": 4,
+      "mapping_status": "approved_collaborator_mapping",
+      "owner_review_required": false
     },
     {
       "name": "DreamSaaS",
@@ -2424,8 +2796,7 @@
       "fleet_manifest": "website/data/bot-fleet/DreamSaaS.json",
       "capability_test_manifest": "website/data/bot-capability-tests/DreamSaaS.json",
       "related_domain": "DreamAutomation",
-      "proposed_collaborator_masterbot_id": 9,
-      "masterbot_link_status": "proposed_requires_owner_review",
+      "masterbot_link_status": "approved_collaborator_mapping",
       "shared_platform_masterbot_ids": [
         46,
         47,
@@ -2449,7 +2820,10 @@
         65
       ],
       "all_ten_capability_operations_inherited": true,
-      "production_ready": false
+      "production_ready": false,
+      "collaborator_masterbot_id": 9,
+      "mapping_status": "approved_collaborator_mapping",
+      "owner_review_required": false
     },
     {
       "name": "DreamStreaming",
@@ -2459,8 +2833,7 @@
       "fleet_manifest": "website/data/bot-fleet/DreamStreaming.json",
       "capability_test_manifest": "website/data/bot-capability-tests/DreamStreaming.json",
       "related_domain": "DreamContent",
-      "proposed_collaborator_masterbot_id": 11,
-      "masterbot_link_status": "proposed_requires_owner_review",
+      "masterbot_link_status": "approved_collaborator_mapping",
       "shared_platform_masterbot_ids": [
         46,
         47,
@@ -2484,7 +2857,10 @@
         65
       ],
       "all_ten_capability_operations_inherited": true,
-      "production_ready": false
+      "production_ready": false,
+      "collaborator_masterbot_id": 11,
+      "mapping_status": "approved_collaborator_mapping",
+      "owner_review_required": false
     },
     {
       "name": "DreamTravel",
@@ -2494,8 +2870,7 @@
       "fleet_manifest": "website/data/bot-fleet/DreamTravel.json",
       "capability_test_manifest": "website/data/bot-capability-tests/DreamTravel.json",
       "related_domain": "DreamTransport",
-      "proposed_collaborator_masterbot_id": 28,
-      "masterbot_link_status": "proposed_requires_owner_review",
+      "masterbot_link_status": "approved_collaborator_mapping",
       "shared_platform_masterbot_ids": [
         46,
         47,
@@ -2519,7 +2894,10 @@
         65
       ],
       "all_ten_capability_operations_inherited": true,
-      "production_ready": false
+      "production_ready": false,
+      "collaborator_masterbot_id": 28,
+      "mapping_status": "approved_collaborator_mapping",
+      "owner_review_required": false
     }
   ],
   "shared_platform_masterbots": [
@@ -2724,5 +3102,5 @@
       "trained_or_mastered": false
     }
   ],
-  "truth": "This file reconciles domain contracts and portfolio lineage only. It is not evidence of live integrations, model training, benchmark mastery, or production readiness."
+  "truth": "This reconciliation mirrors the owner-approved 45-primary, 10-collaborator, 20-shared-platform crosswalk with zero unresolved mappings. It is not evidence of live integrations, model training, benchmark mastery, or production readiness."
 }

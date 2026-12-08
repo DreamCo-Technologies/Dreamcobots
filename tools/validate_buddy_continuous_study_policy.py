@@ -18,17 +18,33 @@ def validate(policy: dict, crosswalk: dict) -> list[str]:
     domains = crosswalk.get("domains", [])
     if len(domains) != 55:
         errors.append("canonical crosswalk must contain exactly 55 domain divisions")
-    if sum(row.get("mapping_status") == "proposed_exact_name_match" for row in domains) != 45:
-        errors.append("crosswalk must preserve 45 original core domains")
-    if sum(row.get("mapping_status") == "unresolved" for row in domains) != 10:
-        errors.append("crosswalk must preserve 10 supplemental domains pending owner review")
+    if sum(row.get("mapping_status") == "approved_exact_name_match" for row in domains) != 45:
+        errors.append("approved crosswalk must preserve 45 primary domain links")
+    if sum(row.get("mapping_status") == "approved_collaborator_mapping" for row in domains) != 10:
+        errors.append("approved crosswalk must preserve 10 collaborator domain links")
+    if crosswalk.get("status") != "owner_approved_github_identity_attested":
+        errors.append("crosswalk must carry owner-approved status")
+    if any(row.get("mapping_status") not in {"approved_exact_name_match", "approved_collaborator_mapping"} for row in domains):
+        errors.append("approved crosswalk must have zero unresolved or unapproved domain mappings")
+    if any(row.get("review_required") is not False for row in domains):
+        errors.append("approved crosswalk must have zero unresolved or review-required domain mappings")
+    counts = crosswalk.get("counts", {})
+    if counts.get("approved_shared_platform_services") != 20:
+        errors.append("approved crosswalk must preserve 20 shared-platform MasterBots")
+    if counts.get("unresolved_domain_divisions") != 0 or counts.get("unresolved_masterbots") != 0:
+        errors.append("approved crosswalk must have zero unresolved domain and MasterBot mappings")
     if schedule.get("domain_count") != 55:
         errors.append("domain_count must be 55; shared-platform MasterBots are not divisions")
     if schedule.get("masterbot_count") != 65 or schedule.get("shared_platform_masterbot_count") != 20:
         errors.append("65 MasterBots must remain separate from the 55 domain divisions")
-    expected_slots = schedule.get("daily_lesson_slots_per_domain", 0) * len(domains)
-    if schedule.get("daily_planned_slots") != expected_slots:
-        errors.append("daily_planned_slots must equal per-domain slots times the 55 domain profiles")
+    if schedule.get("model_target_count") != 120 or schedule.get("domain_model_count") != 55 or schedule.get("masterbot_model_count") != 65:
+        errors.append("continuous study must preserve 120 independent model targets (55 domain + 65 MasterBot)")
+    expected_domain_slots = schedule.get("daily_lesson_slots_per_domain", 0) * len(domains)
+    if schedule.get("daily_domain_lesson_slots") != expected_domain_slots:
+        errors.append("daily_domain_lesson_slots must equal per-domain slots times the 55 domain profiles")
+    expected_model_slots = schedule.get("daily_lesson_slots_per_model", 0) * schedule.get("model_target_count", 0)
+    if schedule.get("daily_planned_slots") != expected_model_slots:
+        errors.append("daily_planned_slots must equal per-model slots times all 120 independent training targets")
     if schedule.get("mode") != "continuous_24x7_with_resource_governors":
         errors.append("continuous schedule must retain resource governors")
     mastery = policy.get("mastery", {})
@@ -63,7 +79,7 @@ def main() -> int:
         for error in errors:
             print(f"ERROR: {error}")
         return 1
-    print("Continuous study policy valid: 55 domain divisions, 65 MasterBots (20 shared platform), 275 daily slots, governed 24x7 schedule, rights and budget gates enforced.")
+    print("Continuous study policy valid: 55 domain models + 65 MasterBot models = 120 independent targets; 275 domain lesson slots and 600 model-study slots, with rights and budget gates enforced.")
     return 0
 
 

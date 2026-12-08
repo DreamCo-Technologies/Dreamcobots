@@ -14,6 +14,11 @@ from buddy.learning.buddy_knowledge_router import route_buddy_learning_query
 from buddy.learning.study_resource_scheduler import Capability
 
 ROOT = Path(__file__).resolve().parents[1]
+
+# Support direct script execution from GitHub Actions and local shells.
+import sys
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 OUTPUT = ROOT / "config/generated/commandcore-bootcamp-smoke.json"
 QUERY = "CommandCore capability-aware routing and approval-aware orchestration"
 
