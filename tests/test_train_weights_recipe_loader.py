@@ -2,6 +2,7 @@ import importlib.util
 import json
 import tempfile
 import unittest
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -11,6 +12,7 @@ generator = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(generator)
 
 STAGE_DIR = ROOT / "stages/05_model_foundry"
+sys.path.insert(0, str(STAGE_DIR))
 WEIGHTS_SPEC = importlib.util.spec_from_file_location("dreamco_train_weights_loader", STAGE_DIR / "train_weights.py")
 weights = importlib.util.module_from_spec(WEIGHTS_SPEC)
 WEIGHTS_SPEC.loader.exec_module(weights)
