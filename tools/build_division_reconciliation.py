@@ -155,7 +155,7 @@ def build_reconciliation() -> dict:
         "status": "owner_approved_crosswalk_aligned_zero_unresolved",
         "source_refs": [
             "shared/division-production-contract.ts", "config/division-reconciliation-policy.json",
-            "config/masterbot-65-registry.json", "website/data/masterbot-homepage-featured.json", "config/generated/masterbot-55-domain-crosswalk.json",
+            "config/masterbot-65-registry.json", "website/data/masterbot-homepage-featured.json", "config/generated/masterbot-55-domain-crosswalk.json", "config/review/masterbot-domain-crosswalk-owner-review.json",
         ],
         "counts": {
             "original_core_divisions": 45,
