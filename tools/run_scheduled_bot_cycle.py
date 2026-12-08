@@ -137,10 +137,12 @@ def run_cycle(max_retries: int = 1, retry_delay: float = 0.25) -> tuple[dict[str
     skipped: list[dict[str, str]] = []
     for slug in sorted(executor.bots):
         manifest = executor.manifest(slug)
-        policy = manifest.get("run_policy", "spec_only")
-        if manifest.get("enabled") is False or policy != "allowed":
-            skipped.append({"bot": slug, "reason": "disabled" if manifest.get("enabled") is False else policy})
+        if manifest.get("enabled") is False:
+            skipped.append({"bot": slug, "reason": "disabled"})
             continue
+        # Every enabled catalog entry receives one deterministic offline smoke
+        # execution. run_policy governs real-world actions, not sandbox tests;
+        # FleetExecutor's default mode never performs live external actions.
         eligible.append(slug)
 
     results = [_run_bot(executor, slug, fixtures.get(slug), max_retries, retry_delay) for slug in eligible]
@@ -151,6 +153,8 @@ def run_cycle(max_retries: int = 1, retry_delay: float = 0.25) -> tuple[dict[str
         "started_at": started,
         "completed_at": utc_now(),
         "execution_mode": "offline_sandbox",
+        "catalog_source": "config/bots/bot-manifests.generated.json",
+        "catalog_bot_count": len(executor.bots),
         "single_cycle": True,
         "daemon_started": False,
         "live_external_actions_taken": False,
