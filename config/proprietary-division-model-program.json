@@ -3,9 +3,12 @@
   "status": "architecture_plan_not_yet_implemented_or_trained",
   "owner": "DreamCo Technologies",
   "baseline": {
-    "division_profiles": "discover_from_canonical_registry",
-    "currently_discovered_profiles": 65,
-    "buddy_model": "separate_first_party_model_track"
+    "division_profiles": "shared/division-production-contract.ts",
+    "currently_discovered_profiles": 55,
+    "buddy_model": "separate_first_party_model_track",
+    "masterbot_count": 65,
+    "total_independent_model_targets": 120,
+    "parameter_count_target": 45038208
   },
   "ownership_policy": {
     "first_party_artifacts": [
@@ -27,7 +30,7 @@
     "tokenizer_and_config",
     "rights_cleared_dataset_manifest",
     "reproducible_training_recipe",
-    "weights_or_adapter_checkpoint",
+    "independent_full_weight_checkpoint",
     "held_out_benchmarks",
     "safety_and_privacy_evaluations",
     "model_card",
@@ -36,10 +39,10 @@
     "rollback_metadata"
   ],
   "preferred_training_strategy": [
-    "evaluate_compact_permissively_licensed_base",
-    "LoRA_or_QLoRA_finetuning",
-    "approved_distillation_when_teacher_terms_allow",
-    "from_scratch_only_when_justified"
+    "independent_full_weight_from_scratch_training",
+    "full_weight_sft_or_continued_pretraining_when_authorized",
+    "approved_distillation_only_when_teacher_terms_allow",
+    "LoRA_or_QLoRA_supplemental_research_only_not_a_model_fleet_substitute"
   ],
   "taxonomy": {
     "source": "live_Hugging_Face_Hub_taxonomy_and_metadata",
@@ -92,11 +95,12 @@
       "lifecycle_state"
     ],
     "weights": [
-      "independent_trainable_weights_or_adapter",
+      "independent_full_trainable_weights",
       "immutable_checkpoint_versions",
       "exact_base_model_lineage",
       "checkpoint_hashes",
-      "resumable_optimizer_state_when_supported"
+      "resumable_optimizer_state_when_supported",
+      "adapter_only_does_not_qualify_as_an_independent_model"
     ],
     "tokenizer": [
       "owned_tokenizer_artifact_or_documented_shared_tokenizer",
@@ -140,7 +144,16 @@
       "health_readiness",
       "telemetry",
       "rollback"
-    ]
+    ],
+    "architecture": {
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "model_count": 120,
+      "masterbot_model_count": 65,
+      "domain_model_count": 55,
+      "shared_trainable_weights_allowed": false,
+      "architecture_runtime_status": "MIGRATION_REQUIRED"
+    }
   },
   "api_contract": {
     "model_list": "GET /v1/divisions/{division_id}/models",
