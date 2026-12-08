@@ -4,7 +4,7 @@
 
 The Competitive Model Laboratory compares a specific, evidence-backed DreamCo division model with exact, rights-reviewed public baseline artifacts on the same task-specific fixtures.
 
-It is an evaluation system, not a training job, model downloader, deployment system, public leaderboard, or proof that DreamCo currently outperforms another model. The canonical 45,038,208-parameter architecture is a blueprint until a trained checkpoint, release-candidate manifest, and reproducible run evidence exist.
+It is an evaluation system, not a training job, model downloader, deployment system, public leaderboard, or proof that DreamCo currently outperforms another model. The canonical 45,000,000-parameter architecture is a blueprint until a trained checkpoint, release-candidate manifest, and reproducible run evidence exist.
 
 DreamCo's academic catalog maps 55 domain divisions. The operational registry separately contains 65 MasterBots, including shared-platform lanes. Do not assume those counts are interchangeable. Each benchmark candidate must use the exact division identifier recorded in its release-candidate manifest and fixture set.
 
@@ -59,7 +59,7 @@ The runner itself does not train, download, modify or deploy models and does not
 The candidate input is a repository-generated `dreamco.model_release_candidate.v1` manifest produced by the existing Model Foundry release-candidate builder. The runner also requires the actual checkpoint file, the exact tokenizer artifact whose hash is recorded in the candidate manifest, and a local adapter command.
 
 Before evaluation it checks:
-- exact division identity and 45,038,208 parameter count;
+- exact division identity and 45,000,000 parameter count;
 - checkpoint SHA-256 against release-candidate evidence;
 - architecture and tokenizer hashes;
 - random initialization and a training run ID;
