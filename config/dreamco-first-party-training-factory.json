@@ -34,7 +34,7 @@
     "public_reference_and_retrieval",
     "evaluation_only_holdout"
   ],
-  "sharing_model": "shared_foundation_and_isolated_specialist_lanes",
+  "sharing_model": "shared training infrastructure and approved common courseware; independent model identities and isolated trainable weights",
   "shared_assets": [
     "approved generic lessons",
     "schemas",
@@ -64,7 +64,12 @@
     "owner_assignment_verification",
     "contributor_rights_verification",
     "internal_owner_approval_id",
-    "rights_evidence_reference"
+    "rights_evidence_reference",
+    "exact_45038208_measured_parameter_count",
+    "independent_full_weight_training_per_model",
+    "domain_owned_dataset_and_holdout",
+    "masterbot_owned_dataset_and_holdout",
+    "120_model_runtime_migration_passed"
   ],
   "training_methods": [
     "retrieval_and_tool_use_first",
@@ -134,5 +139,13 @@
       "privacy_review_PASSED",
       "pinned_source_provenance"
     ]
-  }
+  },
+  "masterbot_model_count": 65,
+  "domain_model_count": 55,
+  "total_independent_model_targets": 120,
+  "parameters_per_model": 45038208,
+  "domain_model_registry": "config/domain-55-training-registry.json",
+  "masterbot_registry": "config/masterbot-65-registry.json",
+  "model_fleet_registry": "config/model-fleet-120-registry.json",
+  "architecture_runtime_status": "MIGRATION_REQUIRED_TRAINING_BLOCKED"
 }
