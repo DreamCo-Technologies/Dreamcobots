@@ -54,7 +54,8 @@ class FreeCodeCampDomainQueueTests(unittest.TestCase):
         self.assertEqual(sum(x["mapping_status"] == "approved_collaborator_mapping" for x in result["domains"]), 10)
         # Only the three fixture domains with explicit category signals are specialist-routed.
         self.assertEqual(sum(x["queue_status"] == "subject_routed" for x in result["domains"]), 3)
-        self.assertEqual(sum(x["queue_status"] == "foundation_only" for x in result["domains"]), 42)\n        self.assertEqual(sum(x["queue_status"] == "foundation_only_learning_approval_pending" for x in result["domains"]), 10)
+        self.assertEqual(sum(x["queue_status"] == "foundation_only" for x in result["domains"]), 42)
+        self.assertEqual(sum(x["queue_status"] == "foundation_only_learning_approval_pending" for x in result["domains"]), 10)
 
     def test_domain_hints_route_specialist_content(self):
         result = build_queues(self.catalog, self.crosswalk, limit=10)
