@@ -20,7 +20,7 @@ The generated map contains 65 MasterBot resource bundles and 55 domain-profile r
 
 ## Per-division model strategy
 
-Every division must have its own immutable model identity, version, lineage, logical endpoint/auth scope, benchmark suite and release record. The required target is 65 independently trained 45,000,000-parameter full-weight models, one per canonical MasterBot. Each model has its own complete trainable parameter set, run, checkpoint lineage, benchmark suite, endpoint identity and release record. Shared infrastructure, data tooling and approved teacher models may be reused; shared trainable weights or adapter-only substitutes do not count toward the 65. Training remains blocked until lane-specific rights, compute approval, isolated execution and independent evaluation evidence exist.
+Every division must have its own immutable model identity, version, lineage, logical endpoint/auth scope, benchmark suite and release record. The required target is 120 independently trained 45,038,208-parameter full-weight models: one per each of 65 MasterBots and 55 domain profiles. Each model has its own complete trainable parameter set, run, checkpoint lineage, benchmark suite, endpoint identity and release record. Shared infrastructure, data tooling and approved teacher models may be reused; shared trainable weights or adapter-only substitutes do not count toward the 65. Training remains blocked until lane-specific rights, compute approval, isolated execution and independent evaluation evidence exist.
 
 ## Resource routing
 
