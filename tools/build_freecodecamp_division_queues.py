@@ -102,7 +102,7 @@ def _approved_supplemental_learning_routes(known: set[str], domains: list[dict[s
         if domain is None:
             # Small synthetic fixtures intentionally omit the canonical supplemental rows.
             continue
-        if domain.get("mapping_status") != "unresolved" or domain.get("masterbot_id") is not None:
+        if domain.get("mapping_status") != "approved_collaborator_mapping" or domain.get("masterbot_id") is not None or domain.get("review_required") is not False:
             raise ValueError(f"learning-only approval cannot alter MasterBot ownership: {domain_id}")
         if entry.get("owner_approved") is not True or entry.get("approved_by") != "repository_owner":
             raise ValueError(f"explicit repository-owner approval is required: {domain_id}")
@@ -115,9 +115,9 @@ def _approved_supplemental_learning_routes(known: set[str], domains: list[dict[s
         approved[domain_id] = categories
     canonical_domain_ids = set(DOMAIN_CATEGORY_MAP)
     if set(domain_by_id) == canonical_domain_ids:
-        unresolved_ids = {key for key, row in domain_by_id.items() if row.get("mapping_status") == "unresolved"}
-        if set(approved) != unresolved_ids:
-            raise ValueError("every unresolved canonical domain needs an explicit learning-only approval")
+        collaborator_ids = {key for key, row in domain_by_id.items() if row.get("mapping_status") == "approved_collaborator_mapping"}
+        if set(approved) != collaborator_ids:
+            raise ValueError("every approved collaborator domain needs an explicit category-level learning approval")
     return approved
 
 def build_queues(catalog: dict[str, Any], crosswalk: dict[str, Any], limit: int | None = None, *, allow_partial: bool = False) -> dict[str, Any]:
@@ -152,10 +152,19 @@ def build_queues(catalog: dict[str, Any], crosswalk: dict[str, Any], limit: int 
     domain_ids = [row.get("domain_id") for row in domains]
     if len(set(domain_ids)) != 55 or any(not isinstance(x, str) or not x for x in domain_ids):
         raise ValueError("55 domain profiles must have unique non-empty IDs")
-    mapped = [row for row in domains if row.get("mapping_status") == "proposed_exact_name_match"]
-    unassigned = [row for row in domains if row.get("mapping_status") == "unresolved"]
-    if len(mapped) != 45 or len(unassigned) != 10:
-        raise ValueError("crosswalk must preserve 45 core domains and 10 supplemental profiles")
+    counts = crosswalk.get("counts", {})
+    if crosswalk.get("status") != "owner_approved_github_identity_attested":
+        raise ValueError("owner-approved 55-domain crosswalk required")
+    expected_counts = {"masterbots": 65, "domain_divisions": 55, "approved_primary_domain_mappings": 45,
+                       "approved_collaborator_mappings": 10, "approved_shared_platform_services": 20,
+                       "unresolved_domain_divisions": 0, "unresolved_masterbots": 0}
+    if any(counts.get(key) != value for key, value in expected_counts.items()):
+        raise ValueError("crosswalk must preserve 45 primary, 10 collaborator, 20 shared-platform, and zero unresolved mappings")
+    mapped = [row for row in domains if row.get("mapping_status") == "approved_exact_name_match"]
+    collaborators = [row for row in domains if row.get("mapping_status") == "approved_collaborator_mapping"]
+    unresolved = [row for row in domains if row.get("mapping_status") not in {"approved_exact_name_match", "approved_collaborator_mapping"}]
+    if len(mapped) != 45 or len(collaborators) != 10 or unresolved:
+        raise ValueError("approved crosswalk must preserve all 55 independent domain divisions with zero unresolved mappings")
     known = {row["id"] for row in categories}
     approved_supplemental = _approved_supplemental_learning_routes(known, domains)
     rows = []
@@ -164,9 +173,7 @@ def build_queues(catalog: dict[str, Any], crosswalk: dict[str, Any], limit: int 
         name = domain["domain_name"]
         subject_terms = [name, name.replace("Dream", "")]
         targeted, has_mapping = _division_categories(name, subject_terms, known, domain_id)
-        # Category-level learning approval is separate from MasterBot ownership.
-        # The ten supplemental domains may receive subject lessons while their
-        # MasterBot ownership remains unresolved and unassigned.
+        # Category-level learning approval is separate from the already approved collaborator mapping.
         learning_only_approval = domain_id in approved_supplemental
         if domain.get("mapping_status") != "proposed_exact_name_match":
             targeted = approved_supplemental.get(domain_id, set())
