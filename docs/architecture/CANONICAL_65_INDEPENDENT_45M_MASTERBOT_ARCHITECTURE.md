@@ -1,3 +1,5 @@
+> **SUPERSEDED BY APR-020 (2026-12-07).** This document records the earlier 65-model / 45,000,000-parameter decision. The current canonical target is 120 independent models—65 MasterBots plus 55 domain-specialist models—each targeting exactly 45,038,208 trainable parameters. See `docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md`; do not use the historical requirements below for new implementation.
+
 # Canonical Model Architecture Decision — 65 Independent 45M MasterBots
 
 **Decision ID:** APR-019  
