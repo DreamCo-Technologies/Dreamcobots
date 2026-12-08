@@ -84,7 +84,7 @@ class DivisionRecipeTests(unittest.TestCase):
         self.assertEqual(len(recipes), 65)
         self.assertEqual(len({row["division_id"] for row in recipes}), 65)
         self.assertEqual(len({row["division_number"] for row in recipes}), 65)
-        self.assertEqual({row["division_number"] for row in recipes}, set(range(1, 66)))\n        self.assertEqual(len({row["division_number"] for row in recipes}), 65)\n        self.assertEqual({row["division_number"] for row in recipes}, set(range(1, 66)))
+        self.assertEqual({row["division_number"] for row in recipes}, set(range(1, 66)))
         self.assertEqual(len({row["model_id"] for row in recipes}), 65)
         self.assertEqual(len({row["artifact_dir"] for row in recipes}), 65)
         for recipe in recipes:
