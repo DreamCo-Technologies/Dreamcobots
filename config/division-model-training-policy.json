@@ -20,7 +20,7 @@
   },
   "tokenizer": {
     "default_mode": "division_owned_native_byte_fallback",
-    "reference_rule": "Each of the 120 model identities owns its tokenizer artifact and hash; the 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
+    "reference_rule": "Each of the 120 model identities owns its own tokenizer artifact and hash. Vocabulary size 512; complete round-trip coverage is required. No fitted tokenizer state is shared across models.",
     "division_specific_override": "Not applicable to the initial 65-model release: each division owns its tokenizer. Any later tokenizer change requires a versioned migration, compatibility tests, and independent holdout review.",
     "required_evidence": [
       "tokenizer_implementation",
@@ -34,7 +34,7 @@
     "shared_across_divisions": false
   },
   "training": {
-    "strategy": "From-scratch native PyTorch full-weight training for each of 65 MasterBot and 55 domain models, each at exactly 45,038,208 parameters. Every model trains and saves all parameters independently. No shared trainable backbone or adapter-only substitute qualifies.",
+    "strategy": "From-scratch native PyTorch full-weight training for 65 MasterBots plus all 55 domain profiles. Every model targets exactly 45,038,208 parameters and owns its tokenizer, dataset, optimizer state, checkpoint, private holdout and run evidence. Shared trainable weights and adapter-only substitutes do not qualify.",
     "distillation": "Use teacher-generated targets only when teacher license, output-use terms, data classification, provenance, and human review permit it; retain teacher ID/revision and teacher-evaluation evidence",
     "checkpoint_key_template": "divisions/{division_id:03d}/models/{model_id}/v{version}/checkpoints/{run_id}/",
     "weight_ownership": "Each division owns a separately trained full-weight 45M checkpoint, optimizer state where retained, training config, dataset lineage, tokenizer, and model card. A common approved initialization may seed independent runs, but all 45M parameters must be trainable and each lane must produce its own weights; a shared frozen backbone plus adapters never qualifies.",
