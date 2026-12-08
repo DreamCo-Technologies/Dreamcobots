@@ -18,6 +18,8 @@ tracks:
   - division_language_model_research
   - domain_specialist_model_foundry
   - masterbot_model_foundry
+  - domain_specialist_model_foundry
+  - masterbot_model_foundry
   - model_foundry_from_scratch
   - tokenizer_engineering
   - cpu_first_25m_llm_architecture
@@ -119,10 +121,10 @@ learning_sources:
     route_builder: tools/build_freecodecamp_routes.py
     runtime_adapter: buddy.learning.freecodecamp_source
     scheduler_functions: [resources_for_division, select_next_for_division, plan_next_lesson]
-    catalog_access: all_videos_available_to_all_65_divisions
+    catalog_access: all_videos_available_to_all_120_model_targets
     specialty_routing: recommendation_priority_only
     taxonomy_path: buddy/bootcamp/sources/freecodecamp/catalog.schema.json
-    applies_to: all_65_divisions
+    applies_to: all_120_model_targets
     discovery: public_video_metadata_only
     transcript_ingestion: disabled_by_default
     media_download: disabled_by_default
@@ -132,7 +134,7 @@ learning_sources:
     name: Hugging Face Hub
     discovery_policy: config/generated/division-huggingface-taxonomy-map.json
     capability_map: config/hf-capability-download-map.json
-    applies_to: all_65_divisions
+    applies_to: all_120_model_targets
     discovery: metadata_and_model_dataset_cards
     runtime_adapter: tools.refresh_buddy_technology_radar
     catalog_path: config/generated/buddy-technology-radar.json
@@ -229,8 +231,8 @@ learning_sources:
   - id: division_45m_model_research
     name: Division-specific 45M parameter model research
     policy: config/buddy-continuous-study-policy.json
-    applies_to: all_65_divisions
-    parameter_target: 45000000
+    applies_to: all_120_model_targets
+    parameter_target: 45038208
     training_status: design_blueprints_generated_by_tools_build_division_45m_model_blueprints
     blueprint_path: config/generated/division-45m-model-blueprints.json
     blueprint_generator: tools/build_division_45m_model_blueprints.py
@@ -304,3 +306,12 @@ model_fleet:
   shared_trainable_weights_allowed: false
   adapter_only_models_count: false
   status: BLOCKED_UNTIL_RUNTIME_MIGRATION_AND_PER_MODEL_AUTHORIZATION
+
+model_fleet:
+  registry: config/model-fleet-120-registry.json
+  total_independent_models: 120
+  masterbot_models: 65
+  domain_specialist_models: 55
+  parameters_per_model: 45038208
+  architecture_runtime_status: MIGRATION_REQUIRED_TRAINING_BLOCKED
+  shared_trainable_weights_allowed: false
