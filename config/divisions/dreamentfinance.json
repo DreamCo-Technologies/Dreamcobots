@@ -3905,14 +3905,14 @@
   ],
   "modelTraining": {
     "status": "planned",
-    "modelId": "dreamco/dreamentfinance-mini",
-    "modelVersion": "0.0.0",
-    "parameterTarget": 45000000,
-    "tokenizerMode": "division_owned_native_byte_fallback",
-    "tokenizerVocabSize": 268,
+    "modelId": "dreamco/domain/drementfinance-45038208",
+    "modelVersion": "0.1.0",
+    "parameterTarget": 45038208,
+    "tokenizerMode": "division_owned_native_byte_fallback_v2_reserved512",
+    "tokenizerVocabSize": 512,
     "tokenizerDivisionOwned": true,
     "tokenizerFitSplit": "train",
-    "trainingStrategy": "From-scratch native PyTorch full-weight pretraining, followed by full-weight SFT or continued pretraining when separately approved. Every division trains and saves all 45,000,000 parameters independently. LoRA/QLoRA are supplemental research only and never qualify as an independent 45M model. DPO requires separately approved preference data and must also update full model weights.",
+    "trainingStrategy": "Independent from-scratch native PyTorch full-weight pretraining for this domain model, followed by separately approved full-weight SFT or continued pretraining. Target exactly 45,038,208 parameters. This domain model has separate weights, tokenizer, dataset, optimizer state, checkpoint, holdout and run identity from every MasterBot. LoRA/QLoRA are supplemental only and do not qualify.",
     "trainingScope": "all_model_parameters_full_weight",
     "adapterOnlyQualifies": false,
     "checkpoint": null,
@@ -3947,7 +3947,10 @@
       "independent_review_required": true
     },
     "modelManifestSource": "config/generated/division-model-manifest.json",
-    "policySource": "config/division-model-training-policy.json"
+    "policySource": "config/division-model-training-policy.json",
+    "modelScope": "domain",
+    "independentModel": true,
+    "modelRegistry": "config/domain-55-training-registry.json"
   },
   "commercial": {
     "revenueModels": [
