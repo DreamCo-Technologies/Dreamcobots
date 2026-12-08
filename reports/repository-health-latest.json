@@ -1,23 +1,113 @@
 {
   "schema": "dreamco.repository_health_audit.v1",
-  "generated_at": "2026-12-07T23:30:08.356615+00:00",
+  "generated_at": "2026-12-08T08:31:54.452764+00:00",
   "repository": "DreamCo-Technologies/Dreamcobots",
-  "commit_sha": "8b2c6c79f0ad86a5e251ab220e4cebe6d465705e",
-  "workflow_run_id": "47944903951",
+  "commit_sha": "eacc714010c2cb94d456d94af12cac71fdbd4c94",
+  "workflow_run_id": "48020352798",
   "mode": "read_only_static_inventory",
   "counts": {
-    "tracked_files": 7027,
-    "json_files": 1746,
-    "python_files": 1712,
+    "tracked_files": 7042,
+    "json_files": 1749,
+    "python_files": 1719,
     "html_files": 302,
-    "workflow_files": 281
+    "workflow_files": 282
   },
   "pull_requests": {
     "available": true,
-    "count": 60,
-    "draft_count": 27,
-    "ready_count": 33,
+    "count": 67,
+    "draft_count": 31,
+    "ready_count": 36,
     "items": [
+      {
+        "number": 19243,
+        "title": "Fix repository-wide Python syntax and production-closure import failures",
+        "draft": true,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19243",
+        "updated_at": "2026-12-08T08:31:31Z",
+        "head_sha": "35129299327a1d34fc8dfb356f4dd7f35d05d130",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 19239,
+        "title": "Repair production audit blockers: malformed test and Python import path",
+        "draft": false,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19239",
+        "updated_at": "2026-12-08T08:30:56Z",
+        "head_sha": "0c1cc84e33c3182e60a115a893af3943d2829d45",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 19242,
+        "title": "Add fail-closed contract for 120 independent training targets",
+        "draft": true,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19242",
+        "updated_at": "2026-12-08T08:24:11Z",
+        "head_sha": "6f728ee2a9b8c7576c81fd018205832234d0bf82",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 19244,
+        "title": "feat(divisions): establish all 120 models as first-class divisions",
+        "draft": true,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19244",
+        "updated_at": "2026-12-08T08:22:56Z",
+        "head_sha": "545e5931b7c02370bc163cfc1ecb473a6ad0cef4",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 19241,
+        "title": "Add offline-first local Buddy runtime and manifest runner",
+        "draft": false,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19241",
+        "updated_at": "2026-12-08T08:31:53Z",
+        "head_sha": "719bf7cfb49ca349430f9602ea79bce5c5c158e0",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 19238,
+        "title": "Add one-shot scheduled fleet execution with Discord embeds",
+        "draft": false,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19238",
+        "updated_at": "2026-12-08T08:01:21Z",
+        "head_sha": "0ad84e2c0719385314b29bd9e48abe720c393055",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 19240,
+        "title": "feat: add policy-gated scheduled fleet execution from JSON",
+        "draft": true,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19240",
+        "updated_at": "2026-12-08T07:48:24Z",
+        "head_sha": "cf1f31a47651a4c6304e73d3abc5206e7f79b84f",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 19162,
+        "title": "fix(ci): repair media contracts and Python tooling dependencies",
+        "draft": true,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19162",
+        "updated_at": "2026-12-08T04:04:26Z",
+        "head_sha": "5d2951da1a0e058917004dd9cc7c0fcd5f58422d",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 19207,
+        "title": "fix(ci): repair native trainer, command center auth, and R2 test regressions",
+        "draft": false,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19207",
+        "updated_at": "2026-12-08T03:02:49Z",
+        "head_sha": "b588bcefc5d62a8b9a82c144e1f2e90e6dc7ca9b",
+        "mergeable": null,
+        "mergeable_state": null
+      },
       {
         "number": 18920,
         "title": "actions: bump github/codeql-action from 4.39.3 to 4.39.5 in the github-actions group across 1 directory",
@@ -45,26 +135,6 @@
         "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19212",
         "updated_at": "2026-12-07T17:31:08Z",
         "head_sha": "431f7a283becd595c50ad2938b2555c59568bd0e",
-        "mergeable": null,
-        "mergeable_state": null
-      },
-      {
-        "number": 19207,
-        "title": "fix(ci): repair native trainer, command center auth, and R2 test regressions",
-        "draft": false,
-        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19207",
-        "updated_at": "2026-12-07T03:07:04Z",
-        "head_sha": "b588bcefc5d62a8b9a82c144e1f2e90e6dc7ca9b",
-        "mergeable": null,
-        "mergeable_state": null
-      },
-      {
-        "number": 19162,
-        "title": "fix(ci): repair media contracts and Python tooling dependencies",
-        "draft": true,
-        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19162",
-        "updated_at": "2026-12-07T02:22:42Z",
-        "head_sha": "5d2951da1a0e058917004dd9cc7c0fcd5f58422d",
         "mergeable": null,
         "mergeable_state": null
       },
@@ -769,10 +839,17 @@
     ]
   },
   "finding_counts": {
-    "critical": 0,
+    "critical": 1,
     "warning": 0
   },
-  "findings": [],
+  "findings": [
+    {
+      "severity": "critical",
+      "code": "python_syntax_error",
+      "path": "tests/test_generate_65_division_recipes.py",
+      "message": "unexpected character after line continuation character (test_generate_65_division_recipes.py, line 28)"
+    }
+  ],
   "limitations": [
     "Static checks do not prove runtime integrations work.",
     "This five-minute job does not run the entire expensive test suite by default.",
