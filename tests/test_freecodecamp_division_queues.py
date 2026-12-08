@@ -1,6 +1,7 @@
+import json
 import unittest
 from pathlib import Path
-from tools.build_freecodecamp_division_queues import DOMAIN_CATEGORY_MAP, FOUNDATION, build_queues, validate
+from tools.build_freecodecamp_division_queues import DOMAIN_CATEGORY_MAP, FOUNDATION, _approved_supplemental_learning_routes, build_queues, validate
 
 
 def crosswalk_fixture():
