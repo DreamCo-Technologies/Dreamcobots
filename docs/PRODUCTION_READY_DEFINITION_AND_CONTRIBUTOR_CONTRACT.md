@@ -133,3 +133,7 @@ The 384-hidden / 19-layer / 8-head / 1,536-intermediate / 512-vocabulary bluepri
 DreamCo must train **65 independent MasterBot models plus 55 independent domain-specialist models**. All 120 target exactly **45,038,208 trainable parameters** each. Every domain profile in `shared/division-production-contract.ts` is a training target, even when it has a primary or collaborator relationship with a MasterBot. Mapping is not model identity; weights, tokenizers, datasets, optimizer state, checkpoints, run IDs and evaluation evidence remain separate.
 
 The proposed 384-hidden / 19-layer / 8-head / 1,536-intermediate / 512-vocabulary decoder blueprint has the exact target count. Runtime implementation and tokenizer round-trip coverage must be migrated and verified before training. The old 45,000,000-parameter runtime is non-compliant with APR-020. See `docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md`.
+
+## Canonical 120-model architecture (APR-020)
+
+The binding target is 65 independent MasterBot models plus 55 independent domain-specialist models, 120 total. Every model targets exactly 45,038,208 trainable parameters. Domain profiles are first-class training targets even when crosswalk-linked to a MasterBot. Shared trainable weights and adapter-only substitutes do not qualify. The 384-hidden / 19-layer / 8-head / 1,536-intermediate / 512-vocabulary blueprint must pass actual tensor-count and tokenizer round-trip tests before training. See `docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md`.
