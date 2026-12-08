@@ -442,7 +442,7 @@ def train_local_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, An
             or architecture_contract.get("parameters_target") != 45_038_208
             or architecture_contract.get("parameter_tolerance_fraction") != 0.0
             or any(architecture_contract.get(key) != value for key, value in expected_dimensions.items())
-            or tokenizer_contract.get("vocab_size") != 268
+            or tokenizer_contract.get("vocab_size") != 512
             or tokenizer_contract.get("division_owned") is not True
             or tokenizer_contract.get("fit_split") != "train"
             or packing_contract.get("sequence_length") != 1024
