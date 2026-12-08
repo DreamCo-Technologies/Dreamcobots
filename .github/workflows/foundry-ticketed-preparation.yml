@@ -3,6 +3,12 @@ name: DreamCo Foundry Ticketed Tokenizer and Packing
 on:
   workflow_dispatch:
     inputs:
+      model_scope:
+        description: Model identity scope to prepare
+        required: true
+        default: masterbot
+        type: choice
+        options: [masterbot, domain]
       model_id:
         description: Exact target model ID
         required: true
@@ -12,7 +18,7 @@ on:
         required: true
         type: string
       recipe_path:
-        description: Generated canonical 65-division native 45M recipe path
+        description: MasterBot recipe path or canonical 55-domain recipe catalog path
         required: true
         default: stages/05_model_foundry/recipes/65_divisions/DIV-01-DREAM-FINANCE.json
         type: string
@@ -51,6 +57,8 @@ jobs:
     env:
       DREAMCO_AUTHORIZED_DATA_ROOT: ${{ vars.DREAMCO_AUTHORIZED_DATA_ROOT }}
       ARTIFACT_DIR: artifacts/foundry/ticketed-preparation/${{ github.run_id }}
+      MODEL_SCOPE: ${{ inputs.model_scope }}
+      SOURCE_RECIPE_PATH: ${{ inputs.recipe_path }}
       MODEL_ID: ${{ inputs.model_id }}
       DIVISION_ID: ${{ inputs.division_id }}
       RECIPE_PATH: ${{ inputs.recipe_path }}
@@ -135,9 +143,17 @@ jobs:
           PY
           python -m py_compile stages/05_model_foundry/run_ticket.py stages/05_model_foundry/issue_run_ticket.py stages/05_model_foundry/train_tokenizer.py stages/05_model_foundry/pack_tokens.py
           python -m unittest discover -s tests -p 'test_foundry_run_ticket*.py' -v
-      - name: Generate the 65 canonical independent 45M recipes
-        run: python tools/generate_65_division_recipes.py
-      - name: Pin and validate the selected native 65-lane recipe
+      - name: Generate the canonical MasterBot and domain recipe catalogs
+        run: |
+          python tools/generate_65_division_recipes.py
+          python tools/generate_55_domain_model_recipes.py
+      - name: Select the requested domain recipe
+        if: inputs.model_scope == 'domain'
+        run: |
+          mkdir -p "$RUNNER_TEMP/dreamco-foundry"
+          python tools/select_domain_model_recipe.py --catalog "$SOURCE_RECIPE_PATH" --domain-id "$DIVISION_ID" --output "$RUNNER_TEMP/dreamco-foundry/domain-recipe.json"
+          echo "RECIPE_PATH=$RUNNER_TEMP/dreamco-foundry/domain-recipe.json" >> "$GITHUB_ENV"
+      - name: Pin and validate the selected native model recipe
         run: |
           python - <<'PY'
           import hashlib
@@ -148,21 +164,30 @@ jobs:
           import yaml
 
           recipe_path = Path(os.environ["RECIPE_PATH"])
-          recipe_root = Path("stages/05_model_foundry/recipes/65_divisions").resolve()
-          if recipe_path.resolve().parent != recipe_root or not re.fullmatch(r"DIV-[0-9]{2}-[A-Z0-9-]+[.]json", recipe_path.name):
-              raise SystemExit("recipe_path must identify one generated 65-division recipe under the canonical recipe directory")
+          if os.environ["MODEL_SCOPE"] == "masterbot":
+              recipe_root = Path("stages/05_model_foundry/recipes/65_divisions").resolve()
+              if recipe_path.resolve().parent != recipe_root or not re.fullmatch(r"DIV-[0-9]{2}-[A-Z0-9-]+[.]json", recipe_path.name):
+                  raise SystemExit("MasterBot recipe_path must identify a generated canonical 65-division recipe")
+          elif os.environ["MODEL_SCOPE"] == "domain":
+              expected_root = Path(os.environ["RUNNER_TEMP"]) / "dreamco-foundry"
+              if recipe_path.resolve().parent != expected_root.resolve() or recipe_path.name != "domain-recipe.json":
+                  raise SystemExit("domain recipe must be selected from the canonical 55-domain recipe catalog")
+          else:
+              raise SystemExit("model_scope must be masterbot or domain")
           if not recipe_path.is_file():
-              raise SystemExit("selected generated 65-division recipe does not exist")
+              raise SystemExit("selected generated model recipe does not exist")
           source_recipe_sha256 = hashlib.sha256(recipe_path.read_bytes()).hexdigest()
           recipe = json.loads(recipe_path.read_text(encoding="utf-8"))
+          if recipe.get("model_scope", "masterbot") != os.environ["MODEL_SCOPE"]:
+              raise SystemExit("recipe model_scope does not match the requested model scope")
           if recipe.get("schema") != "dreamco.foundry.recipe.v2":
               raise SystemExit("65-lane training requires the native Foundry recipe v2 contract")
           if recipe.get("native_runtime", {}).get("status") != "IMPLEMENTED_CODE_CONTRACT_TESTED_NOT_TRAINED":
               raise SystemExit("the recipe must pin the tested native PyTorch runtime implementation")
           if recipe.get("offline_runtime", {}).get("backend") != "native_pytorch" or recipe.get("offline_runtime", {}).get("huggingface_dependencies_allowed") is not False:
               raise SystemExit("65-lane recipe must use the offline native PyTorch backend without Hugging Face dependencies")
-          if recipe.get("architecture", {}).get("parameters_target") != 45000000 or recipe.get("architecture", {}).get("parameter_tolerance_fraction") != 0:
-              raise SystemExit("65-lane recipe must require exactly 45,000,000 independently trainable parameters")
+          if recipe.get("architecture", {}).get("parameters_target") != 45038208 or recipe.get("architecture", {}).get("parameter_tolerance_fraction") != 0:
+              raise SystemExit("65-lane recipe must require exactly 45,038,208 independently trainable parameters")
           if recipe.get("independent_model_contract", {}).get("independent_full_weights") is not True or recipe.get("independent_model_contract", {}).get("shared_trainable_weights") is not False:
               raise SystemExit("adapter-only or shared-weight recipes are not eligible")
           if recipe.get("model_id") != os.environ["MODEL_ID"] or recipe.get("division_id") != os.environ["DIVISION_ID"]:
@@ -195,7 +220,8 @@ jobs:
           (artifact_dir / "recipe.yaml").write_bytes(pinned.read_bytes())
           metadata = {
               "schema": "dreamco.foundry.preparation.v1",
-              "recipe_path": str(recipe_path),
+              "recipe_path": os.environ["SOURCE_RECIPE_PATH"],
+              "model_scope": os.environ["MODEL_SCOPE"],
               "source_recipe_sha256": source_recipe_sha256,
               "recipe_sha256": hashlib.sha256(pinned.read_bytes()).hexdigest(),
               "source_commit_sha": os.environ["GITHUB_SHA"],
