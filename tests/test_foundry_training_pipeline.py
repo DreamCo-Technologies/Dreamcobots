@@ -318,11 +318,11 @@ class FoundryGuardrailTests(unittest.TestCase):
             )
 
     def test_scratch_model_parameter_target_requires_exact_45m_count(self):
-        TRAIN_WEIGHTS.validate_parameter_count(45_000_000, 45_000_000)
+        TRAIN_WEIGHTS.validate_parameter_count(45_038_208, 45_038_208)
         with self.assertRaisesRegex(ValueError, "zero tolerance"):
-            TRAIN_WEIGHTS.validate_parameter_count(45_148_864, 45_000_000)
+            TRAIN_WEIGHTS.validate_parameter_count(45_148_864, 45_038_208)
         with self.assertRaisesRegex(ValueError, "zero tolerance"):
-            TRAIN_WEIGHTS.validate_parameter_count(45_000_000, 45_000_000, tolerance=0.01)
+            TRAIN_WEIGHTS.validate_parameter_count(45_038_208, 45_038_208, tolerance=0.01)
 
     def test_sft_rows_require_assistant_or_tool_targets(self):
         rows = [
