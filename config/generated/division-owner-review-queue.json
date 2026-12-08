@@ -1684,5 +1684,8 @@
     "training_or_model_promotion_blocked_until_required_review": true,
     "conversation_approval_is_not_signed_github_review": true
   },
-  "truth_boundary": "The 20 MasterBots classified by the reconciliation policy as shared platform services are not assigned to a primary domain. Their role and operational owner still require owner confirmation. Supplemental-domain collaborator IDs are evidence-backed proposals, not approved assignments. Chat approval provenance does not replace GitHub identity attestation or owner review. No model training or production readiness is implied."
+  "truth_boundary": "Do not use this historical pending-review snapshot for current mapping decisions. The owner-approved 55-domain crosswalk is authoritative and has zero unresolved mappings.",
+  "status": "superseded_by_owner_approved_masterbot_55_domain_crosswalk",
+  "superseded_by": "config/generated/masterbot-55-domain-crosswalk.json",
+  "superseded_reason": "Historical owner-review snapshot predates the approved 45/10/20 crosswalk; its pending counts are not active unresolved mappings."
 }
