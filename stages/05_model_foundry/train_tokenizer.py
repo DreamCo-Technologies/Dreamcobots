@@ -54,7 +54,7 @@ def main():
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--mode", choices=["scratch", "extend"], default="scratch")
     parser.add_argument("--backend", choices=["local_byte", "huggingface"], default="local_byte", help="local_byte is dependency-free; huggingface is optional interoperability")
-    parser.add_argument("--vocab-size", type=int, default=268)
+    parser.add_argument("--vocab-size", type=int, default=512)
     parser.add_argument("--base-model")
     parser.add_argument("--base-revision")
     parser.add_argument("--run-ticket", type=Path, required=True)
