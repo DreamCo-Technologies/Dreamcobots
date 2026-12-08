@@ -100,18 +100,16 @@ This documentation/curriculum milestone is complete only when:
 
 Passing this milestone should be reported as **“HQ and Bootcamp documentation/curriculum readiness verified”**, not as blanket platform, model-training, or deployment production certification.
 
-## 7. Canonical MasterBot model architecture
+## 7. Canonical 120-model training architecture (APR-020)
 
-The owner-approved canonical model architecture is **65 independent, fully trainable 45,000,000-parameter MasterBot models**, one for each ID in `config/masterbot-65-registry.json`. This is a binding implementation contract, not an optional benchmark alternative.
+The binding owner-approved model target is **120 independent, fully trainable models**, each with exactly **45,038,208 measured trainable parameters**:
 
-- Every MasterBot—including shared-platform MasterBots 46–65—must own a distinct full trainable tensor set, tokenizer artifact, rights-reviewed dataset/split lineage, training run, full-weight checkpoint digest, evaluation record, model card and release identity.
-- Actual instantiated and serialized tensor count must equal exactly 45,000,000 with zero tolerance. A config formula or “45M” label is not enough.
-- Shared code, schedulers, hardware pools, storage, evaluation, CI, orchestration and serving infrastructure may be reused. Trainable model weights, fitted tokenizer artifacts, model checkpoints and model-training lineage may not be shared across the 65 models.
-- A shared 45M backbone plus adapters is superseded as the canonical plan. LoRA/QLoRA, prompts, retrieval, routing and hosted aliases are supplemental only and never count as a complete independent model.
-- The 55 domain profiles are a separate crosswalk layer. Preserve the approved 45 primary mappings, 10 supplemental collaborator mappings and 20 shared-platform MasterBots; do not change stable MasterBot IDs to force counts.
-- Existing 45,038,208-parameter blueprints/checkpoints require explicit versioned migration and re-verification. Never relabel historical artifacts as exact 45,000,000-parameter models.
+- 65 independent MasterBot models, one for every stable ID in `config/masterbot-65-registry.json`.
+- 55 independent domain-specialist models, one for every domain profile in `shared/division-production-contract.ts` (excluding non-domain utility objects).
 
-This decision does not authorize data use, training, paid compute, deployment or release. Each model needs its own rights-cleared dataset, owner authorization, compute budget, training evidence, isolated holdout, independent evaluation and release approval. See `docs/architecture/CANONICAL_65_INDEPENDENT_45M_MASTERBOT_ARCHITECTURE.md`.
+A domain-to-MasterBot mapping defines collaboration and routing only. It never merges model identities, trainable weights, tokenizers, datasets, optimizer state, checkpoints, run IDs, or evaluation lineage. Every model needs its own rights-cleared corpus and splits, tokenizer artifact, training run, full-weight checkpoint digest, independent evaluation, model card, and release identity. Shared orchestration, compute, storage, CI, evaluation harnesses, and serving infrastructure are allowed; shared trainable weights and adapter-only substitutes are not.
+
+The proposed 384-hidden / 19-layer / 8-head / 1,536-intermediate / 512-vocabulary blueprint is the exact-count architecture target. Runtime factories, tokenizer round-trip coverage, training guards, checkpoint validators, and benchmark contracts must be migrated and verified before any canonical training run starts. The former 45,000,000-parameter target is superseded by APR-020. This architecture decision does not grant dataset rights, authorize compute, or claim that any model has been trained. See `docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md`.
 
 ## 8. Canonical plan links
 
