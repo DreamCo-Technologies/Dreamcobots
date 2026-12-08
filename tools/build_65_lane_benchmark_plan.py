@@ -76,8 +76,8 @@ def build_plan(root: Path = ROOT) -> dict[str, Any]:
         and training_section.get("qualifying_parameter_count") == 45038208
         and training_section.get("qualifying_training_scope") == "all_model_parameters_full_weight"
         and adapter_section.get("qualifies_as_independent_45m_model") is False
-        and tokenizer_section.get("default_mode") == "division_owned_native_byte_fallback"
-        and tokenizer_section.get("vocab_size") == 268
+        and tokenizer_section.get("default_mode") == "division_owned_native_byte_fallback_v2_reserved512"
+        and tokenizer_section.get("vocab_size") == 512
         and tokenizer_section.get("fit_split") == "train"
         and tokenizer_section.get("shared_across_divisions") is False
         and "full-weight" in str(training_section.get("strategy", "")).lower()
@@ -85,18 +85,18 @@ def build_plan(root: Path = ROOT) -> dict[str, Any]:
     resource_map = read_json(root, "config/generated/division-resource-readiness-map.json")
     resource_strategy = str((resource_map.get("resource_contract") or {}).get("model_strategy", ""))
     resource_strategy_ok = (
-        "65 canonical MasterBots" in resource_strategy
+        "120 independent models" in resource_strategy
         and "45,038,208-parameter full-weight model" in resource_strategy
         and "No shared trainable weights" in resource_strategy
-        and "adapter-only substitutes count toward the 65" in resource_strategy
+        and "adapter-only substitutes count toward the 120" in resource_strategy
         and "division-owned native byte-fallback tokenizer" in resource_strategy
-        and "vocabulary 268" in resource_strategy
+        and "vocabulary 512" in resource_strategy
     )
     global_blockers = []
     if not training_policy_ok:
-        global_blockers.append("model_training_policy_not_65_independent_45m_full_weight")
+        global_blockers.append("model_training_policy_not_120_independent_45038208_full_weight")
     if not resource_strategy_ok:
-        global_blockers.append("division_resource_strategy_not_65_independent_45m_full_weight")
+        global_blockers.append("division_resource_strategy_not_120_independent_45038208_full_weight")
     registry = read_json(root, "config/masterbot-65-registry.json")
     adapter_map = read_json(root, "config/benchmark-adapter-map.json")
     model_inventory = read_json(root, "config/verified-model-inventory.json")
