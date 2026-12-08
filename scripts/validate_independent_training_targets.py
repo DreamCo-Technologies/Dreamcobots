@@ -184,12 +184,63 @@ def validate_documents(
 
 
 def validate_repository() -> dict[str, Any]:
-    return validate_documents(
+    report = validate_documents(
         _load(MASTERBOTS_PATH),
         _load(MASTERBOT_MODELS_PATH),
         _load(DOMAIN_MODELS_PATH),
         _load(CROSSWALK_PATH),
     )
+    crosswalk = _load(CROSSWALK_PATH)
+    reconciliation = _load(ROOT / "config/generated/division-reconciliation.json")
+    policy = _load(ROOT / "config/division-model-training-policy.json")
+    legacy_crosswalk = _load(ROOT / "config/generated/masterbot-45-domain-crosswalk.json")
+    legacy_queue = _load(ROOT / "config/generated/division-owner-review-queue.json")
+    reconciliation_counts = reconciliation.get("counts") or {}
+    dataset_policy = policy.get("dataset_policy") or {}
+    expected = {
+        "approved_primary_domain_mappings": 45,
+        "approved_collaborator_mappings": 10,
+        "approved_shared_platform_masterbots": 20,
+        "unresolved_domain_mappings": 0,
+        "unresolved_masterbot_mappings": 0,
+    }
+    for key, value in expected.items():
+        if reconciliation_counts.get(key) != value:
+            raise ContractError(f"division reconciliation is stale for {key}")
+    if reconciliation.get("status") != "owner_approved_crosswalk_aligned_zero_unresolved":
+        raise ContractError("division reconciliation must point to the owner-approved crosswalk")
+    if len(reconciliation.get("domain_divisions", [])) != 55:
+        raise ContractError("division reconciliation must preserve all 55 independent domain divisions")
+    for row in reconciliation["domain_divisions"]:
+        approved = next(item for item in crosswalk["domains"] if item["domain_id"] == row["id"])
+        for field in ("masterbot_id", "masterbot_name", "mapping_status", "collaborator_masterbot_ids", "related_primary_domain", "review_required"):
+            if row.get(field) != approved.get(field):
+                raise ContractError(f"division reconciliation diverges from approved crosswalk for {row['id']} ({field})")
+    policy_expected = {
+        "approved_primary_domain_mappings": 45,
+        "approved_collaborator_domain_mappings": 10,
+        "approved_shared_platform_masterbots": 20,
+        "unresolved_domain_mappings": 0,
+        "unresolved_masterbot_mappings": 0,
+        "owner_review_required_for_unresolved_mappings": False,
+    }
+    for key, value in policy_expected.items():
+        if dataset_policy.get(key) != value:
+            raise ContractError(f"training policy is stale for approved crosswalk field {key}")
+    if legacy_crosswalk.get("status") != "superseded_by_owner_approved_masterbot_55_domain_crosswalk" or legacy_crosswalk.get("superseded_by") != "config/generated/masterbot-55-domain-crosswalk.json":
+        raise ContractError("legacy 45-domain proposal must be explicitly superseded")
+    if legacy_queue.get("status") != "superseded_by_owner_approved_masterbot_55_domain_crosswalk" or legacy_queue.get("superseded_by") != "config/generated/masterbot-55-domain-crosswalk.json":
+        raise ContractError("historical owner-review queue must be explicitly superseded")
+    report["mapping_artifact_alignment"] = {
+        "approved_crosswalk_status": crosswalk["status"],
+        "reconciliation_status": reconciliation["status"],
+        "training_policy_aligned": True,
+        "legacy_45_domain_crosswalk_superseded": True,
+        "historical_owner_review_queue_superseded": True,
+        "unresolved_domain_mappings": 0,
+        "unresolved_masterbot_mappings": 0,
+    }
+    return report
 
 
 def main() -> int:
