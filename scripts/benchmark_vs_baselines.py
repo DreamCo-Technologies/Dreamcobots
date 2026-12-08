@@ -1,4 +1,4 @@
-"""Evidence-gated head-to-head evaluation for DreamCo division models.
+"""Evidence-gated head-to-head evaluation for DreamCo MasterBot and domain models.
 
 Adapters are local command arrays. Each request arrives as JSON on stdin and
 must return one JSON object: {"result": {...}, "route": "human_only" |
@@ -23,7 +23,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 POLICY_PATH = ROOT / "config" / "institute-competitive-benchmark-policy.json"
-CANONICAL_PARAMETERS = 45_000_000
+CANONICAL_PARAMETERS = 45_038_208
 ROUTES = {"human_only", "human_ai", "robot", "full_ai"}
 
 
@@ -74,7 +74,7 @@ def validate_candidate(manifest_path: Path, checkpoint_path: Path, tokenizer_pat
         if not isinstance(manifest.get(key), str) or not manifest[key].strip():
             raise ValueError(f"candidate {key} is required")
     if manifest.get("parameter_count") != CANONICAL_PARAMETERS:
-        raise ValueError("candidate must match the canonical 45,000,000-parameter blueprint")
+        raise ValueError("candidate must match the canonical 45,038,208-parameter blueprint")
     integrity = manifest.get("artifact_integrity", {})
     architecture = manifest.get("architecture", {})
     if not isinstance(integrity.get("config_sha256"), str) or len(integrity["config_sha256"]) != 64:
