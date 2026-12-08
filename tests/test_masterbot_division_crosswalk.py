@@ -21,7 +21,7 @@ class MasterBotDivisionCrosswalkTests(unittest.TestCase):
         self.assertNotIn("officialSources", names)
         self.assertNotIn("memberDirectory", names)
 
-    def test_only_exact_identity_matches_are_proposed(self):
+    def test_unapproved_synthetic_inputs_remain_proposals(self):
         bots = [{"id": i + 1, "name": name} for i, name in enumerate(
             ["DreamFinance"] + [f"Unmapped{i}" for i in range(64)]
         )]
@@ -33,15 +33,30 @@ class MasterBotDivisionCrosswalkTests(unittest.TestCase):
         self.assertIsNone(result["domains"][1]["masterbot_id"])
         self.assertTrue(all(row["review_required"] for row in result["domains"]))
 
-    def test_real_registry_crosswalk_never_claims_automatic_owner_approval(self):
+    def test_current_owner_approval_resolves_45_primary_10_collaborator_20_platform(self):
         bots = json.loads(module.MASTERBOTS.read_text(encoding="utf-8"))
         domains = module.load_domain_names(module.DOMAIN_SOURCE.read_text(encoding="utf-8"))
-        result = module.build_crosswalk(bots, domains)
+        approvals = json.loads(module.APPROVALS.read_text(encoding="utf-8"))
+        result = module.build_crosswalk(bots, domains, approvals)
         self.assertEqual(result["counts"]["masterbots"], 65)
         self.assertEqual(result["counts"]["domain_divisions"], 55)
-        self.assertEqual(result["counts"]["unresolved_domain_divisions"], 10)
-        self.assertTrue(all(row["owner_approval"] is None for row in result["domains"]))
-        self.assertTrue(all(row["review_required"] for row in result["masterbots"]))
+        self.assertEqual(result["counts"]["approved_primary_domain_mappings"], 45)
+        self.assertEqual(result["counts"]["approved_collaborator_mappings"], 10)
+        self.assertEqual(result["counts"]["approved_shared_platform_services"], 20)
+        self.assertEqual(result["counts"]["unresolved_domain_divisions"], 0)
+        self.assertEqual(result["counts"]["unresolved_masterbots"], 0)
+        self.assertTrue(all(not row["review_required"] for row in result["domains"]))
+        self.assertTrue(all(not row["review_required"] for row in result["masterbots"]))
+        self.assertTrue(all(row["mapping_status"] == "approved_shared_platform_service"
+                            for row in result["masterbots"] if row["shared_platform_service"]))
+
+    def test_no_masterbot_is_given_two_primary_domains(self):
+        bots = json.loads(module.MASTERBOTS.read_text(encoding="utf-8"))
+        domains = module.load_domain_names(module.DOMAIN_SOURCE.read_text(encoding="utf-8"))
+        approvals = json.loads(module.APPROVALS.read_text(encoding="utf-8"))
+        result = module.build_crosswalk(bots, domains, approvals)
+        primary_ids = [row["masterbot_id"] for row in result["domains"] if row["mapping_status"] == "approved_exact_name_match"]
+        self.assertEqual(len(primary_ids), len(set(primary_ids)))
 
 
 if __name__ == "__main__":
