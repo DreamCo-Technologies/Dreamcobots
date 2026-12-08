@@ -4,7 +4,7 @@
   "source_of_truth": "config/masterbot-65-registry.json",
   "expected_division_count": 65,
   "identity": {
-    "model_id_pattern": "dreamco/{division_slug}-mini",
+    "model_id_pattern": "dreamco/{masterbot_slug}-mini",
     "model_version": "0.1.0",
     "division_id_pattern": "DIV-{division_number:02d}-{division_slug_upper}"
   },
@@ -40,7 +40,14 @@
     "shared_trainable_weights": false,
     "shared_trainer_code_allowed": true,
     "cross_division_raw_corpus_mixing": false,
-    "adapter_only_models_count_as_45m_models": false
+    "adapter_only_models_count_as_45m_models": false,
+    "full_model_weights_per_masterbot": true,
+    "independent_initialization_per_masterbot": true,
+    "independent_optimizer_state_per_masterbot": true,
+    "masterbot_owned_tokenizer": true,
+    "masterbot_owned_training_dataset": true,
+    "masterbot_owned_private_holdout": true,
+    "masterbot_owned_checkpoint": true
   },
   "tokenizer": {
     "implementation": "DreamCo native byte-fallback tokenizer",
@@ -124,5 +131,7 @@
     "entrypoint": "stages/05_model_foundry/train_weights.py --backend local_torch",
     "implementation": "stages/05_model_foundry/local_scratch_trainer.py",
     "status": "IMPLEMENTED_CODE_CONTRACT_TESTED_NOT_TRAINED"
-  }
+  },
+  "expected_masterbot_count": 65,
+  "model_identity_scope": "one_independent_full_weight_model_per_masterbot_registry_id_including_shared_platform_masterbots"
 }
