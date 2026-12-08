@@ -131,13 +131,13 @@ def send_discord_alert(webhook_url: str, report: dict[str, Any], timeout: float 
     counts = report["counts"]
     failed = [row["bot"] for row in report["bots"] if row["status"] == "failed"]
     description = (
-        f"Cycle: {report['status']}\\n"
+        f"Cycle: {report['status']}\n"
         f"Executed: {counts['executed']} | Passed: {counts['passed']} | "
-        f"Failed: {counts['failed']} | Policy-skipped: {counts['skipped_by_policy']}\\n"
+        f"Failed: {counts['failed']} | Policy-skipped: {counts['skipped_by_policy']}\n"
         f"Mode: {report['execution_mode']} (no live external actions)"
     )
     if failed:
-        description += "\\nFailed bots: " + ", ".join(failed[:20])
+        description += "\nFailed bots: " + ", ".join(failed[:20])
     payload = {
         "embeds": [{
             "title": "DreamCo scheduled fleet cycle",
