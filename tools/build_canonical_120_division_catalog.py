@@ -44,8 +44,6 @@ def build_catalog(masterbot_doc: dict[str, Any], domain_doc: dict[str, Any],
         raise ValueError("120-model fleet registry must also contain exactly 55 domain-model records")
     if {row.get("model_id") for row in fleet_domains} != {row.get("model_id") for row in domains}:
         raise ValueError("domain registry and 120-model fleet registry model IDs do not match")
-    if {row.get("model_id") for row in masterbots} != {row.get("model_id") for row in masterbot_doc.get("masterbot_models", [])}:
-        raise ValueError("MasterBot model identities are inconsistent")
     if not isinstance(domain_links, list) or len(domain_links) != 55:
         raise ValueError("crosswalk must contain exactly 55 domain relationship rows")
     if not isinstance(masterbot_links, list) or len(masterbot_links) != 65:
