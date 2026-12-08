@@ -199,3 +199,7 @@ The original course package is registered at `courses/dream_ai_401/` and routed 
 ## Domain and MasterBot model training coverage
 
 The canonical learning fabric covers 55 domain profiles and 65 MasterBot identities. Both populations receive Bootcamp study plans and independent model-training pathways: 120 model identities total, each targeting 45,038,208 trainable parameters. The 55 domain profiles are not routing-only aliases. Crosswalk links connect learning and collaboration while preserving separate model weights, datasets, tokenizers, training runs, checkpoints and holdout evaluations. Model training remains blocked until the runtime architecture migration, dataset rights and per-model run authorizations are verified.
+
+## 120-model training coverage
+
+Bootcamp covers 55 independent domain-specialist model targets and 65 independent MasterBot targets. All 120 target 45,038,208 trainable parameters each, with separate model identity, dataset rights, tokenizer, training run, checkpoint, private holdout and evaluation. Training remains blocked until runtime migration and per-model authorizations are verified.
