@@ -52,6 +52,17 @@ class ScheduledFleetCycleTests(unittest.TestCase):
         self.assertTrue(report["single_cycle"])
         self.assertFalse(report["daemon_started"])
 
+    def test_main_emits_json_and_exits_nonzero_when_runtime_initialization_fails(self):
+        with mock.patch.object(runner, "run_cycle", side_effect=RuntimeError("manifest unavailable")), \\
+             mock.patch.object(runner, "send_discord_alert", return_value={"configured": False, "sent": False}), \\
+             mock.patch("builtins.print") as output:
+            code = runner.main([])
+        self.assertEqual(code, 1)
+        report = json.loads(output.call_args.args[0])
+        self.assertEqual(report["status"], "initialization_error")
+        self.assertTrue(report["single_cycle"])
+        self.assertFalse(report["daemon_started"])
+
     def test_failed_cycle_returns_nonzero_and_emits_failure_record(self):
         fake_executor = mock.Mock()
         fake_executor.bots = {"broken": {"run_policy": "allowed", "enabled": True}}
