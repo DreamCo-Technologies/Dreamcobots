@@ -1,4 +1,4 @@
-"""Fail-closed verification for DreamCo's canonical 45,000,000-parameter fleet.
+"""Fail-closed verification for DreamCo's canonical 120-model 45,038,208-parameter fleet.
 
 This validates artifact structure and hash-bound training evidence. It does not
 claim that a self-authored stamp is independently audited or that a model is
@@ -16,8 +16,8 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
-REGISTRY = ROOT / "config" / "masterbot-65-registry.json"
-EXPECTED_PARAMETERS = 45_000_000
+REGISTRY = ROOT / "config" / "model-fleet-120-registry.json"
+EXPECTED_PARAMETERS = 45_038_208
 
 
 def sha256(path: Path) -> str:
