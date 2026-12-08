@@ -63,11 +63,11 @@ The 14 specialist assistant roles (Buddy Core, O*NET Classifier, Curriculum Forg
 2. **Production providers:** select providers only after data classification, rights, cost approval, availability, regional and fallback contracts are verified.
 
 ### Canonical model architecture — owner approved 2026-12-07
-The model topology is no longer an open decision. DreamCo's canonical target is **65 independent, fully trainable 45,000,000-parameter MasterBot models**, one for each stable MasterBot ID. The shared-backbone-plus-65-adapters design is superseded as a preferred architecture and cannot count toward the 65-model deliverable. See `docs/architecture/CANONICAL_65_INDEPENDENT_45M_MASTERBOT_ARCHITECTURE.md` and approval APR-019.
+APR-020 supersedes the earlier 65-only target. DreamCo's canonical target is **120 independent, fully trainable models**, each targeting exactly **45,038,208 parameters**: one for each of the 65 MasterBots and one for each of the 55 domain profiles. The shared-backbone-plus-adapters design cannot count toward either fleet. See `docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md`.
 
-The 55 domain profiles remain a separate mapping layer; they do not change the 65-model count. Each of the 65 MasterBots, including shared-platform MasterBots 46–65, owns a separate full-weight model, tokenizer artifact, dataset lineage, training run, checkpoint, evaluation and release identity. Shared training infrastructure and serving clusters are allowed; shared trainable weights are not.
+The 55 domain profiles are first-class training targets, not only a mapping layer. Each of the 55 domains and all 65 MasterBots—including shared-platform MasterBots 46–65—must own a separate full-weight model, tokenizer artifact, dataset lineage, training run, checkpoint, evaluation and release identity. Same-name and collaborator mappings never merge model identities. Shared training infrastructure and serving clusters are allowed; shared trainable weights are not.
 
-The canonical acceptance target is exactly 45,000,000 measured trainable parameters per model. Existing 45,038,208-parameter contracts are migration work, not silently compliant. This decision does not imply that any dataset is rights-cleared, any training has run, weights exist, compute is approved, or any model is production-ready.
+The canonical acceptance target is exactly 45,038,208 measured trainable parameters per model. The proposed 384/19/8/1536/512 decoder blueprint evaluates to that count; the existing 576/12/8/1394/268 runtime is 45,000,000 and must be migrated and measured before training. This decision does not imply that any dataset is rights-cleared, any training has run, weights exist, compute is approved, or any model is production-ready.
 
 ## 4. Dependency-ordered workstreams
 
