@@ -1,0 +1,49 @@
+name: Independent Training Targets 120 Contract
+
+on:
+  pull_request:
+    paths:
+      - "config/masterbot-65-registry.json"
+      - "config/generated/division-model-manifest.json"
+      - "config/domain-55-training-registry.json"
+      - "config/generated/masterbot-55-domain-crosswalk.json"
+      - "config/review/division-owner-conversation-approval.json"
+      - "shared/division-production-contract.ts"
+      - "scripts/validate_independent_training_targets.py"
+      - "tests/test_independent_training_targets.py"
+      - ".github/workflows/independent-training-targets.yml"
+  push:
+    branches: [main]
+    paths:
+      - "config/masterbot-65-registry.json"
+      - "config/generated/division-model-manifest.json"
+      - "config/domain-55-training-registry.json"
+      - "config/generated/masterbot-55-domain-crosswalk.json"
+      - "config/review/division-owner-conversation-approval.json"
+      - "shared/division-production-contract.ts"
+      - "scripts/validate_independent_training_targets.py"
+      - "tests/test_independent_training_targets.py"
+      - ".github/workflows/independent-training-targets.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: independent-training-targets-120-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Compile validator
+        run: python -m py_compile scripts/validate_independent_training_targets.py
+      - name: Validate the 120 independent target inventory and approved crosswalk
+        run: python scripts/validate_independent_training_targets.py
+      - name: Run fail-closed contract tests
+        run: python -m unittest discover -s tests -p 'test_independent_training_targets.py' -v
