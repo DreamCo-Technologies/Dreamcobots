@@ -29,7 +29,7 @@ class ScheduledFleetCycleTests(unittest.TestCase):
         self.assertFalse(result["sent"])
         self.assertIn("Discord", result["reason"])
 
-    def test_cycle_runs_only_policy_allowed_bots_once(self):
+    def test_cycle_smokes_every_enabled_bot_once_without_live_actions(self):
         manifests = {
             "allowed-a": {"run_policy": "allowed", "enabled": True},
             "blocked-money": {"run_policy": "blocked_money", "enabled": True},
@@ -44,10 +44,14 @@ class ScheduledFleetCycleTests(unittest.TestCase):
              mock.patch.object(runner, "generic_smoke", return_value={"passed": True, "failures": []}) as smoke:
             report, code = runner.run_cycle(max_retries=0, retry_delay=0)
         self.assertEqual(code, 0)
-        self.assertEqual(report["eligible_count"], 1)
-        self.assertEqual(report["policy_skipped_count"], 2)
+        self.assertEqual(report["eligible_count"], 2)
+        self.assertEqual(report["policy_skipped_count"], 1)
         self.assertEqual(report["status"], "completed")
-        smoke.assert_called_once_with(fake_executor, "allowed-a")
+        self.assertEqual(smoke.call_count, 2)
+        self.assertEqual(
+            {call.args[1] for call in smoke.call_args_list},
+            {"allowed-a", "blocked-money"},
+        )
         self.assertFalse(report["live_external_actions_taken"])
         self.assertTrue(report["single_cycle"])
         self.assertFalse(report["daemon_started"])
