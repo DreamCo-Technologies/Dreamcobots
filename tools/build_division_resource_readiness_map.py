@@ -10,6 +10,7 @@ TAXONOMY=ROOT/"config/generated/division-huggingface-taxonomy-map.json"
 CROSSWALK=ROOT/"config/generated/masterbot-55-domain-crosswalk.json"
 PACKS=ROOT/"config/hf-capability-download-map.json"
 ROUTER=ROOT/"config/buddy-model-router.json"
+DOMAIN_MODELS=ROOT/"config/domain-55-training-registry.json"
 OUTPUT=ROOT/"config/generated/division-resource-readiness-map.json"
 OWNER_REVIEW=ROOT/"config/review/masterbot-domain-crosswalk-owner-review.json"
 CONVERSATION_APPROVAL=ROOT/"config/review/division-owner-conversation-approval.json"
@@ -31,13 +32,27 @@ def git_blob_sha(content:str)->str:
     raw=content.encode("utf-8")
     return hashlib.sha1(f"blob {len(raw)}\0".encode("ascii")+raw).hexdigest()
 
-def build(registry,taxonomy,crosswalk,packs,router,source_blob_shas):
+def build(registry,taxonomy,crosswalk,packs,router,domain_models,source_blob_shas):
     bots=registry.get("divisions",[])
     tax_routes={row["masterbot_id"]:row for row in taxonomy.get("routes",[])}
+    domains=crosswalk.get("domains",[])
+    models=domain_models.get("domains",[])
+    counts=crosswalk.get("counts",{})
+    expected={"masterbots":65,"domain_divisions":55,"approved_primary_domain_mappings":45,
+        "approved_collaborator_mappings":10,"approved_shared_platform_services":20,
+        "unresolved_domain_divisions":0,"unresolved_masterbots":0}
+    if crosswalk.get("status")!="owner_approved_github_identity_attested" or any(counts.get(k)!=v for k,v in expected.items()):
+        raise ValueError("owner-approved 45/10/20 crosswalk with zero unresolved mappings required")
     if len(bots)!=65 or len(tax_routes)!=65 or set(tax_routes)!={row["id"] for row in bots}:
         raise ValueError("resource map must match all 65 canonical MasterBots and taxonomy routes")
-    if len(crosswalk.get("domains",[]))!=55 or len(crosswalk.get("masterbots",[]))!=65:
-        raise ValueError("expected the 55-domain / 65-MasterBot crosswalk")
+    if len(domains)!=55 or len(models)!=55 or domain_models.get("canonical_count")!=55:
+        raise ValueError("resource map requires 55 separate domain-model records")
+    model_by_id={row["domain_id"]:row for row in models}
+    if len(model_by_id)!=55 or len({row["model_id"] for row in models})!=55 or len({(row.get("artifacts") or {}).get("root") for row in models})!=55:
+        raise ValueError("all 55 domain models must have unique identities and artifact roots")
+    primary_by_masterbot={row["masterbot_id"]:row for row in domains if row.get("mapping_status")=="approved_exact_name_match"}
+    if len(primary_by_masterbot)!=45:
+        raise ValueError("45 primary domain links are required")
     templates={
         "database":DATABASE,"datasets":DATASETS,
         "teacher_models":{**TEACHER,"seed_models_by_capability_pack":packs.get("seed_models",{})},
@@ -50,107 +65,98 @@ def build(registry,taxonomy,crosswalk,packs,router,source_blob_shas):
     routes=[]
     for bot in bots:
         tax=tax_routes[bot["id"]]
-        mapping=tax["domain_crosswalk"]
-        shared_platform_service=46<=bot["id"]<=65
+        shared=46<=bot["id"]<=65
+        mapping=primary_by_masterbot.get(bot["id"])
         routes.append({
             "masterbot_id":bot["id"],"masterbot_name":bot["name"],
-            "resource_bundle_id":f"division-resource-{bot['id']:03d}",
+            "resource_bundle_id":f"masterbot-resource-{bot['id']:03d}",
             "readiness_status":"requirements_defined_not_provisioned",
-                        "logical_database_namespace":f"dreamco_division_{bot['id']:03d}",
+            "logical_database_namespace":f"dreamco_masterbot_{bot['id']:03d}",
             "dataset_discovery_lane_id":tax["lane_id"],
             "dataset_rights_status":"UNVERIFIED_DISCOVERY_ONLY",
             "dataset_training_approved":False,
             "capability_pack_ids":tax["capability_pack_ids"],
-            "domain_mapping":{"mapping_status":"shared_platform_service_no_primary_domain" if shared_platform_service else mapping.get("mapping_status"),
-                "domain_id":None if shared_platform_service else mapping.get("domain_id"),
-                "domain_name":None if shared_platform_service else mapping.get("domain_name"),
-                "owner_review_required":not shared_platform_service,"owner_approval":mapping.get("owner_approval"),
-                "unresolved":False if shared_platform_service else mapping.get("mapping_status")=="unresolved",
-                "shared_platform_service":shared_platform_service}
+            "domain_mapping":{
+                "mapping_status":"shared_platform_service_no_primary_domain" if shared else "approved_primary_domain_mapping",
+                "domain_id":None if shared else mapping["domain_id"],
+                "domain_name":None if shared else mapping["domain_name"],
+                "owner_review_required":False,"owner_approval_status":"owner_approved_github_identity_attested",
+                "unresolved":False,"shared_platform_service":shared
+            }
         })
-    masterbot_routes={row["masterbot_id"]:row for row in routes}
     domain_routes=[]
-    for domain in crosswalk["domains"]:
-        masterbot_id=domain.get("masterbot_id")
-        linked=masterbot_routes.get(masterbot_id) if masterbot_id is not None else None
-        if linked:
-            bundle_id=linked["resource_bundle_id"]
-            namespace=linked["logical_database_namespace"]
-            lane_id=linked["dataset_discovery_lane_id"]
-            capabilities=linked["capability_pack_ids"]
-            search_queries=tax_routes[masterbot_id]["search_queries"]
-            route_type="linked_to_masterbot_resource_bundle"
+    for domain in domains:
+        domain_id=domain["domain_id"]
+        model=model_by_id[domain_id]
+        status=domain.get("mapping_status")
+        if status=="approved_exact_name_match":
+            masterbot_id=domain.get("masterbot_id")
+            collaborator_ids=[]
+            route_type="independent_domain_model_with_primary_masterbot_link"
+            capability_route=tax_routes[masterbot_id]
+        elif status=="approved_collaborator_mapping":
+            masterbot_id=None
+            collaborator_ids=list(domain.get("collaborator_masterbot_ids") or [])
+            if len(collaborator_ids)!=1 or collaborator_ids[0] not in tax_routes:
+                raise ValueError(f"approved collaborator MasterBot route missing for {domain_id}")
+            route_type="independent_domain_model_with_collaborator_masterbot_link"
+            capability_route=tax_routes[collaborator_ids[0]]
         else:
-            bundle_id=f"domain-resource-{domain['domain_id']}"
-            namespace=f"dreamco_domain_{domain['domain_id']}"
-            lane_id=f"domain-discovery-{domain['domain_id']}"
-            capabilities=["pack.instruct","pack.reason","pack.safety"]
-            search_queries=[f"{domain['domain_name']} dataset",f"{domain['domain_name']} machine learning",f"{domain['domain_name']} benchmark"]
-            route_type="standalone_domain_resource_bundle"
+            raise ValueError(f"unresolved domain mapping is forbidden: {domain_id}")
+        artifacts=model.get("artifacts") or {}
         domain_routes.append({
-            "domain_id":domain["domain_id"],"domain_name":domain["domain_name"],
-            "masterbot_id":masterbot_id,"masterbot_name":domain.get("masterbot_name"),
-            "route_type":route_type,"resource_bundle_id":bundle_id,
+            "domain_id":domain_id,"domain_name":domain["domain_name"],
+            "model_route_type":"independent_full_weight_domain_model",
+            "domain_model_id":model["model_id"],"domain_model_artifact_root":artifacts.get("root"),
+            "domain_model_status":model.get("model_status"),
+            "parameter_count_target":model.get("parameter_count_target"),
+            "primary_masterbot_id":masterbot_id,
+            "collaborator_masterbot_ids":collaborator_ids,
+            "mapping_status":status,"route_type":route_type,
+            "resource_bundle_id":f"domain-model-resource-{domain_id}",
             "readiness_status":"requirements_defined_not_provisioned",
-            "logical_database_namespace":namespace,"dataset_discovery_lane_id":lane_id,"dataset_search_queries":search_queries,
-            "capability_pack_ids":capabilities,"dataset_rights_status":"UNVERIFIED_DISCOVERY_ONLY",
-            "dataset_training_approved":False,"owner_review_required":True,
-            "mapping_status":domain.get("mapping_status"),"owner_approval":domain.get("owner_approval")
+            "logical_database_namespace":f"dreamco_domain_model_{domain_id}",
+            "dataset_discovery_lane_id":f"domain-model-discovery-{domain_id}",
+            "dataset_search_queries":[f"{domain['domain_name']} original training dataset",f"{domain['domain_name']} benchmark",f"{domain['domain_name']} domain evaluation"],
+            "capability_pack_ids":list(capability_route["capability_pack_ids"]),
+            "dataset_rights_status":"UNVERIFIED_DISCOVERY_ONLY",
+            "dataset_training_approved":False,"owner_review_required":False,
+            "domain_model_checkpoint_exists":False,"domain_model_inference_enabled":False,
+            "domain_model_training_enabled":False,"shared_platform_masterbot_ids":list(range(46,66))
         })
-    approval=json.loads(CONVERSATION_APPROVAL.read_text(encoding="utf-8"))
-    proposed=[x for x in crosswalk["masterbots"] if x.get("mapping_status")=="proposed_exact_name_match"]
-    unresolved=[x for x in crosswalk["masterbots"] if x.get("mapping_status")=="unresolved"]
-    shared_ids=approval["shared_platform_services"]["masterbot_ids"]
-    if shared_ids!=list(range(46,66)) or [x["masterbot_id"] for x in unresolved]!=shared_ids:
-        raise ValueError("IDs 46-65 must remain the complete shared-platform service set")
-    if len(proposed)!=45 or len(approval["exact_name_matches"])!=45:
-        raise ValueError("Expected 45 exact-name proposals and matching explicit user approval record")
-    if len(approval["supplemental_collaborators"])!=10:
-        raise ValueError("Expected ten user-approved supplemental collaborator proposals")
-    proposed_by_id={x["masterbot_id"]:x for x in approval["exact_name_matches"]}
-    proposed_exact_name_matches=[]
-    for item in proposed:
-        decision=proposed_by_id.get(item["masterbot_id"])
-        if not decision or decision["domain_id"]!=item.get("primary_domain_id"):
-            raise ValueError("Conversation approval record does not match exact-name crosswalk")
-        proposed_exact_name_matches.append({**item,"decision":"PROPOSED_EXACT_NAME_MATCH",
-            "user_approval_status":decision["decision"],"owner_approval":None,
-            "github_identity_attestation_required":True})
-    shared_platform_services=[{"masterbot_id":x["masterbot_id"],"masterbot_name":x["masterbot_name"],
+    primary_rows=[row for row in domains if row["mapping_status"]=="approved_exact_name_match"]
+    collaborator_rows=[row for row in domains if row["mapping_status"]=="approved_collaborator_mapping"]
+    shared_platform_services=[{"masterbot_id":x["id"],"masterbot_name":x["name"],
         "primary_domain_id":None,"primary_domain_name":None,
         "decision":"SHARED_PLATFORM_SERVICE_NO_PRIMARY_DOMAIN",
-        "availability":"all_55_domain_divisions","user_approval_status":"ACCEPTED_BY_USER_IN_CHAT",
-        "owner_approval":None,"resource_bundle_id":f"division-resource-{x['masterbot_id']:03d}"}
-        for x in unresolved]
-    unresolved_bots=[]
-    collaborator_by_domain={x["domain_id"]:x for x in approval["supplemental_collaborators"]}
-    unresolved_domains=[{"domain_id":x["domain_id"],"domain_name":x["domain_name"],
-        "candidate_masterbot_ids":[],
-        "standalone_resource_bundle_id":f"domain-resource-{x['domain_id']}",
-        "logical_database_namespace":f"dreamco_domain_{x['domain_id']}",
-        "dataset_discovery_lane_id":f"domain-discovery-{x['domain_id']}",
-        "resource_readiness_status":"requirements_defined_not_provisioned",
-        "decision":"PENDING_GITHUB_IDENTITY_ATTESTATION","review_required":True,
-        "user_approval_status":"APPROVED_BY_USER_IN_CHAT_PENDING_GITHUB_IDENTITY_ATTESTATION",
-        "proposed_collaborator_masterbot_id":collaborator_by_domain[x["domain_id"]]["proposed_collaborator_masterbot_id"],
-        "owner_approval":None,"evidence":x.get("evidence",[])}
-        for x in crosswalk["domains"] if x.get("mapping_status")=="unresolved"]
-    return {"schema":"dreamco.division_resource_readiness_map.v1",
-        "status":"requirements_defined_not_provisioned","source_of_truth":"config/masterbot-65-registry.json",
-        "counts":{"masterbots":len(routes),"domain_divisions":len(crosswalk["domains"]),
-            "unresolved_masterbot_mappings":len(unresolved_bots),
-            "proposed_exact_name_matches":len(proposed_exact_name_matches),
-            "shared_platform_masterbots":len(shared_platform_services),
-            "unassigned_domain_profiles":len(unresolved_domains),"domain_resource_routes":len(domain_routes),
-            "standalone_domain_resource_bundles":sum(x["route_type"]=="standalone_domain_resource_bundle" for x in domain_routes)},
+        "availability":"all_55_domain_divisions","owner_approval_status":"owner_approved_github_identity_attested",
+        "owner_approval":None,"resource_bundle_id":f"masterbot-resource-{x['id']:03d}"}
+        for x in bots if 46<=x["id"]<=65]
+    return {
+        "schema":"dreamco.division_resource_readiness_map.v1",
+        "status":"requirements_defined_not_provisioned",
+        "source_of_truth":["config/generated/masterbot-55-domain-crosswalk.json","config/domain-55-training-registry.json","config/masterbot-65-registry.json"],
+        "counts":{
+            "masterbots":65,"masterbot_model_records":65,"domain_model_records":55,
+            "independent_training_targets":120,"domain_divisions":55,
+            "approved_primary_domain_mappings":45,"approved_collaborator_domain_mappings":10,
+            "shared_platform_masterbots":20,"unresolved_masterbot_mappings":0,
+            "unresolved_domain_profiles":0,"domain_resource_routes":55,
+            "standalone_domain_resource_bundles":55
+        },
         "source_blob_shas":source_blob_shas,"resource_contract":RESOURCE_CONTRACT,
-        "machine_learning_practices":ML_PRACTICES,"resource_templates":templates,"routes":routes,"domain_routes":domain_routes,
-        "owner_review":{"masterbot_domain_decisions":unresolved_bots,
-            "proposed_exact_name_matches":proposed_exact_name_matches,
+        "machine_learning_practices":ML_PRACTICES,"resource_templates":templates,
+        "routes":routes,"domain_routes":domain_routes,
+        "owner_review":{
+            "masterbot_domain_decisions":[],
+            "approved_primary_domain_mappings":primary_rows,
+            "approved_collaborator_domain_mappings":collaborator_rows,
             "shared_platform_services":shared_platform_services,
-            "unassigned_domain_profiles":unresolved_domains,
-            "conversation_approval_record":"config/review/division-owner-conversation-approval.json"},
-        "truth":"This map defines resource requirements and user-approved proposals. The approval is conversational and awaits GitHub identity attestation; it does not provision resources, approve training, or prove mastery or production readiness."}
+            "unassigned_domain_profiles":[],
+            "approved_crosswalk":"config/generated/masterbot-55-domain-crosswalk.json"
+        },
+        "truth":"This map defines separate requirements and resource namespaces for 65 MasterBot models and 55 domain models. All 120 targets remain untrained and unprovisioned; dataset rights are unverified; no live integration, benchmark mastery, or production readiness is implied."
+    }
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
