@@ -71,7 +71,7 @@ Official references: [Ollama model import](https://ollama.readthedocs.io/en/impo
 
 ## 45-million-parameter division-model track
 
-The freeCodeCamp tutorial currently located for small-model construction is titled **Build and Train a 25M Parameter LLM From Scratch on Your CPU** (October 8, 2026), not 45M. Use its educational sequence as the baseline, then scale the configuration to a measured 45,000,000-parameter target. The tutorial describes a compact byte-level vocabulary, modern decoder architecture, pretraining, and a code-execution reward loop. A separate freeCodeCamp course on training an LLM covers data loading, BPE tokenization, transformer architecture, pretraining, supervised fine-tuning and LoRA.
+The freeCodeCamp tutorial currently located for small-model construction is titled **Build and Train a 25M Parameter LLM From Scratch on Your CPU** (October 8, 2026), not 45M. Use its educational sequence as the baseline, then scale the configuration to a measured 45,038,208-parameter target. The tutorial describes a compact byte-level vocabulary, modern decoder architecture, pretraining, and a code-execution reward loop. A separate freeCodeCamp course on training an LLM covers data loading, BPE tokenization, transformer architecture, pretraining, supervised fine-tuning and LoRA.
 
 Per division, the proposed research path is:
 
@@ -87,11 +87,11 @@ Per division, the proposed research path is:
 10. **Package for Ollama** — export supported weights/adapters, validate conversion, create a Modelfile, run smoke tests and preserve hashes.
 11. **Promote cautiously** — no division model becomes production default without holdout and regression passes, owner approval, model card and rollback checkpoint.
 
-A 45M model is a useful compact research model, not a frontier GPT-5 system. Reaching similar behavior cannot be inferred from parameter count. It requires independent evidence across capability, reliability, safety and scale.
+A 45,038,208-parameter model is a useful compact research model, not a frontier GPT-5 system. Reaching similar behavior cannot be inferred from parameter count. It requires independent evidence across capability, reliability, safety and scale.
 
-### One shared engine, 65 MasterBot model targets
+### One shared engine, 120 independent model targets
 
-Keep one tested training codebase and architecture generator. Generate 55 domain-division curriculum configurations from the canonical 55-domain registry. Separately, generate up to 65 MasterBot model blueprints from the canonical 65-MasterBot registry, then connect them to domain curricula only through reviewed crosswalk entries. Do not treat 65 MasterBots as 65 domain divisions. Do not silently share training data across divisions: each corpus item must be rights-cleared and routed under its approved scope. If compute is constrained, first train and validate one representative pilot; scale to the remaining divisions only after measured cost, throughput and quality justify it. Division adapters may be compared with independent full models, but do not claim they are equivalent.
+Keep one tested training codebase and architecture generator. Generate 65 independent MasterBot model recipes and 55 independent domain-specialist model recipes. The 55 domain profiles are first-class training targets, not curriculum-only entries. Same-name and collaborator crosswalk links preserve routing and collaboration but never merge the models. Every model uses its own tokenizer snapshot, authorized dataset/splits, full-weight checkpoint, training run, private holdout and evaluation. Do not silently share raw training data across models. If compute is constrained, use a staged queue and owner-approved budgets; do not report unstarted models as trained. Adapters do not count as independent models.
 
 ## Original Buddy Bootcamp course factory
 
