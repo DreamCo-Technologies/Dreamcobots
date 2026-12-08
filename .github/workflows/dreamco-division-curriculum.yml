@@ -108,8 +108,12 @@ jobs:
           assert report["generated_manifest_count"] == 65, report
           assert report["domain_division_lane_count"] == 45, report
           assert report["shared_platform_lane_count"] == 20, report
-          assert report["proposed_domain_mapping_count"] == 45, report
-          assert report["unresolved_supplemental_domain_count"] == 10, report
+          assert report["approved_primary_domain_mapping_count"] == 45, report
+          assert report["approved_collaborator_domain_mapping_count"] == 10, report
+          assert report["domain_model_count"] == 55, report
+          assert report["independent_training_target_count"] == 120, report
+          assert report["unresolved_domain_mapping_count"] == 0, report
+          assert report["unresolved_supplemental_domain_count"] == 0, report
           assert report["graduation_claimed"] is False, report
           print(json.dumps({k: v for k, v in report.items() if k != "entries"}, indent=2))
           PY
