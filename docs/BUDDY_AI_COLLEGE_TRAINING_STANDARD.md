@@ -131,3 +131,7 @@ Buddy's curriculum now distinguishes learning plans from deployed sensor capabil
 ## 120-model training pathway
 
 Buddy AI College serves both the 55 domain-specialist models and the 65 MasterBot models. Every domain profile is trained as its own model, even when its curriculum and routing relationship maps to a same-named or collaborator MasterBot. Each of the 120 models targets exactly 45,038,208 measured trainable parameters and owns its own tokenizer, rights-cleared data/splits, run ticket, optimizer/checkpoint lineage, private holdout and evaluation. The 384/19/8/1536/512 architecture migration must pass tensor-count and tokenizer round-trip tests before any canonical training run. A lesson, course, synthetic dataset or architecture blueprint is not training evidence.
+
+## Domain and MasterBot training population
+
+Buddy AI College serves 55 independent domain-specialist models and 65 independent MasterBot models. Each of the 120 models targets 45,038,208 trainable parameters and owns its tokenizer, data rights, run, checkpoint, holdout and evaluation. The 55 domain profiles are not just curriculum labels or routing aliases.
