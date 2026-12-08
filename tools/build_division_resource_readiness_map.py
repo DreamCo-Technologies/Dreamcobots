@@ -163,44 +163,21 @@ def main():
     parser.add_argument("--check",action="store_true")
     args=parser.parse_args()
     paths={"masterbot_registry":REGISTRY,"taxonomy_map":TAXONOMY,"domain_crosswalk":CROSSWALK,
-        "hf_capability_packs":PACKS,"buddy_model_router":ROUTER}
+        "hf_capability_packs":PACKS,"buddy_model_router":ROUTER,"domain_models":DOMAIN_MODELS}
     texts={k:p.read_text(encoding="utf-8") for k,p in paths.items()}
     docs={k:json.loads(v) for k,v in texts.items()}
     hashes={k:git_blob_sha(v) for k,v in texts.items()}
     payload=build(docs["masterbot_registry"],docs["taxonomy_map"],docs["domain_crosswalk"],
-        docs["hf_capability_packs"],docs["buddy_model_router"],hashes)
+        docs["hf_capability_packs"],docs["buddy_model_router"],docs["domain_models"],hashes)
     encoded=json.dumps(payload,ensure_ascii=False,separators=(",",":"))+"\n"
-    reconciliation=json.loads(RECONCILIATION.read_text(encoding="utf-8"))
-    reconciliation_counts=reconciliation["counts"]
-    platform_ids=[row["id"] for row in reconciliation["shared_platform_masterbots"]]
-    if platform_ids != list(range(46,66)):
-        raise SystemExit("Shared platform MasterBot identities must remain exactly 46-65")
-    review_payload={"schema":"dreamco.masterbot_domain_owner_review.v3",
-        "status":"user_approved_proposals_pending_github_identity_attestation",
-        "source_refs":[
-            "config/generated/masterbot-45-domain-crosswalk.json",
-            "config/generated/masterbot-55-domain-crosswalk.json",
-            "config/generated/division-reconciliation.json",
-            "config/division-reconciliation-policy.json",
-            "config/review/division-owner-conversation-approval.json",
-            "shared/division-production-contract.ts",
-            "config/masterbot-65-registry.json"
-        ],
-        "counts":{"unresolved_masterbot_mappings":len(payload["owner_review"]["masterbot_domain_decisions"]),
-            "proposed_exact_name_matches":len(payload["owner_review"]["proposed_exact_name_matches"]),
-            "unassigned_domain_profiles":len(payload["owner_review"]["unassigned_domain_profiles"]),
-            "original_core_domain_profiles":reconciliation_counts["original_core_divisions"],
-            "promoted_supplemental_domain_profiles":reconciliation_counts["promoted_supplemental_divisions"],
-            "total_domain_profiles":reconciliation_counts["total_domain_divisions"],
-            "shared_platform_masterbots":len(payload["owner_review"]["shared_platform_services"])},
-        "instructions":"The user explicitly approved the 45 exact-name proposals, ten supplemental collaborator proposals, and shared-platform classification in chat on 2026-11-24. This conversational approval is recorded, but GitHub identity has not been independently attested. Preserve the approval provenance and do not represent it as a signed GitHub review. Keep MasterBots 46-65 as shared platform services with no primary domain owner. Do not infer any other mapping. Resource bundles remain requirements-defined, not provisioned; no training, mastery, or production readiness is implied.",
-        "domain_taxonomy":{"original_core_divisions":reconciliation_counts["original_core_divisions"],
-            "promoted_supplemental_divisions":reconciliation_counts["promoted_supplemental_divisions"],
-            "total_domain_divisions":reconciliation_counts["total_domain_divisions"],
-            "shared_platform_masterbot_ids":{"first":min(platform_ids),"last":max(platform_ids),"count":len(platform_ids)},
-            "policy":"The 20 shared-platform MasterBots are cross-domain services available to all 55 domain divisions; they are not additional domain divisions and receive no primary domain owner through this record."},
-        **payload["owner_review"]}
-    review_encoded=json.dumps(review_payload,indent=2,ensure_ascii=False)+"\n"
+    owner_review=json.loads(OWNER_REVIEW.read_text(encoding="utf-8"))
+    owner_counts=owner_review.get("counts",{})
+    if owner_review.get("status")!="user_approved_github_identity_attested":
+        raise SystemExit("Owner-approved crosswalk evidence is required")
+    if owner_counts.get("approved_exact_name_matches")!=45 or owner_counts.get("approved_collaborator_mappings")!=10:
+        raise SystemExit("Owner-review evidence must preserve 45 primary and 10 collaborator links")
+    if owner_counts.get("shared_platform_masterbots")!=20 or owner_counts.get("unresolved_domain_profiles")!=0 or owner_counts.get("unresolved_masterbot_mappings")!=0:
+        raise SystemExit("Owner-review evidence must preserve 20 shared services and zero unresolved mappings")
     if args.check:
         if not OUTPUT.exists():
             raise SystemExit("Division resource readiness map is missing; regenerate it")
@@ -210,19 +187,9 @@ def main():
             left=max(0,mismatch-100);right=mismatch+180
             raise SystemExit("Division resource readiness map is stale at byte "
                 f"{mismatch}; actual={actual[left:right]!r}; expected={encoded[left:right]!r}")
-        if not OWNER_REVIEW.exists():
-            raise SystemExit("MasterBot/domain owner-review queue is missing; regenerate it")
-        actual_review=OWNER_REVIEW.read_text(encoding="utf-8")
-        if actual_review!=review_encoded:
-            mismatch=next((i for i,(a,b) in enumerate(zip(actual_review,review_encoded)) if a!=b),min(len(actual_review),len(review_encoded)))
-            left=max(0,mismatch-100);right=mismatch+180
-            raise SystemExit("MasterBot/domain owner-review queue is stale at byte "
-                f"{mismatch}; actual={actual_review[left:right]!r}; expected={review_encoded[left:right]!r}")
     else:
         OUTPUT.parent.mkdir(parents=True,exist_ok=True)
-        OWNER_REVIEW.parent.mkdir(parents=True,exist_ok=True)
         OUTPUT.write_text(encoded,encoding="utf-8")
-        OWNER_REVIEW.write_text(review_encoded,encoding="utf-8")
     print(json.dumps({"ok":True,**payload["counts"],"readiness_status":payload["status"]},indent=2))
     return 0
 if __name__=="__main__":
