@@ -96,7 +96,7 @@ class DivisionRecipeTests(unittest.TestCase):
             self.assertEqual(recipe["architecture"]["formula_parameter_count"], 45_038_208)
             self.assertEqual(recipe["architecture"]["vocab_size"], recipe["tokenizer"]["vocab_size"])
             self.assertEqual(recipe["architecture"]["parameter_count_method"],
-                             "native_model_factory_tensor_count_verified_by_unit_tests; per_lane_checkpoint_tensor_count_pending")
+                             "formula_plus_runtime_tensor_count")
             self.assertTrue(recipe["independent_model_contract"]["independent_full_weights"])
             self.assertFalse(recipe["independent_model_contract"]["shared_trainable_weights"])
             self.assertFalse(recipe["offline_runtime"]["huggingface_dependencies_allowed"])
