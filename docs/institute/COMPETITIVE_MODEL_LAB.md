@@ -4,7 +4,7 @@
 
 The Competitive Model Laboratory compares a specific, evidence-backed DreamCo division model with exact, rights-reviewed public baseline artifacts on the same task-specific fixtures.
 
-It is an evaluation system, not a training job, model downloader, deployment system, public leaderboard, or proof that DreamCo currently outperforms another model. The canonical 45,038,208-parameter architecture is a blueprint until a trained checkpoint, release-candidate manifest, and reproducible run evidence exist.
+It is an evaluation system, not a training job, model downloader, deployment system, public leaderboard, or proof that DreamCo currently outperforms another model. The canonical 120-model fleet targets 45,038,208 parameters per model and remains a blueprint until a trained checkpoint, release-candidate manifest, and reproducible run evidence exist.
 
 DreamCo's academic catalog maps 55 domain divisions. The operational registry separately contains 65 MasterBots, including shared-platform lanes. Do not assume those counts are interchangeable. Each benchmark candidate must use the exact division identifier recorded in its release-candidate manifest and fixture set.
 

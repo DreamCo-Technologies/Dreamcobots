@@ -57,7 +57,7 @@ class CompetitiveBenchmarkTests(unittest.TestCase):
             manifest = {
                 "schema": "dreamco.model_release_candidate.v1",
                 "model_id": "dreamcyber-45m", "version": "0.1.0", "division_id": "dreamcyber",
-                "parameter_count": 45038208, "architecture": {"width": 512},
+                "parameter_count": 45000000, "architecture": {"width": 512},
                 "artifact_integrity": {"checkpoint_sha256": digest, "tokenizer_sha256": tokenizer_digest, "config_sha256": "a" * 64},
                 "training": {"training_run_id": "run-1", "initialization": "random"},
                 "permissions": {"training": True, "commercial_model_use": True},

@@ -24,6 +24,7 @@ Read `AGENTS.md` and `docs/PRODUCTION_READY_DEFINITION_AND_CONTRIBUTOR_CONTRACT.
 - Do not call curriculum documentation readiness proof of real datasets, trained model weights, continuous training, model mastery, live integrations or deployment.
 - For curriculum work, preserve the canonical 55-domain-route/65-MasterBot-lane distinction until the registry owner approves a reconciled taxonomy; never invent or duplicate IDs.
 - Map existing goals to the shared G0–G6 ladder without losing division-specific learning outcomes.
+- Model-foundry changes must implement 65 independent, fully trainable 45,000,000-parameter MasterBot models. Shared training infrastructure is allowed; shared trainable weights and adapter-only substitutes are not.
 - Keep consequential external actions behind approval gates.
 - Prefer shared infrastructure improvements over copying the same fix into many bots.
 - Add regression coverage when fixing a real bug.
@@ -33,3 +34,5 @@ Read `AGENTS.md` and `docs/PRODUCTION_READY_DEFINITION_AND_CONTRIBUTOR_CONTRACT.
 ## If Actions fails
 
 Open the failed run, inspect its logs/artifacts, then use **Agents → Buddy Debugger**. Give it the run URL and ask it to fix the first root cause and rerun the affected suite.
+
+- Model-foundry changes must implement 120 independent, fully trainable models: 65 MasterBots plus 55 domain profiles, each with exactly 45,038,208 measured parameters. Shared training infrastructure is allowed; shared trainable weights and adapter-only substitutes are not.

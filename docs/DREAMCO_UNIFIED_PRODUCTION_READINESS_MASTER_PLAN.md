@@ -59,10 +59,15 @@ The 14 specialist assistant roles (Buddy Core, O*NET Classifier, Curriculum Forg
 - Keep Cloudflare out of the critical path and do not add DigitalOcean Managed Agents as a dependency.
 
 ### Decisions that remain open
-1. **Model topology:** shared ~45M backbone plus 65 LoRA adapters versus 65 independent full-weight ~45M models versus smaller specialist models. The independent-45M PR is a proposal, not a settled owner decision. Run comparable cost/quality/latency/maintenance benchmarks before freezing the topology.
-2. **Taxonomy:** reconcile historical 45/46/55/65 references against the current canonical 65-MasterBot registry. Preserve the distinction between domain divisions, shared platform roles and lane IDs; never hard-code a count based on an old report.
-3. **Media implementation ownership:** reconcile existing planner, creator API, renderers and consent code across `media_studio/`, `buddy/media/`, `buddy/server/`, and the Command Center. Keep one canonical planner and one canonical policy/consent decision point.
-4. **Production providers:** select providers only after data classification, rights, cost approval, availability, regional and fallback contracts are verified.
+1. **Media implementation ownership:** reconcile existing planner, creator API, renderers and consent code across `media_studio/`, `buddy/media/`, `buddy/server/`, and the Command Center. Keep one canonical planner and one canonical policy/consent decision point.
+2. **Production providers:** select providers only after data classification, rights, cost approval, availability, regional and fallback contracts are verified.
+
+### Canonical model architecture — owner approved 2026-12-07
+APR-020 supersedes the earlier 65-only target. DreamCo's canonical target is **120 independent, fully trainable models**, each targeting exactly **45,038,208 parameters**: one for each of the 65 MasterBots and one for each of the 55 domain profiles. The shared-backbone-plus-adapters design cannot count toward either fleet. See `docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md`.
+
+The 55 domain profiles are first-class training targets, not only a mapping layer. Each of the 55 domains and all 65 MasterBots—including shared-platform MasterBots 46–65—must own a separate full-weight model, tokenizer artifact, dataset lineage, training run, checkpoint, evaluation and release identity. Same-name and collaborator mappings never merge model identities. Shared training infrastructure and serving clusters are allowed; shared trainable weights are not.
+
+The canonical acceptance target is exactly 45,038,208 measured trainable parameters per model. The proposed 384/19/8/1536/512 decoder blueprint evaluates to that count; the existing 576/12/8/1394/268 runtime is 45,000,000 and must be migrated and measured before training. This decision does not imply that any dataset is rights-cleared, any training has run, weights exist, compute is approved, or any model is production-ready.
 
 ## 4. Dependency-ordered workstreams
 

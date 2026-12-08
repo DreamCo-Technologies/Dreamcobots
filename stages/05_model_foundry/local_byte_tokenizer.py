@@ -1,8 +1,8 @@
 """Dependency-free byte tokenizer for fully local DreamCo scratch experiments.
 
-This format is owned by DreamCo and deliberately does not import tokenizers,
-Transformers, huggingface_hub, or any remote model service. It provides byte
-fallback coverage and stable special-token IDs; it is not a trained BPE model.
+The fixed byte alphabet guarantees UTF-8 coverage. Remaining vocabulary slots are
+explicit reserved domain tokens, so every model output ID has a deterministic
+round-trip representation instead of silently decoding as unknown.
 """
 from __future__ import annotations
 
@@ -15,17 +15,22 @@ SPECIAL_TOKENS = [
     "<|assistant|>", "<|tool_call|>", "<|division_id|>", "<|sandbox_stdout|>",
     "<|teach_back|>", "<|rubric_pass|>",
 ]
-SCHEMA = "dreamco.local_byte_tokenizer.v1"
+SCHEMA = "dreamco.local_byte_tokenizer.v2"
 
 
 class LocalByteTokenizer:
-    def __init__(self, vocab_size: int = 32000):
+    def __init__(self, vocab_size: int = 512):
         minimum = len(SPECIAL_TOKENS) + 256
-        if not isinstance(vocab_size, int) or vocab_size < minimum or vocab_size > 65536:
+        if not isinstance(vocab_size, int) or isinstance(vocab_size, bool) or vocab_size < minimum or vocab_size > 65536:
             raise ValueError(f"vocab_size must be between {minimum} and 65536")
         self.vocab_size = vocab_size
         self.special_to_id = {token: index for index, token in enumerate(SPECIAL_TOKENS)}
         self.byte_offset = len(SPECIAL_TOKENS)
+        reserved_count = vocab_size - minimum
+        self.reserved_to_id = {
+            f"<|domain_token_{index:05d}|>": minimum + index
+            for index in range(reserved_count)
+        }
         self.pad_token_id = self.special_to_id["<|pad|>"]
         self.bos_token_id = self.special_to_id["<|bos|>"]
         self.eos_token_id = self.special_to_id["<|eos|>"]
@@ -38,20 +43,21 @@ class LocalByteTokenizer:
         if not isinstance(text, str):
             raise TypeError("tokenizer input must be text")
         result: list[int] = []
-        special = sorted(self.special_to_id, key=len, reverse=True)
+        token_to_id = {**self.special_to_id, **self.reserved_to_id}
+        tokens = sorted(token_to_id, key=len, reverse=True)
         index = 0
         while index < len(text):
-            match = next((token for token in special if text.startswith(token, index)), None)
+            match = next((token for token in tokens if text.startswith(token, index)), None)
             if match is not None:
-                result.append(self.special_to_id[match])
+                result.append(token_to_id[match])
                 index += len(match)
                 continue
-            next_special = min(
-                (position for token in special if (position := text.find(token, index)) >= 0),
+            next_token = min(
+                (position for token in tokens if (position := text.find(token, index)) >= 0),
                 default=len(text),
             )
-            result.extend(self.byte_offset + value for value in text[index:next_special].encode("utf-8"))
-            index = next_special
+            result.extend(self.byte_offset + value for value in text[index:next_token].encode("utf-8"))
+            index = next_token
         if add_special_tokens:
             return [self.bos_token_id, *result, self.eos_token_id]
         return result
@@ -59,6 +65,7 @@ class LocalByteTokenizer:
     def decode(self, ids: Iterable[int], skip_special_tokens: bool = False) -> str:
         chunks: list[bytes] = []
         special_by_id = {value: key for key, value in self.special_to_id.items()}
+        reserved_by_id = {value: key for key, value in self.reserved_to_id.items()}
         for raw in ids:
             token_id = int(raw)
             if token_id in special_by_id:
@@ -66,9 +73,11 @@ class LocalByteTokenizer:
                     chunks.append(special_by_id[token_id].encode("utf-8"))
             elif self.byte_offset <= token_id < self.byte_offset + 256:
                 chunks.append(bytes([token_id - self.byte_offset]))
-            else:
+            elif token_id in reserved_by_id:
                 if not skip_special_tokens:
-                    chunks.append(special_by_id[self.unk_token_id].encode("utf-8"))
+                    chunks.append(reserved_by_id[token_id].encode("utf-8"))
+            else:
+                raise ValueError(f"token ID outside tokenizer vocabulary: {token_id}")
         return b"".join(chunks).decode("utf-8", errors="replace")
 
     def save_pretrained(self, directory: Path) -> None:
@@ -77,6 +86,7 @@ class LocalByteTokenizer:
             "schema": SCHEMA,
             "vocab_size": self.vocab_size,
             "special_tokens": self.special_to_id,
+            "reserved_tokens": self.reserved_to_id,
             "byte_offset": self.byte_offset,
             "byte_fallback": True,
             "normalization": "identity",
@@ -94,6 +104,8 @@ class LocalByteTokenizer:
         if payload.get("schema") != SCHEMA:
             raise ValueError("tokenizer.json is not a DreamCo local byte tokenizer")
         tokenizer = cls(int(payload["vocab_size"]))
-        if payload.get("special_tokens") != tokenizer.special_to_id or payload.get("byte_offset") != tokenizer.byte_offset:
-            raise ValueError("local tokenizer special-token IDs do not match this implementation")
+        if (payload.get("special_tokens") != tokenizer.special_to_id
+                or payload.get("reserved_tokens") != tokenizer.reserved_to_id
+                or payload.get("byte_offset") != tokenizer.byte_offset):
+            raise ValueError("local tokenizer vocabulary IDs do not match this implementation")
         return tokenizer

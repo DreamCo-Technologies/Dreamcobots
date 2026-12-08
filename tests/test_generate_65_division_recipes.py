@@ -25,21 +25,22 @@ def fixture_policy():
     return {
         "schema": "dreamco.division_45m_offline_policy.v1",
         "expected_division_count": 65,
+        "expected_masterbot_count": 65,\n        "expected_masterbot_count": 65,
         "identity": {
-            "model_id_pattern": "dreamco/{division_slug}-mini",
+            "model_id_pattern": "dreamco/{masterbot_slug}-mini",
             "model_version": "0.1.0",
             "division_id_pattern": "DIV-{division_number:02d}-{division_slug_upper}"
         },
         "architecture": {
             "family": "decoder_only_transformer",
-            "parameter_target": 45000000,
+            "parameter_target": 45038208,
             "parameter_tolerance_fraction": 0.0,
-            "estimated_parameters": 45000000,
-            "vocab_size": 268,
-            "hidden_size": 576,
-            "layers": 12,
+            "estimated_parameters": 45038208,
+            "vocab_size": 512,
+            "hidden_size": 384,
+            "layers": 19,
             "attention_heads": 8,
-            "intermediate_size": 1394,
+            "intermediate_size": 1536,
             "sequence_length": 1024,
             "tie_word_embeddings": True,
             "attention_bias": False,
@@ -53,7 +54,7 @@ def fixture_policy():
         },
         "tokenizer": {
             "implementation": "DreamCo native byte-fallback tokenizer",
-            "vocab_size": 268,
+            "vocab_size": 512,
             "special_tokens": ["<|pad|>", "<|bos|>", "<|eos|>", "<|unk|>", "<|system|>", "<|user|>", "<|assistant|>", "<|tool_call|>", "<|division_id|>", "<|sandbox_stdout|>", "<|teach_back|>", "<|rubric_pass|>"]
         },
         "native_runtime": {
@@ -68,9 +69,9 @@ def fixture_policy():
 class DivisionRecipeTests(unittest.TestCase):
     def test_architecture_formula_resolves_to_exactly_45m(self):
         architecture = fixture_policy()["architecture"]
-        self.assertEqual(estimate_parameter_count(architecture), 45_000_000)
+        self.assertEqual(estimate_parameter_count(architecture), 45_038_208)
         architecture["intermediate_size"] += 1
-        self.assertNotEqual(estimate_parameter_count(architecture), 45_000_000)
+        self.assertNotEqual(estimate_parameter_count(architecture), 45_038_208)
 
     def test_rejects_odd_rope_head_dimension(self):
         architecture = fixture_policy()["architecture"]
@@ -82,15 +83,17 @@ class DivisionRecipeTests(unittest.TestCase):
         recipes = build_recipes(fixture_registry(), fixture_policy())
         self.assertEqual(len(recipes), 65)
         self.assertEqual(len({row["division_id"] for row in recipes}), 65)
+        self.assertEqual(len({row["division_number"] for row in recipes}), 65)
+        self.assertEqual({row["division_number"] for row in recipes}, set(range(1, 66)))\n        self.assertEqual(len({row["division_number"] for row in recipes}), 65)\n        self.assertEqual({row["division_number"] for row in recipes}, set(range(1, 66)))
         self.assertEqual(len({row["model_id"] for row in recipes}), 65)
         self.assertEqual(len({row["artifact_dir"] for row in recipes}), 65)
         for recipe in recipes:
             self.assertEqual(recipe["run_name"], recipe["model_id"])
             self.assertEqual(recipe["dataset"]["manifest_path"], "data/clean_room/authorization_manifest.json")
             self.assertEqual(recipe["dataset"]["division_scope"], recipe["division_id"])
-            self.assertEqual(recipe["architecture"]["parameters_target"], 45_000_000)
-            self.assertEqual(recipe["architecture"]["estimated_parameters"], 45_000_000)
-            self.assertEqual(recipe["architecture"]["formula_parameter_count"], 45_000_000)
+            self.assertEqual(recipe["architecture"]["parameters_target"], 45_038_208)
+            self.assertEqual(recipe["architecture"]["estimated_parameters"], 45_038_208)
+            self.assertEqual(recipe["architecture"]["formula_parameter_count"], 45_038_208)
             self.assertEqual(recipe["architecture"]["vocab_size"], recipe["tokenizer"]["vocab_size"])
             self.assertEqual(recipe["architecture"]["parameter_count_method"],
                              "formula_plus_runtime_tensor_count")
@@ -117,7 +120,7 @@ class DivisionRecipeTests(unittest.TestCase):
                 path.write_text(json.dumps(recipe), encoding="utf-8")
                 loaded = weights_module.load_recipe(path)
                 self.assertEqual(loaded["division_id"], recipe["division_id"])
-                self.assertEqual(loaded["architecture"]["parameters_target"], 45_000_000)
+                self.assertEqual(loaded["architecture"]["parameters_target"], 45_038_208)
 
     def test_rejects_noncanonical_count_and_duplicate_ids(self):
         registry = fixture_registry()

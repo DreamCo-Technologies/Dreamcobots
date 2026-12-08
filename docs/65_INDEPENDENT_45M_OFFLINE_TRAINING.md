@@ -1,10 +1,10 @@
-# 65 Independent DreamCo 45M Division Models
+# 65 Independent DreamCo 45M MasterBot Models
 
 ## Target
 
-The canonical `config/masterbot-65-registry.json` is the source of truth. The generator creates exactly one uniquely identified scratch-model recipe for each of its 65 divisions. Every recipe targets a full, independently initialized 45-million-parameter decoder-only model. Shared training code is allowed; shared trainable model weights are not.
+The canonical `config/masterbot-65-registry.json` is the source of truth. The generator creates exactly one uniquely identified scratch-model recipe for each of its 65 MasterBot IDs. Every recipe targets a full, independently initialized 45-million-parameter decoder-only model. Shared training code is allowed; shared trainable model weights are not.
 
-The generated recipes use the v2 contract, which routes scratch training to the native local PyTorch worker and rejects legacy v1 scratch recipes. Each model has its own model ID, division ID, tokenizer destination, explicit division scope within the signed authorization manifest, artifact directory, seed, and checkpoint identity.
+The generated recipes use the v2 contract, which routes scratch training to the native local PyTorch worker and rejects legacy v1 scratch recipes. Each model has its own MasterBot ID, model ID, domain/collaborator mapping where applicable, tokenizer destination, explicit division scope within the signed authorization manifest, artifact directory, seed, and checkpoint identity.
 
 ## Exact 45,000,000-parameter architecture contract
 

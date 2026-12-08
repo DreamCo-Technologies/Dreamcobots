@@ -100,7 +100,20 @@ This documentation/curriculum milestone is complete only when:
 
 Passing this milestone should be reported as **“HQ and Bootcamp documentation/curriculum readiness verified”**, not as blanket platform, model-training, or deployment production certification.
 
-## 7. Canonical plan links
+## 7. Canonical MasterBot model architecture
+
+The owner-approved canonical model architecture is **65 independent, fully trainable 45,000,000-parameter MasterBot models**, one for each ID in `config/masterbot-65-registry.json`. This is a binding implementation contract, not an optional benchmark alternative.
+
+- Every MasterBot—including shared-platform MasterBots 46–65—must own a distinct full trainable tensor set, tokenizer artifact, rights-reviewed dataset/split lineage, training run, full-weight checkpoint digest, evaluation record, model card and release identity.
+- Actual instantiated and serialized tensor count must equal exactly 45,000,000 with zero tolerance. A config formula or “45M” label is not enough.
+- Shared code, schedulers, hardware pools, storage, evaluation, CI, orchestration and serving infrastructure may be reused. Trainable model weights, fitted tokenizer artifacts, model checkpoints and model-training lineage may not be shared across the 65 models.
+- A shared 45M backbone plus adapters is superseded as the canonical plan. LoRA/QLoRA, prompts, retrieval, routing and hosted aliases are supplemental only and never count as a complete independent model.
+- The 55 domain profiles are a separate crosswalk layer. Preserve the approved 45 primary mappings, 10 supplemental collaborator mappings and 20 shared-platform MasterBots; do not change stable MasterBot IDs to force counts.
+- Existing 45,038,208-parameter blueprints/checkpoints require explicit versioned migration and re-verification. Never relabel historical artifacts as exact 45,000,000-parameter models.
+
+This decision does not authorize data use, training, paid compute, deployment or release. Each model needs its own rights-cleared dataset, owner authorization, compute budget, training evidence, isolated holdout, independent evaluation and release approval. See `docs/architecture/CANONICAL_65_INDEPENDENT_45M_MASTERBOT_ARCHITECTURE.md`.
+
+## 8. Canonical plan links
 
 - `docs/DREAMCO_UNIFIED_PRODUCTION_READINESS_MASTER_PLAN.md` — dependency-ordered master plan and readiness gates.
 - `docs/PRODUCTION_READINESS_MASTER_PLAN.md` — existing production-readiness checklist.
@@ -108,3 +121,15 @@ Passing this milestone should be reported as **“HQ and Bootcamp documentation/
 - `docs/BUDDY_BOOTCAMP_65_DIVISION_CURRICULUM.md` — current Bootcamp taxonomy/curriculum scope.
 - `docs/BOT_PRODUCTION_READINESS.md` — bot profile versus runtime readiness.
 - `AGENTS.md` and `CONTRIBUTING.md` — mandatory contributor instructions.
+
+## 9. Canonical 120-model training contract (APR-020)
+
+DreamCo must train **65 independent MasterBot models plus 55 independent domain-specialist models**. All 120 target exactly **45,038,208 trainable parameters** each. Every domain profile in `shared/division-production-contract.ts` is a training target, even when it has a primary or collaborator relationship with a MasterBot. Mapping is not model identity; weights, tokenizers, datasets, optimizer state, checkpoints, run IDs and evaluation evidence remain separate.
+
+The 384-hidden / 19-layer / 8-head / 1,536-intermediate / 512-vocabulary blueprint is the proposed exact-count architecture. Runtime implementation and tokenizer round-trip coverage must be migrated and verified before training. The old 45,000,000-parameter runtime is non-compliant with APR-020. See `docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md`.
+
+## 9. Canonical 120-model training contract (APR-020)
+
+DreamCo must train **65 independent MasterBot models plus 55 independent domain-specialist models**. All 120 target exactly **45,038,208 trainable parameters** each. Every domain profile in `shared/division-production-contract.ts` is a training target, even when it has a primary or collaborator relationship with a MasterBot. Mapping is not model identity; weights, tokenizers, datasets, optimizer state, checkpoints, run IDs and evaluation evidence remain separate.
+
+The proposed 384-hidden / 19-layer / 8-head / 1,536-intermediate / 512-vocabulary decoder blueprint has the exact target count. Runtime implementation and tokenizer round-trip coverage must be migrated and verified before training. The old 45,000,000-parameter runtime is non-compliant with APR-020. See `docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md`.

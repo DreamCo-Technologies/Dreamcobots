@@ -1,16 +1,16 @@
-# DreamCo Proprietary Division Model Program
+# DreamCo Proprietary MasterBot Model Program
 
 Status: architecture and implementation plan; NOT a claim that models have already been trained.
 Owner: DreamCo Technologies
-Baseline: 65 MasterBot/division profiles currently discovered by the fleet builder. The live registry remains the source of truth; never hard-code this count as permanent.
+Baseline: 65 canonical MasterBot identities. The live `config/masterbot-65-registry.json` remains the source of truth. The 55 domain profiles are a separate mapping layer.
 
 ## Product requirement
 
-Every canonical division must have its own independently trainable 45,000,000-parameter full-weight specialist model. A division model is not a prompt, API alias, routing rule, shared-backbone adapter, or third-party hosted endpoint. Each model must have its own full trainable tensor set, unique checkpoint digest, independent training run, resumable optimizer state (or documented non-resumable policy), tokenizer/configuration, dataset manifest, evaluation results, model card, license/rights manifest, and reproducible inference package. A shared 45M backbone plus 65 adapters is one shared model with 65 specializations and does not satisfy this requirement.
+Every canonical MasterBot ID must have its own independently trainable 45,000,000-parameter full-weight specialist model, including all 20 shared-platform MasterBots. A MasterBot model is not a prompt, API alias, routing rule, shared-backbone adapter, or third-party hosted endpoint. Each model must have its own full trainable tensor set, unique checkpoint digest, independent training run, resumable optimizer state (or documented non-resumable policy), tokenizer/configuration, dataset manifest, evaluation results, model card, license/rights manifest, and reproducible inference package. A shared 45M backbone plus 65 adapters is one shared model with 65 specializations and does not satisfy this requirement.
 
 "Owned" means DreamCo controls the original training outputs, checkpoints, release process, and license for the original DreamCo-authored contributions. When a model is derived from a third-party base, upstream copyright, license, attribution, use restrictions, and redistribution conditions continue to apply. DreamCo must not claim exclusive ownership of upstream weights or data.
 
-## Model-factory pattern for every division
+## Model-factory pattern for every MasterBot
 
 1. Discover the division's canonical ID, name, remit, source taxonomy, existing bots, skills, datasets, tests, and runtime route from the canonical registry. Do not create duplicate divisions for aliases.
 2. Create a division model record: `dreamco.<division_slug>.<family>`, semantic version, owner, lifecycle state, intended use, prohibited use, languages/modalities, and dependencies.

@@ -4,8 +4,19 @@
   "purpose": "Compare version-pinned DreamCo division candidates and external baseline models on identical, rights-cleared, division-specific workloads.",
   "canonical_architecture": {
     "parameter_count": 45038208,
-    "status": "architecture_blueprint_until_checkpoint_evidence_exists",
-    "tokenizer_identity_must_be_pinned": true
+    "status": "blueprint_runtime_migration_required",
+    "tokenizer_identity_must_be_pinned": true,
+    "model_count": 120,
+    "model_identity_scope": "one_independent_full_weight_model_per_masterbot_id",
+    "shared_trainable_weights_allowed": false,
+    "adapter_only_models_count": false,
+    "masterbot_model_count": 65,
+    "domain_model_count": 55,
+    "hidden_size": 384,
+    "layers": 19,
+    "attention_heads": 8,
+    "intermediate_size": 1536,
+    "vocab_size": 512
   },
   "comparison_rules": {
     "same_fixture_ids_and_order": true,

@@ -90,8 +90,8 @@ def load_recipe(path: Path) -> dict[str, Any]:
             raise ValueError("recipe v2 must remain blocked until lane data and signed run-ticket authorization exist")
         if runtime.get("huggingface_dependencies_allowed") is not False or runtime.get("network_access_during_optimizer_steps") is not False:
             raise PermissionError("recipe v2 prohibits Hugging Face runtime dependencies and network access during optimizer steps")
-        if architecture.get("parameters_target") != 45000000 or architecture.get("parameter_tolerance_fraction") != 0:
-            raise ValueError("recipe v2 requires an exact 45,000,000-parameter full-weight model")
+        if architecture.get("parameters_target") != 45038208 or architecture.get("parameter_tolerance_fraction") != 0:
+            raise ValueError("recipe v2 requires an exact 45,038,208-parameter full-weight model")
         dimensions = ("vocab_size", "hidden_size", "layers", "attention_heads", "intermediate_size", "norms_per_layer")
         if any(isinstance(architecture.get(key), bool) or not isinstance(architecture.get(key), int) or architecture[key] <= 0 for key in dimensions):
             raise ValueError("recipe v2 architecture dimensions must be positive integers")
@@ -114,15 +114,15 @@ def load_recipe(path: Path) -> dict[str, Any]:
             )
             + hidden
         )
-        if formula_count != 45000000 or architecture.get("estimated_parameters") != formula_count or architecture.get("formula_parameter_count") != formula_count:
-            raise ValueError("recipe v2 formula must resolve to exactly 45,000,000 parameters")
+        if formula_count != 45038208 or architecture.get("estimated_parameters") != formula_count or architecture.get("formula_parameter_count") != formula_count:
+            raise ValueError("recipe v2 formula must resolve to exactly 45,038,208 parameters")
         expected_architecture = {
-            "family": "decoder_only_transformer", "vocab_size": 268, "hidden_size": 576,
-            "layers": 12, "attention_heads": 8, "intermediate_size": 1394,
+            "family": "decoder_only_transformer", "vocab_size": 512, "hidden_size": 384,
+            "layers": 19, "attention_heads": 8, "intermediate_size": 1536,
             "norms_per_layer": 2,
         }
         if any(architecture.get(key) != value for key, value in expected_architecture.items()):
-            raise ValueError("recipe v2 dimensions must match the canonical 576/12/8/1394 45M architecture")
+            raise ValueError("recipe v2 dimensions must match the canonical 384/19/8/1536/512 45M architecture")
         if architecture.get("parameter_count_formula") != "vocab_size*hidden_size + layers*(4*hidden_size^2 + 3*hidden_size*intermediate_size + norms_per_layer*hidden_size) + (final_norm ? hidden_size : 0)":
             raise ValueError("recipe v2 parameter-count formula must match the canonical decoder formula")
         if (recipe.get("packing") or {}).get("sequence_length") != 1024:
@@ -143,7 +143,7 @@ def load_recipe(path: Path) -> dict[str, Any]:
             raise ValueError("recipe v2 must use the canonical native byte-fallback tokenizer")
         if not recipe.get("model_id") or recipe.get("run_name") != recipe.get("model_id") or not recipe.get("model_version"):
             raise ValueError("recipe v2 requires a canonical model ID, matching run_name, and version")
-        if (contract.get("full_parameter_target") != 45000000
+        if (contract.get("full_parameter_target") != 45038208
                 or contract.get("parameter_tolerance_fraction") != 0
                 or contract.get("independent_initialization") is not True
                 or contract.get("shared_trainable_weights") is not False
@@ -349,7 +349,7 @@ def _load_model(recipe: dict[str, Any], tokenizer, checkpoint: Path | None = Non
             pad_token_id=tokenizer.pad_token_id,
         )
         model = LlamaForCausalLM(config)
-        target = int(arch.get("parameters_target", 45_000_000))
+        target = int(arch.get("parameters_target", 45_038_208))
         actual = sum(parameter.numel() for parameter in model.parameters())
         validate_parameter_count(actual, target, tolerance=float(arch.get("parameter_tolerance_fraction", 0.0)))
         print(f"Initialized scratch model with {actual:,} parameters (target {target:,})")

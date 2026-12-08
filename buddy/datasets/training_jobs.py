@@ -55,8 +55,8 @@ def create_training_job(dataset_hub: DatasetHub, dataset_id: str, masterbot_id: 
     if not 1 <= int(max_steps) <= 100000:
         raise DatasetPolicyError("max_steps must be between 1 and 100000")
     identity = get_division_model_identity(int(masterbot_id))
-    if (identity.get("parameter_count_target") != 45_000_000 or identity.get("parameter_count_tolerance") != 0 or identity.get("training_scope") != "all_model_parameters_full_weight" or identity.get("adapter_only_qualifies") is not False):
-        raise DatasetPolicyError("Division model identity does not satisfy the 45M full-weight contract")
+    if (identity.get("parameter_count_target") != 45_038_208 or identity.get("parameter_count_tolerance") != 0 or identity.get("training_scope") != "all_model_parameters_full_weight" or identity.get("adapter_only_qualifies") is not False):
+        raise DatasetPolicyError("Division model identity does not satisfy the 45,038,208 full-weight contract")
     independent_evaluation = {"status": "MISSING_PRIVATE_HOLDOUT_BINDING"}
     holdout_dataset_id = str(card.get("private_holdout_dataset_id", "")).strip()
     if holdout_dataset_id:
@@ -99,7 +99,7 @@ def create_training_job(dataset_hub: DatasetHub, dataset_id: str, masterbot_id: 
             "division_slug": identity["division_slug"], "artifact_root": identity["artifacts"]["root"],
             "tokenizer_strategy": identity["tokenizer"]["strategy"],
             "database_schema": identity["data"]["database_schema"],
-            "target_parameter_count": 45000000,
+            "target_parameter_count": 45038208,
             "trainable_weight_scope": "all_model_parameters",
             "checkpoint_mode": "independent_full_weight_checkpoint",
             "adapter_only_qualifies": False},
@@ -108,7 +108,7 @@ def create_training_job(dataset_hub: DatasetHub, dataset_id: str, masterbot_id: 
         "model_license_url": model_license_url, "model_license_status": model_license_status,
         "model_license_evidence": model_license_evidence, "compute_approval_id": compute_approval_id,
         "training_method": training_method, "training_config": {"max_steps": int(max_steps),
-            "target_parameter_count": 45000000, "train_all_parameters": True,
+            "target_parameter_count": 45038208, "train_all_parameters": True,
             "adapter_only": False,
             "per_device_train_batch_size": 1, "gradient_accumulation_steps": 4,
             "learning_rate": 0.0002, "max_seq_length": 512, "seed": 42,
