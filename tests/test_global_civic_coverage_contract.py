@@ -54,7 +54,8 @@ class GlobalCivicCoverageContractTests(unittest.TestCase):
         seed = self.discovery["country_area_seed"]
         self.assertEqual(seed["source_id"], "un_m49_country_area_codes")
         self.assertIn("do not determine sovereignty", seed["identity_policy"].lower())
-        self.assertEqual(seed["seed_status"], "source_catalogued_seed_import_not_yet_implemented")
+        self.assertEqual(seed["seed_status"], "normalizer_implemented_population_pending")
+        self.assertEqual(seed["normalizer_module"], "stages/09_watchtower/global_jurisdiction_seed.py")
 
     def test_global_opportunity_classes_include_financing_and_contracts(self):
         categories = set(self.model["global_opportunity_categories"])
