@@ -68,7 +68,7 @@ class BuddyHustleRouterTests(unittest.TestCase):
 
     def test_robot_requires_both_registration_and_safety_verification(self):
         plan = self.build(needs_physical_labor=True, robot_registered=True, robot_safety_verified=True)
-        self.assertTrue(plan.steps)
+        self.assertTrue(any(s.actor == "robot" and s.requires_human_approval for s in plan.steps))
         self.assertFalse(plan.spending_enabled)
 
     def test_invalid_evidence_urls_are_rejected(self):
