@@ -295,3 +295,12 @@ def test_civic_rock_county_procurement_api_uses_county_sources(client: TestClien
     assert response.status_code == 200
     assert "wi-rock-purchasing" in response.json()["checklist"]["source_ids"]
     assert "wi-rock-current-bids" in response.json()["checklist"]["source_ids"]
+
+
+def test_civic_navigator_portal_is_read_only_and_uses_api_routes(client: TestClient) -> None:
+    response = client.get("/api/civic/portal")
+    assert response.status_code == 200
+    assert "Buddy Civic Navigator" in response.text
+    assert "/api/civic/coverage/" in response.text
+    assert "/api/civic/jurisdiction/" in response.text
+    assert "does not submit forms" in response.text
