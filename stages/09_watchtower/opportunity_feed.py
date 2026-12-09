@@ -4,7 +4,7 @@ import argparse, json, os, tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 from .opportunity_engine import OpportunityLedger
-from .civic_opportunity_navigator import build_registration_checklist, credit_improvement_steps, serialize_path
+from .civic_opportunity_navigator import build_registration_checklist, build_state_benefit_checklist, business_launch_checklist, credit_improvement_steps, inventor_commercialization_roadmap, serialize_path
 
 def build_feed(ledger: OpportunityLedger, limit: int = 100) -> dict:
     def rows(lane: str):
@@ -18,6 +18,16 @@ def build_feed(ledger: OpportunityLedger, limit: int = 100) -> dict:
                 "opportunity": envelope.get("payload", {}),
             })
         return output
+    source_catalog_path = Path(__file__).resolve().parents[2] / "config" / "watchtower" / "civic-opportunity-sources.json"
+    source_catalog = json.loads(source_catalog_path.read_text(encoding="utf-8"))
+    civic_guides = [
+        serialize_path(build_registration_checklist("federal_contracting")),
+        serialize_path(build_registration_checklist("federal_grants")),
+        serialize_path(credit_improvement_steps()),
+        serialize_path(build_state_benefit_checklist("WI", source_catalog)),
+        serialize_path(business_launch_checklist()),
+        serialize_path(inventor_commercialization_roadmap()),
+    ]
     return {
         "schema":"dreamco.opportunity_feed.v1",
         "generated_at":datetime.now(timezone.utc).isoformat(),
@@ -36,7 +46,7 @@ def build_feed(ledger: OpportunityLedger, limit: int = 100) -> dict:
         "grants_and_funding":rows("grants_and_funding"),
         "credit":rows("credit"),
         "inventor_support":rows("inventor_support"),
-        "civic_guides":[serialize_path(build_registration_checklist("federal_contracting")), serialize_path(build_registration_checklist("federal_grants")), serialize_path(credit_improvement_steps())],
+        "civic_guides":civic_guides,
         "job_applications_enabled":False,
         "payments_enabled":False,
         "freebie_redemption_enabled":False,
