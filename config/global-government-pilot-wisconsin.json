@@ -1,6 +1,6 @@
 {
   "schema": "dreamco.global_government_local_pilot.v1",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "pilot_id": "US-WI-ROCK-JANESVILLE",
   "as_of": "2026-12-09",
   "purpose": "Prove a repeatable, evidence-based local-to-state government and 211 discovery workflow before scaling to additional U.S. states and other countries.",
@@ -74,7 +74,12 @@
       "County coverage is explicitly listed; no neighboring county is inferred.",
       "A regional operator listing does not establish that every service category is available in every ZIP code.",
       "Provider availability, intake hours and referral details must be rechecked before presenting a specific match."
-    ]
+    ],
+    "coverage_registry_operator_count": 7,
+    "wisconsin_counties_mapped": 72,
+    "coverage_registry_path": "config/watchtower/211-coverage-registry.json",
+    "coverage_categories": "not_yet_enumerated_per_county",
+    "coverage_note": "All 72 Wisconsin counties are assigned to one of seven regional/collaborative 211 centers using the official 211 Wisconsin locations directory. County routing is mapped; service-category coverage remains unverified."
   },
   "source_inventory": [
     {
@@ -222,7 +227,7 @@
       "level": "county_and_region",
       "url": "https://211wisconsin.communityos.org/locations",
       "coverage": "regional 211 operator and county coverage discovery",
-      "state": "county_seeded_category_coverage_pending"
+      "state": "all_72_wisconsin_counties_mapped_category_coverage_pending"
     }
   ],
   "source_evidence": [
@@ -273,6 +278,13 @@
       "source_url": "https://www.usa.gov/",
       "source_type": "official_federal_services_portal",
       "checked_on": "2026-12-09"
+    },
+    {
+      "claim": "The official 211 Wisconsin regional-centers directory lists seven regional/collaborative provider groups whose explicit service areas cover all 72 Wisconsin counties; the page reports statewide 24/7/365 coverage.",
+      "source_url": "https://211wisconsin.communityos.org/locations",
+      "source_type": "official_provider_directory",
+      "checked_on": "2026-12-09",
+      "limitation": "County routing is mapped; service-category coverage is not separately enumerated."
     }
   ],
   "rollout_gates": [
@@ -281,7 +293,8 @@
     "Build authorized read-only adapters before any form-fill integration.",
     "Add a source probe and schema-drift test for each adapter.",
     "Run user-consented test profiles and verify no eligibility is inferred from missing data.",
-    "Only mark a service or funding adapter runtime_verified after reproducible integration evidence exists."
+    "Only mark a service or funding adapter runtime_verified after reproducible integration evidence exists.",
+    "Enumerate and verify service-category availability, ZIP-level provider inventory, language/access channels and freshness for each of the 72 Wisconsin counties."
   ],
   "safety_rules": [
     "Do not submit benefit, grant, bid, permit, loan or credit applications without specific user approval.",
@@ -291,5 +304,5 @@
     "Show official source, source date, applicant type, jurisdiction, eligibility unknowns, deadline and fees for each opportunity.",
     "Separate individual benefits, organization grants, business loans, public procurement and consumer credit."
   ],
-  "truth_rule": "This pilot contains official federal, Wisconsin, Rock County and Janesville source discovery, plus one explicit Rock County 211 operator-area record. It does not claim complete jurisdiction/service coverage, live integrations, full category coverage, open funding availability or application submission capability."
+  "truth_rule": "This pilot contains official federal, Wisconsin, Rock County and Janesville source discovery, plus an official 211 regional operator map for all 72 Wisconsin counties. It does not claim complete city/county/state service catalogs, live integrations, per-county service-category coverage, open funding availability or application submission capability."
 }
