@@ -93,3 +93,15 @@ The catalog in `config/buddy/universal-assistance-catalog.json` is a product-rou
 Before calling any workflow operational, require an implemented route and UI entry point; unit and integration tests; source and connector verification; authorization and tenant-isolation tests; security/privacy review; accessibility and usability review; failure-mode and audit-log tests; and live verification for each external integration.
 
 Keep unavailable capabilities visible as not connected or not verified; never simulate success. Ship in vertical slices, beginning with user-intent routing, ranked recommendations, Money Help, and approval-gated preparation, then add verified source and app connectors.
+
+
+## Implemented integration slice
+
+The branch now includes `buddy/universal_assistance.py`, a thin entry point that reuses the existing `money/buddy_hustle_engine.py` ranking catalog and `stages/09_watchtower/hustle_router.py` evidence/approval engine. It does not introduce a second scheduler, source connector, or execution engine.
+
+- `route_request` resolves an audience and domain against the catalog while explicitly reporting that execution has not started and live service is not verified.
+- `rank_money_opportunities` exposes the existing heuristic shortlist but labels every score as a profile-fit heuristic, not a probability, live demand signal, or verified earnings result.
+- `build_opportunity_review_plan` delegates source screening, unit-economics validation, four-actor task allocation, and human-approval gates to the existing Watchtower router.
+- The adapter always returns non-executed planning output. A candidate that passes evidence screening still stops at human review; spending and external actions remain disabled.
+
+The focused tests cover catalog routing, invalid audience/domain rejection, evidence-label truthfulness, bounded result counts, existing router delegation, zero-budget behavior, and deceptive-opportunity rejection. CI must pass on this PR head before the integration slice is considered repository-tested. Live providers, user-facing chat/UI integration, tenant-scoped persistent profiles, and production execution remain separate unverified work.
