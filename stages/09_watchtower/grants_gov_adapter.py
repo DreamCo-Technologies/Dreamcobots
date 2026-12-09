@@ -80,7 +80,7 @@ class GrantsGovSearchAdapter:
             if not isinstance(hit, dict):
                 continue
             opportunity_id, title = hit.get("id"), hit.get("title")
-            if opportunity_id is None or not isinstance(title, str) or not title.strip():
+            if opportunity_id is None or not str(opportunity_id).isdigit() or not isinstance(title, str) or not title.strip():
                 continue
             number, agency = hit.get("number", ""), hit.get("agencyName", "")
             status, close_date = hit.get("oppStatus", ""), hit.get("closeDate", "")
