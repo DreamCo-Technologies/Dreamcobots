@@ -341,6 +341,7 @@ class ProviderSelectionContractTests(unittest.TestCase):
         path = Path(__file__).resolve().parents[1] / "stages" / "09_watchtower" / "provider_catalog.py"
         spec = importlib.util.spec_from_file_location("dreamco_provider_catalog", path)
         cls.module = importlib.util.module_from_spec(spec)
+        sys.modules[spec.name] = cls.module
         spec.loader.exec_module(cls.module)
 
     def catalog(self):
