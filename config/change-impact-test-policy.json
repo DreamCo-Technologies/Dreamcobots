@@ -469,6 +469,15 @@
     },
     {
       "sources": [
+        "scripts/run_ip_audit.py"
+      ],
+      "tests": [
+        "tests/test_run_ip_audit.py"
+      ],
+      "reason": "Offline clean-room audit of authored curriculum and metadata"
+    },
+    {
+      "sources": [
         "buddy/datasets/transformers_runner.py"
       ],
       "tests": [
