@@ -6,6 +6,8 @@ on:
       - "config/buddy/universal-assistance-catalog.json"
       - "docs/UNIVERSAL_HUMAN_PRODUCTIVITY_AND_MONEY_ADVISOR.md"
       - "tests/test_universal_assistance_catalog.py"
+      - "tests/test_buddy_universal_assistance.py"
+      - "buddy/universal_assistance.py"
       - ".github/workflows/buddy-universal-assistance.yml"
   push:
     branches: ["feature/buddy-universal-human-productivity-advisor"]
