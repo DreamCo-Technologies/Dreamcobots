@@ -198,9 +198,10 @@ class FreeCodeCampDomainQueueTests(unittest.TestCase):
                 row["domain_name"],
             )
         self.assertTrue(all(row["target_categories"] for row in unresolved))
-        self.assertTrue(all(row["queue_status"] == "subject_routed_learning_only_owner_mapping_pending" for row in unresolved))
+        self.assertTrue(all(row["queue_status"] == "subject_routed_learning_only_no_primary_owner" for row in unresolved))
         self.assertTrue(all(row["learning_route_status"] == "owner_approved_learning_only" for row in unresolved))
-        self.assertTrue(all(row["masterbot_id"] is None and row["masterbot_ownership_status"] == "unresolved" for row in unresolved))
+        self.assertTrue(all(row["owner_review_required"] is False for row in unresolved))
+        self.assertTrue(all(row["masterbot_id"] is None and row["masterbot_ownership_status"] == "approved_collaborator_mapping_no_primary_owner" for row in unresolved))
         for row in core + unresolved:
             self.assertTrue(
                 any(set(item["categories"]) & set(row["target_categories"]) for item in row["items"]),
