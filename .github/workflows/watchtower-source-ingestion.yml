@@ -1,0 +1,40 @@
+name: Watchtower Authorized Source Ingestion
+
+on:
+  pull_request:
+    paths:
+      - "stages/09_watchtower/source_ingestion.py"
+      - "stages/09_watchtower/grants_gov_adapter.py"
+      - "stages/09_watchtower/SOURCE_INGESTION.md"
+      - "tests/test_watchtower_source_ingestion.py"
+      - "tests/test_grants_gov_adapter.py"
+      - ".github/workflows/watchtower-source-ingestion.yml"
+  push:
+    branches: ["feature/watchtower-authorized-source-ingestion"]
+    paths:
+      - "stages/09_watchtower/source_ingestion.py"
+      - "stages/09_watchtower/grants_gov_adapter.py"
+      - "tests/test_watchtower_source_ingestion.py"
+      - "tests/test_grants_gov_adapter.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  offline-source-ingestion:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile ingestion and adapter modules
+        run: |
+          python -m py_compile stages/09_watchtower/source_ingestion.py
+          python -m py_compile stages/09_watchtower/grants_gov_adapter.py
+      - name: Run offline source-ingestion tests
+        run: python -m unittest discover -s tests -p 'test_watchtower_source_ingestion.py' -v
+      - name: Run offline Grants.gov adapter tests
+        run: python -m unittest discover -s tests -p 'test_grants_gov_adapter.py' -v
