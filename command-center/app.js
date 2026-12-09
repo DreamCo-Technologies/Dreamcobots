@@ -83,7 +83,7 @@ async function render() {
   }
 
   if (current === "Opportunities") {
-    app.innerHTML = '<div class="card"><h2>Opportunity Watchtower</h2><p>Read-only snapshot only. No live provider connection, purchases, wagers, or account actions are enabled.</p><p class="warn">Snapshot data may be absent or stale. Verify source, timestamp, price, terms and jurisdiction independently.</p></div>';
+    app.innerHTML = '<div class="card"><h2>Opportunity Watchtower</h2><p>Read-only snapshot only. No live provider connection, purchases, wagers, job applications, payments, or redemptions are enabled.</p><p class="warn">Snapshot data may be absent or stale. Verify source, timestamp, price, terms and jurisdiction independently.</p></div>';
     try {
       const response = await fetch("command-center/data/opportunities.json", { cache: "no-store" });
       if (!response.ok) throw new Error("No generated snapshot is available.");
@@ -117,6 +117,17 @@ async function render() {
               link.href = item.source_url; link.rel = "noopener noreferrer"; link.target = "_blank";
               link.textContent = "Open source listing"; card.appendChild(link);
             }
+          } else if (kind === "hustles") {
+            addText(card, "h3", item.title || "Side-hustle opportunity");
+            addText(card, "p", "Risk level: " + (item.risk_level || "unverified") + " · Estimated net earnings: " + (item.estimated_net_earnings ?? "not enough data") + " · Net hourly: " + (item.estimated_net_hourly ?? "not enough data"));
+            addText(card, "p", "Risk flags: " + ((item.risk_flags || []).join(", ") || "No flags recorded; this does not prove legitimacy"));
+            addText(card, "p", "Human verification required · No job applications or payments");
+          } else if (kind === "free_resources") {
+            addText(card, "h3", item.title || "Free resource");
+            addText(card, "p", "Genuinely free based on supplied inputs: " + (item.genuinely_free_based_on_inputs === true ? "yes" : "no / unverified") + " · Known costs: " + (item.total_known_cost ?? "unknown"));
+            addText(card, "p", "Cost and eligibility flags: " + ((item.hidden_cost_flags || []).join(", ") || "None recorded; verify source terms"));
+            addText(card, "p", "Eligibility verified: " + (item.eligibility_known === true ? "yes" : "no") + " · Expiration known: " + (item.expiration_known === true ? "yes" : "no"));
+            addText(card, "p", "Human review required · No automatic redemption");
           } else if (item.opportunity_type === "arbitrage") {
             addText(card, "h3", "Theoretical arbitrage · " + (item.market_key || "market unavailable"));
             addText(card, "p", "Outcomes: " + (item.outcome_keys || []).join(", ") + " · Books: " + (item.sportsbooks || []).join(", "));
@@ -137,7 +148,7 @@ async function render() {
       };
       addText(app, "p", "Generated: " + (feed.generated_at || "unknown") + " · Provider connections verified: " + (feed.live_provider_connections_verified === true ? "yes" : "no"));
       section("Shopping deals", Array.isArray(feed.shopping) ? feed.shopping : [], "shopping");
-      section("Sports odds analysis", Array.isArray(feed.sports_ev) ? feed.sports_ev : [], "sports");
+      section("Sports odds analysis", Array.isArray(feed.sports_ev) ? feed.sports_ev : [], "sports");\n      section("Side hustles · risk-reviewed", Array.isArray(feed.hustles) ? feed.hustles : [], "hustles");\n      section("Free resources · hidden-cost checks", Array.isArray(feed.free_resources) ? feed.free_resources : [], "free_resources");
     } catch (error) {
       const notice = document.createElement("p");
       notice.className = "warn";
