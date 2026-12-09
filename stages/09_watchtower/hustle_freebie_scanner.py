@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
+import math
 from typing import Any
 from urllib.parse import urlparse
 
@@ -97,7 +98,7 @@ class HustleFreebieScanner:
         fees = data.get("platform_fees_usd", 0)
         numeric = (gross, hours, costs, fees)
         complete = all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in numeric)
-        if complete and (gross < 0 or hours <= 0 or costs < 0 or fees < 0):
+        if complete and (not all(math.isfinite(float(v)) for v in numeric) or gross < 0 or hours <= 0 or costs < 0 or fees < 0):
             raise ValueError("earnings, hours and costs must be valid non-negative values; hours must be positive")
         net = round(float(gross) - float(costs) - float(fees), 2) if complete else None
         hourly = round(net / float(hours), 2) if complete else None
@@ -107,7 +108,7 @@ class HustleFreebieScanner:
             flags.append("estimated_net_earnings_not_positive")
 
         severe = {"income_depends_on_recruiting", "high_pressure_sales_tactics", "required_license_not_verified"}
-        elevated = {"upfront_payment_required", "guaranteed_income_claim"}
+        elevated = {"upfront_payment_required", "guaranteed_income_claim", "get_rich_quick_or_effortless_wealth_claim", "unrealistic_return_claim"}
         if severe.intersection(flags):
             risk = "high"
         elif elevated.intersection(flags) or len(flags) >= 4:
