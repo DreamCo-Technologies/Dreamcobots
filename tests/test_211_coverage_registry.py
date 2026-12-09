@@ -104,7 +104,11 @@ class CoverageRegistryTests(unittest.TestCase):
         self.assertTrue({"city", "county", "state"}.issubset(levels))
         self.assertEqual(pilot["verified_211_coverage"]["county_name"], "Rock County")
         self.assertEqual(pilot["status"], "official_sources_catalogued_no_live_adapters")
-        self.assertIn("no live API/feed adapter", pilot["truth_rule"])
+        self.assertIn("no live integrations", pilot["truth_rule"])
+        national = {row["source_id"] for row in pilot["source_inventory"] if row["level"] == "national"}
+        self.assertTrue({"us_usa_gov_services_benefits", "us_grants_gov", "us_sam_assistance_listings", "us_sam_contract_opportunities", "us_sba_loans", "us_govloans", "us_studentaid"}.issubset(national))
+        grants = next(row for row in pilot["source_evidence"] if row["source_url"] == "https://www.grants.gov/")
+        self.assertIn("personal financial assistance", grants["claim"])
 
     def test_registry_rejects_missing_explicit_county(self):
         data = registry()
