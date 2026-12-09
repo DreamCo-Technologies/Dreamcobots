@@ -125,7 +125,7 @@
   "coverage_contract": {
     "scope": "US federal, state, territorial, tribal, county, municipal, regional and public-authority services, plus authorized local 211 directories.",
     "target": "One-stop user-controlled service navigator; not government-affiliated and not an exhaustive live-coverage claim.",
-    "completeness_rule": "Measure coverage by jurisdiction, category, source authorization, freshness, adapter health and end-to-end tests. Mark unknown, unavailable, stale and unverified states.",
+    "completeness_rule": "Never claim all services are covered. Measure coverage by jurisdiction, category, source authorization, freshness, adapter health and end-to-end tests. Mark unknown, unavailable, stale and unverified states.",
     "local_211_rule": "Resolve the correct local 211 provider by user location. Use only provider-authorized directories, APIs or referrals; never scrape private data or assume one national listing is complete.",
     "jurisdiction_levels": [
       "federal",
