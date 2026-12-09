@@ -57,14 +57,14 @@ class BiomedSourceManifest:
 class DNAAnalysisResult:
     sequence_sha256: str
     length_bp: int
-    sequence_origin: str = "synthetic"
-    reference_sequence_origin: Optional[str] = None
-    reference_source_id: Optional[str] = None
     gc_content_pct: float
     complement: str
     reverse_complement: str
     mrna_transcript: str
     amino_acid_chain: str
+    sequence_origin: str = "synthetic"
+    reference_sequence_origin: Optional[str] = None
+    reference_source_id: Optional[str] = None
     mutations_detected: List[Dict[str, str]] = field(default_factory=list)
     interpretation_boundary: str = (
         "Educational computation only; not a clinical interpretation or health-risk result."
