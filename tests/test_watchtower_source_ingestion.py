@@ -80,7 +80,7 @@ class AuthorizedSourceIngestionTests(unittest.TestCase):
             result = ingestor.ingest(self.source_id, authorized_source_ids={self.source_id})
             self.assertEqual(result.rejected, 1)
 
-    def test_rejects_naive_check_timestamp(self):
+    def test_identical_external_observation_is_deduplicated_across_checks(self):\n        first = self.ingestor.ingest(self.source_id, authorized_source_ids={self.source_id},\n                                     now=datetime(2026, 12, 9, tzinfo=timezone.utc))\n        second = self.ingestor.ingest(self.source_id, authorized_source_ids={self.source_id},\n                                      now=datetime(2026, 12, 10, tzinfo=timezone.utc))\n        self.assertEqual(first.accepted, 1)\n        self.assertEqual(second.duplicate, 1)\n        self.assertEqual(len(self.ledger.list_receipts("public_benefits")), 1)\n\n    def test_adapter_failure_is_isolated_and_reported(self):\n        failing = ingestion_module.AuthorizedSourceIngestor(\n            self.catalog, self.ledger, {self.source_id: lambda source: (_ for _ in ()).throw(RuntimeError("secret-bearing error"))}\n        )\n        result = failing.ingest(self.source_id, authorized_source_ids={self.source_id})\n        self.assertEqual(result.status, "adapter_failed")\n        self.assertNotIn("secret-bearing", result.error or "")\n\n    def test_rejects_naive_check_timestamp(self):
         with self.assertRaises(ValueError):
             self.ingestor.ingest(self.source_id, authorized_source_ids={self.source_id},
                                  now=datetime(2026, 12, 9))
