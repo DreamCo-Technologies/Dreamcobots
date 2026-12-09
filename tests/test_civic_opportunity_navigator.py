@@ -178,5 +178,41 @@ class CivicOpportunityTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             MODULE.build_registration_checklist("unknown")
 
+
+    def test_government_navigator_declares_multijurisdiction_service_coverage(self):
+        navigator = json.loads((ROOT / "config/buddy-211-government-service-navigator.json").read_text())
+        coverage = navigator["coverage_contract"]
+        self.assertIn("tribal_nation", coverage["jurisdiction_levels"])
+        self.assertIn("municipality", coverage["jurisdiction_levels"])
+        self.assertGreaterEqual(len(coverage["service_categories"]), 40)
+        self.assertIn("local_211_rule", coverage)
+        self.assertIn("never claim all services are covered", coverage["completeness_rule"].lower())
+
+    def test_profile_matching_and_funding_opportunity_types_are_distinct(self):
+        navigator = json.loads((ROOT / "config/buddy-211-government-service-navigator.json").read_text())
+        kinds = set(navigator["funding_opportunity_types"])
+        self.assertIn("personal_loans", kinds)
+        self.assertIn("competitive_federal_state_local_tribal_grants", kinds)
+        self.assertIn("government_contracts_and_purchase_orders", kinds)
+        self.assertIn("subcontracts_and_supplier_opportunities", kinds)
+        self.assertIn("match_output", navigator["user_profile_matching"])
+
+    def test_automation_requires_user_approval_for_consequential_actions(self):
+        navigator = json.loads((ROOT / "config/buddy-211-government-service-navigator.json").read_text())
+        automation = navigator["automation_contract"]
+        self.assertIn("opportunity_monitoring", automation["can_automate"])
+        self.assertIn("submitting_bids_or_proposals", automation["requires_explicit_per_action_user_approval"])
+        self.assertIn("signing_or_attesting_as_user", automation["prohibited"])
+        self.assertIn("bypassing_MFA_CAPTCHA_or_access_controls", automation["prohibited"])
+
+    def test_government_funding_sources_expand_without_claiming_award(self):
+        sources = json.loads((ROOT / "config/watchtower/civic-opportunity-sources.json").read_text())["sources"]
+        ids = {source["source_id"] for source in sources}
+        self.assertTrue({"hud-housing-counseling", "fema-individual-assistance", "va-benefits", "studentaid", "usda-food-nutrition", "sam-forecast"}.issubset(ids))
+        policy = json.loads((ROOT / "config/watchtower/civic-opportunity-policy.json").read_text())
+        self.assertTrue(policy["principles"]["distinguish_pre_screen_match_score_from_eligibility_determination"])
+        self.assertTrue(policy["principles"]["no_guaranteed_awards_loans_contracts_credit_score_or_patent_outcomes"])
+
+
 if __name__ == "__main__":
     unittest.main()

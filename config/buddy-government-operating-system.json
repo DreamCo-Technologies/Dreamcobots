@@ -218,6 +218,42 @@
       "purpose": "state, county, municipal, tribal and public-authority solicitations",
       "auth": "jurisdiction-specific public portals and feeds",
       "runtime_claim": "registration, deadlines, bonding, insurance and bid rules must be verified per buyer"
+    },
+    {
+      "id": "fema_assistance",
+      "purpose": "disaster assistance and recovery programs",
+      "auth": "public information; identity and application actions remain user-controlled",
+      "runtime_claim": "verify disaster declaration, dates and applicant rules"
+    },
+    {
+      "id": "va_benefits",
+      "purpose": "veterans and military-family benefits",
+      "auth": "public information; authenticated portal actions require user authorization",
+      "runtime_claim": "verify current program and service-specific criteria"
+    },
+    {
+      "id": "studentaid",
+      "purpose": "federal student aid, grants, loans and repayment navigation",
+      "auth": "public information; account actions require user-controlled authorization",
+      "runtime_claim": "distinguish grants, scholarships and repayable student loans"
+    },
+    {
+      "id": "usda_programs",
+      "purpose": "food, agriculture, rural housing and rural business program navigation",
+      "auth": "public information; program-specific applications and eligibility vary",
+      "runtime_claim": "verify county, service area and applicant type"
+    },
+    {
+      "id": "dol_workforce",
+      "purpose": "employment, unemployment and workforce program navigation",
+      "auth": "official public information and jurisdiction-specific portals",
+      "runtime_claim": "state agency determines benefits and eligibility"
+    },
+    {
+      "id": "hhs_services",
+      "purpose": "health, childcare, family and community service program navigation",
+      "auth": "official public information; state and local administration varies",
+      "runtime_claim": "verify state/local agency and current availability"
     }
   ],
   "government_job_coverage_rule": "Every discovered government department/job family/task receives an AI-assist benchmark, human-authority boundary, sandbox suite, productivity baseline, parallel gap worker and retest path.",
@@ -238,13 +274,16 @@
   ],
   "watch_cadence": {
     "service_rules": "daily or source-change aware where practical",
-    "contracts": "daily or more often within API limits",
+    "contracts": "daily or more often within provider rate limits",
     "grants": "daily",
     "federal_spending": "daily",
     "public_debt": "daily",
     "agency_forecasts": "weekly",
     "state_local_sources": "source-appropriate",
-    "full_government_benchmark_refresh": "weekly"
+    "full_government_benchmark_refresh": "weekly",
+    "service_availability": "daily or source-change aware; verify emergency contacts at time of use",
+    "benefits_and_funding_deadlines": "daily with notice-specific refresh before user action",
+    "user_profile_revalidation": "only when user changes facts or a notice requires re-confirmation"
   },
   "gap_team": [
     "government source bot",
@@ -342,5 +381,90 @@
       "comparison": "Show APR, promotional duration, annual fee, balance-transfer and cash-advance fees, foreign-transaction fees, penalty APR, rewards restrictions and total cost assumptions.",
       "data_minimization": "Never request full SSNs, full card numbers, passwords, MFA codes or bank credentials in chat."
     }
+  },
+  "resident_and_funding_automation": {
+    "resident_service_flow": [
+      "resolve_country_and_jurisdiction",
+      "classify_need_and_urgency",
+      "locate_authorized_211_provider_and_official_agencies",
+      "search_verified_service_catalogs",
+      "pre_screen_published_criteria",
+      "show_missing_facts_and_possible_disqualifiers",
+      "prepare_documents_and_forms",
+      "user_review_and_approval",
+      "supervised_portal_entry_or_authorized_api",
+      "user_performs_required_identity_signature_and_attestation",
+      "authorized_status_tracking",
+      "renewal_deadline_and_appeal_reminders",
+      "close_case_with_outcome_and_feedback"
+    ],
+    "funding_flow": [
+      "build_user_approved_applicant_profile",
+      "discover_live_grants_loans_contracts_subcontracts_and_incentives",
+      "filter_by_applicant_type_jurisdiction_industry_purpose_and_published_eligibility",
+      "score_fit_and_disclose_unknowns",
+      "compare_award_size_cost_match_funds_repayment_and_risk",
+      "verify_deadline_and_source_status",
+      "prepare_registration_and_compliance_checklists",
+      "prepare_application_or_bid_package",
+      "user_review_and_explicit_submission_approval",
+      "track_acknowledgment_questions_award_or_denial"
+    ],
+    "profile_match_dimensions": [
+      "individual_household_or_entity_type",
+      "location_and_service_area",
+      "business_stage_and_legal_structure",
+      "industry_NAICS_PSC_NIGP",
+      "size_and_employee_band",
+      "ownership_certifications_when_program_eligible",
+      "capabilities_equipment_staffing_and_capacity",
+      "past_performance",
+      "financial_readiness_when_required",
+      "funding_purpose_and_amount",
+      "repayment_capacity_and_debt_tolerance",
+      "research_and_technology_fit",
+      "application_deadline_and_readiness"
+    ],
+    "opportunity_types": [
+      "benefits",
+      "personal_assistance",
+      "personal_loans",
+      "small_business_loans",
+      "microloans",
+      "CDFI_financing",
+      "housing_finance",
+      "agriculture_and_rural_finance",
+      "grants",
+      "SBIR_STTR",
+      "scholarships_and_training_funds",
+      "tax_credits_and_rebates",
+      "federal_state_local_tribal_contracts",
+      "purchase_orders",
+      "subcontracts",
+      "cooperative_agreements",
+      "prizes",
+      "economic_development_incentives",
+      "nonprofit_funding",
+      "technical_assistance"
+    ],
+    "ranking_rule": "Rank only after matching published notice criteria. Explain why each opportunity fits, unknown facts, total costs, match requirements, repayment burden, deadline and evidence. Never claim guaranteed eligibility, approval, award or revenue.",
+    "source_coverage": "Federal catalogs do not replace state, territorial, tribal, county, city, public-authority and authorized 211 sources. Show coverage by jurisdiction and category; unknown coverage remains visible.",
+    "automation_levels": [
+      "automated_research_and_monitoring",
+      "profile_based_pre_screen",
+      "draft_and_document_preparation",
+      "user_supervised_portal_prefill",
+      "authorized_read_only_status_tracking",
+      "user_approved_submission_handoff"
+    ],
+    "no_go_actions": [
+      "final_eligibility_or_underwriting",
+      "identity_or_signature_impersonation",
+      "false_attestation",
+      "unapproved_application_or_bid_submission",
+      "credential_or_MFA_collection",
+      "CAPTCHA_or_access_control_bypass",
+      "unapproved_payment_or_debt_acceptance"
+    ]
   }
 }

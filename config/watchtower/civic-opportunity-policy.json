@@ -1,6 +1,6 @@
 {
   "schema": "dreamco.civic_opportunity_policy.v1",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "lanes": [
     "public_benefits",
     "community_support",
@@ -8,7 +8,16 @@
     "government_contracts",
     "grants_and_funding",
     "credit",
-    "inventor_support"
+    "inventor_support",
+    "personal_loans",
+    "housing_finance",
+    "education_funding",
+    "agriculture_rural_finance",
+    "tax_credits_incentives",
+    "economic_development",
+    "nonprofit_funding",
+    "subcontracts_suppliers",
+    "public_services_211"
   ],
   "principles": {
     "discover_before_recommend": true,
@@ -28,7 +37,13 @@
     "credit_disputes_only_for_genuine_inaccuracies": true,
     "no_credit_profile_hacks_or_fraudulent_disputes": true,
     "inventor_confidentiality_and_ip_review_required": true,
-    "no_application_submission_without_explicit_user_review_and_approval": true
+    "no_application_submission_without_explicit_user_review_and_approval": true,
+    "show_total_cost_and_repayment_terms": true,
+    "distinguish_pre_screen_match_score_from_eligibility_determination": true,
+    "profile_data_minimization": true,
+    "source_freshness_and_deadline_recheck_before_action": true,
+    "do_not_rank_using_protected_traits_or_proxies": true,
+    "local_211_provider_authorization_required": true
   },
   "funding_types": [
     "public_benefits",
@@ -45,7 +60,17 @@
     "angel_or_venture_investment",
     "prizes_and_competitions",
     "in_kind_resources",
-    "business_counseling"
+    "business_counseling",
+    "personal_loans",
+    "housing_and_home_repair_loans",
+    "student_loans_and_scholarships",
+    "agriculture_and_rural_finance",
+    "tax_credits_rebates_and_incentives",
+    "economic_development_incentives",
+    "nonprofit_and_community_development_grants",
+    "purchase_orders",
+    "cooperative_agreements",
+    "subcontracts_and_supplier_opportunities"
   ],
   "status_fields": [
     "discovered",
@@ -56,7 +81,12 @@
     "user_reviewed",
     "user_submitted",
     "agency_acknowledged",
-    "awarded_or_denied"
+    "awarded_or_denied",
+    "deadline_reverified",
+    "user_approved_submission",
+    "submission_receipt_verified",
+    "follow_up_due",
+    "closed_with_outcome"
   ],
   "no_claim_without_evidence": true,
   "benefit_domains": [
