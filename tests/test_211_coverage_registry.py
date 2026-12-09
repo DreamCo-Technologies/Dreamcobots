@@ -39,6 +39,14 @@ class CoverageRegistryTests(unittest.TestCase):
             data, state_code="WI", county_name="Rock County", as_of=date(2026, 12, 9),
         )
         self.assertEqual(result["status"], "verified_for_requested_county")
+        canonical = MODULE.report_211_coverage(
+            data, state_code="WI", county_name="Rock", as_of=date(2026, 12, 9),
+        )
+        self.assertEqual(canonical["status"], result["status"])
+        self.assertEqual(
+            [row["operator_id"] for row in canonical["operators"]],
+            ["united_way_dane_county_211"],
+        )
         self.assertEqual([row["operator_id"] for row in result["operators"]], ["united_way_dane_county_211"])
         self.assertFalse(result["nationwide_completeness_claim"])
         self.assertFalse(result["all_211_services_claim"])
