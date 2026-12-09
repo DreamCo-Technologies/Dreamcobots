@@ -132,7 +132,7 @@ class BiomedGenomicsLab:
     def _clean_dna(sequence: str, label: str) -> str:
         if not isinstance(sequence, str):
             raise TypeError(f"{label} must be a string.")
-        clean = re.sub(r"\\s+", "", sequence).upper()
+        clean = re.sub(r"\s+", "", sequence).upper()
         if not clean or len(clean) > MAX_SEQUENCE_BP or any(base not in DNA_ALPHABET for base in clean):
             raise ValueError(
                 f"Invalid {label}: expected 1..{MAX_SEQUENCE_BP} DNA bases using only A, T, C, and G."
