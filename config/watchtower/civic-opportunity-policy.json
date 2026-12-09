@@ -1,0 +1,62 @@
+{
+  "schema": "dreamco.civic_opportunity_policy.v1",
+  "version": "1.0.0",
+  "lanes": [
+    "public_benefits",
+    "community_support",
+    "workforce",
+    "government_contracts",
+    "grants_and_funding",
+    "credit",
+    "inventor_support"
+  ],
+  "principles": {
+    "discover_before_recommend": true,
+    "verify_current_deadlines_and_availability": true,
+    "eligibility_is_not_guaranteed": true,
+    "never_claim_exhaustive_coverage": true,
+    "user_controls_applications_and_submissions": true,
+    "never_collect_login_passwords_mfa_codes_ssn_ein_bank_credentials_or_full_credit_report_in_chat": true,
+    "sensitive_documents_stay_in_user_controlled_secure_storage": true,
+    "official_source_provenance_required": true,
+    "source_checked_at_required": true,
+    "distinguish_grants_loans_contract_revenue_benefits_tax_credits_investment_and_training_support": true,
+    "grants_are_not_assumed_available_to_individuals": true,
+    "loan_costs_and_repayment_disclosed": true,
+    "contract_bid_is_not_a_grant": true,
+    "no_guaranteed_awards_loans_contracts_credit_score_or_patent_outcomes": true,
+    "credit_disputes_only_for_genuine_inaccuracies": true,
+    "no_credit_profile_hacks_or_fraudulent_disputes": true,
+    "inventor_confidentiality_and_ip_review_required": true,
+    "no_application_submission_without_explicit_user_review_and_approval": true
+  },
+  "funding_types": [
+    "public_benefits",
+    "workforce_training_support",
+    "competitive_grants",
+    "research_and_development_awards",
+    "small_business_loans",
+    "microloans",
+    "loan_guarantees",
+    "contracts_and_subcontracts",
+    "tax_credits_and_incentives",
+    "community_development_finance",
+    "crowdfunding",
+    "angel_or_venture_investment",
+    "prizes_and_competitions",
+    "in_kind_resources",
+    "business_counseling"
+  ],
+  "status_fields": [
+    "discovered",
+    "source_verified",
+    "eligibility_screened",
+    "documents_checklisted",
+    "application_drafted",
+    "user_reviewed",
+    "user_submitted",
+    "agency_acknowledged",
+    "awarded_or_denied"
+  ],
+  "no_claim_without_evidence": true
+}
