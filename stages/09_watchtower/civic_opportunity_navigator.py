@@ -481,3 +481,71 @@ def build_county_211_checklist(
         steps,
         cautions,
     )
+
+
+def build_jurisdiction_chain_checklist(
+    jurisdiction_ids: list[str], lane: str, catalog: Mapping[str, Any]
+) -> dict[str, Any]:
+    """Build one checklist across an explicitly supplied local-to-global jurisdiction chain."""
+    if not isinstance(jurisdiction_ids, list) or not jurisdiction_ids:
+        raise ValueError("jurisdiction_ids must be a non-empty list")
+    if lane not in LANES:
+        raise ValueError(f"unsupported lane: {lane}")
+    ordered_ids: list[str] = []
+    for jurisdiction_id in jurisdiction_ids:
+        if not isinstance(jurisdiction_id, str) or not jurisdiction_id.strip():
+            raise ValueError("each jurisdiction ID must be a non-empty string")
+        normalized_id = jurisdiction_id.strip()
+        if normalized_id in ordered_ids:
+            raise ValueError(f"duplicate jurisdiction ID: {normalized_id}")
+        ordered_ids.append(normalized_id)
+
+    sources = validate_source_catalog(catalog)
+    source_ids: list[str] = []
+    covered: list[str] = []
+    unmapped: list[str] = []
+    steps: list[dict[str, str]] = []
+    for jurisdiction_id in ordered_ids:
+        matched = [
+            source for source in sources
+            if source.get("jurisdiction_id") == jurisdiction_id and source.get("lane") == lane
+        ]
+        if not matched:
+            unmapped.append(jurisdiction_id)
+            continue
+        covered.append(jurisdiction_id)
+        for source in matched:
+            source_id = source["source_id"]
+            if source_id in source_ids:
+                continue
+            source_ids.append(source_id)
+            steps.append({
+                "jurisdiction_id": jurisdiction_id,
+                "title": f"Review {source['title']}",
+                "description": (
+                    f"{source['purpose']} Check the source for current availability, "
+                    "applicant type, eligibility, fees, deadlines and application requirements."
+                ),
+                "official_url": source["url"],
+            })
+    if not source_ids:
+        raise ValueError(f"no curated {lane} sources found in the supplied jurisdiction chain")
+    cautions = [
+        "Only the exact jurisdiction IDs supplied by the caller were searched; no nearby city, county, state or country coverage was inferred.",
+        "A listed source is a discovery route, not proof of eligibility, open application status, award, loan approval or contract award.",
+        "The user must review current official terms and approve every submission, signature, payment or credit inquiry.",
+        "Multilateral opportunities may require country eligibility, local partners, consortia, accredited entities or place-of-performance rules.",
+    ]
+    if unmapped:
+        cautions.append("Some requested jurisdiction levels have no curated source in this lane; those gaps are returned explicitly.")
+    return {
+        "lane": lane,
+        "jurisdiction_chain": ordered_ids,
+        "covered_jurisdictions": covered,
+        "unmapped_jurisdictions": unmapped,
+        "source_ids": source_ids,
+        "steps": steps,
+        "cautions": cautions,
+        "application_submitted": False,
+        "eligibility_determined": False,
+    }
