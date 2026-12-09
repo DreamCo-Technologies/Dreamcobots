@@ -661,7 +661,7 @@
       "id": "un_m49_country_area_codes",
       "jurisdiction": "MULTI",
       "authority": "United Nations Statistics Division",
-      "official_url": "https://unstats.un.org/unsd/methodology/m49/",
+      "official_url": "https://unstats.un.org/unsd/methodology/m49/overview/",
       "purpose": "statistical country-or-area, region, subregion and ISO code seed for global jurisdiction discovery",
       "data_types": [
         "M49 numeric codes",
@@ -672,7 +672,7 @@
         "ISO alpha-2 and alpha-3 codes",
         "statistical grouping flags"
       ],
-      "runtime_state": "official_seed_source_catalogued_not_connected",
+      "runtime_state": "official_seed_adapter_implemented_population_pending",
       "freshness_expectation": "check for UN Statistics Division revisions at each seed refresh; retain source retrieval date and source version",
       "live_claim_rule": "M49 is a statistical classification, not a sovereignty, recognition, government-authority or service-coverage determination; never infer an official government portal from a country code"
     }
