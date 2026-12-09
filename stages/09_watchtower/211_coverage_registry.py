@@ -105,6 +105,7 @@ def report_211_coverage(
                     for x in operator.get("access_channels", [])
                     if str(x).strip()
                 }),
+                "public_contact": dict(operator.get("public_contact") or {}),
             })
 
     verified_fresh = [
