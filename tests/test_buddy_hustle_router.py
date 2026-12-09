@@ -64,7 +64,7 @@ class BuddyHustleRouterTests(unittest.TestCase):
     def test_unverified_robot_routes_physical_work_to_human(self):
         plan = self.build(needs_physical_labor=True, robot_registered=True, robot_safety_verified=False)
         self.assertTrue(any(s.actor == "human" and "physical" in s.description.lower() for s in plan.steps))
-        self.assertTrue(any("robot safety" in f for f in plan.risk_flags))
+        self.assertTrue(any("robot safety" in f for f in plan.operational_constraints))
 
     def test_robot_requires_both_registration_and_safety_verification(self):
         plan = self.build(needs_physical_labor=True, robot_registered=True, robot_safety_verified=True)
