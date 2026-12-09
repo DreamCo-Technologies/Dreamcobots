@@ -276,6 +276,34 @@ def _rows(track: dict, data: dict, root: Path = ROOT, *, include_blueprint: bool
                     "content_status": "authoring_backlog",
                 })
         return rows
+    if parser == "biomed_genomics":
+        rows = []
+        for track_row in data.get("tracks", []):
+            objectives = track_row.get("objectives", [])
+            labs = track_row.get("labs", [])
+            rows.append({
+                "id": track_row["id"],
+                "title": track_row["title"],
+                "objective": "; ".join(str(value) for value in objectives),
+                "practice": "; ".join(str(value) for value in labs),
+                "assessment": str(track_row.get("assessment", "Human review required.")),
+                "benchmark": "Synthetic/reference-only biomedical sequence sandbox and independent safety assessment.",
+                "content_status": "authored_review_required",
+                "division_targets": [],
+                "masterbot_targets": [],
+                "capability_tags": ["molecular_biology", "bioinformatics", "medical_literature"],
+                "learner_visible": False,
+                "review_status": "review_required",
+                "training_eligibility": "educational_sandbox_only_no_weight_training_no_patient_data",
+                "rights_mode": "item_level_provenance_and_license_review_required",
+                "implementation_steps": [
+                    "confirm division ownership mapping",
+                    "verify each source asset license and provenance",
+                    "complete synthetic sandbox practice",
+                    "pass safety and independent holdout review",
+                ],
+            })
+        return rows
     if parser == "tolkien":
         return [
             *[{"id": row["id"], "title": row["id"].replace("-", " ").title(),
