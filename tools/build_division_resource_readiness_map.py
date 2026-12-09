@@ -94,7 +94,7 @@ def build(registry,taxonomy,crosswalk,packs,router,source_blob_shas):
             "readiness_status":"requirements_defined_not_provisioned",
             "logical_database_namespace":namespace,"dataset_discovery_lane_id":lane_id,"dataset_search_queries":search_queries,
             "capability_pack_ids":capabilities,"dataset_rights_status":"UNVERIFIED_DISCOVERY_ONLY",
-            "dataset_training_approved":False,"owner_review_required":domain.get("review_required",True),
+            "dataset_training_approved":False,"owner_review_required":True,
             "mapping_status":domain.get("mapping_status"),"owner_approval":domain.get("owner_approval")
         })
     approval=json.loads(CONVERSATION_APPROVAL.read_text(encoding="utf-8"))
