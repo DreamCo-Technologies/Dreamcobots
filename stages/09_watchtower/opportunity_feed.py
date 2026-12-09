@@ -3,7 +3,8 @@ from __future__ import annotations
 import argparse, json, os, tempfile
 from datetime import datetime, timezone
 from pathlib import Path
-from .opportunity_engine import OpportunityLedger\nfrom .civic_opportunity_navigator import build_registration_checklist, credit_improvement_steps, serialize_path
+from .opportunity_engine import OpportunityLedger
+from .civic_opportunity_navigator import build_registration_checklist, credit_improvement_steps, serialize_path
 
 def build_feed(ledger: OpportunityLedger, limit: int = 100) -> dict:
     def rows(lane: str):
@@ -25,7 +26,20 @@ def build_feed(ledger: OpportunityLedger, limit: int = 100) -> dict:
         "purchases_enabled":False,
         "wagering_enabled":False,
         "shopping":rows("shopping"),
-        "sports_ev":rows("sports_ev"),\n        "hustles":rows("hustles"),\n        "free_resources":rows("free_resources"),\n        "job_applications_enabled":False,\n        "payments_enabled":False,\n        "freebie_redemption_enabled":False,
+        "sports_ev":rows("sports_ev"),
+        "hustles":rows("hustles"),
+        "free_resources":rows("free_resources"),
+        "public_benefits":rows("public_benefits"),
+        "community_support":rows("community_support"),
+        "workforce":rows("workforce"),
+        "government_contracts":rows("government_contracts"),
+        "grants_and_funding":rows("grants_and_funding"),
+        "credit":rows("credit"),
+        "inventor_support":rows("inventor_support"),
+        "civic_guides":[serialize_path(build_registration_checklist("federal_contracting")), serialize_path(build_registration_checklist("federal_grants")), serialize_path(credit_improvement_steps())],
+        "job_applications_enabled":False,
+        "payments_enabled":False,
+        "freebie_redemption_enabled":False,
     }
 
 def write_feed(output_path: str | Path, payload: dict) -> None:
@@ -56,7 +70,8 @@ def main(argv=None) -> int:
     payload=build_feed(ledger,args.limit)
     write_feed(args.output,payload)
     print(json.dumps({"schema":payload["schema"],"shopping":len(payload["shopping"]),
-                      "sports_ev":len(payload["sports_ev"]),"hustles":len(payload["hustles"]),\n                      "free_resources":len(payload["free_resources"]),"output":args.output},sort_keys=True))
+                      "sports_ev":len(payload["sports_ev"]),"hustles":len(payload["hustles"]),
+                      "free_resources":len(payload["free_resources"]),"civic_guides":len(payload["civic_guides"]),"output":args.output},sort_keys=True))
     return 0
 
 if __name__=="__main__":
