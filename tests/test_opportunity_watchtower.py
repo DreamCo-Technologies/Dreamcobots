@@ -348,15 +348,15 @@ class ProviderSelectionContractTests(unittest.TestCase):
         return {"schema": "dreamco.opportunity_provider_catalog.v1", "providers": [
             {"provider_id": "retailer-a", "lane": "shopping", "adapter_type": "official_api", "enabled": True},
             {"provider_id": "rss-b", "lane": "shopping", "adapter_type": "public_rss", "enabled": True},
-            {"provider_id": "odds-c", "lane": "sports_ev", "adapter_type": "custom_adapter", "enabled": True},
+            {"provider_id": "odds-c", "lane": "sports_ev", "adapter_type": "custom_adapter", "enabled": True},\n            {"provider_id": "gig-d", "lane": "hustles", "adapter_type": "public_json_feed", "enabled": True},\n            {"provider_id": "free-e", "lane": "free_resources", "adapter_type": "public_rss", "enabled": True},
             {"provider_id": "not-selected", "lane": "shopping", "adapter_type": "user_import", "enabled": False},
         ]}
 
     def test_users_can_select_multiple_providers_per_lane(self):
         shopping = self.module.selected_providers(self.catalog(), "shopping")
-        sports = self.module.selected_providers(self.catalog(), "sports_ev")
+        sports = self.module.selected_providers(self.catalog(), "sports_ev")\n        hustles = self.module.selected_providers(self.catalog(), "hustles")\n        freebies = self.module.selected_providers(self.catalog(), "free_resources")
         self.assertEqual([p.provider_id for p in shopping], ["retailer-a", "rss-b"])
-        self.assertEqual([p.provider_id for p in sports], ["odds-c"])
+        self.assertEqual([p.provider_id for p in sports], ["odds-c"])\n        self.assertEqual([p.provider_id for p in hustles], ["gig-d"])\n        self.assertEqual([p.provider_id for p in freebies], ["free-e"])
         self.assertTrue(all(p.status == "discovered" for p in shopping + sports))
 
     def test_duplicate_provider_ids_are_rejected(self):
@@ -371,7 +371,7 @@ class ProviderSelectionContractTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.module.validate_provider_catalog(catalog)
         catalog["providers"][0]["credential_ref"] = "secret://dreamco/retailer-a"
-        self.assertEqual(len(self.module.validate_provider_catalog(catalog)), 4)
+        self.assertEqual(len(self.module.validate_provider_catalog(catalog)), 6)
 
     def test_selection_does_not_assert_connected_or_verified(self):
         catalog = self.catalog()
