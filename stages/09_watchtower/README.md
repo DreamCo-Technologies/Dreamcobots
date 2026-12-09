@@ -92,4 +92,12 @@ The source list is a curated starting catalog, not a claim that every federal, s
 
 `211_coverage_registry.py` validates local operator records and reports coverage only for explicitly catalogued counties and requested service categories. Every coverage area needs a verification source and a dated status. Stale, partial or missing records are not counted as verified coverage. No county, statewide or nationwide completeness claim is inferred.
 
-The initial registry file is `config/watchtower/211-coverage-registry.json`. It intentionally starts empty until provider coverage can be independently verified. Do not populate it from guesses or treat a generic 211 landing page as proof of local service-area coverage.
+The registry file is `config/watchtower/211-coverage-registry.json`. Its first verified state map assigns all 72 Wisconsin counties to the seven regional/collaborative centers explicitly listed by the official [211 Wisconsin locations directory](https://211wisconsin.communityos.org/locations). County-to-operator routing is mapped; per-county service-category coverage is intentionally left empty until independently verified. Do not treat county coverage as proof that every service category or ZIP code has a provider.
+
+A local-first read-only API is exposed through `buddy_os/server/civic_navigator_api.py`:
+- `GET /api/civic/coverage/{state_code}/{county_name}` returns explicit county coverage, source freshness and public contact details.
+- `GET /api/civic/211/{state_code}/{county_name}/checklist` builds a county-specific referral checklist and returns not-found when the county is not explicitly catalogued.
+- `GET /api/civic/jurisdiction/{jurisdiction_id}/checklist?lane={lane}` builds a checklist only from sources assigned to that exact jurisdiction and lane.
+- `GET /api/civic/portal` serves the read-only Buddy Civic Navigator page.
+
+These endpoints read curated repository catalogs only. They do not store personal profiles, contact agencies, authenticate to external portals, submit forms, make payments, or perform credit inquiries.
