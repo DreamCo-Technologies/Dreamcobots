@@ -84,3 +84,12 @@ Credit guidance is limited to lawful education and genuine report-error disputes
 Inventor workflows protect unpublished invention details, identify appropriate patent and trademark resources, investigate SBIR/STTR and commercialization support, and refer legal decisions to qualified patent counsel. Do not encourage public disclosure before an inventor has considered IP protection with counsel.
 
 The source list is a curated starting catalog, not a claim that every federal, state, tribal, county, municipal or private program is indexed. Buddy must refresh deadlines, eligibility, local availability and source status before presenting an opportunity as current.
+
+
+## Consent-aware opportunity matching and 211 coverage
+
+`government_opportunity_matcher.py` ranks supplied, source-backed opportunities using only profile fields the user explicitly consented to use. Known applicant-type, jurisdiction and stated eligibility conflicts are surfaced as blockers; missing consent or facts remain unknown. Scores are fit indicators, not probabilities or eligibility decisions. Source freshness is reported separately. The matcher does not submit applications, perform credit inquiries, or guarantee awards.
+
+`211_coverage_registry.py` validates local operator records and reports coverage only for explicitly catalogued counties and requested service categories. Every coverage area needs a verification source and a dated status. Stale, partial or missing records are not counted as verified coverage. No county, statewide or nationwide completeness claim is inferred.
+
+The initial registry file is `config/watchtower/211-coverage-registry.json`. It intentionally starts empty until provider coverage can be independently verified. Do not populate it from guesses or treat a generic 211 landing page as proof of local service-area coverage.
