@@ -1,6 +1,6 @@
 {
   "schema": "dreamco.global_government_source_adapters.v1",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "sources": [
     {
       "id": "us_treasury_debt_to_penny",
@@ -656,6 +656,25 @@
       "runtime_state": "catalogued_not_connected",
       "freshness_expectation": "verify current aid-year rules and application deadlines",
       "live_claim_rule": "preserve aid-year, school, enrollment and applicant-specific eligibility rules"
+    },
+    {
+      "id": "un_m49_country_area_codes",
+      "jurisdiction": "MULTI",
+      "authority": "United Nations Statistics Division",
+      "official_url": "https://unstats.un.org/unsd/methodology/m49/",
+      "purpose": "statistical country-or-area, region, subregion and ISO code seed for global jurisdiction discovery",
+      "data_types": [
+        "M49 numeric codes",
+        "country or area names",
+        "global region",
+        "subregion",
+        "intermediate region",
+        "ISO alpha-2 and alpha-3 codes",
+        "statistical grouping flags"
+      ],
+      "runtime_state": "official_seed_source_catalogued_not_connected",
+      "freshness_expectation": "check for UN Statistics Division revisions at each seed refresh; retain source retrieval date and source version",
+      "live_claim_rule": "M49 is a statistical classification, not a sovereignty, recognition, government-authority or service-coverage determination; never infer an official government portal from a country code"
     }
   ],
   "adapter_contract": [
@@ -691,7 +710,9 @@
     "discovery_seed": "United Nations Statistics Division M49 country-or-area and region tables are a statistical discovery index, not a political recognition or sovereignty determination.",
     "hierarchy_rule": "Map multilateral institutions separately from sovereign jurisdictions and link programmes to eligible country/area and applicant types.",
     "opportunity_rule": "Global procurement and funding catalogues are discovery sources only; verify solicitation-specific eligibility, local partner rules, sanctions/export restrictions where applicable, currency, language, deadline and official terms.",
-    "no_cross_border_assumption": true
+    "no_cross_border_assumption": true,
+    "country_area_seed_source": "un_m49_country_area_codes",
+    "country_area_seed_policy": "Import country-or-area records and regional codes from the official UN M49 table as statistical discovery seeds. Preserve M49 and ISO codes as separate identifiers. Do not infer sovereignty, diplomatic recognition, legal status, official government portals, eligibility or service availability from the seed."
   },
   "wisconsin_local_pilot": {
     "id": "US-WI-ROCK-JANESVILLE",
