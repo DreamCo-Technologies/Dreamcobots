@@ -47,14 +47,14 @@ class GlobalCivicCoverageContractTests(unittest.TestCase):
             self.assertIn(source_id, ids)
         self.assertTrue(adapters["global_adapter_policy"]["no_cross_border_assumption"])
         m49 = next(source for source in adapters["sources"] if source["id"] == "un_m49_country_area_codes")
-        self.assertEqual(m49["official_url"], "https://unstats.un.org/unsd/methodology/m49/")
+        self.assertEqual(m49["official_url"], "https://unstats.un.org/unsd/methodology/m49/overview/")
         self.assertIn("not a sovereignty", m49["live_claim_rule"].lower())
 
     def test_global_jurisdiction_discovery_uses_m49_only_as_statistical_seed(self):
         seed = self.discovery["country_area_seed"]
         self.assertEqual(seed["source_id"], "un_m49_country_area_codes")
         self.assertIn("do not determine sovereignty", seed["identity_policy"].lower())
-        self.assertEqual(seed["seed_status"], "normalizer_implemented_population_pending")
+        self.assertEqual(seed["seed_status"], "fetch_adapter_implemented_population_pending")
         self.assertEqual(seed["normalizer_module"], "stages/09_watchtower/global_jurisdiction_seed.py")
 
     def test_global_opportunity_classes_include_financing_and_contracts(self):
