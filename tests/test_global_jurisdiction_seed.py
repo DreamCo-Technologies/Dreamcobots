@@ -143,7 +143,7 @@ class GlobalJurisdictionSeedTests(unittest.TestCase):
         self.assertEqual(opener.request.full_url, MODULE.M49_URL)
         self.assertEqual(opener.timeout, 15)
 
-    def test_m49_fetcher_rejects_external_final_host_and_oversized_response(self):
+    def test_m49_fetcher_rejects_external_final_host(self):
         class FakeHeaders:
             def get_content_type(self):
                 return "text/html"
