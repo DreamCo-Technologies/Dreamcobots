@@ -1,11 +1,13 @@
 """Offline tests for side-hustle risk triage and free-resource cost disclosure."""
 import importlib.util
 import unittest
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 SPEC = importlib.util.spec_from_file_location("hustle_freebie_scanner", ROOT / "stages/09_watchtower/hustle_freebie_scanner.py")
 MODULE = importlib.util.module_from_spec(SPEC)
+sys.modules[SPEC.name] = MODULE
 SPEC.loader.exec_module(MODULE)
 Scanner = MODULE.HustleFreebieScanner
 
@@ -35,7 +37,12 @@ class HustleFreebieTests(unittest.TestCase):
         self.assertEqual(result.risk_level,"elevated")
         self.assertIn("guaranteed_income_claim",result.risk_flags)
 
-    def test_get_rich_quick_claim_is_flagged_as_elevated_risk(self):\n        result=Scanner.assess_hustle(self.base() | {"get_rich_quick_claim":True,"unrealistic_return_claim":True})\n        self.assertEqual(result.risk_level,"elevated")\n        self.assertIn("get_rich_quick_or_effortless_wealth_claim",result.risk_flags)\n\n    def test_missing_earnings_data_is_not_invented(self):
+    def test_get_rich_quick_claim_is_flagged_as_elevated_risk(self):
+        result=Scanner.assess_hustle(self.base() | {"get_rich_quick_claim":True,"unrealistic_return_claim":True})
+        self.assertEqual(result.risk_level,"elevated")
+        self.assertIn("get_rich_quick_or_effortless_wealth_claim",result.risk_flags)
+
+    def test_missing_earnings_data_is_not_invented(self):
         result=Scanner.assess_hustle(self.base())
         self.assertIsNone(result.estimated_net_hourly)
         self.assertFalse(result.earnings_data_complete)
@@ -60,7 +67,12 @@ class HustleFreebieTests(unittest.TestCase):
         self.assertFalse(result.eligibility_known)
         self.assertIn("eligibility_not_verified",result.hidden_cost_flags)
 
-    def test_personal_data_exchange_is_disclosed_as_a_cost(self):\n        result=Scanner.assess_freebie(self.base() | {"personal_data_exchange_required":True})\n        self.assertFalse(result.genuinely_free_based_on_inputs)\n        self.assertIn("personal_data_required",result.hidden_cost_flags)\n\n    def test_paid_membership_means_not_free(self):
+    def test_personal_data_exchange_is_disclosed_as_a_cost(self):
+        result=Scanner.assess_freebie(self.base() | {"personal_data_exchange_required":True})
+        self.assertFalse(result.genuinely_free_based_on_inputs)
+        self.assertIn("personal_data_required",result.hidden_cost_flags)
+
+    def test_paid_membership_means_not_free(self):
         result=Scanner.assess_freebie(self.base() | {"required_membership_usd":12})
         self.assertFalse(result.genuinely_free_based_on_inputs)
         self.assertEqual(result.total_known_cost,12)
