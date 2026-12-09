@@ -116,6 +116,8 @@ class CoverageRegistryTests(unittest.TestCase):
         levels = {row["type"] for row in pilot["jurisdiction_chain"]}
         self.assertTrue({"city", "county", "state"}.issubset(levels))
         self.assertEqual(pilot["verified_211_coverage"]["county_name"], "Rock County")
+        self.assertEqual(pilot["verified_211_coverage"]["wisconsin_counties_mapped"], 72)
+        self.assertEqual(pilot["verified_211_coverage"]["coverage_registry_operator_count"], 7)
         self.assertEqual(pilot["status"], "official_sources_catalogued_no_live_adapters")
         self.assertIn("no live integrations", pilot["truth_rule"])
         national = {row["source_id"] for row in pilot["source_inventory"] if row["level"] == "national"}
