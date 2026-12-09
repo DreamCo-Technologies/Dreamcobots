@@ -82,6 +82,90 @@ class GlobalJurisdictionSeedTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "sovereignty"):
             MODULE.validate_m49_seed(rows)
 
+
+    def test_official_m49_overview_table_parses_country_area_and_region_fields(self):
+        headers = [
+            "Global Code", "Global Name", "Region Code", "Region Name",
+            "Sub-region Code", "Sub-region Name", "Intermediate Region Code",
+            "Intermediate Region Name", "Country or Area", "M49 Code",
+            "ISO-alpha2 Code", "ISO-alpha3 Code",
+            "Least Developed Countries (LDC)", "Land Locked Developing Countries (LLDC)",
+            "Small Island Developing States (SIDS)",
+        ]
+        cells = ["001", "World", "019", "Americas", "021", "Northern America", "", "",
+                 "Canada", "124", "CA", "CAN", "", "", ""]
+        html = "<html><table><tr>" + "".join(f"<th>{x}</th>" for x in headers) + "</tr><tr>" + "".join(f"<td>{x}</td>" for x in cells) + "</tr></table></html>"
+        rows = MODULE.parse_m49_overview_html(html, source_checked_on=date(2026, 12, 9))
+        self.assertEqual(len(rows), 1)
+        self.assertEqual(rows[0]["country_or_area_name"], "Canada")
+        self.assertEqual(rows[0]["region_name"], "Americas")
+        self.assertEqual(rows[0]["subregion_name"], "Northern America")
+        self.assertEqual(rows[0]["m49_record_kind"], "country_or_area")
+
+    def test_m49_fetcher_uses_fixed_official_https_host_and_normalizes_rows(self):
+        headers = [
+            "Global Code", "Global Name", "Region Code", "Region Name",
+            "Sub-region Code", "Sub-region Name", "Intermediate Region Code",
+            "Intermediate Region Name", "Country or Area", "M49 Code",
+            "ISO-alpha2 Code", "ISO-alpha3 Code",
+            "Least Developed Countries (LDC)", "Land Locked Developing Countries (LLDC)",
+            "Small Island Developing States (SIDS)",
+        ]
+        cells = ["001", "World", "019", "Americas", "021", "Northern America", "", "",
+                 "Canada", "124", "CA", "CAN", "", "", ""]
+        html = ("<table><tr>" + "".join(f"<th>{x}</th>" for x in headers) + "</tr><tr>" +
+                "".join(f"<td>{x}</td>" for x in cells) + "</tr></table>").encode()
+
+        class FakeHeaders:
+            def get_content_type(self):
+                return "text/html"
+
+        class FakeResponse:
+            headers = FakeHeaders()
+            def __enter__(self):
+                return self
+            def __exit__(self, *args):
+                return False
+            def geturl(self):
+                return MODULE.M49_URL
+            def read(self, limit):
+                return html[:limit]
+
+        class FakeOpener:
+            def open(self, request, timeout):
+                self.request = request
+                self.timeout = timeout
+                return FakeResponse()
+
+        opener = FakeOpener()
+        rows = MODULE.fetch_m49_overview_seed(opener=opener, source_checked_on=date(2026, 12, 9))
+        self.assertEqual(rows[0]["iso_alpha3"], "CAN")
+        self.assertEqual(opener.request.full_url, MODULE.M49_URL)
+        self.assertEqual(opener.timeout, 15)
+
+    def test_m49_fetcher_rejects_external_final_host_and_oversized_response(self):
+        class FakeHeaders:
+            def get_content_type(self):
+                return "text/html"
+
+        class FakeResponse:
+            headers = FakeHeaders()
+            def __enter__(self):
+                return self
+            def __exit__(self, *args):
+                return False
+            def geturl(self):
+                return "https://example.com/m49"
+            def read(self, limit):
+                return b"x" * 1100
+
+        class FakeOpener:
+            def open(self, request, timeout):
+                return FakeResponse()
+
+        with self.assertRaisesRegex(ValueError, "outside the official"):
+            MODULE.fetch_m49_overview_seed(opener=FakeOpener())
+
     def test_empty_and_non_row_inputs_are_rejected(self):
         with self.assertRaisesRegex(ValueError, "cannot be empty"):
             MODULE.normalize_m49_rows([])
