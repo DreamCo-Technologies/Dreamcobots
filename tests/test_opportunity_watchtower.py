@@ -359,7 +359,7 @@ class OpportunityWatchtowerTests(unittest.TestCase):
         self.assertEqual(len(payload["free_resources"]), 1)
         for lane in ("public_benefits", "community_support", "workforce", "government_contracts", "grants_and_funding", "credit", "inventor_support"):
             self.assertEqual(len(payload[lane]), 1)
-        self.assertEqual(len(payload["civic_guides"]), 9)
+        self.assertEqual(len(payload["civic_guides"]), 10)
         self.assertFalse(payload["job_applications_enabled"])
         self.assertFalse(payload["payments_enabled"])
         self.assertFalse(payload["freebie_redemption_enabled"])
