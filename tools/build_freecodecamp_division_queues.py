@@ -192,10 +192,10 @@ def build_queues(catalog: dict[str, Any], crosswalk: dict[str, Any], limit: int 
             "domain_name": name,
             "masterbot_id": domain.get("masterbot_id"),
             "mapping_status": domain.get("mapping_status"),
-            "owner_review_required": domain.get("review_required", True),
+            "owner_review_required": (not learning_only_approval) if domain.get("mapping_status") == "approved_collaborator_mapping" else domain.get("review_required", True),
             "learning_route_status": "owner_approved_learning_only" if learning_only_approval else ("owner_mapping_pending" if domain.get("mapping_status") == "approved_collaborator_mapping" else "approved_primary_mapping"),
-            "masterbot_ownership_status": "unresolved" if domain.get("mapping_status") == "approved_collaborator_mapping" else "approved_exact_name_match",
-            "queue_status": ("subject_routed_learning_only_owner_mapping_pending" if learning_only_approval else "subject_routed" if has_mapping else "foundation_only_owner_mapping_pending"),
+            "masterbot_ownership_status": "approved_collaborator_mapping_no_primary_owner" if domain.get("mapping_status") == "approved_collaborator_mapping" else "approved_exact_name_match",
+            "queue_status": ("subject_routed_learning_only_no_primary_owner" if learning_only_approval else "subject_routed" if has_mapping else "foundation_only_owner_mapping_pending"),
             "target_categories": sorted(targeted),
             "shared_foundation_categories": sorted(FOUNDATION & known),
             "items": [{
