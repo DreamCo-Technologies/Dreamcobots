@@ -79,6 +79,10 @@ class HustleFreebieScanner:
             flags.append("income_depends_on_recruiting")
         if data.get("guaranteed_income_claim") is True:
             flags.append("guaranteed_income_claim")
+        if data.get("get_rich_quick_claim") is True:
+            flags.append("get_rich_quick_or_effortless_wealth_claim")
+        if data.get("unrealistic_return_claim") is True:
+            flags.append("unrealistic_return_claim")
         if data.get("pressure_tactics") is True:
             flags.append("high_pressure_sales_tactics")
         if data.get("payout_evidence_verified") is not True:
@@ -121,6 +125,7 @@ class HustleFreebieScanner:
             listing_id=data["listing_id"], title=data["title"], risk_level=risk,
             risk_flags=tuple(flags), estimated_net_earnings=net,
             estimated_net_hourly=hourly, earnings_data_complete=complete,
+            requires_human_review=True,
         )
 
     @classmethod

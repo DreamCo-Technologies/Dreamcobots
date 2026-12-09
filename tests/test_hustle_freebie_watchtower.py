@@ -26,6 +26,7 @@ class HustleFreebieTests(unittest.TestCase):
         self.assertEqual(result.estimated_net_hourly,20)
         self.assertEqual(result.risk_level,"unverified")
         self.assertFalse(result.application_or_payment_automation_enabled)
+        self.assertTrue(result.requires_human_review)
 
     def test_recruitment_and_pressure_are_high_risk(self):
         result=Scanner.assess_hustle(self.base() | {"recruitment_required":True,"pressure_tactics":True})
