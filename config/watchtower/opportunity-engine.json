@@ -22,7 +22,9 @@
     "implicit_provider_fallback": false,
     "hustle_freebie_policy": "config/watchtower/hustle-freebie-policy.json",
     "civic_opportunity_sources": "config/watchtower/civic-opportunity-sources.json",
-    "civic_opportunity_policy": "config/watchtower/civic-opportunity-policy.json"
+    "civic_opportunity_policy": "config/watchtower/civic-opportunity-policy.json",
+    "211_coverage_registry": "config/watchtower/211-coverage-registry.json",
+    "consent_aware_matcher": "stages/09_watchtower/government_opportunity_matcher.py"
   },
   "lanes": {
     "shopping": {
@@ -119,7 +121,9 @@
       "collaborator": "DreamFinance",
       "capabilities": [
         "211_style_local_referrals",
-        "food_housing_utility_health_transportation_support"
+        "food_housing_utility_health_transportation_support",
+        "county_scoped_211_coverage_verification",
+        "service_category_coverage_gaps"
       ],
       "requires_official_source_provenance": true,
       "eligibility_guaranteed": false,
@@ -146,7 +150,8 @@
         "sam_entity_registration_checklist",
         "naics_and_solicitation_matching",
         "apex_accelerator_referrals",
-        "prime_and_subcontract_opportunities"
+        "prime_and_subcontract_opportunities",
+        "consent_aware_applicant_and_jurisdiction_matching"
       ],
       "requires_official_source_provenance": true,
       "eligibility_guaranteed": false,
@@ -161,7 +166,9 @@
         "loan_and_microloan_comparison",
         "research_funding",
         "tax_credit_and_investment_pathways",
-        "funding_stack_planning"
+        "funding_stack_planning",
+        "consent_aware_profile_matching",
+        "source_freshness_reporting"
       ],
       "requires_official_source_provenance": true,
       "eligibility_guaranteed": false,
@@ -211,7 +218,9 @@
     "scam_detection_is_definitive": false,
     "eligibility_determined_without_agency_confirmation": false,
     "application_submission_enabled": false,
-    "exhaustive_government_program_coverage_claimed": false
+    "exhaustive_government_program_coverage_claimed": false,
+    "211_nationwide_completeness_claimed": false,
+    "profile_matching_requires_field_consent": true
   },
   "enterprise_consumer": "DreamEntFinance"
 }
