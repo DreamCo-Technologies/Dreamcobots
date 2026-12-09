@@ -478,6 +478,34 @@
     },
     {
       "sources": [
+        "buddy/datasets/transformers_runner.py"
+      ],
+      "tests": [
+        "tests/test_buddy_dataset_hub_runtime.py",
+        "tests/test_buddy_training_job_evidence.py"
+      ],
+      "reason": "Full-weight training worker contract and manifest validation"
+    },
+    {
+      "sources": [
+        "tools/build_division_resource_readiness_map.py"
+      ],
+      "tests": [
+        "tests/test_division_resource_readiness.py"
+      ],
+      "reason": "Canonical MasterBot/domain resource-readiness mapping"
+    },
+    {
+      "sources": [
+        "tools/sync_freecodecamp_learning_inventory.py"
+      ],
+      "tests": [
+        "tests/test_freecodecamp_learning_inventory.py"
+      ],
+      "reason": "FreeCodeCamp learning inventory synchronization and course-asset accounting"
+    },
+    {
+      "sources": [
         "buddy/learning/course_track_registry.py",
         "buddy/learning/runtime_bridge.py",
         "config/buddy-course-track-registry.json",
