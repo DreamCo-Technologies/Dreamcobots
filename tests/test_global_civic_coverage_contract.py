@@ -46,6 +46,15 @@ class GlobalCivicCoverageContractTests(unittest.TestCase):
         for source_id in {"un_global_marketplace", "world_bank_procurement", "eu_funding_tenders", "undp_procurement_notices", "adb_procurement", "afdb_procurement", "idb_procurement", "gef_projects", "green_climate_fund"}:
             self.assertIn(source_id, ids)
         self.assertTrue(adapters["global_adapter_policy"]["no_cross_border_assumption"])
+        m49 = next(source for source in adapters["sources"] if source["id"] == "un_m49_country_area_codes")
+        self.assertEqual(m49["official_url"], "https://unstats.un.org/unsd/methodology/m49/")
+        self.assertIn("not a sovereignty", m49["live_claim_rule"].lower())
+
+    def test_global_jurisdiction_discovery_uses_m49_only_as_statistical_seed(self):
+        seed = self.discovery["country_area_seed"]
+        self.assertEqual(seed["source_id"], "un_m49_country_area_codes")
+        self.assertIn("do not determine sovereignty", seed["identity_policy"].lower())
+        self.assertEqual(seed["seed_status"], "source_catalogued_seed_import_not_yet_implemented")
 
     def test_global_opportunity_classes_include_financing_and_contracts(self):
         categories = set(self.model["global_opportunity_categories"])
