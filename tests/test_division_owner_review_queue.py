@@ -22,30 +22,34 @@ class DivisionOwnerReviewQueueTests(unittest.TestCase):
         validate_owner_review_queue(queue)
         self.assertEqual(queue["conversation_approval_record"]["record_id"], "chat-approval-2026-11-24-01")
         self.assertFalse(queue["conversation_approval_record"]["is_signed_github_review"])
-        self.assertTrue(queue["conversation_approval_record"]["github_identity_attestation_required"])
+        self.assertFalse(queue["conversation_approval_record"]["github_identity_attestation_required"])
         self.assertEqual(len(queue["conversation_approval_record"]["sha256"]), 64)
-        self.assertEqual(queue["counts"]["pending_masterbot_mappings"], 45)
-        self.assertEqual([row["masterbot_id"] for row in queue["masterbot_domain_decisions"]], list(range(1, 46)))
-        self.assertTrue(all(row["decision"] == "PENDING_OWNER_REVIEW" for row in queue["masterbot_domain_decisions"]))
-        self.assertTrue(all(row["owner_approval"] is None for row in queue["masterbot_domain_decisions"]))
-        self.assertTrue(all(row["user_approval_status"] == "APPROVED_BY_USER_IN_CHAT_PENDING_GITHUB_IDENTITY_ATTESTATION" for row in queue["masterbot_domain_decisions"]))
-        self.assertTrue(all(row["github_identity_attestation_required"] is True for row in queue["masterbot_domain_decisions"]))
+        self.assertEqual(queue["counts"]["pending_masterbot_mappings"], 0)
+        self.assertEqual(queue["counts"]["approved_primary_domain_mappings"], 45)
+        self.assertEqual(queue["masterbot_domain_decisions"], [])
+        self.assertEqual([row["masterbot_id"] for row in queue["approved_primary_domain_mappings"]], list(range(1, 46)))
+        self.assertTrue(all(row["decision"] == "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED" for row in queue["approved_primary_domain_mappings"]))
+        self.assertTrue(all(row["owner_approval"] is not None for row in queue["approved_primary_domain_mappings"]))
+        self.assertTrue(all(row["user_approval_status"] == "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED" for row in queue["approved_primary_domain_mappings"]))
+        self.assertTrue(all(row["github_identity_attestation_required"] is False for row in queue["approved_primary_domain_mappings"]))
         self.assertEqual(queue["counts"]["shared_platform_role_confirmations"], 20)
+        self.assertEqual(queue["counts"]["approved_shared_platform_roles"], 20)
         self.assertEqual(queue["counts"]["unassigned_domain_profiles"], 10)
-        self.assertEqual(queue["counts"]["proposed_supplemental_collaborator_links"], 10)
+        self.assertEqual(queue["counts"]["approved_supplemental_collaborator_links"], 10)
+        self.assertEqual(queue["counts"]["proposed_supplemental_collaborator_links"], 0)
         self.assertEqual(
             [row["masterbot_id"] for row in queue["shared_platform_masterbots"]],
             list(range(46, 66)),
         )
         self.assertTrue(all(row["primary_domain_owner"] is None for row in queue["shared_platform_masterbots"]))
         self.assertTrue(all(row["no_domain_owner_inferred"] for row in queue["shared_platform_masterbots"]))
-        self.assertTrue(all(row["owner_approval"] is None for row in queue["shared_platform_masterbots"]))
-        self.assertTrue(all(row["user_approval_status"] == "ACCEPTED_AS_SHARED_PLATFORM_SERVICES_NO_PRIMARY_DOMAIN_OWNER" for row in queue["shared_platform_masterbots"]))
-        self.assertTrue(all(row["github_identity_attestation_required"] is True for row in queue["shared_platform_masterbots"]))
+        self.assertTrue(all(row["owner_approval"] is not None for row in queue["shared_platform_masterbots"]))
+        self.assertTrue(all(row["user_approval_status"] == "APPROVED_SHARED_PLATFORM_SERVICES_BY_USER_GITHUB_IDENTITY_ATTESTED" for row in queue["shared_platform_masterbots"]))
+        self.assertTrue(all(row["github_identity_attestation_required"] is False for row in queue["shared_platform_masterbots"]))
         self.assertTrue(all(len(row["candidate_masterbot_ids"]) == 1 for row in queue["unassigned_domain_profiles"]))
         self.assertTrue(all(row["no_mapping_inferred"] for row in queue["unassigned_domain_profiles"]))
-        self.assertTrue(all(row["user_approval_status"] == "APPROVED_BY_USER_IN_CHAT_PENDING_GITHUB_IDENTITY_ATTESTATION" for row in queue["unassigned_domain_profiles"]))
-        self.assertTrue(all(row["github_identity_attestation_required"] is True for row in queue["unassigned_domain_profiles"]))
+        self.assertTrue(all(row["user_approval_status"] == "APPROVED_COLLABORATOR_BY_USER_GITHUB_IDENTITY_ATTESTED" for row in queue["unassigned_domain_profiles"]))
+        self.assertTrue(all(row["github_identity_attestation_required"] is False and row["owner_approval"] is not None for row in queue["unassigned_domain_profiles"]))
 
     def test_rejects_proposed_core_mapping_without_resource_route(self):
         source = {
@@ -163,6 +167,7 @@ class DivisionOwnerReviewQueueTests(unittest.TestCase):
             "schema": "dreamco.division_owner_review_queue.v1",
             "counts": {
                 "pending_masterbot_mappings": 1,
+                "approved_primary_domain_mappings": 0,
                 "shared_platform_role_confirmations": 0,
                 "unassigned_domain_profiles": 0,
                 "proposed_supplemental_collaborator_links": 0,
