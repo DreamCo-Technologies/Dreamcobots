@@ -45,7 +45,7 @@ class BiomedSourceManifest:
     license_spdx: str
     contains_phi: bool
     educational_only: bool
-    division_owner: str = "DreamBiotech"
+    division_owner: str = "unassigned_biomedical"
     identifiable_human_genomic_data: bool = False
     provenance_verified: bool = False
     rights_review_id: str = ""
@@ -101,7 +101,7 @@ class BiomedGenomicsLab:
         reason = None
         if manifest.domain not in {"genomics", "bioinformatics", "medicine", "pharmacology", "protein_structure"}:
             reason = f"Unsupported biomedical source domain '{manifest.domain}'."
-        elif manifest.division_owner not in {"DreamHealth", "DreamScience", "DreamBiotech"}:
+        elif manifest.division_owner not in {"DreamHealth", "DreamScience", "DreamBiotech", "unassigned_biomedical"}:
             reason = f"Unsupported division owner '{manifest.division_owner}'."
         elif manifest.contains_phi or manifest.identifiable_human_genomic_data:
             reason = "PHI or identifiable human genomic data is forbidden."
@@ -219,7 +219,7 @@ class BiomedGenomicsLab:
         evidence_hash = hashlib.sha256(
             json.dumps(asdict(result), sort_keys=True).encode("utf-8")
         ).hexdigest()
-        self._log_receipt(source_id, "DreamBiotech", "dna_sandbox_analysis", True, evidence_hash)
+        self._log_receipt(source_id, source_manifest.division_owner if source_manifest else "unassigned_biomedical", "dna_sandbox_analysis", True, evidence_hash)
         return result
 
     def _log_receipt(
