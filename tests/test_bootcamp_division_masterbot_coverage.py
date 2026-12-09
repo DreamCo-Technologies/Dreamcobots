@@ -51,9 +51,51 @@ class DivisionMasterBotCoverageTests(unittest.TestCase):
 
     def test_owner_approval_requires_evidence_reference(self):
         registry, crosswalk, course = fixtures()
-        crosswalk["domains"][0]["owner_approval"] = True
+        crosswalk["domains"][0]["owner_approval"] = {"approval_record_id": "incomplete"}
+        course["delivery"]["division_assignments"][0]["specialist_assignment"] = "owner_approved_primary_mapping_runtime_not_verified"
+        course["delivery"]["division_assignments"][0]["review_required"] = False
         report = audit(registry, crosswalk, course)
-        self.assertTrue(any("approval lacks evidence" in error for error in report["errors"]))
+        self.assertTrue(any("invalid owner approval evidence" in error for error in report["errors"]))
+
+    def test_authenticated_mapping_does_not_authorize_runtime_or_mastery(self):
+        registry, crosswalk, course = fixtures()
+        approval = {
+            "approval_record_id": "chat-approval-fixture",
+            "approver_github_login": "fixture-owner",
+            "approver_github_user_id": 123,
+            "repository": "DreamCo-Technologies/Dreamcobots",
+            "repository_permission": "admin",
+            "verification_method": "authenticated_github_account_and_repository_permission_lookup",
+            "verified_on": "2026-12-07",
+            "cryptographic_signature": "not_present",
+        }
+        crosswalk["domains"][0].update({
+            "mapping_status": "approved_exact_name_match",
+            "owner_approval": approval,
+            "review_required": False,
+        })
+        crosswalk["masterbots"][0].update({
+            "mapping_status": "approved_primary_domain_owner",
+            "owner_approval": approval,
+            "review_required": False,
+        })
+        course["delivery"]["division_assignments"][0].update({
+            "mapping_status": "approved_exact_name_match",
+            "masterbot_id": 1,
+            "review_required": False,
+            "specialist_assignment": "owner_approved_primary_mapping_runtime_not_verified",
+        })
+        course["delivery"]["masterbot_assignments"][0].update({
+            "mapping_status": "approved_primary_domain_owner",
+            "specialist_ownership_review_required": False,
+        })
+        report = audit(registry, crosswalk, course)
+        self.assertFalse(any("domain1" in error or "MasterBot 1" in error for error in report["errors"]))
+        self.assertEqual(report["approved_primary_domain_mappings"], 1)
+        self.assertEqual(report["approved_masterbot_owners"], 1)
+        self.assertFalse(report["specialist_routing_authorized_by_audit"])
+        self.assertFalse(report["mastery_claim"])
+
 
     def test_module_order_must_be_contiguous(self):
         registry, crosswalk, course = fixtures()

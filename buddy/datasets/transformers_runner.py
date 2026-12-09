@@ -93,10 +93,10 @@ def validate_job(job: dict, approval_id: str) -> tuple[Path,list[dict]]:
         raise TrainingExecutionError("Qualifying training must update all model weights; adapter-only methods are not accepted")
     identity=job.get("division_model") or {}
     cfg=job.get("training_config") or {}
-    if identity.get("target_parameter_count") != 45000000 or identity.get("trainable_weight_scope") != "all_model_parameters" or identity.get("adapter_only_qualifies") is not False:
-        raise TrainingExecutionError("Job does not satisfy the independent 45M full-weight division contract")
-    if cfg.get("target_parameter_count") != 45000000 or cfg.get("train_all_parameters") is not True or cfg.get("adapter_only") is not False:
-        raise TrainingExecutionError("Training config must require all 45M parameters and prohibit adapter-only training")
+    if identity.get("target_parameter_count") != 45038208 or identity.get("trainable_weight_scope") != "all_model_parameters" or identity.get("adapter_only_qualifies") is not False:
+        raise TrainingExecutionError("Job does not satisfy the independent 45M full-weight (45,038,208-parameter) division contract")
+    if cfg.get("target_parameter_count") != 45038208 or cfg.get("train_all_parameters") is not True or cfg.get("adapter_only") is not False:
+        raise TrainingExecutionError("Training config must require all 45,038,208 parameters and prohibit adapter-only training")
     hub=Path(job["dataset_hub_path"]).resolve()
     dataset_card=DatasetHub(hub).get(job["dataset_id"],int(job["dataset_version"]))
     if not dataset_card or dataset_card.get("training_approved") is not True or dataset_card.get("rights_status") != "VERIFIED" or dataset_card.get("holdout"):
@@ -163,7 +163,7 @@ def validate_job(job: dict, approval_id: str) -> tuple[Path,list[dict]]:
             raise TrainingExecutionError("Division model version and artifact namespace are required")
         if not identity.get("database_schema")==f"dreamco_division_{target_masterbot:03d}":
             raise TrainingExecutionError("Division database namespace does not match MasterBot ID")
-        if identity.get("target_parameter_count") != 45000000 or identity.get("trainable_weight_scope") != "all_model_parameters":
+        if identity.get("target_parameter_count") != 45038208 or identity.get("trainable_weight_scope") != "all_model_parameters":
             raise TrainingExecutionError("Division model must be an independent 45M full-weight model")
         registered=get_division_model_identity(target_masterbot)
         canonical_identity = {
@@ -201,8 +201,8 @@ def execute_job(job_path: str | Path, approval_id: str, output_root: str | Path,
     model=AutoModelForCausalLM.from_pretrained(job["model_id"],revision=job["base_model_revision"],local_files_only=local_only)
     measured_parameters=sum(parameter.numel() for parameter in model.parameters())
     trainable_parameters=sum(parameter.numel() for parameter in model.parameters() if parameter.requires_grad)
-    if measured_parameters != 45000000:
-        raise TrainingExecutionError(f"Loaded model has {measured_parameters} parameters; exactly 45000000 are required")
+    if measured_parameters != 45038208:
+        raise TrainingExecutionError(f"Loaded model has {measured_parameters} parameters; exactly 45038208 are required")
     if trainable_parameters != measured_parameters:
         raise TrainingExecutionError("Every model parameter must be trainable; frozen/shared-weight or adapter-only training is rejected")
     class Rows(Dataset):

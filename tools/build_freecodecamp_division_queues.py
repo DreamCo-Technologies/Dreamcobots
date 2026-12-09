@@ -102,8 +102,10 @@ def _approved_supplemental_learning_routes(known: set[str], domains: list[dict[s
         if domain is None:
             # Small synthetic fixtures intentionally omit the canonical supplemental rows.
             continue
-        if domain.get("mapping_status") != "unresolved" or domain.get("masterbot_id") is not None:
-            raise ValueError(f"learning-only approval cannot alter MasterBot ownership: {domain_id}")
+        if (domain.get("mapping_status") != "approved_collaborator_mapping"
+                or domain.get("masterbot_id") is not None
+                or not domain.get("collaborator_masterbot_ids")):
+            raise ValueError(f"learning-only approval requires an approved collaborator profile without primary ownership: {domain_id}")
         if entry.get("owner_approved") is not True or entry.get("approved_by") != "repository_owner":
             raise ValueError(f"explicit repository-owner approval is required: {domain_id}")
         if not str(entry.get("approval_reference", "")).strip():
@@ -115,9 +117,9 @@ def _approved_supplemental_learning_routes(known: set[str], domains: list[dict[s
         approved[domain_id] = categories
     canonical_domain_ids = set(DOMAIN_CATEGORY_MAP)
     if set(domain_by_id) == canonical_domain_ids:
-        unresolved_ids = {key for key, row in domain_by_id.items() if row.get("mapping_status") == "unresolved"}
-        if set(approved) != unresolved_ids:
-            raise ValueError("every unresolved canonical domain needs an explicit learning-only approval")
+        collaborator_ids = {key for key, row in domain_by_id.items() if row.get("mapping_status") == "approved_collaborator_mapping"}
+        if set(approved) != collaborator_ids:
+            raise ValueError("every approved collaborator domain needs an explicit learning-only approval")
     return approved
 
 def build_queues(catalog: dict[str, Any], crosswalk: dict[str, Any], limit: int | None = None, *, allow_partial: bool = False) -> dict[str, Any]:
@@ -152,8 +154,8 @@ def build_queues(catalog: dict[str, Any], crosswalk: dict[str, Any], limit: int 
     domain_ids = [row.get("domain_id") for row in domains]
     if len(set(domain_ids)) != 55 or any(not isinstance(x, str) or not x for x in domain_ids):
         raise ValueError("55 domain profiles must have unique non-empty IDs")
-    mapped = [row for row in domains if row.get("mapping_status") == "proposed_exact_name_match"]
-    unassigned = [row for row in domains if row.get("mapping_status") == "unresolved"]
+    mapped = [row for row in domains if row.get("mapping_status") == "approved_exact_name_match"]
+    unassigned = [row for row in domains if row.get("mapping_status") == "approved_collaborator_mapping"]
     if len(mapped) != 45 or len(unassigned) != 10:
         raise ValueError("crosswalk must preserve 45 core domains and 10 supplemental profiles")
     known = {row["id"] for row in categories}
@@ -165,10 +167,10 @@ def build_queues(catalog: dict[str, Any], crosswalk: dict[str, Any], limit: int 
         subject_terms = [name, name.replace("Dream", "")]
         targeted, has_mapping = _division_categories(name, subject_terms, known, domain_id)
         # Category-level learning approval is separate from MasterBot ownership.
-        # The ten supplemental domains may receive subject lessons while their
-        # MasterBot ownership remains unresolved and unassigned.
+        # The ten supplemental domains have approved collaborator links and may
+        # receive explicitly approved learning-only lessons, but none has a primary owner.
         learning_only_approval = domain_id in approved_supplemental
-        if domain.get("mapping_status") != "proposed_exact_name_match":
+        if domain.get("mapping_status") != "approved_exact_name_match":
             targeted = approved_supplemental.get(domain_id, set())
             has_mapping = bool(targeted)
         required = FOUNDATION | targeted
@@ -190,10 +192,10 @@ def build_queues(catalog: dict[str, Any], crosswalk: dict[str, Any], limit: int 
             "domain_name": name,
             "masterbot_id": domain.get("masterbot_id"),
             "mapping_status": domain.get("mapping_status"),
-            "owner_review_required": domain.get("review_required", True),
-            "learning_route_status": "owner_approved_learning_only" if learning_only_approval else ("owner_mapping_pending" if domain.get("mapping_status") == "unresolved" else "proposed_subject_categories"),
-            "masterbot_ownership_status": "unresolved" if domain.get("mapping_status") == "unresolved" else "proposed_exact_name_match",
-            "queue_status": ("subject_routed_learning_only_owner_mapping_pending" if learning_only_approval else "subject_routed" if has_mapping else "foundation_only_owner_mapping_pending"),
+            "owner_review_required": (not learning_only_approval) if domain.get("mapping_status") == "approved_collaborator_mapping" else domain.get("review_required", True),
+            "learning_route_status": "owner_approved_learning_only" if learning_only_approval else ("owner_mapping_pending" if domain.get("mapping_status") == "approved_collaborator_mapping" else "approved_primary_mapping"),
+            "masterbot_ownership_status": "approved_collaborator_mapping_no_primary_owner" if domain.get("mapping_status") == "approved_collaborator_mapping" else "approved_exact_name_match",
+            "queue_status": ("subject_routed_learning_only_no_primary_owner" if learning_only_approval else "subject_routed" if has_mapping else "foundation_only_owner_mapping_pending"),
             "target_categories": sorted(targeted),
             "shared_foundation_categories": sorted(FOUNDATION & known),
             "items": [{
@@ -281,19 +283,19 @@ def validate(payload: dict[str, Any]) -> None:
     ids = [row["domain_id"] for row in rows]
     if len(set(ids)) != 55:
         raise ValueError("domain IDs must be unique")
-    if sum(row.get("mapping_status") == "proposed_exact_name_match" for row in rows) != 45:
-        raise ValueError("exactly 45 core domain proposals must be retained")
-    if sum(row.get("mapping_status") == "unresolved" for row in rows) != 10:
-        raise ValueError("exactly 10 supplemental domains must remain unresolved until owner review")
+    if sum(row.get("mapping_status") == "approved_exact_name_match" for row in rows) != 45:
+        raise ValueError("exactly 45 approved primary domain mappings must be retained")
+    if sum(row.get("mapping_status") == "approved_collaborator_mapping" for row in rows) != 10:
+        raise ValueError("exactly 10 approved collaborator profiles must remain without primary ownership")
     for row in rows:
         if row["queue_count"] != len(row["items"]):
             raise ValueError("queue_count does not match item count")
-        if row.get("mapping_status") == "unresolved":
-            if row.get("masterbot_id") is not None or row.get("masterbot_ownership_status") != "unresolved":
+        if row.get("mapping_status") == "approved_collaborator_mapping":
+            if row.get("masterbot_id") is not None or row.get("masterbot_ownership_status") != "approved_collaborator_mapping_no_primary_owner":
                 raise ValueError("learning-route approval cannot assign unresolved MasterBot ownership")
             if row.get("target_categories"):
-                if row.get("learning_route_status") != "owner_approved_learning_only" or row.get("queue_status") != "subject_routed_learning_only_owner_mapping_pending":
-                    raise ValueError("supplemental specialist routes require explicit learning-only owner approval")
+                if row.get("learning_route_status") != "owner_approved_learning_only" or row.get("queue_status") != "subject_routed_learning_only_no_primary_owner":
+                    raise ValueError("supplemental specialist routes require explicit approved learning-only collaborator mapping")
                 if not any(set(row["target_categories"]) & set(item.get("categories") or []) for item in row["items"]):
                     raise ValueError("owner-approved supplemental route has no matching observed video")
             else:
@@ -302,7 +304,7 @@ def validate(payload: dict[str, Any]) -> None:
                 foundation = set(row.get("shared_foundation_categories") or [])
                 if not foundation or any(not (foundation & set(item.get("categories") or [])) for item in row["items"]):
                     raise ValueError("unapproved supplemental queues may contain shared foundation lessons only")
-        elif row.get("mapping_status") == "proposed_exact_name_match":
+        elif row.get("mapping_status") == "approved_exact_name_match":
             if row.get("target_categories") and row.get("queue_status") != "subject_routed":
                 raise ValueError("mapped core domain proposals must use the specialist route")
             if not row.get("target_categories") and row.get("queue_status") != "foundation_only_owner_mapping_pending":

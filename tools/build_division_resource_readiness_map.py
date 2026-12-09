@@ -15,7 +15,7 @@ OWNER_REVIEW=ROOT/"config/review/masterbot-domain-crosswalk-owner-review.json"
 CONVERSATION_APPROVAL=ROOT/"config/review/division-owner-conversation-approval.json"
 RECONCILIATION=ROOT/"config/generated/division-reconciliation.json"
 
-RESOURCE_CONTRACT=json.loads(r'''{"id":"dreamco.division.resource_bundle.v1","truth_status":"requirements_defined_not_provisioned","architecture":"Shared DreamCo infrastructure with isolated per-division namespaces, model identities, dataset lanes, authorization scopes, metrics, and rollback pointers.","model_strategy":"Each of the 65 canonical MasterBots has an independently trained 45,000,000-parameter full-weight model with a distinct model identity, complete trainable parameter set, training run, checkpoint lineage, benchmark suite, endpoint identity, and release record. No shared trainable weights or adapter-only substitutes count toward the 65. Shared infrastructure, data tooling, and teacher models may be reused only where rights and isolation policies permit. Training remains blocked until lane-specific rights, compute approval, isolated execution, and independent evaluation evidence exist.","baseline_requirements":["persistent operational database namespace and schema migrations","versioned dataset catalog, object storage, provenance and rights manifests","teacher and student model candidate catalog with pinned revisions and license review","domain-specific ML curriculum and reproducible sandbox labs","authorized reverse-engineering workflow and clean-room specification practice","rights-cleared teacher-student distillation pipeline","task, privacy, quality, cost and latency-aware model resource routing","domain benchmarks, protected holdouts, safety and regression evaluation","compute planning, resource metering, run observability and rollback"],"readiness_states":["requirements_defined_not_provisioned","configured","connected","validated","certified"],"promotion_rule":"A resource becomes connected or certified only after a real integration test and evidence artifact. A catalog candidate, config entry, or successful workflow alone is not proof of availability."}''')
+RESOURCE_CONTRACT=json.loads(r'''{"id":"dreamco.division.resource_bundle.v1","truth_status":"requirements_defined_not_provisioned","architecture":"Shared DreamCo infrastructure with isolated per-division namespaces, model identities, dataset lanes, authorization scopes, metrics, and rollback pointers.","model_strategy":"Each of the 65 canonical MasterBots has an independently trained 45,038,208-parameter full-weight model with a distinct model identity, complete trainable parameter set, training run, checkpoint lineage, benchmark suite, endpoint identity, and release record. No shared trainable weights or adapter-only substitutes count toward the 65. Shared infrastructure, data tooling, and teacher models may be reused only where rights and isolation policies permit. Training remains blocked until lane-specific rights, compute approval, isolated execution, and independent evaluation evidence exist.","baseline_requirements":["persistent operational database namespace and schema migrations","versioned dataset catalog, object storage, provenance and rights manifests","teacher and student model candidate catalog with pinned revisions and license review","domain-specific ML curriculum and reproducible sandbox labs","authorized reverse-engineering workflow and clean-room specification practice","rights-cleared teacher-student distillation pipeline","task, privacy, quality, cost and latency-aware model resource routing","domain benchmarks, protected holdouts, safety and regression evaluation","compute planning, resource metering, run observability and rollback"],"readiness_states":["requirements_defined_not_provisioned","configured","connected","validated","certified"],"promotion_rule":"A resource becomes connected or certified only after a real integration test and evidence artifact. A catalog candidate, config entry, or successful workflow alone is not proof of availability."}''')
 ML_PRACTICES=json.loads(r'''["problem framing and measurable success criteria","data collection, provenance and consent","data validation, deduplication and quality profiling","label design, annotation agreement and inter-rater reliability","train-validation-test split design and leakage prevention","supervised learning and baseline selection","unsupervised learning and clustering","self-supervised and contrastive learning","feature engineering and representation learning","classification, regression and ranking","recommendation and retrieval","time-series forecasting and anomaly detection","calibration, uncertainty and out-of-distribution detection","neural network optimization and regularization","transformers, attention and sequence modeling","computer vision and OCR","speech recognition, audio understanding and synthesis","multimodal learning and fusion","reinforcement learning and simulation","RAG, embeddings, reranking and knowledge grounding","SFT and full-weight 45M training with rights-cleared data; LoRA/QLoRA are auxiliary experiments only and do not count as the 65 independent full-weight models","teacher-student response and preference distillation","quantization, pruning and inference optimization","cross-validation, ablations and statistical confidence","robustness, adversarial testing, fairness and subgroup analysis","MLOps, reproducibility, model registry and experiment tracking","drift monitoring, scheduled evaluation and retraining gates","privacy, tenant isolation and secure ML supply chain","model serving, autoscaling, latency and cost optimization","model cards, licensing, governance and incident response"]''')
 DATABASE=json.loads(r'''{"logical_isolation":"One stable division namespace and authorization scope per MasterBot; shared physical infrastructure is permitted.","recommended_stack":["PostgreSQL for operational metadata and relational records","pgvector for embeddings where retrieval requires it","PostgreSQL full-text search or dedicated search index for lexical retrieval","SQLite for local sandbox and reproducible offline labs","S3-compatible object storage for immutable datasets, checkpoints and evaluation artifacts"],"required_entities":["division_registry","dataset_manifests","dataset_versions","dataset_rights_reviews","dataset_splits_and_hashes","model_registry","model_versions","teacher_student_lineage","training_jobs","benchmark_runs","resource_allocations","inference_endpoints","approval_events","audit_events"],"controls":["schema migrations","tenant and division row-level authorization","least-privilege service identities","backup and restore tests","encryption in transit and at rest","retention and deletion policy"],"status":"not_provisioned_evidence_required"}''')
 DATASETS=json.loads(r'''{"source_types":["DreamCo-original and owner-authorized assets","Hugging Face datasets and model cards","GitHub repositories and releases","OpenML and UCI","government open-data portals","academic repositories and Zenodo","customer-contributed opt-in datasets in isolated tenant lanes","synthetic fixtures clearly labeled as synthetic"],"planes":["public_reference_and_retrieval","dreamco_owned_training","licensed_training","user_contributed_opt_in_training","evaluation_only_holdout"],"gates":["record source URI, author, revision, retrieval date and content hash","review exact dataset card, file-level license and intended-use terms","verify consent, privacy, personal-data and sensitive-data handling","profile quality, duplicates, schema, language and contamination","create immutable train/validation/test manifests and split hashes","keep benchmark answer keys and private holdouts out of training"],"status":"discovery_only_until_rights_quality_and_privacy_approved"}''')
@@ -48,9 +48,10 @@ def build(registry,taxonomy,crosswalk,packs,router,source_blob_shas):
         "compute":COMPUTE,"evaluation":EVALUATION,"operations":OPERATIONS
     }
     routes=[]
+    masterbot_crosswalk={row["masterbot_id"]:row for row in crosswalk["masterbots"]}
     for bot in bots:
         tax=tax_routes[bot["id"]]
-        mapping=tax["domain_crosswalk"]
+        mapping=masterbot_crosswalk[bot["id"]]
         shared_platform_service=46<=bot["id"]<=65
         routes.append({
             "masterbot_id":bot["id"],"masterbot_name":bot["name"],
@@ -62,11 +63,11 @@ def build(registry,taxonomy,crosswalk,packs,router,source_blob_shas):
             "dataset_training_approved":False,
             "capability_pack_ids":tax["capability_pack_ids"],
             "domain_mapping":{"mapping_status":"shared_platform_service_no_primary_domain" if shared_platform_service else mapping.get("mapping_status"),
-                "domain_id":None if shared_platform_service else mapping.get("domain_id"),
-                "domain_name":None if shared_platform_service else mapping.get("domain_name"),
-                "owner_review_required":not shared_platform_service,"owner_approval":mapping.get("owner_approval"),
-                "unresolved":False if shared_platform_service else mapping.get("mapping_status")=="unresolved",
-                "shared_platform_service":shared_platform_service}
+                "domain_id":None if shared_platform_service else mapping.get("primary_domain_id"),
+                "domain_name":None if shared_platform_service else mapping.get("primary_domain_name"),
+                "owner_review_required":False if shared_platform_service else mapping.get("review_required",True),
+                "owner_approval":mapping.get("owner_approval"),
+                "unresolved":False,"shared_platform_service":shared_platform_service}
         })
     masterbot_routes={row["masterbot_id"]:row for row in routes}
     domain_routes=[]
@@ -98,13 +99,13 @@ def build(registry,taxonomy,crosswalk,packs,router,source_blob_shas):
             "mapping_status":domain.get("mapping_status"),"owner_approval":domain.get("owner_approval")
         })
     approval=json.loads(CONVERSATION_APPROVAL.read_text(encoding="utf-8"))
-    proposed=[x for x in crosswalk["masterbots"] if x.get("mapping_status")=="proposed_exact_name_match"]
-    unresolved=[x for x in crosswalk["masterbots"] if x.get("mapping_status")=="unresolved"]
+    proposed=[x for x in crosswalk["masterbots"] if x.get("mapping_status")=="approved_primary_domain_owner"]
+    unresolved=[x for x in crosswalk["masterbots"] if x.get("mapping_status")=="approved_shared_platform_service"]
     shared_ids=approval["shared_platform_services"]["masterbot_ids"]
     if shared_ids!=list(range(46,66)) or [x["masterbot_id"] for x in unresolved]!=shared_ids:
         raise ValueError("IDs 46-65 must remain the complete shared-platform service set")
     if len(proposed)!=45 or len(approval["exact_name_matches"])!=45:
-        raise ValueError("Expected 45 exact-name proposals and matching explicit user approval record")
+        raise ValueError("Expected 45 approved primary owners and matching explicit user approval record")
     if len(approval["supplemental_collaborators"])!=10:
         raise ValueError("Expected ten user-approved supplemental collaborator proposals")
     proposed_by_id={x["masterbot_id"]:x for x in approval["exact_name_matches"]}
@@ -113,33 +114,35 @@ def build(registry,taxonomy,crosswalk,packs,router,source_blob_shas):
         decision=proposed_by_id.get(item["masterbot_id"])
         if not decision or decision["domain_id"]!=item.get("primary_domain_id"):
             raise ValueError("Conversation approval record does not match exact-name crosswalk")
-        proposed_exact_name_matches.append({**item,"decision":"PROPOSED_EXACT_NAME_MATCH",
-            "user_approval_status":decision["decision"],"owner_approval":None,
-            "github_identity_attestation_required":True})
+        proposed_exact_name_matches.append({**item,"decision":decision["decision"],
+            "user_approval_status":decision["decision"],"owner_approval":item.get("owner_approval"),
+            "github_identity_attestation_required":False})
     shared_platform_services=[{"masterbot_id":x["masterbot_id"],"masterbot_name":x["masterbot_name"],
         "primary_domain_id":None,"primary_domain_name":None,
         "decision":"SHARED_PLATFORM_SERVICE_NO_PRIMARY_DOMAIN",
-        "availability":"all_55_domain_divisions","user_approval_status":"ACCEPTED_BY_USER_IN_CHAT",
-        "owner_approval":None,"resource_bundle_id":f"division-resource-{x['masterbot_id']:03d}"}
+        "availability":"all_55_domain_divisions","user_approval_status":approval["shared_platform_services"]["decision"],
+        "owner_approval":x.get("owner_approval"),"resource_bundle_id":f"division-resource-{x['masterbot_id']:03d}"}
         for x in unresolved]
     unresolved_bots=[]
     collaborator_by_domain={x["domain_id"]:x for x in approval["supplemental_collaborators"]}
     unresolved_domains=[{"domain_id":x["domain_id"],"domain_name":x["domain_name"],
-        "candidate_masterbot_ids":[],
+        "candidate_masterbot_ids":[collaborator_by_domain[x["domain_id"]]["proposed_collaborator_masterbot_id"]],
         "standalone_resource_bundle_id":f"domain-resource-{x['domain_id']}",
         "logical_database_namespace":f"dreamco_domain_{x['domain_id']}",
         "dataset_discovery_lane_id":f"domain-discovery-{x['domain_id']}",
         "resource_readiness_status":"requirements_defined_not_provisioned",
-        "decision":"PENDING_GITHUB_IDENTITY_ATTESTATION","review_required":True,
-        "user_approval_status":"APPROVED_BY_USER_IN_CHAT_PENDING_GITHUB_IDENTITY_ATTESTATION",
+        "decision":"APPROVED_COLLABORATOR_MAPPING_NO_PRIMARY_DOMAIN_BOT","review_required":False,
+        "user_approval_status":collaborator_by_domain[x["domain_id"]]["decision"],
         "proposed_collaborator_masterbot_id":collaborator_by_domain[x["domain_id"]]["proposed_collaborator_masterbot_id"],
-        "owner_approval":None,"evidence":x.get("evidence",[])}
-        for x in crosswalk["domains"] if x.get("mapping_status")=="unresolved"]
+        "owner_approval":x.get("owner_approval"),"evidence":x.get("evidence",[]),
+        "collaborator_masterbot_id":collaborator_by_domain[x["domain_id"]]["proposed_collaborator_masterbot_id"]}
+        for x in crosswalk["domains"] if x.get("mapping_status")=="approved_collaborator_mapping"]
     return {"schema":"dreamco.division_resource_readiness_map.v1",
         "status":"requirements_defined_not_provisioned","source_of_truth":"config/masterbot-65-registry.json",
         "counts":{"masterbots":len(routes),"domain_divisions":len(crosswalk["domains"]),
             "unresolved_masterbot_mappings":len(unresolved_bots),
-            "proposed_exact_name_matches":len(proposed_exact_name_matches),
+            "approved_exact_name_matches":len(proposed_exact_name_matches),
+            "approved_collaborator_mappings":len(unresolved_domains),
             "shared_platform_masterbots":len(shared_platform_services),
             "unassigned_domain_profiles":len(unresolved_domains),"domain_resource_routes":len(domain_routes),
             "standalone_domain_resource_bundles":sum(x["route_type"]=="standalone_domain_resource_bundle" for x in domain_routes)},
@@ -150,7 +153,7 @@ def build(registry,taxonomy,crosswalk,packs,router,source_blob_shas):
             "shared_platform_services":shared_platform_services,
             "unassigned_domain_profiles":unresolved_domains,
             "conversation_approval_record":"config/review/division-owner-conversation-approval.json"},
-        "truth":"This map defines resource requirements and user-approved proposals. The approval is conversational and awaits GitHub identity attestation; it does not provision resources, approve training, or prove mastery or production readiness."}
+        "truth":"This map defines resource requirements and owner-approved mappings. GitHub account and repository permission were checked for the approval record; no cryptographic signature is present. It does not provision resources, approve training, or prove mastery or production readiness."}
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
@@ -170,7 +173,7 @@ def main():
     if platform_ids != list(range(46,66)):
         raise SystemExit("Shared platform MasterBot identities must remain exactly 46-65")
     review_payload={"schema":"dreamco.masterbot_domain_owner_review.v3",
-        "status":"user_approved_proposals_pending_github_identity_attestation",
+        "status":"user_approved_github_identity_attested",
         "source_refs":[
             "config/generated/masterbot-45-domain-crosswalk.json",
             "config/generated/masterbot-55-domain-crosswalk.json",
@@ -181,13 +184,17 @@ def main():
             "config/masterbot-65-registry.json"
         ],
         "counts":{"unresolved_masterbot_mappings":len(payload["owner_review"]["masterbot_domain_decisions"]),
-            "proposed_exact_name_matches":len(payload["owner_review"]["proposed_exact_name_matches"]),
+            "proposed_exact_name_matches":0,
             "unassigned_domain_profiles":len(payload["owner_review"]["unassigned_domain_profiles"]),
             "original_core_domain_profiles":reconciliation_counts["original_core_divisions"],
             "promoted_supplemental_domain_profiles":reconciliation_counts["promoted_supplemental_divisions"],
             "total_domain_profiles":reconciliation_counts["total_domain_divisions"],
-            "shared_platform_masterbots":len(payload["owner_review"]["shared_platform_services"])},
-        "instructions":"The user explicitly approved the 45 exact-name proposals, ten supplemental collaborator proposals, and shared-platform classification in chat on 2026-11-24. This conversational approval is recorded, but GitHub identity has not been independently attested. Preserve the approval provenance and do not represent it as a signed GitHub review. Keep MasterBots 46-65 as shared platform services with no primary domain owner. Do not infer any other mapping. Resource bundles remain requirements-defined, not provisioned; no training, mastery, or production readiness is implied.",
+            "shared_platform_masterbots":len(payload["owner_review"]["shared_platform_services"]),
+            "approved_exact_name_matches":len(payload["owner_review"]["proposed_exact_name_matches"]),
+            "approved_collaborator_mappings":len(payload["owner_review"]["unassigned_domain_profiles"]),
+            "unresolved_domain_profiles":0,
+            "domains_without_primary_owner":len(payload["owner_review"]["unassigned_domain_profiles"])},
+        "instructions":"The requesting repository owner explicitly approved the 45 exact-name primary mappings, ten documented supplemental collaborator mappings, and shared-platform classification for MasterBots 46-65 in ChatGPT on 2026-12-07. The connected GitHub identity ireanjordan24 (user ID 217240021) was verified as an authenticated account with admin permission on DreamCo-Technologies/Dreamcobots. This is conversational approval with account/permission provenance, not a cryptographic signature. Keep the 20 shared-platform MasterBots without a primary domain owner. The ten supplemental domains retain their approved collaborator links and remain first-class domain profiles with independent resource bundles. Mapping approval does not authorize training, privileged runtime routing before implementation gates, or production promotion.",
         "domain_taxonomy":{"original_core_divisions":reconciliation_counts["original_core_divisions"],
             "promoted_supplemental_divisions":reconciliation_counts["promoted_supplemental_divisions"],
             "total_domain_divisions":reconciliation_counts["total_domain_divisions"],

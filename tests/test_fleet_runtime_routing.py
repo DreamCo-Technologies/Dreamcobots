@@ -43,11 +43,12 @@ class BuddyFleetRoutingTests(unittest.TestCase):
         for row in core:
             self.assertIn(row["primary_domain_owner"], self.domains)
             self.assertIn(row["primary_masterbot_id"], range(1, 46))
-            self.assertEqual(row["division_route_status"], "proposed_domain_masterbot_match_requires_owner_review")
+            # Manifest metadata is legacy; resolve_route derives current approval from the canonical crosswalk.
             route = resolve_route(row)
             self.assertTrue(route["route_valid"])
-            self.assertEqual(route["route_status"], "proposed_core_route_pending_github_identity_attestation")
-            self.assertTrue(route["github_identity_attestation_required"])
+            self.assertEqual(route["route_status"], "owner_approved_core_route_runtime_not_verified")
+            self.assertFalse(route["github_identity_attestation_required"])
+            self.assertFalse(route["runtime_route_verified"])
             self.assertFalse(route["privileged_execution_enabled"])
             self.assertFalse(route["live_external_actions_enabled"])
             self.assertFalse(route["training_execution_enabled"])
@@ -64,8 +65,13 @@ class BuddyFleetRoutingTests(unittest.TestCase):
             route = resolve_route(row)
             self.assertFalse(route["route_valid"])
             self.assertIsNone(route["primary_masterbot_id"])
-            self.assertEqual(route["route_status"], "supplemental_domain_unassigned_pending_owner_review")
-            self.assertEqual(route["proposed_domain_owner"], row["proposed_domain_owner"])
+            self.assertEqual(route["route_status"], "approved_collaborator_mapping_no_primary_domain_owner")
+            self.assertIsNone(route["proposed_domain_owner"])
+            self.assertEqual(route["collaborator_mapping_approved"], True)
+            self.assertEqual(route["related_primary_domain"], row["proposed_domain_owner"])
+            self.assertTrue(route["collaborator_masterbot_ids"])
+            self.assertIsNone(route["proposed_primary_masterbot_id"])
+            self.assertFalse(route["github_identity_attestation_required"])
             self.assertFalse(route["privileged_execution_enabled"])
 
     def test_dream3d_is_a_specialist_subportfolio_under_dreamcodelab(self):
@@ -99,6 +105,8 @@ class BuddyFleetRoutingTests(unittest.TestCase):
             self.assertTrue(route["route_valid"])
             self.assertEqual(route["shared_teammate_masterbot_id"], row["shared_teammate_masterbot_id"])
             self.assertTrue(route["shared_route_valid"])
+            self.assertEqual(route["shared_route_status"], "owner_approved_shared_service_collaboration_runtime_not_verified")
+            self.assertIsNotNone(route["shared_owner_approval"])
             self.assertNotEqual(route["primary_masterbot_id"], route["shared_teammate_masterbot_id"])
 
     def test_executor_attaches_route_to_output_and_evidence(self):
@@ -116,7 +124,7 @@ class BuddyFleetRoutingTests(unittest.TestCase):
         route = result["routing"]
         self.assertFalse(route["route_valid"])
         self.assertIsNone(route["primary_masterbot_id"])
-        self.assertEqual(route["route_status"], "supplemental_domain_unassigned_pending_owner_review")
+        self.assertEqual(route["route_status"], "approved_collaborator_mapping_no_primary_domain_owner")
         self.assertFalse(route["privileged_execution_enabled"])
 
     def test_shared_masterbot_cannot_be_primary_domain_owner(self):

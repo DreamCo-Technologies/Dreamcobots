@@ -43,6 +43,17 @@ class FreeCodeCampLearningInventoryTests(unittest.TestCase):
         self.assertEqual(policy["study_assets"]["course_lesson_count"], len(load_course_lessons(root)))
         self.assertIn("15 DreamCo-authored Google Systems Engineering GCAP module drafts", policy["study_assets"]["course_track_rule"])
 
+    def test_biomedical_genomics_track_is_included_in_study_inventory(self):
+        _, policy = build_payloads()
+        root = Path(__file__).resolve().parents[1]
+        registry = json.loads((root / "config/buddy-course-track-registry.json").read_text(encoding="utf-8"))
+        track_ids = {row["id"] for row in registry["tracks"]}
+        self.assertIn("biomedical-genomics", track_ids)
+        from buddy.learning.course_track_registry import load_course_lessons
+        lessons = load_course_lessons(root)
+        self.assertEqual(policy["study_assets"]["course_lesson_count"], len(lessons))
+        self.assertGreaterEqual(policy["study_assets"]["course_lesson_count"], 4755)
+
     def test_partial_inventory_never_claims_complete(self):
         learning, _ = build_payloads()
         if learning["youtube_video_inventory"]["expected_entry_count"] is None:

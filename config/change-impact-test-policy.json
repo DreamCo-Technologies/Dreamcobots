@@ -469,6 +469,100 @@
     },
     {
       "sources": [
+        "buddy/bootcamp/biomed_study_engine.py"
+      ],
+      "tests": [
+        "tests/test_biomed_study_engine.py"
+      ],
+      "reason": "Biomedical sequence provenance, rights, and reference-baseline validation"
+    },
+    {
+      "sources": [
+        "scripts/run_ip_audit.py"
+      ],
+      "tests": [
+        "tests/test_run_ip_audit.py"
+      ],
+      "reason": "Offline clean-room audit of authored curriculum and metadata"
+    },
+    {
+      "sources": [
+        "buddy/datasets/transformers_runner.py"
+      ],
+      "tests": [
+        "tests/test_buddy_dataset_hub_runtime.py",
+        "tests/test_buddy_training_job_evidence.py"
+      ],
+      "reason": "Full-weight training worker contract and manifest validation"
+    },
+    {
+      "sources": [
+        "tools/audit_bootcamp_division_masterbot_coverage.py",
+        "config/buddy-25m-cpu-llm-course.json"
+      ],
+      "tests": [
+        "tests/test_bootcamp_division_masterbot_coverage.py",
+        "tests/test_buddy_25m_cpu_llm_course.py"
+      ],
+      "reason": "Verify owner-approved crosswalks while keeping runtime and mastery claims gated"
+    },
+    {
+      "sources": [
+        "tools/build_division_huggingface_taxonomy_map.py"
+      ],
+      "tests": [
+        "tests/test_division_huggingface_taxonomy_map.py",
+        "tests/test_buddy_bootcamp_curriculum.py"
+      ],
+      "reason": "Canonical MasterBot ownership and discovery-only Hugging Face taxonomy routing"
+    },
+    {
+      "sources": [
+        "tools/build_daily_lesson_plan.py"
+      ],
+      "tests": [
+        "tests/test_daily_lesson_plan.py"
+      ],
+      "reason": "Daily study planning across approved primary and collaborator domain mappings"
+    },
+    {
+      "sources": [
+        "tools/build_division_owner_review_queue.py"
+      ],
+      "tests": [
+        "tests/test_division_owner_review_queue.py"
+      ],
+      "reason": "Owner-approved and pending mapping queue generation"
+    },
+    {
+      "sources": [
+        "tools/dreamco_division_mastery_orchestrator.py"
+      ],
+      "tests": [
+        "tests/test_dreamco_division_mastery_orchestrator.py"
+      ],
+      "reason": "Evidence inventory and ownership/runtime gates for the 65 MasterBots and 55 domains"
+    },
+    {
+      "sources": [
+        "tools/build_division_resource_readiness_map.py"
+      ],
+      "tests": [
+        "tests/test_division_resource_readiness.py"
+      ],
+      "reason": "Canonical MasterBot/domain resource-readiness mapping"
+    },
+    {
+      "sources": [
+        "tools/sync_freecodecamp_learning_inventory.py"
+      ],
+      "tests": [
+        "tests/test_freecodecamp_learning_inventory.py"
+      ],
+      "reason": "FreeCodeCamp learning inventory synchronization and course-asset accounting"
+    },
+    {
+      "sources": [
         "buddy/learning/course_track_registry.py",
         "buddy/learning/runtime_bridge.py",
         "config/buddy-course-track-registry.json",
@@ -651,6 +745,15 @@
       "tests": [
         "tests/test_repository_browser.py"
       ]
+    },
+    {
+      "sources": [
+        "buddy/fleet_runtime/routing.py"
+      ],
+      "tests": [
+        "tests/test_fleet_runtime_routing.py"
+      ],
+      "reason": "Fail-closed owner-approved routing and collaborator-only supplemental domain links"
     }
   ],
   "evidence_rules": {

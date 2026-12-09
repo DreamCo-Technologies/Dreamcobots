@@ -27,10 +27,17 @@ def build_plan(crosswalk: dict, day: str, lessons_per_domain: int = 5, queues: d
     ids = [row.get("domain_id") for row in domains]
     if len(set(ids)) != 55 or any(not isinstance(value, str) or not value for value in ids):
         raise ValueError("domain IDs must be unique and non-empty")
-    if sum(row.get("mapping_status") == "proposed_exact_name_match" for row in domains) != 45:
-        raise ValueError("crosswalk must contain 45 core domain proposals")
-    if sum(row.get("mapping_status") == "unresolved" for row in domains) != 10:
-        raise ValueError("crosswalk must preserve 10 supplemental domain profiles")
+    if sum(row.get("mapping_status") == "approved_exact_name_match" for row in domains) != 45:
+        raise ValueError("crosswalk must contain 45 owner-approved primary domain mappings")
+    if sum(row.get("mapping_status") == "approved_collaborator_mapping" for row in domains) != 10:
+        raise ValueError("crosswalk must preserve 10 owner-approved collaborator domain profiles")
+    for row in domains:
+        if row.get("mapping_status") == "approved_exact_name_match":
+            if row.get("masterbot_id") is None or not row.get("owner_approval") or row.get("review_required") is not False:
+                raise ValueError("primary domain mapping requires owner approval evidence")
+        elif row.get("mapping_status") == "approved_collaborator_mapping":
+            if row.get("masterbot_id") is not None or not row.get("collaborator_masterbot_ids") or not row.get("owner_approval"):
+                raise ValueError("collaborator mapping must not create a primary owner and requires approval evidence")
     if not isinstance(lessons_per_domain, int) or not 1 <= lessons_per_domain <= 20:
         raise ValueError("lessons_per_domain must be between 1 and 20")
 

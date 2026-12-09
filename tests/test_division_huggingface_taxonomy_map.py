@@ -28,13 +28,22 @@ class DivisionHuggingFaceTaxonomyMapTests(unittest.TestCase):
         self.assertEqual({row["masterbot_id"] for row in result["routes"]},
                          {row["id"] for row in self.masterbots["divisions"]})
 
-    def test_unresolved_domain_crosswalk_is_not_filled_by_guessing(self):
+    def test_approved_primary_and_shared_platform_mappings_are_distinct(self):
         result = self.build()
-        unresolved = [row for row in result["routes"]
-                      if row["domain_crosswalk"]["mapping_status"] == "unresolved"]
-        self.assertEqual(len(unresolved), self.crosswalk["counts"]["unresolved_masterbots"])
-        self.assertTrue(all(row["domain_crosswalk"]["domain_id"] is None for row in unresolved))
-        self.assertTrue(all(row["domain_crosswalk"]["owner_review_required"] for row in result["routes"]))
+        primary = [row for row in result["routes"]
+                   if row["domain_crosswalk"]["mapping_status"] == "approved_primary_domain_owner"]
+        shared = [row for row in result["routes"]
+                  if row["domain_crosswalk"]["mapping_status"] == "approved_shared_platform_service"]
+        self.assertEqual(len(primary), 45)
+        self.assertEqual(len(shared), 20)
+        self.assertTrue(all(row["domain_crosswalk"]["domain_id"] for row in primary))
+        self.assertTrue(all(row["domain_crosswalk"]["owner_approval"] for row in primary))
+        self.assertTrue(all(row["domain_crosswalk"]["domain_id"] is None for row in shared))
+        self.assertTrue(all(row["domain_crosswalk"]["owner_approval"] for row in shared))
+        self.assertTrue(all(row["domain_crosswalk"]["owner_review_required"] is False for row in primary + shared))
+        self.assertEqual(result["counts"]["approved_primary_domain_mappings"], 45)
+        self.assertEqual(result["counts"]["approved_collaborator_mappings"], 10)
+        self.assertEqual(result["counts"]["approved_shared_platform_services"], 20)
 
     def test_candidate_tags_are_known_and_training_never_auto_approved(self):
         result = self.build()
