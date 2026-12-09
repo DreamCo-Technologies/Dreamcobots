@@ -1,6 +1,6 @@
 {
   "schema": "dreamco.global_government_source_adapters.v1",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "sources": [
     {
       "id": "us_treasury_debt_to_penny",
@@ -535,6 +535,127 @@
       "runtime_state": "catalogued_not_connected",
       "freshness_expectation": "reverify at least every 180 days",
       "live_claim_rule": "directory links are discovery aids; each local authority portal must be verified independently"
+    },
+    {
+      "id": "us_usa_gov_services_benefits",
+      "jurisdiction": "US",
+      "authority": "U.S. General Services Administration / USA.gov",
+      "official_url": "https://www.usa.gov/",
+      "purpose": "federal government services, benefits and public assistance navigation",
+      "data_types": [
+        "federal services",
+        "benefits",
+        "personal assistance programs",
+        "agency contacts",
+        "application guidance"
+      ],
+      "runtime_state": "catalogued_not_connected",
+      "freshness_expectation": "reverify at least every 90 days and per program at query time",
+      "live_claim_rule": "follow the responsible agency's current eligibility and application source"
+    },
+    {
+      "id": "us_grants_gov",
+      "jurisdiction": "US",
+      "authority": "U.S. Department of Health and Human Services / Grants.gov",
+      "official_url": "https://www.grants.gov/",
+      "purpose": "federal discretionary grant opportunity search for eligible applicants",
+      "data_types": [
+        "open grant opportunities",
+        "applicant types",
+        "agency notices",
+        "deadlines",
+        "application packages",
+        "grant program guidance"
+      ],
+      "runtime_state": "catalogued_not_connected",
+      "freshness_expectation": "verify notice status and deadline at every query",
+      "live_claim_rule": "Grants.gov states federal discretionary grant opportunities are generally for organizations/entities, not personal financial assistance; route individual benefit needs to USA.gov and program agencies"
+    },
+    {
+      "id": "us_sam_assistance_listings",
+      "jurisdiction": "US",
+      "authority": "U.S. General Services Administration / SAM.gov",
+      "official_url": "https://sam.gov/assistance-listings",
+      "purpose": "authoritative federal assistance program descriptions",
+      "data_types": [
+        "grant programs",
+        "loans",
+        "scholarships",
+        "insurance",
+        "other assistance awards",
+        "program agency and eligibility descriptions"
+      ],
+      "runtime_state": "catalogued_not_connected",
+      "freshness_expectation": "verify active status and agency program source at query time",
+      "live_claim_rule": "assistance listing is a program description, not proof that an application window is open"
+    },
+    {
+      "id": "us_sam_contract_opportunities",
+      "jurisdiction": "US",
+      "authority": "U.S. General Services Administration / SAM.gov",
+      "official_url": "https://sam.gov/content/opportunities",
+      "purpose": "federal contract solicitation and procurement discovery",
+      "data_types": [
+        "contract opportunities",
+        "solicitations",
+        "amendments",
+        "deadlines",
+        "contracting offices",
+        "set-aside and vendor requirements"
+      ],
+      "runtime_state": "catalogued_not_connected",
+      "freshness_expectation": "verify notice status, amendment and deadline at every query",
+      "live_claim_rule": "registration, representations, certifications and bid submission require user-controlled authorization"
+    },
+    {
+      "id": "us_sba_loans",
+      "jurisdiction": "US",
+      "authority": "U.S. Small Business Administration",
+      "official_url": "https://www.sba.gov/funding-programs/loans",
+      "purpose": "small-business loan program and lender pathway discovery",
+      "data_types": [
+        "loan programs",
+        "eligible uses",
+        "borrower requirements",
+        "lender pathways",
+        "loan terms and guidance"
+      ],
+      "runtime_state": "catalogued_not_connected",
+      "freshness_expectation": "verify current program and lender terms at query time",
+      "live_claim_rule": "SBA program information is not loan approval; compare lender APR, fees, collateral, guarantees and repayment terms"
+    },
+    {
+      "id": "us_govloans",
+      "jurisdiction": "US",
+      "authority": "U.S. government loan information portal",
+      "official_url": "https://www.govloans.gov/",
+      "purpose": "federal loan program discovery for individuals and businesses",
+      "data_types": [
+        "federal loan programs",
+        "program purposes",
+        "eligibility guidance",
+        "agency referrals"
+      ],
+      "runtime_state": "catalogued_not_connected",
+      "freshness_expectation": "verify current responsible agency program source at query time",
+      "live_claim_rule": "program discovery is not eligibility or approval; verify current program status at the administering agency"
+    },
+    {
+      "id": "us_studentaid",
+      "jurisdiction": "US",
+      "authority": "U.S. Department of Education / Federal Student Aid",
+      "official_url": "https://studentaid.gov/",
+      "purpose": "federal student aid, grants, loans and repayment service discovery",
+      "data_types": [
+        "student aid programs",
+        "FAFSA guidance",
+        "grants",
+        "federal student loans",
+        "repayment and forgiveness programs"
+      ],
+      "runtime_state": "catalogued_not_connected",
+      "freshness_expectation": "verify current aid-year rules and application deadlines",
+      "live_claim_rule": "preserve aid-year, school, enrollment and applicant-specific eligibility rules"
     }
   ],
   "adapter_contract": [
@@ -594,5 +715,14 @@
       "wi_local_government_directory"
     ],
     "coverage_truth": "The sources establish official discovery points only. No live API/feed adapter, full city/county service inventory, funding availability, or complete 211 category coverage is claimed."
-  }
+  },
+  "us_national_pilot_sources": [
+    "us_usa_gov_services_benefits",
+    "us_grants_gov",
+    "us_sam_assistance_listings",
+    "us_sam_contract_opportunities",
+    "us_sba_loans",
+    "us_govloans",
+    "us_studentaid"
+  ]
 }
