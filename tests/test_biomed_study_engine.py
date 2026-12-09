@@ -1,9 +1,12 @@
 from __future__ import annotations
 
+import json
 import sqlite3
+from pathlib import Path
 
 import pytest
 
+from buddy.learning.course_track_registry import _rows
 from buddy.bootcamp.biomed_study_engine import (
     BiomedComplianceError,
     BiomedGenomicsLab,
@@ -111,3 +114,17 @@ def test_fasta_whitespace_is_normalized(tmp_path):
     compact = lab.analyze_dna_sequence("ATGTTTTAA")
     wrapped = lab.analyze_dna_sequence("ATG\nTTT TAA")
     assert compact == wrapped
+
+
+def test_curriculum_is_registered_but_not_routed_or_published_before_review():
+    root = Path(__file__).resolve().parents[1]
+    registry = json.loads((root / "config/buddy-course-track-registry.json").read_text())
+    track = next(item for item in registry["tracks"] if item["id"] == "biomedical-genomics")
+    syllabus = json.loads((root / track["source"]).read_text())
+    lessons = _rows(track, syllabus, root)
+
+    assert {lesson["id"] for lesson in lessons} == {"BIO-101", "BIO-201", "MED-301", "LAB-401"}
+    assert all(lesson["learner_visible"] is False for lesson in lessons)
+    assert all(lesson["review_status"] == "review_required" for lesson in lessons)
+    assert all(lesson["division_targets"] == [] for lesson in lessons)
+    assert all("no_patient_data" in lesson["training_eligibility"] for lesson in lessons)
