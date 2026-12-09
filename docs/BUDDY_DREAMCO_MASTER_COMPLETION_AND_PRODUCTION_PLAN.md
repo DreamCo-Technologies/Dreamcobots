@@ -61,7 +61,7 @@ The first two active PRs found during this audit are:
 - [#19275 — Universal Human Productivity & Money Advisor](https://github.com/DreamCo-Technologies/Dreamcobots/pull/19275). This is an integration slice, not the complete Buddy feature. At inspection, its checks included failures in the trusted-code audit, repository health audit and required tests. It must not be merged until those are resolved and all required checks pass on its final head SHA.
 - [#19276 — Current-main Watchtower and repository audit repairs](https://github.com/DreamCo-Technologies/Dreamcobots/pull/19276). This addresses strict JSON parsing, malformed Python tests and the Watchtower assessment constructor. At inspection, its checks were queued/skipped; no pass is claimed.
 
-Historical PR references are preserved in the registry for reconciliation. A historical number is not evidence that its work is merged or complete.
+Historical PR references are preserved in the registry for reconciliation. A historical number is not evidence that its work is merged or complete. [#19278](https://github.com/DreamCo-Technologies/Dreamcobots/pull/19278) contains this master registry and plan. [Issue #19279](https://github.com/DreamCo-Technologies/Dreamcobots/issues/19279) tracks the 14 missing independent specialist assistant repositories that currently block the production-closure audit.
 
 ## Required delivery sequence
 
