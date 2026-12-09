@@ -88,6 +88,17 @@ class CivicOpportunityTests(unittest.TestCase):
         self.assertEqual(business.lane, "grants_and_funding")
         self.assertGreaterEqual(len(business.steps), 5)
 
+
+    def test_211_workforce_and_wisconsin_procurement_playbooks(self):
+        community = MODULE.build_community_support_checklist()
+        workforce = MODULE.build_workforce_support_checklist()
+        procurement = MODULE.build_wisconsin_vendor_checklist(self.catalog)
+        self.assertEqual(community.lane, "community_support")
+        self.assertEqual(workforce.lane, "workforce")
+        self.assertEqual(procurement.lane, "government_contracts")
+        self.assertTrue(any("WIOA" in step.description for step in workforce.steps))
+        self.assertTrue(any("NIGP" in step.description for step in procurement.steps))
+
     def test_unknown_registration_kind_is_rejected(self):
         with self.assertRaises(ValueError):
             MODULE.build_registration_checklist("unknown")
