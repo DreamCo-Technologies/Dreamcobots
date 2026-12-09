@@ -141,6 +141,7 @@ def credit_improvement_steps() -> OpportunityPath:
         ],
         ["No one can guarantee a score increase or a specific timeline.",
          "Accurate negative information generally cannot be erased simply because it is unfavorable.",
+         "Only dispute genuine inaccuracies or identity-theft items supported by evidence; never dispute accurate information as a tactic.",
          "This is educational guidance, not a credit-repair legal opinion or lending approval prediction."],
     )
 
@@ -300,7 +301,7 @@ def build_workforce_support_checklist() -> OpportunityPath:
         [
             {"title":"Find the nearest American Job Center","description":"Search for a local center and ask which services are available in person, by phone or online.","official_url":"https://www.careeronestop.org/LocalHelp/AmericanJobCenters/american-job-centers.aspx"},
             {"title":"Request a skills and needs assessment","description":"Ask for career counseling, skills assessment, labor-market information, resume and interview help, job matching and an individualized employment plan.","official_url":"https://www.careeronestop.org/LocalHelp/AmericanJobCenters/american-job-centers.aspx"},
-            {"title":"Ask about WIOA before paying for training","description":"Ask whether the participant may qualify for Adult, Dislocated Worker or Youth services and whether the selected training provider and program are approved locally.","official_url":"https://www.careeronestop.org/News/NewsandAwards/funding-sources-for-training.aspx"},
+            {"title":"Ask about WIOA before paying for training","description":"Ask whether the participant may qualify for Workforce Innovation and Opportunity Act (WIOA) Adult, Dislocated Worker or Youth services and whether the selected training provider and program are approved locally.","official_url":"https://www.careeronestop.org/News/NewsandAwards/funding-sources-for-training.aspx"},
             {"title":"Check supportive services and other funding","description":"Ask about transportation, childcare, tools, uniforms, work expenses, SNAP Employment and Training, Pell, apprenticeships and other supports that may apply.","official_url":"https://www.careeronestop.org/News/NewsandAwards/funding-sources-for-training.aspx"},
             {"title":"Get written next steps","description":"Ask for eligibility documents, deadlines, training approval, contact person and a written list of any costs not covered before enrolling.","official_url":"https://www.careeronestop.org/LocalHelp/AmericanJobCenters/american-job-centers.aspx"},
         ],
