@@ -79,3 +79,16 @@ The `free_resources` lane covers genuinely free goods, samples, public benefits,
 ## Provider selection and trust
 
 The provider catalog supports multiple user-selected sources independently for all four lanes: shopping, sports EV analysis, hustles and free resources. Provider selection is not consent, connection or authorization. Each concrete adapter still requires implementation, licensing/terms review, explicit authorization, contract tests, sandbox verification and production evidence. No source is silently substituted when a selected provider fails. Scam-risk flags are not a substitute for legal review or independent verification.
+
+
+## Public benefits, 211-style support, workforce and entrepreneurship
+
+The civic navigator adds seven lanes: `public_benefits`, `community_support`, `workforce`, `government_contracts`, `grants_and_funding`, `credit` and `inventor_support`. It starts with curated federal sources plus Wisconsin ACCESS, Wisconsin WIOA and Wisconsin eSupplier. The source catalog is a starting directory, not an exhaustive index.
+
+The navigator builds user-controlled checklists for federal entity registration and grant registration. It explains that SAM.gov entity registration is free, distinguishes a UEI from an active registration, and directs users to APEX Accelerators for contracting assistance. It keeps federal grants separate from contracts and ordinary business loans. A grant notice controls who may apply; most federal grants are not direct personal cash. SBA's own guidance says it does not provide ordinary grants to start or expand a small business, while certain R&D, export and intermediary programs have narrower eligibility.
+
+The benefits and community-support lanes combine USA.gov benefit discovery with 211 local referrals and state/tribal/county program sources. The workforce lane includes American Job Centers and WIOA training routes. The funding lane classifies grants, loans, microloans, loan guarantees, procurement revenue, subcontracting, tax incentives, investment, crowdfunding, prizes, and in-kind support separately.
+
+The credit lane creates an educational action sequence: obtain official reports, inspect for genuine errors, dispute inaccuracies with evidence, maintain realistic payment habits, understand balances and avoid credit-repair scams. It does not promise a score or recommend false disputes. The inventor lane adds patent pro bono and SBIR/STTR discovery, protects unpublished details, and routes legal decisions to qualified IP counsel.
+
+Buddy can prepare a document checklist, opportunity comparison, business capability statement, grant narrative outline, contract bid/no-bid checklist, lender questions, and inventor commercialization roadmap. It must not submit an application, sign a representation, create an account, accept debt, file a patent or bid on a contract without the user's explicit review and approval. Never collect passwords, MFA codes, SSNs, EINs, bank credentials or full credit reports in chat.
