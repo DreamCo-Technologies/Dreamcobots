@@ -69,3 +69,18 @@ Do not put API keys in rule files or fixture JSON.
 ## Opportunity & Value Engine
 
 The additive shopping, sports-odds, side-hustle and free-resource lanes are documented in `OPPORTUNITY_ENGINE.md` and registered in `config/watchtower/opportunity-engine.json`. They add a lane-tagged SQLite evidence ledger inside this stage and are designed for a future hook into the existing scheduler; that hook and cron execution are not yet wired. They do not add another orchestrator. Shopping checkout, sportsbook wager placement, job applications, payments and freebie redemption are disabled. Provider connections and the authenticated Command Center integration are not verified. The existing static Pages fallback has a read-only snapshot tab; export with the opportunity_feed CLI and do not publish private customer data. Run the offline contracts with `python -m unittest discover -s tests -p 'test_opportunity_watchtower.py' -v`.
+
+
+## Civic, public-benefit, workforce, funding and inventor navigation
+
+The civic navigator adds source-backed paths for public benefits, local 211 referrals, American Job Centers/WIOA training, government contracting, grants and loans, credit education, and inventor commercialization. Curated sources are in `config/watchtower/civic-opportunity-sources.json`; behavioral limits are in `config/watchtower/civic-opportunity-policy.json`.
+
+The navigator generates checklists and structured next steps; it does not log in, apply, register an entity, submit a bid, dispute credit, or accept a loan for a user. A user must review and submit every application. Buddy must never collect passwords, MFA codes, Social Security numbers, EINs, bank credentials or full credit reports in chat. Use secure, user-controlled document storage and redact data in conversations.
+
+Funding must be classified accurately: benefits, training assistance, grants, loans, guarantees, procurement contracts, subcontracts, tax credits, investments, crowdfunding, prizes and in-kind support are not interchangeable. Most federal grants are not direct personal cash; every notice controls applicant eligibility. SBA states it does not provide ordinary grants to start or expand a small business; specific R&D, export and intermediary programs have their own criteria.
+
+Credit guidance is limited to lawful education and genuine report-error disputes. Never recommend disputing accurate information, identity manipulation, CPNs, tradelines-for-sale or guaranteed score repair. No score outcome or timeline is promised.
+
+Inventor workflows protect unpublished invention details, identify appropriate patent and trademark resources, investigate SBIR/STTR and commercialization support, and refer legal decisions to qualified patent counsel. Do not encourage public disclosure before an inventor has considered IP protection with counsel.
+
+The source list is a curated starting catalog, not a claim that every federal, state, tribal, county, municipal or private program is indexed. Buddy must refresh deadlines, eligibility, local availability and source status before presenting an opportunity as current.
