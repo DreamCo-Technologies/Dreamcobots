@@ -148,7 +148,7 @@ small{color:#b5c3d5}
 <section>
 <h2>Official government service checklist</h2>
 <div class="grid">
-<div><label for="jurisdiction">Exact jurisdiction ID</label><input id="jurisdiction" value="US-WI-ROCK-JANESVILLE" maxlength="128"></div>
+<div><label for="jurisdiction">Jurisdiction chain (most local first, comma-separated)</label><input id="jurisdiction" value="US-WI-ROCK-JANESVILLE,US-WI-ROCK,US-WI,US,MULTI" maxlength="640"></div>
 <div><label for="lane">Service category</label><select id="lane">
 <option value="community_support">Community and local services</option>
 <option value="public_benefits">Benefits and assistance</option>
@@ -183,11 +183,29 @@ byId("lookup").addEventListener("click", () => {
   showJson(byId("coverage"), "/api/civic/coverage/" + encodeURIComponent(state) + "/" + encodeURIComponent(county));
 });
 byId("build").addEventListener("click", () => {
-  const jurisdiction = byId("jurisdiction").value.trim();
-  const lane = byId("lane").value;
-  showJson(byId("checklist"), "/api/civic/jurisdiction/" + encodeURIComponent(jurisdiction) + "/checklist?lane=" + encodeURIComponent(lane));
+  const jurisdictionIds = byId("jurisdiction").value.split(",").map(value => value.trim()).filter(Boolean);
+  const params = new URLSearchParams();
+  jurisdictionIds.forEach(value => params.append("jurisdiction_ids", value));
+  params.set("lane", byId("lane").value);
+  showJson(byId("checklist"), "/api/civic/hierarchy/checklist?" + params.toString());
 });
 </script>
 </body>
 </html>"""
     )
+
+
+@router.get("/hierarchy/checklist")
+def get_hierarchy_checklist(
+    jurisdiction_ids: list[str] = Query(..., min_length=1, max_length=12),
+    lane: str = Query(..., min_length=1, max_length=64),
+) -> dict[str, Any]:
+    """Return one checklist across the caller's explicit local-to-global jurisdiction chain."""
+    catalog = _read_json(SOURCE_CATALOG_PATH)
+    try:
+        checklist = _NAVIGATOR.build_jurisdiction_chain_checklist(
+            jurisdiction_ids, lane, catalog
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=404, detail=str(exc)) from exc
+    return {"status": "checklist_ready", "checklist": checklist}
