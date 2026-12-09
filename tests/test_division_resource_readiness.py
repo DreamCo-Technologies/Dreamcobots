@@ -64,6 +64,7 @@ class DivisionResourceReadinessTests(unittest.TestCase):
  def test_shared_platform_services_are_not_counted_as_unresolved_domain_mappings(self):
   result=self.payload();review=result["owner_review"]
   self.assertEqual(result["counts"]["unresolved_masterbot_mappings"],0)
+  self.assertEqual(result["counts"]["approved_primary_domain_owners"],45)
   self.assertEqual(result["counts"]["proposed_exact_name_matches"],45)
   self.assertEqual(result["counts"]["shared_platform_masterbots"],20)
   self.assertEqual(len(review["masterbot_domain_decisions"]),0)
@@ -72,13 +73,13 @@ class DivisionResourceReadinessTests(unittest.TestCase):
  def test_45_exact_name_matches_and_10_supplemental_links_retain_chat_approval_provenance(self):
   review=self.payload()["owner_review"]
   self.assertEqual(len(review["proposed_exact_name_matches"]),45)
-  self.assertTrue(all(x["user_approval_status"]=="APPROVED_BY_USER_IN_CHAT_PENDING_GITHUB_IDENTITY_ATTESTATION" and x["owner_approval"] is None for x in review["proposed_exact_name_matches"]))
+  self.assertTrue(all(x["user_approval_status"]=="APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED" and x["owner_approval"] is not None and x["github_identity_attestation_required"] is False for x in review["approved_primary_domain_owners"]))
   self.assertEqual(len(review["unassigned_domain_profiles"]),10)
-  self.assertTrue(all(x["user_approval_status"]=="APPROVED_BY_USER_IN_CHAT_PENDING_GITHUB_IDENTITY_ATTESTATION" and x["proposed_collaborator_masterbot_id"] for x in review["unassigned_domain_profiles"]))
+  self.assertTrue(all(x["user_approval_status"]=="APPROVED_COLLABORATOR_BY_USER_GITHUB_IDENTITY_ATTESTED" and x["proposed_collaborator_masterbot_id"] and x["owner_approval"] is not None for x in review["unassigned_domain_profiles"]))
  def test_independent_45m_full_weight_model_strategy_is_canonical(self):
   result=self.payload();strategy=result["resource_contract"]["model_strategy"]
   self.assertIn("65 canonical MasterBots",strategy)
-  self.assertIn("45,000,000-parameter full-weight model",strategy)
+  self.assertIn("45,038,208-parameter full-weight model",strategy)
   self.assertIn("No shared trainable weights",strategy)
   self.assertIn("adapter-only substitutes count toward the 65",strategy)
   self.assertTrue(any("LoRA/QLoRA are auxiliary experiments only" in x for x in result["machine_learning_practices"]))
