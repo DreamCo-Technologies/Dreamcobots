@@ -48,9 +48,10 @@ def build(registry,taxonomy,crosswalk,packs,router,source_blob_shas):
         "compute":COMPUTE,"evaluation":EVALUATION,"operations":OPERATIONS
     }
     routes=[]
+    masterbot_crosswalk={row["masterbot_id"]:row for row in crosswalk["masterbots"]}
     for bot in bots:
         tax=tax_routes[bot["id"]]
-        mapping=tax["domain_crosswalk"]
+        mapping=masterbot_crosswalk[bot["id"]]
         shared_platform_service=46<=bot["id"]<=65
         routes.append({
             "masterbot_id":bot["id"],"masterbot_name":bot["name"],
@@ -62,11 +63,11 @@ def build(registry,taxonomy,crosswalk,packs,router,source_blob_shas):
             "dataset_training_approved":False,
             "capability_pack_ids":tax["capability_pack_ids"],
             "domain_mapping":{"mapping_status":"shared_platform_service_no_primary_domain" if shared_platform_service else mapping.get("mapping_status"),
-                "domain_id":None if shared_platform_service else mapping.get("domain_id"),
-                "domain_name":None if shared_platform_service else mapping.get("domain_name"),
-                "owner_review_required":not shared_platform_service,"owner_approval":mapping.get("owner_approval"),
-                "unresolved":False if shared_platform_service else mapping.get("mapping_status")=="approved_shared_platform_service",
-                "shared_platform_service":shared_platform_service}
+                "domain_id":None if shared_platform_service else mapping.get("primary_domain_id"),
+                "domain_name":None if shared_platform_service else mapping.get("primary_domain_name"),
+                "owner_review_required":False if shared_platform_service else mapping.get("review_required",True),
+                "owner_approval":mapping.get("owner_approval"),
+                "unresolved":False,"shared_platform_service":shared_platform_service}
         })
     masterbot_routes={row["masterbot_id"]:row for row in routes}
     domain_routes=[]
@@ -113,7 +114,7 @@ def build(registry,taxonomy,crosswalk,packs,router,source_blob_shas):
         decision=proposed_by_id.get(item["masterbot_id"])
         if not decision or decision["domain_id"]!=item.get("primary_domain_id"):
             raise ValueError("Conversation approval record does not match exact-name crosswalk")
-        proposed_exact_name_matches.append({**item,"decision":"APPROVED_PRIMARY_DOMAIN_OWNER",
+        proposed_exact_name_matches.append({**item,"decision":decision["decision"],
             "user_approval_status":decision["decision"],"owner_approval":item.get("owner_approval"),
             "github_identity_attestation_required":False})
     shared_platform_services=[{"masterbot_id":x["masterbot_id"],"masterbot_name":x["masterbot_name"],
