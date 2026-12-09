@@ -179,7 +179,7 @@ def match_opportunities(
             status = "excluded_by_known_constraint"
         elif score >= minimum_score and not unknowns:
             status = "potential_match_needs_official_verification"
-        elif score >= minimum_score:
+        elif score >= minimum_score or (available_weight == 0 and unknowns):
             status = "possible_match_missing_information"
         else:
             status = "insufficient_match_evidence"
