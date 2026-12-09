@@ -25,7 +25,7 @@ def build_feed(ledger: OpportunityLedger, limit: int = 100) -> dict:
         "purchases_enabled":False,
         "wagering_enabled":False,
         "shopping":rows("shopping"),
-        "sports_ev":rows("sports_ev"),
+        "sports_ev":rows("sports_ev"),\n        "hustles":rows("hustles"),\n        "free_resources":rows("free_resources"),\n        "job_applications_enabled":False,\n        "payments_enabled":False,\n        "freebie_redemption_enabled":False,
     }
 
 def write_feed(output_path: str | Path, payload: dict) -> None:
@@ -56,7 +56,7 @@ def main(argv=None) -> int:
     payload=build_feed(ledger,args.limit)
     write_feed(args.output,payload)
     print(json.dumps({"schema":payload["schema"],"shopping":len(payload["shopping"]),
-                      "sports_ev":len(payload["sports_ev"]),"output":args.output},sort_keys=True))
+                      "sports_ev":len(payload["sports_ev"]),"hustles":len(payload["hustles"]),\n                      "free_resources":len(payload["free_resources"]),"output":args.output},sort_keys=True))
     return 0
 
 if __name__=="__main__":
