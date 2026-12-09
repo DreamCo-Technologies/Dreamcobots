@@ -323,13 +323,20 @@ class OpportunityWatchtowerTests(unittest.TestCase):
 
     def test_command_center_feed_is_read_only_and_lane_separated(self):
         self.ledger.record_receipt("shopping", {"item_name": "oats"})
-        self.ledger.record_receipt("sports_ev", {"event_id": "fixture", "wagering_enabled": False})\n        self.ledger.record_receipt("hustles", {"title": "Tutor", "risk_level": "unverified"})\n        self.ledger.record_receipt("free_resources", {"title": "Free class", "genuinely_free_based_on_inputs": True})
+        self.ledger.record_receipt("sports_ev", {"event_id": "fixture", "wagering_enabled": False})
+        self.ledger.record_receipt("hustles", {"title": "Tutor", "risk_level": "unverified"})
+        self.ledger.record_receipt("free_resources", {"title": "Free class", "genuinely_free_based_on_inputs": True})
         payload = feed_mod.build_feed(self.ledger)
         self.assertEqual(payload["schema"], "dreamco.opportunity_feed.v1")
         self.assertFalse(payload["purchases_enabled"])
         self.assertFalse(payload["wagering_enabled"])
         self.assertEqual(len(payload["shopping"]), 1)
-        self.assertEqual(len(payload["sports_ev"]), 1)\n        self.assertEqual(len(payload["hustles"]), 1)\n        self.assertEqual(len(payload["free_resources"]), 1)\n        self.assertFalse(payload["job_applications_enabled"])\n        self.assertFalse(payload["payments_enabled"])\n        self.assertFalse(payload["freebie_redemption_enabled"])
+        self.assertEqual(len(payload["sports_ev"]), 1)
+        self.assertEqual(len(payload["hustles"]), 1)
+        self.assertEqual(len(payload["free_resources"]), 1)
+        self.assertFalse(payload["job_applications_enabled"])
+        self.assertFalse(payload["payments_enabled"])
+        self.assertFalse(payload["freebie_redemption_enabled"])
         target = Path(self.tmp.name) / "command-center" / "opportunities.json"
         feed_mod.write_feed(target, payload)
         self.assertFalse(json.loads(target.read_text())["wagering_enabled"])
@@ -348,15 +355,30 @@ class ProviderSelectionContractTests(unittest.TestCase):
         return {"schema": "dreamco.opportunity_provider_catalog.v1", "providers": [
             {"provider_id": "retailer-a", "lane": "shopping", "adapter_type": "official_api", "enabled": True},
             {"provider_id": "rss-b", "lane": "shopping", "adapter_type": "public_rss", "enabled": True},
-            {"provider_id": "odds-c", "lane": "sports_ev", "adapter_type": "custom_adapter", "enabled": True},\n            {"provider_id": "gig-d", "lane": "hustles", "adapter_type": "public_json_feed", "enabled": True},\n            {"provider_id": "free-e", "lane": "free_resources", "adapter_type": "public_rss", "enabled": True},
+            {"provider_id": "odds-c", "lane": "sports_ev", "adapter_type": "custom_adapter", "enabled": True},
+            {"provider_id": "gig-d", "lane": "hustles", "adapter_type": "public_json_feed", "enabled": True},
+            {"provider_id": "free-e", "lane": "free_resources", "adapter_type": "public_rss", "enabled": True},
+            {"provider_id": "benefits-f", "lane": "public_benefits", "adapter_type": "official_api", "enabled": True},
+            {"provider_id": "community-g", "lane": "community_support", "adapter_type": "public_json_feed", "enabled": True},
+            {"provider_id": "workforce-h", "lane": "workforce", "adapter_type": "official_api", "enabled": True},
+            {"provider_id": "contracts-i", "lane": "government_contracts", "adapter_type": "official_api", "enabled": True},
+            {"provider_id": "funding-j", "lane": "grants_and_funding", "adapter_type": "public_json_feed", "enabled": True},
+            {"provider_id": "credit-k", "lane": "credit", "adapter_type": "user_import", "enabled": True},
+            {"provider_id": "inventor-l", "lane": "inventor_support", "adapter_type": "official_api", "enabled": True},
             {"provider_id": "not-selected", "lane": "shopping", "adapter_type": "user_import", "enabled": False},
         ]}
 
     def test_users_can_select_multiple_providers_per_lane(self):
         shopping = self.module.selected_providers(self.catalog(), "shopping")
-        sports = self.module.selected_providers(self.catalog(), "sports_ev")\n        hustles = self.module.selected_providers(self.catalog(), "hustles")\n        freebies = self.module.selected_providers(self.catalog(), "free_resources")
+        sports = self.module.selected_providers(self.catalog(), "sports_ev")
+        hustles = self.module.selected_providers(self.catalog(), "hustles")
+        freebies = self.module.selected_providers(self.catalog(), "free_resources")
+        civic = [self.module.selected_providers(self.catalog(), lane) for lane in ("public_benefits", "community_support", "workforce", "government_contracts", "grants_and_funding", "credit", "inventor_support")]
         self.assertEqual([p.provider_id for p in shopping], ["retailer-a", "rss-b"])
-        self.assertEqual([p.provider_id for p in sports], ["odds-c"])\n        self.assertEqual([p.provider_id for p in hustles], ["gig-d"])\n        self.assertEqual([p.provider_id for p in freebies], ["free-e"])
+        self.assertEqual([p.provider_id for p in sports], ["odds-c"])
+        self.assertEqual([p.provider_id for p in hustles], ["gig-d"])
+        self.assertEqual([p.provider_id for p in freebies], ["free-e"])
+        self.assertEqual([[p.lane for p in lane] for lane in civic], [[lane] for lane in ("public_benefits", "community_support", "workforce", "government_contracts", "grants_and_funding", "credit", "inventor_support")])
         self.assertTrue(all(p.status == "discovered" for p in shopping + sports))
 
     def test_duplicate_provider_ids_are_rejected(self):
@@ -371,7 +393,7 @@ class ProviderSelectionContractTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.module.validate_provider_catalog(catalog)
         catalog["providers"][0]["credential_ref"] = "secret://dreamco/retailer-a"
-        self.assertEqual(len(self.module.validate_provider_catalog(catalog)), 6)
+        self.assertEqual(len(self.module.validate_provider_catalog(catalog)), 13)
 
     def test_selection_does_not_assert_connected_or_verified(self):
         catalog = self.catalog()
