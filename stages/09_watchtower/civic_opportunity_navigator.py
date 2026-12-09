@@ -403,6 +403,12 @@ def build_jurisdiction_service_checklist(
     )
 
 
+def _county_lookup_key(value: str) -> str:
+    """Accept canonical county names with or without a trailing 'County'."""
+    normalized = " ".join(value.strip().casefold().split())
+    return normalized[:-7].strip() if normalized.endswith(" county") else normalized
+
+
 def build_county_211_checklist(
     state_code: str, county_name: str, registry: Mapping[str, Any]
 ) -> OpportunityPath:
@@ -429,7 +435,7 @@ def build_county_211_checklist(
                 continue
             if (
                 str(area.get("state_code", "")).upper() == state_code.strip().upper()
-                and str(area.get("county_name", "")).strip().casefold() == county_name.strip().casefold()
+                and _county_lookup_key(str(area.get("county_name", ""))) == _county_lookup_key(county_name)
                 and area.get("coverage_status") == "verified"
             ):
                 matches.append((operator, area))
