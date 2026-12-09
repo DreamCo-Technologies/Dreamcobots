@@ -19,7 +19,8 @@
       "health_check",
       "provenance"
     ],
-    "implicit_provider_fallback": false
+    "implicit_provider_fallback": false,
+    "hustle_freebie_policy": "config/watchtower/hustle-freebie-policy.json"
   },
   "lanes": {
     "shopping": {
@@ -70,6 +71,32 @@
         "fractional_kelly_analytical_ceiling",
         "theoretical_multi_book_arbitrage"
       ]
+    },
+    "hustles": {
+      "module": "stages/09_watchtower/hustle_freebie_scanner.py",
+      "primary_owner": "DreamDiscovery",
+      "collaborator": "DreamFinance",
+      "capabilities": [
+        "side_hustle_discovery",
+        "net_earnings_estimation_from_supplied_costs",
+        "scam_red_flag_triage",
+        "source_provenance"
+      ],
+      "requires_human_review": true,
+      "application_automation_enabled": false,
+      "payment_automation_enabled": false
+    },
+    "free_resources": {
+      "module": "stages/09_watchtower/hustle_freebie_scanner.py",
+      "primary_owner": "DreamDiscovery",
+      "collaborator": "DreamFinance",
+      "capabilities": [
+        "freebie_discovery",
+        "hidden_cost_detection",
+        "eligibility_and_expiration_disclosure"
+      ],
+      "requires_human_review": true,
+      "redemption_automation_enabled": false
     }
   },
   "truth_policy": {
@@ -81,7 +108,9 @@
     "responsible_gaming_integration_verified": false,
     "selection_is_not_connection": true,
     "selection_is_not_authorization": true,
-    "provider_adapters_verified": false
+    "provider_adapters_verified": false,
+    "hustle_or_freebie_profit_guaranteed": false,
+    "scam_detection_is_definitive": false
   },
   "enterprise_consumer": "DreamEntFinance"
 }
