@@ -65,7 +65,7 @@ def build(registry,taxonomy,crosswalk,packs,router,source_blob_shas):
                 "domain_id":None if shared_platform_service else mapping.get("domain_id"),
                 "domain_name":None if shared_platform_service else mapping.get("domain_name"),
                 "owner_review_required":not shared_platform_service,"owner_approval":mapping.get("owner_approval"),
-                "unresolved":False if shared_platform_service else mapping.get("mapping_status")=="unresolved",
+                "unresolved":False if shared_platform_service else mapping.get("mapping_status")=="approved_shared_platform_service",
                 "shared_platform_service":shared_platform_service}
         })
     masterbot_routes={row["masterbot_id"]:row for row in routes}
@@ -94,17 +94,17 @@ def build(registry,taxonomy,crosswalk,packs,router,source_blob_shas):
             "readiness_status":"requirements_defined_not_provisioned",
             "logical_database_namespace":namespace,"dataset_discovery_lane_id":lane_id,"dataset_search_queries":search_queries,
             "capability_pack_ids":capabilities,"dataset_rights_status":"UNVERIFIED_DISCOVERY_ONLY",
-            "dataset_training_approved":False,"owner_review_required":True,
+            "dataset_training_approved":False,"owner_review_required":domain.get("review_required",True),
             "mapping_status":domain.get("mapping_status"),"owner_approval":domain.get("owner_approval")
         })
     approval=json.loads(CONVERSATION_APPROVAL.read_text(encoding="utf-8"))
-    proposed=[x for x in crosswalk["masterbots"] if x.get("mapping_status")=="proposed_exact_name_match"]
-    unresolved=[x for x in crosswalk["masterbots"] if x.get("mapping_status")=="unresolved"]
+    proposed=[x for x in crosswalk["masterbots"] if x.get("mapping_status")=="approved_primary_domain_owner"]
+    unresolved=[x for x in crosswalk["masterbots"] if x.get("mapping_status")=="approved_shared_platform_service"]
     shared_ids=approval["shared_platform_services"]["masterbot_ids"]
     if shared_ids!=list(range(46,66)) or [x["masterbot_id"] for x in unresolved]!=shared_ids:
         raise ValueError("IDs 46-65 must remain the complete shared-platform service set")
     if len(proposed)!=45 or len(approval["exact_name_matches"])!=45:
-        raise ValueError("Expected 45 exact-name proposals and matching explicit user approval record")
+        raise ValueError("Expected 45 approved primary owners and matching explicit user approval record")
     if len(approval["supplemental_collaborators"])!=10:
         raise ValueError("Expected ten user-approved supplemental collaborator proposals")
     proposed_by_id={x["masterbot_id"]:x for x in approval["exact_name_matches"]}
@@ -113,13 +113,13 @@ def build(registry,taxonomy,crosswalk,packs,router,source_blob_shas):
         decision=proposed_by_id.get(item["masterbot_id"])
         if not decision or decision["domain_id"]!=item.get("primary_domain_id"):
             raise ValueError("Conversation approval record does not match exact-name crosswalk")
-        proposed_exact_name_matches.append({**item,"decision":"PROPOSED_EXACT_NAME_MATCH",
-            "user_approval_status":decision["decision"],"owner_approval":None,
-            "github_identity_attestation_required":True})
+        proposed_exact_name_matches.append({**item,"decision":"APPROVED_PRIMARY_DOMAIN_OWNER",
+            "user_approval_status":decision["decision"],"owner_approval":item.get("owner_approval"),
+            "github_identity_attestation_required":False})
     shared_platform_services=[{"masterbot_id":x["masterbot_id"],"masterbot_name":x["masterbot_name"],
         "primary_domain_id":None,"primary_domain_name":None,
         "decision":"SHARED_PLATFORM_SERVICE_NO_PRIMARY_DOMAIN",
-        "availability":"all_55_domain_divisions","user_approval_status":"ACCEPTED_BY_USER_IN_CHAT",
+        "availability":"all_55_domain_divisions","user_approval_status":approval["shared_platform_services"]["decision"],
         "owner_approval":None,"resource_bundle_id":f"division-resource-{x['masterbot_id']:03d}"}
         for x in unresolved]
     unresolved_bots=[]
@@ -130,15 +130,16 @@ def build(registry,taxonomy,crosswalk,packs,router,source_blob_shas):
         "logical_database_namespace":f"dreamco_domain_{x['domain_id']}",
         "dataset_discovery_lane_id":f"domain-discovery-{x['domain_id']}",
         "resource_readiness_status":"requirements_defined_not_provisioned",
-        "decision":"PENDING_GITHUB_IDENTITY_ATTESTATION","review_required":True,
-        "user_approval_status":"APPROVED_BY_USER_IN_CHAT_PENDING_GITHUB_IDENTITY_ATTESTATION",
+        "decision":"APPROVED_COLLABORATOR_MAPPING","review_required":False,
+        "user_approval_status":collaborator_by_domain[x["domain_id"]]["decision"],
         "proposed_collaborator_masterbot_id":collaborator_by_domain[x["domain_id"]]["proposed_collaborator_masterbot_id"],
-        "owner_approval":None,"evidence":x.get("evidence",[])}
-        for x in crosswalk["domains"] if x.get("mapping_status")=="unresolved"]
+        "owner_approval":x.get("owner_approval"),"evidence":x.get("evidence",[])}
+        for x in crosswalk["domains"] if x.get("mapping_status")=="approved_collaborator_mapping"]
     return {"schema":"dreamco.division_resource_readiness_map.v1",
         "status":"requirements_defined_not_provisioned","source_of_truth":"config/masterbot-65-registry.json",
         "counts":{"masterbots":len(routes),"domain_divisions":len(crosswalk["domains"]),
             "unresolved_masterbot_mappings":len(unresolved_bots),
+            "approved_primary_domain_owners":len(proposed_exact_name_matches),
             "proposed_exact_name_matches":len(proposed_exact_name_matches),
             "shared_platform_masterbots":len(shared_platform_services),
             "unassigned_domain_profiles":len(unresolved_domains),"domain_resource_routes":len(domain_routes),
@@ -146,11 +147,12 @@ def build(registry,taxonomy,crosswalk,packs,router,source_blob_shas):
         "source_blob_shas":source_blob_shas,"resource_contract":RESOURCE_CONTRACT,
         "machine_learning_practices":ML_PRACTICES,"resource_templates":templates,"routes":routes,"domain_routes":domain_routes,
         "owner_review":{"masterbot_domain_decisions":unresolved_bots,
+            "approved_primary_domain_owners":proposed_exact_name_matches,
             "proposed_exact_name_matches":proposed_exact_name_matches,
             "shared_platform_services":shared_platform_services,
             "unassigned_domain_profiles":unresolved_domains,
             "conversation_approval_record":"config/review/division-owner-conversation-approval.json"},
-        "truth":"This map defines resource requirements and user-approved proposals. The approval is conversational and awaits GitHub identity attestation; it does not provision resources, approve training, or prove mastery or production readiness."}
+        "truth":"This map defines resource requirements and owner-approved mappings. GitHub account and repository permission were checked for the approval record; no cryptographic signature is present. It does not provision resources, approve training, or prove mastery or production readiness."}
 
 def main():
     parser=argparse.ArgumentParser(description=__doc__)
