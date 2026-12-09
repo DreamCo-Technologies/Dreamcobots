@@ -353,3 +353,131 @@ def build_federal_benefit_checklist() -> OpportunityPath:
          "Federal, state, tribal, county and municipal programs have different rules and application channels.",
          "Do not pay an unofficial company to apply for ordinary public benefits; use the responsible agency."],
     )
+
+
+
+def build_jurisdiction_service_checklist(
+    jurisdiction_id: str, lane: str, catalog: Mapping[str, Any]
+) -> OpportunityPath:
+    """Build an official-source checklist for one exact city, county or state jurisdiction."""
+    if not isinstance(jurisdiction_id, str) or not jurisdiction_id.strip():
+        raise ValueError("jurisdiction_id is required")
+    if lane not in LANES:
+        raise ValueError(f"unsupported lane: {lane}")
+    sources = validate_source_catalog(catalog)
+    matched = [
+        source for source in sources
+        if source.get("jurisdiction_id") == jurisdiction_id and source.get("lane") == lane
+    ]
+    if not matched:
+        raise ValueError(f"no curated {lane} sources found for {jurisdiction_id}")
+    steps = [
+        {
+            "title": f"Review {source['title']}",
+            "description": (
+                f"{source['purpose']} Check the source for current service availability, "
+                "eligibility, application requirements, fees and deadlines before acting."
+            ),
+            "official_url": source["url"],
+        }
+        for source in matched
+    ]
+    cautions = [
+        "A listed official source is a discovery route, not proof that a service is open or that the applicant qualifies.",
+        "Verify the current program page, responsible office, fees, deadlines and appeal route before relying on it.",
+        "Buddy may prepare a checklist, but the user controls portal login, attestations, submissions and payments.",
+    ]
+    if lane == "government_contracts":
+        cautions.append("Check every solicitation, amendment, insurance/bonding requirement and place-of-performance rule before bidding.")
+    if lane == "grants_and_funding":
+        cautions.append("Distinguish grants to individuals from grants restricted to eligible organizations, local partners or public projects.")
+    slug = jurisdiction_id.lower().replace("_", "-")
+    return build_path(
+        f"{slug}-{lane.replace('_', '-')}",
+        lane,
+        f"Official {jurisdiction_id} {lane.replace('_', ' ')} starting points",
+        "People, businesses and organizations seeking services in this jurisdiction",
+        [source["source_id"] for source in matched],
+        steps,
+        cautions,
+    )
+
+
+def build_county_211_checklist(
+    state_code: str, county_name: str, registry: Mapping[str, Any]
+) -> OpportunityPath:
+    """Build a county-specific 211 path only when the registry explicitly lists that county."""
+    if not isinstance(state_code, str) or len(state_code.strip()) != 2 or not state_code.strip().isalpha():
+        raise ValueError("state_code must be a two-letter code")
+    if not isinstance(county_name, str) or not county_name.strip():
+        raise ValueError("county_name is required")
+    if registry.get("schema") != "dreamco.buddy.211_coverage_registry.v1":
+        raise ValueError("unsupported 211 coverage registry schema")
+    operators = registry.get("operators")
+    if not isinstance(operators, list):
+        raise ValueError("211 registry operators must be a list")
+    matches = []
+    for operator in operators:
+        if not isinstance(operator, dict):
+            continue
+        official_url = operator.get("official_url", "")
+        parsed = urlparse(official_url)
+        if parsed.scheme != "https" or not parsed.netloc or parsed.username or parsed.password:
+            continue
+        for area in operator.get("coverage_areas", []):
+            if not isinstance(area, dict):
+                continue
+            if (
+                str(area.get("state_code", "")).upper() == state_code.strip().upper()
+                and str(area.get("county_name", "")).strip().casefold() == county_name.strip().casefold()
+                and area.get("coverage_status") == "verified"
+            ):
+                matches.append((operator, area))
+    if not matches:
+        raise ValueError(f"no explicitly verified 211 operator is catalogued for {county_name}, {state_code.upper()}")
+    operator, area = matches[0]
+    contact = operator.get("public_contact", {})
+    phone = contact.get("phone") if isinstance(contact, dict) else None
+    statewide_phone = contact.get("statewide_access") if isinstance(contact, dict) else None
+    verification_url = area.get("verification_source_url", "")
+    verified_parsed = urlparse(verification_url)
+    if verified_parsed.scheme != "https" or not verified_parsed.netloc:
+        raise ValueError("211 coverage record requires an official HTTPS verification source")
+    category_status = area.get("category_verification_status", "unknown")
+    cautions = [
+        "211 is a referral service; the provider or agency determines current availability and eligibility.",
+        "County-level coverage does not prove that every ZIP code or every service category is available.",
+        "Do not treat a referral as an application, approval, funding award or emergency response.",
+    ]
+    if category_status != "verified":
+        cautions.append("Service-category coverage has not been separately verified for this county; ask the 211 specialist to confirm the exact need.")
+    steps = [
+        {
+            "title": f"Contact the listed 211 operator for {county_name}",
+            "description": (
+                f"Ask {operator.get('name', 'the listed 211 operator')} about the exact service need, "
+                f"ZIP code, intake status and next steps. Regional phone: {phone or 'not listed'}. "
+                f"Statewide access: {statewide_phone or 'check the official portal'}."
+            ),
+            "official_url": operator["official_url"],
+        },
+        {
+            "title": "Search the official local 211 directory",
+            "description": "Search by ZIP code and need, then confirm the provider's current hours, eligibility, documents, costs and availability directly.",
+            "official_url": operator["official_url"],
+        },
+        {
+            "title": "Verify the county coverage record",
+            "description": "Review the official regional coverage listing. If the user's county or exact service is not listed, do not infer coverage from a neighboring county.",
+            "official_url": verification_url,
+        },
+    ]
+    return build_path(
+        f"{state_code.strip().lower()}-{county_name.strip().lower().replace(' ', '-')}-211",
+        "community_support",
+        f"211 community-service referrals for {county_name}, {state_code.strip().upper()}",
+        "Residents seeking local community services and referrals",
+        [operator["operator_id"]],
+        steps,
+        cautions,
+    )
