@@ -1,0 +1,33 @@
+name: Buddy Hustle Router Verification
+
+on:
+  pull_request:
+    paths:
+      - "stages/09_watchtower/hustle_router.py"
+      - "stages/09_watchtower/HUSTLE_ENGINE.md"
+      - "tests/test_buddy_hustle_router.py"
+      - ".github/workflows/buddy-hustle-router.yml"
+  push:
+    branches: ["main"]
+    paths:
+      - "stages/09_watchtower/hustle_router.py"
+      - "tests/test_buddy_hustle_router.py"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  offline-hustle-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+      - name: Compile the router
+        run: python -m py_compile stages/09_watchtower/hustle_router.py
+      - name: Run offline contract tests
+        run: python -m unittest discover -s tests -p 'test_buddy_hustle_router.py' -v
