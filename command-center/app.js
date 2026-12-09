@@ -167,7 +167,8 @@ async function render() {
       addText(app, "p", "Generated: " + (feed.generated_at || "unknown") + " · Provider connections verified: " + (feed.live_provider_connections_verified === true ? "yes" : "no"));
       section("Shopping deals", Array.isArray(feed.shopping) ? feed.shopping : [], "shopping");
       section("Sports odds analysis", Array.isArray(feed.sports_ev) ? feed.sports_ev : [], "sports");
-      section("Side hustles · risk-reviewed", Array.isArray(feed.hustles) ? feed.hustles : [], "hustles");\n      section("Free resources · hidden-cost checks", Array.isArray(feed.free_resources) ? feed.free_resources : [], "free_resources");
+      section("Side hustles · risk-reviewed", Array.isArray(feed.hustles) ? feed.hustles : [], "hustles");
+      section("Free resources · hidden-cost checks", Array.isArray(feed.free_resources) ? feed.free_resources : [], "free_resources");
       section("Public benefits and community referrals", [...(feed.public_benefits || []), ...(feed.community_support || [])], "civic");
       section("Workforce and training support", Array.isArray(feed.workforce) ? feed.workforce : [], "civic");
       section("Government contracts", Array.isArray(feed.government_contracts) ? feed.government_contracts : [], "civic");
@@ -192,24 +193,7 @@ async function render() {
         addText(card, "p", "Eligibility not determined · Application not submitted");
         app.appendChild(card);
       });
-      (Array.isArray(feed.civic_guides) ? feed.civic_guides : []).forEach((guide) => {
-        const card = document.createElement("section");
-        card.className = "card";
-        addText(card, "h2", guide.title || "Civic action guide");
-        addText(card, "p", guide.audience || "Review eligibility with the responsible agency");
-        (guide.steps || []).forEach((step) => {
-          addText(card, "h3", step.title);
-          addText(card, "p", step.description);
-          if (typeof step.official_url === "string" && step.official_url.startsWith("https://")) {
-            const link = document.createElement("a");
-            link.href = step.official_url; link.rel = "noopener noreferrer"; link.target = "_blank";
-            link.textContent = "Open official resource"; card.appendChild(link);
-          }
-        });
-        (guide.cautions || []).forEach((caution) => addText(card, "p", caution, "warn"));
-        addText(card, "p", "Eligibility not determined · Application not submitted");
-        app.appendChild(card);
-      });
+
     } catch (error) {
       const notice = document.createElement("p");
       notice.className = "warn";
