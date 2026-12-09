@@ -1,0 +1,265 @@
+{
+  "schema_version": "DREAMCO-BIOMED-GENOMICS-v1",
+  "title": "DreamCo College of Biomedical Sciences & Genomics",
+  "status": "curriculum_authored_implementation_and_ci_evidence_required",
+  "purpose": "Original educational curriculum for biology, bioinformatics, pre-clinical concepts, and supervised laboratory systems.",
+  "safety_boundary": {
+    "allowed": "Educational explanations, synthetic/reference-sequence computation, literature metadata review, and simulated laboratory workflows.",
+    "prohibited": "Diagnosis, treatment selection, prescribing, triage, patient-specific risk interpretation, autonomous clinical decisions, and processing identifiable patient genomic or health data.",
+    "human_oversight": "Any real-world clinical, human-subject, wet-lab, or regulated activity requires qualified human oversight and applicable institutional, ethics, biosafety, privacy, and legal approvals.",
+    "data_minimization": "Do not submit patient records, protected health information, raw patient genomes, or data that could reasonably identify a person."
+  },
+  "division_ownership": [
+    {
+      "division_id": 48,
+      "division": "DreamHealth",
+      "role": "Health education, medical-literature literacy, anatomy and physiology concepts; no clinical decision-making."
+    },
+    {
+      "division_id": 47,
+      "division": "DreamScience",
+      "role": "Scientific method, molecular biology, reproducible computation, evidence appraisal."
+    },
+    {
+      "division_id": 23,
+      "division": "DreamBiotech",
+      "role": "Bioinformatics, synthetic sequence laboratories, biotechnology concepts and robotics workflow simulation."
+    }
+  ],
+  "roles": {
+    "human": "Sets research questions, validates source rights, supervises regulated work, and signs off clinical/IRB/biosafety decisions.",
+    "buddy_ai": "Summarizes permitted literature, teaches concepts, runs deterministic synthetic/reference-data exercises, and records reproducible evidence.",
+    "robot": "Executes only simulated or explicitly authorized non-clinical laboratory procedures with interlocks; never independently performs human-subject or clinical procedures."
+  },
+  "tracks": [
+    {
+      "id": "BIO-101",
+      "title": "Molecular Biology & DNA Fundamentals",
+      "level": "100",
+      "division_ids": [
+        47,
+        23
+      ],
+      "objectives": [
+        "Explain DNA and RNA structure, base pairing, genes, chromosomes, and central dogma.",
+        "Describe transcription and translation and use a codon table with a declared reading frame.",
+        "Solve introductory Mendelian inheritance exercises using synthetic examples.",
+        "Distinguish genotype, phenotype, allele, and variant without inferring a real person's health."
+      ],
+      "modules": [
+        "DNA/RNA chemistry and structure",
+        "Replication, transcription, and translation",
+        "Codons, reading frames, and genetic code",
+        "Mendelian inheritance and probability",
+        "Ethics, consent, privacy, and limits of genetic inference"
+      ],
+      "labs": [
+        "Transcribe a synthetic coding-strand sequence to mRNA.",
+        "Translate complete codons using the standard genetic code.",
+        "Solve synthetic monohybrid and dihybrid inheritance exercises."
+      ],
+      "role_tasks": {
+        "human": [
+          "Review scientific accuracy and ethical framing."
+        ],
+        "buddy_ai": [
+          "Teach central-dogma concepts and grade synthetic exercises with cited sources."
+        ],
+        "robot": [
+          "Run visual molecular-model simulations; no biological material handling."
+        ]
+      },
+      "assessment": "Concept quiz, worked inheritance problems, and a reproducible sequence exercise."
+    },
+    {
+      "id": "BIO-201",
+      "title": "Bioinformatics & Sequence Analysis",
+      "level": "200",
+      "division_ids": [
+        23,
+        47
+      ],
+      "objectives": [
+        "Parse FASTA and FASTQ safely and explain quality scores.",
+        "Explain pairwise alignment, reference coordinates, and variant representation.",
+        "Identify SNVs in equal-length aligned teaching sequences; route indels to a validated aligner rather than positional comparison.",
+        "Explain protein sequence, structure, folding, and limits of computational predictions."
+      ],
+      "modules": [
+        "FASTA/FASTQ formats and validation",
+        "Sequence quality and reference provenance",
+        "Alignment concepts and coordinate systems",
+        "SNVs, insertions, deletions, and variant normalization",
+        "Protein sequence and structural biology"
+      ],
+      "labs": [
+        "Parse synthetic FASTA records with strict alphabet and size checks.",
+        "Compare equal-length synthetic aligned sequences for SNVs.",
+        "Demonstrate why unequal-length sequences require alignment before variant calling.",
+        "Explore openly licensed protein structure metadata after asset-level rights review."
+      ],
+      "role_tasks": {
+        "human": [
+          "Approve datasets and reference versions; review interpretation limits."
+        ],
+        "buddy_ai": [
+          "Run deterministic sequence exercises and explain tool limitations."
+        ],
+        "robot": [
+          "Operate a simulated sequencing and sample-tracking workflow only."
+        ]
+      },
+      "assessment": "Validated parser tests, alignment/variant reasoning exercise, provenance audit."
+    },
+    {
+      "id": "MED-301",
+      "title": "Pre-Clinical Medicine & Pathophysiology",
+      "level": "300",
+      "division_ids": [
+        48,
+        47
+      ],
+      "objectives": [
+        "Describe major human anatomy and physiology systems at an educational level.",
+        "Explain selected biochemical pathways and pathophysiology mechanisms from reviewed literature.",
+        "Understand pharmacology vocabulary, pharmacokinetics, pharmacodynamics, and evidence hierarchies without recommending treatment.",
+        "Distinguish educational case studies from patient-specific diagnostic reasoning."
+      ],
+      "modules": [
+        "Human anatomy and physiology",
+        "Cellular injury and pathophysiology",
+        "Biochemical pathways and homeostasis",
+        "Pharmacology principles and medication-safety concepts",
+        "Clinical research design, bias, and evidence appraisal"
+      ],
+      "labs": [
+        "Analyze fictional, non-identifiable teaching vignettes for mechanism identification only.",
+        "Compare study designs and identify limitations in open-access articles.",
+        "Map a pathway from an original educational diagram."
+      ],
+      "role_tasks": {
+        "human": [
+          "Provide qualified review for medical accuracy and prevent clinical deployment."
+        ],
+        "buddy_ai": [
+          "Summarize eligible literature and explain mechanisms without diagnosing or recommending care."
+        ],
+        "robot": [
+          "Support only non-clinical simulation, accessibility, or inventory demonstrations."
+        ]
+      },
+      "assessment": "Literature appraisal, anatomy/pathway concept map, and safety-boundary evaluation.",
+      "source_policy": "Use only article-level verified licenses and provenance. PMC Open Access Subset membership alone is not a blanket license; exclude non-commercial, no-derivatives, unclear, or restricted records from commercial training."
+    },
+    {
+      "id": "LAB-401",
+      "title": "Human-AI-Robot Wet-Lab Orchestration",
+      "level": "400",
+      "division_ids": [
+        23,
+        47,
+        48
+      ],
+      "objectives": [
+        "Design simulation-first workflows with explicit human approvals and safety interlocks.",
+        "Separate AI literature synthesis, robotic physical execution, and human institutional/clinical authority.",
+        "Understand contamination control, sample identity, chain of custody, biosafety, and audit trails conceptually.",
+        "Identify when IRB, biosafety, clinical laboratory, or other approvals are required."
+      ],
+      "modules": [
+        "Laboratory quality systems and reproducibility",
+        "Robotic pipetting and sequencing simulation",
+        "Human factors, interlocks, and chain of custody",
+        "IRB, biosafety, consent, and clinical governance",
+        "Incident response and audit evidence"
+      ],
+      "labs": [
+        "Run a synthetic pipetting workflow in simulation.",
+        "Test interlocks and abort behavior in a mock instrument controller.",
+        "Produce a human sign-off checklist for a hypothetical regulated study."
+      ],
+      "role_tasks": {
+        "human": [
+          "Own protocol approval, IRB/ethics, biosafety, clinical authorization, and final sign-off."
+        ],
+        "buddy_ai": [
+          "Draft literature summaries, checklists, and simulation plans for human review."
+        ],
+        "robot": [
+          "Execute only approved simulation or non-clinical tasks; stop on missing authorization or unsafe state."
+        ]
+      },
+      "assessment": "Simulation run, interlock test, traceability record, and signed human review."
+    }
+  ],
+  "source_policy": {
+    "default": "discovery_only_until_item_level_rights_review",
+    "commercial_training_requires": [
+      "specific asset identifier and version",
+      "verified SPDX or explicit license text and URL",
+      "license compatibility and attribution review",
+      "provenance and acquisition timestamp",
+      "privacy and consent review where applicable",
+      "human approval recorded in the source manifest"
+    ],
+    "sources": [
+      {
+        "name": "PubMed Central Open Access Subset",
+        "use": "Article-level discovery; download/train only after checking each article's license and reuse conditions.",
+        "url": "https://pmc.ncbi.nlm.nih.gov/tools/openftlist/"
+      },
+      {
+        "name": "NCBI GenBank",
+        "use": "Reference and sequence discovery; verify record-specific terms, source organism, submitter restrictions, and privacy before reuse.",
+        "url": "https://www.ncbi.nlm.nih.gov/genbank/"
+      },
+      {
+        "name": "Ensembl",
+        "use": "Reference genome and annotation discovery; verify release-specific data-use terms and any third-party components.",
+        "url": "https://www.ensembl.org/info/about/legal/"
+      },
+      {
+        "name": "UniProt",
+        "use": "Protein sequence and annotation discovery; verify record/database license and attribution requirements.",
+        "url": "https://www.uniprot.org/help/license"
+      },
+      {
+        "name": "RCSB Protein Data Bank",
+        "use": "Structure metadata and coordinate discovery; verify the specific entry and associated component rights.",
+        "url": "https://www.rcsb.org/pages/policies"
+      },
+      {
+        "name": "OpenStax",
+        "use": "Use only titles/editions explicitly marked under a compatible Creative Commons license; preserve attribution.",
+        "url": "https://openstax.org/"
+      },
+      {
+        "name": "Hugging Face Hub",
+        "use": "Model code, weights, tokenizer, and training data each require separate license and provenance review; do not infer a model is commercially safe from its name.",
+        "url": "https://huggingface.co/docs/hub"
+      }
+    ],
+    "explicit_exclusions": [
+      "patient-derived or identifiable genomic data",
+      "PHI and clinical records",
+      "CC-BY-NC and other non-commercial licenses",
+      "unclear, missing, or incompatible rights",
+      "gated or access-restricted assets without documented authorization",
+      "model weights or datasets with unknown training-data provenance"
+    ]
+  },
+  "evidence": {
+    "database": "artifacts/telemetry/buddy_evidence.db",
+    "table": "biomed_study_receipts",
+    "required_fields": [
+      "receipt_id",
+      "source_id",
+      "division_owner",
+      "task_type",
+      "passed",
+      "evidence_sha256",
+      "created_at"
+    ],
+    "rule": "A receipt proves only that a specific sandbox computation ran; it does not prove scientific validity, model mastery, clinical competence, regulatory compliance, or production readiness."
+  }
+}
