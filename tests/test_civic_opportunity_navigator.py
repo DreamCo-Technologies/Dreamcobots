@@ -187,6 +187,8 @@ class CivicOpportunityTests(unittest.TestCase):
         self.assertGreaterEqual(len(coverage["service_categories"]), 40)
         self.assertIn("local_211_rule", coverage)
         self.assertIn("never claim all services are covered", coverage["completeness_rule"].lower())
+        self.assertIn("freshness", coverage["completeness_rule"].lower())
+        self.assertIn("unknown, unavailable, stale and unverified states", coverage["completeness_rule"].lower())
 
     def test_profile_matching_and_funding_opportunity_types_are_distinct(self):
         navigator = json.loads((ROOT / "config/buddy-211-government-service-navigator.json").read_text())
