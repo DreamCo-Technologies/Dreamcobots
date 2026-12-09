@@ -1,0 +1,50 @@
+"""Regression tests for city-to-worldwide civic coverage contracts."""
+import json
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+
+class GlobalCivicCoverageContractTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.discovery = json.loads((ROOT / "config/global-government-jurisdiction-discovery.json").read_text())
+        cls.model = json.loads((ROOT / "config/global-government-operating-model.json").read_text())
+
+    def test_hierarchy_covers_local_and_non_us_government_types(self):
+        levels = set(self.discovery["jurisdiction_hierarchy"]["levels"])
+        for level in {"city_or_town_or_village_or_local_council", "county_or_district_or_department_or_municipality", "state_or_province_or_region_or_canton_or_prefecture", "country_or_sovereign_state", "tribal_or_indigenous_government", "special_district_or_public_authority", "supranational_or_multilateral"}:
+            self.assertIn(level, levels)
+
+    def test_local_enumeration_is_recursive_and_authoritative(self):
+        rule = self.discovery["jurisdiction_hierarchy"]["local_enumeration"].lower()
+        self.assertIn("official directories", rule)
+        self.assertIn("recursively", rule)
+        self.assertIn("city", rule)
+        self.assertIn("tribal", rule)
+
+    def test_all_coverage_layers_are_present(self):
+        ids = {x["id"] for x in self.discovery["coverage_layers"]}
+        self.assertEqual(ids, {"city_local", "county_district", "state_province_region", "national_country", "global_multilateral"})
+
+    def test_cross_border_eligibility_is_not_assumed(self):
+        rules = " ".join(self.discovery["cross_border_rules"]).lower()
+        self.assertIn("never assume", rules)
+        self.assertIn("citizenship", rules)
+        self.assertIn("time zone", rules)
+
+    def test_coverage_is_measured_not_claimed(self):
+        rule = self.discovery["coverage_truth_rule"].lower()
+        self.assertIn("auditable denominator", rule)
+        metrics = set(self.model["coverage_measurement"])
+        for field in {"jurisdictions_discovered", "service_categories_mapped_per_jurisdiction", "working_adapters", "stale_sources", "unresolved_sources"}:
+            self.assertIn(field, metrics)
+
+    def test_global_opportunity_classes_include_financing_and_contracts(self):
+        categories = set(self.model["global_opportunity_categories"])
+        self.assertIn("government procurement and subcontracting", categories)
+        self.assertIn("loans guarantees and development finance", categories)
+        self.assertIn("multilateral and humanitarian funding", categories)
+
+if __name__ == "__main__":
+    unittest.main()
