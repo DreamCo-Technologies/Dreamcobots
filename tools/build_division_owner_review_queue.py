@@ -281,34 +281,52 @@ def validate_owner_review_queue(queue: dict[str, Any]) -> None:
     counts = queue.get("counts", {})
     collections = {
         "pending_masterbot_mappings": queue.get("masterbot_domain_decisions", []),
+        "approved_primary_domain_mappings": queue.get("approved_primary_domain_mappings", []),
         "shared_platform_role_confirmations": queue.get("shared_platform_masterbots", []),
         "unassigned_domain_profiles": queue.get("unassigned_domain_profiles", []),
     }
     for key, rows in collections.items():
         if counts.get(key) != len(rows):
             raise OwnerReviewQueueError(f"{key}_count_mismatch")
-    proposed = sum(
-        row.get("proposed_collaborator_masterbot_id") is not None
+    approved_collaborators = sum(
+        row.get("decision") == "APPROVED_COLLABORATOR_MAPPING_NO_PRIMARY_DOMAIN_BOT"
         for row in queue.get("unassigned_domain_profiles", [])
     )
+    proposed = sum(
+        row.get("decision") == "PENDING_OWNER_REVIEW" and row.get("proposed_collaborator_masterbot_id") is not None
+        for row in queue.get("unassigned_domain_profiles", [])
+    )
+    if counts.get("approved_supplemental_collaborator_links") != approved_collaborators:
+        raise OwnerReviewQueueError("approved_supplemental_collaborator_count_mismatch")
     if counts.get("proposed_supplemental_collaborator_links") != proposed:
         raise OwnerReviewQueueError("proposed_supplemental_collaborator_count_mismatch")
 
-    for item in queue.get("masterbot_domain_decisions", []) + queue.get("unassigned_domain_profiles", []):
+    pending_items = queue.get("masterbot_domain_decisions", []) + [
+        row for row in queue.get("unassigned_domain_profiles", [])
+        if row.get("decision") == "PENDING_OWNER_REVIEW"
+    ]
+    for item in pending_items:
         if item.get("decision") != "PENDING_OWNER_REVIEW" or item.get("no_mapping_inferred") is not True:
             raise OwnerReviewQueueError("unapproved_mapping_or_inferred_assignment_detected")
         if item.get("owner_approval") is not None:
             raise OwnerReviewQueueError("approved_source_item_requires_a_separate_signed_decision_record")
+
+    for item in queue.get("approved_primary_domain_mappings", []):
+        if (item.get("mapping_status") != "approved_primary_domain_owner"
+                or not item.get("primary_domain_id") or not item.get("owner_approval")
+                or item.get("github_identity_attestation_required") is not False):
+            raise OwnerReviewQueueError("invalid_approved_primary_domain_mapping")
     for item in queue.get("masterbot_domain_decisions", []):
         if not item.get("resource_bundle_id") or not item.get("evidence"):
             raise OwnerReviewQueueError("pending_masterbot_mapping_missing_resource_or_evidence_lineage")
 
     for item in queue.get("shared_platform_masterbots", []):
         if (
-            item.get("decision") != "SHARED_PLATFORM_ROLE_REQUIRES_OWNER_CONFIRMATION"
+            item.get("decision") != "APPROVED_SHARED_PLATFORM_ROLE_NO_PRIMARY_DOMAIN"
             or item.get("no_domain_owner_inferred") is not True
             or item.get("primary_domain_owner") is not None
-            or item.get("owner_approval") is not None
+            or item.get("owner_approval") is None
+            or item.get("github_identity_attestation_required") is not False
             or item.get("kind") != "shared_platform_service"
             or item.get("ownership_status") != "shared_platform_not_a_domain_division"
             or item.get("available_to_all_domain_divisions") is not True
@@ -322,11 +340,16 @@ def validate_owner_review_queue(queue: dict[str, Any]) -> None:
 
     for item in queue.get("unassigned_domain_profiles", []):
         proposed_id = item.get("proposed_collaborator_masterbot_id")
-        if proposed_id is not None and (
-            proposed_id not in item.get("candidate_masterbot_ids", [])
-            or item.get("masterbot_link_status") != "proposed_requires_owner_review"
-        ):
-            raise OwnerReviewQueueError("supplemental_collaborator_proposal_must_remain_unapproved")
+        if proposed_id is not None and proposed_id not in item.get("candidate_masterbot_ids", []):
+            raise OwnerReviewQueueError("supplemental_collaborator_id_missing_from_candidates")
+        if item.get("decision") == "APPROVED_COLLABORATOR_MAPPING_NO_PRIMARY_DOMAIN_BOT":
+            if (not item.get("owner_approval") or item.get("github_identity_attestation_required") is not False
+                    or item.get("masterbot_link_status") != "approved_collaborator_mapping_no_primary_domain"
+                    or item.get("no_primary_domain_owner") is not True):
+                raise OwnerReviewQueueError("invalid_approved_supplemental_collaborator_mapping")
+        elif item.get("decision") == "PENDING_OWNER_REVIEW" and proposed_id is not None:
+            if item.get("masterbot_link_status") != "proposed_requires_owner_review":
+                raise OwnerReviewQueueError("supplemental_collaborator_proposal_must_remain_unapproved")
 
 
 def main() -> int:
