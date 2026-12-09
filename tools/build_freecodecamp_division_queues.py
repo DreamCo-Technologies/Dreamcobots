@@ -291,11 +291,11 @@ def validate(payload: dict[str, Any]) -> None:
         if row["queue_count"] != len(row["items"]):
             raise ValueError("queue_count does not match item count")
         if row.get("mapping_status") == "approved_collaborator_mapping":
-            if row.get("masterbot_id") is not None or row.get("masterbot_ownership_status") != "unresolved":
+            if row.get("masterbot_id") is not None or row.get("masterbot_ownership_status") != "approved_collaborator_mapping_no_primary_owner":
                 raise ValueError("learning-route approval cannot assign unresolved MasterBot ownership")
             if row.get("target_categories"):
-                if row.get("learning_route_status") != "owner_approved_learning_only" or row.get("queue_status") != "subject_routed_learning_only_owner_mapping_pending":
-                    raise ValueError("supplemental specialist routes require explicit learning-only owner approval")
+                if row.get("learning_route_status") != "owner_approved_learning_only" or row.get("queue_status") != "subject_routed_learning_only_no_primary_owner":
+                    raise ValueError("supplemental specialist routes require explicit approved learning-only collaborator mapping")
                 if not any(set(row["target_categories"]) & set(item.get("categories") or []) for item in row["items"]):
                     raise ValueError("owner-approved supplemental route has no matching observed video")
             else:
