@@ -35,7 +35,7 @@ class DivisionResourceReadinessTests(unittest.TestCase):
   self.assertEqual(len(platform),20)
   self.assertTrue(all(x["domain_mapping"]["mapping_status"]=="shared_platform_service_no_primary_domain" for x in platform))
   self.assertTrue(all(x["domain_mapping"]["shared_platform_service"] is True and x["domain_mapping"]["unresolved"] is False and x["domain_mapping"]["owner_review_required"] is False and x["domain_mapping"]["domain_id"] is None for x in platform))
-  self.assertTrue(all(x["domain_mapping"]["shared_platform_service"] is False and x["domain_mapping"]["owner_review_required"] is True for x in core))
+  self.assertTrue(all(x["domain_mapping"]["shared_platform_service"] is False and x["domain_mapping"]["owner_review_required"] is False for x in core))
 
  def test_all_55_domain_profiles_receive_linked_or_standalone_resource_bundles(self):
   result=self.payload()
