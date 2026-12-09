@@ -51,9 +51,11 @@ class DivisionMasterBotCoverageTests(unittest.TestCase):
 
     def test_owner_approval_requires_evidence_reference(self):
         registry, crosswalk, course = fixtures()
-        crosswalk["domains"][0]["owner_approval"] = True
+        crosswalk["domains"][0]["owner_approval"] = {"approval_record_id": "incomplete"}
+        course["delivery"]["division_assignments"][0]["specialist_assignment"] = "owner_approved_primary_mapping_runtime_not_verified"
+        course["delivery"]["division_assignments"][0]["review_required"] = False
         report = audit(registry, crosswalk, course)
-        self.assertTrue(any("approval lacks evidence" in error for error in report["errors"]))
+        self.assertTrue(any("invalid owner approval evidence" in error for error in report["errors"]))
 
     def test_module_order_must_be_contiguous(self):
         registry, crosswalk, course = fixtures()
