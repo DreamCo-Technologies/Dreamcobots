@@ -1,6 +1,6 @@
 {
   "schema": "dreamco.civic_opportunity_sources.v1",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "last_curated": "2026-12-08",
   "sources": [
     {
@@ -239,6 +239,102 @@
       "url": "https://wedc.org/programs/small-business-development-grant/",
       "purpose": "Competitive grants to eligible communities and economic development partners to support local small-business programs; not a blanket direct grant to every business.",
       "state_code": "WI",
+      "authoritative": true
+    },
+    {
+      "source_id": "hud-housing-counseling",
+      "lane": "public_benefits",
+      "title": "HUD Housing Counseling and Assistance",
+      "url": "https://www.hud.gov/counseling",
+      "purpose": "Official housing counseling and homeownership/rental assistance starting point; local program availability varies.",
+      "authoritative": true
+    },
+    {
+      "source_id": "fema-individual-assistance",
+      "lane": "public_benefits",
+      "title": "FEMA Disaster Assistance",
+      "url": "https://www.disasterassistance.gov/",
+      "purpose": "Disaster assistance discovery; declaration, incident, dates and applicant rules control.",
+      "authoritative": true
+    },
+    {
+      "source_id": "va-benefits",
+      "lane": "public_benefits",
+      "title": "VA Benefits",
+      "url": "https://www.va.gov/",
+      "purpose": "Veterans, service members and eligible family benefit navigation.",
+      "authoritative": true
+    },
+    {
+      "source_id": "ssa-benefits",
+      "lane": "public_benefits",
+      "title": "Social Security Benefits",
+      "url": "https://www.ssa.gov/benefits/",
+      "purpose": "Retirement, disability, survivors and related benefit information; identity verification stays with SSA.",
+      "authoritative": true
+    },
+    {
+      "source_id": "studentaid",
+      "lane": "grants_and_funding",
+      "title": "Federal Student Aid",
+      "url": "https://studentaid.gov/",
+      "purpose": "Federal grants, work-study, student loans and repayment; distinguish grants from repayable debt.",
+      "authoritative": true
+    },
+    {
+      "source_id": "usda-food-nutrition",
+      "lane": "public_benefits",
+      "title": "USDA Food and Nutrition Service",
+      "url": "https://www.fns.usda.gov/",
+      "purpose": "SNAP, WIC, school meals and other nutrition-program information; state agencies determine eligibility.",
+      "authoritative": true
+    },
+    {
+      "source_id": "usda-rural-housing",
+      "lane": "grants_and_funding",
+      "title": "USDA Rural Development Housing Programs",
+      "url": "https://www.rd.usda.gov/programs-services/single-family-housing-programs",
+      "purpose": "Rural housing loans, loan guarantees and grants where specific program rules allow.",
+      "authoritative": true
+    },
+    {
+      "source_id": "dol-careeronestop",
+      "lane": "workforce",
+      "title": "CareerOneStop",
+      "url": "https://www.careeronestop.org/",
+      "purpose": "Employment, training, apprenticeship and local workforce-service discovery.",
+      "authoritative": true
+    },
+    {
+      "source_id": "hhs-childcare",
+      "lane": "public_benefits",
+      "title": "ChildCare.gov",
+      "url": "https://childcare.gov/",
+      "purpose": "State and territory childcare assistance, provider and family resource navigation.",
+      "authoritative": true
+    },
+    {
+      "source_id": "consumerfinance",
+      "lane": "credit",
+      "title": "Consumer Financial Protection Bureau",
+      "url": "https://www.consumerfinance.gov/",
+      "purpose": "Consumer financial protection, complaint and financial education resources.",
+      "authoritative": true
+    },
+    {
+      "source_id": "usa-spending",
+      "lane": "government_contracts",
+      "title": "USAspending.gov",
+      "url": "https://www.usaspending.gov/",
+      "purpose": "Federal award and spending research to identify agency buying patterns and prior awards.",
+      "authoritative": true
+    },
+    {
+      "source_id": "sam-forecast",
+      "lane": "government_contracts",
+      "title": "SAM.gov Contract Opportunities",
+      "url": "https://sam.gov/content/opportunities",
+      "purpose": "Federal solicitations and notices; current status and deadlines must be checked in SAM.gov",
       "authoritative": true
     }
   ]
