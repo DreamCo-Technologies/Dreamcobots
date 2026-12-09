@@ -56,3 +56,11 @@ Tests use temporary SQLite databases and synthetic fixtures. They do not call re
 - Multi-store tax, fee, inventory and coupon eligibility verification.
 
 These are explicit gaps, not production capability claims.
+
+## User-selected provider architecture
+
+Buddy is not tied to a single retailer, RSS publisher, sportsbook or odds aggregator. The provider catalog at `config/watchtower/opportunity-providers.json` is a provider-neutral template: a user may select multiple providers per lane, including combinations of official APIs, public RSS, public JSON feeds, user imports and custom adapters. Selection is per user and per lane; there is no implicit fallback to a source the user did not select.
+
+The shared adapter contract requires `fetch`, `normalize`, `health_check` and `provenance`. Each provider is independently configured, authorized, health-checked and sandbox-verified. One provider failing must not silently suppress or corrupt another provider's results. Unsupported providers can be added through the custom-adapter contract rather than forcing a single-vendor integration.
+
+**Important implementation boundary:** this PR adds the catalog, validation and selection contract, not live adapters for every provider on the internet. A provider is not considered connected merely because it appears in the catalog or a user selects it. Each concrete adapter needs implementation, provider terms/licensing review, credential references in a secret manager, explicit per-provider authorization, contract tests, sandbox verification and production evidence. Credentials themselves must never be stored in catalog JSON. No automatic purchasing or wagering is introduced.
