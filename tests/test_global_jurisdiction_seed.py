@@ -27,7 +27,8 @@ class GlobalJurisdictionSeedTests(unittest.TestCase):
         }], source_checked_on=date(2026, 12, 9))
         row = rows[0]
         self.assertEqual(row["jurisdiction_id"], "M49-124")
-        self.assertEqual(row["jurisdiction_type"], "country_or_area")
+        self.assertEqual(row["jurisdiction_type"], "statistical_seed")
+        self.assertEqual(row["m49_record_kind"], "unclassified")
         self.assertEqual(row["iso_alpha2"], "CA")
         self.assertEqual(row["iso_alpha3"], "CAN")
         self.assertEqual(row["source_checked_on"], "2026-12-09")
@@ -35,7 +36,7 @@ class GlobalJurisdictionSeedTests(unittest.TestCase):
         self.assertEqual(row["government_portal_status"], "not_discovered")
         self.assertEqual(MODULE.validate_m49_seed(rows), rows)
 
-    def test_region_row_is_not_misclassified_as_a_country(self):
+    def test_region_row_is_not_misclassified_without_explicit_row_kind(self):
         rows = MODULE.normalize_m49_rows([{
             "Country or Area": "Northern America",
             "M49 Code": "021",
@@ -46,7 +47,8 @@ class GlobalJurisdictionSeedTests(unittest.TestCase):
             "ISO-alpha2 Code": "",
             "ISO-alpha3 Code": "",
         }])
-        self.assertEqual(rows[0]["jurisdiction_type"], "statistical_region")
+        self.assertEqual(rows[0]["jurisdiction_type"], "statistical_seed")
+        self.assertEqual(rows[0]["m49_record_kind"], "unclassified")
         self.assertIsNone(rows[0]["iso_alpha2"])
         self.assertIsNone(rows[0]["iso_alpha3"])
 
