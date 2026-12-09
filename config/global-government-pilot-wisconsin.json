@@ -1,6 +1,6 @@
 {
   "schema": "dreamco.global_government_local_pilot.v1",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "pilot_id": "US-WI-ROCK-JANESVILLE",
   "as_of": "2026-12-09",
   "purpose": "Prove a repeatable, evidence-based local-to-state government and 211 discovery workflow before scaling to additional U.S. states and other countries.",
@@ -12,7 +12,11 @@
       "type": "country",
       "official_name": "United States",
       "country_code": "US",
-      "coverage_status": "national_source_layer_not_yet_seeded_in_this_pilot"
+      "coverage_status": "official_federal_discovery_sources_catalogued",
+      "official_portal": "https://www.usa.gov/",
+      "funding_portal": "https://www.grants.gov/",
+      "procurement_portal": "https://sam.gov/content/opportunities",
+      "assistance_listings": "https://sam.gov/assistance-listings"
     },
     {
       "jurisdiction_id": "US-WI",
@@ -73,6 +77,55 @@
     ]
   },
   "source_inventory": [
+    {
+      "source_id": "us_usa_gov_services_benefits",
+      "level": "national",
+      "url": "https://www.usa.gov/",
+      "coverage": "federal service and individual benefit navigation",
+      "state": "catalogued_not_connected"
+    },
+    {
+      "source_id": "us_grants_gov",
+      "level": "national",
+      "url": "https://www.grants.gov/",
+      "coverage": "federal discretionary grants for eligible organizations and entities",
+      "state": "catalogued_not_connected"
+    },
+    {
+      "source_id": "us_sam_assistance_listings",
+      "level": "national",
+      "url": "https://sam.gov/assistance-listings",
+      "coverage": "federal assistance program descriptions including grants, loans, scholarships and insurance",
+      "state": "catalogued_not_connected"
+    },
+    {
+      "source_id": "us_sam_contract_opportunities",
+      "level": "national",
+      "url": "https://sam.gov/content/opportunities",
+      "coverage": "federal contract solicitation discovery",
+      "state": "catalogued_not_connected"
+    },
+    {
+      "source_id": "us_sba_loans",
+      "level": "national",
+      "url": "https://www.sba.gov/funding-programs/loans",
+      "coverage": "small-business loan programs and lender pathways",
+      "state": "catalogued_not_connected"
+    },
+    {
+      "source_id": "us_govloans",
+      "level": "national",
+      "url": "https://www.govloans.gov/",
+      "coverage": "federal loan program discovery",
+      "state": "catalogued_not_connected"
+    },
+    {
+      "source_id": "us_studentaid",
+      "level": "national",
+      "url": "https://studentaid.gov/",
+      "coverage": "federal student aid and education funding",
+      "state": "catalogued_not_connected"
+    },
     {
       "source_id": "janesville_city_services",
       "level": "city",
@@ -202,6 +255,24 @@
       "source_url": "https://www.janesvillewi.gov/departments-services",
       "source_type": "official_city_portal",
       "checked_on": "2026-12-09"
+    },
+    {
+      "claim": "Grants.gov distinguishes federal discretionary grants for organizations/entities from personal financial assistance, which should be routed to USA.gov and relevant program agencies.",
+      "source_url": "https://www.grants.gov/",
+      "source_type": "official_federal_grants_portal",
+      "checked_on": "2026-12-09"
+    },
+    {
+      "claim": "SAM.gov Assistance Listings describe federal programs including grants, loans, scholarships, insurance and other assistance awards.",
+      "source_url": "https://sam.gov/assistance-listings",
+      "source_type": "official_federal_assistance_catalog",
+      "checked_on": "2026-12-09"
+    },
+    {
+      "claim": "USA.gov is an official federal entry point for government information and services.",
+      "source_url": "https://www.usa.gov/",
+      "source_type": "official_federal_services_portal",
+      "checked_on": "2026-12-09"
     }
   ],
   "rollout_gates": [
@@ -220,5 +291,5 @@
     "Show official source, source date, applicant type, jurisdiction, eligibility unknowns, deadline and fees for each opportunity.",
     "Separate individual benefits, organization grants, business loans, public procurement and consumer credit."
   ],
-  "truth_rule": "This pilot contains verified source discovery and one explicit Rock County 211 operator-area record. It does not claim a complete city/county/state catalog, live integrations, full category coverage, open funding availability or application submission capability."
+  "truth_rule": "This pilot contains official federal, Wisconsin, Rock County and Janesville source discovery, plus one explicit Rock County 211 operator-area record. It does not claim complete jurisdiction/service coverage, live integrations, full category coverage, open funding availability or application submission capability."
 }
