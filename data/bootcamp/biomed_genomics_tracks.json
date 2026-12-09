@@ -13,17 +13,20 @@
     {
       "division_id": 48,
       "division": "DreamHealth",
-      "role": "Health education, medical-literature literacy, anatomy and physiology concepts; no clinical decision-making."
+      "role": "Health education, medical-literature literacy, anatomy and physiology concepts; no clinical decision-making.",
+      "mapping_status": "user_requested_id_pending_reconciliation_with_current_repository_registries"
     },
     {
       "division_id": 47,
       "division": "DreamScience",
-      "role": "Scientific method, molecular biology, reproducible computation, evidence appraisal."
+      "role": "Scientific method, molecular biology, reproducible computation, evidence appraisal.",
+      "mapping_status": "user_requested_id_pending_reconciliation_with_current_repository_registries"
     },
     {
       "division_id": 23,
       "division": "DreamBiotech",
-      "role": "Bioinformatics, synthetic sequence laboratories, biotechnology concepts and robotics workflow simulation."
+      "role": "Bioinformatics, synthetic sequence laboratories, biotechnology concepts and robotics workflow simulation.",
+      "mapping_status": "user_requested_id_pending_reconciliation_with_current_repository_registries"
     }
   ],
   "roles": {
@@ -261,5 +264,19 @@
       "created_at"
     ],
     "rule": "A receipt proves only that a specific sandbox computation ran; it does not prove scientific validity, model mastery, clinical competence, regulatory compliance, or production readiness."
+  },
+  "division_mapping": {
+    "status": "blocked_pending_owner_confirmation",
+    "reason": "The requested division IDs/names do not match the repository's current canonical and proposed registries. Do not route jobs or assign mastery until reconciled.",
+    "repository_evidence": {
+      "canonical_crosswalk": "config/generated/masterbot-55-domain-crosswalk.json",
+      "proposed_65_lane_registry": "config/proposed-65-lane-curriculum.json",
+      "current_division_profiles": [
+        "config/divisions/dreamhealth.json",
+        "config/divisions/dreamscience.json"
+      ],
+      "dreambiotech_profile": "not_found_at_config/divisions/dreambiotech.json"
+    },
+    "required_action": "Confirm the authoritative mapping for DreamHealth, DreamScience, and DreamBiotech before activating division-targeted runtime routing."
   }
 }
