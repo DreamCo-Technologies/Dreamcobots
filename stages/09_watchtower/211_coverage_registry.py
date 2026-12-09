@@ -52,6 +52,12 @@ def validate_211_registry(registry: Mapping[str, Any]) -> list[dict[str, Any]]:
     return operators
 
 
+def _county_lookup_key(value: str) -> str:
+    """Normalize a county label without broadening geographic coverage."""
+    normalized = " ".join(value.strip().casefold().split())
+    return normalized[:-7].strip() if normalized.endswith(" county") else normalized
+
+
 def report_211_coverage(
     registry: Mapping[str, Any],
     *,
@@ -70,14 +76,14 @@ def report_211_coverage(
         raise ValueError("max_age_days cannot be negative")
     operators = validate_211_registry(registry)
     target_state = state_code.strip().upper()
-    target_county = county_name.strip().casefold()
+    target_county = _county_lookup_key(county_name)
     today = as_of or date.today()
     required = {str(x).strip().casefold() for x in (required_categories or []) if str(x).strip()}
 
     matched: list[dict[str, Any]] = []
     for operator in operators:
         for area in operator["coverage_areas"]:
-            if area["state_code"].upper() != target_state or area["county_name"].strip().casefold() != target_county:
+            if area["state_code"].upper() != target_state or _county_lookup_key(area["county_name"]) != target_county:
                 continue
             raw_date = area.get("last_verified_at")
             freshness = "unknown"
