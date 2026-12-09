@@ -150,7 +150,7 @@
         "contract compatibility tests",
         "per-repo CI and sandbox receipts"
       ],
-      "status": "not_certified"
+      "status": "blocked_missing_repositories"
     },
     {
       "id": "W08",
@@ -363,6 +363,12 @@
       "scope": "Current-main Watchtower, test syntax and strict JSON repairs",
       "status": "open_draft",
       "note": "19 checks observed queued/skipped at last inspection; no green certification yet."
+    },
+    {
+      "number": 19278,
+      "scope": "Consolidated completion registry and master production plan",
+      "status": "open_draft",
+      "note": "Registry/specification baseline only; its CI is currently affected by the mainline failures tracked in #19276."
     }
   ],
   "historical_pr_references_to_reconcile": [
@@ -399,7 +405,7 @@
     19213,
     19243
   ],
-  "release_rule": "A workstream is production-ready only when its code, docs, tests, security, sandbox, integrations, deployment, live verification and rollback evidence are complete and independently reviewable. Missing or unavailable evidence remains not_certified.",
+  "release_rule": "A workstream is production-ready only when its code, docs, tests, security, sandbox, integrations, deployment, live verification and rollback evidence are complete and independently reviewable. Missing or unavailable evidence remains not_certified. The specialist assistant repository inventory must be present and verified separately from the 14 engineering/platform repositories.",
   "required_specialist_repositories": [
     "DreamCo-Technologies/dreamco-buddy-core",
     "DreamCo-Technologies/dreamco-onet-classifier",
@@ -416,5 +422,13 @@
     "DreamCo-Technologies/dreamco-sandbox-executor",
     "DreamCo-Technologies/dreamco-portal-gateway"
   ],
-  "repository_inventory_note": "The 14 dreamco-* repositories in the visible organization list are language/platform engineering repositories. They are not the 14 independent specialist assistant repositories listed in required_specialist_repositories. The current repository inventory does not show the 14 specialist assistant repositories; availability/ownership must be verified and the missing-repository blockers resolved through reviewable repository creation or restoration PRs."
+  "repository_inventory_note": "The 14 dreamco-* repositories in the visible organization list are language/platform engineering repositories. They are not the 14 independent specialist assistant repositories listed in required_specialist_repositories. The current repository inventory does not show the 14 specialist assistant repositories; availability/ownership must be verified and the missing-repository blockers resolved through reviewable repository creation or restoration PRs.",
+  "blocker_issues": [
+    {
+      "number": 19279,
+      "scope": "Create or restore the 14 independent specialist assistant repositories",
+      "status": "open",
+      "note": "Exact-name repository searches returned no matches; production-closure gate remains blocked."
+    }
+  ]
 }
