@@ -1,6 +1,6 @@
 {
   "schema": "dreamco.buddy.master_scout_opportunity_resource_library.v1",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "mission": "Create a coordinated Master Scout Team that continuously discovers, verifies, compares and teaches legitimate opportunities that can help users earn more, save more, land deals, find work/contracts/resources, build businesses and avoid scams, while training specialist bots against measured results.",
   "north_star": "Help users make measurable progress toward their financial and business goals; millionaire status is an aspiration, never a promised outcome.",
   "extends": [
@@ -763,6 +763,86 @@
       "Credit-card prequalification is not approval; explain hard versus soft inquiry and verify issuer terms.",
       "Never fabricate eligibility, revenue, ownership, certifications, past performance or financial records.",
       "The responsible agency, grantor, lender or card issuer makes the final decision."
-    ]
+    ],
+    "credit_card_matching_contract": {
+      "product_types": [
+        "secured",
+        "unsecured",
+        "student",
+        "business",
+        "cash_back",
+        "travel_rewards",
+        "general_rewards",
+        "balance_transfer",
+        "low_apr",
+        "credit_builder"
+      ],
+      "consent_only_profile_fields": [
+        "user_supplied_credit_score_band",
+        "user_supplied_credit_history_length",
+        "user_supplied_income_band",
+        "user_supplied_monthly_debt_and_payment_capacity",
+        "user_supplied_spending_categories_and_amounts",
+        "pay_in_full_or_carry_balance_preference",
+        "annual_fee_tolerance",
+        "preferred_rewards_and_redemption_style",
+        "balance_transfer_need",
+        "personal_or_business_use"
+      ],
+      "prohibited_profile_fields": [
+        "race",
+        "ethnicity",
+        "religion",
+        "national_origin",
+        "sex",
+        "sexual_orientation",
+        "medical_information",
+        "disability_status",
+        "genetic_information",
+        "protected_class_proxies",
+        "inferred_credit_score",
+        "inferred_income"
+      ],
+      "ranking_factors": [
+        "purchase_apr",
+        "introductory_apr_and_duration",
+        "annual_fee",
+        "balance_transfer_fee",
+        "cash_advance_fee",
+        "foreign_transaction_fee",
+        "late_payment_fee",
+        "penalty_apr",
+        "rewards_net_of_fees",
+        "reward_caps_and_expiration",
+        "redemption_restrictions",
+        "credit_limit_disclosure_if_available",
+        "issuer_published_eligibility_criteria",
+        "prequalification_method",
+        "personal_guarantee_and_business_credit_reporting"
+      ],
+      "source_policy": [
+        "Use issuer's current product page and current cardholder agreement as controlling sources.",
+        "Use CFPB agreement database and semiannual Terms of Credit Card Plans data as disclosure/market context only, not a live offer feed or individualized approval decision.",
+        "Verify current APR, fee schedule, promotional duration, eligibility criteria and offer expiration before ranking a card.",
+        "If a term is variable, unpublished or not verifiable, label it unknown rather than estimate it."
+      ],
+      "action_gates": [
+        "Never initiate a hard credit inquiry without specific informed approval for that exact issuer/application.",
+        "Only use a soft-pull prequalification when the issuer explicitly describes it as soft inquiry and the user authorizes that check.",
+        "No card application, acceptance, balance transfer, account opening or credit-limit request without explicit user approval.",
+        "Never collect full SSN, full card number, bank login, password or MFA code in chat."
+      ],
+      "output_requirements": [
+        "distinguish secured from unsecured",
+        "show APR and variable-rate caveat",
+        "show annual and transaction fees",
+        "show introductory rate duration and post-promo APR",
+        "show estimated cost under user-approved spend/paydown assumptions",
+        "show rewards value assumptions and exclusions",
+        "show whether prequalification is a soft or hard inquiry",
+        "state that prequalification is not approval",
+        "never present approval odds as a probability or guarantee"
+      ]
+    }
   }
 }
