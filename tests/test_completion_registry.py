@@ -42,9 +42,13 @@ class CompletionRegistryTests(unittest.TestCase):
         self.assertTrue(gov["production_ready_requires_all_gates"])
         self.assertGreaterEqual(len(gov["evidence_required"]), 6)
 
-    def test_repository_inventory_contains_fourteen_specialists(self):
-        specialists = [name for name in self.data["repositories"] if name.rsplit("/", 1)[-1].startswith("dreamco-")]
+    def test_engineering_and_specialist_repository_sets_are_distinct(self):
+        engineering = [name for name in self.data["repositories"] if name.rsplit("/", 1)[-1].startswith("dreamco-")]
+        specialists = self.data["required_specialist_repositories"]
+        self.assertEqual(len(engineering), 14)
         self.assertEqual(len(specialists), 14)
+        self.assertTrue(all(name not in self.data["repositories"] for name in specialists))
+        self.assertIn("not show the 14 specialist assistant repositories", self.data["repository_inventory_note"])
 
 
 if __name__ == "__main__":
