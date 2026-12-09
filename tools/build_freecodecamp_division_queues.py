@@ -167,8 +167,8 @@ def build_queues(catalog: dict[str, Any], crosswalk: dict[str, Any], limit: int 
         subject_terms = [name, name.replace("Dream", "")]
         targeted, has_mapping = _division_categories(name, subject_terms, known, domain_id)
         # Category-level learning approval is separate from MasterBot ownership.
-        # The ten supplemental domains may receive subject lessons while their
-        # MasterBot ownership remains unresolved and unassigned.
+        # The ten supplemental domains have approved collaborator links and may
+        # receive explicitly approved learning-only lessons, but none has a primary owner.
         learning_only_approval = domain_id in approved_supplemental
         if domain.get("mapping_status") != "approved_exact_name_match":
             targeted = approved_supplemental.get(domain_id, set())
