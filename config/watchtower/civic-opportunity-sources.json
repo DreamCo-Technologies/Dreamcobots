@@ -1,6 +1,6 @@
 {
   "schema": "dreamco.civic_opportunity_sources.v1",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "last_curated": "2026-12-09",
   "sources": [
     {
@@ -339,6 +339,159 @@
       "purpose": "Current workforce and employer/organization grant opportunities, notices, application materials and deadlines; verify applicant class and current cycle.",
       "state_code": "WI",
       "jurisdiction_id": "US-WI",
+      "authoritative": true
+    },
+    {
+      "source_id": "us-usa-gov-services",
+      "lane": "public_benefits",
+      "title": "USA.gov Federal Services and Benefits",
+      "url": "https://www.usa.gov/",
+      "purpose": "Federal service and individual benefit navigation; follow each administering agency for current eligibility and application instructions.",
+      "jurisdiction_id": "US",
+      "authoritative": true
+    },
+    {
+      "source_id": "us-grants-gov",
+      "lane": "grants_and_funding",
+      "title": "Grants.gov Federal Grant Opportunities",
+      "url": "https://www.grants.gov/",
+      "purpose": "Federal discretionary grants for eligible organizations and entities. Not a personal cash-grant portal; individual needs should be routed to USA.gov and responsible agencies.",
+      "jurisdiction_id": "US",
+      "authoritative": true
+    },
+    {
+      "source_id": "us-sam-assistance",
+      "lane": "grants_and_funding",
+      "title": "SAM.gov Assistance Listings",
+      "url": "https://sam.gov/assistance-listings",
+      "purpose": "Federal assistance program descriptions including grants, loans, scholarships, insurance and other assistance awards; a listing does not mean applications are currently open.",
+      "jurisdiction_id": "US",
+      "authoritative": true
+    },
+    {
+      "source_id": "us-sam-contracts",
+      "lane": "government_contracts",
+      "title": "SAM.gov Contract Opportunities",
+      "url": "https://sam.gov/content/opportunities",
+      "purpose": "Federal contract solicitation discovery, amendments, deadlines, contracting offices and vendor requirements; registration and bid submission require user approval.",
+      "jurisdiction_id": "US",
+      "authoritative": true
+    },
+    {
+      "source_id": "us-sba-loans",
+      "lane": "grants_and_funding",
+      "title": "SBA Loan Programs",
+      "url": "https://www.sba.gov/funding-programs/loans",
+      "purpose": "Small-business loan program and lender pathway discovery; verify lender APR, fees, collateral, guarantees and repayment terms.",
+      "jurisdiction_id": "US",
+      "authoritative": true
+    },
+    {
+      "source_id": "us-govloans",
+      "lane": "grants_and_funding",
+      "title": "GovLoans Federal Loan Programs",
+      "url": "https://www.govloans.gov/",
+      "purpose": "Federal loan program discovery for individuals and businesses; confirm current eligibility and availability with the administering agency.",
+      "jurisdiction_id": "US",
+      "authoritative": true
+    },
+    {
+      "source_id": "us-studentaid",
+      "lane": "public_benefits",
+      "title": "Federal Student Aid",
+      "url": "https://studentaid.gov/",
+      "purpose": "Federal student aid, grants, loans, FAFSA and repayment program discovery; verify aid-year, enrollment, school and applicant rules.",
+      "jurisdiction_id": "US",
+      "authoritative": true
+    },
+    {
+      "source_id": "multi-ungm-procurement",
+      "lane": "government_contracts",
+      "title": "UN Global Marketplace Procurement",
+      "url": "https://www.ungm.org/",
+      "purpose": "United Nations system supplier registration guidance and procurement notice discovery; each agency notice controls eligibility and deadline.",
+      "jurisdiction_id": "MULTI",
+      "authoritative": true
+    },
+    {
+      "source_id": "multi-world-bank-procurement",
+      "lane": "government_contracts",
+      "title": "World Bank Project Procurement",
+      "url": "https://projects.worldbank.org/en/projects-operations/procurement",
+      "purpose": "World Bank-financed project procurement plans, notices and award information; verify borrower rules, country and current notice status.",
+      "jurisdiction_id": "MULTI",
+      "authoritative": true
+    },
+    {
+      "source_id": "multi-eu-grants",
+      "lane": "grants_and_funding",
+      "title": "EU Funding and Tenders — Grants",
+      "url": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/home",
+      "purpose": "EU calls for proposals and grant funding; verify eligible countries, applicant types, consortium and programme rules.",
+      "jurisdiction_id": "MULTI",
+      "authoritative": true
+    },
+    {
+      "source_id": "multi-eu-tenders",
+      "lane": "government_contracts",
+      "title": "EU Funding and Tenders — Procurement",
+      "url": "https://ec.europa.eu/info/funding-tenders/opportunities/portal/screen/home",
+      "purpose": "EU institutional procurement and tender opportunities; verify the contracting authority, place of performance and current notice.",
+      "jurisdiction_id": "MULTI",
+      "authoritative": true
+    },
+    {
+      "source_id": "multi-undp-procurement",
+      "lane": "government_contracts",
+      "title": "UNDP Procurement Notices",
+      "url": "https://procurement-notices.undp.org/",
+      "purpose": "UNDP procurement notices, RFPs and RFQs; verify issuing office, supplier requirements, amendments and deadline.",
+      "jurisdiction_id": "MULTI",
+      "authoritative": true
+    },
+    {
+      "source_id": "multi-adb-procurement",
+      "lane": "government_contracts",
+      "title": "Asian Development Bank Business Opportunities",
+      "url": "https://www.adb.org/business/main",
+      "purpose": "ADB-financed project procurement and consulting opportunities; verify member-country, borrower and procurement rules.",
+      "jurisdiction_id": "MULTI",
+      "authoritative": true
+    },
+    {
+      "source_id": "multi-afdb-procurement",
+      "lane": "government_contracts",
+      "title": "African Development Bank Procurement",
+      "url": "https://www.afdb.org/en/projects-and-operations/procurement",
+      "purpose": "AfDB project procurement and consulting opportunities; verify country, executing agency, procurement method and deadline.",
+      "jurisdiction_id": "MULTI",
+      "authoritative": true
+    },
+    {
+      "source_id": "multi-idb-procurement",
+      "lane": "government_contracts",
+      "title": "Inter-American Development Bank Procurement",
+      "url": "https://www.iadb.org/en/how-we-can-work-together/procurement",
+      "purpose": "IDB-financed project procurement and consulting opportunities; verify country, borrower, eligibility and solicitation status.",
+      "jurisdiction_id": "MULTI",
+      "authoritative": true
+    },
+    {
+      "source_id": "multi-gef-funding",
+      "lane": "grants_and_funding",
+      "title": "Global Environment Facility Projects",
+      "url": "https://www.thegef.org/projects-operations",
+      "purpose": "Environmental funding project and country-programme discovery; a project listing is not proof of an open grant application.",
+      "jurisdiction_id": "MULTI",
+      "authoritative": true
+    },
+    {
+      "source_id": "multi-green-climate-fund",
+      "lane": "grants_and_funding",
+      "title": "Green Climate Fund Projects",
+      "url": "https://www.greenclimate.fund/projects",
+      "purpose": "Climate-finance projects, country programmes and accredited-entity pathways; verify current calls and country access rules.",
+      "jurisdiction_id": "MULTI",
       "authoritative": true
     }
   ]
