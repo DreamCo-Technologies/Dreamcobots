@@ -10,7 +10,7 @@ on:
       - "tests/test_grants_gov_adapter.py"
       - ".github/workflows/watchtower-source-ingestion.yml"
   push:
-    branches: ["feature/watchtower-authorized-source-ingestion"]
+    branches: ["main", "feature/watchtower-authorized-source-ingestion", "fix/watchtower-ingestion-ci-main-trigger"]
     paths:
       - "stages/09_watchtower/source_ingestion.py"
       - "stages/09_watchtower/grants_gov_adapter.py"
