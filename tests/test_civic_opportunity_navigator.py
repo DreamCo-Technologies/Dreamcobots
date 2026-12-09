@@ -54,6 +54,40 @@ class CivicOpportunityTests(unittest.TestCase):
             for step in path.steps:
                 self.assertTrue(step.official_url.startswith("https://"))
 
+
+    def test_wisconsin_benefit_path_uses_state_portal(self):
+        path = MODULE.build_state_benefit_checklist("wi", self.catalog)
+        self.assertEqual(path.lane, "public_benefits")
+        self.assertIn("wi-access", path.source_ids)
+        self.assertTrue(all(step.official_url.startswith("https://") for step in path.steps))
+
+    def test_state_code_is_validated(self):
+        with self.assertRaises(ValueError):
+            MODULE.build_state_benefit_checklist("Wisconsin", self.catalog)
+
+    def test_funding_strategy_covers_multiple_capital_paths_without_ranking(self):
+        paths = MODULE.funding_strategy_candidates({
+            "uses_of_funds":["prototype","equipment","training"],
+            "research_and_development":True,"repayment_capacity":True,
+            "willing_to_share_equity":True,"has_audience_or_customer_community":True,
+            "seeking_contract_revenue":True,"state_code":"WI"
+        })
+        categories = {p["category"] for p in paths}
+        self.assertIn("competitive_research_grants", categories)
+        self.assertIn("loans_and_microloans", categories)
+        self.assertIn("government_contracts_and_subcontracts", categories)
+        self.assertIn("equity_investment", categories)
+        self.assertTrue(all(p["eligibility_determined"] is False for p in paths))
+        self.assertTrue(all(p["approval_or_award_guaranteed"] is False for p in paths))
+
+    def test_inventor_and_business_launch_roadmaps_are_actionable(self):
+        inventor = MODULE.inventor_commercialization_roadmap()
+        business = MODULE.business_launch_checklist()
+        self.assertEqual(inventor.lane, "inventor_support")
+        self.assertGreaterEqual(len(inventor.steps), 5)
+        self.assertEqual(business.lane, "grants_and_funding")
+        self.assertGreaterEqual(len(business.steps), 5)
+
     def test_unknown_registration_kind_is_rejected(self):
         with self.assertRaises(ValueError):
             MODULE.build_registration_checklist("unknown")
