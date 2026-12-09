@@ -101,3 +101,8 @@ A local-first read-only API is exposed through `buddy_os/server/civic_navigator_
 - `GET /api/civic/portal` serves the read-only Buddy Civic Navigator page.
 
 These endpoints read curated repository catalogs only. They do not store personal profiles, contact agencies, authenticate to external portals, submit forms, make payments, or perform credit inquiries.
+
+
+## Global jurisdiction discovery seed
+
+`global_jurisdiction_seed.py` normalizes extracted rows from the official UN Statistics Division M49 table into stable M49/ISO discovery records. It preserves country-or-area names and statistical region fields, but keeps row kind unclassified unless the source explicitly provides that classification. It never infers sovereignty, recognition, government portals, legal authority, program eligibility or service coverage. Population of the current full M49 table and country-by-country official portal discovery remain separate implementation steps.
