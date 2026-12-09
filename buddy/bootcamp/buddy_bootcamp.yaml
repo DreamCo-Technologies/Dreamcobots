@@ -27,6 +27,7 @@ tracks:
   - freecodecamp_complete_video_catalog
   - universal_software_libraries_and_frameworks
   - robotics_embodied_systems
+  - biomedical_sciences_genomics
 stages:
   - diagnose
   - select_resource
@@ -57,6 +58,10 @@ rules:
   coverage_scorecard_builder: tools/build_bootcamp_coverage_scorecard.py
   occupational_playbook_schema: config/buddy-occupational-playbook.schema.json
   robotics_track_contract: config/buddy-robotics-track.json
+  biomedical_genomics_curriculum: data/bootcamp/biomed_genomics_tracks.json
+  biomedical_genomics_runtime: buddy.bootcamp.biomed_study_engine.BiomedGenomicsLab
+  biomedical_genomics_safety: educational_only_no_patient_data_no_clinical_decisions
+  biomedical_genomics_divisions: [23, 47, 48]
   coverage_dimensions: [software, ai, human, robot]
   coverage_missing_data_policy: null_not_measured_never_assume_zero_or_complete
   original_study_guide_template: buddy/bootcamp/templates/study-guide-template.md
