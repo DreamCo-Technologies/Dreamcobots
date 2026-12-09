@@ -79,6 +79,16 @@ class GlobalCivicCoverageContractTests(unittest.TestCase):
         self.assertIn("us_cfpb_card_agreements", adapter_ids)
         self.assertIn("us_cfpb_card_terms_survey", adapter_ids)
 
+    def test_specialized_scouts_cover_global_jurisdictions_and_multilateral_opportunities(self):
+        scouts = {row["id"]: row["mission"] for row in self.opportunity["specialized_scouts"]}
+        self.assertIn("global-jurisdiction-discovery-scout", scouts)
+        self.assertIn("multilateral-funding-and-procurement-scout", scouts)
+        self.assertIn("canton", scouts["government-services-scout"])
+        self.assertIn("village", scouts["government-services-scout"])
+        self.assertIn("multilateral", scouts["government-contract-fit-scout"].lower())
+        self.assertIn("foreign_registered_business", self.opportunity["profile_matching_and_automation"]["applicant_profiles"])
+        self.assertIn("multilateral_grant", self.opportunity["profile_matching_and_automation"]["funding_classes"])
+
     def test_global_opportunity_classes_include_financing_and_contracts(self):
         categories = set(self.model["global_opportunity_categories"])
         self.assertIn("government procurement and subcontracting", categories)
