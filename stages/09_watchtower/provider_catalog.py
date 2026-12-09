@@ -8,7 +8,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 from typing import Any, Mapping
 
-LANES = frozenset({"shopping", "sports_ev", "hustles", "free_resources"})
+LANES = frozenset({"shopping", "sports_ev", "hustles", "free_resources", "public_benefits", "community_support", "workforce", "government_contracts", "grants_and_funding", "credit", "inventor_support"})
 ADAPTER_TYPES = frozenset({"official_api", "public_rss", "public_json_feed", "user_import", "custom_adapter"})
 LIFECYCLE = ("discovered", "configured", "connected", "authorized", "healthy", "sandbox-verified", "production-verified")
 SECRET_REFERENCE_PREFIX = "secret://"
