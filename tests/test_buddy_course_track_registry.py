@@ -51,6 +51,7 @@ class BuddyCourseTrackRegistryTests(unittest.TestCase):
         benchmark_index = load("config/buddy-benchmark-index.json")
         benchmark_tasks = load("config/buddy-benchmark-task-registry.json")
         robotics = load("config/buddy-robotics-track.json")
+        biomed = load("data/bootcamp/biomed_genomics_tracks.json")
         dream_ai_401 = load("courses/dream_ai_401/course.json")
         onet_task_index_path = root / "data/onet/onet-task-index.json"
         onet_task_count = 0
@@ -74,6 +75,7 @@ class BuddyCourseTrackRegistryTests(unittest.TestCase):
             + sum(len(path["subjects"]) for path in workforce["training_paths"])
             + len(benchmark_index["programs"]) + len(benchmark_tasks["tasks"])
             + 330 + len(robotics["capabilities"]) + len(dream_ai_401["modules"])
+            + len(biomed["tracks"])
         )
         self.assertEqual(len(lessons), expected_count)
         fcc_lessons = [lesson for lesson in lessons if lesson.track_id == "freecodecamp"]
@@ -82,7 +84,7 @@ class BuddyCourseTrackRegistryTests(unittest.TestCase):
         self.assertTrue(any(lesson.lesson_id == "fcc-primitive-workshops" for lesson in fcc_lessons))
         self.assertEqual(len({lesson.resource_id for lesson in lessons}), len(lessons))
         self.assertEqual(len({(lesson.track_id, lesson.lesson_id) for lesson in lessons}), len(lessons))
-        expected = {"tolkien", "tokenizer", "cpu-first-llm", "onet", "hugging-face", "freecodecamp", "google-systems-engineering", "huggingface-full", "freecodecamp-video-catalog", "freecodecamp-specialist-learning-paths", "freecodecamp-metadata-triage", "universal-software-libraries", "workforce-entrepreneurship", "benchmark-guides", "dreamco-division-specialist", "robotics-embodied", "dream-ai-401-distillation"}
+        expected = {"tolkien", "tokenizer", "cpu-first-llm", "onet", "hugging-face", "freecodecamp", "google-systems-engineering", "huggingface-full", "freecodecamp-video-catalog", "freecodecamp-specialist-learning-paths", "freecodecamp-metadata-triage", "universal-software-libraries", "workforce-entrepreneurship", "benchmark-guides", "dreamco-division-specialist", "robotics-embodied", "dream-ai-401-distillation", "biomedical-genomics"}
         self.assertEqual({lesson.track_id for lesson in lessons}, expected)
 
 

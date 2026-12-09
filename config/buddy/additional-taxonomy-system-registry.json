@@ -25,7 +25,7 @@
     "config/buddy/technology-discovery-policy.json"
   ],
   "counts": {
-    "total": 711,
+    "total": 713,
     "groups": {
       "opportunity_category": 17,
       "web_source_domain": 112,
@@ -51,7 +51,7 @@
       "211_user_journey_stage": 17,
       "211_source_priority": 5,
       "211_service_capability": 20,
-      "211_application_assistance_level": 5,
+      "211_application_assistance_level": 7,
       "211_prohibited_autonomy_action": 9,
       "211_benchmark_dimension": 18,
       "proposed_division": 10,
@@ -1591,7 +1591,7 @@
     {
       "id": "taxonomy_211_application_assistance_level_user_supervised_form_entry",
       "group": "211_application_assistance_level",
-      "category": "user-supervised_form_entry",
+      "category": "user_supervised_form_entry",
       "source_files": [
         "config/buddy-211-government-service-navigator.json"
       ],
@@ -1608,7 +1608,7 @@
     {
       "id": "taxonomy_211_application_assistance_level_user_supervised_submission_handoff",
       "group": "211_application_assistance_level",
-      "category": "user-supervised_submission_handoff",
+      "category": "user_supervised_submission_handoff",
       "source_files": [
         "config/buddy-211-government-service-navigator.json"
       ],
@@ -1621,6 +1621,40 @@
       "verification_status": "not_verified",
       "contract_profile": "211_application_assistance_level",
       "mission": "Dedicated 211 application assistance level subsystem for \"user-supervised_submission_handoff\"."
+    },
+    {
+      "id": "taxonomy_211_application_assistance_level_authorized_read_only_status_tracking",
+      "group": "211_application_assistance_level",
+      "category": "authorized_read_only_status_tracking",
+      "source_files": [
+        "config/buddy-211-government-service-navigator.json"
+      ],
+      "source_resource_ids": [
+        "authorized_read_only_status_tracking"
+      ],
+      "source_item_count": 1,
+      "lifecycle_status": "catalogued",
+      "implementation_status": "not_implemented",
+      "verification_status": "not_verified",
+      "contract_profile": "211_application_assistance_level",
+      "mission": "Dedicated 211 application assistance level subsystem for \"authorized_read_only_status_tracking\"."
+    },
+    {
+      "id": "taxonomy_211_application_assistance_level_user_approved_reminders_and_follow_up",
+      "group": "211_application_assistance_level",
+      "category": "user_approved_reminders_and_follow_up",
+      "source_files": [
+        "config/buddy-211-government-service-navigator.json"
+      ],
+      "source_resource_ids": [
+        "user_approved_reminders_and_follow_up"
+      ],
+      "source_item_count": 1,
+      "lifecycle_status": "catalogued",
+      "implementation_status": "not_implemented",
+      "verification_status": "not_verified",
+      "contract_profile": "211_application_assistance_level",
+      "mission": "Dedicated 211 application assistance level subsystem for \"user_approved_reminders_and_follow_up\"."
     },
     {
       "id": "taxonomy_211_benchmark_dimension_accessibility",

@@ -18,10 +18,10 @@ def validate(policy: dict, crosswalk: dict) -> list[str]:
     domains = crosswalk.get("domains", [])
     if len(domains) != 55:
         errors.append("canonical crosswalk must contain exactly 55 domain divisions")
-    if sum(row.get("mapping_status") == "proposed_exact_name_match" for row in domains) != 45:
-        errors.append("crosswalk must preserve 45 original core domains")
-    if sum(row.get("mapping_status") == "unresolved" for row in domains) != 10:
-        errors.append("crosswalk must preserve 10 supplemental domains pending owner review")
+    if sum(row.get("mapping_status") == "approved_exact_name_match" for row in domains) != 45:
+        errors.append("crosswalk must preserve 45 approved primary mappings")
+    if sum(row.get("mapping_status") == "approved_collaborator_mapping" for row in domains) != 10:
+        errors.append("crosswalk must preserve 10 approved collaborator mappings")
     if schedule.get("domain_count") != 55:
         errors.append("domain_count must be 55; shared-platform MasterBots are not divisions")
     if schedule.get("masterbot_count") != 65 or schedule.get("shared_platform_masterbot_count") != 20:
