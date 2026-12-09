@@ -38,8 +38,11 @@ def write_feed(output_path: str | Path, payload: dict) -> None:
             handle.write("\n"); handle.flush(); os.fsync(handle.fileno())
         os.replace(temp,destination)
     except Exception:
-        try: os.unlink(temp)
-        except OSError: pass
+        try:
+            os.unlink(temp)
+        except OSError:
+            # Preserve the original write/replace exception if cleanup also fails.
+            pass
         raise
 
 def main(argv=None) -> int:
