@@ -148,3 +148,116 @@ def credit_improvement_steps() -> OpportunityPath:
 
 def serialize_path(path: OpportunityPath) -> dict[str, Any]:
     return asdict(path)
+
+
+def build_state_benefit_checklist(state_code: str, catalog: Mapping[str, Any]) -> OpportunityPath:
+    """Use a state-specific portal when catalogued; otherwise route to the official state directory."""
+    code = state_code.strip().upper()
+    sources = validate_source_catalog(catalog)
+    state_sources = [s for s in sources if s.get("state_code") == code and s.get("lane") == "public_benefits"]
+    if state_sources:
+        source = state_sources[0]
+        return build_path(
+            f"{code.lower()}-benefit-access", "public_benefits",
+            f"{code} public-benefit application starting point", "Residents applying for state-administered benefits",
+            [source["source_id"], "usa-benefits"],
+            [
+                {"title":"Review the official state portal","description":"Use the state's own eligibility screener and program directory. Program availability and eligibility are determined by the responsible agency.","official_url":source["url"]},
+                {"title":"Check related programs together","description":"Look for food, health coverage, child care, housing, utility, employment, disability and family supports that may use a shared application.","official_url":source["url"]},
+                {"title":"Prepare documents privately","description":"Gather only the documents the agency requests. Keep Social Security numbers, account credentials and financial records in the official portal, not in Buddy chat.","official_url":source["url"]},
+                {"title":"Apply and track agency requests","description":"The resident reviews, submits and saves the confirmation. Follow up on interviews, verification requests, renewals and appeal deadlines.","official_url":source["url"]},
+            ],
+            ["A screener is not an approval. Only the agency decides eligibility.",
+             "Use 211 for local programs that are not covered by the state portal.",
+             "Buddy does not submit the application or retain credentials."],
+        )
+    return build_path(
+        f"{code.lower()}-benefit-access", "public_benefits",
+        f"{code} state benefit discovery", "Residents looking for state-administered assistance",
+        ["usa-benefits", "usa-benefit-finder"],
+        [
+            {"title":"Find the official state social-services agency","description":"Use the federal state-agency directory to locate the responsible state department and benefit portal.","official_url":"https://www.usa.gov/state-social-services"},
+            {"title":"Check federal and state benefit categories","description":"Review food, health, housing, utilities, disability, family, education, employment, disaster and veterans programs.","official_url":"https://www.usa.gov/benefits"},
+            {"title":"Find local community support","description":"Search or call 211 for local nonprofits, emergency assistance, food, housing, transportation and referrals.","official_url":"https://211.org/"},
+        ],
+        ["State and local program names, funding and application processes vary.",
+         "Only the responsible agency can determine eligibility."],
+    )
+
+
+def funding_strategy_candidates(profile: Mapping[str, Any]) -> list[dict[str, Any]]:
+    """Return unranked funding categories with fit reasons and diligence prompts."""
+    purpose = {str(v).strip().lower() for v in profile.get("uses_of_funds", [])}
+    entity = str(profile.get("entity_type", "unknown")).lower()
+    stage = str(profile.get("business_stage", "idea")).lower()
+    candidates: list[dict[str, Any]] = []
+
+    def add(category: str, reason: str, questions: list[str], source_ids: list[str]) -> None:
+        candidates.append({
+            "category": category, "why_it_may_fit": reason,
+            "diligence_questions": questions, "source_ids": source_ids,
+            "eligibility_determined": False, "approval_or_award_guaranteed": False,
+        })
+
+    add("public_benefits_and_support", "Household support can protect personal stability while a person trains, searches for work or starts a business.", ["Which household needs and state/local rules apply?", "Are there reporting, renewal or income-change duties?"], ["usa-benefit-finder", "211-local"])
+    if purpose.intersection({"training", "certification", "reskilling", "apprenticeship"}) or stage in {"jobseeker", "career_change"}:
+        add("workforce_training_support", "Training and supportive services may be available through workforce programs for eligible participants.", ["Is the provider/program approved locally?", "Can WIOA or another workforce program cover this training before enrollment?"], ["careeronestop-ajc", "careeronestop-training"])
+    if profile.get("research_and_development") is True or purpose.intersection({"research", "prototype", "testing", "technology_development"}):
+        add("competitive_research_grants", "Research and development work may align with agency research priorities and competitive innovation programs.", ["Does the specific notice allow this applicant type?", "What milestones, matching funds, IP terms and reporting apply?"], ["grants-search", "sbir-sttr"])
+    if entity in {"nonprofit", "university", "tribal", "local_government", "school"} or profile.get("public_benefit_project") is True:
+        add("mission_aligned_grants", "Some grant programs fund eligible public-purpose organizations and projects.", ["Is the applicant type explicitly eligible?", "Are indirect costs, match and sustainability requirements feasible?"], ["grants-search"])
+    if profile.get("exporting") is True or "export" in purpose:
+        add("export_assistance", "Export development and trade support may be available through specialized programs.", ["Is the business eligible and export-ready?", "What market, compliance and match requirements apply?"], ["sba-funding"])
+    if profile.get("disaster_recovery") is True:
+        add("disaster_recovery_financing", "Disaster-related public assistance and low-interest recovery financing may be available after qualifying events.", ["Is the location and loss covered by an active declaration/program?", "Can the applicant document loss and repayment capacity?"], ["usa-benefits", "sba-funding"])
+    if profile.get("seeking_contract_revenue") is True or "fulfill_contract" in purpose:
+        add("government_contracts_and_subcontracts", "Selling goods or services to public agencies can create earned revenue rather than grant funding.", ["Does the business meet the solicitation's requirements?", "Can it price delivery, insurance, bonding, working capital and compliance?"], ["sam-contracts", "sba-apex", "wi-esupplier"])
+    if profile.get("repayment_capacity") is True or purpose.intersection({"equipment", "inventory", "working_capital", "real_estate", "acquisition"}):
+        add("loans_and_microloans", "Debt financing may fit a defined use when repayment cash flow and total borrowing cost are supportable.", ["What is the APR, fees, collateral, guarantee and full payment schedule?", "Can the business repay under a downside scenario?"], ["sba-funding"])
+    if profile.get("willing_to_share_equity") is True:
+        add("equity_investment", "Equity capital may fit a growth plan when the owner is willing to share ownership and governance.", ["What dilution, control, valuation and investor rights apply?", "Does the business have a credible scale and exit strategy?"], ["sba-funding"])
+    if profile.get("has_audience_or_customer_community") is True:
+        add("crowdfunding_and_preorders", "An existing community may support a transparent campaign or lawful preorder.", ["Can the project fulfill rewards and refunds?", "What platform, tax, consumer-protection and securities rules apply?"], ["sba-funding"])
+    add("in_kind_and_technical_assistance", "Mentoring, shared facilities, technical assistance, procurement counseling and donated services can reduce startup costs without adding debt.", ["What services are free, subsidized or fee-based?", "Are there geographic, demographic or industry eligibility rules?"], ["sba-counseling", "sba-apex", "uspto-probono"])
+    add("prizes_and_challenges", "A public challenge or industry competition may offer cash awards, pilot access or technical validation.", ["What IP license or rights does the challenge require?", "Are there entry costs, milestones or restrictions?"], ["sbir-sttr", "grants-search"])
+    return candidates
+
+
+def inventor_commercialization_roadmap() -> OpportunityPath:
+    return build_path(
+        "inventor-commercialization-roadmap", "inventor_support",
+        "Protect, validate and commercialize an invention",
+        "Independent inventors, research teams and technology startups",
+        ["uspto-probono", "sbir-sttr", "uspto-wisconsin"],
+        [
+            {"title":"Keep unpublished details controlled","description":"Record dated invention notes and contributors. Avoid public disclosure until IP implications have been reviewed with a qualified patent professional; do not paste trade secrets or enabling technical details into public chats.","official_url":"https://www.uspto.gov/patents/basics/using-legal-services/pro-bono/inventors"},
+            {"title":"Validate the problem and market","description":"Interview prospective customers without disclosing confidential implementation details. Identify competing products, buyer, price, procurement needs and measurable value.","official_url":"https://www.sba.gov/counseling"},
+            {"title":"Assess intellectual-property routes","description":"Discuss patentability, prior art, provisional/nonprovisional strategy, trademarks, copyright, trade secrets, ownership and assignment with qualified counsel.","official_url":"https://www.uspto.gov/patents"},
+            {"title":"Find affordable IP support","description":"Check USPTO Patent Pro Bono eligibility, law-school clinics and Patent and Trademark Resource Centers. Confirm program scope, fees and filing costs directly.","official_url":"https://www.uspto.gov/patents/basics/using-legal-services/pro-bono/inventors"},
+            {"title":"Match R&D to non-dilutive opportunities","description":"For eligible technology small businesses, review SBIR/STTR agency topics, phase requirements, commercialization expectations and IP terms.","official_url":"https://www.sbir.gov/"},
+            {"title":"Build a prototype and commercialization plan","description":"Define prototype milestones, testing, manufacturing, regulatory needs, cost of goods, licensing or direct-sales model, partners and customer validation.","official_url":"https://www.sba.gov/counseling"},
+        ],
+        ["A patent is not a guarantee of commercial success or funding.",
+         "Pro bono patent eligibility and availability vary; filing fees may still apply.",
+         "Never assume a grant, competition or accelerator preserves all IP rights; review its terms first."],
+    )
+
+
+def business_launch_checklist() -> OpportunityPath:
+    return build_path(
+        "business-launch-foundations", "grants_and_funding",
+        "Build an entrepreneurship and government-market readiness foundation",
+        "New and existing small businesses, solo founders and community entrepreneurs",
+        ["sba-counseling", "sam-contracts", "sba-apex"],
+        [
+            {"title":"Validate a customer problem","description":"Define the customer, urgent problem, competing alternatives, willingness to pay and a low-cost test before taking on debt.","official_url":"https://www.sba.gov/business-guide/plan-your-business"},
+            {"title":"Choose a legal and tax structure","description":"Compare sole proprietorship, LLC, partnership and corporation implications with qualified tax/legal help. Check state and local registration, permits and licenses.","official_url":"https://www.sba.gov/business-guide/launch-your-business"},
+            {"title":"Set up financial records","description":"Separate business and personal records, establish bookkeeping, track cash flow, understand taxes and prepare realistic unit economics.","official_url":"https://www.sba.gov/business-guide/manage-your-business"},
+            {"title":"Get counseling and technical assistance","description":"Contact an SBDC, SCORE, Women's Business Center, VBOC or relevant APEX Accelerator for local mentoring and readiness support.","official_url":"https://www.sba.gov/counseling"},
+            {"title":"Prepare to sell to government","description":"Create a capability statement, identify NAICS/NIGP/PSC codes, research agency buyers and register only where the business is ready to pursue solicitations.","official_url":"https://sam.gov/opportunities"},
+            {"title":"Build a funding stack without confusing products","description":"Compare grants, contracts, loans, guarantees, equity, crowdfunding, prizes and in-kind assistance separately. Model repayment, dilution, match and compliance costs.","official_url":"https://www.sba.gov/funding-programs"},
+        ],
+        ["Do not form an entity or borrow money solely because a program advertises funding.",
+         "Business licenses, tax obligations and entity rules vary by state, locality and industry.",
+         "Buddy prepares checklists and drafts; the owner and qualified professionals verify and submit."],
+    )
