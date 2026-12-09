@@ -265,3 +265,64 @@ def business_launch_checklist() -> OpportunityPath:
          "Business licenses, tax obligations and entity rules vary by state, locality and industry.",
          "Buddy prepares checklists and drafts; the owner and qualified professionals verify and submit."],
     )
+
+
+def build_community_support_checklist() -> OpportunityPath:
+    return build_path(
+        "community-211-support", "community_support",
+        "Find local help through 211 and community providers",
+        "People seeking local food, housing, utility, health, transportation, childcare or crisis referrals",
+        ["211-local", "usa-benefits"],
+        [
+            {"title":"Identify the most urgent need","description":"Describe the type of help needed, location, household size and urgency without sharing account numbers or sensitive identity details in Buddy chat.","official_url":"https://211.org/get-help-0"},
+            {"title":"Contact the local 211 agency","description":"Call 211 or use the local directory to ask about available programs, eligibility, waitlists, documents, hours and application steps. Local service databases differ.","official_url":"https://211.org/about-us/your-local-211"},
+            {"title":"Ask for referrals beyond one program","description":"Ask the specialist to check related food, housing, utility, health, transportation, childcare, legal aid, employment and emergency assistance options.","official_url":"https://211.org/"},
+            {"title":"Verify and follow up","description":"Contact the provider directly to confirm current funding, service availability, eligibility, deadlines and any costs before relying on a referral.","official_url":"https://211.org/get-help-0"},
+        ],
+        ["211 is a referral and information service; it does not itself approve every benefit.",
+         "Local hours, channels, directories and eligibility vary by area.",
+         "For immediate danger or a medical emergency, use emergency services rather than waiting for a referral."],
+    )
+
+
+def build_workforce_support_checklist() -> OpportunityPath:
+    return build_path(
+        "american-job-center-wioa", "workforce",
+        "Use an American Job Center to find work, training and supportive services",
+        "Job seekers, dislocated workers, young adults and people changing careers",
+        ["careeronestop-ajc", "careeronestop-training"],
+        [
+            {"title":"Find the nearest American Job Center","description":"Search for a local center and ask which services are available in person, by phone or online.","official_url":"https://www.careeronestop.org/LocalHelp/AmericanJobCenters/american-job-centers.aspx"},
+            {"title":"Request a skills and needs assessment","description":"Ask for career counseling, skills assessment, labor-market information, resume and interview help, job matching and an individualized employment plan.","official_url":"https://www.careeronestop.org/LocalHelp/AmericanJobCenters/american-job-centers.aspx"},
+            {"title":"Ask about WIOA before paying for training","description":"Ask whether the participant may qualify for Adult, Dislocated Worker or Youth services and whether the selected training provider and program are approved locally.","official_url":"https://www.careeronestop.org/News/NewsandAwards/funding-sources-for-training.aspx"},
+            {"title":"Check supportive services and other funding","description":"Ask about transportation, childcare, tools, uniforms, work expenses, SNAP Employment and Training, Pell, apprenticeships and other supports that may apply.","official_url":"https://www.careeronestop.org/News/NewsandAwards/funding-sources-for-training.aspx"},
+            {"title":"Get written next steps","description":"Ask for eligibility documents, deadlines, training approval, contact person and a written list of any costs not covered before enrolling.","official_url":"https://www.careeronestop.org/LocalHelp/AmericanJobCenters/american-job-centers.aspx"},
+        ],
+        ["WIOA eligibility and funding are determined by the local workforce area.",
+         "Do not assume a training course will be reimbursed if enrolled before approval.",
+         "Services vary by American Job Center."],
+    )
+
+
+def build_wisconsin_vendor_checklist(catalog: Mapping[str, Any]) -> OpportunityPath:
+    sources = validate_source_catalog(catalog)
+    vendor = next((s for s in sources if s.get("source_id") == "wi-esupplier"), None)
+    bids = next((s for s in sources if s.get("source_id") == "wi-vendornet"), None)
+    if not vendor or not bids:
+        raise ValueError("Wisconsin vendor sources are missing from the curated catalog")
+    return build_path(
+        "wisconsin-state-vendor-registration", "government_contracts",
+        "Register to sell to Wisconsin state and participating local government buyers",
+        "Businesses and organizations seeking Wisconsin public-sector procurement opportunities",
+        ["wi-esupplier", "wi-vendornet"],
+        [
+            {"title":"Create a MyWisconsin ID","description":"Use the official eSupplier portal to create the identity needed for vendor access. Keep the password and MFA codes private.","official_url":"https://eSupplier.wi.gov/"},
+            {"title":"Register as a bidder in eSupplier","description":"Complete the vendor profile and business registration steps. Wisconsin says vendor registration is free.","official_url":vendor["url"]},
+            {"title":"Select accurate NIGP commodity and service codes","description":"Choose codes matching what the business can actually deliver so relevant bid notifications can be routed to the vendor.","official_url":vendor["url"]},
+            {"title":"Search eSupplier and VendorNet notices","description":"Review the full solicitation, scope, insurance, deadlines, delivery location, bid format and submission instructions.","official_url":bids["url"]},
+            {"title":"Prepare and submit a compliant response","description":"The business owner reviews pricing, capacity and representations, then submits through the exact portal and process stated in the solicitation.","official_url":"https://eSupplier.wi.gov/"},
+        ],
+        ["Registration does not guarantee a contract or award.",
+         "Some construction and other procurement categories use separate portals and rules.",
+         "Only submit a bid the business can fulfill at a sustainable price."],
+    )
