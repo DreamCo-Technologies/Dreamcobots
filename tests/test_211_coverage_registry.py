@@ -1,0 +1,98 @@
+"""Tests for measured, county-scoped 211 provider coverage."""
+import importlib.util
+import unittest
+from datetime import date
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+MODULE_PATH = ROOT / "stages/09_watchtower/211_coverage_registry.py"
+SPEC = importlib.util.spec_from_file_location("211_coverage_registry", MODULE_PATH)
+MODULE = importlib.util.module_from_spec(SPEC)
+SPEC.loader.exec_module(MODULE)
+
+
+def registry():
+    return {
+        "schema": "dreamco.buddy.211_coverage_registry.v1",
+        "operators": [{
+            "operator_id": "sample-211",
+            "name": "Sample County 211",
+            "official_url": "https://211.example.org/",
+            "access_channels": ["phone", "web"],
+            "coverage_areas": [{
+                "state_code": "WI",
+                "county_name": "Rock County",
+                "coverage_status": "verified",
+                "verification_source_url": "https://211.example.org/coverage",
+                "last_verified_at": "2026-12-08",
+                "service_categories": ["food", "housing", "utilities"],
+            }],
+        }],
+    }
+
+
+class CoverageRegistryTests(unittest.TestCase):
+    def test_verified_county_and_requested_categories_are_reported(self):
+        result = MODULE.report_211_coverage(
+            registry(), state_code="wi", county_name="Rock County",
+            required_categories=["food", "housing"], as_of=date(2026, 12, 9),
+        )
+        self.assertEqual(result["status"], "verified_for_requested_county_and_categories")
+        self.assertEqual(result["verified_fresh_operator_count"], 1)
+        self.assertFalse(result["nationwide_completeness_claim"])
+        self.assertFalse(result["all_211_services_claim"])
+        self.assertEqual(result["coverage_scope"], "requested county and categories only")
+
+    def test_missing_categories_produce_partial_status(self):
+        result = MODULE.report_211_coverage(
+            registry(), state_code="WI", county_name="Rock County",
+            required_categories=["food", "childcare"], as_of=date(2026, 12, 9),
+        )
+        self.assertEqual(result["status"], "verified_partial_for_requested_categories")
+        self.assertEqual(result["missing_requested_categories"], ["childcare"])
+
+    def test_neighboring_county_is_not_inferred(self):
+        result = MODULE.report_211_coverage(
+            registry(), state_code="WI", county_name="Dane County",
+            required_categories=["food"], as_of=date(2026, 12, 9),
+        )
+        self.assertEqual(result["status"], "not_catalogued_for_requested_county")
+        self.assertEqual(result["operators"], [])
+
+    def test_stale_operator_is_not_counted_as_verified_fresh(self):
+        data = registry()
+        data["operators"][0]["coverage_areas"][0]["last_verified_at"] = "2026-01-01"
+        result = MODULE.report_211_coverage(
+            data, state_code="WI", county_name="Rock County",
+            required_categories=["food"], as_of=date(2026, 12, 9),
+        )
+        self.assertEqual(result["status"], "coverage_found_but_not_verified_and_fresh")
+        self.assertEqual(result["verified_fresh_operator_count"], 0)
+
+    def test_partial_operator_is_not_treated_as_verified(self):
+        data = registry()
+        data["operators"][0]["coverage_areas"][0]["coverage_status"] = "partial"
+        result = MODULE.report_211_coverage(
+            data, state_code="WI", county_name="Rock County",
+            required_categories=["food"], as_of=date(2026, 12, 9),
+        )
+        self.assertEqual(result["status"], "coverage_found_but_not_verified_and_fresh")
+
+    def test_registry_rejects_missing_explicit_county(self):
+        data = registry()
+        del data["operators"][0]["coverage_areas"][0]["county_name"]
+        with self.assertRaises(ValueError):
+            MODULE.validate_211_registry(data)
+
+    def test_registry_rejects_non_https_verification_source(self):
+        data = registry()
+        data["operators"][0]["coverage_areas"][0]["verification_source_url"] = "http://example.org"
+        with self.assertRaises(ValueError):
+            MODULE.validate_211_registry(data)
+
+    def test_invalid_jurisdiction_is_rejected(self):
+        with self.assertRaises(ValueError):
+            MODULE.report_211_coverage(registry(), state_code="Wisconsin", county_name="Rock County")
+
+if __name__ == "__main__":
+    unittest.main()
