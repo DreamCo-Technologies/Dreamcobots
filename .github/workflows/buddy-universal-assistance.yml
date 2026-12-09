@@ -8,6 +8,8 @@ on:
       - "tests/test_universal_assistance_catalog.py"
       - "tests/test_buddy_universal_assistance.py"
       - "buddy/universal_assistance.py"
+      - "money/buddy_hustle_engine.py"
+      - "stages/09_watchtower/hustle_router.py"
       - ".github/workflows/buddy-universal-assistance.yml"
   push:
     branches: ["feature/buddy-universal-human-productivity-advisor"]
@@ -33,3 +35,7 @@ jobs:
         run: python -m json.tool config/buddy/universal-assistance-catalog.json > /dev/null
       - name: Run catalog governance tests
         run: python -m unittest discover -s tests -p 'test_universal_assistance_catalog.py' -v
+      - name: Run universal advisor integration tests
+        run: python -m unittest discover -s tests -p 'test_buddy_universal_assistance.py' -v
+      - name: Run existing Watchtower hustle router regression tests
+        run: python -m unittest discover -s tests -p 'test_buddy_hustle_router.py' -v
