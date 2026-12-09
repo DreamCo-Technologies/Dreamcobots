@@ -5,6 +5,11 @@ on:
     branches: [main]
     paths:
       - "data/bootcamp/**"
+      - "buddy/bootcamp/biomed_study_engine.py"
+      - "buddy/bootcamp/buddy_bootcamp.yaml"
+      - "buddy/bootcamp/resource_registry.yaml"
+      - "data/sources/category_taxonomy.json"
+      - "tests/test_biomed_study_engine.py"
       - "data/hf_manifest.json"
       - "data/external_refs/**"
       - "scripts/run_ip_audit.py"
@@ -80,6 +85,10 @@ jobs:
           else
             make audit-ip-offline
           fi
+      - name: Run biomedical genomics clean-room tests
+        env:
+          PYTHONPATH: .
+        run: python -m pytest -q tests/test_biomed_study_engine.py tests/test_dreamco_study_category_taxonomy.py
       - name: Preserve audit receipt
         if: always()
         uses: actions/upload-artifact@v4
