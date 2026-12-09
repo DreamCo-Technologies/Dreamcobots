@@ -1,6 +1,6 @@
 {
   "schema": "dreamco.buddy_government_operating_system.v1",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "mission": "Turn Buddy's original 211-style government navigator into a continuously refreshed government services, public-work, spending, needs and opportunity intelligence layer across federal, state, local, tribal, territorial and public-authority systems.",
   "operating_lanes": {
     "resident_navigator": [
@@ -333,6 +333,14 @@
     "eligibility": "Pre-screening is indicative, not an agency decision or guarantee.",
     "funding": "Keep grants, benefits, loans, contracts, tax credits, prizes, investments and credit products distinct; show restrictions, repayment, dilution, fees and deadlines.",
     "lending": "Never infer protected characteristics or use proxies for discriminatory targeting. Do not submit a credit application or trigger a hard inquiry without specific informed approval.",
-    "source_provenance": "Every result carries source URL, source owner, retrieval time, jurisdiction, last-verified time, eligibility basis, and confidence/unknown fields."
+    "source_provenance": "Every result carries source URL, source owner, retrieval time, jurisdiction, last-verified time, eligibility basis, and confidence/unknown fields.",
+    "credit_cards": {
+      "matching": "Compare issuer terms using only relevant user-consented information; do not infer credit score, income or approval likelihood.",
+      "source_freshness": "Verify the current issuer product page and cardholder agreement; CFPB agreements and semiannual surveys are disclosure context, not live personalized offers.",
+      "hard_inquiry": "No hard credit inquiry or application without separate informed approval for the exact issuer and product.",
+      "prequalification": "Use only issuer-confirmed soft-pull prequalification when the user explicitly authorizes it; prequalification is not approval.",
+      "comparison": "Show APR, promotional duration, annual fee, balance-transfer and cash-advance fees, foreign-transaction fees, penalty APR, rewards restrictions and total cost assumptions.",
+      "data_minimization": "Never request full SSNs, full card numbers, passwords, MFA codes or bank credentials in chat."
+    }
   }
 }
