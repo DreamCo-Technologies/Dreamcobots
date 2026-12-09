@@ -91,3 +91,23 @@ def test_records_blocked_source_attempts_without_storing_source_payload(tmp_path
             "SELECT passed, task_type FROM biomed_study_receipts"
         ).fetchone()
     assert row == (0, "source_eligibility")
+
+
+def test_reference_sequence_requires_verified_manifest(tmp_path):
+    lab = BiomedGenomicsLab(str(tmp_path / "evidence.db"))
+    with pytest.raises(BiomedComplianceError, match="verified item-level"):
+        lab.analyze_dna_sequence("ATGTTTTAA", sequence_origin="reference")
+    manifest = eligible_manifest(source_id="PUBLIC-REFERENCE-1")
+    result = lab.analyze_dna_sequence(
+        "ATGTTTTAA",
+        sequence_origin="reference",
+        source_manifest=manifest,
+    )
+    assert result.length_bp == 9
+
+
+def test_fasta_whitespace_is_normalized(tmp_path):
+    lab = BiomedGenomicsLab(str(tmp_path / "evidence.db"))
+    compact = lab.analyze_dna_sequence("ATGTTTTAA")
+    wrapped = lab.analyze_dna_sequence("ATG\nTTT TAA")
+    assert compact == wrapped
