@@ -148,7 +148,14 @@ async function render() {
       };
       addText(app, "p", "Generated: " + (feed.generated_at || "unknown") + " · Provider connections verified: " + (feed.live_provider_connections_verified === true ? "yes" : "no"));
       section("Shopping deals", Array.isArray(feed.shopping) ? feed.shopping : [], "shopping");
-      section("Sports odds analysis", Array.isArray(feed.sports_ev) ? feed.sports_ev : [], "sports");\n      section("Side hustles · risk-reviewed", Array.isArray(feed.hustles) ? feed.hustles : [], "hustles");\n      section("Free resources · hidden-cost checks", Array.isArray(feed.free_resources) ? feed.free_resources : [], "free_resources");
+      section("Sports odds analysis", Array.isArray(feed.sports_ev) ? feed.sports_ev : [], "sports");
+      section("Side hustles · risk-reviewed", Array.isArray(feed.hustles) ? feed.hustles : [], "hustles");\n      section("Free resources · hidden-cost checks", Array.isArray(feed.free_resources) ? feed.free_resources : [], "free_resources");
+      section("Public benefits and community referrals", [...(feed.public_benefits || []), ...(feed.community_support || [])], "civic");
+      section("Workforce and training support", Array.isArray(feed.workforce) ? feed.workforce : [], "civic");
+      section("Government contracts", Array.isArray(feed.government_contracts) ? feed.government_contracts : [], "civic");
+      section("Grants, loans and other funding", Array.isArray(feed.grants_and_funding) ? feed.grants_and_funding : [], "civic");
+      section("Credit improvement resources", Array.isArray(feed.credit) ? feed.credit : [], "civic");
+      section("Inventor and innovation resources", Array.isArray(feed.inventor_support) ? feed.inventor_support : [], "civic");
     } catch (error) {
       const notice = document.createElement("p");
       notice.className = "warn";
