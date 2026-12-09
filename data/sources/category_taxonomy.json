@@ -48,5 +48,29 @@
       "Embeddings & Retrieval",
       "Reinforcement Learning & Robotics Control"
     ]
+  },
+  "colleges": {
+    "biomedical_sciences_genomics": {
+      "title": "College of Biomedical Sciences & Genomics",
+      "taxonomy_status": "curriculum_authored_implementation_and_ci_evidence_required",
+      "division_owners": [
+        48,
+        47,
+        23
+      ],
+      "tracks": [
+        "BIO-101",
+        "BIO-201",
+        "MED-301",
+        "LAB-401"
+      ],
+      "syllabus_path": "data/bootcamp/biomed_genomics_tracks.json",
+      "safety_boundary": "Educational/research use only; no diagnosis, prescribing, patient-specific interpretation, PHI, or identifiable human genomic data.",
+      "roles": [
+        "Human",
+        "Buddy AI",
+        "Robot"
+      ]
+    }
   }
 }
