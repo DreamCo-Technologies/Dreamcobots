@@ -1,0 +1,27 @@
+name: Watchtower Authorized Source Ingestion
+
+on:
+  pull_request:
+    paths:
+      - "stages/09_watchtower/source_ingestion.py"
+      - "stages/09_watchtower/SOURCE_INGESTION.md"
+      - "tests/test_watchtower_source_ingestion.py"
+      - ".github/workflows/watchtower-source-ingestion.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  offline-source-ingestion:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Compile ingestion module
+        run: python -m py_compile stages/09_watchtower/source_ingestion.py
+      - name: Run offline source-ingestion tests
+        run: python -m unittest discover -s tests -p 'test_watchtower_source_ingestion.py' -v
