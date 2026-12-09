@@ -1,30 +1,60 @@
 {
   "schema": "dreamco.repository_health_audit.v1",
-  "generated_at": "2026-12-08T20:49:41.373163+00:00",
+  "generated_at": "2026-12-09T05:11:29.554406+00:00",
   "repository": "DreamCo-Technologies/Dreamcobots",
-  "commit_sha": "75692da2c35811437351332911fe0f90f45749a3",
-  "workflow_run_id": "48158151483",
+  "commit_sha": "47f1d2732043cdf6a78ade4c13705bcb148fc83a",
+  "workflow_run_id": "48234080396",
   "mode": "read_only_static_inventory",
   "counts": {
-    "tracked_files": 7068,
-    "json_files": 1752,
-    "python_files": 1736,
+    "tracked_files": 7103,
+    "json_files": 1759,
+    "python_files": 1756,
     "html_files": 302,
-    "workflow_files": 284
+    "workflow_files": 287
   },
   "pull_requests": {
     "available": true,
-    "count": 61,
-    "draft_count": 27,
-    "ready_count": 34,
+    "count": 62,
+    "draft_count": 30,
+    "ready_count": 32,
     "items": [
+      {
+        "number": 19280,
+        "title": "docs: reconcile production registry and plan with current GitHub state",
+        "draft": true,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19280",
+        "updated_at": "2026-12-09T04:25:01Z",
+        "head_sha": "1c3fd2c2f255a4fcfeb0ac403ff14a42a2327689",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 19005,
+        "title": "Enforce full-weight 45M training jobs for all 65 divisions",
+        "draft": true,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19005",
+        "updated_at": "2026-12-09T04:23:26Z",
+        "head_sha": "c1f38de48a368cb1ca2178da92c1046bc249956c",
+        "mergeable": null,
+        "mergeable_state": null
+      },
       {
         "number": 19243,
         "title": "Enforce 120 independent model targets and repair production closure gates",
-        "draft": false,
+        "draft": true,
         "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19243",
-        "updated_at": "2026-12-08T17:57:41Z",
+        "updated_at": "2026-12-09T04:23:24Z",
         "head_sha": "c08d0dec4c18501a8ae1439530c99f5d7bb2d29d",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 19207,
+        "title": "fix(ci): repair native trainer, command center auth, and R2 test regressions",
+        "draft": true,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19207",
+        "updated_at": "2026-12-09T04:17:40Z",
+        "head_sha": "b588bcefc5d62a8b9a82c144e1f2e90e6dc7ca9b",
         "mergeable": null,
         "mergeable_state": null
       },
@@ -35,16 +65,6 @@
         "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19162",
         "updated_at": "2026-12-08T04:04:26Z",
         "head_sha": "5d2951da1a0e058917004dd9cc7c0fcd5f58422d",
-        "mergeable": null,
-        "mergeable_state": null
-      },
-      {
-        "number": 19207,
-        "title": "fix(ci): repair native trainer, command center auth, and R2 test regressions",
-        "draft": false,
-        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19207",
-        "updated_at": "2026-12-08T03:02:49Z",
-        "head_sha": "b588bcefc5d62a8b9a82c144e1f2e90e6dc7ca9b",
         "mergeable": null,
         "mergeable_state": null
       },
@@ -215,16 +235,6 @@
         "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19092",
         "updated_at": "2026-12-04T06:43:12Z",
         "head_sha": "513b6a4150264195829d6b088e753a3d95920652",
-        "mergeable": null,
-        "mergeable_state": null
-      },
-      {
-        "number": 19005,
-        "title": "Enforce full-weight 45M training jobs for all 65 divisions",
-        "draft": true,
-        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19005",
-        "updated_at": "2026-12-03T18:39:03Z",
-        "head_sha": "c1f38de48a368cb1ca2178da92c1046bc249956c",
         "mergeable": null,
         "mergeable_state": null
       },
@@ -779,17 +789,10 @@
     ]
   },
   "finding_counts": {
-    "critical": 1,
+    "critical": 0,
     "warning": 0
   },
-  "findings": [
-    {
-      "severity": "critical",
-      "code": "invalid_json",
-      "path": ".vscode/settings.json",
-      "message": "Expecting property name enclosed in double quotes: line 2 column 3 (char 4)"
-    }
-  ],
+  "findings": [],
   "limitations": [
     "Static checks do not prove runtime integrations work.",
     "This five-minute job does not run the entire expensive test suite by default.",
