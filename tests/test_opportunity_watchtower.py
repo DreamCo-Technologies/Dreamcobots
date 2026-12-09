@@ -334,5 +334,57 @@ class OpportunityWatchtowerTests(unittest.TestCase):
         feed_mod.write_feed(target, payload)
         self.assertFalse(json.loads(target.read_text())["wagering_enabled"])
 
+class ProviderSelectionContractTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        import importlib.util
+        path = Path(__file__).resolve().parents[1] / "stages" / "09_watchtower" / "provider_catalog.py"
+        spec = importlib.util.spec_from_file_location("dreamco_provider_catalog", path)
+        cls.module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(cls.module)
+
+    def catalog(self):
+        return {"schema": "dreamco.opportunity_provider_catalog.v1", "providers": [
+            {"provider_id": "retailer-a", "lane": "shopping", "adapter_type": "official_api", "enabled": True},
+            {"provider_id": "rss-b", "lane": "shopping", "adapter_type": "public_rss", "enabled": True},
+            {"provider_id": "odds-c", "lane": "sports_ev", "adapter_type": "custom_adapter", "enabled": True},
+            {"provider_id": "not-selected", "lane": "shopping", "adapter_type": "user_import", "enabled": False},
+        ]}
+
+    def test_users_can_select_multiple_providers_per_lane(self):
+        shopping = self.module.selected_providers(self.catalog(), "shopping")
+        sports = self.module.selected_providers(self.catalog(), "sports_ev")
+        self.assertEqual([p.provider_id for p in shopping], ["retailer-a", "rss-b"])
+        self.assertEqual([p.provider_id for p in sports], ["odds-c"])
+        self.assertTrue(all(p.status == "discovered" for p in shopping + sports))
+
+    def test_duplicate_provider_ids_are_rejected(self):
+        catalog = self.catalog()
+        catalog["providers"].append(dict(catalog["providers"][0]))
+        with self.assertRaises(ValueError):
+            self.module.validate_provider_catalog(catalog)
+
+    def test_credentials_must_be_secret_references_not_raw_values(self):
+        catalog = self.catalog()
+        catalog["providers"][0]["credential_ref"] = "plain-api-key"
+        with self.assertRaises(ValueError):
+            self.module.validate_provider_catalog(catalog)
+        catalog["providers"][0]["credential_ref"] = "secret://dreamco/retailer-a"
+        self.assertEqual(len(self.module.validate_provider_catalog(catalog)), 4)
+
+    def test_selection_does_not_assert_connected_or_verified(self):
+        catalog = self.catalog()
+        catalog["providers"][0]["status"] = "production-verified"
+        with self.assertRaises(ValueError):
+            self.module.validate_provider_catalog(catalog)
+
+    def test_adapter_readiness_reports_missing_contract_without_enabling_network(self):
+        choice = self.module.selected_providers(self.catalog(), "shopping")[0]
+        result = self.module.provider_readiness(choice, {"fetch", "normalize"})
+        self.assertFalse(result["adapter_contract_complete"])
+        self.assertEqual(result["missing_adapter_capabilities"], ["health_check", "provenance"])
+        self.assertFalse(result["network_enabled"])
+        self.assertFalse(result["authorization_verified"])
+
 if __name__ == "__main__":
     unittest.main()
