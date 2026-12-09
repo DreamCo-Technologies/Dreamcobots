@@ -117,6 +117,15 @@ async function render() {
               link.href = item.source_url; link.rel = "noopener noreferrer"; link.target = "_blank";
               link.textContent = "Open source listing"; card.appendChild(link);
             }
+          } else if (kind === "civic") {
+            addText(card, "h3", item.title || item.program_name || item.opportunity_name || "Public opportunity");
+            addText(card, "p", item.description || item.purpose || item.status || "Review the official source for current details.");
+            addText(card, "p", "Eligibility: " + (item.eligibility_status || "not determined") + " · Deadline: " + (item.deadline || "verify with agency"));
+            if (typeof item.source_url === "string" && item.source_url.startsWith("https://")) {
+              const link = document.createElement("a");
+              link.href = item.source_url; link.rel = "noopener noreferrer"; link.target = "_blank";
+              link.textContent = "Open official source"; card.appendChild(link);
+            }
           } else if (kind === "hustles") {
             addText(card, "h3", item.title || "Side-hustle opportunity");
             addText(card, "p", "Risk level: " + (item.risk_level || "unverified") + " · Estimated net earnings: " + (item.estimated_net_earnings ?? "not enough data") + " · Net hourly: " + (item.estimated_net_hourly ?? "not enough data"));
@@ -156,6 +165,24 @@ async function render() {
       section("Grants, loans and other funding", Array.isArray(feed.grants_and_funding) ? feed.grants_and_funding : [], "civic");
       section("Credit improvement resources", Array.isArray(feed.credit) ? feed.credit : [], "civic");
       section("Inventor and innovation resources", Array.isArray(feed.inventor_support) ? feed.inventor_support : [], "civic");
+      (Array.isArray(feed.civic_guides) ? feed.civic_guides : []).forEach((guide) => {
+        const card = document.createElement("section");
+        card.className = "card";
+        addText(card, "h2", guide.title || "Civic action guide");
+        addText(card, "p", guide.audience || "Review eligibility with the responsible agency");
+        (guide.steps || []).forEach((step) => {
+          addText(card, "h3", step.title);
+          addText(card, "p", step.description);
+          if (typeof step.official_url === "string" && step.official_url.startsWith("https://")) {
+            const link = document.createElement("a");
+            link.href = step.official_url; link.rel = "noopener noreferrer"; link.target = "_blank";
+            link.textContent = "Open official resource"; card.appendChild(link);
+          }
+        });
+        (guide.cautions || []).forEach((caution) => addText(card, "p", caution, "warn"));
+        addText(card, "p", "Eligibility not determined · Application not submitted");
+        app.appendChild(card);
+      });
     } catch (error) {
       const notice = document.createElement("p");
       notice.className = "warn";
