@@ -16,6 +16,10 @@ on:
     paths:
       - "config/buddy/universal-assistance-catalog.json"
       - "tests/test_universal_assistance_catalog.py"
+      - "tests/test_buddy_universal_assistance.py"
+      - "buddy/universal_assistance.py"
+      - "money/buddy_hustle_engine.py"
+      - "stages/09_watchtower/hustle_router.py"
       - ".github/workflows/buddy-universal-assistance.yml"
   workflow_dispatch:
 
