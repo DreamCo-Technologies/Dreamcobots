@@ -10,6 +10,8 @@ class GlobalCivicCoverageContractTests(unittest.TestCase):
     def setUpClass(cls):
         cls.discovery = json.loads((ROOT / "config/global-government-jurisdiction-discovery.json").read_text())
         cls.model = json.loads((ROOT / "config/global-government-operating-model.json").read_text())
+        cls.opportunity = json.loads((ROOT / "config/buddy-master-scout-opportunity-resource-library-program.json").read_text())
+        cls.government_os = json.loads((ROOT / "config/buddy-government-operating-system.json").read_text())
 
     def test_hierarchy_covers_local_and_non_us_government_types(self):
         levels = set(self.discovery["jurisdiction_hierarchy"]["levels"])
@@ -56,6 +58,26 @@ class GlobalCivicCoverageContractTests(unittest.TestCase):
         self.assertIn("do not determine sovereignty", seed["identity_policy"].lower())
         self.assertEqual(seed["seed_status"], "fetch_adapter_implemented_population_pending")
         self.assertEqual(seed["normalizer_module"], "stages/09_watchtower/global_jurisdiction_seed.py")
+
+    def test_credit_card_matching_is_consent_based_and_never_promises_approval(self):
+        contract = self.opportunity["profile_matching_and_automation"]["credit_card_matching_contract"]
+        self.assertIn("user_supplied_credit_score_band", contract["consent_only_profile_fields"])
+        self.assertIn("race", contract["prohibited_profile_fields"])
+        self.assertTrue(any("hard credit inquiry" in gate.lower() and "approval" in gate.lower() for gate in contract["action_gates"]))
+        self.assertTrue(any("prequalification is not approval" in item.lower() for item in contract["output_requirements"]))
+        policy = self.government_os["safety_and_truth"]["credit_cards"]
+        self.assertIn("No hard credit inquiry", policy["hard_inquiry"])
+
+    def test_cfpb_credit_card_disclosure_sources_are_not_live_offer_claims(self):
+        civic = json.loads((ROOT / "config/watchtower/civic-opportunity-sources.json").read_text())
+        sources = {source["source_id"]: source for source in civic["sources"]}
+        self.assertIn("us-cfpb-card-agreements", sources)
+        self.assertIn("us-cfpb-card-terms-survey", sources)
+        self.assertIn("not individualized offers", sources["us-cfpb-card-agreements"]["purpose"])
+        adapters = json.loads((ROOT / "config/global-government-source-adapters.json").read_text())
+        adapter_ids = {source["id"] for source in adapters["sources"]}
+        self.assertIn("us_cfpb_card_agreements", adapter_ids)
+        self.assertIn("us_cfpb_card_terms_survey", adapter_ids)
 
     def test_global_opportunity_classes_include_financing_and_contracts(self):
         categories = set(self.model["global_opportunity_categories"])
