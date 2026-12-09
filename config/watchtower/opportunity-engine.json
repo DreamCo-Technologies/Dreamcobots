@@ -10,7 +10,16 @@
     "wager_placement_enabled": false,
     "customer_storage_scope": "one_sqlite_database_per_customer_owned_buddy_instance",
     "shared_multitenant_database_supported": false,
-    "scheduled_execution_enabled": false
+    "scheduled_execution_enabled": false,
+    "provider_catalog": "config/watchtower/opportunity-providers.json",
+    "provider_selection": "per_user_per_lane_multiple_sources",
+    "adapter_contract": [
+      "fetch",
+      "normalize",
+      "health_check",
+      "provenance"
+    ],
+    "implicit_provider_fallback": false
   },
   "lanes": {
     "shopping": {
@@ -69,7 +78,10 @@
     "provider_terms_and_jurisdiction_review_required": true,
     "unverified_or_stale_inputs_fail_closed": true,
     "jurisdiction_resolver_verified": false,
-    "responsible_gaming_integration_verified": false
+    "responsible_gaming_integration_verified": false,
+    "selection_is_not_connection": true,
+    "selection_is_not_authorization": true,
+    "provider_adapters_verified": false
   },
   "enterprise_consumer": "DreamEntFinance"
 }
