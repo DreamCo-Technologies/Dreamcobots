@@ -103,6 +103,16 @@ Every workstream must publish:
 - Deployment/live probe and rollback/restore evidence, where applicable.
 - Remaining limitations, owner and next action.
 
+## Latest production-closure audit findings
+
+The production-closure audit on PR #19280 head `8c719cd98cbdae426644957ac3f2d9c09519637f` failed closed. Workflow run `48227940591`, job `148044234662`, reported:
+
+- **31 missing model weight artifact records**, each blocked because the required `model.safetensors` path was absent. These must be produced by real, authorized, reproducible training runs with dataset rights, immutable configuration, independent holdout evaluation, verified tensor counts and artifact hashes. Never create placeholder weight files or weaken the gate.
+- **15 missing workspace checkouts**: the 14 independent specialist assistant repositories plus `dreamco-media-studio`. Each needs a real repository checkout, standard adoption files, its own code/tests, universal CI gate and evidence receipts. Organization-owner authorization is required to create or restore repositories.
+- The closure audit's overall result is **BLOCKED**. The machine-readable registry records the run, job, head SHA and findings.
+
+This audit result is the current release blocker evidence. It does not establish that the other model artifacts are trained or production-ready; each target still needs its own provenance and evaluation receipt. A green general CI matrix does not override the closure audit.
+
 ## Current limitations
 
 This audit has not yet established that all historical conversations are searchable, all historical PRs are still accessible, every specialist repository has been cloned/tested, or all production integrations have credentials and reachable environments. A green CI run on one repository does not certify the whole ecosystem. The registry deliberately leaves unverified workstreams as `not_certified`.
