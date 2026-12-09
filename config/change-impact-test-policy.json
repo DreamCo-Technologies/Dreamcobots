@@ -497,6 +497,17 @@
     },
     {
       "sources": [
+        "tools/audit_bootcamp_division_masterbot_coverage.py",
+        "config/buddy-25m-cpu-llm-course.json"
+      ],
+      "tests": [
+        "tests/test_bootcamp_division_masterbot_coverage.py",
+        "tests/test_buddy_25m_cpu_llm_course.py"
+      ],
+      "reason": "Verify owner-approved crosswalks while keeping runtime and mastery claims gated"
+    },
+    {
+      "sources": [
         "tools/build_division_huggingface_taxonomy_map.py"
       ],
       "tests": [
