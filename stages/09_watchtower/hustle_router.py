@@ -92,6 +92,7 @@ class HustlePlan:
     legitimate: bool | None
     rejection_reasons: list[str] = field(default_factory=list)
     risk_flags: list[str] = field(default_factory=list)
+    operational_constraints: list[str] = field(default_factory=list)
     evidence_urls: list[str] = field(default_factory=list)
     assumptions: list[str] = field(default_factory=list)
     economics: dict[str, float | None] = field(default_factory=dict)
@@ -107,7 +108,8 @@ class HustlePlan:
             "opportunity_id": self.opportunity_id, "title": self.title,
             "category": self.category, "status": self.status,
             "legitimate": self.legitimate, "rejection_reasons": self.rejection_reasons,
-            "risk_flags": self.risk_flags, "evidence_urls": self.evidence_urls,
+            "risk_flags": self.risk_flags, "operational_constraints": self.operational_constraints,
+            "evidence_urls": self.evidence_urls,
             "assumptions": self.assumptions, "economics": self.economics,
             "zero_budget_first": self.zero_budget_first,
             "steps": [asdict(step) for step in self.steps],
@@ -213,14 +215,15 @@ class BuddyHustleRouter:
         assumptions = [f"Missing unit-economics input: {key}" for key in missing]
         if not evidence:
             flags.append("no_source_evidence_urls")
+        operational: list[str] = []
         if needs_physical_labor and not (robot_registered and robot_safety_verified):
-            flags.append("physical work assigned to a human; robot hardware/safety not verified")
+            operational.append("physical work assigned to a human; robot hardware/safety not verified")
         if robot_registered and not robot_safety_verified:
-            flags.append("robot safety envelope and emergency stop not verified")
+            operational.append("robot safety envelope and emergency stop not verified")
         if not software_credentials_configured:
-            flags.append("no scoped software credentials configured; local/offline work only")
+            operational.append("no scoped software credentials configured; local/offline work only")
         if software_spending_cap_usd <= 0:
-            flags.append("software spending cap is zero; paid APIs and services disabled")
+            operational.append("software spending cap is zero; paid APIs and services disabled")
         if budget_usd == 0:
             assumptions.append("Zero-budget-first mode: prefer free tiers, open source, local compute, and no-cost public support.")
         if budget_usd is None:
@@ -264,7 +267,8 @@ class BuddyHustleRouter:
         plan = HustlePlan(
             opportunity_id=opportunity_id, title=title, category=category,
             status=status, legitimate=legitimate, rejection_reasons=blocked,
-            risk_flags=flags, evidence_urls=evidence, assumptions=assumptions,
+            risk_flags=flags, operational_constraints=operational,
+            evidence_urls=evidence, assumptions=assumptions,
             economics=econ, zero_budget_first=(budget_usd == 0),
             steps=steps, external_actions_enabled=False, spending_enabled=False,
         )
