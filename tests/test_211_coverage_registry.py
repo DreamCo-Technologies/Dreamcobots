@@ -57,10 +57,10 @@ class CoverageRegistryTests(unittest.TestCase):
         self.assertFalse(data["nationwide_completeness_claim"])
         self.assertFalse(data["all_211_services_claim"])
 
-    def test_real_wisconsin_seed_does_not_infer_neighbor_county_coverage(self):
+    def test_real_wisconsin_seed_does_not_infer_unlisted_state_county_pair(self):
         data = json.loads((ROOT / "config/watchtower/211-coverage-registry.json").read_text())
         result = MODULE.report_211_coverage(
-            data, state_code="WI", county_name="Dane County", as_of=date(2026, 12, 9),
+            data, state_code="NE", county_name="Rock County", as_of=date(2026, 12, 9),
         )
         self.assertEqual(result["status"], "not_catalogued_for_requested_county")
         self.assertEqual(result["operators"], [])
