@@ -1,0 +1,93 @@
+from __future__ import annotations
+
+import sqlite3
+
+import pytest
+
+from buddy.bootcamp.biomed_study_engine import (
+    BiomedComplianceError,
+    BiomedGenomicsLab,
+    BiomedSourceManifest,
+)
+
+
+def eligible_manifest(**overrides):
+    values = dict(
+        source_id="OPEN-REFERENCE-01",
+        title="Approved reference metadata",
+        domain="genomics",
+        license_spdx="CC-BY-4.0",
+        contains_phi=False,
+        educational_only=True,
+        provenance_verified=True,
+        rights_review_id="LEGAL-REVIEW-123",
+        license_url="https://example.org/license",
+        asset_version="release-1",
+    )
+    values.update(overrides)
+    return BiomedSourceManifest(**values)
+
+
+def test_blocks_phi_and_identifiable_genomes(tmp_path):
+    lab = BiomedGenomicsLab(str(tmp_path / "evidence.db"))
+    with pytest.raises(BiomedComplianceError, match="PHI"):
+        lab.verify_source_eligibility(eligible_manifest(contains_phi=True))
+    with pytest.raises(BiomedComplianceError, match="identifiable human genomic"):
+        lab.verify_source_eligibility(eligible_manifest(identifiable_human_genomic_data=True))
+
+
+def test_blocks_noncommercial_and_unverified_sources(tmp_path):
+    lab = BiomedGenomicsLab(str(tmp_path / "evidence.db"))
+    with pytest.raises(BiomedComplianceError, match="not cleared"):
+        lab.verify_source_eligibility(eligible_manifest(license_spdx="CC-BY-NC-4.0"))
+    with pytest.raises(BiomedComplianceError, match="provenance"):
+        lab.verify_source_eligibility(eligible_manifest(provenance_verified=False))
+
+
+def test_dna_transcription_translation_and_snv_detection(tmp_path):
+    lab = BiomedGenomicsLab(str(tmp_path / "evidence.db"))
+    result = lab.analyze_dna_sequence(
+        "ATGTATTAA", reference_seq="ATGTTTTAA", source_id="SYNTHETIC-CASE-1"
+    )
+    assert result.mrna_transcript == "AUGUAUUAA"
+    assert result.amino_acid_chain == "MY"
+    assert result.mutations_detected == [{
+        "position": "5",
+        "ref_base": "T",
+        "alt_base": "A",
+        "variant_type": "SNV",
+    }]
+
+
+def test_sequence_analysis_is_deterministic_and_receipt_is_idempotent(tmp_path):
+    db = tmp_path / "evidence.db"
+    lab = BiomedGenomicsLab(str(db))
+    first = lab.analyze_dna_sequence("ATGTTTTAA", source_id="SYNTHETIC-CASE-2")
+    second = lab.analyze_dna_sequence("ATGTTTTAA", source_id="SYNTHETIC-CASE-2")
+    assert first == second
+    with sqlite3.connect(db) as conn:
+        rows = conn.execute(
+            "SELECT COUNT(*), MIN(passed) FROM biomed_study_receipts "
+            "WHERE source_id = 'SYNTHETIC-CASE-2'"
+        ).fetchone()
+    assert rows == (1, 1)
+
+
+def test_rejects_invalid_bases_and_unequal_length_comparison(tmp_path):
+    lab = BiomedGenomicsLab(str(tmp_path / "evidence.db"))
+    with pytest.raises(ValueError, match="Invalid DNA sequence"):
+        lab.analyze_dna_sequence("ATGN")
+    with pytest.raises(ValueError, match="lengths differ"):
+        lab.analyze_dna_sequence("ATGTTTTAA", reference_seq="ATGTTTAA")
+
+
+def test_records_blocked_source_attempts_without_storing_source_payload(tmp_path):
+    db = tmp_path / "evidence.db"
+    lab = BiomedGenomicsLab(str(db))
+    with pytest.raises(BiomedComplianceError):
+        lab.verify_source_eligibility(eligible_manifest(contains_phi=True))
+    with sqlite3.connect(db) as conn:
+        row = conn.execute(
+            "SELECT passed, task_type FROM biomed_study_receipts"
+        ).fetchone()
+    assert row == (0, "source_eligibility")
