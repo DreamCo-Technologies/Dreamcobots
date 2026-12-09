@@ -117,6 +117,8 @@ def report_211_coverage(
         status = "not_catalogued_for_requested_county"
     elif not verified_fresh:
         status = "coverage_found_but_not_verified_and_fresh"
+    elif not required:
+        status = "verified_for_requested_county"
     elif missing:
         status = "verified_partial_for_requested_categories"
     else:
