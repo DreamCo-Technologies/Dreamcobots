@@ -20,7 +20,7 @@ class DivisionOwnerReviewQueueTests(unittest.TestCase):
             ROOT / "config/review/division-owner-conversation-approval.json",
         )
         validate_owner_review_queue(queue)
-        self.assertEqual(queue["conversation_approval_record"]["record_id"], "chat-approval-2026-11-24-01")
+        self.assertEqual(queue["conversation_approval_record"]["record_id"], "chat-approval-2026-12-07-01")
         self.assertFalse(queue["conversation_approval_record"]["is_signed_github_review"])
         self.assertFalse(queue["conversation_approval_record"]["github_identity_attestation_required"])
         self.assertEqual(len(queue["conversation_approval_record"]["sha256"]), 64)
@@ -168,6 +168,7 @@ class DivisionOwnerReviewQueueTests(unittest.TestCase):
             "counts": {
                 "pending_masterbot_mappings": 1,
                 "approved_primary_domain_mappings": 0,
+                "approved_supplemental_collaborator_links": 0,
                 "shared_platform_role_confirmations": 0,
                 "unassigned_domain_profiles": 0,
                 "proposed_supplemental_collaborator_links": 0,
