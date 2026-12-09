@@ -9,7 +9,7 @@ This module is the controlled boundary between curated civic source definitions 
 3. The user selects and explicitly authorizes that exact source.
 4. The adapter returns records; the ingestor validates bounded fields and evidence URLs against the catalog domain.
 5. The normalized observation is written to the lane-specific SQLite ledger with source ID, source URL, evidence URL, check time, and a canonical SHA-256 observation receipt.
-6. Downstream Hustle Router evaluation still decides whether evidence is sufficient. Ingestion never means the business, program, eligibility, customer demand, or earnings are verified.
+6. Repeated observations with the same source ID, external ID, evidence URL, and title are deduplicated across checks. Adapter failures are isolated and reported without exposing exception details.\n7. Downstream Hustle Router evaluation still decides whether evidence is sufficient. Ingestion never means the business, program, eligibility, customer demand, or earnings are verified.
 
 ## Security boundaries
 - Catalog membership is not connection, consent, or authorization.
