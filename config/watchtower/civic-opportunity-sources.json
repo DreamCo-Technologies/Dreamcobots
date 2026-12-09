@@ -1,7 +1,7 @@
 {
   "schema": "dreamco.civic_opportunity_sources.v1",
-  "version": "1.0.0",
-  "last_curated": "2026-12-08",
+  "version": "1.1.0",
+  "last_curated": "2026-12-09",
   "sources": [
     {
       "source_id": "usa-benefit-finder",
@@ -239,6 +239,106 @@
       "url": "https://wedc.org/programs/small-business-development-grant/",
       "purpose": "Competitive grants to eligible communities and economic development partners to support local small-business programs; not a blanket direct grant to every business.",
       "state_code": "WI",
+      "authoritative": true
+    },
+    {
+      "source_id": "wi-211-rock",
+      "lane": "community_support",
+      "title": "211 Wisconsin Regional Coverage and Local Help",
+      "url": "https://211wisconsin.communityos.org/locations",
+      "purpose": "Find the explicitly listed regional 211 operator for Rock County and verify local service-area routing; categories and program availability require provider confirmation.",
+      "state_code": "WI",
+      "jurisdiction_id": "US-WI-ROCK",
+      "authoritative": true
+    },
+    {
+      "source_id": "wi-rock-dhs-resources",
+      "lane": "public_benefits",
+      "title": "Wisconsin DHS Rock County Resources",
+      "url": "https://www.dhs.wisconsin.gov/legislative/rock.htm",
+      "purpose": "Rock County-specific links for health coverage, FoodShare, WIC, aging and disability resources, utility assistance and legal aid.",
+      "state_code": "WI",
+      "jurisdiction_id": "US-WI-ROCK",
+      "authoritative": true
+    },
+    {
+      "source_id": "wi-rock-purchasing",
+      "lane": "government_contracts",
+      "title": "Rock County Purchasing",
+      "url": "https://www.co.rock.wi.us/departments/financial-services-purchasing",
+      "purpose": "County bids, DemandStar, bidder registration, purchasing ordinance and official procurement contacts.",
+      "state_code": "WI",
+      "jurisdiction_id": "US-WI-ROCK",
+      "authoritative": true
+    },
+    {
+      "source_id": "wi-rock-current-bids",
+      "lane": "government_contracts",
+      "title": "Rock County Current Bids and RFPs",
+      "url": "https://www.co.rock.wi.us/departments/financial-services-purchasing/current-bids",
+      "purpose": "Current county bids, requests for proposals and online bidding links; each notice and amendment must be checked at query time.",
+      "state_code": "WI",
+      "jurisdiction_id": "US-WI-ROCK",
+      "authoritative": true
+    },
+    {
+      "source_id": "wi-rock-community-funding",
+      "lane": "grants_and_funding",
+      "title": "Rock County Community Initiatives Funding",
+      "url": "https://www.co.rock.wi.us/departments/administration/community-initiatives-funding",
+      "purpose": "Local community project funding for eligible organizations and local partners; not a blanket personal grant or automatic business award.",
+      "state_code": "WI",
+      "jurisdiction_id": "US-WI-ROCK",
+      "authoritative": true
+    },
+    {
+      "source_id": "wi-janesville-services",
+      "lane": "community_support",
+      "title": "City of Janesville Departments and Services",
+      "url": "https://www.janesvillewi.gov/departments-services",
+      "purpose": "Municipal service directory spanning housing, transit, public works, utilities, fire/EMS, police, economic development and other city departments.",
+      "state_code": "WI",
+      "jurisdiction_id": "US-WI-ROCK-JANESVILLE",
+      "authoritative": true
+    },
+    {
+      "source_id": "wi-janesville-service-directory",
+      "lane": "community_support",
+      "title": "City of Janesville Service Directory",
+      "url": "https://www.janesvillewi.gov/about-janesville/contact-us/service-directory",
+      "purpose": "Official city service-to-department contact routing, including housing, rent assistance, tax billing, utility billing, permits and transit contacts.",
+      "state_code": "WI",
+      "jurisdiction_id": "US-WI-ROCK-JANESVILLE",
+      "authoritative": true
+    },
+    {
+      "source_id": "wi-janesville-online-requests",
+      "lane": "community_support",
+      "title": "City of Janesville Online Service Requests",
+      "url": "https://www.janesvillewi.gov/departments-services/online-service-requests",
+      "purpose": "Non-emergency municipal reports and requests; emergency issues must be directed to 911.",
+      "state_code": "WI",
+      "jurisdiction_id": "US-WI-ROCK-JANESVILLE",
+      "authoritative": true
+    },
+    {
+      "source_id": "wi-janesville-i-want-to",
+      "lane": "public_benefits",
+      "title": "City of Janesville Apply and Find Services",
+      "url": "https://www.janesvillewi.gov/i-want-to",
+      "purpose": "Municipal task directory for housing assistance, rent assistance, jobs, permits, licenses, records, utility payments and public bid postings.",
+      "state_code": "WI",
+      "jurisdiction_id": "US-WI-ROCK-JANESVILLE",
+      "authoritative": true
+    },
+    {
+      "source_id": "wi-dwd-funding",
+      "lane": "grants_and_funding",
+      "title": "Wisconsin DWD Grant Funding Opportunities",
+      "url": "https://dwd.wisconsin.gov/funding",
+      "purpose": "Current workforce and employer/organization grant opportunities, notices, application materials and deadlines; verify applicant class and current cycle.",
+      "state_code": "WI",
+      "jurisdiction_id": "US-WI",
       "authoritative": true
     }
   ]
