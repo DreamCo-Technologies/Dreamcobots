@@ -247,3 +247,51 @@ def test_business_factory_compiles_role_apps_and_vibe_projects(
     download = client.get(receipt["vibe_projects"][0]["download_url"])
     assert download.status_code == 200
     assert download.headers["content-type"] == "application/zip"
+
+
+def test_civic_211_coverage_api_returns_only_explicit_county_evidence(client: TestClient) -> None:
+    response = client.get("/api/civic/coverage/WI/Rock%20County")
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["status"] == "verified_for_requested_county"
+    assert payload["nationwide_completeness_claim"] is False
+    assert payload["all_211_services_claim"] is False
+    assert payload["operators"][0]["operator_id"] == "united_way_dane_county_211"
+    assert payload["operators"][0]["public_contact"]["phone"] == "608-246-4357"
+    assert payload["operators"][0]["service_categories"] == []
+
+
+def test_civic_211_checklist_api_refuses_unlisted_county(client: TestClient) -> None:
+    response = client.get("/api/civic/211/WI/Not%20a%20Wisconsin%20County/checklist")
+    assert response.status_code == 404
+    assert "not catalogued" in response.json()["detail"]
+
+
+def test_civic_211_checklist_api_builds_rock_county_referral(client: TestClient) -> None:
+    response = client.get("/api/civic/211/WI/Rock%20County/checklist")
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["status"] == "checklist_ready"
+    assert payload["checklist"]["source_ids"] == ["united_way_dane_county_211"]
+    assert payload["application_submitted"] is False
+    assert payload["eligibility_determined"] is False
+
+
+def test_civic_janesville_service_api_uses_city_scoped_sources(client: TestClient) -> None:
+    response = client.get(
+        "/api/civic/jurisdiction/US-WI-ROCK-JANESVILLE/checklist?lane=community_support"
+    )
+    assert response.status_code == 200
+    payload = response.json()
+    assert "wi-janesville-services" in payload["checklist"]["source_ids"]
+    assert "wi-janesville-service-directory" in payload["checklist"]["source_ids"]
+    assert payload["application_submitted"] is False
+
+
+def test_civic_rock_county_procurement_api_uses_county_sources(client: TestClient) -> None:
+    response = client.get(
+        "/api/civic/jurisdiction/US-WI-ROCK/checklist?lane=government_contracts"
+    )
+    assert response.status_code == 200
+    assert "wi-rock-purchasing" in response.json()["checklist"]["source_ids"]
+    assert "wi-rock-current-bids" in response.json()["checklist"]["source_ids"]
