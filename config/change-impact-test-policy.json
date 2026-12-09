@@ -488,6 +488,15 @@
     },
     {
       "sources": [
+        "tools/build_division_owner_review_queue.py"
+      ],
+      "tests": [
+        "tests/test_division_owner_review_queue.py"
+      ],
+      "reason": "Owner-approved and pending mapping queue generation"
+    },
+    {
+      "sources": [
         "tools/dreamco_division_mastery_orchestrator.py"
       ],
       "tests": [
