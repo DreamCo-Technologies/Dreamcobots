@@ -234,6 +234,152 @@ def funding_strategy_candidates(profile: Mapping[str, Any]) -> list[dict[str, An
     return candidates
 
 
+
+def rank_profile_matched_opportunities(
+    profile: Mapping[str, Any], opportunities: list[Mapping[str, Any]]
+) -> list[dict[str, Any]]:
+    """Rank source-backed opportunities against user-approved facts, never decide eligibility.
+
+    Opportunity records may contain: opportunity_id, title, opportunity_type,
+    official_url, source_checked_at, eligible_applicant_types, eligible_states,
+    eligible_industries, allowed_uses_of_funds, required_capabilities,
+    min_amount, max_amount, deadline, repayment_required and match_required.
+    Missing criteria are reported as unknown, not treated as a match.
+    """
+    if not isinstance(opportunities, list):
+        raise ValueError("opportunities must be a list")
+    applicant = str(profile.get("applicant_type", "")).strip().lower()
+    state = str(profile.get("state_code", "")).strip().upper()
+    industries = {str(v).strip().upper() for v in profile.get("industry_codes", []) if str(v).strip()}
+    uses = {str(v).strip().lower() for v in profile.get("uses_of_funds", []) if str(v).strip()}
+    capabilities = {str(v).strip().lower() for v in profile.get("capabilities", []) if str(v).strip()}
+    requested_amount = profile.get("funding_amount")
+    results: list[dict[str, Any]] = []
+
+    for item in opportunities:
+        if not isinstance(item, Mapping):
+            raise ValueError("each opportunity must be a mapping")
+        opportunity_id = str(item.get("opportunity_id", "")).strip()
+        title = str(item.get("title", "")).strip()
+        opportunity_type = str(item.get("opportunity_type", "")).strip()
+        url = str(item.get("official_url", "")).strip()
+        parsed = urlparse(url)
+        if not opportunity_id or not title or not opportunity_type:
+            raise ValueError("each opportunity requires an id, title and type")
+        if parsed.scheme != "https" or not parsed.netloc or parsed.username or parsed.password:
+            raise ValueError(f"{opportunity_id}: official_url must be credential-free HTTPS")
+        if not item.get("source_checked_at"):
+            raise ValueError(f"{opportunity_id}: source_checked_at is required")
+
+        score = 0
+        reasons: list[str] = []
+        unknowns: list[str] = []
+        conflicts: list[str] = []
+
+        eligible_types = item.get("eligible_applicant_types")
+        if eligible_types:
+            allowed = {str(v).strip().lower() for v in eligible_types}
+            if applicant and applicant in allowed:
+                score += 30
+                reasons.append("Applicant type appears in the published eligible-applicant list.")
+            elif applicant:
+                conflicts.append("Applicant type does not appear in the published eligible-applicant list.")
+            else:
+                unknowns.append("Applicant type is needed to compare published applicant rules.")
+        else:
+            unknowns.append("Eligible applicant types were not supplied in the opportunity record.")
+
+        eligible_states = item.get("eligible_states")
+        if eligible_states:
+            allowed_states = {str(v).strip().upper() for v in eligible_states}
+            if state and (state in allowed_states or "US" in allowed_states or "ALL" in allowed_states):
+                score += 20
+                reasons.append("User location appears within the published service area.")
+            elif state:
+                conflicts.append("User location is outside the published service area.")
+            else:
+                unknowns.append("State or service location is needed.")
+        else:
+            unknowns.append("Geographic eligibility was not supplied.")
+
+        allowed_uses = item.get("allowed_uses_of_funds")
+        if allowed_uses:
+            permitted = {str(v).strip().lower() for v in allowed_uses}
+            if uses.intersection(permitted):
+                score += 20
+                reasons.append("At least one stated funding purpose matches a published use.")
+            elif uses:
+                conflicts.append("The stated funding purpose does not match the published allowed uses.")
+            else:
+                unknowns.append("Funding purpose is needed.")
+        else:
+            unknowns.append("Allowed uses of funds were not supplied.")
+
+        eligible_industries = item.get("eligible_industries")
+        if eligible_industries:
+            allowed = {str(v).strip().upper() for v in eligible_industries}
+            if industries.intersection(allowed):
+                score += 15
+                reasons.append("An industry code matches the published industry list.")
+            elif industries:
+                conflicts.append("No supplied industry code matches the published industry list.")
+            else:
+                unknowns.append("Industry code is needed.")
+        else:
+            unknowns.append("Industry restrictions were not supplied.")
+
+        required_capabilities = {str(v).strip().lower() for v in item.get("required_capabilities", [])}
+        if required_capabilities:
+            if required_capabilities.issubset(capabilities):
+                score += 15
+                reasons.append("The profile lists all stated capability requirements.")
+            else:
+                missing = sorted(required_capabilities - capabilities)
+                unknowns.append("Confirm required capabilities: " + ", ".join(missing))
+        else:
+            score += 5
+            reasons.append("No additional capability requirements were listed in the supplied record.")
+
+        if item.get("repayment_required") is True and profile.get("repayment_capacity") is False:
+            conflicts.append("The opportunity requires repayment, while the profile says repayment capacity is not available.")
+        elif item.get("repayment_required") is True and profile.get("repayment_capacity") is not True:
+            unknowns.append("Repayment capacity and full borrowing costs need review.")
+        if item.get("match_required") is True and profile.get("match_funds_available") is not True:
+            unknowns.append("The opportunity may require match funds; confirm the amount and availability.")
+
+        if isinstance(requested_amount, (int, float)):
+            minimum, maximum = item.get("min_amount"), item.get("max_amount")
+            if isinstance(minimum, (int, float)) and requested_amount < minimum:
+                conflicts.append("Requested amount is below the published minimum.")
+            elif isinstance(maximum, (int, float)) and requested_amount > maximum:
+                conflicts.append("Requested amount exceeds the published maximum.")
+            elif isinstance(minimum, (int, float)) or isinstance(maximum, (int, float)):
+                score += 5
+                reasons.append("Requested amount is within the supplied published range.")
+        else:
+            unknowns.append("Requested funding amount was not supplied or is not numeric.")
+
+        status = "not_a_fit_based_on_published_rules" if conflicts else (
+            "possible_fit_needs_review" if score >= 30 else "insufficient_information"
+        )
+        results.append({
+            "opportunity_id": opportunity_id,
+            "title": title,
+            "opportunity_type": opportunity_type,
+            "official_url": url,
+            "source_checked_at": item["source_checked_at"],
+            "match_score": min(score, 100),
+            "match_status": status,
+            "match_reasons": reasons,
+            "missing_or_unverified": unknowns,
+            "published_rule_conflicts": conflicts,
+            "eligibility_determined": False,
+            "approval_or_award_guaranteed": False,
+            "next_step": "Review the official notice and confirm missing facts with the responsible agency, lender or contracting office."
+        })
+    return sorted(results, key=lambda result: (result["match_status"] != "possible_fit_needs_review", -result["match_score"], result["title"].lower()))
+
+
 def inventor_commercialization_roadmap() -> OpportunityPath:
     return build_path(
         "inventor-commercialization-roadmap", "inventor_support",
