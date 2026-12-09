@@ -1,5 +1,6 @@
 """Tests for measured, county-scoped 211 provider coverage."""
 import importlib.util
+import json
 import unittest
 from datetime import date
 from pathlib import Path
@@ -32,6 +33,25 @@ def registry():
 
 
 class CoverageRegistryTests(unittest.TestCase):
+    def test_real_wisconsin_seed_only_claims_explicit_rock_county(self):
+        data = json.loads((ROOT / "config/watchtower/211-coverage-registry.json").read_text())
+        result = MODULE.report_211_coverage(
+            data, state_code="WI", county_name="Rock County", as_of=date(2026, 12, 9),
+        )
+        self.assertEqual(result["status"], "verified_for_requested_county_and_categories")
+        self.assertEqual([row["operator_id"] for row in result["operators"]], ["united_way_dane_county_211"])
+        self.assertFalse(result["nationwide_completeness_claim"])
+        self.assertFalse(result["all_211_services_claim"])
+        self.assertEqual(result["operators"][0]["service_categories"], [])
+
+    def test_real_wisconsin_seed_does_not_infer_neighbor_county_coverage(self):
+        data = json.loads((ROOT / "config/watchtower/211-coverage-registry.json").read_text())
+        result = MODULE.report_211_coverage(
+            data, state_code="WI", county_name="Dane County", as_of=date(2026, 12, 9),
+        )
+        self.assertEqual(result["status"], "not_catalogued_for_requested_county")
+        self.assertEqual(result["operators"], [])
+
     def test_verified_county_and_requested_categories_are_reported(self):
         result = MODULE.report_211_coverage(
             registry(), state_code="wi", county_name="Rock County",
@@ -77,6 +97,14 @@ class CoverageRegistryTests(unittest.TestCase):
             required_categories=["food"], as_of=date(2026, 12, 9),
         )
         self.assertEqual(result["status"], "coverage_found_but_not_verified_and_fresh")
+
+    def test_wisconsin_local_pilot_catalogues_city_county_and_state_sources(self):
+        pilot = json.loads((ROOT / "config/global-government-pilot-wisconsin.json").read_text())
+        levels = {row["type"] for row in pilot["jurisdiction_chain"]}
+        self.assertTrue({"city", "county", "state"}.issubset(levels))
+        self.assertEqual(pilot["verified_211_coverage"]["county_name"], "Rock County")
+        self.assertEqual(pilot["status"], "official_sources_catalogued_no_live_adapters")
+        self.assertIn("no live API/feed adapter", pilot["truth_rule"])
 
     def test_registry_rejects_missing_explicit_county(self):
         data = registry()
