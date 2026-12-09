@@ -1,27 +1,338 @@
 {
   "schema": "dreamco.buddy_government_operating_system.v1",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "mission": "Turn Buddy's original 211-style government navigator into a continuously refreshed government services, public-work, spending, needs and opportunity intelligence layer across federal, state, local, tribal, territorial and public-authority systems.",
   "operating_lanes": {
-    "resident_navigator": ["discover services","resolve jurisdiction","explain published rules","likely-eligibility pre-screen","document checklist","form draft","appointment/deadline plan","status/follow-up plan","appeal-navigation information","accessibility and language support","community/nonprofit referrals"],
-    "government_work_assistant": ["map every government job family","inventory tasks/tools/forms/data","benchmark AI assist fit","benchmark low-risk automation fit","measure staff time saved","reduce rework/backlog","improve records/document workflows","improve public communication","improve data analysis","improve procurement/grant administration","preserve authorized human decisions"],
-    "government_needs_watch": ["agency pain points","procurement forecasts","active contract opportunities","grant opportunities","spending changes","award patterns","vendor concentration","program growth/decline","backlog/performance signals","public technology modernization needs","cybersecurity/data needs","facility/infrastructure needs"],
-    "public_money_watch": ["budget authority","obligations","outlays","contracts","grants","loans","direct payments","recipients","agencies","programs","NAICS","PSC","geography","fiscal period","public debt where authoritative","source freshness"],
-    "government_opportunity_engine": ["contract opportunity fit","grant fit","subcontracting/team opportunity","agency need hypothesis","capability gap","required registrations checklist","NAICS/PSC mapping","solicitation requirements matrix","proposal task plan","past-performance evidence map","pricing inputs","submission checklist","post-award operations"],
-    "public_service_builder": ["find high-friction service","measure resident/staff baseline","prototype simplification","build sandbox fixtures","security/privacy/accessibility test","measure before/after","pilot with authorized users","promote reusable government-service component"]
+    "resident_navigator": [
+      "discover services",
+      "resolve jurisdiction",
+      "explain published rules",
+      "likely-eligibility pre-screen",
+      "document checklist",
+      "form draft",
+      "appointment/deadline plan",
+      "status/follow-up plan",
+      "appeal-navigation information",
+      "accessibility and language support",
+      "community/nonprofit referrals",
+      "cross-program benefit discovery",
+      "211 provider and referral matching",
+      "multi-agency application workspace",
+      "renewal and recertification reminders",
+      "case-status and missing-document follow-up",
+      "appeal and hearing deadline calendar",
+      "public-service accessibility and language accommodations"
+    ],
+    "government_work_assistant": [
+      "map every government job family",
+      "inventory tasks/tools/forms/data",
+      "benchmark AI assist fit",
+      "benchmark low-risk automation fit",
+      "measure staff time saved",
+      "reduce rework/backlog",
+      "improve records/document workflows",
+      "improve public communication",
+      "improve data analysis",
+      "improve procurement/grant administration",
+      "preserve authorized human decisions"
+    ],
+    "government_needs_watch": [
+      "agency pain points",
+      "procurement forecasts",
+      "active contract opportunities",
+      "grant opportunities",
+      "spending changes",
+      "award patterns",
+      "vendor concentration",
+      "program growth/decline",
+      "backlog/performance signals",
+      "public technology modernization needs",
+      "cybersecurity/data needs",
+      "facility/infrastructure needs"
+    ],
+    "public_money_watch": [
+      "budget authority",
+      "obligations",
+      "outlays",
+      "contracts",
+      "grants",
+      "loans",
+      "direct payments",
+      "recipients",
+      "agencies",
+      "programs",
+      "NAICS",
+      "PSC",
+      "geography",
+      "fiscal period",
+      "public debt where authoritative",
+      "source freshness"
+    ],
+    "government_opportunity_engine": [
+      "contract opportunity fit",
+      "grant fit",
+      "subcontracting/team opportunity",
+      "agency need hypothesis",
+      "capability gap",
+      "required registrations checklist",
+      "NAICS/PSC mapping",
+      "solicitation requirements matrix",
+      "proposal task plan",
+      "past-performance evidence map",
+      "pricing inputs",
+      "submission checklist",
+      "post-award operations",
+      "profile-to-funding eligibility matching",
+      "personal versus business versus nonprofit applicant classification",
+      "loan repayment and total-cost comparison",
+      "credit-card fee/APR/prequalification comparison",
+      "credit-pull consent and inquiry-impact explanation",
+      "grant restriction and allowable-cost analysis",
+      "contract capacity and bid/no-bid scoring",
+      "subcontractor/team matching",
+      "application and bid package assembly",
+      "post-award reporting and compliance calendar"
+    ],
+    "public_service_builder": [
+      "find high-friction service",
+      "measure resident/staff baseline",
+      "prototype simplification",
+      "build sandbox fixtures",
+      "security/privacy/accessibility test",
+      "measure before/after",
+      "pilot with authorized users",
+      "promote reusable government-service component"
+    ]
   },
   "official_us_source_registry": [
-    {"id":"usa_gov","purpose":"official federal government information, benefits and service navigation","auth":"public","runtime_claim":"service facts must retain official source and freshness"},
-    {"id":"usa_spending","purpose":"federal spending, award, agency and recipient intelligence","auth":"public API currently available without authorization","runtime_claim":"spending figures require fiscal period, accounting meaning, source and retrieval time"},
-    {"id":"sam_opportunities","purpose":"federal contract opportunity discovery","auth":"SAM public API key required","runtime_claim":"opportunity status/deadline must be refreshed from SAM.gov"},
-    {"id":"grants_gov","purpose":"federal grant opportunity discovery and grant-system integration","auth":"some search access is public; other APIs may require credentials","runtime_claim":"grant opportunity status/deadline must be refreshed from Grants.gov"},
-    {"id":"agency_official_sources","purpose":"agency-specific programs, forms, fees, policies, forecasts and services","auth":"varies","runtime_claim":"agency source overrides generalized summaries for agency-specific rules"},
-    {"id":"state_local_tribal_sources","purpose":"non-federal programs, services, procurement, budgets, permits, licenses and public records","auth":"jurisdiction-specific","runtime_claim":"never infer one jurisdiction's rules from another"}
+    {
+      "id": "usa_gov",
+      "purpose": "official federal government information, benefits and service navigation",
+      "auth": "public",
+      "runtime_claim": "service facts must retain official source and freshness"
+    },
+    {
+      "id": "usa_spending",
+      "purpose": "federal spending, award, agency and recipient intelligence",
+      "auth": "public API currently available without authorization",
+      "runtime_claim": "spending figures require fiscal period, accounting meaning, source and retrieval time"
+    },
+    {
+      "id": "sam_opportunities",
+      "purpose": "federal contract opportunity discovery",
+      "auth": "SAM public API key required",
+      "runtime_claim": "opportunity status/deadline must be refreshed from SAM.gov"
+    },
+    {
+      "id": "grants_gov",
+      "purpose": "federal grant opportunity discovery and grant-system integration",
+      "auth": "some search access is public; other APIs may require credentials",
+      "runtime_claim": "grant opportunity status/deadline must be refreshed from Grants.gov"
+    },
+    {
+      "id": "agency_official_sources",
+      "purpose": "agency-specific programs, forms, fees, policies, forecasts and services",
+      "auth": "varies",
+      "runtime_claim": "agency source overrides generalized summaries for agency-specific rules"
+    },
+    {
+      "id": "state_local_tribal_sources",
+      "purpose": "non-federal programs, services, procurement, budgets, permits, licenses and public records",
+      "auth": "jurisdiction-specific",
+      "runtime_claim": "never infer one jurisdiction's rules from another"
+    },
+    {
+      "id": "211_local_provider_directories",
+      "purpose": "local 211 service-provider and referral discovery",
+      "auth": "public directory, local partner feed or authorized provider integration",
+      "runtime_claim": "coverage varies by local 211 operator; expose geographic gaps and verify provider availability at runtime"
+    },
+    {
+      "id": "benefit_application_portals",
+      "purpose": "official federal and state benefit application and case-status portals",
+      "auth": "jurisdiction and program specific; user-controlled authentication",
+      "runtime_claim": "automated entry only where permitted; user completes identity verification, attestations and submission approval"
+    },
+    {
+      "id": "federal_student_aid",
+      "purpose": "FAFSA, federal student aid and repayment program guidance",
+      "auth": "public guidance and authorized user-controlled portal access",
+      "runtime_claim": "deadlines and program rules must be refreshed; no credential or FSA ID collection"
+    },
+    {
+      "id": "hud_housing",
+      "purpose": "housing counseling, rental and homeownership programs",
+      "auth": "public official guidance and provider referrals",
+      "runtime_claim": "local availability and household eligibility must be verified with responsible program"
+    },
+    {
+      "id": "va_services",
+      "purpose": "veterans benefits, health, education and housing services",
+      "auth": "public official guidance and user-authorized portal access",
+      "runtime_claim": "never infer veteran status or claim entitlement; agency decides eligibility"
+    },
+    {
+      "id": "ssa_services",
+      "purpose": "Social Security, disability and retirement service navigation",
+      "auth": "public official guidance and user-authorized portal access",
+      "runtime_claim": "agency makes determinations; protect identity and medical records"
+    },
+    {
+      "id": "irs_taxpayer_services",
+      "purpose": "taxpayer assistance, credits, payment plans and filing resources",
+      "auth": "public official guidance; filing through authorized providers",
+      "runtime_claim": "tax advice and filing require current rules and qualified review where needed"
+    },
+    {
+      "id": "fema_disaster_assistance",
+      "purpose": "disaster assistance and recovery programs",
+      "auth": "public official guidance and authorized portal access",
+      "runtime_claim": "disaster declarations, deadlines and geographic eligibility must be current"
+    },
+    {
+      "id": "usda_rural_programs",
+      "purpose": "rural housing, business, agriculture and community development programs",
+      "auth": "public official guidance and program-specific systems",
+      "runtime_claim": "distinguish grants, loans, guarantees and eligible applicant classes"
+    },
+    {
+      "id": "dol_workforce_services",
+      "purpose": "unemployment, worker services, apprenticeship and workforce funding",
+      "auth": "public official guidance and state workforce systems",
+      "runtime_claim": "state rules and claimant facts control; preserve deadlines"
+    },
+    {
+      "id": "cfpb_credit_card_disclosures",
+      "purpose": "credit-card terms, consumer protections and issuer disclosure comparison",
+      "auth": "public consumer information and issuer-published terms",
+      "runtime_claim": "APR, fees, rewards and offer terms must be dated and issuer-verified"
+    },
+    {
+      "id": "cdfi_lender_directory",
+      "purpose": "community development financial institution and mission lender discovery",
+      "auth": "public directories and lender-published criteria",
+      "runtime_claim": "financing is not a grant; lender underwriting and approval control"
+    },
+    {
+      "id": "state_procurement_portals",
+      "purpose": "state, county, municipal, tribal and public-authority solicitations",
+      "auth": "jurisdiction-specific public portals and feeds",
+      "runtime_claim": "registration, deadlines, bonding, insurance and bid rules must be verified per buyer"
+    }
   ],
   "government_job_coverage_rule": "Every discovered government department/job family/task receives an AI-assist benchmark, human-authority boundary, sandbox suite, productivity baseline, parallel gap worker and retest path.",
-  "needs_scoring": ["public value","resident time saved","staff time saved","backlog reduction","cost reduction","accuracy improvement","accessibility improvement","security/privacy improvement","procurement demand evidence","spending evidence","funding/opportunity evidence","DreamCo capability fit","delivery feasibility"],
-  "watch_cadence": {"service_rules":"daily or source-change aware where practical","contracts":"daily or more often within API limits","grants":"daily","federal_spending":"daily","public_debt":"daily","agency_forecasts":"weekly","state_local_sources":"source-appropriate","full_government_benchmark_refresh":"weekly"},
-  "gap_team": ["government source bot","service navigator bot","government job/task bot","public spending analyst bot","procurement scout bot","grant scout bot","requirements analyst bot","builder bot","integration bot","sandbox QA bot","security/privacy bot","accessibility/language bot","performance bot","business-value bot","release reviewer"],
-  "never_autonomous": ["final benefit eligibility","law-enforcement action","adjudication","immigration decision","child-welfare removal decision","security-clearance decision","tax assessment/adjudication","contract award decision","regulatory enforcement","election certification","false attestation","signature impersonation","unapproved bid/proposal submission","unapproved money movement"],
-  "truth_rule": "Buddy may navigate, research, organize, draft, benchmark and surface opportunities, but it is not a government agency and does not possess government authority. Current services, rules, spending, grants and contracts require authoritative runtime evidence."
+  "needs_scoring": [
+    "public value",
+    "resident time saved",
+    "staff time saved",
+    "backlog reduction",
+    "cost reduction",
+    "accuracy improvement",
+    "accessibility improvement",
+    "security/privacy improvement",
+    "procurement demand evidence",
+    "spending evidence",
+    "funding/opportunity evidence",
+    "DreamCo capability fit",
+    "delivery feasibility"
+  ],
+  "watch_cadence": {
+    "service_rules": "daily or source-change aware where practical",
+    "contracts": "daily or more often within API limits",
+    "grants": "daily",
+    "federal_spending": "daily",
+    "public_debt": "daily",
+    "agency_forecasts": "weekly",
+    "state_local_sources": "source-appropriate",
+    "full_government_benchmark_refresh": "weekly"
+  },
+  "gap_team": [
+    "government source bot",
+    "service navigator bot",
+    "government job/task bot",
+    "public spending analyst bot",
+    "procurement scout bot",
+    "grant scout bot",
+    "requirements analyst bot",
+    "builder bot",
+    "integration bot",
+    "sandbox QA bot",
+    "security/privacy bot",
+    "accessibility/language bot",
+    "performance bot",
+    "business-value bot",
+    "release reviewer"
+  ],
+  "never_autonomous": [
+    "final benefit eligibility",
+    "law-enforcement action",
+    "adjudication",
+    "immigration decision",
+    "child-welfare removal decision",
+    "security-clearance decision",
+    "tax assessment/adjudication",
+    "contract award decision",
+    "regulatory enforcement",
+    "election certification",
+    "false attestation",
+    "signature impersonation",
+    "unapproved bid/proposal submission",
+    "unapproved money movement"
+  ],
+  "truth_rule": "Buddy may navigate, research, organize, draft, benchmark and surface opportunities, but it is not a government agency and does not possess government authority. Current services, rules, spending, grants and contracts require authoritative runtime evidence.",
+  "coverage_policy": {
+    "scope": [
+      "federal",
+      "state",
+      "county",
+      "municipal",
+      "tribal",
+      "territorial",
+      "public_authority",
+      "211_local_network",
+      "verified_nonprofit_and_community_provider"
+    ],
+    "completeness": "Do not claim every 211 provider or government service is covered until a jurisdiction-by-jurisdiction source inventory and freshness audit proves coverage. Show covered, partial, unavailable and stale areas explicitly.",
+    "discovery": "Use official agency directories and 211 local operators to discover providers; deduplicate records and preserve source, service area, accessibility, contact, eligibility, availability and last-verified timestamp.",
+    "service_delivery": "One Buddy front door should route the user to the responsible official agency/provider, explain the next step, prepare documents and track user-approved follow-up."
+  },
+  "automation_policy": {
+    "automate_without_external_effect": [
+      "search and compare public programs",
+      "pre-screen against published criteria",
+      "prepare checklists",
+      "draft forms and narratives",
+      "extract deadlines",
+      "build document packets",
+      "prepare bid matrices and budgets",
+      "monitor public notices and reminders"
+    ],
+    "automate_with_explicit_user_approval": [
+      "enter data into official portals where terms permit",
+      "send agency/provider messages",
+      "submit benefit or grant applications",
+      "submit bids or proposals",
+      "create accounts",
+      "accept loan or credit offers",
+      "authorize credit inquiries",
+      "sign or attest",
+      "pay fees or move money"
+    ],
+    "never_automate": [
+      "identity proofing on behalf of user",
+      "signature or attestation impersonation",
+      "final eligibility or underwriting decisions",
+      "fabricated income, credentials, experience, bids or documents",
+      "concealing conflicts or material facts",
+      "unapproved borrowing, card applications or financial transactions"
+    ]
+  },
+  "safety_and_truth": {
+    "profile_consent": "Build a user-controlled profile using only relevant volunteered facts; explain each use and allow correction, export and deletion through supported privacy controls.",
+    "sensitive_data": "Never request passwords, MFA codes, full SSNs, full payment-card numbers or bank credentials in chat. Use official portals and user-controlled secure handoff.",
+    "eligibility": "Pre-screening is indicative, not an agency decision or guarantee.",
+    "funding": "Keep grants, benefits, loans, contracts, tax credits, prizes, investments and credit products distinct; show restrictions, repayment, dilution, fees and deadlines.",
+    "lending": "Never infer protected characteristics or use proxies for discriminatory targeting. Do not submit a credit application or trigger a hard inquiry without specific informed approval.",
+    "source_provenance": "Every result carries source URL, source owner, retrieval time, jurisdiction, last-verified time, eligibility basis, and confidence/unknown fields."
+  }
 }
