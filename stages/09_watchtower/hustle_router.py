@@ -126,6 +126,10 @@ class BuddyHustleRouter:
     def screen_opportunity(self, title: str, pitch: str, controls: dict[str, Any]) -> tuple[list[str], list[str]]:
         text = f"{title} {pitch}".casefold()
         blocked = [pattern for pattern in HARD_BLOCK_PATTERNS if re.search(pattern, text)]
+        if re.search(r"\bmlm\b", text):
+            blocked.append("multi-level marketing scheme")
+        if re.search(r"\bunsolicited\b.*\b(?:crypto|forex)\b.*\bsignals?\b", text):
+            blocked.append("unsolicited crypto/forex signal scheme")
         flags = [pattern for pattern in SUSPICIOUS_PATTERNS if re.search(pattern, text)]
         if controls.get("recruitment_compensation") is True:
             blocked.append("income depends on recruiting participants")
