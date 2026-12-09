@@ -191,6 +191,10 @@ A missing check is a blocker, not a reason to weaken the gate.
 
 ## 9. Known gaps at consolidation time
 
+- The merged #19283 review also recorded a P1 reference-sequence validation concern: the reference baseline needs independent origin, manifest, eligibility, and rights verification; the course-track registry test expectations need updating. Follow-up is tracked in #19286 and must be fixed before expanding reference-data use.
+- The Pivex implementation is tracked separately in #19287; no Pivex connector or compliance calculator is claimed by this consolidation.
+- The #19270 Buddy/Watchtower and provider integration work is tracked in #19288.
+
 - PR #19270 is merged, but its own description states that concrete provider adapters, authenticated Buddy orchestration, scheduled execution, secure reviewed document workflows, tenant isolation, and production verification remain.
 - The current Pivex work was specified in conversation; this document does not claim a Pivex connector, live account integration, or completed trading compliance software exists.
 - The biomedical/genomics engine and curriculum files exist, but their presence does not prove all tests pass, clinical review, real laboratory integration, or production readiness. The curriculum itself marks division mapping as pending registry reconciliation.
