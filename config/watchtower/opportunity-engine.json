@@ -1,0 +1,217 @@
+{
+  "schema": "dreamco.watchtower.opportunity_engine.v1",
+  "status": "implemented_offline_unverified",
+  "orchestrator": "stages/09_watchtower",
+  "shared_infrastructure": {
+    "scheduler": "existing_watchtower_scheduler_hook_pending",
+    "evidence_ledger": "SQLite opportunity_receipts",
+    "receipt_algorithm": "SHA-256",
+    "purchases_enabled": false,
+    "wager_placement_enabled": false,
+    "customer_storage_scope": "one_sqlite_database_per_customer_owned_buddy_instance",
+    "shared_multitenant_database_supported": false,
+    "scheduled_execution_enabled": false,
+    "provider_catalog": "config/watchtower/opportunity-providers.json",
+    "provider_selection": "per_user_per_lane_multiple_sources",
+    "adapter_contract": [
+      "fetch",
+      "normalize",
+      "health_check",
+      "provenance"
+    ],
+    "implicit_provider_fallback": false,
+    "hustle_freebie_policy": "config/watchtower/hustle-freebie-policy.json",
+    "civic_opportunity_sources": "config/watchtower/civic-opportunity-sources.json",
+    "civic_opportunity_policy": "config/watchtower/civic-opportunity-policy.json"
+  },
+  "lanes": {
+    "shopping": {
+      "module": "stages/09_watchtower/shopping_deal_scanner.py",
+      "primary_owner": "DreamDiscovery",
+      "collaborator": "DreamFinance",
+      "price_history_days": 90,
+      "minimum_history_observations": 3,
+      "ingestion": [
+        "official_api",
+        "public_rss",
+        "user_supplied_export"
+      ],
+      "checkout_enabled": false,
+      "capabilities": [
+        "unit_price_normalization",
+        "historical_price_comparison",
+        "cart_total_ranking",
+        "median_reference_price",
+        "eligibility_aware_cart_comparison"
+      ],
+      "minimum_history_distinct_days": 3
+    },
+    "sports_ev": {
+      "module": "stages/09_watchtower/ev_odds_scanner.py",
+      "primary_owner": "DreamDiscovery",
+      "collaborator": "DreamFinance",
+      "minimum_edge_pct": 2.5,
+      "fractional_kelly_max": 0.25,
+      "single_analysis_stake_ceiling_pct": 0.01,
+      "requires_verified_jurisdiction": true,
+      "requires_responsible_gaming_controls": true,
+      "requires_human_review": true,
+      "wager_placement_enabled": false,
+      "rng_games": "rejected",
+      "required_odds_timestamps": [
+        "sharp_market",
+        "offered_book"
+      ],
+      "required_market_key_match": true,
+      "ev_net_of_commission": true,
+      "arbitrage_analysis": true,
+      "arbitrage_execution_enabled": false,
+      "requires_last_wager_timestamp": true,
+      "capabilities": [
+        "no_vig_probability_estimation",
+        "commission_adjusted_expected_value",
+        "fractional_kelly_analytical_ceiling",
+        "theoretical_multi_book_arbitrage"
+      ]
+    },
+    "hustles": {
+      "module": "stages/09_watchtower/hustle_freebie_scanner.py",
+      "primary_owner": "DreamDiscovery",
+      "collaborator": "DreamFinance",
+      "capabilities": [
+        "side_hustle_discovery",
+        "net_earnings_estimation_from_supplied_costs",
+        "scam_red_flag_triage",
+        "source_provenance"
+      ],
+      "requires_human_review": true,
+      "application_automation_enabled": false,
+      "payment_automation_enabled": false
+    },
+    "free_resources": {
+      "module": "stages/09_watchtower/hustle_freebie_scanner.py",
+      "primary_owner": "DreamDiscovery",
+      "collaborator": "DreamFinance",
+      "capabilities": [
+        "freebie_discovery",
+        "hidden_cost_detection",
+        "eligibility_and_expiration_disclosure"
+      ],
+      "requires_human_review": true,
+      "redemption_automation_enabled": false
+    },
+    "public_benefits": {
+      "module": "stages/09_watchtower/civic_opportunity_navigator.py",
+      "primary_owner": "DreamDiscovery",
+      "collaborator": "DreamFinance",
+      "capabilities": [
+        "benefit_discovery",
+        "application_checklists",
+        "renewal_and_recency_tracking"
+      ],
+      "requires_official_source_provenance": true,
+      "eligibility_guaranteed": false,
+      "application_submission_enabled": false
+    },
+    "community_support": {
+      "module": "stages/09_watchtower/civic_opportunity_navigator.py",
+      "primary_owner": "DreamDiscovery",
+      "collaborator": "DreamFinance",
+      "capabilities": [
+        "211_style_local_referrals",
+        "food_housing_utility_health_transportation_support"
+      ],
+      "requires_official_source_provenance": true,
+      "eligibility_guaranteed": false,
+      "application_submission_enabled": false
+    },
+    "workforce": {
+      "module": "stages/09_watchtower/civic_opportunity_navigator.py",
+      "primary_owner": "DreamDiscovery",
+      "collaborator": "DreamFinance",
+      "capabilities": [
+        "american_job_center_navigation",
+        "wioa_training_funding_discovery",
+        "resume_interview_and_retraining_pathways"
+      ],
+      "requires_official_source_provenance": true,
+      "eligibility_guaranteed": false,
+      "application_submission_enabled": false
+    },
+    "government_contracts": {
+      "module": "stages/09_watchtower/civic_opportunity_navigator.py",
+      "primary_owner": "DreamDiscovery",
+      "collaborator": "DreamFinance",
+      "capabilities": [
+        "sam_entity_registration_checklist",
+        "naics_and_solicitation_matching",
+        "apex_accelerator_referrals",
+        "prime_and_subcontract_opportunities"
+      ],
+      "requires_official_source_provenance": true,
+      "eligibility_guaranteed": false,
+      "application_submission_enabled": false
+    },
+    "grants_and_funding": {
+      "module": "stages/09_watchtower/civic_opportunity_navigator.py",
+      "primary_owner": "DreamDiscovery",
+      "collaborator": "DreamFinance",
+      "capabilities": [
+        "grant_eligibility_triage",
+        "loan_and_microloan_comparison",
+        "research_funding",
+        "tax_credit_and_investment_pathways",
+        "funding_stack_planning"
+      ],
+      "requires_official_source_provenance": true,
+      "eligibility_guaranteed": false,
+      "application_submission_enabled": false
+    },
+    "credit": {
+      "module": "stages/09_watchtower/civic_opportunity_navigator.py",
+      "primary_owner": "DreamDiscovery",
+      "collaborator": "DreamFinance",
+      "capabilities": [
+        "credit_report_review_checklist",
+        "genuine_error_dispute_guidance",
+        "payment_and_utilization_education",
+        "credit_repair_scam_detection"
+      ],
+      "requires_official_source_provenance": true,
+      "eligibility_guaranteed": false,
+      "application_submission_enabled": false
+    },
+    "inventor_support": {
+      "module": "stages/09_watchtower/civic_opportunity_navigator.py",
+      "primary_owner": "DreamDiscovery",
+      "collaborator": "DreamFinance",
+      "capabilities": [
+        "ip_confidentiality_checklists",
+        "patent_pro_bono_referrals",
+        "sbir_sttr_discovery",
+        "prototype_and_commercialization_planning",
+        "licensing_and_partner_paths"
+      ],
+      "requires_official_source_provenance": true,
+      "eligibility_guaranteed": false,
+      "application_submission_enabled": false
+    }
+  },
+  "truth_policy": {
+    "live_provider_connections_verified": false,
+    "profit_or_savings_guaranteed": false,
+    "provider_terms_and_jurisdiction_review_required": true,
+    "unverified_or_stale_inputs_fail_closed": true,
+    "jurisdiction_resolver_verified": false,
+    "responsible_gaming_integration_verified": false,
+    "selection_is_not_connection": true,
+    "selection_is_not_authorization": true,
+    "provider_adapters_verified": false,
+    "hustle_or_freebie_profit_guaranteed": false,
+    "scam_detection_is_definitive": false,
+    "eligibility_determined_without_agency_confirmation": false,
+    "application_submission_enabled": false,
+    "exhaustive_government_program_coverage_claimed": false
+  },
+  "enterprise_consumer": "DreamEntFinance"
+}\n
