@@ -1,6 +1,6 @@
 {
   "schema": "dreamco.civic_opportunity_sources.v1",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "last_curated": "2026-12-09",
   "sources": [
     {
@@ -492,6 +492,24 @@
       "url": "https://www.greenclimate.fund/projects",
       "purpose": "Climate-finance projects, country programmes and accredited-entity pathways; verify current calls and country access rules.",
       "jurisdiction_id": "MULTI",
+      "authoritative": true
+    },
+    {
+      "source_id": "us-cfpb-card-agreements",
+      "lane": "credit",
+      "title": "CFPB Credit Card Agreement Database",
+      "url": "https://www.consumerfinance.gov/credit-cards/agreements/",
+      "purpose": "Compare issuer-submitted general credit-card agreement terms, APRs and fees; database records are not individualized offers and may omit issuers or differ from current issuer offers.",
+      "jurisdiction_id": "US",
+      "authoritative": true
+    },
+    {
+      "source_id": "us-cfpb-card-terms-survey",
+      "lane": "credit",
+      "title": "CFPB Terms of Credit Card Plans Survey",
+      "url": "https://www.consumerfinance.gov/data-research/credit-card-data/terms-credit-card-plans-survey/",
+      "purpose": "Use public semiannual credit-card terms survey data for market context; do not present it as a live offer feed or approval decision.",
+      "jurisdiction_id": "US",
       "authoritative": true
     }
   ]
