@@ -488,6 +488,15 @@
     },
     {
       "sources": [
+        "tools/build_daily_lesson_plan.py"
+      ],
+      "tests": [
+        "tests/test_daily_lesson_plan.py"
+      ],
+      "reason": "Daily study planning across approved primary and collaborator domain mappings"
+    },
+    {
+      "sources": [
         "tools/build_division_owner_review_queue.py"
       ],
       "tests": [
