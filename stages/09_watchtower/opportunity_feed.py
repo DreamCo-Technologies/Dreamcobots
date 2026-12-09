@@ -1,0 +1,60 @@
+"""Export a read-only, sanitized Opportunity Watchtower snapshot for Command Center."""
+from __future__ import annotations
+import argparse, json, os, tempfile
+from datetime import datetime, timezone
+from pathlib import Path
+from .opportunity_engine import OpportunityLedger
+
+def build_feed(ledger: OpportunityLedger, limit: int = 100) -> dict:
+    def rows(lane: str):
+        output=[]
+        for receipt in ledger.list_receipts(lane, limit):
+            envelope=receipt["payload"]
+            output.append({
+                "receipt_id": receipt["receipt_id"],
+                "created_at": receipt["created_at"],
+                "sha256_hash": receipt["sha256_hash"],
+                "opportunity": envelope.get("payload", {}),
+            })
+        return output
+    return {
+        "schema":"dreamco.opportunity_feed.v1",
+        "generated_at":datetime.now(timezone.utc).isoformat(),
+        "mode":"read_only_snapshot",
+        "live_provider_connections_verified":False,
+        "purchases_enabled":False,
+        "wagering_enabled":False,
+        "shopping":rows("shopping"),
+        "sports_ev":rows("sports_ev"),
+    }
+
+def write_feed(output_path: str | Path, payload: dict) -> None:
+    destination=Path(output_path)
+    destination.parent.mkdir(parents=True,exist_ok=True)
+    fd,temp=tempfile.mkstemp(prefix=f".{destination.name}.",dir=str(destination.parent))
+    try:
+        with os.fdopen(fd,"w",encoding="utf-8") as handle:
+            json.dump(payload,handle,indent=2,sort_keys=True,allow_nan=False)
+            handle.write("\n"); handle.flush(); os.fsync(handle.fileno())
+        os.replace(temp,destination)
+    except Exception:
+        try: os.unlink(temp)
+        except OSError: pass
+        raise
+
+def main(argv=None) -> int:
+    parser=argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--db",required=True,help="SQLite OpportunityLedger path")
+    parser.add_argument("--output",required=True,help="Snapshot output JSON path")
+    parser.add_argument("--limit",type=int,default=100)
+    args=parser.parse_args(argv)
+    if not 1<=args.limit<=1000: parser.error("--limit must be between 1 and 1000")
+    ledger=OpportunityLedger(args.db)
+    payload=build_feed(ledger,args.limit)
+    write_feed(args.output,payload)
+    print(json.dumps({"schema":payload["schema"],"shopping":len(payload["shopping"]),
+                      "sports_ev":len(payload["sports_ev"]),"output":args.output},sort_keys=True))
+    return 0
+
+if __name__=="__main__":
+    raise SystemExit(main())

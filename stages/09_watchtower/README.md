@@ -64,3 +64,8 @@ python -m stages.09_watchtower.cli evaluate \\
 
 Use a scheduler or a separately permissioned job runner to invoke collection.
 Do not put API keys in rule files or fixture JSON.
+
+
+## Opportunity & Value Engine
+
+The additive shopping and sports-odds analysis lanes are documented in `OPPORTUNITY_ENGINE.md` and registered in `config/watchtower/opportunity-engine.json`. They add a lane-tagged SQLite evidence ledger inside this stage and are designed for a future hook into the existing scheduler; that hook and cron execution are not yet wired. They do not add another orchestrator. Shopping checkout and sportsbook wager placement are disabled. Provider connections and the authenticated Command Center integration are not verified. The existing static Pages fallback has a read-only snapshot tab; export with the opportunity_feed CLI and do not publish private customer data. Run the offline contracts with `python -m unittest discover -s tests -p 'test_opportunity_watchtower.py' -v`.

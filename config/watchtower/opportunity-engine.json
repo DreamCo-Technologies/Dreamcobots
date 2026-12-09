@@ -1,0 +1,75 @@
+{
+  "schema": "dreamco.watchtower.opportunity_engine.v1",
+  "status": "implemented_offline_unverified",
+  "orchestrator": "stages/09_watchtower",
+  "shared_infrastructure": {
+    "scheduler": "existing_watchtower_scheduler_hook_pending",
+    "evidence_ledger": "SQLite opportunity_receipts",
+    "receipt_algorithm": "SHA-256",
+    "purchases_enabled": false,
+    "wager_placement_enabled": false,
+    "customer_storage_scope": "one_sqlite_database_per_customer_owned_buddy_instance",
+    "shared_multitenant_database_supported": false,
+    "scheduled_execution_enabled": false
+  },
+  "lanes": {
+    "shopping": {
+      "module": "stages/09_watchtower/shopping_deal_scanner.py",
+      "primary_owner": "DreamDiscovery",
+      "collaborator": "DreamFinance",
+      "price_history_days": 90,
+      "minimum_history_observations": 3,
+      "ingestion": [
+        "official_api",
+        "public_rss",
+        "user_supplied_export"
+      ],
+      "checkout_enabled": false,
+      "capabilities": [
+        "unit_price_normalization",
+        "historical_price_comparison",
+        "cart_total_ranking",
+        "median_reference_price",
+        "eligibility_aware_cart_comparison"
+      ],
+      "minimum_history_distinct_days": 3
+    },
+    "sports_ev": {
+      "module": "stages/09_watchtower/ev_odds_scanner.py",
+      "primary_owner": "DreamDiscovery",
+      "collaborator": "DreamFinance",
+      "minimum_edge_pct": 2.5,
+      "fractional_kelly_max": 0.25,
+      "single_analysis_stake_ceiling_pct": 0.01,
+      "requires_verified_jurisdiction": true,
+      "requires_responsible_gaming_controls": true,
+      "requires_human_review": true,
+      "wager_placement_enabled": false,
+      "rng_games": "rejected",
+      "required_odds_timestamps": [
+        "sharp_market",
+        "offered_book"
+      ],
+      "required_market_key_match": true,
+      "ev_net_of_commission": true,
+      "arbitrage_analysis": true,
+      "arbitrage_execution_enabled": false,
+      "requires_last_wager_timestamp": true,
+      "capabilities": [
+        "no_vig_probability_estimation",
+        "commission_adjusted_expected_value",
+        "fractional_kelly_analytical_ceiling",
+        "theoretical_multi_book_arbitrage"
+      ]
+    }
+  },
+  "truth_policy": {
+    "live_provider_connections_verified": false,
+    "profit_or_savings_guaranteed": false,
+    "provider_terms_and_jurisdiction_review_required": true,
+    "unverified_or_stale_inputs_fail_closed": true,
+    "jurisdiction_resolver_verified": false,
+    "responsible_gaming_integration_verified": false
+  },
+  "enterprise_consumer": "DreamEntFinance"
+}

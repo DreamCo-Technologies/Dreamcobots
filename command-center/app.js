@@ -1,4 +1,4 @@
-const tabs = ["Dashboard", "Data", "Buddy", "Bots", "Deals", "Capabilities", "Memory", "Schedule", "Vibe", "Legal"];
+const tabs = ["Dashboard", "Data", "Buddy", "Bots", "Deals", "Opportunities", "Capabilities", "Memory", "Schedule", "Vibe", "Legal"];
 let current = "Dashboard";
 
 async function api(path, opts) {
@@ -80,6 +80,70 @@ async function render() {
     </div>
     <div class="card"><h2>Data sources</h2><p>Adapter presence is not proof of a live connection.</p><div class="grid">${(data.sources || []).map(x => `<div class="card"><strong>${safe(x.kind)}</strong><p>${safe(x.files)} repository files</p><p>${safe(x.status)}</p></div>`).join("")}</div></div>
     <div class="card"><h2>Governance and coverage</h2><p>Raw dataset rows, credentials and private cards are excluded from this public snapshot.</p><p>Training requests, model artifacts and benchmark outcomes are reported separately.</p><ul>${(data.observability_gaps || []).map(x => `<li>${safe(x)}</li>`).join("")}</ul></div>`;
+  }
+
+  if (current === "Opportunities") {
+    app.innerHTML = '<div class="card"><h2>Opportunity Watchtower</h2><p>Read-only snapshot only. No live provider connection, purchases, wagers, or account actions are enabled.</p><p class="warn">Snapshot data may be absent or stale. Verify source, timestamp, price, terms and jurisdiction independently.</p></div>';
+    try {
+      const response = await fetch("command-center/data/opportunities.json", { cache: "no-store" });
+      if (!response.ok) throw new Error("No generated snapshot is available.");
+      const feed = await response.json();
+      if (feed.schema !== "dreamco.opportunity_feed.v1" || feed.mode !== "read_only_snapshot") {
+        throw new Error("Snapshot schema or mode is not recognized.");
+      }
+      const addText = (parent, tag, value, className) => {
+        const node = document.createElement(tag);
+        node.textContent = String(value ?? "—");
+        if (className) node.className = className;
+        parent.appendChild(node);
+        return node;
+      };
+      const section = (heading, rows, kind) => {
+        const wrapper = document.createElement("section");
+        wrapper.className = "card";
+        addText(wrapper, "h2", heading);
+        if (!rows.length) addText(wrapper, "p", "No recorded opportunities in this snapshot.");
+        rows.forEach((row) => {
+          const item = row.opportunity || {};
+          const card = document.createElement("article");
+          card.className = "card";
+          if (kind === "shopping") {
+            addText(card, "h3", item.item_name || "Unnamed item");
+            addText(card, "p", [item.retailer, item.sale_price, item.currency].filter(Boolean).join(" · "));
+            addText(card, "p", item.verified_deal ? ("Historical discount: " + item.discount_pct + "%") : ("Verification: " + (item.verification_status || "unverified")));
+            addText(card, "p", "Unit price: " + (item.unit_price ?? "—") + " per " + (item.base_unit || "unit") + " · History observations: " + (item.history_observations ?? 0));
+            if (typeof item.source_url === "string" && item.source_url.startsWith("https://")) {
+              const link = document.createElement("a");
+              link.href = item.source_url; link.rel = "noopener noreferrer"; link.target = "_blank";
+              link.textContent = "Open source listing"; card.appendChild(link);
+            }
+          } else if (item.opportunity_type === "arbitrage") {
+            addText(card, "h3", "Theoretical arbitrage · " + (item.market_key || "market unavailable"));
+            addText(card, "p", "Outcomes: " + (item.outcome_keys || []).join(", ") + " · Books: " + (item.sportsbooks || []).join(", "));
+            addText(card, "p", "Theoretical edge after " + (item.commission_pct ?? 0) + "% commission: " + (item.theoretical_edge_pct ?? "—") + "%");
+            addText(card, "p", "Illustrative stake allocation fractions: " + (item.stake_allocation_fractions || []).join(", "));
+            addText(card, "p", "Human review required · Execution disabled · Market movement, void rules and settlement differences can eliminate the theoretical edge.");
+          } else {
+            addText(card, "h3", [item.sport_or_market, item.event_id].filter(Boolean).join(" · ") || "Sports odds analysis");
+            addText(card, "p", [item.selection, item.sportsbook, item.offered_american_odds].filter(Boolean).join(" · "));
+            addText(card, "p", "Estimated EV: " + (item.expected_value_pct ?? "—") + "% · Estimated devigged market probability: " + (item.sharp_fair_probability ?? "—"));
+            addText(card, "p", "Analytical ceiling only: $" + (item.analytical_stake_ceiling_usd ?? "—") + " · Remaining daily loss headroom: $" + (item.daily_loss_headroom_usd ?? "—") + " · Human review required · No wager placement");
+            addText(card, "p", "Sharp source: " + (item.sharp_source_id || "unknown") + " · Observed: " + (item.sharp_source_observed_at || "unknown") + " · Offered source: " + (item.offered_odds_source_id || "unknown") + " · Observed: " + (item.offered_odds_observed_at || "unknown"));
+          }
+          addText(card, "small", "Receipt " + (row.receipt_id || "unknown") + " · " + (row.created_at || "timestamp unavailable"));
+          wrapper.appendChild(card);
+        });
+        app.appendChild(wrapper);
+      };
+      addText(app, "p", "Generated: " + (feed.generated_at || "unknown") + " · Provider connections verified: " + (feed.live_provider_connections_verified === true ? "yes" : "no"));
+      section("Shopping deals", Array.isArray(feed.shopping) ? feed.shopping : [], "shopping");
+      section("Sports odds analysis", Array.isArray(feed.sports_ev) ? feed.sports_ev : [], "sports");
+    } catch (error) {
+      const notice = document.createElement("p");
+      notice.className = "warn";
+      notice.textContent = "No read-only opportunity snapshot is available. Export one from the local Watchtower ledger to command-center/data/opportunities.json. " + error.message;
+      app.appendChild(notice);
+    }
   }
   if (current === "Buddy") {
     app.innerHTML = `<form id="chat"><textarea id="msg" rows="4" placeholder="Ask Buddy to route a task"></textarea><button class="primary">Send</button></form><div class="log" id="log"></div>`;
