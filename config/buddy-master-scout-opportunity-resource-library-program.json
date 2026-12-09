@@ -1,6 +1,6 @@
 {
   "schema": "dreamco.buddy.master_scout_opportunity_resource_library.v1",
-  "version": "1.2.0",
+  "version": "1.3.0",
   "mission": "Create a coordinated Master Scout Team that continuously discovers, verifies, compares and teaches legitimate opportunities that can help users earn more, save more, land deals, find work/contracts/resources, build businesses and avoid scams, while training specialist bots against measured results.",
   "north_star": "Help users make measurable progress toward their financial and business goals; millionaire status is an aspiration, never a promised outcome.",
   "extends": [
@@ -663,7 +663,7 @@
     },
     {
       "id": "government-services-scout",
-      "mission": "Discover official federal, state, local, tribal, territorial and public-authority services, benefits, permits, records, licenses, workforce programs and deadlines."
+      "mission": "Discover official services at every applicable level in each country's actual system: national/federal, state/province/region/canton/prefecture, county/district/department, city/town/village/municipality/local council, tribal/indigenous, territorial, special district and public authority. Preserve each jurisdiction's legal structure and source authority."
     },
     {
       "id": "public-funding-match-scout",
@@ -671,7 +671,7 @@
     },
     {
       "id": "government-contract-fit-scout",
-      "mission": "Match business capabilities, NAICS/PSC, geography, certifications, past performance, capacity and registrations to federal/state/local/tribal solicitations and subcontracting opportunities."
+      "mission": "Match business capabilities, NAICS/PSC or local equivalents, geography, certifications, past performance, capacity and registrations to national, provincial/state, city/county/local, tribal/indigenous, multilateral and subcontracting solicitations. Verify place of performance, local-partner rules, currency, language and deadline time zone."
     },
     {
       "id": "loan-fit-scout",
@@ -680,6 +680,14 @@
     {
       "id": "credit-card-fit-scout",
       "mission": "Compare secured, student, consumer, rewards, balance-transfer and business cards using issuer disclosures, fees, APR, prequalification and inquiry impact."
+    },
+    {
+      "id": "global-jurisdiction-discovery-scout",
+      "mission": "Use UN M49 only as a statistical country/area seed, then discover official government portals and recursively enumerate authoritative subnational and local government directories. Track country-specific hierarchy, languages, currency, source freshness and unresolved coverage; never infer sovereignty or authority from codes."
+    },
+    {
+      "id": "multilateral-funding-and-procurement-scout",
+      "mission": "Discover and match UN, World Bank, EU, UNDP, regional development bank, climate-finance and humanitarian funding/procurement opportunities. Verify eligible countries, applicant classes, accredited-entity/local-partner/consortium rules, place of performance, sanctions/export controls, currencies and deadlines."
     }
   ],
   "profile_matching_and_automation": {
@@ -701,7 +709,15 @@
       "researcher",
       "tribal_entity",
       "local_government",
-      "public_agency"
+      "public_agency",
+      "international_nonprofit_or_ngo",
+      "foreign_registered_business",
+      "international_consortium",
+      "local_implementing_partner",
+      "cooperative_or_social_enterprise",
+      "foreign_student_or_researcher",
+      "indigenous_or_tribal_government",
+      "development_finance_institution"
     ],
     "funding_classes": [
       "public_benefit_or_service",
@@ -717,7 +733,11 @@
       "equipment_or_invoice_financing",
       "government_contract",
       "subcontract",
-      "credit_card"
+      "credit_card",
+      "multilateral_grant",
+      "development_finance",
+      "export_credit",
+      "cross_border_procurement"
     ],
     "required_match_output": [
       "why_it_matches",
@@ -843,6 +863,13 @@
         "state that prequalification is not approval",
         "never present approval odds as a probability or guarantee"
       ]
-    }
+    },
+    "cross_border_eligibility_gates": [
+      "Match only the applicant's user-confirmed residence, nationality/citizenship where required, business-registration jurisdiction, operating locations and place of performance.",
+      "Do not infer eligibility from country presence, language, ethnicity, religion or other protected traits.",
+      "Verify whether non-residents, foreign entities, consortia, local partners or accredited entities may apply.",
+      "Display local currency, conversion timestamp if converted, official deadline time zone, language, governing law and responsible institution.",
+      "Do not rank an international opportunity as actionable when local partner, registration, sanctions/export or country-access rules are unknown."
+    ]
   }
 }
