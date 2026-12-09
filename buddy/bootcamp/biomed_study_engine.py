@@ -16,7 +16,7 @@ from typing import Dict, List, Optional
 
 
 APPROVED_BIOMED_LICENSES = {
-    "CC0-1.0", "CC-BY-4.0", "MIT", "Apache-2.0", "PUBLIC-DOMAIN"
+    "CC0-1.0", "CC-BY-4.0", "MIT", "Apache-2.0"
 }
 MAX_SEQUENCE_BP = 1_000_000
 DNA_ALPHABET = frozenset("ACGT")
@@ -99,7 +99,11 @@ class BiomedGenomicsLab:
     def verify_source_eligibility(self, manifest: BiomedSourceManifest) -> None:
         """Require verified, item-level rights and reject all identifiable human data."""
         reason = None
-        if manifest.contains_phi or manifest.identifiable_human_genomic_data:
+        if manifest.domain not in {"genomics", "bioinformatics", "medicine", "pharmacology", "protein_structure"}:
+            reason = f"Unsupported biomedical source domain '{manifest.domain}'."
+        elif manifest.division_owner not in {"DreamHealth", "DreamScience", "DreamBiotech"}:
+            reason = f"Unsupported division owner '{manifest.division_owner}'."
+        elif manifest.contains_phi or manifest.identifiable_human_genomic_data:
             reason = "PHI or identifiable human genomic data is forbidden."
         elif manifest.license_spdx not in APPROVED_BIOMED_LICENSES:
             reason = f"License '{manifest.license_spdx}' is not cleared for commercial DreamCo training."
