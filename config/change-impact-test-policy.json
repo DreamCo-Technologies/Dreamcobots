@@ -488,6 +488,16 @@
     },
     {
       "sources": [
+        "tools/build_division_huggingface_taxonomy_map.py"
+      ],
+      "tests": [
+        "tests/test_division_huggingface_taxonomy_map.py",
+        "tests/test_buddy_bootcamp_curriculum.py"
+      ],
+      "reason": "Canonical MasterBot ownership and discovery-only Hugging Face taxonomy routing"
+    },
+    {
+      "sources": [
         "tools/build_daily_lesson_plan.py"
       ],
       "tests": [
