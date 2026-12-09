@@ -323,13 +323,13 @@ class OpportunityWatchtowerTests(unittest.TestCase):
 
     def test_command_center_feed_is_read_only_and_lane_separated(self):
         self.ledger.record_receipt("shopping", {"item_name": "oats"})
-        self.ledger.record_receipt("sports_ev", {"event_id": "fixture", "wagering_enabled": False})
+        self.ledger.record_receipt("sports_ev", {"event_id": "fixture", "wagering_enabled": False})\n        self.ledger.record_receipt("hustles", {"title": "Tutor", "risk_level": "unverified"})\n        self.ledger.record_receipt("free_resources", {"title": "Free class", "genuinely_free_based_on_inputs": True})
         payload = feed_mod.build_feed(self.ledger)
         self.assertEqual(payload["schema"], "dreamco.opportunity_feed.v1")
         self.assertFalse(payload["purchases_enabled"])
         self.assertFalse(payload["wagering_enabled"])
         self.assertEqual(len(payload["shopping"]), 1)
-        self.assertEqual(len(payload["sports_ev"]), 1)
+        self.assertEqual(len(payload["sports_ev"]), 1)\n        self.assertEqual(len(payload["hustles"]), 1)\n        self.assertEqual(len(payload["free_resources"]), 1)\n        self.assertFalse(payload["job_applications_enabled"])\n        self.assertFalse(payload["payments_enabled"])\n        self.assertFalse(payload["freebie_redemption_enabled"])
         target = Path(self.tmp.name) / "command-center" / "opportunities.json"
         feed_mod.write_feed(target, payload)
         self.assertFalse(json.loads(target.read_text())["wagering_enabled"])
