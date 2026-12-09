@@ -9,11 +9,12 @@ def crosswalk_fixture():
     domains = []
     for index, name in enumerate(core_names, 1):
         domains.append({"domain_id": name.casefold(), "domain_name": name, "masterbot_id": index,
-                        "mapping_status": "proposed_exact_name_match", "review_required": True,
+                        "mapping_status": "approved_exact_name_match", "review_required": False,
                         "owner_approval": None})
     for name in supplemental_names:
         domains.append({"domain_id": name.casefold(), "domain_name": name, "masterbot_id": None,
-                        "mapping_status": "unresolved", "review_required": True, "owner_approval": None})
+                        "mapping_status": "approved_collaborator_mapping", "review_required": False, "owner_approval": None,
+                        "collaborator_masterbot_ids": [3], "related_primary_domain": "DreamCyber"})
     return {"domains": domains}
 
 
@@ -49,8 +50,8 @@ class FreeCodeCampDomainQueueTests(unittest.TestCase):
         self.assertEqual(result["domain_count"], 55)
         self.assertEqual(len(result["domains"]), 55)
         self.assertEqual(len({x["domain_id"] for x in result["domains"]}), 55)
-        self.assertEqual(sum(x["mapping_status"] == "proposed_exact_name_match" for x in result["domains"]), 45)
-        self.assertEqual(sum(x["mapping_status"] == "unresolved" for x in result["domains"]), 10)
+        self.assertEqual(sum(x["mapping_status"] == "approved_exact_name_match" for x in result["domains"]), 45)
+        self.assertEqual(sum(x["mapping_status"] == "approved_collaborator_mapping" for x in result["domains"]), 10)
         # Only the three fixture domains with explicit category signals are specialist-routed.
         self.assertEqual(sum(x["queue_status"] == "subject_routed" for x in result["domains"]), 3)
         self.assertEqual(sum(x["queue_status"] == "foundation_only_owner_mapping_pending" for x in result["domains"]), 52)
