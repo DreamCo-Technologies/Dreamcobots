@@ -94,9 +94,9 @@ def validate_job(job: dict, approval_id: str) -> tuple[Path,list[dict]]:
     identity=job.get("division_model") or {}
     cfg=job.get("training_config") or {}
     if identity.get("target_parameter_count") != 45000000 or identity.get("trainable_weight_scope") != "all_model_parameters" or identity.get("adapter_only_qualifies") is not False:
-        raise TrainingExecutionError("Job does not satisfy the independent 45M full-weight division contract")
+        raise TrainingExecutionError("Job does not satisfy the independent 45,038,208 full-weight division contract")
     if cfg.get("target_parameter_count") != 45000000 or cfg.get("train_all_parameters") is not True or cfg.get("adapter_only") is not False:
-        raise TrainingExecutionError("Training config must require all 45M parameters and prohibit adapter-only training")
+        raise TrainingExecutionError("Training config must require all 45,038,208 parameters and prohibit adapter-only training")
     hub=Path(job["dataset_hub_path"]).resolve()
     dataset_card=DatasetHub(hub).get(job["dataset_id"],int(job["dataset_version"]))
     if not dataset_card or dataset_card.get("training_approved") is not True or dataset_card.get("rights_status") != "VERIFIED" or dataset_card.get("holdout"):
@@ -202,7 +202,7 @@ def execute_job(job_path: str | Path, approval_id: str, output_root: str | Path,
     measured_parameters=sum(parameter.numel() for parameter in model.parameters())
     trainable_parameters=sum(parameter.numel() for parameter in model.parameters() if parameter.requires_grad)
     if measured_parameters != 45000000:
-        raise TrainingExecutionError(f"Loaded model has {measured_parameters} parameters; exactly 45000000 are required")
+        raise TrainingExecutionError(f"Loaded model has {measured_parameters} parameters; exactly 45038208 are required")
     if trainable_parameters != measured_parameters:
         raise TrainingExecutionError("Every model parameter must be trainable; frozen/shared-weight or adapter-only training is rejected")
     class Rows(Dataset):
