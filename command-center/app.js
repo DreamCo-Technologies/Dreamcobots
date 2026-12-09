@@ -126,15 +126,6 @@ async function render() {
               link.href = item.source_url; link.rel = "noopener noreferrer"; link.target = "_blank";
               link.textContent = "Open official source"; card.appendChild(link);
             }
-          } else if (kind === "civic") {
-            addText(card, "h3", item.title || item.program_name || item.opportunity_name || "Public opportunity");
-            addText(card, "p", item.description || item.purpose || item.status || "Review the official source for current details.");
-            addText(card, "p", "Eligibility: " + (item.eligibility_status || "not determined") + " · Deadline: " + (item.deadline || "verify with agency"));
-            if (typeof item.source_url === "string" && item.source_url.startsWith("https://")) {
-              const link = document.createElement("a");
-              link.href = item.source_url; link.rel = "noopener noreferrer"; link.target = "_blank";
-              link.textContent = "Open official source"; card.appendChild(link);
-            }
           } else if (kind === "hustles") {
             addText(card, "h3", item.title || "Side-hustle opportunity");
             addText(card, "p", "Risk level: " + (item.risk_level || "unverified") + " · Estimated net earnings: " + (item.estimated_net_earnings ?? "not enough data") + " · Net hourly: " + (item.estimated_net_hourly ?? "not enough data"));

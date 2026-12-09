@@ -78,7 +78,7 @@ The `free_resources` lane covers genuinely free goods, samples, public benefits,
 
 ## Provider selection and trust
 
-The provider catalog supports multiple user-selected sources independently for all four lanes: shopping, sports EV analysis, hustles and free resources. Provider selection is not consent, connection or authorization. Each concrete adapter still requires implementation, licensing/terms review, explicit authorization, contract tests, sandbox verification and production evidence. No source is silently substituted when a selected provider fails. Scam-risk flags are not a substitute for legal review or independent verification.
+The provider catalog supports multiple user-selected sources independently for all eleven lanes: shopping, sports EV analysis, hustles, free resources, public benefits, community support, workforce, government contracts, grants and funding, credit education and inventor support. Provider selection is not consent, connection or authorization. Each concrete adapter still requires implementation, licensing/terms review, explicit authorization, contract tests, sandbox verification and production evidence. No source is silently substituted when a selected provider fails. Scam-risk flags are not a substitute for legal review or independent verification.
 
 
 ## Public benefits, 211-style support, workforce and entrepreneurship
@@ -92,3 +92,10 @@ The benefits and community-support lanes combine USA.gov benefit discovery with 
 The credit lane creates an educational action sequence: obtain official reports, inspect for genuine errors, dispute inaccuracies with evidence, maintain realistic payment habits, understand balances and avoid credit-repair scams. It does not promise a score or recommend false disputes. The inventor lane adds patent pro bono and SBIR/STTR discovery, protects unpublished details, and routes legal decisions to qualified IP counsel.
 
 Buddy can prepare a document checklist, opportunity comparison, business capability statement, grant narrative outline, contract bid/no-bid checklist, lender questions, and inventor commercialization roadmap. It must not submit an application, sign a representation, create an account, accept debt, file a patent or bid on a contract without the user's explicit review and approval. Never collect passwords, MFA codes, SSNs, EINs, bank credentials or full credit reports in chat.
+
+
+## Public-service and funding coverage
+
+The civic source catalog is a curated starter set, not an exhaustive claim. Buddy uses USA.gov's Benefit Finder and state social-services directory, 211 local referral routes, American Job Centers/CareerOneStop and WIOA guidance, SAM.gov and APEX contracting support, Grants.gov, SBA, Treasury CDFI Fund, USDA Rural Development and Wisconsin Economic Development Corporation funding/counseling, CFPB/AnnualCreditReport credit education, USPTO inventor resources and SBIR/STTR. Wisconsin examples include ACCESS benefits, WIOA training, eSupplier and VendorNet.
+
+The read-only feed includes ten guided playbooks: federal benefit discovery, federal contracting registration, federal grant registration, credit improvement, Wisconsin benefit access, 211 community referrals, American Job Center/WIOA support, Wisconsin vendor registration, business launch foundations and inventor commercialization. Funding strategy candidates are unranked and conditional on user-supplied business needs; no eligibility or approval is determined.

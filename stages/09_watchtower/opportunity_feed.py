@@ -4,7 +4,7 @@ import argparse, json, os, tempfile
 from datetime import datetime, timezone
 from pathlib import Path
 from .opportunity_engine import OpportunityLedger
-from .civic_opportunity_navigator import build_registration_checklist, build_state_benefit_checklist, business_launch_checklist, credit_improvement_steps, inventor_commercialization_roadmap, serialize_path
+from .civic_opportunity_navigator import build_registration_checklist, build_federal_benefit_checklist, build_state_benefit_checklist, build_community_support_checklist, build_workforce_support_checklist, build_wisconsin_vendor_checklist, business_launch_checklist, credit_improvement_steps, inventor_commercialization_roadmap, serialize_path
 
 def build_feed(ledger: OpportunityLedger, limit: int = 100) -> dict:
     def rows(lane: str):
@@ -21,10 +21,14 @@ def build_feed(ledger: OpportunityLedger, limit: int = 100) -> dict:
     source_catalog_path = Path(__file__).resolve().parents[2] / "config" / "watchtower" / "civic-opportunity-sources.json"
     source_catalog = json.loads(source_catalog_path.read_text(encoding="utf-8"))
     civic_guides = [
+        serialize_path(build_federal_benefit_checklist()),
         serialize_path(build_registration_checklist("federal_contracting")),
         serialize_path(build_registration_checklist("federal_grants")),
         serialize_path(credit_improvement_steps()),
         serialize_path(build_state_benefit_checklist("WI", source_catalog)),
+        serialize_path(build_community_support_checklist()),
+        serialize_path(build_workforce_support_checklist()),
+        serialize_path(build_wisconsin_vendor_checklist(source_catalog)),
         serialize_path(business_launch_checklist()),
         serialize_path(inventor_commercialization_roadmap()),
     ]

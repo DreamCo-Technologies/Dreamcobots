@@ -7,7 +7,6 @@ register entities, bid on contracts, or provide legal/financial advice.
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass
-from datetime import date
 from typing import Any, Mapping
 from urllib.parse import urlparse
 
@@ -58,7 +57,7 @@ def validate_source_catalog(catalog: Mapping[str, Any]) -> list[dict[str, Any]]:
         parsed = urlparse(url or "")
         if parsed.scheme != "https" or not parsed.netloc or parsed.username or parsed.password:
             raise ValueError(f"{source_id}: source URL must be credential-free HTTPS")
-        if source.get("official") is not True:
+        if source.get("authoritative") is not True:
             raise ValueError(f"{source_id}: curated sources must be explicitly marked official")
         if not source.get("title") or not source.get("purpose"):
             raise ValueError(f"{source_id}: title and purpose are required")
@@ -219,8 +218,14 @@ def funding_strategy_candidates(profile: Mapping[str, Any]) -> list[dict[str, An
         add("government_contracts_and_subcontracts", "Selling goods or services to public agencies can create earned revenue rather than grant funding.", ["Does the business meet the solicitation's requirements?", "Can it price delivery, insurance, bonding, working capital and compliance?"], (["sam-contracts", "sba-apex", "wi-esupplier"] if str(profile.get("state_code", "")).upper() == "WI" else ["sam-contracts", "sba-apex"]))
     if profile.get("repayment_capacity") is True or purpose.intersection({"equipment", "inventory", "working_capital", "real_estate", "acquisition"}):
         add("loans_and_microloans", "Debt financing may fit a defined use when repayment cash flow and total borrowing cost are supportable.", ["What is the APR, fees, collateral, guarantee and full payment schedule?", "Can the business repay under a downside scenario?"], ["sba-funding"])
+    if profile.get("repayment_capacity") is True or profile.get("seeking_community_lender") is True:
+        add("community_development_finance", "A certified CDFI or community lender may offer locally focused financing and technical support.", ["Does the CDFI serve this geography and business type?", "What are the full APR, fees, collateral and repayment terms?"], ["cdfi-fund"])
+    if profile.get("rural_location") is True:
+        add("rural_business_programs", "USDA Rural Development offers selected rural business grants, loans, guarantees and technical assistance through specific programs and intermediaries.", ["Is the address in an eligible rural area?", "Is this applicant type eligible directly, or must an intermediary apply?", "What match, job creation and reporting rules apply?"], ["usda-rural-business", "usda-wisconsin-programs"])
+    if str(profile.get("state_code", "")).upper() == "WI":
+        add("wisconsin_economic_development", "Wisconsin economic-development resources include technical assistance, community-run small-business support grants and investor tax-credit programs with separate eligibility.", ["Is the program accepting applications and does it fund the business directly or an intermediary?", "Does the company meet size, location, industry and certification requirements?"], ["wedc-small-business", "wedc-sbdg"])
     if profile.get("willing_to_share_equity") is True:
-        add("equity_investment", "Equity capital may fit a growth plan when the owner is willing to share ownership and governance.", ["What dilution, control, valuation and investor rights apply?", "Does the business have a credible scale and exit strategy?"], ["sba-funding"])
+        add("equity_investment", "Equity capital may fit a growth plan when the owner is willing to share ownership and governance.", ["What dilution, control, valuation and investor rights apply?", "Does the business have a credible scale and exit strategy?"], ["sba-funding", "wedc-small-business"] if str(profile.get("state_code", "")).upper() == "WI" else ["sba-funding"])
     if profile.get("has_audience_or_customer_community") is True:
         add("crowdfunding_and_preorders", "An existing community may support a transparent campaign or lawful preorder.", ["Can the project fulfill rewards and refunds?", "What platform, tax, consumer-protection and securities rules apply?"], ["sba-funding"])
     add("in_kind_and_technical_assistance", "Mentoring, shared facilities, technical assistance, procurement counseling and donated services can reduce startup costs without adding debt.", ["What services are free, subsidized or fee-based?", "Are there geographic, demographic or industry eligibility rules?"], ["sba-counseling", "sba-apex", "uspto-probono"])
@@ -233,7 +238,7 @@ def inventor_commercialization_roadmap() -> OpportunityPath:
         "inventor-commercialization-roadmap", "inventor_support",
         "Protect, validate and commercialize an invention",
         "Independent inventors, research teams and technology startups",
-        ["uspto-probono", "sbir-sttr", "uspto-wisconsin"],
+        ["uspto-probono", "sbir-sttr", "uspto-patents"],
         [
             {"title":"Keep unpublished details controlled","description":"Record dated invention notes and contributors. Avoid public disclosure until IP implications have been reviewed with a qualified patent professional; do not paste trade secrets or enabling technical details into public chats.","official_url":"https://www.uspto.gov/patents/basics/using-legal-services/pro-bono/inventors"},
             {"title":"Validate the problem and market","description":"Interview prospective customers without disclosing confidential implementation details. Identify competing products, buyer, price, procurement needs and measurable value.","official_url":"https://www.sba.gov/counseling"},
@@ -265,4 +270,85 @@ def business_launch_checklist() -> OpportunityPath:
         ["Do not form an entity or borrow money solely because a program advertises funding.",
          "Business licenses, tax obligations and entity rules vary by state, locality and industry.",
          "Buddy prepares checklists and drafts; the owner and qualified professionals verify and submit."],
+    )
+
+
+def build_community_support_checklist() -> OpportunityPath:
+    return build_path(
+        "community-211-support", "community_support",
+        "Find local help through 211 and community providers",
+        "People seeking local food, housing, utility, health, transportation, childcare or crisis referrals",
+        ["211-local", "usa-benefits"],
+        [
+            {"title":"Identify the most urgent need","description":"Describe the type of help needed, location, household size and urgency without sharing account numbers or sensitive identity details in Buddy chat.","official_url":"https://211.org/get-help-0"},
+            {"title":"Contact the local 211 agency","description":"Call 211 or use the local directory to ask about available programs, eligibility, waitlists, documents, hours and application steps. Local service databases differ.","official_url":"https://211.org/about-us/your-local-211"},
+            {"title":"Ask for referrals beyond one program","description":"Ask the specialist to check related food, housing, utility, health, transportation, childcare, legal aid, employment and emergency assistance options.","official_url":"https://211.org/"},
+            {"title":"Verify and follow up","description":"Contact the provider directly to confirm current funding, service availability, eligibility, deadlines and any costs before relying on a referral.","official_url":"https://211.org/get-help-0"},
+        ],
+        ["211 is a referral and information service; it does not itself approve every benefit.",
+         "Local hours, channels, directories and eligibility vary by area.",
+         "For immediate danger or a medical emergency, use emergency services rather than waiting for a referral."],
+    )
+
+
+def build_workforce_support_checklist() -> OpportunityPath:
+    return build_path(
+        "american-job-center-wioa", "workforce",
+        "Use an American Job Center to find work, training and supportive services",
+        "Job seekers, dislocated workers, young adults and people changing careers",
+        ["careeronestop-ajc", "careeronestop-training"],
+        [
+            {"title":"Find the nearest American Job Center","description":"Search for a local center and ask which services are available in person, by phone or online.","official_url":"https://www.careeronestop.org/LocalHelp/AmericanJobCenters/american-job-centers.aspx"},
+            {"title":"Request a skills and needs assessment","description":"Ask for career counseling, skills assessment, labor-market information, resume and interview help, job matching and an individualized employment plan.","official_url":"https://www.careeronestop.org/LocalHelp/AmericanJobCenters/american-job-centers.aspx"},
+            {"title":"Ask about WIOA before paying for training","description":"Ask whether the participant may qualify for Adult, Dislocated Worker or Youth services and whether the selected training provider and program are approved locally.","official_url":"https://www.careeronestop.org/News/NewsandAwards/funding-sources-for-training.aspx"},
+            {"title":"Check supportive services and other funding","description":"Ask about transportation, childcare, tools, uniforms, work expenses, SNAP Employment and Training, Pell, apprenticeships and other supports that may apply.","official_url":"https://www.careeronestop.org/News/NewsandAwards/funding-sources-for-training.aspx"},
+            {"title":"Get written next steps","description":"Ask for eligibility documents, deadlines, training approval, contact person and a written list of any costs not covered before enrolling.","official_url":"https://www.careeronestop.org/LocalHelp/AmericanJobCenters/american-job-centers.aspx"},
+        ],
+        ["WIOA eligibility and funding are determined by the local workforce area.",
+         "Do not assume a training course will be reimbursed if enrolled before approval.",
+         "Services vary by American Job Center."],
+    )
+
+
+def build_wisconsin_vendor_checklist(catalog: Mapping[str, Any]) -> OpportunityPath:
+    sources = validate_source_catalog(catalog)
+    vendor = next((s for s in sources if s.get("source_id") == "wi-esupplier"), None)
+    bids = next((s for s in sources if s.get("source_id") == "wi-vendornet"), None)
+    if not vendor or not bids:
+        raise ValueError("Wisconsin vendor sources are missing from the curated catalog")
+    return build_path(
+        "wisconsin-state-vendor-registration", "government_contracts",
+        "Register to sell to Wisconsin state and participating local government buyers",
+        "Businesses and organizations seeking Wisconsin public-sector procurement opportunities",
+        ["wi-esupplier", "wi-vendornet"],
+        [
+            {"title":"Create a MyWisconsin ID","description":"Use the official eSupplier portal to create the identity needed for vendor access. Keep the password and MFA codes private.","official_url":"https://eSupplier.wi.gov/"},
+            {"title":"Register as a bidder in eSupplier","description":"Complete the vendor profile and business registration steps. Wisconsin says vendor registration is free.","official_url":vendor["url"]},
+            {"title":"Select accurate NIGP commodity and service codes","description":"Choose codes matching what the business can actually deliver so relevant bid notifications can be routed to the vendor.","official_url":vendor["url"]},
+            {"title":"Search eSupplier and VendorNet notices","description":"Review the full solicitation, scope, insurance, deadlines, delivery location, bid format and submission instructions.","official_url":bids["url"]},
+            {"title":"Prepare and submit a compliant response","description":"The business owner reviews pricing, capacity and representations, then submits through the exact portal and process stated in the solicitation.","official_url":"https://eSupplier.wi.gov/"},
+        ],
+        ["Registration does not guarantee a contract or award.",
+         "Some construction and other procurement categories use separate portals and rules.",
+         "Only submit a bid the business can fulfill at a sustainable price."],
+    )
+
+
+def build_federal_benefit_checklist() -> OpportunityPath:
+    return build_path(
+        "federal-benefit-discovery", "public_benefits",
+        "Find and apply for federal benefits and public assistance",
+        "Individuals and households exploring federal and state-administered assistance",
+        ["usa-benefit-finder", "usa-benefits", "usa-state-social", "irs-tax-credits", "211-local"],
+        [
+            {"title":"Screen by life situation and need","description":"Use the official Benefit Finder to explore categories including children and families, disability, disaster, education, food, health, housing and utilities, jobs and unemployment, veterans, retirement and cash assistance.","official_url":"https://www.usa.gov/benefit-finder"},
+            {"title":"Follow the official program page","description":"Open the specific program's official page and check current eligibility, residency, income/resource rules, work requirements, application method and deadlines.","official_url":"https://www.usa.gov/benefits"},
+            {"title":"Find the responsible state or tribal agency","description":"Many programs are administered locally. Use the official state social-services directory to find the agency and application portal for the applicant's state or tribe.","official_url":"https://www.usa.gov/state-social-services"},
+            {"title":"Prepare only the requested evidence","description":"Review the program checklist for identity, household, income, housing, disability, employment or other proof. Keep sensitive records in the official agency portal, not in Buddy chat.","official_url":"https://www.usa.gov/benefits"},
+            {"title":"Submit, complete interviews and track notices","description":"The applicant submits through the official agency channel, completes required interviews or verification, tracks renewals and responds to notices. Ask about appeal rights if denied or reduced.","official_url":"https://www.usa.gov/benefits"},
+            {"title":"Find local help alongside government programs","description":"Contact 211 for community referrals, emergency resources, nonprofits and services that may fill gaps while an agency decision is pending.","official_url":"https://211.org/"},
+        ],
+        ["The Benefit Finder is a screening tool, not an eligibility determination or approval.",
+         "Federal, state, tribal, county and municipal programs have different rules and application channels.",
+         "Do not pay an unofficial company to apply for ordinary public benefits; use the responsible agency."],
     )
