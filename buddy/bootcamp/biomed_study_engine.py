@@ -57,6 +57,9 @@ class BiomedSourceManifest:
 class DNAAnalysisResult:
     sequence_sha256: str
     length_bp: int
+    sequence_origin: str = "synthetic"
+    reference_sequence_origin: Optional[str] = None
+    reference_source_id: Optional[str] = None
     gc_content_pct: float
     complement: str
     reverse_complement: str
@@ -149,8 +152,10 @@ class BiomedGenomicsLab:
         reference_seq: Optional[str] = None,
         source_id: str = "SYNTHETIC-LAB-001",
         reading_frame: int = 0,
-        sequence_origin: str = "synthetic",
+        sequence_origin: Optional[str] = None,
         source_manifest: Optional[BiomedSourceManifest] = None,
+        reference_sequence_origin: Optional[str] = None,
+        reference_source_manifest: Optional[BiomedSourceManifest] = None,
     ) -> DNAAnalysisResult:
         """Compute basic properties on a synthetic/reference coding strand.
 
@@ -158,17 +163,39 @@ class BiomedGenomicsLab:
         Indels and unaligned sequences require a validated alignment/variant caller.
         """
         if sequence_origin not in {"synthetic", "reference"}:
-            raise ValueError("sequence_origin must be 'synthetic' or 'reference'.")
+            raise ValueError("sequence_origin must be explicitly set to 'synthetic' or 'reference'.")
         if sequence_origin == "reference":
             if source_manifest is None:
                 raise BiomedComplianceError(
-                    "BLOCKED: reference sequences require a verified item-level source manifest."
+                    "BLOCKED: reference query sequences require a verified item-level source manifest."
                 )
             self.verify_source_eligibility(source_manifest)
             source_id = source_manifest.source_id
         elif source_manifest is not None:
-            self.verify_source_eligibility(source_manifest)
-            source_id = source_manifest.source_id
+            raise BiomedComplianceError(
+                "BLOCKED: synthetic query sequences cannot be paired with a reference-source manifest."
+            )
+
+        if reference_seq is None:
+            if reference_sequence_origin is not None or reference_source_manifest is not None:
+                raise ValueError("reference sequence provenance was supplied without a reference sequence.")
+            verified_reference_source_id = None
+        else:
+            if reference_sequence_origin not in {"synthetic", "reference"}:
+                raise ValueError("reference_sequence_origin must be explicitly set to 'synthetic' or 'reference'.")
+            if reference_sequence_origin == "reference":
+                if reference_source_manifest is None:
+                    raise BiomedComplianceError(
+                        "BLOCKED: reference baselines require their own verified item-level source manifest."
+                    )
+                self.verify_source_eligibility(reference_source_manifest)
+                verified_reference_source_id = reference_source_manifest.source_id
+            else:
+                if reference_source_manifest is not None:
+                    raise BiomedComplianceError(
+                        "BLOCKED: synthetic reference baselines cannot be paired with a reference-source manifest."
+                    )
+                verified_reference_source_id = None
 
         # The synthetic flag is an explicit caller assertion, not a genomic identity detector.
         # Production adapters must prevent patient-data ingress before calling this method.
@@ -209,6 +236,9 @@ class BiomedGenomicsLab:
         result = DNAAnalysisResult(
             sequence_sha256=seq_hash,
             length_bp=len(clean_seq),
+            sequence_origin=sequence_origin,
+            reference_sequence_origin=reference_sequence_origin,
+            reference_source_id=verified_reference_source_id,
             gc_content_pct=round((gc_count / len(clean_seq)) * 100.0, 2),
             complement=complement,
             reverse_complement=reverse_complement,
