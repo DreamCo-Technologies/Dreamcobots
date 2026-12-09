@@ -144,6 +144,36 @@ class CivicOpportunityTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "not catalogued"):
             MODULE.build_county_211_checklist("WI", "Not a Wisconsin County", registry)
 
+    def test_hierarchical_funding_checklist_searches_exact_local_state_federal_and_global_sources(self):
+        result = MODULE.build_jurisdiction_chain_checklist(
+            ["US-WI-ROCK-JANESVILLE", "US-WI-ROCK", "US-WI", "US", "MULTI"],
+            "grants_and_funding",
+            self.catalog,
+        )
+        self.assertIn("wi-rock-community-funding", result["source_ids"])
+        self.assertIn("wi-dwd-funding", result["source_ids"])
+        self.assertIn("us-grants-gov", result["source_ids"])
+        self.assertIn("multi-eu-grants", result["source_ids"])
+        self.assertIn("US-WI-ROCK-JANESVILLE", result["unmapped_jurisdictions"])
+        self.assertFalse(result["application_submitted"])
+        self.assertFalse(result["eligibility_determined"])
+
+    def test_hierarchical_checklist_reports_gaps_without_geographic_fallback(self):
+        result = MODULE.build_jurisdiction_chain_checklist(
+            ["UNMAPPED-LOCALITY", "US"],
+            "public_benefits",
+            self.catalog,
+        )
+        self.assertEqual(result["unmapped_jurisdictions"], ["UNMAPPED-LOCALITY"])
+        self.assertEqual(result["covered_jurisdictions"], ["US"])
+        self.assertFalse(any("UNMAPPED-LOCALITY" == step["jurisdiction_id"] for step in result["steps"]))
+
+    def test_hierarchical_checklist_rejects_duplicate_or_empty_jurisdiction_ids(self):
+        with self.assertRaisesRegex(ValueError, "duplicate"):
+            MODULE.build_jurisdiction_chain_checklist(["US", "US"], "public_benefits", self.catalog)
+        with self.assertRaisesRegex(ValueError, "non-empty"):
+            MODULE.build_jurisdiction_chain_checklist([], "public_benefits", self.catalog)
+
     def test_unknown_registration_kind_is_rejected(self):
         with self.assertRaises(ValueError):
             MODULE.build_registration_checklist("unknown")
