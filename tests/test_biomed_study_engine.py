@@ -50,7 +50,7 @@ def test_blocks_noncommercial_and_unverified_sources(tmp_path):
 def test_dna_transcription_translation_and_snv_detection(tmp_path):
     lab = BiomedGenomicsLab(str(tmp_path / "evidence.db"))
     result = lab.analyze_dna_sequence(
-        "ATGTATTAA", reference_seq="ATGTTTTAA", source_id="SYNTHETIC-CASE-1"
+        "ATGTATTAA", reference_seq="ATGTTTTAA", source_id="SYNTHETIC-CASE-1", sequence_origin="synthetic", reference_sequence_origin="synthetic"
     )
     assert result.mrna_transcript == "AUGUAUUAA"
     assert result.amino_acid_chain == "MY"
@@ -66,7 +66,7 @@ def test_sequence_analysis_is_deterministic_and_receipt_is_idempotent(tmp_path):
     db = tmp_path / "evidence.db"
     lab = BiomedGenomicsLab(str(db))
     first = lab.analyze_dna_sequence("ATGTTTTAA", source_id="SYNTHETIC-CASE-2", sequence_origin="synthetic")
-    second = lab.analyze_dna_sequence("ATGTTTTAA", source_id="SYNTHETIC-CASE-2")
+    second = lab.analyze_dna_sequence("ATGTTTTAA", source_id="SYNTHETIC-CASE-2", sequence_origin="synthetic")
     assert first == second
     with sqlite3.connect(db) as conn:
         rows = conn.execute(
@@ -162,7 +162,7 @@ def test_both_sequence_origins_must_be_explicit(tmp_path):
 def test_fasta_whitespace_is_normalized(tmp_path):
     lab = BiomedGenomicsLab(str(tmp_path / "evidence.db"))
     compact = lab.analyze_dna_sequence("ATGTTTTAA", sequence_origin="synthetic")
-    wrapped = lab.analyze_dna_sequence("ATG\nTTT TAA")
+    wrapped = lab.analyze_dna_sequence("ATG\nTTT TAA", sequence_origin="synthetic")
     assert compact == wrapped
 
 
