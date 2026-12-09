@@ -40,6 +40,13 @@ class GlobalCivicCoverageContractTests(unittest.TestCase):
         for field in {"jurisdictions_discovered", "service_categories_mapped_per_jurisdiction", "working_adapters", "stale_sources", "unresolved_sources"}:
             self.assertIn(field, metrics)
 
+    def test_multilateral_funding_and_procurement_sources_are_catalogued(self):
+        adapters = json.loads((ROOT / "config/global-government-source-adapters.json").read_text())
+        ids = {source["id"] for source in adapters["sources"]}
+        for source_id in {"un_global_marketplace", "world_bank_procurement", "eu_funding_tenders", "undp_procurement_notices", "adb_procurement", "afdb_procurement", "idb_procurement", "gef_projects", "green_climate_fund"}:
+            self.assertIn(source_id, ids)
+        self.assertTrue(adapters["global_adapter_policy"]["no_cross_border_assumption"])
+
     def test_global_opportunity_classes_include_financing_and_contracts(self):
         categories = set(self.model["global_opportunity_categories"])
         self.assertIn("government procurement and subcontracting", categories)
