@@ -38,11 +38,24 @@ class CoverageRegistryTests(unittest.TestCase):
         result = MODULE.report_211_coverage(
             data, state_code="WI", county_name="Rock County", as_of=date(2026, 12, 9),
         )
-        self.assertEqual(result["status"], "verified_for_requested_county_and_categories")
+        self.assertEqual(result["status"], "verified_for_requested_county")
         self.assertEqual([row["operator_id"] for row in result["operators"]], ["united_way_dane_county_211"])
         self.assertFalse(result["nationwide_completeness_claim"])
         self.assertFalse(result["all_211_services_claim"])
         self.assertEqual(result["operators"][0]["service_categories"], [])
+
+    def test_wisconsin_211_directory_maps_all_72_counties_without_category_claims(self):
+        data = json.loads((ROOT / "config/watchtower/211-coverage-registry.json").read_text())
+        areas = [area for operator in data["operators"] for area in operator["coverage_areas"]]
+        counties = [area["county_name"].casefold() for area in areas]
+        self.assertEqual(len(data["operators"]), 7)
+        self.assertEqual(len(counties), 72)
+        self.assertEqual(len(set(counties)), 72)
+        self.assertTrue(all(area["state_code"] == "WI" for area in areas))
+        self.assertTrue(all(area["coverage_status"] == "verified" for area in areas))
+        self.assertTrue(all(area["service_categories"] == [] for area in areas))
+        self.assertFalse(data["nationwide_completeness_claim"])
+        self.assertFalse(data["all_211_services_claim"])
 
     def test_real_wisconsin_seed_does_not_infer_neighbor_county_coverage(self):
         data = json.loads((ROOT / "config/watchtower/211-coverage-registry.json").read_text())
