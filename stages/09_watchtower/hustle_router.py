@@ -131,6 +131,12 @@ class BuddyHustleRouter:
             blocked.append("income depends on recruiting participants")
         if controls.get("deceptive_or_fake_engagement") is True:
             blocked.append("deceptive engagement or fake reviews")
+        if controls.get("unauthorized_data_collection") is True:
+            blocked.append("unauthorized collection or misuse of data")
+        if controls.get("known_terms_of_service_violation") is True:
+            blocked.append("known platform or source terms-of-service violation")
+        if controls.get("copyright_or_likeness_violation") is True:
+            blocked.append("unlicensed copyright, voice, or likeness use")
         if controls.get("terms_of_service_reviewed") is False:
             flags.append("platform or source terms not reviewed")
         if controls.get("required_license_verified") is False:
@@ -257,12 +263,16 @@ class BuddyHustleRouter:
                     step_id=f"STEP-{index:02d}", description=description, actor=assigned,
                     requires_human_approval=approval, estimated_cost_usd=0.0, notes=notes,
                 ))
-            if needs_physical_labor and not any("physical" in s.description.lower() for s in steps):
+            if needs_physical_labor:
+                robot_ready = robot_registered and robot_safety_verified
                 steps.append(HustleStep(
                     step_id=f"STEP-{len(steps)+1:02d}",
-                    description="Perform physical inspection, fulfillment, or client delivery",
-                    actor="human", requires_human_approval=True,
-                    notes="No verified robot capability is registered for this plan.",
+                    description=("Perform bounded physical handling, inspection, scanning, or fulfillment"
+                                 if robot_ready else "Perform physical inspection, fulfillment, or client delivery"),
+                    actor="robot" if robot_ready else "human",
+                    requires_human_approval=True,
+                    notes=("Requires verified task-specific safety envelope, emergency stop, and on-site operator supervision."
+                           if robot_ready else "No verified robot capability is registered; assign physical work to a human."),
                 ))
         plan = HustlePlan(
             opportunity_id=opportunity_id, title=title, category=category,
