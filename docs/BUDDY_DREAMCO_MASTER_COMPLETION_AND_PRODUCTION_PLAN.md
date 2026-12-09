@@ -56,13 +56,25 @@ The key preserved architectural distinctions are:
 
 ## Pull-request reconciliation
 
-The first two active PRs found during this audit are:
+The initial completion package has since been merged into `main`:
 
-- [#19275 — Universal Human Productivity & Money Advisor](https://github.com/DreamCo-Technologies/Dreamcobots/pull/19275). This is an integration slice, not the complete Buddy feature. At inspection, its checks included failures in the trusted-code audit, repository health audit and required tests. It must not be merged until those are resolved and all required checks pass on its final head SHA.
-- [#19276 — Current-main Watchtower and repository audit repairs](https://github.com/DreamCo-Technologies/Dreamcobots/pull/19276). This addresses strict JSON parsing, malformed Python tests and the Watchtower assessment constructor. At inspection, its checks were queued/skipped; no pass is claimed.
+- [#19275 — Universal Human Productivity & Money Advisor](https://github.com/DreamCo-Technologies/Dreamcobots/pull/19275), merged at `b1676e603036d931e50e223b785991f7ae5bf2fe`. This is a foundational integration slice, not proof that every Buddy workflow is live.
+- [#19276 — Watchtower and repository audit repairs](https://github.com/DreamCo-Technologies/Dreamcobots/pull/19276), merged at `e8b5d259b4bbb9211dadbe8ac1853a69c7d1be24`. Its merge commit's Code Trust Gate and selected Watchtower/reverse-engineering checks passed; other checks were cancelled, so this is not full certification.
+- [#19278 — Completion registry and master production plan](https://github.com/DreamCo-Technologies/Dreamcobots/pull/19278), merged at `47f1d2732043cdf6a78ade4c13705bcb148fc83a`. Its Repository Test Matrix, CodeQL, Markdown compiler/audits, repository learning, global reconciliation, core health and production-readiness-list checks passed. Code Trust and website deployment were still running at the latest recorded poll.
 
-Historical PR references are preserved in the registry for reconciliation. A historical number is not evidence that its work is merged or complete. [#19278](https://github.com/DreamCo-Technologies/Dreamcobots/pull/19278) contains this master registry and plan. [Issue #19279](https://github.com/DreamCo-Technologies/Dreamcobots/issues/19279) tracks the 14 missing independent specialist assistant repositories that currently block the production-closure audit.
+Duplicate PR [#19277](https://github.com/DreamCo-Technologies/Dreamcobots/pull/19277) was closed unmerged because its civic-opportunity changes were already included in #19276.
 
+The important remaining PRs have not been certified:
+
+- [#19243 — 120 independent model targets](https://github.com/DreamCo-Technologies/Dreamcobots/pull/19243): diverged and non-mergeable; preserve the 65 MasterBot + 55 separate domain-model split and replay only required changes on current main.
+- [#19207 — Native trainer, Command Center auth and R2 tests](https://github.com/DreamCo-Technologies/Dreamcobots/pull/19207): diverged and non-mergeable; historical runtime truth, implementation quality and Foundry checks failed.
+- [#19213 — Evidence-backed Buddy learning promotion](https://github.com/DreamCo-Technologies/Dreamcobots/pull/19213): GitHub reported mergeable at last inventory, but historical Code Trust, Actions Health, Core Health, Full System Certification, runtime truth and Repository Test Matrix checks failed. Require a fresh exact-head run before any merge decision.
+- [#19162 — Media contracts and Python tooling](https://github.com/DreamCo-Technologies/Dreamcobots/pull/19162): stale/diverged; replay and test only if the changes remain necessary.
+
+The accessible open-PR inventory contains many additional stale branches. The machine-readable registry lists the current triage set and exact reconciliation rules. Do not bulk-merge stale branches or treat GitHub's `mergeable` flag as passing CI.
+
+[Issue #19279](https://github.com/DreamCo-Technologies/Dreamcobots/issues/19279) tracks the 14 missing independent specialist assistant repositories. These are still a production-closure blocker and cannot be substituted by the 14 engineering/platform repositories.
+ 
 ## Required delivery sequence
 
 1. **Inventory and deduplicate:** enumerate all accessible repositories, open/closed PRs, issues, branches, Markdown specifications, workflows, runtime services, data stores, and integrations.
@@ -90,6 +102,16 @@ Every workstream must publish:
 - Security and privacy findings/resolutions.
 - Deployment/live probe and rollback/restore evidence, where applicable.
 - Remaining limitations, owner and next action.
+
+## Latest production-closure audit findings
+
+The production-closure audit on PR #19280 head `8c719cd98cbdae426644957ac3f2d9c09519637f` failed closed. Workflow run `48227940591`, job `148044234662`, reported:
+
+- **31 missing model weight artifact records**, each blocked because the required `model.safetensors` path was absent. These must be produced by real, authorized, reproducible training runs with dataset rights, immutable configuration, independent holdout evaluation, verified tensor counts and artifact hashes. Never create placeholder weight files or weaken the gate.
+- **15 missing workspace checkouts**: the 14 independent specialist assistant repositories plus `dreamco-media-studio`. Each needs a real repository checkout, standard adoption files, its own code/tests, universal CI gate and evidence receipts. Organization-owner authorization is required to create or restore repositories.
+- The closure audit's overall result is **BLOCKED**. The machine-readable registry records the run, job, head SHA and findings.
+
+This audit result is the current release blocker evidence. It does not establish that the other model artifacts are trained or production-ready; each target still needs its own provenance and evaluation receipt. A green general CI matrix does not override the closure audit.
 
 ## Current limitations
 
