@@ -35,6 +35,7 @@ class IngestionResult:
     duplicate: int
     receipt_ids: tuple[str, ...]
     status: str
+    error: str | None = None
 
 
 Adapter = Callable[[SourceDefinition], Iterable[Mapping[str, Any]]]
@@ -57,7 +58,10 @@ class AuthorizedSourceIngestor:
         self.ledger = ledger
         self.adapters = dict(adapters or {})
         self.sources: dict[str, SourceDefinition] = {}
-        for item in catalog.get("sources", []):
+        catalog_sources = catalog.get("sources")
+        if not isinstance(catalog_sources, list):
+            raise ValueError("Source catalog sources must be a list")
+        for item in catalog_sources:
             if not isinstance(item, dict):
                 raise ValueError("Each source definition must be an object")
             source_id = item.get("source_id")
@@ -94,26 +98,30 @@ class AuthorizedSourceIngestor:
         source_host = _https_host(source.url)
         accepted = rejected = duplicate = scanned = 0
         receipts: list[str] = []
-        for raw in adapter(source):
-            scanned += 1
-            try:
-                record = self._normalize_record(raw, source, source_host, checked_at)
-            except (TypeError, ValueError, KeyError):
-                rejected += 1
-                continue
-            receipt = self.ledger.record_receipt(source.lane, record, record["source_checked_at"])
-            if receipt in receipts:
-                duplicate += 1
-            else:
-                # The ledger is idempotent; distinguish pre-existing receipts by checking
-                # the lane history after insertion rather than claiming every insert is new.
-                rows = self.ledger.list_receipts(source.lane, limit=1000)
-                existing = next((row for row in rows if row["receipt_id"] == receipt), None)
-                if existing and existing["created_at"] != record["source_checked_at"]:
+        try:
+            for raw in adapter(source):
+                scanned += 1
+                try:
+                    record = self._normalize_record(raw, source, source_host, checked_at)
+                except (TypeError, ValueError, KeyError):
+                    rejected += 1
+                    continue
+                identity = (record["source_id"], record["external_id"], record["evidence_url"], record["title"])
+                prior = self.ledger.list_receipts(source.lane, limit=1000)
+                if any((row["payload"]["payload"].get("source_id"),
+                        row["payload"]["payload"].get("external_id"),
+                        row["payload"]["payload"].get("evidence_url"),
+                        row["payload"]["payload"].get("title")) == identity
+                       for row in prior):
                     duplicate += 1
-                else:
-                    accepted += 1
+                    continue
+                receipt = self.ledger.record_receipt(source.lane, record, record["source_checked_at"])
                 receipts.append(receipt)
+                accepted += 1
+        except Exception:
+            return IngestionResult(source_id, source.lane, scanned, accepted, rejected, duplicate,
+                                   tuple(receipts), "adapter_failed",
+                                   "Adapter raised an exception; details withheld.")
         return IngestionResult(
             source_id, source.lane, scanned, accepted, rejected, duplicate,
             tuple(receipts), "completed",
