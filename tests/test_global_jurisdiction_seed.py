@@ -166,6 +166,30 @@ class GlobalJurisdictionSeedTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "outside the official"):
             MODULE.fetch_m49_overview_seed(opener=FakeOpener())
 
+
+    def test_m49_fetcher_rejects_oversized_response(self):
+        class FakeHeaders:
+            def get_content_type(self):
+                return "text/html"
+
+        class FakeResponse:
+            headers = FakeHeaders()
+            def __enter__(self):
+                return self
+            def __exit__(self, *args):
+                return False
+            def geturl(self):
+                return MODULE.M49_URL
+            def read(self, limit):
+                return b"x" * limit
+
+        class FakeOpener:
+            def open(self, request, timeout):
+                return FakeResponse()
+
+        with self.assertRaisesRegex(ValueError, "response-size limit"):
+            MODULE.fetch_m49_overview_seed(opener=FakeOpener(), max_bytes=1024)
+
     def test_empty_and_non_row_inputs_are_rejected(self):
         with self.assertRaisesRegex(ValueError, "cannot be empty"):
             MODULE.normalize_m49_rows([])
