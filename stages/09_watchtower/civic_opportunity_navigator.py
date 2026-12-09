@@ -7,7 +7,6 @@ register entities, bid on contracts, or provide legal/financial advice.
 from __future__ import annotations
 
 from dataclasses import asdict, dataclass
-from datetime import date
 from typing import Any, Mapping
 from urllib.parse import urlparse
 
@@ -233,7 +232,7 @@ def inventor_commercialization_roadmap() -> OpportunityPath:
         "inventor-commercialization-roadmap", "inventor_support",
         "Protect, validate and commercialize an invention",
         "Independent inventors, research teams and technology startups",
-        ["uspto-probono", "sbir-sttr", "uspto-wisconsin"],
+        ["uspto-probono", "sbir-sttr", "uspto-patents"],
         [
             {"title":"Keep unpublished details controlled","description":"Record dated invention notes and contributors. Avoid public disclosure until IP implications have been reviewed with a qualified patent professional; do not paste trade secrets or enabling technical details into public chats.","official_url":"https://www.uspto.gov/patents/basics/using-legal-services/pro-bono/inventors"},
             {"title":"Validate the problem and market","description":"Interview prospective customers without disclosing confidential implementation details. Identify competing products, buyer, price, procurement needs and measurable value.","official_url":"https://www.sba.gov/counseling"},
