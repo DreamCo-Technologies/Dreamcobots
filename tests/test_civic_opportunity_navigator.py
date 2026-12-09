@@ -29,6 +29,12 @@ class CivicOpportunityTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             MODULE.validate_source_catalog(catalog)
 
+    def test_federal_benefit_checklist_covers_benefit_finder_and_state_agencies(self):
+        path = MODULE.build_federal_benefit_checklist()
+        self.assertEqual(path.lane, "public_benefits")
+        self.assertGreaterEqual(len(path.steps), 5)
+        self.assertIn("211-local", path.source_ids)
+
     def test_federal_contracting_registration_checklist(self):
         path = MODULE.build_registration_checklist("federal_contracting")
         self.assertEqual(path.lane, "government_contracts")
