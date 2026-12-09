@@ -16,6 +16,14 @@
       "security_result",
       "deployment_or_live_probe_when_applicable",
       "reviewed_markdown"
+    ],
+    "last_reconciled_mainline": "main branch at branch creation for docs/reconcile-production-registry-mainline-20261209",
+    "reconciliation_notes": [
+      "The three PRs listed in merged_pull_requests are merged; they must not remain listed as active open drafts.",
+      "PR #19277 was closed unmerged as a duplicate of the civic-opportunity changes in #19276.",
+      "GitHub's mergeable flag is not a substitute for current exact-head CI, security, sandbox, integration, deployment and rollback evidence.",
+      "The visible organization inventory contains 19 repositories, including Dreamcobots and 14 language/platform engineering repositories; the 14 independent specialist assistant repositories remain absent from the accessible inventory.",
+      "Production readiness remains blocked until each workstream has its own verifiable acceptance evidence."
     ]
   },
   "repositories": [
@@ -353,22 +361,70 @@
   ],
   "active_pull_requests": [
     {
-      "number": 19275,
-      "scope": "Universal human productivity and money advisor",
-      "status": "open_draft",
-      "note": "CI currently has failed checks; requires root-cause remediation and a green rerun."
+      "number": 19243,
+      "scope": "120 independent model targets and production-closure contract",
+      "status": "draft_diverged_non_mergeable",
+      "note": "73 commits ahead and 178 behind the previously inspected mainline; must be replayed on current main and revalidated."
     },
     {
-      "number": 19276,
-      "scope": "Current-main Watchtower, test syntax and strict JSON repairs",
-      "status": "open_draft",
-      "note": "19 checks observed queued/skipped at last inspection; no green certification yet."
+      "number": 19213,
+      "scope": "Evidence-backed Buddy learning promotion",
+      "status": "open_mergeable_flag_requires_exact_head_ci",
+      "note": "GitHub currently reports mergeable, but branch is stale and historical checks failed; do not merge without fresh exact-head required checks."
     },
     {
-      "number": 19278,
-      "scope": "Consolidated completion registry and master production plan",
-      "status": "open_draft",
-      "note": "Registry/specification baseline only; its CI is currently affected by the mainline failures tracked in #19276."
+      "number": 19207,
+      "scope": "Native trainer, Command Center auth and R2 test regressions",
+      "status": "draft_diverged_non_mergeable",
+      "note": "11 commits ahead and 365 behind the previously inspected mainline; historical runtime truth, implementation quality and Foundry checks failed."
+    },
+    {
+      "number": 19162,
+      "scope": "Media contracts and Python tooling dependencies",
+      "status": "draft_diverged_non_mergeable",
+      "note": "6 commits ahead and 626 behind the previously inspected mainline; rerun all checks after replaying onto current main."
+    },
+    {
+      "number": 19102,
+      "scope": "Model Foundry training planner import",
+      "status": "open_draft_non_mergeable",
+      "note": "Stale branch; validate whether changes are still needed and port only required fixes."
+    },
+    {
+      "number": 19100,
+      "scope": "Separate holdout enforcement",
+      "status": "open_draft_non_mergeable",
+      "note": "Preserve fail-closed holdout policy; reconcile and rerun split-leakage tests."
+    },
+    {
+      "number": 19099,
+      "scope": "Bootcamp platform profiles and robotics curriculum gates",
+      "status": "open_draft_non_mergeable",
+      "note": "Reconcile against canonical 65-division curriculum and source-rights policy."
+    },
+    {
+      "number": 19098,
+      "scope": "PostgreSQL conversation row-level isolation",
+      "status": "open_draft_non_mergeable",
+      "note": "Must prove non-bypass application role, tenant isolation, migration safety and end-to-end service integration."
+    },
+    {
+      "number": 19097,
+      "scope": "Durable idempotent conversation turns",
+      "status": "open_draft_non_mergeable",
+      "note": "Reconcile idempotency and persistence contracts with current runtime; rerun concurrency/replay tests."
+    },
+    {
+      "number": 19096,
+      "scope": "Redacted fingerprinted Gitleaks triage",
+      "status": "open_draft_non_mergeable",
+      "note": "Reconcile with current secret scanning and verify no secret disclosure."
+    },
+    {
+      "number": 19005,
+      "scope": "Independent full-weight 45M training jobs",
+      "status": "open_draft_non_mergeable",
+      "note": "Do not imply 65 or 120 trained models without actual run/checkpoint/holdout evidence."
     }
   ],
   "historical_pr_references_to_reconcile": [
@@ -429,6 +485,26 @@
       "scope": "Create or restore the 14 independent specialist assistant repositories",
       "status": "open",
       "note": "Exact-name repository searches returned no matches; production-closure gate remains blocked."
+    }
+  ],
+  "merged_pull_requests": [
+    {
+      "number": 19275,
+      "scope": "Buddy Universal Human Productivity and Money Advisor",
+      "merge_commit_sha": "b1676e603036d931e50e223b785991f7ae5bf2fe",
+      "merged_at": "2026-12-09T04:13:21Z"
+    },
+    {
+      "number": 19276,
+      "scope": "Watchtower and CI root-cause repairs",
+      "merge_commit_sha": "e8b5d259b4bbb9211dadbe8ac1853a69c7d1be24",
+      "merged_at": "2026-12-09T04:13:35Z"
+    },
+    {
+      "number": 19278,
+      "scope": "Completion registry and master production plan",
+      "merge_commit_sha": "47f1d2732043cdf6a78ade4c13705bcb148fc83a",
+      "merged_at": "2026-12-09T04:13:58Z"
     }
   ]
 }
