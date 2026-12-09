@@ -4,6 +4,7 @@ import hashlib
 import importlib
 import json
 import sys
+import sqlite3
 import tempfile
 import types
 import unittest
@@ -55,6 +56,21 @@ class OpportunityWatchtowerTests(unittest.TestCase):
         raw = json.dumps(row["payload"], sort_keys=True, separators=(",", ":"), allow_nan=False)
         self.assertEqual(hashlib.sha256(raw.encode()).hexdigest(), row["sha256_hash"])
         self.assertEqual(len(self.ledger.list_receipts("sports_ev")), 1)
+
+    def test_legacy_two_lane_database_migrates_without_losing_receipts(self):
+        legacy_path = Path(self.tmp.name) / "legacy.sqlite"
+        with sqlite3.connect(legacy_path) as conn:
+            conn.execute("""CREATE TABLE opportunity_receipts (
+                receipt_id TEXT PRIMARY KEY, lane TEXT NOT NULL CHECK(lane IN ('shopping','sports_ev')),
+                created_at TEXT NOT NULL, payload_json TEXT NOT NULL, sha256_hash TEXT NOT NULL)""")
+            raw = json.dumps({"schema":"dreamco.opportunity_receipt.v1","lane":"shopping","created_at":self.now.isoformat(),"payload":{"item":"saved"}},sort_keys=True,separators=(",",":"))
+            digest = hashlib.sha256(raw.encode()).hexdigest()
+            conn.execute("INSERT INTO opportunity_receipts VALUES (?,?,?,?,?)",("legacy", "shopping", self.now.isoformat(), raw, digest))
+        migrated = Ledger(legacy_path)
+        self.assertEqual(len(migrated.list_receipts("shopping")), 1)
+        self.assertEqual(migrated.list_receipts("shopping")[0]["receipt_id"], "legacy")
+        migrated.record_receipt("public_benefits", {"program":"test"})
+        self.assertEqual(len(migrated.list_receipts("public_benefits")), 1)
 
     def test_unit_conversions(self):
         self.assertAlmostEqual(Shopping.normalize_unit_price(16, 1, "lb")[0], 1)
@@ -326,6 +342,13 @@ class OpportunityWatchtowerTests(unittest.TestCase):
         self.ledger.record_receipt("sports_ev", {"event_id": "fixture", "wagering_enabled": False})
         self.ledger.record_receipt("hustles", {"title": "Tutor", "risk_level": "unverified"})
         self.ledger.record_receipt("free_resources", {"title": "Free class", "genuinely_free_based_on_inputs": True})
+        self.ledger.record_receipt("public_benefits", {"title": "Benefit finder"})
+        self.ledger.record_receipt("community_support", {"title": "211 referral"})
+        self.ledger.record_receipt("workforce", {"title": "Training support"})
+        self.ledger.record_receipt("government_contracts", {"title": "Contract notice"})
+        self.ledger.record_receipt("grants_and_funding", {"title": "Funding notice"})
+        self.ledger.record_receipt("credit", {"title": "Credit education"})
+        self.ledger.record_receipt("inventor_support", {"title": "Inventor program"})
         payload = feed_mod.build_feed(self.ledger)
         self.assertEqual(payload["schema"], "dreamco.opportunity_feed.v1")
         self.assertFalse(payload["purchases_enabled"])
@@ -334,6 +357,9 @@ class OpportunityWatchtowerTests(unittest.TestCase):
         self.assertEqual(len(payload["sports_ev"]), 1)
         self.assertEqual(len(payload["hustles"]), 1)
         self.assertEqual(len(payload["free_resources"]), 1)
+        for lane in ("public_benefits", "community_support", "workforce", "government_contracts", "grants_and_funding", "credit", "inventor_support"):
+            self.assertEqual(len(payload[lane]), 1)
+        self.assertEqual(len(payload["civic_guides"]), 3)
         self.assertFalse(payload["job_applications_enabled"])
         self.assertFalse(payload["payments_enabled"])
         self.assertFalse(payload["freebie_redemption_enabled"])
