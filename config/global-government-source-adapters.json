@@ -1,6 +1,6 @@
 {
   "schema": "dreamco.global_government_source_adapters.v1",
-  "version": "1.4.0",
+  "version": "1.5.0",
   "sources": [
     {
       "id": "us_treasury_debt_to_penny",
@@ -675,6 +675,38 @@
       "runtime_state": "official_seed_adapter_implemented_population_pending",
       "freshness_expectation": "check for UN Statistics Division revisions at each seed refresh; retain source retrieval date and source version",
       "live_claim_rule": "M49 is a statistical classification, not a sovereignty, recognition, government-authority or service-coverage determination; never infer an official government portal from a country code"
+    },
+    {
+      "id": "us_cfpb_card_agreements",
+      "jurisdiction": "US",
+      "authority": "Consumer Financial Protection Bureau",
+      "official_url": "https://www.consumerfinance.gov/credit-cards/agreements/",
+      "purpose": "public issuer-submitted general credit-card agreement and fee disclosure database",
+      "data_types": [
+        "issuer agreements",
+        "APR and pricing terms",
+        "fees",
+        "general contract conditions"
+      ],
+      "runtime_state": "official_disclosure_source_catalogued_not_connected",
+      "freshness_expectation": "check the issuer's own current offer and agreement before presenting terms as current",
+      "live_claim_rule": "CFPB records are general issuer-submitted agreements, not individualized offers, approvals or guaranteed current product terms"
+    },
+    {
+      "id": "us_cfpb_card_terms_survey",
+      "jurisdiction": "US",
+      "authority": "Consumer Financial Protection Bureau",
+      "official_url": "https://www.consumerfinance.gov/data-research/credit-card-data/terms-credit-card-plans-survey/",
+      "purpose": "semiannual public credit-card plan terms survey for market context",
+      "data_types": [
+        "credit-card APR data",
+        "fees",
+        "issuer terms",
+        "semiannual market survey"
+      ],
+      "runtime_state": "official_public_data_source_catalogued_not_connected",
+      "freshness_expectation": "record survey reporting period; verify live issuer offers separately",
+      "live_claim_rule": "survey data is market context and not a live card comparison, personalized prequalification or approval prediction"
     }
   ],
   "adapter_contract": [
