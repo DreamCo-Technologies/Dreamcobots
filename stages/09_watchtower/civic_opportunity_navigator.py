@@ -325,7 +325,7 @@ def build_wisconsin_vendor_checklist(catalog: Mapping[str, Any]) -> OpportunityP
         [
             {"title":"Create a MyWisconsin ID","description":"Use the official eSupplier portal to create the identity needed for vendor access. Keep the password and MFA codes private.","official_url":"https://eSupplier.wi.gov/"},
             {"title":"Register as a bidder in eSupplier","description":"Complete the vendor profile and business registration steps. Wisconsin says vendor registration is free.","official_url":vendor["url"]},
-            {"title":"Select accurate NIGP commodity and service codes","description":"Choose codes matching what the business can actually deliver so relevant bid notifications can be routed to the vendor.","official_url":vendor["url"]},
+            {"title":"Select accurate NIGP commodity and service codes","description":"Choose accurate National Institute of Governmental Purchasing (NIGP) commodity and service codes matching what the business can actually deliver so relevant bid notifications can be routed to the vendor.","official_url":vendor["url"]},
             {"title":"Search eSupplier and VendorNet notices","description":"Review the full solicitation, scope, insurance, deadlines, delivery location, bid format and submission instructions.","official_url":bids["url"]},
             {"title":"Prepare and submit a compliant response","description":"The business owner reviews pricing, capacity and representations, then submits through the exact portal and process stated in the solicitation.","official_url":"https://eSupplier.wi.gov/"},
         ],
