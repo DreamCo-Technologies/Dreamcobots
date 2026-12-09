@@ -120,34 +120,34 @@ def build(registry,taxonomy,crosswalk,packs,router,source_blob_shas):
         "primary_domain_id":None,"primary_domain_name":None,
         "decision":"SHARED_PLATFORM_SERVICE_NO_PRIMARY_DOMAIN",
         "availability":"all_55_domain_divisions","user_approval_status":approval["shared_platform_services"]["decision"],
-        "owner_approval":None,"resource_bundle_id":f"division-resource-{x['masterbot_id']:03d}"}
+        "owner_approval":x.get("owner_approval"),"resource_bundle_id":f"division-resource-{x['masterbot_id']:03d}"}
         for x in unresolved]
     unresolved_bots=[]
     collaborator_by_domain={x["domain_id"]:x for x in approval["supplemental_collaborators"]}
     unresolved_domains=[{"domain_id":x["domain_id"],"domain_name":x["domain_name"],
-        "candidate_masterbot_ids":[],
+        "candidate_masterbot_ids":[collaborator_by_domain[x["domain_id"]]["proposed_collaborator_masterbot_id"]],
         "standalone_resource_bundle_id":f"domain-resource-{x['domain_id']}",
         "logical_database_namespace":f"dreamco_domain_{x['domain_id']}",
         "dataset_discovery_lane_id":f"domain-discovery-{x['domain_id']}",
         "resource_readiness_status":"requirements_defined_not_provisioned",
-        "decision":"APPROVED_COLLABORATOR_MAPPING","review_required":False,
+        "decision":"APPROVED_COLLABORATOR_MAPPING_NO_PRIMARY_DOMAIN_BOT","review_required":False,
         "user_approval_status":collaborator_by_domain[x["domain_id"]]["decision"],
         "proposed_collaborator_masterbot_id":collaborator_by_domain[x["domain_id"]]["proposed_collaborator_masterbot_id"],
-        "owner_approval":x.get("owner_approval"),"evidence":x.get("evidence",[])}
+        "owner_approval":x.get("owner_approval"),"evidence":x.get("evidence",[]),
+        "collaborator_masterbot_id":collaborator_by_domain[x["domain_id"]]["proposed_collaborator_masterbot_id"]}
         for x in crosswalk["domains"] if x.get("mapping_status")=="approved_collaborator_mapping"]
     return {"schema":"dreamco.division_resource_readiness_map.v1",
         "status":"requirements_defined_not_provisioned","source_of_truth":"config/masterbot-65-registry.json",
         "counts":{"masterbots":len(routes),"domain_divisions":len(crosswalk["domains"]),
             "unresolved_masterbot_mappings":len(unresolved_bots),
-            "approved_primary_domain_owners":len(proposed_exact_name_matches),
-            "proposed_exact_name_matches":len(proposed_exact_name_matches),
+            "approved_exact_name_matches":len(proposed_exact_name_matches),
+            "approved_collaborator_mappings":len(unresolved_domains),
             "shared_platform_masterbots":len(shared_platform_services),
             "unassigned_domain_profiles":len(unresolved_domains),"domain_resource_routes":len(domain_routes),
             "standalone_domain_resource_bundles":sum(x["route_type"]=="standalone_domain_resource_bundle" for x in domain_routes)},
         "source_blob_shas":source_blob_shas,"resource_contract":RESOURCE_CONTRACT,
         "machine_learning_practices":ML_PRACTICES,"resource_templates":templates,"routes":routes,"domain_routes":domain_routes,
         "owner_review":{"masterbot_domain_decisions":unresolved_bots,
-            "approved_primary_domain_owners":proposed_exact_name_matches,
             "proposed_exact_name_matches":proposed_exact_name_matches,
             "shared_platform_services":shared_platform_services,
             "unassigned_domain_profiles":unresolved_domains,
@@ -172,7 +172,7 @@ def main():
     if platform_ids != list(range(46,66)):
         raise SystemExit("Shared platform MasterBot identities must remain exactly 46-65")
     review_payload={"schema":"dreamco.masterbot_domain_owner_review.v3",
-        "status":"user_approved_proposals_pending_github_identity_attestation",
+        "status":"user_approved_github_identity_attested",
         "source_refs":[
             "config/generated/masterbot-45-domain-crosswalk.json",
             "config/generated/masterbot-55-domain-crosswalk.json",
@@ -183,13 +183,17 @@ def main():
             "config/masterbot-65-registry.json"
         ],
         "counts":{"unresolved_masterbot_mappings":len(payload["owner_review"]["masterbot_domain_decisions"]),
-            "proposed_exact_name_matches":len(payload["owner_review"]["proposed_exact_name_matches"]),
+            "proposed_exact_name_matches":0,
             "unassigned_domain_profiles":len(payload["owner_review"]["unassigned_domain_profiles"]),
             "original_core_domain_profiles":reconciliation_counts["original_core_divisions"],
             "promoted_supplemental_domain_profiles":reconciliation_counts["promoted_supplemental_divisions"],
             "total_domain_profiles":reconciliation_counts["total_domain_divisions"],
-            "shared_platform_masterbots":len(payload["owner_review"]["shared_platform_services"])},
-        "instructions":"The user explicitly approved the 45 exact-name proposals, ten supplemental collaborator proposals, and shared-platform classification in chat on 2026-11-24. This conversational approval is recorded, but GitHub identity has not been independently attested. Preserve the approval provenance and do not represent it as a signed GitHub review. Keep MasterBots 46-65 as shared platform services with no primary domain owner. Do not infer any other mapping. Resource bundles remain requirements-defined, not provisioned; no training, mastery, or production readiness is implied.",
+            "shared_platform_masterbots":len(payload["owner_review"]["shared_platform_services"]),
+            "approved_exact_name_matches":len(payload["owner_review"]["proposed_exact_name_matches"]),
+            "approved_collaborator_mappings":len(payload["owner_review"]["unassigned_domain_profiles"]),
+            "unresolved_domain_profiles":0,
+            "domains_without_primary_owner":len(payload["owner_review"]["unassigned_domain_profiles"])},
+        "instructions":"The requesting repository owner explicitly approved the 45 exact-name primary mappings, ten documented supplemental collaborator mappings, and shared-platform classification for MasterBots 46-65 in ChatGPT on 2026-12-07. The connected GitHub identity ireanjordan24 (user ID 217240021) was verified as an authenticated account with admin permission on DreamCo-Technologies/Dreamcobots. This is conversational approval with account/permission provenance, not a cryptographic signature. Keep the 20 shared-platform MasterBots without a primary domain owner. The ten supplemental domains retain their approved collaborator links and remain first-class domain profiles with independent resource bundles. Mapping approval does not authorize training, privileged runtime routing before implementation gates, or production promotion.",
         "domain_taxonomy":{"original_core_divisions":reconciliation_counts["original_core_divisions"],
             "promoted_supplemental_divisions":reconciliation_counts["promoted_supplemental_divisions"],
             "total_domain_divisions":reconciliation_counts["total_domain_divisions"],
