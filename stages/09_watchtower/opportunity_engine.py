@@ -5,6 +5,8 @@ import hashlib, json, math, sqlite3, statistics
 from pathlib import Path
 from typing import Any
 
+SUPPORTED_LANES = frozenset({"shopping", "sports_ev", "hustles", "free_resources", "public_benefits", "community_support", "workforce", "government_contracts", "grants_and_funding", "credit", "inventor_support"})
+
 def parse_utc(value: str) -> datetime:
     if not isinstance(value, str) or not value.strip():
         raise ValueError("A timestamp with an explicit UTC offset is required.")
@@ -29,9 +31,26 @@ class OpportunityLedger:
         return conn
     def _initialize(self):
         with self._connect() as conn:
-            conn.execute("""CREATE TABLE IF NOT EXISTS opportunity_receipts (
-                receipt_id TEXT PRIMARY KEY, lane TEXT NOT NULL CHECK(lane IN ('shopping','sports_ev')),
-                created_at TEXT NOT NULL, payload_json TEXT NOT NULL, sha256_hash TEXT NOT NULL)""")
+            table = conn.execute("SELECT sql FROM sqlite_master WHERE type='table' AND name='opportunity_receipts'").fetchone()
+            if table and "'hustles'" not in (table[0] or ""):
+                # Migrate legacy two-lane constraint without discarding existing receipts.
+                conn.execute("ALTER TABLE opportunity_receipts RENAME TO opportunity_receipts_legacy")
+                conn.execute("""CREATE TABLE opportunity_receipts (
+                    receipt_id TEXT PRIMARY KEY, lane TEXT NOT NULL CHECK(lane IN
+                    ('shopping','sports_ev','hustles','free_resources','public_benefits','community_support',
+                     'workforce','government_contracts','grants_and_funding','credit','inventor_support')),
+                    created_at TEXT NOT NULL, payload_json TEXT NOT NULL, sha256_hash TEXT NOT NULL)""")
+                conn.execute("""INSERT INTO opportunity_receipts
+                    (receipt_id,lane,created_at,payload_json,sha256_hash)
+                    SELECT receipt_id,lane,created_at,payload_json,sha256_hash
+                    FROM opportunity_receipts_legacy""")
+                conn.execute("DROP TABLE opportunity_receipts_legacy")
+            else:
+                conn.execute("""CREATE TABLE IF NOT EXISTS opportunity_receipts (
+                    receipt_id TEXT PRIMARY KEY, lane TEXT NOT NULL CHECK(lane IN
+                    ('shopping','sports_ev','hustles','free_resources','public_benefits','community_support',
+                     'workforce','government_contracts','grants_and_funding','credit','inventor_support')),
+                    created_at TEXT NOT NULL, payload_json TEXT NOT NULL, sha256_hash TEXT NOT NULL)""")
             conn.execute("""CREATE TABLE IF NOT EXISTS shopping_price_history (
                 observation_id TEXT PRIMARY KEY, retailer TEXT NOT NULL, item_key TEXT NOT NULL,
                 currency TEXT NOT NULL, base_unit TEXT NOT NULL, unit_price REAL NOT NULL CHECK(unit_price > 0),
@@ -39,7 +58,7 @@ class OpportunityLedger:
             conn.execute("""CREATE INDEX IF NOT EXISTS idx_shopping_price_history_lookup
                 ON shopping_price_history(retailer,item_key,currency,base_unit,observed_at)""")
     def record_receipt(self, lane: str, payload: dict[str, Any], created_at: str | None = None) -> str:
-        if lane not in {"shopping","sports_ev"}: raise ValueError("Unknown opportunity lane.")
+        if lane not in SUPPORTED_LANES: raise ValueError("Unknown opportunity lane.")
         timestamp = parse_utc(created_at).isoformat() if created_at else datetime.now(timezone.utc).isoformat()
         serialized = canonical_json({"schema":"dreamco.opportunity_receipt.v1","lane":lane,"created_at":timestamp,"payload":payload})
         digest = hashlib.sha256(serialized.encode()).hexdigest()
