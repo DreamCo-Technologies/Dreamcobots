@@ -469,6 +469,25 @@
     },
     {
       "sources": [
+        "buddy/datasets/transformers_runner.py"
+      ],
+      "tests": [
+        "tests/test_buddy_dataset_hub_runtime.py",
+        "tests/test_buddy_training_job_evidence.py"
+      ],
+      "reason": "Full-weight training worker contract and manifest validation"
+    },
+    {
+      "sources": [
+        "tools/build_division_resource_readiness_map.py"
+      ],
+      "tests": [
+        "tests/test_division_resource_readiness.py"
+      ],
+      "reason": "Canonical MasterBot/domain resource-readiness mapping"
+    },
+    {
+      "sources": [
         "tools/sync_freecodecamp_learning_inventory.py"
       ],
       "tests": [
