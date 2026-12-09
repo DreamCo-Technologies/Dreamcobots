@@ -64,3 +64,18 @@ Buddy is not tied to a single retailer, RSS publisher, sportsbook or odds aggreg
 The shared adapter contract requires `fetch`, `normalize`, `health_check` and `provenance`. Each provider is independently configured, authorized, health-checked and sandbox-verified. One provider failing must not silently suppress or corrupt another provider's results. Unsupported providers can be added through the custom-adapter contract rather than forcing a single-vendor integration.
 
 **Important implementation boundary:** this PR adds the catalog, validation and selection contract, not live adapters for every provider on the internet. A provider is not considered connected merely because it appears in the catalog or a user selects it. Each concrete adapter needs implementation, provider terms/licensing review, credential references in a secret manager, explicit per-provider authorization, contract tests, sandbox verification and production evidence. Credentials themselves must never be stored in catalog JSON. No automatic purchasing or wagering is introduced.
+
+
+## Side-hustle and earning-opportunity lane
+
+The `hustles` lane evaluates user-selected opportunity sources and user-supplied listings. It calculates estimated net earnings and hourly earnings only when gross earnings, required hours, other costs and platform fees are supplied as valid numbers. It flags upfront payments, recruitment-dependent compensation, guaranteed-income claims, pressure tactics, unverified payout evidence or business identity, missing required licensing and undisclosed material terms. A high-risk flag is a conservative triage signal, not a legal finding or proof of fraud. Missing evidence remains unverified; Buddy must not turn marketing claims into expected income.
+
+Buddy should surface lawful, practical options such as local gigs, freelance work, resale, tutoring, task work, creator services and small service businesses when supported by selected sources. It should compare startup costs, time, skills, location/eligibility, payment timing, fees, taxes and licensing where evidence is available. No job application, referral, purchase, deposit, payment or business registration is automated.
+
+## Free resources and no-cost offers lane
+
+The `free_resources` lane covers genuinely free goods, samples, public benefits, education, community programs, events, trials and digital resources. It exposes item price, shipping, handling, required membership, card requirement, auto-renewal, personal-data exchange, eligibility and expiration. An offer is only described as free based on supplied cost inputs; missing terms or eligibility are disclosed. A $0 item with shipping, a paid membership, card requirement or auto-renewing trial must not be marketed as unconditionally free.
+
+## Provider selection and trust
+
+The provider catalog supports multiple user-selected sources independently for all four lanes: shopping, sports EV analysis, hustles and free resources. Provider selection is not consent, connection or authorization. Each concrete adapter still requires implementation, licensing/terms review, explicit authorization, contract tests, sandbox verification and production evidence. No source is silently substituted when a selected provider fails. Scam-risk flags are not a substitute for legal review or independent verification.
