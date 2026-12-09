@@ -142,7 +142,8 @@
       "requirements": [
         "14 independent specialist repositories",
         "shared BuddyEnvelope/HMAC/evidence contracts and capability manifests",
-        "lifecycle discovered/configured/connected/authorized/healthy/sandbox-verified/production-verified"
+        "lifecycle discovered/configured/connected/authorized/healthy/sandbox-verified/production-verified",
+        "Keep the 14 independent assistant repositories distinct from the language/platform engineering repositories; do not treat one inventory as satisfying the other."
       ],
       "acceptance": [
         "14-repo inventory",
@@ -398,5 +399,22 @@
     19213,
     19243
   ],
-  "release_rule": "A workstream is production-ready only when its code, docs, tests, security, sandbox, integrations, deployment, live verification and rollback evidence are complete and independently reviewable. Missing or unavailable evidence remains not_certified."
+  "release_rule": "A workstream is production-ready only when its code, docs, tests, security, sandbox, integrations, deployment, live verification and rollback evidence are complete and independently reviewable. Missing or unavailable evidence remains not_certified.",
+  "required_specialist_repositories": [
+    "DreamCo-Technologies/dreamco-buddy-core",
+    "DreamCo-Technologies/dreamco-onet-classifier",
+    "DreamCo-Technologies/dreamco-curriculum-forge",
+    "DreamCo-Technologies/dreamco-fcc-delta-sync",
+    "DreamCo-Technologies/dreamco-reverse-architect",
+    "DreamCo-Technologies/dreamco-data-foundry",
+    "DreamCo-Technologies/dreamco-model-foundry",
+    "DreamCo-Technologies/dreamco-division-evaluator",
+    "DreamCo-Technologies/dreamco-edge-runner",
+    "DreamCo-Technologies/dreamco-repo-sentinel",
+    "DreamCo-Technologies/dreamco-ci-autofixer",
+    "DreamCo-Technologies/dreamco-pr-auditor",
+    "DreamCo-Technologies/dreamco-sandbox-executor",
+    "DreamCo-Technologies/dreamco-portal-gateway"
+  ],
+  "repository_inventory_note": "The 14 dreamco-* repositories in the visible organization list are language/platform engineering repositories. They are not the 14 independent specialist assistant repositories listed in required_specialist_repositories. The current repository inventory does not show the 14 specialist assistant repositories; availability/ownership must be verified and the missing-repository blockers resolved through reviewable repository creation or restoration PRs."
 }
