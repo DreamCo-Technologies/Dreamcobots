@@ -2,6 +2,17 @@
 
 These instructions apply to coding agents working anywhere in this repository unless a nearer `AGENTS.md` overrides them.
 
+## Mandatory production-readiness contract
+
+Before any implementation or readiness claim, read `docs/PRODUCTION_READY_DEFINITION_AND_CONTRIBUTOR_CONTRACT.md`. It defines the scope-specific readiness states, the HQ UI and 65-division/four-bot curriculum milestone, the shared G0–G6 ladder, CI expectations, and explicit non-claims for datasets, model weights and continuous training.
+
+- Treat the canonical registry and approved taxonomy crosswalk as the authority. The current 55-domain-route versus 65-MasterBot-lane distinction must be reconciled by its owner; do not silently relabel or fabricate 65 division records.
+- For the requested curriculum milestone, validate 65 approved division records, four canonical bot assignments per division, and goals/course Markdown for every division and bot (260 assignments total).
+- Follow APR-020: 120 independent full-weight models (65 MasterBots plus 55 domain-specialist models), exactly 45,038,208 measured trainable parameters each. Domain-to-MasterBot mappings never merge model identities, weights, tokenizers, datasets, optimizer state, checkpoints, run IDs, or evaluation lineage. Never substitute a shared backbone or adapter-only model; see `docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md`.
+- Map existing goals into G0–G6 without discarding domain outcomes: G0 orientation/prerequisites; G1 foundations; G2 guided practice; G3 independent execution; G4 integrated projects; G5 specialization/optimization; G6 mastery/teach-back/independent assessment.
+- Never describe docs, curriculum, generated catalogs, mocks, plans, or green static CI as proof of real datasets, trained weights, continuous training, model mastery, live integrations, or deployed services.
+- Use precise lifecycle labels: Planned, Documented, Implemented, Repository-tested, Sandbox-tested, Integration-tested, Live-verified, Production-ready. State the exact scope and evidence.
+
 ## Evidence-first debugging
 
 1. When a GitHub Actions check is failing, inspect the Actions run/job logs and available artifacts before changing code.
@@ -41,3 +52,5 @@ Keep external network access, paid services, real outreach, publishing, account 
 ## Agent handoff
 
 For CI/debugging tasks, use the repository custom agent `.github/agents/buddy-debugger.agent.md` when available. Preserve the failing command, root cause, focused fix, verification evidence, and residual risk in the task/PR summary.
+
+- Model-factory and Bootcamp changes must target 120 independently trained models: 65 MasterBots plus all 55 domain profiles, each with exactly 45,038,208 measured trainable parameters. Do not treat domain profiles as routing-only labels or merge same-name domain and MasterBot models. See `docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md`.

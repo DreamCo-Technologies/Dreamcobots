@@ -1,0 +1,45 @@
+name: Buddy Universal Assistance Catalog
+
+on:
+  pull_request:
+    paths:
+      - "config/buddy/universal-assistance-catalog.json"
+      - "docs/UNIVERSAL_HUMAN_PRODUCTIVITY_AND_MONEY_ADVISOR.md"
+      - "tests/test_universal_assistance_catalog.py"
+      - "tests/test_buddy_universal_assistance.py"
+      - "buddy/universal_assistance.py"
+      - "money/buddy_hustle_engine.py"
+      - "stages/09_watchtower/hustle_router.py"
+      - ".github/workflows/buddy-universal-assistance.yml"
+  push:
+    branches: ["feature/buddy-universal-human-productivity-advisor"]
+    paths:
+      - "config/buddy/universal-assistance-catalog.json"
+      - "tests/test_universal_assistance_catalog.py"
+      - "tests/test_buddy_universal_assistance.py"
+      - "buddy/universal_assistance.py"
+      - "money/buddy_hustle_engine.py"
+      - "stages/09_watchtower/hustle_router.py"
+      - ".github/workflows/buddy-universal-assistance.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  catalog-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Validate catalog JSON
+        run: python -m json.tool config/buddy/universal-assistance-catalog.json > /dev/null
+      - name: Run catalog governance tests
+        run: python -m unittest discover -s tests -p 'test_universal_assistance_catalog.py' -v
+      - name: Run universal advisor integration tests
+        run: python -m unittest discover -s tests -p 'test_buddy_universal_assistance.py' -v
+      - name: Run existing Watchtower hustle router regression tests
+        run: python -m unittest discover -s tests -p 'test_buddy_hustle_router.py' -v

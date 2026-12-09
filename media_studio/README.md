@@ -106,3 +106,8 @@ MP4 export requires compatible local PyAV, H.264, and AAC codec support. If the 
 - A bearer invite token is not proof of a friend's legal identity; use an authenticated session and an explicit, informed consent action.
 - Consent is revocable and project-scoped in this foundation. Do not infer consent from possession of media or from a requester-supplied flag.
 - The unauthenticated webcam/microphone FastAPI server and public-network listener from the proposal are deliberately not included. They require authenticated accounts, CSRF/origin controls, private binding, upload limits, rate limits, and explicit consent UX before implementation.
+
+
+## Voice Studio
+
+The consent-gated Voice Studio service and offline MOSS-TTS-Nano ONNX adapter are documented in [docs/VOICE_STUDIO.md](docs/VOICE_STUDIO.md). Voice references are encrypted in the CAP-11 identity vault; model artifacts require immutable revisions, per-file SHA-256 inventory, a recorded license review, and independent model-registry attestation. CPU tests use a deterministic test double and do not certify neural output quality. A real model run remains integration-pending until the exact approved model package is installed and independently exercised.

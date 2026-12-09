@@ -12,13 +12,10 @@ on:
         required: true
         type: string
       recipe_path:
-        description: Exact Foundry recipe to prepare
+        description: Generated canonical 65-division native 45M recipe path
         required: true
-        type: choice
-        options:
-          - stages/05_model_foundry/recipes/scratch_45m_division.yaml
-          - stages/05_model_foundry/recipes/open_weight_cpt_sft.yaml
-          - stages/05_model_foundry/recipes/open_weight_qlora_sft.yaml
+        default: stages/05_model_foundry/recipes/65_divisions/DIV-01-DREAM-FINANCE.json
+        type: string
       backbone_id:
         description: Exact backbone ID
         required: true
@@ -46,12 +43,13 @@ concurrency:
 
 jobs:
   prepare:
+    if: github.ref == 'refs/heads/main'
     # Configure required reviewers and disable bypass for this environment.
     environment: foundry-training-approval
     runs-on: [self-hosted, linux, x64, dreamco-rootless-sandbox]
     timeout-minutes: 60
     env:
-      MANIFEST: data/clean_room/authorization_manifest.json
+      DREAMCO_AUTHORIZED_DATA_ROOT: ${{ vars.DREAMCO_AUTHORIZED_DATA_ROOT }}
       ARTIFACT_DIR: artifacts/foundry/ticketed-preparation/${{ github.run_id }}
       MODEL_ID: ${{ inputs.model_id }}
       DIVISION_ID: ${{ inputs.division_id }}
@@ -67,10 +65,40 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Install tokenizer and signature dependencies
+      - name: Install offline preparation dependencies only
         run: |
           python -m pip install --upgrade pip
-          python -m pip install "cryptography>=50.0.0,<51" "numpy>=1.26,<3" "tokenizers>=0.21,<1" "transformers>=4.48,<5" "PyYAML>=6,<7"
+          python -m pip install "cryptography>=50.0.0,<51"
+          python -m pip install -r stages/05_model_foundry/requirements-foundry-preparation.txt
+      - name: Verify isolated network namespace is available
+        run: |
+          unshare --net -- python -c "import importlib; importlib.import_module('stages.05_model_foundry.guardrails').require_network_namespace_isolation()"
+      - name: Locate private signed dataset manifest for the selected lane
+        env:
+          DATA_ROOT: ${{ vars.DREAMCO_AUTHORIZED_DATA_ROOT }}
+          DIVISION_ID: ${{ inputs.division_id }}
+        run: |
+          DATA_ROOT="${DATA_ROOT:-$HOME/DreamCo-private-data}"
+          MANIFEST="$DATA_ROOT/authorization_manifest.json"
+          test -s "$MANIFEST" || { echo "Missing private signed authorization manifest at $MANIFEST" >&2; exit 1; }
+          python - "$MANIFEST" "$DIVISION_ID" <<'PY'
+          import json, sys
+          from pathlib import Path
+          manifest = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+          datasets = manifest.get("datasets")
+          if not isinstance(datasets, list) or not datasets:
+              raise SystemExit("No authorized training datasets are registered; no model training is permitted.")
+          lane = [item for item in datasets if item.get("division_id") == sys.argv[2]]
+          train = [item for item in lane if item.get("category") in {"study_guides", "verified_trajectories", "general_replay"}]
+          holdout = [item for item in lane if item.get("category") == "holdout_benchmarks"]
+          if not train:
+              raise SystemExit(f"No rights-cleared training dataset is registered for {sys.argv[2]}.")
+          if not holdout:
+              raise SystemExit(f"No private holdout benchmark dataset is registered for {sys.argv[2]}.")
+          PY
+          echo "DREAMCO_AUTHORIZED_DATA_ROOT=$DATA_ROOT" >> "$GITHUB_ENV"
+          echo "MANIFEST=$MANIFEST" >> "$GITHUB_ENV"
+
       - name: Provision source-manifest verification and run-ticket keys
         env:
           SOURCE_SIGNATURE_B64: ${{ secrets.DREAMCO_SOURCE_MANIFEST_SIGNATURE_B64 }}
@@ -107,7 +135,9 @@ jobs:
           PY
           python -m py_compile stages/05_model_foundry/run_ticket.py stages/05_model_foundry/issue_run_ticket.py stages/05_model_foundry/train_tokenizer.py stages/05_model_foundry/pack_tokens.py
           python -m unittest discover -s tests -p 'test_foundry_run_ticket*.py' -v
-      - name: Pin the selected recipe and record preparation provenance
+      - name: Generate the 65 canonical independent 45M recipes
+        run: python tools/generate_65_division_recipes.py
+      - name: Pin and validate the selected native 65-lane recipe
         run: |
           python - <<'PY'
           import hashlib
@@ -118,7 +148,29 @@ jobs:
           import yaml
 
           recipe_path = Path(os.environ["RECIPE_PATH"])
-          recipe = yaml.safe_load(recipe_path.read_text(encoding="utf-8"))
+          recipe_root = Path("stages/05_model_foundry/recipes/65_divisions").resolve()
+          if recipe_path.resolve().parent != recipe_root or not re.fullmatch(r"DIV-[0-9]{2}-[A-Z0-9-]+[.]json", recipe_path.name):
+              raise SystemExit("recipe_path must identify one generated 65-division recipe under the canonical recipe directory")
+          if not recipe_path.is_file():
+              raise SystemExit("selected generated 65-division recipe does not exist")
+          source_recipe_sha256 = hashlib.sha256(recipe_path.read_bytes()).hexdigest()
+          recipe = json.loads(recipe_path.read_text(encoding="utf-8"))
+          if recipe.get("schema") != "dreamco.foundry.recipe.v2":
+              raise SystemExit("65-lane training requires the native Foundry recipe v2 contract")
+          if recipe.get("native_runtime", {}).get("status") != "IMPLEMENTED_CODE_CONTRACT_TESTED_NOT_TRAINED":
+              raise SystemExit("the recipe must pin the tested native PyTorch runtime implementation")
+          if recipe.get("offline_runtime", {}).get("backend") != "native_pytorch" or recipe.get("offline_runtime", {}).get("huggingface_dependencies_allowed") is not False:
+              raise SystemExit("65-lane recipe must use the offline native PyTorch backend without Hugging Face dependencies")
+          if recipe.get("architecture", {}).get("parameters_target") != 45000000 or recipe.get("architecture", {}).get("parameter_tolerance_fraction") != 0:
+              raise SystemExit("65-lane recipe must require exactly 45,000,000 independently trainable parameters")
+          if recipe.get("independent_model_contract", {}).get("independent_full_weights") is not True or recipe.get("independent_model_contract", {}).get("shared_trainable_weights") is not False:
+              raise SystemExit("adapter-only or shared-weight recipes are not eligible")
+          if recipe.get("model_id") != os.environ["MODEL_ID"] or recipe.get("division_id") != os.environ["DIVISION_ID"]:
+              raise SystemExit("model_id and division_id inputs must exactly match the generated recipe")
+          if recipe.get("tokenizer", {}).get("vocab_size") != recipe.get("architecture", {}).get("vocab_size"):
+              raise SystemExit("tokenizer and architecture vocabularies must match")
+          if os.environ["BACKBONE_ID"] != "dreamco-scratch-llama" or os.environ["BACKBONE_REVISION"] != os.environ["GITHUB_SHA"]:
+              raise SystemExit("scratch runs must bind the DreamCo scratch backbone to this exact source commit")
           if recipe.get("run_name") != os.environ["MODEL_ID"]:
               raise SystemExit("model_id must exactly match the selected recipe run_name")
           if recipe.get("division_id") != os.environ["DIVISION_ID"]:
@@ -144,6 +196,7 @@ jobs:
           metadata = {
               "schema": "dreamco.foundry.preparation.v1",
               "recipe_path": str(recipe_path),
+              "source_recipe_sha256": source_recipe_sha256,
               "recipe_sha256": hashlib.sha256(pinned.read_bytes()).hexdigest(),
               "source_commit_sha": os.environ["GITHUB_SHA"],
               "source_manifest_sha256": hashlib.sha256(Path(os.environ["MANIFEST"]).read_bytes()).hexdigest(),
@@ -185,10 +238,10 @@ jobs:
           if [ "$MODE" = "extend" ]; then
             TOKENIZER_ARGS=(--base-model "$BACKBONE_ID" --base-revision "$BACKBONE_REVISION")
           fi
-          python stages/05_model_foundry/train_tokenizer.py \
+          unshare --net -- python stages/05_model_foundry/train_tokenizer.py \
             --manifest "$MANIFEST" --signature "$RUNNER_TEMP/dreamco-foundry/source.sig" \
             --public-key "$RUNNER_TEMP/dreamco-foundry/policy-public.pem" \
-            --output "$ARTIFACT_DIR/tokenizer" --mode "$MODE" --vocab-size "$VOCAB" \
+            --output "$ARTIFACT_DIR/tokenizer" --mode "$MODE" --backend local_byte --vocab-size "$VOCAB" \
             "${TOKENIZER_ARGS[@]}" \
             --run-ticket "$RUNNER_TEMP/dreamco-foundry/tokenizer-ticket.json" \
             --run-ticket-signature "$RUNNER_TEMP/dreamco-foundry/tokenizer-ticket.sig" \
@@ -201,7 +254,7 @@ jobs:
           RECIPE_FILE="$RUNNER_TEMP/dreamco-foundry/recipe.yaml"
           SEQ=$(python -c 'import yaml,sys; print(yaml.safe_load(open(sys.argv[1]))["packing"]["sequence_length"])' "$RECIPE_FILE")
           SHARD_SIZE=$(python -c 'import yaml,sys; print(yaml.safe_load(open(sys.argv[1]))["packing"].get("shard_size_tokens", 5000000))' "$RECIPE_FILE")
-          python stages/05_model_foundry/pack_tokens.py \
+          unshare --net -- python stages/05_model_foundry/pack_tokens.py \
             --manifest "$MANIFEST" --signature "$RUNNER_TEMP/dreamco-foundry/source.sig" \
             --public-key "$RUNNER_TEMP/dreamco-foundry/policy-public.pem" \
             --tokenizer "$ARTIFACT_DIR/tokenizer" --output "$ARTIFACT_DIR/token_shards" \

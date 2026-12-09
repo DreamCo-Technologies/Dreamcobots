@@ -51,6 +51,8 @@ class BuddyCourseTrackRegistryTests(unittest.TestCase):
         benchmark_index = load("config/buddy-benchmark-index.json")
         benchmark_tasks = load("config/buddy-benchmark-task-registry.json")
         robotics = load("config/buddy-robotics-track.json")
+        biomed = load("data/bootcamp/biomed_genomics_tracks.json")
+        dream_ai_401 = load("courses/dream_ai_401/course.json")
         onet_task_index_path = root / "data/onet/onet-task-index.json"
         onet_task_count = 0
         if onet_task_index_path.is_file():
@@ -72,7 +74,8 @@ class BuddyCourseTrackRegistryTests(unittest.TestCase):
             + len(library_seed_catalog["candidates"])
             + sum(len(path["subjects"]) for path in workforce["training_paths"])
             + len(benchmark_index["programs"]) + len(benchmark_tasks["tasks"])
-            + 330 + len(robotics["capabilities"])
+            + 330 + len(robotics["capabilities"]) + len(dream_ai_401["modules"])
+            + len(biomed["tracks"])
         )
         self.assertEqual(len(lessons), expected_count)
         fcc_lessons = [lesson for lesson in lessons if lesson.track_id == "freecodecamp"]
@@ -81,8 +84,22 @@ class BuddyCourseTrackRegistryTests(unittest.TestCase):
         self.assertTrue(any(lesson.lesson_id == "fcc-primitive-workshops" for lesson in fcc_lessons))
         self.assertEqual(len({lesson.resource_id for lesson in lessons}), len(lessons))
         self.assertEqual(len({(lesson.track_id, lesson.lesson_id) for lesson in lessons}), len(lessons))
-        expected = {"tolkien", "tokenizer", "cpu-first-llm", "onet", "hugging-face", "freecodecamp", "google-systems-engineering", "huggingface-full", "freecodecamp-video-catalog", "freecodecamp-specialist-learning-paths", "freecodecamp-metadata-triage", "universal-software-libraries", "workforce-entrepreneurship", "benchmark-guides", "dreamco-division-specialist", "robotics-embodied"}
+        expected = {"tolkien", "tokenizer", "cpu-first-llm", "onet", "hugging-face", "freecodecamp", "google-systems-engineering", "huggingface-full", "freecodecamp-video-catalog", "freecodecamp-specialist-learning-paths", "freecodecamp-metadata-triage", "universal-software-libraries", "workforce-entrepreneurship", "benchmark-guides", "dreamco-division-specialist", "robotics-embodied", "dream-ai-401-distillation", "biomedical-genomics"}
         self.assertEqual({lesson.track_id for lesson in lessons}, expected)
+
+
+    def test_dream_ai_401_modules_are_registered_as_owner_review_backlog(self):
+        lessons = [
+            lesson for lesson in load_course_lessons()
+            if lesson.track_id == "dream-ai-401-distillation"
+        ]
+        self.assertEqual(len(lessons), 4)
+        self.assertTrue(all(not lesson.learner_visible for lesson in lessons))
+        self.assertTrue(all(lesson.review_status == "review_required" for lesson in lessons))
+        self.assertTrue(all(
+            lesson.training_eligibility == "blocked_pending_rights_and_dataset_approval"
+            for lesson in lessons
+        ))
 
     def test_external_research_tracks_remain_internal_authoring_only(self):
         external_ids = {

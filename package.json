@@ -31,6 +31,8 @@
     "buddy:calculators": "python3 tools/generate_buddy_bot_calculators.py --check",
     "buddy:distribution": "python3 tools/generate_buddy_distribution_catalog.py --check",
     "buddy:fleet": "tsx tools/generate_bot_fleet_catalog.ts --check",
+    "buddy:masterbot-missions": "python3 tools/validate_masterbot_mission_contracts.py",
+    "test:masterbot-missions": "npm run buddy:masterbot-missions && python3 -m unittest tests.test_masterbot_mission_contracts tests.test_buddy_masterbot_mission_routing",
     "buddy:fleet:e2e": "node --import tsx tools/run_bot_fleet_e2e.ts --check",
     "buddy:fleet-quality": "tsx tools/generate_buddy_fleet_quality_program.ts --check",
     "buddy:search": "tsx tools/generate_dreamco_search_index.ts --check",
@@ -58,7 +60,7 @@
     "test:independence": "python3 -m unittest tests.test_local_independence",
     "test:buddy-workspace": "node --test tests/buddy-workspace.test.mjs && node --check website/buddy-workspace.js",
     "test:resource-connections": "python3 tools/generate_resource_connection_catalog.py --check && python3 -m unittest tests.test_buddy_resource_registry && node --test tests/resource-connection-center.test.mjs && node --check website/resource-connection-center.js",
-    "test:oauth-login": "node --test tests/oauth-login-policy.test.mjs && node --check website/sign-in.js",
+    "test:oauth-login": "node --import tsx --test tests/oauth-login-policy.test.mjs tests/conversation-owner-isolation.test.mjs tests/conversation-owner-rls.integration.test.mjs && node --check website/sign-in.js",
     "test:frontier-evidence": "python3 -m unittest tests.test_verify_frontier_evidence",
     "buddy:ai-organizations": "python3 tools/generate_ai_organization_intelligence.py --check",
     "buddy:open-model-lab": "python3 tools/generate_buddy_open_model_lab.py --check",
@@ -75,7 +77,7 @@
     "buddy:daily-division-benchmarks": "node --import tsx tools/run_daily_division_benchmarks.ts",
     "buddy:specialized-hubs": "python3 tools/generate_buddy_specialized_hubs.py --check",
     "buddy:cli": "python3 tools/buddy_cli.py",
-    "test:command-center": "python3 -m unittest tests.test_command_center_data && python3 tools/generate_command_center_data.py --check && node --test tests/command-center-page.test.mjs",
+    "test:command-center": "python3 -m unittest tests.test_command_center_data && python3 tools/generate_command_center_data.py --check && node --test tests/command-center-page.test.mjs tests/command-center-persistence-contract.test.mjs",
     "test:world-lens": "node --test tests/world-lens-page.test.mjs tests/family-circle-page.test.mjs tests/resource-211-page.test.mjs tests/voice-command-center.test.mjs tests/world-source-center.test.mjs tests/my-buddy-page.test.mjs && node --check website/world-lens.js && node --check website/family-circle.js && node --check website/resource-211.js && node --check website/voice-command-center.js && node --check website/world-source-center.js && node --check website/my-buddy.js",
     "buddy:opportunity-hub": "python3 tools/generate_opportunity_hub.py --check",
     "test:opportunity-hub": "python3 tools/generate_opportunity_hub.py --check && node --test tests/opportunity-hub.test.mjs && node --check website/opportunity-hub.js",
@@ -98,7 +100,10 @@
     "markdown:audit:check": "python3 tools/validate_markdown_requirements_audit.py",
     "test:sales-processing": "node --import tsx --test tests/sales-processing-policy.test.ts",
     "test:conversation-owner": "node --test tests/conversation-owner-isolation.test.mjs",
-    "test:conversation-owner-integration": "node --import tsx --test tests/conversation-owner-isolation.integration.test.ts"
+    "test:conversation-owner-integration": "node --import tsx --test tests/conversation-owner-isolation.integration.test.ts",
+    "test:persona-studio": "node --import tsx --test tests/persona-studio.test.ts tests/persona-studio-runtime.test.ts",
+    "buddy:masterbot-packages": "python3 tools/validate_masterbot_packages.py",
+    "test:masterbot-runtime": "npm run buddy:masterbot-missions && npm run buddy:masterbot-packages && python3 -m unittest tests.test_masterbot_mission_contracts tests.test_buddy_masterbot_mission_routing tests.test_masterbot_runtime tests.test_commandcore_masterbot_orchestration"
   },
   "dependencies": {
     "@hookform/resolvers": "^5.9.2",

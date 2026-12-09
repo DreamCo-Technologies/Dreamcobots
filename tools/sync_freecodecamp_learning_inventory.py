@@ -74,7 +74,7 @@ def build_payloads(root: Path = ROOT) -> tuple[dict, dict]:
         "Engineering GCAP module drafts in owner-review backlog (not learner-visible and not training-eligible), "
         "Tolkien, tokenizer, CPU-first LLM, O*NET subject lessons plus task-level lessons when a verified O*NET index "
         "is present, one discovery lesson for each of 38 registered software library ecosystems, and 531 unverified "
-        "technology/library candidates extracted from Buddy's existing mastery curriculum. Video metadata remains "
+        "technology/library candidates extracted from Buddy's existing mastery curriculum, plus four biomedical genomics study tracks that remain review-required, synthetic/reference-only, non-clinical and excluded from patient-data use and weight training. Video metadata remains "
         "metadata-only until item-level rights are reviewed; the checked-in video snapshot is partial. Ecosystem and "
         "seed-candidate discovery lessons are not verified package records or mastered library guides."
     )

@@ -5,8 +5,8 @@
   "canonical_registry": "config/masterbot-65-registry.json",
   "training_factory": "config/dreamco-first-party-training-factory.json",
   "default_architecture": {
-    "strategy": "independent_full_weight_model_per_canonical_division",
-    "target_parameter_count": 45000000,
+    "strategy": "120_independent_full_weight_models_65_masterbots_plus_55_domain_profiles",
+    "target_parameter_count": 45038208,
     "parameter_count_tolerance": "exact architecture-defined count; measured from instantiated tensors before any training run is accepted",
     "per_division_requirements": [
       "unique_model_id_and_semantic_version",
@@ -29,7 +29,35 @@
     "shared_trainable_weights_allowed": false,
     "adapter_only_counts_as_independent_45m_model": false,
     "prompts_or_retrieval_or_routing_count_as_model_weights": false,
-    "adapter_exception": "Adapters may be used for experiments or optional downstream specializations, but do not count toward the required 65 independent 45M models unless the division also has its own complete independently trainable 45M full-weight checkpoint."
+    "adapter_exception": "Adapters may be used for experiments or optional downstream specializations, but do not count toward the required 65 independent 45M models unless the division also has its own complete independently trainable 45M full-weight checkpoint.",
+    "model_count": 120,
+    "identity_scope": "65 stable MasterBot registry IDs plus all 55 domain profile IDs; distinct model identity for each",
+    "parameter_count_tolerance_fraction": 0,
+    "per_masterbot_requirements": [
+      "unique_model_id_and_semantic_version",
+      "independently_trainable_full_weight_tensor_set",
+      "unique_weights_and_checkpoint_paths",
+      "unique_checkpoint_hashes_and_optimizer_state",
+      "division_specific_dataset_manifest_and_train_validation_holdout_splits",
+      "division_specific_training_run_id_and_reproducible_recipe",
+      "division_specific_tokenizer_snapshot_or_explicitly_pinned_compatible_tokenizer",
+      "division_specific_benchmark_suite_and_independent_holdout",
+      "independent_model_card_license_manifest_and_release_record"
+    ],
+    "masterbot_model_count": 65,
+    "domain_model_count": 55,
+    "runtime_migration_required": true,
+    "per_domain_requirements": [
+      "unique_model_id_and_semantic_version",
+      "independently_trainable_full_weight_tensor_set",
+      "unique_weights_and_checkpoint_paths",
+      "unique_checkpoint_hashes_and_optimizer_state",
+      "division_specific_dataset_manifest_and_train_validation_holdout_splits",
+      "division_specific_training_run_id_and_reproducible_recipe",
+      "division_specific_tokenizer_snapshot_or_explicitly_pinned_compatible_tokenizer",
+      "division_specific_benchmark_suite_and_independent_holdout",
+      "independent_model_card_license_manifest_and_release_record"
+    ]
   },
   "lifecycle": [
     "DISCOVERED",

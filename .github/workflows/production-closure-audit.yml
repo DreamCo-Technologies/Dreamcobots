@@ -1,0 +1,36 @@
+name: DreamCo Production Closure Audit
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  production-closure-audit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      PYTHONPATH: .
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install repository test dependencies
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f requirements-dev.txt ]; then pip install -r requirements-dev.txt; fi
+      - name: Run six-workstream production closure audit
+        id: closure
+        run: python scripts/execute_production_closure.py --output artifacts/telemetry/production_closure_report.json
+      - name: Upload closure evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dreamco-production-closure-report
+          path: artifacts/telemetry/production_closure_report.json
+          if-no-files-found: error

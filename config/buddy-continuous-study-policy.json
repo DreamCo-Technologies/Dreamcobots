@@ -10,10 +10,15 @@
     "domain_count": 55,
     "masterbot_count": 65,
     "shared_platform_masterbot_count": 20,
-    "daily_lesson_slots_per_domain": 5
+    "daily_lesson_slots_per_domain": 5,
+    "model_target_count": 120,
+    "daily_lesson_slots_per_model": 5,
+    "domain_model_count": 55,
+    "masterbot_model_count": 65
   },
   "study_loop": [
     "diagnose_capability_gap",
+    "route_domain_specialist_model_training_and_masterbot_model_training_as_separate_model_identities",
     "route_shared_course_lessons_to_all_55_domains_and_65_masterbot_lanes",
     "load_versioned_course_track_registry",
     "select_authorized_source",
@@ -29,7 +34,9 @@
     "record_evidence",
     "schedule_spaced_retrieval",
     "record_append_only_progress_and_evidence",
-    "allow_weight_training_only_with_asset_level_training_permission"
+    "allow_weight_training_only_with_asset_level_training_permission",
+    "train_each_domain_specialist_model_only_with_its_own_authorized_dataset_and_run_ticket",
+    "train_each_masterbot_model_only_with_its_own_authorized_dataset_and_run_ticket"
   ],
   "mastery": {
     "minimum_targeted_pass_rate": 0.9,
@@ -123,11 +130,21 @@
     "authoring_prompt": "buddy/bootcamp/prompts/open-source-study-guide-authoring.md",
     "course_track_registry": "config/buddy-course-track-registry.json",
     "course_track_runtime_adapter": "buddy.learning.course_track_registry",
-    "course_track_count": 16,
-    "course_lesson_count": 4747,
-    "course_track_rule": "All canonical divisions and MasterBot lanes receive shared foundation queues. The registry includes 12 official Hugging Face Learn courses, 18 Hugging Face ecosystem modules, all 37 Hugging Face task families, 12 current/additional freeCodeCamp certifications, all seven curriculum primitives, 10 learning phases, 22 video subject tracks, every currently cataloged freeCodeCamp video, 15 DreamCo-authored Google Systems Engineering GCAP module drafts in owner-review backlog (not learner-visible and not training-eligible), Tolkien, tokenizer, CPU-first LLM, O*NET subject lessons plus task-level lessons when a verified O*NET index is present, one discovery lesson for each of 38 registered software library ecosystems, and 531 unverified technology/library candidates extracted from Buddy's existing mastery curriculum. Video metadata remains metadata-only until item-level rights are reviewed; the checked-in video snapshot is partial. Ecosystem and seed-candidate discovery lessons are not verified package records or mastered library guides.",
-    "course_lesson_count_updated_at": "2026-12-03T14:47:00+00:00",
+    "course_track_count": 18,
+    "course_lesson_count": 4755,
+    "course_track_rule": "All canonical divisions and MasterBot lanes receive shared foundation queues. The registry includes 12 official Hugging Face Learn courses, 18 Hugging Face ecosystem modules, all 37 Hugging Face task families, 12 current/additional freeCodeCamp certifications, all seven curriculum primitives, 10 learning phases, 22 video subject tracks, every currently cataloged freeCodeCamp video, 15 DreamCo-authored Google Systems Engineering GCAP module drafts in owner-review backlog (not learner-visible and not training-eligible), Tolkien, tokenizer, CPU-first LLM, O*NET subject lessons plus task-level lessons when a verified O*NET index is present, one discovery lesson for each of 38 registered software library ecosystems, and 531 unverified technology/library candidates extracted from Buddy's existing mastery curriculum, plus four biomedical genomics study tracks that remain review-required, synthetic/reference-only, non-clinical and excluded from patient-data use and weight training. Video metadata remains metadata-only until item-level rights are reviewed; the checked-in video snapshot is partial. Ecosystem and seed-candidate discovery lessons are not verified package records or mastered library guides.",
+    "course_lesson_count_updated_at": "2026-12-09T22:55:00+00:00",
     "freecodecamp_video_inventory_status": "partial",
     "freecodecamp_video_count": 1740
+  },
+  "model_training": {
+    "canonical_model_count": 120,
+    "masterbot_models": 65,
+    "domain_specialist_models": 55,
+    "parameter_count_target": 45038208,
+    "parameter_count_tolerance": 0,
+    "full_weight_training_required": true,
+    "shared_trainable_weights_allowed": false,
+    "training_status": "BLOCKED_UNTIL_RUNTIME_MIGRATION_AND_PER_MODEL_RIGHTS_APPROVAL"
   }
 }

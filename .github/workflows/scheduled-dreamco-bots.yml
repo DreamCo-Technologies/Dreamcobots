@@ -1,0 +1,45 @@
+name: Scheduled DreamCo Fleet Cycle
+
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dreamco-scheduled-fleet-cycle
+  cancel-in-progress: false
+
+jobs:
+  run-fleet-once:
+    name: Run eligible bots once (offline sandbox)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    env:
+      PYTHONPATH: .
+      BOT_ALERT_WEBHOOK_URL: ${{ secrets.BOT_ALERT_WEBHOOK_URL }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Install runtime dependency
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install pyyaml
+      - name: Execute one scheduled fleet cycle
+        run: |
+          mkdir -p artifacts
+          python tools/run_scheduled_bot_cycle.py --max-retries 1 --retry-delay 0.25 --out artifacts/scheduled-fleet-cycle.json
+      - name: Upload JSON cycle evidence
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: scheduled-fleet-cycle-${{ github.run_id }}
+          path: artifacts/scheduled-fleet-cycle.json
+          if-no-files-found: error
+          retention-days: 30

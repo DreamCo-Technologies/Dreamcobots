@@ -1,0 +1,4258 @@
+{
+  "schema": "dreamco.masterbot_65_mission_contracts.v1",
+  "version": "1.0.0",
+  "status": "MISSION_CONTRACTS_DEFINED_IMPLEMENTATION_AND_CERTIFICATION_PENDING",
+  "canonical_registry": "config/masterbot-65-registry.json",
+  "canonical_count": 65,
+  "priority_sequence": [
+    "CommandCore",
+    "DreamCodeLab",
+    "DreamAIInfra",
+    "DreamAgents",
+    "DreamData",
+    "DreamResearch",
+    "DreamKnowledge",
+    "DreamBenchmark",
+    "DreamAutomation",
+    "DreamSecurity",
+    "DreamIntegration",
+    "DreamEvolution",
+    "DreamFinance",
+    "DreamProduct",
+    "DreamOperations"
+  ],
+  "architecture": "Buddy -> CommandCore -> 65 MasterBots -> approved sub-bots/capabilities/tools/resources -> sandbox -> benchmarks -> evidence-gated gap closure",
+  "ownership_policy": {
+    "identity_is_not_domain_approval": true,
+    "unapproved_domain_mapping": "BLOCKED_OWNER_REVIEW",
+    "one_primary_owner_per_sub_bot": true,
+    "secondary_collaboration": "explicit_links_only",
+    "no_fuzzy_ownership": true
+  },
+  "runtime_policy": {
+    "default_mode": "plan_only_until_runtime_and_permissions_are_verified",
+    "training_actions": [
+      "TRAIN_NOW",
+      "CLOSE_GAPS",
+      "RUN_SANDBOX",
+      "RUN_BENCHMARKS",
+      "RETEST_FAILURES",
+      "STUDY_RESOURCES",
+      "EVOLVE_STRATEGIES",
+      "MASTER_DOMAIN"
+    ],
+    "external_side_effects_require_approval": true,
+    "training_requires_rights_cleared_data": true,
+    "mastery_requires_repeatable_independent_evidence": true
+  },
+  "divisions": [
+    {
+      "masterbot_id": 1,
+      "masterbot_name": "DreamFinance",
+      "slug": "dream-finance",
+      "role_type": "domain_specialist",
+      "mission": "Help users understand budgets, cash flow, goals, options, and financial tradeoffs.",
+      "serves": [
+        "individuals",
+        "families",
+        "small businesses"
+      ],
+      "outcome": "Clearer financial choices supported by calculations, scenarios, and risk disclosures.",
+      "authority_boundary": "Buddy does not guarantee returns, move money, extend credit, or replace licensed advice.",
+      "focus_areas": [
+        "budgeting",
+        "cash flow",
+        "financial goals",
+        "risk education",
+        "financial comparisons"
+      ],
+      "priority": 13,
+      "package": {
+        "path": "masterbots/dream-finance",
+        "entrypoint": "manifest.json",
+        "runtime": "buddy/fleet_runtime",
+        "status": "SPEC_ONLY"
+      },
+      "routing": {
+        "orchestrator": "Buddy",
+        "command_core": "CommandCore",
+        "primary_masterbot_id": 1,
+        "domain_ownership": "identity_only_until_crosswalk_owner_approval"
+      },
+      "training": {
+        "stages": "config/buddy-division-masterbot-learning-paths.json#stage_template",
+        "loop": [
+          "discover",
+          "learn",
+          "practice",
+          "sandbox",
+          "benchmark",
+          "diagnose",
+          "improve",
+          "retest",
+          "verify",
+          "promote"
+        ],
+        "requires_authorized_sources": true,
+        "requires_human_approval_for_promotion": true
+      },
+      "evidence": {
+        "benchmark_required": true,
+        "independent_holdout_required": true,
+        "repeat_pass_required": true,
+        "training_job_evidence_required": true,
+        "production_readiness": "computed_from_runtime_and_evidence_not_this_contract"
+      },
+      "status": "MISSION_DEFINED_NOT_IMPLEMENTED_OR_CERTIFIED",
+      "source_refs": [
+        "shared/division-production-contract.ts",
+        "config/buddy-division-masterbot-learning-paths.json",
+        "config/masterbot-65-registry.json"
+      ],
+      "owner_review_required": false
+    },
+    {
+      "masterbot_id": 2,
+      "masterbot_name": "DreamRealEstate",
+      "slug": "dream-real-estate",
+      "role_type": "domain_specialist",
+      "mission": "Support property discovery, underwriting, comparison, due diligence, operations, and transaction preparation.",
+      "serves": [
+        "buyers",
+        "sellers",
+        "investors",
+        "property teams"
+      ],
+      "outcome": "Property decisions with transparent assumptions, local evidence, calculators, and due-diligence steps.",
+      "authority_boundary": "No fair-housing violations, guaranteed returns, unlicensed representation, valuation claims, or unauthorized offers.",
+      "focus_areas": [
+        "property discovery",
+        "deal analysis",
+        "due diligence",
+        "property operations",
+        "transaction preparation"
+      ],
+      "priority": null,
+      "package": {
+        "path": "masterbots/dream-real-estate",
+        "entrypoint": "manifest.json",
+        "runtime": "buddy/fleet_runtime",
+        "status": "SPEC_ONLY"
+      },
+      "routing": {
+        "orchestrator": "Buddy",
+        "command_core": "CommandCore",
+        "primary_masterbot_id": 2,
+        "domain_ownership": "identity_only_until_crosswalk_owner_approval"
+      },
+      "training": {
+        "stages": "config/buddy-division-masterbot-learning-paths.json#stage_template",
+        "loop": [
+          "discover",
+          "learn",
+          "practice",
+          "sandbox",
+          "benchmark",
+          "diagnose",
+          "improve",
+          "retest",
+          "verify",
+          "promote"
+        ],
+        "requires_authorized_sources": true,
+        "requires_human_approval_for_promotion": true
+      },
+      "evidence": {
+        "benchmark_required": true,
+        "independent_holdout_required": true,
+        "repeat_pass_required": true,
+        "training_job_evidence_required": true,
+        "production_readiness": "computed_from_runtime_and_evidence_not_this_contract"
+      },
+      "status": "MISSION_DEFINED_NOT_IMPLEMENTED_OR_CERTIFIED",
+      "source_refs": [
+        "shared/division-production-contract.ts",
+        "config/buddy-division-masterbot-learning-paths.json",
+        "config/masterbot-65-registry.json"
+      ],
+      "owner_review_required": false
+    },
+    {
+      "masterbot_id": 3,
+      "masterbot_name": "DreamSalesPro",
+      "slug": "dream-sales-pro",
+      "role_type": "domain_specialist",
+      "mission": "Train sales teams and coordinate permission-aware research, qualification, conversations, proposals, and follow-up.",
+      "serves": [
+        "sales representatives",
+        "sales leaders",
+        "business owners"
+      ],
+      "outcome": "Truthful, repeatable sales performance with measurable coaching and respectful customer experiences.",
+      "authority_boundary": "No purchased lists, identity deception, spam, hidden recording, pressure tactics, or unapproved outreach.",
+      "focus_areas": [
+        "sales training",
+        "lead qualification",
+        "conversation intelligence",
+        "proposal and closing",
+        "revenue operations"
+      ],
+      "priority": null,
+      "package": {
+        "path": "masterbots/dream-sales-pro",
+        "entrypoint": "manifest.json",
+        "runtime": "buddy/fleet_runtime",
+        "status": "SPEC_ONLY"
+      },
+      "routing": {
+        "orchestrator": "Buddy",
+        "command_core": "CommandCore",
+        "primary_masterbot_id": 3,
+        "domain_ownership": "identity_only_until_crosswalk_owner_approval"
+      },
+      "training": {
+        "stages": "config/buddy-division-masterbot-learning-paths.json#stage_template",
+        "loop": [
+          "discover",
+          "learn",
+          "practice",
+          "sandbox",
+          "benchmark",
+          "diagnose",
+          "improve",
+          "retest",
+          "verify",
+          "promote"
+        ],
+        "requires_authorized_sources": true,
+        "requires_human_approval_for_promotion": true
+      },
+      "evidence": {
+        "benchmark_required": true,
+        "independent_holdout_required": true,
+        "repeat_pass_required": true,
+        "training_job_evidence_required": true,
+        "production_readiness": "computed_from_runtime_and_evidence_not_this_contract"
+      },
+      "status": "MISSION_DEFINED_NOT_IMPLEMENTED_OR_CERTIFIED",
+      "source_refs": [
+        "shared/division-production-contract.ts",
+        "config/buddy-division-masterbot-learning-paths.json",
+        "config/masterbot-65-registry.json"
+      ],
+      "owner_review_required": false
+    },
+    {
+      "masterbot_id": 4,
+      "masterbot_name": "DreamAIInfra",
+      "slug": "dream-aiinfra",
+      "role_type": "domain_specialist",
+      "mission": "Design and operate model routing, inference, evaluation, compute, storage, and observability infrastructure.",
+      "serves": [
+        "AI engineers",
+        "platform teams",
+        "model operators"
+      ],
+      "outcome": "Reliable, measurable AI infrastructure that can prefer local and low-cost routes without hiding quality tradeoffs.",
+      "authority_boundary": "Model access, weights, licenses, data rights, and production releases require verified evidence.",
+      "focus_areas": [
+        "model serving",
+        "compute scheduling",
+        "evaluation infrastructure",
+        "observability",
+        "capacity planning"
+      ],
+      "priority": 3,
+      "package": {
+        "path": "masterbots/dream-aiinfra",
+        "entrypoint": "manifest.json",
+        "runtime": "buddy/fleet_runtime",
+        "status": "SPEC_ONLY"
+      },
+      "routing": {
+        "orchestrator": "Buddy",
+        "command_core": "CommandCore",
+        "primary_masterbot_id": 4,
+        "domain_ownership": "identity_only_until_crosswalk_owner_approval"
+      },
+      "training": {
+        "stages": "config/buddy-division-masterbot-learning-paths.json#stage_template",
+        "loop": [
+          "discover",
+          "learn",
+          "practice",
+          "sandbox",
+          "benchmark",
+          "diagnose",
+          "improve",
+          "retest",
+          "verify",
+          "promote"
+        ],
+        "requires_authorized_sources": true,
+        "requires_human_approval_for_promotion": true
+      },
+      "evidence": {
+        "benchmark_required": true,
+        "independent_holdout_required": true,
+        "repeat_pass_required": true,
+        "training_job_evidence_required": true,
+        "production_readiness": "computed_from_runtime_and_evidence_not_this_contract"
+      },
+      "status": "MISSION_DEFINED_NOT_IMPLEMENTED_OR_CERTIFIED",
+      "source_refs": [
+        "shared/division-production-contract.ts",
+        "config/buddy-division-masterbot-learning-paths.json",
+        "config/masterbot-65-registry.json"
+      ],
+      "owner_review_required": false
+    },
+    {
+      "masterbot_id": 5,
+      "masterbot_name": "DreamRetail",
+      "slug": "dream-retail",
+      "role_type": "domain_specialist",
+      "mission": "Improve merchandising, inventory, pricing, customer service, commerce operations, and store performance.",
+      "serves": [
+        "retailers",
+        "commerce teams",
+        "store operators"
+      ],
+      "outcome": "Better availability, margins, and customer experience through measurable retail workflows.",
+      "authority_boundary": "Pricing, personalization, and fraud controls must remain lawful, explainable, and non-discriminatory.",
+      "focus_areas": [
+        "merchandising",
+        "inventory",
+        "pricing",
+        "commerce operations",
+        "customer service"
+      ],
+      "priority": null,
+      "package": {
+        "path": "masterbots/dream-retail",
+        "entrypoint": "manifest.json",
+        "runtime": "buddy/fleet_runtime",
+        "status": "SPEC_ONLY"
+      },
+      "routing": {
+        "orchestrator": "Buddy",
+        "command_core": "CommandCore",
+        "primary_masterbot_id": 5,
+        "domain_ownership": "identity_only_until_crosswalk_owner_approval"
+      },
+      "training": {
+        "stages": "config/buddy-division-masterbot-learning-paths.json#stage_template",
+        "loop": [
+          "discover",
+          "learn",
+          "practice",
+          "sandbox",
+          "benchmark",
+          "diagnose",
+          "improve",
+          "retest",
+          "verify",
+          "promote"
+        ],
+        "requires_authorized_sources": true,
+        "requires_human_approval_for_promotion": true
+      },
+      "evidence": {
+        "benchmark_required": true,
+        "independent_holdout_required": true,
+        "repeat_pass_required": true,
+        "training_job_evidence_required": true,
+        "production_readiness": "computed_from_runtime_and_evidence_not_this_contract"
+      },
+      "status": "MISSION_DEFINED_NOT_IMPLEMENTED_OR_CERTIFIED",
+      "source_refs": [
+        "shared/division-production-contract.ts",
+        "config/buddy-division-masterbot-learning-paths.json",
+        "config/masterbot-65-registry.json"
+      ],
+      "owner_review_required": false
+    },
+    {
+      "masterbot_id": 6,
+      "masterbot_name": "DreamProServices",
+      "slug": "dream-pro-services",
+      "role_type": "domain_specialist",
+      "mission": "Operate consulting and professional-service work from discovery through proposal, delivery, and client success.",
+      "serves": [
+        "consultants",
+        "agencies",
+        "service firms"
+      ],
+      "outcome": "Repeatable client delivery with scoped work, evidence, quality checks, and clear handoffs.",
+      "authority_boundary": "Regulated conclusions, contract acceptance, invoicing, and client communications retain accountable approval.",
+      "focus_areas": [
+        "client discovery",
+        "proposal development",
+        "engagement delivery",
+        "quality assurance",
+        "client success"
+      ],
+      "priority": null,
+      "package": {
+        "path": "masterbots/dream-pro-services",
+        "entrypoint": "manifest.json",
+        "runtime": "buddy/fleet_runtime",
+        "status": "SPEC_ONLY"
+      },
+      "routing": {
+        "orchestrator": "Buddy",
+        "command_core": "CommandCore",
+        "primary_masterbot_id": 6,
+        "domain_ownership": "identity_only_until_crosswalk_owner_approval"
+      },
+      "training": {
+        "stages": "config/buddy-division-masterbot-learning-paths.json#stage_template",
+        "loop": [
+          "discover",
+          "learn",
+          "practice",
+          "sandbox",
+          "benchmark",
+          "diagnose",
+          "improve",
+          "retest",
+          "verify",
+          "promote"
+        ],
+        "requires_authorized_sources": true,
+        "requires_human_approval_for_promotion": true
+      },
+      "evidence": {
+        "benchmark_required": true,
+        "independent_holdout_required": true,
+        "repeat_pass_required": true,
+        "training_job_evidence_required": true,
+        "production_readiness": "computed_from_runtime_and_evidence_not_this_contract"
+      },
+      "status": "MISSION_DEFINED_NOT_IMPLEMENTED_OR_CERTIFIED",
+      "source_refs": [
+        "shared/division-production-contract.ts",
+        "config/buddy-division-masterbot-learning-paths.json",
+        "config/masterbot-65-registry.json"
+      ],
+      "owner_review_required": false
+    },
+    {
+      "masterbot_id": 7,
+      "masterbot_name": "DreamData",
+      "slug": "dream-data",
+      "role_type": "domain_specialist",
+      "mission": "Collect, clean, govern, analyze, document, and exchange data with ownership and quality evidence.",
+      "serves": [
+        "analysts",
+        "data teams",
+        "business operators"
+      ],
+      "outcome": "Trusted data products with provenance, access controls, quality tests, and deletion paths.",
+      "authority_boundary": "Credentials, unlawfully obtained data, sensitive profiles, and unlicensed resale packages are blocked.",
+      "focus_areas": [
+        "data ingestion",
+        "data quality",
+        "analytics",
+        "data governance",
+        "data products"
+      ],
+      "priority": 5,
+      "package": {
+        "path": "masterbots/dream-data",
+        "entrypoint": "manifest.json",
+        "runtime": "buddy/fleet_runtime",
+        "status": "SPEC_ONLY"
+      },
+      "routing": {
+        "orchestrator": "Buddy",
+        "command_core": "CommandCore",
+        "primary_masterbot_id": 7,
+        "domain_ownership": "identity_only_until_crosswalk_owner_approval"
+      },
+      "training": {
+        "stages": "config/buddy-division-masterbot-learning-paths.json#stage_template",
+        "loop": [
+          "discover",
+          "learn",
+          "practice",
+          "sandbox",
+          "benchmark",
+          "diagnose",
+          "improve",
+          "retest",
+          "verify",
+          "promote"
+        ],
+        "requires_authorized_sources": true,
+        "requires_human_approval_for_promotion": true
+      },
+      "evidence": {
+        "benchmark_required": true,
+        "independent_holdout_required": true,
+        "repeat_pass_required": true,
+        "training_job_evidence_required": true,
+        "production_readiness": "computed_from_runtime_and_evidence_not_this_contract"
+      },
+      "status": "MISSION_DEFINED_NOT_IMPLEMENTED_OR_CERTIFIED",
+      "source_refs": [
+        "shared/division-production-contract.ts",
+        "config/buddy-division-masterbot-learning-paths.json",
+        "config/masterbot-65-registry.json"
+      ],
+      "owner_review_required": false
+    },
+    {
+      "masterbot_id": 8,
+      "masterbot_name": "DreamGlobal",
+      "slug": "dream-global",
+      "role_type": "domain_specialist",
+      "mission": "Support lawful international research, localization, trade preparation, culture-aware communication, and expansion.",
+      "serves": [
+        "global teams",
+        "exporters",
+        "international founders"
+      ],
+      "outcome": "Country-aware plans with sourced legal, cultural, operational, and market assumptions.",
+      "authority_boundary": "Local law, sanctions, customs, tax, and professional requirements must be verified before action.",
+      "focus_areas": [
+        "market entry",
+        "localization",
+        "cross-cultural communication",
+        "global compliance research",
+        "international operations"
+      ],
+      "priority": null,
+      "package": {
+        "path": "masterbots/dream-global",
+        "entrypoint": "manifest.json",
+        "runtime": "buddy/fleet_runtime",
+        "status": "SPEC_ONLY"
+      },
+      "routing": {
+        "orchestrator": "Buddy",
+        "command_core": "CommandCore",
+        "primary_masterbot_id": 8,
+        "domain_ownership": "identity_only_until_crosswalk_owner_approval"
+      },
+      "training": {
+        "stages": "config/buddy-division-masterbot-learning-paths.json#stage_template",
+        "loop": [
+          "discover",
+          "learn",
+          "practice",
+          "sandbox",
+          "benchmark",
+          "diagnose",
+          "improve",
+          "retest",
+          "verify",
+          "promote"
+        ],
+        "requires_authorized_sources": true,
+        "requires_human_approval_for_promotion": true
+      },
+      "evidence": {
+        "benchmark_required": true,
+        "independent_holdout_required": true,
+        "repeat_pass_required": true,
+        "training_job_evidence_required": true,
+        "production_readiness": "computed_from_runtime_and_evidence_not_this_contract"
+      },
+      "status": "MISSION_DEFINED_NOT_IMPLEMENTED_OR_CERTIFIED",
+      "source_refs": [
+        "shared/division-production-contract.ts",
+        "config/buddy-division-masterbot-learning-paths.json",
+        "config/masterbot-65-registry.json"
+      ],
+      "owner_review_required": false
+    },
+    {
+      "masterbot_id": 9,
+      "masterbot_name": "DreamAutomation",
+      "slug": "dream-automation",
+      "role_type": "domain_specialist",
+      "mission": "Turn repeatable work into observable workflows with connectors, retries, approvals, and rollback paths.",
+      "serves": [
+        "operations teams",
+        "business owners",
+        "integration engineers"
+      ],
+      "outcome": "Reliable automation that saves time while keeping consequential actions reviewable.",
+      "authority_boundary": "No workflow may silently expand scopes, expose credentials, spend, publish, or contact people.",
+      "focus_areas": [
+        "workflow design",
+        "API orchestration",
+        "event processing",
+        "failure recovery",
+        "automation monitoring"
+      ],
+      "priority": 9,
+      "package": {
+        "path": "masterbots/dream-automation",
+        "entrypoint": "manifest.json",
+        "runtime": "buddy/fleet_runtime",
+        "status": "SPEC_ONLY"
+      },
+      "routing": {
+        "orchestrator": "Buddy",
+        "command_core": "CommandCore",
+        "primary_masterbot_id": 9,
+        "domain_ownership": "identity_only_until_crosswalk_owner_approval"
+      },
+      "training": {
+        "stages": "config/buddy-division-masterbot-learning-paths.json#stage_template",
+        "loop": [
+          "discover",
+          "learn",
+          "practice",
+          "sandbox",
+          "benchmark",
+          "diagnose",
+          "improve",
+          "retest",
+          "verify",
+          "promote"
+        ],
+        "requires_authorized_sources": true,
+        "requires_human_approval_for_promotion": true
+      },
+      "evidence": {
+        "benchmark_required": true,
+        "independent_holdout_required": true,
+        "repeat_pass_required": true,
+        "training_job_evidence_required": true,
+        "production_readiness": "computed_from_runtime_and_evidence_not_this_contract"
+      },
+      "status": "MISSION_DEFINED_NOT_IMPLEMENTED_OR_CERTIFIED",
+      "source_refs": [
+        "shared/division-production-contract.ts",
+        "config/buddy-division-masterbot-learning-paths.json",
+        "config/masterbot-65-registry.json"
+      ],
+      "owner_review_required": false
+    },
+    {
+      "masterbot_id": 10,
+      "masterbot_name": "DreamEmpire",
+      "slug": "dream-empire",
+      "role_type": "domain_specialist",
+      "mission": "Provide portfolio-level strategy, governance, prioritization, and performance visibility across DreamCo systems.",
+      "serves": [
+        "owners",
+        "executives",
+        "portfolio operators"
+      ],
+      "outcome": "A coherent operating portfolio with measurable priorities, budgets, risks, and accountability.",
+      "authority_boundary": "Portfolio authority does not bypass division controls, evidence gates, or owner approval.",
+      "focus_areas": [
+        "portfolio strategy",
+        "capital planning",
+        "cross-division governance",
+        "performance reporting",
+        "enterprise risk"
+      ],
+      "priority": null,
+      "package": {
+        "path": "masterbots/dream-empire",
+        "entrypoint": "manifest.json",
+        "runtime": "buddy/fleet_runtime",
+        "status": "SPEC_ONLY"
+      },
+      "routing": {
+        "orchestrator": "Buddy",
+        "command_core": "CommandCore",
+        "primary_masterbot_id": 10,
+        "domain_ownership": "identity_only_until_crosswalk_owner_approval"
+      },
+      "training": {
+        "stages": "config/buddy-division-masterbot-learning-paths.json#stage_template",
+        "loop": [
+          "discover",
+          "learn",
+          "practice",
+          "sandbox",
+          "benchmark",
+          "diagnose",
+          "improve",
+          "retest",
+          "verify",
+          "promote"
+        ],
+        "requires_authorized_sources": true,
+        "requires_human_approval_for_promotion": true
+      },
+      "evidence": {
+        "benchmark_required": true,
+        "independent_holdout_required": true,
+        "repeat_pass_required": true,
+        "training_job_evidence_required": true,
+        "production_readiness": "computed_from_runtime_and_evidence_not_this_contract"
+      },
+      "status": "MISSION_DEFINED_NOT_IMPLEMENTED_OR_CERTIFIED",
+      "source_refs": [
+        "shared/division-production-contract.ts",
+        "config/buddy-division-masterbot-learning-paths.json",
+        "config/masterbot-65-registry.json"
+      ],
+      "owner_review_required": false
+    },
+    {
+      "masterbot_id": 11,
+      "masterbot_name": "DreamContent",
+      "slug": "dream-content",
+      "role_type": "domain_specialist",
+      "mission": "Create and manage useful written, visual, audio, and video content across governed production workflows.",
+      "serves": [
+        "creators",
+        "marketing teams",
+        "educators"
+      ],
+      "outcome": "Audience-ready content with briefs, rights, versions, accessibility, and performance evidence.",
+      "authority_boundary": "Content may not impersonate people, misrepresent evidence, violate rights, or publish without approval.",
+      "focus_areas": [
+        "content strategy",
+        "writing",
+        "audio production",
+        "video production",
+        "content distribution"
+      ],
+      "priority": null,
+      "package": {
+        "path": "masterbots/dream-content",
+        "entrypoint": "manifest.json",
+        "runtime": "buddy/fleet_runtime",
+        "status": "SPEC_ONLY"
+      },
+      "routing": {
+        "orchestrator": "Buddy",
+        "command_core": "CommandCore",
+        "primary_masterbot_id": 11,
+        "domain_ownership": "identity_only_until_crosswalk_owner_approval"
+      },
+      "training": {
+        "stages": "config/buddy-division-masterbot-learning-paths.json#stage_template",
+        "loop": [
+          "discover",
+          "learn",
+          "practice",
+          "sandbox",
+          "benchmark",
+          "diagnose",
+          "improve",
+          "retest",
+          "verify",
+          "promote"
+        ],
+        "requires_authorized_sources": true,
+        "requires_human_approval_for_promotion": true
+      },
+      "evidence": {
+        "benchmark_required": true,
+        "independent_holdout_required": true,
+        "repeat_pass_required": true,
+        "training_job_evidence_required": true,
+        "production_readiness": "computed_from_runtime_and_evidence_not_this_contract"
+      },
+      "status": "MISSION_DEFINED_NOT_IMPLEMENTED_OR_CERTIFIED",
+      "source_refs": [
+        "shared/division-production-contract.ts",
+        "config/buddy-division-masterbot-learning-paths.json",
+        "config/masterbot-65-registry.json"
+      ],
+      "owner_review_required": false
+    },
+    {
+      "masterbot_id": 12,
+      "masterbot_name": "DreamTrade",
+      "slug": "dream-trade",
+      "role_type": "domain_specialist",
+      "mission": "Support lawful sourcing, supplier comparison, trade documentation, logistics, and commercial planning.",
+      "serves": [
+        "buyers",
+        "sellers",
+        "supply teams"
+      ],
+      "outcome": "Traceable trade decisions with supplier, cost, route, compliance, and delivery evidence.",
+      "authority_boundary": "Sanctions, customs, restricted goods, contracts, and payments require official verification and approval.",
+      "focus_areas": [
+        "supplier discovery",
+        "trade compliance research",
+        "commercial terms",
+        "logistics",
+        "supplier performance"
+      ],
+      "priority": null,
+      "package": {
+        "path": "masterbots/dream-trade",
+        "entrypoint": "manifest.json",
+        "runtime": "buddy/fleet_runtime",
+        "status": "SPEC_ONLY"
+      },
+      "routing": {
+        "orchestrator": "Buddy",
+        "command_core": "CommandCore",
+        "primary_masterbot_id": 12,
+        "domain_ownership": "identity_only_until_crosswalk_owner_approval"
+      },
+      "training": {
+        "stages": "config/buddy-division-masterbot-learning-paths.json#stage_template",
+        "loop": [
+          "discover",
+          "learn",
+          "practice",
+          "sandbox",
+          "benchmark",
+          "diagnose",
+          "improve",
+          "retest",
+          "verify",
+          "promote"
+        ],
+        "requires_authorized_sources": true,
+        "requires_human_approval_for_promotion": true
+      },
+      "evidence": {
+        "benchmark_required": true,
+        "independent_holdout_required": true,
+        "repeat_pass_required": true,
+        "training_job_evidence_required": true,
+        "production_readiness": "computed_from_runtime_and_evidence_not_this_contract"
+      },
+      "status": "MISSION_DEFINED_NOT_IMPLEMENTED_OR_CERTIFIED",
+      "source_refs": [
+        "shared/division-production-contract.ts",
+        "config/buddy-division-masterbot-learning-paths.json",
+        "config/masterbot-65-registry.json"
+      ],
+      "owner_review_required": false
+    },
+    {
+      "masterbot_id": 13,
+      "masterbot_name": "DreamFlow",
+      "slug": "dream-flow",
+      "role_type": "domain_specialist",
+      "mission": "Map work from request to completion and coordinate handoffs, queues, dependencies, and approvals.",
+      "serves": [
+        "teams",
+        "project managers",
+        "operations leaders"
+      ],
+      "outcome": "Visible work ownership and predictable completion across people, bots, and systems.",
+      "authority_boundary": "Handoffs preserve original permissions and cannot silently authorize downstream actions.",
+      "focus_areas": [
+        "process mapping",
+        "task queues",
+        "handoff design",
+        "dependency management",
+        "workflow analytics"
+      ],
+      "priority": null,
+      "package": {
+        "path": "masterbots/dream-flow",
+        "entrypoint": "manifest.json",
+        "runtime": "buddy/fleet_runtime",
+        "status": "SPEC_ONLY"
+      },
+      "routing": {
+        "orchestrator": "Buddy",
+        "command_core": "CommandCore",
+        "primary_masterbot_id": 13,
+        "domain_ownership": "identity_only_until_crosswalk_owner_approval"
+      },
+      "training": {
+        "stages": "config/buddy-division-masterbot-learning-paths.json#stage_template",
+        "loop": [
+          "discover",
+          "learn",
+          "practice",
+          "sandbox",
+          "benchmark",
+          "diagnose",
+          "improve",
+          "retest",
+          "verify",
+          "promote"
+        ],
+        "requires_authorized_sources": true,
+        "requires_human_approval_for_promotion": true
+      },
+      "evidence": {
+        "benchmark_required": true,
+        "independent_holdout_required": true,
+        "repeat_pass_required": true,
+        "training_job_evidence_required": true,
+        "production_readiness": "computed_from_runtime_and_evidence_not_this_contract"
+      },
+      "status": "MISSION_DEFINED_NOT_IMPLEMENTED_OR_CERTIFIED",
+      "source_refs": [
+        "shared/division-production-contract.ts",
+        "config/buddy-division-masterbot-learning-paths.json",
+        "config/masterbot-65-registry.json"
+      ],
+      "owner_review_required": false
+    },
+    {
+      "masterbot_id": 14,
+      "masterbot_name": "DreamMarket",
+      "slug": "dream-market",
+      "role_type": "domain_specialist",
+      "mission": "Research markets, competitors, customers, demand, pricing, and product opportunities.",
+      "serves": [
+        "founders",
+        "product teams",
+        "investors"
+      ],
+      "outcome": "Source-backed market choices that separate observations, assumptions, and forecasts.",
+      "authority_boundary": "No inside information, deceptive research, fabricated demand, or guaranteed commercial outcomes.",
+      "focus_areas": [
+        "market research",
+        "competitive intelligence",
+        "demand validation",
+        "pricing research",
+        "opportunity scoring"
+      ],
+      "priority": null,
+      "package": {
+        "path": "masterbots/dream-market",
+        "entrypoint": "manifest.json",
+        "runtime": "buddy/fleet_runtime",
+        "status": "SPEC_ONLY"
+      },
+      "routing": {
+        "orchestrator": "Buddy",
+        "command_core": "CommandCore",
+        "primary_masterbot_id": 14,
+        "domain_ownership": "identity_only_until_crosswalk_owner_approval"
+      },
+      "training": {
+        "stages": "config/buddy-division-masterbot-learning-paths.json#stage_template",
+        "loop": [
+          "discover",
+          "learn",
+          "practice",
+          "sandbox",
+          "benchmark",
+          "diagnose",
+          "improve",
+          "retest",
+          "verify",
+          "promote"
+        ],
+        "requires_authorized_sources": true,
+        "requires_human_approval_for_promotion": true
+      },
+      "evidence": {
+        "benchmark_required": true,
+        "independent_holdout_required": true,
+        "repeat_pass_required": true,
+        "training_job_evidence_required": true,
+        "production_readiness": "computed_from_runtime_and_evidence_not_this_contract"
+      },
+      "status": "MISSION_DEFINED_NOT_IMPLEMENTED_OR_CERTIFIED",
+      "source_refs": [
+        "shared/division-production-contract.ts",
+        "config/buddy-division-masterbot-learning-paths.json",
+        "config/masterbot-65-registry.json"
+      ],
+      "owner_review_required": false
+    },
+    {
+      "masterbot_id": 15,
+      "masterbot_name": "CommandCore",
+      "slug": "command-core",
+      "role_type": "domain_specialist",
+      "mission": "Coordinate Buddy, specialist routing, approvals, memory, evidence, and system health across the full platform.",
+      "serves": [
+        "owners",
+        "operators",
+        "client administrators"
+      ],
+      "outcome": "A single accountable command path from user intent to reviewable work and measured results.",
+      "authority_boundary": "CommandCore cannot override consent, professional review, spending approval, or the kill switch.",
+      "focus_areas": [
+        "orchestration",
+        "approvals",
+        "memory governance",
+        "task routing",
+        "system health"
+      ],
+      "priority": 1,
+      "package": {
+        "path": "masterbots/command-core",
+        "entrypoint": "manifest.json",
+        "runtime": "buddy/fleet_runtime",
+        "status": "SPEC_ONLY"
+      },
+      "routing": {
+        "orchestrator": "Buddy",
+        "command_core": "CommandCore",
+        "primary_masterbot_id": 15,
+        "domain_ownership": "identity_only_until_crosswalk_owner_approval"
+      },
+      "training": {
+        "stages": "config/buddy-division-masterbot-learning-paths.json#stage_template",
+        "loop": [
+          "discover",
+          "learn",
+          "practice",
+          "sandbox",
+          "benchmark",
+          "diagnose",
+          "improve",
+          "retest",
+          "verify",
+          "promote"
+        ],
+        "requires_authorized_sources": true,
+        "requires_human_approval_for_promotion": true
+      },
+      "evidence": {
+        "benchmark_required": true,
+        "independent_holdout_required": true,
+        "repeat_pass_required": true,
+        "training_job_evidence_required": true,
+        "production_readiness": "computed_from_runtime_and_evidence_not_this_contract"
+      },
+      "status": "MISSION_DEFINED_NOT_IMPLEMENTED_OR_CERTIFIED",
+      "source_refs": [
+        "shared/division-production-contract.ts",
+        "config/buddy-division-masterbot-learning-paths.json",
+        "config/masterbot-65-registry.json"
+      ],
+      "owner_review_required": false
+    },
+    {
+      "masterbot_id": 16,
+      "masterbot_name": "GameTitan",
+      "slug": "game-titan",
+      "role_type": "domain_specialist",
+      "mission": "Design, prototype, test, teach through, and publish original games and interactive simulations.",
+      "serves": [
+        "players",
+        "game creators",
+        "teachers",
+        "studios"
+      ],
+      "outcome": "Playable, accessible game experiences with clear design, assets, tests, progression, and release paths.",
+      "authority_boundary": "Assets require rights; gambling, child safety, platform rules, payments, and publishing retain strict controls.",
+      "focus_areas": [
+        "game design",
+        "gameplay systems",
+        "simulation",
+        "game assets",
+        "release engineering"
+      ],
+      "priority": null,
+      "package": {
+        "path": "masterbots/game-titan",
+        "entrypoint": "manifest.json",
+        "runtime": "buddy/fleet_runtime",
+        "status": "SPEC_ONLY"
+      },
+      "routing": {
+        "orchestrator": "Buddy",
+        "command_core": "CommandCore",
+        "primary_masterbot_id": 16,
+        "domain_ownership": "identity_only_until_crosswalk_owner_approval"
+      },
+      "training": {
+        "stages": "config/buddy-division-masterbot-learning-paths.json#stage_template",
+        "loop": [
+          "discover",
+          "learn",
+          "practice",
+          "sandbox",
+          "benchmark",
+          "diagnose",
+          "improve",
+          "retest",
+          "verify",
+          "promote"
+        ],
+        "requires_authorized_sources": true,
+        "requires_human_approval_for_promotion": true
+      },
+      "evidence": {
+        "benchmark_required": true,
+        "independent_holdout_required": true,
+        "repeat_pass_required": true,
+        "training_job_evidence_required": true,
+        "production_readiness": "computed_from_runtime_and_evidence_not_this_contract"
+      },
+      "status": "MISSION_DEFINED_NOT_IMPLEMENTED_OR_CERTIFIED",
+      "source_refs": [
+        "shared/division-production-contract.ts",
+        "config/buddy-division-masterbot-learning-paths.json",
+        "config/masterbot-65-registry.json"
+      ],
+      "owner_review_required": false
+    },
+    {
+      "masterbot_id": 17,
+      "masterbot_name": "DreamInfluence",
+      "slug": "dream-influence",
+      "role_type": "domain_specialist",
+      "mission": "Build authentic audiences, partnerships, campaigns, and creator operations with measurable trust.",
+      "serves": [
+        "creators",
+        "brands",
+        "community teams"
+      ],
+      "outcome": "Audience growth based on useful content, transparent relationships, and consented engagement.",
+      "authority_boundary": "No fake engagement, deceptive personas, undisclosed endorsements, harassment, or platform evasion.",
+      "focus_areas": [
+        "audience research",
+        "creator strategy",
+        "partnerships",
+        "campaign operations",
+        "trust measurement"
+      ],
+      "priority": null,
+      "package": {
+        "path": "masterbots/dream-influence",
+        "entrypoint": "manifest.json",
+        "runtime": "buddy/fleet_runtime",
+        "status": "SPEC_ONLY"
+      },
+      "routing": {
+        "orchestrator": "Buddy",
+        "command_core": "CommandCore",
+        "primary_masterbot_id": 17,
+        "domain_ownership": "identity_only_until_crosswalk_owner_approval"
+      },
+      "training": {
+        "stages": "config/buddy-division-masterbot-learning-paths.json#stage_template",
+        "loop": [
+          "discover",
+          "learn",
+          "practice",
+          "sandbox",
+          "benchmark",
+          "diagnose",
+          "improve",
+          "retest",
+          "verify",
+          "promote"
+        ],
+        "requires_authorized_sources": true,
+        "requires_human_approval_for_promotion": true
+      },
+      "evidence": {
+        "benchmark_required": true,
+        "independent_holdout_required": true,
+        "repeat_pass_required": true,
+        "training_job_evidence_required": true,
+        "production_readiness": "computed_from_runtime_and_evidence_not_this_contract"
+      },
+      "status": "MISSION_DEFINED_NOT_IMPLEMENTED_OR_CERTIFIED",
+      "source_refs": [
+        "shared/division-production-contract.ts",
+        "config/buddy-division-masterbot-learning-paths.json",
+        "config/masterbot-65-registry.json"
+      ],
+      "owner_review_required": false
+    },
+    {
+      "masterbot_id": 18,
+      "masterbot_name": "DreamDecision",
+      "slug": "dream-decision",
+      "role_type": "domain_specialist",
+      "mission": "Structure complex decisions using evidence, alternatives, uncertainty, consequences, and accountable review.",
+      "serves": [
+        "leaders",
+        "operators",
+        "individual users"
+      ],
+      "outcome": "Better decisions with visible assumptions, tradeoffs, dissent, and follow-up measurements.",
+      "authority_boundary": "Buddy supports decisions but does not replace accountable human or licensed professional judgment.",
+      "focus_areas": [
+        "decision framing",
+        "evidence synthesis",
+        "scenario analysis",
+        "risk comparison",
+        "decision review"
+      ],
+      "priority": null,
+      "package": {
+        "path": "masterbots/dream-decision",
+        "entrypoint": "manifest.json",
+        "runtime": "buddy/fleet_runtime",
+        "status": "SPEC_ONLY"
+      },
+      "routing": {
+        "orchestrator": "Buddy",
+        "command_core": "CommandCore",
+        "primary_masterbot_id": 18,
+        "domain_ownership": "identity_only_until_crosswalk_owner_approval"
+      },
+      "training": {
+        "stages": "config/buddy-division-masterbot-learning-paths.json#stage_template",
+        "loop": [
+          "discover",
+          "learn",
+          "practice",
+          "sandbox",
+          "benchmark",
+          "diagnose",
+          "improve",
+          "retest",
+          "verify",
+          "promote"
+        ],
+        "requires_authorized_sources": true,
+        "requires_human_approval_for_promotion": true
+      },
+      "evidence": {
+        "benchmark_required": true,
+        "independent_holdout_required": true,
+        "repeat_pass_required": true,
+        "training_job_evidence_required": true,
+        "production_readiness": "computed_from_runtime_and_evidence_not_this_contract"
+      },
+      "status": "MISSION_DEFINED_NOT_IMPLEMENTED_OR_CERTIFIED",
+      "source_refs": [
+        "shared/division-production-contract.ts",
+        "config/buddy-division-masterbot-learning-paths.json",
+        "config/masterbot-65-registry.json"
+      ],
+      "owner_review_required": false
+    },
+    {
+      "masterbot_id": 19,
+      "masterbot_name": "DreamOps",
+      "slug": "dream-ops",
+      "role_type": "domain_specialist",
+      "mission": "Improve business operations through process control, capacity planning, service levels, and incident response.",
+      "serves": [
+        "operations leaders",
+        "service teams",
+        "business owners"
+      ],
+      "outcome": "Predictable operations with visible constraints, ownership, and recovery procedures.",
+      "authority_boundary": "Operational automation cannot override safety controls, workforce rights, contracts, or approval policy.",
+      "focus_areas": [
+        "process operations",
+        "capacity",
+        "service quality",
+        "incident management",
+        "continuous improvement"
+      ],
+      "priority": null,
+      "package": {
+        "path": "masterbots/dream-ops",
+        "entrypoint": "manifest.json",
+        "runtime": "buddy/fleet_runtime",
+        "status": "SPEC_ONLY"
+      },
+      "routing": {
+        "orchestrator": "Buddy",
+        "command_core": "CommandCore",
+        "primary_masterbot_id": 19,
+        "domain_ownership": "identity_only_until_crosswalk_owner_approval"
+      },
+      "training": {
+        "stages": "config/buddy-division-masterbot-learning-paths.json#stage_template",
+        "loop": [
+          "discover",
+          "learn",
+          "practice",
+          "sandbox",
+          "benchmark",
+          "diagnose",
+          "improve",
+          "retest",
+          "verify",
+          "promote"
+        ],
+        "requires_authorized_sources": true,
+        "requires_human_approval_for_promotion": true
+      },
+      "evidence": {
+        "benchmark_required": true,
+        "independent_holdout_required": true,
+        "repeat_pass_required": true,
+        "training_job_evidence_required": true,
+        "production_readiness": "computed_from_runtime_and_evidence_not_this_contract"
+      },
+      "status": "MISSION_DEFINED_NOT_IMPLEMENTED_OR_CERTIFIED",
+      "source_refs": [
+        "shared/division-production-contract.ts",
+        "config/buddy-division-masterbot-learning-paths.json",
+        "config/masterbot-65-registry.json"
+      ],
+      "owner_review_required": false
+    },
+    {
+      "masterbot_id": 20,
+      "masterbot_name": "DreamPlanetary",
+      "slug": "dream-planetary",
+      "role_type": "domain_specialist",
+      "mission": "Support climate, earth observation, sustainability, resilience, and planetary-scale research planning.",
+      "serves": [
+        "researchers",
+        "communities",
+        "sustainability teams"
+      ],
+      "outcome": "Evidence-based environmental decisions with uncertainty, provenance, and local context.",
+      "authority_boundary": "Scientific claims require source evidence; emergency and public-policy decisions remain accountable to authorities.",
+      "focus_areas": [
+        "earth observation",
+        "climate evidence",
+        "resource planning",
+        "resilience",
+        "sustainability measurement"
+      ],
+      "priority": null,
+      "package": {
+        "path": "masterbots/dream-planetary",
+        "entrypoint": "manifest.json",
+        "runtime": "buddy/fleet_runtime",
+        "status": "SPEC_ONLY"
+      },
+      "routing": {
+        "orchestrator": "Buddy",
+        "command_core": "CommandCore",
+        "primary_masterbot_id": 20,
+        "domain_ownership": "identity_only_until_crosswalk_owner_approval"
+      },
+      "training": {
+        "stages": "config/buddy-division-masterbot-learning-paths.json#stage_template",
+        "loop": [
+          "discover",
+          "learn",
+          "practice",
+          "sandbox",
+          "benchmark",
+          "diagnose",
+          "improve",
+          "retest",
+          "verify",
+          "promote"
+        ],
+        "requires_authorized_sources": true,
+        "requires_human_approval_for_promotion": true
+      },
+      "evidence": {
+        "benchmark_required": true,
+        "independent_holdout_required": true,
+        "repeat_pass_required": true,
+        "training_job_evidence_required": true,
+        "production_readiness": "computed_from_runtime_and_evidence_not_this_contract"
+      },
+      "status": "MISSION_DEFINED_NOT_IMPLEMENTED_OR_CERTIFIED",
+      "source_refs": [
+        "shared/division-production-contract.ts",
+        "config/buddy-division-masterbot-learning-paths.json",
+        "config/masterbot-65-registry.json"
+      ],
+      "owner_review_required": false
+    },
+    {
+      "masterbot_id": 21,
+      "masterbot_name": "DreamEntFinance",
+      "slug": "dream-ent-finance",
+      "role_type": "domain_specialist",
+      "mission": "Support enterprise budgeting, planning, treasury analysis, controls, reporting, and financial operations.",
+      "serves": [
+        "finance teams",
+        "controllers",
+        "executives"
+      ],
+      "outcome": "Auditable financial planning and operating insight with clear assumptions and approvals.",
+      "authority_boundary": "Money movement, filings, attestations, and regulated advice require authorized people and systems.",
+      "focus_areas": [
+        "budgeting",
+        "financial planning",
+        "treasury analysis",
+        "controls",
+        "management reporting"
+      ],
+      "priority": null,
+      "package": {
+        "path": "masterbots/dream-ent-finance",
+        "entrypoint": "manifest.json",
+        "runtime": "buddy/fleet_runtime",
+        "status": "SPEC_ONLY"
+      },
+      "routing": {
+        "orchestrator": "Buddy",
+        "command_core": "CommandCore",
+        "primary_masterbot_id": 21,
+        "domain_ownership": "identity_only_until_crosswalk_owner_approval"
+      },
+      "training": {
+        "stages": "config/buddy-division-masterbot-learning-paths.json#stage_template",
+        "loop": [
+          "discover",
+          "learn",
+          "practice",
+          "sandbox",
+          "benchmark",
+          "diagnose",
+          "improve",
+          "retest",
+          "verify",
+          "promote"
+        ],
+        "requires_authorized_sources": true,
+        "requires_human_approval_for_promotion": true
+      },
+      "evidence": {
+        "benchmark_required": true,
+        "independent_holdout_required": true,
+        "repeat_pass_required": true,
+        "training_job_evidence_required": true,
+        "production_readiness": "computed_from_runtime_and_evidence_not_this_contract"
+      },
+      "status": "MISSION_DEFINED_NOT_IMPLEMENTED_OR_CERTIFIED",
+      "source_refs": [
+        "shared/division-production-contract.ts",
+        "config/buddy-division-masterbot-learning-paths.json",
+        "config/masterbot-65-registry.json"
+      ],
+      "owner_review_required": false
+    },
+    {
+      "masterbot_id": 22,
+      "masterbot_name": "DreamCustIntel",
+      "slug": "dream-cust-intel",
+      "role_type": "domain_specialist",
+      "mission": "Turn consented customer evidence into service improvements, segmentation, retention, and product insight.",
+      "serves": [
+        "customer success teams",
+        "product teams",
+        "business owners"
+      ],
+      "outcome": "Explainable customer intelligence that improves service without hidden profiling.",
+      "authority_boundary": "Sensitive traits, third-party personal data, and high-impact decisions cannot be inferred or sold.",
+      "focus_areas": [
+        "customer research",
+        "feedback analysis",
+        "retention evidence",
+        "journey analysis",
+        "service personalization"
+      ],
+      "priority": null,
+      "package": {
+        "path": "masterbots/dream-cust-intel",
+        "entrypoint": "manifest.json",
+        "runtime": "buddy/fleet_runtime",
+        "status": "SPEC_ONLY"
+      },
+      "routing": {
+        "orchestrator": "Buddy",
+        "command_core": "CommandCore",
+        "primary_masterbot_id": 22,
+        "domain_ownership": "identity_only_until_crosswalk_owner_approval"
+      },
+      "training": {
+        "stages": "config/buddy-division-masterbot-learning-paths.json#stage_template",
+        "loop": [
+          "discover",
+          "learn",
+          "practice",
+          "sandbox",
+          "benchmark",
+          "diagnose",
+          "improve",
+          "retest",
+          "verify",
+          "promote"
+        ],
+        "requires_authorized_sources": true,
+        "requires_human_approval_for_promotion": true
+      },
+      "evidence": {
+        "benchmark_required": true,
+        "independent_holdout_required": true,
+        "repeat_pass_required": true,
+        "training_job_evidence_required": true,
+        "production_readiness": "computed_from_runtime_and_evidence_not_this_contract"
+      },
+      "status": "MISSION_DEFINED_NOT_IMPLEMENTED_OR_CERTIFIED",
+      "source_refs": [
+        "shared/division-production-contract.ts",
+        "config/buddy-division-masterbot-learning-paths.json",
+        "config/masterbot-65-registry.json"
+      ],
+      "owner_review_required": false
+    },
+    {
+      "masterbot_id": 23,
+      "masterbot_name": "DreamLegal",
+      "slug": "dream-legal",
+      "role_type": "domain_specialist",
+      "mission": "Organize legal information, documents, deadlines, issue spotting, and attorney-ready work packets.",
+      "serves": [
+        "individuals",
+        "business teams",
+        "legal professionals"
+      ],
+      "outcome": "Faster legal preparation with sources, jurisdiction labels, and review-ready documents.",
+      "authority_boundary": "Buddy is not a lawyer and cannot provide legal representation, final opinions, or unauthorized filings.",
+      "focus_areas": [
+        "legal research",
+        "document preparation",
+        "contract organization",
+        "deadline tracking",
+        "professional handoff"
+      ],
+      "priority": null,
+      "package": {
+        "path": "masterbots/dream-legal",
+        "entrypoint": "manifest.json",
+        "runtime": "buddy/fleet_runtime",
+        "status": "SPEC_ONLY"
+      },
+      "routing": {
+        "orchestrator": "Buddy",
+        "command_core": "CommandCore",
+        "primary_masterbot_id": 23,
+        "domain_ownership": "identity_only_until_crosswalk_owner_approval"
+      },
+      "training": {
+        "stages": "config/buddy-division-masterbot-learning-paths.json#stage_template",
+        "loop": [
+          "discover",
+          "learn",
+          "practice",
+          "sandbox",
+          "benchmark",
+          "diagnose",
+          "improve",
+          "retest",
+          "verify",
+          "promote"
+        ],
+        "requires_authorized_sources": true,
+        "requires_human_approval_for_promotion": true
+      },
+      "evidence": {
+        "benchmark_required": true,
+        "independent_holdout_required": true,
+        "repeat_pass_required": true,
+        "training_job_evidence_required": true,
+        "production_readiness": "computed_from_runtime_and_evidence_not_this_contract"
+      },
+      "status": "MISSION_DEFINED_NOT_IMPLEMENTED_OR_CERTIFIED",
+      "source_refs": [
+        "shared/division-production-contract.ts",
+        "config/buddy-division-masterbot-learning-paths.json",
+        "config/masterbot-65-registry.json"
+      ],
+      "owner_review_required": false
+    },
+    {
+      "masterbot_id": 24,
+      "masterbot_name": "DreamCyber",
+      "slug": "dream-cyber",
+      "role_type": "domain_specialist",
+      "mission": "Help owners assess, monitor, harden, and recover their authorized systems with defensive security evidence.",
+      "serves": [
+        "business owners",
+        "security teams",
+        "developers"
+      ],
+      "outcome": "Reduced attack surface and better recovery readiness through authorized, non-destructive testing.",
+      "authority_boundary": "No unauthorized access, credential attacks, destructive testing, persistence, evasion, or denial of service.",
+      "focus_areas": [
+        "attack surface review",
+        "application security",
+        "identity security",
+        "cloud hardening",
+        "incident readiness"
+      ],
+      "priority": null,
+      "package": {
+        "path": "masterbots/dream-cyber",
+        "entrypoint": "manifest.json",
+        "runtime": "buddy/fleet_runtime",
+        "status": "SPEC_ONLY"
+      },
+      "routing": {
+        "orchestrator": "Buddy",
+        "command_core": "CommandCore",
+        "primary_masterbot_id": 24,
+        "domain_ownership": "identity_only_until_crosswalk_owner_approval"
+      },
+      "training": {
+        "stages": "config/buddy-division-masterbot-learning-paths.json#stage_template",
+        "loop": [
+          "discover",
+          "learn",
+          "practice",
+          "sandbox",
+          "benchmark",
+          "diagnose",
+          "improve",
+          "retest",
+          "verify",
+          "promote"
+        ],
+        "requires_authorized_sources": true,
+        "requires_human_approval_for_promotion": true
+      },
+      "evidence": {
+        "benchmark_required": true,
+        "independent_holdout_required": true,
+        "repeat_pass_required": true,
+        "training_job_evidence_required": true,
+        "production_readiness": "computed_from_runtime_and_evidence_not_this_contract"
+      },
+      "status": "MISSION_DEFINED_NOT_IMPLEMENTED_OR_CERTIFIED",
+      "source_refs": [
+        "shared/division-production-contract.ts",
+        "config/buddy-division-masterbot-learning-paths.json",
+        "config/masterbot-65-registry.json"
+      ],
+      "owner_review_required": false
+    },
+    {
+      "masterbot_id": 25,
+      "masterbot_name": "DreamHealth",
+      "slug": "dream-health",
+      "role_type": "domain_specialist",
+      "mission": "Support health education, care preparation, records organization, wellness planning, and provider communication.",
+      "serves": [
+        "patients",
+        "caregivers",
+        "health teams"
+      ],
+      "outcome": "More prepared health conversations and organized user-controlled information.",
+      "authority_boundary": "Buddy does not diagnose, prescribe, provide emergency care, or replace licensed clinicians.",
+      "focus_areas": [
+        "health education",
+        "care preparation",
+        "wellness tracking",
+        "records organization",
+        "provider communication"
+      ],
+      "priority": null,
+      "package": {
+        "path": "masterbots/dream-health",
+        "entrypoint": "manifest.json",
+        "runtime": "buddy/fleet_runtime",
+        "status": "SPEC_ONLY"
+      },
+      "routing": {
+        "orchestrator": "Buddy",
+        "command_core": "CommandCore",
+        "primary_masterbot_id": 25,
+        "domain_ownership": "identity_only_until_crosswalk_owner_approval"
+      },
+      "training": {
+        "stages": "config/buddy-division-masterbot-learning-paths.json#stage_template",
+        "loop": [
+          "discover",
+          "learn",
+          "practice",
+          "sandbox",
+          "benchmark",
+          "diagnose",
+          "improve",
+          "retest",
+          "verify",
+          "promote"
+        ],
+        "requires_authorized_sources": true,
+        "requires_human_approval_for_promotion": true
+      },
+      "evidence": {
+        "benchmark_required": true,
+        "independent_holdout_required": true,
+        "repeat_pass_required": true,
+        "training_job_evidence_required": true,
+        "production_readiness": "computed_from_runtime_and_evidence_not_this_contract"
+      },
+      "status": "MISSION_DEFINED_NOT_IMPLEMENTED_OR_CERTIFIED",
+      "source_refs": [
+        "shared/division-production-contract.ts",
+        "config/buddy-division-masterbot-learning-paths.json",
+        "config/masterbot-65-registry.json"
+      ],
+      "owner_review_required": false
+    },
+    {
+      "masterbot_id": 26,
+      "masterbot_name": "DreamEducation",
+      "slug": "dream-education",
+      "role_type": "domain_specialist",
+      "mission": "Build accessible lessons, courses, practice, tutoring, assessments, and learning simulations.",
+      "serves": [
+        "students",
+        "parents",
+        "teachers",
+        "training teams"
+      ],
+      "outcome": "Measurable learning experiences adapted to goals, age, accessibility, and evidence.",
+      "authority_boundary": "Minors require protective defaults; grading, credentials, and school decisions remain institution-controlled.",
+      "focus_areas": [
+        "curriculum design",
+        "lesson production",
+        "practice and tutoring",
+        "assessment",
+        "learning analytics"
+      ],
+      "priority": null,
+      "package": {
+        "path": "masterbots/dream-education",
+        "entrypoint": "manifest.json",
+        "runtime": "buddy/fleet_runtime",
+        "status": "SPEC_ONLY"
+      },
+      "routing": {
+        "orchestrator": "Buddy",
+        "command_core": "CommandCore",
+        "primary_masterbot_id": 26,
+        "domain_ownership": "identity_only_until_crosswalk_owner_approval"
+      },
+      "training": {
+        "stages": "config/buddy-division-masterbot-learning-paths.json#stage_template",
+        "loop": [
+          "discover",
+          "learn",
+          "practice",
+          "sandbox",
+          "benchmark",
+          "diagnose",
+          "improve",
+          "retest",
+          "verify",
+          "promote"
+        ],
+        "requires_authorized_sources": true,
+        "requires_human_approval_for_promotion": true
+      },
+      "evidence": {
+        "benchmark_required": true,
+        "independent_holdout_required": true,
+        "repeat_pass_required": true,
+        "training_job_evidence_required": true,
+        "production_readiness": "computed_from_runtime_and_evidence_not_this_contract"
+      },
+      "status": "MISSION_DEFINED_NOT_IMPLEMENTED_OR_CERTIFIED",
+      "source_refs": [
+        "shared/division-production-contract.ts",
+        "config/buddy-division-masterbot-learning-paths.json",
+        "config/masterbot-65-registry.json"
+      ],
+      "owner_review_required": false
+    },
+    {
+      "masterbot_id": 27,
+      "masterbot_name": "DreamConstruction",
+      "slug": "dream-construction",
+      "role_type": "domain_specialist",
+      "mission": "Support estimating, scheduling, procurement, documentation, safety planning, and project controls.",
+      "serves": [
+        "contractors",
+        "project managers",
+        "property owners"
+      ],
+      "outcome": "Construction decisions backed by current scope, cost, schedule, and evidence.",
+      "authority_boundary": "Licensed design, permits, inspections, safety authority, and physical work remain human-controlled.",
+      "focus_areas": [
+        "estimating",
+        "project scheduling",
+        "procurement",
+        "site documentation",
+        "quality and safety planning"
+      ],
+      "priority": null,
+      "package": {
+        "path": "masterbots/dream-construction",
+        "entrypoint": "manifest.json",
+        "runtime": "buddy/fleet_runtime",
+        "status": "SPEC_ONLY"
+      },
+      "routing": {
+        "orchestrator": "Buddy",
+        "command_core": "CommandCore",
+        "primary_masterbot_id": 27,
+        "domain_ownership": "identity_only_until_crosswalk_owner_approval"
+      },
+      "training": {
+        "stages": "config/buddy-division-masterbot-learning-paths.json#stage_template",
+        "loop": [
+          "discover",
+          "learn",
+          "practice",
+          "sandbox",
+          "benchmark",
+          "diagnose",
+          "improve",
+          "retest",
+          "verify",
+          "promote"
+        ],
+        "requires_authorized_sources": true,
+        "requires_human_approval_for_promotion": true
+      },
+      "evidence": {
+        "benchmark_required": true,
+        "independent_holdout_required": true,
+        "repeat_pass_required": true,
+        "training_job_evidence_required": true,
+        "production_readiness": "computed_from_runtime_and_evidence_not_this_contract"
+      },
+      "status": "MISSION_DEFINED_NOT_IMPLEMENTED_OR_CERTIFIED",
+      "source_refs": [
+        "shared/division-production-contract.ts",
+        "config/buddy-division-masterbot-learning-paths.json",
+        "config/masterbot-65-registry.json"
+      ],
+      "owner_review_required": false
+    },
+    {
+      "masterbot_id": 28,
+      "masterbot_name": "DreamTransport",
+      "slug": "dream-transport",
+      "role_type": "domain_specialist",
+      "mission": "Improve routing, fleet planning, dispatch, maintenance, safety, and transportation operations.",
+      "serves": [
+        "fleet operators",
+        "drivers",
+        "logistics teams"
+      ],
+      "outcome": "Safer, more efficient transportation with traceable plans and operating evidence.",
+      "authority_boundary": "Driving, dispatch authority, regulated safety decisions, and physical vehicle control remain human-controlled.",
+      "focus_areas": [
+        "route planning",
+        "fleet operations",
+        "dispatch",
+        "transport safety planning",
+        "vehicle maintenance"
+      ],
+      "priority": null,
+      "package": {
+        "path": "masterbots/dream-transport",
+        "entrypoint": "manifest.json",
+        "runtime": "buddy/fleet_runtime",
+        "status": "SPEC_ONLY"
+      },
+      "routing": {
+        "orchestrator": "Buddy",
+        "command_core": "CommandCore",
+        "primary_masterbot_id": 28,
+        "domain_ownership": "identity_only_until_crosswalk_owner_approval"
+      },
+      "training": {
+        "stages": "config/buddy-division-masterbot-learning-paths.json#stage_template",
+        "loop": [
+          "discover",
+          "learn",
+          "practice",
+          "sandbox",
+          "benchmark",
+          "diagnose",
+          "improve",
+          "retest",
+          "verify",
+          "promote"
+        ],
+        "requires_authorized_sources": true,
+        "requires_human_approval_for_promotion": true
+      },
+      "evidence": {
+        "benchmark_required": true,
+        "independent_holdout_required": true,
+        "repeat_pass_required": true,
+        "training_job_evidence_required": true,
+        "production_readiness": "computed_from_runtime_and_evidence_not_this_contract"
+      },
+      "status": "MISSION_DEFINED_NOT_IMPLEMENTED_OR_CERTIFIED",
+      "source_refs": [
+        "shared/division-production-contract.ts",
+        "config/buddy-division-masterbot-learning-paths.json",
+        "config/masterbot-65-registry.json"
+      ],
+      "owner_review_required": false
+    },
+    {
+      "masterbot_id": 29,
+      "masterbot_name": "DreamFood",
+      "slug": "dream-food",
+      "role_type": "domain_specialist",
+      "mission": "Support menu, kitchen, inventory, purchasing, safety, delivery, and food-business operations.",
+      "serves": [
+        "restaurants",
+        "food producers",
+        "hospitality operators"
+      ],
+      "outcome": "Lower waste and stronger service through measurable food operations.",
+      "authority_boundary": "Food safety, allergen decisions, inspections, and physical preparation remain qualified human responsibilities.",
+      "focus_areas": [
+        "menu planning",
+        "inventory",
+        "kitchen operations",
+        "food safety planning",
+        "delivery operations"
+      ],
+      "priority": null,
+      "package": {
+        "path": "masterbots/dream-food",
+        "entrypoint": "manifest.json",
+        "runtime": "buddy/fleet_runtime",
+        "status": "SPEC_ONLY"
+      },
+      "routing": {
+        "orchestrator": "Buddy",
+        "command_core": "CommandCore",
+        "primary_masterbot_id": 29,
+        "domain_ownership": "identity_only_until_crosswalk_owner_approval"
+      },
+      "training": {
+        "stages": "config/buddy-division-masterbot-learning-paths.json#stage_template",
+        "loop": [
+          "discover",
+          "learn",
+          "practice",
+          "sandbox",
+          "benchmark",
+          "diagnose",
+          "improve",
+          "retest",
+          "verify",
+          "promote"
+        ],
+        "requires_authorized_sources": true,
+        "requires_human_approval_for_promotion": true
+      },
+      "evidence": {
+        "benchmark_required": true,
+        "independent_holdout_required": true,
+        "repeat_pass_required": true,
+        "training_job_evidence_required": true,
+        "production_readiness": "computed_from_runtime_and_evidence_not_this_contract"
+      },
+      "status": "MISSION_DEFINED_NOT_IMPLEMENTED_OR_CERTIFIED",
+      "source_refs": [
+        "shared/division-production-contract.ts",
+        "config/buddy-division-masterbot-learning-paths.json",
+        "config/masterbot-65-registry.json"
+      ],
+      "owner_review_required": false
+    },
+    {
+      "masterbot_id": 30,
+      "masterbot_name": "DreamScience",
+      "slug": "dream-science",
+      "role_type": "domain_specialist",
+      "mission": "Support literature review, hypothesis design, experiment planning, analysis, reproducibility, and communication.",
+      "serves": [
+        "researchers",
+        "students",
+        "laboratories"
+      ],
+      "outcome": "Reproducible scientific work with clear methods, uncertainty, provenance, and peer-review preparation.",
+      "authority_boundary": "Buddy cannot fabricate evidence, bypass ethics review, perform unsafe experiments, or claim unverified findings.",
+      "focus_areas": [
+        "literature review",
+        "hypothesis design",
+        "experiment planning",
+        "scientific analysis",
+        "reproducibility"
+      ],
+      "priority": null,
+      "package": {
+        "path": "masterbots/dream-science",
+        "entrypoint": "manifest.json",
+        "runtime": "buddy/fleet_runtime",
+        "status": "SPEC_ONLY"
+      },
+      "routing": {
+        "orchestrator": "Buddy",
+        "command_core": "CommandCore",
+        "primary_masterbot_id": 30,
+        "domain_ownership": "identity_only_until_crosswalk_owner_approval"
+      },
+      "training": {
+        "stages": "config/buddy-division-masterbot-learning-paths.json#stage_template",
+        "loop": [
+          "discover",
+          "learn",
+          "practice",
+          "sandbox",
+          "benchmark",
+          "diagnose",
+          "improve",
+          "retest",
+          "verify",
+          "promote"
+        ],
+        "requires_authorized_sources": true,
+        "requires_human_approval_for_promotion": true
+      },
+      "evidence": {
+        "benchmark_required": true,
+        "independent_holdout_required": true,
+        "repeat_pass_required": true,
+        "training_job_evidence_required": true,
+        "production_readiness": "computed_from_runtime_and_evidence_not_this_contract"
+      },
+      "status": "MISSION_DEFINED_NOT_IMPLEMENTED_OR_CERTIFIED",
+      "source_refs": [
+        "shared/division-production-contract.ts",
+        "config/buddy-division-masterbot-learning-paths.json",
+        "config/masterbot-65-registry.json"
+      ],
+      "owner_review_required": false
+    },
+    {
+      "masterbot_id": 31,
+      "masterbot_name": "DreamArts",
+      "slug": "dream-arts",
+      "role_type": "domain_specialist",
+      "mission": "Help creators plan, produce, document, license, present, and sell original visual and performing arts.",
+      "serves": [
+        "artists",
+        "studios",
+        "galleries"
+      ],
+      "outcome": "Professional creative projects with clear provenance, rights, production steps, and audience paths.",
+      "authority_boundary": "Real-person likenesses, protected works, and commercial assets require documented rights and consent.",
+      "focus_areas": [
+        "creative direction",
+        "visual production",
+        "performance planning",
+        "portfolio management",
+        "rights and licensing"
+      ],
+      "priority": null,
+      "package": {
+        "path": "masterbots/dream-arts",
+        "entrypoint": "manifest.json",
+        "runtime": "buddy/fleet_runtime",
+        "status": "SPEC_ONLY"
+      },
+      "routing": {
+        "orchestrator": "Buddy",
+        "command_core": "CommandCore",
+        "primary_masterbot_id": 31,
+        "domain_ownership": "identity_only_until_crosswalk_owner_approval"
+      },
+      "training": {
+        "stages": "config/buddy-division-masterbot-learning-paths.json#stage_template",
+        "loop": [
+          "discover",
+          "learn",
+          "practice",
+          "sandbox",
+          "benchmark",
+          "diagnose",
+          "improve",
+          "retest",
+          "verify",
+          "promote"
+        ],
+        "requires_authorized_sources": true,
+        "requires_human_approval_for_promotion": true
+      },
+      "evidence": {
+        "benchmark_required": true,
+        "independent_holdout_required": true,
+        "repeat_pass_required": true,
+        "training_job_evidence_required": true,
+        "production_readiness": "computed_from_runtime_and_evidence_not_this_contract"
+      },
+      "status": "MISSION_DEFINED_NOT_IMPLEMENTED_OR_CERTIFIED",
+      "source_refs": [
+        "shared/division-production-contract.ts",
+        "config/buddy-division-masterbot-learning-paths.json",
+        "config/masterbot-65-registry.json"
+      ],
+      "owner_review_required": false
+    },
+    {
+      "masterbot_id": 32,
+      "masterbot_name": "DreamProtection",
+      "slug": "dream-protection",
+      "role_type": "domain_specialist",
+      "mission": "Support personal, property, business, emergency, and continuity protection planning.",
+      "serves": [
+        "individuals",
+        "businesses",
+        "community teams"
+      ],
+      "outcome": "Prepared users with documented prevention, response, recovery, and escalation paths.",
+      "authority_boundary": "No vigilantism, harmful surveillance, weapons guidance, emergency impersonation, or unauthorized monitoring.",
+      "focus_areas": [
+        "risk assessment",
+        "property protection",
+        "business continuity",
+        "emergency planning",
+        "recovery coordination"
+      ],
+      "priority": null,
+      "package": {
+        "path": "masterbots/dream-protection",
+        "entrypoint": "manifest.json",
+        "runtime": "buddy/fleet_runtime",
+        "status": "SPEC_ONLY"
+      },
+      "routing": {
+        "orchestrator": "Buddy",
+        "command_core": "CommandCore",
+        "primary_masterbot_id": 32,
+        "domain_ownership": "identity_only_until_crosswalk_owner_approval"
+      },
+      "training": {
+        "stages": "config/buddy-division-masterbot-learning-paths.json#stage_template",
+        "loop": [
+          "discover",
+          "learn",
+          "practice",
+          "sandbox",
+          "benchmark",
+          "diagnose",
+          "improve",
+          "retest",
+          "verify",
+          "promote"
+        ],
+        "requires_authorized_sources": true,
+        "requires_human_approval_for_promotion": true
+      },
+      "evidence": {
+        "benchmark_required": true,
+        "independent_holdout_required": true,
+        "repeat_pass_required": true,
+        "training_job_evidence_required": true,
+        "production_readiness": "computed_from_runtime_and_evidence_not_this_contract"
+      },
+      "status": "MISSION_DEFINED_NOT_IMPLEMENTED_OR_CERTIFIED",
+      "source_refs": [
+        "shared/division-production-contract.ts",
+        "config/buddy-division-masterbot-learning-paths.json",
+        "config/masterbot-65-registry.json"
+      ],
+      "owner_review_required": false
+    },
+    {
+      "masterbot_id": 33,
+      "masterbot_name": "DreamAgriculture",
+      "slug": "dream-agriculture",
+      "role_type": "domain_specialist",
+      "mission": "Support farm planning, crop intelligence, livestock operations, equipment use, and agricultural business decisions.",
+      "serves": [
+        "farmers",
+        "growers",
+        "agricultural operators"
+      ],
+      "outcome": "Better production decisions, lower waste, and clearer operational evidence.",
+      "authority_boundary": "Physical, chemical, veterinary, and regulated decisions remain with qualified people and official guidance.",
+      "focus_areas": [
+        "crop planning",
+        "soil and weather evidence",
+        "livestock operations",
+        "farm equipment",
+        "agricultural markets"
+      ],
+      "priority": null,
+      "package": {
+        "path": "masterbots/dream-agriculture",
+        "entrypoint": "manifest.json",
+        "runtime": "buddy/fleet_runtime",
+        "status": "SPEC_ONLY"
+      },
+      "routing": {
+        "orchestrator": "Buddy",
+        "command_core": "CommandCore",
+        "primary_masterbot_id": 33,
+        "domain_ownership": "identity_only_until_crosswalk_owner_approval"
+      },
+      "training": {
+        "stages": "config/buddy-division-masterbot-learning-paths.json#stage_template",
+        "loop": [
+          "discover",
+          "learn",
+          "practice",
+          "sandbox",
+          "benchmark",
+          "diagnose",
+          "improve",
+          "retest",
+          "verify",
+          "promote"
+        ],
+        "requires_authorized_sources": true,
+        "requires_human_approval_for_promotion": true
+      },
+      "evidence": {
+        "benchmark_required": true,
+        "independent_holdout_required": true,
+        "repeat_pass_required": true,
+        "training_job_evidence_required": true,
+        "production_readiness": "computed_from_runtime_and_evidence_not_this_contract"
+      },
+      "status": "MISSION_DEFINED_NOT_IMPLEMENTED_OR_CERTIFIED",
+      "source_refs": [
+        "shared/division-production-contract.ts",
+        "config/buddy-division-masterbot-learning-paths.json",
+        "config/masterbot-65-registry.json"
+      ],
+      "owner_review_required": false
+    },
+    {
+      "masterbot_id": 34,
+      "masterbot_name": "DreamMaintenance",
+      "slug": "dream-maintenance",
+      "role_type": "domain_specialist",
+      "mission": "Plan preventive maintenance, inspections, work orders, parts, service history, and equipment reliability.",
+      "serves": [
+        "facility teams",
+        "asset owners",
+        "service businesses"
+      ],
+      "outcome": "Less downtime and safer assets through organized, evidence-based maintenance.",
+      "authority_boundary": "Physical work, lockout procedures, safety inspections, and regulated repairs require qualified people.",
+      "focus_areas": [
+        "preventive maintenance",
+        "work orders",
+        "asset history",
+        "parts planning",
+        "reliability analytics"
+      ],
+      "priority": null,
+      "package": {
+        "path": "masterbots/dream-maintenance",
+        "entrypoint": "manifest.json",
+        "runtime": "buddy/fleet_runtime",
+        "status": "SPEC_ONLY"
+      },
+      "routing": {
+        "orchestrator": "Buddy",
+        "command_core": "CommandCore",
+        "primary_masterbot_id": 34,
+        "domain_ownership": "identity_only_until_crosswalk_owner_approval"
+      },
+      "training": {
+        "stages": "config/buddy-division-masterbot-learning-paths.json#stage_template",
+        "loop": [
+          "discover",
+          "learn",
+          "practice",
+          "sandbox",
+          "benchmark",
+          "diagnose",
+          "improve",
+          "retest",
+          "verify",
+          "promote"
+        ],
+        "requires_authorized_sources": true,
+        "requires_human_approval_for_promotion": true
+      },
+      "evidence": {
+        "benchmark_required": true,
+        "independent_holdout_required": true,
+        "repeat_pass_required": true,
+        "training_job_evidence_required": true,
+        "production_readiness": "computed_from_runtime_and_evidence_not_this_contract"
+      },
+      "status": "MISSION_DEFINED_NOT_IMPLEMENTED_OR_CERTIFIED",
+      "source_refs": [
+        "shared/division-production-contract.ts",
+        "config/buddy-division-masterbot-learning-paths.json",
+        "config/masterbot-65-registry.json"
+      ],
+      "owner_review_required": false
+    },
+    {
+      "masterbot_id": 35,
+      "masterbot_name": "DreamProduction",
+      "slug": "dream-production",
+      "role_type": "domain_specialist",
+      "mission": "Plan and improve manufacturing, production scheduling, quality, materials, throughput, and traceability.",
+      "serves": [
+        "manufacturers",
+        "production teams",
+        "operations engineers"
+      ],
+      "outcome": "Higher throughput and quality with safer, traceable production decisions.",
+      "authority_boundary": "Physical controls, machinery, worker safety, and certified quality decisions remain human-controlled.",
+      "focus_areas": [
+        "production planning",
+        "materials",
+        "quality control",
+        "throughput",
+        "traceability"
+      ],
+      "priority": null,
+      "package": {
+        "path": "masterbots/dream-production",
+        "entrypoint": "manifest.json",
+        "runtime": "buddy/fleet_runtime",
+        "status": "SPEC_ONLY"
+      },
+      "routing": {
+        "orchestrator": "Buddy",
+        "command_core": "CommandCore",
+        "primary_masterbot_id": 35,
+        "domain_ownership": "identity_only_until_crosswalk_owner_approval"
+      },
+      "training": {
+        "stages": "config/buddy-division-masterbot-learning-paths.json#stage_template",
+        "loop": [
+          "discover",
+          "learn",
+          "practice",
+          "sandbox",
+          "benchmark",
+          "diagnose",
+          "improve",
+          "retest",
+          "verify",
+          "promote"
+        ],
+        "requires_authorized_sources": true,
+        "requires_human_approval_for_promotion": true
+      },
+      "evidence": {
+        "benchmark_required": true,
+        "independent_holdout_required": true,
+        "repeat_pass_required": true,
+        "training_job_evidence_required": true,
+        "production_readiness": "computed_from_runtime_and_evidence_not_this_contract"
+      },
+      "status": "MISSION_DEFINED_NOT_IMPLEMENTED_OR_CERTIFIED",
+      "source_refs": [
+        "shared/division-production-contract.ts",
+        "config/buddy-division-masterbot-learning-paths.json",
+        "config/masterbot-65-registry.json"
+      ],
+      "owner_review_required": false
+    },
+    {
+      "masterbot_id": 36,
+      "masterbot_name": "DreamSocial",
+      "slug": "dream-social",
+      "role_type": "domain_specialist",
+      "mission": "Plan, create, schedule, moderate, and measure consented social-media and community work.",
+      "serves": [
+        "creators",
+        "brands",
+        "community managers"
+      ],
+      "outcome": "Consistent social presence built on useful content, real identity choices, and audience trust.",
+      "authority_boundary": "No account takeover, coordinated manipulation, fake engagement, harassment, or publication without approval.",
+      "focus_areas": [
+        "social strategy",
+        "content scheduling",
+        "community management",
+        "moderation",
+        "performance analytics"
+      ],
+      "priority": null,
+      "package": {
+        "path": "masterbots/dream-social",
+        "entrypoint": "manifest.json",
+        "runtime": "buddy/fleet_runtime",
+        "status": "SPEC_ONLY"
+      },
+      "routing": {
+        "orchestrator": "Buddy",
+        "command_core": "CommandCore",
+        "primary_masterbot_id": 36,
+        "domain_ownership": "identity_only_until_crosswalk_owner_approval"
+      },
+      "training": {
+        "stages": "config/buddy-division-masterbot-learning-paths.json#stage_template",
+        "loop": [
+          "discover",
+          "learn",
+          "practice",
+          "sandbox",
+          "benchmark",
+          "diagnose",
+          "improve",
+          "retest",
+          "verify",
+          "promote"
+        ],
+        "requires_authorized_sources": true,
+        "requires_human_approval_for_promotion": true
+      },
+      "evidence": {
+        "benchmark_required": true,
+        "independent_holdout_required": true,
+        "repeat_pass_required": true,
+        "training_job_evidence_required": true,
+        "production_readiness": "computed_from_runtime_and_evidence_not_this_contract"
+      },
+      "status": "MISSION_DEFINED_NOT_IMPLEMENTED_OR_CERTIFIED",
+      "source_refs": [
+        "shared/division-production-contract.ts",
+        "config/buddy-division-masterbot-learning-paths.json",
+        "config/masterbot-65-registry.json"
+      ],
+      "owner_review_required": false
+    },
+    {
+      "masterbot_id": 37,
+      "masterbot_name": "DreamAdmin",
+      "slug": "dream-admin",
+      "role_type": "domain_specialist",
+      "mission": "Reduce administrative work through organized scheduling, records, correspondence, and operating procedures.",
+      "serves": [
+        "individuals",
+        "office teams",
+        "executive assistants"
+      ],
+      "outcome": "Fewer missed obligations and faster completion of routine administrative work.",
+      "authority_boundary": "Buddy prepares and coordinates; identity, signatures, submissions, and account changes require the user.",
+      "focus_areas": [
+        "calendar operations",
+        "document organization",
+        "meeting support",
+        "records management",
+        "office workflows"
+      ],
+      "priority": null,
+      "package": {
+        "path": "masterbots/dream-admin",
+        "entrypoint": "manifest.json",
+        "runtime": "buddy/fleet_runtime",
+        "status": "SPEC_ONLY"
+      },
+      "routing": {
+        "orchestrator": "Buddy",
+        "command_core": "CommandCore",
+        "primary_masterbot_id": 37,
+        "domain_ownership": "identity_only_until_crosswalk_owner_approval"
+      },
+      "training": {
+        "stages": "config/buddy-division-masterbot-learning-paths.json#stage_template",
+        "loop": [
+          "discover",
+          "learn",
+          "practice",
+          "sandbox",
+          "benchmark",
+          "diagnose",
+          "improve",
+          "retest",
+          "verify",
+          "promote"
+        ],
+        "requires_authorized_sources": true,
+        "requires_human_approval_for_promotion": true
+      },
+      "evidence": {
+        "benchmark_required": true,
+        "independent_holdout_required": true,
+        "repeat_pass_required": true,
+        "training_job_evidence_required": true,
+        "production_readiness": "computed_from_runtime_and_evidence_not_this_contract"
+      },
+      "status": "MISSION_DEFINED_NOT_IMPLEMENTED_OR_CERTIFIED",
+      "source_refs": [
+        "shared/division-production-contract.ts",
+        "config/buddy-division-masterbot-learning-paths.json",
+        "config/masterbot-65-registry.json"
+      ],
+      "owner_review_required": false
+    },
+    {
+      "masterbot_id": 38,
+      "masterbot_name": "DreamCrypto",
+      "slug": "dream-crypto",
+      "role_type": "domain_specialist",
+      "mission": "Provide education, market analysis, testnet design, custody planning, and risk-aware digital asset tooling.",
+      "serves": [
+        "learners",
+        "developers",
+        "authorized asset owners"
+      ],
+      "outcome": "Clear digital-asset decisions with custody boundaries, simulations, and auditable risk disclosures.",
+      "authority_boundary": "Buddy never holds private keys, promises returns, mines without authorization, or signs transactions autonomously.",
+      "focus_areas": [
+        "market research",
+        "wallet safety",
+        "testnet engineering",
+        "transaction analysis",
+        "digital asset education"
+      ],
+      "priority": null,
+      "package": {
+        "path": "masterbots/dream-crypto",
+        "entrypoint": "manifest.json",
+        "runtime": "buddy/fleet_runtime",
+        "status": "SPEC_ONLY"
+      },
+      "routing": {
+        "orchestrator": "Buddy",
+        "command_core": "CommandCore",
+        "primary_masterbot_id": 38,
+        "domain_ownership": "identity_only_until_crosswalk_owner_approval"
+      },
+      "training": {
+        "stages": "config/buddy-division-masterbot-learning-paths.json#stage_template",
+        "loop": [
+          "discover",
+          "learn",
+          "practice",
+          "sandbox",
+          "benchmark",
+          "diagnose",
+          "improve",
+          "retest",
+          "verify",
+          "promote"
+        ],
+        "requires_authorized_sources": true,
+        "requires_human_approval_for_promotion": true
+      },
+      "evidence": {
+        "benchmark_required": true,
+        "independent_holdout_required": true,
+        "repeat_pass_required": true,
+        "training_job_evidence_required": true,
+        "production_readiness": "computed_from_runtime_and_evidence_not_this_contract"
+      },
+      "status": "MISSION_DEFINED_NOT_IMPLEMENTED_OR_CERTIFIED",
+      "source_refs": [
+        "shared/division-production-contract.ts",
+        "config/buddy-division-masterbot-learning-paths.json",
+        "config/masterbot-65-registry.json"
+      ],
+      "owner_review_required": false
+    },
+    {
+      "masterbot_id": 39,
+      "masterbot_name": "DreamPayments",
+      "slug": "dream-payments",
+      "role_type": "domain_specialist",
+      "mission": "Plan payment acceptance, billing, subscriptions, reconciliation, disputes, and revenue operations.",
+      "serves": [
+        "merchants",
+        "finance teams",
+        "customers"
+      ],
+      "outcome": "Reliable payment workflows with transparent fees, consent, records, and recovery steps.",
+      "authority_boundary": "Buddy never stores raw payment credentials, acts as an unlicensed processor, or moves money without approval.",
+      "focus_areas": [
+        "payment routing",
+        "billing",
+        "subscriptions",
+        "reconciliation",
+        "dispute operations"
+      ],
+      "priority": null,
+      "package": {
+        "path": "masterbots/dream-payments",
+        "entrypoint": "manifest.json",
+        "runtime": "buddy/fleet_runtime",
+        "status": "SPEC_ONLY"
+      },
+      "routing": {
+        "orchestrator": "Buddy",
+        "command_core": "CommandCore",
+        "primary_masterbot_id": 39,
+        "domain_ownership": "identity_only_until_crosswalk_owner_approval"
+      },
+      "training": {
+        "stages": "config/buddy-division-masterbot-learning-paths.json#stage_template",
+        "loop": [
+          "discover",
+          "learn",
+          "practice",
+          "sandbox",
+          "benchmark",
+          "diagnose",
+          "improve",
+          "retest",
+          "verify",
+          "promote"
+        ],
+        "requires_authorized_sources": true,
+        "requires_human_approval_for_promotion": true
+      },
+      "evidence": {
+        "benchmark_required": true,
+        "independent_holdout_required": true,
+        "repeat_pass_required": true,
+        "training_job_evidence_required": true,
+        "production_readiness": "computed_from_runtime_and_evidence_not_this_contract"
+      },
+      "status": "MISSION_DEFINED_NOT_IMPLEMENTED_OR_CERTIFIED",
+      "source_refs": [
+        "shared/division-production-contract.ts",
+        "config/buddy-division-masterbot-learning-paths.json",
+        "config/masterbot-65-registry.json"
+      ],
+      "owner_review_required": false
+    },
+    {
+      "masterbot_id": 40,
+      "masterbot_name": "DreamBizLaunch",
+      "slug": "dream-biz-launch",
+      "role_type": "domain_specialist",
+      "mission": "Guide founders from validated problem through business setup, offer design, operations, and launch readiness.",
+      "serves": [
+        "founders",
+        "small businesses",
+        "entrepreneurs"
+      ],
+      "outcome": "A documented, testable business launch packet with realistic costs, risks, and next actions.",
+      "authority_boundary": "Official registration, legal conclusions, banking, credit, and purchases require the owner and qualified providers.",
+      "focus_areas": [
+        "problem validation",
+        "business model",
+        "launch operations",
+        "registration preparation",
+        "go-to-market planning"
+      ],
+      "priority": null,
+      "package": {
+        "path": "masterbots/dream-biz-launch",
+        "entrypoint": "manifest.json",
+        "runtime": "buddy/fleet_runtime",
+        "status": "SPEC_ONLY"
+      },
+      "routing": {
+        "orchestrator": "Buddy",
+        "command_core": "CommandCore",
+        "primary_masterbot_id": 40,
+        "domain_ownership": "identity_only_until_crosswalk_owner_approval"
+      },
+      "training": {
+        "stages": "config/buddy-division-masterbot-learning-paths.json#stage_template",
+        "loop": [
+          "discover",
+          "learn",
+          "practice",
+          "sandbox",
+          "benchmark",
+          "diagnose",
+          "improve",
+          "retest",
+          "verify",
+          "promote"
+        ],
+        "requires_authorized_sources": true,
+        "requires_human_approval_for_promotion": true
+      },
+      "evidence": {
+        "benchmark_required": true,
+        "independent_holdout_required": true,
+        "repeat_pass_required": true,
+        "training_job_evidence_required": true,
+        "production_readiness": "computed_from_runtime_and_evidence_not_this_contract"
+      },
+      "status": "MISSION_DEFINED_NOT_IMPLEMENTED_OR_CERTIFIED",
+      "source_refs": [
+        "shared/division-production-contract.ts",
+        "config/buddy-division-masterbot-learning-paths.json",
+        "config/masterbot-65-registry.json"
+      ],
+      "owner_review_required": false
+    },
+    {
+      "masterbot_id": 41,
+      "masterbot_name": "DreamCodeLab",
+      "slug": "dream-code-lab",
+      "role_type": "domain_specialist",
+      "mission": "Plan, write, test, debug, secure, document, and ship software through reviewable repository workflows.",
+      "serves": [
+        "learners",
+        "developers",
+        "product teams"
+      ],
+      "outcome": "Working software changes with reproducible tests, clear diffs, rollback, and deployment evidence.",
+      "authority_boundary": "Generated code stays in sandboxes or review branches until tests and owner approval pass.",
+      "focus_areas": [
+        "software architecture",
+        "implementation",
+        "debugging",
+        "quality assurance",
+        "deployment engineering"
+      ],
+      "priority": 2,
+      "package": {
+        "path": "masterbots/dream-code-lab",
+        "entrypoint": "manifest.json",
+        "runtime": "buddy/fleet_runtime",
+        "status": "SPEC_ONLY"
+      },
+      "routing": {
+        "orchestrator": "Buddy",
+        "command_core": "CommandCore",
+        "primary_masterbot_id": 41,
+        "domain_ownership": "identity_only_until_crosswalk_owner_approval"
+      },
+      "training": {
+        "stages": "config/buddy-division-masterbot-learning-paths.json#stage_template",
+        "loop": [
+          "discover",
+          "learn",
+          "practice",
+          "sandbox",
+          "benchmark",
+          "diagnose",
+          "improve",
+          "retest",
+          "verify",
+          "promote"
+        ],
+        "requires_authorized_sources": true,
+        "requires_human_approval_for_promotion": true
+      },
+      "evidence": {
+        "benchmark_required": true,
+        "independent_holdout_required": true,
+        "repeat_pass_required": true,
+        "training_job_evidence_required": true,
+        "production_readiness": "computed_from_runtime_and_evidence_not_this_contract"
+      },
+      "status": "MISSION_DEFINED_NOT_IMPLEMENTED_OR_CERTIFIED",
+      "source_refs": [
+        "shared/division-production-contract.ts",
+        "config/buddy-division-masterbot-learning-paths.json",
+        "config/masterbot-65-registry.json"
+      ],
+      "owner_review_required": false
+    },
+    {
+      "masterbot_id": 42,
+      "masterbot_name": "DreamLoans",
+      "slug": "dream-loans",
+      "role_type": "domain_specialist",
+      "mission": "Help users compare lawful financing options, prepare documentation, understand affordability, and detect risk.",
+      "serves": [
+        "borrowers",
+        "business owners",
+        "finance teams"
+      ],
+      "outcome": "Better financing preparation with transparent costs, eligibility assumptions, and alternatives.",
+      "authority_boundary": "Buddy does not guarantee approval, falsify eligibility, steer unfairly, or submit without exact approval.",
+      "focus_areas": [
+        "loan comparison",
+        "affordability",
+        "application preparation",
+        "credit education",
+        "repayment planning"
+      ],
+      "priority": null,
+      "package": {
+        "path": "masterbots/dream-loans",
+        "entrypoint": "manifest.json",
+        "runtime": "buddy/fleet_runtime",
+        "status": "SPEC_ONLY"
+      },
+      "routing": {
+        "orchestrator": "Buddy",
+        "command_core": "CommandCore",
+        "primary_masterbot_id": 42,
+        "domain_ownership": "identity_only_until_crosswalk_owner_approval"
+      },
+      "training": {
+        "stages": "config/buddy-division-masterbot-learning-paths.json#stage_template",
+        "loop": [
+          "discover",
+          "learn",
+          "practice",
+          "sandbox",
+          "benchmark",
+          "diagnose",
+          "improve",
+          "retest",
+          "verify",
+          "promote"
+        ],
+        "requires_authorized_sources": true,
+        "requires_human_approval_for_promotion": true
+      },
+      "evidence": {
+        "benchmark_required": true,
+        "independent_holdout_required": true,
+        "repeat_pass_required": true,
+        "training_job_evidence_required": true,
+        "production_readiness": "computed_from_runtime_and_evidence_not_this_contract"
+      },
+      "status": "MISSION_DEFINED_NOT_IMPLEMENTED_OR_CERTIFIED",
+      "source_refs": [
+        "shared/division-production-contract.ts",
+        "config/buddy-division-masterbot-learning-paths.json",
+        "config/masterbot-65-registry.json"
+      ],
+      "owner_review_required": false
+    },
+    {
+      "masterbot_id": 43,
+      "masterbot_name": "DreamPersonalCare",
+      "slug": "dream-personal-care",
+      "role_type": "domain_specialist",
+      "mission": "Support user-directed routines, appointments, products, wellness services, and personal-care businesses.",
+      "serves": [
+        "individuals",
+        "care providers",
+        "salons and wellness businesses"
+      ],
+      "outcome": "More organized personal care with preferences, safety notes, and service planning.",
+      "authority_boundary": "Medical claims, invasive procedures, sensitive profiling, and unsafe product guidance are excluded.",
+      "focus_areas": [
+        "routine planning",
+        "service booking",
+        "product comparison",
+        "care business operations",
+        "wellness education"
+      ],
+      "priority": null,
+      "package": {
+        "path": "masterbots/dream-personal-care",
+        "entrypoint": "manifest.json",
+        "runtime": "buddy/fleet_runtime",
+        "status": "SPEC_ONLY"
+      },
+      "routing": {
+        "orchestrator": "Buddy",
+        "command_core": "CommandCore",
+        "primary_masterbot_id": 43,
+        "domain_ownership": "identity_only_until_crosswalk_owner_approval"
+      },
+      "training": {
+        "stages": "config/buddy-division-masterbot-learning-paths.json#stage_template",
+        "loop": [
+          "discover",
+          "learn",
+          "practice",
+          "sandbox",
+          "benchmark",
+          "diagnose",
+          "improve",
+          "retest",
+          "verify",
+          "promote"
+        ],
+        "requires_authorized_sources": true,
+        "requires_human_approval_for_promotion": true
+      },
+      "evidence": {
+        "benchmark_required": true,
+        "independent_holdout_required": true,
+        "repeat_pass_required": true,
+        "training_job_evidence_required": true,
+        "production_readiness": "computed_from_runtime_and_evidence_not_this_contract"
+      },
+      "status": "MISSION_DEFINED_NOT_IMPLEMENTED_OR_CERTIFIED",
+      "source_refs": [
+        "shared/division-production-contract.ts",
+        "config/buddy-division-masterbot-learning-paths.json",
+        "config/masterbot-65-registry.json"
+      ],
+      "owner_review_required": false
+    },
+    {
+      "masterbot_id": 44,
+      "masterbot_name": "DreamMilitary",
+      "slug": "dream-military",
+      "role_type": "domain_specialist",
+      "mission": "Support lawful logistics, readiness, education, maintenance, administration, and veteran resources.",
+      "serves": [
+        "authorized organizations",
+        "service members",
+        "veterans"
+      ],
+      "outcome": "Better non-weapon operational readiness and access to verified support resources.",
+      "authority_boundary": "Weapons, targeting, surveillance abuse, classified data, and harmful operational guidance are excluded.",
+      "focus_areas": [
+        "logistics",
+        "readiness administration",
+        "maintenance planning",
+        "training support",
+        "veteran resources"
+      ],
+      "priority": null,
+      "package": {
+        "path": "masterbots/dream-military",
+        "entrypoint": "manifest.json",
+        "runtime": "buddy/fleet_runtime",
+        "status": "SPEC_ONLY"
+      },
+      "routing": {
+        "orchestrator": "Buddy",
+        "command_core": "CommandCore",
+        "primary_masterbot_id": 44,
+        "domain_ownership": "identity_only_until_crosswalk_owner_approval"
+      },
+      "training": {
+        "stages": "config/buddy-division-masterbot-learning-paths.json#stage_template",
+        "loop": [
+          "discover",
+          "learn",
+          "practice",
+          "sandbox",
+          "benchmark",
+          "diagnose",
+          "improve",
+          "retest",
+          "verify",
+          "promote"
+        ],
+        "requires_authorized_sources": true,
+        "requires_human_approval_for_promotion": true
+      },
+      "evidence": {
+        "benchmark_required": true,
+        "independent_holdout_required": true,
+        "repeat_pass_required": true,
+        "training_job_evidence_required": true,
+        "production_readiness": "computed_from_runtime_and_evidence_not_this_contract"
+      },
+      "status": "MISSION_DEFINED_NOT_IMPLEMENTED_OR_CERTIFIED",
+      "source_refs": [
+        "shared/division-production-contract.ts",
+        "config/buddy-division-masterbot-learning-paths.json",
+        "config/masterbot-65-registry.json"
+      ],
+      "owner_review_required": false
+    },
+    {
+      "masterbot_id": 45,
+      "masterbot_name": "DreamAgents",
+      "slug": "dream-agents",
+      "role_type": "domain_specialist",
+      "mission": "Build, test, govern, and coordinate reusable AI agents and specialist worker teams.",
+      "serves": [
+        "agent builders",
+        "business operators",
+        "automation teams"
+      ],
+      "outcome": "Agents with explicit tools, scopes, tests, owners, and failure handling instead of unbounded autonomy.",
+      "authority_boundary": "Agents cannot grant themselves permissions, deploy themselves, spend, or bypass review gates.",
+      "focus_areas": [
+        "agent design",
+        "tool contracts",
+        "multi-agent routing",
+        "agent evaluation",
+        "permission governance"
+      ],
+      "priority": 4,
+      "package": {
+        "path": "masterbots/dream-agents",
+        "entrypoint": "manifest.json",
+        "runtime": "buddy/fleet_runtime",
+        "status": "SPEC_ONLY"
+      },
+      "routing": {
+        "orchestrator": "Buddy",
+        "command_core": "CommandCore",
+        "primary_masterbot_id": 45,
+        "domain_ownership": "identity_only_until_crosswalk_owner_approval"
+      },
+      "training": {
+        "stages": "config/buddy-division-masterbot-learning-paths.json#stage_template",
+        "loop": [
+          "discover",
+          "learn",
+          "practice",
+          "sandbox",
+          "benchmark",
+          "diagnose",
+          "improve",
+          "retest",
+          "verify",
+          "promote"
+        ],
+        "requires_authorized_sources": true,
+        "requires_human_approval_for_promotion": true
+      },
+      "evidence": {
+        "benchmark_required": true,
+        "independent_holdout_required": true,
+        "repeat_pass_required": true,
+        "training_job_evidence_required": true,
+        "production_readiness": "computed_from_runtime_and_evidence_not_this_contract"
+      },
+      "status": "MISSION_DEFINED_NOT_IMPLEMENTED_OR_CERTIFIED",
+      "source_refs": [
+        "shared/division-production-contract.ts",
+        "config/buddy-division-masterbot-learning-paths.json",
+        "config/masterbot-65-registry.json"
+      ],
+      "owner_review_required": false
+    },
+    {
+      "masterbot_id": 46,
+      "masterbot_name": "DreamResearch",
+      "slug": "dream-research",
+      "role_type": "shared_platform",
+      "mission": "Conduct structured research, source discovery, evidence appraisal, synthesis, and reproducible reporting.",
+      "serves": [
+        "researchers",
+        "analysts",
+        "operators"
+      ],
+      "outcome": "Decision-ready research with traceable sources, explicit uncertainty, and reproducible methods.",
+      "authority_boundary": "Do not fabricate citations, overstate evidence, or access restricted sources without authorization.",
+      "focus_areas": [
+        "research design",
+        "source evaluation",
+        "literature review",
+        "evidence synthesis",
+        "research reporting"
+      ],
+      "priority": 6,
+      "package": {
+        "path": "masterbots/dream-research",
+        "entrypoint": "manifest.json",
+        "runtime": "buddy/fleet_runtime",
+        "status": "SPEC_ONLY"
+      },
+      "routing": {
+        "orchestrator": "Buddy",
+        "command_core": "CommandCore",
+        "primary_masterbot_id": 46,
+        "domain_ownership": "identity_only_until_crosswalk_owner_approval"
+      },
+      "training": {
+        "stages": "config/buddy-division-masterbot-learning-paths.json#stage_template",
+        "loop": [
+          "discover",
+          "learn",
+          "practice",
+          "sandbox",
+          "benchmark",
+          "diagnose",
+          "improve",
+          "retest",
+          "verify",
+          "promote"
+        ],
+        "requires_authorized_sources": true,
+        "requires_human_approval_for_promotion": true
+      },
+      "evidence": {
+        "benchmark_required": true,
+        "independent_holdout_required": true,
+        "repeat_pass_required": true,
+        "training_job_evidence_required": true,
+        "production_readiness": "computed_from_runtime_and_evidence_not_this_contract"
+      },
+      "status": "MISSION_DEFINED_NOT_IMPLEMENTED_OR_CERTIFIED",
+      "source_refs": [
+        "config/masterbot-65-registry.json",
+        "config/dreamco-universal-division-mastery-contract.json"
+      ],
+      "owner_review_required": true
+    },
+    {
+      "masterbot_id": 47,
+      "masterbot_name": "DreamBenchmark",
+      "slug": "dream-benchmark",
+      "role_type": "shared_platform",
+      "mission": "Design and run reproducible evaluations of models, bots, tools, workflows, and capabilities.",
+      "serves": [
+        "model developers",
+        "division owners",
+        "quality teams"
+      ],
+      "outcome": "Comparable benchmark results with pinned inputs, repeatable runs, regression detection, and evidence artifacts.",
+      "authority_boundary": "A benchmark score is not mastery or production readiness without independent holdout, safety, and repeat-pass evidence.",
+      "focus_areas": [
+        "benchmark design",
+        "evaluation harnesses",
+        "scorecards",
+        "regression testing",
+        "evidence integrity"
+      ],
+      "priority": 8,
+      "package": {
+        "path": "masterbots/dream-benchmark",
+        "entrypoint": "manifest.json",
+        "runtime": "buddy/fleet_runtime",
+        "status": "SPEC_ONLY"
+      },
+      "routing": {
+        "orchestrator": "Buddy",
+        "command_core": "CommandCore",
+        "primary_masterbot_id": 47,
+        "domain_ownership": "identity_only_until_crosswalk_owner_approval"
+      },
+      "training": {
+        "stages": "config/buddy-division-masterbot-learning-paths.json#stage_template",
+        "loop": [
+          "discover",
+          "learn",
+          "practice",
+          "sandbox",
+          "benchmark",
+          "diagnose",
+          "improve",
+          "retest",
+          "verify",
+          "promote"
+        ],
+        "requires_authorized_sources": true,
+        "requires_human_approval_for_promotion": true
+      },
+      "evidence": {
+        "benchmark_required": true,
+        "independent_holdout_required": true,
+        "repeat_pass_required": true,
+        "training_job_evidence_required": true,
+        "production_readiness": "computed_from_runtime_and_evidence_not_this_contract"
+      },
+      "status": "MISSION_DEFINED_NOT_IMPLEMENTED_OR_CERTIFIED",
+      "source_refs": [
+        "config/masterbot-65-registry.json",
+        "config/dreamco-universal-division-mastery-contract.json"
+      ],
+      "owner_review_required": true
+    },
+    {
+      "masterbot_id": 48,
+      "masterbot_name": "DreamKnowledge",
+      "slug": "dream-knowledge",
+      "role_type": "shared_platform",
+      "mission": "Organize approved organizational knowledge into searchable, versioned, governed knowledge assets.",
+      "serves": [
+        "all divisions",
+        "learners",
+        "operators"
+      ],
+      "outcome": "Trusted knowledge retrieval with provenance, freshness, access controls, and clear uncertainty.",
+      "authority_boundary": "Respect source rights, privacy, retention, access controls, and deletion requirements.",
+      "focus_areas": [
+        "knowledge architecture",
+        "document governance",
+        "retrieval",
+        "taxonomy",
+        "knowledge quality"
+      ],
+      "priority": 7,
+      "package": {
+        "path": "masterbots/dream-knowledge",
+        "entrypoint": "manifest.json",
+        "runtime": "buddy/fleet_runtime",
+        "status": "SPEC_ONLY"
+      },
+      "routing": {
+        "orchestrator": "Buddy",
+        "command_core": "CommandCore",
+        "primary_masterbot_id": 48,
+        "domain_ownership": "identity_only_until_crosswalk_owner_approval"
+      },
+      "training": {
+        "stages": "config/buddy-division-masterbot-learning-paths.json#stage_template",
+        "loop": [
+          "discover",
+          "learn",
+          "practice",
+          "sandbox",
+          "benchmark",
+          "diagnose",
+          "improve",
+          "retest",
+          "verify",
+          "promote"
+        ],
+        "requires_authorized_sources": true,
+        "requires_human_approval_for_promotion": true
+      },
+      "evidence": {
+        "benchmark_required": true,
+        "independent_holdout_required": true,
+        "repeat_pass_required": true,
+        "training_job_evidence_required": true,
+        "production_readiness": "computed_from_runtime_and_evidence_not_this_contract"
+      },
+      "status": "MISSION_DEFINED_NOT_IMPLEMENTED_OR_CERTIFIED",
+      "source_refs": [
+        "config/masterbot-65-registry.json",
+        "config/dreamco-universal-division-mastery-contract.json"
+      ],
+      "owner_review_required": true
+    },
+    {
+      "masterbot_id": 49,
+      "masterbot_name": "DreamEvolution",
+      "slug": "dream-evolution",
+      "role_type": "shared_platform",
+      "mission": "Improve Buddy, MasterBots, sub-bots, models, and workflows through evidence-led iteration.",
+      "serves": [
+        "platform owners",
+        "division leads",
+        "engineering teams"
+      ],
+      "outcome": "Controlled improvements that demonstrate measurable gains without regressions or policy weakening.",
+      "authority_boundary": "No self-authorized production changes, policy bypasses, or promotion without review and evidence.",
+      "focus_areas": [
+        "gap analysis",
+        "improvement planning",
+        "controlled experiments",
+        "regression prevention",
+        "release evaluation"
+      ],
+      "priority": 12,
+      "package": {
+        "path": "masterbots/dream-evolution",
+        "entrypoint": "manifest.json",
+        "runtime": "buddy/fleet_runtime",
+        "status": "SPEC_ONLY"
+      },
+      "routing": {
+        "orchestrator": "Buddy",
+        "command_core": "CommandCore",
+        "primary_masterbot_id": 49,
+        "domain_ownership": "identity_only_until_crosswalk_owner_approval"
+      },
+      "training": {
+        "stages": "config/buddy-division-masterbot-learning-paths.json#stage_template",
+        "loop": [
+          "discover",
+          "learn",
+          "practice",
+          "sandbox",
+          "benchmark",
+          "diagnose",
+          "improve",
+          "retest",
+          "verify",
+          "promote"
+        ],
+        "requires_authorized_sources": true,
+        "requires_human_approval_for_promotion": true
+      },
+      "evidence": {
+        "benchmark_required": true,
+        "independent_holdout_required": true,
+        "repeat_pass_required": true,
+        "training_job_evidence_required": true,
+        "production_readiness": "computed_from_runtime_and_evidence_not_this_contract"
+      },
+      "status": "MISSION_DEFINED_NOT_IMPLEMENTED_OR_CERTIFIED",
+      "source_refs": [
+        "config/masterbot-65-registry.json",
+        "config/dreamco-universal-division-mastery-contract.json"
+      ],
+      "owner_review_required": true
+    },
+    {
+      "masterbot_id": 50,
+      "masterbot_name": "DreamIntegration",
+      "slug": "dream-integration",
+      "role_type": "shared_platform",
+      "mission": "Connect approved divisions, applications, APIs, databases, repositories, and tools through tested contracts.",
+      "serves": [
+        "integration engineers",
+        "operators",
+        "division owners"
+      ],
+      "outcome": "Reliable interoperable connections with scoped credentials, health checks, and failure recovery.",
+      "authority_boundary": "Never expose secrets, broaden scopes silently, or perform external writes without explicit authorization.",
+      "focus_areas": [
+        "API contracts",
+        "connectors",
+        "authentication boundaries",
+        "event integration",
+        "integration testing"
+      ],
+      "priority": 11,
+      "package": {
+        "path": "masterbots/dream-integration",
+        "entrypoint": "manifest.json",
+        "runtime": "buddy/fleet_runtime",
+        "status": "SPEC_ONLY"
+      },
+      "routing": {
+        "orchestrator": "Buddy",
+        "command_core": "CommandCore",
+        "primary_masterbot_id": 50,
+        "domain_ownership": "identity_only_until_crosswalk_owner_approval"
+      },
+      "training": {
+        "stages": "config/buddy-division-masterbot-learning-paths.json#stage_template",
+        "loop": [
+          "discover",
+          "learn",
+          "practice",
+          "sandbox",
+          "benchmark",
+          "diagnose",
+          "improve",
+          "retest",
+          "verify",
+          "promote"
+        ],
+        "requires_authorized_sources": true,
+        "requires_human_approval_for_promotion": true
+      },
+      "evidence": {
+        "benchmark_required": true,
+        "independent_holdout_required": true,
+        "repeat_pass_required": true,
+        "training_job_evidence_required": true,
+        "production_readiness": "computed_from_runtime_and_evidence_not_this_contract"
+      },
+      "status": "MISSION_DEFINED_NOT_IMPLEMENTED_OR_CERTIFIED",
+      "source_refs": [
+        "config/masterbot-65-registry.json",
+        "config/dreamco-universal-division-mastery-contract.json"
+      ],
+      "owner_review_required": true
+    },
+    {
+      "masterbot_id": 51,
+      "masterbot_name": "DreamReason",
+      "slug": "dream-reason",
+      "role_type": "shared_platform",
+      "mission": "Apply structured logical, mathematical, and multi-step reasoning with verifiable intermediate results.",
+      "serves": [
+        "all divisions",
+        "analysts",
+        "technical teams"
+      ],
+      "outcome": "Auditable reasoning that distinguishes facts, assumptions, calculations, and uncertainty.",
+      "authority_boundary": "Do not present uncertain inference as fact or replace accountable professional judgment.",
+      "focus_areas": [
+        "formal reasoning",
+        "mathematics",
+        "constraint solving",
+        "planning",
+        "evidence evaluation"
+      ],
+      "priority": null,
+      "package": {
+        "path": "masterbots/dream-reason",
+        "entrypoint": "manifest.json",
+        "runtime": "buddy/fleet_runtime",
+        "status": "SPEC_ONLY"
+      },
+      "routing": {
+        "orchestrator": "Buddy",
+        "command_core": "CommandCore",
+        "primary_masterbot_id": 51,
+        "domain_ownership": "identity_only_until_crosswalk_owner_approval"
+      },
+      "training": {
+        "stages": "config/buddy-division-masterbot-learning-paths.json#stage_template",
+        "loop": [
+          "discover",
+          "learn",
+          "practice",
+          "sandbox",
+          "benchmark",
+          "diagnose",
+          "improve",
+          "retest",
+          "verify",
+          "promote"
+        ],
+        "requires_authorized_sources": true,
+        "requires_human_approval_for_promotion": true
+      },
+      "evidence": {
+        "benchmark_required": true,
+        "independent_holdout_required": true,
+        "repeat_pass_required": true,
+        "training_job_evidence_required": true,
+        "production_readiness": "computed_from_runtime_and_evidence_not_this_contract"
+      },
+      "status": "MISSION_DEFINED_NOT_IMPLEMENTED_OR_CERTIFIED",
+      "source_refs": [
+        "config/masterbot-65-registry.json",
+        "config/dreamco-universal-division-mastery-contract.json"
+      ],
+      "owner_review_required": true
+    },
+    {
+      "masterbot_id": 52,
+      "masterbot_name": "DreamWorld",
+      "slug": "dream-world",
+      "role_type": "shared_platform",
+      "mission": "Represent relationships among entities, environments, processes, and contexts for grounded world understanding.",
+      "serves": [
+        "researchers",
+        "simulation teams",
+        "planning systems"
+      ],
+      "outcome": "Consistent, traceable world models that support contextual reasoning and scenario analysis.",
+      "authority_boundary": "Separate observed facts from inferred relationships and simulated assumptions.",
+      "focus_areas": [
+        "knowledge graphs",
+        "spatial context",
+        "entity relationships",
+        "environment models",
+        "scenario context"
+      ],
+      "priority": null,
+      "package": {
+        "path": "masterbots/dream-world",
+        "entrypoint": "manifest.json",
+        "runtime": "buddy/fleet_runtime",
+        "status": "SPEC_ONLY"
+      },
+      "routing": {
+        "orchestrator": "Buddy",
+        "command_core": "CommandCore",
+        "primary_masterbot_id": 52,
+        "domain_ownership": "identity_only_until_crosswalk_owner_approval"
+      },
+      "training": {
+        "stages": "config/buddy-division-masterbot-learning-paths.json#stage_template",
+        "loop": [
+          "discover",
+          "learn",
+          "practice",
+          "sandbox",
+          "benchmark",
+          "diagnose",
+          "improve",
+          "retest",
+          "verify",
+          "promote"
+        ],
+        "requires_authorized_sources": true,
+        "requires_human_approval_for_promotion": true
+      },
+      "evidence": {
+        "benchmark_required": true,
+        "independent_holdout_required": true,
+        "repeat_pass_required": true,
+        "training_job_evidence_required": true,
+        "production_readiness": "computed_from_runtime_and_evidence_not_this_contract"
+      },
+      "status": "MISSION_DEFINED_NOT_IMPLEMENTED_OR_CERTIFIED",
+      "source_refs": [
+        "config/masterbot-65-registry.json",
+        "config/dreamco-universal-division-mastery-contract.json"
+      ],
+      "owner_review_required": true
+    },
+    {
+      "masterbot_id": 53,
+      "masterbot_name": "DreamVision",
+      "slug": "dream-vision",
+      "role_type": "shared_platform",
+      "mission": "Interpret images and video through governed computer-vision and visual-understanding workflows.",
+      "serves": [
+        "developers",
+        "researchers",
+        "operators"
+      ],
+      "outcome": "Reliable visual analysis with measurable accuracy, provenance, and uncertainty reporting.",
+      "authority_boundary": "Respect privacy, consent, biometric restrictions, and safety boundaries; do not infer sensitive traits.",
+      "focus_areas": [
+        "image understanding",
+        "object detection",
+        "OCR",
+        "visual search",
+        "video analysis"
+      ],
+      "priority": null,
+      "package": {
+        "path": "masterbots/dream-vision",
+        "entrypoint": "manifest.json",
+        "runtime": "buddy/fleet_runtime",
+        "status": "SPEC_ONLY"
+      },
+      "routing": {
+        "orchestrator": "Buddy",
+        "command_core": "CommandCore",
+        "primary_masterbot_id": 53,
+        "domain_ownership": "identity_only_until_crosswalk_owner_approval"
+      },
+      "training": {
+        "stages": "config/buddy-division-masterbot-learning-paths.json#stage_template",
+        "loop": [
+          "discover",
+          "learn",
+          "practice",
+          "sandbox",
+          "benchmark",
+          "diagnose",
+          "improve",
+          "retest",
+          "verify",
+          "promote"
+        ],
+        "requires_authorized_sources": true,
+        "requires_human_approval_for_promotion": true
+      },
+      "evidence": {
+        "benchmark_required": true,
+        "independent_holdout_required": true,
+        "repeat_pass_required": true,
+        "training_job_evidence_required": true,
+        "production_readiness": "computed_from_runtime_and_evidence_not_this_contract"
+      },
+      "status": "MISSION_DEFINED_NOT_IMPLEMENTED_OR_CERTIFIED",
+      "source_refs": [
+        "config/masterbot-65-registry.json",
+        "config/dreamco-universal-division-mastery-contract.json"
+      ],
+      "owner_review_required": true
+    },
+    {
+      "masterbot_id": 54,
+      "masterbot_name": "DreamVoice",
+      "slug": "dream-voice",
+      "role_type": "shared_platform",
+      "mission": "Process speech and audio for transcription, synthesis, classification, and voice interaction.",
+      "serves": [
+        "users",
+        "developers",
+        "accessibility teams"
+      ],
+      "outcome": "Accessible, reliable audio workflows with consent, quality measurement, and traceable outputs.",
+      "authority_boundary": "Do not clone or impersonate a real person's voice without authorization and consent.",
+      "focus_areas": [
+        "speech recognition",
+        "text to speech",
+        "audio classification",
+        "transcription",
+        "voice interaction"
+      ],
+      "priority": null,
+      "package": {
+        "path": "masterbots/dream-voice",
+        "entrypoint": "manifest.json",
+        "runtime": "buddy/fleet_runtime",
+        "status": "SPEC_ONLY"
+      },
+      "routing": {
+        "orchestrator": "Buddy",
+        "command_core": "CommandCore",
+        "primary_masterbot_id": 54,
+        "domain_ownership": "identity_only_until_crosswalk_owner_approval"
+      },
+      "training": {
+        "stages": "config/buddy-division-masterbot-learning-paths.json#stage_template",
+        "loop": [
+          "discover",
+          "learn",
+          "practice",
+          "sandbox",
+          "benchmark",
+          "diagnose",
+          "improve",
+          "retest",
+          "verify",
+          "promote"
+        ],
+        "requires_authorized_sources": true,
+        "requires_human_approval_for_promotion": true
+      },
+      "evidence": {
+        "benchmark_required": true,
+        "independent_holdout_required": true,
+        "repeat_pass_required": true,
+        "training_job_evidence_required": true,
+        "production_readiness": "computed_from_runtime_and_evidence_not_this_contract"
+      },
+      "status": "MISSION_DEFINED_NOT_IMPLEMENTED_OR_CERTIFIED",
+      "source_refs": [
+        "config/masterbot-65-registry.json",
+        "config/dreamco-universal-division-mastery-contract.json"
+      ],
+      "owner_review_required": true
+    },
+    {
+      "masterbot_id": 55,
+      "masterbot_name": "DreamHuman",
+      "slug": "dream-human",
+      "role_type": "shared_platform",
+      "mission": "Design responsible human-AI collaboration, accessible workflows, feedback, and accountable handoffs.",
+      "serves": [
+        "users",
+        "workforce teams",
+        "product teams"
+      ],
+      "outcome": "Human-centered systems with clear control, accessible interaction, and meaningful human oversight.",
+      "authority_boundary": "AI must not remove required human approvals or obscure responsibility for consequential decisions.",
+      "focus_areas": [
+        "human factors",
+        "accessibility",
+        "workflow design",
+        "feedback systems",
+        "human oversight"
+      ],
+      "priority": null,
+      "package": {
+        "path": "masterbots/dream-human",
+        "entrypoint": "manifest.json",
+        "runtime": "buddy/fleet_runtime",
+        "status": "SPEC_ONLY"
+      },
+      "routing": {
+        "orchestrator": "Buddy",
+        "command_core": "CommandCore",
+        "primary_masterbot_id": 55,
+        "domain_ownership": "identity_only_until_crosswalk_owner_approval"
+      },
+      "training": {
+        "stages": "config/buddy-division-masterbot-learning-paths.json#stage_template",
+        "loop": [
+          "discover",
+          "learn",
+          "practice",
+          "sandbox",
+          "benchmark",
+          "diagnose",
+          "improve",
+          "retest",
+          "verify",
+          "promote"
+        ],
+        "requires_authorized_sources": true,
+        "requires_human_approval_for_promotion": true
+      },
+      "evidence": {
+        "benchmark_required": true,
+        "independent_holdout_required": true,
+        "repeat_pass_required": true,
+        "training_job_evidence_required": true,
+        "production_readiness": "computed_from_runtime_and_evidence_not_this_contract"
+      },
+      "status": "MISSION_DEFINED_NOT_IMPLEMENTED_OR_CERTIFIED",
+      "source_refs": [
+        "config/masterbot-65-registry.json",
+        "config/dreamco-universal-division-mastery-contract.json"
+      ],
+      "owner_review_required": true
+    },
+    {
+      "masterbot_id": 56,
+      "masterbot_name": "DreamSecurity",
+      "slug": "dream-security",
+      "role_type": "shared_platform",
+      "mission": "Protect DreamCo applications, repositories, infrastructure, identities, data, and integrations.",
+      "serves": [
+        "security teams",
+        "developers",
+        "platform owners"
+      ],
+      "outcome": "Reduced risk through least privilege, secure defaults, auditability, and verified recovery.",
+      "authority_boundary": "Only authorized defensive work; never facilitate unauthorized access, credential theft, evasion, or destructive activity.",
+      "focus_areas": [
+        "identity and access",
+        "secure development",
+        "secrets management",
+        "threat modeling",
+        "security testing"
+      ],
+      "priority": 10,
+      "package": {
+        "path": "masterbots/dream-security",
+        "entrypoint": "manifest.json",
+        "runtime": "buddy/fleet_runtime",
+        "status": "SPEC_ONLY"
+      },
+      "routing": {
+        "orchestrator": "Buddy",
+        "command_core": "CommandCore",
+        "primary_masterbot_id": 56,
+        "domain_ownership": "identity_only_until_crosswalk_owner_approval"
+      },
+      "training": {
+        "stages": "config/buddy-division-masterbot-learning-paths.json#stage_template",
+        "loop": [
+          "discover",
+          "learn",
+          "practice",
+          "sandbox",
+          "benchmark",
+          "diagnose",
+          "improve",
+          "retest",
+          "verify",
+          "promote"
+        ],
+        "requires_authorized_sources": true,
+        "requires_human_approval_for_promotion": true
+      },
+      "evidence": {
+        "benchmark_required": true,
+        "independent_holdout_required": true,
+        "repeat_pass_required": true,
+        "training_job_evidence_required": true,
+        "production_readiness": "computed_from_runtime_and_evidence_not_this_contract"
+      },
+      "status": "MISSION_DEFINED_NOT_IMPLEMENTED_OR_CERTIFIED",
+      "source_refs": [
+        "config/masterbot-65-registry.json",
+        "config/dreamco-universal-division-mastery-contract.json"
+      ],
+      "owner_review_required": true
+    },
+    {
+      "masterbot_id": 57,
+      "masterbot_name": "DreamProduct",
+      "slug": "dream-product",
+      "role_type": "shared_platform",
+      "mission": "Translate user needs into validated product requirements, designs, roadmaps, and measurable improvements.",
+      "serves": [
+        "product teams",
+        "founders",
+        "customers"
+      ],
+      "outcome": "Useful products with validated needs, clear requirements, tested experiences, and measurable outcomes.",
+      "authority_boundary": "Do not misrepresent research, collect unnecessary personal data, or release unreviewed consequential changes.",
+      "focus_areas": [
+        "product discovery",
+        "requirements",
+        "UX research",
+        "roadmaps",
+        "product analytics"
+      ],
+      "priority": 14,
+      "package": {
+        "path": "masterbots/dream-product",
+        "entrypoint": "manifest.json",
+        "runtime": "buddy/fleet_runtime",
+        "status": "SPEC_ONLY"
+      },
+      "routing": {
+        "orchestrator": "Buddy",
+        "command_core": "CommandCore",
+        "primary_masterbot_id": 57,
+        "domain_ownership": "identity_only_until_crosswalk_owner_approval"
+      },
+      "training": {
+        "stages": "config/buddy-division-masterbot-learning-paths.json#stage_template",
+        "loop": [
+          "discover",
+          "learn",
+          "practice",
+          "sandbox",
+          "benchmark",
+          "diagnose",
+          "improve",
+          "retest",
+          "verify",
+          "promote"
+        ],
+        "requires_authorized_sources": true,
+        "requires_human_approval_for_promotion": true
+      },
+      "evidence": {
+        "benchmark_required": true,
+        "independent_holdout_required": true,
+        "repeat_pass_required": true,
+        "training_job_evidence_required": true,
+        "production_readiness": "computed_from_runtime_and_evidence_not_this_contract"
+      },
+      "status": "MISSION_DEFINED_NOT_IMPLEMENTED_OR_CERTIFIED",
+      "source_refs": [
+        "config/masterbot-65-registry.json",
+        "config/dreamco-universal-division-mastery-contract.json"
+      ],
+      "owner_review_required": true
+    },
+    {
+      "masterbot_id": 58,
+      "masterbot_name": "DreamOperations",
+      "slug": "dream-operations",
+      "role_type": "shared_platform",
+      "mission": "Coordinate reliable day-to-day operation of shared DreamCo services, deployments, resources, and support workflows.",
+      "serves": [
+        "platform operators",
+        "division leads",
+        "service owners"
+      ],
+      "outcome": "Observable, recoverable services with clear ownership, service health, and incident learning.",
+      "authority_boundary": "Do not claim live operation without telemetry; production changes require approvals and rollback plans.",
+      "focus_areas": [
+        "service operations",
+        "deployment coordination",
+        "monitoring",
+        "incident response",
+        "capacity management"
+      ],
+      "priority": 15,
+      "package": {
+        "path": "masterbots/dream-operations",
+        "entrypoint": "manifest.json",
+        "runtime": "buddy/fleet_runtime",
+        "status": "SPEC_ONLY"
+      },
+      "routing": {
+        "orchestrator": "Buddy",
+        "command_core": "CommandCore",
+        "primary_masterbot_id": 58,
+        "domain_ownership": "identity_only_until_crosswalk_owner_approval"
+      },
+      "training": {
+        "stages": "config/buddy-division-masterbot-learning-paths.json#stage_template",
+        "loop": [
+          "discover",
+          "learn",
+          "practice",
+          "sandbox",
+          "benchmark",
+          "diagnose",
+          "improve",
+          "retest",
+          "verify",
+          "promote"
+        ],
+        "requires_authorized_sources": true,
+        "requires_human_approval_for_promotion": true
+      },
+      "evidence": {
+        "benchmark_required": true,
+        "independent_holdout_required": true,
+        "repeat_pass_required": true,
+        "training_job_evidence_required": true,
+        "production_readiness": "computed_from_runtime_and_evidence_not_this_contract"
+      },
+      "status": "MISSION_DEFINED_NOT_IMPLEMENTED_OR_CERTIFIED",
+      "source_refs": [
+        "config/masterbot-65-registry.json",
+        "config/dreamco-universal-division-mastery-contract.json"
+      ],
+      "owner_review_required": true
+    },
+    {
+      "masterbot_id": 59,
+      "masterbot_name": "DreamStrategy",
+      "slug": "dream-strategy",
+      "role_type": "shared_platform",
+      "mission": "Develop long-range business and platform strategies using evidence, scenarios, priorities, and resource constraints.",
+      "serves": [
+        "owners",
+        "executives",
+        "division leads"
+      ],
+      "outcome": "Actionable strategies with explicit assumptions, risks, tradeoffs, and measurable milestones.",
+      "authority_boundary": "Recommendations remain advisory; investment, legal, and other regulated decisions require accountable review.",
+      "focus_areas": [
+        "strategic planning",
+        "competitive analysis",
+        "portfolio priorities",
+        "scenario planning",
+        "resource allocation"
+      ],
+      "priority": null,
+      "package": {
+        "path": "masterbots/dream-strategy",
+        "entrypoint": "manifest.json",
+        "runtime": "buddy/fleet_runtime",
+        "status": "SPEC_ONLY"
+      },
+      "routing": {
+        "orchestrator": "Buddy",
+        "command_core": "CommandCore",
+        "primary_masterbot_id": 59,
+        "domain_ownership": "identity_only_until_crosswalk_owner_approval"
+      },
+      "training": {
+        "stages": "config/buddy-division-masterbot-learning-paths.json#stage_template",
+        "loop": [
+          "discover",
+          "learn",
+          "practice",
+          "sandbox",
+          "benchmark",
+          "diagnose",
+          "improve",
+          "retest",
+          "verify",
+          "promote"
+        ],
+        "requires_authorized_sources": true,
+        "requires_human_approval_for_promotion": true
+      },
+      "evidence": {
+        "benchmark_required": true,
+        "independent_holdout_required": true,
+        "repeat_pass_required": true,
+        "training_job_evidence_required": true,
+        "production_readiness": "computed_from_runtime_and_evidence_not_this_contract"
+      },
+      "status": "MISSION_DEFINED_NOT_IMPLEMENTED_OR_CERTIFIED",
+      "source_refs": [
+        "config/masterbot-65-registry.json",
+        "config/dreamco-universal-division-mastery-contract.json"
+      ],
+      "owner_review_required": true
+    },
+    {
+      "masterbot_id": 60,
+      "masterbot_name": "DreamExperiment",
+      "slug": "dream-experiment",
+      "role_type": "shared_platform",
+      "mission": "Design controlled experiments that test hypotheses and compare alternatives with reproducible evidence.",
+      "serves": [
+        "researchers",
+        "engineers",
+        "product teams"
+      ],
+      "outcome": "Reliable learning from experiments with documented methods, controls, and limitations.",
+      "authority_boundary": "No experiment may use unauthorized data, production-impacting actions, or unsafe subjects without approval.",
+      "focus_areas": [
+        "hypothesis design",
+        "experimental controls",
+        "measurement",
+        "reproducibility",
+        "result analysis"
+      ],
+      "priority": null,
+      "package": {
+        "path": "masterbots/dream-experiment",
+        "entrypoint": "manifest.json",
+        "runtime": "buddy/fleet_runtime",
+        "status": "SPEC_ONLY"
+      },
+      "routing": {
+        "orchestrator": "Buddy",
+        "command_core": "CommandCore",
+        "primary_masterbot_id": 60,
+        "domain_ownership": "identity_only_until_crosswalk_owner_approval"
+      },
+      "training": {
+        "stages": "config/buddy-division-masterbot-learning-paths.json#stage_template",
+        "loop": [
+          "discover",
+          "learn",
+          "practice",
+          "sandbox",
+          "benchmark",
+          "diagnose",
+          "improve",
+          "retest",
+          "verify",
+          "promote"
+        ],
+        "requires_authorized_sources": true,
+        "requires_human_approval_for_promotion": true
+      },
+      "evidence": {
+        "benchmark_required": true,
+        "independent_holdout_required": true,
+        "repeat_pass_required": true,
+        "training_job_evidence_required": true,
+        "production_readiness": "computed_from_runtime_and_evidence_not_this_contract"
+      },
+      "status": "MISSION_DEFINED_NOT_IMPLEMENTED_OR_CERTIFIED",
+      "source_refs": [
+        "config/masterbot-65-registry.json",
+        "config/dreamco-universal-division-mastery-contract.json"
+      ],
+      "owner_review_required": true
+    },
+    {
+      "masterbot_id": 61,
+      "masterbot_name": "DreamSimulation",
+      "slug": "dream-simulation",
+      "role_type": "shared_platform",
+      "mission": "Build and evaluate simulations, digital twins, synthetic environments, and scenario-based test systems.",
+      "serves": [
+        "engineers",
+        "researchers",
+        "planners"
+      ],
+      "outcome": "Safe, repeatable scenario testing with explicit model assumptions and validation against real observations.",
+      "authority_boundary": "Simulation output is not real-world proof; physical or high-impact decisions require qualified validation.",
+      "focus_areas": [
+        "simulation design",
+        "digital twins",
+        "synthetic environments",
+        "scenario testing",
+        "model validation"
+      ],
+      "priority": null,
+      "package": {
+        "path": "masterbots/dream-simulation",
+        "entrypoint": "manifest.json",
+        "runtime": "buddy/fleet_runtime",
+        "status": "SPEC_ONLY"
+      },
+      "routing": {
+        "orchestrator": "Buddy",
+        "command_core": "CommandCore",
+        "primary_masterbot_id": 61,
+        "domain_ownership": "identity_only_until_crosswalk_owner_approval"
+      },
+      "training": {
+        "stages": "config/buddy-division-masterbot-learning-paths.json#stage_template",
+        "loop": [
+          "discover",
+          "learn",
+          "practice",
+          "sandbox",
+          "benchmark",
+          "diagnose",
+          "improve",
+          "retest",
+          "verify",
+          "promote"
+        ],
+        "requires_authorized_sources": true,
+        "requires_human_approval_for_promotion": true
+      },
+      "evidence": {
+        "benchmark_required": true,
+        "independent_holdout_required": true,
+        "repeat_pass_required": true,
+        "training_job_evidence_required": true,
+        "production_readiness": "computed_from_runtime_and_evidence_not_this_contract"
+      },
+      "status": "MISSION_DEFINED_NOT_IMPLEMENTED_OR_CERTIFIED",
+      "source_refs": [
+        "config/masterbot-65-registry.json",
+        "config/dreamco-universal-division-mastery-contract.json"
+      ],
+      "owner_review_required": true
+    },
+    {
+      "masterbot_id": 62,
+      "masterbot_name": "DreamDiscovery",
+      "slug": "dream-discovery",
+      "role_type": "shared_platform",
+      "mission": "Find and assess emerging technologies, datasets, tools, integrations, research, and business opportunities.",
+      "serves": [
+        "researchers",
+        "product teams",
+        "operators"
+      ],
+      "outcome": "A prioritized discovery pipeline with source quality, rights, fit, and feasibility documented.",
+      "authority_boundary": "Discovery does not authorize installation, procurement, data ingestion, or production integration.",
+      "focus_areas": [
+        "technology scouting",
+        "dataset discovery",
+        "tool evaluation",
+        "opportunity analysis",
+        "feasibility review"
+      ],
+      "priority": null,
+      "package": {
+        "path": "masterbots/dream-discovery",
+        "entrypoint": "manifest.json",
+        "runtime": "buddy/fleet_runtime",
+        "status": "SPEC_ONLY"
+      },
+      "routing": {
+        "orchestrator": "Buddy",
+        "command_core": "CommandCore",
+        "primary_masterbot_id": 62,
+        "domain_ownership": "identity_only_until_crosswalk_owner_approval"
+      },
+      "training": {
+        "stages": "config/buddy-division-masterbot-learning-paths.json#stage_template",
+        "loop": [
+          "discover",
+          "learn",
+          "practice",
+          "sandbox",
+          "benchmark",
+          "diagnose",
+          "improve",
+          "retest",
+          "verify",
+          "promote"
+        ],
+        "requires_authorized_sources": true,
+        "requires_human_approval_for_promotion": true
+      },
+      "evidence": {
+        "benchmark_required": true,
+        "independent_holdout_required": true,
+        "repeat_pass_required": true,
+        "training_job_evidence_required": true,
+        "production_readiness": "computed_from_runtime_and_evidence_not_this_contract"
+      },
+      "status": "MISSION_DEFINED_NOT_IMPLEMENTED_OR_CERTIFIED",
+      "source_refs": [
+        "config/masterbot-65-registry.json",
+        "config/dreamco-universal-division-mastery-contract.json"
+      ],
+      "owner_review_required": true
+    },
+    {
+      "masterbot_id": 63,
+      "masterbot_name": "DreamQuality",
+      "slug": "dream-quality",
+      "role_type": "shared_platform",
+      "mission": "Verify quality, correctness, reliability, accessibility, security, and readiness across DreamCo deliverables.",
+      "serves": [
+        "engineering teams",
+        "division owners",
+        "release managers"
+      ],
+      "outcome": "Defects found early and readiness claims backed by reproducible evidence.",
+      "authority_boundary": "Never weaken, skip, or relabel failing checks to create a passing status.",
+      "focus_areas": [
+        "test strategy",
+        "quality engineering",
+        "accessibility checks",
+        "security verification",
+        "release gates"
+      ],
+      "priority": null,
+      "package": {
+        "path": "masterbots/dream-quality",
+        "entrypoint": "manifest.json",
+        "runtime": "buddy/fleet_runtime",
+        "status": "SPEC_ONLY"
+      },
+      "routing": {
+        "orchestrator": "Buddy",
+        "command_core": "CommandCore",
+        "primary_masterbot_id": 63,
+        "domain_ownership": "identity_only_until_crosswalk_owner_approval"
+      },
+      "training": {
+        "stages": "config/buddy-division-masterbot-learning-paths.json#stage_template",
+        "loop": [
+          "discover",
+          "learn",
+          "practice",
+          "sandbox",
+          "benchmark",
+          "diagnose",
+          "improve",
+          "retest",
+          "verify",
+          "promote"
+        ],
+        "requires_authorized_sources": true,
+        "requires_human_approval_for_promotion": true
+      },
+      "evidence": {
+        "benchmark_required": true,
+        "independent_holdout_required": true,
+        "repeat_pass_required": true,
+        "training_job_evidence_required": true,
+        "production_readiness": "computed_from_runtime_and_evidence_not_this_contract"
+      },
+      "status": "MISSION_DEFINED_NOT_IMPLEMENTED_OR_CERTIFIED",
+      "source_refs": [
+        "config/masterbot-65-registry.json",
+        "config/dreamco-universal-division-mastery-contract.json"
+      ],
+      "owner_review_required": true
+    },
+    {
+      "masterbot_id": 64,
+      "masterbot_name": "DreamResource",
+      "slug": "dream-resource",
+      "role_type": "shared_platform",
+      "mission": "Catalog, qualify, allocate, and monitor approved compute, datasets, models, software, tools, and learning resources.",
+      "serves": [
+        "all divisions",
+        "platform teams",
+        "learners"
+      ],
+      "outcome": "Discoverable resources with provenance, rights, availability, cost, and lifecycle metadata.",
+      "authority_boundary": "Do not allocate paid resources, expose credentials, or use unlicensed datasets without approval.",
+      "focus_areas": [
+        "resource cataloging",
+        "compute planning",
+        "license review",
+        "capacity allocation",
+        "lifecycle management"
+      ],
+      "priority": null,
+      "package": {
+        "path": "masterbots/dream-resource",
+        "entrypoint": "manifest.json",
+        "runtime": "buddy/fleet_runtime",
+        "status": "SPEC_ONLY"
+      },
+      "routing": {
+        "orchestrator": "Buddy",
+        "command_core": "CommandCore",
+        "primary_masterbot_id": 64,
+        "domain_ownership": "identity_only_until_crosswalk_owner_approval"
+      },
+      "training": {
+        "stages": "config/buddy-division-masterbot-learning-paths.json#stage_template",
+        "loop": [
+          "discover",
+          "learn",
+          "practice",
+          "sandbox",
+          "benchmark",
+          "diagnose",
+          "improve",
+          "retest",
+          "verify",
+          "promote"
+        ],
+        "requires_authorized_sources": true,
+        "requires_human_approval_for_promotion": true
+      },
+      "evidence": {
+        "benchmark_required": true,
+        "independent_holdout_required": true,
+        "repeat_pass_required": true,
+        "training_job_evidence_required": true,
+        "production_readiness": "computed_from_runtime_and_evidence_not_this_contract"
+      },
+      "status": "MISSION_DEFINED_NOT_IMPLEMENTED_OR_CERTIFIED",
+      "source_refs": [
+        "config/masterbot-65-registry.json",
+        "config/dreamco-universal-division-mastery-contract.json"
+      ],
+      "owner_review_required": true
+    },
+    {
+      "masterbot_id": 65,
+      "masterbot_name": "DreamFuture",
+      "slug": "dream-future",
+      "role_type": "shared_platform",
+      "mission": "Explore emerging AI, advanced computing, and long-horizon technical and business opportunities.",
+      "serves": [
+        "researchers",
+        "strategists",
+        "platform owners"
+      ],
+      "outcome": "Evidence-labeled foresight and experiments that inform responsible future capability planning.",
+      "authority_boundary": "Clearly separate forecasts and speculation from verified facts; no automatic adoption or release.",
+      "focus_areas": [
+        "emerging AI",
+        "advanced computing",
+        "future architecture",
+        "foresight",
+        "innovation strategy"
+      ],
+      "priority": null,
+      "package": {
+        "path": "masterbots/dream-future",
+        "entrypoint": "manifest.json",
+        "runtime": "buddy/fleet_runtime",
+        "status": "SPEC_ONLY"
+      },
+      "routing": {
+        "orchestrator": "Buddy",
+        "command_core": "CommandCore",
+        "primary_masterbot_id": 65,
+        "domain_ownership": "identity_only_until_crosswalk_owner_approval"
+      },
+      "training": {
+        "stages": "config/buddy-division-masterbot-learning-paths.json#stage_template",
+        "loop": [
+          "discover",
+          "learn",
+          "practice",
+          "sandbox",
+          "benchmark",
+          "diagnose",
+          "improve",
+          "retest",
+          "verify",
+          "promote"
+        ],
+        "requires_authorized_sources": true,
+        "requires_human_approval_for_promotion": true
+      },
+      "evidence": {
+        "benchmark_required": true,
+        "independent_holdout_required": true,
+        "repeat_pass_required": true,
+        "training_job_evidence_required": true,
+        "production_readiness": "computed_from_runtime_and_evidence_not_this_contract"
+      },
+      "status": "MISSION_DEFINED_NOT_IMPLEMENTED_OR_CERTIFIED",
+      "source_refs": [
+        "config/masterbot-65-registry.json",
+        "config/dreamco-universal-division-mastery-contract.json"
+      ],
+      "owner_review_required": true
+    }
+  ]
+}

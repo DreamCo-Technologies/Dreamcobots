@@ -1,4 +1,4 @@
-"""Evidence-gated head-to-head evaluation for DreamCo division models.
+"""Evidence-gated head-to-head evaluation for DreamCo MasterBot and domain models.
 
 Adapters are local command arrays. Each request arrives as JSON on stdin and
 must return one JSON object: {"result": {...}, "route": "human_only" |

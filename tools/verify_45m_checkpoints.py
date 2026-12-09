@@ -1,4 +1,4 @@
-"""Fail-closed verification for DreamCo's canonical 45,038,208-parameter fleet.
+"""Fail-closed verification for DreamCo's canonical 120-model 45,038,208-parameter fleet.
 
 This validates artifact structure and hash-bound training evidence. It does not
 claim that a self-authored stamp is independently audited or that a model is
@@ -104,11 +104,20 @@ def validate_division(directory: Path, division_key: str) -> dict[str, Any]:
         evidence = json.loads(stamp.read_text(encoding="utf-8"))
     except (UnicodeDecodeError, json.JSONDecodeError) as exc:
         raise ValueError("tokenizer or evidence stamp is not valid UTF-8 JSON") from exc
-    if not isinstance(tokenizer_data, dict) or not isinstance(tokenizer_data.get("model"), dict):
-        raise ValueError("tokenizer.json is not a trained tokenizer artifact")
-    vocab = tokenizer_data["model"].get("vocab")
-    if not isinstance(vocab, dict) or len(vocab) < 2:
-        raise ValueError("tokenizer model vocabulary is missing or implausibly empty")
+    if not isinstance(tokenizer_data, dict):
+        raise ValueError("tokenizer.json must be an object")
+    if tokenizer_data.get("schema") == "dreamco.local_byte_tokenizer.v2":
+        if (tokenizer_data.get("vocab_size") != 512
+                or tokenizer_data.get("byte_offset") != 12
+                or len(tokenizer_data.get("special_tokens", {})) != 12
+                or len(tokenizer_data.get("reserved_tokens", {})) != 244):
+            raise ValueError("DreamCo local tokenizer does not satisfy the complete 512-token v2 contract")
+    else:
+        if not isinstance(tokenizer_data.get("model"), dict):
+            raise ValueError("tokenizer.json is not a supported tokenizer artifact")
+        vocab = tokenizer_data["model"].get("vocab")
+        if not isinstance(vocab, dict) or len(vocab) < 2:
+            raise ValueError("tokenizer model vocabulary is missing or implausibly empty")
     if not isinstance(evidence, dict):
         raise ValueError("evidence_stamp.json must be an object")
 

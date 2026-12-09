@@ -62,7 +62,9 @@ jobs:
             .buddy-learning/run/dreamco-repository.jsonl
           retention-days: 30
   train:
-    if: github.event_name != 'pull_request'
+    # Repository indexing may run automatically; model training requires a deliberate manual dispatch
+    # and the protected buddy-training-approval environment review gate.
+    if: github.event_name == 'workflow_dispatch'
     needs: index
     environment: buddy-training-approval
     runs-on: ubuntu-latest
@@ -84,7 +86,7 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install "torch==2.6.0+cpu" --extra-index-url https://download.pytorch.org/whl/cpu
           python -m pip install "cryptography>=50.0.0,<51" "numpy>=1.26,<3"
-      - name: Sign dataset manifest and run ticket with ephemeral Ed25519 key
+      - name: Sign dataset manifest and run ticket after protected environment approval
         run: |
           python tools/buddy_repo_learning.py authorize \
             --dataset .buddy-learning/run/dreamco-repository.jsonl \
@@ -93,7 +95,7 @@ jobs:
             --private-key .buddy-learning/run/ephemeral-private.pem \
             --public-key .buddy-learning/run/public.pem \
             --commit "$GITHUB_SHA" --run-id "$GITHUB_RUN_ID" \
-            --approver "DreamCo repository owner (explicit approval recorded in project request)"
+            --initiated-by "$GITHUB_ACTOR"
       - name: Verify signed manifest, teacher ledger and run ticket
         run: |
           python tools/buddy_repo_learning.py verify --manifest .buddy-learning/run/manifest.json --signature .buddy-learning/run/manifest.sig --public-key .buddy-learning/run/public.pem

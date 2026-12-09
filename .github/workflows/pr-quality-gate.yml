@@ -30,6 +30,8 @@ jobs:
           tests/lead-engine-storage-contract.test.mjs
           tests/oauth-login-policy.test.mjs
           tests/outbound-adapters.test.ts
+          tests/persona-studio.test.ts
+          tests/persona-studio-runtime.test.ts
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -37,6 +39,25 @@ jobs:
           cache-dependency-path: requirements-reverse-engineer.txt
       - name: Install test dependencies
         run: python -m pip install --disable-pip-version-check "pytest>=8,<10" "jsonschema>=4.22,<5" "pytest-json-report>=1.5,<2"
+      - name: Run Opportunity Watchtower offline contracts
+        run: |
+          python -m compileall -q stages/09_watchtower tests/test_opportunity_watchtower.py tests/test_hustle_freebie_watchtower.py tests/test_civic_opportunity_navigator.py
+          python -m json.tool config/masterbot-65-registry.json >/dev/null
+          python -m json.tool config/watchtower/opportunity-engine.json >/dev/null
+          python -m json.tool config/watchtower/opportunity-providers.json >/dev/null
+          python -m json.tool config/watchtower/hustle-freebie-policy.json >/dev/null
+          python -m json.tool config/watchtower/civic-opportunity-sources.json >/dev/null
+          python -m json.tool config/watchtower/civic-opportunity-policy.json >/dev/null
+          python -m unittest discover -s tests -p 'test_opportunity_watchtower.py' -v
+          python -m unittest discover -s tests -p 'test_hustle_freebie_watchtower.py' -v
+          python -m unittest discover -s tests -p 'test_civic_opportunity_navigator.py' -v
+          python -m unittest discover -s tests -p 'test_watchtower_engine.py' -v
+          node --check command-center/app.js
+      - name: Validate MasterBot packages and CommandCore orchestration
+        run: |
+          python tools/validate_masterbot_mission_contracts.py
+          python tools/validate_masterbot_packages.py
+          python -m unittest tests.test_masterbot_mission_contracts tests.test_buddy_masterbot_mission_routing tests.test_masterbot_runtime tests.test_commandcore_masterbot_orchestration
       - name: Run full test suite and create sanitized report
         shell: bash
         run: |

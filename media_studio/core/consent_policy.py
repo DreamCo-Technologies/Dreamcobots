@@ -22,7 +22,7 @@ from typing import Callable, Iterable
 
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
-PURPOSES = frozenset({"movies", "commercials", "music", "social"})
+PURPOSES = frozenset({"movies", "commercials", "music", "social", "persona"})
 OPERATIONS = frozenset({"enroll", "generate", "train", "share", "export"})
 MODALITIES = frozenset({"voice", "likeness", "character"})
 
@@ -172,6 +172,87 @@ class ConsentPolicyStore:
              outcome, row["detail_sha256"], prev_hash, digest),
         )
 
+    @staticmethod
+    def _consent_record_payload(row: sqlite3.Row) -> dict:
+        """Canonical authenticated consent fields, including lifecycle state."""
+        return {
+            "consent_id": row["consent_id"], "tenant_id": row["tenant_id"],
+            "asset_id": row["asset_id"], "modality": row["modality"], "owner_id": row["owner_id"],
+            "permitted_user_ids": json.loads(row["permitted_user_ids"]),
+            "purposes": json.loads(row["allowed_purposes"]),
+            "operations": json.loads(row["allowed_operations"]),
+            "commercial": bool(row["commercial_permitted"]), "created_at": row["created_at"],
+            "expires_at": row["expires_at"], "attestation_sha256": row["attestation_sha256"],
+            "revoked_at": row["revoked_at"], "deleted_at": row["deleted_at"],
+        }
+
+    @staticmethod
+    def _legacy_consent_record_payload(row: sqlite3.Row) -> dict:
+        """Pre-lifecycle-HMAC format used only for safe active-record migration."""
+        payload = ConsentPolicyStore._consent_record_payload(row)
+        payload.pop("revoked_at")
+        payload.pop("deleted_at")
+        return payload
+
+    def _refresh_consent_record_hmac(self, db: sqlite3.Connection, tenant_id: str, asset_id: str) -> None:
+        row = db.execute(
+            "SELECT * FROM media_consents WHERE tenant_id=? AND asset_id=?", (tenant_id, asset_id)
+        ).fetchone()
+        if row is None:
+            raise KeyError(asset_id)
+        digest = hmac.new(self._audit_key, _canonical(self._consent_record_payload(row)), hashlib.sha256).hexdigest()
+        db.execute(
+            "UPDATE media_consents SET record_hmac=? WHERE tenant_id=? AND asset_id=?",
+            (digest, tenant_id, asset_id),
+        )
+
+    def _authorize_in_transaction(
+        self, db: sqlite3.Connection, *, tenant_id: str, authenticated_requester_id: str,
+        asset_id: str, purpose: str, operation: str, require_commercial: bool = False,
+    ) -> tuple[dict | None, Exception | None]:
+        """Authorize and audit using the caller's serialized write transaction."""
+        row = db.execute(
+            "SELECT * FROM media_consents WHERE tenant_id=? AND asset_id=?", (tenant_id, asset_id)
+        ).fetchone()
+        if row is None:
+            self._audit(db, tenant_id, authenticated_requester_id, "AUTHORIZATION_CHECK", asset_id, "DENY", "missing")
+            return None, ConsentPolicyError("no consent exists for this identity asset")
+
+        payload = self._consent_record_payload(row)
+        expected = hmac.new(self._audit_key, _canonical(payload), hashlib.sha256).hexdigest()
+        if not hmac.compare_digest(expected, row["record_hmac"]):
+            legacy = self._legacy_consent_record_payload(row)
+            legacy_expected = hmac.new(self._audit_key, _canonical(legacy), hashlib.sha256).hexdigest()
+            if row["revoked_at"] is None and row["deleted_at"] is None and hmac.compare_digest(
+                legacy_expected, row["record_hmac"]
+            ):
+                db.execute(
+                    "UPDATE media_consents SET record_hmac=? WHERE tenant_id=? AND asset_id=?",
+                    (expected, tenant_id, asset_id),
+                )
+            else:
+                self._audit(db, tenant_id, authenticated_requester_id, "AUTHORIZATION_CHECK",
+                            asset_id, "DENY", "consent record integrity failure")
+                return None, ConsentIntegrityError("consent record integrity check failed")
+
+        reasons = []
+        now = self._clock()
+        if row["revoked_at"] is not None: reasons.append("consent revoked")
+        if row["deleted_at"] is not None: reasons.append("identity asset deleted")
+        if row["expires_at"] is not None and row["expires_at"] <= now: reasons.append("consent expired")
+        if authenticated_requester_id not in json.loads(row["permitted_user_ids"]): reasons.append("requester not permitted")
+        if purpose not in json.loads(row["allowed_purposes"]): reasons.append("purpose not permitted")
+        if operation not in json.loads(row["allowed_operations"]): reasons.append("operation not permitted")
+        if (require_commercial or purpose == "commercials") and not row["commercial_permitted"]:
+            reasons.append("commercial use not permitted")
+        if reasons:
+            self._audit(db, tenant_id, authenticated_requester_id, "AUTHORIZATION_CHECK",
+                        asset_id, "DENY", ";".join(reasons))
+            return None, ConsentPolicyError("authorization denied: " + "; ".join(reasons))
+        self._audit(db, tenant_id, authenticated_requester_id, "AUTHORIZATION_CHECK",
+                    asset_id, "ALLOW", purpose + ":" + operation)
+        return dict(row), None
+
     def verify_audit_chain(self) -> bool:
         with self._connect() as db:
             rows = db.execute("SELECT * FROM media_audit ORDER BY sequence").fetchall()
@@ -299,6 +380,7 @@ class ConsentPolicyStore:
                     "operations": operations, "commercial": bool(commercial_approved),
                     "created_at": now, "expires_at": expires_at,
                     "attestation_sha256": hashlib.sha256(consent_attestation.encode()).hexdigest(),
+                    "revoked_at": None, "deleted_at": None,
                 }
                 record_hmac = hmac.new(self._audit_key, _canonical(consent_body), hashlib.sha256).hexdigest()
                 db.execute(
@@ -345,7 +427,8 @@ class ConsentPolicyStore:
         body = {"consent_id": consent_id, **context, "owner_id": authenticated_subject_id,
                 "permitted_user_ids": [authenticated_subject_id], "created_at": now,
                 "expires_at": expires,
-                "attestation_sha256": hashlib.sha256(consent_attestation.encode()).hexdigest()}
+                "attestation_sha256": hashlib.sha256(consent_attestation.encode()).hexdigest(),
+                "revoked_at": None, "deleted_at": None}
         sig = hmac.new(self._audit_key, _canonical(body), hashlib.sha256).hexdigest()
         with self._connect() as db:
             db.execute("BEGIN IMMEDIATE")
@@ -367,49 +450,23 @@ class ConsentPolicyStore:
         self, *, tenant_id: str, authenticated_requester_id: str, asset_id: str,
         purpose: str, operation: str, require_commercial: bool = False,
     ) -> dict:
+        result = None
+        error = None
         with self._connect() as db:
-            row = db.execute(
-                "SELECT * FROM media_consents WHERE tenant_id=? AND asset_id=?",
-                (tenant_id, asset_id),
-            ).fetchone()
-            if row is None:
-                self._audit(db, tenant_id, authenticated_requester_id, "AUTHORIZATION_CHECK", asset_id, "DENY", "missing")
-                raise ConsentPolicyError("no consent exists for this identity asset")
-            consent_body = {
-                "consent_id": row["consent_id"],
-                "tenant_id": row["tenant_id"],
-                "asset_id": row["asset_id"],
-                "modality": row["modality"],
-                "owner_id": row["owner_id"],
-                "permitted_user_ids": json.loads(row["permitted_user_ids"]),
-                "purposes": json.loads(row["allowed_purposes"]),
-                "operations": json.loads(row["allowed_operations"]),
-                "commercial": bool(row["commercial_permitted"]),
-                "created_at": row["created_at"],
-                "expires_at": row["expires_at"],
-                "attestation_sha256": row["attestation_sha256"],
-            }
-            expected_record_hmac = hmac.new(
-                self._audit_key, _canonical(consent_body), hashlib.sha256
-            ).hexdigest()
-            if not hmac.compare_digest(expected_record_hmac, row["record_hmac"]):
-                self._audit(db, tenant_id, authenticated_requester_id,
-                            "AUTHORIZATION_CHECK", asset_id, "DENY", "consent record integrity failure")
-                raise ConsentIntegrityError("consent record integrity check failed")
-            now = self._clock()
-            reasons = []
-            if row["revoked_at"] is not None: reasons.append("consent revoked")
-            if row["deleted_at"] is not None: reasons.append("identity asset deleted")
-            if row["expires_at"] is not None and row["expires_at"] <= now: reasons.append("consent expired")
-            if authenticated_requester_id not in json.loads(row["permitted_user_ids"]): reasons.append("requester not permitted")
-            if purpose not in json.loads(row["allowed_purposes"]): reasons.append("purpose not permitted")
-            if operation not in json.loads(row["allowed_operations"]): reasons.append("operation not permitted")
-            if require_commercial and not row["commercial_permitted"]: reasons.append("commercial use not permitted")
-            if reasons:
-                self._audit(db, tenant_id, authenticated_requester_id, "AUTHORIZATION_CHECK", asset_id, "DENY", ";".join(reasons))
-                raise ConsentPolicyError("authorization denied: " + "; ".join(reasons))
-            self._audit(db, tenant_id, authenticated_requester_id, "AUTHORIZATION_CHECK", asset_id, "ALLOW", purpose + ":" + operation)
-            return dict(row)
+            db.execute("BEGIN IMMEDIATE")
+            try:
+                result, error = self._authorize_in_transaction(
+                    db, tenant_id=tenant_id, authenticated_requester_id=authenticated_requester_id,
+                    asset_id=asset_id, purpose=purpose, operation=operation,
+                    require_commercial=require_commercial,
+                )
+                db.execute("COMMIT")
+            except Exception:
+                if db.in_transaction: db.execute("ROLLBACK")
+                raise
+        if error is not None: raise error
+        assert result is not None
+        return result
 
     def store_encrypted_asset(
         self, *, tenant_id: str, authenticated_owner_id: str, asset_id: str,
@@ -417,36 +474,62 @@ class ConsentPolicyStore:
     ) -> str:
         if not asset_name or "/" in asset_name or "\\" in asset_name or not isinstance(plaintext, bytes):
             raise ValueError("asset_name must be a simple name and plaintext must be bytes")
-        self.authorize(tenant_id=tenant_id, authenticated_requester_id=authenticated_owner_id,
-                       asset_id=asset_id, purpose=purpose, operation="enroll")
         nonce = secrets.token_bytes(12)
-        aad = f"{tenant_id}:{asset_id}:{asset_name}".encode()
+        aad = _canonical({"tenant_id": tenant_id, "asset_id": asset_id, "asset_name": asset_name})
         ciphertext = AESGCM(self._tenant_encryption_key(tenant_id)).encrypt(nonce, plaintext, aad)
         digest = hashlib.sha256(plaintext).hexdigest()
+        error = None
         with self._connect() as db:
-            db.execute(
-                "INSERT INTO media_identity_assets VALUES (?,?,?,?,?,?,?)",
-                (tenant_id, asset_id, asset_name, nonce, ciphertext, digest, self._clock()),
-            )
-            self._audit(db, tenant_id, authenticated_owner_id, "IDENTITY_ASSET_STORED", asset_id, "ALLOW", asset_name)
+            db.execute("BEGIN IMMEDIATE")
+            try:
+                _, error = self._authorize_in_transaction(
+                    db, tenant_id=tenant_id, authenticated_requester_id=authenticated_owner_id,
+                    asset_id=asset_id, purpose=purpose, operation="enroll",
+                )
+                if error is None:
+                    db.execute(
+                        "INSERT INTO media_identity_assets VALUES (?,?,?,?,?,?,?)",
+                        (tenant_id, asset_id, asset_name, nonce, ciphertext, digest, self._clock()),
+                    )
+                    self._audit(db, tenant_id, authenticated_owner_id,
+                                "IDENTITY_ASSET_STORED", asset_id, "ALLOW", asset_name)
+                db.execute("COMMIT")
+            except Exception:
+                if db.in_transaction: db.execute("ROLLBACK")
+                raise
+        if error is not None: raise error
         return digest
 
     def load_encrypted_asset(
         self, *, tenant_id: str, authenticated_requester_id: str, asset_id: str,
         asset_name: str, purpose: str, operation: str = "generate",
     ) -> bytes:
-        self.authorize(tenant_id=tenant_id, authenticated_requester_id=authenticated_requester_id,
-                       asset_id=asset_id, purpose=purpose, operation=operation)
+        error = None
+        row = None
         with self._connect() as db:
-            row = db.execute(
-                "SELECT nonce,ciphertext,plaintext_sha256 FROM media_identity_assets WHERE tenant_id=? AND asset_id=? AND asset_name=?",
-                (tenant_id, asset_id, asset_name),
-            ).fetchone()
-        if row is None:
-            raise KeyError(asset_name)
-        aad = f"{tenant_id}:{asset_id}:{asset_name}".encode()
+            db.execute("BEGIN IMMEDIATE")
+            try:
+                _, error = self._authorize_in_transaction(
+                    db, tenant_id=tenant_id, authenticated_requester_id=authenticated_requester_id,
+                    asset_id=asset_id, purpose=purpose, operation=operation,
+                )
+                if error is None:
+                    row = db.execute(
+                        "SELECT nonce,ciphertext,plaintext_sha256 FROM media_identity_assets "
+                        "WHERE tenant_id=? AND asset_id=? AND asset_name=?",
+                        (tenant_id, asset_id, asset_name),
+                    ).fetchone()
+                db.execute("COMMIT")
+            except Exception:
+                if db.in_transaction: db.execute("ROLLBACK")
+                raise
+        if error is not None: raise error
+        if row is None: raise KeyError(asset_name)
+        aad = _canonical({"tenant_id": tenant_id, "asset_id": asset_id, "asset_name": asset_name})
         try:
-            plaintext = AESGCM(self._tenant_encryption_key(tenant_id)).decrypt(row["nonce"], row["ciphertext"], aad)
+            plaintext = AESGCM(self._tenant_encryption_key(tenant_id)).decrypt(
+                row["nonce"], row["ciphertext"], aad
+            )
         except Exception as exc:
             raise ConsentIntegrityError("encrypted identity asset failed AES-GCM authentication") from exc
         if not hmac.compare_digest(hashlib.sha256(plaintext).hexdigest(), row["plaintext_sha256"]):
@@ -458,7 +541,7 @@ class ConsentPolicyStore:
             db.execute("BEGIN IMMEDIATE")
             try:
                 row = db.execute(
-                    "SELECT owner_id,revoked_at FROM media_consents WHERE tenant_id=? AND asset_id=?",
+                    "SELECT * FROM media_consents WHERE tenant_id=? AND asset_id=?",
                     (tenant_id, asset_id),
                 ).fetchone()
                 if row is None: raise KeyError(asset_id)
@@ -467,6 +550,7 @@ class ConsentPolicyStore:
                 if row["revoked_at"] is None:
                     db.execute("UPDATE media_consents SET revoked_at=? WHERE tenant_id=? AND asset_id=?",
                                (self._clock(), tenant_id, asset_id))
+                    self._refresh_consent_record_hmac(db, tenant_id, asset_id)
                 self._audit(db, tenant_id, authenticated_actor_id, "CONSENT_REVOKED", asset_id, "REVOKED")
                 db.execute("COMMIT")
             except Exception:
@@ -478,7 +562,7 @@ class ConsentPolicyStore:
             db.execute("BEGIN IMMEDIATE")
             try:
                 row = db.execute(
-                    "SELECT owner_id FROM media_consents WHERE tenant_id=? AND asset_id=?",
+                    "SELECT * FROM media_consents WHERE tenant_id=? AND asset_id=?",
                     (tenant_id, asset_id),
                 ).fetchone()
                 if row is None: raise KeyError(asset_id)
@@ -487,6 +571,7 @@ class ConsentPolicyStore:
                 db.execute("DELETE FROM media_identity_assets WHERE tenant_id=? AND asset_id=?", (tenant_id, asset_id))
                 db.execute("UPDATE media_consents SET revoked_at=COALESCE(revoked_at,?), deleted_at=? WHERE tenant_id=? AND asset_id=?",
                            (self._clock(), self._clock(), tenant_id, asset_id))
+                self._refresh_consent_record_hmac(db, tenant_id, asset_id)
                 self._audit(db, tenant_id, authenticated_actor_id, "IDENTITY_DELETED", asset_id, "DELETED")
                 db.execute("COMMIT")
             except Exception:

@@ -577,6 +577,21 @@ export const insertSystemSnapshotSchema = createInsertSchema(systemSnapshots).om
 export type SystemSnapshot = typeof systemSnapshots.$inferSelect;
 export type InsertSystemSnapshot = z.infer<typeof insertSystemSnapshotSchema>;
 
+export const commandCenterRecords = pgTable("command_center_records", {
+  id: serial("id").primaryKey(),
+  ownerId: text("owner_id").notNull(),
+  recordType: text("record_type").notNull(),
+  recordKey: text("record_key").notNull(),
+  source: text("source").notNull(),
+  status: text("status").notNull().default("catalogued"),
+  payload: jsonb("payload").notNull().default(sql`'{}'::jsonb`),
+  createdAt: timestamp("created_at").defaultNow().notNull(),
+  updatedAt: timestamp("updated_at").defaultNow().notNull(),
+}, (table) => ({
+  ownerTypeKeyUnique: uniqueIndex("command_center_records_owner_type_key_uq").on(table.ownerId, table.recordType, table.recordKey),
+  ownerUpdatedAtIdx: index("command_center_records_owner_updated_at_idx").on(table.ownerId, table.updatedAt.desc()),
+}));
+
 export const costEvents = pgTable("cost_events", {
   id: serial("id").primaryKey(),
   botId: integer("bot_id").references(() => botProfiles.id, { onDelete: "cascade" }),

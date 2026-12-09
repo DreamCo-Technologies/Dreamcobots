@@ -132,7 +132,7 @@ def main():
     )
     tokenizer_json = args.tokenizer / "tokenizer.json"
     tokenizer_schema = json.loads(tokenizer_json.read_text(encoding="utf-8")).get("schema") if tokenizer_json.is_file() else None
-    if tokenizer_schema == "dreamco.local_byte_tokenizer.v1":
+    if tokenizer_schema == "dreamco.local_byte_tokenizer.v2":
         try:
             from .local_byte_tokenizer import LocalByteTokenizer
         except ImportError:

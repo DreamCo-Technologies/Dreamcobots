@@ -73,26 +73,113 @@ def load_recipe(path: Path) -> dict[str, Any]:
         raise ValueError("unsupported or missing DreamCo Foundry recipe schema")
     if not recipe.get("artifact_dir"):
         raise ValueError("recipe must declare artifact_dir")
+    if recipe.get("mode") == "scratch" and recipe.get("schema") != "dreamco.foundry.recipe.v2":
+        raise PermissionError("legacy v1 scratch recipes are blocked; independent division training requires the exact native v2 contract")
     if recipe.get("schema") == "dreamco.foundry.recipe.v2":
         architecture = recipe.get("architecture") or {}
         runtime = recipe.get("offline_runtime") or {}
+        tokenizer = recipe.get("tokenizer") or {}
+        contract = recipe.get("independent_model_contract") or {}
         if recipe.get("mode") != "scratch":
             raise ValueError("recipe v2 is reserved for independent native scratch models")
-        if runtime.get("backend") != "native_pytorch":
-            raise ValueError("recipe v2 requires the implemented native PyTorch offline backend")
+        if recipe.get("status") != "RECIPE_ONLY_NATIVE_RUNTIME_IMPLEMENTED":
+            raise PermissionError("recipe v2 must identify the implemented native runtime; stale pending-runtime recipes are blocked")
+        if runtime.get("backend") != "native_pytorch" or runtime.get("native_runtime_implementation_required") is not False:
+            raise PermissionError("recipe v2 requires the implemented native PyTorch offline backend")
+        if runtime.get("training_status") != "BLOCKED_UNTIL_LANE_DATA_AND_SIGNED_RUN_TICKET":
+            raise ValueError("recipe v2 must remain blocked until lane data and signed run-ticket authorization exist")
         if runtime.get("huggingface_dependencies_allowed") is not False or runtime.get("network_access_during_optimizer_steps") is not False:
             raise PermissionError("recipe v2 prohibits Hugging Face runtime dependencies and network access during optimizer steps")
-        if architecture.get("parameters_target") != 45000000 or architecture.get("parameter_tolerance_fraction") != 0:
-            raise ValueError("recipe v2 requires an exact 45,000,000-parameter full-weight model")
-        if architecture.get("vocab_size") != (recipe.get("tokenizer") or {}).get("vocab_size"):
-            raise ValueError("recipe v2 architecture and tokenizer vocabularies must match")
-        if not recipe.get("model_id") or recipe.get("run_name") != recipe.get("model_id"):
-            raise ValueError("recipe v2 run_name must equal its canonical model_id")
-        contract = recipe.get("independent_model_contract") or {}
-        if (contract.get("shared_trainable_weights") is not False
+        if architecture.get("parameters_target") != 45038208 or architecture.get("parameter_tolerance_fraction") != 0:
+            raise ValueError("recipe v2 requires an exact 45,038,208-parameter full-weight model")
+        dimensions = ("vocab_size", "hidden_size", "layers", "attention_heads", "intermediate_size", "norms_per_layer")
+        if any(isinstance(architecture.get(key), bool) or not isinstance(architecture.get(key), int) or architecture[key] <= 0 for key in dimensions):
+            raise ValueError("recipe v2 architecture dimensions must be positive integers")
+        hidden = architecture["hidden_size"]
+        if hidden % architecture["attention_heads"] or (hidden // architecture["attention_heads"]) % 2:
+            raise ValueError("recipe v2 architecture must use divisible, even RoPE attention head dimensions")
+        if (architecture.get("tie_word_embeddings") is not True
+                or architecture.get("attention_bias") is not False
+                or architecture.get("mlp_bias") is not False
+                or architecture.get("normalization") != "rmsnorm"
+                or architecture.get("final_norm") is not True
+                or architecture.get("positional_embedding") != "rotary_parameter_free"):
+            raise ValueError("recipe v2 architecture differs from the approved bias-free tied-embedding RMSNorm/RoPE contract")
+        formula_count = (
+            architecture["vocab_size"] * hidden
+            + architecture["layers"] * (
+                4 * hidden * hidden
+                + 3 * hidden * architecture["intermediate_size"]
+                + architecture["norms_per_layer"] * hidden
+            )
+            + hidden
+        )
+        if formula_count != 45038208 or architecture.get("estimated_parameters") != formula_count or architecture.get("formula_parameter_count") != formula_count:
+            raise ValueError("recipe v2 formula must resolve to exactly 45,038,208 parameters")
+        expected_architecture = {
+            "family": "decoder_only_transformer", "vocab_size": 512, "hidden_size": 384,
+            "layers": 19, "attention_heads": 8, "intermediate_size": 1536,
+            "norms_per_layer": 2,
+        }
+        if any(architecture.get(key) != value for key, value in expected_architecture.items()):
+            raise ValueError("recipe v2 dimensions must match the canonical 384/19/8/1536/512 45M architecture")
+        if architecture.get("parameter_count_formula") != "vocab_size*hidden_size + layers*(4*hidden_size^2 + 3*hidden_size*intermediate_size + norms_per_layer*hidden_size) + (final_norm ? hidden_size : 0)":
+            raise ValueError("recipe v2 parameter-count formula must match the canonical decoder formula")
+        if (recipe.get("packing") or {}).get("sequence_length") != 1024:
+            raise ValueError("recipe v2 requires the canonical 1,024-token context window")
+        if architecture.get("parameter_count_method") != "formula_plus_runtime_tensor_count":
+            raise ValueError("recipe v2 must declare runtime tensor-count verification")
+        if architecture.get("vocab_size") != tokenizer.get("vocab_size") or tokenizer.get("vocab_size") != 512:
+            raise ValueError("recipe v2 architecture and native tokenizer must use the exact 268-token vocabulary")
+        try:
+            from .local_byte_tokenizer import SPECIAL_TOKENS
+        except ImportError:
+            from local_byte_tokenizer import SPECIAL_TOKENS
+        if (tokenizer.get("special_tokens") != list(SPECIAL_TOKENS)
+                or tokenizer.get("division_owned") is not True
+                or tokenizer.get("fit_split") != "train"):
+            raise ValueError("recipe v2 tokenizer must match the native 12-token byte fallback and be division-owned")
+        if tokenizer.get("algorithm") != "DreamCo native byte-fallback tokenizer":
+            raise ValueError("recipe v2 must use the canonical native byte-fallback tokenizer")
+        if not recipe.get("model_id") or recipe.get("run_name") != recipe.get("model_id") or not recipe.get("model_version"):
+            raise ValueError("recipe v2 requires a canonical model ID, matching run_name, and version")
+        if (contract.get("full_parameter_target") != 45038208
+                or contract.get("parameter_tolerance_fraction") != 0
+                or contract.get("independent_initialization") is not True
+                or contract.get("shared_trainable_weights") is not False
                 or contract.get("independent_full_weights") is not True
                 or contract.get("adapter_only_is_not_compliant") is not True):
-            raise ValueError("recipe v2 requires independent full weights and rejects adapter-only models")
+            raise ValueError("recipe v2 requires 45M independently initialized full weights and rejects adapter-only models")
+        dataset = recipe.get("dataset") or {}
+        if dataset.get("holdout_used_for_training") is not False or set(dataset.get("required_splits", [])) != {"train", "validation", "holdout"}:
+            raise ValueError("recipe v2 must separate train, validation, and evaluation-only holdout splits")
+        if dataset.get("rights_review_required") is not True:
+            raise PermissionError("recipe v2 requires a rights review for every division dataset")
+        packing = recipe.get("packing") or {}
+        if (packing.get("train_split") != "train" or packing.get("validation_split") != "validation"
+                or packing.get("holdout_split") != "holdout" or packing.get("cross_division_mixing") is not False):
+            raise ValueError("recipe v2 must keep division data splits isolated")
+        division_number = recipe.get("division_number")
+        if isinstance(division_number, bool) or not isinstance(division_number, int) or not 1 <= division_number <= 65:
+            raise ValueError("recipe v2 must identify one canonical division number from 1 to 65")
+        registry_path = Path(__file__).resolve().parents[2] / "config" / "masterbot-65-registry.json"
+        registry = json.loads(registry_path.read_text(encoding="utf-8"))
+        division = next((row for row in registry.get("divisions", []) if row.get("id") == division_number), None)
+        if not division:
+            raise ValueError("recipe v2 division number is absent from the canonical 65-division registry")
+        slug = re.sub(r"[^a-z0-9]+", "-", division["name"].lower()).strip("-")
+        expected_division_id = f"DIV-{division_number:02d}-{slug.upper()}"
+        expected_model_id = f"dreamco/masterbot/{slug}-45038208"
+        expected_artifact_dir = f"artifacts/foundry/65_divisions/{expected_division_id}/45m-v1"
+        expected_manifest = "data/clean_room/authorization_manifest.json"
+        if (recipe.get("division_name") != division["name"]
+                or recipe.get("division_id") != expected_division_id
+                or recipe.get("model_id") != expected_model_id
+                or recipe.get("artifact_dir") != expected_artifact_dir
+                or dataset.get("manifest_path") != expected_manifest
+                or dataset.get("division_scope") != expected_division_id
+                or recipe.get("seed") != 42000 + division_number):
+            raise PermissionError("recipe v2 model, artifact, dataset, or seed identity does not match the canonical division registry")
     return recipe
 
 
@@ -206,14 +293,16 @@ def _load_runtime():
 
 
 
-def validate_parameter_count(actual: int, target: int, tolerance: float = 0.01) -> None:
-    """Reject scratch architectures whose parameter count drifts beyond the recipe tolerance."""
-    if target <= 0 or not 0 < tolerance <= 0.1:
-        raise ValueError("parameter target and tolerance must be positive and bounded")
-    if abs(actual - target) / target > tolerance:
+def validate_parameter_count(actual: int, target: int, tolerance: float = 0.0) -> None:
+    """Require the exact parameter count; the 65-division contract has zero tolerance."""
+    if (isinstance(actual, bool) or not isinstance(actual, int) or actual <= 0
+            or isinstance(target, bool) or not isinstance(target, int) or target <= 0):
+        raise ValueError("actual and target parameter counts must be positive integers")
+    if tolerance != 0.0:
+        raise ValueError("the independent 45M division contract requires zero tolerance")
+    if actual != target:
         raise ValueError(
-            f"scratch architecture has {actual:,} parameters; target is {target:,} "
-            f"({tolerance:.1%} tolerance)"
+            f"scratch architecture has {actual:,} parameters; exactly {target:,} are required (zero tolerance)"
         )
 
 def _load_model(recipe: dict[str, Any], tokenizer, checkpoint: Path | None = None, manifest: dict[str, Any] | None = None):
@@ -260,9 +349,9 @@ def _load_model(recipe: dict[str, Any], tokenizer, checkpoint: Path | None = Non
             pad_token_id=tokenizer.pad_token_id,
         )
         model = LlamaForCausalLM(config)
-        target = int(arch.get("parameters_target", 45_000_000))
+        target = int(arch.get("parameters_target", 45_038_208))
         actual = sum(parameter.numel() for parameter in model.parameters())
-        validate_parameter_count(actual, target, tolerance=0.01)
+        validate_parameter_count(actual, target, tolerance=float(arch.get("parameter_tolerance_fraction", 0.0)))
         print(f"Initialized scratch model with {actual:,} parameters (target {target:,})")
     else:
         base = recipe.get("base_model", {})
@@ -624,6 +713,9 @@ def main():
 
     recipe = load_recipe(args.recipe)
     if recipe.get("schema") == "dreamco.foundry.recipe.v2":
+        expected_manifest = (Path(__file__).resolve().parents[2] / recipe["dataset"]["manifest_path"]).resolve()
+        if args.manifest.resolve() != expected_manifest:
+            raise PermissionError("native v2 training must use the signed authorization manifest bound by the recipe")
         require_division_tokenizer(args.tokenizer, args.division_id)
     backend = args.backend if args.backend != "auto" else ("local_torch" if recipe.get("mode") == "scratch" else "transformers")
     if recipe.get("schema") == "dreamco.foundry.recipe.v2" and backend != "local_torch":

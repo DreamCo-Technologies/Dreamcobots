@@ -6,7 +6,15 @@ on:
       - "config/masterbot-65-registry.json"
       - "config/division-model-45m-offline-policy.json"
       - "tools/generate_65_division_recipes.py"
+      - "stages/05_model_foundry/train_weights.py"
+      - "stages/05_model_foundry/local_scratch_trainer.py"
+      - "stages/05_model_foundry/local_byte_tokenizer.py"
+      - "stages/05_model_foundry/recipes/scratch_45m_division.yaml"
       - "tests/test_generate_65_division_recipes.py"
+      - "tests/test_native_local_scratch_trainer.py"
+      - "tests/test_65_division_recipe_contract_workflow.py"
+      - ".github/workflows/foundry-ticketed-preparation.yml"
+      - ".github/workflows/foundry-ticketed-weight-training.yml"
       - ".github/workflows/65-division-45m-recipe-contract.yml"
   workflow_dispatch:
 
@@ -22,6 +30,10 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: Install signature-verification dependency for native recipe gate
+        run: python -m pip install "cryptography>=50.0.0,<51" "PyYAML>=6.0.2,<7"
+      - name: Validate this workflow's YAML and contract assertions
+        run: python -m unittest tests.test_65_division_recipe_contract_workflow -v
       - name: Run 65-division generator contract tests
         run: python -m unittest discover -s tests -p "test_generate_65_division_recipes.py" -v
       - name: Generate all 65 isolated recipes
@@ -38,10 +50,20 @@ jobs:
           assert len(files) == 65, f"expected 65 recipes, found {len(files)}"
           rows = [json.loads(path.read_text(encoding="utf-8")) for path in files]
           assert len({row["division_id"] for row in rows}) == 65
+          assert len({row["division_number"] for row in rows}) == 65
+          assert {row["division_number"] for row in rows} == set(range(1, 66))
           assert len({row["model_id"] for row in rows}) == 65
-          assert all(row["architecture"]["parameters_target"] == 45_000_000 for row in rows)
-          assert all(row["offline_runtime"]["training_status"] == "BLOCKED_UNTIL_NATIVE_RUNTIME_AND_LANE_AUTHORIZATION" for row in rows)
-          print("Verified 65 unique, independent 45M recipe contracts; no training is claimed.")
+          assert all(row["architecture"]["parameters_target"] == 45_038_208 for row in rows)
+          assert all(row["dataset"]["manifest_path"] == "data/clean_room/authorization_manifest.json" for row in rows)
+          assert all(row["dataset"]["division_scope"] == row["division_id"] for row in rows)
+          assert all(row["offline_runtime"]["training_status"] == "BLOCKED_UNTIL_LANE_DATA_AND_SIGNED_RUN_TICKET" for row in rows)
+          assert all(row["offline_runtime"]["native_runtime_implementation_required"] is False for row in rows)
+          assert all(row["status"] == "RECIPE_ONLY_NATIVE_RUNTIME_IMPLEMENTED" for row in rows)
+          assert all(row["native_runtime"]["status"] == "IMPLEMENTED_CODE_CONTRACT_TESTED_NOT_TRAINED" for row in rows)
+          assert all(row["native_runtime"]["backend"] == "native_pytorch" for row in rows)
+          assert all(row["architecture"]["parameter_count_method"] == "formula_plus_runtime_tensor_count" for row in rows)
+          assert all(len(row["tokenizer"]["special_tokens"]) == 12 for row in rows)
+          print("Verified 65 unique native v2 45M recipes; lane data and signed run tickets remain required; no training is claimed.")
           PY
       - name: Preserve generated recipe artifact
         uses: actions/upload-artifact@v4

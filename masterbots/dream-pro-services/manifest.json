@@ -1,0 +1,48 @@
+{
+  "schema": "dreamco.masterbot_package_manifest.v1",
+  "masterbot_id": 6,
+  "masterbot_name": "DreamProServices",
+  "slug": "dream-pro-services",
+  "contract_path": "config/masterbot-65-mission-contracts.json",
+  "runtime": {
+    "adapter": "buddy.masterbot_runtime.registry.MasterBotRuntime",
+    "mode": "plan_only",
+    "dispatch_enabled": false
+  },
+  "priority": null,
+  "role_type": "domain_specialist",
+  "focus_areas": [
+    "client discovery",
+    "proposal development",
+    "engagement delivery",
+    "quality assurance",
+    "client success"
+  ],
+  "training_path": {
+    "template": "config/buddy-division-masterbot-learning-paths.json#stage_template",
+    "stages": [
+      "mission_and_boundaries",
+      "domain_fundamentals",
+      "tools_and_software",
+      "professional_workflows",
+      "specialist_capabilities",
+      "benchmark_and_transfer",
+      "instructor_and_improvement"
+    ],
+    "execution_status": "NOT_STARTED"
+  },
+  "evidence_gates": [
+    "rights_cleared_training_sources",
+    "owner_approved_primary_route",
+    "sandbox_test_results",
+    "independent_holdout_benchmark",
+    "repeat_pass_regression_evidence"
+  ],
+  "execution_policy": {
+    "owner_review_required": true,
+    "source_rights_required": true,
+    "human_approval_required": true,
+    "external_side_effects_allowed": false
+  },
+  "status": "SPEC_ONLY"
+}

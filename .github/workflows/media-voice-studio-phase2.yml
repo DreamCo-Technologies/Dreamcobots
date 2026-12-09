@@ -1,0 +1,58 @@
+name: Media Voice Studio Phase 2
+
+on:
+  pull_request:
+    paths:
+      - "media_studio/engines/moss_tts_nano.py"
+      - "media_studio/services/**"
+      - "media_studio/tests/test_voice_studio.py"
+      - "media_studio/docs/VOICE_STUDIO.md"
+      - ".github/workflows/media-voice-studio-phase2.yml"
+  push:
+    branches: [main]
+    paths:
+      - "media_studio/engines/moss_tts_nano.py"
+      - "media_studio/services/**"
+      - "media_studio/tests/test_voice_studio.py"
+      - "media_studio/docs/VOICE_STUDIO.md"
+      - ".github/workflows/media-voice-studio-phase2.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: media-voice-studio-phase2-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  voice-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install focused dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "cryptography>=42" pytest
+      - name: Compile Voice Studio modules
+        run: |
+          python -m py_compile \
+            media_studio/engines/moss_tts_nano.py \
+            media_studio/services/voice_studio.py \
+            media_studio/scripts/prepare_moss_tts_nano.py
+      - name: Run voice security and media contracts
+        env:
+          PYTHONPATH: media_studio
+        run: |
+          python -m pytest media_studio/tests/test_consent_policy.py media_studio/tests/test_voice_studio.py media_studio/tests/test_moss_tts_nano.py media_studio/tests/test_prepare_moss_tts_nano.py media_studio/tests/test_services_package.py -q --junitxml=media-voice-studio-junit.xml
+      - name: Upload test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: media-voice-studio-phase2-evidence
+          path: media-voice-studio-junit.xml
+          if-no-files-found: warn

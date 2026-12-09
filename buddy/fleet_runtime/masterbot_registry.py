@@ -1,0 +1,438 @@
+"""Evidence-aware view and SQLite sync for the canonical 65 MasterBots.
+
+This module never imports arbitrary division files and never promotes a registry
+identity to a verified runtime. It reuses the canonical registry, mission
+contracts, fleet manifests, and routing resolver.
+"""
+from __future__ import annotations
+
+from contextlib import closing
+from datetime import datetime, timezone
+import hashlib
+import hmac
+import os
+import json
+from pathlib import Path
+import sqlite3
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[2]
+REGISTRY_PATH = ROOT / "config" / "masterbot-65-registry.json"
+MISSIONS_PATH = ROOT / "config" / "masterbot-65-mission-contracts.json"
+DEFAULT_DB_PATH = ROOT / "artifacts" / "telemetry" / "buddy_evidence.db"
+
+
+def _read_json(path: Path) -> dict[str, Any]:
+    value = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(value, dict):
+        raise ValueError(f"{path.name} must contain a JSON object")
+    return value
+
+
+def _sha256(path: Path) -> str:
+    return hashlib.sha256(path.read_bytes()).hexdigest()
+
+
+def verify_masterbot_dispatch_receipt(
+    receipt: dict[str, Any], signing_key: str | bytes | None = None
+) -> bool:
+    """Verify receipt integrity and HMAC authenticity when the receipt is signed."""
+    body = dict(receipt)
+    digest = body.pop("receipt_sha256", None)
+    signature = body.pop("signature", None)
+    body["signature"] = None
+    if not isinstance(digest, str):
+        return False
+    expected_digest = hashlib.sha256(json.dumps(
+        body, sort_keys=True, separators=(",", ":"), ensure_ascii=False, default=str,
+    ).encode("utf-8")).hexdigest()
+    if not hmac.compare_digest(expected_digest, digest):
+        return False
+    status = body.get("signature_status")
+    if status == "UNSIGNED":
+        return signature is None
+    if status != "SIGNED":
+        return False
+    key = signing_key or os.getenv("DREAMCO_RECEIPT_HMAC_KEY")
+    if not key:
+        return False
+    key_bytes = key.encode("utf-8") if isinstance(key, str) else key
+    expected_signature = hmac.new(key_bytes, digest.encode("ascii"), hashlib.sha256).hexdigest()
+    return isinstance(signature, str) and hmac.compare_digest(expected_signature, signature)
+
+
+class MasterBotRegistryBridge:
+    """Build a truthful 65-entry readiness snapshot and persist it locally."""
+
+    def __init__(
+        self,
+        *,
+        repository_root: Path | None = None,
+        db_path: Path | None = None,
+        executor: Any | None = None,
+    ) -> None:
+        self.root = (repository_root or ROOT).resolve()
+        self.registry_path = self.root / "config" / "masterbot-65-registry.json"
+        self.missions_path = self.root / "config" / "masterbot-65-mission-contracts.json"
+        self.db_path = Path(db_path) if db_path is not None else self.root / "artifacts" / "telemetry" / "buddy_evidence.db"
+        self._executor = executor
+
+    def _connect(self) -> sqlite3.Connection:
+        self.db_path.parent.mkdir(parents=True, exist_ok=True)
+        connection = sqlite3.connect(self.db_path, timeout=15)
+        connection.row_factory = sqlite3.Row
+        connection.execute("PRAGMA busy_timeout=15000")
+        return connection
+
+    def _initialize_db(self) -> None:
+        with closing(self._connect()) as connection, connection:
+            connection.execute(
+                """
+                CREATE TABLE IF NOT EXISTS masterbot_division_registry (
+                    division_id INTEGER PRIMARY KEY CHECK(division_id BETWEEN 1 AND 65),
+                    division_name TEXT NOT NULL UNIQUE,
+                    mission_status TEXT NOT NULL,
+                    runtime_status TEXT NOT NULL,
+                    runtime_candidates_json TEXT NOT NULL,
+                    evidence_json TEXT NOT NULL,
+                    synced_at TEXT NOT NULL
+                )
+                """
+            )
+            connection.execute(
+                "CREATE INDEX IF NOT EXISTS idx_masterbot_registry_runtime_status "
+                "ON masterbot_division_registry(runtime_status)"
+            )
+            connection.execute(
+                """
+                CREATE TABLE IF NOT EXISTS masterbot_dispatch_receipts (
+                    receipt_sha256 TEXT PRIMARY KEY,
+                    division_id TEXT NOT NULL,
+                    runtime_slug TEXT NOT NULL,
+                    task_type TEXT NOT NULL,
+                    status TEXT NOT NULL,
+                    input_sha256 TEXT NOT NULL,
+                    output_sha256 TEXT NOT NULL,
+                    evidence_json TEXT NOT NULL,
+                    signature_status TEXT NOT NULL CHECK(signature_status IN ('SIGNED', 'UNSIGNED')),
+                    created_at TEXT NOT NULL
+                )
+                """
+            )
+            connection.executescript(
+                """
+                CREATE TRIGGER IF NOT EXISTS masterbot_dispatch_receipts_no_update
+                BEFORE UPDATE ON masterbot_dispatch_receipts
+                BEGIN
+                    SELECT RAISE(ABORT, 'dispatch receipts are append-only');
+                END;
+                CREATE TRIGGER IF NOT EXISTS masterbot_dispatch_receipts_no_delete
+                BEFORE DELETE ON masterbot_dispatch_receipts
+                BEGIN
+                    SELECT RAISE(ABORT, 'dispatch receipts are append-only');
+                END;
+                """
+            )
+
+    def _load_executor(self) -> Any:
+        if self._executor is None:
+            from buddy.fleet_runtime.executor import FleetExecutor
+            self._executor = FleetExecutor(env={})
+        return self._executor
+
+    def assess(self) -> dict[str, Any]:
+        registry = _read_json(self.registry_path)
+        rows = registry.get("divisions")
+        if registry.get("canonical_count") != 65 or not isinstance(rows, list) or len(rows) != 65:
+            raise ValueError("Canonical MasterBot registry must declare exactly 65 divisions")
+        normalized: dict[int, str] = {}
+        for row in rows:
+            if not isinstance(row, dict) or isinstance(row.get("id"), bool):
+                raise ValueError("Every canonical division requires an integer ID and name")
+            division_id = row.get("id")
+            name = row.get("name")
+            if not isinstance(division_id, int) or not 1 <= division_id <= 65:
+                raise ValueError("Canonical division IDs must be integers from 1 through 65")
+            if not isinstance(name, str) or not name.strip():
+                raise ValueError(f"Division {division_id} has an invalid name")
+            if division_id in normalized:
+                raise ValueError(f"Duplicate canonical division ID: {division_id}")
+            normalized[division_id] = name.strip()
+        if set(normalized) != set(range(1, 66)) or len(set(normalized.values())) != 65:
+            raise ValueError("Canonical registry must contain unique IDs 1..65 and unique names")
+
+        missions: dict[int, dict[str, Any]] = {}
+        if self.missions_path.exists():
+            mission_doc = _read_json(self.missions_path)
+            mission_rows = mission_doc.get("divisions", [])
+            if not isinstance(mission_rows, list):
+                raise ValueError("Mission contracts divisions must be a list")
+            for mission in mission_rows:
+                if not isinstance(mission, dict):
+                    continue
+                raw_id = mission.get("masterbot_id")
+                if isinstance(raw_id, int) and not isinstance(raw_id, bool):
+                    if raw_id in missions:
+                        raise ValueError(f"Duplicate mission contract for MasterBot {raw_id}")
+                    missions[raw_id] = mission
+
+        executor = self._load_executor()
+        from buddy.fleet_runtime.routing import resolve_route
+
+        runtime_by_division: dict[int, list[dict[str, Any]]] = {key: [] for key in normalized}
+        for slug in sorted(executor.bots):
+            try:
+                manifest = executor.manifest(slug)
+                route = resolve_route(manifest)
+            except Exception:
+                continue
+            route_id = route.get("primary_masterbot_id")
+            if isinstance(route_id, int) and not isinstance(route_id, bool) and route_id in runtime_by_division:
+                runtime_by_division[route_id].append({
+                    "slug": slug,
+                    "engine": manifest.get("engine"),
+                    "run_policy": manifest.get("run_policy"),
+                    "route_status": route.get("route_status"),
+                    "owner_approval_required": route.get("owner_approval_required", True),
+                    "github_identity_attestation_required": route.get("github_identity_attestation_required", True),
+                })
+
+        results = []
+        for division_id, name in sorted(normalized.items()):
+            candidates = runtime_by_division[division_id]
+            if not candidates:
+                runtime_status = "NO_VERIFIED_RUNTIME_MAPPING"
+            elif any(
+                item["engine"] != "unmapped"
+                and item["run_policy"] == "allowed"
+                and not item["owner_approval_required"]
+                and not item["github_identity_attestation_required"]
+                for item in candidates
+            ):
+                runtime_status = "SANDBOX_DISPATCH_ELIGIBLE"
+            else:
+                runtime_status = "ROUTE_REVIEW_OR_RUNTIME_GATE_REQUIRED"
+
+            mission = missions.get(division_id, {})
+            mission_name = str(mission.get("masterbot_name", "")).strip()
+            mission_matches_identity = not mission or mission_name == name
+            mission_status = (
+                str(mission.get("status", "MISSION_CONTRACT_NOT_FOUND"))
+                if mission_matches_identity else "MISSION_IDENTITY_MISMATCH"
+            )
+            results.append({
+                "division_id": f"DIV-{division_id:02d}",
+                "lane": division_id,
+                "division_name": name,
+                "mission_status": mission_status,
+                "mission": str(mission.get("mission", "")) if mission_matches_identity else "",
+                "runtime_status": runtime_status,
+                "runtime_candidates": candidates,
+                "dispatch_eligible": runtime_status == "SANDBOX_DISPATCH_ELIGIBLE",
+                "production_ready": False,
+            })
+
+        return {
+            "schema": "dreamco.masterbot_runtime_readiness.v1",
+            "canonical_count": 65,
+            "assessed_count": len(results),
+            "dispatch_eligible_count": sum(item["dispatch_eligible"] for item in results),
+            "production_ready_count": 0,
+            "source_sha256": {
+                "masterbot_registry": _sha256(self.registry_path),
+                "mission_contracts": _sha256(self.missions_path) if self.missions_path.exists() else None,
+                "fleet_manifests": _sha256(self.root / "config" / "bots" / "bot-manifests.generated.json")
+                    if (self.root / "config" / "bots" / "bot-manifests.generated.json").exists() else None,
+                "fleet_routing": _sha256(self.root / "buddy" / "fleet_runtime" / "routing.py")
+                    if (self.root / "buddy" / "fleet_runtime" / "routing.py").exists() else None,
+                "domain_crosswalk": _sha256(self.root / "config" / "generated" / "masterbot-55-domain-crosswalk.json")
+                    if (self.root / "config" / "generated" / "masterbot-55-domain-crosswalk.json").exists() else None,
+                "core_crosswalk": _sha256(self.root / "config" / "generated" / "masterbot-45-domain-crosswalk.json")
+                    if (self.root / "config" / "generated" / "masterbot-45-domain-crosswalk.json").exists() else None,
+            },
+            "assessed_at": datetime.now(timezone.utc).isoformat(),
+            "truth_boundary": (
+                "Canonical identity and mission presence are not runtime verification. "
+                "Only an explicitly attested, executable sandbox route is dispatch-eligible. "
+                "This registry sync never certifies production readiness."
+            ),
+            "divisions": results,
+        }
+
+    def sync(self) -> dict[str, Any]:
+        snapshot = self.assess()
+        self._initialize_db()
+        synced_at = snapshot["assessed_at"]
+        with closing(self._connect()) as connection, connection:
+            connection.execute("BEGIN IMMEDIATE")
+            for item in snapshot["divisions"]:
+                connection.execute(
+                    """
+                    INSERT INTO masterbot_division_registry
+                    (division_id, division_name, mission_status, runtime_status,
+                     runtime_candidates_json, evidence_json, synced_at)
+                    VALUES (?, ?, ?, ?, ?, ?, ?)
+                    ON CONFLICT(division_id) DO UPDATE SET
+                        division_name=excluded.division_name,
+                        mission_status=excluded.mission_status,
+                        runtime_status=excluded.runtime_status,
+                        runtime_candidates_json=excluded.runtime_candidates_json,
+                        evidence_json=excluded.evidence_json,
+                        synced_at=excluded.synced_at
+                    """,
+                    (
+                        item["lane"], item["division_name"], item["mission_status"],
+                        item["runtime_status"],
+                        json.dumps(item["runtime_candidates"], sort_keys=True),
+                        json.dumps({
+                            "division_id": item["division_id"],
+                            "source_sha256": snapshot["source_sha256"],
+                            "assessed_at": synced_at,
+                            "production_ready": False,
+                        }, sort_keys=True),
+                        synced_at,
+                    ),
+                )
+        snapshot["persisted_rows"] = len(snapshot["divisions"])
+        snapshot["database"] = str(self.db_path)
+        return snapshot
+
+    def status(self) -> dict[str, Any]:
+        snapshot = self.assess()
+        rows = []
+        if self.db_path.exists():
+            with closing(self._connect()) as connection, connection:
+                table_exists = connection.execute(
+                    "SELECT 1 FROM sqlite_master WHERE type='table' AND name='masterbot_division_registry'"
+                ).fetchone()
+                if table_exists:
+                    rows = connection.execute(
+                        "SELECT division_id, division_name, mission_status, runtime_status, "
+                        "runtime_candidates_json, evidence_json, synced_at FROM masterbot_division_registry "
+                        "ORDER BY division_id"
+                    ).fetchall()
+        persisted = {row["division_id"]: row for row in rows}
+        for item in snapshot["divisions"]:
+            stored = persisted.get(item["lane"])
+            stored_evidence = json.loads(stored["evidence_json"]) if stored else {}
+            is_current = bool(
+                stored
+                and stored["division_name"] == item["division_name"]
+                and stored["mission_status"] == item["mission_status"]
+                and stored["runtime_status"] == item["runtime_status"]
+                and stored_evidence.get("source_sha256") == snapshot["source_sha256"]
+            )
+            item["sqlite_sync_status"] = "SYNCED" if is_current else ("STALE" if stored else "NOT_SYNCED")
+            item["last_synced_at"] = stored["synced_at"] if stored else None
+        snapshot["synced_count"] = sum(item["sqlite_sync_status"] == "SYNCED" for item in snapshot["divisions"])
+        return snapshot
+
+    def dispatch(self, *, lane: int | None = None, division_id: str | None = None,
+                 objective: str | None = None, task_type: str, parameters: dict[str, Any],
+                 action_level: str = "sandbox") -> dict[str, Any]:
+        if action_level not in {"read_only", "sandbox"}:
+            raise PermissionError("Only read_only or sandbox dispatch is permitted by this local bridge")
+        supplied = sum(value is not None for value in (lane, division_id, objective))
+        if supplied != 1:
+            raise ValueError("Provide exactly one of lane, division_id, or objective")
+        if division_id is not None:
+            match = division_id.strip().upper()
+            if not match.startswith("DIV-") or not match[4:].isdigit():
+                raise ValueError("division_id must use DIV-01 through DIV-65")
+            lane = int(match[4:])
+        if objective is not None:
+            from buddy.fleet_runtime.semantic_router import route_candidates
+            routed = route_candidates(objective, top_k=10)
+            matches = [
+                item for item in routed["candidates"]
+                if item["source_kind"] == "masterbot_mission_contract"
+                and item["bot_id"].startswith("MASTERBOT_")
+            ]
+            if not matches:
+                raise LookupError("No canonical MasterBot candidate matched the objective")
+            if len(matches) > 1 and matches[0]["match_score"] == matches[1]["match_score"]:
+                raise LookupError("Ambiguous MasterBot match; specify a division ID")
+            lane = int(matches[0]["bot_id"].split("_", 1)[1])
+        if isinstance(lane, bool) or not isinstance(lane, int) or not 1 <= lane <= 65:
+            raise ValueError("lane must be an integer from 1 through 65")
+
+        snapshot = self.assess()
+        target = snapshot["divisions"][lane - 1]
+        if not target["dispatch_eligible"]:
+            raise PermissionError(
+                f"FAIL_CLOSED: {target['division_id']} is {target['runtime_status']}; "
+                "no execution was started."
+            )
+        # The only eligible path is a uniquely attested sandbox route.
+        candidates = target["runtime_candidates"]
+        if len(candidates) != 1:
+            raise PermissionError("FAIL_CLOSED: dispatch requires exactly one attested runtime mapping")
+        executor = self._load_executor()
+        result = executor.run(
+            candidates[0]["slug"],
+            {"objective": task_type, "input": parameters, "action_level": action_level},
+            stamp=True,
+        )
+        if result.get("status") not in {"ok", "needs_input"} or result.get("live_external_action_taken") is not False:
+            raise RuntimeError("Sandbox execution did not return an accepted no-live-side-effect result")
+        safe_output = {
+            "division_id": target["division_id"],
+            "division_name": target["division_name"],
+            "runtime": candidates[0]["slug"],
+            "status": result["status"],
+            "mode": result.get("mode"),
+            "live_external_action_taken": False,
+            "runtime_evidence": result.get("evidence"),
+        }
+        input_digest = hashlib.sha256(json.dumps(
+            {"task_type": task_type, "parameters": parameters},
+            sort_keys=True, separators=(",", ":"), ensure_ascii=False, default=str,
+        ).encode("utf-8")).hexdigest()
+        output_digest = hashlib.sha256(json.dumps(
+            safe_output, sort_keys=True, separators=(",", ":"), ensure_ascii=False, default=str,
+        ).encode("utf-8")).hexdigest()
+        signing_key = os.getenv("DREAMCO_RECEIPT_HMAC_KEY")
+        receipt_body = {
+            **safe_output,
+            "task_type": task_type,
+            "input_sha256": input_digest,
+            "output_sha256": output_digest,
+            "created_at": datetime.now(timezone.utc).isoformat(),
+            "signature_status": "SIGNED" if signing_key else "UNSIGNED",
+            "signature": None,
+        }
+        canonical_receipt = json.dumps(
+            receipt_body, sort_keys=True, separators=(",", ":"), ensure_ascii=False, default=str,
+        ).encode("utf-8")
+        receipt_hash = hashlib.sha256(canonical_receipt).hexdigest()
+        signature = (
+            hmac.new(signing_key.encode("utf-8"), receipt_hash.encode("ascii"), hashlib.sha256).hexdigest()
+            if signing_key else None
+        )
+        receipt_body["receipt_sha256"] = receipt_hash
+        receipt_body["signature"] = signature
+        self._initialize_db()
+        with closing(self._connect()) as connection, connection:
+            connection.execute(
+                """
+                INSERT INTO masterbot_dispatch_receipts
+                (receipt_sha256, division_id, runtime_slug, task_type, status,
+                 input_sha256, output_sha256, evidence_json, signature_status, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    receipt_hash, target["division_id"], candidates[0]["slug"], task_type,
+                    result["status"], input_digest, output_digest,
+                    json.dumps(receipt_body, sort_keys=True, default=str),
+                    receipt_body["signature_status"],
+                    receipt_body["created_at"],
+                ),
+            )
+        return {
+            **safe_output,
+            "receipt_sha256": receipt_hash,
+            "receipt_signature_status": receipt_body["signature_status"],
+            "receipt_signature": signature,
+            "evidence": result.get("evidence"),
+            "result": result.get("result"),
+        }

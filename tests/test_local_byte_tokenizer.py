@@ -26,7 +26,13 @@ class LocalByteTokenizerTests(unittest.TestCase):
             tokenizer.save_pretrained(Path(tmp))
             loaded = LocalByteTokenizer.from_pretrained(Path(tmp))
             self.assertEqual(len(loaded), 4096)
-            self.assertEqual(loaded.encode("DreamCo <|tool_call|>"), tokenizer.encode("DreamCo <|tool_call|>"))
+            self.assertEqual(loaded.encode("DreamCo <|tool_call|> <|domain_token_00000|>"), tokenizer.encode("DreamCo <|tool_call|> <|domain_token_00000|>"))
+
+    def test_reserved_vocabulary_tokens_round_trip(self):
+        tokenizer = LocalByteTokenizer(512)
+        token = "<|domain_token_00243|>"
+        self.assertEqual(tokenizer.decode(tokenizer.encode(token)), token)
+        self.assertEqual(len(tokenizer.reserved_to_id), 244)
 
     def test_rejects_vocab_smaller_than_special_tokens_and_byte_alphabet(self):
         with self.assertRaises(ValueError):
@@ -36,13 +42,13 @@ class LocalByteTokenizerTests(unittest.TestCase):
     def test_scratch_tokenizer_defaults_to_native_backend(self):
         trainer = (MODULE.parents[0] / "train_tokenizer.py").read_text(encoding="utf-8")
         self.assertIn('choices=["local_byte", "huggingface"], default="local_byte"', trainer)
-        self.assertIn('default=268', trainer)
+        self.assertIn('default=512', trainer)
         self.assertIn("require_network_namespace_isolation", trainer)
         self.assertIn('"huggingface_dependency": False', trainer)
 
     def test_packer_loads_native_artifact_before_optional_transformers(self):
         packer = (MODULE.parents[0] / "pack_tokens.py").read_text(encoding="utf-8")
-        self.assertIn('tokenizer_schema == "dreamco.local_byte_tokenizer.v1"', packer)
+        self.assertIn('tokenizer_schema == "dreamco.local_byte_tokenizer.v2"', packer)
         self.assertIn("from transformers import AutoTokenizer", packer)
         self.assertIn("LocalByteTokenizer.from_pretrained(args.tokenizer)", packer)
 

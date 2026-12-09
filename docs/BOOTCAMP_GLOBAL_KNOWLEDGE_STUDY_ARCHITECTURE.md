@@ -28,6 +28,10 @@ This document defines the intended workflow. It does not claim that ingestion, m
 
 These states must never be conflated. A summary, index, retrieval result, or completed workflow is not proof of model-weight training.
 
+## Mandatory professional engineering curriculum
+
+CI/CD, platform engineering, reliability engineering, data engineering, and MLOps are mandatory college subjects for every relevant learning lane, not optional add-ons. Their canonical competency, lab, assessment, and cross-domain adoption requirements are defined in `docs/bootcamp/CI_CD_AND_MLOPS_COLLEGE_STANDARD.md`. Reuse the existing CI/CD handbook, learning-quality standard, engineering roadmap, universal model-quality curriculum, and college registries; do not create parallel curriculum engines or evidence stores. Coverage must be mapped to the existing G0–G6 progression and verified with practical work and unseen assessments.
+
 ## Global code and capability intelligence
 
 The software catalog should cover languages, runtimes, compilers, package managers, libraries, frameworks, SDKs, APIs, protocols, services, databases, developer tools, and source repositories. Each record should describe:

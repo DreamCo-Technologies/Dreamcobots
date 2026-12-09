@@ -1,0 +1,63 @@
+{
+  "schema": "dreamco.watchtower.hustle_freebie_policy.v1",
+  "version": "1.0.0",
+  "lanes": {
+    "hustles": {
+      "purpose": "Find and compare lawful earning opportunities and side gigs; assess supplied earnings and costs conservatively.",
+      "risk_flags": [
+        "upfront_payment_required",
+        "income_depends_on_recruiting",
+        "guaranteed_income_claim",
+        "high_pressure_sales_tactics",
+        "payout_evidence_not_verified",
+        "business_identity_not_verified",
+        "required_license_not_verified",
+        "material_terms_not_disclosed"
+      ],
+      "required_evidence": [
+        "source_id",
+        "source_url",
+        "observed_at"
+      ],
+      "earnings_fields": [
+        "gross_earnings_usd",
+        "hours_required",
+        "other_costs_usd",
+        "platform_fees_usd"
+      ],
+      "no_guaranteed_income_claims": true,
+      "application_automation_enabled": false,
+      "payment_automation_enabled": false
+    },
+    "free_resources": {
+      "purpose": "Find genuinely free goods, services, samples, education, public benefits and community resources while disclosing costs and eligibility.",
+      "cost_fields": [
+        "item_price_usd",
+        "shipping_usd",
+        "handling_usd",
+        "required_membership_usd"
+      ],
+      "hidden_cost_checks": [
+        "payment_card_required",
+        "trial_auto_renews",
+        "personal_data_exchange_required",
+        "eligibility_not_verified",
+        "source_terms_not_reviewed"
+      ],
+      "redemption_automation_enabled": false
+    }
+  },
+  "shared_policy": {
+    "source_selection_per_user_per_lane": true,
+    "selection_is_not_authorization": true,
+    "official_or_user_selected_sources_only": true,
+    "provider_failure_isolation": true,
+    "no_implicit_fallback": true,
+    "scoring_is_not_proof_of_legitimacy": true,
+    "earnings_or_savings_guaranteed": false,
+    "prohibit_pyramid_schemes_and_recruitment_compensation": true,
+    "prohibit_fraud_phishing_and_illegal_activity": true,
+    "require_human_review": true,
+    "credential_storage": "secret-manager-reference-only"
+  }
+}

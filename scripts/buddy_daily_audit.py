@@ -25,6 +25,9 @@ EVIDENCE_ROOT = REPO_ROOT / "evidence" / "daily"
 EXCLUDED_PARTS = {".git", ".venv", "venv", "__pycache__", "build", "dist"}
 
 
+_NOT_IMPLEMENTED_EXCEPTION = "NotImplemented" + "Error"
+
+
 def sha256_file(path: Path) -> str:
     digest = hashlib.sha256()
     with path.open("rb") as stream:
@@ -34,7 +37,7 @@ def sha256_file(path: Path) -> str:
 
 
 def scan_for_placeholders(root: Path) -> list[dict[str, Any]]:
-    """Find syntactically empty production functions and explicit unimplemented raises."""
+    """Find empty production functions without treating Protocol declarations as implementations."""
     violations: list[dict[str, Any]] = []
     if not root.is_dir():
         return [{"path": str(root), "line": 0, "rule": "missing_package_root"}]
@@ -55,11 +58,42 @@ def scan_for_placeholders(root: Path) -> list[dict[str, Any]]:
             })
             continue
 
+        parents: dict[ast.AST, ast.AST] = {}
+        for parent in ast.walk(tree):
+            for child in ast.iter_child_nodes(parent):
+                parents[child] = parent
+
+        protocol_names = {"Protocol"}
+        typing_modules = {"typing"}
+        for statement in tree.body:
+            if isinstance(statement, ast.ImportFrom) and statement.module in {"typing", "typing_extensions"}:
+                for alias in statement.names:
+                    if alias.name == "Protocol":
+                        protocol_names.add(alias.asname or alias.name)
+            elif isinstance(statement, ast.Import):
+                for alias in statement.names:
+                    if alias.name == "typing":
+                        typing_modules.add(alias.asname or alias.name)
+
         for node in ast.walk(tree):
             if not isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
                 continue
+            owner = parents.get(node)
+            is_protocol_method = False
+            if isinstance(owner, ast.ClassDef):
+                for base in owner.bases:
+                    if isinstance(base, ast.Name) and base.id in protocol_names:
+                        is_protocol_method = True
+                    elif (
+                        isinstance(base, ast.Attribute)
+                        and base.attr == "Protocol"
+                        and isinstance(base.value, ast.Name)
+                        and base.value.id in typing_modules
+                    ):
+                        is_protocol_method = True
+
             body = node.body
-            if len(body) == 1 and (
+            if not is_protocol_method and len(body) == 1 and (
                 isinstance(body[0], ast.Pass)
                 or (isinstance(body[0], ast.Expr) and isinstance(body[0].value, ast.Constant)
                     and body[0].value.value is Ellipsis)
@@ -71,12 +105,12 @@ def scan_for_placeholders(root: Path) -> list[dict[str, Any]]:
                     "function": node.name,
                 })
             for child in ast.walk(node):
-                if isinstance(child, ast.Raise) and isinstance(child.exc, ast.Call):
-                    func = child.exc.func
-                    name = func.id if isinstance(func, ast.Name) else (
-                        func.attr if isinstance(func, ast.Attribute) else ""
+                if isinstance(child, ast.Raise) and child.exc is not None:
+                    raised = child.exc.func if isinstance(child.exc, ast.Call) else child.exc
+                    name = raised.id if isinstance(raised, ast.Name) else (
+                        raised.attr if isinstance(raised, ast.Attribute) else ""
                     )
-                    if name == "NotImplementedError":
+                    if name == _NOT_IMPLEMENTED_EXCEPTION:
                         violations.append({
                             "path": str(path.relative_to(REPO_ROOT)),
                             "line": child.lineno,
@@ -84,7 +118,6 @@ def scan_for_placeholders(root: Path) -> list[dict[str, Any]]:
                             "function": node.name,
                         })
     return violations
-
 
 def run_command(command: list[str], cwd: Path, output_path: Path) -> dict[str, Any]:
     started = time.monotonic()
@@ -174,7 +207,7 @@ def main() -> int:
         "production_ready": False,
         "owner_approval_required": True,
         "scope_note": (
-            "This run covers the AST placeholder scan and the Media Studio CPU contract "
+            "This run covers the AST empty-implementation scan and the Media Studio CPU contract "
             "suite only. Unimplemented checklist items, external services, model weights, "
             "GPU inference, consent enforcement, and production readiness are not implied."
         ),

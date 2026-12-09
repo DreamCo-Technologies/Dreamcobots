@@ -2,22 +2,25 @@
   "schema": "dreamco.division_model_training_policy.v1",
   "status": "PLAN_DEFINED_NOT_EXECUTED",
   "identity": {
-    "model_id_pattern": "dreamco/{division_slug}-mini",
+    "model_id_pattern": "dreamco/{masterbot_slug}-mini",
     "planned_first_release_version": "0.1.0",
     "current_manifest_version": "0.0.0",
-    "version_truth": "0.0.0 remains the inventory slot until an actual checkpoint and model card exist"
+    "version_truth": "0.0.0 remains the inventory slot until an actual checkpoint and model card exist",
+    "model_identity_scope": "one_independent_full_weight_model_per_masterbot_and_per_domain_profile",
+    "canonical_masterbot_registry": "config/masterbot-65-registry.json",
+    "canonical_domain_registry": "config/domain-55-training-registry.json"
   },
   "student_size": {
-    "initial_parameter_target": 45000000,
+    "initial_parameter_target": 45038208,
     "planning_band": [
-      45000000,
-      45000000
+      45038208,
+      45038208
     ],
-    "selection_rule": "Instantiate the DreamCo architecture and measure runner memory, latency, and cost before training. The qualifying model must contain exactly 45,000,000 parameters. Any optional teacher or initialization checkpoint must be separately license-approved; shared initialization never substitutes for independent full-weight training."
+    "selection_rule": "All 65 MasterBot and 55 domain models must instantiate exactly 45,038,208 trainable parameters. The runtime and tokenizer migration must pass before training. Each model requires separate rights-cleared data, tokenizer, optimizer state, checkpoint, holdout and run evidence."
   },
   "tokenizer": {
     "default_mode": "division_owned_native_byte_fallback",
-    "reference_rule": "Each division builds and stores its own DreamCo native byte-fallback tokenizer (vocabulary 268) fit only on that division's authorized training split. Store tokenizer files and SHA-256 beside the division's checkpoint; no tokenizer runtime or fitted vocabulary is shared across divisions.",
+    "reference_rule": "Each of the 120 model identities owns its tokenizer artifact and hash; the 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
     "division_specific_override": "Not applicable to the initial 65-model release: each division owns its tokenizer. Any later tokenizer change requires a versioned migration, compatibility tests, and independent holdout review.",
     "required_evidence": [
       "tokenizer_implementation",
@@ -31,7 +34,7 @@
     "shared_across_divisions": false
   },
   "training": {
-    "strategy": "From-scratch native PyTorch full-weight pretraining, followed by full-weight SFT or continued pretraining when separately approved. Every division trains and saves all 45,000,000 parameters independently. LoRA/QLoRA are supplemental research only and never qualify as an independent 45M model. DPO requires separately approved preference data and must also update full model weights.",
+    "strategy": "From-scratch native PyTorch full-weight training for each of 65 MasterBot and 55 domain models, each at exactly 45,038,208 parameters. Every model trains and saves all parameters independently. No shared trainable backbone or adapter-only substitute qualifies.",
     "distillation": "Use teacher-generated targets only when teacher license, output-use terms, data classification, provenance, and human review permit it; retain teacher ID/revision and teacher-evaluation evidence",
     "checkpoint_key_template": "divisions/{division_id:03d}/models/{model_id}/v{version}/checkpoints/{run_id}/",
     "weight_ownership": "Each division owns a separately trained full-weight 45M checkpoint, optimizer state where retained, training config, dataset lineage, tokenizer, and model card. A common approved initialization may seed independent runs, but all 45M parameters must be trainable and each lane must produce its own weights; a shared frozen backbone plus adapters never qualifies.",
@@ -69,7 +72,8 @@
       ],
       "status": "supplemental_research_only",
       "qualifies_as_independent_45m_model": false
-    }
+    },
+    "status": "BLOCKED_UNTIL_ARCHITECTURE_RUNTIME_MIGRATION"
   },
   "teacher_policy": {
     "coordinator": "Buddy Bootcamp curriculum and teacher orchestration",

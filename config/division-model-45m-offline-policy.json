@@ -4,20 +4,20 @@
   "source_of_truth": "config/masterbot-65-registry.json",
   "expected_division_count": 65,
   "identity": {
-    "model_id_pattern": "dreamco/{division_slug}-mini",
+    "model_id_pattern": "dreamco/{model_scope}/{model_slug}-45038208",
     "model_version": "0.1.0",
     "division_id_pattern": "DIV-{division_number:02d}-{division_slug_upper}"
   },
   "architecture": {
     "family": "decoder_only_transformer",
-    "parameter_target": 45000000,
+    "parameter_target": 45038208,
     "parameter_tolerance_fraction": 0,
-    "estimated_parameters": 45000000,
-    "vocab_size": 268,
-    "hidden_size": 576,
-    "layers": 12,
+    "estimated_parameters": 45038208,
+    "vocab_size": 512,
+    "hidden_size": 384,
+    "layers": 19,
     "attention_heads": 8,
-    "intermediate_size": 1394,
+    "intermediate_size": 1536,
     "tie_word_embeddings": true,
     "attention_bias": false,
     "mlp_bias": false,
@@ -26,7 +26,7 @@
     "final_norm": true,
     "positional_embedding": "rotary_parameter_free",
     "parameter_count_formula": "vocab_size*hidden_size + layers*(4*hidden_size^2 + 3*hidden_size*intermediate_size + norms_per_layer*hidden_size) + (final_norm ? hidden_size : 0)",
-    "parameter_count_method": "formula_only_model_factory_tensor_count_not_yet_measured",
+    "parameter_count_method": "formula_plus_runtime_tensor_count",
     "sequence_length": 1024
   },
   "independence": {
@@ -40,14 +40,42 @@
     "shared_trainable_weights": false,
     "shared_trainer_code_allowed": true,
     "cross_division_raw_corpus_mixing": false,
-    "adapter_only_models_count_as_45m_models": false
+    "adapter_only_models_count_as_45m_models": false,
+    "full_model_weights_per_masterbot": true,
+    "independent_initialization_per_masterbot": true,
+    "independent_optimizer_state_per_masterbot": true,
+    "masterbot_owned_tokenizer": true,
+    "masterbot_owned_training_dataset": true,
+    "masterbot_owned_private_holdout": true,
+    "masterbot_owned_checkpoint": true,
+    "full_model_weights_per_domain": true,
+    "independent_initialization_per_domain": true,
+    "domain_owned_tokenizer": true,
+    "domain_owned_training_dataset": true,
+    "domain_owned_private_holdout": true,
+    "domain_owned_checkpoint": true
   },
   "tokenizer": {
     "implementation": "DreamCo native byte-fallback tokenizer",
-    "vocab_size": 268,
+    "vocab_size": 512,
     "fit_split": "train_only",
     "external_tokenizer_downloads": false,
-    "division_owned": true
+    "division_owned": true,
+    "special_tokens": [
+      "<|pad|>",
+      "<|bos|>",
+      "<|eos|>",
+      "<|unk|>",
+      "<|system|>",
+      "<|user|>",
+      "<|assistant|>",
+      "<|tool_call|>",
+      "<|division_id|>",
+      "<|sandbox_stdout|>",
+      "<|teach_back|>",
+      "<|rubric_pass|>"
+    ],
+    "schema": "dreamco.local_byte_tokenizer.v2"
   },
   "training": {
     "stages": [
@@ -63,7 +91,10 @@
       "holdout_may_be_used_for_training_or_tuning": false
     },
     "authorization": "one signed, short-lived run ticket per division and operation",
-    "promotion": "independent evaluator approval required; no automatic production promotion"
+    "promotion": "independent evaluator approval required; no automatic production promotion",
+    "status": "BLOCKED_UNTIL_120_MODEL_RUNTIME_MIGRATION_AND_PER_MODEL_AUTHORIZATION",
+    "expected_parameter_count": 45038208,
+    "architecture_migration_required": true
   },
   "offline_runtime": {
     "network_access_during_optimizer_steps": false,
@@ -77,7 +108,10 @@
     "allowed_training_backends": [
       "native_pytorch"
     ],
-    "future_backends_not_implemented": ["apple_mlx"],
+    "future_backends_not_implemented": [
+      "apple_mlx",
+      "apple_mps"
+    ],
     "hugging_face_export": "optional_post-training_export_only",
     "offline_execution_evidence_required": true
   },
@@ -85,7 +119,7 @@
     "github_actions_role": "orchestration_and_evidence",
     "github_hosted_gpu_assumed": false,
     "self_hosted_runner_required_for_gpu": true,
-    "apple_silicon_backend": "MLX or verified PyTorch MPS",
+    "apple_silicon_backend": "not_enabled_until_macos_network_isolation_and_MPS_or_MLX_CI_are_verified",
     "per_lane_compute_approval_required": true,
     "blanket_65_lane_compute_approval": false
   },
@@ -95,11 +129,22 @@
     "lane_specific_signed_run_ticket",
     "native_non_huggingface_runtime",
     "network_denied_during_optimizer_steps",
-    "exact_parameter_count_equals_45000000",
+    "exact_parameter_count_equals_45038208",
     "independent_private_holdout_evaluation",
     "checkpoint_and_tokenizer_sha256",
     "cyclonedx_sbom_and_secret_scan",
     "independent_evaluator_attestation"
   ],
-  "truth": "This policy and generated recipes define 65 independent 45M model targets. They do not prove native runtime implementation, dataset authorization, optimizer execution, trained weights, holdout success, or production release."
+  "truth": "The policy and generated recipes define 65 independent 45.038M model targets, and the native PyTorch scratch runtime is implemented and code-contract tested. They do not prove per-lane dataset authorization, optimizer execution, trained weights, private holdout success, or production release.",
+  "native_runtime": {
+    "backend": "native_pytorch",
+    "entrypoint": "stages/05_model_foundry/train_weights.py --backend local_torch",
+    "implementation": "stages/05_model_foundry/local_scratch_trainer.py",
+    "status": "IMPLEMENTED_CODE_CONTRACT_TESTED_NOT_TRAINED"
+  },
+  "expected_masterbot_count": 65,
+  "model_identity_scope": "one_independent_full_weight_model_per_masterbot_registry_id_including_shared_platform_masterbots",
+  "expected_masterbot_model_count": 65,
+  "expected_domain_model_count": 55,
+  "expected_total_model_count": 120
 }

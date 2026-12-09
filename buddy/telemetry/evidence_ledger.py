@@ -33,6 +33,7 @@ class BuddyEvidenceLedger:
                     division_id TEXT NOT NULL,
                     division_name TEXT NOT NULL,
                     status TEXT NOT NULL CHECK(status IN ('VERIFIED','DEGRADED','BLOCKED','FAILED')),
+                    verification_scope TEXT NOT NULL DEFAULT 'STRUCTURAL_ONLY',
                     quality_score REAL NOT NULL CHECK(quality_score >= 0 AND quality_score <= 1),
                     latency_ms REAL NOT NULL CHECK(latency_ms >= 0),
                     target_repo TEXT,
@@ -43,6 +44,9 @@ class BuddyEvidenceLedger:
                     timestamp_utc TEXT NOT NULL
                 )
             """)
+            columns = {row[1] for row in conn.execute("PRAGMA table_info(execution_receipts)")}
+            if "verification_scope" not in columns:
+                conn.execute("ALTER TABLE execution_receipts ADD COLUMN verification_scope TEXT NOT NULL DEFAULT 'STRUCTURAL_ONLY'")
             conn.execute("CREATE INDEX IF NOT EXISTS idx_receipts_division_quality ON execution_receipts(division_id, quality_score)")
             conn.execute("CREATE INDEX IF NOT EXISTS idx_receipts_task ON execution_receipts(task_id)")
 
@@ -51,7 +55,7 @@ class BuddyEvidenceLedger:
                        request: dict[str, Any] | None = None) -> None:
         data = asdict(receipt) if hasattr(receipt, "__dataclass_fields__") else dict(receipt)
         required = ("receipt_sha256", "task_id", "division_number", "division_id", "division_name",
-                    "status", "quality_score", "latency_ms", "deliverable", "critique_notes", "timestamp_utc")
+                    "status", "verification_scope", "quality_score", "latency_ms", "deliverable", "critique_notes", "timestamp_utc")
         missing = [key for key in required if key not in data]
         if missing:
             raise ValueError(f"receipt missing required fields: {missing}")
@@ -63,12 +67,12 @@ class BuddyEvidenceLedger:
             conn.execute("""
                 INSERT INTO execution_receipts (
                     receipt_sha256, task_id, division_number, division_id, division_name,
-                    status, quality_score, latency_ms, target_repo, dispatch_status,
+                    status, verification_scope, quality_score, latency_ms, target_repo, dispatch_status,
                     request_json, deliverable_json, critique_json, timestamp_utc
-                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
             """, (
                 data["receipt_sha256"], data["task_id"], data["division_number"], data["division_id"],
-                data["division_name"], data["status"], data["quality_score"], data["latency_ms"],
+                data["division_name"], data["status"], data["verification_scope"], data["quality_score"], data["latency_ms"],
                 target_repo, dispatch_status,
                 json.dumps(request or {}, sort_keys=True), json.dumps(data["deliverable"], sort_keys=True),
                 json.dumps(data["critique_notes"], sort_keys=True), data["timestamp_utc"],
@@ -81,7 +85,7 @@ class BuddyEvidenceLedger:
             conn.row_factory = sqlite3.Row
             rows = conn.execute("""
                 SELECT * FROM execution_receipts
-                WHERE quality_score < ? OR status != 'VERIFIED'
+                WHERE quality_score < ? OR status != 'VERIFIED' OR verification_scope != 'DOMAIN_VERIFIED'
                 ORDER BY timestamp_utc DESC LIMIT ?
             """, (min_score, limit)).fetchall()
             return [dict(row) for row in rows]

@@ -64,6 +64,18 @@ class PostgresTrainingQueueTests(unittest.TestCase):
   completed=self.queue.complete(1,"train-0123456789abcdef","worker-01",result)
   self.assertEqual(completed["status"],"COMPLETED")
   self.assertEqual(len(completed["result_sha256"]),64)
+ def test_complete_accepts_runner_v3_without_marking_independent_evaluation_complete(self):
+  result={"schema":"dreamco.model_training_result.v3","job_id":"train-0123456789abcdef","masterbot_id":1,"weights_trained":True,"production_promoted":False,"execution_status":"TRAINED_PENDING_INDEPENDENT_EVALUATION","requires_independent_benchmark_and_review":True,"optimizer_steps":12,"tested_commit_sha":"d"*40,"before_weights_sha256":"a"*64,"after_weights_sha256":"b"*64,"checkpoint_sha256":"c"*64,"artifact_hashes":{"weights_directory_sha256":"e"*64,"checkpoints_directory_sha256":"f"*64,"tokenizer_directory_sha256":"1"*64}}
+  completed=self.queue.complete(1,"train-0123456789abcdef","worker-01",result)
+  self.assertEqual(completed["status"],"COMPLETED")
+ def test_v3_result_cannot_claim_independent_evaluation_or_production_promotion(self):
+  base={"schema":"dreamco.model_training_result.v3","job_id":"train-0123456789abcdef","masterbot_id":1,"weights_trained":True,"production_promoted":False,"execution_status":"TRAINED_PENDING_INDEPENDENT_EVALUATION","requires_independent_benchmark_and_review":True,"optimizer_steps":12,"tested_commit_sha":"d"*40,"before_weights_sha256":"a"*64,"after_weights_sha256":"b"*64,"checkpoint_sha256":"c"*64,"artifact_hashes":{"weights_directory_sha256":"e"*64,"checkpoints_directory_sha256":"f"*64,"tokenizer_directory_sha256":"1"*64}}
+  bad=dict(base);bad["execution_status"]="COMPLETED"
+  with self.assertRaisesRegex(TrainingQueueError,"pending_independent"):
+   self.queue.complete(1,"train-0123456789abcdef","worker-01",bad)
+  bad=dict(base);bad["production_promoted"]=True
+  with self.assertRaisesRegex(TrainingQueueError,"must_not_promote"):
+   self.queue.complete(1,"train-0123456789abcdef","worker-01",bad)
  def test_failures_transition_to_dead_letter_after_max_attempts(self):
   result=self.queue.fail(1,"train-0123456789abcdef","worker-01","OutOfMemoryError")
   self.assertEqual(result["status"],"DEAD_LETTER")

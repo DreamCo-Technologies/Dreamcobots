@@ -1,0 +1,13 @@
+{
+  "python.testing.pytestEnabled": true,
+  "python.testing.unittestEnabled": false,
+  "python.testing.nosetestsEnabled": false,
+  "python.testing.cwd": "${workspaceFolder}",
+  "python.testing.pytestArgs": [
+    "-p",
+    "no:cacheprovider",
+    "--rootdir=${workspaceFolder}",
+    "tests"
+  ],
+  "python.testing.autoTestDiscoverOnSaveEnabled": true
+}

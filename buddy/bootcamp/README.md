@@ -190,3 +190,12 @@ A learning route must never bypass account controls, scrape gated courses, copy 
 Actionable capability specifications may use the explicit `dreamco-capability-json` block described in [Markdown-to-Capability Compiler](../../docs/MARKDOWN_TO_CAPABILITY_COMPILER.md). The shared builder/compiler validates the owner against the canonical 65-MasterBot registry and emits a reviewable candidate bundle. The mastery orchestrator exposes the one-shot `--compile-markdown` task.
 
 Compilation is not execution, study, training, mastery or release. Candidates must pass isolated execution, capability-specific tests, independent holdout, transfer and regression checks. Source/model/dataset rights and production authorization remain separate gates.
+
+
+## DREAM-AI-401 — Teacher-to-Student Distillation Engineering
+
+The original course package is registered at `courses/dream_ai_401/` and routed through `config/buddy-course-track-registry.json`. It is currently an owner-review backlog item: learner visibility, training eligibility, clean-room certification, and course graduation remain disabled until rights, authorship, privacy, safety, subject-matter, and independent assessment reviews are recorded. Its PyTorch lab computes a distillation loss but does not itself train or promote model weights. See [the course guide](../../courses/dream_ai_401/README.md).
+
+## Domain and MasterBot model training coverage
+
+The canonical learning fabric covers 55 domain profiles and 65 MasterBot identities. Both populations receive Bootcamp study plans and independent model-training pathways: 120 model identities total, each targeting 45,038,208 trainable parameters. The 55 domain profiles are not routing-only aliases. Crosswalk links connect learning and collaboration while preserving separate model weights, datasets, tokenizers, training runs, checkpoints and holdout evaluations. Model training remains blocked until the runtime architecture migration, dataset rights and per-model run authorizations are verified.

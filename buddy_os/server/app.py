@@ -1,7 +1,8 @@
-"""Loopback-friendly local API and dashboard for Buddy's Vibe Coding Studio.
+"""Local API for Buddy's Vibe Coding Studio and governed offline fleet dispatch.
 
-The API only scaffolds projects and exports their generated files. It does not
-execute generated code, dispatch production missions, or certify designs.
+The API scaffolds and exports projects and exposes read-only/sandbox fleet tasks.
+It does not execute generated project code, dispatch production missions, or
+certify divisions or designs.
 """
 from __future__ import annotations
 
@@ -28,14 +29,18 @@ from buddy.fleet_runtime.semantic_router import route_candidates
 from buddy_os.builders.vibe_engine import BuddyVibeEngine, DOMAINS, VibeBuildRequest
 from server.routes.vibe_studio_factory import router as business_factory_router
 from server.routes.github_branch_publisher import router as business_publisher_router
+from buddy_os.server.division_registry_api import division_router
+from buddy_os.server.duplex_gateway import duplex_router
 
 app = FastAPI(
     title="DreamCo Buddy OS — Local Vibe Coding Studio",
-    description="Local project scaffolding and safe ZIP export API.",
+    description="Local project scaffolding, safe ZIP export, and governed offline fleet API.",
     version="1.3.0",
 )
 app.include_router(business_factory_router)
 app.include_router(business_publisher_router)
+app.include_router(division_router)
+app.include_router(duplex_router)
 
 BUILDS_ROOT = Path(os.getenv("DREAMCO_VIBE_BUILDS_ROOT", "workspace/builds"))
 DB_PATH = Path("artifacts/telemetry/buddy_evidence.db")
@@ -322,6 +327,9 @@ label{display:block;margin:14px 0 6px}input,select,textarea,button,.download{box
 button{margin-top:16px;background:#087fbd;border:0;font-weight:700;cursor:pointer}.download{display:none;margin-top:12px;text-align:center;text-decoration:none;background:#087a58;border:0}
 pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#080d18;padding:14px;border-radius:8px}
 small{color:#aabbd2}
+.division-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;margin-top:14px}
+.division-card{background:#0c1527;border:1px solid #40516d;border-radius:8px;padding:12px;min-width:0}
+.division-card h3{margin:0 0 8px;font-size:1rem}.division-card p{margin:5px 0;font-size:.82rem;overflow-wrap:anywhere}
 </style></head>
 <body><main><h1>DreamCo Buddy OS Command Center</h1>
 <p><small>Local-first mission routing, execution receipts, and multi-domain project exports. Live external actions are disabled.</small></p>
@@ -345,6 +353,27 @@ small{color:#aabbd2}
 <p><small>Generated files are starter artifacts. Download integrity does not certify software, hardware, CAD, game, or robotics safety.</small></p>
 </section>
 </div>
+
+<section class="panel" style="margin-top:18px" id="masterbot-fleet-panel">
+<h2>65 MasterBot Readiness &amp; Sandbox Dispatch</h2>
+<p><small>Canonical registry status, runtime mapping, and SQLite sync. A registered division is not automatically executable or production-ready. Dispatch remains sandbox-only and fail-closed.</small></p>
+<div class="grid">
+<div>
+<label for="masterbot-api-token">Local API write token</label><input id="masterbot-api-token" type="password" autocomplete="off" placeholder="DREAMCO_DIVISION_API_TOKEN">
+<button id="masterbot-sync">Sync all 65 to SQLite</button>
+<button id="masterbot-refresh">Refresh status</button>
+</div>
+<div>
+<label for="masterbot-target">Target division ID</label><input id="masterbot-target" maxlength="6" value="DIV-01" placeholder="DIV-01">
+<label for="masterbot-task">Sandbox task type / objective</label><input id="masterbot-task" maxlength="120" value="offline smoke check">
+<label for="masterbot-parameters">Task parameters (JSON object)</label><textarea id="masterbot-parameters" rows="3">{}</textarea>
+<button id="masterbot-dispatch">Dispatch sandbox test</button>
+</div>
+</div>
+<pre id="masterbot-summary" aria-live="polite">Loading canonical MasterBot readiness...</pre>
+<pre id="masterbot-dispatch-output" aria-live="polite">No division task dispatched.</pre>
+<div class="division-grid" id="masterbot-cards" aria-live="polite"></div>
+</section>
 
 <section class="panel" style="margin-top:18px"><h2>4. Business Knowledge &amp; Employee App Factory</h2>
 <p><small>Map owner-supplied roles/tasks to exact O*NET and approved DreamCo divisions. Generate review-only role apps; no external actions or robot motion are enabled.</small></p>
@@ -384,6 +413,77 @@ async function loadReceipts(){const body=document.getElementById('receipts');try
 for(const item of rows){const row=document.createElement('tr');for(const value of [item.task_id,item.division_name||item.division_id||'—',item.status,Number(item.latency_ms).toFixed(2)+' ms',(item.receipt_sha256||'').slice(0,16)+'…']){const cell=document.createElement('td');cell.style.padding='9px';cell.style.borderBottom='1px solid #2b3b57';cell.textContent=String(value);row.append(cell);}body.append(row);}
 }catch(error){body.textContent='Telemetry unavailable: '+error.message;}}
 document.getElementById('refresh-receipts').addEventListener('click',loadReceipts);
+const masterbotSummary=document.getElementById('masterbot-summary');
+const masterbotCards=document.getElementById('masterbot-cards');
+function renderMasterbotStatus(data){
+  masterbotSummary.textContent=JSON.stringify({
+    canonical_count:data.canonical_count,
+    assessed_count:data.assessed_count,
+    synced_count:data.synced_count??data.persisted_rows??0,
+    dispatch_eligible_count:data.dispatch_eligible_count,
+    production_ready_count:data.production_ready_count,
+    assessed_at:data.assessed_at,
+    source_sha256:data.source_sha256,
+    truth_boundary:data.truth_boundary
+  },null,2);
+  masterbotCards.replaceChildren();
+  for(const item of (data.divisions||[])){
+    const card=document.createElement('article');card.className='division-card';
+    const title=document.createElement('h3');title.textContent=item.division_id+' · '+item.division_name;card.append(title);
+    for(const [label,value] of [
+      ['Runtime',item.runtime_status],
+      ['Mission',item.mission_status],
+      ['SQLite',item.sqlite_sync_status||(data.persisted_rows===65?'SYNCED':'PENDING_SYNC')],
+      ['Dispatch eligible',item.dispatch_eligible?'YES':'NO'],
+      ['Production ready',item.production_ready?'YES':'NO']
+    ]){
+      const line=document.createElement('p');line.textContent=label+': '+String(value);card.append(line);
+    }
+    masterbotCards.append(card);
+  }
+}
+async function loadMasterbotStatus(){
+  masterbotSummary.textContent='Assessing canonical registry and runtime mappings...';
+  try{
+    const response=await fetch('/api/buddy/divisions/status',{headers:{'X-Buddy-Token':document.getElementById('masterbot-api-token').value}});
+    const data=await response.json();if(!response.ok)throw new Error(data.detail||'Status request failed');
+    renderMasterbotStatus(data);
+  }catch(error){masterbotSummary.textContent='Readiness unavailable: '+error.message;}
+}
+document.getElementById('masterbot-refresh').addEventListener('click',loadMasterbotStatus);
+document.getElementById('masterbot-sync').addEventListener('click',async()=>{
+  const button=document.getElementById('masterbot-sync');button.disabled=true;
+  masterbotSummary.textContent='Syncing all canonical divisions to SQLite...';
+  try{
+    const token=document.getElementById('masterbot-api-token').value;
+    const response=await fetch('/api/buddy/divisions/sync',{method:'POST',headers:{'X-Buddy-Token':token}});
+    const data=await response.json();if(!response.ok)throw new Error(data.detail||'SQLite sync failed');
+    renderMasterbotStatus(data);masterbotSummary.textContent=JSON.stringify({
+      persisted_rows:data.persisted_rows,canonical_count:data.canonical_count,
+      dispatch_eligible_count:data.dispatch_eligible_count,production_ready_count:data.production_ready_count,
+      database:data.database,source_sha256:data.source_sha256
+    },null,2);
+  }catch(error){masterbotSummary.textContent='Sync blocked: '+error.message;}
+  finally{button.disabled=false;}
+});
+document.getElementById('masterbot-dispatch').addEventListener('click',async()=>{
+  const button=document.getElementById('masterbot-dispatch'),output=document.getElementById('masterbot-dispatch-output');
+  button.disabled=true;output.textContent='Checking attested sandbox route...';
+  try{
+    const raw=document.getElementById('masterbot-parameters').value||'{}';
+    const parameters=JSON.parse(raw);
+    if(!parameters||typeof parameters!=='object'||Array.isArray(parameters))throw new Error('Task parameters must be a JSON object.');
+    const target=document.getElementById('masterbot-target').value.trim().toUpperCase();
+    const response=await fetch('/api/buddy/divisions/dispatch',{method:'POST',headers:{
+      'Content-Type':'application/json','X-Buddy-Token':document.getElementById('masterbot-api-token').value
+    },body:JSON.stringify({division_id:target,task_type:document.getElementById('masterbot-task').value,
+      parameters,action_level:'sandbox'})});
+    const data=await response.json();if(!response.ok)throw new Error(data.detail||'Dispatch blocked');
+    output.textContent=JSON.stringify(data,null,2);await loadMasterbotStatus();
+  }catch(error){output.textContent='No task executed: '+error.message;}
+  finally{button.disabled=false;}
+});
+loadMasterbotStatus();
 const buildButton=document.getElementById('build'),downloadButton=document.getElementById('download'),output=document.getElementById('output');
 buildButton.addEventListener('click',async()=>{downloadButton.style.display='none';buildButton.disabled=true;output.textContent='Generating...';
 try{const response=await fetch('/api/vibe/build',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({project_name:document.getElementById('project').value,domain:document.getElementById('domain').value,vibe_prompt:document.getElementById('prompt').value})});
@@ -400,7 +500,7 @@ bizDropzone.addEventListener('drop',event=>{
   event.preventDefault();bizDropzone.style.borderColor='#40516d';
   const file=event.dataTransfer.files[0];
   if(!file)return;
-  if(!/\.(csv|zip)$/i.test(file.name)){bizOutput.textContent='Only CSV or ZIP files are accepted.';return;}
+  if(!/\\.(csv|zip)$/i.test(file.name)){bizOutput.textContent='Only CSV or ZIP files are accepted.';return;}
   const transfer=new DataTransfer();transfer.items.add(file);bizFile.files=transfer.files;
 });
 bizGenerate.addEventListener('click',async()=>{

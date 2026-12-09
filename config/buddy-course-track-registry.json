@@ -199,6 +199,34 @@
       "rights": "DreamCo-authored curriculum contract; simulator assets and hardware execution require separate review",
       "learner_visible": false,
       "review_status": "review_required"
+    },
+    {
+      "id": "dream-ai-401-distillation",
+      "title": "DREAM-AI-401 — Frontier Teacher-to-Student Distillation & Evaluation Engineering",
+      "source": "courses/dream_ai_401/course.json",
+      "guide": "courses/dream_ai_401/README.md",
+      "parser": "modules",
+      "category": "ai_ml",
+      "source_url": "",
+      "delivery": "owner_review_backlog_only",
+      "rights": "Original DreamCo course draft; trace-level rights, ownership, privacy and independent assessment review required",
+      "learner_visible": false,
+      "review_status": "review_required",
+      "training_eligibility": "blocked_pending_rights_and_dataset_approval"
+    },
+    {
+      "id": "biomedical-genomics",
+      "title": "Biomedical Sciences and Genomics",
+      "source": "data/bootcamp/biomed_genomics_tracks.json",
+      "guide": "data/bootcamp/biomed_genomics_tracks.json",
+      "parser": "biomed_genomics",
+      "category": "biomedical_sciences",
+      "source_url": "",
+      "delivery": "review_backlog_only_pending_division_mapping",
+      "rights": "item_level_license_provenance_and_privacy_review_required",
+      "learner_visible": false,
+      "review_status": "review_required",
+      "training_eligibility": "educational_sandbox_only_no_weight_training_no_patient_data"
     }
   ],
   "resource_catalog": "config/buddy-course-source-resources.json",

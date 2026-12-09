@@ -52,6 +52,15 @@ class TrainingEvidencePackagingTests(unittest.TestCase):
         self.assertEqual(fragment["division"]["division_model_id"],"DCM-001")
         self.assertEqual(fragment["evidence"]["training_result"]["sha256"],result["training_result_sha256"])
 
+    def test_runner_pending_independent_evaluation_status_is_packaged_without_promotion(self):
+        result=dict(self.result)
+        result["execution_status"]="TRAINED_PENDING_INDEPENDENT_EVALUATION"
+        packaged=package_training_evidence(result,self.root/"evidence-pending-eval")
+        self.assertEqual(packaged["status"],"TRAINED_PENDING_BENCHMARK_AND_REVIEW")
+        stored=json.loads((self.root/"evidence-pending-eval"/"training-result.json").read_text())
+        self.assertEqual(stored["execution_status"],"TRAINED_PENDING_INDEPENDENT_EVALUATION")
+        self.assertFalse(stored["production_promoted"])
+
     def test_short_run_can_package_without_intermediate_optimizer_checkpoints(self):
         (self.checkpoints/"checkpoint-10.bin").unlink()
         result=dict(self.result)

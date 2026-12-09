@@ -1,0 +1,72 @@
+name: Media Creator Pipeline
+
+on:
+  pull_request:
+    paths:
+      - "media_studio/services/creator_pipeline.py"
+      - "buddy/server/creator_studio_api.py"
+      - "media_studio/services/creator_renderers.py"
+      - "media_studio/services/storyboard_planner.py"
+      - "buddy/media/nl_script_writer.py"
+      - "tests/test_nl_script_writer.py"
+      - "tests/test_buddy_storyboard_provider.py"
+      - "media_studio/tests/test_creator_renderers.py"
+      - "media_studio/tests/test_storyboard_planner.py"
+      - "media_studio/docs/CREATOR_PIPELINE.md"
+      - "media_studio/docs/STORYBOARD_PLANNER.md"
+      - "media_studio/tests/test_creator_pipeline.py"
+      - "media_studio/tests/test_creator_studio_api.py"
+      - ".github/workflows/media-creator-pipeline.yml"
+  push:
+    branches: [main]
+    paths:
+      - "media_studio/services/creator_pipeline.py"
+      - "media_studio/services/creator_renderers.py"
+      - "media_studio/services/storyboard_planner.py"
+      - "media_studio/tests/test_creator_renderers.py"
+      - "media_studio/tests/test_storyboard_planner.py"
+      - "buddy/server/creator_studio_api.py"
+      - "buddy/media/nl_script_writer.py"
+      - "tests/test_nl_script_writer.py"
+      - "tests/test_buddy_storyboard_provider.py"
+      - "media_studio/docs/CREATOR_PIPELINE.md"
+      - "media_studio/docs/STORYBOARD_PLANNER.md"
+      - "media_studio/tests/test_creator_pipeline.py"
+      - "media_studio/tests/test_creator_studio_api.py"
+      - ".github/workflows/media-creator-pipeline.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: media-creator-pipeline-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  creator-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - name: Install focused dependencies
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install "cryptography>=42" pytest "fastapi>=0.110,<1" "httpx>=0.27,<1"
+      - name: Compile creator services and API
+        run: python -m py_compile media_studio/services/creator_pipeline.py media_studio/services/creator_renderers.py media_studio/services/storyboard_planner.py buddy/server/creator_studio_api.py buddy/media/nl_script_writer.py
+      - name: Run creator pipeline, storyboard and consent regression tests
+        env:
+          PYTHONPATH: media_studio
+        run: |
+          python -m pytest media_studio/tests/test_creator_pipeline.py media_studio/tests/test_creator_studio_api.py media_studio/tests/test_creator_renderers.py media_studio/tests/test_storyboard_planner.py media_studio/tests/test_consent_policy.py tests/test_nl_script_writer.py tests/test_buddy_storyboard_provider.py -q --junitxml=media-creator-pipeline-junit.xml
+      - name: Upload test evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: media-creator-pipeline-evidence
+          path: media-creator-pipeline-junit.xml
+          if-no-files-found: warn

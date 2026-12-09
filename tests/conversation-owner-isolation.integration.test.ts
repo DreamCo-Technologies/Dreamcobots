@@ -1,8 +1,8 @@
 import assert from "node:assert/strict";
-import { randomUUID } from "node:crypto";
+import { randomBytes, randomUUID } from "node:crypto";
 import test, { after } from "node:test";
 
-const databaseReady = Boolean(process.env.DATABASE_URL);
+const databaseReady = Boolean(process.env.DATABASE_ADMIN_URL && process.env.BUDDY_APP_DATABASE_URL);
 let closeDatabase: (() => Promise<void>) | undefined;
 
 after(async () => {
@@ -10,20 +10,25 @@ after(async () => {
 });
 
 test("conversation storage enforces owner isolation for list, get, messages and delete", {
-  skip: !databaseReady && "DATABASE_URL is required for PostgreSQL integration coverage",
+  skip: !databaseReady && "DATABASE_ADMIN_URL and BUDDY_APP_DATABASE_URL are required for PostgreSQL integration coverage",
 }, async () => {
   // Import database-backed modules only inside the non-skipped test so this file
   // remains safely discoverable on developer machines without DATABASE_URL.
-  const [{ db, pool }, { storage }, { conversations }, { eq }] = await Promise.all([
+  const pg = await import("pg");
+  const AdminPool = pg.Pool ?? pg.default?.Pool;
+  assert.ok(AdminPool, "pg.Pool must be available for the admin fixture connection");
+  const admin = new AdminPool({ connectionString: process.env.DATABASE_ADMIN_URL, max: 1 });
+  process.env.DATABASE_URL = process.env.BUDDY_APP_DATABASE_URL!;
+  const [{ pool }, { storage, withBuddyConversationOwner }, { conversations, commandCenterRecords }, { eq }] = await Promise.all([
     import("../server/db"),
     import("../server/storage"),
     import("@shared/schema"),
     import("drizzle-orm"),
   ]);
-  closeDatabase = () => pool.end();
+  closeDatabase = async () => { await pool.end(); await admin.end(); };
 
-  const ownerA = `conversation-owner-a-${randomUUID()}`;
-  const ownerB = `conversation-owner-b-${randomUUID()}`;
+  const ownerA = `oauth_${randomBytes(24).toString("hex")}`;
+  const ownerB = `oauth_${randomBytes(24).toString("hex")}`;
   const legacyTitle = `legacy-ownerless-${randomUUID()}`;
   let conversationA: { id: number } | undefined;
   let conversationB: { id: number } | undefined;
@@ -53,19 +58,163 @@ test("conversation storage enforces owner isolation for list, get, messages and 
     assert.ok(await storage.getConversation(conversationB.id, ownerB));
     assert.equal((await storage.getMessages(conversationB.id, ownerB)).length, 1);
 
+    // Command Center records use the same strict owner boundary. Identical
+    // record keys are allowed across owners, but upserts never cross that boundary.
+    const sharedRecordKey = `catalog-record-${randomUUID()}`;
+    await withBuddyConversationOwner(ownerA, (tx) => tx.insert(commandCenterRecords).values({
+      ownerId: ownerA, recordType: "integration_test", recordKey: sharedRecordKey, source: "test", status: "catalogued", payload: { privateValue: "owner-a", revision: 1 },
+    }));
+    await withBuddyConversationOwner(ownerB, (tx) => tx.insert(commandCenterRecords).values({
+      ownerId: ownerB, recordType: "integration_test", recordKey: sharedRecordKey, source: "test", status: "catalogued", payload: { privateValue: "owner-b", revision: 1 },
+    }));
+    const commandCenterRowsA = await withBuddyConversationOwner(ownerA, (tx) => tx.select().from(commandCenterRecords));
+    const commandCenterRowsB = await withBuddyConversationOwner(ownerB, (tx) => tx.select().from(commandCenterRecords));
+    const commandCenterRowA = commandCenterRowsA.find((row) => row.recordKey === sharedRecordKey);
+    const commandCenterRowB = commandCenterRowsB.find((row) => row.recordKey === sharedRecordKey);
+    const commandCenterPayloadA = commandCenterRowA?.payload as Record<string, unknown> | undefined;
+    const commandCenterPayloadB = commandCenterRowB?.payload as Record<string, unknown> | undefined;
+    assert.equal(commandCenterPayloadA?.privateValue, "owner-a");
+    assert.equal(commandCenterPayloadB?.privateValue, "owner-b");
+    await withBuddyConversationOwner(ownerA, (tx) => tx.insert(commandCenterRecords).values({
+      ownerId: ownerA,
+      recordType: "integration_test",
+      recordKey: sharedRecordKey,
+      source: "test",
+      status: "implemented",
+      payload: { privateValue: "owner-a-updated", revision: 2 },
+    }).onConflictDoUpdate({
+      target: [commandCenterRecords.ownerId, commandCenterRecords.recordType, commandCenterRecords.recordKey],
+      set: { status: "implemented", payload: { privateValue: "owner-a-updated", revision: 2 }, updatedAt: new Date() },
+    }));
+    const refreshedRowsB = await withBuddyConversationOwner(ownerB, (tx) => tx.select().from(commandCenterRecords));
+    const refreshedPayloadB = refreshedRowsB.find((row) => row.recordKey === sharedRecordKey)?.payload as Record<string, unknown> | undefined;
+    assert.equal(refreshedPayloadB?.privateValue, "owner-b");
+    assert.equal(refreshedPayloadB?.revision, 1);
+
     // Legacy rows remain ownerless and invisible; no automatic ownership guess.
-    const [legacy] = await db.insert(conversations)
-      .values({ title: legacyTitle, ownerId: null })
-      .returning({ id: conversations.id });
-    legacyConversation = legacy;
+    const legacy = await admin.query(
+      "INSERT INTO conversations (title, owner_id) VALUES ($1, NULL) RETURNING id",
+      [legacyTitle],
+    );
+    legacyConversation = { id: legacy.rows[0].id };
     assert.equal(await storage.getConversation(legacy.id, ownerA), undefined);
     assert.equal(await storage.getConversation(legacy.id, ownerB), undefined);
     assert.ok(!(await storage.listConversations(ownerA)).some((item) => item.id === legacy.id));
   } finally {
+    await withBuddyConversationOwner(ownerA, (tx) => tx.delete(commandCenterRecords).where(eq(commandCenterRecords.ownerId, ownerA)));
+    await withBuddyConversationOwner(ownerB, (tx) => tx.delete(commandCenterRecords).where(eq(commandCenterRecords.ownerId, ownerB)));
     if (conversationA) await storage.deleteConversation(conversationA.id, ownerA);
     if (conversationB) await storage.deleteConversation(conversationB.id, ownerB);
     if (legacyConversation) {
-      await db.delete(conversations).where(eq(conversations.id, legacyConversation.id));
+      await admin.query("DELETE FROM conversations WHERE id = $1", [legacyConversation.id]);
     }
+  }
+});
+
+
+test("Command Center backup restore is owner-bound, merge-only, and idempotent", {
+  skip: !databaseReady && "DATABASE_URL is required for PostgreSQL integration coverage",
+}, async () => {
+  process.env.DATABASE_URL = process.env.BUDDY_APP_DATABASE_URL!;
+  const [{ pool }, { withBuddyConversationOwner }, { commandCenterRecords }, { eq, sql }] = await Promise.all([
+    import("../server/db"),
+    import("../server/storage"),
+    import("@shared/schema"),
+    import("drizzle-orm"),
+  ]);
+  closeDatabase ??= () => pool.end();
+
+  const sourceOwner = `oauth_${randomBytes(24).toString("hex")}`;
+  const otherOwner = `oauth_${randomBytes(24).toString("hex")}`;
+  const targetOwner = `oauth_${randomBytes(24).toString("hex")}`;
+  const sharedKey = `backup-shared-${randomUUID()}`;
+  const unrelatedKey = `backup-unrelated-${randomUUID()}`;
+
+  try {
+    await withBuddyConversationOwner(sourceOwner, (tx) => tx.insert(commandCenterRecords).values({
+      ownerId: sourceOwner, recordType: "backup_test", recordKey: sharedKey, source: "integration", status: "implemented", payload: { privateValue: "source-owner", revision: 7 },
+    }));
+    await withBuddyConversationOwner(otherOwner, (tx) => tx.insert(commandCenterRecords).values({
+      ownerId: otherOwner, recordType: "backup_test", recordKey: sharedKey, source: "integration", status: "catalogued", payload: { privateValue: "other-owner", revision: 1 },
+    }));
+    await withBuddyConversationOwner(targetOwner, (tx) => tx.insert(commandCenterRecords).values([
+      { ownerId: targetOwner, recordType: "backup_test", recordKey: sharedKey, source: "old-backup", status: "planned", payload: { privateValue: "target-before-restore", revision: 2 } },
+      { ownerId: targetOwner, recordType: "backup_test", recordKey: unrelatedKey, source: "integration", status: "catalogued", payload: { privateValue: "keep-existing-record" } },
+    ]));
+
+    const sourceRows = await withBuddyConversationOwner(sourceOwner, (tx) => tx.select().from(commandCenterRecords)
+      .where(eq(commandCenterRecords.ownerId, sourceOwner)));
+    const backupRecords = sourceRows.map(({ id: _id, ownerId: _ownerId, ...record }) => record);
+    assert.equal(backupRecords.length, 1);
+    assert.ok(!("ownerId" in backupRecords[0]));
+    assert.ok(!("id" in backupRecords[0]));
+
+    // This is the same owner/type/key upsert used by the authenticated restore route.
+    await withBuddyConversationOwner(targetOwner, async (tx) => {
+      await tx.insert(commandCenterRecords).values(backupRecords.map((record) => ({
+        ownerId: targetOwner,
+        ...record,
+      }))).onConflictDoUpdate({
+        target: [commandCenterRecords.ownerId, commandCenterRecords.recordType, commandCenterRecords.recordKey],
+        set: {
+          source: sql`excluded.source`,
+          status: sql`excluded.status`,
+          payload: sql`excluded.payload`,
+          updatedAt: new Date(),
+        },
+      });
+    });
+
+    const restoredRows = await withBuddyConversationOwner(targetOwner, (tx) => tx.select().from(commandCenterRecords)
+      .where(eq(commandCenterRecords.ownerId, targetOwner)));
+    assert.equal(restoredRows.length, 2, "restore must preserve unrelated destination records");
+    const restored = restoredRows.find((row) => row.recordKey === sharedKey)?.payload as Record<string, unknown>;
+    const retained = restoredRows.find((row) => row.recordKey === unrelatedKey)?.payload as Record<string, unknown>;
+    assert.equal(restored.privateValue, "source-owner");
+    assert.equal(restored.revision, 7);
+    assert.equal(retained.privateValue, "keep-existing-record");
+
+    // Replaying a backup is safe and does not create duplicate rows.
+    await withBuddyConversationOwner(targetOwner, async (tx) => {
+      await tx.insert(commandCenterRecords).values(backupRecords.map((record) => ({
+        ownerId: targetOwner,
+        ...record,
+      }))).onConflictDoUpdate({
+        target: [commandCenterRecords.ownerId, commandCenterRecords.recordType, commandCenterRecords.recordKey],
+        set: { payload: sql`excluded.payload`, updatedAt: new Date() },
+      });
+    });
+    const replayedRows = await withBuddyConversationOwner(targetOwner, (tx) => tx.select().from(commandCenterRecords)
+      .where(eq(commandCenterRecords.ownerId, targetOwner)));
+    assert.equal(replayedRows.length, 2);
+
+    const unchangedOtherOwner = await withBuddyConversationOwner(otherOwner, (tx) => tx.select().from(commandCenterRecords)
+      .where(eq(commandCenterRecords.ownerId, otherOwner)));
+    assert.equal((unchangedOtherOwner[0].payload as Record<string, unknown>).privateValue, "other-owner");
+    const unchangedSourceOwner = await withBuddyConversationOwner(sourceOwner, (tx) => tx.select().from(commandCenterRecords)
+      .where(eq(commandCenterRecords.ownerId, sourceOwner)));
+    assert.equal((unchangedSourceOwner[0].payload as Record<string, unknown>).revision, 7);
+
+    const memoryKey = `memory-owner-check-${randomUUID()}`;
+    await withBuddyConversationOwner(sourceOwner, (tx) => tx.insert(commandCenterRecords).values({
+      ownerId: sourceOwner, recordType: "buddy_memory", recordKey: memoryKey, source: "buddy-memory-api", status: "catalogued", payload: { value: "source memory" },
+    }));
+    await withBuddyConversationOwner(otherOwner, (tx) => tx.insert(commandCenterRecords).values({
+      ownerId: otherOwner, recordType: "buddy_memory", recordKey: memoryKey, source: "buddy-memory-api", status: "catalogued", payload: { value: "other memory" },
+    }));
+    const sourceMemory = await withBuddyConversationOwner(sourceOwner, (tx) => tx.select().from(commandCenterRecords)
+      .where(sql`owner_id = ${sourceOwner} AND record_type = 'buddy_memory'`));
+    assert.equal(sourceMemory.length, 1);
+    assert.equal((sourceMemory[0].payload as Record<string, unknown>).value, "source memory");
+    await withBuddyConversationOwner(sourceOwner, (tx) => tx.delete(commandCenterRecords)
+      .where(sql`owner_id = ${sourceOwner} AND record_type = 'buddy_memory' AND record_key = ${memoryKey}`));
+    const otherMemory = await withBuddyConversationOwner(otherOwner, (tx) => tx.select().from(commandCenterRecords)
+      .where(sql`owner_id = ${otherOwner} AND record_type = 'buddy_memory'`));
+    assert.equal(otherMemory.length, 1, "deleting one owner's memory must not delete another owner's entry");
+    assert.equal((otherMemory[0].payload as Record<string, unknown>).value, "other memory");
+  } finally {
+    await withBuddyConversationOwner(sourceOwner, (tx) => tx.delete(commandCenterRecords).where(eq(commandCenterRecords.ownerId, sourceOwner)));
+    await withBuddyConversationOwner(otherOwner, (tx) => tx.delete(commandCenterRecords).where(eq(commandCenterRecords.ownerId, otherOwner)));
+    await withBuddyConversationOwner(targetOwner, (tx) => tx.delete(commandCenterRecords).where(eq(commandCenterRecords.ownerId, targetOwner)));
   }
 });

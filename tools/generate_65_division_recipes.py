@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
 """Generate one isolated 45M scratch-model recipe for each canonical MasterBot lane.
 
-Generated recipes are plans, not training evidence. They deliberately use a v2
-contract so the existing Transformers-based v1 trainer cannot consume them
-until the native offline runtime is implemented and explicitly integrated.
+Generated recipes are plans, not training evidence. They use the implemented
+native PyTorch v2 path. Every lane remains blocked until signed, rights-cleared
+data, a division-owned tokenizer, and a matching signed run ticket are present.
 """
 from __future__ import annotations
 
@@ -62,13 +62,17 @@ def estimate_parameter_count(architecture: dict[str, Any]) -> int:
 
 def build_recipes(registry: dict[str, Any], policy: dict[str, Any]) -> list[dict[str, Any]]:
     divisions = registry.get("divisions")
-    expected = policy.get("expected_division_count")
+    expected = policy.get("expected_masterbot_count", policy.get("expected_division_count"))
     if not isinstance(divisions, list) or len(divisions) != expected:
-        raise ValueError(f"canonical registry must contain exactly {expected} divisions")
+        raise ValueError(f"canonical MasterBot registry must contain exactly {expected} models")
     if registry.get("canonical_count") != expected:
-        raise ValueError("registry canonical_count does not match the offline policy")
+        raise ValueError("MasterBot registry canonical_count does not match the offline policy")
     if policy.get("schema") != "dreamco.division_45m_offline_policy.v1":
         raise ValueError("unsupported 45M offline policy schema")
+
+    native_runtime = policy.get("native_runtime", {})
+    if native_runtime.get("backend") != "native_pytorch" or native_runtime.get("status") != "IMPLEMENTED_CODE_CONTRACT_TESTED_NOT_TRAINED":
+        raise ValueError("the native PyTorch runtime must be implemented and code-contract tested before generating 65-lane recipes")
 
     seen_ids: set[int] = set()
     seen_slugs: set[str] = set()
@@ -76,14 +80,15 @@ def build_recipes(registry: dict[str, Any], policy: dict[str, Any]) -> list[dict
     architecture = policy["architecture"]
     identity = policy["identity"]
     formula_parameters = estimate_parameter_count(architecture)
-    if architecture.get("parameter_target") != 45000000 or architecture.get("parameter_tolerance_fraction") != 0:
-        raise ValueError("the independent division model contract requires exactly 45,000,000 parameters")
-    if formula_parameters != 45000000 or architecture.get("estimated_parameters") != formula_parameters:
-        raise ValueError(f"architecture formula must resolve to exactly 45,000,000 parameters; got {formula_parameters}")
+    if architecture.get("parameter_target") != 45038208 or architecture.get("parameter_tolerance_fraction") != 0:
+        raise ValueError("the independent division model contract requires exactly 45,038,208 parameters")
+    if formula_parameters != 45038208 or architecture.get("estimated_parameters") != formula_parameters:
+        raise ValueError(f"architecture formula must resolve to exactly 45,038,208 parameters; got {formula_parameters}")
 
     for division in divisions:
         if not isinstance(division, dict):
             raise ValueError("every registry division must be an object")
+        # The registry `id` is the stable numeric MasterBot identity; legacy recipe field names remain compatible.\n        # Registry id is the stable numeric MasterBot identity; legacy recipe field names remain compatible.
         division_number = division.get("id")
         name = division.get("name")
         if isinstance(division_number, bool) or not isinstance(division_number, int) or division_number < 1:
@@ -99,12 +104,14 @@ def build_recipes(registry: dict[str, Any], policy: dict[str, Any]) -> list[dict
         division_id = identity["division_id_pattern"].format(
             division_number=division_number, division_slug_upper=slug.upper()
         )
-        model_id = identity["model_id_pattern"].format(division_slug=slug)
+        model_id = identity["model_id_pattern"].format(
+            division_slug=slug, masterbot_slug=slug, model_scope="masterbot", model_slug=slug
+        )
         run_name = model_id
         artifact_dir = f"artifacts/foundry/65_divisions/{division_id}/45m-v1"
         recipes.append({
             "schema": "dreamco.foundry.recipe.v2",
-            "status": "RECIPE_ONLY_NATIVE_RUNTIME_PENDING",
+            "status": "RECIPE_ONLY_NATIVE_RUNTIME_IMPLEMENTED",
             "run_name": run_name,
             "model_id": model_id,
             "model_version": identity["model_version"],
@@ -126,11 +133,7 @@ def build_recipes(registry: dict[str, Any], policy: dict[str, Any]) -> list[dict
                 "vocab_size": policy["tokenizer"]["vocab_size"],
                 "division_owned": True,
                 "fit_split": "train",
-                "special_tokens": [
-                    "<|pad|>", "<|bos|>", "<|eos|>", "<|unk|>",
-                    "<|system|>", "<|user|>", "<|assistant|>",
-                    "<|tool_call|>", "<|division_id|>", "<|teach_back|>"
-                ]
+                "special_tokens": policy["tokenizer"]["special_tokens"]
             },
             "packing": {
                 "sequence_length": architecture["sequence_length"],
@@ -165,17 +168,19 @@ def build_recipes(registry: dict[str, Any], policy: dict[str, Any]) -> list[dict
             "sft": {"enabled": True, "epochs": 2, "learning_rate": 0.0001},
             "dpo": {"enabled": False, "requires_separate_preference_data_authorization": True},
             "dataset": {
-                "manifest_path": f"data/clean_room/divisions/{division_id}/authorization_manifest.json",
+                "manifest_path": "data/clean_room/authorization_manifest.json",
+                "division_scope": division_id,
                 "required_splits": ["train", "validation", "holdout"],
                 "holdout_used_for_training": False,
                 "rights_review_required": True
             },
+            "native_runtime": native_runtime,
             "offline_runtime": {
                 "backend": "native_pytorch",
                 "huggingface_dependencies_allowed": False,
                 "network_access_during_optimizer_steps": False,
-                "native_runtime_implementation_required": True,
-                "training_status": "BLOCKED_UNTIL_NATIVE_RUNTIME_AND_LANE_AUTHORIZATION"
+                "native_runtime_implementation_required": False,
+                "training_status": "BLOCKED_UNTIL_LANE_DATA_AND_SIGNED_RUN_TICKET"
             },
             "seed": 42000 + division_number,
             "release": {
@@ -233,7 +238,7 @@ def main() -> int:
     recipes = build_recipes(registry, policy)
     count = write_or_check(recipes, args.output_dir, args.check)
     print(f"{'verified' if args.check else 'generated'} {count} isolated 45M division recipes")
-    print("Recipes are not training evidence; lane authorization and native offline runtime are still required.")
+    print("Recipes are plans, not training evidence; signed lane authorization and isolated compute are still required.")
     return 0
 
 

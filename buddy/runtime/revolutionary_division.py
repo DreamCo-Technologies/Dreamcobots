@@ -49,6 +49,7 @@ class ExecutionReceipt:
     critique_notes: list[str]
     latency_ms: float
     timestamp_utc: str
+    verification_scope: str
     receipt_sha256: str
 
 
@@ -161,6 +162,7 @@ class RevolutionaryDivisionBase(ABC):
             "critique_notes": notes,
             "latency_ms": elapsed,
             "timestamp_utc": timestamp,
+            "verification_scope": "STRUCTURAL_ONLY",
         }
         digest = hashlib.sha256(_canonical_json(signed_fields)).hexdigest()
         return ExecutionReceipt(**signed_fields, receipt_sha256=digest)

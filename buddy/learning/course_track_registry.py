@@ -276,6 +276,34 @@ def _rows(track: dict, data: dict, root: Path = ROOT, *, include_blueprint: bool
                     "content_status": "authoring_backlog",
                 })
         return rows
+    if parser == "biomed_genomics":
+        rows = []
+        for track_row in data.get("tracks", []):
+            objectives = track_row.get("objectives", [])
+            labs = track_row.get("labs", [])
+            rows.append({
+                "id": track_row["id"],
+                "title": track_row["title"],
+                "objective": "; ".join(str(value) for value in objectives),
+                "practice": "; ".join(str(value) for value in labs),
+                "assessment": str(track_row.get("assessment", "Human review required.")),
+                "benchmark": "Synthetic/reference-only biomedical sequence sandbox and independent safety assessment.",
+                "content_status": "authored_review_required",
+                "division_targets": [],
+                "masterbot_targets": [],
+                "capability_tags": ["molecular_biology", "bioinformatics", "medical_literature"],
+                "learner_visible": False,
+                "review_status": "review_required",
+                "training_eligibility": "educational_sandbox_only_no_weight_training_no_patient_data",
+                "rights_mode": "item_level_provenance_and_license_review_required",
+                "implementation_steps": [
+                    "confirm division ownership mapping",
+                    "verify each source asset license and provenance",
+                    "complete synthetic sandbox practice",
+                    "pass safety and independent holdout review",
+                ],
+            })
+        return rows
     if parser == "tolkien":
         return [
             *[{"id": row["id"], "title": row["id"].replace("-", " ").title(),
@@ -294,11 +322,30 @@ def _rows(track: dict, data: dict, root: Path = ROOT, *, include_blueprint: bool
             for row in data.get("lessons", [])
         ]
     if parser == "modules":
-        return [
-            {"id": row["id"], "title": row["title"], "objective": row["objective"],
-             "practice": row["practice"], "assessment": row["rubric"], "benchmark": row["benchmark"]}
-            for row in data.get("modules", [])
-        ]
+        rows = []
+        passthrough_fields = (
+            "category", "content_status", "division_targets", "masterbot_targets",
+            "capability_tags", "tool_tags", "agent_tags", "learning_modes",
+            "implementation_steps", "buddy_demo", "source_video_id", "video_categories",
+            "learner_visible", "review_status", "training_eligibility", "exercise_ids",
+            "project_ids", "assessment_ids", "retraining_policy_id", "source_url",
+            "guide_path", "rights_mode",
+        )
+        for row in data.get("modules", []):
+            lesson = {
+                "id": row["id"],
+                "title": row["title"],
+                "objective": row["objective"],
+                "practice": row["practice"],
+                "assessment": row["rubric"],
+                "benchmark": row["benchmark"],
+            }
+            # Generic module tracks must preserve their own governance metadata.
+            # Dropping these fields silently reverts review-gated courses to the
+            # loader's default approved/internal-practice state.
+            lesson.update({key: row[key] for key in passthrough_fields if key in row})
+            rows.append(lesson)
+        return rows
     if parser == "onet":
         rows = []
         for row in data.get("subject_inventory", []):

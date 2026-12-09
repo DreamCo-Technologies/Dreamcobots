@@ -11,6 +11,8 @@ def valid_job():
         "job_id": "train-transformers-runner-001",
         "execution_status": "NOT_EXECUTED",
         "compute_approval_id": "compute-approval-1",
+        "status": "APPROVED_REQUEST_READY_FOR_EXPLICIT_RUN",
+        "ready_for_explicit_run": True,
         "base_model_revision": "a" * 40,
         "tokenizer_revision": "a" * 40,
         "tested_commit_sha": "b" * 40,

@@ -6,9 +6,9 @@ from tools.validate_buddy_continuous_study_policy import validate
 def crosswalk_fixture():
     domains = []
     for index in range(1, 46):
-        domains.append({"domain_id": f"core-{index}", "mapping_status": "proposed_exact_name_match"})
+        domains.append({"domain_id": f"core-{index}", "mapping_status": "approved_exact_name_match"})
     for index in range(1, 11):
-        domains.append({"domain_id": f"supplemental-{index}", "mapping_status": "unresolved"})
+        domains.append({"domain_id": f"supplemental-{index}", "mapping_status": "approved_collaborator_mapping"})
     return {"domains": domains}
 
 
@@ -78,10 +78,10 @@ class ContinuousStudyPolicyTests(unittest.TestCase):
 
     def test_rejects_changed_45_10_mapping_counts(self):
         domains = crosswalk_fixture()
-        domains["domains"][0]["mapping_status"] = "unresolved"
+        domains["domains"][0]["mapping_status"] = "approved_collaborator_mapping"
         errors = validate(fixture(), domains)
-        self.assertIn("crosswalk must preserve 45 original core domains", errors)
-        self.assertIn("crosswalk must preserve 10 supplemental domains pending owner review", errors)
+        self.assertIn("crosswalk must preserve 45 approved primary mappings", errors)
+        self.assertIn("crosswalk must preserve 10 approved collaborator mappings", errors)
 
 
 if __name__ == "__main__":

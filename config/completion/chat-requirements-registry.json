@@ -1,0 +1,546 @@
+{
+  "schema": "dreamco.completion_registry.v1",
+  "as_of": "2026-12-09",
+  "source_of_truth_repository": "DreamCo-Technologies/Dreamcobots",
+  "governance": {
+    "manual_merge_required": true,
+    "no_unverified_completion_claims": true,
+    "production_ready_requires_all_gates": true,
+    "proprietary_by_default": true,
+    "external_execution_requires_explicit_authorization": true,
+    "evidence_required": [
+      "source_commit",
+      "tests",
+      "sandbox_run",
+      "integration_result",
+      "security_result",
+      "deployment_or_live_probe_when_applicable",
+      "reviewed_markdown"
+    ],
+    "last_reconciled_mainline": "main branch at branch creation for docs/reconcile-production-registry-mainline-20261209",
+    "reconciliation_notes": [
+      "The three PRs listed in merged_pull_requests are merged; they must not remain listed as active open drafts.",
+      "PR #19277 was closed unmerged as a duplicate of the civic-opportunity changes in #19276.",
+      "GitHub's mergeable flag is not a substitute for current exact-head CI, security, sandbox, integration, deployment and rollback evidence.",
+      "The visible organization inventory contains 19 repositories, including Dreamcobots and 14 language/platform engineering repositories; the 14 independent specialist assistant repositories remain absent from the accessible inventory.",
+      "Production readiness remains blocked until each workstream has its own verifiable acceptance evidence."
+    ]
+  },
+  "repositories": [
+    "DreamCo-Technologies/Dreamcobots",
+    "DreamCo-Technologies/dreamco-language-labs",
+    "DreamCo-Technologies/dreamco-security-engineering",
+    "DreamCo-Technologies/dreamco-devops-infrastructure",
+    "DreamCo-Technologies/dreamco-gpu-compute",
+    "DreamCo-Technologies/dreamco-robotics",
+    "DreamCo-Technologies/dreamco-data-science",
+    "DreamCo-Technologies/dreamco-go-cloud",
+    "DreamCo-Technologies/dreamco-kotlin-android",
+    "DreamCo-Technologies/dreamco-swift-platform",
+    "DreamCo-Technologies/dreamco-c-embedded",
+    "DreamCo-Technologies/dreamco-cpp-inference",
+    "DreamCo-Technologies/dreamco-rust-runtime",
+    "DreamCo-Technologies/dreamco-game-simulation",
+    "DreamCo-Technologies/dreamco-industrial-automation",
+    "DreamCo-Technologies/DreamCo-Command-Center",
+    "DreamCo-Technologies/Ai-bots",
+    "DreamCo-Technologies/Dreamco",
+    "DreamCo-Technologies/demo-repository"
+  ],
+  "workstreams": [
+    {
+      "id": "W01",
+      "name": "Buddy OS and CommandCore",
+      "requirements": [
+        "single authoritative orchestrator and routing contract",
+        "capability discovery and progressive tool routing",
+        "approval-aware execution and idempotency",
+        "retries, timeouts, circuit breakers, observability",
+        "no competing duplicate orchestrators"
+      ],
+      "acceptance": [
+        "contract tests",
+        "multi-agent routing integration tests",
+        "authorization and denial tests",
+        "recovery and replay tests"
+      ],
+      "status": "not_certified"
+    },
+    {
+      "id": "W02",
+      "name": "Dream Brain memory",
+      "requirements": [
+        "hybrid retrieval using Postgres full-text, pgvector, and BM25 where deployed",
+        "source provenance, freshness, retention, deletion and tenant isolation",
+        "memory write/read permissions and conflict handling"
+      ],
+      "acceptance": [
+        "retrieval quality benchmark",
+        "tenant isolation tests",
+        "retention/deletion tests",
+        "restore test"
+      ],
+      "status": "not_certified"
+    },
+    {
+      "id": "W03",
+      "name": "65 learning divisions",
+      "requirements": [
+        "45 domain divisions and 20 shared platform MasterBots remain distinct",
+        "each division has identity, curriculum, data rights, routing, evaluations and evidence"
+      ],
+      "acceptance": [
+        "exactly 65 canonical division records",
+        "no duplicate IDs",
+        "complete routing and ownership matrix"
+      ],
+      "status": "not_certified"
+    },
+    {
+      "id": "W04",
+      "name": "Model Foundry and 120 training targets",
+      "requirements": [
+        "65 MasterBot targets and 55 separate domain-model targets",
+        "120 independent target records; no collapsing domain models into platform MasterBots",
+        "reproducible tokenizer, model config, datasets, checkpoints, training runs and evaluation"
+      ],
+      "acceptance": [
+        "120-target registry audit",
+        "per-target run evidence",
+        "baseline and holdout benchmarks",
+        "artifact integrity and provenance"
+      ],
+      "status": "not_certified"
+    },
+    {
+      "id": "W05",
+      "name": "195 clean-room kits",
+      "requirements": [
+        "three kit tiers per 65 divisions: Nano, Core and Master Teacher",
+        "rights/policy gate before ingestion or training",
+        "artifact and dataset provenance"
+      ],
+      "acceptance": [
+        "195 kit manifest entries",
+        "license and source clearance",
+        "build reproducibility and artifact hashes"
+      ],
+      "status": "not_certified"
+    },
+    {
+      "id": "W06",
+      "name": "Bootcamp and AI College",
+      "requirements": [
+        "eight schools; all 65 divisions",
+        "AI, Robot, Human and Hybrid execution modes",
+        "five stages, original lessons, measurable assessments, tools/APIs, escalation and capstones",
+        "O*NET mappings and external-source metadata without unlicensed copying"
+      ],
+      "acceptance": [
+        "curriculum coverage audit",
+        "assessment scoring tests",
+        "rights and provenance audit",
+        "capstone completion tests"
+      ],
+      "status": "not_certified"
+    },
+    {
+      "id": "W07",
+      "name": "Specialist repository fleet",
+      "requirements": [
+        "14 independent specialist repositories",
+        "shared BuddyEnvelope/HMAC/evidence contracts and capability manifests",
+        "lifecycle discovered/configured/connected/authorized/healthy/sandbox-verified/production-verified",
+        "Keep the 14 independent assistant repositories distinct from the language/platform engineering repositories; do not treat one inventory as satisfying the other."
+      ],
+      "acceptance": [
+        "14-repo inventory",
+        "contract compatibility tests",
+        "per-repo CI and sandbox receipts"
+      ],
+      "status": "blocked_missing_repositories"
+    },
+    {
+      "id": "W08",
+      "name": "Builder bots and three-queue control plane",
+      "requirements": [
+        "builder task lifecycle and ownership",
+        "three-queue orchestration with leases, retries, dead-letter handling and approvals",
+        "no duplicate scheduler or conflicting task authority"
+      ],
+      "acceptance": [
+        "queue failure/recovery tests",
+        "concurrency and idempotency tests",
+        "audit trail"
+      ],
+      "status": "not_certified"
+    },
+    {
+      "id": "W09",
+      "name": "Buddy opportunity and Money Help",
+      "requirements": [
+        "personal, worker, professional, business and organizational assistance",
+        "AI/software/robot/human task allocation",
+        "income and business opportunities ranked with verified source evidence and unit economics",
+        "no guaranteed earnings or unsupported financial claims"
+      ],
+      "acceptance": [
+        "adversarial scam tests",
+        "evidence and ROI calculation tests",
+        "human approval and spending boundary tests"
+      ],
+      "status": "not_certified"
+    },
+    {
+      "id": "W10",
+      "name": "Business operations and marketplace",
+      "requirements": [
+        "quotes, invoices, payment links, sales records and refund requests",
+        "subscriptions, bot marketplace, tier entitlements and customer support",
+        "payment/refund/contract actions require authorized human gates"
+      ],
+      "acceptance": [
+        "provider sandbox transactions",
+        "webhook signature and replay tests",
+        "entitlement and refund integration tests"
+      ],
+      "status": "not_certified"
+    },
+    {
+      "id": "W11",
+      "name": "Integrations and tool gateway",
+      "requirements": [
+        "progressive discovery, scoped credentials, secret references, connector health",
+        "provider adapters and API/MCP onboarding guides",
+        "least privilege and tenant isolation"
+      ],
+      "acceptance": [
+        "contract tests per provider",
+        "credential redaction and rotation tests",
+        "live probes with authorized test accounts"
+      ],
+      "status": "not_certified"
+    },
+    {
+      "id": "W12",
+      "name": "Hardware and local runtime",
+      "requirements": [
+        "hardware detection and feasible workload recommendations",
+        "local inference and API compatibility",
+        "Swift, C/C++, Rust, Go and GPU paths compared only after equivalent safe tests"
+      ],
+      "acceptance": [
+        "hardware matrix",
+        "cross-runtime correctness and performance tests",
+        "resource and thermal limits"
+      ],
+      "status": "not_certified"
+    },
+    {
+      "id": "W13",
+      "name": "Robotics and physical automation",
+      "requirements": [
+        "AI/robot/human task assignment",
+        "simulation-first validation and safety interlocks",
+        "no real-world actuation without explicit authorization"
+      ],
+      "acceptance": [
+        "simulation tests",
+        "fault injection and emergency stop tests",
+        "hardware-in-loop only when available"
+      ],
+      "status": "not_certified"
+    },
+    {
+      "id": "W14",
+      "name": "Command Center and user experience",
+      "requirements": [
+        "truthful live state from actual services",
+        "operator dashboard for bots, deals, capabilities, memory, schedule and approvals",
+        "no fake/demo data presented as live"
+      ],
+      "acceptance": [
+        "API-to-UI contract tests",
+        "accessibility and end-to-end tests",
+        "live-data provenance checks"
+      ],
+      "status": "not_certified"
+    },
+    {
+      "id": "W15",
+      "name": "Security, privacy and proprietary rights",
+      "requirements": [
+        "proprietary ownership policy and contributor/third-party rights review",
+        "root LICENSE/NOTICE status explicitly resolved",
+        "source and dataset licensing tiers; blocked sources fail closed",
+        "secrets, PII, privacy, threat model and supply-chain controls"
+      ],
+      "acceptance": [
+        "license/provenance audit",
+        "secret and dependency scans",
+        "authorization/privacy tests",
+        "legal review evidence before commercial release"
+      ],
+      "status": "not_certified"
+    },
+    {
+      "id": "W16",
+      "name": "CI, testing and self-repair",
+      "requirements": [
+        "reliable test discovery across supported Python/Node/Go/Swift/C/C++/Rust stacks",
+        "CI failure triage with evidence-backed repairs",
+        "PR checks include security, coverage, sandbox and regression tests"
+      ],
+      "acceptance": [
+        "all required checks pass on exact head SHA",
+        "no skipped mandatory gates",
+        "failure injection and repair tests"
+      ],
+      "status": "in_progress"
+    },
+    {
+      "id": "W17",
+      "name": "Sandbox and integration certification",
+      "requirements": [
+        "isolated repository sandbox with no production credentials by default",
+        "test fixtures and seeded synthetic data",
+        "component, contract, integration, E2E, performance and recovery suites"
+      ],
+      "acceptance": [
+        "reproducible sandbox receipts",
+        "cross-repo integration matrix",
+        "no production side effects"
+      ],
+      "status": "not_certified"
+    },
+    {
+      "id": "W18",
+      "name": "Deployment, live verification and recovery",
+      "requirements": [
+        "staged deployment, health checks, rollback and backup/restore",
+        "monitoring, SLOs, incident response and operational runbooks",
+        "live verification only against deployed endpoints"
+      ],
+      "acceptance": [
+        "deployment evidence",
+        "live smoke and synthetic transactions",
+        "rollback and restore drills"
+      ],
+      "status": "not_certified"
+    },
+    {
+      "id": "W19",
+      "name": "Documentation and traceability",
+      "requirements": [
+        "every important Markdown specification mapped to code, tests, owner, status and evidence",
+        "remove stale/conflicting instructions and mark superseded specs",
+        "docs generated/validated against current manifests"
+      ],
+      "acceptance": [
+        "Markdown inventory",
+        "broken-link and stale-reference audit",
+        "spec-to-code-to-test coverage report"
+      ],
+      "status": "in_progress"
+    },
+    {
+      "id": "W20",
+      "name": "Learning cadence and research",
+      "requirements": [
+        "five-minute bounded learning/evaluation cadence where safe and provisioned",
+        "hourly research/monitoring as an opt-in scheduled job with source quality filters",
+        "distillation, lawful reverse engineering, open research, benchmark mastery"
+      ],
+      "acceptance": [
+        "scheduler execution receipts",
+        "source provenance and policy checks",
+        "benchmark regression guard"
+      ],
+      "status": "not_certified"
+    }
+  ],
+  "active_pull_requests": [
+    {
+      "number": 19243,
+      "scope": "120 independent model targets and production-closure contract",
+      "status": "draft_diverged_non_mergeable",
+      "note": "73 commits ahead and 178 behind the previously inspected mainline; must be replayed on current main and revalidated."
+    },
+    {
+      "number": 19213,
+      "scope": "Evidence-backed Buddy learning promotion",
+      "status": "open_mergeable_flag_requires_exact_head_ci",
+      "note": "GitHub currently reports mergeable, but branch is stale and historical checks failed; do not merge without fresh exact-head required checks."
+    },
+    {
+      "number": 19207,
+      "scope": "Native trainer, Command Center auth and R2 test regressions",
+      "status": "draft_diverged_non_mergeable",
+      "note": "11 commits ahead and 365 behind the previously inspected mainline; historical runtime truth, implementation quality and Foundry checks failed."
+    },
+    {
+      "number": 19162,
+      "scope": "Media contracts and Python tooling dependencies",
+      "status": "draft_diverged_non_mergeable",
+      "note": "6 commits ahead and 626 behind the previously inspected mainline; rerun all checks after replaying onto current main."
+    },
+    {
+      "number": 19102,
+      "scope": "Model Foundry training planner import",
+      "status": "open_draft_non_mergeable",
+      "note": "Stale branch; validate whether changes are still needed and port only required fixes."
+    },
+    {
+      "number": 19100,
+      "scope": "Separate holdout enforcement",
+      "status": "open_draft_non_mergeable",
+      "note": "Preserve fail-closed holdout policy; reconcile and rerun split-leakage tests."
+    },
+    {
+      "number": 19099,
+      "scope": "Bootcamp platform profiles and robotics curriculum gates",
+      "status": "open_draft_non_mergeable",
+      "note": "Reconcile against canonical 65-division curriculum and source-rights policy."
+    },
+    {
+      "number": 19098,
+      "scope": "PostgreSQL conversation row-level isolation",
+      "status": "open_draft_non_mergeable",
+      "note": "Must prove non-bypass application role, tenant isolation, migration safety and end-to-end service integration."
+    },
+    {
+      "number": 19097,
+      "scope": "Durable idempotent conversation turns",
+      "status": "open_draft_non_mergeable",
+      "note": "Reconcile idempotency and persistence contracts with current runtime; rerun concurrency/replay tests."
+    },
+    {
+      "number": 19096,
+      "scope": "Redacted fingerprinted Gitleaks triage",
+      "status": "open_draft_non_mergeable",
+      "note": "Reconcile with current secret scanning and verify no secret disclosure."
+    },
+    {
+      "number": 19005,
+      "scope": "Independent full-weight 45M training jobs",
+      "status": "open_draft_non_mergeable",
+      "note": "Do not imply 65 or 120 trained models without actual run/checkpoint/holdout evidence."
+    }
+  ],
+  "historical_pr_references_to_reconcile": [
+    17173,
+    17170,
+    17121,
+    17122,
+    17169,
+    17173,
+    16913,
+    16912,
+    16911,
+    15261,
+    15262,
+    15253,
+    15122,
+    15255,
+    15256,
+    15257,
+    15258,
+    15251,
+    15252,
+    18896,
+    18921,
+    18922,
+    18923,
+    19005,
+    19007,
+    19059,
+    19070,
+    19071,
+    19091,
+    19207,
+    19213,
+    19243
+  ],
+  "release_rule": "A workstream is production-ready only when its code, docs, tests, security, sandbox, integrations, deployment, live verification and rollback evidence are complete and independently reviewable. Missing or unavailable evidence remains not_certified. The specialist assistant repository inventory must be present and verified separately from the 14 engineering/platform repositories.",
+  "required_specialist_repositories": [
+    "DreamCo-Technologies/dreamco-buddy-core",
+    "DreamCo-Technologies/dreamco-onet-classifier",
+    "DreamCo-Technologies/dreamco-curriculum-forge",
+    "DreamCo-Technologies/dreamco-fcc-delta-sync",
+    "DreamCo-Technologies/dreamco-reverse-architect",
+    "DreamCo-Technologies/dreamco-data-foundry",
+    "DreamCo-Technologies/dreamco-model-foundry",
+    "DreamCo-Technologies/dreamco-division-evaluator",
+    "DreamCo-Technologies/dreamco-edge-runner",
+    "DreamCo-Technologies/dreamco-repo-sentinel",
+    "DreamCo-Technologies/dreamco-ci-autofixer",
+    "DreamCo-Technologies/dreamco-pr-auditor",
+    "DreamCo-Technologies/dreamco-sandbox-executor",
+    "DreamCo-Technologies/dreamco-portal-gateway"
+  ],
+  "repository_inventory_note": "The 14 dreamco-* repositories in the visible organization list are language/platform engineering repositories. They are not the 14 independent specialist assistant repositories listed in required_specialist_repositories. The current repository inventory does not show the 14 specialist assistant repositories; availability/ownership must be verified and the missing-repository blockers resolved through reviewable repository creation or restoration PRs.",
+  "blocker_issues": [
+    {
+      "number": 19279,
+      "scope": "Create or restore the 14 independent specialist assistant repositories",
+      "status": "open",
+      "note": "Exact-name repository searches returned no matches; production-closure gate remains blocked."
+    }
+  ],
+  "merged_pull_requests": [
+    {
+      "number": 19275,
+      "scope": "Buddy Universal Human Productivity and Money Advisor",
+      "merge_commit_sha": "b1676e603036d931e50e223b785991f7ae5bf2fe",
+      "merged_at": "2026-12-09T04:13:21Z"
+    },
+    {
+      "number": 19276,
+      "scope": "Watchtower and CI root-cause repairs",
+      "merge_commit_sha": "e8b5d259b4bbb9211dadbe8ac1853a69c7d1be24",
+      "merged_at": "2026-12-09T04:13:35Z"
+    },
+    {
+      "number": 19278,
+      "scope": "Completion registry and master production plan",
+      "merge_commit_sha": "47f1d2732043cdf6a78ade4c13705bcb148fc83a",
+      "merged_at": "2026-12-09T04:13:58Z"
+    }
+  ],
+  "latest_production_closure_audit": {
+    "pr_number": 19280,
+    "workflow_run_id": 48227940591,
+    "job_id": 148044234662,
+    "status": "failed_blocking",
+    "audited_head_sha": "8c719cd98cbdae426644957ac3f2d9c09519637f",
+    "findings": {
+      "missing_model_weight_artifact_records": 31,
+      "artifact_requirement": "artifacts/model-fleet/{scope}/{model_slug}/v0.1.0/weights/model.safetensors",
+      "note": "These are explicitly BLOCKED by the production-closure audit; do not generate empty, placeholder, or fabricated model.safetensors files to satisfy the gate.",
+      "missing_workspace_checkouts": 15,
+      "missing_workspace_repositories": [
+        "dreamco-buddy-core",
+        "dreamco-onet-classifier",
+        "dreamco-curriculum-forge",
+        "dreamco-fcc-delta-sync",
+        "dreamco-reverse-architect",
+        "dreamco-data-foundry",
+        "dreamco-model-foundry",
+        "dreamco-division-evaluator",
+        "dreamco-edge-runner",
+        "dreamco-repo-sentinel",
+        "dreamco-ci-autofixer",
+        "dreamco-pr-auditor",
+        "dreamco-sandbox-executor",
+        "dreamco-portal-gateway",
+        "dreamco-media-studio"
+      ],
+      "closure_result": "BLOCKED"
+    },
+    "remediation_policy": [
+      "Create or restore the required repositories only with organization-owner authorization; then add each repository's real source, tests, universal gate, and evidence.",
+      "Produce each model artifact only through an authorized, reproducible training run with dataset rights, immutable run config, trainable-weight verification, independent holdout, evaluation, artifact digest and provenance.",
+      "Do not weaken or skip the production-closure audit to make the workflow green."
+    ]
+  }
+}

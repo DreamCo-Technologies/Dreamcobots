@@ -1,0 +1,57 @@
+name: DREAM-AI-401 Course Validation
+
+on:
+  pull_request:
+    paths:
+      - "courses/dream_ai_401/**"
+      - "buddy/learning/course_track_registry.py"
+      - "courses/__init__.py"
+      - "config/buddy-course-track-registry.json"
+      - "tests/test_dream_ai_401_course_registry.py"
+      - "tests/test_buddy_course_track_registry.py"
+      - ".github/workflows/dream-ai-401-course.yml"
+  push:
+    branches: ["main"]
+    paths:
+      - "courses/dream_ai_401/**"
+      - "courses/__init__.py"
+      - "config/buddy-course-track-registry.json"
+      - "tests/test_dream_ai_401_course_registry.py"
+      - ".github/workflows/dream-ai-401-course.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: dream-ai-401-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: "pip"
+      - name: Install course test dependencies
+        run: |
+          python -m pip install --disable-pip-version-check "pytest>=8,<10"
+          python -m pip install --disable-pip-version-check --index-url https://download.pytorch.org/whl/cpu "torch>=2.2,<3"
+      - name: Compile course engine and tests
+        run: python -m py_compile buddy/learning/course_track_registry.py courses/dream_ai_401/distill_engine.py courses/dream_ai_401/test_course.py tests/test_dream_ai_401_course_registry.py
+      - name: Validate course JSON and curriculum JSONL
+        run: |
+          python -m json.tool courses/dream_ai_401/course.json > /dev/null
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          rows = [json.loads(line) for line in Path("courses/dream_ai_401/curriculum.jsonl").read_text().splitlines() if line.strip()]
+          assert len(rows) == 4, f"expected 4 module rows, got {len(rows)}"
+          assert {row["module"] for row in rows} == {"M1-TEACHER-TRACE", "M2-REJECTION-SAMPLING", "M3-LOGIT-DISTILL", "M4-HOLDOUT-TEACHBACK"}
+          PY
+      - name: Run course engine and registry tests
+        run: python -m pytest -q courses/dream_ai_401/test_course.py tests/test_dream_ai_401_course_registry.py tests/test_buddy_course_track_registry.py

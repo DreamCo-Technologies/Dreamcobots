@@ -23,6 +23,7 @@ def test_fleet_runtime_full_audit_installs_scipy_from_declared_learning_requirem
     assert "scipy>=1.11,<2" in requirements
     assert "cryptography>=50.0.0,<51" in requirements
 
+
 def test_all_declared_cryptography_install_paths_exclude_vulnerable_versions():
     workflow = yaml.safe_load(
         (ROOT / ".github/workflows/fleet-runtime-truth.yml").read_text(encoding="utf-8")
@@ -46,14 +47,17 @@ def test_all_declared_cryptography_install_paths_exclude_vulnerable_versions():
         ".github/workflows/release-supply-chain-evidence.yml",
         ".github/workflows/foundry-training-preflight.yml",
         ".github/workflows/bootcamp-completion-stages.yml",
-        ".github/workflows/foundry-ticketed-preparation.yml",
-        ".github/workflows/foundry-ticketed-weight-training.yml",
         ".github/workflows/foundry-distillation-cpu-tests.yml",
         ".github/workflows/secret-store-security.yml",
     ]
-    local_foundry_requirements = ROOT / "stages/05_model_foundry/requirements-foundry-local.txt"
-    if local_foundry_requirements.exists():
-        dependency_files.append("stages/05_model_foundry/requirements-foundry-local.txt")
+    for optional in [
+        "stages/05_model_foundry/requirements-foundry-local.txt",
+        "stages/05_model_foundry/requirements-foundry-local-worker.txt",
+        "stages/05_model_foundry/requirements-foundry-preparation.txt",
+    ]:
+        if (ROOT / optional).exists():
+            dependency_files.append(optional)
+
     for relative in dependency_files:
         path = ROOT / relative
         lines = [
@@ -64,6 +68,31 @@ def test_all_declared_cryptography_install_paths_exclude_vulnerable_versions():
         assert lines, f"{relative} must declare its cryptography dependency"
         for line in lines:
             assert ">=50.0.0" in line and "<51" in line, f"{relative} has an unsafe cryptography range: {line}"
+
+    ticketed_workflows = {
+        ".github/workflows/foundry-ticketed-preparation.yml": [
+            "stages/05_model_foundry/requirements-foundry-preparation.txt",
+        ],
+        ".github/workflows/foundry-ticketed-weight-training.yml": [
+            "stages/05_model_foundry/requirements-foundry-local-worker.txt",
+            "stages/05_model_foundry/requirements-foundry-local.txt",
+        ],
+    }
+    for workflow_relative, candidates in ticketed_workflows.items():
+        workflow_text = (ROOT / workflow_relative).read_text(encoding="utf-8")
+        referenced = [item for item in candidates if f"-r {item}" in workflow_text]
+        if referenced:
+            assert all(item in dependency_files for item in referenced)
+        else:
+            inline = [
+                line.strip()
+                for line in workflow_text.splitlines()
+                if "cryptography" in line.lower() and not line.lstrip().startswith("#")
+            ]
+            assert inline, f"{workflow_relative} must pin cryptography directly or use a declared requirements file"
+            for line in inline:
+                assert ">=50.0.0" in line and "<51" in line, f"{workflow_relative} has an unsafe cryptography range: {line}"
+
     audit_source = (ROOT / "tools/fleet_runtime_audit.py").read_text(encoding="utf-8")
     assert "deferred_generated_artifact_tests" in audit_source
     assert '"deferred_tests"' in audit_source
@@ -73,13 +102,12 @@ def test_all_declared_cryptography_install_paths_exclude_vulnerable_versions():
     assert "tests/test_run_prospectus.py" in audit_source
     assert "tests/test_file_prospectus.py" in audit_source
     assert any(
-        step.get("name") == "Rebuild and verify prospectuses after full-audit status is written"
+        step.get("name") in {"Rebuild and verify prospectuses after full-audit status is written", "Rebuild generated catalogs after full-audit status is written"}
         for step in steps
     )
     package = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))
     governed = package["scripts"]["test:governed"]
     assert governed.index("npx tsx tools/generate_bot_fleet_catalog.ts") < governed.index("node --import tsx --test")
-
 
 
 def test_repository_test_matrix_keeps_generated_registry_read_only_on_prs():

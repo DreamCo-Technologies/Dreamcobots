@@ -32,6 +32,19 @@ jobs:
   governed-local-tests:
     runs-on: ubuntu-latest
     timeout-minutes: 60
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: dreamco_test
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U postgres -d dreamco_test"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
     steps:
       - uses: actions/checkout@v7
         with:
@@ -59,6 +72,10 @@ jobs:
       - name: Test evidence-linked model release candidate gates
         run: python -m compileall -q tools/build_model_release_candidate.py && python -m unittest tests.test_model_release_candidate -v
       - run: npm ci
+      - name: Verify Buddy conversation RLS on PostgreSQL
+        env:
+          BUDDY_RLS_TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/dreamco_test
+        run: npm run test:oauth-login
       - name: Verify Buddy model progress center
         run: npm run buddy:model-progress
       - name: Check Actions health
@@ -85,6 +102,8 @@ jobs:
         run: node --import tsx tools/run_bot_fleet_e2e.ts --write-only
       - name: Refresh Command Center projections from fleet evidence
         run: python3 tools/generate_command_center_data.py
+      - name: Test Command Center generated data, persistence contracts, and browser controls
+        run: npm run test:command-center
       - name: Refresh derived repository registry after all generators
         run: python3 tools/generate_repository_test_registry.py
       - name: Build bounded public technology radar projection
@@ -148,6 +167,8 @@ jobs:
           --health-retries 12
     env:
       DATABASE_URL: postgres://dreamco:dreamco@localhost:5432/dreamco_test
+      DATABASE_ADMIN_URL: postgres://dreamco:dreamco@localhost:5432/dreamco_test
+      BUDDY_APP_DATABASE_URL: postgres://buddy_app:buddy_app@localhost:5432/dreamco_test
       NODE_ENV: test
     steps:
       - uses: actions/checkout@v4
@@ -161,5 +182,21 @@ jobs:
         run: npm ci
       - name: Provision the Drizzle schema and apply SQL migrations
         run: npm run db:push
+      - name: Provision a least-privilege application role for RLS verification
+        run: |
+          psql "$DATABASE_ADMIN_URL" -v ON_ERROR_STOP=1 <<'SQL'
+          DO $$
+          BEGIN
+            IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'buddy_app') THEN
+              CREATE ROLE buddy_app LOGIN PASSWORD 'buddy_app'
+                NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOBYPASSRLS;
+            END IF;
+          END
+          $$;
+          GRANT CONNECT ON DATABASE dreamco_test TO buddy_app;
+          GRANT USAGE ON SCHEMA public TO buddy_app;
+          GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO buddy_app;
+          GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO buddy_app;
+          SQL
       - name: Verify real PostgreSQL owner isolation and legacy quarantine
         run: npm run test:conversation-owner-integration

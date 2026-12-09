@@ -23,3 +23,8 @@ Remote dispatch is opt-in (`allow_remote=True`) and requires `DREAMCO_DISPATCH_T
 ## Promotion policy
 
 No manifest is marked production-ready by code generation. Production readiness requires repository tests, integration tests, sandbox evidence, live health checks, rollback evidence, independent review, and the existing division release evidence gate.
+
+
+## Verification scope clarification
+
+A runtime receipt with `status=VERIFIED` means only that the base class structural self-critique met its configured threshold. Its `verification_scope=STRUCTURAL_ONLY` field is included in the canonical receipt hash and persisted in the SQLite ledger. It is not evidence of domain correctness, real sandbox isolation, integration, live service health, independent review, or production readiness. Those stages require separate evidence and approval. Legacy local ledgers are migrated with an explicit `STRUCTURAL_ONLY` scope for existing records.

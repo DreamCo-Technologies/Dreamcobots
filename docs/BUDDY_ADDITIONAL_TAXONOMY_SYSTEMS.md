@@ -12234,3 +12234,23 @@ Every taxonomy subsystem must receive its own owner lane, versioned input/output
 - **Metrics:** Category coverage; Source freshness; Correctness; Reliability; Cost where applicable
 - **Acceptance criteria:** Dedicated subsystem ID and category section; Source mappings validated; Owner and interface assigned; Category-specific tests and benchmark/checklist; Failure and rollback behavior documented
 - **Dependencies:** buddy_master_orchestrator; buddy_policy_system; buddy_observability_system
+
+### authorized_read_only_status_tracking
+
+- **Subsystem ID:** `taxonomy_211_application_assistance_level_authorized_read_only_status_tracking`
+- **Group:** `211_application_assistance_level`
+- **Mission:** Dedicated 211 application assistance level subsystem for "authorized_read_only_status_tracking".
+- **Source files:** `config/buddy-211-government-service-navigator.json`
+- **Source resource IDs:** `authorized_read_only_status_tracking`
+- **Source record count:** 1
+- **Lifecycle:** `catalogued` / `not_implemented` / `not_verified`
+
+### user_approved_reminders_and_follow_up
+
+- **Subsystem ID:** `taxonomy_211_application_assistance_level_user_approved_reminders_and_follow_up`
+- **Group:** `211_application_assistance_level`
+- **Mission:** Dedicated 211 application assistance level subsystem for "user_approved_reminders_and_follow_up".
+- **Source files:** `config/buddy-211-government-service-navigator.json`
+- **Source resource IDs:** `user_approved_reminders_and_follow_up`
+- **Source record count:** 1
+- **Lifecycle:** `catalogued` / `not_implemented` / `not_verified`

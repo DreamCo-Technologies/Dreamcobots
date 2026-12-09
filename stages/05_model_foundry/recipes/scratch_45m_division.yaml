@@ -1,25 +1,94 @@
-schema: dreamco.foundry.recipe.v1
-run_name: buddy-division-45m-v1
-division_id: DIV-01-SOFTWARE-ENG
-artifact_dir: artifacts/foundry/buddy-division-45m-v1
+schema: dreamco.foundry.recipe.v2
+status: RECIPE_ONLY_NATIVE_RUNTIME_IMPLEMENTED
+run_name: dreamco/masterbot/dreamfinance-45038208
+model_id: dreamco/masterbot/dreamfinance-45038208
+model_version: "0.1.0"
+division_number: 1
+division_name: DreamFinance
+division_id: DIV-01-DREAMFINANCE
+artifact_dir: artifacts/foundry/masterbots/DIV-01-DREAMFINANCE/45m-v1
 mode: scratch
+independent_model_contract:
+  full_parameter_target: 45038208
+  parameter_tolerance_fraction: 0.0
+  independent_initialization: true
+  independent_full_weights: true
+  shared_trainable_weights: false
+  adapter_only_is_not_compliant: true
 tokenizer:
-  algorithm: byte_level_bpe
-  vocab_size: 16384
-  special_tokens: [<|pad|>, <|bos|>, <|eos|>, <|unk|>, <|system|>, <|user|>, <|assistant|>, <|tool_call|>, <|division_id|>, <|sandbox_stdout|>, <|teach_back|>, <|rubric_pass|>]
+  algorithm: DreamCo native byte-fallback tokenizer
+  vocab_size: 512
+  division_owned: true
+  fit_split: train
+  special_tokens:
+    - "<|pad|>"
+    - "<|bos|>"
+    - "<|eos|>"
+    - "<|unk|>"
+    - "<|system|>"
+    - "<|user|>"
+    - "<|assistant|>"
+    - "<|tool_call|>"
+    - "<|division_id|>"
+    - "<|sandbox_stdout|>"
+    - "<|teach_back|>"
+    - "<|rubric_pass|>"
 packing:
   sequence_length: 1024
   shard_size_tokens: 5000000
   dtype: uint32
-  mix_percent: {study_guides: 60, verified_trajectories: 25, general_replay: 15}
+  train_split: train
+  validation_split: validation
+  holdout_split: holdout
+  cross_division_mixing: false
 architecture:
-  parameters_target: 45000000
-  hidden_size: 608
-  layers: 8
+  family: decoder_only_transformer
+  parameters_target: 45038208
+  parameter_tolerance_fraction: 0.0
+  estimated_parameters: 45038208
+  formula_parameter_count: 45038208
+  parameter_count_method: formula_plus_runtime_tensor_count
+  parameter_count_formula: "vocab_size*hidden_size + layers*(4*hidden_size^2 + 3*hidden_size*intermediate_size + norms_per_layer*hidden_size) + (final_norm ? hidden_size : 0)"
+  vocab_size: 512
+  hidden_size: 384
+  layers: 19
   attention_heads: 8
-  intermediate_size: 1600
-  estimated_parameters: 45148864
-pretrain: {enabled: true, epochs: 2, learning_rate: 0.0006, warmup_ratio: 0.05}
-sft: {enabled: true, epochs: 2, learning_rate: 0.0001, assistant_and_tool_loss_only: true}
-dpo: {enabled: true, epochs: 1, beta: 0.1}
-evaluation: {validation_buckets: [90, 91, 92, 93, 94], holdout_buckets: [95, 96, 97, 98, 99], promotion_requires_no_regression: true}
+  intermediate_size: 1536
+  norms_per_layer: 2
+  tie_word_embeddings: true
+  attention_bias: false
+  mlp_bias: false
+  normalization: rmsnorm
+  final_norm: true
+  positional_embedding: rotary_parameter_free
+pretrain:
+  enabled: true
+  epochs: 2
+  learning_rate: 0.0006
+sft:
+  enabled: true
+  epochs: 2
+  learning_rate: 0.0001
+dpo:
+  enabled: false
+  requires_separate_preference_data_authorization: true
+dataset:
+  manifest_path: data/clean_room/authorization_manifest.json
+  division_scope: DIV-01-DREAMFINANCE
+  required_splits: [train, validation, holdout]
+  holdout_used_for_training: false
+  rights_review_required: true
+offline_runtime:
+  backend: native_pytorch
+  huggingface_dependencies_allowed: false
+  network_access_during_optimizer_steps: false
+  native_runtime_implementation_required: false
+  training_status: BLOCKED_UNTIL_LANE_DATA_AND_SIGNED_RUN_TICKET
+seed: 42001
+release:
+  checkpoint_format: safetensors
+  checkpoint_sha256_required: true
+  tokenizer_sha256_required: true
+  independent_holdout_required: true
+  independent_attestation_required: true
+  automatic_promotion: false

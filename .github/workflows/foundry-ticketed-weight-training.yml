@@ -14,7 +14,7 @@ on:
       recipe_path:
         description: Foundry training recipe in the source commit
         required: true
-        default: stages/05_model_foundry/recipes/scratch_45m_division.yaml
+        default: stages/05_model_foundry/recipes/65_divisions/DIV-01-DREAM-FINANCE.json
         type: string
       model_id:
         description: Exact target model ID
@@ -57,12 +57,13 @@ concurrency:
 
 jobs:
   train:
+    if: github.ref == 'refs/heads/main'
     # Configure required reviewers and disable bypass on this environment.
     environment: foundry-training-approval
     runs-on: [self-hosted, linux, x64, dreamco-gpu-worker]
     timeout-minutes: 240
     env:
-      MANIFEST: data/clean_room/authorization_manifest.json
+      DREAMCO_AUTHORIZED_DATA_ROOT: ${{ vars.DREAMCO_AUTHORIZED_DATA_ROOT }}
       PREPARATION_DIR: .buddy-preparation
       RECIPE: ${{ inputs.recipe_path }}
       MODEL_ID: ${{ inputs.model_id }}
@@ -75,6 +76,12 @@ jobs:
       BASELINE_CHECKPOINT_PATH: ${{ inputs.baseline_checkpoint_path }}
       WEIGHT_ARTIFACT_DIR: artifacts/foundry/weights/${{ github.run_id }}
     steps:
+      - name: Require the exact main-branch source commit before checkout
+        env:
+          SOURCE_COMMIT_SHA: ${{ inputs.source_commit_sha }}
+        run: |
+          test "$SOURCE_COMMIT_SHA" = "$GITHUB_SHA"
+          test "${{ github.ref }}" = "refs/heads/main"
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.source_commit_sha }}
@@ -82,11 +89,81 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
-      - name: Install Foundry training dependencies
+      - name: Install native worker dependencies without replacing its CUDA PyTorch
         run: |
           python -m pip install --upgrade pip
-          python -m pip install -r stages/05_model_foundry/requirements-foundry.txt
-          python -m pip install "cryptography>=50.0.0,<51" "PyYAML>=6,<7"
+          python -m pip install -r stages/05_model_foundry/requirements-foundry-local-worker.txt
+      - name: Regenerate and validate the exact 65-lane recipe
+        env:
+          RECIPE_PATH: ${{ inputs.recipe_path }}
+          MODEL_ID: ${{ inputs.model_id }}
+          DIVISION_ID: ${{ inputs.division_id }}
+          BACKBONE_ID: ${{ inputs.backbone_id }}
+          BACKBONE_REVISION: ${{ inputs.backbone_revision }}
+        run: |
+          python tools/generate_65_division_recipes.py
+          python - <<'PY'
+          import json, os, re
+          from pathlib import Path
+          path = Path(os.environ["RECIPE_PATH"])
+          root = Path("stages/05_model_foundry/recipes/65_divisions").resolve()
+          if path.resolve().parent != root or not re.fullmatch(r"DIV-[0-9]{2}-[A-Z0-9-]+[.]json", path.name):
+              raise SystemExit("recipe_path must identify a generated 65-division recipe")
+          if not path.is_file():
+              raise SystemExit("generated 65-division recipe is missing")
+          recipe = json.loads(path.read_text(encoding="utf-8"))
+          if recipe.get("schema") != "dreamco.foundry.recipe.v2":
+              raise SystemExit("only native Foundry recipe v2 is accepted by the 65-lane weight workflow")
+          if recipe.get("native_runtime", {}).get("status") != "IMPLEMENTED_CODE_CONTRACT_TESTED_NOT_TRAINED":
+              raise SystemExit("recipe does not pin the tested native PyTorch runtime")
+          if recipe.get("model_id") != os.environ["MODEL_ID"] or recipe.get("division_id") != os.environ["DIVISION_ID"]:
+              raise SystemExit("requested model/division identity does not match the recipe")
+          if recipe.get("offline_runtime", {}).get("backend") != "native_pytorch" or recipe.get("offline_runtime", {}).get("huggingface_dependencies_allowed") is not False:
+              raise SystemExit("native offline runtime contract is required")
+          if recipe.get("architecture", {}).get("parameters_target") != 45000000 or recipe.get("architecture", {}).get("parameter_tolerance_fraction") != 0:
+              raise SystemExit("exact 45M full-weight recipe is required")
+          if recipe.get("independent_model_contract", {}).get("independent_full_weights") is not True or recipe.get("independent_model_contract", {}).get("shared_trainable_weights") is not False:
+              raise SystemExit("shared or adapter-only weights are not eligible")
+          if os.environ["BACKBONE_ID"] != "dreamco-scratch-llama" or os.environ["BACKBONE_REVISION"] != os.environ["GITHUB_SHA"]:
+              raise SystemExit("scratch model run must bind the exact source commit")
+          PY
+      - name: Verify the protected runner supports offline namespace isolation
+        run: |
+          unshare --net -- python -c "import importlib; importlib.import_module('stages.05_model_foundry.guardrails').require_network_namespace_isolation()"
+          python - <<'PY'
+          import torch
+          if not torch.cuda.is_available():
+              raise SystemExit("This job requires the configured CUDA-enabled dreamco-gpu-worker.")
+          print("PyTorch:", torch.__version__)
+          print("CUDA:", torch.version.cuda)
+          print("Device:", torch.cuda.get_device_name(0))
+          PY
+      - name: Locate private signed dataset manifest for the selected lane
+        env:
+          DATA_ROOT: ${{ vars.DREAMCO_AUTHORIZED_DATA_ROOT }}
+          DIVISION_ID: ${{ inputs.division_id }}
+        run: |
+          DATA_ROOT="${DATA_ROOT:-$HOME/DreamCo-private-data}"
+          MANIFEST="$DATA_ROOT/authorization_manifest.json"
+          test -s "$MANIFEST" || { echo "Missing private signed authorization manifest at $MANIFEST" >&2; exit 1; }
+          python - "$MANIFEST" "$DIVISION_ID" <<'PY'
+          import json, sys
+          from pathlib import Path
+          manifest = json.loads(Path(sys.argv[1]).read_text(encoding="utf-8"))
+          datasets = manifest.get("datasets")
+          if not isinstance(datasets, list) or not datasets:
+              raise SystemExit("No authorized training datasets are registered; no model training is permitted.")
+          lane = [item for item in datasets if item.get("division_id") == sys.argv[2]]
+          train = [item for item in lane if item.get("category") in {"study_guides", "verified_trajectories", "general_replay"}]
+          holdout = [item for item in lane if item.get("category") == "holdout_benchmarks"]
+          if not train:
+              raise SystemExit(f"No rights-cleared training dataset is registered for {sys.argv[2]}.")
+          if not holdout:
+              raise SystemExit(f"No private holdout benchmark dataset is registered for {sys.argv[2]}.")
+          PY
+          echo "DREAMCO_AUTHORIZED_DATA_ROOT=$DATA_ROOT" >> "$GITHUB_ENV"
+          echo "MANIFEST=$MANIFEST" >> "$GITHUB_ENV"
+
       - name: Download the exact preparation artifact
         uses: actions/download-artifact@v4
         with:
@@ -118,21 +195,23 @@ jobs:
           for key, value in expected.items():
               if metadata.get(key) != value:
                   raise SystemExit(f"Preparation metadata mismatch for {key}")
+          source_recipe = Path(os.environ["RECIPE"])
+          if hashlib.sha256(source_recipe.read_bytes()).hexdigest() != metadata.get("source_recipe_sha256"):
+              raise SystemExit("Preparation artifact source recipe does not match the regenerated source recipe")
           if hashlib.sha256(recipe.read_bytes()).hexdigest() != metadata.get("recipe_sha256"):
               raise SystemExit("Pinned recipe digest does not match preparation metadata")
+          import yaml
+          source_recipe_payload = json.loads(source_recipe.read_text(encoding="utf-8"))
+          pinned_recipe = yaml.safe_load(recipe.read_text(encoding="utf-8"))
+          if pinned_recipe != source_recipe_payload:
+              raise SystemExit("Pinned preparation recipe content differs from the regenerated source recipe")
+          if pinned_recipe.get("schema") != "dreamco.foundry.recipe.v2":
+              raise SystemExit("Only native Foundry recipe v2 is accepted")
+          if pinned_recipe.get("model_id") != os.environ["MODEL_ID"] or pinned_recipe.get("division_id") != os.environ["DIVISION_ID"]:
+              raise SystemExit("Pinned recipe identity mismatch")
           with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as env:
               env.write(f"RECIPE={recipe.resolve()}\n")
           PY
-      - name: Install optional QLoRA runtime dependencies
-        run: |
-          if python - "$PREPARATION_DIR/recipe.yaml" <<'PY'
-          import sys, yaml
-          recipe = yaml.safe_load(open(sys.argv[1], encoding="utf-8"))
-          raise SystemExit(0 if recipe.get("architecture", {}).get("adapter") == "qlora" else 1)
-          PY
-          then
-            python -m pip install -r stages/05_model_foundry/requirements-qlora.txt
-          fi
       - name: Provision source and run-ticket verification keys
         env:
           SOURCE_SIGNATURE_B64: ${{ secrets.DREAMCO_SOURCE_MANIFEST_SIGNATURE_B64 }}
@@ -204,8 +283,8 @@ jobs:
           PY
       - name: Train weights under the signed run ticket
         run: |
-          python stages/05_model_foundry/train_weights.py \
-            --stage all --manifest "$MANIFEST" \
+          unshare --net -- python stages/05_model_foundry/train_weights.py \
+            --stage all --backend local_torch --manifest "$MANIFEST" \
             --signature "$RUNNER_TEMP/dreamco-foundry/source.sig" \
             --public-key "$RUNNER_TEMP/dreamco-foundry/policy-public.pem" \
             --recipe "$RECIPE" --tokenizer "$PREPARATION_DIR/tokenizer" \
@@ -246,10 +325,11 @@ jobs:
           if [ "$RECIPE_MODE" != "scratch" ]; then
             EVAL_ARGS=(--base-model "$BACKBONE_ID" --base-revision "$BACKBONE_REVISION")
           fi
-          python stages/05_model_foundry/run_holdout_eval.py \
+          unshare --net -- python stages/05_model_foundry/run_holdout_eval.py \
             --manifest "$MANIFEST" --signature "$RUNNER_TEMP/dreamco-foundry/source.sig" \
             --public-key "$RUNNER_TEMP/dreamco-foundry/policy-public.pem" \
             --checkpoint "$CANDIDATE_CHECKPOINT" --tokenizer "$PREPARATION_DIR/tokenizer" \
+            --division-id "$DIVISION_ID" --backend local_torch \
             --output "$WEIGHT_ARTIFACT_DIR/evaluation/candidate.json" "${EVAL_ARGS[@]}"
           if [ -n "$BASELINE_CHECKPOINT_PATH" ]; then
             test -d "$BASELINE_CHECKPOINT_PATH"
@@ -261,10 +341,11 @@ jobs:
             if baseline.get("tokenizer_sha256") != candidate.get("tokenizer_sha256"):
                 raise SystemExit("Baseline and candidate must use the same pinned tokenizer")
             PY
-            python stages/05_model_foundry/run_holdout_eval.py \
+            unshare --net -- python stages/05_model_foundry/run_holdout_eval.py \
               --manifest "$MANIFEST" --signature "$RUNNER_TEMP/dreamco-foundry/source.sig" \
               --public-key "$RUNNER_TEMP/dreamco-foundry/policy-public.pem" \
               --checkpoint "$BASELINE_CHECKPOINT_PATH" --tokenizer "$PREPARATION_DIR/tokenizer" \
+              --division-id "$DIVISION_ID" --backend local_torch \
               --output "$WEIGHT_ARTIFACT_DIR/evaluation/baseline.json"
             python stages/05_model_foundry/eval_holdout.py \
               --manifest "$MANIFEST" --signature "$RUNNER_TEMP/dreamco-foundry/source.sig" \

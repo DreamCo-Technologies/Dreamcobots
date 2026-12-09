@@ -1,5 +1,8 @@
 from __future__ import annotations
 
+import hashlib
+import hmac
+import json
 import sqlite3
 
 import pytest
@@ -181,4 +184,163 @@ def test_consent_record_tampering_is_detected(store, tmp_path):
         store.authorize(
             tenant_id="tenant-a", authenticated_requester_id="owner-a", asset_id="voice-1",
             purpose="movies", operation="generate",
+        )
+
+
+def test_consent_lifecycle_fields_are_authenticated_after_revocation(store, tmp_path):
+    token = invite(store)
+    accept(store, token)
+    store.revoke(tenant_id="tenant-a", authenticated_actor_id="friend-b", asset_id="voice-1")
+    assert store.verify_audit_chain()
+    with sqlite3.connect(tmp_path / "consent.db") as db:
+        db.execute("UPDATE media_consents SET revoked_at=NULL WHERE asset_id='voice-1'")
+    with pytest.raises(ConsentIntegrityError, match="integrity"):
+        store.authorize(
+            tenant_id="tenant-a", authenticated_requester_id="owner-a", asset_id="voice-1",
+            purpose="movies", operation="generate",
+        )
+
+
+def test_deleted_lifecycle_fields_are_authenticated(store, tmp_path):
+    token = invite(store)
+    accept(store, token)
+    store.delete_identity(tenant_id="tenant-a", authenticated_actor_id="friend-b", asset_id="voice-1")
+    with sqlite3.connect(tmp_path / "consent.db") as db:
+        db.execute(
+            "UPDATE media_consents SET revoked_at=NULL, deleted_at=NULL WHERE asset_id='voice-1'"
+        )
+    with pytest.raises(ConsentIntegrityError, match="integrity"):
+        store.authorize(
+            tenant_id="tenant-a", authenticated_requester_id="owner-a", asset_id="voice-1",
+            purpose="movies", operation="generate",
+        )
+
+
+def test_commercial_purpose_requires_commercial_permission_without_optional_flag(store):
+    token = store.create_invite(
+        tenant_id="tenant-a", inviter_id="owner-a", requested_purposes=["commercials"],
+        requested_operations=["generate"], commercial_requested=True,
+    )
+    store.accept_invite(
+        token, authenticated_subject_id="friend-b", modality="voice", asset_id="voice-1",
+        approved_purposes=["commercials"], approved_operations=["generate"],
+        commercial_approved=False, consent_attestation="consent:friend-b:voice-1",
+        liveness_attestation="live:friend-b:voice-1",
+    )
+    with pytest.raises(ConsentPolicyError, match="commercial use not permitted"):
+        store.authorize(
+            tenant_id="tenant-a", authenticated_requester_id="owner-a", asset_id="voice-1",
+            purpose="commercials", operation="generate", require_commercial=False,
+        )
+
+
+def test_denied_authorization_audit_is_committed(store):
+    with pytest.raises(ConsentPolicyError, match="no consent"):
+        store.authorize(
+            tenant_id="tenant-a", authenticated_requester_id="owner-a", asset_id="missing",
+            purpose="movies", operation="generate",
+        )
+    assert store.verify_audit_chain()
+
+
+def test_encrypted_asset_round_trip_with_delimiter_characters(store):
+    asset_id = "asset:two"
+    store.create_self_consent(
+        tenant_id="tenant:one", authenticated_subject_id="owner-a", asset_id=asset_id,
+        modality="voice", allowed_purposes=["movies"],
+        allowed_operations=["enroll", "generate"], commercial_permitted=False,
+        consent_attestation=f"consent:owner-a:{asset_id}",
+    )
+    store.store_encrypted_asset(
+        tenant_id="tenant:one", authenticated_owner_id="owner-a", asset_id=asset_id,
+        asset_name="voice:sample.bin", plaintext=b"identity payload", purpose="movies",
+    )
+    assert store.load_encrypted_asset(
+        tenant_id="tenant:one", authenticated_requester_id="owner-a", asset_id=asset_id,
+        asset_name="voice:sample.bin", purpose="movies",
+    ) == b"identity payload"
+
+
+def test_active_legacy_consent_is_verified_then_upgraded(store):
+    token = invite(store)
+    accept(store, token)
+    with sqlite3.connect(store.db_path) as db:
+        db.row_factory = sqlite3.Row
+        row = db.execute("SELECT * FROM media_consents WHERE asset_id='voice-1'").fetchone()
+        legacy_payload = store._legacy_consent_record_payload(row)
+        legacy_digest = hmac.new(
+            store._audit_key,
+            json.dumps(legacy_payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode(),
+            hashlib.sha256,
+        ).hexdigest()
+        db.execute(
+            "UPDATE media_consents SET record_hmac=? WHERE asset_id='voice-1'", (legacy_digest,)
+        )
+
+    authorized = store.authorize(
+        tenant_id="tenant-a", authenticated_requester_id="owner-a", asset_id="voice-1",
+        purpose="movies", operation="generate",
+    )
+    assert authorized["asset_id"] == "voice-1"
+    with sqlite3.connect(store.db_path) as db:
+        upgraded = db.execute(
+            "SELECT record_hmac FROM media_consents WHERE asset_id='voice-1'"
+        ).fetchone()[0]
+    assert upgraded != legacy_digest
+
+
+def test_persona_purpose_can_be_granted_and_authorized(store):
+    token = store.create_invite(
+        tenant_id="tenant-a", inviter_id="owner-a",
+        requested_purposes=["persona"], requested_operations=["enroll", "generate"],
+        commercial_requested=False,
+    )
+    consent_id = store.accept_invite(
+        token, authenticated_subject_id="friend-b", modality="voice",
+        asset_id="persona-voice", approved_purposes=["persona"],
+        approved_operations=["enroll", "generate"], commercial_approved=False,
+        consent_attestation="consent:friend-b:persona-voice",
+        liveness_attestation="live:friend-b:persona-voice",
+    )
+    grant = store.authorize(
+        tenant_id="tenant-a", authenticated_requester_id="owner-a",
+        asset_id="persona-voice", purpose="persona", operation="generate",
+    )
+    assert grant["consent_id"] == consent_id
+    assert grant["modality"] == "voice"
+
+
+def test_persona_purpose_cannot_be_escalated_from_other_invite_scope(store):
+    token = invite(store)
+    with pytest.raises(ConsentPolicyError, match="exceed"):
+        store.accept_invite(
+            token, authenticated_subject_id="friend-b", modality="voice",
+            asset_id="persona-voice", approved_purposes=["persona"],
+            approved_operations=["enroll", "generate"], commercial_approved=False,
+            consent_attestation="consent:friend-b:persona-voice",
+            liveness_attestation="live:friend-b:persona-voice",
+        )
+
+
+def test_persona_self_consent_is_scoped_and_revocable(store):
+    consent_id = store.create_self_consent(
+        tenant_id="tenant-a", authenticated_subject_id="owner-a",
+        asset_id="self-persona-voice", modality="voice",
+        allowed_purposes=["persona"], allowed_operations=["enroll", "generate"],
+        commercial_permitted=False,
+        consent_attestation="consent:owner-a:self-persona-voice",
+    )
+    grant = store.authorize(
+        tenant_id="tenant-a", authenticated_requester_id="owner-a",
+        asset_id="self-persona-voice", purpose="persona", operation="generate",
+    )
+    assert grant["consent_id"] == consent_id
+    store.revoke(
+        tenant_id="tenant-a", authenticated_actor_id="owner-a",
+        asset_id="self-persona-voice",
+    )
+    with pytest.raises(ConsentPolicyError, match="revoked"):
+        store.authorize(
+            tenant_id="tenant-a", authenticated_requester_id="owner-a",
+            asset_id="self-persona-voice", purpose="persona", operation="generate",
         )

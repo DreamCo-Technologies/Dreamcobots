@@ -6,6 +6,12 @@ import { chatStorage } from "./storage";
 
 const openai = createOpenAIProviderClient();
 
+function toPublicConversation<T extends { ownerId: string | null }>(conversation: T) {
+  const { ownerId, ...publicConversation } = conversation;
+  void ownerId;
+  return publicConversation;
+}
+
 export function registerChatRoutes(app: Express): void {
   // This legacy router is currently not registered by the application. Keep it
   // owner-scoped so a future registration cannot restore global transcript access.
@@ -14,7 +20,8 @@ export function registerChatRoutes(app: Express): void {
     if (!identity) return res.status(401).json({ error: "Authentication required" });
     try {
       const conversations = await chatStorage.getAllConversations(identity.ownerId);
-      res.json(conversations);
+      res.setHeader("Cache-Control", "no-store");
+      res.json(conversations.map(toPublicConversation));
     } catch (error) {
       console.error("Error fetching conversations:", error);
       res.status(500).json({ error: "Failed to fetch conversations" });
@@ -29,7 +36,8 @@ export function registerChatRoutes(app: Express): void {
       const conversation = await chatStorage.getConversation(id, identity.ownerId);
       if (!conversation) return res.status(404).json({ error: "Conversation not found" });
       const messages = await chatStorage.getMessagesByConversation(id, identity.ownerId);
-      res.json({ ...conversation, messages });
+      res.setHeader("Cache-Control", "no-store");
+      res.json({ ...toPublicConversation(conversation), messages });
     } catch (error) {
       console.error("Error fetching conversation:", error);
       res.status(500).json({ error: "Failed to fetch conversation" });
@@ -43,7 +51,8 @@ export function registerChatRoutes(app: Express): void {
     try {
       const { title } = req.body;
       const conversation = await chatStorage.createConversation(title || "New Chat", identity.ownerId);
-      res.status(201).json(conversation);
+      res.setHeader("Cache-Control", "no-store");
+      res.status(201).json(toPublicConversation(conversation));
     } catch (error) {
       console.error("Error creating conversation:", error);
       res.status(500).json({ error: "Failed to create conversation" });
@@ -118,7 +127,7 @@ export function registerChatRoutes(app: Express): void {
       }
 
       res.setHeader("Content-Type", "text/event-stream; charset=utf-8");
-      res.setHeader("Cache-Control", "no-cache, no-transform");
+      res.setHeader("Cache-Control", "private, no-store, no-cache, no-transform");
       res.setHeader("Connection", "keep-alive");
       res.setHeader("X-Accel-Buffering", "no");
 

@@ -1,0 +1,51 @@
+{
+  "schema": "dreamco.opportunity_provider_catalog.v1",
+  "version": "1.1.0",
+  "policy": {
+    "selection_is_not_consent": true,
+    "selection_is_not_connection": true,
+    "selected_sources_run_only_after_explicit_per_source_authorization": true,
+    "secrets_must_be_secret_manager_references": true,
+    "never_store_credentials_in_catalog": true,
+    "provider_failures_are_isolated": true,
+    "no_implicit_fallback_to_unselected_sources": true,
+    "lanes": [
+      "shopping",
+      "sports_ev",
+      "hustles",
+      "free_resources"
+    ],
+    "lifecycle": [
+      "discovered",
+      "configured",
+      "connected",
+      "authorized",
+      "healthy",
+      "sandbox-verified",
+      "production-verified"
+    ],
+    "allowed_adapter_types": [
+      "official_api",
+      "public_rss",
+      "public_json_feed",
+      "user_import",
+      "custom_adapter"
+    ],
+    "adapter_contract": [
+      "fetch",
+      "normalize",
+      "health_check",
+      "provenance"
+    ],
+    "purchases_enabled": false,
+    "wager_placement_enabled": false,
+    "job_application_automation_enabled": false,
+    "freebie_redemption_automation_enabled": false
+  },
+  "providers": [],
+  "user_selection": {
+    "mode": "per_user_per_lane",
+    "selected_provider_ids": [],
+    "note": "Populate only with providers the user selected; enabled means selected, not connected or authorized."
+  }
+}

@@ -16,6 +16,8 @@ tracks:
   - hugging_face_dataset_and_model_learning
   - ollama_local_model_learning
   - division_language_model_research
+  - domain_specialist_model_foundry
+  - masterbot_model_foundry
   - model_foundry_from_scratch
   - tokenizer_engineering
   - cpu_first_25m_llm_architecture
@@ -25,6 +27,7 @@ tracks:
   - freecodecamp_complete_video_catalog
   - universal_software_libraries_and_frameworks
   - robotics_embodied_systems
+  - biomedical_sciences_genomics
 stages:
   - diagnose
   - select_resource
@@ -55,6 +58,10 @@ rules:
   coverage_scorecard_builder: tools/build_bootcamp_coverage_scorecard.py
   occupational_playbook_schema: config/buddy-occupational-playbook.schema.json
   robotics_track_contract: config/buddy-robotics-track.json
+  biomedical_genomics_curriculum: data/bootcamp/biomed_genomics_tracks.json
+  biomedical_genomics_runtime: buddy.bootcamp.biomed_study_engine.BiomedGenomicsLab
+  biomedical_genomics_safety: educational_only_no_patient_data_no_clinical_decisions
+  biomedical_genomics_divisions: [23, 47, 48]
   coverage_dimensions: [software, ai, human, robot]
   coverage_missing_data_policy: null_not_measured_never_assume_zero_or_complete
   original_study_guide_template: buddy/bootcamp/templates/study-guide-template.md
@@ -289,3 +296,16 @@ metrics:
   - dataset_rights_coverage
   - model_parameter_count
   - model_training_compute_cost
+
+model_fleet:
+  registry: config/model-fleet-120-registry.json
+  domain_registry: config/domain-55-training-registry.json
+  masterbot_registry: config/masterbot-65-registry.json
+  total_independent_models: 120
+  domain_specialist_models: 55
+  masterbot_models: 65
+  parameters_per_model: 45038208
+  training_requires_independent_rights_and_run_ticket: true
+  shared_trainable_weights_allowed: false
+  adapter_only_models_count: false
+  status: BLOCKED_UNTIL_RUNTIME_MIGRATION_AND_PER_MODEL_AUTHORIZATION
