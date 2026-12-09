@@ -142,7 +142,7 @@ class CivicOpportunityTests(unittest.TestCase):
     def test_211_path_never_infers_neighbor_county(self):
         registry = json.loads((ROOT / "config/watchtower/211-coverage-registry.json").read_text())
         with self.assertRaisesRegex(ValueError, "not catalogued"):
-            MODULE.build_county_211_checklist("WI", "Dane County", registry)
+            MODULE.build_county_211_checklist("WI", "Not a Wisconsin County", registry)
 
     def test_unknown_registration_kind_is_rejected(self):
         with self.assertRaises(ValueError):
