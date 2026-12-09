@@ -83,6 +83,8 @@ class CivicOpportunityTests(unittest.TestCase):
         self.assertIn("loans_and_microloans", categories)
         self.assertIn("government_contracts_and_subcontracts", categories)
         self.assertIn("equity_investment", categories)
+        self.assertIn("community_development_finance", categories)
+        self.assertIn("wisconsin_economic_development", categories)
         self.assertTrue(all(p["eligibility_determined"] is False for p in paths))
         self.assertTrue(all(p["approval_or_award_guaranteed"] is False for p in paths))
 
