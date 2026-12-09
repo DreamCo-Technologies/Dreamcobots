@@ -140,7 +140,7 @@ def credit_improvement_steps() -> OpportunityPath:
             {"title":"Check for identity theft and repair scams","description":"Use IdentityTheft.gov when appropriate. Avoid companies promising guaranteed score increases, removal of accurate negative items, or demanding illegal upfront fees.","official_url":"https://www.identitytheft.gov/"},
         ],
         ["No one can guarantee a score increase or a specific timeline.",
-         "Accurate negative information generally cannot be erased simply because it is unfavorable.",
+         "Disputes should be limited to genuine errors; accurate negative information generally cannot be erased simply because it is unfavorable.",
          "This is educational guidance, not a credit-repair legal opinion or lending approval prediction."],
     )
 
@@ -300,7 +300,7 @@ def build_workforce_support_checklist() -> OpportunityPath:
         [
             {"title":"Find the nearest American Job Center","description":"Search for a local center and ask which services are available in person, by phone or online.","official_url":"https://www.careeronestop.org/LocalHelp/AmericanJobCenters/american-job-centers.aspx"},
             {"title":"Request a skills and needs assessment","description":"Ask for career counseling, skills assessment, labor-market information, resume and interview help, job matching and an individualized employment plan.","official_url":"https://www.careeronestop.org/LocalHelp/AmericanJobCenters/american-job-centers.aspx"},
-            {"title":"Ask about WIOA before paying for training","description":"Ask whether the participant may qualify for Adult, Dislocated Worker or Youth services and whether the selected training provider and program are approved locally.","official_url":"https://www.careeronestop.org/News/NewsandAwards/funding-sources-for-training.aspx"},
+            {"title":"Ask about WIOA before paying for training","description":"Ask whether the participant may qualify for Adult, Dislocated Worker or Youth services under the Workforce Innovation and Opportunity Act (WIOA), and whether the selected training provider and program are approved locally.","official_url":"https://www.careeronestop.org/News/NewsandAwards/funding-sources-for-training.aspx"},
             {"title":"Check supportive services and other funding","description":"Ask about transportation, childcare, tools, uniforms, work expenses, SNAP Employment and Training, Pell, apprenticeships and other supports that may apply.","official_url":"https://www.careeronestop.org/News/NewsandAwards/funding-sources-for-training.aspx"},
             {"title":"Get written next steps","description":"Ask for eligibility documents, deadlines, training approval, contact person and a written list of any costs not covered before enrolling.","official_url":"https://www.careeronestop.org/LocalHelp/AmericanJobCenters/american-job-centers.aspx"},
         ],
@@ -324,7 +324,7 @@ def build_wisconsin_vendor_checklist(catalog: Mapping[str, Any]) -> OpportunityP
         [
             {"title":"Create a MyWisconsin ID","description":"Use the official eSupplier portal to create the identity needed for vendor access. Keep the password and MFA codes private.","official_url":"https://eSupplier.wi.gov/"},
             {"title":"Register as a bidder in eSupplier","description":"Complete the vendor profile and business registration steps. Wisconsin says vendor registration is free.","official_url":vendor["url"]},
-            {"title":"Select accurate NIGP commodity and service codes","description":"Choose codes matching what the business can actually deliver so relevant bid notifications can be routed to the vendor.","official_url":vendor["url"]},
+            {"title":"Select accurate NIGP commodity and service codes","description":"Choose accurate National Institute of Governmental Purchasing (NIGP) commodity and service codes matching what the business can actually deliver so relevant bid notifications can be routed to the vendor.","official_url":vendor["url"]},
             {"title":"Search eSupplier and VendorNet notices","description":"Review the full solicitation, scope, insurance, deadlines, delivery location, bid format and submission instructions.","official_url":bids["url"]},
             {"title":"Prepare and submit a compliant response","description":"The business owner reviews pricing, capacity and representations, then submits through the exact portal and process stated in the solicitation.","official_url":"https://eSupplier.wi.gov/"},
         ],
