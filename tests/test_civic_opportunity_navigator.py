@@ -21,7 +21,7 @@ class CivicOpportunityTests(unittest.TestCase):
         sources = MODULE.validate_source_catalog(self.catalog)
         self.assertGreaterEqual(len(sources), 15)
         self.assertEqual(len({s["source_id"] for s in sources}), len(sources))
-        self.assertTrue(all(s["official"] for s in sources))
+        self.assertTrue(all(s["authoritative"] for s in sources))
 
     def test_catalog_rejects_non_https_source(self):
         catalog = json.loads(json.dumps(self.catalog))
