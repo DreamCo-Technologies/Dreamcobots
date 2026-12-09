@@ -434,7 +434,7 @@ def build_county_211_checklist(
             ):
                 matches.append((operator, area))
     if not matches:
-        raise ValueError(f"no explicitly verified 211 operator is catalogued for {county_name}, {state_code.upper()}")
+        raise ValueError(f"211 coverage is not catalogued for {county_name}, {state_code.strip().upper()}")
     operator, area = matches[0]
     contact = operator.get("public_contact", {})
     phone = contact.get("phone") if isinstance(contact, dict) else None
