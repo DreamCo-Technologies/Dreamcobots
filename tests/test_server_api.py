@@ -302,5 +302,39 @@ def test_civic_navigator_portal_is_read_only_and_uses_api_routes(client: TestCli
     assert response.status_code == 200
     assert "Buddy Civic Navigator" in response.text
     assert "/api/civic/coverage/" in response.text
-    assert "/api/civic/jurisdiction/" in response.text
+    assert "/api/civic/hierarchy/checklist" in response.text
     assert "does not submit forms" in response.text
+
+
+def test_civic_hierarchy_checklist_searches_explicit_local_to_global_chain(client: TestClient) -> None:
+    response = client.get(
+        "/api/civic/hierarchy/checklist"
+        "?jurisdiction_ids=US-WI-ROCK-JANESVILLE"
+        "&jurisdiction_ids=US-WI-ROCK"
+        "&jurisdiction_ids=US-WI"
+        "&jurisdiction_ids=US"
+        "&jurisdiction_ids=MULTI"
+        "&lane=grants_and_funding"
+    )
+    assert response.status_code == 200
+    checklist = response.json()["checklist"]
+    assert checklist["jurisdiction_chain"] == [
+        "US-WI-ROCK-JANESVILLE", "US-WI-ROCK", "US-WI", "US", "MULTI",
+    ]
+    assert "wi-rock-community-funding" in checklist["source_ids"]
+    assert "wi-dwd-funding" in checklist["source_ids"]
+    assert "us-grants-gov" in checklist["source_ids"]
+    assert "multi-eu-grants" in checklist["source_ids"]
+    assert "US-WI-ROCK-JANESVILLE" in checklist["unmapped_jurisdictions"]
+    assert checklist["application_submitted"] is False
+    assert checklist["eligibility_determined"] is False
+
+
+def test_civic_hierarchy_checklist_rejects_unmapped_only_chain(client: TestClient) -> None:
+    response = client.get(
+        "/api/civic/hierarchy/checklist"
+        "?jurisdiction_ids=UNMAPPED-PLACE"
+        "&lane=public_benefits"
+    )
+    assert response.status_code == 404
+    assert "no curated" in response.json()["detail"]
