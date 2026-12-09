@@ -206,7 +206,7 @@
     ],
     "refresh_policy": "Reconcile the current official table on each seed refresh; preserve historical values and source retrieval dates rather than silently rewriting jurisdiction identity.",
     "identity_policy": "M49 and ISO codes are statistical identifiers. They do not determine sovereignty, diplomatic recognition, constitutional status, legal authority or eligibility for any program.",
-    "seed_status": "normalizer_implemented_population_pending",
+    "seed_status": "fetch_adapter_implemented_population_pending",
     "normalizer_module": "stages/09_watchtower/global_jurisdiction_seed.py",
     "test_module": "tests/test_global_jurisdiction_seed.py"
   }
