@@ -65,7 +65,7 @@ class FreeCodeCampDomainQueueTests(unittest.TestCase):
     def test_unassigned_supplemental_domain_keeps_owner_review_pending(self):
         result = build_queues(self.catalog, self.crosswalk, limit=10)
         food = next(x for x in result["domains"] if x["domain_name"] == "DreamFood")
-        self.assertEqual(food["mapping_status"], "unresolved")
+        self.assertEqual(food["mapping_status"], "approved_collaborator_mapping")
         self.assertIsNone(food["masterbot_id"])
         self.assertTrue(food["owner_review_required"])
         self.assertEqual(food["queue_status"], "foundation_only_owner_mapping_pending")
@@ -186,8 +186,8 @@ class FreeCodeCampDomainQueueTests(unittest.TestCase):
         catalog = json.loads((ROOT / "buddy/bootcamp/sources/freecodecamp/catalog.json").read_text(encoding="utf-8"))
         result = build_queues(catalog, crosswalk, limit=10, allow_partial=True)
         validate(result)
-        core = [row for row in result["domains"] if row["mapping_status"] == "proposed_exact_name_match"]
-        unresolved = [row for row in result["domains"] if row["mapping_status"] == "unresolved"]
+        core = [row for row in result["domains"] if row["mapping_status"] == "approved_exact_name_match"]
+        unresolved = [row for row in result["domains"] if row["mapping_status"] == "approved_collaborator_mapping"]
         self.assertEqual(len(core), 45)
         self.assertEqual(len(unresolved), 10)
         self.assertTrue(all(row["target_categories"] for row in core))
