@@ -45,9 +45,9 @@ jobs:
           python -m json.tool config/masterbot-65-registry.json >/dev/null
           python -m json.tool config/watchtower/opportunity-engine.json >/dev/null
           python -m json.tool config/watchtower/opportunity-providers.json >/dev/null
-          python -m json.tool config/watchtower/hustle-freebie-policy.json >/dev/null
+          python -m json.tool config/watchtower/hustle-freebie-policy.json >/dev/null\n          python -m json.tool config/watchtower/civic-opportunity-sources.json >/dev/null\n          python -m json.tool config/watchtower/civic-opportunity-policy.json >/dev/null
           python -m unittest discover -s tests -p 'test_opportunity_watchtower.py' -v
-          python -m unittest discover -s tests -p 'test_hustle_freebie_watchtower.py' -v
+          python -m unittest discover -s tests -p 'test_hustle_freebie_watchtower.py' -v\n          python -m unittest discover -s tests -p 'test_civic_opportunity_navigator.py' -v
           python -m unittest discover -s tests -p 'test_watchtower_engine.py' -v
           node --check command-center/app.js
       - name: Validate MasterBot packages and CommandCore orchestration
