@@ -41,13 +41,16 @@ jobs:
         run: python -m pip install --disable-pip-version-check "pytest>=8,<10" "jsonschema>=4.22,<5" "pytest-json-report>=1.5,<2"
       - name: Run Opportunity Watchtower offline contracts
         run: |
-          python -m compileall -q stages/09_watchtower tests/test_opportunity_watchtower.py tests/test_hustle_freebie_watchtower.py
+          python -m compileall -q stages/09_watchtower tests/test_opportunity_watchtower.py tests/test_hustle_freebie_watchtower.py tests/test_civic_opportunity_navigator.py
           python -m json.tool config/masterbot-65-registry.json >/dev/null
           python -m json.tool config/watchtower/opportunity-engine.json >/dev/null
           python -m json.tool config/watchtower/opportunity-providers.json >/dev/null
-          python -m json.tool config/watchtower/hustle-freebie-policy.json >/dev/null\n          python -m json.tool config/watchtower/civic-opportunity-sources.json >/dev/null\n          python -m json.tool config/watchtower/civic-opportunity-policy.json >/dev/null
+          python -m json.tool config/watchtower/hustle-freebie-policy.json >/dev/null
+          python -m json.tool config/watchtower/civic-opportunity-sources.json >/dev/null
+          python -m json.tool config/watchtower/civic-opportunity-policy.json >/dev/null
           python -m unittest discover -s tests -p 'test_opportunity_watchtower.py' -v
-          python -m unittest discover -s tests -p 'test_hustle_freebie_watchtower.py' -v\n          python -m unittest discover -s tests -p 'test_civic_opportunity_navigator.py' -v
+          python -m unittest discover -s tests -p 'test_hustle_freebie_watchtower.py' -v
+          python -m unittest discover -s tests -p 'test_civic_opportunity_navigator.py' -v
           python -m unittest discover -s tests -p 'test_watchtower_engine.py' -v
           node --check command-center/app.js
       - name: Validate MasterBot packages and CommandCore orchestration
