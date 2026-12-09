@@ -1,6 +1,6 @@
 {
   "schema": "dreamco.global_government_jurisdiction_discovery.v1",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "seed_standard": "United Nations Statistics Division M49 countries or areas",
   "mission": "Discover and maintain a source-grounded government map for every jurisdiction in scope, then enumerate departments/agencies, government levels, jobs, services, forms, fees, fiscal sources, procurement, grants and public data one jurisdiction at a time.",
   "jurisdiction_discovery_fields": [
@@ -62,12 +62,14 @@
     "jurisdiction_tree_enumerated",
     "multilateral_sources_mapped",
     "cross_border_rules_mapped",
-    "coverage_audited"
+    "coverage_audited",
+    "country_area_seed_imported",
+    "country_area_seed_reconciled"
   ],
   "department_iteration_rule": "For each discovered department, generate independent service, job/task, spending, procurement, data/API, accessibility and productivity benchmark cases and route every gap to parallel builders.",
   "local_government_rule": "National jurisdiction discovery must also identify the authoritative directory or registry used to enumerate states/provinces/regions and local governments; do not assume every country uses U.S.-style state/county/city structures.",
   "freshness_rule": "Department existence, names, programs, fees, links and authorities can change; each record requires last_verified and source provenance.",
-  "truth_rule": "A jurisdiction or department is not considered mapped because a search result exists. DreamCo requires an authoritative government source or a clearly marked unresolved discovery state.",
+  "truth_rule": "A jurisdiction or department is not considered mapped because a search result exists. DreamCo requires an authoritative government source or a clearly marked unresolved discovery state. UN M49 country-or-area records are statistical discovery seeds only; every government authority, portal and programme must be separately verified.",
   "jurisdiction_hierarchy": {
     "levels": [
       "supranational_or_multilateral",
@@ -186,5 +188,24 @@
     "Display local time zone, deadline time zone, currency, language, governing law and application jurisdiction for every opportunity.",
     "Route immigration, tax, legal status and regulated financial questions to authoritative sources and qualified human review."
   ],
-  "coverage_truth_rule": "Global target coverage is not achieved by listing countries alone. Each jurisdiction and service category needs an authoritative source, enumerated scope, last-verified date, adapter status and explicit missing-coverage record. No country, city or global completeness claim without an auditable denominator."
+  "coverage_truth_rule": "Global target coverage is not achieved by listing countries alone. Each jurisdiction and service category needs an authoritative source, enumerated scope, last-verified date, adapter status and explicit missing-coverage record. No country, city or global completeness claim without an auditable denominator.",
+  "country_area_seed": {
+    "source_id": "un_m49_country_area_codes",
+    "official_url": "https://unstats.un.org/unsd/methodology/m49/",
+    "fields": [
+      "m49_code",
+      "country_or_area_name",
+      "region_code",
+      "region_name",
+      "subregion_code",
+      "subregion_name",
+      "intermediate_region_code",
+      "intermediate_region_name",
+      "iso_alpha2",
+      "iso_alpha3"
+    ],
+    "refresh_policy": "Reconcile the current official table on each seed refresh; preserve historical values and source retrieval dates rather than silently rewriting jurisdiction identity.",
+    "identity_policy": "M49 and ISO codes are statistical identifiers. They do not determine sovereignty, diplomatic recognition, constitutional status, legal authority or eligibility for any program.",
+    "seed_status": "source_catalogued_seed_import_not_yet_implemented"
+  }
 }
