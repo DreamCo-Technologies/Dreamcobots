@@ -156,7 +156,7 @@ class HustleFreebieScanner:
         return FreebieAssessment(
             listing_id=data["listing_id"], title=data["title"],
             genuinely_free_based_on_inputs=(total == 0 and not any(
-                flag in flags for flag in ("payment_card_required", "auto_renewing_trial", "paid_membership_required")
+                flag in flags for flag in ("payment_card_required", "auto_renewing_trial", "paid_membership_required", "personal_data_required")
             )),
             total_known_cost=total, hidden_cost_flags=tuple(flags),
             eligibility_known=data.get("eligibility_verified") is True,
