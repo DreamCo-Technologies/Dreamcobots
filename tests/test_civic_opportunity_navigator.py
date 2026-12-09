@@ -107,6 +107,43 @@ class CivicOpportunityTests(unittest.TestCase):
         self.assertTrue(any("WIOA" in step.description for step in workforce.steps))
         self.assertTrue(any("NIGP" in step.description for step in procurement.steps))
 
+    def test_janesville_city_service_path_uses_exact_city_sources(self):
+        path = MODULE.build_jurisdiction_service_checklist(
+            "US-WI-ROCK-JANESVILLE", "community_support", self.catalog,
+        )
+        self.assertIn("wi-janesville-services", path.source_ids)
+        self.assertIn("wi-janesville-service-directory", path.source_ids)
+        self.assertTrue(all(step.official_url.startswith("https://") for step in path.steps))
+        self.assertFalse(path.application_submitted)
+
+    def test_rock_county_procurement_path_uses_county_bid_sources(self):
+        path = MODULE.build_jurisdiction_service_checklist(
+            "US-WI-ROCK", "government_contracts", self.catalog,
+        )
+        self.assertIn("wi-rock-purchasing", path.source_ids)
+        self.assertIn("wi-rock-current-bids", path.source_ids)
+        self.assertTrue(any("solicitation" in caution.lower() for caution in path.cautions))
+
+    def test_jurisdiction_path_does_not_fall_back_to_neighbor_or_parent_sources(self):
+        with self.assertRaisesRegex(ValueError, "no curated"):
+            MODULE.build_jurisdiction_service_checklist(
+                "US-WI-ROCK-NOT-A-CITY", "community_support", self.catalog,
+            )
+
+    def test_rock_county_211_path_requires_explicit_county_registry_match(self):
+        registry = json.loads((ROOT / "config/watchtower/211-coverage-registry.json").read_text())
+        path = MODULE.build_county_211_checklist("WI", "Rock County", registry)
+        self.assertEqual(path.lane, "community_support")
+        self.assertEqual(path.source_ids, ("united_way_dane_county_211",))
+        self.assertTrue(any("category" in caution.lower() for caution in path.cautions))
+        self.assertFalse(path.eligibility_determined)
+        self.assertFalse(path.application_submitted)
+
+    def test_211_path_never_infers_neighbor_county(self):
+        registry = json.loads((ROOT / "config/watchtower/211-coverage-registry.json").read_text())
+        with self.assertRaisesRegex(ValueError, "not catalogued"):
+            MODULE.build_county_211_checklist("WI", "Dane County", registry)
+
     def test_unknown_registration_kind_is_rejected(self):
         with self.assertRaises(ValueError):
             MODULE.build_registration_checklist("unknown")
