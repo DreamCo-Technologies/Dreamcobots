@@ -19,7 +19,7 @@ This document consolidates unfinished Buddy and DreamCo requirements recovered f
 
 ## Repository inventory
 
-The connected GitHub organization currently exposes 19 repositories. The 14 specialist repositories are:
+The connected GitHub organization currently exposes 19 repositories. The 14 language/platform engineering repositories currently visible are:
 
 1. `dreamco-language-labs`
 2. `dreamco-security-engineering`
@@ -35,6 +35,8 @@ The connected GitHub organization currently exposes 19 repositories. The 14 spec
 12. `dreamco-rust-runtime`
 13. `dreamco-game-simulation`
 14. `dreamco-industrial-automation`
+
+**Important inventory distinction:** the 14 independent assistant repositories specified by the architecture are a separate set: `dreamco-buddy-core`, `dreamco-onet-classifier`, `dreamco-curriculum-forge`, `dreamco-fcc-delta-sync`, `dreamco-reverse-architect`, `dreamco-data-foundry`, `dreamco-model-foundry`, `dreamco-division-evaluator`, `dreamco-edge-runner`, `dreamco-repo-sentinel`, `dreamco-ci-autofixer`, `dreamco-pr-auditor`, `dreamco-sandbox-executor`, and `dreamco-portal-gateway`. These are not present in the 19-repository inventory returned by the current GitHub organization listing. The production-closure workflow also reports the assistant repositories as missing standard files / pending PR rollout. This is a concrete blocker, not a completed fleet.
 
 Other visible organization repositories include `Dreamcobots`, `Ai-bots`, `Dreamco`, `demo-repository`, and `DreamCo-Command-Center`. Their roles and ownership boundaries must be reconciled rather than assumed.
 
