@@ -97,7 +97,7 @@ class OpportunityLedger:
                 "minimum_unit_price":min(prices) if prices else 0.0,
                 "maximum_unit_price":max(prices) if prices else 0.0}
     def list_receipts(self,lane,limit=100):
-        if lane not in {"shopping","sports_ev"}: raise ValueError("Unknown opportunity lane.")
+        if lane not in SUPPORTED_LANES: raise ValueError("Unknown opportunity lane.")
         if isinstance(limit,bool) or not isinstance(limit,int) or not 1 <= limit <= 1000:
             raise ValueError("limit must be between 1 and 1000.")
         with self._connect() as conn:
