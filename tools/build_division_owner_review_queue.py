@@ -56,8 +56,9 @@ def build_owner_review_queue(
     approved_supplemental = {str(row["domain_id"]): row for row in approval.get("supplemental_collaborators", [])}
     approved_shared_ids = set((approval.get("shared_platform_services") or {}).get("masterbot_ids", []))
     if approval and (
-        approval.get("status") != "user_approved_pending_github_identity_attestation"
-        or (approval.get("approver") or {}).get("identity_verification") != "not_independently_verified_by_github"
+        approval.get("status") != "user_approved_github_identity_attested"
+        or (approval.get("approver") or {}).get("identity_verification") != "authenticated_github_identity_and_repository_admin_permission_verified"
+        or (approval.get("approver") or {}).get("repository_permission") != "admin"
         or set(approved_core) != set(range(1, 46))
         or set(approved_supplemental) != {str(row["domain_id"]) for row in review.get("unassigned_domain_profiles", [])}
         or approved_shared_ids != set(range(46, 66))
@@ -93,6 +94,7 @@ def build_owner_review_queue(
             raise OwnerReviewQueueError("shared_platform_role_lacks_source_backed_ownership_evidence")
 
     pending = []
+    approved_primary = []
     shared_platform = []
     for item in decision_rows:
         ident = int(item["masterbot_id"])
@@ -110,16 +112,36 @@ def build_owner_review_queue(
                 "resource_bundle_id": route.get("resource_bundle_id"),
                 "dataset_discovery_lane_id": route.get("dataset_discovery_lane_id"),
                 "capability_pack_ids": list(route.get("capability_pack_ids") or []),
-                "decision": "SHARED_PLATFORM_ROLE_REQUIRES_OWNER_CONFIRMATION",
+                "decision": "APPROVED_SHARED_PLATFORM_ROLE_NO_PRIMARY_DOMAIN",
                 "user_approval_status": (approval.get("shared_platform_services") or {}).get("decision") if ident in approved_shared_ids else None,
-                "github_identity_attestation_required": ident in approved_shared_ids,
-                "owner_confirmation_required": True,
-                "owner_approval": None,
+                "github_identity_attestation_required": False,
+                "owner_confirmation_required": False,
+                "owner_approval": decision.get("owner_approval"),
                 "evidence": PLATFORM_EVIDENCE,
                 "no_domain_owner_inferred": True,
             })
             continue
-        if item.get("mapping_status") == "proposed_exact_name_match" or item.get("decision") == "PENDING_OWNER_REVIEW" or item.get("primary_domain_id") is None:
+        if item.get("mapping_status") == "approved_primary_domain_owner" and item.get("owner_approval"):
+            route = source_routes.get(ident)
+            if route is None:
+                raise OwnerReviewQueueError("approved_masterbot_mapping_missing_resource_route")
+            approval_item = approved_core.get(ident)
+            if not approval_item or approval_item.get("domain_id") != item.get("primary_domain_id"):
+                raise OwnerReviewQueueError("approved_masterbot_mapping_missing_matching_user_approval")
+            approved_primary.append({
+                "masterbot_id": ident,
+                "masterbot_name": str(item["masterbot_name"]),
+                "primary_domain_id": item.get("primary_domain_id"),
+                "resource_bundle_id": item.get("resource_bundle_id") or route.get("resource_bundle_id"),
+                "mapping_status": "approved_primary_domain_owner",
+                "decision": approval_item.get("decision"),
+                "user_approval_status": approval_item.get("decision"),
+                "github_identity_attestation_required": False,
+                "owner_approval": item.get("owner_approval"),
+                "evidence": list(item.get("evidence") or ["config/generated/masterbot-55-domain-crosswalk.json", "config/review/division-owner-conversation-approval.json"]),
+            })
+            continue
+        if item.get("mapping_status") in {"proposed_exact_name_match", "approved_exact_name_match"} or item.get("decision") == "PENDING_OWNER_REVIEW" or item.get("primary_domain_id") is None:
             route = source_routes.get(ident)
             if route is None:
                 raise OwnerReviewQueueError("pending_masterbot_mapping_missing_resource_route")
@@ -157,7 +179,11 @@ def build_owner_review_queue(
     }
     unassigned = []
     for item in review.get("unassigned_domain_profiles", []):
-        if item.get("decision") != "PENDING_OWNER_REVIEW" and item.get("candidate_masterbot_ids"):
+        approved_collaborator = (
+            item.get("decision") == "APPROVED_COLLABORATOR_MAPPING_NO_PRIMARY_DOMAIN_BOT"
+            and item.get("owner_approval") is not None
+        )
+        if item.get("decision") != "PENDING_OWNER_REVIEW" and not approved_collaborator:
             continue
         supplemental = supplemental_by_name.get(str(item["domain_name"]).casefold())
         proposed_id = None
@@ -178,20 +204,27 @@ def build_owner_review_queue(
             or approval_item.get("proposed_collaborator_masterbot_id") != proposed_id
         ):
             raise OwnerReviewQueueError("conversation_approval_supplemental_identity_mismatch")
+        approved = approved_collaborator and approval_item is not None
+        if approved and (
+            approval_item.get("domain_name") != item.get("domain_name")
+            or approval_item.get("proposed_collaborator_masterbot_id") != proposed_id
+        ):
+            raise OwnerReviewQueueError("approved_supplemental_collaborator_identity_mismatch")
         unassigned.append({
             "domain_id": str(item["domain_id"]),
             "domain_name": str(item["domain_name"]),
             "candidate_masterbot_ids": candidates,
             "proposed_collaborator_masterbot_id": proposed_id,
             "related_domain": related_domain,
-            "masterbot_link_status": "proposed_requires_owner_review" if proposed_id is not None else None,
+            "masterbot_link_status": "approved_collaborator_mapping_no_primary_domain" if approved else "proposed_requires_owner_review" if proposed_id is not None else None,
             "resource_bundle_id": item.get("standalone_resource_bundle_id"),
-            "decision": "PENDING_OWNER_REVIEW",
+            "decision": "APPROVED_COLLABORATOR_MAPPING_NO_PRIMARY_DOMAIN_BOT" if approved else "PENDING_OWNER_REVIEW",
             "user_approval_status": approval_item.get("decision") if approval_item else None,
-            "github_identity_attestation_required": bool(approval_item),
+            "github_identity_attestation_required": False if approved else bool(approval_item),
             "owner_approval": item.get("owner_approval"),
             "evidence": sorted(set(evidence)),
             "no_mapping_inferred": True,
+            "no_primary_domain_owner": approved,
         })
 
     pending.sort(key=lambda row: row["masterbot_id"])
@@ -214,15 +247,17 @@ def build_owner_review_queue(
             "is_signed_github_review": False,
         },
         "masterbot_domain_decisions": pending,
+        "approved_primary_domain_mappings": approved_primary,
         "shared_platform_masterbots": shared_platform,
         "unassigned_domain_profiles": unassigned,
         "counts": {
             "pending_masterbot_mappings": len(pending),
+            "approved_primary_domain_mappings": len(approved_primary),
             "shared_platform_role_confirmations": len(shared_platform),
+            "approved_shared_platform_roles": sum(row.get("decision") == "APPROVED_SHARED_PLATFORM_ROLE_NO_PRIMARY_DOMAIN" for row in shared_platform),
             "unassigned_domain_profiles": len(unassigned),
-            "proposed_supplemental_collaborator_links": sum(
-                row["proposed_collaborator_masterbot_id"] is not None for row in unassigned
-            ),
+            "approved_supplemental_collaborator_links": sum(row.get("decision") == "APPROVED_COLLABORATOR_MAPPING_NO_PRIMARY_DOMAIN_BOT" for row in unassigned),
+            "proposed_supplemental_collaborator_links": sum(row.get("decision") == "PENDING_OWNER_REVIEW" and row.get("proposed_collaborator_masterbot_id") is not None for row in unassigned),
         },
         "policy": {
             "auto_assignment": False,
@@ -231,13 +266,11 @@ def build_owner_review_queue(
             "evidence_reference_required": True,
             "shared_platform_roles_are_not_domain_owners": True,
             "training_or_model_promotion_blocked_until_required_review": True,
+            "approved_mapping_does_not_authorize_runtime_or_training": True,
             "conversation_approval_is_not_signed_github_review": True,
         },
         "truth_boundary": (
-            "The 20 MasterBots classified by the reconciliation policy as shared platform services "
-            "are not assigned to a primary domain. Their role and operational owner still require "
-            "owner confirmation. Supplemental-domain collaborator IDs are evidence-backed proposals, "
-            "not approved assignments. Chat approval provenance does not replace GitHub identity attestation or owner review. No model training or production readiness is implied."
+            "The 45 primary domain mappings, 20 shared-platform roles, and 10 supplemental collaborator links have owner approval recorded with authenticated GitHub account and repository-permission provenance. This is not a cryptographic signature. Shared platform services have no primary domain owner; supplemental domains have collaborator links but no primary owner. Approval does not authorize runtime routing, dataset use, training, or production promotion. Resource bundles remain requirements-defined, not provisioned."
         ),
     }
 
