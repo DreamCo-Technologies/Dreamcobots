@@ -7,6 +7,7 @@ const script = readFileSync('website/buddy.js', 'utf8');
 const modelsHtml = readFileSync('website/models.html', 'utf8');
 const modelsScript = readFileSync('website/models.js', 'utf8');
 const nav = readFileSync('website/nav.js', 'utf8');
+const commandCenterScript = readFileSync('website/buddy-command-center.js', 'utf8');
 
 const GATED_PATHS = [
   '/api/buddy/model-benchmarks/catalog-audit',
@@ -37,7 +38,7 @@ test('Buddy page shows a sign-in notice on gated 401 and keeps the local route f
   assert.match(nav, /href:\s*['"]sign-in\.html['"]/);
 });
 
-test('only website/buddy.js and website/models.js call gated model API routes', () => {
+test('only approved Buddy surfaces call gated model API routes', () => {
   const callers = [];
   for (const name of readdirSync('website').filter((file) => file.endsWith('.js'))) {
     if (name === 'service-worker.js') continue;
@@ -47,9 +48,18 @@ test('only website/buddy.js and website/models.js call gated model API routes', 
   }
   assert.deepEqual(
     callers.map((row) => row.name).sort(),
-    ['buddy.js', 'models.js'],
+    ['buddy-command-center.js', 'buddy.js', 'models.js'],
     `unexpected gated-route callers: ${JSON.stringify(callers)}`,
   );
+  const commandCenter = callers.find((row) => row.name === 'buddy-command-center.js');
+  assert.deepEqual(commandCenter.hits.sort(), [
+    '/api/buddy/model-benchmarks/catalog-audit',
+    '/api/buddy/models/connections',
+    '/api/buddy/models/encyclopedia',
+    '/api/buddy/models/progress',
+  ].sort());
+  assert.match(commandCenterScript, /fetch\(source\.livePath, \{ cache: "no-store", credentials: "same-origin" \}\)/);
+  assert.match(commandCenterScript, /if \(!response\.ok\) throw new Error\(`HTTP \$\{response\.status\}`\)/);
   assert.ok(modelsScript.includes('/api/buddy/models/connections'));
   assert.ok(script.includes('/api/buddy/route-capability'));
   assert.match(modelsHtml, /id=["']model-live-auth-notice["']/);
