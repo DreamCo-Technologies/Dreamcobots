@@ -243,7 +243,7 @@ def build_owner_review_queue(
             "record_id": approval.get("approval_record_id"),
             "status": approval.get("status"),
             "sha256": hashlib.sha256(approval_raw).hexdigest() if approval_raw else None,
-            "github_identity_attestation_required": bool(approval),
+            "github_identity_attestation_required": approval.get("status") != "user_approved_github_identity_attested",
             "is_signed_github_review": False,
         },
         "masterbot_domain_decisions": pending,
