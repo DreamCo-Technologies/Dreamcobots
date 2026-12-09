@@ -326,3 +326,23 @@ def build_wisconsin_vendor_checklist(catalog: Mapping[str, Any]) -> OpportunityP
          "Some construction and other procurement categories use separate portals and rules.",
          "Only submit a bid the business can fulfill at a sustainable price."],
     )
+
+
+def build_federal_benefit_checklist() -> OpportunityPath:
+    return build_path(
+        "federal-benefit-discovery", "public_benefits",
+        "Find and apply for federal benefits and public assistance",
+        "Individuals and households exploring federal and state-administered assistance",
+        ["usa-benefit-finder", "usa-benefits", "usa-state-social", "211-local"],
+        [
+            {"title":"Screen by life situation and need","description":"Use the official Benefit Finder to explore categories including children and families, disability, disaster, education, food, health, housing and utilities, jobs and unemployment, veterans, retirement and cash assistance.","official_url":"https://www.usa.gov/benefit-finder"},
+            {"title":"Follow the official program page","description":"Open the specific program's official page and check current eligibility, residency, income/resource rules, work requirements, application method and deadlines.","official_url":"https://www.usa.gov/benefits"},
+            {"title":"Find the responsible state or tribal agency","description":"Many programs are administered locally. Use the official state social-services directory to find the agency and application portal for the applicant's state or tribe.","official_url":"https://www.usa.gov/state-social-services"},
+            {"title":"Prepare only the requested evidence","description":"Review the program checklist for identity, household, income, housing, disability, employment or other proof. Keep sensitive records in the official agency portal, not in Buddy chat.","official_url":"https://www.usa.gov/benefits"},
+            {"title":"Submit, complete interviews and track notices","description":"The applicant submits through the official agency channel, completes required interviews or verification, tracks renewals and responds to notices. Ask about appeal rights if denied or reduced.","official_url":"https://www.usa.gov/benefits"},
+            {"title":"Find local help alongside government programs","description":"Contact 211 for community referrals, emergency resources, nonprofits and services that may fill gaps while an agency decision is pending.","official_url":"https://211.org/"},
+        ],
+        ["The Benefit Finder is a screening tool, not an eligibility determination or approval.",
+         "Federal, state, tribal, county and municipal programs have different rules and application channels.",
+         "Do not pay an unofficial company to apply for ordinary public benefits; use the responsible agency."],
+    )
