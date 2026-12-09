@@ -188,6 +188,8 @@ class DivisionOwnerReviewQueueTests(unittest.TestCase):
             "schema": "dreamco.division_owner_review_queue.v1",
             "counts": {
                 "pending_masterbot_mappings": 1,
+                "approved_primary_domain_mappings": 0,
+                "approved_supplemental_collaborator_links": 0,
                 "shared_platform_role_confirmations": 0,
                 "unassigned_domain_profiles": 0,
                 "proposed_supplemental_collaborator_links": 0,
@@ -204,6 +206,8 @@ class DivisionOwnerReviewQueueTests(unittest.TestCase):
             "schema": "dreamco.division_owner_review_queue.v1",
             "counts": {
                 "pending_masterbot_mappings": 0,
+                "approved_primary_domain_mappings": 0,
+                "approved_supplemental_collaborator_links": 0,
                 "shared_platform_role_confirmations": 1,
                 "unassigned_domain_profiles": 0,
                 "proposed_supplemental_collaborator_links": 0,
@@ -211,10 +215,11 @@ class DivisionOwnerReviewQueueTests(unittest.TestCase):
             "masterbot_domain_decisions": [],
             "shared_platform_masterbots": [{
                 "masterbot_id": 46,
-                "decision": "SHARED_PLATFORM_ROLE_REQUIRES_OWNER_CONFIRMATION",
+                "decision": "APPROVED_SHARED_PLATFORM_ROLE_NO_PRIMARY_DOMAIN",
                 "no_domain_owner_inferred": True,
                 "primary_domain_owner": "DreamFinance",
-                "owner_approval": None,
+                "owner_approval": {"approval_id": "fixture"},
+                "github_identity_attestation_required": False,
                 "kind": "shared_platform_service",
                 "ownership_status": "shared_platform_not_a_domain_division",
                 "available_to_all_domain_divisions": True,
