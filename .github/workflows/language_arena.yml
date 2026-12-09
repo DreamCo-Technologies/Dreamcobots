@@ -1,0 +1,76 @@
+name: DreamCo 4-Language Arena
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "0 */12 * * *"
+  pull_request:
+    paths:
+      - "scripts/language_arena_competition.py"
+      - "scripts/run_re_arena_demo.py"
+      - ".github/workflows/language_arena.yml"
+      - "docs/architecture/LANGUAGE_ARENA.md"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: language-arena-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  arena-linux-python-c-rust:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install Rust toolchain
+        uses: dtolnay/rust-toolchain@stable
+
+      - name: Verify toolchains
+        run: |
+          python3 --version
+          gcc --version || clang --version
+          rustc --version
+
+      - name: Run RE-BIN-001 arena (Python / C / Rust; Swift may skip)
+        run: python3 scripts/run_re_arena_demo.py
+
+      - name: Upload Linux arena evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: arena-evidence-linux-${{ github.sha }}
+          path: |
+            artifacts/telemetry/buddy_evidence.db
+            data/bootcamp/arena_winners_sft.jsonl
+          if-no-files-found: warn
+          retention-days: 14
+
+  arena-macos-swift:
+    runs-on: macos-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Verify Swift toolchain
+        run: swiftc --version
+
+      - name: Run RE-BIN-001 arena (Swift native; others may skip)
+        run: python3 scripts/run_re_arena_demo.py
+
+      - name: Upload macOS arena evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: arena-evidence-macos-${{ github.sha }}
+          path: |
+            artifacts/telemetry/buddy_evidence.db
+            data/bootcamp/arena_winners_sft.jsonl
+          if-no-files-found: warn
+          retention-days: 14
