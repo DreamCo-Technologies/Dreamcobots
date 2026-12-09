@@ -58,6 +58,8 @@ class GlobalCivicCoverageContractTests(unittest.TestCase):
         self.assertIn("do not determine sovereignty", seed["identity_policy"].lower())
         self.assertEqual(seed["seed_status"], "fetch_adapter_implemented_population_pending")
         self.assertEqual(seed["normalizer_module"], "stages/09_watchtower/global_jurisdiction_seed.py")
+        self.assertEqual(seed["fetch_function"], "fetch_m49_overview_seed")
+        self.assertEqual(seed["parser_function"], "parse_m49_overview_html")
 
     def test_credit_card_matching_is_consent_based_and_never_promises_approval(self):
         contract = self.opportunity["profile_matching_and_automation"]["credit_card_matching_contract"]
