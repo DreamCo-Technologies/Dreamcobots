@@ -76,7 +76,7 @@ def _shared_platform_ids() -> list[int]:
 def resolve_route(manifest: dict[str, Any], supplied_primary_id: int | None = None) -> dict[str, Any]:
     """Resolve structural ownership; runtime, training, and privileged execution stay disabled."""
     portfolio_name = str(
-        manifest.get("portfolio_name") or manifest.get("division_name") or manifest.get("name") or ""
+        manifest.get("portfolio_name") or manifest.get("division_name") or manifest.get("division") or manifest.get("name") or ""
     )
     owner = str(manifest.get("primary_domain_owner") or manifest.get("owner") or portfolio_name)
     is_dream3d = bool(manifest.get("is_dream3d") or "Dream3D" in portfolio_name)
@@ -111,7 +111,8 @@ def resolve_route(manifest: dict[str, Any], supplied_primary_id: int | None = No
         route_valid = bool(approved and primary_id in _masterbot_index())
         route_status = (
             "owner_approved_core_route_runtime_not_verified"
-            if route_valid else "owner_review_required_before_domain_routing"
+            if route_valid else "blocked_domain_not_in_canonical_crosswalk" if row is None
+            else "owner_review_required_before_domain_routing"
         )
         if is_dream3d and route_valid:
             route_status = "proposed_specialist_subportfolio_route_pending_owner_review"
@@ -121,20 +122,44 @@ def resolve_route(manifest: dict[str, Any], supplied_primary_id: int | None = No
     shared_row = _masterbot_crosswalk_index().get(shared_id) if shared_id is not None else None
     shared_valid = bool(
         shared_row
+        and shared_id in _shared_platform_ids()
         and shared_row.get("mapping_status") == "approved_shared_platform_service"
         and _valid_owner_approval(shared_row)
     )
     shared_status = (
         "owner_approved_shared_service_collaboration_runtime_not_verified"
-        if shared_valid else "unapproved_or_unverified_shared_service_route" if shared_id is not None else None
+        if shared_valid else "blocked_invalid_shared_masterbot_route" if shared_id is not None and shared_id not in _shared_platform_ids()
+        else "unapproved_or_unverified_shared_service_route" if shared_id is not None else None
     )
 
-    if supplied_primary_id is not None and primary_id is not None and int(supplied_primary_id) != primary_id:
-        route_valid = False
-        route_status = "supplied_masterbot_id_mismatch"
-        proposed_id = primary_id
-        primary_id = None
-        canonical_owner = None
+    supplied = supplied_primary_id if supplied_primary_id is not None else manifest.get("primary_masterbot_id")
+    if supplied is not None:
+        if isinstance(supplied, bool):
+            route_valid = False
+            route_status = "blocked_invalid_primary_masterbot_id"
+            proposed_id = primary_id or proposed_id
+            primary_id = None
+            canonical_owner = None
+        else:
+            try:
+                supplied_value = int(supplied)
+            except (TypeError, ValueError):
+                route_valid = False
+                route_status = "blocked_invalid_primary_masterbot_id"
+                proposed_id = primary_id or proposed_id
+                primary_id = None
+                canonical_owner = None
+            else:
+                if primary_id is not None and supplied_value != primary_id:
+                    route_valid = False
+                    route_status = (
+                        "blocked_inconsistent_primary_masterbot"
+                        if supplied_value in _shared_platform_ids()
+                        else "supplied_masterbot_id_mismatch"
+                    )
+                    proposed_id = primary_id
+                    primary_id = None
+                    canonical_owner = None
 
     collaborating_ids = list(collaborator_ids)
     if shared_valid and shared_id is not None and shared_id not in collaborating_ids:
@@ -156,6 +181,7 @@ def resolve_route(manifest: dict[str, Any], supplied_primary_id: int | None = No
         "collaborator_mapping_approved": bool(is_supplemental and approved),
         "collaborator_execution_enabled": False,
         "shared_teammate_masterbot_id": shared_id if shared_valid else None,
+        "shared_owner_approval": shared_row.get("owner_approval") if shared_valid and shared_row else None,
         "shared_route_status": shared_status,
         "shared_route_valid": shared_valid,
         "shared_platform_masterbot_ids": _shared_platform_ids(),
@@ -172,5 +198,5 @@ def resolve_route(manifest: dict[str, Any], supplied_primary_id: int | None = No
         "privileged_execution_enabled": False,
         "live_external_actions_enabled": False,
         "training_execution_enabled": False,
-        "supplied_primary_masterbot_id": supplied_primary_id,
+        "supplied_primary_masterbot_id": supplied,
     }
