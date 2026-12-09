@@ -298,6 +298,7 @@ class OpportunityWatchtowerTests(unittest.TestCase):
             jurisdiction_allowed=True,
             responsible_gaming_controls_active=True,
             current_daily_loss_usd=0,
+            last_wager_at=(self.now - timedelta(hours=1)).isoformat(),
             now=self.now.isoformat(),
         )
         self.assertIsNone(scanner.evaluate_arbitrage(**args))
