@@ -3,7 +3,7 @@ from __future__ import annotations
 import argparse, json, os, tempfile
 from datetime import datetime, timezone
 from pathlib import Path
-from .opportunity_engine import OpportunityLedger
+from .opportunity_engine import OpportunityLedger\nfrom .civic_opportunity_navigator import build_registration_checklist, credit_improvement_steps, serialize_path
 
 def build_feed(ledger: OpportunityLedger, limit: int = 100) -> dict:
     def rows(lane: str):
