@@ -469,6 +469,15 @@
     },
     {
       "sources": [
+        "tools/sync_freecodecamp_learning_inventory.py"
+      ],
+      "tests": [
+        "tests/test_freecodecamp_learning_inventory.py"
+      ],
+      "reason": "FreeCodeCamp learning inventory synchronization and course-asset accounting"
+    },
+    {
+      "sources": [
         "buddy/learning/course_track_registry.py",
         "buddy/learning/runtime_bridge.py",
         "config/buddy-course-track-registry.json",
