@@ -145,12 +145,29 @@ class BiomedGenomicsLab:
         reference_seq: Optional[str] = None,
         source_id: str = "SYNTHETIC-LAB-001",
         reading_frame: int = 0,
+        sequence_origin: str = "synthetic",
+        source_manifest: Optional[BiomedSourceManifest] = None,
     ) -> DNAAnalysisResult:
         """Compute basic properties on a synthetic/reference coding strand.
 
         SNV comparison is deliberately limited to equal-length pre-aligned sequences.
         Indels and unaligned sequences require a validated alignment/variant caller.
         """
+        if sequence_origin not in {"synthetic", "reference"}:
+            raise ValueError("sequence_origin must be 'synthetic' or 'reference'.")
+        if sequence_origin == "reference":
+            if source_manifest is None:
+                raise BiomedComplianceError(
+                    "BLOCKED: reference sequences require a verified item-level source manifest."
+                )
+            self.verify_source_eligibility(source_manifest)
+            source_id = source_manifest.source_id
+        elif source_manifest is not None:
+            self.verify_source_eligibility(source_manifest)
+            source_id = source_manifest.source_id
+
+        # The synthetic flag is an explicit caller assertion, not a genomic identity detector.
+        # Production adapters must prevent patient-data ingress before calling this method.
         clean_seq = self._clean_dna(dna_seq, "DNA sequence")
         if reading_frame not in (0, 1, 2):
             raise ValueError("reading_frame must be 0, 1, or 2.")
