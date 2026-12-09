@@ -218,8 +218,14 @@ def funding_strategy_candidates(profile: Mapping[str, Any]) -> list[dict[str, An
         add("government_contracts_and_subcontracts", "Selling goods or services to public agencies can create earned revenue rather than grant funding.", ["Does the business meet the solicitation's requirements?", "Can it price delivery, insurance, bonding, working capital and compliance?"], (["sam-contracts", "sba-apex", "wi-esupplier"] if str(profile.get("state_code", "")).upper() == "WI" else ["sam-contracts", "sba-apex"]))
     if profile.get("repayment_capacity") is True or purpose.intersection({"equipment", "inventory", "working_capital", "real_estate", "acquisition"}):
         add("loans_and_microloans", "Debt financing may fit a defined use when repayment cash flow and total borrowing cost are supportable.", ["What is the APR, fees, collateral, guarantee and full payment schedule?", "Can the business repay under a downside scenario?"], ["sba-funding"])
+    if profile.get("repayment_capacity") is True or profile.get("seeking_community_lender") is True:
+        add("community_development_finance", "A certified CDFI or community lender may offer locally focused financing and technical support.", ["Does the CDFI serve this geography and business type?", "What are the full APR, fees, collateral and repayment terms?"], ["cdfi-fund"])
+    if profile.get("rural_location") is True:
+        add("rural_business_programs", "USDA Rural Development offers selected rural business grants, loans, guarantees and technical assistance through specific programs and intermediaries.", ["Is the address in an eligible rural area?", "Is this applicant type eligible directly, or must an intermediary apply?", "What match, job creation and reporting rules apply?"], ["usda-rural-business", "usda-wisconsin-programs"])
+    if str(profile.get("state_code", "")).upper() == "WI":
+        add("wisconsin_economic_development", "Wisconsin economic-development resources include technical assistance, community-run small-business support grants and investor tax-credit programs with separate eligibility.", ["Is the program accepting applications and does it fund the business directly or an intermediary?", "Does the company meet size, location, industry and certification requirements?"], ["wedc-small-business", "wedc-sbdg"])
     if profile.get("willing_to_share_equity") is True:
-        add("equity_investment", "Equity capital may fit a growth plan when the owner is willing to share ownership and governance.", ["What dilution, control, valuation and investor rights apply?", "Does the business have a credible scale and exit strategy?"], ["sba-funding"])
+        add("equity_investment", "Equity capital may fit a growth plan when the owner is willing to share ownership and governance.", ["What dilution, control, valuation and investor rights apply?", "Does the business have a credible scale and exit strategy?"], ["sba-funding", "wedc-small-business"] if str(profile.get("state_code", "")).upper() == "WI" else ["sba-funding"])
     if profile.get("has_audience_or_customer_community") is True:
         add("crowdfunding_and_preorders", "An existing community may support a transparent campaign or lawful preorder.", ["Can the project fulfill rewards and refunds?", "What platform, tax, consumer-protection and securities rules apply?"], ["sba-funding"])
     add("in_kind_and_technical_assistance", "Mentoring, shared facilities, technical assistance, procurement counseling and donated services can reduce startup costs without adding debt.", ["What services are free, subsidized or fee-based?", "Are there geographic, demographic or industry eligibility rules?"], ["sba-counseling", "sba-apex", "uspto-probono"])
@@ -333,7 +339,7 @@ def build_federal_benefit_checklist() -> OpportunityPath:
         "federal-benefit-discovery", "public_benefits",
         "Find and apply for federal benefits and public assistance",
         "Individuals and households exploring federal and state-administered assistance",
-        ["usa-benefit-finder", "usa-benefits", "usa-state-social", "211-local"],
+        ["usa-benefit-finder", "usa-benefits", "usa-state-social", "irs-tax-credits", "211-local"],
         [
             {"title":"Screen by life situation and need","description":"Use the official Benefit Finder to explore categories including children and families, disability, disaster, education, food, health, housing and utilities, jobs and unemployment, veterans, retirement and cash assistance.","official_url":"https://www.usa.gov/benefit-finder"},
             {"title":"Follow the official program page","description":"Open the specific program's official page and check current eligibility, residency, income/resource rules, work requirements, application method and deadlines.","official_url":"https://www.usa.gov/benefits"},
