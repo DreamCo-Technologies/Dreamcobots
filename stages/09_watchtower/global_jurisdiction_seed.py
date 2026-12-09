@@ -6,10 +6,14 @@ recognition, government authority, program eligibility or service availability.
 from __future__ import annotations
 
 from datetime import date
+from html.parser import HTMLParser
 import re
+from urllib.error import HTTPError, URLError
+from urllib.parse import urlparse
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 from typing import Any, Iterable
 
-M49_URL = "https://unstats.un.org/unsd/methodology/m49/"
+M49_URL = "https://unstats.un.org/unsd/methodology/m49/overview/"
 M49_RE = re.compile(r"^\d{3}$")
 ISO2_RE = re.compile(r"^[A-Z]{2}$")
 ISO3_RE = re.compile(r"^[A-Z]{3}$")
@@ -78,6 +82,13 @@ def normalize_m49_rows(
             "government_portal_status": "not_discovered",
             "local_authority_directory_status": "not_discovered",
             "service_coverage_status": "not_discovered",
+            "statistical_groupings": sorted(
+                grouping for field, grouping in (
+                    ("Least Developed Countries (LDC)", "LDC"),
+                    ("Land Locked Developing Countries (LLDC)", "LLDC"),
+                    ("Small Island Developing States (SIDS)", "SIDS"),
+                ) if _clean(row.get(field)).casefold() == "x"
+            ),
         })
     if not normalized:
         raise ValueError("M49 input contained no country-or-area records")
@@ -110,3 +121,143 @@ def validate_m49_seed(records: Iterable[dict[str, Any]]) -> list[dict[str, Any]]
         if row.get("service_coverage_status") != "not_discovered":
             raise ValueError("M49 seed cannot imply service coverage")
     return items
+
+
+class _M49TableParser(HTMLParser):
+    """Collect simple HTML tables without depending on a third-party parser."""
+
+    def __init__(self) -> None:
+        super().__init__(convert_charrefs=True)
+        self.tables: list[list[list[str]]] = []
+        self._table_depth = 0
+        self._table: list[list[str]] | None = None
+        self._row: list[str] | None = None
+        self._cell: list[str] | None = None
+
+    def handle_starttag(self, tag: str, attrs: list[tuple[str, str | None]]) -> None:
+        tag = tag.lower()
+        if tag == "table":
+            if self._table_depth == 0:
+                self._table = []
+            self._table_depth += 1
+        elif self._table_depth and tag == "tr":
+            self._row = []
+        elif self._table_depth and tag in {"th", "td"}:
+            self._cell = []
+
+    def handle_data(self, data: str) -> None:
+        if self._cell is not None:
+            self._cell.append(data)
+
+    def handle_endtag(self, tag: str) -> None:
+        tag = tag.lower()
+        if tag in {"th", "td"} and self._cell is not None:
+            value = " ".join("".join(self._cell).split())
+            if self._row is not None:
+                self._row.append(value)
+            self._cell = None
+        elif tag == "tr" and self._row is not None:
+            if self._table is not None:
+                self._table.append(self._row)
+            self._row = None
+        elif tag == "table" and self._table_depth:
+            self._table_depth -= 1
+            if self._table_depth == 0 and self._table is not None:
+                self.tables.append(self._table)
+                self._table = None
+                self._row = None
+                self._cell = None
+
+
+def parse_m49_overview_html(
+    html: str, *, source_checked_on: date | None = None
+) -> list[dict[str, Any]]:
+    """Extract the English M49 overview table and normalize its country/area rows."""
+    if not isinstance(html, str) or not html.strip():
+        raise ValueError("M49 HTML document is empty")
+    parser = _M49TableParser()
+    parser.feed(html)
+    expected = [
+        "global code", "global name", "region code", "region name",
+        "sub-region code", "sub-region name", "intermediate region code",
+        "intermediate region name", "country or area", "m49 code",
+        "iso-alpha2 code", "iso-alpha3 code",
+        "least developed countries (ldc)", "land locked developing countries (lldc)",
+        "small island developing states (sids)",
+    ]
+    for table in parser.tables:
+        if not table:
+            continue
+        header = [cell.strip().casefold() for cell in table[0]]
+        if header[:len(expected)] != expected:
+            continue
+        rows = []
+        for cells in table[1:]:
+            if len(cells) < 12:
+                continue
+            name = _clean(cells[8])
+            code = _clean(cells[9])
+            if not name or not code:
+                continue
+            rows.append({
+                "Global Code": cells[0],
+                "Global Name": cells[1],
+                "Region Code": cells[2],
+                "Region Name": cells[3],
+                "Sub-region Code": cells[4],
+                "Sub-region Name": cells[5],
+                "Intermediate Region Code": cells[6],
+                "Intermediate Region Name": cells[7],
+                "Country or Area": name,
+                "M49 Code": code,
+                "ISO-alpha2 Code": cells[10],
+                "ISO-alpha3 Code": cells[11],
+                "Least Developed Countries (LDC)": cells[12] if len(cells) > 12 else "",
+                "Land Locked Developing Countries (LLDC)": cells[13] if len(cells) > 13 else "",
+                "Small Island Developing States (SIDS)": cells[14] if len(cells) > 14 else "",
+                "record_kind": "country_or_area",
+            })
+        return normalize_m49_rows(rows, source_checked_on=source_checked_on)
+    raise ValueError("official M49 overview country/area table was not found")
+
+
+class _RejectM49Redirects(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        raise HTTPError(req.full_url, code, "M49 source redirects are refused", headers, fp)
+
+
+def fetch_m49_overview_seed(
+    *,
+    timeout_seconds: float = 15,
+    max_bytes: int = 2_000_000,
+    source_checked_on: date | None = None,
+    opener: Any | None = None,
+) -> list[dict[str, Any]]:
+    """Fetch and normalize the fixed official UN M49 overview URL, failing closed."""
+    if not 1 <= timeout_seconds <= 30:
+        raise ValueError("timeout_seconds must be between 1 and 30")
+    if not 1024 <= max_bytes <= 5_000_000:
+        raise ValueError("max_bytes must be between 1024 and 5000000")
+    request = Request(
+        M49_URL,
+        headers={
+            "User-Agent": "DreamCo-Global-Jurisdiction-Seed/1.0",
+            "Accept": "text/html",
+        },
+    )
+    client = opener or build_opener(_RejectM49Redirects())
+    try:
+        with client.open(request, timeout=timeout_seconds) as response:
+            final = urlparse(response.geturl())
+            if final.scheme != "https" or final.hostname != "unstats.un.org" or final.username or final.password:
+                raise ValueError("M49 source resolved outside the official HTTPS host")
+            content_type = response.headers.get_content_type()
+            if content_type != "text/html":
+                raise ValueError("M49 source did not return HTML")
+            payload = response.read(max_bytes + 1)
+    except (HTTPError, URLError, TimeoutError, OSError) as exc:
+        raise RuntimeError(f"official M49 source fetch failed: {type(exc).__name__}") from exc
+    if len(payload) > max_bytes:
+        raise ValueError("M49 source exceeded the configured response-size limit")
+    html = payload.decode("utf-8", errors="strict")
+    return parse_m49_overview_html(html, source_checked_on=source_checked_on)
