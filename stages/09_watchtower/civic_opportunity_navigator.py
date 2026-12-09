@@ -57,7 +57,7 @@ def validate_source_catalog(catalog: Mapping[str, Any]) -> list[dict[str, Any]]:
         parsed = urlparse(url or "")
         if parsed.scheme != "https" or not parsed.netloc or parsed.username or parsed.password:
             raise ValueError(f"{source_id}: source URL must be credential-free HTTPS")
-        if source.get("official") is not True:
+        if source.get("authoritative") is not True:
             raise ValueError(f"{source_id}: curated sources must be explicitly marked official")
         if not source.get("title") or not source.get("purpose"):
             raise ValueError(f"{source_id}: title and purpose are required")
