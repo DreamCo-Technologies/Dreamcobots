@@ -59,7 +59,7 @@ def normalize_m49_rows(
             seen_iso3.add(iso3)
         normalized.append({
             "jurisdiction_id": f"M49-{m49}",
-            "jurisdiction_type": "country_or_area",
+            "jurisdiction_type": "country_or_area" if (iso2 or iso3) else "statistical_region",
             "country_or_area_name": name,
             "m49_code": m49,
             "iso_alpha2": iso2,
@@ -98,6 +98,8 @@ def validate_m49_seed(records: Iterable[dict[str, Any]]) -> list[dict[str, Any]]
         seen.add(code)
         if row.get("jurisdiction_id") != f"M49-{code}":
             raise ValueError("jurisdiction_id must be derived from the exact M49 code")
+        if row.get("jurisdiction_type") not in {"country_or_area", "statistical_region"}:
+            raise ValueError("M49 seed must distinguish country/area records from statistical regions")
         if row.get("sovereignty_or_recognition_determined") is not False:
             raise ValueError("M49 seed must not claim sovereignty or recognition determination")
         if row.get("government_portal_status") != "not_discovered":
