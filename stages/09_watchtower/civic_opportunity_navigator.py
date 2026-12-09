@@ -153,6 +153,8 @@ def serialize_path(path: OpportunityPath) -> dict[str, Any]:
 def build_state_benefit_checklist(state_code: str, catalog: Mapping[str, Any]) -> OpportunityPath:
     """Use a state-specific portal when catalogued; otherwise route to the official state directory."""
     code = state_code.strip().upper()
+    if len(code) != 2 or not code.isalpha():
+        raise ValueError("state_code must be a two-letter state or territory code")
     sources = validate_source_catalog(catalog)
     state_sources = [s for s in sources if s.get("state_code") == code and s.get("lane") == "public_benefits"]
     if state_sources:
@@ -187,7 +189,10 @@ def build_state_benefit_checklist(state_code: str, catalog: Mapping[str, Any]) -
 
 def funding_strategy_candidates(profile: Mapping[str, Any]) -> list[dict[str, Any]]:
     """Return unranked funding categories with fit reasons and diligence prompts."""
-    purpose = {str(v).strip().lower() for v in profile.get("uses_of_funds", [])}
+    raw_purposes = profile.get("uses_of_funds", [])
+    if not isinstance(raw_purposes, (list, tuple, set)):
+        raw_purposes = []
+    purpose = {str(v).strip().lower() for v in raw_purposes}
     entity = str(profile.get("entity_type", "unknown")).lower()
     stage = str(profile.get("business_stage", "idea")).lower()
     candidates: list[dict[str, Any]] = []
@@ -211,7 +216,7 @@ def funding_strategy_candidates(profile: Mapping[str, Any]) -> list[dict[str, An
     if profile.get("disaster_recovery") is True:
         add("disaster_recovery_financing", "Disaster-related public assistance and low-interest recovery financing may be available after qualifying events.", ["Is the location and loss covered by an active declaration/program?", "Can the applicant document loss and repayment capacity?"], ["usa-benefits", "sba-funding"])
     if profile.get("seeking_contract_revenue") is True or "fulfill_contract" in purpose:
-        add("government_contracts_and_subcontracts", "Selling goods or services to public agencies can create earned revenue rather than grant funding.", ["Does the business meet the solicitation's requirements?", "Can it price delivery, insurance, bonding, working capital and compliance?"], ["sam-contracts", "sba-apex", "wi-esupplier"])
+        add("government_contracts_and_subcontracts", "Selling goods or services to public agencies can create earned revenue rather than grant funding.", ["Does the business meet the solicitation's requirements?", "Can it price delivery, insurance, bonding, working capital and compliance?"], (["sam-contracts", "sba-apex", "wi-esupplier"] if str(profile.get("state_code", "")).upper() == "WI" else ["sam-contracts", "sba-apex"]))
     if profile.get("repayment_capacity") is True or purpose.intersection({"equipment", "inventory", "working_capital", "real_estate", "acquisition"}):
         add("loans_and_microloans", "Debt financing may fit a defined use when repayment cash flow and total borrowing cost are supportable.", ["What is the APR, fees, collateral, guarantee and full payment schedule?", "Can the business repay under a downside scenario?"], ["sba-funding"])
     if profile.get("willing_to_share_equity") is True:
