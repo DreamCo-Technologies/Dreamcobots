@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 import sqlite3
 
-from scripts.language_arena_competition import LanguageArenaEngine
+from scripts.language_arena_competition import LANGUAGE_OWNERS, LanguageArenaEngine
 from scripts.run_re_arena_demo import (
     SUBMISSIONS, TEST_HEX, load_specialist_submissions, validate_packet_json,
 )
@@ -103,3 +103,12 @@ def test_catalog_rejects_claiming_spec_only_challenge_is_implemented():
     payload = json.loads(CATALOG.read_text(encoding="utf-8"))
     payload["challenges"][0]["status"] = "implemented"
     assert any("only RE-BIN-001" in error for error in validate_catalog(payload))
+
+
+def test_language_owners_match_independent_specialist_repositories():
+    assert LANGUAGE_OWNERS == {
+        "python": "DreamCo-Technologies/dreamco-language-labs",
+        "c": "DreamCo-Technologies/dreamco-c-embedded",
+        "rust": "DreamCo-Technologies/dreamco-rust-runtime",
+        "swift": "DreamCo-Technologies/dreamco-swift-platform",
+    }
