@@ -77,12 +77,14 @@ if __name__ == "__main__":
     small_results = engine.run_competition(
         "VC-INDEX-001", "vibe_coding", PROMPT, submissions,
         TEST_INPUT, lambda output: validate_vector_json(output, EXPECTED), commits,
+        sandbox_required=False,
     )
     large_input, large_expected = build_large_case()
     results = engine.run_competition(
         "VC-INDEX-001", "vibe_coding", PROMPT + " Scale profile: 50,000 nodes.",
         submissions, large_input,
         lambda output: validate_vector_json(output, large_expected), commits,
+        sandbox_required=False,
     )
     for rank, result in enumerate(results, 1):
         status = "PASS" if result.passed_tests else ("SKIP" if not result.toolchain_available else "FAIL")
