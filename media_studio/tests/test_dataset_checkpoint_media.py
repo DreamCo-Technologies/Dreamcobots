@@ -125,7 +125,7 @@ def test_music_composer_contract_shapes():
 
 
 def test_model_runtime_loads_only_hash_verified_component_sets(tmp_path):
-    from core.model_runtime import MediaStudioModelRuntime
+    from media_studio.core.model_runtime import MediaStudioModelRuntime
     names=("speaker_encoder","acoustic_model","image_vae","image_dit","video_dit","lip_sync","music_composer")
     source={name:nn.Linear(3,2) for name in names}
     target={name:nn.Linear(3,2) for name in names}
