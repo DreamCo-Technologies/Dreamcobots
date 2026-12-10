@@ -1,19 +1,193 @@
 {
   "schema": "dreamco.buddy_211_source_adapters.v1",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "sources": [
-    {"id":"usa_gov_services","authority":"U.S. General Services Administration / USA.gov","purpose":"federal government services, benefits and program navigation","scope":"federal","access":"public web","runtime_state":"research_adapter_ready","freshness_rule":"eligibility/application claims require current page retrieval"},
-    {"id":"usa_gov_benefits","authority":"USA.gov","purpose":"benefit and financial-help discovery","scope":"federal and state links","access":"public web","runtime_state":"research_adapter_ready","freshness_rule":"published program rules must be rechecked at runtime"},
-    {"id":"united_way_211","authority":"United Way 211 network","purpose":"local non-emergency health, human-service and community-resource referral","scope":"local/community","access":"public directory and local 211 handoff","runtime_state":"research_adapter_ready","freshness_rule":"local availability/provider details require current lookup"},
-    {"id":"state_social_services","authority":"state/territorial/tribal agencies","purpose":"state/local benefits and social-service programs","scope":"jurisdiction-specific","access":"official public portals/APIs where available","runtime_state":"jurisdiction_adapter_required","freshness_rule":"resolve user jurisdiction before screening"},
-    {"id":"local_government_services","authority":"county/city/local public agencies","purpose":"permits, licenses, records, local assistance and civic services","scope":"local","access":"official public portals/APIs where available","runtime_state":"jurisdiction_adapter_required","freshness_rule":"verify agency/domain and current rules"},
-    {"id":"sam_contract_opportunities","authority":"U.S. General Services Administration / SAM.gov","purpose":"federal procurement opportunity discovery","scope":"federal contracting","access":"public search/data services where authorized","runtime_state":"adapter_planned","freshness_rule":"opportunity/deadline/set-aside claims require current SAM.gov evidence"},
-    {"id":"sam_contract_awards","authority":"SAM.gov","purpose":"federal award and procurement market research","scope":"federal contracting","access":"public/authorized contracting data","runtime_state":"adapter_planned","freshness_rule":"award/incumbent/spend claims require current evidence"},
-    {"id":"grants_gov","authority":"Grants.gov","purpose":"federal grant opportunities for eligible organizations/entities","scope":"federal grants","access":"public search/authorized data services","runtime_state":"adapter_planned","freshness_rule":"do not confuse organization grants with personal benefits"},
-    {"id":"sba","authority":"U.S. Small Business Administration","purpose":"small-business assistance and federal contracting readiness","scope":"business","access":"public official guidance","runtime_state":"research_adapter_ready","freshness_rule":"certification/eligibility requires current official verification"},
-    {"id":"usajobs","authority":"U.S. Office of Personnel Management / USAJOBS","purpose":"federal employment and hiring-process information","scope":"federal jobs","access":"public/authorized source","runtime_state":"adapter_planned","freshness_rule":"current openings and qualification claims require runtime evidence"}
+    {
+      "id": "usa_gov_services",
+      "authority": "U.S. General Services Administration / USA.gov",
+      "purpose": "federal government services, benefits and program navigation",
+      "scope": "federal",
+      "access": "public web",
+      "runtime_state": "research_adapter_ready",
+      "freshness_rule": "eligibility/application claims require current page retrieval"
+    },
+    {
+      "id": "usa_gov_benefits",
+      "authority": "USA.gov",
+      "purpose": "benefit and financial-help discovery",
+      "scope": "federal and state links",
+      "access": "public web",
+      "runtime_state": "research_adapter_ready",
+      "freshness_rule": "published program rules must be rechecked at runtime"
+    },
+    {
+      "id": "united_way_211",
+      "authority": "United Way 211 network",
+      "purpose": "local non-emergency health, human-service and community-resource referral",
+      "scope": "local/community",
+      "access": "public directory and local 211 handoff",
+      "runtime_state": "research_adapter_ready",
+      "freshness_rule": "local availability/provider details require current lookup"
+    },
+    {
+      "id": "state_social_services",
+      "authority": "state/territorial/tribal agencies",
+      "purpose": "state/local benefits and social-service programs",
+      "scope": "jurisdiction-specific",
+      "access": "official public portals/APIs where available",
+      "runtime_state": "jurisdiction_adapter_required",
+      "freshness_rule": "resolve user jurisdiction before screening"
+    },
+    {
+      "id": "local_government_services",
+      "authority": "county/city/local public agencies",
+      "purpose": "permits, licenses, records, local assistance and civic services",
+      "scope": "local",
+      "access": "official public portals/APIs where available",
+      "runtime_state": "jurisdiction_adapter_required",
+      "freshness_rule": "verify agency/domain and current rules"
+    },
+    {
+      "id": "sam_contract_opportunities",
+      "authority": "U.S. General Services Administration / SAM.gov",
+      "purpose": "federal procurement opportunity discovery",
+      "scope": "federal contracting",
+      "access": "public search/data services where authorized",
+      "runtime_state": "adapter_planned",
+      "freshness_rule": "opportunity/deadline/set-aside claims require current SAM.gov evidence"
+    },
+    {
+      "id": "sam_contract_awards",
+      "authority": "SAM.gov",
+      "purpose": "federal award and procurement market research",
+      "scope": "federal contracting",
+      "access": "public/authorized contracting data",
+      "runtime_state": "adapter_planned",
+      "freshness_rule": "award/incumbent/spend claims require current evidence"
+    },
+    {
+      "id": "grants_gov",
+      "authority": "Grants.gov",
+      "purpose": "federal grant opportunities for eligible organizations/entities",
+      "scope": "federal grants",
+      "access": "public search/authorized data services",
+      "runtime_state": "adapter_planned",
+      "freshness_rule": "do not confuse organization grants with personal benefits"
+    },
+    {
+      "id": "sba",
+      "authority": "U.S. Small Business Administration",
+      "purpose": "small-business assistance and federal contracting readiness",
+      "scope": "business",
+      "access": "public official guidance",
+      "runtime_state": "research_adapter_ready",
+      "freshness_rule": "certification/eligibility requires current official verification"
+    },
+    {
+      "id": "usajobs",
+      "authority": "U.S. Office of Personnel Management / USAJOBS",
+      "purpose": "federal employment and hiring-process information",
+      "scope": "federal jobs",
+      "access": "public/authorized source",
+      "runtime_state": "adapter_planned",
+      "freshness_rule": "current openings and qualification claims require runtime evidence"
+    },
+    {
+      "id": "211_local_operator_catalogs",
+      "authority": "Local United Way 211 operators and participating providers",
+      "purpose": "local referral inventory, provider availability, service-area and contact details",
+      "scope": "county/region/local",
+      "access": "public directory, partner feed or authorized API",
+      "runtime_state": "coverage_and_adapter_verification_required",
+      "freshness_rule": "never claim nationwide complete coverage; verify each local operator, provider and current availability"
+    },
+    {
+      "id": "federal_agency_programs",
+      "authority": "Responsible federal agencies including HUD, VA, SSA, IRS, FEMA, USDA, DOL, ED and HHS",
+      "purpose": "program-specific eligibility, application rules, deadlines and official forms",
+      "scope": "federal",
+      "access": "official public web/API and user-controlled portal handoff",
+      "runtime_state": "source_specific_adapter_required",
+      "freshness_rule": "agency program page and current notice control"
+    },
+    {
+      "id": "state_benefit_portals",
+      "authority": "State and territorial benefit agencies",
+      "purpose": "benefit discovery, applications, renewals and case follow-up",
+      "scope": "state/territory",
+      "access": "official public web/API; authenticated portal only with user control",
+      "runtime_state": "jurisdiction_adapter_required",
+      "freshness_rule": "resolve state and county; never generalize rules across jurisdictions"
+    },
+    {
+      "id": "tribal_government_services",
+      "authority": "Federally recognized tribal governments and tribal service organizations",
+      "purpose": "tribal programs, health, housing, education, workforce and community support",
+      "scope": "tribal",
+      "access": "official public sources and authorized partner feeds",
+      "runtime_state": "jurisdiction_adapter_required",
+      "freshness_rule": "respect tribal jurisdiction and source authority"
+    },
+    {
+      "id": "state_local_procurement",
+      "authority": "State, county, municipal, tribal and public-authority procurement offices",
+      "purpose": "public solicitations, vendor registration, awards and procurement calendars",
+      "scope": "non-federal contracting",
+      "access": "official portals, feeds and public records",
+      "runtime_state": "adapter_planned",
+      "freshness_rule": "verify buyer, solicitation, addenda, deadlines and registration status"
+    },
+    {
+      "id": "cdfi_and_mission_lenders",
+      "authority": "CDFIs, credit unions, community lenders and public loan programs",
+      "purpose": "personal and business financing discovery",
+      "scope": "personal/business",
+      "access": "public lender criteria and authorized lender integrations",
+      "runtime_state": "adapter_planned",
+      "freshness_rule": "compare current APR, fees, collateral, guarantees, repayment and eligibility; no approval promise"
+    },
+    {
+      "id": "credit_card_issuer_disclosures",
+      "authority": "Card issuers and official consumer disclosure sources",
+      "purpose": "personal, secured, student and business credit-card offer comparison",
+      "scope": "consumer/business credit",
+      "access": "public issuer disclosures and authorized prequalification only",
+      "runtime_state": "adapter_planned",
+      "freshness_rule": "verify APR, annual/late/foreign fees, rewards, intro period and hard/soft inquiry terms"
+    }
   ],
   "source_selection_rule": "Prefer the responsible government agency for program rules and application requirements. Use 211-style/community directories for discovery and referral, then verify consequential qualifications with the responsible provider/agency.",
   "security_rule": "Do not place raw SSNs, passwords, identity-verification secrets, payment credentials or government portal credentials in benchmark artifacts.",
-  "truth_rule": "A source being listed means Buddy knows where to verify; it does not mean every source is live-connected or every program/resource is currently available."
+  "truth_rule": "A source being listed means Buddy knows where to verify; it does not mean every source is live-connected or every program/resource is currently available.",
+  "coverage_truth": "211 is a distributed local referral network, not one complete nationwide database. Buddy must map local operator coverage and disclose gaps; no claim of 'all 211 services' until coverage is measured.",
+  "profile_match_contract": {
+    "required_user_controls": [
+      "consent per profile field",
+      "editable facts",
+      "purpose-specific reuse",
+      "opt-out",
+      "data minimization",
+      "secure portal handoff"
+    ],
+    "match_dimensions": [
+      "applicant type",
+      "jurisdiction and service area",
+      "household or business size where relevant",
+      "income/revenue bands when volunteered",
+      "industry and NAICS/PSC",
+      "business age and ownership facts where legally relevant",
+      "project purpose and allowable costs",
+      "capabilities and past performance",
+      "credit band only if user voluntarily provides it",
+      "collateral and repayment capacity where relevant",
+      "deadlines and readiness"
+    ],
+    "prohibited": [
+      "protected-class targeting",
+      "inferred sensitive traits",
+      "fabricated facts",
+      "guaranteed eligibility or approval",
+      "hard credit pull without explicit approval"
+    ]
+  }
 }

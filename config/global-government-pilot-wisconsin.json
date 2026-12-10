@@ -1,0 +1,308 @@
+{
+  "schema": "dreamco.global_government_local_pilot.v1",
+  "version": "1.2.0",
+  "pilot_id": "US-WI-ROCK-JANESVILLE",
+  "as_of": "2026-12-09",
+  "purpose": "Prove a repeatable, evidence-based local-to-state government and 211 discovery workflow before scaling to additional U.S. states and other countries.",
+  "status": "official_sources_catalogued_no_live_adapters",
+  "jurisdiction_chain": [
+    {
+      "jurisdiction_id": "US",
+      "parent_jurisdiction_id": null,
+      "type": "country",
+      "official_name": "United States",
+      "country_code": "US",
+      "coverage_status": "official_federal_discovery_sources_catalogued",
+      "official_portal": "https://www.usa.gov/",
+      "funding_portal": "https://www.grants.gov/",
+      "procurement_portal": "https://sam.gov/content/opportunities",
+      "assistance_listings": "https://sam.gov/assistance-listings"
+    },
+    {
+      "jurisdiction_id": "US-WI",
+      "parent_jurisdiction_id": "US",
+      "type": "state",
+      "official_name": "Wisconsin",
+      "official_portal": "https://www.wisconsin.gov/",
+      "agency_directory": "https://www.wisconsin.gov/Pages/onlineservices.aspx",
+      "local_government_discovery": "https://det.wi.gov/Pages/localgovernment.aspx",
+      "coverage_status": "official_discovery_sources_catalogued"
+    },
+    {
+      "jurisdiction_id": "US-WI-ROCK",
+      "parent_jurisdiction_id": "US-WI",
+      "type": "county",
+      "official_name": "Rock County",
+      "official_portal": "https://www.co.rock.wi.us/",
+      "department_directory": "https://www.co.rock.wi.us/departments",
+      "coverage_status": "official_discovery_sources_catalogued"
+    },
+    {
+      "jurisdiction_id": "US-WI-ROCK-JANESVILLE",
+      "parent_jurisdiction_id": "US-WI-ROCK",
+      "type": "city",
+      "official_name": "City of Janesville",
+      "official_portal": "https://www.janesvillewi.gov/",
+      "department_directory": "https://www.janesvillewi.gov/departments-services",
+      "service_directory": "https://www.janesvillewi.gov/about-janesville/contact-us/service-directory",
+      "task_directory": "https://www.janesvillewi.gov/i-want-to",
+      "coverage_status": "official_discovery_sources_catalogued"
+    }
+  ],
+  "verified_211_coverage": {
+    "registry_path": "config/watchtower/211-coverage-registry.json",
+    "state_code": "WI",
+    "county_name": "Rock County",
+    "operator_id": "united_way_dane_county_211",
+    "provider_source": "https://211wisconsin.communityos.org/locations",
+    "provider_home": "https://211wisconsin.communityos.org/",
+    "explicit_county_match": true,
+    "service_category_coverage": "not_yet_verified_for_this_county",
+    "contact_channels": [
+      "phone",
+      "text",
+      "chat",
+      "online_search"
+    ],
+    "contact": {
+      "statewide_phone": "211",
+      "alternate_phone": "877-947-2211",
+      "regional_phone": "608-246-4357",
+      "text_instruction": "Text ZIP code to 898211 where available"
+    },
+    "limitations": [
+      "County coverage is explicitly listed; no neighboring county is inferred.",
+      "A regional operator listing does not establish that every service category is available in every ZIP code.",
+      "Provider availability, intake hours and referral details must be rechecked before presenting a specific match."
+    ],
+    "coverage_registry_operator_count": 7,
+    "wisconsin_counties_mapped": 72,
+    "coverage_registry_path": "config/watchtower/211-coverage-registry.json",
+    "coverage_categories": "not_yet_enumerated_per_county",
+    "coverage_note": "All 72 Wisconsin counties are assigned to one of seven regional/collaborative 211 centers using the official 211 Wisconsin locations directory. County routing is mapped; service-category coverage remains unverified."
+  },
+  "source_inventory": [
+    {
+      "source_id": "us_usa_gov_services_benefits",
+      "level": "national",
+      "url": "https://www.usa.gov/",
+      "coverage": "federal service and individual benefit navigation",
+      "state": "catalogued_not_connected"
+    },
+    {
+      "source_id": "us_grants_gov",
+      "level": "national",
+      "url": "https://www.grants.gov/",
+      "coverage": "federal discretionary grants for eligible organizations and entities",
+      "state": "catalogued_not_connected"
+    },
+    {
+      "source_id": "us_sam_assistance_listings",
+      "level": "national",
+      "url": "https://sam.gov/assistance-listings",
+      "coverage": "federal assistance program descriptions including grants, loans, scholarships and insurance",
+      "state": "catalogued_not_connected"
+    },
+    {
+      "source_id": "us_sam_contract_opportunities",
+      "level": "national",
+      "url": "https://sam.gov/content/opportunities",
+      "coverage": "federal contract solicitation discovery",
+      "state": "catalogued_not_connected"
+    },
+    {
+      "source_id": "us_sba_loans",
+      "level": "national",
+      "url": "https://www.sba.gov/funding-programs/loans",
+      "coverage": "small-business loan programs and lender pathways",
+      "state": "catalogued_not_connected"
+    },
+    {
+      "source_id": "us_govloans",
+      "level": "national",
+      "url": "https://www.govloans.gov/",
+      "coverage": "federal loan program discovery",
+      "state": "catalogued_not_connected"
+    },
+    {
+      "source_id": "us_studentaid",
+      "level": "national",
+      "url": "https://studentaid.gov/",
+      "coverage": "federal student aid and education funding",
+      "state": "catalogued_not_connected"
+    },
+    {
+      "source_id": "janesville_city_services",
+      "level": "city",
+      "url": "https://www.janesvillewi.gov/departments-services",
+      "coverage": "department and service discovery",
+      "state": "catalogued_not_connected"
+    },
+    {
+      "source_id": "janesville_city_service_directory",
+      "level": "city",
+      "url": "https://www.janesvillewi.gov/about-janesville/contact-us/service-directory",
+      "coverage": "service contacts and routing",
+      "state": "catalogued_not_connected"
+    },
+    {
+      "source_id": "janesville_city_online_requests",
+      "level": "city",
+      "url": "https://www.janesvillewi.gov/departments-services/online-service-requests",
+      "coverage": "non-emergency municipal reports and requests",
+      "state": "catalogued_not_connected"
+    },
+    {
+      "source_id": "janesville_city_i_want_to",
+      "level": "city",
+      "url": "https://www.janesvillewi.gov/i-want-to",
+      "coverage": "applications, housing assistance links, jobs, permits, records, payments and bids",
+      "state": "catalogued_not_connected"
+    },
+    {
+      "source_id": "rock_county_departments",
+      "level": "county",
+      "url": "https://www.co.rock.wi.us/departments",
+      "coverage": "county departments and programs",
+      "state": "catalogued_not_connected"
+    },
+    {
+      "source_id": "rock_county_dhs_resources",
+      "level": "county_and_state",
+      "url": "https://www.dhs.wisconsin.gov/legislative/rock.htm",
+      "coverage": "Rock County health and human service resource routing",
+      "state": "catalogued_not_connected"
+    },
+    {
+      "source_id": "rock_county_purchasing",
+      "level": "county",
+      "url": "https://www.co.rock.wi.us/departments/financial-services-purchasing",
+      "coverage": "purchasing, bidder list and procurement policies",
+      "state": "catalogued_not_connected"
+    },
+    {
+      "source_id": "rock_county_current_bids",
+      "level": "county",
+      "url": "https://www.co.rock.wi.us/departments/financial-services-purchasing/current-bids",
+      "coverage": "current bids and RFP/RFQ discovery",
+      "state": "catalogued_not_connected"
+    },
+    {
+      "source_id": "rock_county_community_initiatives_funding",
+      "level": "county",
+      "url": "https://www.co.rock.wi.us/departments/administration/community-initiatives-funding",
+      "coverage": "organization and local-partner community funding",
+      "state": "catalogued_not_connected"
+    },
+    {
+      "source_id": "wi_resident_business_directories",
+      "level": "state",
+      "url": "https://www.wisconsin.gov/Pages/onlineservices.aspx",
+      "coverage": "resident, business, government and workforce service navigation",
+      "state": "catalogued_not_connected"
+    },
+    {
+      "source_id": "wi_esupplier_vendornet",
+      "level": "state_and_participating_local",
+      "url": "https://doa.wi.gov/Pages/StateEmployees/SBOP-Gov.aspx",
+      "coverage": "state agency, UW and participating municipality procurement discovery",
+      "state": "catalogued_not_connected"
+    },
+    {
+      "source_id": "wi_dwd_grant_funding",
+      "level": "state",
+      "url": "https://dwd.wisconsin.gov/funding",
+      "coverage": "workforce and employer/organization funding opportunities",
+      "state": "catalogued_not_connected"
+    },
+    {
+      "source_id": "wi_local_government_directory",
+      "level": "state_to_local",
+      "url": "https://det.wi.gov/Pages/localgovernment.aspx",
+      "coverage": "local government discovery starting point",
+      "state": "catalogued_not_connected"
+    },
+    {
+      "source_id": "wi_211_region_lookup",
+      "level": "county_and_region",
+      "url": "https://211wisconsin.communityos.org/locations",
+      "coverage": "regional 211 operator and county coverage discovery",
+      "state": "all_72_wisconsin_counties_mapped_category_coverage_pending"
+    }
+  ],
+  "source_evidence": [
+    {
+      "claim": "United Way of Dane County 211 lists Rock County among its counties served.",
+      "source_url": "https://211wisconsin.communityos.org/locations",
+      "source_type": "official_provider_directory",
+      "checked_on": "2026-12-09"
+    },
+    {
+      "claim": "Wisconsin's official portal links resident, business, government and workforce directories and the state agency directory.",
+      "source_url": "https://www.wisconsin.gov/Pages/onlineservices.aspx",
+      "source_type": "official_state_portal",
+      "checked_on": "2026-12-09"
+    },
+    {
+      "claim": "Wisconsin eSupplier and VendorNet support state and participating municipal procurement discovery.",
+      "source_url": "https://doa.wi.gov/Pages/StateEmployees/SBOP-Gov.aspx",
+      "source_type": "official_state_procurement_authority",
+      "checked_on": "2026-12-09"
+    },
+    {
+      "claim": "Rock County publishes a department directory and a separate purchasing/current-bids path.",
+      "source_url": "https://www.co.rock.wi.us/departments",
+      "source_type": "official_county_portal",
+      "checked_on": "2026-12-09"
+    },
+    {
+      "claim": "Janesville publishes department, service directory and online service request pages.",
+      "source_url": "https://www.janesvillewi.gov/departments-services",
+      "source_type": "official_city_portal",
+      "checked_on": "2026-12-09"
+    },
+    {
+      "claim": "Grants.gov distinguishes federal discretionary grants for organizations/entities from personal financial assistance, which should be routed to USA.gov and relevant program agencies.",
+      "source_url": "https://www.grants.gov/",
+      "source_type": "official_federal_grants_portal",
+      "checked_on": "2026-12-09"
+    },
+    {
+      "claim": "SAM.gov Assistance Listings describe federal programs including grants, loans, scholarships, insurance and other assistance awards.",
+      "source_url": "https://sam.gov/assistance-listings",
+      "source_type": "official_federal_assistance_catalog",
+      "checked_on": "2026-12-09"
+    },
+    {
+      "claim": "USA.gov is an official federal entry point for government information and services.",
+      "source_url": "https://www.usa.gov/",
+      "source_type": "official_federal_services_portal",
+      "checked_on": "2026-12-09"
+    },
+    {
+      "claim": "The official 211 Wisconsin regional-centers directory lists seven regional/collaborative provider groups whose explicit service areas cover all 72 Wisconsin counties; the page reports statewide 24/7/365 coverage.",
+      "source_url": "https://211wisconsin.communityos.org/locations",
+      "source_type": "official_provider_directory",
+      "checked_on": "2026-12-09",
+      "limitation": "County routing is mapped; service-category coverage is not separately enumerated."
+    }
+  ],
+  "rollout_gates": [
+    "Enumerate every city, town, village and county authority in Wisconsin from official directories.",
+    "Resolve each service to a program-level official source, eligibility rule, current form, contact and freshness record.",
+    "Build authorized read-only adapters before any form-fill integration.",
+    "Add a source probe and schema-drift test for each adapter.",
+    "Run user-consented test profiles and verify no eligibility is inferred from missing data.",
+    "Only mark a service or funding adapter runtime_verified after reproducible integration evidence exists.",
+    "Enumerate and verify service-category availability, ZIP-level provider inventory, language/access channels and freshness for each of the 72 Wisconsin counties."
+  ],
+  "safety_rules": [
+    "Do not submit benefit, grant, bid, permit, loan or credit applications without specific user approval.",
+    "Never initiate a hard credit inquiry, accept a loan/card offer, sign an attestation or make a payment without explicit approval.",
+    "Do not collect full SSNs, passwords, MFA codes, full payment-card numbers or bank credentials in chat.",
+    "Do not rank users or deny opportunities using protected traits or proxies.",
+    "Show official source, source date, applicant type, jurisdiction, eligibility unknowns, deadline and fees for each opportunity.",
+    "Separate individual benefits, organization grants, business loans, public procurement and consumer credit."
+  ],
+  "truth_rule": "This pilot contains official federal, Wisconsin, Rock County and Janesville source discovery, plus an official 211 regional operator map for all 72 Wisconsin counties. It does not claim complete city/county/state service catalogs; there are no live integrations, per-county service-category coverage, verified open funding availability or application-submission capabilities."
+}

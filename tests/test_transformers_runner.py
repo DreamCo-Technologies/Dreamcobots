@@ -72,7 +72,7 @@ class TransformersRunnerContractTests(unittest.TestCase):
     def test_frozen_or_adapter_only_configuration_is_rejected(self):
         job = valid_job()
         job["training_config"]["train_all_parameters"] = False
-        with self.assertRaisesRegex(TrainingExecutionError, "all 45M parameters"):
+        with self.assertRaisesRegex(TrainingExecutionError, "45,038,208-parameter"):
             validate_job(job, "compute-approval-1")
 
 

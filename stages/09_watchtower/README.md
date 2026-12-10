@@ -79,8 +79,31 @@ The navigator generates checklists and structured next steps; it does not log in
 
 Funding must be classified accurately: benefits, training assistance, grants, loans, guarantees, procurement contracts, subcontracts, tax credits, investments, crowdfunding, prizes and in-kind support are not interchangeable. Most federal grants are not direct personal cash; every notice controls applicant eligibility. SBA states it does not provide ordinary grants to start or expand a small business; specific R&D, export and intermediary programs have their own criteria.
 
-Credit guidance is limited to lawful education and genuine report-error disputes. Never recommend disputing accurate information, identity manipulation, CPNs, tradelines-for-sale or guaranteed score repair. No score outcome or timeline is promised.
+Credit guidance is limited to lawful education and genuine report-error disputes. Never recommend disputing accurate information, identity manipulation, CPNs, tradelines-for-sale or guaranteed score repair. No score outcome or timeline is promised. Credit-card matching compares issuer APRs, fees, promotional terms, rewards restrictions and repayment costs using only consented facts. CFPB agreement and semiannual terms-survey datasets are disclosure context, not live personalized offers. No hard inquiry, card application or acceptance without separate informed approval.
 
 Inventor workflows protect unpublished invention details, identify appropriate patent and trademark resources, investigate SBIR/STTR and commercialization support, and refer legal decisions to qualified patent counsel. Do not encourage public disclosure before an inventor has considered IP protection with counsel.
 
 The source list is a curated starting catalog, not a claim that every federal, state, tribal, county, municipal or private program is indexed. Buddy must refresh deadlines, eligibility, local availability and source status before presenting an opportunity as current.
+
+
+## Consent-aware opportunity matching and 211 coverage
+
+`government_opportunity_matcher.py` ranks supplied, source-backed opportunities using only profile fields the user explicitly consented to use. Known applicant-type, jurisdiction and stated eligibility conflicts are surfaced as blockers; missing consent or facts remain unknown. Scores are fit indicators, not probabilities or eligibility decisions. Source freshness is reported separately. The matcher does not submit applications, perform credit inquiries, or guarantee awards.
+
+`211_coverage_registry.py` validates local operator records and reports coverage only for explicitly catalogued counties and requested service categories. Every coverage area needs a verification source and a dated status. Stale, partial or missing records are not counted as verified coverage. No county, statewide or nationwide completeness claim is inferred.
+
+The registry file is `config/watchtower/211-coverage-registry.json`. Its first verified state map assigns all 72 Wisconsin counties to the seven regional/collaborative centers explicitly listed by the official [211 Wisconsin locations directory](https://211wisconsin.communityos.org/locations). County-to-operator routing is mapped; per-county service-category coverage is intentionally left empty until independently verified. Do not treat county coverage as proof that every service category or ZIP code has a provider.
+
+A local-first read-only API is exposed through `buddy_os/server/civic_navigator_api.py`:
+- `GET /api/civic/coverage/{state_code}/{county_name}` returns explicit county coverage, source freshness and public contact details.
+- `GET /api/civic/211/{state_code}/{county_name}/checklist` builds a county-specific referral checklist and returns not-found when the county is not explicitly catalogued.
+- `GET /api/civic/jurisdiction/{jurisdiction_id}/checklist?lane={lane}` builds a checklist only from sources assigned to that exact jurisdiction and lane.
+- `GET /api/civic/hierarchy/checklist?jurisdiction_ids=...&lane={lane}` combines only the exact local-to-global jurisdiction IDs supplied by the caller and reports uncovered levels.
+- `GET /api/civic/portal` serves the read-only Buddy Civic Navigator page.
+
+These endpoints read curated repository catalogs only. They do not store personal profiles, contact agencies, authenticate to external portals, submit forms, make payments, or perform credit inquiries.
+
+
+## Global jurisdiction discovery seed
+
+`global_jurisdiction_seed.py` fetches the fixed official UN Statistics Division M49 overview page over bounded HTTPS, refuses redirects and non-HTML/external-host responses, parses the country-or-area table, and normalizes stable M49/ISO discovery records. It preserves country-or-area names and statistical region fields, but keeps row kind unclassified unless the source explicitly provides that classification. It never infers sovereignty, recognition, government portals, legal authority, program eligibility or service coverage. Population of the current full M49 table and country-by-country official portal discovery remain separate implementation steps.
