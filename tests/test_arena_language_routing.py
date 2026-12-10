@@ -50,7 +50,7 @@ def make_arena_db(path, *, games=6, inputs=2, environment="Linux-x86_64-test"):
                 """, (
                     f"2026-12-10T00:00:0{index}Z", environment, language, owner,
                     float(index + 1), 1024 * (index + 1), 4096 * (index + 1),
-                    (language[0] * 64), ("a" * 39) + str(index),
+                    ("b" * 64), ("a" * 39) + str(index),
                     (str(index + 1) * 64),
                 ))
             conn.execute("""
