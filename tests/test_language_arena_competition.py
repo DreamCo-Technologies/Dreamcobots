@@ -284,6 +284,7 @@ def test_docker_sandbox_command_enforces_isolation_and_resource_limits(tmp_path)
         assert flag in command
     assert image_id in command
     assert "/workspace/solution.c" in command
+    assert "head -c 1048576" in " ".join(command)
     assert str(tmp_path) not in " ".join(command[command.index(image_id) + 1:])
 
 
