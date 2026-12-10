@@ -5,6 +5,7 @@ import argparse
 import json
 import sys
 import subprocess
+import statistics
 from pathlib import Path
 
 from scripts.language_arena_competition import LanguageArenaEngine
@@ -75,9 +76,10 @@ print("{\"magic\":\"DC\",\"division_id\":\(bytes[2]),\"status\":\(bytes[3]),\"pa
 }
 
 
-def validate_packet_json(output: str) -> bool:
+def validate_packet_json(output: str, expected: dict | None = None) -> bool:
     value = json.loads(output.strip())
-    return (value == {"magic": "DC", "division_id": 18, "status": 1, "payload_len": 256})
+    target = expected or {"magic": "DC", "division_id": 18, "status": 1, "payload_len": 256}
+    return value == target
 
 
 def load_challenge_submissions(
@@ -144,14 +146,40 @@ if __name__ == "__main__":
     args = parser.parse_args()
     submissions = load_specialist_submissions(args.submission_root)
     source_commits = load_specialist_commits(args.submission_root)
-    results = LanguageArenaEngine().run_competition(
-        "RE-BIN-001", "reverse_engineering", PROMPT, submissions,
-        TEST_HEX, validate_packet_json, source_commits, sandbox_required=False,
-    )
-    for rank, result in enumerate(results, 1):
-        status = "PASS" if result.passed_tests else ("SKIP" if not result.toolchain_available else "FAIL")
-        print(f"#{rank} {result.language.upper():6} {status:4} score={result.score:6.3f} "
-              f"exec={result.exec_ms:8.3f}ms rss={result.peak_rss_bytes}B "
-              f"repo={result.owner_repo}")
-    if not any(item.passed_tests for item in results):
+    engine = LanguageArenaEngine()
+    by_language: dict[str, list] = {language: [] for language in submissions}
+    for case_number, (test_input, expected) in enumerate(TEST_CASES, 1):
+        case_results = engine.run_competition(
+            "RE-BIN-001", "reverse_engineering",
+            f"{PROMPT} Test case {case_number}/{len(TEST_CASES)}.",
+            submissions, test_input,
+            lambda output, expected=expected: validate_packet_json(output, expected),
+            source_commits, sandbox_required=False,
+        )
+        for result in case_results:
+            by_language[result.language].append(result)
+
+    aggregate = []
+    for language, results in by_language.items():
+        aggregate.append({
+            "language": language,
+            "passed": bool(results) and all(item.passed_tests for item in results),
+            "cases_passed": sum(item.passed_tests for item in results),
+            "case_count": len(results),
+            "mean_score": statistics.mean(item.score for item in results) if results else 0.0,
+            "median_exec_ms": statistics.median(item.exec_ms for item in results) if results else 0.0,
+            "max_peak_rss_bytes": max((item.peak_rss_bytes for item in results), default=0),
+            "artifact_bytes": results[-1].artifact_bytes if results else 0,
+            "owner_repo": results[-1].owner_repo if results else "unknown",
+        })
+    aggregate.sort(key=lambda item: (item["passed"], item["mean_score"]), reverse=True)
+    for rank, result in enumerate(aggregate, 1):
+        status = "PASS" if result["passed"] else "FAIL"
+        print(f"#{rank} {result['language'].upper():6} {status:4} "
+              f"cases={result['cases_passed']}/{result['case_count']} "
+              f"mean_score={result['mean_score']:6.3f} "
+              f"median_exec={result['median_exec_ms']:8.3f}ms "
+              f"max_rss={result['max_peak_rss_bytes']}B "
+              f"repo={result['owner_repo']}")
+    if not aggregate or not all(item["passed"] for item in aggregate):
         sys.exit(1)
