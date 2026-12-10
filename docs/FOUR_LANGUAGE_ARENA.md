@@ -67,6 +67,17 @@ against kernel/container-runtime vulnerabilities. For hostile multi-tenant
 execution, a stronger isolation boundary such as gVisor or microVMs may be
 required.
 
+## Buddy language routing
+
+`buddy.knowledge.capability_library.CapabilityLibrary.recommend_arena_language`
+provides a challenge-specific routing decision. It requires an exact
+`challenge_id` and environment identity, passing receipts for all four
+languages, at least six Elo games per language, and at least two distinct
+input hashes per language. It returns an explicit non-recommendation when any
+requirement is missing. The selected language is ranked by challenge-scoped
+Elo, then execution time, RSS, and artifact size. This method does not promote
+a technology profile or imply that the language is universally best.
+
 ## Training governance
 
 Passing code is exported to
