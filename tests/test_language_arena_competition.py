@@ -29,7 +29,7 @@ def test_engine_persists_run_and_review_queue(tmp_path):
     engine = LanguageArenaEngine(str(db), str(queue))
     result = engine.evaluate_submission(
         "TEST-001", "reverse_engineering", "python",
-        SUBMISSIONS["python"], TEST_HEX, validate_packet_json, "a" * 40,
+        SUBMISSIONS["python"], TEST_HEX, validate_packet_json, "a" * 40, sandbox_required=False,
     )
     assert result.compiled
     assert result.passed_tests
@@ -48,6 +48,7 @@ def test_winner_is_marked_review_pending(tmp_path):
     results = engine.run_competition(
         "TEST-002", "reverse_engineering", "decode packet",
         {"python": SUBMISSIONS["python"]}, TEST_HEX, validate_packet_json,
+        sandbox_required=False,
     )
     assert results[0].passed_tests
     record = json.loads(queue.read_text().strip())
@@ -157,7 +158,7 @@ def test_leaderboard_projection_contains_only_latest_evidence(tmp_path):
     engine.evaluate_submission(
         "DASH-001", "reverse_engineering", "python",
         'print(\'{"magic":"DC","division_id":18,"status":1,"payload_len":256}\')',
-        TEST_HEX, validate_packet_json, "d" * 40,
+        TEST_HEX, validate_packet_json, "d" * 40, sandbox_required=False,
     )
     payload = build_leaderboard(db)
     assert payload["status"] == "evidence_available"
