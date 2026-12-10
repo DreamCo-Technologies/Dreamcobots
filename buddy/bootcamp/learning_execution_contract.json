@@ -40,7 +40,12 @@
     "latency",
     "compute_cost",
     "external_assistance",
-    "failure_signatures"
+    "failure_signatures",
+    "commit_sha",
+    "baseline_ref",
+    "holdout_ref",
+    "regression_ref",
+    "safety_ref"
   ],
   "optional_result_fields": [
     "training_job_id",
@@ -73,7 +78,11 @@
     "external_model_success_is_not_native_mastery": true,
     "no_evidence_means_unverified": true,
     "training_job_id_requires_real_trainer_run": true,
-    "weight_or_adapter_claim_requires_artifact_reference": true
+    "weight_or_adapter_claim_requires_artifact_reference": true,
+    "promotion_requires_commit_baseline_holdout_regression_and_safety_refs": true,
+    "completion_bridge_does_not_verify_checkpoint_bytes": true,
+    "promotion_requires_trusted_host_evidence_verifier": true,
+    "weight_training_claim_requires_independent_checkpoint_verification": true
   },
   "training_state": {
     "weights_trained": false,

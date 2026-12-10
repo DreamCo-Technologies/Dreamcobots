@@ -6,9 +6,17 @@ The canonical source of truth is `config/masterbot-65-registry.json`. The workfl
 
 ## Cadence and fair-share rotation
 
-A unique GitHub Actions workflow run is scheduled every five minutes. Each five-minute run selects one division from the canonical 65-division registry using a round-robin index derived from the workflow run number. Across 65 scheduled ticks, every division receives a turn; at the nominal cadence that is one turn per division about every 325 minutes (5 hours 25 minutes). A separate six-hour schedule runs a full 65-division sweep, and manual or pull-request validation runs the full matrix.
+The existing `.github/workflows/buddy-continuous-learning-planner.yml` schedules one division every five minutes and runs a full 65-division sweep on its six-hour schedule. The five-minute cadence selects one lane per run; the full sweep uses a matrix with at most five concurrent lane jobs. Manual dispatch runs the full matrix. Pull requests validate one deterministic sample lane.
 
-This avoids launching 65 parallel lanes every five minutes, which would create 18,720 lane jobs per day before retries and would overwhelm ordinary hosted-runner quotas. GitHub Actions schedules are best-effort and may be delayed, disabled, or skipped. The five-minute schedule is an intended cadence, not a guaranteed real-time SLA. For stronger always-on execution, deploy and monitor a persistent queue/worker with approved compute and budget.
+The rotating lane index is currently derived from the workflow run number. Because GitHub increments that number for non-scheduled invocations too, this is a best-effort rotation hint, not a durable cursor or a guarantee that every 65 scheduled ticks cover each lane exactly once. A production-grade persistent cursor must be stored in a durable, concurrency-safe queue and advanced only after that lane's required verification gates pass.
+
+GitHub Actions schedules are best-effort and may be delayed, disabled, or skipped. The five-minute schedule is an intended cadence, not a guaranteed real-time SLA. For stronger always-on execution, deploy and monitor a persistent queue/worker with approved compute and budget.
+
+## Batch-to-loop integration decision
+
+Do not add a second `buddy_checkpoint_trainer.yml` or a parallel `scripts/run_65_division_learning_batch.py` scheduler on top of the existing planner and division-mastery workflows. The proposed helper paths `scripts/select_division_batch.py`, `scripts/continuous_learning_loop.py`, and `contracts/training_queue_65.json` are not present in the inspected repository snapshot; the canonical owners are the existing 65-division registry, `tools/dreamco_division_mastery_orchestrator.py`, `tools/buddy_masterbot_training_lane.py`, and the existing scheduled workflows.
+
+The proposed bridge's JSON-written-as-`.safetensors` checkpoint, sample-count-derived pass rate, and digest-length-derived retention score are not valid training or evaluation evidence and must never be introduced. The current lane builder deliberately emits `PLAN_ONLY_NOT_EXECUTED` evidence. Keep it that way until an authorized real trainer, independent benchmark adapter, sealed holdout, retention/regression evaluator, and checkpoint verifier are connected. A batch can prepare work and record blockers; it cannot advance mastery or the production rotation cursor on a plan-only result.
 
 ## Each division's learning loop
 
@@ -29,7 +37,7 @@ This is not blind pooling. Raw datasets, credentials, private mail, customer rec
 
 ## What the current workflow actually executes
 
-The existing `tools/buddy_masterbot_training_lane.py` creates a sandbox-first checkpoint and next-action record for each MasterBot. The fleet workflow runs that coordinator and, on full-fleet sweeps, aggregates the division run records into a cross-division learning queue. This is orchestration and evidence generation; it is not yet a model-training engine, optimizer loop, persistent worker, or proof that model weights changed.
+The existing `tools/buddy_masterbot_training_lane.py` creates a sandbox-first plan and next-action record for each MasterBot. The fleet workflow runs that coordinator and, on full-fleet sweeps, aggregates the division run records into a cross-division learning queue. This is orchestration and evidence generation; it is not yet a model-training engine, optimizer loop, persistent worker, or proof that model weights changed.
 
 To claim actual continuous model training, each lane still needs a connected training executor, approved datasets and compute, durable checkpoint storage, benchmark adapters, monitoring, and tested promotion/rollback. Until those are deployed, status remains `POLICY_DEFINED_NOT_DEPLOYED`.
 
@@ -44,4 +52,4 @@ To claim actual continuous model training, each lane still needs a connected tra
 
 ## Evidence
 
-Each lane records its MasterBot ID, run ID/attempt, timestamp, lifecycle, source references, next actions and non-mastery status. Full-fleet aggregation records which divisions reported and which were missing. Do not call a division trained, mastered or healthy merely because its scheduled job produced a checkpoint.
+Each lane records its MasterBot ID, run ID/attempt, timestamp, lifecycle, source references, next actions and non-mastery status. Full-fleet aggregation records which divisions reported and which were missing. Do not call a division trained, mastered or healthy merely because its scheduled job produced a plan or checkpoint-like artifact.
