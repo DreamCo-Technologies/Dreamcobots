@@ -84,6 +84,7 @@ jobs:
           docker build --pull -f docker/arena-sandbox/Dockerfile -t dreamco-arena-sandbox:ci .
           IMAGE_ID="$(docker image inspect --format='{{.Id}}' dreamco-arena-sandbox:ci)"
           echo "DREAMCO_ARENA_SANDBOX_IMAGE=${IMAGE_ID}" >> "$GITHUB_ENV"
+          echo "DREAMCO_ARENA_SANDBOX_REQUIRED=1" >> "$GITHUB_ENV"
       - name: Validate ten-challenge catalog
         run: python3 scripts/validate_language_arena_catalog.py
       - name: Run identical four-language challenge
