@@ -289,12 +289,12 @@ def test_docker_sandbox_command_enforces_isolation_and_resource_limits(tmp_path)
     assert str(tmp_path) not in " ".join(command[command.index(image_id) + 1:])
 
 
-def test_untrusted_submission_fails_closed_without_sandbox(tmp_path):
+def test_untrusted_submission_fails_closed_without_sandbox(tmp_path, monkeypatch):
+    monkeypatch.setenv("DREAMCO_ARENA_SANDBOX_REQUIRED", "1")
     engine = LanguageArenaEngine(str(tmp_path / "sandbox.db"), str(tmp_path / "review.jsonl"))
     result = engine.evaluate_submission(
         "UNTRUSTED-001", "vibe_coding", "python",
         'print("must not execute")', "", lambda output: True,
-        sandbox_required=True,
     )
     assert not result.compiled
     assert not result.passed_tests
