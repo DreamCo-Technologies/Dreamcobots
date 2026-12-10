@@ -49,7 +49,10 @@ def build_leaderboard(db_path: Path) -> dict[str, Any]:
     for (challenge_id, environment), contenders in sorted(groups.items()):
         entries = []
         for row in contenders:
-            if row["passed_tests"]:
+            legacy = row["environment"] == "legacy_unverified" or not row.get("source_sha256")
+            if legacy:
+                status = "legacy_unverified"
+            elif row["passed_tests"]:
                 status = "pass"
                 passing += 1
             elif not row["toolchain_available"]:
@@ -61,7 +64,7 @@ def build_leaderboard(db_path: Path) -> dict[str, Any]:
                 "language": row["language"],
                 "owner_repo": row["owner_repo"],
                 "status": status,
-                "score": row["score"],
+                "score": None if legacy else row["score"],
                 "elo_rating": rating["rating"] if rating else None,
                 "elo_games": rating["games"] if rating else 0,
                 "compile_ms": row["compile_ms"],
