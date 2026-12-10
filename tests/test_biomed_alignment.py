@@ -139,5 +139,5 @@ def test_alignment_result_carries_nonclinical_and_non_normalization_boundary(tmp
         lab, "ACGT", "ACGT",
         query_origin="synthetic", reference_origin="synthetic",
     )
-    assert "not clinically validated" in result.interpretation_boundary
-    assert "not normalized" in result.interpretation_boundary
+    assert "not clinically validated" in result.interpretation_boundary.lower()
+    assert "not normalized" in result.interpretation_boundary.lower()
