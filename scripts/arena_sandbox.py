@@ -59,7 +59,7 @@ class DockerSandbox:
             self.image_id,
             "/usr/bin/time", "-f", "DREAMCO_RSS_KB:%M",
             "/bin/bash", "-c",
-            'ulimit -f 10240; exec 3> >(head -c 1048576); exec 4> >(head -c 1048576 >&2); "$@" >&3 2>&4; status=$?; exec 3>&- 4>&-; wait; exit "$status"',
+            'ulimit -f 10240; exec 3> >(head -c 1048576); out_pid=$!; exec 4> >(head -c 1048576 >&2); err_pid=$!; "$@" >&3 2>&4; status=$?; exec 3>&- 4>&-; wait "$out_pid" "$err_pid"; exit "$status"',
             "arena-command",
             *mapped,
         ]
