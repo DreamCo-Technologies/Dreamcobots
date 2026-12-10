@@ -19,6 +19,7 @@ class RecipeContractWorkflowTests(unittest.TestCase):
         step = next(item for item in steps if item.get("name") == "Verify one recipe per canonical division")
         script = step["run"]
         required = (
+            'assert all(row["architecture"]["parameters_target"] == 45_038_208 for row in rows)',
             'assert all(row["offline_runtime"]["native_runtime_implementation_required"] is False for row in rows)',
             'assert all(row["status"] == "RECIPE_ONLY_NATIVE_RUNTIME_IMPLEMENTED" for row in rows)',
             'assert all(row["architecture"]["parameter_count_method"] == "formula_plus_runtime_tensor_count" for row in rows)',
