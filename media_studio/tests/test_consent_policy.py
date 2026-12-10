@@ -7,7 +7,7 @@ import sqlite3
 
 import pytest
 
-from core.consent_policy import (
+from media_studio.core.consent_policy import (
     ConsentIntegrityError,
     ConsentPolicyError,
     ConsentPolicyStore,
