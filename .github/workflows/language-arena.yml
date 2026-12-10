@@ -38,8 +38,8 @@ jobs:
       - run: node --check website/command-center/app.js
 
   four-language-native:
-    # Ubuntu 22.04 is supported by swift-actions/setup-swift; all languages share one host.
-    # Apple Silicon/Accelerate measurements are a separate platform profile.
+    # All four toolchains execute in the same digest-addressed Linux sandbox image.
+    # Apple Silicon native measurements are a separate platform profile.
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
