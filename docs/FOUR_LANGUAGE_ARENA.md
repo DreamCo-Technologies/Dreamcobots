@@ -50,7 +50,8 @@ performance claims.
 The Linux arena job executes each candidate in a digest-addressed Docker image
 with network disabled, read-only container root, dropped Linux capabilities,
 no-new-privileges, a non-root UID, a single writable per-submission workspace,
-bounded CPU/memory/PIDs/file size, and a wall-clock timeout. Peak RSS is measured
+bounded CPU/memory/PIDs/file size, 1 MiB stdout/stderr caps, and a wall-clock
+timeout. Peak RSS is measured
 inside the container. The exact built image ID is included in the environment
 identity, so results from different sandbox images are not silently combined.
 
