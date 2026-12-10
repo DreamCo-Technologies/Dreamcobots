@@ -1,5 +1,6 @@
 # Digest-addressed at runtime after the image is built; candidates run without network.
 FROM swift:6.0.3-jammy
+USER root
 
 RUN apt-get update \
     && apt-get install -y --no-install-recommends python3 clang rustc time ca-certificates \
