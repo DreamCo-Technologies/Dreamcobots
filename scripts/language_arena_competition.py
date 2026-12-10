@@ -85,20 +85,39 @@ class LanguageArenaEngine:
                     passed_tests INTEGER NOT NULL,
                     compile_ms REAL NOT NULL,
                     exec_ms REAL NOT NULL,
-                    peak_rss_bytes INTEGER NOT NULL,
+                    peak_rss_bytes INTEGER NOT NULL DEFAULT 0,
+                    peak_rss_kb INTEGER NOT NULL DEFAULT 0,
                     artifact_bytes INTEGER NOT NULL,
                     score REAL NOT NULL,
-                    source_sha256 TEXT NOT NULL,
-                    test_input_sha256 TEXT NOT NULL,
-                    environment TEXT NOT NULL,
-                    stdout TEXT NOT NULL,
+                    source_sha256 TEXT NOT NULL DEFAULT '',
+                    evidence_sha256 TEXT NOT NULL DEFAULT '',
+                    test_input_sha256 TEXT NOT NULL DEFAULT '',
+                    environment TEXT NOT NULL DEFAULT 'legacy_unverified',
+                    stdout TEXT NOT NULL DEFAULT '',
                     error TEXT,
                     source_commit TEXT NOT NULL DEFAULT ''
                 )
             """)
-            columns = {row[1] for row in conn.execute("PRAGMA table_info(language_arena_runs)")}
-            if "source_commit" not in columns:
-                conn.execute("ALTER TABLE language_arena_runs ADD COLUMN source_commit TEXT NOT NULL DEFAULT ''")
+            original_columns = {row[1] for row in conn.execute("PRAGMA table_info(language_arena_runs)")}
+            migrations = {
+                "toolchain_available": "INTEGER NOT NULL DEFAULT 0",
+                "peak_rss_bytes": "INTEGER NOT NULL DEFAULT 0",
+                "peak_rss_kb": "INTEGER NOT NULL DEFAULT 0",
+                "source_sha256": "TEXT NOT NULL DEFAULT ''",
+                "evidence_sha256": "TEXT NOT NULL DEFAULT ''",
+                "test_input_sha256": "TEXT NOT NULL DEFAULT ''",
+                "environment": "TEXT NOT NULL DEFAULT 'legacy_unverified'",
+                "stdout": "TEXT NOT NULL DEFAULT ''",
+                "source_commit": "TEXT NOT NULL DEFAULT ''",
+            }
+            for column, declaration in migrations.items():
+                if column not in original_columns:
+                    conn.execute(f"ALTER TABLE language_arena_runs ADD COLUMN {column} {declaration}")
+            # Preserve legacy telemetry without pretending its old hash or environment is equivalent.
+            if "peak_rss_kb" in original_columns and "peak_rss_bytes" not in original_columns:
+                conn.execute("UPDATE language_arena_runs SET peak_rss_bytes = peak_rss_kb * 1024")
+            if "toolchain_available" not in original_columns:
+                conn.execute("UPDATE language_arena_runs SET toolchain_available = 1 WHERE compiled = 1")
             conn.execute("CREATE TABLE IF NOT EXISTS language_arena_elo (
                 challenge_id TEXT NOT NULL,
                 environment TEXT NOT NULL,
@@ -245,14 +264,15 @@ class LanguageArenaEngine:
                 INSERT INTO language_arena_runs (
                     recorded_at, challenge_id, track, language, owner_repo,
                     toolchain_available, compiled, passed_tests, compile_ms, exec_ms,
-                    peak_rss_bytes, artifact_bytes, score, source_sha256,
-                    test_input_sha256, environment, stdout, error, source_commit
-                ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                    peak_rss_bytes, peak_rss_kb, artifact_bytes, score, source_sha256,
+                    evidence_sha256, test_input_sha256, environment, stdout, error, source_commit
+                ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
             """, (datetime.now(timezone.utc).isoformat(), r.challenge_id, r.track,
                   r.language, r.owner_repo, int(r.toolchain_available), int(r.compiled),
                   int(r.passed_tests), r.compile_ms, r.exec_ms, r.peak_rss_bytes,
-                  r.artifact_bytes, r.score, r.source_sha256, r.test_input_sha256,
-                  r.environment, r.stdout, r.error, r.source_commit))
+                  r.peak_rss_bytes // 1024, r.artifact_bytes, r.score, r.source_sha256,
+                  r.source_sha256, r.test_input_sha256, r.environment, r.stdout,
+                  r.error, r.source_commit))
             conn.commit()
 
     def _update_elo(self, challenge_id: str, results: list[ArenaResult]) -> dict[str, float]:
