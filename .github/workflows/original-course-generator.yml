@@ -39,7 +39,7 @@ jobs:
       - name: Install test runner
         run: python -m pip install --disable-pip-version-check pytest
       - name: Run course generator and Buddy runner contract tests
-        run: PYTHONPATH=. python -m pytest -q tests/test_course_generator.py tests/test_buddy_study_runner.py tests/test_bootcamp_coverage_contracts.py tests/test_bootcamp_coverage_scorecard.py tests/test_biomed_study_engine.py tests/test_dreamco_study_category_taxonomy.py
+        run: PYTHONPATH=. python -m pytest -q tests/test_course_generator.py tests/test_buddy_study_runner.py tests/test_bootcamp_coverage_contracts.py tests/test_bootcamp_coverage_scorecard.py tests/test_biomed_study_engine.py tests/test_biomed_alignment.py tests/test_dreamco_study_category_taxonomy.py
       - name: Build four-category coverage scorecard (not measured until evidence exists)
         run: python tools/build_bootcamp_coverage_scorecard.py --events reports/bootcamp-coverage-events.jsonl --output reports/BOOTCAMP_COVERAGE_SCORECARD.json
       - name: Generate all 34 review-gated course scaffolds
