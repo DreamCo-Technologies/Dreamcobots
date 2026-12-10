@@ -4,7 +4,9 @@ import json
 import sqlite3
 
 from scripts.language_arena_competition import LanguageArenaEngine
-from scripts.run_re_arena_demo import SUBMISSIONS, TEST_HEX, validate_packet_json
+from scripts.run_re_arena_demo import (
+    SUBMISSIONS, TEST_HEX, load_specialist_submissions, validate_packet_json,
+)
 
 
 def test_packet_contract_accepts_expected_output():
@@ -43,3 +45,46 @@ def test_winner_is_marked_review_pending(tmp_path):
     assert results[0].passed_tests
     record = json.loads(queue.read_text().strip())
     assert record["status"] == "REVIEW_PENDING_NOT_TRAINING_APPROVED"
+
+
+def test_specialist_loader_requires_all_four_manifest_validated_sources(tmp_path):
+    import json
+
+    extensions = {"python": "py", "c": "c", "rust": "rs", "swift": "swift"}
+    expected = {"magic": "DC", "division_id": 18, "status": 1, "payload_len": 256}
+    for language, extension in extensions.items():
+        directory = tmp_path / language / "arena" / "submissions" / "re-bin-001"
+        directory.mkdir(parents=True)
+        (directory / f"main.{extension}").write_text("fixture source", encoding="utf-8")
+        manifest = {
+            "schema": "dreamco.arena_submission.v1",
+            "challenge_id": "RE-BIN-001",
+            "language": language,
+            "entrypoint": f"main.{extension}",
+            "expected_output": expected,
+            "network_required": False,
+            "deterministic": True,
+        }
+        (directory / "submission.json").write_text(json.dumps(manifest), encoding="utf-8")
+    loaded = load_specialist_submissions(tmp_path)
+    assert set(loaded) == {"python", "c", "rust", "swift"}
+    assert all(value == "fixture source" for value in loaded.values())
+
+
+def test_specialist_loader_rejects_mismatched_manifest(tmp_path):
+    import json
+    directory = tmp_path / "python" / "arena" / "submissions" / "re-bin-001"
+    directory.mkdir(parents=True)
+    (directory / "main.py").write_text("pass", encoding="utf-8")
+    (directory / "submission.json").write_text(json.dumps({
+        "schema": "dreamco.arena_submission.v1",
+        "challenge_id": "OTHER",
+        "language": "python",
+        "entrypoint": "main.py",
+        "expected_output": {"magic": "DC", "division_id": 18, "status": 1, "payload_len": 256},
+        "network_required": False,
+        "deterministic": True,
+    }), encoding="utf-8")
+    import pytest
+    with pytest.raises((ValueError, FileNotFoundError)):
+        load_specialist_submissions(tmp_path)
