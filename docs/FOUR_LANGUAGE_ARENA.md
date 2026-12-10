@@ -47,13 +47,22 @@ performance claims.
 
 ## Security boundary
 
-The runner is intended only for reviewed, repository-owned fixtures executed
-inside GitHub-hosted CI. Temporary directories do not sandbox malicious code.
-Do not feed user prompts or model-generated submissions into this runner.
-Before enabling autonomous candidate execution, integrate a separately
-provisioned sandbox that enforces no network, read-only base filesystem,
-restricted mounts, CPU/memory/process/file-size limits, and wall-clock timeout.
-Sandbox identity and policy version must become part of every evidence receipt.
+The Linux arena job executes each candidate in a digest-addressed Docker image
+with network disabled, read-only container root, dropped Linux capabilities,
+no-new-privileges, a non-root UID, a single writable per-submission workspace,
+bounded CPU/memory/PIDs/file size, and a wall-clock timeout. Peak RSS is measured
+inside the container. The exact built image ID is included in the environment
+identity, so results from different sandbox images are not silently combined.
+
+The macOS native profile runs only the pinned, reviewed specialist-repository
+fixtures; it is a native performance profile, not the untrusted-code sandbox.
+Temporary directories alone do not sandbox malicious code. Any future Buddy or
+user-generated submission must call the engine with `sandbox_required=True`;
+without a configured immutable sandbox image, it fails closed with
+`SANDBOX_REQUIRED`. The Docker boundary is defense-in-depth, not a guarantee
+against kernel/container-runtime vulnerabilities. For hostile multi-tenant
+execution, a stronger isolation boundary such as gVisor or microVMs may be
+required.
 
 ## Training governance
 
