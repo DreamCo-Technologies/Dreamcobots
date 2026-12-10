@@ -199,24 +199,23 @@ def test_model_registry_must_approve_commercial_use(tmp_path):
         )
 
 
-def test_missing_renderer_fails_closed_without_claiming_a_job_completed(tmp_path):
+def test_missing_renderer_fails_closed_before_creating_a_job(tmp_path):
+    import sqlite3
+
     store = build_store(tmp_path)
     grant(store)
     service = CreatorPipeline(
         consent_store=store, model_verifier=ApprovedModels(), renderer=None,
         db_path=tmp_path / "jobs.db", artifact_root=tmp_path / "artifacts",
     )
-    job = service.submit(
-        tenant_id="tenant-1", authenticated_owner_id="creator-1",
-        idempotency_key="renderer-unavailable", request=request(),
-    )
-    with pytest.raises(CreatorBackendUnavailable):
-        service.execute(
-            tenant_id="tenant-1", authenticated_owner_id="creator-1", job_id=job["job_id"],
+    with pytest.raises(CreatorBackendUnavailable, match="no approved media renderer"):
+        service.submit(
+            tenant_id="tenant-1", authenticated_owner_id="creator-1",
+            idempotency_key="renderer-unavailable", request=request(),
         )
-    assert service.get_job(
-        tenant_id="tenant-1", authenticated_owner_id="creator-1", job_id=job["job_id"],
-    )["status"] == "PENDING"
+    with sqlite3.connect(tmp_path / "jobs.db") as db:
+        count = db.execute("SELECT COUNT(*) FROM creator_jobs").fetchone()[0]
+    assert count == 0
 
 
 def test_tenant_and_owner_scoping_prevents_job_disclosure(tmp_path):
@@ -235,6 +234,8 @@ def test_tenant_and_owner_scoping_prevents_job_disclosure(tmp_path):
 
 def test_renderer_output_names_and_types_are_validated(tmp_path):
     class UnsafeRenderer:
+        supported_production_types = frozenset({"commercial"})
+
         def render(self, request, *, tenant_id, authenticated_owner_id):
             return [RenderedArtifact("../escape", "video/mp4", b"bad")]
 
