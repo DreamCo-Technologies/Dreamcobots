@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from core.consent_policy import ConsentPolicyError, ConsentPolicyStore
+from media_studio.core.consent_policy import ConsentPolicyError, ConsentPolicyStore
 from engines.moss_tts_nano import ModelArtifactError, MossTTSNanoEngine, verify_model_manifest
 from services.voice_studio import VoiceStudio, VoiceStudioError
 
