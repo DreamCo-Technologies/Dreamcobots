@@ -124,11 +124,11 @@ def load_specialist_commits(root: Path) -> dict[str, str]:
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--submission-root", type=Path,
-                        help="Root containing python/, c/, rust/, swift/ checkouts.")
+    parser.add_argument("--submission-root", type=Path, required=True,
+                        help="Required root containing the four pinned specialist Git checkouts.")
     args = parser.parse_args()
-    submissions = load_specialist_submissions(args.submission_root) if args.submission_root else SUBMISSIONS
-    source_commits = load_specialist_commits(args.submission_root) if args.submission_root else {}
+    submissions = load_specialist_submissions(args.submission_root)
+    source_commits = load_specialist_commits(args.submission_root)
     results = LanguageArenaEngine().run_competition(
         "RE-BIN-001", "reverse_engineering", PROMPT, submissions,
         TEST_HEX, validate_packet_json, source_commits,
