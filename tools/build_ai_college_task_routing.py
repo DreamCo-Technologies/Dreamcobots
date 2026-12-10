@@ -57,7 +57,7 @@ def load_registry(path: Path = DEFAULT_REGISTRY) -> list[dict[str, Any]]:
 
 
 def load_domain_crosswalk(path: Path = DEFAULT_DOMAIN_CROSSWALK) -> dict[int, dict[str, Any]]:
-    """Load proposed domain-to-MasterBot matches without treating them as approved."""
+    """Load approved primary domain mappings; collaborators never claim primary ownership."""
     data = read_json(path)
     rows = data.get("domains")
     if not isinstance(rows, list):
