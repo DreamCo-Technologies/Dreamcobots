@@ -243,7 +243,7 @@ test("Command Center records enforce database owner RLS on every private route",
   assert.match(storage, /export async function withBuddyConversationOwner/);
 
   const start = routes.indexOf('app.get("/api/command-center/records"');
-  const end = routes.indexOf("const localTestEntitlement", start);
+  const end = routes.indexOf('app.post("/api/buddy/memory/save"', start);
   assert.ok(start >= 0 && end > start, "private Command Center routes must remain grouped");
   const privateRoutes = routes.slice(start, end);
   assert.equal((privateRoutes.match(/withBuddyConversationOwner\(identity\.ownerId/g) ?? []).length, 5);
