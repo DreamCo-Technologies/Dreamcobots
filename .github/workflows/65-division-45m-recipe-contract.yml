@@ -51,7 +51,7 @@ jobs:
           rows = [json.loads(path.read_text(encoding="utf-8")) for path in files]
           assert len({row["division_id"] for row in rows}) == 65
           assert len({row["model_id"] for row in rows}) == 65
-          assert all(row["architecture"]["parameters_target"] == 45_000_000 for row in rows)
+          assert all(row["architecture"]["parameters_target"] == 45_038_208 for row in rows)
           assert all(row["dataset"]["manifest_path"] == "data/clean_room/authorization_manifest.json" for row in rows)
           assert all(row["dataset"]["division_scope"] == row["division_id"] for row in rows)
           assert all(row["offline_runtime"]["training_status"] == "BLOCKED_UNTIL_LANE_DATA_AND_SIGNED_RUN_TICKET" for row in rows)
