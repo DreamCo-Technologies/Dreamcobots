@@ -122,72 +122,52 @@ jobs:
             command-center/data/benchmarks.json
             website/data/command-center/benchmarks.json
 
-  macos-native-profile:
-    # Native macOS toolchains are measured in a separate environment scope.
+  macos-toolchain-inventory:
+    # GitHub-hosted macOS has no configured isolated execution boundary here.
+    # Inventory native compilers only; never execute specialist submissions on the host.
     runs-on: macos-15
-    timeout-minutes: 30
+    timeout-minutes: 10
+    permissions:
+      contents: read
     steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-      - uses: actions/checkout@v4
-        with:
-          repository: DreamCo-Technologies/dreamco-language-labs
-          ref: 85dc21e42690bc9b26be13a8aec76b8c9804a6c8
-          path: specialist-repos/python
-          persist-credentials: false
-      - uses: actions/checkout@v4
-        with:
-          repository: DreamCo-Technologies/dreamco-c-embedded
-          ref: 18ca4d9eab0c5aa6fbe28ca9d83f803b39400b8b
-          path: specialist-repos/c
-          persist-credentials: false
-      - uses: actions/checkout@v4
-        with:
-          repository: DreamCo-Technologies/dreamco-rust-runtime
-          ref: eb06126e02ca62c015d1a9a33ebea2eb15bbe03e
-          path: specialist-repos/rust
-          persist-credentials: false
-      - uses: actions/checkout@v4
-        with:
-          repository: DreamCo-Technologies/dreamco-swift-platform
-          ref: 6b059f628438d48d408ff0afd5fa7d1a7487199a
-          path: specialist-repos/swift
-          persist-credentials: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - uses: dtolnay/rust-toolchain@stable
-      - name: Verify native macOS toolchains and architecture
+      - name: Record native toolchain availability without running submissions
         run: |
-          uname -a
-          python3 --version
-          clang --version
-          rustc --version
-          swiftc --version
-      - name: Validate ten-challenge catalog
-        run: python3 scripts/validate_language_arena_catalog.py
-      - name: Run identical four-language challenge
-        env:
-          PYTHONPATH: .
-        run: |
-          python3 scripts/run_re_arena_demo.py --submission-root specialist-repos
-          python3 scripts/run_vc_vector_demo.py --submission-root specialist-repos
-      - name: Generate macOS leaderboard projection
-        if: always()
-        run: python3 scripts/generate_language_arena_leaderboard.py --db artifacts/telemetry/buddy_evidence.db --output website/data/language-arena-leaderboard-macos.json
-      - name: Generate canonical Command Center benchmark bundle
-        if: always()
-        run: python3 tools/generate_command_center_data.py
-      - name: Upload macOS evidence
-        if: always()
+          python3 - <<'PY'
+          import json
+          import platform
+          import shutil
+          import subprocess
+          from pathlib import Path
+
+          def version(command):
+              if not shutil.which(command):
+                  return {"available": False, "version": None}
+              result = subprocess.run([command, "--version"], text=True, capture_output=True, check=False)
+              return {
+                  "available": result.returncode == 0,
+                  "version": (result.stdout or result.stderr).splitlines()[0] if result.returncode == 0 else None,
+              }
+
+          payload = {
+              "schema": "dreamco.language_arena_macos_toolchain_inventory.v1",
+              "platform": platform.platform(),
+              "machine": platform.machine(),
+              "python": version("python3"),
+              "clang": version("clang"),
+              "rustc": version("rustc"),
+              "swiftc": version("swiftc"),
+              "submission_execution": "NOT_RUN",
+              "reason": "No supported isolated macOS submission sandbox is configured; native host execution is prohibited.",
+          }
+          Path("artifacts/telemetry").mkdir(parents=True, exist_ok=True)
+          Path("artifacts/telemetry/macos-toolchain-inventory.json").write_text(
+              json.dumps(payload, indent=2, sort_keys=True) + "\\n", encoding="utf-8"
+          )
+          print(json.dumps(payload, sort_keys=True))
+          PY
+      - name: Upload macOS toolchain inventory
         uses: actions/upload-artifact@v4
         with:
-          name: language-arena-macos-evidence-${{ github.sha }}
-          if-no-files-found: warn
-          path: |
-            artifacts/telemetry/buddy_evidence.db
-            data/bootcamp/arena_winners_review_queue.jsonl
-            website/data/language-arena-leaderboard-macos.json
-            command-center/data/benchmarks.json
-            website/data/command-center/benchmarks.json
+          name: language-arena-macos-toolchain-inventory-${{ github.sha }}
+          path: artifacts/telemetry/macos-toolchain-inventory.json
+          if-no-files-found: error

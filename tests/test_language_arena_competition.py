@@ -15,6 +15,18 @@ from scripts.generate_language_arena_leaderboard import build_leaderboard
 from scripts.arena_sandbox import DockerSandbox
 
 
+def test_macos_inventory_never_executes_specialist_submissions_on_host():
+    from pathlib import Path
+
+    workflow = (Path(__file__).resolve().parents[1] / ".github/workflows/language-arena.yml").read_text(encoding="utf-8")
+    macos = workflow.split("  macos-toolchain-inventory:", 1)[1]
+    assert "run_re_arena_demo.py" not in macos
+    assert "run_vc_vector_demo.py" not in macos
+    assert "checkout@v4" not in macos
+    assert '"submission_execution": "NOT_RUN"' in macos
+    assert "No supported isolated macOS submission sandbox is configured" in macos
+
+
 def test_packet_contract_accepts_expected_output():
     assert validate_packet_json('{"magic":"DC","division_id":18,"status":1,"payload_len":256}')
 
