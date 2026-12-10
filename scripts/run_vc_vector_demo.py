@@ -46,10 +46,10 @@ def build_large_case(count: int = 50_000) -> tuple[str, list[dict[str, float | s
         lines.append(f"{identifier} {vector[0]:.6f} {vector[1]:.6f} {vector[2]:.6f}")
         norm = math.sqrt(sum(value * value for value in vector))
         dot = sum(a * b for a, b in zip(query, vector))
-        score = 0.0 if norm == 0.0 else round(dot / (qnorm * norm), 6)
+        score = 0.0 if norm == 0.0 else dot / (qnorm * norm)
         scored.append((identifier, score))
     scored.sort(key=lambda item: (-item[1], item[0]))
-    expected = [{"id": identifier, "score": score} for identifier, score in scored[:10]]
+    expected = [{"id": identifier, "score": round(score, 6)} for identifier, score in scored[:10]]
     return "\n".join(lines) + "\n", expected
 
 
