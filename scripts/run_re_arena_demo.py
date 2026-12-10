@@ -15,6 +15,14 @@ PROMPT = (
     "status (1 byte), payload_len (2-byte unsigned big-endian). Emit JSON."
 )
 TEST_HEX = "444312010100"
+TEST_CASES = [
+    ("444312010100", {"magic": "DC", "division_id": 18, "status": 1, "payload_len": 256}),
+    ("444300000000", {"magic": "DC", "division_id": 0, "status": 0, "payload_len": 0}),
+    ("4443ff02ffff", {"magic": "DC", "division_id": 255, "status": 2, "payload_len": 65535}),
+    ("44437f010001", {"magic": "DC", "division_id": 127, "status": 1, "payload_len": 1}),
+    ("44430003ff00", {"magic": "DC", "division_id": 0, "status": 3, "payload_len": 65280}),
+    ("4443a5018000", {"magic": "DC", "division_id": 165, "status": 1, "payload_len": 32768}),
+]
 
 
 SUBMISSIONS = {
