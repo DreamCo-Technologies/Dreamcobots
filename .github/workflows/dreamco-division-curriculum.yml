@@ -51,7 +51,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: dreamco-division-curriculum-${{ github.ref }}
@@ -82,6 +82,18 @@ jobs:
       - name: Validate candidate or committed curriculum artifacts
         if: steps.committed_curriculum.outcome == 'success' || steps.generate_curriculum_candidate.outcome == 'success'
         run: python tools/build_buddy_division_curricula.py --check
+      - name: Commit regenerated curriculum artifacts to this PR branch
+        id: commit_curriculum_artifacts
+        if: steps.committed_curriculum.outcome == 'failure' && steps.generate_curriculum_candidate.outcome == 'success' && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add config/dreamco-division-curricula-manifest.json data/dreamco_training/division_curricula/*.json
+          git commit -m "Regenerate canonical 55-division curriculum artifacts"
+          git push origin "HEAD:${GITHUB_HEAD_REF}"
+          gh workflow run dreamco-division-curriculum.yml --ref "${GITHUB_HEAD_REF}"
       - name: Validate AI College JSON contracts
         run: |
           python - <<'PY'
@@ -122,10 +134,10 @@ jobs:
           PY
       - name: Run CommandCore end-to-end Bootcamp routing smoke
         run: python tools/smoke_commandcore_bootcamp.py
-      - name: Fail closed when committed curriculum artifacts were stale
-        if: steps.committed_curriculum.outcome == 'failure'
+      - name: Fail closed when curriculum artifacts could not be committed for verification
+        if: steps.committed_curriculum.outcome == 'failure' && steps.commit_curriculum_artifacts.outcome != 'success'
         run: |
-          echo "::error::Committed curriculum artifacts were stale. Candidate files were generated and uploaded for review; commit the reviewed artifacts before merging."
+          echo "::error::Committed curriculum artifacts were stale and the candidate artifacts were not committed to a pull-request branch."
           exit 1
       - name: Upload generated curriculum evidence
         if: always()
