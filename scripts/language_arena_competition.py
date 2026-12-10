@@ -287,11 +287,12 @@ class LanguageArenaEngine:
             artifact_bytes = artifact.stat().st_size if artifact.exists() else 0
             score = 0.0
             if passed:
-                speed_points = max(0.0, 15.0 - min(15.0, exec_ms / 20.0))
+                execution_points = max(0.0, 10.0 - min(10.0, exec_ms / 20.0))
+                compile_points = max(0.0, 5.0 - min(5.0, compile_ms / 1000.0))
                 # Missing RSS is not a zero-memory result and earns no memory points.
                 memory_points = 0.0 if rss_bytes == 0 else max(0.0, 10.0 - min(10.0, rss_bytes / (64 * 1024 * 1024)))
                 size_points = max(0.0, 5.0 - min(5.0, artifact_bytes / (2 * 1024 * 1024)))
-                score = round(70.0 + speed_points + memory_points + size_points, 3)
+                score = round(70.0 + execution_points + compile_points + memory_points + size_points, 3)
             result = ArenaResult(challenge_id, track, language, owner, True, True, passed,
                 compile_ms, exec_ms, rss_bytes, artifact_bytes, score, source_hash,
                 input_hash, env_label, stdout, None if passed else (stderr or validation_error), source_commit)
