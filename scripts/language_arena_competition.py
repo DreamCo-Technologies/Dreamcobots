@@ -190,7 +190,7 @@ class LanguageArenaEngine:
     def evaluate_submission(
         self, challenge_id: str, track: str, language: str, source_code: str,
         test_input: str, validator_fn: Callable[[str], bool], source_commit: str = "",
-        sandbox_required: bool = False,
+        sandbox_required: bool = True,
     ) -> ArenaResult:
         language = language.lower()
         if language not in LANGUAGE_OWNERS:
