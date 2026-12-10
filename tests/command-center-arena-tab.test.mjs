@@ -18,7 +18,7 @@ test("Arena leaderboard distinguishes unavailable, legacy, and verified evidence
   assert.match(app, /item\.peak_rss_bytes == null \? "Unavailable"/);
   assert.match(app, /item\.score == null \? "Unavailable"/);
   assert.match(app, /safe\(item\.source_commit\)/);
-  assert.match(app, /safe\(item\.test_input_sha256\)/);
+  assert.doesNotMatch(app, /safe\(item\.test_input_sha256\)/);
 });
 
 test("Arena leaderboard escapes data before rendering HTML", () => {
