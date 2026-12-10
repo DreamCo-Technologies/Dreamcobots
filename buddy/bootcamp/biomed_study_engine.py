@@ -228,7 +228,7 @@ class BiomedGenomicsLab:
             else:
                 if record_id is None:
                     raise ValueError(f"FASTA sequence appears before a header on line {line_number}.")
-                chunks.append(re.sub(r"\\s+", "", line))
+                chunks.append(re.sub(r"\s+", "", line))
         finish_record()
         if not records:
             raise ValueError("FASTA input contains no sequence records.")
