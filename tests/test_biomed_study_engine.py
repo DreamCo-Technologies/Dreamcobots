@@ -166,6 +166,82 @@ def test_fasta_whitespace_is_normalized(tmp_path):
     assert compact == wrapped
 
 
+def test_fasta_parser_accepts_multiline_synthetic_records_and_logs_hash_only(tmp_path):
+    db = tmp_path / "evidence.db"
+    lab = BiomedGenomicsLab(str(db))
+    records = lab.parse_fasta_text(
+        ">sample-1 educational fixture\\nATGT\\nTTTAA\\n>sample-2\\nCCGG\\n",
+        sequence_origin="synthetic",
+        synthetic_source_id="SYNTHETIC-FASTA-TEST",
+    )
+    assert [row["record_id"] for row in records] == ["sample-1", "sample-2"]
+    assert records[0]["sequence"] == "ATGTTTTAA"
+    assert records[0]["length_bp"] == 9
+    with sqlite3.connect(db) as conn:
+        row = conn.execute(
+            "SELECT task_type, passed, evidence_sha256 FROM biomed_study_receipts "
+            "WHERE source_id='SYNTHETIC-FASTA-TEST'"
+        ).fetchone()
+    assert row[0:2] == ("fasta_parse", 1)
+    assert len(row[2]) == 64
+    assert "ATGTTTTAA" not in row[2]
+
+
+def test_fasta_parser_rejects_missing_headers_duplicate_ids_and_invalid_bases(tmp_path):
+    lab = BiomedGenomicsLab(str(tmp_path / "evidence.db"))
+    with pytest.raises(ValueError, match="before a header"):
+        lab.parse_fasta_text("ATGC", sequence_origin="synthetic")
+    with pytest.raises(ValueError, match="Duplicate FASTA"):
+        lab.parse_fasta_text(">same\\nATGC\\n>same\\nTTTT", sequence_origin="synthetic")
+    with pytest.raises(ValueError, match="Invalid FASTA"):
+        lab.parse_fasta_text(">bad\\nATGN", sequence_origin="synthetic")
+
+
+def test_fastq_parser_checks_four_line_structure_and_phred33_quality(tmp_path):
+    db = tmp_path / "evidence.db"
+    lab = BiomedGenomicsLab(str(db))
+    records = lab.parse_fastq_text(
+        "@read-1 educational fixture\\nACGT\\n+read-1\\nIIII\\n",
+        sequence_origin="synthetic",
+        synthetic_source_id="SYNTHETIC-FASTQ-TEST",
+        minimum_phred=40,
+    )
+    assert records[0]["sequence"] == "ACGT"
+    assert records[0]["quality_min_phred"] == 40
+    assert records[0]["quality_mean_phred"] == 40.0
+    with sqlite3.connect(db) as conn:
+        row = conn.execute(
+            "SELECT task_type, passed FROM biomed_study_receipts "
+            "WHERE source_id='SYNTHETIC-FASTQ-TEST'"
+        ).fetchone()
+    assert row == ("fastq_parse_quality_check", 1)
+
+
+def test_fastq_parser_rejects_truncated_mismatched_and_low_quality_records(tmp_path):
+    lab = BiomedGenomicsLab(str(tmp_path / "evidence.db"))
+    with pytest.raises(ValueError, match="four-line"):
+        lab.parse_fastq_text("@read\\nACGT\\n+\\n", sequence_origin="synthetic")
+    with pytest.raises(ValueError, match="lengths differ"):
+        lab.parse_fastq_text("@read\\nACGT\\n+\\nIII", sequence_origin="synthetic")
+    with pytest.raises(ValueError, match="mismatched"):
+        lab.parse_fastq_text("@read\\nACGT\\n+other\\nIIII", sequence_origin="synthetic")
+    with pytest.raises(ValueError, match="below"):
+        lab.parse_fastq_text("@read\\nACGT\\n+\\n!!!!", sequence_origin="synthetic", minimum_phred=20)
+
+
+def test_reference_fasta_requires_item_level_rights_and_provenance(tmp_path):
+    lab = BiomedGenomicsLab(str(tmp_path / "evidence.db"))
+    with pytest.raises(BiomedComplianceError, match="verified item-level"):
+        lab.parse_fasta_text(">reference\\nACGT", sequence_origin="reference")
+    manifest = eligible_manifest(source_id="APPROVED-FASTA-REFERENCE")
+    records = lab.parse_fasta_text(
+        ">reference\\nACGT",
+        sequence_origin="reference",
+        source_manifest=manifest,
+    )
+    assert records[0]["sequence_sha256"] == __import__("hashlib").sha256(b"ACGT").hexdigest()
+
+
 def test_curriculum_is_registered_but_not_routed_or_published_before_review():
     root = Path(__file__).resolve().parents[1]
     registry = json.loads((root / "config/buddy-course-track-registry.json").read_text())
