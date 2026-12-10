@@ -8,7 +8,7 @@ import sys
 
 from scripts.language_arena_competition import ArenaResult, LANGUAGE_OWNERS, LanguageArenaEngine
 from scripts.run_re_arena_demo import (
-    SUBMISSIONS, TEST_HEX, load_specialist_commits, load_specialist_submissions, validate_packet_json,
+    SUBMISSIONS, TEST_HEX, TEST_CASES, load_specialist_commits, load_specialist_submissions, validate_packet_json,
 )
 from scripts.validate_language_arena_catalog import CATALOG, validate_catalog
 from scripts.generate_language_arena_leaderboard import build_leaderboard
@@ -21,6 +21,18 @@ def test_packet_contract_accepts_expected_output():
 
 def test_packet_contract_rejects_wrong_length():
     assert not validate_packet_json('{"magic":"DC","division_id":18,"status":1,"payload_len":255}')
+
+
+def test_binary_packet_corpus_covers_six_distinct_boundary_inputs():
+    assert len(TEST_CASES) == 6
+    assert len({item[0] for item in TEST_CASES}) == 6
+    assert len({json.dumps(item[1], sort_keys=True) for item in TEST_CASES}) == 6
+    for raw_hex, expected in TEST_CASES:
+        assert validate_packet_json(json.dumps(expected), expected)
+    assert TEST_CASES[1][1]["payload_len"] == 0
+    assert TEST_CASES[2][1]["payload_len"] == 65535
+    assert TEST_CASES[4][1]["payload_len"] == 65280
+    assert TEST_CASES[5][1]["payload_len"] == 32768
 
 
 def test_engine_persists_run_and_review_queue(tmp_path):
