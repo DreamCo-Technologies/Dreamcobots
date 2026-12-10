@@ -49,25 +49,25 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: DreamCo-Technologies/dreamco-language-labs
-          ref: 18dde4ba7dec1db879bfc1fb45c5650ef505aafa
+          ref: 85dc21e42690bc9b26be13a8aec76b8c9804a6c8
           path: specialist-repos/python
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
           repository: DreamCo-Technologies/dreamco-c-embedded
-          ref: cfc2056a4179c96d0d80602721ea545e16c0d6a5
+          ref: 18ca4d9eab0c5aa6fbe28ca9d83f803b39400b8b
           path: specialist-repos/c
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
           repository: DreamCo-Technologies/dreamco-rust-runtime
-          ref: b10199b3cdf417f80ccb82317ce104b6a255b924
+          ref: eb06126e02ca62c015d1a9a33ebea2eb15bbe03e
           path: specialist-repos/rust
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
           repository: DreamCo-Technologies/dreamco-swift-platform
-          ref: cba0929666c8d866f49215846e860f86cc24c2a7
+          ref: 6b059f628438d48d408ff0afd5fa7d1a7487199a
           path: specialist-repos/swift
           persist-credentials: false
       - uses: actions/setup-python@v5
@@ -133,25 +133,25 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: DreamCo-Technologies/dreamco-language-labs
-          ref: 18dde4ba7dec1db879bfc1fb45c5650ef505aafa
+          ref: 85dc21e42690bc9b26be13a8aec76b8c9804a6c8
           path: specialist-repos/python
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
           repository: DreamCo-Technologies/dreamco-c-embedded
-          ref: cfc2056a4179c96d0d80602721ea545e16c0d6a5
+          ref: 18ca4d9eab0c5aa6fbe28ca9d83f803b39400b8b
           path: specialist-repos/c
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
           repository: DreamCo-Technologies/dreamco-rust-runtime
-          ref: b10199b3cdf417f80ccb82317ce104b6a255b924
+          ref: eb06126e02ca62c015d1a9a33ebea2eb15bbe03e
           path: specialist-repos/rust
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
           repository: DreamCo-Technologies/dreamco-swift-platform
-          ref: cba0929666c8d866f49215846e860f86cc24c2a7
+          ref: 6b059f628438d48d408ff0afd5fa7d1a7487199a
           path: specialist-repos/swift
           persist-credentials: false
       - uses: actions/setup-python@v5
