@@ -265,6 +265,6 @@ test("Buddy memory routes use the owner-scoped RLS transaction", () => {
     assert.ok(memoryRoutes.includes(route), `missing owner-scoped route: ${route}`);
   }
   assert.equal((memoryRoutes.match(/getAuthenticatedOAuthIdentity\(req\)/g) ?? []).length, 3);
-  assert.equal((memoryRoutes.match(/withBuddyConversationOwner\\(identity\\.ownerId/g) ?? []).length, 3);
+  assert.equal((memoryRoutes.match(/withBuddyConversationOwner\(identity\.ownerId/g) ?? []).length, 3);
   assert.doesNotMatch(memoryRoutes, /db\\.(?:select|insert|delete)\\(\\s*\\)\\.from\\(commandCenterRecords\\)/);
 });
