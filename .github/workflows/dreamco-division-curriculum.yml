@@ -52,6 +52,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: dreamco-division-curriculum-${{ github.ref }}
@@ -65,6 +66,11 @@ jobs:
       PYTHONPATH: .
     steps:
       - uses: actions/checkout@v4
+        with:
+          # The default pull_request checkout is a synthetic merge ref. This
+          # workflow writes generated artifacts back to the PR head branch.
+          ref: ${{ github.head_ref || github.ref_name }}
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
