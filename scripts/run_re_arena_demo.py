@@ -80,30 +80,39 @@ def validate_packet_json(output: str) -> bool:
     return (value == {"magic": "DC", "division_id": 18, "status": 1, "payload_len": 256})
 
 
-def load_specialist_submissions(root: Path) -> dict[str, str]:
-    """Load manifest-checked source snapshots from the four independent repos."""
+def load_challenge_submissions(
+    root: Path, challenge_id: str, expected_output: object
+) -> dict[str, str]:
+    """Load manifest-validated source snapshots for any registered challenge."""
     extensions = {"python": "py", "c": "c", "rust": "rs", "swift": "swift"}
     loaded: dict[str, str] = {}
-    expected = {"magic": "DC", "division_id": 18, "status": 1, "payload_len": 256}
+    slug = challenge_id.lower()
     for language, extension in extensions.items():
-        directory = root / language / "arena" / "submissions" / "re-bin-001"
+        directory = root / language / "arena" / "submissions" / slug
         manifest_path = directory / "submission.json"
         source_path = directory / f"main.{extension}"
         if not manifest_path.is_file() or not source_path.is_file():
-            raise FileNotFoundError(f"Missing {language} specialist submission under {directory}")
+            raise FileNotFoundError(f"Missing {language} submission for {challenge_id} under {directory}")
         manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
         if manifest.get("schema") != "dreamco.arena_submission.v1":
             raise ValueError(f"Unsupported {language} submission manifest schema")
-        if manifest.get("challenge_id") != "RE-BIN-001" or manifest.get("language") != language:
-            raise ValueError(f"Submission identity mismatch for {language}")
+        if manifest.get("challenge_id") != challenge_id or manifest.get("language") != language:
+            raise ValueError(f"Submission identity mismatch for {language}/{challenge_id}")
         if manifest.get("entrypoint") != source_path.name:
             raise ValueError(f"Submission entrypoint mismatch for {language}")
-        if manifest.get("expected_output") != expected:
+        if manifest.get("expected_output") != expected_output:
             raise ValueError(f"Submission output contract mismatch for {language}")
         if manifest.get("network_required") is not False or manifest.get("deterministic") is not True:
             raise ValueError(f"Submission safety contract mismatch for {language}")
         loaded[language] = source_path.read_text(encoding="utf-8")
     return loaded
+
+
+def load_specialist_submissions(root: Path) -> dict[str, str]:
+    return load_challenge_submissions(
+        root, "RE-BIN-001",
+        {"magic": "DC", "division_id": 18, "status": 1, "payload_len": 256},
+    )
 
 
 def load_specialist_commits(root: Path) -> dict[str, str]:
