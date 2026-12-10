@@ -57,3 +57,10 @@ If VS Code reports a discovery error while the command works in a terminal:
 5. Keep test collection arguments aligned with the repository root and the test paths being discovered.
 
 The GitHub Actions learning runner performs the same focused pytest collection check before executing the unittest suite, so a broken import or test-discovery regression fails CI instead of silently disappearing from Test Explorer.
+
+
+## Trusted evidence verification gate
+
+The completion event's `verified` field is an assertion, not proof. `evaluate_learning_completion` therefore requires the host runtime to provide an `evidence_verifier` callback before it can mark an event verified for promotion. The callback must resolve and validate the immutable artifact and provenance references, exact commit, baseline, independent holdout, regression, and safety receipts against the trusted evidence store. If the callback is absent, raises, or returns anything other than literal `True`, the event may be retained for diagnosis but `promote=false`. The bridge does not itself verify checkpoint bytes; model-weight claims remain unverified until the separate checkpoint verifier and signed training-run workflow succeed.
+
+This adapter still does not fetch external course bodies, execute arbitrary lab code, launch compute, or train weights. It prepares a request for the existing host-owned executor and validates the returned receipt. A passing Bootcamp study session can create learning evidence; it does not automatically authorize shared SFT ingestion or weight updates.
