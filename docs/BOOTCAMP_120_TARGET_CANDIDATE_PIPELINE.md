@@ -40,8 +40,12 @@ domain rows use domain identity fields. Crosswalk relationships do not merge
 or substitute those identities.
 
 The current seed contains only shared-foundation lessons. Therefore every
-candidate is explicitly marked `SHARED_FOUNDATION_ONLY`, and all domain
-specialization is `NOT_POPULATED_DOMAIN_SPECIFIC_LESSONS_REQUIRED`. The
+candidate is explicitly marked `SHARED_FOUNDATION_ONLY`. MasterBot-specific
+and domain-specific lesson gaps are recorded separately as
+`NOT_POPULATED_MASTERBOT_SPECIFIC_LESSONS_REQUIRED` and
+`NOT_POPULATED_DOMAIN_SPECIFIC_LESSONS_REQUIRED`. The 14-example seed is
+explicitly marked `SEED_ONLY_INSUFFICIENT_FOR_MODEL_TRAINING`; training
+readiness remains `BLOCKED_INSUFFICIENT_SPECIALIST_DATA_AND_PENDING_REVIEW`. The
 builder must not claim that a finance, healthcare, robotics, legal, or other
 specialist corpus exists just because a model identity or curriculum route
 exists. New specialist examples must be independently authored, rights-cleared,
