@@ -3,21 +3,18 @@
 ## Scope
 
 The first checked-in challenge is RE-BIN-001, a six-byte binary-frame decoder
-implemented in Python, C, Rust, and Swift. The same hexadecimal input and exact
-JSON contract are used for each implementation. These are baseline fixtures
-authored in Dreamcobots; they are not yet source submissions fetched from the
-four specialist repositories. The owner-repository field is an attribution and
-routing contract, not proof that those repositories supplied the fixture code.
-The native comparison job installs Python, Clang, Rust, and Swift on one Ubuntu
-runner so all four implementations execute on the same host. Apple Silicon and
-Accelerate-specific results are a separate platform profile and must not be
-compared directly with Linux measurements.
-
-A follow-on integration must add explicit, versioned submission manifests or
-release artifacts from each specialist repository, verify their commit and
-license/provenance, and then run those immutable snapshots. Until that exists,
-report this as a four-language baseline benchmark, not as a verified contest
-between the specialist repositories.
+implemented independently in the Python, C, Rust, and Swift specialist repositories. The same hexadecimal input and exact
+JSON contract are used for each implementation. The arena checks out each independent specialist repository at an immutable
+commit SHA and loads its challenge entrypoint only after validating the
+submission manifest's schema, challenge identity, language, entrypoint,
+determinism, network declaration, and expected output contract. Each evidence
+row and review-queue record stores the exact source commit and source SHA-256.
+The four specialist PRs are separately reviewed; their current commit pins are
+updated only after their contents are accepted. The native comparison job
+installs Python, Clang, Rust, and Swift on one Ubuntu 22.04 runner so all four
+implementations execute on the same host. Apple Silicon and Accelerate-specific
+results are a separate platform profile and must not be compared directly with
+Linux measurements.
 
 ## Evidence semantics
 
