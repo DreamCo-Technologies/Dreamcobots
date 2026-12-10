@@ -165,8 +165,6 @@ def build_all_candidates(
                 "division_id": target["division_id"],
                 "division_type": "domain",
             } for row in rows]
-            manifest.pop("primary_masterbot_id", None)
-            manifest.pop("primary_masterbot_name", None)
             manifest["primary_domain_id"] = target["target_id"]
             manifest["primary_domain_name"] = target["target_name"]
             manifest["dataset_id"] = f"dreamco.bootcamp.core.v1.domain-{target['target_id']}"
@@ -217,6 +215,8 @@ def build_all_candidates(
             "privacy_review": "NOT_STARTED",
         })
         if target["division_type"] == "domain":
+            manifest.pop("primary_masterbot_id", None)
+            manifest.pop("primary_masterbot_name", None)
             card.pop("primary_masterbot_id", None)
             card["primary_domain_id"] = target["target_id"]
         candidates.append({
