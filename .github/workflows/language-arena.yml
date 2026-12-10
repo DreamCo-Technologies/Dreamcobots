@@ -19,6 +19,18 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install --upgrade pip pytest
+      - run: python -m pytest -q tests/test_language_arena_competition.py
+
+  four-language-native:
+    # Ubuntu 22.04 is supported by swift-actions/setup-swift; all languages share one host.
+    # Apple Silicon/Accelerate measurements are a separate platform profile.
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v4
       # Public specialist repositories are pinned to immutable reviewed PR commits.
       - uses: actions/checkout@v4
         with:
@@ -44,18 +56,6 @@ jobs:
           ref: 2fe870b54947cf5008ef958c5df00b45750add42
           path: specialist-repos/swift
           persist-credentials: false
-      - uses: actions/setup-python@v5
-        with:
-          python-version: "3.12"
-      - run: python -m pip install --upgrade pip pytest
-      - run: python -m pytest -q tests/test_language_arena_competition.py
-
-  four-language-native:
-    # Run every contender on the same Linux host for a controlled baseline.
-    # Apple Silicon/Accelerate measurements are a separate future platform profile.
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
