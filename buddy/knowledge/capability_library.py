@@ -482,7 +482,10 @@ class CapabilityLibrary:
                         FROM language_arena_runs AS r
                         WHERE r.challenge_id=? AND r.environment=?
                           AND r.toolchain_available=1 AND r.passed_tests=1
-                          AND r.source_sha256<>'' AND r.source_commit<>''
+                          AND length(r.source_sha256)=64
+                          AND r.source_sha256 NOT GLOB '*[^0-9a-f]*'
+                          AND length(r.source_commit)=40
+                          AND r.source_commit NOT GLOB '*[^0-9a-f]*'
                     ) WHERE row_rank=1
                 """, (challenge_id, environment)).fetchall()
                 ratings = conn.execute("""
@@ -495,7 +498,10 @@ class CapabilityLibrary:
                     FROM language_arena_runs
                     WHERE challenge_id=? AND environment=?
                       AND toolchain_available=1 AND passed_tests=1
-                      AND source_sha256<>'' AND test_input_sha256<>''
+                      AND length(source_sha256)=64
+                      AND source_sha256 NOT GLOB '*[^0-9a-f]*'
+                      AND length(test_input_sha256)=64
+                      AND test_input_sha256 NOT GLOB '*[^0-9a-f]*'
                     GROUP BY language
                 """, (challenge_id, environment)).fetchall()
         except sqlite3.Error as exc:
