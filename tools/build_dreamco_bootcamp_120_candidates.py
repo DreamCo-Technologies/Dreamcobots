@@ -155,7 +155,10 @@ def build_all_candidates(
             index = next(i for i, item in enumerate(
                 (item for item in target_records if item["division_type"] == "domain"), start=1)
                 if item["target_id"] == target["target_id"])
-            rows, manifest = build_candidate(examples, index, domain_registry_for_builder)
+            rows, manifest = build_candidate(
+                examples, index, domain_registry_for_builder,
+                expected_count=55, target_label="domain-model",
+            )
             rows = [{
                 **{key: value for key, value in row.items() if key != "masterbot_id"},
                 "domain_model_id": target["target_id"],
