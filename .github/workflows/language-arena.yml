@@ -26,14 +26,18 @@ jobs:
       - run: python -m pytest -q tests/test_language_arena_competition.py
 
   four-language-native:
-    # macos-14 is Apple Silicon; all four contenders run on the same host.
-    runs-on: macos-14
+    # Run every contender on the same Linux host for a controlled baseline.
+    # Apple Silicon/Accelerate measurements are a separate future platform profile.
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - uses: dtolnay/rust-toolchain@stable
+      - uses: swift-actions/setup-swift@v2
+        with:
+          swift-version: "6.0"
       - name: Verify native toolchains
         run: |
           python3 --version
