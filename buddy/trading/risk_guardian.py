@@ -31,30 +31,58 @@ class RiskPolicy:
     allow_short: bool = False
 
     def __post_init__(self) -> None:
+        if type(self.allow_short) is not bool:
+            raise ValueError("allow_short must be a boolean")
+        if not isinstance(self.version, str) or not self.version.strip():
+            raise ValueError("risk policy version is required")
+        float_fields = (
+            "max_daily_loss_fraction",
+            "max_total_drawdown_fraction",
+            "max_order_notional",
+            "max_position_notional",
+            "max_gross_exposure_fraction",
+            "max_single_position_fraction",
+            "max_price_deviation_fraction",
+            "fee_bps",
+        )
+        for field in float_fields:
+            try:
+                value = float(getattr(self, field))
+            except (TypeError, ValueError, OverflowError):
+                raise ValueError(f"{field} must be a finite number") from None
+            if not math.isfinite(value):
+                raise ValueError(f"{field} must be a finite number")
+            object.__setattr__(self, field, value)
         fractions = (
             self.max_daily_loss_fraction,
             self.max_total_drawdown_fraction,
             self.max_single_position_fraction,
             self.max_price_deviation_fraction,
         )
-        if type(self.allow_short) is not bool:
-            raise ValueError("allow_short must be a boolean")
-        if not self.version.strip():
-            raise ValueError("risk policy version is required")
-        if any(not math.isfinite(float(value)) or not 0 < float(value) < 1 for value in fractions):
+        if any(not 0 < value < 1 for value in fractions):
             raise ValueError("risk fractions must be finite and between zero and one")
-        if not math.isfinite(float(self.max_gross_exposure_fraction)) or self.max_gross_exposure_fraction <= 0:
+        if self.max_gross_exposure_fraction <= 0:
             raise ValueError("max_gross_exposure_fraction must be finite and positive")
-        if not math.isfinite(float(self.max_order_notional)) or self.max_order_notional <= 0:
+        if self.max_order_notional <= 0:
             raise ValueError("max_order_notional must be finite and positive")
-        if not math.isfinite(float(self.max_position_notional)) or self.max_position_notional <= 0:
+        if self.max_position_notional <= 0:
             raise ValueError("max_position_notional must be finite and positive")
-        if not math.isfinite(float(self.fee_bps)) or self.fee_bps < 0:
+        if self.fee_bps < 0:
             raise ValueError("fee_bps must be finite and non-negative")
+        for field in (
+            "max_orders_per_window",
+            "order_window_seconds",
+            "max_quote_age_seconds",
+            "max_future_quote_seconds",
+        ):
+            value = getattr(self, field)
+            if type(value) is not int:
+                raise ValueError(f"{field} must be an integer")
         if self.max_orders_per_window < 1 or self.order_window_seconds < 1:
             raise ValueError("order-rate limits must be positive")
         if self.max_quote_age_seconds < 0 or self.max_future_quote_seconds < 0:
             raise ValueError("quote-age limits cannot be negative")
+
 
 
 @dataclass(frozen=True)
@@ -118,12 +146,12 @@ class RiskGuardian:
                 "intent": asdict(intent),
                 "context": {
                     "cash": context.cash,
-                    "positions": dict(context.positions),
-                    "mark_prices": dict(context.mark_prices),
+                    "positions": dict(context.positions) if isinstance(context.positions, Mapping) else repr(context.positions),
+                    "mark_prices": dict(context.mark_prices) if isinstance(context.mark_prices, Mapping) else repr(context.mark_prices),
                     "session_start_equity": context.session_start_equity,
                     "high_watermark": context.high_watermark,
-                    "recent_order_timestamps": list(context.recent_order_timestamps),
-                    "known_order_ids": list(context.known_order_ids),
+                    "recent_order_timestamps": list(context.recent_order_timestamps) if isinstance(context.recent_order_timestamps, (tuple, list)) else repr(context.recent_order_timestamps),
+                    "known_order_ids": list(context.known_order_ids) if isinstance(context.known_order_ids, (tuple, list)) else repr(context.known_order_ids),
                     "market_open": context.market_open,
                     "account_reconciled": context.account_reconciled,
                     "kill_switch": context.kill_switch,
