@@ -247,3 +247,94 @@ def test_business_factory_compiles_role_apps_and_vibe_projects(
     download = client.get(receipt["vibe_projects"][0]["download_url"])
     assert download.status_code == 200
     assert download.headers["content-type"] == "application/zip"
+
+
+def test_civic_211_coverage_api_returns_only_explicit_county_evidence(client: TestClient) -> None:
+    response = client.get("/api/civic/coverage/WI/Rock%20County")
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["status"] == "verified_for_requested_county"
+    assert payload["nationwide_completeness_claim"] is False
+    assert payload["all_211_services_claim"] is False
+    assert payload["operators"][0]["operator_id"] == "united_way_dane_county_211"
+    assert payload["operators"][0]["public_contact"]["phone"] == "608-246-4357"
+    assert payload["operators"][0]["service_categories"] == []
+
+
+def test_civic_211_checklist_api_refuses_unlisted_county(client: TestClient) -> None:
+    response = client.get("/api/civic/211/WI/Not%20a%20Wisconsin%20County/checklist")
+    assert response.status_code == 404
+    assert "not catalogued" in response.json()["detail"]
+
+
+def test_civic_211_checklist_api_builds_rock_county_referral(client: TestClient) -> None:
+    response = client.get("/api/civic/211/WI/Rock%20County/checklist")
+    assert response.status_code == 200
+    payload = response.json()
+    assert payload["status"] == "checklist_ready"
+    assert payload["checklist"]["source_ids"] == ["united_way_dane_county_211"]
+    assert payload["application_submitted"] is False
+    assert payload["eligibility_determined"] is False
+
+
+def test_civic_janesville_service_api_uses_city_scoped_sources(client: TestClient) -> None:
+    response = client.get(
+        "/api/civic/jurisdiction/US-WI-ROCK-JANESVILLE/checklist?lane=community_support"
+    )
+    assert response.status_code == 200
+    payload = response.json()
+    assert "wi-janesville-services" in payload["checklist"]["source_ids"]
+    assert "wi-janesville-service-directory" in payload["checklist"]["source_ids"]
+    assert payload["application_submitted"] is False
+
+
+def test_civic_rock_county_procurement_api_uses_county_sources(client: TestClient) -> None:
+    response = client.get(
+        "/api/civic/jurisdiction/US-WI-ROCK/checklist?lane=government_contracts"
+    )
+    assert response.status_code == 200
+    assert "wi-rock-purchasing" in response.json()["checklist"]["source_ids"]
+    assert "wi-rock-current-bids" in response.json()["checklist"]["source_ids"]
+
+
+def test_civic_navigator_portal_is_read_only_and_uses_api_routes(client: TestClient) -> None:
+    response = client.get("/api/civic/portal")
+    assert response.status_code == 200
+    assert "Buddy Civic Navigator" in response.text
+    assert "/api/civic/coverage/" in response.text
+    assert "/api/civic/hierarchy/checklist" in response.text
+    assert "does not submit forms" in response.text
+
+
+def test_civic_hierarchy_checklist_searches_explicit_local_to_global_chain(client: TestClient) -> None:
+    response = client.get(
+        "/api/civic/hierarchy/checklist"
+        "?jurisdiction_ids=US-WI-ROCK-JANESVILLE"
+        "&jurisdiction_ids=US-WI-ROCK"
+        "&jurisdiction_ids=US-WI"
+        "&jurisdiction_ids=US"
+        "&jurisdiction_ids=MULTI"
+        "&lane=grants_and_funding"
+    )
+    assert response.status_code == 200
+    checklist = response.json()["checklist"]
+    assert checklist["jurisdiction_chain"] == [
+        "US-WI-ROCK-JANESVILLE", "US-WI-ROCK", "US-WI", "US", "MULTI",
+    ]
+    assert "wi-rock-community-funding" in checklist["source_ids"]
+    assert "wi-dwd-funding" in checklist["source_ids"]
+    assert "us-grants-gov" in checklist["source_ids"]
+    assert "multi-eu-grants" in checklist["source_ids"]
+    assert "US-WI-ROCK-JANESVILLE" in checklist["unmapped_jurisdictions"]
+    assert checklist["application_submitted"] is False
+    assert checklist["eligibility_determined"] is False
+
+
+def test_civic_hierarchy_checklist_rejects_unmapped_only_chain(client: TestClient) -> None:
+    response = client.get(
+        "/api/civic/hierarchy/checklist"
+        "?jurisdiction_ids=UNMAPPED-PLACE"
+        "&lane=public_benefits"
+    )
+    assert response.status_code == 404
+    assert "no curated" in response.json()["detail"]
