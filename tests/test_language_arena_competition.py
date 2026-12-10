@@ -99,13 +99,13 @@ def test_ten_challenge_catalog_is_valid_and_truthful():
     payload = json.loads(CATALOG.read_text(encoding="utf-8"))
     assert validate_catalog(payload) == []
     assert len(payload["challenges"]) == 10
-    assert sum(item["status"] == "implemented" for item in payload["challenges"]) == 1
+    assert sum(item["status"] == "implemented" for item in payload["challenges"]) == 2
 
 
 def test_catalog_rejects_claiming_spec_only_challenge_is_implemented():
     payload = json.loads(CATALOG.read_text(encoding="utf-8"))
     payload["challenges"][0]["status"] = "implemented"
-    assert any("only RE-BIN-001" in error for error in validate_catalog(payload))
+    assert any("only RE-BIN-001 and VC-INDEX-001" in error for error in validate_catalog(payload))
 
 
 def test_language_owners_match_independent_specialist_repositories():
@@ -221,3 +221,42 @@ def test_arena_cli_requires_real_specialist_checkouts():
     )
     assert result.returncode == 2
     assert "--submission-root" in result.stderr
+
+
+def test_vector_similarity_contract_checks_order_and_scores():
+    from scripts.run_vc_vector_demo import EXPECTED, TEST_INPUT, validate_vector_json
+
+    output = json.dumps(EXPECTED)
+    assert validate_vector_json(output)
+    wrong_order = json.dumps(list(reversed(EXPECTED)))
+    assert not validate_vector_json(wrong_order)
+    wrong_score = json.dumps([{**EXPECTED[0], "score": 0.5}, *EXPECTED[1:]])
+    assert not validate_vector_json(wrong_score)
+    assert TEST_INPUT.startswith("3 4\\n")
+
+
+def test_vector_submission_loader_checks_all_four_manifests(tmp_path):
+    from scripts.run_re_arena_demo import load_challenge_submissions
+
+    extensions = {"python": "py", "c": "c", "rust": "rs", "swift": "swift"}
+    expected = [
+        {"id": "alpha", "score": 1.0},
+        {"id": "gamma", "score": 0.6},
+        {"id": "beta", "score": 0.0},
+        {"id": "zero", "score": 0.0},
+    ]
+    for language, extension in extensions.items():
+        directory = tmp_path / language / "arena" / "submissions" / "vc-index-001"
+        directory.mkdir(parents=True)
+        (directory / f"main.{extension}").write_text("source", encoding="utf-8")
+        (directory / "submission.json").write_text(json.dumps({
+            "schema": "dreamco.arena_submission.v1",
+            "challenge_id": "VC-INDEX-001",
+            "language": language,
+            "entrypoint": f"main.{extension}",
+            "expected_output": expected,
+            "network_required": False,
+            "deterministic": True,
+        }), encoding="utf-8")
+    loaded = load_challenge_submissions(tmp_path, "VC-INDEX-001", expected)
+    assert set(loaded) == {"python", "c", "rust", "swift"}
