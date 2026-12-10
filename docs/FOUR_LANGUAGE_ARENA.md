@@ -30,10 +30,12 @@ utility exposes a recognized format, artifact size, source SHA-256, input
 SHA-256, environment identity, stdout, and failure details in
 `artifacts/telemetry/buddy_evidence.db`.
 
-A missing toolchain is a SKIP, never a pass. Correctness is a hard gate: only
-passing submissions receive a non-zero score. Timing and memory are comparable
-only within the same challenge, runner image, architecture, and environment.
-RSS is zero when unavailable and must be treated as missing, not zero usage.
+A missing toolchain is a SKIP, never a pass. Correctness is a hard gate: only passing submissions receive a non-zero
+score. The 100-point score allocates 70 points to correctness, 10 to execution
+latency, 5 to compile latency, 10 to measured peak RSS, and 5 to artifact size.
+Timing and memory are comparable only within the same challenge, runner image,
+architecture, and environment. RSS is zero when unavailable and must be treated
+as missing, not zero usage.
 
 The first-pass score is a deterministic within-run ranking aid. The SQLite
 `language_arena_elo` table maintains a separate Elo rating for each
