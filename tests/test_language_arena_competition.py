@@ -226,7 +226,7 @@ def test_arena_cli_requires_real_specialist_checkouts():
 
 
 def test_vector_similarity_contract_checks_order_and_scores():
-    from scripts.run_vc_vector_demo import EXPECTED, TEST_INPUT, validate_vector_json
+    from scripts.run_vc_vector_demo import EXPECTED, TEST_INPUT, build_large_case, validate_vector_json
 
     output = json.dumps(EXPECTED)
     assert validate_vector_json(output)
