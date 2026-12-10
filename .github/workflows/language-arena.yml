@@ -41,7 +41,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: DreamCo-Technologies/dreamco-swift-platform
-          ref: afa96e1d14fa1b22509e7db27be9b79c07d7fe0f
+          ref: 2fe870b54947cf5008ef958c5df00b45750add42
           path: specialist-repos/swift
           persist-credentials: false
       - uses: actions/setup-python@v5
