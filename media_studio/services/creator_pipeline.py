@@ -20,7 +20,7 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from typing import Any, Iterable, Protocol
 
-from core.consent_policy import ConsentPolicyStore
+from media_studio.core.consent_policy import ConsentPolicyStore
 
 PRODUCTION_TYPES = frozenset({
     "voiceover", "podcast", "audiobook", "music", "music_video",
