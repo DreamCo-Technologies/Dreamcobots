@@ -16,7 +16,8 @@
     "buddy/learning/registered_runner_test.py",
     "buddy/learning/workflow_benchmark_readiness_test.py",
     "media_studio/tests/",
-    "stages/08_media_studio/tests/"
+    "stages/08_media_studio/tests/",
+    "buddy/bootcamp/live_learning_bridge_test.py"
   ],
   "high_risk_path_keywords": [
     "stripe",
@@ -827,6 +828,19 @@
         "tests/test_dreamco_daily_research_benchmark_workflow.py"
       ],
       "reason": "Daily research benchmark workflow installs its declared Python CI tooling before Actions health audit"
+    },
+    {
+      "sources": [
+        "buddy/bootcamp/live_learning_bridge.py",
+        "buddy/bootcamp/learning_execution_contract.json",
+        ".github/workflows/buddy-continuous-learning-planner.yml",
+        ".github/workflows/continuous-learning-runner.yml"
+      ],
+      "tests": [
+        "tests/test_buddy_live_learning_bridge.py",
+        "tests/test_buddy_learning_runtime_bridge.py"
+      ],
+      "reason": "Buddy live-learning proposal, execution, completion, holdout, and training-promotion provenance contract"
     }
   ],
   "evidence_rules": {
