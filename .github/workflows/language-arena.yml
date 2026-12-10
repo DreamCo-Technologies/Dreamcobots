@@ -27,6 +27,8 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -41,6 +43,8 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       # Public specialist repositories are pinned to immutable reviewed PR commits.
       - uses: actions/checkout@v4
         with:
@@ -71,7 +75,7 @@ jobs:
           python-version: "3.12"
       - name: Build isolated multi-toolchain sandbox image
         run: |
-          docker build --pull -f docker/arena-sandbox/Dockerfile -t dreamco-arena-sandbox:ci .
+          docker build --pull -f Dockerfile -t dreamco-arena-sandbox:ci docker/arena-sandbox
           IMAGE_ID="$(docker image inspect --format='{{.Id}}' dreamco-arena-sandbox:ci)"
           echo "DREAMCO_ARENA_SANDBOX_IMAGE=${IMAGE_ID}" >> "$GITHUB_ENV"
           echo "DREAMCO_ARENA_SANDBOX_REQUIRED=1" >> "$GITHUB_ENV"
@@ -110,6 +114,8 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
       - uses: actions/checkout@v4
         with:
           repository: DreamCo-Technologies/dreamco-language-labs
