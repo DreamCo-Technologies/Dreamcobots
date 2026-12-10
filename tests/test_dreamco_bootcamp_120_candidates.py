@@ -1,4 +1,7 @@
 import json
+import os
+import subprocess
+import sys
 import tempfile
 import unittest
 from pathlib import Path
@@ -148,6 +151,23 @@ class Bootcamp120CandidateTests(unittest.TestCase):
         catalog["divisions"][-1]["shared_trainable_weights"] = True
         with self.assertRaisesRegex(ValueError, "shared trainable weights"):
             build_all_candidates(seed_examples(), fleet, domains, catalog)
+
+    def test_cli_runs_from_outside_repository_working_directory(self):
+        root = Path(__file__).resolve().parents[1]
+        with tempfile.TemporaryDirectory() as temp:
+            output = Path(temp) / "bootcamp-candidates"
+            env = os.environ.copy()
+            env.pop("PYTHONPATH", None)
+            completed = subprocess.run(
+                [sys.executable, str(root / "tools/build_dreamco_bootcamp_120_candidates.py"),
+                 "--out", str(output)],
+                cwd=temp, env=env, capture_output=True, text=True, timeout=120,
+            )
+            self.assertEqual(completed.returncode, 0, completed.stdout + completed.stderr)
+            report = json.loads((output / "build-report.json").read_text(encoding="utf-8"))
+            self.assertEqual(report["candidate_dataset_count"], 120)
+            self.assertEqual(report["candidate_row_count"], 1680)
+            self.assertFalse(report["training_started"])
 
     def test_writes_120_target_directories_and_refuses_overwrite(self):
         result = build_all_candidates(seed_examples(), *registries())
