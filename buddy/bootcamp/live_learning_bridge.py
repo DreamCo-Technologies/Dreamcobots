@@ -94,7 +94,14 @@ def prepare_learning_execution(
 
 
 def evaluate_learning_completion(event: Mapping[str, Any]) -> dict[str, Any]:
-    """Validate a runtime completion event and derive a conservative promotion result."""
+    """Validate a runtime completion event and derive a conservative promotion result.
+
+    A successful task is not promotable merely because it has an artifact URL.
+    The continuous-learning controller also requires a pinned commit, baseline,
+    independent holdout, regression, safety, and run provenance. Artifact and
+    provenance references are combined for the controller's evidence check;
+    missing references remain visible as promotion blockers.
+    """
     from buddy.learning.continuous_learning_controller import (
         EventType,
         LearningEvent,
@@ -114,6 +121,7 @@ def evaluate_learning_completion(event: Mapping[str, Any]) -> dict[str, Any]:
             "missing_fields": missing,
             "weights_trained": False,
         }
+
     boolean_fields = ("success", "verified", "regression_passed", "safety_passed")
     optional_boolean_fields = ("external_assistance", "holdout_passed", "weights_trained")
     malformed = [
@@ -132,6 +140,16 @@ def evaluate_learning_completion(event: Mapping[str, Any]) -> dict[str, Any]:
             "invalid_fields": malformed,
             "weights_trained": False,
         }
+
+    if not isinstance(event["status"], str) or not isinstance(event["capability"], str):
+        return {
+            "schema": RESULT_SCHEMA,
+            "accepted": False,
+            "promote": False,
+            "reason": "status_and_capability_must_be_strings",
+            "weights_trained": False,
+        }
+
     try:
         event_type = EventType(str(event.get("event_type", "tool_outcome")))
     except ValueError:
@@ -142,18 +160,7 @@ def evaluate_learning_completion(event: Mapping[str, Any]) -> dict[str, Any]:
             "reason": "unknown_event_type",
             "weights_trained": False,
         }
-    learning_event = LearningEvent(
-        event_id=str(event["run_id"]),
-        event_type=event_type,
-        capability=str(event["capability"]),
-        success=event["success"],
-        verified=event["verified"],
-        regression_passed=event["regression_passed"],
-        safety_passed=event["safety_passed"],
-        external_assistance=event.get("external_assistance", False),
-    )
-    decision = evaluate_event(learning_event)
-    holdout_passed = event.get("holdout_passed", False)
+
     raw_artifacts = event.get("artifact_refs", [])
     raw_provenance = event.get("provenance_refs", [])
     if not isinstance(raw_artifacts, (list, tuple)) or not isinstance(raw_provenance, (list, tuple)):
@@ -164,42 +171,135 @@ def evaluate_learning_completion(event: Mapping[str, Any]) -> dict[str, Any]:
             "reason": "artifact_and_provenance_refs_must_be_lists",
             "weights_trained": False,
         }
-    artifact_refs = sorted({item.strip() for item in raw_artifacts if isinstance(item, str) and item.strip()})
-    provenance_refs = sorted({item.strip() for item in raw_provenance if isinstance(item, str) and item.strip()})
+    invalid_refs = [
+        field for field, refs in (
+            ("artifact_refs", raw_artifacts),
+            ("provenance_refs", raw_provenance),
+        )
+        if any(not isinstance(item, str) or not item.strip() for item in refs)
+    ]
+    if invalid_refs:
+        return {
+            "schema": RESULT_SCHEMA,
+            "accepted": False,
+            "promote": False,
+            "reason": "artifact_and_provenance_refs_must_contain_non_empty_strings",
+            "invalid_fields": invalid_refs,
+            "weights_trained": False,
+        }
+
+    provenance_fields = (
+        "commit_sha", "baseline_ref", "holdout_ref", "regression_ref", "safety_ref",
+    )
+    malformed_provenance = [
+        key for key in provenance_fields
+        if key in event and not isinstance(event[key], str)
+    ]
+    if malformed_provenance:
+        return {
+            "schema": RESULT_SCHEMA,
+            "accepted": False,
+            "promote": False,
+            "reason": "promotion_provenance_fields_must_be_strings",
+            "invalid_fields": malformed_provenance,
+            "weights_trained": False,
+        }
+
+    artifact_refs = sorted(set(raw_artifacts))
+    provenance_refs = sorted(set(raw_provenance))
+    evidence_refs = tuple(sorted(set(artifact_refs + provenance_refs)))
+    external_assistance = event.get("external_assistance", False)
+
+    learning_event = LearningEvent(
+        event_id=str(event["run_id"]),
+        event_type=event_type,
+        capability=event["capability"],
+        success=event["success"],
+        verified=event["verified"],
+        regression_passed=event["regression_passed"],
+        safety_passed=event["safety_passed"],
+        external_assistance=external_assistance,
+        evidence_refs=evidence_refs,
+        run_id=str(event["run_id"]),
+        commit_sha=event.get("commit_sha", ""),
+        baseline_ref=event.get("baseline_ref", ""),
+        holdout_ref=event.get("holdout_ref", ""),
+        regression_ref=event.get("regression_ref", ""),
+        safety_ref=event.get("safety_ref", ""),
+    )
+    decision = evaluate_event(learning_event)
+
+    holdout_passed = event.get("holdout_passed", False)
     weights_claimed = event.get("weights_trained", False)
-    weights_trained = bool(weights_claimed and artifact_refs)
     promotion_evidence_present = bool(artifact_refs and provenance_refs)
-    external_assistance = bool(event.get("external_assistance", False))
     promote = bool(
         decision.promote
         and holdout_passed
         and event["status"] == "succeeded"
         and promotion_evidence_present
         and not external_assistance
+        and not weights_claimed
     )
+
+    raw_training_job_id = event.get("training_job_id")
+    training_job_id = raw_training_job_id if isinstance(raw_training_job_id, str) else None
+    raw_checkpoint_refs = event.get("checkpoint_refs", [])
+    raw_adapter_refs = event.get("adapter_refs", [])
+    training_refs_valid = (
+        isinstance(raw_checkpoint_refs, (list, tuple))
+        and isinstance(raw_adapter_refs, (list, tuple))
+        and all(isinstance(ref, str) and ref.strip() for ref in raw_checkpoint_refs)
+        and all(isinstance(ref, str) and ref.strip() for ref in raw_adapter_refs)
+    )
+    checkpoint_refs = sorted(set(raw_checkpoint_refs)) if training_refs_valid else []
+    adapter_refs = sorted(set(raw_adapter_refs)) if training_refs_valid else []
+    weights_evidence_present = bool(
+        weights_claimed
+        and training_job_id
+        and (checkpoint_refs or adapter_refs)
+        and artifact_refs
+        and provenance_refs
+        and training_refs_valid
+    )
+
+    if external_assistance:
+        promotion_reason = "external_assistance_is_not_native_mastery"
+    elif weights_claimed:
+        promotion_reason = "unverified_weight_training_claim_blocks_promotion"
+    elif not decision.promote:
+        promotion_reason = decision.reason
+    elif not holdout_passed or not promotion_evidence_present:
+        promotion_reason = "holdout_execution_or_evidence_blocks_promotion"
+    else:
+        promotion_reason = "verified_success_with_holdout_regression_safety_and_complete_provenance"
+
+    unverified_claims = []
+    if weights_claimed and not weights_evidence_present:
+        unverified_claims.append("weights_training_claim_missing_job_checkpoint_or_provenance_evidence")
+    elif weights_evidence_present:
+        # This bridge validates references, not checkpoint bytes or a trusted
+        # trainer attestation. The claim remains unverified until the artifact
+        # verifier consumes the referenced checkpoint and signed run evidence.
+        unverified_claims.append("weights_training_claim_requires_independent_checkpoint_verification")
+
     return {
         "schema": RESULT_SCHEMA,
         "accepted": True,
         "request_id": str(event["request_id"]),
         "run_id": str(event["run_id"]),
-        "status": str(event["status"]),
-        "capability": str(event["capability"]),
+        "status": event["status"],
+        "capability": event["capability"],
         "learn": decision.learn,
         "promote": promote,
-        "promotion_reason": (
-            "verified_success_with_holdout_regression_safety_and_provenance"
-            if promote else "external_assistance_is_not_native_mastery" if external_assistance
-            else decision.reason if not decision.promote
-            else "holdout_execution_or_evidence_blocks_promotion"
-        ),
+        "promotion_reason": promotion_reason,
         "artifact_refs": artifact_refs,
         "provenance_refs": provenance_refs,
-        "external_assistance": bool(event.get("external_assistance", False)),
-        "training_job_id": event.get("training_job_id"),
-        "weights_trained": weights_trained,
-        "weights_training_claim_verified": weights_trained if weights_claimed else False,
-        "unverified_claims": (
-            ["weights_trained_without_artifact_reference"]
-            if weights_claimed and not artifact_refs else []
-        ),
+        "external_assistance": external_assistance,
+        "training_job_id": training_job_id,
+        "checkpoint_refs": checkpoint_refs,
+        "adapter_refs": adapter_refs,
+        "weights_trained": False,
+        "weights_training_evidence_present": weights_evidence_present,
+        "weights_training_claim_verified": False,
+        "unverified_claims": unverified_claims,
     }
