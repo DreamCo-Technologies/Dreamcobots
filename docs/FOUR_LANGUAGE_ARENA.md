@@ -72,10 +72,12 @@ required.
 Passing code is exported to
 `data/bootcamp/arena_winners_review_queue.jsonl` with status
 `REVIEW_PENDING_NOT_TRAINING_APPROVED`. This is not an automatic SFT ingestion
-path. Before training, verify authorship and license/provenance, remove secrets
-and personal data, review clean-room compliance, and approve the exact immutable
-source hash. Do not route code to specialist repositories or alter model weights
-without a separate approved workflow.
+path. Each exported record explicitly leaves provenance, license, clean-room,
+and secret/personal-data reviews as `PENDING` and marks training approval as
+`REQUIRED`. Before training, verify authorship and license/provenance, remove
+secrets and personal data, review clean-room compliance, and approve the exact
+immutable source hash. Do not route code to specialist repositories or alter
+model weights without a separate approved workflow.
 
 ## Run locally
 
