@@ -23,16 +23,17 @@ def test_engine_persists_run_and_review_queue(tmp_path):
     engine = LanguageArenaEngine(str(db), str(queue))
     result = engine.evaluate_submission(
         "TEST-001", "reverse_engineering", "python",
-        SUBMISSIONS["python"], TEST_HEX, validate_packet_json,
+        SUBMISSIONS["python"], TEST_HEX, validate_packet_json, "a" * 40,
     )
     assert result.compiled
     assert result.passed_tests
     with sqlite3.connect(db) as conn:
         row = conn.execute(
-            "SELECT passed_tests, source_sha256, test_input_sha256 FROM language_arena_runs"
+            "SELECT passed_tests, source_sha256, test_input_sha256, source_commit FROM language_arena_runs"
         ).fetchone()
     assert row[0] == 1
     assert len(row[1]) == 64 and len(row[2]) == 64
+    assert row[3] == "a" * 40
 
 
 def test_winner_is_marked_review_pending(tmp_path):
