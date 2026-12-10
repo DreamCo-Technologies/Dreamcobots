@@ -220,7 +220,8 @@ class LanguageArenaEngine:
         else:
             env_label = f"{platform.system()}-{platform.machine()}-{platform.python_version()}-native-trusted"
 
-        with tempfile.TemporaryDirectory(prefix=f"dreamco_arena_{language}_") as tmp:
+        temp_parent = "/dev/shm" if self.sandbox is not None and Path("/dev/shm").is_dir() else None
+        with tempfile.TemporaryDirectory(prefix=f"dreamco_arena_{language}_", dir=temp_parent) as tmp:
             work = Path(tmp)
             if language == "python":
                 src = work / "solution.py"
