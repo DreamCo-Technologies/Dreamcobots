@@ -171,7 +171,7 @@ def test_fasta_parser_accepts_multiline_synthetic_records_and_logs_hash_only(tmp
     db = tmp_path / "evidence.db"
     lab = BiomedGenomicsLab(str(db))
     records = lab.parse_fasta_text(
-        ">sample-1 educational fixture\\nATGT\\nTTTAA\\n>sample-2\\nCCGG\\n",
+        ">sample-1 educational fixture\nATGT\nTTTAA\n>sample-2\nCCGG\n",
         sequence_origin="synthetic",
         synthetic_source_id="SYNTHETIC-FASTA-TEST",
     )
@@ -193,16 +193,16 @@ def test_fasta_parser_rejects_missing_headers_duplicate_ids_and_invalid_bases(tm
     with pytest.raises(ValueError, match="before a header"):
         lab.parse_fasta_text("ATGC", sequence_origin="synthetic")
     with pytest.raises(ValueError, match="Duplicate FASTA"):
-        lab.parse_fasta_text(">same\\nATGC\\n>same\\nTTTT", sequence_origin="synthetic")
+        lab.parse_fasta_text(">same\nATGC\n>same\nTTTT", sequence_origin="synthetic")
     with pytest.raises(ValueError, match="Invalid FASTA"):
-        lab.parse_fasta_text(">bad\\nATGN", sequence_origin="synthetic")
+        lab.parse_fasta_text(">bad\nATGN", sequence_origin="synthetic")
 
 
 def test_fastq_parser_checks_four_line_structure_and_phred33_quality(tmp_path):
     db = tmp_path / "evidence.db"
     lab = BiomedGenomicsLab(str(db))
     records = lab.parse_fastq_text(
-        "@read-1 educational fixture\\nACGT\\n+read-1\\nIIII\\n",
+        "@read-1 educational fixture\nACGT\n+read-1\nIIII\n",
         sequence_origin="synthetic",
         synthetic_source_id="SYNTHETIC-FASTQ-TEST",
         minimum_phred=40,
@@ -221,22 +221,22 @@ def test_fastq_parser_checks_four_line_structure_and_phred33_quality(tmp_path):
 def test_fastq_parser_rejects_truncated_mismatched_and_low_quality_records(tmp_path):
     lab = BiomedGenomicsLab(str(tmp_path / "evidence.db"))
     with pytest.raises(ValueError, match="four-line"):
-        lab.parse_fastq_text("@read\\nACGT\\n+\\n", sequence_origin="synthetic")
+        lab.parse_fastq_text("@read\nACGT\n+\n", sequence_origin="synthetic")
     with pytest.raises(ValueError, match="lengths differ"):
-        lab.parse_fastq_text("@read\\nACGT\\n+\\nIII", sequence_origin="synthetic")
+        lab.parse_fastq_text("@read\nACGT\n+\nIII", sequence_origin="synthetic")
     with pytest.raises(ValueError, match="mismatched"):
-        lab.parse_fastq_text("@read\\nACGT\\n+other\\nIIII", sequence_origin="synthetic")
+        lab.parse_fastq_text("@read\nACGT\n+other\nIIII", sequence_origin="synthetic")
     with pytest.raises(ValueError, match="below"):
-        lab.parse_fastq_text("@read\\nACGT\\n+\\n!!!!", sequence_origin="synthetic", minimum_phred=20)
+        lab.parse_fastq_text("@read\nACGT\n+\n!!!!", sequence_origin="synthetic", minimum_phred=20)
 
 
 def test_reference_fasta_requires_item_level_rights_and_provenance(tmp_path):
     lab = BiomedGenomicsLab(str(tmp_path / "evidence.db"))
     with pytest.raises(BiomedComplianceError, match="verified item-level"):
-        lab.parse_fasta_text(">reference\\nACGT", sequence_origin="reference")
+        lab.parse_fasta_text(">reference\nACGT", sequence_origin="reference")
     manifest = eligible_manifest(source_id="APPROVED-FASTA-REFERENCE")
     records = lab.parse_fasta_text(
-        ">reference\\nACGT",
+        ">reference\nACGT",
         sequence_origin="reference",
         source_manifest=manifest,
     )
