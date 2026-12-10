@@ -7,7 +7,7 @@ from pathlib import Path
 import torch
 from torch import nn
 
-from core.checkpoint_loader import (
+from media_studio.core.checkpoint_loader import (
     CheckpointVerificationError,
     load_verified_checkpoint,
     sha256_file,
