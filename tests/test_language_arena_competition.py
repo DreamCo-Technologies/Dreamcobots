@@ -3,11 +3,12 @@ from __future__ import annotations
 import json
 import sqlite3
 
-from scripts.language_arena_competition import LANGUAGE_OWNERS, LanguageArenaEngine
+from scripts.language_arena_competition import ArenaResult, LANGUAGE_OWNERS, LanguageArenaEngine
 from scripts.run_re_arena_demo import (
     SUBMISSIONS, TEST_HEX, load_specialist_submissions, validate_packet_json,
 )
 from scripts.validate_language_arena_catalog import CATALOG, validate_catalog
+from scripts.generate_language_arena_leaderboard import build_leaderboard
 
 
 def test_packet_contract_accepts_expected_output():
@@ -112,3 +113,100 @@ def test_language_owners_match_independent_specialist_repositories():
         "rust": "DreamCo-Technologies/dreamco-rust-runtime",
         "swift": "DreamCo-Technologies/dreamco-swift-platform",
     }
+
+
+def test_challenge_scoped_elo_is_idempotent(tmp_path):
+    engine = LanguageArenaEngine(str(tmp_path / "elo.db"), str(tmp_path / "review.jsonl"))
+    common = {
+        "challenge_id": "ELO-TEST-001",
+        "track": "vibe_coding",
+        "owner_repo": "DreamCo-Technologies/dreamco-language-labs",
+        "toolchain_available": True,
+        "compiled": True,
+        "compile_ms": 1.0,
+        "exec_ms": 2.0,
+        "peak_rss_bytes": 1024,
+        "artifact_bytes": 512,
+        "source_sha256": "a" * 64,
+        "test_input_sha256": "b" * 64,
+        "environment": "Linux-x86_64-test",
+    }
+    winner = ArenaResult(language="python", passed_tests=True, score=95.0, **common)
+    loser = ArenaResult(language="c", passed_tests=False, score=0.0,
+                        **{**common, "owner_repo": "DreamCo-Technologies/dreamco-c-embedded",
+                           "source_sha256": "c" * 64})
+    first = engine._update_elo("ELO-TEST-001", [winner, loser])
+    second = engine._update_elo("ELO-TEST-001", [winner, loser])
+    assert first["python"] > 1500.0
+    assert first["c"] < 1500.0
+    assert second == first
+    with sqlite3.connect(tmp_path / "elo.db") as conn:
+        competitions = conn.execute("SELECT COUNT(*) FROM language_arena_elo_competitions").fetchone()[0]
+        games = conn.execute("SELECT SUM(games) FROM language_arena_elo").fetchone()[0]
+    assert competitions == 1
+    assert games == 2
+
+
+def test_leaderboard_projection_contains_only_latest_evidence(tmp_path):
+    db = tmp_path / "arena.db"
+    engine = LanguageArenaEngine(str(db), str(tmp_path / "review.jsonl"))
+    engine.evaluate_submission(
+        "DASH-001", "reverse_engineering", "python",
+        'print(\'{"magic":"DC","division_id":18,"status":1,"payload_len":256}\')',
+        TEST_HEX, validate_packet_json, "d" * 40,
+    )
+    payload = build_leaderboard(db)
+    assert payload["status"] == "evidence_available"
+    assert payload["summary"]["challenge_count"] == 1
+    contender = payload["challenges"][0]["contenders"][0]
+    assert contender["language"] == "python"
+    assert contender["status"] == "pass"
+    assert contender["source_commit"] == "d" * 40
+    assert "stdout" not in contender
+
+
+def test_legacy_evidence_database_migrates_without_relabeling_old_hashes(tmp_path):
+    db = tmp_path / "legacy.db"
+    with sqlite3.connect(db) as conn:
+        conn.execute("""
+            CREATE TABLE language_arena_runs (
+                id INTEGER PRIMARY KEY AUTOINCREMENT,
+                recorded_at TEXT NOT NULL,
+                challenge_id TEXT NOT NULL,
+                track TEXT NOT NULL,
+                language TEXT NOT NULL,
+                owner_repo TEXT NOT NULL,
+                compiled INTEGER NOT NULL,
+                passed_tests INTEGER NOT NULL,
+                compile_ms REAL NOT NULL,
+                exec_ms REAL NOT NULL,
+                peak_rss_kb INTEGER NOT NULL,
+                artifact_bytes INTEGER NOT NULL,
+                score REAL NOT NULL,
+                evidence_sha256 TEXT NOT NULL,
+                error TEXT
+            )
+        """)
+        conn.execute("""
+            INSERT INTO language_arena_runs (
+                recorded_at, challenge_id, track, language, owner_repo,
+                compiled, passed_tests, compile_ms, exec_ms, peak_rss_kb,
+                artifact_bytes, score, evidence_sha256, error
+            ) VALUES ('2026-01-01T00:00:00Z','OLD-001','reverse_engineering',
+                      'python','DreamCo-Technologies/dreamco-language-labs',
+                      1,1,2,3,128,100,80,'legacy-composite-hash',NULL)
+        """)
+    LanguageArenaEngine(str(db), str(tmp_path / "review.jsonl"))
+    with sqlite3.connect(db) as conn:
+        row = conn.execute("""
+            SELECT toolchain_available, peak_rss_bytes, source_sha256,
+                   evidence_sha256, test_input_sha256, environment, source_commit
+            FROM language_arena_runs WHERE challenge_id='OLD-001'
+        """).fetchone()
+    assert row[0] == 1
+    assert row[1] == 128 * 1024
+    assert row[2] == ""
+    assert row[3] == "legacy-composite-hash"
+    assert row[4] == ""
+    assert row[5] == "legacy_unverified"
+    assert row[6] == ""

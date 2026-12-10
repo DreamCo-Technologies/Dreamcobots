@@ -1,4 +1,4 @@
-const tabs = ["Dashboard", "Data", "Buddy", "Bots", "Deals", "Capabilities", "Memory", "Schedule", "Vibe", "Legal"];
+const tabs = ["Dashboard", "Data", "Arena", "Buddy", "Bots", "Deals", "Capabilities", "Memory", "Schedule", "Vibe", "Legal"];
 let current = "Dashboard";
 
 async function api(path, opts) {
@@ -80,6 +80,40 @@ async function render() {
     </div>
     <div class="card"><h2>Data sources</h2><p>Adapter presence is not proof of a live connection.</p><div class="grid">${(data.sources || []).map(x => `<div class="card"><strong>${safe(x.kind)}</strong><p>${safe(x.files)} repository files</p><p>${safe(x.status)}</p></div>`).join("")}</div></div>
     <div class="card"><h2>Governance and coverage</h2><p>Raw dataset rows, credentials and private cards are excluded from this public snapshot.</p><p>Training requests, model artifacts and benchmark outcomes are reported separately.</p><ul>${(data.observability_gaps || []).map(x => `<li>${safe(x)}</li>`).join("")}</ul></div>`;
+  }
+  if (current === "Arena") {
+    let data;
+    try {
+      const response = await fetch("data/language-arena-leaderboard.json", { cache: "no-store" });
+      if (!response.ok) throw new Error("No published arena evidence snapshot");
+      data = await response.json();
+    } catch {
+      app.innerHTML = '<div class="card"><h2>Four-Language Arena</h2><p class="warn">No published evidence snapshot is available. Generate the leaderboard from artifacts/telemetry/buddy_evidence.db after a verified arena run.</p><p>Python, C, Rust and Swift are not ranked until their same-challenge results are recorded.</p></div>';
+      return;
+    }
+    const safe = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[char]));
+    if (data.status !== "evidence_available") {
+      app.innerHTML = `<div class="card"><h2>Four-Language Arena</h2><p class="warn">${safe(data.message || "Evidence unavailable")}</p></div>`;
+      return;
+    }
+    const groups = (data.challenges || []).map((challenge) => `
+      <section class="card">
+        <h2>${safe(challenge.challenge_id)}</h2>
+        <p>${safe(challenge.environment)} · ${safe(challenge.comparison_scope)}</p>
+        <div class="grid">${(challenge.contenders || []).map((item) => `
+          <div class="card">
+            <strong>${safe(item.language.toUpperCase())}</strong>
+            <p class="${item.status === "pass" ? "ok" : "warn"}">${safe(item.status)}</p>
+            <p>Score: ${item.score == null ? "Unavailable" : safe(item.score)}</p>
+            <p>Challenge Elo: ${item.elo_rating == null ? "Not rated" : safe(item.elo_rating)}</p>
+            <p>Execution: ${safe(item.exec_ms)} ms</p>
+            <p>Peak RSS: ${item.peak_rss_bytes == null ? "Unavailable" : safe(item.peak_rss_bytes) + " bytes"}</p>
+            <p>Artifact: ${safe(item.artifact_bytes)} bytes</p>
+            <p>Source: ${safe(item.owner_repo)}</p>
+            <p>Commit: <code>${safe(item.source_commit)}</code></p>
+          </div>`).join("")}</div>
+      </section>`).join("");
+    app.innerHTML = `<div class="card"><h2>Four-Language Arena</h2><p>Latest recorded results only. Elo is scoped to the same challenge and environment; it is not a universal language ranking.</p><p>${safe(data.summary?.passing_submissions || 0)} passing submissions across ${safe(data.summary?.challenge_count || 0)} challenge/environment groups.</p></div>${groups}`;
   }
   if (current === "Buddy") {
     app.innerHTML = `<form id="chat"><textarea id="msg" rows="4" placeholder="Ask Buddy to route a task"></textarea><button class="primary">Send</button></form><div class="log" id="log"></div>`;
