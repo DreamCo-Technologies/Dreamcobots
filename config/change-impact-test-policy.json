@@ -827,6 +827,24 @@
         "tests/test_dreamco_daily_research_benchmark_workflow.py"
       ],
       "reason": "Daily research benchmark workflow installs its declared Python CI tooling before Actions health audit"
+    },
+    {
+      "sources": [
+        "tools/build_ai_college_task_routing.py"
+      ],
+      "tests": [
+        "tests/test_build_ai_college_task_routing.py"
+      ],
+      "reason": "Canonical primary, collaborator, and unresolved domain mapping counts"
+    },
+    {
+      "sources": [
+        ".github/workflows/dreamco-division-curriculum.yml"
+      ],
+      "tests": [
+        "tests/test_build_ai_college_task_routing.py"
+      ],
+      "reason": "55-division curriculum workflow validates approved collaborator coverage without relabeling it unresolved"
     }
   ],
   "evidence_rules": {
