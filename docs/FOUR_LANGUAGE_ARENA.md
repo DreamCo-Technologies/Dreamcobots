@@ -63,11 +63,21 @@ without a separate approved workflow.
 
 ## Run locally
 
+The executable demo requires actual Git checkouts for all four specialist
+repositories. It refuses to run from central fallback examples so evidence
+cannot be misattributed to a specialist repository.
+
 ```bash
-PYTHONPATH=. python3 scripts/run_re_arena_demo.py
+mkdir -p specialist-repos
+git clone https://github.com/DreamCo-Technologies/dreamco-language-labs specialist-repos/python
+git clone https://github.com/DreamCo-Technologies/dreamco-c-embedded specialist-repos/c
+git clone https://github.com/DreamCo-Technologies/dreamco-rust-runtime specialist-repos/rust
+git clone https://github.com/DreamCo-Technologies/dreamco-swift-platform specialist-repos/swift
+PYTHONPATH=. python3 scripts/run_re_arena_demo.py --submission-root specialist-repos
 python3 -m pytest -q tests/test_language_arena_competition.py
 ```
 
-The local machine reports unavailable toolchains as SKIP. For comparable
-four-language results, use the pinned CI runner and compare only receipts with
-matching environment identities.
+For reproducible results, check out the exact immutable revisions pinned in
+`.github/workflows/language-arena.yml` rather than moving default branches.
+The local machine reports unavailable toolchains as SKIP. Compare only receipts
+with matching challenge and environment identities.
