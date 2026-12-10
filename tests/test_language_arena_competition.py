@@ -297,3 +297,4 @@ def test_untrusted_submission_fails_closed_without_sandbox(tmp_path):
     assert not result.compiled
     assert not result.passed_tests
     assert result.error == "SANDBOX_REQUIRED"
+    assert result.owner_repo == "DreamCo-Technologies/Dreamcobots"
