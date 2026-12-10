@@ -87,7 +87,9 @@ class PaperBroker:
             raise TypeError("OrderIntent and RiskGuardian are required")
         if not isinstance(context, RiskContext):
             raise TypeError("RiskContext is required")
-        execution_factor = 1 + self.slippage_bps / 10_000.0 if intent.side.lower() == "buy" else 1 - self.slippage_bps / 10_000.0
+        if not isinstance(intent.side, str):
+            raise ValueError("order side must be a string")
+        execution_factor = 1 + self.slippage_bps / 10_000.0 if intent.side.strip().lower() == "buy" else 1 - self.slippage_bps / 10_000.0
         estimated_execution_price = float(intent.reference_price) * execution_factor
         risk_intent = replace(intent, reference_price=estimated_execution_price)
         recent_timestamps = tuple(dict.fromkeys(
