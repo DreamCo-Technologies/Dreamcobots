@@ -390,10 +390,10 @@ def python_checks(folder: str, timeout: int, skip_tests: bool) -> dict[str, Any]
                                   "missing_third_party": sorted(set(data["missing_deps"].values())),
                                   "modules_needing_missing_deps": len(data["missing_deps"]),
                                   "script_style_imports": len(data["script_style"])}
-    pat = re.compile(rf"^\\s*(from|import)\\s+{re.escape(folder)}(\\.|\\s|$)", re.M)
+    pat = re.compile(rf"^\s*(from|import)\s+{re.escape(folder)}(\.|\s|$)", re.M)
     # Some tests add a source folder to sys.path and import modules by bare
     # filename. Count those tests as consumers of that folder too.
-    path_insertion = re.compile(rf"""(?:ROOT|root)\\s*/\\s*["']{re.escape(folder)}["']""")
+    path_insertion = re.compile(rf"""(?:ROOT|root)\s*/\s*["']{re.escape(folder)}["']""")
     tests = sorted({
         rel(p) for p in (ROOT / "tests").glob("test_*.py")
         if (
