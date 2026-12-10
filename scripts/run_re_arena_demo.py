@@ -4,6 +4,7 @@ from __future__ import annotations
 import argparse
 import json
 import sys
+import subprocess
 from pathlib import Path
 
 from scripts.language_arena_competition import LanguageArenaEngine
@@ -105,15 +106,32 @@ def load_specialist_submissions(root: Path) -> dict[str, str]:
     return loaded
 
 
+def load_specialist_commits(root: Path) -> dict[str, str]:
+    """Resolve the immutable checked-out commit for each specialist snapshot."""
+    commits: dict[str, str] = {}
+    for language in ("python", "c", "rust", "swift"):
+        repo_path = root / language
+        result = subprocess.run(
+            ["git", "-C", str(repo_path), "rev-parse", "HEAD"],
+            text=True, capture_output=True, check=True,
+        )
+        commit = result.stdout.strip()
+        if len(commit) != 40 or any(ch not in "0123456789abcdef" for ch in commit.lower()):
+            raise ValueError(f"Invalid immutable Git commit for {language}")
+        commits[language] = commit
+    return commits
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--submission-root", type=Path,
                         help="Root containing python/, c/, rust/, swift/ checkouts.")
     args = parser.parse_args()
     submissions = load_specialist_submissions(args.submission_root) if args.submission_root else SUBMISSIONS
+    source_commits = load_specialist_commits(args.submission_root) if args.submission_root else {}
     results = LanguageArenaEngine().run_competition(
         "RE-BIN-001", "reverse_engineering", PROMPT, submissions,
-        TEST_HEX, validate_packet_json,
+        TEST_HEX, validate_packet_json, source_commits,
     )
     for rank, result in enumerate(results, 1):
         status = "PASS" if result.passed_tests else ("SKIP" if not result.toolchain_available else "FAIL")
