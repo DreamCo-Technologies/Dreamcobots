@@ -71,9 +71,16 @@ jobs:
           cache: pip
       - name: Install repository-declared learning dependencies
         run: python -m pip install --upgrade pip && python -m pip install -r requirements-buddy-learning.txt pytest
-      - name: Generate original DreamCo curriculum drafts
+      - name: Check committed curriculum artifacts before regeneration
+        id: committed_curriculum
+        continue-on-error: true
+        run: python tools/build_buddy_division_curricula.py --check
+      - name: Generate candidate curriculum artifacts when committed files drift
+        id: generate_curriculum_candidate
+        if: steps.committed_curriculum.outcome == 'failure'
         run: python tools/build_buddy_division_curricula.py --write
-      - name: Validate all 55 division artifacts and manifest
+      - name: Validate candidate or committed curriculum artifacts
+        if: steps.committed_curriculum.outcome == 'success' || steps.generate_curriculum_candidate.outcome == 'success'
         run: python tools/build_buddy_division_curricula.py --check
       - name: Validate AI College JSON contracts
         run: |
@@ -115,6 +122,11 @@ jobs:
           PY
       - name: Run CommandCore end-to-end Bootcamp routing smoke
         run: python tools/smoke_commandcore_bootcamp.py
+      - name: Fail closed when committed curriculum artifacts were stale
+        if: steps.committed_curriculum.outcome == 'failure'
+        run: |
+          echo "::error::Committed curriculum artifacts were stale. Candidate files were generated and uploaded for review; commit the reviewed artifacts before merging."
+          exit 1
       - name: Upload generated curriculum evidence
         if: always()
         uses: actions/upload-artifact@v4
