@@ -8,6 +8,7 @@ from scripts.run_re_arena_demo import (
     SUBMISSIONS, TEST_HEX, load_specialist_submissions, validate_packet_json,
 )
 from scripts.validate_language_arena_catalog import CATALOG, validate_catalog
+from scripts.generate_language_arena_leaderboard import build_leaderboard
 
 
 def test_packet_contract_accepts_expected_output():
@@ -144,3 +145,21 @@ def test_challenge_scoped_elo_is_idempotent(tmp_path):
         games = conn.execute("SELECT SUM(games) FROM language_arena_elo").fetchone()[0]
     assert competitions == 1
     assert games == 2
+
+
+def test_leaderboard_projection_contains_only_latest_evidence(tmp_path):
+    db = tmp_path / "arena.db"
+    engine = LanguageArenaEngine(str(db), str(tmp_path / "review.jsonl"))
+    engine.evaluate_submission(
+        "DASH-001", "reverse_engineering", "python",
+        'print(\'{"magic":"DC","division_id":18,"status":1,"payload_len":256}\')',
+        TEST_HEX, validate_packet_json, "d" * 40,
+    )
+    payload = build_leaderboard(db)
+    assert payload["status"] == "evidence_available"
+    assert payload["summary"]["challenge_count"] == 1
+    contender = payload["challenges"][0]["contenders"][0]
+    assert contender["language"] == "python"
+    assert contender["status"] == "pass"
+    assert contender["source_commit"] == "d" * 40
+    assert "stdout" not in contender
