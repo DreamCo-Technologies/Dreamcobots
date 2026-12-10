@@ -30,6 +30,7 @@ jobs:
       - run: python -m pip install --upgrade pip pytest
       - run: python -m pytest -q tests/test_language_arena_competition.py
       - run: node --test tests/command-center-arena-tab.test.mjs
+      - run: node --check website/command-center/app.js
 
   four-language-native:
     # Ubuntu 22.04 is supported by swift-actions/setup-swift; all languages share one host.
