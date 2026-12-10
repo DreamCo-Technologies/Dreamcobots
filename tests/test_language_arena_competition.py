@@ -1,0 +1,114 @@
+from __future__ import annotations
+
+import json
+import sqlite3
+
+from scripts.language_arena_competition import LANGUAGE_OWNERS, LanguageArenaEngine
+from scripts.run_re_arena_demo import (
+    SUBMISSIONS, TEST_HEX, load_specialist_submissions, validate_packet_json,
+)
+from scripts.validate_language_arena_catalog import CATALOG, validate_catalog
+
+
+def test_packet_contract_accepts_expected_output():
+    assert validate_packet_json('{"magic":"DC","division_id":18,"status":1,"payload_len":256}')
+
+
+def test_packet_contract_rejects_wrong_length():
+    assert not validate_packet_json('{"magic":"DC","division_id":18,"status":1,"payload_len":255}')
+
+
+def test_engine_persists_run_and_review_queue(tmp_path):
+    db = tmp_path / "evidence.db"
+    queue = tmp_path / "review.jsonl"
+    engine = LanguageArenaEngine(str(db), str(queue))
+    result = engine.evaluate_submission(
+        "TEST-001", "reverse_engineering", "python",
+        SUBMISSIONS["python"], TEST_HEX, validate_packet_json, "a" * 40,
+    )
+    assert result.compiled
+    assert result.passed_tests
+    with sqlite3.connect(db) as conn:
+        row = conn.execute(
+            "SELECT passed_tests, source_sha256, test_input_sha256, source_commit FROM language_arena_runs"
+        ).fetchone()
+    assert row[0] == 1
+    assert len(row[1]) == 64 and len(row[2]) == 64
+    assert row[3] == "a" * 40
+
+
+def test_winner_is_marked_review_pending(tmp_path):
+    queue = tmp_path / "review.jsonl"
+    engine = LanguageArenaEngine(str(tmp_path / "evidence.db"), str(queue))
+    results = engine.run_competition(
+        "TEST-002", "reverse_engineering", "decode packet",
+        {"python": SUBMISSIONS["python"]}, TEST_HEX, validate_packet_json,
+    )
+    assert results[0].passed_tests
+    record = json.loads(queue.read_text().strip())
+    assert record["status"] == "REVIEW_PENDING_NOT_TRAINING_APPROVED"
+
+
+def test_specialist_loader_requires_all_four_manifest_validated_sources(tmp_path):
+    import json
+
+    extensions = {"python": "py", "c": "c", "rust": "rs", "swift": "swift"}
+    expected = {"magic": "DC", "division_id": 18, "status": 1, "payload_len": 256}
+    for language, extension in extensions.items():
+        directory = tmp_path / language / "arena" / "submissions" / "re-bin-001"
+        directory.mkdir(parents=True)
+        (directory / f"main.{extension}").write_text("fixture source", encoding="utf-8")
+        manifest = {
+            "schema": "dreamco.arena_submission.v1",
+            "challenge_id": "RE-BIN-001",
+            "language": language,
+            "entrypoint": f"main.{extension}",
+            "expected_output": expected,
+            "network_required": False,
+            "deterministic": True,
+        }
+        (directory / "submission.json").write_text(json.dumps(manifest), encoding="utf-8")
+    loaded = load_specialist_submissions(tmp_path)
+    assert set(loaded) == {"python", "c", "rust", "swift"}
+    assert all(value == "fixture source" for value in loaded.values())
+
+
+def test_specialist_loader_rejects_mismatched_manifest(tmp_path):
+    import json
+    directory = tmp_path / "python" / "arena" / "submissions" / "re-bin-001"
+    directory.mkdir(parents=True)
+    (directory / "main.py").write_text("pass", encoding="utf-8")
+    (directory / "submission.json").write_text(json.dumps({
+        "schema": "dreamco.arena_submission.v1",
+        "challenge_id": "OTHER",
+        "language": "python",
+        "entrypoint": "main.py",
+        "expected_output": {"magic": "DC", "division_id": 18, "status": 1, "payload_len": 256},
+        "network_required": False,
+        "deterministic": True,
+    }), encoding="utf-8")
+    import pytest
+    with pytest.raises((ValueError, FileNotFoundError)):
+        load_specialist_submissions(tmp_path)
+
+
+def test_ten_challenge_catalog_is_valid_and_truthful():
+    payload = json.loads(CATALOG.read_text(encoding="utf-8"))
+    assert validate_catalog(payload) == []
+    assert len(payload["challenges"]) == 10
+    assert sum(item["status"] == "implemented" for item in payload["challenges"]) == 1
+
+
+def test_catalog_rejects_claiming_spec_only_challenge_is_implemented():
+    payload = json.loads(CATALOG.read_text(encoding="utf-8"))
+    payload["challenges"][0]["status"] = "implemented"
+    assert any("only RE-BIN-001" in error for error in validate_catalog(payload))
+
+
+def test_language_owners_match_independent_specialist_repositories():
+    assert LANGUAGE_OWNERS == {
+        "python": "DreamCo-Technologies/dreamco-language-labs",
+        "c": "DreamCo-Technologies/dreamco-c-embedded",
+        "rust": "DreamCo-Technologies/dreamco-rust-runtime",
+        "swift": "DreamCo-Technologies/dreamco-swift-platform",
+    }

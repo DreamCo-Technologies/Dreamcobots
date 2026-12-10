@@ -1,0 +1,183 @@
+{
+  "schema": "dreamco.language_arena_challenge_catalog.v1",
+  "version": 1,
+  "policy": {
+    "correctness_is_hard_gate": true,
+    "compare_only_matching_environment": true,
+    "missing_metrics_are_null_not_zero": true,
+    "training_requires_separate_provenance_approval": true,
+    "untrusted_code_execution_enabled": false
+  },
+  "challenges": [
+    {
+      "id": "VC-LOG-001",
+      "track": "vibe_coding",
+      "title": "High-speed log and spec parser",
+      "status": "spec_only",
+      "objective": "Normalize noisy business/event lines into validated, deduplicated JSON records.",
+      "input_contract": "UTF-8 line stream with timestamps, event IDs, optional fields, malformed rows and duplicate IDs.",
+      "output_contract": "Canonical JSON array sorted by event timestamp and stable event ID; malformed rows reported separately.",
+      "correctness_dimensions": [
+        "field normalization",
+        "schema validation",
+        "duplicate resolution",
+        "malformed input handling",
+        "stable ordering"
+      ],
+      "scale": "100000 mixed records"
+    },
+    {
+      "id": "VC-INDEX-001",
+      "track": "vibe_coding",
+      "title": "Local vector and symbol indexer",
+      "status": "spec_only",
+      "objective": "Compute cosine similarity and symbol lookups over a fixed 50000-node local corpus.",
+      "input_contract": "Versioned deterministic node corpus, vectors, symbol table and query batch.",
+      "output_contract": "Top-k IDs with deterministic tie-breaking plus exact symbol lookup results.",
+      "correctness_dimensions": [
+        "cosine numeric tolerance",
+        "top-k ordering",
+        "zero-vector handling",
+        "missing symbol handling",
+        "determinism"
+      ],
+      "scale": "50000 nodes"
+    },
+    {
+      "id": "RE-BIN-001",
+      "track": "reverse_engineering",
+      "title": "Binary telemetry frame decoder",
+      "status": "implemented",
+      "objective": "Decode a six-byte frame with DC magic, division ID, status and big-endian payload length.",
+      "input_contract": "Hex-encoded six-byte frame.",
+      "output_contract": "JSON object with magic, division_id, status and payload_len.",
+      "correctness_dimensions": [
+        "valid frame decode",
+        "invalid magic rejection",
+        "truncated input rejection",
+        "invalid hex rejection",
+        "big-endian boundary"
+      ],
+      "scale": "fixed frame and edge-case corpus"
+    },
+    {
+      "id": "RE-AST-001",
+      "track": "reverse_engineering",
+      "title": "AST control-flow and call-graph extractor",
+      "status": "spec_only",
+      "objective": "Extract functions, calls and control-flow edges from a pinned source corpus.",
+      "input_contract": "Pinned Python/C/Rust/Swift source fixtures with comments, strings, nested scopes and malformed files.",
+      "output_contract": "Normalized language-neutral graph JSON with source spans and unresolved-call records.",
+      "correctness_dimensions": [
+        "comment and literal stripping",
+        "nested scope resolution",
+        "call target resolution",
+        "control-flow edges",
+        "source span fidelity"
+      ],
+      "scale": "1000 source files"
+    },
+    {
+      "id": "VC-JSON-001",
+      "track": "vibe_coding",
+      "title": "Incremental JSON stream parser",
+      "status": "spec_only",
+      "objective": "Parse concatenated and chunked JSON records without buffering the entire stream.",
+      "input_contract": "Deterministic byte chunks split at arbitrary token boundaries, including escaped Unicode.",
+      "output_contract": "Ordered JSON records, byte offsets and structured parse errors.",
+      "correctness_dimensions": [
+        "chunk boundary independence",
+        "escape handling",
+        "UTF-8 boundaries",
+        "truncation detection",
+        "bounded buffering"
+      ],
+      "scale": "1 GiB generated stream"
+    },
+    {
+      "id": "VC-LEX-001",
+      "track": "vibe_coding",
+      "title": "Regex and lexer engine",
+      "status": "spec_only",
+      "objective": "Tokenize a shared programming-language subset and extract validated tokens.",
+      "input_contract": "Pinned source corpus and lexer grammar with nested comments and escaped literals.",
+      "output_contract": "Token stream with kind, lexeme, byte range and diagnostics.",
+      "correctness_dimensions": [
+        "longest match",
+        "precedence",
+        "Unicode offsets",
+        "comment nesting",
+        "error recovery"
+      ],
+      "scale": "100 MiB source corpus"
+    },
+    {
+      "id": "VC-SQL-001",
+      "track": "vibe_coding",
+      "title": "SQLite FTS and incremental index",
+      "status": "spec_only",
+      "objective": "Build and query a deterministic local search index with incremental updates.",
+      "input_contract": "Versioned document corpus, updates, deletions and query set.",
+      "output_contract": "Stable ranked result IDs, indexed row counts and integrity report.",
+      "correctness_dimensions": [
+        "FTS query parity",
+        "incremental idempotency",
+        "delete propagation",
+        "transaction recovery",
+        "integrity check"
+      ],
+      "scale": "250000 documents"
+    },
+    {
+      "id": "RE-SCHEMA-001",
+      "track": "reverse_engineering",
+      "title": "Binary struct schema inference",
+      "status": "spec_only",
+      "objective": "Infer candidate field boundaries and endianness from labelled packet samples.",
+      "input_contract": "Raw packet samples with labelled field constraints and holdout frames.",
+      "output_contract": "Candidate schema with offsets, widths, endian annotations and confidence evidence.",
+      "correctness_dimensions": [
+        "offset recovery",
+        "endianness inference",
+        "variable-length fields",
+        "holdout generalization",
+        "ambiguity reporting"
+      ],
+      "scale": "10000 packet samples"
+    },
+    {
+      "id": "VC-CONC-001",
+      "track": "vibe_coding",
+      "title": "Parallel map-reduce workload",
+      "status": "spec_only",
+      "objective": "Compute deterministic grouped aggregates across a large event dataset.",
+      "input_contract": "Fixed seeded event stream and worker-count matrix.",
+      "output_contract": "Canonical grouped aggregates and per-run telemetry.",
+      "correctness_dimensions": [
+        "serial parity",
+        "race freedom",
+        "deterministic reduction",
+        "worker failure handling",
+        "bounded concurrency"
+      ],
+      "scale": "10 million events"
+    },
+    {
+      "id": "RE-CSV-001",
+      "track": "reverse_engineering",
+      "title": "Legacy delimited-data reconstruction",
+      "status": "spec_only",
+      "objective": "Recover a stable record schema from inconsistent CSV/TSV exports.",
+      "input_contract": "Pinned fixtures with quoted delimiters, mixed encodings, missing columns and schema drift.",
+      "output_contract": "Normalized typed records, schema evolution report and rejected-row ledger.",
+      "correctness_dimensions": [
+        "quoted-field handling",
+        "encoding detection",
+        "type inference",
+        "schema drift",
+        "lossless error reporting"
+      ],
+      "scale": "5 GiB mixed exports"
+    }
+  ]
+}

@@ -641,6 +641,10 @@ def validate_site() -> dict[str, Any]:
         # Dated full-repository inventory snapshots preserve factual source names for audit.
         if is_archival_inventory_snapshot(relative):
             continue
+        # The dated repository problem catalog is an internal audit snapshot; its issue titles
+        # must remain historically accurate and are not copied into public-site branding.
+        if relative == "docs/REPOSITORY_PROBLEM_CATALOG_2026-12-09.md":
+            continue
         if LEGACY_PROVIDER_NAME.search(relative):
             branding_hits.append(relative)
             continue
