@@ -1,14 +1,18 @@
 from __future__ import annotations
 
 import json
+import os
 import sqlite3
+import subprocess
+import sys
 
 from scripts.language_arena_competition import ArenaResult, LANGUAGE_OWNERS, LanguageArenaEngine
 from scripts.run_re_arena_demo import (
-    SUBMISSIONS, TEST_HEX, load_specialist_submissions, validate_packet_json,
+    SUBMISSIONS, TEST_HEX, TEST_CASES, load_specialist_commits, load_specialist_submissions, validate_packet_json,
 )
 from scripts.validate_language_arena_catalog import CATALOG, validate_catalog
 from scripts.generate_language_arena_leaderboard import build_leaderboard
+from scripts.arena_sandbox import DockerSandbox
 
 
 def test_packet_contract_accepts_expected_output():
@@ -19,13 +23,25 @@ def test_packet_contract_rejects_wrong_length():
     assert not validate_packet_json('{"magic":"DC","division_id":18,"status":1,"payload_len":255}')
 
 
+def test_binary_packet_corpus_covers_six_distinct_boundary_inputs():
+    assert len(TEST_CASES) == 6
+    assert len({item[0] for item in TEST_CASES}) == 6
+    assert len({json.dumps(item[1], sort_keys=True) for item in TEST_CASES}) == 6
+    for raw_hex, expected in TEST_CASES:
+        assert validate_packet_json(json.dumps(expected), expected)
+    assert TEST_CASES[1][1]["payload_len"] == 0
+    assert TEST_CASES[2][1]["payload_len"] == 65535
+    assert TEST_CASES[4][1]["payload_len"] == 65280
+    assert TEST_CASES[5][1]["payload_len"] == 32768
+
+
 def test_engine_persists_run_and_review_queue(tmp_path):
     db = tmp_path / "evidence.db"
     queue = tmp_path / "review.jsonl"
     engine = LanguageArenaEngine(str(db), str(queue))
     result = engine.evaluate_submission(
         "TEST-001", "reverse_engineering", "python",
-        SUBMISSIONS["python"], TEST_HEX, validate_packet_json, "a" * 40,
+        SUBMISSIONS["python"], TEST_HEX, validate_packet_json, "a" * 40, sandbox_required=False,
     )
     assert result.compiled
     assert result.passed_tests
@@ -44,10 +60,16 @@ def test_winner_is_marked_review_pending(tmp_path):
     results = engine.run_competition(
         "TEST-002", "reverse_engineering", "decode packet",
         {"python": SUBMISSIONS["python"]}, TEST_HEX, validate_packet_json,
+        sandbox_required=False,
     )
     assert results[0].passed_tests
     record = json.loads(queue.read_text().strip())
     assert record["status"] == "REVIEW_PENDING_NOT_TRAINING_APPROVED"
+    assert record["provenance_review"] == "PENDING"
+    assert record["license_review"] == "PENDING"
+    assert record["clean_room_review"] == "PENDING"
+    assert record["secret_and_personal_data_scan"] == "PENDING"
+    assert record["training_approval"] == "REQUIRED"
 
 
 def test_specialist_loader_requires_all_four_manifest_validated_sources(tmp_path):
@@ -97,13 +119,13 @@ def test_ten_challenge_catalog_is_valid_and_truthful():
     payload = json.loads(CATALOG.read_text(encoding="utf-8"))
     assert validate_catalog(payload) == []
     assert len(payload["challenges"]) == 10
-    assert sum(item["status"] == "implemented" for item in payload["challenges"]) == 1
+    assert sum(item["status"] == "implemented" for item in payload["challenges"]) == 2
 
 
 def test_catalog_rejects_claiming_spec_only_challenge_is_implemented():
     payload = json.loads(CATALOG.read_text(encoding="utf-8"))
     payload["challenges"][0]["status"] = "implemented"
-    assert any("only RE-BIN-001" in error for error in validate_catalog(payload))
+    assert any("only RE-BIN-001 and VC-INDEX-001" in error for error in validate_catalog(payload))
 
 
 def test_language_owners_match_independent_specialist_repositories():
@@ -153,7 +175,7 @@ def test_leaderboard_projection_contains_only_latest_evidence(tmp_path):
     engine.evaluate_submission(
         "DASH-001", "reverse_engineering", "python",
         'print(\'{"magic":"DC","division_id":18,"status":1,"payload_len":256}\')',
-        TEST_HEX, validate_packet_json, "d" * 40,
+        TEST_HEX, validate_packet_json, "d" * 40, sandbox_required=False,
     )
     payload = build_leaderboard(db)
     assert payload["status"] == "evidence_available"
@@ -162,6 +184,7 @@ def test_leaderboard_projection_contains_only_latest_evidence(tmp_path):
     assert contender["language"] == "python"
     assert contender["status"] == "pass"
     assert contender["source_commit"] == "d" * 40
+    assert len(contender["test_input_sha256"]) == 64
     assert "stdout" not in contender
 
 
@@ -210,3 +233,106 @@ def test_legacy_evidence_database_migrates_without_relabeling_old_hashes(tmp_pat
     assert row[4] == ""
     assert row[5] == "legacy_unverified"
     assert row[6] == ""
+
+
+def test_arena_cli_requires_real_specialist_checkouts():
+    result = subprocess.run(
+        [sys.executable, "scripts/run_re_arena_demo.py"],
+        text=True, capture_output=True, check=False,
+        env={**os.environ, "PYTHONPATH": "."},
+    )
+    assert result.returncode == 2
+    assert "--submission-root" in result.stderr
+
+
+def test_vector_similarity_contract_checks_order_and_scores():
+    from scripts.run_vc_vector_demo import EXPECTED, TEST_INPUT, build_large_case, validate_vector_json
+
+    output = json.dumps(EXPECTED)
+    assert validate_vector_json(output)
+    wrong_order = json.dumps(list(reversed(EXPECTED)))
+    assert not validate_vector_json(wrong_order)
+    wrong_score = json.dumps([{**EXPECTED[0], "score": 0.5}, *EXPECTED[1:]])
+    assert not validate_vector_json(wrong_score)
+    assert TEST_INPUT.startswith("3 4\n")
+    large_input, large_expected = build_large_case()
+    assert len(large_input.splitlines()) == 50_002
+    assert len(large_expected) == 10
+
+
+def test_vector_submission_loader_checks_all_four_manifests(tmp_path):
+    from scripts.run_re_arena_demo import load_challenge_submissions
+
+    extensions = {"python": "py", "c": "c", "rust": "rs", "swift": "swift"}
+    expected = [
+        {"id": "alpha", "score": 1.0},
+        {"id": "gamma", "score": 0.6},
+        {"id": "beta", "score": 0.0},
+        {"id": "zero", "score": 0.0},
+    ]
+    for language, extension in extensions.items():
+        directory = tmp_path / language / "arena" / "submissions" / "vc-index-001"
+        directory.mkdir(parents=True)
+        (directory / f"main.{extension}").write_text("source", encoding="utf-8")
+        (directory / "submission.json").write_text(json.dumps({
+            "schema": "dreamco.arena_submission.v1",
+            "challenge_id": "VC-INDEX-001",
+            "language": language,
+            "entrypoint": f"main.{extension}",
+            "expected_output": expected,
+            "network_required": False,
+            "deterministic": True,
+        }), encoding="utf-8")
+    loaded = load_challenge_submissions(tmp_path, "VC-INDEX-001", expected)
+    assert set(loaded) == {"python", "c", "rust", "swift"}
+
+
+def test_docker_sandbox_command_enforces_isolation_and_resource_limits(tmp_path):
+    image_id = "sha256:" + "a" * 64
+    sandbox = DockerSandbox(image_id)
+    sandbox.docker = "docker"  # command construction is tested without a daemon
+    source = tmp_path / "solution.c"
+    source.write_text("int main(void) { return 0; }", encoding="utf-8")
+    command = sandbox.build_command(
+        ["clang", str(source), "-o", str(tmp_path / "solution")],
+        tmp_path, "dreamco-arena-unit-test",
+    )
+    for flag in ("--network", "none", "--read-only", "--cap-drop", "ALL",
+                 "--pids-limit", "64", "--memory", "512m", "--cpus", "1",
+                 "--security-opt", "no-new-privileges:true", "--user", "10001:10001"):
+        assert flag in command
+    assert image_id in command
+    assert "/workspace/solution.c" in command
+    assert "head -c 1048576" in " ".join(command)
+    assert str(tmp_path) not in " ".join(command[command.index(image_id) + 1:])
+
+
+def test_untrusted_submission_fails_closed_without_sandbox(tmp_path, monkeypatch):
+    monkeypatch.setenv("DREAMCO_ARENA_SANDBOX_REQUIRED", "1")
+    monkeypatch.delenv("DREAMCO_ARENA_SANDBOX_IMAGE", raising=False)
+    engine = LanguageArenaEngine(str(tmp_path / "sandbox.db"), str(tmp_path / "review.jsonl"))
+    result = engine.evaluate_submission(
+        "UNTRUSTED-001", "vibe_coding", "python",
+        'print("must not execute")', "", lambda output: True,
+    )
+    assert not result.compiled
+    assert not result.passed_tests
+    assert result.error == "SANDBOX_REQUIRED"
+    assert result.owner_repo == "DreamCo-Technologies/Dreamcobots"
+
+
+def test_specialist_commit_loader_rejects_dirty_worktrees(tmp_path):
+    root = tmp_path / "specialists"
+    for language in ("python", "c", "rust", "swift"):
+        repo = root / language
+        repo.mkdir(parents=True)
+        subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
+        subprocess.run(["git", "config", "user.email", "arena@example.invalid"], cwd=repo, check=True)
+        subprocess.run(["git", "config", "user.name", "Arena Test"], cwd=repo, check=True)
+        (repo / "README.md").write_text("clean snapshot\n", encoding="utf-8")
+        subprocess.run(["git", "add", "README.md"], cwd=repo, check=True)
+        subprocess.run(["git", "commit", "-q", "-m", "fixture"], cwd=repo, check=True)
+    (root / "python" / "README.md").write_text("modified snapshot\n", encoding="utf-8")
+    import pytest
+    with pytest.raises(ValueError, match="Dirty specialist worktree"):
+        load_specialist_commits(root)

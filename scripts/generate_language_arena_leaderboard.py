@@ -72,6 +72,7 @@ def build_leaderboard(db_path: Path) -> dict[str, Any]:
                 "peak_rss_bytes": row["peak_rss_bytes"] or None,
                 "artifact_bytes": row["artifact_bytes"],
                 "source_sha256": row["source_sha256"],
+                "test_input_sha256": row["test_input_sha256"],
                 "source_commit": row.get("source_commit", ""),
                 "recorded_at": row["recorded_at"],
                 "error": row["error"],

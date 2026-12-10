@@ -22,6 +22,8 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Callable, Mapping
 
+from scripts.arena_sandbox import DockerSandbox
+
 
 LANGUAGE_OWNERS = {
     "python": "DreamCo-Technologies/dreamco-language-labs",
@@ -62,10 +64,14 @@ class LanguageArenaEngine:
         db_path: str = "artifacts/telemetry/buddy_evidence.db",
         sft_out_path: str = "data/bootcamp/arena_winners_review_queue.jsonl",
         timeout_seconds: int = 15,
+        sandbox_image: str | None = None,
     ) -> None:
         self.db_path = Path(db_path)
         self.sft_out_path = Path(sft_out_path)
         self.timeout_seconds = timeout_seconds
+        self.sandbox_image = sandbox_image or os.environ.get("DREAMCO_ARENA_SANDBOX_IMAGE")
+        self.sandbox_required = os.environ.get("DREAMCO_ARENA_SANDBOX_REQUIRED") == "1"
+        self.sandbox = DockerSandbox(self.sandbox_image) if self.sandbox_image else None
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         self.sft_out_path.parent.mkdir(parents=True, exist_ok=True)
         self._init_db()
@@ -135,15 +141,20 @@ class LanguageArenaEngine:
             conn.commit()
 
     @staticmethod
-    def _measure_command(command: list[str], cwd: Path, stdin_data: str, timeout: int):
+    def _measure_command(command: list[str], cwd: Path, stdin_data: str, timeout: int,
+                         sandbox: DockerSandbox | None = None):
         """Return exit code, stdout, stderr, elapsed ms, peak RSS bytes.
 
         GNU time and BSD/macOS time expose different output formats. If neither
         recognized format is available, RSS is explicitly zero (unavailable).
         """
         time_bin = "/usr/bin/time"
-        use_time = Path(time_bin).exists()
-        if use_time and platform.system() == "Darwin":
+        container_name = None
+        use_time = Path(time_bin).exists() and sandbox is None
+        if sandbox is not None:
+            container_name = f"dreamco-arena-{os.getpid()}-{time.monotonic_ns()}"
+            wrapped = sandbox.build_command(command, cwd, container_name)
+        elif use_time and platform.system() == "Darwin":
             wrapped = [time_bin, "-l", *command]
         elif use_time:
             wrapped = [time_bin, "-f", "DREAMCO_RSS_KB:%M", *command]
@@ -173,11 +184,14 @@ class LanguageArenaEngine:
                     stderr_lines.append(line)
             return proc.returncode, proc.stdout, "\n".join(stderr_lines), round(elapsed, 3), rss_bytes
         except subprocess.TimeoutExpired:
+            if sandbox is not None and container_name is not None:
+                sandbox.terminate(container_name)
             return 124, "", "TIMEOUT_EXPIRED", float(timeout * 1000), 0
 
     def evaluate_submission(
         self, challenge_id: str, track: str, language: str, source_code: str,
         test_input: str, validator_fn: Callable[[str], bool], source_commit: str = "",
+        sandbox_required: bool = True,
     ) -> ArenaResult:
         language = language.lower()
         if language not in LANGUAGE_OWNERS:
@@ -186,25 +200,45 @@ class LanguageArenaEngine:
             raise ValueError(f"Unsupported track: {track}")
         source_hash = hashlib.sha256(source_code.encode()).hexdigest()
         input_hash = hashlib.sha256(test_input.encode()).hexdigest()
-        owner = LANGUAGE_OWNERS[language]
-        env_label = f"{platform.system()}-{platform.machine()}-{platform.python_version()}"
+        sandbox_required = sandbox_required or self.sandbox_required
+        owner = "DreamCo-Technologies/Dreamcobots" if sandbox_required and not source_commit else LANGUAGE_OWNERS[language]
+        if sandbox_required and self.sandbox is None:
+            result = ArenaResult(challenge_id, track, language, owner, False, False, False,
+                0, 0, 0, 0, 0, source_hash, input_hash, "sandbox_required",
+                error="SANDBOX_REQUIRED", source_commit=source_commit)
+            self._persist_result(result)
+            return result
+        if self.sandbox is not None and not self.sandbox.available:
+            result = ArenaResult(challenge_id, track, language, owner, False, False, False,
+                0, 0, 0, 0, 0, source_hash, input_hash, "sandbox_unavailable",
+                error="DOCKER_UNAVAILABLE", source_commit=source_commit)
+            self._persist_result(result)
+            return result
+        if self.sandbox is not None:
+            env_label = (f"{platform.system()}-{platform.machine()}-{platform.python_version()}-"
+                         f"docker-sandbox-v1-{self.sandbox_image}")
+        else:
+            env_label = f"{platform.system()}-{platform.machine()}-{platform.python_version()}-native-trusted"
 
-        with tempfile.TemporaryDirectory(prefix=f"dreamco_arena_{language}_") as tmp:
+        temp_parent = "/dev/shm" if self.sandbox is not None and Path("/dev/shm").is_dir() else None
+        with tempfile.TemporaryDirectory(prefix=f"dreamco_arena_{language}_", dir=temp_parent) as tmp:
             work = Path(tmp)
             if language == "python":
                 src = work / "solution.py"
                 src.write_text(source_code, encoding="utf-8")
                 pyc = work / "solution.pyc"
-                python = shutil.which("python3") or "python3"
+                python = "python3" if self.sandbox else (shutil.which("python3") or "python3")
                 compile_cmd = [python, "-c",
                     "import py_compile,sys; py_compile.compile(sys.argv[1], cfile=sys.argv[2], doraise=True)",
                     str(src), str(pyc)]
                 run_cmd = [python, str(src)]
                 artifact = pyc
-                compiler_available = bool(shutil.which("python3"))
+                compiler_available = self.sandbox.available if self.sandbox else bool(shutil.which("python3"))
             else:
-                tool = {"c": shutil.which("clang") or shutil.which("gcc"),
-                        "rust": shutil.which("rustc"), "swift": shutil.which("swiftc")}[language]
+                tool = ({"c": "clang", "rust": "rustc", "swift": "swiftc"}[language]
+                        if self.sandbox else
+                        {"c": shutil.which("clang") or shutil.which("gcc"),
+                         "rust": shutil.which("rustc"), "swift": shutil.which("swiftc")}[language])
                 if not tool:
                     result = ArenaResult(challenge_id, track, language, owner, False, False, False,
                         0, 0, 0, 0, 0, source_hash, input_hash, env_label,
@@ -215,7 +249,7 @@ class LanguageArenaEngine:
                 src = work / ("solution" + ext)
                 src.write_text(source_code, encoding="utf-8")
                 binary = work / "solution"
-                compile_cmd = ([tool, "-O2", "-std=c11", "-Wall", "-Wextra", "-Werror", str(src), "-o", str(binary)]
+                compile_cmd = ([tool, "-O2", "-std=c11", "-Wall", "-Wextra", "-Werror", str(src), "-o", str(binary), "-lm"]
                                if language == "c" else
                                [tool, "-O", str(src), "-o", str(binary)])
                 run_cmd = [str(binary)]
@@ -223,12 +257,18 @@ class LanguageArenaEngine:
                 compiler_available = True
 
             compile_ms = 0.0
+            if not compiler_available:
+                result = ArenaResult(challenge_id, track, language, owner, False, False, False,
+                    0, 0, 0, 0, 0, source_hash, input_hash, env_label,
+                    error="TOOLCHAIN_OR_SANDBOX_UNAVAILABLE", source_commit=source_commit)
+                self._persist_result(result)
+                return result
             if language == "python":
                 rc, _, compile_err, compile_ms, _ = self._measure_command(
-                    compile_cmd, work, "", self.timeout_seconds)
+                    compile_cmd, work, "", self.timeout_seconds, self.sandbox)
             else:
                 rc, _, compile_err, compile_ms, _ = self._measure_command(
-                    compile_cmd, work, "", self.timeout_seconds)
+                    compile_cmd, work, "", self.timeout_seconds, self.sandbox)
             if rc != 0:
                 result = ArenaResult(challenge_id, track, language, owner, compiler_available,
                     False, False, compile_ms, 0, 0, 0, 0, source_hash, input_hash,
@@ -237,7 +277,7 @@ class LanguageArenaEngine:
                 return result
 
             rc, stdout, stderr, exec_ms, rss_bytes = self._measure_command(
-                run_cmd, work, test_input, self.timeout_seconds)
+                run_cmd, work, test_input, self.timeout_seconds, self.sandbox)
             try:
                 passed = rc == 0 and bool(validator_fn(stdout))
                 validation_error = None if passed else "CONTRACT_VALIDATION_FAILED"
@@ -247,11 +287,12 @@ class LanguageArenaEngine:
             artifact_bytes = artifact.stat().st_size if artifact.exists() else 0
             score = 0.0
             if passed:
-                speed_points = max(0.0, 15.0 - min(15.0, exec_ms / 20.0))
+                execution_points = max(0.0, 10.0 - min(10.0, exec_ms / 20.0))
+                compile_points = max(0.0, 5.0 - min(5.0, compile_ms / 1000.0))
                 # Missing RSS is not a zero-memory result and earns no memory points.
                 memory_points = 0.0 if rss_bytes == 0 else max(0.0, 10.0 - min(10.0, rss_bytes / (64 * 1024 * 1024)))
                 size_points = max(0.0, 5.0 - min(5.0, artifact_bytes / (2 * 1024 * 1024)))
-                score = round(70.0 + speed_points + memory_points + size_points, 3)
+                score = round(70.0 + execution_points + compile_points + memory_points + size_points, 3)
             result = ArenaResult(challenge_id, track, language, owner, True, True, passed,
                 compile_ms, exec_ms, rss_bytes, artifact_bytes, score, source_hash,
                 input_hash, env_label, stdout, None if passed else (stderr or validation_error), source_commit)
@@ -350,10 +391,12 @@ class LanguageArenaEngine:
     def run_competition(self, challenge_id: str, track: str, prompt: str,
                         submissions: Mapping[str, str], test_input: str,
                         validator_fn: Callable[[str], bool],
-                        source_commits: Mapping[str, str] | None = None) -> list[ArenaResult]:
+                        source_commits: Mapping[str, str] | None = None,
+                        sandbox_required: bool = True) -> list[ArenaResult]:
         source_commits = source_commits or {}
         results = [self.evaluate_submission(challenge_id, track, lang, code, test_input,
-                                             validator_fn, source_commits.get(lang, ""))
+                                             validator_fn, source_commits.get(lang, ""),
+                                             sandbox_required)
                    for lang, code in submissions.items()]
         ratings = self._update_elo(challenge_id, results)
         for item in results:
@@ -363,6 +406,11 @@ class LanguageArenaEngine:
         if winner:
             record = {
                 "status": "REVIEW_PENDING_NOT_TRAINING_APPROVED",
+                "provenance_review": "PENDING",
+                "license_review": "PENDING",
+                "clean_room_review": "PENDING",
+                "secret_and_personal_data_scan": "PENDING",
+                "training_approval": "REQUIRED",
                 "challenge_id": challenge_id, "track": track, "prompt": prompt,
                 "winning_language": winner.language, "owner_repo": winner.owner_repo,
                 "source_sha256": winner.source_sha256, "test_input_sha256": winner.test_input_sha256,

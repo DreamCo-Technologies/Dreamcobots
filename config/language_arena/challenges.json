@@ -30,7 +30,7 @@
       "id": "VC-INDEX-001",
       "track": "vibe_coding",
       "title": "Local vector and symbol indexer",
-      "status": "spec_only",
+      "status": "implemented",
       "objective": "Compute cosine similarity and symbol lookups over a fixed 50000-node local corpus.",
       "input_contract": "Versioned deterministic node corpus, vectors, symbol table and query batch.",
       "output_contract": "Top-k IDs with deterministic tie-breaking plus exact symbol lookup results.",
@@ -53,12 +53,13 @@
       "output_contract": "JSON object with magic, division_id, status and payload_len.",
       "correctness_dimensions": [
         "valid frame decode",
-        "invalid magic rejection",
-        "truncated input rejection",
-        "invalid hex rejection",
-        "big-endian boundary"
+        "zero-length payload",
+        "maximum 16-bit payload length",
+        "division ID and status boundaries",
+        "big-endian boundary values",
+        "deterministic JSON output"
       ],
-      "scale": "fixed frame and edge-case corpus"
+      "scale": "six distinct valid frame cases with boundary coverage"
     },
     {
       "id": "RE-AST-001",
