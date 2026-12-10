@@ -41,9 +41,11 @@ challenge/environment pair; ratings are never combined across different
 workloads or runner environments. Duplicate competitions with identical
 challenge, environment, source hashes, source commits, and input hashes are
 idempotent and do not inflate ratings. Compile time is recorded separately and
-is not mixed into runtime score. Repeated samples, warmups, confidence
-intervals, and workload scaling are still required before making broad
-performance claims.
+is not mixed into runtime score. Linux sandbox wall-clock timings include
+container startup overhead; macOS native timings do not. Compare only within
+the same environment identity and do not compare Linux sandbox latency directly
+with native macOS latency. Repeated samples, warmups, confidence intervals, and
+workload scaling are still required before making broad performance claims.
 
 ## Security boundary
 
