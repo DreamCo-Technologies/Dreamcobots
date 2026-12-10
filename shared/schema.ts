@@ -718,7 +718,7 @@ export const leadEngineRecords = pgTable("lead_engine_records", {
   createdAt: timestamp("created_at", { withTimezone: true }).defaultNow().notNull(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).defaultNow().notNull(),
 }, (table) => ({
-  ownerLeadUnique: uniqueIndex("lead_engine_records_owner_lead_uq").on(table.ownerId, table.leadId),
+  ownerLeadUnique: unique("lead_engine_records_owner_lead_uq").on(table.ownerId, table.leadId),
   ownerStageIdx: index("lead_engine_records_owner_stage_idx").on(table.ownerId, table.stage),
   ownerUpdatedIdx: index("lead_engine_records_owner_updated_idx").on(table.ownerId, table.updatedAt),
 }));
