@@ -55,7 +55,7 @@ test('only website/buddy.js and website/models.js call gated model API routes', 
   assert.ok(script.includes('/api/buddy/route-capability'));
   assert.ok(commandCenterScript.includes('/api/buddy/models/progress'));
   assert.ok(commandCenterScript.includes('response.status === 401'));
-  assert.ok(commandCenterScript.includes('Sign in to view live model data.'));
+  assert.ok(commandCenterScript.includes('Sign in and synchronize the repository catalog to view private records.'));
   assert.match(modelsHtml, /id=["']model-live-auth-notice["']/);
   assert.match(modelsScript, /showModelLiveAuthNotice/);
 });
