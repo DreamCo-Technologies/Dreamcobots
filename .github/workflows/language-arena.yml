@@ -75,6 +75,9 @@ jobs:
         env:
           PYTHONPATH: .
         run: python3 scripts/run_re_arena_demo.py --submission-root specialist-repos
+      - name: Generate Command Center leaderboard projection
+        if: always()
+        run: python3 scripts/generate_language_arena_leaderboard.py
       - name: Upload evidence database and review queue
         if: always()
         uses: actions/upload-artifact@v4
@@ -84,3 +87,4 @@ jobs:
           path: |
             artifacts/telemetry/buddy_evidence.db
             data/bootcamp/arena_winners_review_queue.jsonl
+            website/data/language-arena-leaderboard.json
