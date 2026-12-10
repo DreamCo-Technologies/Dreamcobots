@@ -3,6 +3,7 @@ import { readFileSync } from "node:fs";
 import test from "node:test";
 
 const migration = readFileSync(new URL("../migrations/0002_lead_engine_crm.sql", import.meta.url), "utf8");
+const ownerUniqueRepair = readFileSync(new URL("../migrations/20261209_lead_engine_owner_composite_fk.sql", import.meta.url), "utf8");
 const storage = readFileSync(new URL("../server/lead-engine-storage.ts", import.meta.url), "utf8");
 const schema = readFileSync(new URL("../shared/schema.ts", import.meta.url), "utf8");
 const routes = readFileSync(new URL("../server/routes.ts", import.meta.url), "utf8");
@@ -36,9 +37,16 @@ test("Lead Engine storage sets transaction-local owner context before each opera
 
 test("Lead Engine database schema defines owner and idempotency indexes", () => {
   assert.match(schema, /export const leadEngineRecords = pgTable\("lead_engine_records"/);
-  assert.match(schema, /lead_engine_records_owner_lead_uq/);
+  assert.match(schema, /unique\("lead_engine_records_owner_lead_uq_constraint"\)\.on\(table\.ownerId, table\.leadId\)/);
   assert.match(schema, /export const leadEngineActivities = pgTable\("lead_engine_activities"/);
   assert.match(schema, /lead_engine_activities_owner_event_uq/);
+});
+
+test("legacy Lead Engine databases gain a real composite UNIQUE constraint before foreign-key enforcement", () => {
+  assert.match(ownerUniqueRepair, /GROUP BY owner_id, lead_id[\\s\\S]*?HAVING COUNT\\(\\*\\) > 1/);
+  assert.match(ownerUniqueRepair, /RAISE EXCEPTION/);
+  assert.match(ownerUniqueRepair, /pg_constraint/);
+  assert.match(ownerUniqueRepair, /ADD CONSTRAINT lead_engine_records_owner_lead_uq_constraint[\\s\\S]*?UNIQUE \\(owner_id, lead_id\\)/);
 });
 
 test("activity events cannot be edited while authorized deletion remains possible", () => {
