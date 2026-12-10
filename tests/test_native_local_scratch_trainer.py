@@ -20,28 +20,28 @@ def exact_45m_recipe():
     return {
         "schema": "dreamco.foundry.recipe.v2",
         "status": "RECIPE_ONLY_NATIVE_RUNTIME_IMPLEMENTED",
-        "run_name": "dreamco/dreamfinance-mini",
-        "model_id": "dreamco/dreamfinance-mini",
+        "run_name": "dreamco/masterbot/dreamfinance-45038208",
+        "model_id": "dreamco/masterbot/dreamfinance-45038208",
         "model_version": "0.1.0",
         "division_number": 1,
         "division_name": "DreamFinance",
         "division_id": "DIV-01-DREAMFINANCE",
         "seed": 42001,
         "mode": "scratch",
-        "artifact_dir": "artifacts/foundry/65_divisions/DIV-01-DREAMFINANCE/45m-v1",
+        "artifact_dir": "artifacts/foundry/masterbots/DIV-01-DREAMFINANCE/45m-v1",
         "architecture": {
             "family": "decoder_only_transformer",
-            "parameters_target": 45000000,
+            "parameters_target": 45038208,
             "parameter_tolerance_fraction": 0.0,
-            "estimated_parameters": 45000000,
-            "formula_parameter_count": 45000000,
+            "estimated_parameters": 45038208,
+            "formula_parameter_count": 45038208,
             "parameter_count_method": "formula_plus_runtime_tensor_count",
             "parameter_count_formula": "vocab_size*hidden_size + layers*(4*hidden_size^2 + 3*hidden_size*intermediate_size + norms_per_layer*hidden_size) + (final_norm ? hidden_size : 0)",
-            "vocab_size": 268,
-            "hidden_size": 576,
-            "layers": 12,
+            "vocab_size": 512,
+            "hidden_size": 384,
+            "layers": 19,
             "attention_heads": 8,
-            "intermediate_size": 1394,
+            "intermediate_size": 1536,
             "norms_per_layer": 2,
             "tie_word_embeddings": True,
             "attention_bias": False,
@@ -52,7 +52,7 @@ def exact_45m_recipe():
         },
         "tokenizer": {
             "algorithm": "DreamCo native byte-fallback tokenizer",
-            "vocab_size": 268,
+            "vocab_size": 512,
             "division_owned": True,
             "fit_split": "train",
             "special_tokens": special_tokens,
@@ -81,7 +81,7 @@ def exact_45m_recipe():
             "training_status": "BLOCKED_UNTIL_LANE_DATA_AND_SIGNED_RUN_TICKET",
         },
         "independent_model_contract": {
-            "full_parameter_target": 45000000,
+            "full_parameter_target": 45038208,
             "parameter_tolerance_fraction": 0.0,
             "independent_initialization": True,
             "independent_full_weights": True,
@@ -115,8 +115,8 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
             path.write_text(json.dumps(recipe), encoding="utf-8")
             loaded = weights_module.load_recipe(path)
             self.assertEqual(loaded["model_id"], loaded["run_name"])
-            self.assertEqual(loaded["architecture"]["parameters_target"], 45000000)
-            self.assertEqual(loaded["tokenizer"]["vocab_size"], 268)
+            self.assertEqual(loaded["architecture"]["parameters_target"], 45038208)
+            self.assertEqual(loaded["tokenizer"]["vocab_size"], 512)
 
     def test_native_loader_accepts_only_offline_full_weight_recipe_v2(self):
         recipe = exact_45m_recipe()
@@ -310,11 +310,11 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
                 "division_id": "DIV-01-DREAMFINANCE",
                 "seed": 42001,
                 "architecture": {
-                    "parameters_target": 45000000,
+                    "parameters_target": 45038208,
                     "parameter_tolerance_fraction": 0.0,
-                    "hidden_size": 576,
-                    "intermediate_size": 1394,
-                    "layers": 12,
+                    "hidden_size": 384,
+                    "intermediate_size": 1536,
+                    "layers": 19,
                     "attention_heads": 8,
                 },
                 "packing": {"sequence_length": 8},
