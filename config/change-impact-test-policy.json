@@ -471,10 +471,12 @@
     },
     {
       "sources": [
-        "buddy/bootcamp/biomed_study_engine.py"
+        "buddy/bootcamp/biomed_study_engine.py",
+        "buddy/bootcamp/biomed_alignment.py"
       ],
       "tests": [
-        "tests/test_biomed_study_engine.py"
+        "tests/test_biomed_study_engine.py",
+        "tests/test_biomed_alignment.py"
       ],
       "reason": "Biomedical sequence provenance, rights, and reference-baseline validation"
     },
