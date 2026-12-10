@@ -16,7 +16,8 @@
     "buddy/learning/registered_runner_test.py",
     "buddy/learning/workflow_benchmark_readiness_test.py",
     "media_studio/tests/",
-    "stages/08_media_studio/tests/"
+    "stages/08_media_studio/tests/",
+    "buddy/bootcamp/live_learning_bridge_test.py"
   ],
   "high_risk_path_keywords": [
     "stripe",
@@ -763,6 +764,30 @@
         "tests/test_media_studio_model_runtime.py"
       ],
       "reason": "Media Studio checkpoint loading and hash-verification runtime contract"
+    },
+    {
+      "sources": [
+        "buddy/knowledge/capability_library.py",
+        "scripts/run_vc_vector_demo.py"
+      ],
+      "tests": [
+        "tests/test_arena_language_routing.py",
+        "tests/test_language_arena_competition.py"
+      ],
+      "reason": "Four-language arena routing evidence and VC-INDEX-001 vector benchmark contract"
+    },
+    {
+      "sources": [
+        "buddy/bootcamp/live_learning_bridge.py",
+        "buddy/bootcamp/learning_execution_contract.json",
+        ".github/workflows/buddy-continuous-learning-planner.yml",
+        ".github/workflows/continuous-learning-runner.yml"
+      ],
+      "tests": [
+        "tests/test_buddy_live_learning_bridge.py",
+        "tests/test_buddy_learning_runtime_bridge.py"
+      ],
+      "reason": "Buddy live-learning proposal, execution, completion, holdout, and training-promotion provenance contract"
     }
   ],
   "evidence_rules": {
