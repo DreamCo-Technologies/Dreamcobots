@@ -189,7 +189,13 @@ def build_all_candidates(
             "target_model_id": target["model_id"],
             "target_name": target["target_name"],
             "candidate_sha256": _sha(payload),
-            "specialization_status": "NOT_POPULATED_DOMAIN_SPECIFIC_LESSONS_REQUIRED",
+            "specialization_status": (
+                "NOT_POPULATED_MASTERBOT_SPECIFIC_LESSONS_REQUIRED"
+                if target["division_type"] == "masterbot"
+                else "NOT_POPULATED_DOMAIN_SPECIFIC_LESSONS_REQUIRED"
+            ),
+            "dataset_quality_status": "SEED_ONLY_INSUFFICIENT_FOR_MODEL_TRAINING",
+            "training_readiness_status": "BLOCKED_INSUFFICIENT_SPECIALIST_DATA_AND_PENDING_REVIEW",
             "candidate_scope": "SHARED_FOUNDATION_ONLY",
             "training_approved": False,
             "training_started": False,
@@ -211,7 +217,9 @@ def build_all_candidates(
             "division_id": target["division_id"],
             "division_type": target["division_type"],
             "target_model_id": target["model_id"],
-            "specialization_status": "NOT_POPULATED_DOMAIN_SPECIFIC_LESSONS_REQUIRED",
+            "specialization_status": manifest["specialization_status"],
+            "dataset_quality_status": "SEED_ONLY_INSUFFICIENT_FOR_MODEL_TRAINING",
+            "training_readiness_status": "BLOCKED_INSUFFICIENT_SPECIALIST_DATA_AND_PENDING_REVIEW",
             "candidate_scope": "SHARED_FOUNDATION_ONLY",
             "ai_training_allowed": False,
             "training_approved": False,
@@ -249,6 +257,8 @@ def build_all_candidates(
         "candidate_row_count": total_rows,
         "candidate_scope": "SHARED_FOUNDATION_ONLY",
         "domain_specialization_status": "NOT_POPULATED_REQUIRES_ORIGINAL_DOMAIN_LESSONS",
+        "dataset_quality_status": "SEED_ONLY_INSUFFICIENT_FOR_MODEL_TRAINING",
+        "training_readiness_status": "BLOCKED_INSUFFICIENT_SPECIALIST_DATA_AND_PENDING_REVIEW",
         "training_approved": False,
         "training_started": False,
         "weights_trained": False,
