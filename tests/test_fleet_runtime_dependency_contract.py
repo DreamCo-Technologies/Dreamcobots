@@ -102,7 +102,7 @@ def test_all_declared_cryptography_install_paths_exclude_vulnerable_versions():
     assert "tests/test_run_prospectus.py" in audit_source
     assert "tests/test_file_prospectus.py" in audit_source
     assert any(
-        step.get("name") in {"Rebuild and verify prospectuses after full-audit status is written", "Rebuild generated catalogs after full-audit status is written"}
+        step.get("name") == "Rebuild generated catalogs after full-audit status is written"
         for step in steps
     )
     package = json.loads((ROOT / "package.json").read_text(encoding="utf-8"))
