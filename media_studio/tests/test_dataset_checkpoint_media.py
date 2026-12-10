@@ -5,7 +5,7 @@ import torch
 import torchaudio
 import soundfile as sf
 from torch import nn
-from core.checkpoint_loader import CheckpointVerificationError,load_verified_checkpoint
+from media_studio.core.checkpoint_loader import CheckpointVerificationError,load_verified_checkpoint
 from core.media_assembler import MediaExportError,NativeMediaAssembler
 from media_studio.training.prepare_datasets import DreamCoDatasetPreparer
 
