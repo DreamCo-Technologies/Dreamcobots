@@ -254,7 +254,7 @@ test("Command Center records enforce database owner RLS on every private route",
 
 test("Buddy memory routes use the owner-scoped RLS transaction", () => {
   const start = routes.indexOf('app.post("/api/buddy/memory/save"');
-  const end = routes.indexOf('app.post("/api/buddy/memory/preferences-plan"', start);
+  const end = routes.indexOf('app.post("/api/buddy/refactor"', start);
   assert.ok(start >= 0 && end > start, "private Buddy memory routes must remain grouped");
   const memoryRoutes = routes.slice(start, end);
   for (const route of [
