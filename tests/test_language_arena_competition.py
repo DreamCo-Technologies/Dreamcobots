@@ -7,6 +7,7 @@ from scripts.language_arena_competition import LanguageArenaEngine
 from scripts.run_re_arena_demo import (
     SUBMISSIONS, TEST_HEX, load_specialist_submissions, validate_packet_json,
 )
+from scripts.validate_language_arena_catalog import CATALOG, validate_catalog
 
 
 def test_packet_contract_accepts_expected_output():
@@ -89,3 +90,16 @@ def test_specialist_loader_rejects_mismatched_manifest(tmp_path):
     import pytest
     with pytest.raises((ValueError, FileNotFoundError)):
         load_specialist_submissions(tmp_path)
+
+
+def test_ten_challenge_catalog_is_valid_and_truthful():
+    payload = json.loads(CATALOG.read_text(encoding="utf-8"))
+    assert validate_catalog(payload) == []
+    assert len(payload["challenges"]) == 10
+    assert sum(item["status"] == "implemented" for item in payload["challenges"]) == 1
+
+
+def test_catalog_rejects_claiming_spec_only_challenge_is_implemented():
+    payload = json.loads(CATALOG.read_text(encoding="utf-8"))
+    payload["challenges"][0]["status"] = "implemented"
+    assert any("only RE-BIN-001" in error for error in validate_catalog(payload))
