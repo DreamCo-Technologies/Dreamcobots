@@ -8,7 +8,7 @@ import sys
 
 from scripts.language_arena_competition import ArenaResult, LANGUAGE_OWNERS, LanguageArenaEngine
 from scripts.run_re_arena_demo import (
-    SUBMISSIONS, TEST_HEX, load_specialist_submissions, validate_packet_json,
+    SUBMISSIONS, TEST_HEX, load_specialist_commits, load_specialist_submissions, validate_packet_json,
 )
 from scripts.validate_language_arena_catalog import CATALOG, validate_catalog
 from scripts.generate_language_arena_leaderboard import build_leaderboard
@@ -300,3 +300,20 @@ def test_untrusted_submission_fails_closed_without_sandbox(tmp_path, monkeypatch
     assert not result.passed_tests
     assert result.error == "SANDBOX_REQUIRED"
     assert result.owner_repo == "DreamCo-Technologies/Dreamcobots"
+
+
+def test_specialist_commit_loader_rejects_dirty_worktrees(tmp_path):
+    root = tmp_path / "specialists"
+    for language in ("python", "c", "rust", "swift"):
+        repo = root / language
+        repo.mkdir(parents=True)
+        subprocess.run(["git", "init", "-q"], cwd=repo, check=True)
+        subprocess.run(["git", "config", "user.email", "arena@example.invalid"], cwd=repo, check=True)
+        subprocess.run(["git", "config", "user.name", "Arena Test"], cwd=repo, check=True)
+        (repo / "README.md").write_text("clean snapshot\n", encoding="utf-8")
+        subprocess.run(["git", "add", "README.md"], cwd=repo, check=True)
+        subprocess.run(["git", "commit", "-q", "-m", "fixture"], cwd=repo, check=True)
+    (root / "python" / "README.md").write_text("modified snapshot\n", encoding="utf-8")
+    import pytest
+    with pytest.raises(ValueError, match="Dirty specialist worktree"):
+        load_specialist_commits(root)
