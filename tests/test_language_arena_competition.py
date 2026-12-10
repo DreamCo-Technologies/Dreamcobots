@@ -12,6 +12,7 @@ from scripts.run_re_arena_demo import (
 )
 from scripts.validate_language_arena_catalog import CATALOG, validate_catalog
 from scripts.generate_language_arena_leaderboard import build_leaderboard
+from scripts.arena_sandbox import DockerSandbox
 
 
 def test_packet_contract_accepts_expected_output():
@@ -265,3 +266,34 @@ def test_vector_submission_loader_checks_all_four_manifests(tmp_path):
         }), encoding="utf-8")
     loaded = load_challenge_submissions(tmp_path, "VC-INDEX-001", expected)
     assert set(loaded) == {"python", "c", "rust", "swift"}
+
+
+def test_docker_sandbox_command_enforces_isolation_and_resource_limits(tmp_path):
+    image_id = "sha256:" + "a" * 64
+    sandbox = DockerSandbox(image_id)
+    sandbox.docker = "docker"  # command construction is tested without a daemon
+    source = tmp_path / "solution.c"
+    source.write_text("int main(void) { return 0; }", encoding="utf-8")
+    command = sandbox.build_command(
+        ["clang", str(source), "-o", str(tmp_path / "solution")],
+        tmp_path, "dreamco-arena-unit-test",
+    )
+    for flag in ("--network", "none", "--read-only", "--cap-drop", "ALL",
+                 "--pids-limit", "64", "--memory", "512m", "--cpus", "1",
+                 "--security-opt", "no-new-privileges:true", "--user", "10001:10001"):
+        assert flag in command
+    assert image_id in command
+    assert "/workspace/solution.c" in command
+    assert str(tmp_path) not in " ".join(command[command.index(image_id) + 1:])
+
+
+def test_untrusted_submission_fails_closed_without_sandbox(tmp_path):
+    engine = LanguageArenaEngine(str(tmp_path / "sandbox.db"), str(tmp_path / "review.jsonl"))
+    result = engine.evaluate_submission(
+        "UNTRUSTED-001", "vibe_coding", "python",
+        'print("must not execute")', "", lambda output: True,
+        sandbox_required=True,
+    )
+    assert not result.compiled
+    assert not result.passed_tests
+    assert result.error == "SANDBOX_REQUIRED"
