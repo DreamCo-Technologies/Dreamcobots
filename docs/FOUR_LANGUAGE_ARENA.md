@@ -56,10 +56,10 @@ identity, so results from different sandbox images are not silently combined.
 
 The macOS native profile runs only the pinned, reviewed specialist-repository
 fixtures; it is a native performance profile, not the untrusted-code sandbox.
-Temporary directories alone do not sandbox malicious code. Any future Buddy or
-user-generated submission must call the engine with `sandbox_required=True`;
-without a configured immutable sandbox image, it fails closed with
-`SANDBOX_REQUIRED`. The Docker boundary is defense-in-depth, not a guarantee
+Temporary directories alone do not sandbox malicious code. The engine defaults to `sandbox_required=True`; without a configured immutable
+sandbox image, an untrusted submission fails closed with `SANDBOX_REQUIRED`.
+Only the pinned specialist-fixture scripts explicitly identify their inputs as
+reviewed repository code. The Docker boundary is defense-in-depth, not a guarantee
 against kernel/container-runtime vulnerabilities. For hostile multi-tenant
 execution, a stronger isolation boundary such as gVisor or microVMs may be
 required.
