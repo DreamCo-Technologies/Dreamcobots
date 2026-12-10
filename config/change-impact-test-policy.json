@@ -227,7 +227,8 @@
       ],
       "tests": [
         "tests/command-center-page.test.mjs",
-        "tests/repository-workbench.browser.cjs"
+        "tests/repository-workbench.browser.cjs",
+        "tests/buddy-model-auth-notice.test.mjs"
       ]
     },
     {
@@ -778,18 +779,10 @@
         ".github/workflows/offline-bootcamp-ip-audit.yml"
       ],
       "tests": [
-        "tests/test_offline_bootcamp_ip_audit_workflow.py"
-      ],
-      "reason": "Run full clean-room screening only when curriculum/reference inputs change; keep manual dispatch fail-closed"
-    },
-    {
-      "sources": [
-        ".github/workflows/offline-bootcamp-ip-audit.yml"
-      ],
-      "tests": [
+        "tests/test_offline_bootcamp_ip_audit_workflow.py",
         "tests/test_run_ip_audit.py"
       ],
-      "reason": "Push-scoped offline IP audit workflow behavior and manual-dispatch fail-closed contract"
+      "reason": "Run full clean-room screening only when curriculum/reference inputs change; keep manual dispatch fail-closed"
     },
     {
       "sources": [
@@ -806,8 +799,7 @@
       "sources": [
         "tools/fleet_runtime_audit.py",
         ".github/workflows/fleet-runtime-truth.yml",
-        ".github/workflows/65-division-45m-recipe-contract.yml",
-        "website/buddy-command-center.js"
+        ".github/workflows/65-division-45m-recipe-contract.yml"
       ],
       "tests": [
         "tests/test_fleet_runtime_audit.py",
