@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 import sqlite3
 from pathlib import Path
@@ -239,7 +240,25 @@ def test_reference_fasta_requires_item_level_rights_and_provenance(tmp_path):
         sequence_origin="reference",
         source_manifest=manifest,
     )
-    assert records[0]["sequence_sha256"] == __import__("hashlib").sha256(b"ACGT").hexdigest()
+    assert records[0]["sequence_sha256"] == hashlib.sha256(b"ACGT").hexdigest()
+
+
+def test_requested_biomedical_division_ids_remain_blocked_until_registry_reconciliation():
+    root = Path(__file__).resolve().parents[1]
+    registry = json.loads((root / "config/masterbot-65-registry.json").read_text())
+    owners = {row["name"]: row["id"] for row in registry["divisions"]}
+    assert owners["DreamHealth"] == 25
+    assert owners["DreamScience"] == 30
+    assert owners["DreamLegal"] == 23
+    assert "DreamBiotech" not in owners
+
+    tracks = json.loads((root / "data/bootcamp/biomed_genomics_tracks.json").read_text())
+    requested = {row["division"]: row["division_id"] for row in tracks["division_ownership"]}
+    assert requested == {"DreamHealth": 48, "DreamScience": 47, "DreamBiotech": 23}
+    assert all(
+        row["mapping_status"] == "user_requested_id_pending_reconciliation_with_current_repository_registries"
+        for row in tracks["division_ownership"]
+    )
 
 
 def test_curriculum_is_registered_but_not_routed_or_published_before_review():
