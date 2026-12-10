@@ -30,7 +30,7 @@
       "id": "VC-INDEX-001",
       "track": "vibe_coding",
       "title": "Local vector and symbol indexer",
-      "status": "spec_only",
+      "status": "implemented",
       "objective": "Compute cosine similarity and symbol lookups over a fixed 50000-node local corpus.",
       "input_contract": "Versioned deterministic node corpus, vectors, symbol table and query batch.",
       "output_contract": "Top-k IDs with deterministic tie-breaking plus exact symbol lookup results.",
