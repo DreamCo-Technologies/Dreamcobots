@@ -1,8 +1,10 @@
 """Run RE-BIN-001 against four reviewed, repository-owned fixtures."""
 from __future__ import annotations
 
+import argparse
 import json
 import sys
+from pathlib import Path
 
 from scripts.language_arena_competition import LanguageArenaEngine
 
@@ -77,9 +79,40 @@ def validate_packet_json(output: str) -> bool:
     return (value == {"magic": "DC", "division_id": 18, "status": 1, "payload_len": 256})
 
 
+def load_specialist_submissions(root: Path) -> dict[str, str]:
+    """Load manifest-checked source snapshots from the four independent repos."""
+    extensions = {"python": "py", "c": "c", "rust": "rs", "swift": "swift"}
+    loaded: dict[str, str] = {}
+    expected = {"magic": "DC", "division_id": 18, "status": 1, "payload_len": 256}
+    for language, extension in extensions.items():
+        directory = root / language / "arena" / "submissions" / "re-bin-001"
+        manifest_path = directory / "submission.json"
+        source_path = directory / f"main.{extension}"
+        if not manifest_path.is_file() or not source_path.is_file():
+            raise FileNotFoundError(f"Missing {language} specialist submission under {directory}")
+        manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+        if manifest.get("schema") != "dreamco.arena_submission.v1":
+            raise ValueError(f"Unsupported {language} submission manifest schema")
+        if manifest.get("challenge_id") != "RE-BIN-001" or manifest.get("language") != language:
+            raise ValueError(f"Submission identity mismatch for {language}")
+        if manifest.get("entrypoint") != source_path.name:
+            raise ValueError(f"Submission entrypoint mismatch for {language}")
+        if manifest.get("expected_output") != expected:
+            raise ValueError(f"Submission output contract mismatch for {language}")
+        if manifest.get("network_required") is not False or manifest.get("deterministic") is not True:
+            raise ValueError(f"Submission safety contract mismatch for {language}")
+        loaded[language] = source_path.read_text(encoding="utf-8")
+    return loaded
+
+
 if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--submission-root", type=Path,
+                        help="Root containing python/, c/, rust/, swift/ checkouts.")
+    args = parser.parse_args()
+    submissions = load_specialist_submissions(args.submission_root) if args.submission_root else SUBMISSIONS
     results = LanguageArenaEngine().run_competition(
-        "RE-BIN-001", "reverse_engineering", PROMPT, SUBMISSIONS,
+        "RE-BIN-001", "reverse_engineering", PROMPT, submissions,
         TEST_HEX, validate_packet_json,
     )
     for rank, result in enumerate(results, 1):
