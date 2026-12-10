@@ -244,7 +244,18 @@ def generate(
     assignments = load_assignments(assignments_path)
     domain_crosswalk = load_domain_crosswalk(crosswalk_path) if crosswalk_path.exists() else {}
     crosswalk_rows = read_json(crosswalk_path).get("domains", []) if crosswalk_path.exists() else []
-    unresolved_supplemental_domains = sum(1 for row in crosswalk_rows if isinstance(row, dict) and row.get("mapping_status") == "unresolved")
+    unresolved_supplemental_domains = sum(
+        1 for row in crosswalk_rows
+        if isinstance(row, dict) and row.get("mapping_status") == "unresolved"
+    )
+    approved_collaborator_domains = sum(
+        1 for row in crosswalk_rows
+        if isinstance(row, dict) and row.get("mapping_status") == "approved_collaborator_mapping"
+    )
+    approved_primary_domains = sum(
+        1 for row in crosswalk_rows
+        if isinstance(row, dict) and row.get("mapping_status") == "approved_exact_name_match"
+    )
     output_dir.mkdir(parents=True, exist_ok=True)
     entries = []
     invalid = 0
@@ -267,8 +278,11 @@ def generate(
         "generated_manifest_count": len(entries),
         "domain_division_lane_count": sum(1 for lane in lanes if lane["id"] <= 45),
         "shared_platform_lane_count": sum(1 for lane in lanes if lane["id"] > 45),
-        "proposed_domain_mapping_count": len(domain_crosswalk),
+        "approved_primary_domain_mapping_count": approved_primary_domains,
+        "approved_collaborator_domain_count": approved_collaborator_domains,
         "unresolved_supplemental_domain_count": unresolved_supplemental_domains,
+        # Backward-compatible alias; new consumers should use the approved name.
+        "proposed_domain_mapping_count": len(domain_crosswalk),
         "domain_mappings_owner_approved": sum(1 for row in domain_crosswalk.values() if row.get("owner_approval") is True),
         "lanes_with_validation_errors": invalid,
         "task_assignment_file_present": assignments_path.exists(),
