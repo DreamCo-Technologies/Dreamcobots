@@ -2,8 +2,10 @@
 
 ## Scope
 
-The first checked-in challenge is RE-BIN-001, a six-byte binary-frame decoder
-implemented independently in the Python, C, Rust, and Swift specialist repositories. The same hexadecimal input and exact
+The currently executable challenges are RE-BIN-001, a six-byte binary-frame
+decoder, and VC-INDEX-001, a deterministic cosine-similarity top-k indexer.
+Both are implemented independently in the Python, C, Rust, and Swift specialist
+repositories. The same hexadecimal input and exact
 JSON contract are used for each implementation. The arena checks out each independent specialist repository at an immutable
 commit SHA and loads its challenge entrypoint only after validating the
 submission manifest's schema, challenge identity, language, entrypoint,
