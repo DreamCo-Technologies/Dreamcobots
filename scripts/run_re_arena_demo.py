@@ -140,7 +140,7 @@ if __name__ == "__main__":
     source_commits = load_specialist_commits(args.submission_root)
     results = LanguageArenaEngine().run_competition(
         "RE-BIN-001", "reverse_engineering", PROMPT, submissions,
-        TEST_HEX, validate_packet_json, source_commits,
+        TEST_HEX, validate_packet_json, source_commits, sandbox_required=False,
     )
     for rank, result in enumerate(results, 1):
         status = "PASS" if result.passed_tests else ("SKIP" if not result.toolchain_available else "FAIL")
