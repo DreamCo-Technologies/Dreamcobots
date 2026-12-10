@@ -8,6 +8,13 @@ on:
       - "config/freecodecamp-complete-learning-path.json"
       - "config/buddy-university-curriculum.json"
       - "data/dreamco_training/**"
+      - "config/model-fleet-120-registry.json"
+      - "config/domain-55-training-registry.json"
+      - "config/generated/canonical-120-division-catalog.json"
+      - "config/generated/masterbot-55-domain-crosswalk.json"
+      - "tools/build_canonical_120_division_catalog.py"
+      - "tests/test_canonical_120_division_catalog.py"
+      - "docs/BOOTCAMP_120_TARGET_CANDIDATE_PIPELINE.md"
       - "config/dreamco-training-source-registry.json"
       - "config/dreamco-first-party-training-factory.json"
       - "config/buddy-training-data-provenance-policy.json"
@@ -35,6 +42,13 @@ on:
       - "config/freecodecamp-complete-learning-path.json"
       - "config/buddy-university-curriculum.json"
       - "data/dreamco_training/**"
+      - "config/model-fleet-120-registry.json"
+      - "config/domain-55-training-registry.json"
+      - "config/generated/canonical-120-division-catalog.json"
+      - "config/generated/masterbot-55-domain-crosswalk.json"
+      - "tools/build_canonical_120_division_catalog.py"
+      - "tests/test_canonical_120_division_catalog.py"
+      - "docs/BOOTCAMP_120_TARGET_CANDIDATE_PIPELINE.md"
       - "config/dreamco-training-source-registry.json"
       - "config/dreamco-first-party-training-factory.json"
       - "config/buddy-training-data-provenance-policy.json"
@@ -87,8 +101,10 @@ jobs:
             buddy/datasets/hub.py \
             tools/build_dreamco_bootcamp_seed_data.py \
             tools/build_dreamco_bootcamp_120_candidates.py \
+            tools/build_canonical_120_division_catalog.py \
             tools/build_dreamco_training_factory.py \
             tests/test_dreamco_bootcamp_120_candidates.py \
+            tests/test_canonical_120_division_catalog.py \
             tests/test_dreamco_bootcamp_seed_data.py \
             tests/test_dreamco_training_factory.py \
             tests/test_buddy_dataset_research_metadata_adapters.py \
@@ -100,6 +116,7 @@ jobs:
         run: |
           python -m unittest discover -s tests -p "test_dreamco_bootcamp_seed_data.py" -v
           python -m unittest discover -s tests -p "test_dreamco_bootcamp_120_candidates.py" -v
+          python -m unittest discover -s tests -p "test_canonical_120_division_catalog.py" -v
           python -m unittest discover -s tests -p "test_dreamco_training_factory.py" -v
           python -m unittest discover -s tests -p "test_buddy_dataset_research_metadata_adapters.py" -v
           python -m unittest discover -s tests -p "test_buddy_dataset_license_policy.py" -v
@@ -111,6 +128,7 @@ jobs:
         run: |
           set -euo pipefail
           out="${RUNNER_TEMP}/dreamco-bootcamp-candidates"
+          python tools/build_canonical_120_division_catalog.py --check
           python tools/build_dreamco_bootcamp_120_candidates.py --out "$out"
           python - "$out/build-report.json" <<'PY'
           import json, pathlib, sys
