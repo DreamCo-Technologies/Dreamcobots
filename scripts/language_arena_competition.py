@@ -387,7 +387,7 @@ class LanguageArenaEngine:
                         submissions: Mapping[str, str], test_input: str,
                         validator_fn: Callable[[str], bool],
                         source_commits: Mapping[str, str] | None = None,
-                        sandbox_required: bool = False) -> list[ArenaResult]:
+                        sandbox_required: bool = True) -> list[ArenaResult]:
         source_commits = source_commits or {}
         results = [self.evaluate_submission(challenge_id, track, lang, code, test_input,
                                              validator_fn, source_commits.get(lang, ""),
