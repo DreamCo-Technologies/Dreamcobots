@@ -43,10 +43,12 @@ test("Lead Engine database schema defines owner and idempotency indexes", () => 
 });
 
 test("legacy Lead Engine databases gain a real composite UNIQUE constraint before foreign-key enforcement", () => {
-  assert.match(ownerUniqueRepair, /GROUP BY owner_id, lead_id[\s\S]*?HAVING COUNT\\(\\*\\) > 1/);
+  assert.ok(ownerUniqueRepair.includes("GROUP BY owner_id, lead_id"));
+  assert.ok(ownerUniqueRepair.includes("HAVING COUNT(*) > 1"));
   assert.match(ownerUniqueRepair, /RAISE EXCEPTION/);
   assert.match(ownerUniqueRepair, /pg_constraint/);
-  assert.match(ownerUniqueRepair, /ADD CONSTRAINT lead_engine_records_owner_lead_uq_constraint[\s\S]*?UNIQUE \\(owner_id, lead_id\\)/);
+  assert.ok(ownerUniqueRepair.includes("ADD CONSTRAINT lead_engine_records_owner_lead_uq_constraint"));
+  assert.ok(ownerUniqueRepair.includes("UNIQUE (owner_id, lead_id)"));
 });
 
 test("activity events cannot be edited while authorized deletion remains possible", () => {
