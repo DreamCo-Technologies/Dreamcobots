@@ -4,6 +4,7 @@ import test from "node:test";
 
 const schema = fs.readFileSync("shared/schema.ts", "utf8");
 const routes = fs.readFileSync("server/routes.ts", "utf8");
+const storageSource = fs.readFileSync("server/storage.ts", "utf8");
 const migration = fs.readFileSync("migrations/20261204_command_center_records.sql", "utf8");
 const rlsMigration = fs.readFileSync("migrations/20261207_command_center_records_rls.sql", "utf8");
 const repairMigration = fs.readFileSync("migrations/20261205_repair_owner_unique_constraints.sql", "utf8");
@@ -80,7 +81,9 @@ test("private record API enforces OAuth ownership and same-origin writes", () =>
   assert.match(routes, /unresolved_domain_divisions !== 10/);
   assert.match(routes, /unresolved_masterbots !== 20/);
   assert.match(routes, /sharedPlatformMasterbots: 20/);
-  assert.match(routes, /db\.transaction/);
+  assert.match(routes, /withBuddyConversationOwner/);
+  assert.match(storageSource, /return db\.transaction\(async \(tx\) =>/);
+  assert.match(storageSource, /set_config\(\x27app\.owner_id\x27/);
   assert.match(routes, /64 \* 1024/);
   assert.match(routes, /Sign in is required/);
   assert.match(routes, /rateLimit\(\{ windowMs: 60_000/);
