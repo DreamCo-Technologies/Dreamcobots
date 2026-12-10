@@ -29,10 +29,15 @@ passing submissions receive a non-zero score. Timing and memory are comparable
 only within the same challenge, runner image, architecture, and environment.
 RSS is zero when unavailable and must be treated as missing, not zero usage.
 
-The first-pass score is a deterministic within-run ranking aid, not a universal
-language ranking or an Elo rating. Compile time is recorded separately and is
-not mixed into runtime score. Repeated samples, warmups, confidence intervals,
-and workload scaling are required before making performance claims.
+The first-pass score is a deterministic within-run ranking aid. The SQLite
+`language_arena_elo` table maintains a separate Elo rating for each
+challenge/environment pair; ratings are never combined across different
+workloads or runner environments. Duplicate competitions with identical
+challenge, environment, source hashes, source commits, and input hashes are
+idempotent and do not inflate ratings. Compile time is recorded separately and
+is not mixed into runtime score. Repeated samples, warmups, confidence
+intervals, and workload scaling are still required before making broad
+performance claims.
 
 ## Security boundary
 
