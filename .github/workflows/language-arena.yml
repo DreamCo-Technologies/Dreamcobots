@@ -82,7 +82,7 @@ jobs:
           echo "DREAMCO_ARENA_SANDBOX_IMAGE=${IMAGE_ID}" >> "$GITHUB_ENV"
           echo "DREAMCO_ARENA_SANDBOX_REQUIRED=1" >> "$GITHUB_ENV"
           mkdir -p artifacts/telemetry
-          printf '{"base_image":"swift:6.0.3-jammy","base_image_id":"%s","sandbox_image_id":"%s"}\\n' "$BASE_IMAGE_ID" "$IMAGE_ID" > artifacts/telemetry/arena-sandbox-build.json
+          printf '{"base_image":"swift:6.0.3-jammy","base_image_id":"%s","sandbox_image_id":"%s"}\n' "$BASE_IMAGE_ID" "$IMAGE_ID" > artifacts/telemetry/arena-sandbox-build.json
           docker image inspect "$IMAGE_ID" > artifacts/telemetry/arena-sandbox-image.json
           docker run --rm --network none "$IMAGE_ID" dpkg-query -W > artifacts/telemetry/arena-sandbox-packages.txt
       - name: Verify sandbox toolchains
