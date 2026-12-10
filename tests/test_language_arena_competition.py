@@ -167,6 +167,7 @@ def test_leaderboard_projection_contains_only_latest_evidence(tmp_path):
     assert contender["language"] == "python"
     assert contender["status"] == "pass"
     assert contender["source_commit"] == "d" * 40
+    assert len(contender["test_input_sha256"]) == 64
     assert "stdout" not in contender
 
 
