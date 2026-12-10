@@ -177,7 +177,7 @@ class BiomedGenomicsLab:
             raise TypeError(f"{label} input must be text.")
         if not text or len(text.encode("utf-8")) > MAX_SEQUENCE_FILE_BYTES:
             raise ValueError(f"{label} input must be non-empty and at most {MAX_SEQUENCE_FILE_BYTES} bytes.")
-        return text.replace("\\r\\n", "\\n").replace("\\r", "\\n").split("\\n")
+        return text.splitlines()
 
     def parse_fasta_text(
         self,
