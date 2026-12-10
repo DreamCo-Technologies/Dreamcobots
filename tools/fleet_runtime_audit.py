@@ -390,9 +390,17 @@ def python_checks(folder: str, timeout: int, skip_tests: bool) -> dict[str, Any]
                                   "missing_third_party": sorted(set(data["missing_deps"].values())),
                                   "modules_needing_missing_deps": len(data["missing_deps"]),
                                   "script_style_imports": len(data["script_style"])}
-    pat = re.compile(rf"^\s*(from|import)\s+{re.escape(folder)}(\.|\s|$)", re.M)
-    tests = sorted({rel(p) for p in (ROOT / "tests").glob("test_*.py") if pat.search(p.read_text(encoding="utf-8", errors="replace"))}
-                   | {rel(p) for p in base.rglob("test_*.py")})
+    pat = re.compile(rf"^\\s*(from|import)\\s+{re.escape(folder)}(\\.|\\s|$)", re.M)
+    # Some tests add a source folder to sys.path and import modules by bare
+    # filename. Count those tests as consumers of that folder too.
+    path_insertion = re.compile(rf"""(?:ROOT|root)\\s*/\\s*["']{re.escape(folder)}["']""")
+    tests = sorted({
+        rel(p) for p in (ROOT / "tests").glob("test_*.py")
+        if (
+            pat.search(p.read_text(encoding="utf-8", errors="replace"))
+            or path_insertion.search(p.read_text(encoding="utf-8", errors="replace"))
+        )
+    } | {rel(p) for p in base.rglob("test_*.py")})
     # Generated-catalog assertions are deferred in every folder that imports
     # them. fleet-runtime-truth.yml refreshes their source evidence after the
     # audit status is written, then reruns the complete deferred suite.
