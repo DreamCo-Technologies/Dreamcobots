@@ -155,9 +155,13 @@ class LanguageArenaEngine:
             if language == "python":
                 src = work / "solution.py"
                 src.write_text(source_code, encoding="utf-8")
-                compile_cmd = [shutil.which("python3") or "python3", "-m", "py_compile", str(src)]
-                run_cmd = [shutil.which("python3") or "python3", str(src)]
-                artifact = src
+                pyc = work / "solution.pyc"
+                python = shutil.which("python3") or "python3"
+                compile_cmd = [python, "-c",
+                    "import py_compile,sys; py_compile.compile(sys.argv[1], cfile=sys.argv[2], doraise=True)",
+                    str(src), str(pyc)]
+                run_cmd = [python, str(src)]
+                artifact = pyc
                 compiler_available = bool(shutil.which("python3"))
             else:
                 tool = {"c": shutil.which("clang") or shutil.which("gcc"),
@@ -205,7 +209,8 @@ class LanguageArenaEngine:
             score = 0.0
             if passed:
                 speed_points = max(0.0, 15.0 - min(15.0, exec_ms / 20.0))
-                memory_points = 10.0 if rss_bytes == 0 else max(0.0, 10.0 - min(10.0, rss_bytes / (64 * 1024 * 1024)))
+                # Missing RSS is not a zero-memory result and earns no memory points.
+                memory_points = 0.0 if rss_bytes == 0 else max(0.0, 10.0 - min(10.0, rss_bytes / (64 * 1024 * 1024)))
                 size_points = max(0.0, 5.0 - min(5.0, artifact_bytes / (2 * 1024 * 1024)))
                 score = round(70.0 + speed_points + memory_points + size_points, 3)
             result = ArenaResult(challenge_id, track, language, owner, True, True, passed,
