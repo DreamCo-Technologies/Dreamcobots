@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import json
+import os
 import sqlite3
 import subprocess
 import sys
@@ -218,6 +219,7 @@ def test_arena_cli_requires_real_specialist_checkouts():
     result = subprocess.run(
         [sys.executable, "scripts/run_re_arena_demo.py"],
         text=True, capture_output=True, check=False,
+        env={**os.environ, "PYTHONPATH": "."},
     )
     assert result.returncode == 2
     assert "--submission-root" in result.stderr
@@ -232,7 +234,7 @@ def test_vector_similarity_contract_checks_order_and_scores():
     assert not validate_vector_json(wrong_order)
     wrong_score = json.dumps([{**EXPECTED[0], "score": 0.5}, *EXPECTED[1:]])
     assert not validate_vector_json(wrong_score)
-    assert TEST_INPUT.startswith("3 4\\n")
+    assert TEST_INPUT.startswith("3 4\n")
 
 
 def test_vector_submission_loader_checks_all_four_manifests(tmp_path):
