@@ -1,7 +1,6 @@
 """Hardened Docker command construction for untrusted arena submissions."""
 from __future__ import annotations
 
-import os
 import re
 import shutil
 import subprocess
@@ -55,6 +54,9 @@ class DockerSandbox:
             "--env", "CLANG_MODULE_CACHE_PATH=/tmp/clang-module-cache",
             self.image_id,
             "/usr/bin/time", "-f", "DREAMCO_RSS_KB:%M",
+            "/bin/bash", "-c",
+            'ulimit -f 10240; "$@" > >(head -c 1048576) 2> >(head -c 1048576 >&2)',
+            "arena-command",
             *mapped,
         ]
 
