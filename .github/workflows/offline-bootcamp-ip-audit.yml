@@ -82,6 +82,13 @@ jobs:
             else
               python scripts/run_ip_audit.py --skip-hub --tests-only
             fi
+          elif [ -n "${GITHUB_EVENT_BEFORE:-}" ] && [ "${GITHUB_EVENT_BEFORE}" != "0000000000000000000000000000000000000000" ]; then
+            git diff --name-only "${GITHUB_EVENT_BEFORE}" "${GITHUB_SHA}" > /tmp/ip-audit-changed-paths.txt
+            if grep -Eq '^(data/bootcamp/|data/external_refs/)' /tmp/ip-audit-changed-paths.txt; then
+              make audit-ip-offline
+            else
+              python scripts/run_ip_audit.py --skip-hub --tests-only
+            fi
           else
             make audit-ip-offline
           fi
