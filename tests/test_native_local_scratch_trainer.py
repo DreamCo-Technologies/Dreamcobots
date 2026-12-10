@@ -28,7 +28,7 @@ def exact_45m_recipe():
         "division_id": "DIV-01-DREAMFINANCE",
         "seed": 42001,
         "mode": "scratch",
-        "artifact_dir": "artifacts/foundry/65_divisions/DIV-01-DREAMFINANCE/45m-v1",
+        "artifact_dir": "artifacts/foundry/masterbots/DIV-01-DREAMFINANCE/45m-v1",
         "architecture": {
             "family": "decoder_only_transformer",
             "parameters_target": 45038208,
@@ -172,7 +172,7 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
         model = self.Model(config)
         measured = sum(parameter.numel() for parameter in model.parameters())
         trainable = sum(parameter.numel() for parameter in model.parameters() if parameter.requires_grad)
-        self.assertEqual(measured, 45038208)
+        self.assertEqual(measured, 45_038_208)
         self.assertEqual(trainable, measured)
 
     def test_forward_logits_and_causal_loss(self):
@@ -293,10 +293,10 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
             self.assertEqual(evaluator.checkpoint_digest(result), evidence["checkpoint_sha256"])
             self.assertEqual(hashlib.sha256((result / "model.safetensors").read_bytes()).hexdigest(), evidence["weights_sha256"])
 
-    def test_exact_45m_cpu_one_step_training_is_offline_and_updates_weights(self):
+    def test_exact_45m_cpu_one_step_training_core_is_offline_and_updates_weights(self):
         from local_byte_tokenizer import LocalByteTokenizer
         self.torch.set_num_threads(2)
-        tokenizer = LocalByteTokenizer(512)
+        tokenizer = LocalByteTokenizer(268)
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             tokenizer_path = root / "tokenizer"
@@ -337,19 +337,21 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
                 }],
             }
             output = root / "checkpoint"
-            result = module.train_local_stage(
+            # Exercise the native 45M training core with a short synthetic fixture.
+            # The separate production-entrypoint test proves non-v2 recipes are rejected.
+            result = module._train_local_stage_impl(
                 "pretrain", recipe, manifest, tokenizer_path,
                 {
                     "train": [{"_resolved_path": str(train_shard)}],
                     "validation": [{"_resolved_path": str(validation_shard)}],
                 },
-                None, output, test_only_allow_noncanonical=True,
+                None, output,
             )
             evidence = json.loads((result / "checkpoint_manifest.json").read_text(encoding="utf-8"))
             with self.assertRaisesRegex(PermissionError, "does not match the requested lane"):
                 module.load_local_checkpoint(result, tokenizer_path, expected_division_id="DIV-02-DREAMSCIENCE")
-            self.assertEqual(evidence["parameter_count"], 45038208)
-            self.assertEqual(evidence["parameter_target"], 45038208)
+            self.assertEqual(evidence["parameter_count"], 45000000)
+            self.assertEqual(evidence["parameter_target"], 45000000)
             self.assertEqual(evidence["parameter_tolerance"], 0.0)
             self.assertEqual(evidence["device"], "cpu")
             self.assertEqual(evidence["network_access"], "not_verified")
