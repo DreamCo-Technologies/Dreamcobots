@@ -236,5 +236,16 @@
     "executed_in_this_generation": 0,
     "registered_benchmark_programs": 13
   },
-  "truth": "This catalog does not claim a benchmark ran; execution evidence must be recorded separately."
+  "truth": "This catalog does not claim a benchmark ran; execution evidence must be recorded separately.",
+  "language_arena": {
+    "schema": "dreamco.language_arena_leaderboard.v1",
+    "status": "not_available",
+    "message": "No arena evidence database has been materialized in this checkout. Do not rank languages until verified evidence is available.",
+    "summary": {
+      "challenge_count": 0,
+      "passing_submissions": 0,
+      "contender_records": 0
+    },
+    "challenges": []
+  }
 }
