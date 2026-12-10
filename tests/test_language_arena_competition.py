@@ -235,6 +235,9 @@ def test_vector_similarity_contract_checks_order_and_scores():
     wrong_score = json.dumps([{**EXPECTED[0], "score": 0.5}, *EXPECTED[1:]])
     assert not validate_vector_json(wrong_score)
     assert TEST_INPUT.startswith("3 4\n")
+    large_input, large_expected = build_large_case()
+    assert len(large_input.splitlines()) == 50_002
+    assert len(large_expected) == 10
 
 
 def test_vector_submission_loader_checks_all_four_manifests(tmp_path):
