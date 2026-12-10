@@ -10,6 +10,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import math
 import platform
 import shutil
 import sqlite3
@@ -50,6 +51,7 @@ class ArenaResult:
     stdout: str = ""
     error: str | None = None
     source_commit: str = ""
+    elo_rating: float = 1500.0
 
 
 class LanguageArenaEngine:
@@ -97,6 +99,19 @@ class LanguageArenaEngine:
             columns = {row[1] for row in conn.execute("PRAGMA table_info(language_arena_runs)")}
             if "source_commit" not in columns:
                 conn.execute("ALTER TABLE language_arena_runs ADD COLUMN source_commit TEXT NOT NULL DEFAULT ''")
+            conn.execute("CREATE TABLE IF NOT EXISTS language_arena_elo (
+                challenge_id TEXT NOT NULL,
+                environment TEXT NOT NULL,
+                language TEXT NOT NULL,
+                rating REAL NOT NULL DEFAULT 1500.0,
+                games INTEGER NOT NULL DEFAULT 0,
+                updated_at TEXT NOT NULL,
+                PRIMARY KEY (challenge_id, environment, language)
+            )")
+            conn.execute("CREATE TABLE IF NOT EXISTS language_arena_elo_competitions (
+                competition_key TEXT PRIMARY KEY,
+                recorded_at TEXT NOT NULL
+            )")
             conn.execute("CREATE INDEX IF NOT EXISTS idx_arena_challenge ON language_arena_runs(challenge_id, recorded_at)")
             conn.commit()
 
@@ -240,6 +255,78 @@ class LanguageArenaEngine:
                   r.environment, r.stdout, r.error, r.source_commit))
             conn.commit()
 
+    def _update_elo(self, challenge_id: str, results: list[ArenaResult]) -> dict[str, float]:
+        """Update challenge- and environment-scoped Elo once per immutable input set."""
+        eligible = [item for item in results if item.toolchain_available]
+        environments = {item.environment for item in eligible}
+        if len(eligible) < 2 or len(environments) != 1:
+            return {}
+        environment = next(iter(environments))
+        key_material = {
+            "challenge_id": challenge_id,
+            "environment": environment,
+            "contenders": sorted(
+                (item.language, item.source_sha256, item.source_commit, item.test_input_sha256)
+                for item in eligible
+            ),
+        }
+        competition_key = hashlib.sha256(
+            json.dumps(key_material, sort_keys=True, separators=(",", ":")).encode()
+        ).hexdigest()
+        now = datetime.now(timezone.utc).isoformat()
+        with sqlite3.connect(self.db_path) as conn:
+            inserted = conn.execute(
+                "INSERT OR IGNORE INTO language_arena_elo_competitions (competition_key, recorded_at) VALUES (?, ?)",
+                (competition_key, now),
+            ).rowcount
+            current = {}
+            for item in eligible:
+                row = conn.execute(
+                    "SELECT rating FROM language_arena_elo WHERE challenge_id=? AND environment=? AND language=?",
+                    (challenge_id, environment, item.language),
+                ).fetchone()
+                current[item.language] = float(row[0]) if row else 1500.0
+            if inserted:
+                deltas = {language: 0.0 for language in current}
+                games = {language: 0 for language in current}
+                for index, left in enumerate(eligible):
+                    for right in eligible[index + 1:]:
+                        if left.passed_tests and not right.passed_tests:
+                            actual_left = 1.0
+                        elif right.passed_tests and not left.passed_tests:
+                            actual_left = 0.0
+                        elif left.passed_tests and right.passed_tests:
+                            actual_left = 0.5 if math.isclose(left.score, right.score, abs_tol=1e-9) else (1.0 if left.score > right.score else 0.0)
+                        else:
+                            actual_left = 0.5
+                        expected_left = 1.0 / (1.0 + 10.0 ** ((current[right.language] - current[left.language]) / 400.0))
+                        delta = 24.0 * (actual_left - expected_left)
+                        deltas[left.language] += delta
+                        deltas[right.language] -= delta
+                        games[left.language] += 1
+                        games[right.language] += 1
+                for language, rating in current.items():
+                    conn.execute(
+                        """INSERT INTO language_arena_elo
+                           (challenge_id, environment, language, rating, games, updated_at)
+                           VALUES (?, ?, ?, ?, ?, ?)
+                           ON CONFLICT(challenge_id, environment, language) DO UPDATE SET
+                             rating=excluded.rating,
+                             games=language_arena_elo.games + excluded.games,
+                             updated_at=excluded.updated_at""",
+                        (challenge_id, environment, language, rating + deltas[language],
+                         games[language], now),
+                    )
+            ratings = {}
+            for item in eligible:
+                row = conn.execute(
+                    "SELECT rating FROM language_arena_elo WHERE challenge_id=? AND environment=? AND language=?",
+                    (challenge_id, environment, item.language),
+                ).fetchone()
+                ratings[item.language] = float(row[0]) if row else 1500.0
+            conn.commit()
+        return ratings
+
     def run_competition(self, challenge_id: str, track: str, prompt: str,
                         submissions: Mapping[str, str], test_input: str,
                         validator_fn: Callable[[str], bool],
@@ -248,6 +335,9 @@ class LanguageArenaEngine:
         results = [self.evaluate_submission(challenge_id, track, lang, code, test_input,
                                              validator_fn, source_commits.get(lang, ""))
                    for lang, code in submissions.items()]
+        ratings = self._update_elo(challenge_id, results)
+        for item in results:
+            item.elo_rating = ratings.get(item.language, 1500.0)
         results.sort(key=lambda item: (item.passed_tests, item.score), reverse=True)
         winner = next((item for item in results if item.passed_tests), None)
         if winner:
@@ -259,6 +349,8 @@ class LanguageArenaEngine:
                 "source_commit": winner.source_commit,
                 "source_commits": {item.language: item.source_commit for item in results},
                 "score": winner.score, "environment": winner.environment,
+                "elo_scope": f"{challenge_id}|{winner.environment}",
+                "elo_rating": winner.elo_rating,
                 "winning_code": submissions[winner.language],
                 "leaderboard": [asdict(item) for item in results],
             }
