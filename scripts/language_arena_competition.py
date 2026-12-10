@@ -49,6 +49,7 @@ class ArenaResult:
     environment: str
     stdout: str = ""
     error: str | None = None
+    source_commit: str = ""
 
 
 class LanguageArenaEngine:
@@ -89,9 +90,13 @@ class LanguageArenaEngine:
                     test_input_sha256 TEXT NOT NULL,
                     environment TEXT NOT NULL,
                     stdout TEXT NOT NULL,
-                    error TEXT
+                    error TEXT,
+                    source_commit TEXT NOT NULL DEFAULT ''
                 )
             """)
+            columns = {row[1] for row in conn.execute("PRAGMA table_info(language_arena_runs)")}
+            if "source_commit" not in columns:
+                conn.execute("ALTER TABLE language_arena_runs ADD COLUMN source_commit TEXT NOT NULL DEFAULT ''")
             conn.execute("CREATE INDEX IF NOT EXISTS idx_arena_challenge ON language_arena_runs(challenge_id, recorded_at)")
             conn.commit()
 
@@ -138,7 +143,7 @@ class LanguageArenaEngine:
 
     def evaluate_submission(
         self, challenge_id: str, track: str, language: str, source_code: str,
-        test_input: str, validator_fn: Callable[[str], bool],
+        test_input: str, validator_fn: Callable[[str], bool], source_commit: str = "",
     ) -> ArenaResult:
         language = language.lower()
         if language not in LANGUAGE_OWNERS:
@@ -169,7 +174,7 @@ class LanguageArenaEngine:
                 if not tool:
                     result = ArenaResult(challenge_id, track, language, owner, False, False, False,
                         0, 0, 0, 0, 0, source_hash, input_hash, env_label,
-                        error="TOOLCHAIN_UNAVAILABLE")
+                        error="TOOLCHAIN_UNAVAILABLE", source_commit=source_commit)
                     self._persist_result(result)
                     return result
                 ext = {"c": ".c", "rust": ".rs", "swift": ".swift"}[language]
@@ -193,7 +198,7 @@ class LanguageArenaEngine:
             if rc != 0:
                 result = ArenaResult(challenge_id, track, language, owner, compiler_available,
                     False, False, compile_ms, 0, 0, 0, 0, source_hash, input_hash,
-                    env_label, error=compile_err or "COMPILE_FAILED")
+                    env_label, error=compile_err or "COMPILE_FAILED", source_commit=source_commit)
                 self._persist_result(result)
                 return result
 
@@ -215,7 +220,7 @@ class LanguageArenaEngine:
                 score = round(70.0 + speed_points + memory_points + size_points, 3)
             result = ArenaResult(challenge_id, track, language, owner, True, True, passed,
                 compile_ms, exec_ms, rss_bytes, artifact_bytes, score, source_hash,
-                input_hash, env_label, stdout, None if passed else (stderr or validation_error))
+                input_hash, env_label, stdout, None if passed else (stderr or validation_error), source_commit)
             self._persist_result(result)
             return result
 
@@ -226,19 +231,22 @@ class LanguageArenaEngine:
                     recorded_at, challenge_id, track, language, owner_repo,
                     toolchain_available, compiled, passed_tests, compile_ms, exec_ms,
                     peak_rss_bytes, artifact_bytes, score, source_sha256,
-                    test_input_sha256, environment, stdout, error
-                ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                    test_input_sha256, environment, stdout, error, source_commit
+                ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
             """, (datetime.now(timezone.utc).isoformat(), r.challenge_id, r.track,
                   r.language, r.owner_repo, int(r.toolchain_available), int(r.compiled),
                   int(r.passed_tests), r.compile_ms, r.exec_ms, r.peak_rss_bytes,
                   r.artifact_bytes, r.score, r.source_sha256, r.test_input_sha256,
-                  r.environment, r.stdout, r.error))
+                  r.environment, r.stdout, r.error, r.source_commit))
             conn.commit()
 
     def run_competition(self, challenge_id: str, track: str, prompt: str,
                         submissions: Mapping[str, str], test_input: str,
-                        validator_fn: Callable[[str], bool]) -> list[ArenaResult]:
-        results = [self.evaluate_submission(challenge_id, track, lang, code, test_input, validator_fn)
+                        validator_fn: Callable[[str], bool],
+                        source_commits: Mapping[str, str] | None = None) -> list[ArenaResult]:
+        source_commits = source_commits or {}
+        results = [self.evaluate_submission(challenge_id, track, lang, code, test_input,
+                                             validator_fn, source_commits.get(lang, ""))
                    for lang, code in submissions.items()]
         results.sort(key=lambda item: (item.passed_tests, item.score), reverse=True)
         winner = next((item for item in results if item.passed_tests), None)
@@ -248,6 +256,8 @@ class LanguageArenaEngine:
                 "challenge_id": challenge_id, "track": track, "prompt": prompt,
                 "winning_language": winner.language, "owner_repo": winner.owner_repo,
                 "source_sha256": winner.source_sha256, "test_input_sha256": winner.test_input_sha256,
+                "source_commit": winner.source_commit,
+                "source_commits": {item.language: item.source_commit for item in results},
                 "score": winner.score, "environment": winner.environment,
                 "winning_code": submissions[winner.language],
                 "leaderboard": [asdict(item) for item in results],
