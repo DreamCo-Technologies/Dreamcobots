@@ -11,6 +11,7 @@ on:
       - "config/language_arena/challenges.json"
       - "website/command-center/app.js"
       - "tests/test_language_arena_competition.py"
+      - "tests/command-center-arena-tab.test.mjs"
       - ".github/workflows/language-arena.yml"
   schedule:
     - cron: "0 3 * * *"
@@ -28,6 +29,7 @@ jobs:
           python-version: "3.12"
       - run: python -m pip install --upgrade pip pytest
       - run: python -m pytest -q tests/test_language_arena_competition.py
+      - run: node --test tests/command-center-arena-tab.test.mjs
 
   four-language-native:
     # Ubuntu 22.04 is supported by swift-actions/setup-swift; all languages share one host.
