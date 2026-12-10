@@ -405,6 +405,11 @@ class LanguageArenaEngine:
         if winner:
             record = {
                 "status": "REVIEW_PENDING_NOT_TRAINING_APPROVED",
+                "provenance_review": "PENDING",
+                "license_review": "PENDING",
+                "clean_room_review": "PENDING",
+                "secret_and_personal_data_scan": "PENDING",
+                "training_approval": "REQUIRED",
                 "challenge_id": challenge_id, "track": track, "prompt": prompt,
                 "winning_language": winner.language, "owner_repo": winner.owner_repo,
                 "source_sha256": winner.source_sha256, "test_input_sha256": winner.test_input_sha256,
