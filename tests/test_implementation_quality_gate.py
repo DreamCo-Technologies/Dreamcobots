@@ -40,6 +40,20 @@ class QualityGateTests(unittest.TestCase):
             source.write_text("def adapter():\n    raise NotImplementedError()\n", encoding="utf-8")
             self.assertEqual(scan_file(root, "buddy/legacy.py", json.loads((root / "config/implementation-quality-allowlist.json").read_text())["entries"]), [])
 
+    def test_line_scoped_allowlist_only_suppresses_the_reviewed_marker(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            source = root / "tools" / "fleet_runtime_audit.py"
+            source.parent.mkdir()
+            source.write_text("PLACEHOLDER = 'audit classification'\\nPLACEHOLDER = 'unfinished implementation'\\n", encoding="utf-8")
+            entries = [{
+                "pattern": "tools/fleet_runtime_audit.py",
+                "line": "1",
+                "reason": "The first marker is an intentional audit classification value.",
+            }]
+            findings = scan_file(root, "tools/fleet_runtime_audit.py", entries)
+            self.assertEqual([(item["line"], item["code"]) for item in findings], [(2, "explicit_placeholder_marker")])
+
     def test_changed_file_selection_uses_git_diff(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
