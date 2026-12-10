@@ -486,6 +486,8 @@ class CapabilityLibrary:
                           AND r.source_sha256 NOT GLOB '*[^0-9a-f]*'
                           AND length(r.source_commit)=40
                           AND r.source_commit NOT GLOB '*[^0-9a-f]*'
+                          AND length(r.test_input_sha256)=64
+                          AND r.test_input_sha256 NOT GLOB '*[^0-9a-f]*'
                     ) WHERE row_rank=1
                 """, (challenge_id, environment)).fetchall()
                 ratings = conn.execute("""
