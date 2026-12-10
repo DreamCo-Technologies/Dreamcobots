@@ -69,6 +69,10 @@ CODE_EXT = {".py", ".ts", ".tsx", ".js", ".mjs", ".cjs"}
 DEFERRED_GENERATED_ARTIFACT_TESTS = (
     "tests/test_run_prospectus.py",
     "tests/test_file_prospectus.py",
+    "tests/test_buddy_learning_os_connections.py",
+    "tests/bot-fleet-catalog.test.ts",
+    "tests/dreamco-search.test.ts",
+    "tests/dream-search-page.test.mjs",
 )
 
 
@@ -387,14 +391,22 @@ def python_checks(folder: str, timeout: int, skip_tests: bool) -> dict[str, Any]
                                   "modules_needing_missing_deps": len(data["missing_deps"]),
                                   "script_style_imports": len(data["script_style"])}
     pat = re.compile(rf"^\s*(from|import)\s+{re.escape(folder)}(\.|\s|$)", re.M)
-    tests = sorted({rel(p) for p in (ROOT / "tests").glob("test_*.py") if pat.search(p.read_text(encoding="utf-8", errors="replace"))}
-                   | {rel(p) for p in base.rglob("test_*.py")})
-    # These generated prospectus assertions depend on repository evidence
-    # refreshed later in fleet-runtime-truth.yml. Record them explicitly as
-    # deferred rather than reporting the folder as fully tested prematurely.
-    if folder == "buddy":
-        deferred = list(DEFERRED_GENERATED_ARTIFACT_TESTS)
-        tests = [name for name in tests if name not in DEFERRED_GENERATED_ARTIFACT_TESTS]
+    # Some tests add a source folder to sys.path and import modules by bare
+    # filename. Count those tests as consumers of that folder too.
+    path_insertion = re.compile(rf"""(?:ROOT|root)\s*/\s*["']{re.escape(folder)}["']""")
+    tests = sorted({
+        rel(p) for p in (ROOT / "tests").glob("test_*.py")
+        if (
+            pat.search(p.read_text(encoding="utf-8", errors="replace"))
+            or path_insertion.search(p.read_text(encoding="utf-8", errors="replace"))
+        )
+    } | {rel(p) for p in base.rglob("test_*.py")})
+    # Generated-catalog assertions are deferred in every folder that imports
+    # them. fleet-runtime-truth.yml refreshes their source evidence after the
+    # audit status is written, then reruns the complete deferred suite.
+    deferred = sorted(set(tests) & set(DEFERRED_GENERATED_ARTIFACT_TESTS))
+    tests = [name for name in tests if name not in DEFERRED_GENERATED_ARTIFACT_TESTS]
+    if deferred:
         result["deferred_tests"] = deferred
     result["test_files"] = tests
     if tests and not skip_tests:
@@ -449,11 +461,18 @@ def tsc_check(timeout: int) -> dict[str, Any]:
     return {"ran": True, "exit_code": res["code"], "errors_by_folder": dict(errors), "samples": dict(samples)}
 
 
-def node_tests_for(folder: str) -> list[str]:
-    needle = re.compile(rf"(\.\./|['\"`]){re.escape(folder)}/")
+def node_test_candidates_for(folder: str) -> list[str]:
+    needle = re.compile(rf"(\.\./|['\"\x60]){re.escape(folder)}/")
     return sorted(rel(p) for p in (ROOT / "tests").glob("*.test.*")
                   if p.suffix in {".ts", ".mjs", ".js"} and needle.search(p.read_text(encoding="utf-8", errors="replace")))
 
+
+def node_tests_for(folder: str) -> list[str]:
+    return [name for name in node_test_candidates_for(folder) if name not in DEFERRED_GENERATED_ARTIFACT_TESTS]
+
+
+def deferred_node_tests_for(folder: str) -> list[str]:
+    return [name for name in node_test_candidates_for(folder) if name in DEFERRED_GENERATED_ARTIFACT_TESTS]
 
 def run_node_tests(files: list[str], timeout: int) -> dict[str, Any]:
     if not files:
@@ -560,6 +579,9 @@ def _audit_code_folders(timeout: int, skip_tests: bool, links: dict[str, Any]) -
         elif spec["kind"] == "typescript":
             entry["typecheck"] = {"ran": False, "reason": "folder is outside tsconfig.json include"}
         if spec.get("node_tests"):
+            deferred_node = deferred_node_tests_for(folder)
+            if deferred_node:
+                entry["deferred_tests"] = sorted(set(entry.get("deferred_tests", [])) | set(deferred_node))
             files = node_tests_for(folder)
             entry["node_test_files"] = len(files)
             entry["node_tests"] = {"ran": False, "reason": "skipped (--skip-folder-tests)"} if skip_tests else run_node_tests(files, timeout)

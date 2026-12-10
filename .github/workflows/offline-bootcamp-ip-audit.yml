@@ -22,6 +22,8 @@ on:
       - "tests/test_license_provenance_gate.py"
       - "tests/test_cleanroom_gate.py"
       - "tests/test_run_ip_audit.py"
+      - ".github/workflows/offline-bootcamp-ip-audit.yml"
+      - "tests/test_offline_bootcamp_ip_audit_workflow.py"
       - "docs/BOOTCAMP_COMMERCIAL_RIGHTS_AND_PROVENANCE_POLICY.md"
       - "NOTICE"
       - "Makefile"
@@ -78,6 +80,13 @@ jobs:
           if [ -n "${GITHUB_BASE_REF:-}" ]; then
             git fetch --no-tags origin "$GITHUB_BASE_REF"
             if git diff --name-only "origin/$GITHUB_BASE_REF...HEAD" | grep -Eq '^(data/bootcamp/|data/external_refs/)'; then
+              make audit-ip-offline
+            else
+              python scripts/run_ip_audit.py --skip-hub --tests-only
+            fi
+          elif [ -n "${GITHUB_EVENT_BEFORE:-}" ] && [ "${GITHUB_EVENT_BEFORE}" != "0000000000000000000000000000000000000000" ]; then
+            git diff --name-only "${GITHUB_EVENT_BEFORE}" "${GITHUB_SHA}" > /tmp/ip-audit-changed-paths.txt
+            if grep -Eq '^(data/bootcamp/|data/external_refs/)' /tmp/ip-audit-changed-paths.txt; then
               make audit-ip-offline
             else
               python scripts/run_ip_audit.py --skip-hub --tests-only

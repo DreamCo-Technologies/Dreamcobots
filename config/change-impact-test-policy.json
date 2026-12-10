@@ -227,7 +227,8 @@
       ],
       "tests": [
         "tests/command-center-page.test.mjs",
-        "tests/repository-workbench.browser.cjs"
+        "tests/repository-workbench.browser.cjs",
+        "tests/buddy-model-auth-notice.test.mjs"
       ]
     },
     {
@@ -763,6 +764,69 @@
         "tests/test_media_studio_model_runtime.py"
       ],
       "reason": "Media Studio checkpoint loading and hash-verification runtime contract"
+    },
+    {
+      "sources": [
+        "config/dreamco-universal-division-mastery-contract.json"
+      ],
+      "tests": [
+        "tests/test_universal_division_mastery_contract.py"
+      ],
+      "reason": "Canonical 65-lane kit count remains separate from the 120 independent model-target inventory"
+    },
+    {
+      "sources": [
+        ".github/workflows/offline-bootcamp-ip-audit.yml"
+      ],
+      "tests": [
+        "tests/test_offline_bootcamp_ip_audit_workflow.py",
+        "tests/test_run_ip_audit.py"
+      ],
+      "reason": "Run full clean-room screening only when curriculum/reference inputs change; keep manual dispatch fail-closed"
+    },
+    {
+      "sources": [
+        "buddy/knowledge/capability_library.py",
+        "scripts/run_vc_vector_demo.py"
+      ],
+      "tests": [
+        "tests/test_arena_language_routing.py",
+        "tests/test_language_arena_competition.py"
+      ],
+      "reason": "Four-language arena routing evidence and VC-INDEX-001 vector benchmark contract"
+    },
+    {
+      "sources": [
+        "tools/fleet_runtime_audit.py",
+        ".github/workflows/fleet-runtime-truth.yml",
+        ".github/workflows/65-division-45m-recipe-contract.yml"
+      ],
+      "tests": [
+        "tests/test_fleet_runtime_audit.py",
+        "tests/test_fleet_runtime_dependency_contract.py",
+        "tests/test_65_division_recipe_contract_workflow.py",
+        "tests/buddy-model-auth-notice.test.mjs"
+      ],
+      "reason": "Fleet runtime test discovery, recipe-contract workflow dependencies, and Buddy Command Center gated model API authentication"
+    },
+    {
+      "sources": [
+        "tools/distill_resumable_test_failures.py"
+      ],
+      "tests": [
+        "tests/test_distill_resumable_test_failures.py"
+      ],
+      "reason": "Resumable test-failure distillation CLI import and artifact-root contract"
+    },
+    {
+      "sources": [
+        ".github/workflows/dreamco-daily-research-benchmark.yml",
+        "requirements-ci-tools.txt"
+      ],
+      "tests": [
+        "tests/test_dreamco_daily_research_benchmark_workflow.py"
+      ],
+      "reason": "Daily research benchmark workflow installs its declared Python CI tooling before Actions health audit"
     }
   ],
   "evidence_rules": {

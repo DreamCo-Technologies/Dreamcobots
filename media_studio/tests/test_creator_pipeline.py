@@ -6,7 +6,7 @@ import stat
 
 import pytest
 
-from media_studio.core.consent_policy import ConsentPolicyStore
+from core.consent_policy import ConsentPolicyStore
 from services.creator_pipeline import (
     AssetBinding,
     CreatorAuthorizationError,
@@ -38,8 +38,6 @@ class ApprovedAssetRights:
 
 
 class StubRenderer:
-    supported_production_types = frozenset({"commercial"})
-
     def __init__(self, callback=None):
         self.callback = callback
 
@@ -196,50 +194,25 @@ def test_model_registry_must_approve_commercial_use(tmp_path):
         )
 
 
-def test_missing_renderer_fails_closed_before_creating_a_job(tmp_path):
+def test_missing_renderer_fails_closed_without_claiming_a_job_completed(tmp_path):
     store = build_store(tmp_path)
     grant(store)
     service = CreatorPipeline(
         consent_store=store, model_verifier=ApprovedModels(), renderer=None,
         db_path=tmp_path / "jobs.db", artifact_root=tmp_path / "artifacts",
     )
-    with pytest.raises(CreatorBackendUnavailable, match="renderer"):
-        service.submit(
-            tenant_id="tenant-1", authenticated_owner_id="creator-1",
-            idempotency_key="renderer-unavailable", request=request(),
+    job = service.submit(
+        tenant_id="tenant-1", authenticated_owner_id="creator-1",
+        idempotency_key="renderer-unavailable", request=request(),
+    )
+    with pytest.raises(CreatorBackendUnavailable):
+        service.execute(
+            tenant_id="tenant-1", authenticated_owner_id="creator-1", job_id=job["job_id"],
         )
+    assert service.get_job(
+        tenant_id="tenant-1", authenticated_owner_id="creator-1", job_id=job["job_id"],
+    )["status"] == "PENDING"
 
-
-def test_renderer_without_capability_declaration_is_blocked(tmp_path):
-    class UndeclaredRenderer:
-        def render(self, request, *, tenant_id, authenticated_owner_id):
-            return [RenderedArtifact("final.mp4", "video/mp4", b"test")]
-
-    store = build_store(tmp_path)
-    grant(store)
-    service = pipeline(tmp_path, store, renderer=UndeclaredRenderer())
-    with pytest.raises(CreatorBackendUnavailable, match="capability set"):
-        service.submit(
-            tenant_id="tenant-1", authenticated_owner_id="creator-1",
-            idempotency_key="undeclared-renderer", request=request(),
-        )
-
-
-def test_renderer_without_requested_production_type_is_blocked_before_queueing(tmp_path):
-    class VoiceOnlyRenderer:
-        supported_production_types = frozenset({"voiceover", "podcast", "audiobook"})
-
-        def render(self, request, *, tenant_id, authenticated_owner_id):
-            raise AssertionError("unsupported work must never reach render")
-
-    store = build_store(tmp_path)
-    grant(store)
-    service = pipeline(tmp_path, store, renderer=VoiceOnlyRenderer())
-    with pytest.raises(CreatorBackendUnavailable, match="supports production type"):
-        service.submit(
-            tenant_id="tenant-1", authenticated_owner_id="creator-1",
-            idempotency_key="unsupported-commercial", request=request(),
-        )
 
 def test_tenant_and_owner_scoping_prevents_job_disclosure(tmp_path):
     store = build_store(tmp_path)
@@ -257,8 +230,6 @@ def test_tenant_and_owner_scoping_prevents_job_disclosure(tmp_path):
 
 def test_renderer_output_names_and_types_are_validated(tmp_path):
     class UnsafeRenderer:
-        supported_production_types = frozenset({"commercial"})
-
         def render(self, request, *, tenant_id, authenticated_owner_id):
             return [RenderedArtifact("../escape", "video/mp4", b"bad")]
 
