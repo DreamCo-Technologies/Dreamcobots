@@ -53,6 +53,11 @@ def test_winner_is_marked_review_pending(tmp_path):
     assert results[0].passed_tests
     record = json.loads(queue.read_text().strip())
     assert record["status"] == "REVIEW_PENDING_NOT_TRAINING_APPROVED"
+    assert record["provenance_review"] == "PENDING"
+    assert record["license_review"] == "PENDING"
+    assert record["clean_room_review"] == "PENDING"
+    assert record["secret_and_personal_data_scan"] == "PENDING"
+    assert record["training_approval"] == "REQUIRED"
 
 
 def test_specialist_loader_requires_all_four_manifest_validated_sources(tmp_path):
