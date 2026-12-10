@@ -78,7 +78,12 @@ languages, at least six Elo games per language, and at least two distinct
 input hashes per language. It returns an explicit non-recommendation when any
 requirement is missing. The selected language is ranked by challenge-scoped
 Elo, then execution time, RSS, and artifact size. This method does not promote
-a technology profile or imply that the language is universally best.
+a technology profile or imply that the language is universally best. CI
+uploads the evidence database as an artifact rather than committing mutable
+telemetry into the source tree. To enable local Buddy routing, materialize the
+verified database at `artifacts/telemetry/buddy_evidence.db` or set
+`BUDDY_ARENA_EVIDENCE_DB_PATH` to its path. Until that evidence file is
+available, the method returns `evidence_unavailable` and does not guess.
 
 ## Training governance
 
