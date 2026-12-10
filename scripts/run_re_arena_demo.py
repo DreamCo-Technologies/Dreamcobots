@@ -120,6 +120,12 @@ def load_specialist_commits(root: Path) -> dict[str, str]:
     commits: dict[str, str] = {}
     for language in ("python", "c", "rust", "swift"):
         repo_path = root / language
+        status = subprocess.run(
+            ["git", "-C", str(repo_path), "status", "--porcelain", "--untracked-files=all"],
+            text=True, capture_output=True, check=True,
+        )
+        if status.stdout.strip():
+            raise ValueError(f"Dirty specialist worktree is not admissible evidence: {language}")
         result = subprocess.run(
             ["git", "-C", str(repo_path), "rev-parse", "HEAD"],
             text=True, capture_output=True, check=True,
