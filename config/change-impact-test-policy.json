@@ -757,14 +757,12 @@
     },
     {
       "sources": [
-        "buddy/knowledge/capability_library.py",
-        "scripts/run_vc_vector_demo.py"
+        "media_studio/core/model_runtime.py"
       ],
       "tests": [
-        "tests/test_arena_language_routing.py",
-        "tests/test_language_arena_competition.py"
+        "tests/test_media_studio_model_runtime.py"
       ],
-      "reason": "Four-language arena routing evidence and VC-INDEX-001 vector benchmark contract"
+      "reason": "Media Studio checkpoint loading and hash-verification runtime contract"
     }
   ],
   "evidence_rules": {

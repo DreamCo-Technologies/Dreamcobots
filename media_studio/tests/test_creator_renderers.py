@@ -7,7 +7,7 @@ from io import BytesIO
 
 import pytest
 
-from core.consent_policy import ConsentPolicyStore
+from media_studio.core.consent_policy import ConsentPolicyStore
 from services.creator_pipeline import (
     AssetBinding,
     CreatorAuthorizationError,

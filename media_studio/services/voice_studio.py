@@ -9,7 +9,7 @@ import wave
 from dataclasses import dataclass
 from typing import Protocol
 
-from core.consent_policy import ConsentPolicyError, ConsentPolicyStore
+from media_studio.core.consent_policy import ConsentPolicyError, ConsentPolicyStore
 
 
 class VoiceStudioError(RuntimeError):

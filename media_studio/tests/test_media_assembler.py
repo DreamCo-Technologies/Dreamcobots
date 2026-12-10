@@ -6,7 +6,7 @@ from pathlib import Path
 
 import torch
 
-from core.media_assembler import NativeMediaAssembler
+from media_studio.core.media_assembler import NativeMediaAssembler
 
 
 class MediaAssemblerContractTests(unittest.TestCase):
