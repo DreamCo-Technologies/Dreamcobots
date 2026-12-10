@@ -187,3 +187,12 @@ def test_tests_only_scope_fails_closed_when_git_diff_cannot_be_read(monkeypatch)
         assert "cannot determine changed paths" in str(exc)
     else:
         raise AssertionError("Git inspection errors must fail closed")
+
+
+def test_push_workflow_scopes_full_cleanroom_scan_to_changed_curriculum():
+    workflow = (ROOT / ".github/workflows/offline-bootcamp-ip-audit.yml").read_text(encoding="utf-8")
+    assert 'git diff --name-only "${GITHUB_EVENT_BEFORE}" "${GITHUB_SHA}"' in workflow
+    assert "^(data/bootcamp/|data/external_refs/)" in workflow
+    assert "python scripts/run_ip_audit.py --skip-hub --tests-only" in workflow
+    assert "workflow_dispatch:" in workflow
+    assert "else\\n            make audit-ip-offline\\n          fi" in workflow
