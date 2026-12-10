@@ -214,8 +214,11 @@ class LanguageArenaEngine:
                 error="DOCKER_UNAVAILABLE", source_commit=source_commit)
             self._persist_result(result)
             return result
-        sandbox_tag = self.sandbox_image or "native-trusted"
-        env_label = f"{platform.system()}-{platform.machine()}-{platform.python_version()}-{sandbox_tag}"
+        if self.sandbox is not None:
+            env_label = (f"{platform.system()}-{platform.machine()}-{platform.python_version()}-"
+                         f"docker-sandbox-v1-{self.sandbox_image}")
+        else:
+            env_label = f"{platform.system()}-{platform.machine()}-{platform.python_version()}-native-trusted"
 
         with tempfile.TemporaryDirectory(prefix=f"dreamco_arena_{language}_") as tmp:
             work = Path(tmp)
