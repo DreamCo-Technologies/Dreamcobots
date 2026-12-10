@@ -19,6 +19,31 @@ jobs:
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v4
+      # Public specialist repositories are pinned to immutable reviewed PR commits.
+      - uses: actions/checkout@v4
+        with:
+          repository: DreamCo-Technologies/dreamco-language-labs
+          ref: 0e28a6c6c167b40403e0f3472c1a52ce49032ece
+          path: specialist-repos/python
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: DreamCo-Technologies/dreamco-c-embedded
+          ref: a1152ef7a466b9d5ce2d5c7f2f37a579446e56d5
+          path: specialist-repos/c
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: DreamCo-Technologies/dreamco-rust-runtime
+          ref: 169200f47021d1dd8924de27735f3c2fbbce21e1
+          path: specialist-repos/rust
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: DreamCo-Technologies/dreamco-swift-platform
+          ref: afa96e1d14fa1b22509e7db27be9b79c07d7fe0f
+          path: specialist-repos/swift
+          persist-credentials: false
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
@@ -47,7 +72,7 @@ jobs:
       - name: Run identical four-language challenge
         env:
           PYTHONPATH: .
-        run: python3 scripts/run_re_arena_demo.py
+        run: python3 scripts/run_re_arena_demo.py --submission-root specialist-repos
       - name: Upload evidence database and review queue
         if: always()
         uses: actions/upload-artifact@v4
