@@ -3,7 +3,7 @@ from __future__ import annotations
 import json
 import sqlite3
 
-from scripts.language_arena_competition import LANGUAGE_OWNERS, LanguageArenaEngine
+from scripts.language_arena_competition import ArenaResult, LANGUAGE_OWNERS, LanguageArenaEngine
 from scripts.run_re_arena_demo import (
     SUBMISSIONS, TEST_HEX, load_specialist_submissions, validate_packet_json,
 )
@@ -112,3 +112,35 @@ def test_language_owners_match_independent_specialist_repositories():
         "rust": "DreamCo-Technologies/dreamco-rust-runtime",
         "swift": "DreamCo-Technologies/dreamco-swift-platform",
     }
+
+
+def test_challenge_scoped_elo_is_idempotent(tmp_path):
+    engine = LanguageArenaEngine(str(tmp_path / "elo.db"), str(tmp_path / "review.jsonl"))
+    common = {
+        "challenge_id": "ELO-TEST-001",
+        "track": "vibe_coding",
+        "owner_repo": "DreamCo-Technologies/dreamco-language-labs",
+        "toolchain_available": True,
+        "compiled": True,
+        "compile_ms": 1.0,
+        "exec_ms": 2.0,
+        "peak_rss_bytes": 1024,
+        "artifact_bytes": 512,
+        "source_sha256": "a" * 64,
+        "test_input_sha256": "b" * 64,
+        "environment": "Linux-x86_64-test",
+    }
+    winner = ArenaResult(language="python", passed_tests=True, score=95.0, **common)
+    loser = ArenaResult(language="c", passed_tests=False, score=0.0,
+                        **{**common, "owner_repo": "DreamCo-Technologies/dreamco-c-embedded",
+                           "source_sha256": "c" * 64})
+    first = engine._update_elo("ELO-TEST-001", [winner, loser])
+    second = engine._update_elo("ELO-TEST-001", [winner, loser])
+    assert first["python"] > 1500.0
+    assert first["c"] < 1500.0
+    assert second == first
+    with sqlite3.connect(tmp_path / "elo.db") as conn:
+        competitions = conn.execute("SELECT COUNT(*) FROM language_arena_elo_competitions").fetchone()[0]
+        games = conn.execute("SELECT SUM(games) FROM language_arena_elo").fetchone()[0]
+    assert competitions == 1
+    assert games == 2
