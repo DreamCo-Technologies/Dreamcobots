@@ -6,8 +6,10 @@ on:
     - cron: "0 */12 * * *"
   pull_request:
     paths:
+      - "scripts/language_arena/**"
       - "scripts/language_arena_competition.py"
       - "scripts/run_re_arena_demo.py"
+      - "tests/test_language_arena.py"
       - ".github/workflows/language_arena.yml"
       - "docs/architecture/LANGUAGE_ARENA.md"
 
@@ -19,58 +21,63 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  arena-linux-python-c-rust:
+  unit-tests:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
+      - name: Arena unit tests
+        run: python -m unittest tests.test_language_arena -v
 
-      - name: Install Rust toolchain
-        uses: dtolnay/rust-toolchain@stable
-
+  arena-linux-python-c-rust:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: dtolnay/rust-toolchain@stable
       - name: Verify toolchains
         run: |
           python3 --version
-          gcc --version || clang --version
+          (gcc --version || clang --version)
           rustc --version
-
-      - name: Run RE-BIN-001 arena (Python / C / Rust; Swift may skip)
-        run: python3 scripts/run_re_arena_demo.py
-
-      - name: Upload Linux arena evidence
+          echo "Swift expected TOOLCHAIN_UNAVAILABLE on Linux"
+      - name: Run 10-challenge suite
+        run: python3 scripts/language_arena/run_suite.py --repetitions 2
+      - name: Upload evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: arena-evidence-linux-${{ github.sha }}
           path: |
             artifacts/telemetry/buddy_evidence.db
-            data/bootcamp/arena_winners_sft.jsonl
+            artifacts/telemetry/language_arena_leaderboard.json
+            artifacts/telemetry/language_arena_leaderboard.html
           if-no-files-found: warn
           retention-days: 14
 
   arena-macos-swift:
     runs-on: macos-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v4
-
-      - name: Verify Swift toolchain
+      - name: Verify Swift
         run: swiftc --version
-
-      - name: Run RE-BIN-001 arena (Swift native; others may skip)
-        run: python3 scripts/run_re_arena_demo.py
-
-      - name: Upload macOS arena evidence
+      - name: Run suite (Swift native; others may skip)
+        run: python3 scripts/language_arena/run_suite.py --repetitions 1
+      - name: Upload evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: arena-evidence-macos-${{ github.sha }}
           path: |
             artifacts/telemetry/buddy_evidence.db
-            data/bootcamp/arena_winners_sft.jsonl
+            artifacts/telemetry/language_arena_leaderboard.json
+            artifacts/telemetry/language_arena_leaderboard.html
           if-no-files-found: warn
           retention-days: 14

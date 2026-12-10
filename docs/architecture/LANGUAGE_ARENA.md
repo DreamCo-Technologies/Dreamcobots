@@ -1,67 +1,62 @@
-# DreamCo 4-Language Training Arena
+# DreamCo 4-Language Competitive Training Arena
 
-**Status:** Implemented harness + starter challenge RE-BIN-001 (repository-tested when CI is green).  
-**Not:** Model weight training, production certification, or third-party reverse engineering.
+**Lifecycle:** Implemented + repository unit tests in this PR; full matrix repository-tested when `language_arena` workflow is green on exact head.  
+**Not:** Live-verified production service, model weight training, or claim that host isolation equals a hardened sandbox.
 
-## Purpose
+## Capabilities delivered
 
-Buddy needs **evidence**, not opinions, when choosing among Python, C, Rust, and Swift for a task class. The arena:
+1. Equivalent reference implementations in **Python, C, Rust, Swift** for **10** challenges.
+2. Identical challenge specs and validators for all four languages.
+3. Metrics: correctness, compile time, exec mean/stdev (repeated runs), peak RSS when `/usr/bin/time` exists, artifact size.
+4. Correctness-first ranking and Elo updates (passers always beat failers).
+5. Provenance-gated **PENDING_REVIEW** training queue — not auto-trusted SFT.
+6. Capability **router** reads verified SQLite evidence (`recommend_language`).
+7. Regression detection vs prior non-skip runs.
+8. Specialist submission loader from `arena/challenges/<id>/solution.*` in sibling repos or `DREAMCO_SPECIALIST_ROOTS` (repos stay independent).
+9. Leaderboard JSON + HTML under `artifacts/telemetry/`.
+10. Isolation reporting: `docker` when usable; otherwise `host_ulimit` with explicit non-sandbox labeling. Native binaries measured on host limits.
 
-1. Runs identical challenge payloads in isolated temp directories.
-2. Measures compile success, contract pass/fail, wall time, peak RSS (when `/usr/bin/time` is available), and artifact size.
-3. Stores rows in `artifacts/telemetry/buddy_evidence.db` (`language_arena_runs`).
-4. Optionally appends a **curriculum trajectory** for the winner to `data/bootcamp/arena_winners_sft.jsonl` with `training_status: CURRICULUM_ONLY_NOT_WEIGHT_TRAINED`.
+## Challenges
 
-## Language owners
+| ID | Track |
+|----|--------|
+| RE-BIN-001 | reverse_engineering |
+| RE-TLV-001 | reverse_engineering |
+| VIBE-JSON-DEDUP | vibe_coding |
+| VIBE-WORDCOUNT | vibe_coding |
+| VIBE-SUM-INTS | vibe_coding |
+| VIBE-FIZZBUZZ | vibe_coding |
+| VIBE-SORT-UNIQUE | vibe_coding |
+| VIBE-REV-LINES | vibe_coding |
+| VIBE-FILTER-PREFIX | vibe_coding |
+| VIBE-SUM-RANGE | vibe_coding |
 
-| Language | Specialist repository |
-|----------|------------------------|
-| Python | `DreamCo-Technologies/Dreamcobots` |
-| C | `DreamCo-Technologies/dreamco-c-embedded` |
-| Rust | `DreamCo-Technologies/dreamco-rust-runtime` |
-| Swift | `DreamCo-Technologies/dreamco-swift-platform` |
+Reverse-engineering challenges use **DreamCo-owned** layouts only.
 
-Missing toolchains record `TOOLCHAIN_UNAVAILABLE` — never a fake pass.
-
-## Tracks
-
-| Track | Scope |
-|-------|--------|
-| `vibe_coding` | Implement a specified transform/parser under a public contract |
-| `reverse_engineering` | Clean-room decode of **DreamCo-owned or explicitly authorized** formats into schemas |
-
-### Reverse-engineering policy
-
-Aligned with `tools/buddy_reverse_engineering.py`:
-
-- Authorization required for non-owned targets.
-- Findings need claim, evidence, limitations.
-- Research-only until separate training approval.
-- **Forbidden:** cracking third-party products, license bypass, unauthorized binary exploitation.
-
-RE-BIN-001 uses the DreamCo telemetry layout:
-
-`[MAGIC:2B='DC'][DIVISION_ID:1B][STATUS:1B][PAYLOAD_LEN:2B BE]`
-
-## Runner
+## Commands
 
 ```bash
+python -m unittest tests.test_language_arena -v
+python3 scripts/language_arena/run_suite.py --repetitions 3
 python3 scripts/run_re_arena_demo.py
 ```
 
-Workflow: `.github/workflows/language_arena.yml` (Linux: Python/C/Rust; macOS: Swift).
+## Specialist repos
 
-## Scoring
+Place solutions at `arena/challenges/<CHALLENGE_ID>/solution.{py,c,rs,swift}` inside each owner repo. Arena prefers those over reference fixtures and records `submission_origin=specialist_path`.
 
-- Pass contract: base **60**
-- Speed component: up to **25** (decays with `exec_ms`)
-- Memory component: up to **15** (decays with `peak_rss_kb`)
-- Fail after compile: **10**; fail without compile: **0**
+## Training protection
 
-## What this does *not* prove
+Winners → `arena_training_queue.status=PENDING_REVIEW`. Human review required before any weight-training pipeline may consume them.
 
-- 120 divisions are production-ready or weight-trained
-- Specialist repos are competitively superior overall from one challenge
-- SFT JSONL rows are optimized model weights
+## Production-ready definition for this capability
 
-Expand with more challenges only after RE-BIN-001 is green on exact-head CI.
+| Stage | Requirement |
+|-------|-------------|
+| Repository-tested | Unit tests + Linux/macOS workflow green |
+| Sandbox-tested | Docker isolation level observed in evidence rows |
+| Integration-tested | Specialist path load + router + Command Center HTML consumed |
+| Live-verified | Scheduled suite on main with retained artifacts |
+| Production-ready | All above + owner sign-off |
+
+Do not mark production-ready from documentation alone.
