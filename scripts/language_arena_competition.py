@@ -215,7 +215,7 @@ class LanguageArenaEngine:
                 src = work / ("solution" + ext)
                 src.write_text(source_code, encoding="utf-8")
                 binary = work / "solution"
-                compile_cmd = ([tool, "-O2", "-std=c11", "-Wall", "-Wextra", "-Werror", str(src), "-o", str(binary)]
+                compile_cmd = ([tool, "-O2", "-std=c11", "-Wall", "-Wextra", "-Werror", str(src), "-o", str(binary), "-lm"]
                                if language == "c" else
                                [tool, "-O", str(src), "-o", str(binary)])
                 run_cmd = [str(binary)]
