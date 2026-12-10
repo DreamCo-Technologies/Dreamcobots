@@ -772,6 +772,15 @@
         "tests/test_universal_division_mastery_contract.py"
       ],
       "reason": "Canonical 65-lane kit count remains separate from the 120 independent model-target inventory"
+    },
+    {
+      "sources": [
+        ".github/workflows/offline-bootcamp-ip-audit.yml"
+      ],
+      "tests": [
+        "tests/test_offline_bootcamp_ip_audit_workflow.py"
+      ],
+      "reason": "Run full clean-room screening only when curriculum/reference inputs change; keep manual dispatch fail-closed"
     }
   ],
   "evidence_rules": {
