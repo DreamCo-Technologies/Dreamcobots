@@ -116,7 +116,17 @@ class Bootcamp120CandidateTests(unittest.TestCase):
             self.assertFalse(manifest["eligible_for_training"])
             self.assertEqual(manifest["rights_status"], "PENDING_HUMAN_REVIEW")
             self.assertEqual(manifest["candidate_scope"], "SHARED_FOUNDATION_ONLY")
-            self.assertEqual(manifest["specialization_status"], "NOT_POPULATED_DOMAIN_SPECIFIC_LESSONS_REQUIRED")
+            expected_specialization = (
+                "NOT_POPULATED_MASTERBOT_SPECIFIC_LESSONS_REQUIRED"
+                if item["division_type"] == "masterbot"
+                else "NOT_POPULATED_DOMAIN_SPECIFIC_LESSONS_REQUIRED"
+            )
+            self.assertEqual(manifest["specialization_status"], expected_specialization)
+            self.assertEqual(manifest["dataset_quality_status"], "SEED_ONLY_INSUFFICIENT_FOR_MODEL_TRAINING")
+            self.assertEqual(manifest["training_readiness_status"], "BLOCKED_INSUFFICIENT_SPECIALIST_DATA_AND_PENDING_REVIEW")
+            self.assertEqual(card["specialization_status"], expected_specialization)
+            self.assertEqual(card["dataset_quality_status"], "SEED_ONLY_INSUFFICIENT_FOR_MODEL_TRAINING")
+            self.assertEqual(card["training_readiness_status"], "BLOCKED_INSUFFICIENT_SPECIALIST_DATA_AND_PENDING_REVIEW")
             self.assertEqual(manifest["parameter_count_target"], 45038208)
             self.assertFalse(card["ai_training_allowed"])
             self.assertFalse(card["training_approved"])
