@@ -12,16 +12,9 @@ on:
       - "scripts/validate_language_arena_catalog.py"
       - "scripts/generate_language_arena_leaderboard.py"
       - "config/language_arena/challenges.json"
-      - "website/command-center/app.js"
-      - "tools/generate_command_center_data.py"
-      - "tests/test_command_center_data.py"
-      - "command-center/data/benchmarks.json"
-      - "website/data/command-center/benchmarks.json"
       - "tests/test_language_arena_competition.py"
       - "tests/test_arena_sandbox.py"
       - "tests/test_command_center_data.py"
-      - "tests/command-center-arena-tab.test.mjs"
-      - ".github/workflows/language-arena.yml"
   schedule:
     - cron: "0 3 * * *"
 
