@@ -50,7 +50,7 @@ def test_blocks_noncommercial_and_unverified_sources(tmp_path):
 def test_dna_transcription_translation_and_snv_detection(tmp_path):
     lab = BiomedGenomicsLab(str(tmp_path / "evidence.db"))
     result = lab.analyze_dna_sequence(
-        "ATGTATTAA", reference_seq="ATGTTTTAA", source_id="SYNTHETIC-CASE-1"
+        "ATGTATTAA", reference_seq="ATGTTTTAA", source_id="SYNTHETIC-CASE-1", sequence_origin="synthetic", reference_sequence_origin="synthetic"
     )
     assert result.mrna_transcript == "AUGUAUUAA"
     assert result.amino_acid_chain == "MY"
@@ -65,8 +65,8 @@ def test_dna_transcription_translation_and_snv_detection(tmp_path):
 def test_sequence_analysis_is_deterministic_and_receipt_is_idempotent(tmp_path):
     db = tmp_path / "evidence.db"
     lab = BiomedGenomicsLab(str(db))
-    first = lab.analyze_dna_sequence("ATGTTTTAA", source_id="SYNTHETIC-CASE-2")
-    second = lab.analyze_dna_sequence("ATGTTTTAA", source_id="SYNTHETIC-CASE-2")
+    first = lab.analyze_dna_sequence("ATGTTTTAA", source_id="SYNTHETIC-CASE-2", sequence_origin="synthetic")
+    second = lab.analyze_dna_sequence("ATGTTTTAA", source_id="SYNTHETIC-CASE-2", sequence_origin="synthetic")
     assert first == second
     with sqlite3.connect(db) as conn:
         rows = conn.execute(
@@ -79,9 +79,9 @@ def test_sequence_analysis_is_deterministic_and_receipt_is_idempotent(tmp_path):
 def test_rejects_invalid_bases_and_unequal_length_comparison(tmp_path):
     lab = BiomedGenomicsLab(str(tmp_path / "evidence.db"))
     with pytest.raises(ValueError, match="Invalid DNA sequence"):
-        lab.analyze_dna_sequence("ATGN")
+        lab.analyze_dna_sequence("ATGN", sequence_origin="synthetic")
     with pytest.raises(ValueError, match="lengths differ"):
-        lab.analyze_dna_sequence("ATGTTTTAA", reference_seq="ATGTTTAA")
+        lab.analyze_dna_sequence("ATGTTTTAA", reference_seq="ATGTTTAA", sequence_origin="synthetic", reference_sequence_origin="synthetic")
 
 
 def test_records_blocked_source_attempts_without_storing_source_payload(tmp_path):
@@ -109,10 +109,60 @@ def test_reference_sequence_requires_verified_manifest(tmp_path):
     assert result.length_bp == 9
 
 
+def test_reference_baseline_requires_independent_manifest_and_rights_review(tmp_path):
+    lab = BiomedGenomicsLab(str(tmp_path / "evidence.db"))
+    with pytest.raises(BiomedComplianceError, match="reference baselines require their own"):
+        lab.analyze_dna_sequence(
+            "ATGTATTAA",
+            reference_seq="ATGTTTTAA",
+            sequence_origin="synthetic",
+            reference_sequence_origin="reference",
+        )
+    with pytest.raises(BiomedComplianceError, match="not cleared"):
+        lab.analyze_dna_sequence(
+            "ATGTATTAA",
+            reference_seq="ATGTTTTAA",
+            sequence_origin="synthetic",
+            reference_sequence_origin="reference",
+            reference_source_manifest=eligible_manifest(license_spdx="CC-BY-NC-4.0"),
+        )
+    with pytest.raises(BiomedComplianceError, match="PHI"):
+        lab.analyze_dna_sequence(
+            "ATGTATTAA",
+            reference_seq="ATGTTTTAA",
+            sequence_origin="synthetic",
+            reference_sequence_origin="reference",
+            reference_source_manifest=eligible_manifest(contains_phi=True),
+        )
+    result = lab.analyze_dna_sequence(
+        "ATGTATTAA",
+        reference_seq="ATGTTTTAA",
+        sequence_origin="synthetic",
+        reference_sequence_origin="reference",
+        reference_source_manifest=eligible_manifest(source_id="APPROVED-REFERENCE-BASELINE"),
+    )
+    assert result.reference_sequence_origin == "reference"
+    assert result.reference_source_id == "APPROVED-REFERENCE-BASELINE"
+    assert result.sequence_origin == "synthetic"
+    assert result.mutations_detected[0]["position"] == "5"
+
+
+def test_both_sequence_origins_must_be_explicit(tmp_path):
+    lab = BiomedGenomicsLab(str(tmp_path / "evidence.db"))
+    with pytest.raises(ValueError, match="sequence_origin must be explicitly"):
+        lab.analyze_dna_sequence("ATGTTTTAA")
+    with pytest.raises(ValueError, match="reference_sequence_origin must be explicitly"):
+        lab.analyze_dna_sequence(
+            "ATGTATTAA",
+            reference_seq="ATGTTTTAA",
+            sequence_origin="synthetic",
+        )
+
+
 def test_fasta_whitespace_is_normalized(tmp_path):
     lab = BiomedGenomicsLab(str(tmp_path / "evidence.db"))
-    compact = lab.analyze_dna_sequence("ATGTTTTAA")
-    wrapped = lab.analyze_dna_sequence("ATG\nTTT TAA")
+    compact = lab.analyze_dna_sequence("ATGTTTTAA", sequence_origin="synthetic")
+    wrapped = lab.analyze_dna_sequence("ATG\nTTT TAA", sequence_origin="synthetic")
     assert compact == wrapped
 
 
