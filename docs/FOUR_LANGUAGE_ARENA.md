@@ -4,9 +4,18 @@
 
 The first checked-in challenge is RE-BIN-001, a six-byte binary-frame decoder
 implemented in Python, C, Rust, and Swift. The same hexadecimal input and exact
-JSON contract are used for each implementation. The native comparison job runs
-all four toolchains on one Apple Silicon macOS runner; unit tests run separately
-on Linux.
+JSON contract are used for each implementation. These are baseline fixtures
+authored in Dreamcobots; they are not yet source submissions fetched from the
+four specialist repositories. The owner-repository field is an attribution and
+routing contract, not proof that those repositories supplied the fixture code.
+The native comparison job runs all four toolchains on one Apple Silicon macOS
+runner; unit tests run separately on Linux.
+
+A follow-on integration must add explicit, versioned submission manifests or
+release artifacts from each specialist repository, verify their commit and
+license/provenance, and then run those immutable snapshots. Until that exists,
+report this as a four-language baseline benchmark, not as a verified contest
+between the specialist repositories.
 
 ## Evidence semantics
 
