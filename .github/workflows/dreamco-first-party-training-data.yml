@@ -142,6 +142,8 @@ jobs:
           assert report["weights_trained"] is False
           assert report["candidate_scope"] == "SHARED_FOUNDATION_ONLY"
           assert report["domain_specialization_status"] == "NOT_POPULATED_REQUIRES_ORIGINAL_DOMAIN_LESSONS"
+          assert report["dataset_quality_status"] == "SEED_ONLY_INSUFFICIENT_FOR_MODEL_TRAINING"
+          assert report["training_readiness_status"] == "BLOCKED_INSUFFICIENT_SPECIALIST_DATA_AND_PENDING_REVIEW"
           candidates = report["candidates"]
           assert len({item["dataset_id"] for item in candidates}) == 120
           assert len({item["candidate_sha256"] for item in candidates}) == 120
