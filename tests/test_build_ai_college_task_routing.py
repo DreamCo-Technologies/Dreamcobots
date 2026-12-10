@@ -54,15 +54,15 @@ class AITaskRoutingTests(unittest.TestCase):
                 "domain_id": "example",
                 "domain_name": "ExampleDivision",
                 "masterbot_name": "ExampleDivision",
-                "mapping_status": "proposed_exact_name_match",
-                "review_required": True,
-                "owner_approval": None,
+                "mapping_status": "approved_exact_name_match",
+                "review_required": False,
+                "owner_approval": {"approval_record_id": "TEST-APPROVAL"},
             }
         }
         manifest = build_manifest(example_lane(), {"lanes": {}}, mapping)
-        self.assertEqual(manifest["domain_mapping"]["mapping_status"], "proposed_exact_name_match")
-        self.assertIsNone(manifest["domain_mapping"]["owner_approval"])
-        self.assertTrue(manifest["domain_mapping"]["owner_review_required"])
+        self.assertEqual(manifest["domain_mapping"]["mapping_status"], "approved_exact_name_match")
+        self.assertEqual(manifest["domain_mapping"]["owner_approval"]["approval_record_id"], "TEST-APPROVAL")
+        self.assertFalse(manifest["domain_mapping"]["owner_review_required"])
 
     def test_shared_platform_lane_is_not_mislabeled_as_domain(self):
         lane = {"id": 46, "name": "DreamResearch"}
@@ -141,6 +141,38 @@ class AITaskRoutingTests(unittest.TestCase):
             self.assertEqual(report["shared_platform_lane_count"], 20)
             self.assertFalse(report["graduation_claimed"])
             self.assertEqual(len(list(output.glob("*.json"))), 66)
+
+    def test_approved_collaborators_are_counted_separately_from_unresolved_domains(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            registry = root / "registry.json"
+            crosswalk = root / "crosswalk.json"
+            assignments = root / "assignments.json"
+            output = root / "out"
+            registry.write_text(json.dumps({"divisions": [
+                {"id": lane_id, "name": f"Lane{lane_id}"} for lane_id in range(1, 66)
+            ]}), encoding="utf-8")
+            crosswalk.write_text(json.dumps({"domains": [
+                {"domain_id": "primary", "domain_name": "Lane1", "masterbot_id": 1,
+                 "masterbot_name": "Lane1", "mapping_status": "approved_exact_name_match",
+                 "review_required": False, "owner_approval": True},
+                {"domain_id": "collab", "domain_name": "Affiliate", "masterbot_id": None,
+                 "mapping_status": "approved_collaborator_mapping"},
+                {"domain_id": "pending", "domain_name": "Future", "masterbot_id": None,
+                 "mapping_status": "unresolved"},
+            ]}), encoding="utf-8")
+            assignments.write_text(json.dumps({"schema": "dreamco.ai_college_task_assignments.v1", "lanes": {}}), encoding="utf-8")
+            report = generate(registry, assignments, output, crosswalk)
+            self.assertEqual(report["approved_primary_domain_mapping_count"], 1)
+            self.assertEqual(report["approved_collaborator_domain_count"], 1)
+            self.assertEqual(report["unresolved_supplemental_domain_count"], 1)
+
+    def test_curriculum_workflow_asserts_approved_collaborator_not_unresolved_count(self):
+        workflow = Path(__file__).resolve().parents[1] / ".github/workflows/dreamco-division-curriculum.yml"
+        source = workflow.read_text(encoding="utf-8")
+        self.assertIn('report["approved_primary_domain_mapping_count"] == 45', source)
+        self.assertIn('report["approved_collaborator_domain_count"] == 10', source)
+        self.assertIn('report["unresolved_supplemental_domain_count"] == 0', source)
 
     def test_registry_rejects_missing_canonical_lane(self):
         with tempfile.TemporaryDirectory() as tmp:

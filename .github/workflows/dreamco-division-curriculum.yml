@@ -52,6 +52,7 @@ on:
 
 permissions:
   contents: write
+  actions: write
 
 concurrency:
   group: dreamco-division-curriculum-${{ github.ref }}
@@ -65,6 +66,11 @@ jobs:
       PYTHONPATH: .
     steps:
       - uses: actions/checkout@v4
+        with:
+          # The default pull_request checkout is a synthetic merge ref. This
+          # workflow writes generated artifacts back to the PR head branch.
+          ref: ${{ github.head_ref || github.ref_name }}
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -91,7 +97,15 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add config/dreamco-division-curricula-manifest.json data/dreamco_training/division_curricula/*.json
+          if git diff --cached --quiet; then
+            echo "Generated curriculum artifacts already match the branch."
+            exit 0
+          fi
           git commit -m "Regenerate canonical 55-division curriculum artifacts"
+          # Another workflow may have updated this PR branch after checkout.
+          # Rebase the generated artifacts onto the latest remote head; never force-push.
+          git fetch origin "${GITHUB_HEAD_REF}"
+          git rebase FETCH_HEAD
           git push origin "HEAD:${GITHUB_HEAD_REF}"
           gh workflow run dreamco-division-curriculum.yml --ref "${GITHUB_HEAD_REF}"
       - name: Validate AI College JSON contracts
@@ -127,8 +141,9 @@ jobs:
           assert report["generated_manifest_count"] == 65, report
           assert report["domain_division_lane_count"] == 45, report
           assert report["shared_platform_lane_count"] == 20, report
-          assert report["proposed_domain_mapping_count"] == 45, report
-          assert report["unresolved_supplemental_domain_count"] == 10, report
+          assert report["approved_primary_domain_mapping_count"] == 45, report
+          assert report["approved_collaborator_domain_count"] == 10, report
+          assert report["unresolved_supplemental_domain_count"] == 0, report
           assert report["graduation_claimed"] is False, report
           print(json.dumps({k: v for k, v in report.items() if k != "entries"}, indent=2))
           PY

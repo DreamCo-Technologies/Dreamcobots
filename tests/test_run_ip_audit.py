@@ -194,5 +194,6 @@ def test_push_workflow_scopes_full_cleanroom_scan_to_changed_curriculum():
     assert 'git diff --name-only "${GITHUB_EVENT_BEFORE}" "${GITHUB_SHA}"' in workflow
     assert "^(data/bootcamp/|data/external_refs/)" in workflow
     assert "python scripts/run_ip_audit.py --skip-hub --tests-only" in workflow
+    assert "GITHUB_EVENT_BEFORE: ${{ github.event.before }}" in workflow
     assert "workflow_dispatch:" in workflow
     assert "else\n            make audit-ip-offline\n          fi" in workflow

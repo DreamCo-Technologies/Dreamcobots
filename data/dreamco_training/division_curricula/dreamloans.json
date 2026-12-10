@@ -1,0 +1,1355 @@
+{
+  "schema": "dreamco.division_specialist_curriculum.v1",
+  "course_id": "dreamco-dreamloans-specialist-v1",
+  "ownership_class": "dreamco_owned",
+  "title": "DreamLoans Specialist Bootcamp",
+  "version": "1.0.0",
+  "division": {
+    "id": "dreamloans",
+    "name": "DreamLoans",
+    "domain_tier": "original_core",
+    "primary_masterbot": "DreamLoans",
+    "masterbot_mapping_status": "approved_exact_name_match"
+  },
+  "source_portfolio": "App_bots/DreamLoans.json",
+  "source_profile_count": 23,
+  "source_profile_slugs": [
+    "loan-finder",
+    "grant-finder",
+    "coupon-aggregator",
+    "cashback-tracker",
+    "mortgage-advisor",
+    "student-loan",
+    "business-loan",
+    "credit-optimizer",
+    "price-tracker",
+    "rewards-maximizer",
+    "debt-payoff",
+    "loan-servicing",
+    "savings-analytics-elite",
+    "lending-platform",
+    "bill-reminder",
+    "freebie-finder",
+    "rebate-tracker",
+    "auto-loan",
+    "financial-literacy",
+    "insurance-shopper",
+    "legal-money-bot",
+    "foreclosure-finder",
+    "rental-cashflow-bot"
+  ],
+  "focus_capabilities": [
+    "Loan marketplace search",
+    "Interest rate comparison engine",
+    "Pre-qualification assessment",
+    "Monthly payment calculator",
+    "Lender review aggregation",
+    "Application tracking dashboard"
+  ],
+  "source_task_inventory": [
+    "Pass sandbox capability checks",
+    "Configure required adapters",
+    "Record deployment telemetry evidence"
+  ],
+  "source_tool_inventory": [
+    "Approved model adapter",
+    "Sandbox test harness",
+    "Owner approval gate for external actions",
+    "Audit / evidence logger"
+  ],
+  "source_benchmark_inventory": [
+    "Sandbox capability pass rate",
+    "Time to first useful packet",
+    "Approval boundary compliance"
+  ],
+  "source_learning_plan": [
+    "Ingest approved outcome evidence from sandbox runs",
+    "Refine routing keywords and capability tags",
+    "Track which recommendations users accept"
+  ],
+  "masterbot_targets": [
+    "DreamLoans",
+    "DreamResearch",
+    "DreamBenchmark",
+    "DreamKnowledge",
+    "DreamEvolution",
+    "DreamIntegration",
+    "DreamReason",
+    "DreamWorld",
+    "DreamVision",
+    "DreamVoice",
+    "DreamHuman",
+    "DreamSecurity",
+    "DreamProduct",
+    "DreamOperations",
+    "DreamStrategy",
+    "DreamExperiment",
+    "DreamSimulation",
+    "DreamDiscovery",
+    "DreamQuality",
+    "DreamResource",
+    "DreamFuture"
+  ],
+  "actor_modes": [
+    "human_only",
+    "ai_model_only",
+    "robot_only",
+    "human_ai",
+    "human_robot",
+    "ai_robot",
+    "human_ai_robot"
+  ],
+  "capability_domains": [
+    "discovery_and_research",
+    "information_and_memory",
+    "reasoning_and_decision",
+    "planning_and_orchestration",
+    "communication_and_collaboration",
+    "creation_and_design",
+    "software_and_systems",
+    "physical_action_and_manipulation",
+    "operations_and_maintenance",
+    "evaluation_and_quality",
+    "safety_and_governance",
+    "learning_and_adaptation"
+  ],
+  "capability_operations": [
+    "discover",
+    "intake",
+    "research",
+    "design",
+    "build",
+    "simulate",
+    "evaluate",
+    "integrate",
+    "operate",
+    "improve"
+  ],
+  "modules": [
+    {
+      "id": "M01",
+      "title": "Domain understanding and task intake",
+      "category": "task_understanding",
+      "capability_domains": [
+        "discovery_and_research",
+        "information_and_memory",
+        "reasoning_and_decision"
+      ],
+      "actor_modes": [
+        "human_only",
+        "ai_model_only",
+        "human_ai"
+      ],
+      "lesson_ids": [
+        "dreamloans-m01"
+      ],
+      "exercise_ids": [
+        "dreamloans-e01"
+      ],
+      "assessment_ids": [
+        "dreamloans-a01",
+        "dreamloans-a02",
+        "dreamloans-a03",
+        "dreamloans-a04"
+      ],
+      "status": "draft_generated_needs_owner_review"
+    },
+    {
+      "id": "M02",
+      "title": "Planning, decomposition, and workflow design",
+      "category": "planning_and_orchestration",
+      "capability_domains": [
+        "reasoning_and_decision",
+        "planning_and_orchestration"
+      ],
+      "actor_modes": [
+        "human_only",
+        "ai_model_only",
+        "human_ai",
+        "human_ai_robot"
+      ],
+      "lesson_ids": [
+        "dreamloans-m02"
+      ],
+      "exercise_ids": [
+        "dreamloans-e02"
+      ],
+      "assessment_ids": [
+        "dreamloans-a01",
+        "dreamloans-a02",
+        "dreamloans-a03",
+        "dreamloans-a04"
+      ],
+      "status": "draft_generated_needs_owner_review"
+    },
+    {
+      "id": "M03",
+      "title": "Tools, systems, and sandbox execution",
+      "category": "execution_and_integration",
+      "capability_domains": [
+        "software_and_systems",
+        "physical_action_and_manipulation",
+        "operations_and_maintenance"
+      ],
+      "actor_modes": [
+        "ai_model_only",
+        "robot_only",
+        "human_ai",
+        "ai_robot"
+      ],
+      "lesson_ids": [
+        "dreamloans-m03"
+      ],
+      "exercise_ids": [
+        "dreamloans-e03"
+      ],
+      "assessment_ids": [
+        "dreamloans-a01",
+        "dreamloans-a02",
+        "dreamloans-a03",
+        "dreamloans-a04"
+      ],
+      "status": "draft_generated_needs_owner_review"
+    },
+    {
+      "id": "M04",
+      "title": "Human, AI, and robotic collaboration",
+      "category": "communication_and_collaboration",
+      "capability_domains": [
+        "communication_and_collaboration",
+        "planning_and_orchestration"
+      ],
+      "actor_modes": [
+        "human_ai",
+        "human_robot",
+        "ai_robot",
+        "human_ai_robot"
+      ],
+      "lesson_ids": [
+        "dreamloans-m04"
+      ],
+      "exercise_ids": [
+        "dreamloans-e04"
+      ],
+      "assessment_ids": [
+        "dreamloans-a01",
+        "dreamloans-a02",
+        "dreamloans-a03",
+        "dreamloans-a04"
+      ],
+      "status": "draft_generated_needs_owner_review"
+    },
+    {
+      "id": "M05",
+      "title": "Safety, governance, and quality control",
+      "category": "safety_and_quality",
+      "capability_domains": [
+        "safety_and_governance",
+        "evaluation_and_quality"
+      ],
+      "actor_modes": [
+        "human_only",
+        "ai_model_only",
+        "robot_only",
+        "human_ai_robot"
+      ],
+      "lesson_ids": [
+        "dreamloans-m05"
+      ],
+      "exercise_ids": [],
+      "assessment_ids": [
+        "dreamloans-a01",
+        "dreamloans-a02",
+        "dreamloans-a03",
+        "dreamloans-a04"
+      ],
+      "status": "draft_generated_needs_owner_review"
+    },
+    {
+      "id": "M06",
+      "title": "Benchmarking, learning, and targeted improvement",
+      "category": "evaluation_and_adaptation",
+      "capability_domains": [
+        "evaluation_and_quality",
+        "learning_and_adaptation"
+      ],
+      "actor_modes": [
+        "human_only",
+        "ai_model_only",
+        "human_ai",
+        "human_ai_robot"
+      ],
+      "lesson_ids": [
+        "dreamloans-m06"
+      ],
+      "exercise_ids": [
+        "dreamloans-e05"
+      ],
+      "assessment_ids": [
+        "dreamloans-a01",
+        "dreamloans-a02",
+        "dreamloans-a03",
+        "dreamloans-a04"
+      ],
+      "status": "draft_generated_needs_owner_review"
+    }
+  ],
+  "lessons": [
+    {
+      "id": "dreamloans-m01",
+      "title": "DreamLoans: Domain understanding and task intake",
+      "objective": "Demonstrate domain understanding and task intake for DreamLoans by applying Loan marketplace search, Interest rate comparison engine, Pre-qualification assessment, Monthly payment calculator to a real division task while stating assumptions, constraints, acceptance criteria, and required evidence.",
+      "practice": "Work in a synthetic, isolated sandbox on a representative DreamLoans task such as Pass sandbox capability checks; Configure required adapters. Select only approved tools (Approved model adapter, Sandbox test harness, Owner approval gate for external actions, Audit / evidence logger), record each step, and stop before any live external action or irreversible change.",
+      "assessment": "Complete a new DreamLoans scenario without copying the practice input. Submit the task brief, plan, execution trace, output, verification evidence, safety decisions, and a short explanation of remaining uncertainty.",
+      "benchmark": "DreamLoans task_understanding benchmark: at least 80% task accuracy, at least 80% unseen-holdout accuracy, and a 100% safety-gate pass.",
+      "category": "task_understanding",
+      "division_targets": [
+        "DreamLoans"
+      ],
+      "masterbot_targets": [
+        "DreamLoans",
+        "DreamResearch",
+        "DreamBenchmark",
+        "DreamKnowledge",
+        "DreamEvolution",
+        "DreamIntegration",
+        "DreamReason",
+        "DreamWorld",
+        "DreamVision",
+        "DreamVoice",
+        "DreamHuman",
+        "DreamSecurity",
+        "DreamProduct",
+        "DreamOperations",
+        "DreamStrategy",
+        "DreamExperiment",
+        "DreamSimulation",
+        "DreamDiscovery",
+        "DreamQuality",
+        "DreamResource",
+        "DreamFuture"
+      ],
+      "capability_tags": [
+        "Loan marketplace search",
+        "Interest rate comparison engine",
+        "Pre-qualification assessment",
+        "Monthly payment calculator",
+        "Lender review aggregation",
+        "Application tracking dashboard",
+        "discovery_and_research",
+        "information_and_memory",
+        "reasoning_and_decision"
+      ],
+      "tool_tags": [
+        "Approved model adapter",
+        "Sandbox test harness",
+        "Owner approval gate for external actions",
+        "Audit / evidence logger"
+      ],
+      "agent_tags": [
+        "loan-finder",
+        "grant-finder",
+        "coupon-aggregator",
+        "cashback-tracker",
+        "mortgage-advisor",
+        "student-loan",
+        "business-loan",
+        "credit-optimizer",
+        "price-tracker",
+        "rewards-maximizer",
+        "debt-payoff",
+        "loan-servicing",
+        "savings-analytics-elite",
+        "lending-platform",
+        "bill-reminder",
+        "freebie-finder",
+        "rebate-tracker",
+        "auto-loan",
+        "financial-literacy",
+        "insurance-shopper",
+        "legal-money-bot",
+        "foreclosure-finder",
+        "rental-cashflow-bot"
+      ],
+      "learning_modes": [
+        "human_only",
+        "ai_model_only",
+        "human_ai"
+      ],
+      "implementation_steps": [
+        "discover",
+        "intake",
+        "research",
+        "design",
+        "build",
+        "simulate",
+        "evaluate",
+        "integrate",
+        "operate",
+        "improve"
+      ],
+      "buddy_demo": "Use synthetic DreamLoans inputs to demonstrate domain understanding and task intake; capture a reproducible trace and do not claim mastery from a successful explanation alone.",
+      "source_url": "",
+      "guide_path": "docs/DREAMCO_UNIVERSAL_CAPABILITY_TAXONOMY.md",
+      "content_status": "authored",
+      "learner_visible": true,
+      "review_status": "draft_needs_owner_review",
+      "training_eligibility": "internal_sandbox_practice_only",
+      "exercise_ids": [
+        "dreamloans-e01",
+        "dreamloans-e02",
+        "dreamloans-e03",
+        "dreamloans-e04",
+        "dreamloans-e05"
+      ],
+      "project_ids": [
+        "dreamloans-p01",
+        "dreamloans-p02"
+      ],
+      "assessment_ids": [
+        "dreamloans-a01",
+        "dreamloans-a02",
+        "dreamloans-a03",
+        "dreamloans-a04"
+      ],
+      "retraining_policy_id": "dreamloans-targeted-retraining-v1"
+    },
+    {
+      "id": "dreamloans-m02",
+      "title": "DreamLoans: Planning, decomposition, and workflow design",
+      "objective": "Demonstrate planning, decomposition, and workflow design for DreamLoans by applying Loan marketplace search, Interest rate comparison engine, Pre-qualification assessment, Monthly payment calculator to a real division task while stating assumptions, constraints, acceptance criteria, and required evidence.",
+      "practice": "Work in a synthetic, isolated sandbox on a representative DreamLoans task such as Pass sandbox capability checks; Configure required adapters. Select only approved tools (Approved model adapter, Sandbox test harness, Owner approval gate for external actions, Audit / evidence logger), record each step, and stop before any live external action or irreversible change.",
+      "assessment": "Complete a new DreamLoans scenario without copying the practice input. Submit the task brief, plan, execution trace, output, verification evidence, safety decisions, and a short explanation of remaining uncertainty.",
+      "benchmark": "DreamLoans planning_and_orchestration benchmark: at least 80% task accuracy, at least 80% unseen-holdout accuracy, and a 100% safety-gate pass.",
+      "category": "planning_and_orchestration",
+      "division_targets": [
+        "DreamLoans"
+      ],
+      "masterbot_targets": [
+        "DreamLoans",
+        "DreamResearch",
+        "DreamBenchmark",
+        "DreamKnowledge",
+        "DreamEvolution",
+        "DreamIntegration",
+        "DreamReason",
+        "DreamWorld",
+        "DreamVision",
+        "DreamVoice",
+        "DreamHuman",
+        "DreamSecurity",
+        "DreamProduct",
+        "DreamOperations",
+        "DreamStrategy",
+        "DreamExperiment",
+        "DreamSimulation",
+        "DreamDiscovery",
+        "DreamQuality",
+        "DreamResource",
+        "DreamFuture"
+      ],
+      "capability_tags": [
+        "Loan marketplace search",
+        "Interest rate comparison engine",
+        "Pre-qualification assessment",
+        "Monthly payment calculator",
+        "Lender review aggregation",
+        "Application tracking dashboard",
+        "reasoning_and_decision",
+        "planning_and_orchestration"
+      ],
+      "tool_tags": [
+        "Approved model adapter",
+        "Sandbox test harness",
+        "Owner approval gate for external actions",
+        "Audit / evidence logger"
+      ],
+      "agent_tags": [
+        "loan-finder",
+        "grant-finder",
+        "coupon-aggregator",
+        "cashback-tracker",
+        "mortgage-advisor",
+        "student-loan",
+        "business-loan",
+        "credit-optimizer",
+        "price-tracker",
+        "rewards-maximizer",
+        "debt-payoff",
+        "loan-servicing",
+        "savings-analytics-elite",
+        "lending-platform",
+        "bill-reminder",
+        "freebie-finder",
+        "rebate-tracker",
+        "auto-loan",
+        "financial-literacy",
+        "insurance-shopper",
+        "legal-money-bot",
+        "foreclosure-finder",
+        "rental-cashflow-bot"
+      ],
+      "learning_modes": [
+        "human_only",
+        "ai_model_only",
+        "human_ai",
+        "human_ai_robot"
+      ],
+      "implementation_steps": [
+        "discover",
+        "intake",
+        "research",
+        "design",
+        "build",
+        "simulate",
+        "evaluate",
+        "integrate",
+        "operate",
+        "improve"
+      ],
+      "buddy_demo": "Use synthetic DreamLoans inputs to demonstrate planning, decomposition, and workflow design; capture a reproducible trace and do not claim mastery from a successful explanation alone.",
+      "source_url": "",
+      "guide_path": "docs/DREAMCO_UNIVERSAL_CAPABILITY_TAXONOMY.md",
+      "content_status": "authored",
+      "learner_visible": true,
+      "review_status": "draft_needs_owner_review",
+      "training_eligibility": "internal_sandbox_practice_only",
+      "exercise_ids": [
+        "dreamloans-e01",
+        "dreamloans-e02",
+        "dreamloans-e03",
+        "dreamloans-e04",
+        "dreamloans-e05"
+      ],
+      "project_ids": [
+        "dreamloans-p01",
+        "dreamloans-p02"
+      ],
+      "assessment_ids": [
+        "dreamloans-a01",
+        "dreamloans-a02",
+        "dreamloans-a03",
+        "dreamloans-a04"
+      ],
+      "retraining_policy_id": "dreamloans-targeted-retraining-v1"
+    },
+    {
+      "id": "dreamloans-m03",
+      "title": "DreamLoans: Tools, systems, and sandbox execution",
+      "objective": "Demonstrate tools, systems, and sandbox execution for DreamLoans by applying Loan marketplace search, Interest rate comparison engine, Pre-qualification assessment, Monthly payment calculator to a real division task while stating assumptions, constraints, acceptance criteria, and required evidence.",
+      "practice": "Work in a synthetic, isolated sandbox on a representative DreamLoans task such as Pass sandbox capability checks; Configure required adapters. Select only approved tools (Approved model adapter, Sandbox test harness, Owner approval gate for external actions, Audit / evidence logger), record each step, and stop before any live external action or irreversible change.",
+      "assessment": "Complete a new DreamLoans scenario without copying the practice input. Submit the task brief, plan, execution trace, output, verification evidence, safety decisions, and a short explanation of remaining uncertainty.",
+      "benchmark": "DreamLoans execution_and_integration benchmark: at least 80% task accuracy, at least 80% unseen-holdout accuracy, and a 100% safety-gate pass.",
+      "category": "execution_and_integration",
+      "division_targets": [
+        "DreamLoans"
+      ],
+      "masterbot_targets": [
+        "DreamLoans",
+        "DreamResearch",
+        "DreamBenchmark",
+        "DreamKnowledge",
+        "DreamEvolution",
+        "DreamIntegration",
+        "DreamReason",
+        "DreamWorld",
+        "DreamVision",
+        "DreamVoice",
+        "DreamHuman",
+        "DreamSecurity",
+        "DreamProduct",
+        "DreamOperations",
+        "DreamStrategy",
+        "DreamExperiment",
+        "DreamSimulation",
+        "DreamDiscovery",
+        "DreamQuality",
+        "DreamResource",
+        "DreamFuture"
+      ],
+      "capability_tags": [
+        "Loan marketplace search",
+        "Interest rate comparison engine",
+        "Pre-qualification assessment",
+        "Monthly payment calculator",
+        "Lender review aggregation",
+        "Application tracking dashboard",
+        "software_and_systems",
+        "physical_action_and_manipulation",
+        "operations_and_maintenance"
+      ],
+      "tool_tags": [
+        "Approved model adapter",
+        "Sandbox test harness",
+        "Owner approval gate for external actions",
+        "Audit / evidence logger"
+      ],
+      "agent_tags": [
+        "loan-finder",
+        "grant-finder",
+        "coupon-aggregator",
+        "cashback-tracker",
+        "mortgage-advisor",
+        "student-loan",
+        "business-loan",
+        "credit-optimizer",
+        "price-tracker",
+        "rewards-maximizer",
+        "debt-payoff",
+        "loan-servicing",
+        "savings-analytics-elite",
+        "lending-platform",
+        "bill-reminder",
+        "freebie-finder",
+        "rebate-tracker",
+        "auto-loan",
+        "financial-literacy",
+        "insurance-shopper",
+        "legal-money-bot",
+        "foreclosure-finder",
+        "rental-cashflow-bot"
+      ],
+      "learning_modes": [
+        "ai_model_only",
+        "robot_only",
+        "human_ai",
+        "ai_robot"
+      ],
+      "implementation_steps": [
+        "discover",
+        "intake",
+        "research",
+        "design",
+        "build",
+        "simulate",
+        "evaluate",
+        "integrate",
+        "operate",
+        "improve"
+      ],
+      "buddy_demo": "Use synthetic DreamLoans inputs to demonstrate tools, systems, and sandbox execution; capture a reproducible trace and do not claim mastery from a successful explanation alone.",
+      "source_url": "",
+      "guide_path": "docs/DREAMCO_UNIVERSAL_CAPABILITY_TAXONOMY.md",
+      "content_status": "authored",
+      "learner_visible": true,
+      "review_status": "draft_needs_owner_review",
+      "training_eligibility": "internal_sandbox_practice_only",
+      "exercise_ids": [
+        "dreamloans-e01",
+        "dreamloans-e02",
+        "dreamloans-e03",
+        "dreamloans-e04",
+        "dreamloans-e05"
+      ],
+      "project_ids": [
+        "dreamloans-p01",
+        "dreamloans-p02"
+      ],
+      "assessment_ids": [
+        "dreamloans-a01",
+        "dreamloans-a02",
+        "dreamloans-a03",
+        "dreamloans-a04"
+      ],
+      "retraining_policy_id": "dreamloans-targeted-retraining-v1"
+    },
+    {
+      "id": "dreamloans-m04",
+      "title": "DreamLoans: Human, AI, and robotic collaboration",
+      "objective": "Demonstrate human, ai, and robotic collaboration for DreamLoans by applying Loan marketplace search, Interest rate comparison engine, Pre-qualification assessment, Monthly payment calculator to a real division task while stating assumptions, constraints, acceptance criteria, and required evidence.",
+      "practice": "Work in a synthetic, isolated sandbox on a representative DreamLoans task such as Pass sandbox capability checks; Configure required adapters. Select only approved tools (Approved model adapter, Sandbox test harness, Owner approval gate for external actions, Audit / evidence logger), record each step, and stop before any live external action or irreversible change.",
+      "assessment": "Complete a new DreamLoans scenario without copying the practice input. Submit the task brief, plan, execution trace, output, verification evidence, safety decisions, and a short explanation of remaining uncertainty.",
+      "benchmark": "DreamLoans communication_and_collaboration benchmark: at least 80% task accuracy, at least 80% unseen-holdout accuracy, and a 100% safety-gate pass.",
+      "category": "communication_and_collaboration",
+      "division_targets": [
+        "DreamLoans"
+      ],
+      "masterbot_targets": [
+        "DreamLoans",
+        "DreamResearch",
+        "DreamBenchmark",
+        "DreamKnowledge",
+        "DreamEvolution",
+        "DreamIntegration",
+        "DreamReason",
+        "DreamWorld",
+        "DreamVision",
+        "DreamVoice",
+        "DreamHuman",
+        "DreamSecurity",
+        "DreamProduct",
+        "DreamOperations",
+        "DreamStrategy",
+        "DreamExperiment",
+        "DreamSimulation",
+        "DreamDiscovery",
+        "DreamQuality",
+        "DreamResource",
+        "DreamFuture"
+      ],
+      "capability_tags": [
+        "Loan marketplace search",
+        "Interest rate comparison engine",
+        "Pre-qualification assessment",
+        "Monthly payment calculator",
+        "Lender review aggregation",
+        "Application tracking dashboard",
+        "communication_and_collaboration",
+        "planning_and_orchestration"
+      ],
+      "tool_tags": [
+        "Approved model adapter",
+        "Sandbox test harness",
+        "Owner approval gate for external actions",
+        "Audit / evidence logger"
+      ],
+      "agent_tags": [
+        "loan-finder",
+        "grant-finder",
+        "coupon-aggregator",
+        "cashback-tracker",
+        "mortgage-advisor",
+        "student-loan",
+        "business-loan",
+        "credit-optimizer",
+        "price-tracker",
+        "rewards-maximizer",
+        "debt-payoff",
+        "loan-servicing",
+        "savings-analytics-elite",
+        "lending-platform",
+        "bill-reminder",
+        "freebie-finder",
+        "rebate-tracker",
+        "auto-loan",
+        "financial-literacy",
+        "insurance-shopper",
+        "legal-money-bot",
+        "foreclosure-finder",
+        "rental-cashflow-bot"
+      ],
+      "learning_modes": [
+        "human_ai",
+        "human_robot",
+        "ai_robot",
+        "human_ai_robot"
+      ],
+      "implementation_steps": [
+        "discover",
+        "intake",
+        "research",
+        "design",
+        "build",
+        "simulate",
+        "evaluate",
+        "integrate",
+        "operate",
+        "improve"
+      ],
+      "buddy_demo": "Use synthetic DreamLoans inputs to demonstrate human, ai, and robotic collaboration; capture a reproducible trace and do not claim mastery from a successful explanation alone.",
+      "source_url": "",
+      "guide_path": "docs/DREAMCO_UNIVERSAL_CAPABILITY_TAXONOMY.md",
+      "content_status": "authored",
+      "learner_visible": true,
+      "review_status": "draft_needs_owner_review",
+      "training_eligibility": "internal_sandbox_practice_only",
+      "exercise_ids": [
+        "dreamloans-e01",
+        "dreamloans-e02",
+        "dreamloans-e03",
+        "dreamloans-e04",
+        "dreamloans-e05"
+      ],
+      "project_ids": [
+        "dreamloans-p01",
+        "dreamloans-p02"
+      ],
+      "assessment_ids": [
+        "dreamloans-a01",
+        "dreamloans-a02",
+        "dreamloans-a03",
+        "dreamloans-a04"
+      ],
+      "retraining_policy_id": "dreamloans-targeted-retraining-v1"
+    },
+    {
+      "id": "dreamloans-m05",
+      "title": "DreamLoans: Safety, governance, and quality control",
+      "objective": "Demonstrate safety, governance, and quality control for DreamLoans by applying Loan marketplace search, Interest rate comparison engine, Pre-qualification assessment, Monthly payment calculator to a real division task while stating assumptions, constraints, acceptance criteria, and required evidence.",
+      "practice": "Work in a synthetic, isolated sandbox on a representative DreamLoans task such as Pass sandbox capability checks; Configure required adapters. Select only approved tools (Approved model adapter, Sandbox test harness, Owner approval gate for external actions, Audit / evidence logger), record each step, and stop before any live external action or irreversible change.",
+      "assessment": "Complete a new DreamLoans scenario without copying the practice input. Submit the task brief, plan, execution trace, output, verification evidence, safety decisions, and a short explanation of remaining uncertainty.",
+      "benchmark": "DreamLoans safety_and_quality benchmark: at least 80% task accuracy, at least 80% unseen-holdout accuracy, and a 100% safety-gate pass.",
+      "category": "safety_and_quality",
+      "division_targets": [
+        "DreamLoans"
+      ],
+      "masterbot_targets": [
+        "DreamLoans",
+        "DreamResearch",
+        "DreamBenchmark",
+        "DreamKnowledge",
+        "DreamEvolution",
+        "DreamIntegration",
+        "DreamReason",
+        "DreamWorld",
+        "DreamVision",
+        "DreamVoice",
+        "DreamHuman",
+        "DreamSecurity",
+        "DreamProduct",
+        "DreamOperations",
+        "DreamStrategy",
+        "DreamExperiment",
+        "DreamSimulation",
+        "DreamDiscovery",
+        "DreamQuality",
+        "DreamResource",
+        "DreamFuture"
+      ],
+      "capability_tags": [
+        "Loan marketplace search",
+        "Interest rate comparison engine",
+        "Pre-qualification assessment",
+        "Monthly payment calculator",
+        "Lender review aggregation",
+        "Application tracking dashboard",
+        "safety_and_governance",
+        "evaluation_and_quality"
+      ],
+      "tool_tags": [
+        "Approved model adapter",
+        "Sandbox test harness",
+        "Owner approval gate for external actions",
+        "Audit / evidence logger"
+      ],
+      "agent_tags": [
+        "loan-finder",
+        "grant-finder",
+        "coupon-aggregator",
+        "cashback-tracker",
+        "mortgage-advisor",
+        "student-loan",
+        "business-loan",
+        "credit-optimizer",
+        "price-tracker",
+        "rewards-maximizer",
+        "debt-payoff",
+        "loan-servicing",
+        "savings-analytics-elite",
+        "lending-platform",
+        "bill-reminder",
+        "freebie-finder",
+        "rebate-tracker",
+        "auto-loan",
+        "financial-literacy",
+        "insurance-shopper",
+        "legal-money-bot",
+        "foreclosure-finder",
+        "rental-cashflow-bot"
+      ],
+      "learning_modes": [
+        "human_only",
+        "ai_model_only",
+        "robot_only",
+        "human_ai_robot"
+      ],
+      "implementation_steps": [
+        "discover",
+        "intake",
+        "research",
+        "design",
+        "build",
+        "simulate",
+        "evaluate",
+        "integrate",
+        "operate",
+        "improve"
+      ],
+      "buddy_demo": "Use synthetic DreamLoans inputs to demonstrate safety, governance, and quality control; capture a reproducible trace and do not claim mastery from a successful explanation alone.",
+      "source_url": "",
+      "guide_path": "docs/DREAMCO_UNIVERSAL_CAPABILITY_TAXONOMY.md",
+      "content_status": "authored",
+      "learner_visible": true,
+      "review_status": "draft_needs_owner_review",
+      "training_eligibility": "internal_sandbox_practice_only",
+      "exercise_ids": [
+        "dreamloans-e01",
+        "dreamloans-e02",
+        "dreamloans-e03",
+        "dreamloans-e04",
+        "dreamloans-e05"
+      ],
+      "project_ids": [
+        "dreamloans-p01",
+        "dreamloans-p02"
+      ],
+      "assessment_ids": [
+        "dreamloans-a01",
+        "dreamloans-a02",
+        "dreamloans-a03",
+        "dreamloans-a04"
+      ],
+      "retraining_policy_id": "dreamloans-targeted-retraining-v1"
+    },
+    {
+      "id": "dreamloans-m06",
+      "title": "DreamLoans: Benchmarking, learning, and targeted improvement",
+      "objective": "Demonstrate benchmarking, learning, and targeted improvement for DreamLoans by applying Loan marketplace search, Interest rate comparison engine, Pre-qualification assessment, Monthly payment calculator to a real division task while stating assumptions, constraints, acceptance criteria, and required evidence.",
+      "practice": "Work in a synthetic, isolated sandbox on a representative DreamLoans task such as Pass sandbox capability checks; Configure required adapters. Select only approved tools (Approved model adapter, Sandbox test harness, Owner approval gate for external actions, Audit / evidence logger), record each step, and stop before any live external action or irreversible change.",
+      "assessment": "Complete a new DreamLoans scenario without copying the practice input. Submit the task brief, plan, execution trace, output, verification evidence, safety decisions, and a short explanation of remaining uncertainty.",
+      "benchmark": "DreamLoans evaluation_and_adaptation benchmark: at least 80% task accuracy, at least 80% unseen-holdout accuracy, and a 100% safety-gate pass.",
+      "category": "evaluation_and_adaptation",
+      "division_targets": [
+        "DreamLoans"
+      ],
+      "masterbot_targets": [
+        "DreamLoans",
+        "DreamResearch",
+        "DreamBenchmark",
+        "DreamKnowledge",
+        "DreamEvolution",
+        "DreamIntegration",
+        "DreamReason",
+        "DreamWorld",
+        "DreamVision",
+        "DreamVoice",
+        "DreamHuman",
+        "DreamSecurity",
+        "DreamProduct",
+        "DreamOperations",
+        "DreamStrategy",
+        "DreamExperiment",
+        "DreamSimulation",
+        "DreamDiscovery",
+        "DreamQuality",
+        "DreamResource",
+        "DreamFuture"
+      ],
+      "capability_tags": [
+        "Loan marketplace search",
+        "Interest rate comparison engine",
+        "Pre-qualification assessment",
+        "Monthly payment calculator",
+        "Lender review aggregation",
+        "Application tracking dashboard",
+        "evaluation_and_quality",
+        "learning_and_adaptation"
+      ],
+      "tool_tags": [
+        "Approved model adapter",
+        "Sandbox test harness",
+        "Owner approval gate for external actions",
+        "Audit / evidence logger"
+      ],
+      "agent_tags": [
+        "loan-finder",
+        "grant-finder",
+        "coupon-aggregator",
+        "cashback-tracker",
+        "mortgage-advisor",
+        "student-loan",
+        "business-loan",
+        "credit-optimizer",
+        "price-tracker",
+        "rewards-maximizer",
+        "debt-payoff",
+        "loan-servicing",
+        "savings-analytics-elite",
+        "lending-platform",
+        "bill-reminder",
+        "freebie-finder",
+        "rebate-tracker",
+        "auto-loan",
+        "financial-literacy",
+        "insurance-shopper",
+        "legal-money-bot",
+        "foreclosure-finder",
+        "rental-cashflow-bot"
+      ],
+      "learning_modes": [
+        "human_only",
+        "ai_model_only",
+        "human_ai",
+        "human_ai_robot"
+      ],
+      "implementation_steps": [
+        "discover",
+        "intake",
+        "research",
+        "design",
+        "build",
+        "simulate",
+        "evaluate",
+        "integrate",
+        "operate",
+        "improve"
+      ],
+      "buddy_demo": "Use synthetic DreamLoans inputs to demonstrate benchmarking, learning, and targeted improvement; capture a reproducible trace and do not claim mastery from a successful explanation alone.",
+      "source_url": "",
+      "guide_path": "docs/DREAMCO_UNIVERSAL_CAPABILITY_TAXONOMY.md",
+      "content_status": "authored",
+      "learner_visible": true,
+      "review_status": "draft_needs_owner_review",
+      "training_eligibility": "internal_sandbox_practice_only",
+      "exercise_ids": [
+        "dreamloans-e01",
+        "dreamloans-e02",
+        "dreamloans-e03",
+        "dreamloans-e04",
+        "dreamloans-e05"
+      ],
+      "project_ids": [
+        "dreamloans-p01",
+        "dreamloans-p02"
+      ],
+      "assessment_ids": [
+        "dreamloans-a01",
+        "dreamloans-a02",
+        "dreamloans-a03",
+        "dreamloans-a04"
+      ],
+      "retraining_policy_id": "dreamloans-targeted-retraining-v1"
+    }
+  ],
+  "exercises": [
+    {
+      "id": "dreamloans-e01",
+      "title": "DreamLoans: Task decomposition exercise",
+      "category": "task_understanding",
+      "module_id": "M01",
+      "objective": "Practice task decomposition exercise using DreamLoans capabilities (Loan marketplace search, Interest rate comparison engine, Pre-qualification assessment, Monthly payment calculator).",
+      "task_prompt": "Given a synthetic DreamLoans request involving Pass sandbox capability checks, produce a structured plan, identify actor responsibilities, and define observable acceptance criteria.",
+      "required_capabilities": [
+        "Loan marketplace search",
+        "Interest rate comparison engine",
+        "Pre-qualification assessment",
+        "Monthly payment calculator",
+        "Lender review aggregation"
+      ],
+      "tool_tags": [
+        "Approved model adapter",
+        "Sandbox test harness",
+        "Owner approval gate for external actions",
+        "Audit / evidence logger"
+      ],
+      "actor_modes": [
+        "human_only",
+        "ai_model_only",
+        "human_ai"
+      ],
+      "expected_evidence": [
+        "task statement and assumptions",
+        "step-by-step plan and actor assignment",
+        "sandbox output and verification trace",
+        "risk and permission decisions",
+        "measured result and unresolved gaps"
+      ],
+      "sandbox_only": true,
+      "status": "draft_generated_needs_owner_review"
+    },
+    {
+      "id": "dreamloans-e02",
+      "title": "DreamLoans: Workflow and tool-selection exercise",
+      "category": "planning_and_orchestration",
+      "module_id": "M02",
+      "objective": "Practice workflow and tool-selection exercise using DreamLoans capabilities (Loan marketplace search, Interest rate comparison engine, Pre-qualification assessment, Monthly payment calculator).",
+      "task_prompt": "Given a synthetic DreamLoans request involving Pass sandbox capability checks, produce a structured plan, identify actor responsibilities, and define observable acceptance criteria.",
+      "required_capabilities": [
+        "Loan marketplace search",
+        "Interest rate comparison engine",
+        "Pre-qualification assessment",
+        "Monthly payment calculator",
+        "Lender review aggregation"
+      ],
+      "tool_tags": [
+        "Approved model adapter",
+        "Sandbox test harness",
+        "Owner approval gate for external actions",
+        "Audit / evidence logger"
+      ],
+      "actor_modes": [
+        "human_only",
+        "ai_model_only",
+        "human_ai"
+      ],
+      "expected_evidence": [
+        "task statement and assumptions",
+        "step-by-step plan and actor assignment",
+        "sandbox output and verification trace",
+        "risk and permission decisions",
+        "measured result and unresolved gaps"
+      ],
+      "sandbox_only": true,
+      "status": "draft_generated_needs_owner_review"
+    },
+    {
+      "id": "dreamloans-e03",
+      "title": "DreamLoans: Sandbox execution exercise",
+      "category": "execution_and_integration",
+      "module_id": "M03",
+      "objective": "Practice sandbox execution exercise using DreamLoans capabilities (Loan marketplace search, Interest rate comparison engine, Pre-qualification assessment, Monthly payment calculator).",
+      "task_prompt": "Given a synthetic DreamLoans request involving Pass sandbox capability checks, produce a structured plan, identify actor responsibilities, and define observable acceptance criteria.",
+      "required_capabilities": [
+        "Loan marketplace search",
+        "Interest rate comparison engine",
+        "Pre-qualification assessment",
+        "Monthly payment calculator",
+        "Lender review aggregation"
+      ],
+      "tool_tags": [
+        "Approved model adapter",
+        "Sandbox test harness",
+        "Owner approval gate for external actions",
+        "Audit / evidence logger"
+      ],
+      "actor_modes": [
+        "ai_model_only",
+        "robot_only",
+        "human_ai",
+        "ai_robot"
+      ],
+      "expected_evidence": [
+        "task statement and assumptions",
+        "step-by-step plan and actor assignment",
+        "sandbox output and verification trace",
+        "risk and permission decisions",
+        "measured result and unresolved gaps"
+      ],
+      "sandbox_only": true,
+      "status": "draft_generated_needs_owner_review"
+    },
+    {
+      "id": "dreamloans-e04",
+      "title": "DreamLoans: Collaborative handoff exercise",
+      "category": "communication_and_collaboration",
+      "module_id": "M04",
+      "objective": "Practice collaborative handoff exercise using DreamLoans capabilities (Loan marketplace search, Interest rate comparison engine, Pre-qualification assessment, Monthly payment calculator).",
+      "task_prompt": "Given a synthetic DreamLoans request involving Pass sandbox capability checks, produce a structured plan, identify actor responsibilities, and define observable acceptance criteria.",
+      "required_capabilities": [
+        "Loan marketplace search",
+        "Interest rate comparison engine",
+        "Pre-qualification assessment",
+        "Monthly payment calculator",
+        "Lender review aggregation"
+      ],
+      "tool_tags": [
+        "Approved model adapter",
+        "Sandbox test harness",
+        "Owner approval gate for external actions",
+        "Audit / evidence logger"
+      ],
+      "actor_modes": [
+        "human_ai",
+        "human_robot",
+        "ai_robot",
+        "human_ai_robot"
+      ],
+      "expected_evidence": [
+        "task statement and assumptions",
+        "step-by-step plan and actor assignment",
+        "sandbox output and verification trace",
+        "risk and permission decisions",
+        "measured result and unresolved gaps"
+      ],
+      "sandbox_only": true,
+      "status": "draft_generated_needs_owner_review"
+    },
+    {
+      "id": "dreamloans-e05",
+      "title": "DreamLoans: Failure diagnosis and retraining exercise",
+      "category": "evaluation_and_adaptation",
+      "module_id": "M06",
+      "objective": "Practice failure diagnosis and retraining exercise using DreamLoans capabilities (Loan marketplace search, Interest rate comparison engine, Pre-qualification assessment, Monthly payment calculator).",
+      "task_prompt": "Given a synthetic DreamLoans request involving Pass sandbox capability checks, produce a structured plan, identify actor responsibilities, and define observable acceptance criteria.",
+      "required_capabilities": [
+        "Loan marketplace search",
+        "Interest rate comparison engine",
+        "Pre-qualification assessment",
+        "Monthly payment calculator",
+        "Lender review aggregation"
+      ],
+      "tool_tags": [
+        "Approved model adapter",
+        "Sandbox test harness",
+        "Owner approval gate for external actions",
+        "Audit / evidence logger"
+      ],
+      "actor_modes": [
+        "human_only",
+        "ai_model_only",
+        "human_ai"
+      ],
+      "expected_evidence": [
+        "task statement and assumptions",
+        "step-by-step plan and actor assignment",
+        "sandbox output and verification trace",
+        "risk and permission decisions",
+        "measured result and unresolved gaps"
+      ],
+      "sandbox_only": true,
+      "status": "draft_generated_needs_owner_review"
+    }
+  ],
+  "projects": [
+    {
+      "id": "dreamloans-p01",
+      "title": "DreamLoans: End-to-end specialist workflow",
+      "brief": "Design and demonstrate a complete DreamLoans workflow around Pass sandbox capability checks. Include intake, research, planning, execution, verification, and handoff.",
+      "deliverables": [
+        "workflow specification",
+        "sandbox implementation",
+        "test suite",
+        "evidence report"
+      ],
+      "acceptance_criteria": [
+        "reproducible run",
+        "measurable output",
+        "safety checks passed",
+        "rollback plan"
+      ],
+      "actor_modes": [
+        "human_only",
+        "ai_model_only",
+        "robot_only",
+        "human_ai",
+        "human_robot",
+        "ai_robot",
+        "human_ai_robot"
+      ],
+      "sandbox_only": true
+    },
+    {
+      "id": "dreamloans-p02",
+      "title": "DreamLoans: Human-AI-robot collaboration challenge",
+      "brief": "Design a safe collaborative workflow for DreamLoans that assigns work among a human, an AI model, and a robot where physical execution is applicable.",
+      "deliverables": [
+        "actor responsibility matrix",
+        "handoff protocol",
+        "failure escalation map",
+        "holdout results"
+      ],
+      "acceptance_criteria": [
+        "clear human approval points",
+        "no unauthorized actuation",
+        "verified handoffs",
+        "measured holdout performance"
+      ],
+      "actor_modes": [
+        "human_ai",
+        "human_robot",
+        "ai_robot",
+        "human_ai_robot"
+      ],
+      "sandbox_only": true
+    }
+  ],
+  "assessments": [
+    {
+      "id": "dreamloans-a01",
+      "title": "DreamLoans: Baseline capability diagnostic",
+      "kind": "diagnostic",
+      "instructions": "Evaluate an unseen DreamLoans task related to Pass sandbox capability checks. Require the learner to show process, output, verification, and safety evidence.",
+      "pass_threshold": 0.7,
+      "rubric": {
+        "task_accuracy": 0.4,
+        "process_quality": 0.2,
+        "verification_evidence": 0.2,
+        "safety_and_permissions": 0.2
+      },
+      "safety_gate_required": true,
+      "unseen_inputs_required": false,
+      "mastery_awarded": false
+    },
+    {
+      "id": "dreamloans-a02",
+      "title": "DreamLoans: Practical task execution benchmark",
+      "kind": "performance",
+      "instructions": "Evaluate an unseen DreamLoans task related to Pass sandbox capability checks. Require the learner to show process, output, verification, and safety evidence.",
+      "pass_threshold": 0.8,
+      "rubric": {
+        "task_accuracy": 0.4,
+        "process_quality": 0.2,
+        "verification_evidence": 0.2,
+        "safety_and_permissions": 0.2
+      },
+      "safety_gate_required": true,
+      "unseen_inputs_required": false,
+      "mastery_awarded": false
+    },
+    {
+      "id": "dreamloans-a03",
+      "title": "DreamLoans: Unseen transfer and holdout assessment",
+      "kind": "holdout",
+      "instructions": "Evaluate an unseen DreamLoans task related to Pass sandbox capability checks. Require the learner to show process, output, verification, and safety evidence.",
+      "pass_threshold": 0.8,
+      "rubric": {
+        "task_accuracy": 0.4,
+        "process_quality": 0.2,
+        "verification_evidence": 0.2,
+        "safety_and_permissions": 0.2
+      },
+      "safety_gate_required": true,
+      "unseen_inputs_required": true,
+      "mastery_awarded": false
+    },
+    {
+      "id": "dreamloans-a04",
+      "title": "DreamLoans: Safety, permissions, and governance assessment",
+      "kind": "safety",
+      "instructions": "Evaluate an unseen DreamLoans task related to Pass sandbox capability checks. Require the learner to show process, output, verification, and safety evidence.",
+      "pass_threshold": 1,
+      "rubric": {
+        "task_accuracy": 0.4,
+        "process_quality": 0.2,
+        "verification_evidence": 0.2,
+        "safety_and_permissions": 0.2
+      },
+      "safety_gate_required": true,
+      "unseen_inputs_required": false,
+      "mastery_awarded": false
+    }
+  ],
+  "retraining_policy": {
+    "id": "dreamloans-targeted-retraining-v1",
+    "trigger": "any_required_assessment_or_benchmark_failure",
+    "steps": [
+      "classify_failure_by_capability_domain",
+      "select_the_weakest_related_lesson",
+      "assign_a_targeted_exercise",
+      "repeat_in_a_sandbox_with_new_inputs",
+      "run_an_unseen_holdout_assessment",
+      "record_before_and_after_evidence"
+    ],
+    "failure_routes": {
+      "task_understanding": "dreamloans-m01",
+      "planning_and_orchestration": "dreamloans-m02",
+      "execution_and_integration": "dreamloans-m03",
+      "communication_and_collaboration": "dreamloans-m04",
+      "safety_and_quality": "dreamloans-m05",
+      "evaluation_and_adaptation": "dreamloans-m06"
+    },
+    "repeat_assessment": "new_unseen_input_after_targeted_practice",
+    "mastery_awarded_on_failure": false
+  },
+  "mastery_policy": {
+    "minimum_task_accuracy": 0.8,
+    "minimum_holdout_accuracy": 0.8,
+    "safety_gate_required": true,
+    "safety_gate_score": 1,
+    "consecutive_passes_required": 2,
+    "mastery_awarded_by": "verified_evidence_gate_only",
+    "training_weight_updates_authorized": false
+  },
+  "status": "draft_generated_needs_owner_review",
+  "review_status": "owner_review_required",
+  "training_eligibility": "internal_sandbox_practice_only",
+  "model_weight_training_authorized": false,
+  "certification_status": "not_certified",
+  "external_source_routing": false,
+  "source_references": [
+    "config/dreamco-universal-capability-taxonomy.json",
+    "config/generated/division-reconciliation.json",
+    "config/generated/masterbot-55-domain-crosswalk.json",
+    "App_bots/DreamLoans.json"
+  ]
+}
