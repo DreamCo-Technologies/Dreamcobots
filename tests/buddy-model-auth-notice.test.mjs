@@ -6,6 +6,7 @@ const html = readFileSync('website/buddy.html', 'utf8');
 const script = readFileSync('website/buddy.js', 'utf8');
 const modelsHtml = readFileSync('website/models.html', 'utf8');
 const modelsScript = readFileSync('website/models.js', 'utf8');
+const commandCenterScript = readFileSync('website/buddy-command-center.js', 'utf8');
 const nav = readFileSync('website/nav.js', 'utf8');
 
 const GATED_PATHS = [
@@ -47,11 +48,14 @@ test('only website/buddy.js and website/models.js call gated model API routes', 
   }
   assert.deepEqual(
     callers.map((row) => row.name).sort(),
-    ['buddy.js', 'models.js'],
+    ['buddy-command-center.js', 'buddy.js', 'models.js'],
     `unexpected gated-route callers: ${JSON.stringify(callers)}`,
   );
   assert.ok(modelsScript.includes('/api/buddy/models/connections'));
   assert.ok(script.includes('/api/buddy/route-capability'));
+  assert.ok(commandCenterScript.includes('/api/buddy/models/progress'));
+  assert.ok(commandCenterScript.includes('response.status === 401'));
+  assert.ok(commandCenterScript.includes('Sign in to view live model data.'));
   assert.match(modelsHtml, /id=["']model-live-auth-notice["']/);
   assert.match(modelsScript, /showModelLiveAuthNotice/);
 });
