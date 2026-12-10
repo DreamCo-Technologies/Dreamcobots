@@ -754,6 +754,16 @@
         "tests/test_fleet_runtime_routing.py"
       ],
       "reason": "Fail-closed owner-approved routing and collaborator-only supplemental domain links"
+    },
+    {
+      "sources": [
+        "media_studio/core/model_runtime.py"
+      ],
+      "tests": [
+        "media_studio/tests/test_model_runtime.py",
+        "media_studio/tests/test_dataset_checkpoint_media.py"
+      ],
+      "reason": "Media Studio checkpoint loading and hash-verification runtime contract"
     }
   ],
   "evidence_rules": {
