@@ -50,7 +50,7 @@ def build_large_case(count: int = 50_000) -> tuple[str, list[dict[str, float | s
         scored.append((identifier, score))
     scored.sort(key=lambda item: (-item[1], item[0]))
     expected = [{"id": identifier, "score": score} for identifier, score in scored[:10]]
-    return "\\n".join(lines) + "\\n", expected
+    return "\n".join(lines) + "\n", expected
 
 
 def validate_vector_json(
