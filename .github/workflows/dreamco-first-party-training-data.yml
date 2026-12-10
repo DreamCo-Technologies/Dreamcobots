@@ -18,7 +18,9 @@ on:
       - "buddy/datasets/hub.py"
       - "tests/test_buddy_dataset_hub_runtime.py"
       - "tools/build_dreamco_bootcamp_seed_data.py"
+      - "tools/build_dreamco_bootcamp_120_candidates.py"
       - "tools/build_dreamco_training_factory.py"
+      - "tests/test_dreamco_bootcamp_120_candidates.py"
       - "tests/test_dreamco_bootcamp_seed_data.py"
       - "tests/test_dreamco_training_factory.py"
       - "tests/test_buddy_dataset_research_metadata_adapters.py"
@@ -43,7 +45,9 @@ on:
       - "buddy/datasets/hub.py"
       - "tests/test_buddy_dataset_hub_runtime.py"
       - "tools/build_dreamco_bootcamp_seed_data.py"
+      - "tools/build_dreamco_bootcamp_120_candidates.py"
       - "tools/build_dreamco_training_factory.py"
+      - "tests/test_dreamco_bootcamp_120_candidates.py"
       - "tests/test_dreamco_bootcamp_seed_data.py"
       - "tests/test_dreamco_training_factory.py"
       - "tests/test_buddy_dataset_research_metadata_adapters.py"
@@ -82,7 +86,9 @@ jobs:
             buddy/datasets/ingestion_worker.py \
             buddy/datasets/hub.py \
             tools/build_dreamco_bootcamp_seed_data.py \
+            tools/build_dreamco_bootcamp_120_candidates.py \
             tools/build_dreamco_training_factory.py \
+            tests/test_dreamco_bootcamp_120_candidates.py \
             tests/test_dreamco_bootcamp_seed_data.py \
             tests/test_dreamco_training_factory.py \
             tests/test_buddy_dataset_research_metadata_adapters.py \
@@ -93,59 +99,43 @@ jobs:
       - name: Run governed data, rights, and reproducibility tests
         run: |
           python -m unittest discover -s tests -p "test_dreamco_bootcamp_seed_data.py" -v
+          python -m unittest discover -s tests -p "test_dreamco_bootcamp_120_candidates.py" -v
           python -m unittest discover -s tests -p "test_dreamco_training_factory.py" -v
           python -m unittest discover -s tests -p "test_buddy_dataset_research_metadata_adapters.py" -v
           python -m unittest discover -s tests -p "test_buddy_dataset_license_policy.py" -v
           python -m unittest discover -s tests -p "test_buddy_dataset_ingestion_worker.py" -v
           python -m unittest discover -s tests -p "test_buddy_dataset_hub_runtime.py" -v
 
-      - name: Materialize all 65 isolated common-foundation candidates
+      - name: Materialize all 120 isolated common-foundation candidates
         shell: bash
         run: |
           set -euo pipefail
           out="${RUNNER_TEMP}/dreamco-bootcamp-candidates"
-          mkdir -p "$out"
-          for masterbot_id in $(seq 1 65); do
-            lane=$(printf "%03d" "$masterbot_id")
-            python tools/build_dreamco_bootcamp_seed_data.py \
-              --masterbot-id "$masterbot_id" \
-              --out "$out/masterbot-${lane}.jsonl" \
-              --manifest-out "$out/masterbot-${lane}.manifest.json" \
-              --card-out "$out/masterbot-${lane}.card.json"
-          done
-          python - "$out" <<'PY'
+          python tools/build_dreamco_bootcamp_120_candidates.py --out "$out"
+          python - "$out/build-report.json" <<'PY'
           import json, pathlib, sys
-          root = pathlib.Path(sys.argv[1])
-          datasets = sorted(root.glob("masterbot-*.jsonl"))
-          manifests = sorted(root.glob("masterbot-*.manifest.json"))
-          cards = sorted(root.glob("masterbot-*.card.json"))
-          assert len(datasets) == len(manifests) == len(cards) == 65
-          total_examples = 0
-          for dataset_path, manifest_path, card_path in zip(datasets, manifests, cards):
-              manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
-              card = json.loads(card_path.read_text(encoding="utf-8"))
-              assert manifest["training_approved"] is False
-              assert manifest["training_started"] is False
-              assert manifest["rights_status"] == "PENDING_HUMAN_REVIEW"
-              assert card["training_approved"] is False
-              assert card["ai_training_allowed"] is False
-              assert card["content_rights_verified"] is False
-              assert card["owner_assignment_verified"] is False
-              assert card["contributor_rights_verified"] is False
-              assert card["license"] == "DREAMCO_INTERNAL_OWNED"
-              assert card["license_url_status"] == "INTERNAL_POLICY_REFERENCE_NOT_A_PUBLIC_LICENSE"
-              assert card["primary_masterbot_id"] == manifest["primary_masterbot_id"]
-              assert manifest["example_count"] == 14
-              total_examples += manifest["example_count"]
-              assert manifest["split_counts"]["train"] > 0
-              assert manifest["split_counts"]["validation"] > 0
-              assert manifest["split_counts"]["test"] > 0
-          assert total_examples == 910, total_examples
+          report = json.loads(pathlib.Path(sys.argv[1]).read_text(encoding="utf-8"))
+          assert report["target_counts"] == {"masterbots": 65, "domain_models": 55, "total": 120}
+          assert report["candidate_dataset_count"] == 120
+          assert report["seed_example_count"] == 14
+          assert report["candidate_row_count"] == 1680
+          assert report["training_approved"] is False
+          assert report["training_started"] is False
+          assert report["weights_trained"] is False
+          assert report["candidate_scope"] == "SHARED_FOUNDATION_ONLY"
+          assert report["domain_specialization_status"] == "NOT_POPULATED_REQUIRES_ORIGINAL_DOMAIN_LESSONS"
+          candidates = report["candidates"]
+          assert len({item["dataset_id"] for item in candidates}) == 120
+          assert len({item["candidate_sha256"] for item in candidates}) == 120
+          assert sum(item["division_type"] == "masterbot" for item in candidates) == 65
+          assert sum(item["division_type"] == "domain" for item in candidates) == 55
           print(json.dumps({
               "ok": True,
-              "isolated_division_candidates": 65,
-              "authored_seed_examples_per_lane": 14,
-              "materialized_candidate_rows": total_examples,
+              "independent_model_targets": 120,
+              "masterbot_candidates": 65,
+              "domain_model_candidates": 55,
+              "authored_seed_examples_per_target": 14,
+              "candidate_rows": 1680,
               "training_started": False
           }))
           PY
