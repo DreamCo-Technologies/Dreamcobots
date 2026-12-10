@@ -6,7 +6,7 @@ train model weights; the existing Buddy runtime remains the execution authority.
 """
 from __future__ import annotations
 
-from typing import Iterable, Mapping, Any
+from typing import Iterable, Mapping, Any, Callable
 
 from buddy.bootcamp.task_learning_router import (
     LearningResource,
@@ -93,7 +93,11 @@ def prepare_learning_execution(
     }
 
 
-def evaluate_learning_completion(event: Mapping[str, Any]) -> dict[str, Any]:
+def evaluate_learning_completion(
+    event: Mapping[str, Any],
+    *,
+    evidence_verifier: Callable[[Mapping[str, Any]], bool] | None = None,
+) -> dict[str, Any]:
     """Validate a runtime completion event and derive a conservative promotion result.
 
     A successful task is not promotable merely because it has an artifact URL.
@@ -210,12 +214,27 @@ def evaluate_learning_completion(event: Mapping[str, Any]) -> dict[str, Any]:
     evidence_refs = tuple(sorted(set(artifact_refs + provenance_refs)))
     external_assistance = event.get("external_assistance", False)
 
+    # The event's "verified" boolean is a claim, not proof. Promotion requires
+    # the trusted host runtime to resolve and verify the immutable artifact,
+    # provenance, commit, holdout, regression, and safety references.
+    verified = False
+    verification_status = "runtime_reported_unverified"
+    if event["verified"]:
+        if evidence_verifier is None:
+            verification_status = "evidence_verifier_unavailable"
+        else:
+            try:
+                verified = evidence_verifier(event) is True
+            except Exception:
+                verified = False
+            verification_status = "verified" if verified else "evidence_verification_failed"
+
     learning_event = LearningEvent(
         event_id=str(event["run_id"]),
         event_type=event_type,
         capability=event["capability"],
         success=event["success"],
-        verified=event["verified"],
+        verified=verified,
         regression_passed=event["regression_passed"],
         safety_passed=event["safety_passed"],
         external_assistance=external_assistance,
@@ -264,6 +283,8 @@ def evaluate_learning_completion(event: Mapping[str, Any]) -> dict[str, Any]:
 
     if external_assistance:
         promotion_reason = "external_assistance_is_not_native_mastery"
+    elif verification_status != "verified":
+        promotion_reason = verification_status
     elif weights_claimed:
         promotion_reason = "unverified_weight_training_claim_blocks_promotion"
     elif not decision.promote:
@@ -295,6 +316,7 @@ def evaluate_learning_completion(event: Mapping[str, Any]) -> dict[str, Any]:
         "artifact_refs": artifact_refs,
         "provenance_refs": provenance_refs,
         "external_assistance": external_assistance,
+        "verification_status": verification_status,
         "training_job_id": training_job_id,
         "checkpoint_refs": checkpoint_refs,
         "adapter_refs": adapter_refs,
