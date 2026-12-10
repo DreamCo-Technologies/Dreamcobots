@@ -199,3 +199,14 @@ A missing check is a blocker, not a reason to weaken the gate.
 - The current Pivex work was specified in conversation; this document does not claim a Pivex connector, live account integration, or completed trading compliance software exists.
 - The biomedical/genomics engine and curriculum files exist, but their presence does not prove all tests pass, clinical review, real laboratory integration, or production readiness. The curriculum itself marks division mapping as pending registry reconciliation.
 - No real model training, clinical validation, wet-lab execution, broker execution, provider onboarding, or production deployment is claimed by this document.
+
+
+## 10. Biomedical sequence-ingestion contract and unresolved ownership
+
+The current biomedical sequence sandbox accepts only explicitly declared synthetic inputs or reference inputs accompanied by an item-level, immutable, rights-reviewed source manifest. It rejects patient/PHI and identifiable-human-genome sources, does not persist raw sequence payloads in its evidence ledger, and records content hashes and task receipts only.
+
+The sequence parser implementation adds bounded FASTA and strict four-line FASTQ parsing. FASTQ quality is interpreted as Phred+33, sequence and quality lengths must match, optional minimum-quality thresholds are enforced, and malformed/duplicate records are rejected. Parsing receipts contain record identifiers, lengths, quality summaries, and hashes—not sequence or quality strings. The parser is educational infrastructure, not a clinical variant caller or a validated production aligner. Unequal-length comparisons remain blocked until a separately validated alignment/variant workflow is integrated.
+
+**Division ownership is intentionally still blocked.** The requested curriculum IDs are DreamHealth 48, DreamScience 47, and DreamBiotech 23. The current canonical MasterBot registry instead lists DreamHealth 25, DreamScience 30, and DreamLegal 23; DreamBiotech is not a canonical MasterBot entry. The proposed curriculum also lists DreamBiotech at a different lane number. No biomedical lesson, dataset, model, or evidence receipt may be routed to those divisions until the canonical domain/MasterBot registries and owner approvals are reconciled. Do not silently rename DreamLegal, reassign IDs, or treat a proposed lane as approved.
+
+This work does not establish real clinical validation, wet-lab integration, a live sequencing instrument, external provider connectivity, or model-weight training. Those remain separate evidence-gated acceptance items.
