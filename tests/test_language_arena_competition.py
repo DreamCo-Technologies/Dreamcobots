@@ -297,6 +297,7 @@ def test_docker_sandbox_command_enforces_isolation_and_resource_limits(tmp_path)
 
 def test_untrusted_submission_fails_closed_without_sandbox(tmp_path, monkeypatch):
     monkeypatch.setenv("DREAMCO_ARENA_SANDBOX_REQUIRED", "1")
+    monkeypatch.delenv("DREAMCO_ARENA_SANDBOX_IMAGE", raising=False)
     engine = LanguageArenaEngine(str(tmp_path / "sandbox.db"), str(tmp_path / "review.jsonl"))
     result = engine.evaluate_submission(
         "UNTRUSTED-001", "vibe_coding", "python",
