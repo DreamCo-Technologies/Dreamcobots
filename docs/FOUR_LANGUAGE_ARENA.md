@@ -95,5 +95,6 @@ python3 -m pytest -q tests/test_language_arena_competition.py
 
 For reproducible results, check out the exact immutable revisions pinned in
 `.github/workflows/language-arena.yml` rather than moving default branches.
-The local machine reports unavailable toolchains as SKIP. Compare only receipts
-with matching challenge and environment identities.
+The loader rejects dirty specialist worktrees and records each clean checkout's
+exact Git commit. The local machine reports unavailable toolchains as SKIP.
+Compare only receipts with matching challenge and environment identities.
