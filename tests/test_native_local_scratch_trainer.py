@@ -293,7 +293,7 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
             self.assertEqual(evaluator.checkpoint_digest(result), evidence["checkpoint_sha256"])
             self.assertEqual(hashlib.sha256((result / "model.safetensors").read_bytes()).hexdigest(), evidence["weights_sha256"])
 
-    def test_exact_45m_cpu_one_step_training_is_offline_and_updates_weights(self):
+    def test_exact_45m_cpu_one_step_training_core_is_offline_and_updates_weights(self):
         from local_byte_tokenizer import LocalByteTokenizer
         self.torch.set_num_threads(2)
         tokenizer = LocalByteTokenizer(268)
@@ -337,7 +337,9 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
                 }],
             }
             output = root / "checkpoint"
-            result = module.train_local_stage(
+            # Exercise the native 45M training core with a short synthetic fixture.
+            # The separate production-entrypoint test proves non-v2 recipes are rejected.
+            result = module._train_local_stage_impl(
                 "pretrain", recipe, manifest, tokenizer_path,
                 {
                     "train": [{"_resolved_path": str(train_shard)}],
