@@ -16,6 +16,7 @@ from services.creator_pipeline import (
     CreatorProductionRequest,
     CreatorStateError,
     RenderedArtifact,
+    PRODUCTION_TYPES,
 )
 
 
@@ -38,6 +39,10 @@ class ApprovedAssetRights:
 
 
 class StubRenderer:
+    # Test-only renderer explicitly advertises its fixture capabilities; the
+    # production service still rejects renderers without this declaration.
+    supported_production_types = frozenset(PRODUCTION_TYPES)
+
     def __init__(self, callback=None):
         self.callback = callback
 
