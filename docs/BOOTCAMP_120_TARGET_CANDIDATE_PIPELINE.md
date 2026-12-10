@@ -47,6 +47,25 @@ specialist corpus exists just because a model identity or curriculum route
 exists. New specialist examples must be independently authored, rights-cleared,
 reviewed, tested and versioned before being added.
 
+## Buddy's Bootcamp study loop
+
+Bootcamp study and model-weight training are separate workflows:
+
+- Buddy's study runtime uses the existing `buddy.learning.course_track_registry`,
+  `buddy.learning.study_resource_scheduler`, and
+  `buddy.learning.runtime_bridge`. Approved, learner-visible original lessons
+  can be selected against capability gaps, practiced in a sandbox, and
+  evaluated with target, unseen holdout, and regression evidence.
+- Draft domain curricula remain queued for owner review. A curriculum blueprint,
+  a generated lesson draft, or a completed study session does not by itself
+  establish mastery or grant training rights.
+- Only DreamCo-authored lesson content and independently verified, rights-cleared
+  sandbox trajectories may be proposed for model training. Private tenant/user
+  records are not silently copied into shared training datasets.
+- A passing study attempt updates learning evidence; it does not update model
+  weights. Weight changes require the separate signed DatasetHub/training
+  workflow below.
+
 ## Rights and training gate
 
 Candidate generation is not ingestion. It never changes any rights flag to
