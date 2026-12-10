@@ -1,30 +1,50 @@
 {
   "schema": "dreamco.repository_health_audit.v1",
-  "generated_at": "2026-12-09T19:00:01.356806+00:00",
+  "generated_at": "2026-12-10T08:12:39.662438+00:00",
   "repository": "DreamCo-Technologies/Dreamcobots",
-  "commit_sha": "243974228a3b23b2890e10047942aa5586a9cf1b",
-  "workflow_run_id": "48380532609",
+  "commit_sha": "7f8f54dbb21dd27c50501aa9360b3a7833370231",
+  "workflow_run_id": "48502428810",
   "mode": "read_only_static_inventory",
   "counts": {
-    "tracked_files": 7106,
-    "json_files": 1760,
-    "python_files": 1758,
+    "tracked_files": 7137,
+    "json_files": 1763,
+    "python_files": 1778,
     "html_files": 302,
     "workflow_files": 287
   },
   "pull_requests": {
     "available": true,
-    "count": 63,
+    "count": 67,
     "draft_count": 30,
-    "ready_count": 33,
+    "ready_count": 37,
     "items": [
       {
-        "number": 19285,
-        "title": "Production consolidation: Buddy, Pivex, and genomics",
+        "number": 19308,
+        "title": "Rebase mainline CI regression fixes and restore Fleet acceptance",
         "draft": false,
-        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19285",
-        "updated_at": "2026-12-09T16:26:29Z",
-        "head_sha": "cb1a73f572d0de546755a7a640d75d3c427ec785",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19308",
+        "updated_at": "2026-12-10T06:17:07Z",
+        "head_sha": "bb91c4c14f010240a0eb6b9bc7f743aca7b755f6",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 19307,
+        "title": "Rebase Buddy continuous learning and Bootcamp execution provenance",
+        "draft": false,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19307",
+        "updated_at": "2026-12-10T06:13:39Z",
+        "head_sha": "b14dd383325e15e630996a6de54fb305f828918f",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 19301,
+        "title": "Fix Buddy Command Center auth feedback and stale workflow index",
+        "draft": false,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19301",
+        "updated_at": "2026-12-10T06:13:38Z",
+        "head_sha": "655a7325875df9a6c0d5ae17c656ca2a7a379683",
         "mergeable": null,
         "mergeable_state": null
       },
@@ -33,8 +53,48 @@
         "title": "feat: expand Buddy 211 and government services, funding and contract automation",
         "draft": true,
         "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19282",
-        "updated_at": "2026-12-09T10:33:51Z",
+        "updated_at": "2026-12-10T06:12:13Z",
         "head_sha": "de215f6338cfa8dbf4aad3a0dd6e22e601d81f47",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 19303,
+        "title": "Fix Media Studio consent imports and restore Fleet test collection",
+        "draft": false,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19303",
+        "updated_at": "2026-12-10T06:11:41Z",
+        "head_sha": "7d1d63044419511f3a86b6e4f459f8e491b1c8a7",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 19295,
+        "title": "fix(security): harden biomedical provenance and curriculum IP audit",
+        "draft": false,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19295",
+        "updated_at": "2026-12-10T06:11:29Z",
+        "head_sha": "c83ca3bbffb6741869851ba56a759604caa1880c",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 19207,
+        "title": "fix(ci): repair native trainer, command center auth, and R2 test regressions",
+        "draft": true,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19207",
+        "updated_at": "2026-12-10T05:55:35Z",
+        "head_sha": "08c2775dc60982f8378ba4206f54ce2c2084f869",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 19213,
+        "title": "fix: enforce evidence-backed Buddy learning promotion",
+        "draft": true,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19213",
+        "updated_at": "2026-12-10T05:52:34Z",
+        "head_sha": "35363c9e674c75d3830f2e2b9a0a8a0a63e0787e",
         "mergeable": null,
         "mergeable_state": null
       },
@@ -59,16 +119,6 @@
         "mergeable_state": null
       },
       {
-        "number": 19207,
-        "title": "fix(ci): repair native trainer, command center auth, and R2 test regressions",
-        "draft": true,
-        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19207",
-        "updated_at": "2026-12-09T04:17:40Z",
-        "head_sha": "b588bcefc5d62a8b9a82c144e1f2e90e6dc7ca9b",
-        "mergeable": null,
-        "mergeable_state": null
-      },
-      {
         "number": 19162,
         "title": "fix(ci): repair media contracts and Python tooling dependencies",
         "draft": true,
@@ -85,16 +135,6 @@
         "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/18920",
         "updated_at": "2026-12-07T20:30:20Z",
         "head_sha": "ab983b805118bce9f250a867374eb055f752084d",
-        "mergeable": null,
-        "mergeable_state": null
-      },
-      {
-        "number": 19213,
-        "title": "fix: enforce evidence-backed Buddy learning promotion",
-        "draft": true,
-        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19213",
-        "updated_at": "2026-12-07T18:40:09Z",
-        "head_sha": "66ea10f61e47585f14da01426e2d898462f50ca9",
         "mergeable": null,
         "mergeable_state": null
       },
