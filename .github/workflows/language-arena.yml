@@ -77,7 +77,7 @@ jobs:
         run: |
           docker pull swift:6.0.3-jammy
           BASE_IMAGE_ID="$(docker image inspect --format='{{.Id}}' swift:6.0.3-jammy)"
-          docker build -f Dockerfile -t dreamco-arena-sandbox:ci docker/arena-sandbox
+          docker build -f docker/arena-sandbox/Dockerfile -t dreamco-arena-sandbox:ci docker/arena-sandbox
           IMAGE_ID="$(docker image inspect --format='{{.Id}}' dreamco-arena-sandbox:ci)"
           echo "DREAMCO_ARENA_SANDBOX_IMAGE=${IMAGE_ID}" >> "$GITHUB_ENV"
           echo "DREAMCO_ARENA_SANDBOX_REQUIRED=1" >> "$GITHUB_ENV"
