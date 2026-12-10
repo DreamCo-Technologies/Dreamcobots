@@ -176,6 +176,9 @@ jobs:
       - name: Generate macOS leaderboard projection
         if: always()
         run: python3 scripts/generate_language_arena_leaderboard.py --db artifacts/telemetry/buddy_evidence.db --output website/data/language-arena-leaderboard-macos.json
+      - name: Generate canonical Command Center benchmark bundle
+        if: always()
+        run: python3 tools/generate_command_center_data.py
       - name: Upload macOS evidence
         if: always()
         uses: actions/upload-artifact@v4
