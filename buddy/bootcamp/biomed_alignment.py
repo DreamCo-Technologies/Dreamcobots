@@ -49,14 +49,15 @@ def _educational_events(aligned_reference: str, aligned_query: str) -> tuple[dic
     reference_position = 0
     gap_kind: str | None = None
     gap_start = 0
+    gap_anchor = 0
     gap_bases: list[str] = []
 
     def flush_gap() -> None:
-        nonlocal gap_kind, gap_start, gap_bases
+        nonlocal gap_kind, gap_start, gap_anchor, gap_bases
         if gap_kind == "INSERTION":
             events.append({
                 "type": "INSERTION",
-                "anchor_after_reference_position_1based": reference_position,
+                "anchor_after_reference_position_1based": gap_anchor,
                 "inserted_sequence": "".join(gap_bases),
             })
         elif gap_kind == "DELETION":
@@ -78,6 +79,7 @@ def _educational_events(aligned_reference: str, aligned_query: str) -> tuple[dic
             if gap_kind != "INSERTION":
                 flush_gap()
                 gap_kind = "INSERTION"
+                gap_anchor = reference_position
             gap_bases.append(query_base)
         elif ref_base != "-" and query_base == "-":
             if gap_kind != "DELETION":
