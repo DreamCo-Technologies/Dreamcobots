@@ -2,6 +2,8 @@ from __future__ import annotations
 
 import json
 import sqlite3
+import subprocess
+import sys
 
 from scripts.language_arena_competition import ArenaResult, LANGUAGE_OWNERS, LanguageArenaEngine
 from scripts.run_re_arena_demo import (
@@ -210,3 +212,12 @@ def test_legacy_evidence_database_migrates_without_relabeling_old_hashes(tmp_pat
     assert row[4] == ""
     assert row[5] == "legacy_unverified"
     assert row[6] == ""
+
+
+def test_arena_cli_requires_real_specialist_checkouts():
+    result = subprocess.run(
+        [sys.executable, "scripts/run_re_arena_demo.py"],
+        text=True, capture_output=True, check=False,
+    )
+    assert result.returncode == 2
+    assert "--submission-root" in result.stderr
