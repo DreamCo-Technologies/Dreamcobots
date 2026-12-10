@@ -8,8 +8,10 @@ JSON contract are used for each implementation. These are baseline fixtures
 authored in Dreamcobots; they are not yet source submissions fetched from the
 four specialist repositories. The owner-repository field is an attribution and
 routing contract, not proof that those repositories supplied the fixture code.
-The native comparison job runs all four toolchains on one Apple Silicon macOS
-runner; unit tests run separately on Linux.
+The native comparison job installs Python, Clang, Rust, and Swift on one Ubuntu
+runner so all four implementations execute on the same host. Apple Silicon and
+Accelerate-specific results are a separate platform profile and must not be
+compared directly with Linux measurements.
 
 A follow-on integration must add explicit, versioned submission manifests or
 release artifacts from each specialist repository, verify their commit and
