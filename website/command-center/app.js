@@ -104,7 +104,7 @@ async function render() {
           <div class="card">
             <strong>${safe(item.language.toUpperCase())}</strong>
             <p class="${item.status === "pass" ? "ok" : "warn"}">${safe(item.status)}</p>
-            <p>Score: ${safe(item.score)}</p>
+            <p>Score: ${item.score == null ? "Unavailable" : safe(item.score)}</p>
             <p>Challenge Elo: ${item.elo_rating == null ? "Not rated" : safe(item.elo_rating)}</p>
             <p>Execution: ${safe(item.exec_ms)} ms</p>
             <p>Peak RSS: ${item.peak_rss_bytes == null ? "Unavailable" : safe(item.peak_rss_bytes) + " bytes"}</p>
