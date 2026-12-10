@@ -84,9 +84,13 @@ async function render() {
   if (current === "Arena") {
     let data;
     try {
-      const response = await fetch("data/language-arena-leaderboard.json", { cache: "no-store" });
-      if (!response.ok) throw new Error("No published arena evidence snapshot");
-      data = await response.json();
+      const response = await fetch("data/command-center/benchmarks.json", { cache: "no-store" });
+      if (!response.ok) throw new Error("Command Center benchmark snapshot unavailable");
+      const benchmarkBundle = await response.json();
+      data = benchmarkBundle.language_arena;
+      if (!data || data.schema !== "dreamco.language_arena_leaderboard.v1") {
+        throw new Error("Arena evidence projection is not present in the benchmark bundle");
+      }
     } catch {
       app.innerHTML = '<div class="card"><h2>Four-Language Arena</h2><p class="warn">No published evidence snapshot is available. Generate the leaderboard from artifacts/telemetry/buddy_evidence.db after a verified arena run.</p><p>Python, C, Rust and Swift are not ranked until their same-challenge results are recorded.</p></div>';
       return;
