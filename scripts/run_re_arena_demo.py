@@ -118,6 +118,7 @@ def load_challenge_submissions(
     return loaded
 
 
+# Specialist source revisions are pinned immutably by .github/workflows/language-arena.yml.
 def load_specialist_submissions(root: Path) -> dict[str, str]:
     return load_challenge_submissions(
         root, "RE-BIN-001",
