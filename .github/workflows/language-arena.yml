@@ -95,3 +95,64 @@ jobs:
             artifacts/telemetry/buddy_evidence.db
             data/bootcamp/arena_winners_review_queue.jsonl
             website/data/language-arena-leaderboard.json
+
+  macos-native-profile:
+    # Native macOS toolchains are measured in a separate environment scope.
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: DreamCo-Technologies/dreamco-language-labs
+          ref: 0e28a6c6c167b40403e0f3472c1a52ce49032ece
+          path: specialist-repos/python
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: DreamCo-Technologies/dreamco-c-embedded
+          ref: babf3ea54f0cf54055165bfbbefd934fb6a08e6d
+          path: specialist-repos/c
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: DreamCo-Technologies/dreamco-rust-runtime
+          ref: 169200f47021d1dd8924de27735f3c2fbbce21e1
+          path: specialist-repos/rust
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          repository: DreamCo-Technologies/dreamco-swift-platform
+          ref: 2fe870b54947cf5008ef958c5df00b45750add42
+          path: specialist-repos/swift
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Verify native macOS toolchains and architecture
+        run: |
+          uname -a
+          python3 --version
+          clang --version
+          rustc --version
+          swiftc --version
+      - name: Validate ten-challenge catalog
+        run: python3 scripts/validate_language_arena_catalog.py
+      - name: Run identical four-language challenge
+        env:
+          PYTHONPATH: .
+        run: python3 scripts/run_re_arena_demo.py --submission-root specialist-repos
+      - name: Generate macOS leaderboard projection
+        if: always()
+        run: python3 scripts/generate_language_arena_leaderboard.py --db artifacts/telemetry/buddy_evidence.db --output website/data/language-arena-leaderboard-macos.json
+      - name: Upload macOS evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: language-arena-macos-evidence-${{ github.sha }}
+          if-no-files-found: warn
+          path: |
+            artifacts/telemetry/buddy_evidence.db
+            data/bootcamp/arena_winners_review_queue.jsonl
+            website/data/language-arena-leaderboard-macos.json
