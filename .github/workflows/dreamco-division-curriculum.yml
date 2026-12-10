@@ -91,7 +91,15 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add config/dreamco-division-curricula-manifest.json data/dreamco_training/division_curricula/*.json
+          if git diff --cached --quiet; then
+            echo "Generated curriculum artifacts already match the branch."
+            exit 0
+          fi
           git commit -m "Regenerate canonical 55-division curriculum artifacts"
+          # Another workflow may have updated this PR branch after checkout.
+          # Rebase the generated artifacts onto the latest remote head; never force-push.
+          git fetch origin "${GITHUB_HEAD_REF}"
+          git rebase FETCH_HEAD
           git push origin "HEAD:${GITHUB_HEAD_REF}"
           gh workflow run dreamco-division-curriculum.yml --ref "${GITHUB_HEAD_REF}"
       - name: Validate AI College JSON contracts
