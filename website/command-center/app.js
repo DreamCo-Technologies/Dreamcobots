@@ -111,6 +111,7 @@ async function render() {
             <p>Artifact: ${safe(item.artifact_bytes)} bytes</p>
             <p>Source: ${safe(item.owner_repo)}</p>
             <p>Commit: <code>${safe(item.source_commit)}</code></p>
+            <p>Input SHA-256: <code>${safe(item.test_input_sha256)}</code></p>
           </div>`).join("")}</div>
       </section>`).join("");
     app.innerHTML = `<div class="card"><h2>Four-Language Arena</h2><p>Latest recorded results only. Elo is scoped to the same challenge and environment; it is not a universal language ranking.</p><p>${safe(data.summary?.passing_submissions || 0)} passing submissions across ${safe(data.summary?.challenge_count || 0)} challenge/environment groups.</p></div>${groups}`;
