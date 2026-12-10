@@ -129,6 +129,27 @@ def test_repository_bootcamp_jsonl_records_load_through_adapter():
         assert guide.get("safety_notes")
 
 
+def test_curriculum_track_catalog_is_not_misclassified_as_a_guide(tmp_path):
+    source = tmp_path / "bootcamp"
+    source.mkdir()
+    (source / "tracks.json").write_text(json.dumps({
+        "schema_version": "DREAMCO-CURRICULUM-v1",
+        "division_ownership": [],
+        "tracks": [{"id": "BIO-101", "title": "Molecular Biology"}],
+    }), encoding="utf-8")
+    (source / "lessons.jsonl").write_text(json.dumps({
+        "id": "lesson-001",
+        "title": "Synthetic DNA basics",
+        "instruction": "Explain base pairing using synthetic examples.",
+        "starter_code": "sequence = 'ATGC'",
+        "rubric": "Explain the complementary bases.",
+    }) + "\n", encoding="utf-8")
+    guides = audit.load_guides(source)
+    assert len(guides) == 1
+    assert guides[0][1]["guide_id"] == "lesson-001"
+    assert guides[0][1]["lesson"] == "Explain base pairing using synthetic examples."
+
+
 def test_empty_manifest_is_explicit_deny_all_not_license_approval(tmp_path):
     path = tmp_path / "manifest.json"
     path.write_text("[]", encoding="utf-8")
