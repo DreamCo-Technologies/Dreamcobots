@@ -118,7 +118,7 @@ class LanguageArenaEngine:
                 conn.execute("UPDATE language_arena_runs SET peak_rss_bytes = peak_rss_kb * 1024")
             if "toolchain_available" not in original_columns:
                 conn.execute("UPDATE language_arena_runs SET toolchain_available = 1 WHERE compiled = 1")
-            conn.execute("CREATE TABLE IF NOT EXISTS language_arena_elo (
+            conn.execute("""CREATE TABLE IF NOT EXISTS language_arena_elo (
                 challenge_id TEXT NOT NULL,
                 environment TEXT NOT NULL,
                 language TEXT NOT NULL,
@@ -126,11 +126,11 @@ class LanguageArenaEngine:
                 games INTEGER NOT NULL DEFAULT 0,
                 updated_at TEXT NOT NULL,
                 PRIMARY KEY (challenge_id, environment, language)
-            )")
-            conn.execute("CREATE TABLE IF NOT EXISTS language_arena_elo_competitions (
+            )""")
+            conn.execute("""CREATE TABLE IF NOT EXISTS language_arena_elo_competitions (
                 competition_key TEXT PRIMARY KEY,
                 recorded_at TEXT NOT NULL
-            )")
+            )""")
             conn.execute("CREATE INDEX IF NOT EXISTS idx_arena_challenge ON language_arena_runs(challenge_id, recorded_at)")
             conn.commit()
 
