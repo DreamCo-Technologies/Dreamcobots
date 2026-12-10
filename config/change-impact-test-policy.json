@@ -790,6 +790,32 @@
         "tests/test_run_ip_audit.py"
       ],
       "reason": "Push-scoped offline IP audit workflow behavior and manual-dispatch fail-closed contract"
+    },
+    {
+      "sources": [
+        "buddy/knowledge/capability_library.py",
+        "scripts/run_vc_vector_demo.py"
+      ],
+      "tests": [
+        "tests/test_arena_language_routing.py",
+        "tests/test_language_arena_competition.py"
+      ],
+      "reason": "Four-language arena routing evidence and VC-INDEX-001 vector benchmark contract"
+    },
+    {
+      "sources": [
+        "tools/fleet_runtime_audit.py",
+        ".github/workflows/fleet-runtime-truth.yml",
+        ".github/workflows/65-division-45m-recipe-contract.yml",
+        "website/buddy-command-center.js"
+      ],
+      "tests": [
+        "tests/test_fleet_runtime_audit.py",
+        "tests/test_fleet_runtime_dependency_contract.py",
+        "tests/test_65_division_recipe_contract_workflow.py",
+        "tests/buddy-model-auth-notice.test.mjs"
+      ],
+      "reason": "Fleet runtime test discovery, recipe-contract workflow dependencies, and Buddy Command Center gated model API authentication"
     }
   ],
   "evidence_rules": {
