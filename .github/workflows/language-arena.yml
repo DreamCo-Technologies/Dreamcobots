@@ -69,22 +69,19 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
-      - uses: dtolnay/rust-toolchain@stable
-      - uses: swift-actions/setup-swift@v2
-        with:
-          swift-version: "6.0"
-      - name: Verify native toolchains
-        run: |
-          python3 --version
-          clang --version
-          rustc --version
-          swiftc --version
       - name: Build isolated multi-toolchain sandbox image
         run: |
           docker build --pull -f docker/arena-sandbox/Dockerfile -t dreamco-arena-sandbox:ci .
           IMAGE_ID="$(docker image inspect --format='{{.Id}}' dreamco-arena-sandbox:ci)"
           echo "DREAMCO_ARENA_SANDBOX_IMAGE=${IMAGE_ID}" >> "$GITHUB_ENV"
           echo "DREAMCO_ARENA_SANDBOX_REQUIRED=1" >> "$GITHUB_ENV"
+      - name: Verify sandbox toolchains
+        run: |
+          docker run --rm --network none --read-only --cap-drop ALL \
+            --security-opt no-new-privileges:true --pids-limit 64 --memory 512m \
+            --cpus 1 --user 10001:10001 --tmpfs /tmp:rw,nosuid,nodev,size=64m \
+            "$DREAMCO_ARENA_SANDBOX_IMAGE" /bin/bash -lc \
+            'python3 --version && clang --version && rustc --version && swiftc --version'
       - name: Validate ten-challenge catalog
         run: python3 scripts/validate_language_arena_catalog.py
       - name: Run identical four-language challenge
