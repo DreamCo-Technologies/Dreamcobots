@@ -154,7 +154,6 @@ def test_paid_approval_must_match_tenant_user_provider_and_model():
     assert called == []
 
 
-@pytest.mark.parametrize("change", ["revoked", "expired", "no_budget", "no_reservation", "insufficient_tokens"])
 def test_classification_evidence_must_match_the_exact_prompt_hash():
     def stale_classification(*, prompt, tenant_id, authenticated_owner_id):
         evidence = public_classification(
@@ -196,6 +195,7 @@ def test_paid_approval_must_match_the_exact_prompt_hash():
         )
     assert called == []
 
+@pytest.mark.parametrize("change", ["revoked", "expired", "no_budget", "no_reservation", "insufficient_tokens"])
 def test_paid_approval_must_be_current_unrevoked_and_budget_reserved(change):
     def invalid_approval(**kwargs):
         evidence = approved_spend(**kwargs)
