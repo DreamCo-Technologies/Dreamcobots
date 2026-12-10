@@ -19,6 +19,8 @@ APPROVED_BIOMED_LICENSES = {
     "CC0-1.0", "CC-BY-4.0", "MIT", "Apache-2.0"
 }
 MAX_SEQUENCE_BP = 1_000_000
+MAX_SEQUENCE_FILE_BYTES = 16 * 1024 * 1024
+MAX_SEQUENCE_RECORDS = 10_000
 DNA_ALPHABET = frozenset("ACGT")
 
 CODON_TABLE: Dict[str, str] = {
@@ -145,6 +147,177 @@ class BiomedGenomicsLab:
                 f"Invalid {label}: expected 1..{MAX_SEQUENCE_BP} DNA bases using only A, T, C, and G."
             )
         return clean
+
+    def _validate_sequence_origin(
+        self,
+        sequence_origin: str,
+        source_manifest: Optional[BiomedSourceManifest],
+        synthetic_source_id: str,
+    ) -> tuple[str, str]:
+        if sequence_origin not in {"synthetic", "reference"}:
+            raise ValueError("sequence_origin must be explicitly set to 'synthetic' or 'reference'.")
+        if sequence_origin == "reference":
+            if source_manifest is None:
+                raise BiomedComplianceError(
+                    "BLOCKED: reference sequence input requires a verified item-level source manifest."
+                )
+            self.verify_source_eligibility(source_manifest)
+            return source_manifest.source_id, source_manifest.division_owner
+        if source_manifest is not None:
+            raise BiomedComplianceError(
+                "BLOCKED: synthetic sequence input cannot be paired with a reference-source manifest."
+            )
+        if not isinstance(synthetic_source_id, str) or not synthetic_source_id.strip():
+            raise ValueError("synthetic_source_id must be a non-empty string.")
+        return synthetic_source_id, "unassigned_biomedical"
+
+    @staticmethod
+    def _bounded_sequence_text(text: str, label: str) -> list[str]:
+        if not isinstance(text, str):
+            raise TypeError(f"{label} input must be text.")
+        if not text or len(text.encode("utf-8")) > MAX_SEQUENCE_FILE_BYTES:
+            raise ValueError(f"{label} input must be non-empty and at most {MAX_SEQUENCE_FILE_BYTES} bytes.")
+        return text.splitlines()
+
+    def parse_fasta_text(
+        self,
+        text: str,
+        *,
+        sequence_origin: str,
+        source_manifest: Optional[BiomedSourceManifest] = None,
+        synthetic_source_id: str = "SYNTHETIC-FASTA-001",
+    ) -> list[dict[str, object]]:
+        """Parse strict FASTA records; persist only hashes and metadata, never sequences."""
+        source_id, owner = self._validate_sequence_origin(
+            sequence_origin, source_manifest, synthetic_source_id
+        )
+        lines = self._bounded_sequence_text(text, "FASTA")
+        records: list[dict[str, object]] = []
+        record_id: Optional[str] = None
+        chunks: list[str] = []
+        seen: set[str] = set()
+
+        def finish_record() -> None:
+            nonlocal record_id, chunks
+            if record_id is None:
+                return
+            sequence = self._clean_dna("".join(chunks), f"FASTA record {record_id}")
+            digest = hashlib.sha256(sequence.encode("ascii")).hexdigest()
+            records.append({
+                "record_id": record_id,
+                "sequence": sequence,
+                "length_bp": len(sequence),
+                "sequence_sha256": digest,
+            })
+            if len(records) > MAX_SEQUENCE_RECORDS:
+                raise ValueError(f"FASTA exceeds {MAX_SEQUENCE_RECORDS} records.")
+            record_id, chunks = None, []
+
+        for line_number, raw_line in enumerate(lines, start=1):
+            line = raw_line.strip()
+            if not line:
+                continue
+            if line.startswith(">"):
+                finish_record()
+                record_id = line[1:].strip().split(maxsplit=1)[0] if line[1:].strip() else ""
+                if not record_id:
+                    raise ValueError(f"FASTA header on line {line_number} has no record identifier.")
+                if record_id in seen:
+                    raise ValueError(f"Duplicate FASTA record identifier: {record_id}")
+                seen.add(record_id)
+            else:
+                if record_id is None:
+                    raise ValueError(f"FASTA sequence appears before a header on line {line_number}.")
+                chunks.append(re.sub(r"\s+", "", line))
+        finish_record()
+        if not records:
+            raise ValueError("FASTA input contains no sequence records.")
+
+        evidence = [{
+            "record_id": row["record_id"],
+            "length_bp": row["length_bp"],
+            "sequence_sha256": row["sequence_sha256"],
+        } for row in records]
+        payload_hash = hashlib.sha256(
+            json.dumps(evidence, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        ).hexdigest()
+        self._log_receipt(source_id, owner, "fasta_parse", True, payload_hash)
+        return records
+
+    def parse_fastq_text(
+        self,
+        text: str,
+        *,
+        sequence_origin: str,
+        source_manifest: Optional[BiomedSourceManifest] = None,
+        synthetic_source_id: str = "SYNTHETIC-FASTQ-001",
+        minimum_phred: int = 0,
+    ) -> list[dict[str, object]]:
+        """Parse strict four-line FASTQ records with bounded Phred+33 quality checks."""
+        source_id, owner = self._validate_sequence_origin(
+            sequence_origin, source_manifest, synthetic_source_id
+        )
+        if type(minimum_phred) is not int or not 0 <= minimum_phred <= 93:
+            raise ValueError("minimum_phred must be an integer from 0 through 93.")
+        lines = self._bounded_sequence_text(text, "FASTQ")
+        if len(lines) % 4:
+            raise ValueError("FASTQ input must contain complete four-line records.")
+        records: list[dict[str, object]] = []
+        seen: set[str] = set()
+        for offset in range(0, len(lines), 4):
+            header, sequence_line, plus, quality = lines[offset:offset + 4]
+            if not header.startswith("@") or not header[1:].strip():
+                raise ValueError(f"FASTQ record {offset // 4 + 1} has an invalid @header.")
+            record_id = header[1:].strip().split(maxsplit=1)[0]
+            if record_id in seen:
+                raise ValueError(f"Duplicate FASTQ record identifier: {record_id}")
+            seen.add(record_id)
+            if not plus.startswith("+"):
+                raise ValueError(f"FASTQ record {record_id} is missing its + separator.")
+            plus_id = plus[1:].strip().split(maxsplit=1)[0] if plus[1:].strip() else ""
+            if plus_id and plus_id != record_id:
+                raise ValueError(f"FASTQ record {record_id} has a mismatched + identifier.")
+            sequence = self._clean_dna(sequence_line, f"FASTQ record {record_id}")
+            if len(sequence) != len(quality):
+                raise ValueError(f"FASTQ record {record_id} sequence and quality lengths differ.")
+            if any(ord(char) < 33 or ord(char) > 126 for char in quality):
+                raise ValueError(f"FASTQ record {record_id} contains invalid Phred+33 quality characters.")
+            scores = [ord(char) - 33 for char in quality]
+            minimum = min(scores)
+            mean = round(sum(scores) / len(scores), 3)
+            if minimum < minimum_phred:
+                raise ValueError(
+                    f"FASTQ record {record_id} minimum Phred score {minimum} is below {minimum_phred}."
+                )
+            sequence_hash = hashlib.sha256(sequence.encode("ascii")).hexdigest()
+            quality_hash = hashlib.sha256(quality.encode("ascii")).hexdigest()
+            records.append({
+                "record_id": record_id,
+                "sequence": sequence,
+                "length_bp": len(sequence),
+                "sequence_sha256": sequence_hash,
+                "quality_min_phred": minimum,
+                "quality_mean_phred": mean,
+                "quality_sha256": quality_hash,
+            })
+            if len(records) > MAX_SEQUENCE_RECORDS:
+                raise ValueError(f"FASTQ exceeds {MAX_SEQUENCE_RECORDS} records.")
+        if not records:
+            raise ValueError("FASTQ input contains no sequence records.")
+
+        evidence = [{
+            "record_id": row["record_id"],
+            "length_bp": row["length_bp"],
+            "sequence_sha256": row["sequence_sha256"],
+            "quality_sha256": row["quality_sha256"],
+            "quality_min_phred": row["quality_min_phred"],
+            "quality_mean_phred": row["quality_mean_phred"],
+        } for row in records]
+        payload_hash = hashlib.sha256(
+            json.dumps(evidence, sort_keys=True, separators=(",", ":")).encode("utf-8")
+        ).hexdigest()
+        self._log_receipt(source_id, owner, "fastq_parse_quality_check", True, payload_hash)
+        return records
 
     def analyze_dna_sequence(
         self,
