@@ -781,6 +781,15 @@
         "tests/test_offline_bootcamp_ip_audit_workflow.py"
       ],
       "reason": "Run full clean-room screening only when curriculum/reference inputs change; keep manual dispatch fail-closed"
+    },
+    {
+      "sources": [
+        ".github/workflows/offline-bootcamp-ip-audit.yml"
+      ],
+      "tests": [
+        "tests/test_run_ip_audit.py"
+      ],
+      "reason": "Push-scoped offline IP audit workflow behavior and manual-dispatch fail-closed contract"
     }
   ],
   "evidence_rules": {
