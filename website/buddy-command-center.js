@@ -166,6 +166,7 @@
         }));
       } else if (source.livePath) {
         const response = await fetch(source.livePath, { cache: "no-store", credentials: "same-origin" });
+        if (response.status === 401) throw new Error("Sign in to view live model data.");
         if (!response.ok) throw new Error(`HTTP ${response.status}`);
         const liveData = await response.json();
         currentLiveSnapshot = {
