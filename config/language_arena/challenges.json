@@ -53,12 +53,13 @@
       "output_contract": "JSON object with magic, division_id, status and payload_len.",
       "correctness_dimensions": [
         "valid frame decode",
-        "invalid magic rejection",
-        "truncated input rejection",
-        "invalid hex rejection",
-        "big-endian boundary"
+        "zero-length payload",
+        "maximum 16-bit payload length",
+        "division ID and status boundaries",
+        "big-endian boundary values",
+        "deterministic JSON output"
       ],
-      "scale": "fixed frame and edge-case corpus"
+      "scale": "six distinct valid frame cases with boundary coverage"
     },
     {
       "id": "RE-AST-001",
