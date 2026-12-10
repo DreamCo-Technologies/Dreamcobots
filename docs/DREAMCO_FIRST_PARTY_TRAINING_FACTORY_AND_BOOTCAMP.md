@@ -40,6 +40,18 @@ Bootcamp additionally covers ML foundations, data engineering, instruction follo
 
 External resource families include Hugging Face, GitHub, OpenML, UCI, Kaggle (where terms permit), government open data, Zenodo, academic papers/supplementary data, official documentation/APIs, DreamCo-owned code/tests, original simulations and opt-in user contributions. Each adapter must declare whether it supports metadata discovery, file inspection, ingestion, or training; do not describe metadata-only adapters as operational ingestion.
 
+## 120-target Bootcamp candidate materialization
+
+The review-only candidate builder `tools/build_dreamco_bootcamp_120_candidates.py`
+uses the canonical 120-division catalog and the original Bootcamp seed corpus to
+materialize one independently hashed candidate dataset/card/manifest for each
+of the 65 MasterBots and 55 domain models. The current 14 seed examples are
+shared-foundation drafts only. They do not constitute 120 specialist corpora;
+domain specialization remains explicitly unpopulated until original
+domain-specific lessons are authored and reviewed. Candidate generation never
+approves rights, ingests datasets, signs training manifests, or starts weight
+updates. See `docs/BOOTCAMP_120_TARGET_CANDIDATE_PIPELINE.md`.
+
 ## Model training targets
 
 - Buddy foundation/student models and orchestration skills.

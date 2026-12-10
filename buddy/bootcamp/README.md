@@ -196,6 +196,17 @@ Compilation is not execution, study, training, mastery or release. Candidates mu
 
 The original course package is registered at `courses/dream_ai_401/` and routed through `config/buddy-course-track-registry.json`. It is currently an owner-review backlog item: learner visibility, training eligibility, clean-room certification, and course graduation remain disabled until rights, authorship, privacy, safety, subject-matter, and independent assessment reviews are recorded. Its PyTorch lab computes a distillation loss but does not itself train or promote model weights. See [the course guide](../../courses/dream_ai_401/README.md).
 
+## First-party training candidates for the full 120-model fleet
+
+The review-only Bootcamp data factory materializes separate candidate dataset
+manifests for all 65 MasterBots and 55 domain models from DreamCo's original
+core lesson seed corpus. Run `python tools/build_canonical_120_division_catalog.py --check`
+and `python tools/build_dreamco_bootcamp_120_candidates.py --out <empty-output-directory>`.
+These candidates are shared-foundation only; domain-specific lesson coverage is
+not yet populated. Rights, owner assignment, privacy review, and training
+permission remain pending. Candidate creation is not DatasetHub ingestion and
+does not train weights. See `docs/BOOTCAMP_120_TARGET_CANDIDATE_PIPELINE.md`.
+
 ## Domain and MasterBot model training coverage
 
 The canonical learning fabric covers 55 domain profiles and 65 MasterBot identities. Both populations receive Bootcamp study plans and independent model-training pathways: 120 model identities total, each targeting 45,038,208 trainable parameters. The 55 domain profiles are not routing-only aliases. Crosswalk links connect learning and collaboration while preserving separate model weights, datasets, tokenizers, training runs, checkpoints and holdout evaluations. Model training remains blocked until the runtime architecture migration, dataset rights and per-model run authorizations are verified.
