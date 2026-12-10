@@ -47,7 +47,7 @@ class DockerSandbox:
             "--ulimit", "core=0:0",
             "--user", "10001:10001",
             "--tmpfs", "/tmp:rw,nosuid,nodev,size=64m",
-            "--mount", f"type=bind,src={workdir},dst=/workspace,rw",
+            "--mount", f"type=bind,src={workdir},dst=/workspace",
             "--workdir", "/workspace",
             "--env", "HOME=/tmp",
             "--env", "PYTHONHASHSEED=0",
