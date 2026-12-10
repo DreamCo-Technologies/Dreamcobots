@@ -221,7 +221,7 @@ class LanguageArenaEngine:
                 src = work / "solution.py"
                 src.write_text(source_code, encoding="utf-8")
                 pyc = work / "solution.pyc"
-                python = shutil.which("python3") or "python3"
+                python = "python3" if self.sandbox else (shutil.which("python3") or "python3")
                 compile_cmd = [python, "-c",
                     "import py_compile,sys; py_compile.compile(sys.argv[1], cfile=sys.argv[2], doraise=True)",
                     str(src), str(pyc)]
