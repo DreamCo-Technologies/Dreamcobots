@@ -199,7 +199,7 @@ class LanguageArenaEngine:
             raise ValueError(f"Unsupported track: {track}")
         source_hash = hashlib.sha256(source_code.encode()).hexdigest()
         input_hash = hashlib.sha256(test_input.encode()).hexdigest()
-        owner = LANGUAGE_OWNERS[language]
+        owner = "DreamCo-Technologies/Dreamcobots" if sandbox_required and not source_commit else LANGUAGE_OWNERS[language]
         if sandbox_required and self.sandbox is None:
             result = ArenaResult(challenge_id, track, language, owner, False, False, False,
                 0, 0, 0, 0, 0, source_hash, input_hash, "sandbox_required",
