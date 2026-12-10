@@ -79,6 +79,8 @@ jobs:
           IMAGE_ID="$(docker image inspect --format='{{.Id}}' dreamco-arena-sandbox:ci)"
           echo "DREAMCO_ARENA_SANDBOX_IMAGE=${IMAGE_ID}" >> "$GITHUB_ENV"
           echo "DREAMCO_ARENA_SANDBOX_REQUIRED=1" >> "$GITHUB_ENV"
+          mkdir -p artifacts/telemetry
+          docker image inspect "$IMAGE_ID" > artifacts/telemetry/arena-sandbox-image.json
       - name: Verify sandbox toolchains
         run: |
           docker run --rm --network none --read-only --cap-drop ALL \
@@ -105,6 +107,7 @@ jobs:
           if-no-files-found: warn
           path: |
             artifacts/telemetry/buddy_evidence.db
+            artifacts/telemetry/arena-sandbox-image.json
             data/bootcamp/arena_winners_review_queue.jsonl
             website/data/language-arena-leaderboard.json
 
