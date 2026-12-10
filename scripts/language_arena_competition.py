@@ -23,7 +23,7 @@ from typing import Callable, Mapping
 
 
 LANGUAGE_OWNERS = {
-    "python": "DreamCo-Technologies/Dreamcobots",
+    "python": "DreamCo-Technologies/dreamco-language-labs",
     "c": "DreamCo-Technologies/dreamco-c-embedded",
     "rust": "DreamCo-Technologies/dreamco-rust-runtime",
     "swift": "DreamCo-Technologies/dreamco-swift-platform",
