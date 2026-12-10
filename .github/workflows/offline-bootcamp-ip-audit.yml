@@ -75,6 +75,8 @@ jobs:
           python -m pip install --upgrade pip
           python -m pip install pytest
       - name: Run offline IP audit
+        env:
+          GITHUB_EVENT_BEFORE: ${{ github.event.before }}
         shell: bash
         run: |
           if [ -n "${GITHUB_BASE_REF:-}" ]; then
