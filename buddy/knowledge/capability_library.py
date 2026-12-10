@@ -429,6 +429,142 @@ class CapabilityLibrary:
         }
 
 
+    def recommend_arena_language(
+        self, *, challenge_id: str, environment: str,
+        arena_db_path: str | Path | None = None,
+        min_games: int = 6, min_distinct_inputs: int = 2,
+    ) -> dict[str, Any]:
+        """Recommend only from complete, passing, same-challenge/same-environment arena evidence.
+
+        This does not promote a technology profile or claim a universal language
+        winner. Missing or weak evidence returns an explicit non-recommendation.
+        """
+        if not isinstance(challenge_id, str) or not challenge_id.strip():
+            raise ValueError("challenge_id is required")
+        if not isinstance(environment, str) or not environment.strip():
+            raise ValueError("environment is required; cross-platform results cannot be mixed")
+        if min_games < 1 or min_distinct_inputs < 1:
+            raise ValueError("minimum evidence thresholds must be positive")
+        evidence_path = Path(
+            arena_db_path or os.getenv("BUDDY_ARENA_EVIDENCE_DB_PATH")
+            or ROOT / "artifacts" / "telemetry" / "buddy_evidence.db"
+        ).expanduser()
+        if not evidence_path.is_file():
+            return {
+                "status": "evidence_unavailable",
+                "challenge_id": challenge_id,
+                "environment": environment,
+                "recommended_language": None,
+                "reason": "Arena evidence database is not available.",
+            }
+        required_languages = {"python", "c", "rust", "swift"}
+        try:
+            with closing(sqlite3.connect(str(evidence_path))) as conn:
+                conn.row_factory = sqlite3.Row
+                tables = {row["name"] for row in conn.execute(
+                    "SELECT name FROM sqlite_master WHERE type='table'"
+                )}
+                if not {"language_arena_runs", "language_arena_elo"}.issubset(tables):
+                    return {
+                        "status": "evidence_unavailable",
+                        "challenge_id": challenge_id,
+                        "environment": environment,
+                        "recommended_language": None,
+                        "reason": "Arena run or Elo evidence table is missing.",
+                    }
+                latest = conn.execute("""
+                    SELECT * FROM (
+                        SELECT r.*,
+                               ROW_NUMBER() OVER (
+                                 PARTITION BY r.language
+                                 ORDER BY r.recorded_at DESC, r.id DESC
+                               ) AS row_rank
+                        FROM language_arena_runs AS r
+                        WHERE r.challenge_id=? AND r.environment=?
+                          AND r.toolchain_available=1 AND r.passed_tests=1
+                          AND r.source_sha256<>'' AND r.source_commit<>''
+                    ) WHERE row_rank=1
+                """, (challenge_id, environment)).fetchall()
+                ratings = conn.execute("""
+                    SELECT language, rating, games
+                    FROM language_arena_elo
+                    WHERE challenge_id=? AND environment=?
+                """, (challenge_id, environment)).fetchall()
+                input_counts = conn.execute("""
+                    SELECT language, COUNT(DISTINCT test_input_sha256) AS input_count
+                    FROM language_arena_runs
+                    WHERE challenge_id=? AND environment=?
+                      AND toolchain_available=1 AND passed_tests=1
+                      AND source_sha256<>'' AND test_input_sha256<>''
+                    GROUP BY language
+                """, (challenge_id, environment)).fetchall()
+        except sqlite3.Error as exc:
+            raise CapabilityEvidenceError("Could not read arena evidence database") from exc
+
+        latest_by_language = {row["language"]: row for row in latest}
+        rating_by_language = {row["language"]: row for row in ratings}
+        inputs_by_language = {row["language"]: int(row["input_count"]) for row in input_counts}
+        missing = sorted(required_languages - set(latest_by_language))
+        if missing:
+            return {
+                "status": "insufficient_evidence",
+                "challenge_id": challenge_id,
+                "environment": environment,
+                "recommended_language": None,
+                "missing_languages": missing,
+                "reason": "All four languages need passing receipts in the same challenge and environment.",
+            }
+
+        candidates: list[dict[str, Any]] = []
+        below_threshold: list[str] = []
+        for language in sorted(required_languages):
+            row = latest_by_language[language]
+            rating = rating_by_language.get(language)
+            games = int(rating["games"]) if rating else 0
+            distinct_inputs = inputs_by_language.get(language, 0)
+            if games < min_games or distinct_inputs < min_distinct_inputs:
+                below_threshold.append(language)
+                continue
+            candidates.append({
+                "language": language,
+                "owner_repo": row["owner_repo"],
+                "elo_rating": float(rating["rating"]),
+                "elo_games": games,
+                "distinct_input_count": distinct_inputs,
+                "exec_ms": float(row["exec_ms"]),
+                "peak_rss_bytes": int(row["peak_rss_bytes"]) or None,
+                "artifact_bytes": int(row["artifact_bytes"]),
+                "source_sha256": row["source_sha256"],
+                "source_commit": row["source_commit"],
+                "test_input_sha256": row["test_input_sha256"],
+            })
+        if below_threshold:
+            return {
+                "status": "insufficient_evidence",
+                "challenge_id": challenge_id,
+                "environment": environment,
+                "recommended_language": None,
+                "below_threshold_languages": sorted(below_threshold),
+                "minimum_games": min_games,
+                "minimum_distinct_inputs": min_distinct_inputs,
+                "reason": "The benchmark has not accumulated enough independent evidence for routing.",
+            }
+        candidates.sort(key=lambda item: (
+            -item["elo_rating"], item["exec_ms"],
+            item["peak_rss_bytes"] if item["peak_rss_bytes"] is not None else float("inf"),
+            item["artifact_bytes"], item["language"],
+        ))
+        return {
+            "status": "recommended",
+            "challenge_id": challenge_id,
+            "environment": environment,
+            "scope": "same challenge and same environment only",
+            "recommended_language": candidates[0]["language"],
+            "reason": "Highest challenge-scoped Elo; execution time, RSS, and artifact size break ties.",
+            "candidates": candidates,
+        }
+
+
 def seed_core_capability_library(library: CapabilityLibrary) -> int:
     """Seed only conservative, unverified profile drafts; no seed is auto-promoted."""
     profiles = [
