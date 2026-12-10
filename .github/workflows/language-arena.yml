@@ -4,6 +4,7 @@ on:
   workflow_dispatch:
   pull_request:
     paths:
+      - ".github/workflows/language-arena.yml"
       - "scripts/language_arena_competition.py"
       - "scripts/arena_sandbox.py"
       - "docker/arena-sandbox/Dockerfile"
