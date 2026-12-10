@@ -14,6 +14,13 @@ import json
 import re
 from pathlib import Path
 from typing import Any
+import sys
+
+ROOT = Path(__file__).resolve().parents[1]
+# Direct script execution puts tools/ at sys.path[0]; add the repository root
+# before importing the existing first-party seed builder.
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 from tools.build_dreamco_bootcamp_seed_data import (
     DEFAULT_SOURCE,
@@ -22,7 +29,6 @@ from tools.build_dreamco_bootcamp_seed_data import (
     load_jsonl,
 )
 
-ROOT = Path(__file__).resolve().parents[1]
 FLEET = ROOT / "config/model-fleet-120-registry.json"
 DOMAINS = ROOT / "config/domain-55-training-registry.json"
 CATALOG = ROOT / "config/generated/canonical-120-division-catalog.json"
