@@ -48,7 +48,7 @@ class AITaskRoutingTests(unittest.TestCase):
         self.assertEqual(manifest["domain_mapping"]["mapping_status"], "unresolved")
         self.assertTrue(manifest["domain_mapping"]["owner_review_required"])
 
-    def test_proposed_domain_mapping_is_not_auto_approved(self):
+    def test_approved_primary_domain_mapping_uses_owner_approval(self):
         mapping = {
             1: {
                 "domain_id": "example",
