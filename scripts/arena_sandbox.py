@@ -33,7 +33,7 @@ class DockerSandbox:
         workdir.chmod(0o777)
         mapped = [arg.replace(str(workdir), "/workspace") for arg in command]
         return [
-            self.docker, "run", "--rm", "--init", "--name", container_name,
+            self.docker, "run", "--rm", "--init", "--interactive", "--name", container_name,
             "--network", "none",
             "--read-only",
             "--cap-drop", "ALL",
@@ -42,7 +42,7 @@ class DockerSandbox:
             "--memory", "512m",
             "--memory-swap", "512m",
             "--cpus", "1",
-            "--ulimit", "fsize=10485760:10485760",
+            "--ulimit", "fsize=67108864:67108864",
             "--ulimit", "nofile=64:64",
             "--ulimit", "core=0:0",
             "--user", "10001:10001",
@@ -59,7 +59,7 @@ class DockerSandbox:
             self.image_id,
             "/usr/bin/time", "-f", "DREAMCO_RSS_KB:%M",
             "/bin/bash", "-c",
-            'ulimit -f 10240; exec 3> >(head -c 1048576); out_pid=$!; exec 4> >(head -c 1048576 >&2); err_pid=$!; "$@" >&3 2>&4; status=$?; exec 3>&- 4>&-; wait "$out_pid" "$err_pid"; exit "$status"',
+            'ulimit -f 65536; exec 3> >(head -c 1048576); out_pid=$!; exec 4> >(head -c 1048576 >&2); err_pid=$!; "$@" >&3 2>&4; status=$?; exec 3>&- 4>&-; wait "$out_pid" "$err_pid"; exit "$status"',
             "arena-command",
             *mapped,
         ]
