@@ -10,11 +10,13 @@ submission manifest's schema, challenge identity, language, entrypoint,
 determinism, network declaration, and expected output contract. Each evidence
 row and review-queue record stores the exact source commit and source SHA-256.
 The four specialist PRs are separately reviewed; their current commit pins are
-updated only after their contents are accepted. The native comparison job
-installs Python, Clang, Rust, and Swift on one Ubuntu 22.04 runner so all four
-implementations execute on the same host. Apple Silicon and Accelerate-specific
-results are a separate platform profile and must not be compared directly with
-Linux measurements.
+updated only after their contents are accepted. The Linux comparison job installs Python, Clang, Rust, and Swift on one
+Ubuntu 22.04 runner so all four implementations execute on the same host. A
+separate macOS 15 job runs the same pinned source snapshots with native Apple
+toolchains and records the host architecture. Treat results as an Apple Silicon
+profile only when the recorded architecture is `arm64`; otherwise label it
+macOS x86_64. Never compare Linux and macOS measurements as if they came from
+the same environment.
 
 ## Evidence semantics
 
