@@ -37,6 +37,8 @@ class RiskPolicy:
             self.max_single_position_fraction,
             self.max_price_deviation_fraction,
         )
+        if type(self.allow_short) is not bool:
+            raise ValueError("allow_short must be a boolean")
         if not self.version.strip():
             raise ValueError("risk policy version is required")
         if any(not math.isfinite(float(value)) or not 0 < float(value) < 1 for value in fractions):
@@ -138,6 +140,14 @@ class RiskGuardian:
 
         if not isinstance(intent, OrderIntent) or not isinstance(context, RiskContext):
             raise TypeError("OrderIntent and RiskContext are required")
+        if not all(type(value) is bool for value in (context.market_open, context.account_reconciled, context.kill_switch)):
+            return decide(False, "invalid_context_flags")
+        if not isinstance(context.positions, Mapping) or not isinstance(context.mark_prices, Mapping):
+            return decide(False, "invalid_context_mappings")
+        if not isinstance(intent.order_id, str) or not isinstance(intent.symbol, str) or not isinstance(intent.side, str):
+            return decide(False, "invalid_order_identity")
+        if not isinstance(context.recent_order_timestamps, (tuple, list)) or not isinstance(context.known_order_ids, (tuple, list)):
+            return decide(False, "invalid_context_history")
         if context.kill_switch:
             return decide(False, "kill_switch_active")
         if not context.market_open:
