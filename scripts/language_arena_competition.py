@@ -70,6 +70,7 @@ class LanguageArenaEngine:
         self.sft_out_path = Path(sft_out_path)
         self.timeout_seconds = timeout_seconds
         self.sandbox_image = sandbox_image or os.environ.get("DREAMCO_ARENA_SANDBOX_IMAGE")
+        self.sandbox_required = os.environ.get("DREAMCO_ARENA_SANDBOX_REQUIRED") == "1"
         self.sandbox = DockerSandbox(self.sandbox_image) if self.sandbox_image else None
         self.db_path.parent.mkdir(parents=True, exist_ok=True)
         self.sft_out_path.parent.mkdir(parents=True, exist_ok=True)
@@ -199,6 +200,7 @@ class LanguageArenaEngine:
             raise ValueError(f"Unsupported track: {track}")
         source_hash = hashlib.sha256(source_code.encode()).hexdigest()
         input_hash = hashlib.sha256(test_input.encode()).hexdigest()
+        sandbox_required = sandbox_required or self.sandbox_required
         owner = "DreamCo-Technologies/Dreamcobots" if sandbox_required and not source_commit else LANGUAGE_OWNERS[language]
         if sandbox_required and self.sandbox is None:
             result = ArenaResult(challenge_id, track, language, owner, False, False, False,
