@@ -47,11 +47,15 @@ test('only website/buddy.js and website/models.js call gated model API routes', 
   }
   assert.deepEqual(
     callers.map((row) => row.name).sort(),
-    ['buddy.js', 'models.js'],
+    ['buddy-command-center.js', 'buddy.js', 'models.js'],
     `unexpected gated-route callers: ${JSON.stringify(callers)}`,
   );
   assert.ok(modelsScript.includes('/api/buddy/models/connections'));
   assert.ok(script.includes('/api/buddy/route-capability'));
+  const commandCenterScript = readFileSync('website/buddy-command-center.js', 'utf8');
+  assert.match(commandCenterScript, /response\.status === 401/);
+  assert.match(commandCenterScript, /Sign in to view live model data/);
+  assert.match(commandCenterScript, /sign-in\.html/);
   assert.match(modelsHtml, /id=["']model-live-auth-notice["']/);
   assert.match(modelsScript, /showModelLiveAuthNotice/);
 });
