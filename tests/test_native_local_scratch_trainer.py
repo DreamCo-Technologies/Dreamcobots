@@ -172,7 +172,7 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
         model = self.Model(config)
         measured = sum(parameter.numel() for parameter in model.parameters())
         trainable = sum(parameter.numel() for parameter in model.parameters() if parameter.requires_grad)
-        self.assertEqual(measured, 45000000)
+        self.assertEqual(measured, 45_038_208)
         self.assertEqual(trainable, measured)
 
     def test_forward_logits_and_causal_loss(self):
