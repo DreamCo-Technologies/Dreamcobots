@@ -55,7 +55,9 @@ no-new-privileges, a non-root UID, a single writable per-submission workspace,
 bounded CPU/memory/PIDs/file size, 1 MiB stdout/stderr caps, and a wall-clock
 timeout. Peak RSS is measured
 inside the container. The exact built image ID is included in the environment
-identity, so results from different sandbox images are not silently combined.
+identity, and CI archives the base image ID, final image inspection, and
+installed package inventory so results from different sandbox images are not
+silently combined.
 
 The macOS native profile runs only the pinned, reviewed specialist-repository
 fixtures; it is a native performance profile, not the untrusted-code sandbox.
