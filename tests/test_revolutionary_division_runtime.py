@@ -217,6 +217,10 @@ class RuntimeTests(unittest.TestCase):
             )
         )
 
+        self.assertIsNone(authorize("dreamco.robotics", "Attacker/dreamco-robotics"))
+        production.asset.capability_id = None
+        self.assertIsNone(authorize("dreamco.robotics", "DreamCo-Technologies/dreamco-robotics"))
+
     def test_remote_dispatch_pins_commit_and_never_claims_execution(self):
         commit = "b" * 40
         dispatcher = CrossRepoMCPDispatcher(
