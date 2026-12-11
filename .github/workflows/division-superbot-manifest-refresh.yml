@@ -20,7 +20,7 @@ on:
       - "tools/build_division_superbot_manifests.py"
 
 permissions:
-  contents: write
+  contents: read
 
 jobs:
   regenerate-and-verify:
@@ -52,21 +52,6 @@ jobs:
             config/divisions/*.json
             division-superbot-manifests.patch
           retention-days: 14
-
-      - name: Commit generated division manifests to owner PR branch
-        if: github.event_name == 'pull_request' && github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login == 'ireanjordan24'
-        env:
-          HEAD_BRANCH: ${{ github.event.pull_request.head.ref }}
-        run: |
-          if git diff --quiet -- config/divisions/; then
-            echo "Canonical division manifests are already current."
-            exit 0
-          fi
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add config/divisions/
-          git commit -m "chore: regenerate canonical division manifests"
-          git push origin "HEAD:${HEAD_BRANCH}"
 
       - name: Require generated manifests to be committed
         run: git diff --exit-code -- config/divisions/
