@@ -122,8 +122,9 @@ def repair_and_evaluate(
             "compiler_error_sha256": sha256(stderr),
             "repair_compiled": all(case["compiled"] for case in repaired_sandbox["cases"]),
             "repair_passed_all_tests": repaired_sandbox["passed"],
-            "broken_code": code, "repaired_code": repaired,
-            "status": "compiler_fix_candidate_requires_human_review", "training_eligible": False,
+            "broken_code": code if sandbox.get("clean_room_passed", True) else None,
+            "repaired_code": repaired if repaired_sandbox.get("clean_room_passed", True) else None,
+            "status": "compiler_fix_candidate_requires_human_review" if repaired_sandbox.get("clean_room_passed", True) else "blocked_clean_room_gate", "training_eligible": False,
         })
         code, sandbox = repaired, repaired_sandbox
         if sandbox["passed"] or not compiler_error_text(sandbox):
@@ -210,7 +211,9 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             reference_verified = reference_verified and sandbox["passed"]
             row = {
                 "task_id": task_id, "challenge_id": challenge["id"], "language": language,
-                "teacher": "openai", "model_id": openai["model_id"], "code": code,
+                "teacher": "openai", "model_id": openai["model_id"],
+                "code": code if sandbox.get("clean_room_passed", True) else None,
+                "clean_room_status": "requires_human_review" if sandbox.get("clean_room_passed", True) else "blocked_license_marker",
                 "code_sha256": sha256(code), "repair_attempts": repair_attempts,
                 "sandbox": sandbox, "reference_verified": sandbox["passed"],
                 "training_eligible": False,
@@ -232,7 +235,10 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                         "owner_approval_id": provider["owner_approval_id"],
                         "terms_review_reference": provider["terms_review_reference"],
                         "prompt_sha256": sha256(task["prompt"]), "code_sha256": sha256(code),
-                        "repair_attempts": repair_attempts, "code": code, "sandbox": sandbox,
+                        "repair_attempts": repair_attempts,
+                        "code": code if sandbox.get("clean_room_passed", True) else None,
+                        "clean_room_status": "requires_human_review" if sandbox.get("clean_room_passed", True) else "blocked_license_marker",
+                        "sandbox": sandbox,
                         "provenance_status": "requires_independent_review",
                         "clean_room_status": "requires_human_review",
                         "training_eligible": False, "training_status": "not_authorized_for_training",
@@ -246,6 +252,8 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             "task_id": task_id, "challenge_id": challenge["id"], "challenge_title": challenge["title"],
             "domain": task["domain"], "prompt": task["prompt"], "examples": task["examples"],
             "source_rights_status": task["source_rights_status"],
+            "provenance_status": "requires_independent_review",
+            "clean_room_status": "requires_human_review",
             "permission_to_derive": True, "hidden_test_count": len(hidden),
             "hidden_test_hashes": hidden_hashes,
             "reference_verified": reference_verified,
