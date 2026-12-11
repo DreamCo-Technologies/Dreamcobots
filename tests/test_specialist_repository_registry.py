@@ -55,7 +55,7 @@ class SpecialistRepositoryRegistryTests(unittest.TestCase):
                     self.assertNotIn("manifest_pr_url", row)
                 else:
                     self.assertTrue(row["repository_exists"])
-                    self.assertRegex(row["manifest_pr_url"], r"^https://github\\.com/.+/pull/\\d+$")
+                    self.assertRegex(row["manifest_pr_url"], r"^https://github\.com/.+/pull/\d+$")
                     if row["status"] == "manifest_pr_open":
                         self.assertFalse(row["standalone_release_ready"])
 
