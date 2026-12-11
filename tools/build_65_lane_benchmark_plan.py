@@ -77,7 +77,7 @@ def build_plan(root: Path = ROOT) -> dict[str, Any]:
         and training_section.get("qualifying_training_scope") == "all_model_parameters_full_weight"
         and adapter_section.get("qualifies_as_independent_45m_model") is False
         and tokenizer_section.get("default_mode") == "division_owned_native_byte_fallback"
-        and tokenizer_section.get("vocab_size") == 268
+        and tokenizer_section.get("vocab_size") == 512
         and tokenizer_section.get("fit_split") == "train"
         and tokenizer_section.get("shared_across_divisions") is False
         and "full-weight" in str(training_section.get("strategy", "")).lower()
