@@ -106,3 +106,50 @@ def test_delimited_reconstruction_handles_bom_schema_drift_and_extra_columns():
     assert result["columns"] == ["name", "age"]
     assert result["records"] == [{"name": "Alice", "age": "30"}, {"name": "Bob", "age": None}]
     assert result["rejected"][0]["reason"] == "extra_columns"
+
+
+def test_vc_log_fixture_matches_stable_canonical_output():
+    from pathlib import Path
+
+    root = Path(__file__).resolve().parents[1]
+    fixture_dir = root / "fixtures/language_arena/vc-log-001"
+    lines = (fixture_dir / "mixed.jsonl").read_text(encoding="utf-8").splitlines()
+    expected = json.loads((fixture_dir / "expected.json").read_text(encoding="utf-8"))
+    assert arena.normalize_event_lines(lines) == expected
+
+
+def test_vc_log_uses_stable_malformed_codes_and_scalar_optional_fields():
+    result = arena.normalize_event_lines([
+        '{"event_id":"x","timestamp":"t","event_type":"CREATE","nested":{"x":1}}',
+        '{"event_id":"x","timestamp":"t","event_type":"CREATE","list":[1,2]}',
+        '{"event_id":"x","timestamp":"t","event_type":"CREATE"} trailing',
+        '{"event_id":"x","timestamp":"t","event_type":"CREATE","note":"ok"}',
+    ])
+    assert [row["error"] for row in result["malformed"]] == [
+        "optional_fields_must_be_scalar",
+        "optional_fields_must_be_scalar",
+        "invalid_json",
+    ]
+    assert result["records"][0]["event_type"] == "create"
+
+
+def test_vc_log_latest_timestamp_wins_and_equal_timestamp_keeps_first():
+    result = arena.normalize_event_lines([
+        '{"event_id":"same","timestamp":"2026-01-01T00:00:00Z","event_type":"first"}',
+        '{"event_id":"same","timestamp":"2026-01-01T00:00:00Z","event_type":"tie"}',
+        '{"event_id":"same","timestamp":"2026-01-02T00:00:00Z","event_type":"latest"}',
+    ])
+    assert result["records"][0]["event_type"] == "latest"
+    assert result["duplicate_ids_resolved"] == 2
+
+
+def test_vc_log_line_size_and_required_ascii_fields_fail_closed():
+    oversized = '{"event_id":"x","timestamp":"t","event_type":"create","extra":"' + ("x" * 65_536) + '"}'
+    result = arena.normalize_event_lines([
+        oversized,
+        '{"event_id":"é","timestamp":"t","event_type":"create"}',
+    ])
+    assert [row["error"] for row in result["malformed"]] == [
+        "line_exceeds_size_limit",
+        "required_fields_must_be_nonempty_ascii_strings",
+    ]
