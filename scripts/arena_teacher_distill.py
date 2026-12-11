@@ -17,6 +17,7 @@ ROOT = Path(__file__).resolve().parents[1]
 if str(ROOT) not in sys.path:
     sys.path.insert(0, str(ROOT))
 POLICY_PATH = ROOT / "config/language_arena/teacher-provider-policy.json"
+PERMISSIONS_PATH = ROOT / "config/buddy-teacher-permissions.json"
 ENDPOINTS = {"openai": "https://api.openai.com/v1/chat/completions", "xai": "https://api.x.ai/v1/chat/completions"}
 API_KEYS = {"openai": "OPENAI_API_KEY", "xai": "XAI_API_KEY"}
 LANGUAGES = ("python", "c", "rust", "swift")
@@ -39,8 +40,21 @@ def load_policy(path: Path = POLICY_PATH) -> dict[str, Any]:
     return policy
 
 
-def approved_providers(policy: dict[str, Any], environ: dict[str, str] | None = None) -> list[dict[str, str]]:
+def approved_providers(
+    policy: dict[str, Any],
+    environ: dict[str, str] | None = None,
+    permissions_path: Path = PERMISSIONS_PATH,
+) -> list[dict[str, str]]:
     env = os.environ if environ is None else environ
+    permissions = json.loads(permissions_path.read_text(encoding="utf-8"))
+    if permissions.get("schema") != "dreamco.buddy_teacher_permissions.v1" or permissions.get("default") != "DENY":
+        raise PermissionError("canonical Buddy teacher permission policy is missing or not default-deny")
+    blocked = set(permissions.get("blocked_teachers", []))
+    if "*" in blocked:
+        raise PermissionError("canonical Buddy teacher policy still blocks all teacher models")
+    grants = permissions.get("approved_teachers", [])
+    if not isinstance(grants, list):
+        raise PermissionError("approved_teachers must be a list")
     approved = []
     for name, entry in policy.get("providers", {}).items():
         if name not in ENDPOINTS or not isinstance(entry, dict) or entry.get("enabled") is not True:
@@ -48,15 +62,27 @@ def approved_providers(policy: dict[str, Any], environ: dict[str, str] | None = 
         model_id = entry.get("model_id")
         reviewed_at = entry.get("terms_reviewed_at")
         reference = entry.get("terms_review_reference")
+        owner_approval_id = entry.get("owner_approval_id")
         if (
             entry.get("terms_reviewed") is not True
             or entry.get("output_training_permitted") is not True
-            or not entry.get("owner_approval_id")
+            or not owner_approval_id
             or not isinstance(model_id, str) or not model_id.strip()
             or not isinstance(reviewed_at, str)
             or not isinstance(reference, str) or not reference.strip()
         ):
             raise PermissionError(f"{name} is enabled without complete model-specific terms and owner approval")
+        if name in blocked or model_id in blocked:
+            raise PermissionError(f"{name}/{model_id} is blocked by canonical Buddy teacher policy")
+        matching_grant = next((grant for grant in grants if isinstance(grant, dict)
+            and grant.get("provider_id") == name
+            and grant.get("model_id") == model_id
+            and grant.get("teacher_output_training_permitted") is True
+            and grant.get("license_reviewed") is True
+            and grant.get("terms_review_reference") == reference
+            and grant.get("owner_approval_id") == owner_approval_id), None)
+        if matching_grant is None:
+            raise PermissionError(f"{name}/{model_id} has no matching canonical Buddy teacher permission grant")
         try:
             parsed = datetime.fromisoformat(reviewed_at.replace("Z", "+00:00"))
             if parsed.tzinfo is None:
@@ -72,12 +98,11 @@ def approved_providers(policy: dict[str, Any], environ: dict[str, str] | None = 
             "endpoint": ENDPOINTS[name],
             "api_key": env[key_name],
             "terms_review_reference": reference,
-            "owner_approval_id": str(entry["owner_approval_id"]),
+            "owner_approval_id": str(owner_approval_id),
         })
     if len(approved) != 2:
         raise PermissionError("both OpenAI and xAI require explicit model-specific approval before dual-teacher runs")
     return approved
-
 
 def validate_task(task: Any) -> list[str]:
     errors: list[str] = []
@@ -250,7 +275,7 @@ def build_preferences(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
 def run(args: argparse.Namespace) -> dict[str, Any]:
     policy = load_policy(args.policy)
     tasks = load_tasks(args.prompts, args.max_tasks)
-    providers = approved_providers(policy)
+    providers = approved_providers(policy, permissions_path=args.permissions)
     from scripts.language_arena_competition import LanguageArenaEngine
 
     engine = LanguageArenaEngine(
@@ -300,6 +325,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--prompts", type=Path, required=True)
     parser.add_argument("--policy", type=Path, default=POLICY_PATH)
+    parser.add_argument("--permissions", type=Path, default=PERMISSIONS_PATH)
     parser.add_argument("--output-dir", type=Path, default=Path("artifacts/teacher-distill"))
     parser.add_argument("--evidence-db", type=Path, default=Path("artifacts/telemetry/teacher-evidence.db"))
     parser.add_argument("--max-tasks", type=int, default=10)
