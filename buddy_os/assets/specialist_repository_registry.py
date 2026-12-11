@@ -254,7 +254,7 @@ class SpecialistRepositoryRegistry:
         self._verify_gate_list(asset, gates, pinned_commit)
         asset.current_state = target_state
         asset.pinned_commit = pinned_commit
-        asset.runtime_verified = target_state in {"sandbox-verified", "production-verified"}
+        asset.runtime_verified = target_state == "production-verified"
         self._persist()
         return asset
 
@@ -341,7 +341,7 @@ class SpecialistRepositoryRegistry:
                 if state_index >= LIFECYCLE_ORDER.index("production-verified"):
                     gates_to_check.extend(asset.promotion_requirements["to_production_verified"])
                 self._verify_gate_list(asset, list(dict.fromkeys(gates_to_check)), str(pinned))
-            expected_runtime = current_state in {"sandbox-verified", "production-verified"}
+            expected_runtime = current_state == "production-verified"
             if runtime_verified is not expected_runtime:
                 raise SpecialistRegistryError("persisted_runtime_verified_flag_does_not_match_lifecycle")
             asset.current_state = current_state
