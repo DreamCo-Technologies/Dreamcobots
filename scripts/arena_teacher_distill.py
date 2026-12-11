@@ -247,7 +247,7 @@ def extract_code(raw: str, language: str) -> str:
     return code
 
 
-def evaluate_candidate(engine: Any, task: dict[str, Any], language: str, code: str) -> dict[str, Any]:
+def evaluate_candidate(engine: Any, task: dict[str, Any], language: str, code: str, include_repair_errors: bool = False) -> dict[str, Any]:
     case_results = []
     examples = task["examples"]
     hidden = task.get("hidden_test_cases", [])
@@ -263,13 +263,16 @@ def evaluate_candidate(engine: Any, task: dict[str, Any], language: str, code: s
             source_commit="",
             sandbox_required=True,
         )
-        case_results.append({
+        case_row = {
             "case_index": index, "visibility": visibility,
             "passed": bool(result.passed_tests), "compiled": bool(result.compiled),
             "score": float(result.score), "environment": result.environment, "error_present": bool(result.error),
             "error_sha256": sha256(result.error or ""),
             "source_sha256": result.source_sha256, "test_input_sha256": result.test_input_sha256,
-        })
+        }
+        if include_repair_errors:
+            case_row["repair_error"] = result.error or ""
+        case_results.append(case_row)
         if result.error == "SANDBOX_REQUIRED":
             break
     passed = len(case_results) == len(all_cases) and all(row["passed"] for row in case_results)
@@ -284,6 +287,29 @@ def evaluate_candidate(engine: Any, task: dict[str, Any], language: str, code: s
         "environment": case_results[0]["environment"] if case_results else "unknown",
         "cases": case_results,
     }
+
+
+def compiler_error_text(sandbox: dict[str, Any]) -> str | None:
+    excluded = ("sandbox_required", "docker", "toolchain", "image_not_found", "permission denied")
+    for case in sandbox.get("cases", []):
+        error = str(case.get("repair_error") or "")
+        if case.get("compiled") is False and error and not any(token in error.lower() for token in excluded):
+            return error[:8000]
+    return None
+
+
+def build_repair_prompt(task: dict[str, Any], language: str, code: str, compiler_stderr: str) -> tuple[str, str]:
+    system = (
+        f"You are a minimal compiler-error repair specialist for {language.upper()}. "
+        "Fix only the reported compile or syntax error. Preserve the specified behavior, use only the standard library, "
+        "do not add dependencies, do not refactor unrelated code, and return the complete corrected source only."
+    )
+    user = (
+        f"Task:\n{task['prompt']}\n\nPublic examples:\n{json.dumps(task['examples'], ensure_ascii=False)}\n\n"
+        f"Current source:\n{code}\n\nCompiler diagnostic:\n{compiler_stderr}\n\n"
+        "Return only the complete corrected source. Hidden tests and their expected outputs are not included."
+    )
+    return system, user
 
 
 def build_preferences(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
@@ -327,20 +353,52 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         timeout_seconds=15,
     )
     records = []
+    compiler_fix_records = []
+    repair_teacher = next(provider for provider in providers if provider["provider"] == "openai")
     for task in tasks:
         for language in task.get("languages", list(LANGUAGES)):
             system, user = teacher_prompt(task, language)
             for provider in providers:
                 raw = call_teacher(provider, system, user)
                 code = extract_code(raw, language)
-                sandbox = evaluate_candidate(engine, task, language, code)
+                initial_code = code
+                sandbox = evaluate_candidate(engine, task, language, code, include_repair_errors=True)
+                repair_attempts = 0
+                while repair_attempts < 3:
+                    compiler_stderr = compiler_error_text(sandbox)
+                    if not compiler_stderr:
+                        break
+                    repair_system, repair_user = build_repair_prompt(task, language, code, compiler_stderr)
+                    repaired = extract_code(call_teacher(repair_teacher, repair_system, repair_user), language)
+                    if repaired == code:
+                        break
+                    repair_attempts += 1
+                    repaired_sandbox = evaluate_candidate(engine, task, language, repaired, include_repair_errors=True)
+                    compiler_fix_records.append({
+                        "task_id": task["task_id"], "language": language,
+                        "original_teacher": provider["provider"], "repair_teacher": "openai",
+                        "attempt": repair_attempts, "broken_code_sha256": sha256(code),
+                        "repaired_code_sha256": sha256(repaired),
+                        "compiler_error_sha256": sha256(compiler_stderr),
+                        "repair_compiled": all(case["compiled"] for case in repaired_sandbox["cases"]),
+                        "repair_passed_all_tests": repaired_sandbox["passed"],
+                        "broken_code": code, "repaired_code": repaired,
+                        "status": "compiler_fix_candidate_requires_human_review",
+                        "training_eligible": False,
+                    })
+                    code, sandbox = repaired, repaired_sandbox
+                    if sandbox["passed"] or not compiler_error_text(sandbox):
+                        break
+                for case in sandbox["cases"]:
+                    case.pop("repair_error", None)
                 records.append({
                     "task_id": task["task_id"], "domain": task["domain"], "language": language,
                     "teacher": provider["provider"], "model_id": provider["model_id"],
                     "owner_approval_id": provider["owner_approval_id"],
                     "terms_review_reference": provider["terms_review_reference"],
-                    "prompt_sha256": sha256(task["prompt"]), "code_sha256": sha256(code),
-                    "code": code, "sandbox": sandbox,
+                    "prompt_sha256": sha256(task["prompt"]),
+                    "initial_code_sha256": sha256(initial_code), "code_sha256": sha256(code),
+                    "repair_attempts": repair_attempts, "code": code, "sandbox": sandbox,
                     "provenance_status": "requires_independent_review",
                     "clean_room_status": "requires_human_review",
                     "training_eligible": False, "training_status": "not_authorized_for_training",
@@ -350,6 +408,9 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
         for row in records:
             handle.write(json.dumps(row, ensure_ascii=False) + "\n")
     pairs = build_preferences(records)
+    with (args.output_dir / "compiler_fix_candidates.jsonl").open("w", encoding="utf-8") as handle:
+        for row in compiler_fix_records:
+            handle.write(json.dumps(row, ensure_ascii=False) + "\n")
     with (args.output_dir / "preference_candidates.jsonl").open("w", encoding="utf-8") as handle:
         for row in pairs:
             handle.write(json.dumps(row, ensure_ascii=False) + "\n")
@@ -359,7 +420,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     summary = {
         "schema": "dreamco.arena_teacher_distill_run.v1", "task_count": len(tasks),
         "candidate_count": len(records), "sandbox_passed": sum(1 for row in records if row["sandbox"]["passed"]),
-        "preference_candidate_count": len(pairs), "training_started": False,
+        "preference_candidate_count": len(pairs), "compiler_fix_candidate_count": len(compiler_fix_records), "training_started": False,
         "weights_changed": False, "checkpoint_promoted": False,
         "committed_to_repository": False, "status": "review_queue_only",
     }
