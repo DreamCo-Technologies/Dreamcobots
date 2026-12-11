@@ -15,7 +15,7 @@
       "title": "High-speed log and spec parser",
       "status": "spec_only",
       "objective": "Normalize noisy business/event lines into validated, deduplicated JSON records.",
-      "input_contract": "UTF-8 JSON Lines; each line is a flat object with non-empty ASCII string fields event_id, timestamp and event_type; optional fields are JSON scalars only; maximum line size 65536 bytes.",
+      "input_contract": "UTF-8 JSON Lines; each line is a flat object with non-empty printable ASCII string fields event_id, timestamp and event_type; optional fields are strings, booleans, null, or finite JSON numbers within the exact IEEE-754 safe integer range; maximum line size 65536 bytes.",
       "output_contract": "JSON object with records sorted by timestamp then event_id, malformed rows containing stable error codes and 1-based line numbers, and duplicate_ids_resolved count.",
       "correctness_dimensions": [
         "ASCII field trimming",
