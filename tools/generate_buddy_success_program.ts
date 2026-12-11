@@ -59,6 +59,7 @@ const TEXT_EXTENSIONS = new Set([".css", ".html", ".js", ".json", ".md", ".py", 
 const SKIP_DIRS = new Set([
   ".git",
   ".cache",
+  "build",
   ".venv",
   "attached_assets",
   "dist",
