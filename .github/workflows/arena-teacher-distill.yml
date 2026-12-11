@@ -1,0 +1,67 @@
+name: Buddy Arena Dual-Teacher Distillation (Review Queue Only)
+on:
+  workflow_dispatch:
+    inputs:
+      prompt_file:
+        description: "DreamCo-owned, rights-approved, non-holdout JSONL task file"
+        required: true
+        default: "config/language_arena/teacher-prompts.jsonl"
+      max_tasks:
+        description: "Maximum number of tasks (1-25)"
+        required: true
+        default: "10"
+permissions:
+  contents: read
+concurrency:
+  group: buddy-arena-dual-teacher
+  cancel-in-progress: false
+jobs:
+  collect-and-verify:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate pipeline syntax and policy schema
+        run: |
+          python3 -m py_compile scripts/arena_teacher_distill.py
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          policy=json.loads(Path("config/language_arena/teacher-provider-policy.json").read_text())
+          assert policy["execution_policy"]["manual_dispatch_only"] is True
+          assert policy["execution_policy"]["sandbox_required"] is True
+          assert policy["execution_policy"]["automatic_weight_training"] is False
+          print("Teacher workflow is manual-only and review-queue-only.")
+          PY
+      - name: Build immutable four-language sandbox
+        run: |
+          docker pull swift:6.0.3-jammy
+          docker build -f docker/arena-sandbox/Dockerfile -t dreamco-arena-sandbox:teacher docker/arena-sandbox
+          IMAGE_ID="$(docker image inspect --format='{{.Id}}' dreamco-arena-sandbox:teacher)"
+          echo "DREAMCO_ARENA_SANDBOX_IMAGE=$IMAGE_ID" >> "$GITHUB_ENV"
+          echo "DREAMCO_ARENA_SANDBOX_REQUIRED=1" >> "$GITHUB_ENV"
+          docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges:true --pids-limit 64 --memory 512m --cpus 1 --user 10001:10001 "$IMAGE_ID" /bin/bash -lc 'python3 --version && clang --version && rustc --version && swiftc --version'
+      - name: Run dual-teacher collection and sandbox grading
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
+        run: |
+          python3 scripts/arena_teacher_distill.py \
+            --prompts "${{ inputs.prompt_file }}" \
+            --max-tasks "${{ inputs.max_tasks }}" \
+            --output-dir artifacts/teacher-distill
+      - name: Upload review-only evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: buddy-arena-teacher-review-${{ github.run_id }}
+          path: |
+            artifacts/teacher-distill/
+            artifacts/telemetry/teacher-evidence.db
+          if-no-files-found: warn
+          retention-days: 14
