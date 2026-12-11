@@ -1,0 +1,57 @@
+name: Buddy Language Arena Closed Loop
+
+on:
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "arena/**"
+      - "buddy/routing/**"
+      - "tests/test_language_arena.py"
+      - ".github/workflows/buddy_language_arena_loop.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: buddy-arena-loop-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  arena-unit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install test deps
+        run: pip install pytest fastapi httpx pydantic
+      - name: Pytest arena suite
+        run: pytest -q tests/test_language_arena.py
+      - name: Reference judge on vibe_001
+        run: |
+          python3 arena/judge/sandbox_eval.py \
+            --tasks arena/prompts/batch.jsonl \
+            --langs python,c,rust \
+            --out artifacts/telemetry/arena_winners_ci.jsonl
+      - name: Router policy from winners
+        run: |
+          python3 arena/judge/router_trainer.py \
+            --data artifacts/telemetry/arena_winners_ci.jsonl \
+            --save-policy artifacts/telemetry/buddy_router_policy.json
+      - name: Export REVIEW_PENDING SFT only
+        run: |
+          python3 arena/judge/distill_specialists.py \
+            --winners artifacts/telemetry/arena_winners_ci.jsonl \
+            --sft-dir artifacts/telemetry/sft
+      - name: Upload artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: arena-loop-${{ github.sha }}
+          path: |
+            artifacts/telemetry/
+          if-no-files-found: warn
+          retention-days: 14
