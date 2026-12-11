@@ -873,6 +873,17 @@
       "tests": [
         "tests/test_arena_teacher_task_factory.py"
       ]
+    },
+    {
+      "sources": [
+        "tools/smoke_production_runtime.py",
+        ".github/workflows/full-system-certification.yml"
+      ],
+      "tests": [
+        "tests/test_smoke_production_runtime.py",
+        "tests/test_full_system_operational_certification.py"
+      ],
+      "reason": "Require production runtime smoke evidence to prove registered application routes and a live database probe while reporting external provider credentials separately."
     }
   ],
   "evidence_rules": {
