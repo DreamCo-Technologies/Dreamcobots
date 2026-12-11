@@ -20,8 +20,6 @@ class DivisionModelManifestTests(unittest.TestCase):
     def test_inventory_never_claims_training_or_deployment(self):
         manifest = build_manifest(self.registry, self.source_text)
         self.assertEqual(manifest["status"], "inventory_and_lifecycle_plan_only_not_trained")
-        policy = json.loads((ROOT / "config" / "division-model-training-policy.json").read_text(encoding="utf-8"))
-        expected_vocab_size = policy["tokenizer"]["vocab_size"]
         for row in manifest["records"]:
             self.assertEqual(row["lifecycle_state"], "planned")
             self.assertIsNone(row["training"]["checkpoint"])
@@ -30,6 +28,8 @@ class DivisionModelManifestTests(unittest.TestCase):
 
     def test_every_division_has_independent_model_and_training_plan(self):
         manifest = build_manifest(self.registry, self.source_text)
+        policy = json.loads((ROOT / "config" / "division-model-training-policy.json").read_text(encoding="utf-8"))
+        expected_vocab_size = policy["tokenizer"]["vocab_size"]
         for row in manifest["records"]:
             self.assertTrue(row["model_id"].startswith("dreamco/"))
             self.assertTrue(row["model_id"].endswith("-mini"))
