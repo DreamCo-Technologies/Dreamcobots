@@ -1,5 +1,5 @@
 import unittest
-from scripts.arena_teacher_distill import approved_providers, build_preferences, extract_code, validate_task
+from scripts.arena_teacher_distill import approved_providers, build_preferences, extract_code, teacher_prompt, validate_task
 
 class ArenaTeacherDistillTests(unittest.TestCase):
     def setUp(self):
@@ -9,11 +9,17 @@ class ArenaTeacherDistillTests(unittest.TestCase):
             "source_rights_status": "dreamco_owned", "permission_to_derive": True,
             "holdout": False, "contains_answer_key": False, "sensitive": False,
             "languages": ["python", "c", "rust", "swift"],
-            "test_cases": [{"stdin": "hello\n", "expected_stdout": "hello\n"}],
+            "examples": [{"stdin": "hello\n", "expected_stdout": "hello\n"}],
+            "hidden_test_cases": [{"stdin": "secret\n", "expected_stdout": "secret\n"}],
         }
 
     def test_valid_task(self):
         self.assertEqual(validate_task(self.task), [])
+
+    def test_hidden_assertions_are_not_sent_to_teachers(self):
+        system, user = teacher_prompt(self.task, "python")
+        self.assertNotIn("secret", user)
+        self.assertIn("hello", user)
 
     def test_holdout_and_unknown_rights_are_rejected(self):
         self.assertIn("holdout_or_answer_key_not_excluded", validate_task({**self.task, "holdout": True}))
