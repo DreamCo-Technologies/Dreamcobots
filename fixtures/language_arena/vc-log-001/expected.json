@@ -1,0 +1,38 @@
+{
+  "duplicate_ids_resolved": 3,
+  "malformed": [
+    {"error": "invalid_json", "line": 5},
+    {"error": "record_must_be_object", "line": 6},
+    {"error": "required_fields_must_be_nonempty_ascii_strings", "line": 7},
+    {"error": "required_fields_must_be_nonempty_ascii_strings", "line": 8},
+    {"error": "invalid_json", "line": 12}
+  ],
+  "records": [
+    {
+      "event_id": "evt-002",
+      "event_type": "create",
+      "region": "us",
+      "retry": 2,
+      "timestamp": "2026-12-11T10:00:02Z"
+    },
+    {
+      "active": true,
+      "event_id": "evt-003",
+      "event_type": "delete",
+      "timestamp": "2026-12-11T10:00:02Z"
+    },
+    {
+      "event_id": "evt-004",
+      "event_type": "login",
+      "region": "eu",
+      "timestamp": "2026-12-11T10:00:02Z"
+    },
+    {
+      "amount": 4.5,
+      "event_id": "evt-001",
+      "event_type": "upgrade",
+      "region": "apac",
+      "timestamp": "2026-12-11T10:00:04Z"
+    }
+  ]
+}
