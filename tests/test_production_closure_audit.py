@@ -26,7 +26,7 @@ class ProductionClosureContractTests(unittest.TestCase):
         self.assertEqual(domains["canonical_count"], 56)
         self.assertEqual(len(domains["domains"]), 56)
         self.assertEqual(len({row["model_id"] for row in domains["domains"]}), 56)
-        self.assertEqual(len({row["artifacts"]["root"] for row in domains["domains"]}), 55)
+        self.assertEqual(len({row["artifacts"]["root"] for row in domains["domains"]}), 56)
         self.assertTrue(all(row["parameter_count_target"] == 45_038_208 for row in domains["domains"]))
         self.assertTrue(all(row["shared_trainable_weights"] is False for row in domains["domains"]))
 
