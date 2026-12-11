@@ -1,5 +1,5 @@
 import unittest
-from scripts.arena_teacher_distill import approved_providers, build_preferences, extract_code, teacher_prompt, validate_task
+from scripts.arena_teacher_distill import approved_providers, build_preferences, extract_code, merge_hidden_tests, teacher_prompt, validate_task
 
 class ArenaTeacherDistillTests(unittest.TestCase):
     def setUp(self):
@@ -20,6 +20,18 @@ class ArenaTeacherDistillTests(unittest.TestCase):
         system, user = teacher_prompt(self.task, "python")
         self.assertNotIn("secret", user)
         self.assertIn("hello", user)
+
+    def test_private_hidden_tests_merge_without_entering_teacher_prompt(self):
+        import json
+        import tempfile
+        from pathlib import Path
+        task = {**self.task, "hidden_test_cases": []}
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "hidden.json"
+            path.write_text(json.dumps({"VC-TEST-001": [{"stdin": "secret\n", "expected_stdout": "secret\n"}]}))
+            merge_hidden_tests([task], path)
+        self.assertEqual(len(task["hidden_test_cases"]), 2)
+        self.assertNotIn("secret", teacher_prompt(task, "python")[1])
 
     def test_holdout_and_unknown_rights_are_rejected(self):
         self.assertIn("holdout_or_answer_key_not_excluded", validate_task({**self.task, "holdout": True}))
