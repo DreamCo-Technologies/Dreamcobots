@@ -13,10 +13,10 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
-MASTERBOTS = ROOT / "config/model-fleet-121-registry.json"
-DOMAINS = ROOT / "config/domain-56-training-registry.json"
-CROSSWALK = ROOT / "config/generated/masterbot-56-domain-crosswalk.json"
-OUTPUT = ROOT / "config/generated/canonical-121-division-catalog.json"
+MASTERBOTS = ROOT / "config/model-fleet-120-registry.json"
+DOMAINS = ROOT / "config/domain-55-training-registry.json"
+CROSSWALK = ROOT / "config/generated/masterbot-55-domain-crosswalk.json"
+OUTPUT = ROOT / "config/generated/canonical-120-division-catalog.json"
 
 
 def load_json(path: Path) -> dict[str, Any]:
@@ -125,6 +125,7 @@ def build_catalog(masterbot_doc: dict[str, Any], domain_doc: dict[str, Any],
             "artifacts": row["artifacts"],
             "crosswalk": {
                 "mapping_status": link["mapping_status"],
+                "domain_division_number": row.get("division_number"),
                 "primary_masterbot_id": link.get("masterbot_id"),
                 "primary_masterbot_name": link.get("masterbot_name"),
                 "collaborator_masterbot_ids": link.get("collaborator_masterbot_ids", []),
@@ -151,7 +152,7 @@ def build_catalog(masterbot_doc: dict[str, Any], domain_doc: dict[str, Any],
             "domain_divisions": 56,
             "total_independent_training_targets": 121,
             "approved_primary_links": 45,
-            "approved_collaborator_links": 10,
+            "approved_collaborator_links": 11,
             "shared_platform_masterbots": 20,
             "unresolved_domain_mappings": 0,
             "unresolved_masterbot_mappings": 0,
@@ -164,9 +165,9 @@ def build_catalog(masterbot_doc: dict[str, Any], domain_doc: dict[str, Any],
             "mapping_does_not_imply_training_or_production_readiness": True,
         },
         "source_of_truth": {
-            "model_fleet": "config/model-fleet-121-registry.json",
-            "domain_registry": "config/domain-56-training-registry.json",
-            "crosswalk": "config/generated/masterbot-56-domain-crosswalk.json",
+            "model_fleet": "config/model-fleet-120-registry.json",
+            "domain_registry": "config/domain-55-training-registry.json",
+            "crosswalk": "config/generated/masterbot-55-domain-crosswalk.json",
         },
         "divisions": divisions,
     }
