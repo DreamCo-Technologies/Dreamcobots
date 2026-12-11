@@ -98,6 +98,13 @@ export const DIVISION_DOMAIN_PROFILES: Record<string, DivisionDomainProfile> = {
     boundary: "Sensitive traits, third-party personal data, and high-impact decisions cannot be inferred or sold.",
     focusAreas: ["customer research", "feedback analysis", "retention evidence", "journey analysis", "service personalization"],
   },
+  DreamBiotech: {
+    purpose: "Support biotechnology education, bioinformatics, synthetic sequence analysis, laboratory workflow simulation, and reproducible computational biology.",
+    serves: ["students", "bioinformatics learners", "research support teams"],
+    outcome: "Traceable educational biotechnology workflows using synthetic or rights-cleared reference materials.",
+    boundary: "No clinical diagnosis, patient-specific genomic interpretation, wet-lab execution, biological agent engineering, or identifiable human genomic data; regulated work requires qualified oversight.",
+    focusAreas: ["bioinformatics", "synthetic sequence analysis", "molecular biology education", "laboratory workflow simulation", "biotechnology provenance"],
+  },
   DreamCyber: {
     purpose: "Help owners assess, monitor, harden, and recover their authorized systems with defensive security evidence.",
     serves: ["business owners", "security teams", "developers"],
