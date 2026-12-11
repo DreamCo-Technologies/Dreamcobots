@@ -15,6 +15,18 @@ class FullSystemCertificationWorkflowOrderTests(unittest.TestCase):
         positions = [workflow.index(f"- name: {step}") for step in steps]
         self.assertEqual(positions, sorted(positions))
 
+
+    def test_ephemeral_database_schema_bootstrap_precedes_runtime_smoke(self):
+        root = Path(__file__).resolve().parents[1]
+        workflow = (root / ".github/workflows/full-system-certification.yml").read_text(encoding="utf-8")
+        bootstrap = workflow.index("- name: Bootstrap ephemeral CI database schema")
+        smoke = workflow.index("- name: Smoke-test built production runtime")
+        block = workflow[bootstrap:smoke]
+        self.assertIn("npm run db:push", block)
+        self.assertIn("POSTGRES_DB: dreamco_ci", workflow)
+        self.assertIn("DATABASE_URL: postgresql://dreamco_ci:dreamco_ci_only@localhost:5432/dreamco_ci", workflow)
+        self.assertLess(bootstrap, smoke)
+
     def test_fleet_e2e_generation_precedes_fleet_report_verification(self):
         root = Path(__file__).resolve().parents[1]
         workflow = (root / ".github/workflows/full-system-certification.yml").read_text(encoding="utf-8")
