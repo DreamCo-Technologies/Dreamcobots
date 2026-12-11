@@ -126,13 +126,18 @@ def validate_task(task: Any) -> list[str]:
     languages = task.get("languages", list(LANGUAGES))
     if (not isinstance(languages, list) or not languages or any(not isinstance(x, str) or x not in LANGUAGES for x in languages) or len(set(languages)) != len(languages)):
         errors.append("invalid_languages")
-    cases = task.get("test_cases")
-    if not isinstance(cases, list) or not 1 <= len(cases) <= MAX_CASES:
-        errors.append("invalid_test_cases")
-    else:
-        for index, case in enumerate(cases):
-            if not isinstance(case, dict) or not isinstance(case.get("stdin"), str) or not isinstance(case.get("expected_stdout"), str):
-                errors.append(f"invalid_test_case_{index}")
+    examples = task.get("examples")
+    hidden = task.get("hidden_test_cases", [])
+    if not isinstance(examples, list) or not 1 <= len(examples) <= 5:
+        errors.append("invalid_public_examples")
+    if not isinstance(hidden, list) or len(hidden) > MAX_CASES - 5:
+        errors.append("invalid_hidden_test_cases")
+    cases = (examples if isinstance(examples, list) else []) + (hidden if isinstance(hidden, list) else [])
+    if len(cases) > MAX_CASES:
+        errors.append("too_many_total_test_cases")
+    for index, case in enumerate(cases):
+        if not isinstance(case, dict) or not isinstance(case.get("stdin"), str) or not isinstance(case.get("expected_stdout"), str):
+            errors.append(f"invalid_test_case_{index}")
     return errors
 
 
@@ -168,7 +173,7 @@ def teacher_prompt(task: dict[str, Any], language: str) -> tuple[str, str]:
     user = (
         f"Task ID: {task['task_id']}\nDomain: {task['domain']}\nSpecification:\n{task['prompt']}\n\n"
         "The following are public training examples, not private holdouts:\n"
-        + json.dumps(task["test_cases"], ensure_ascii=False)
+        + json.dumps(task["examples"], ensure_ascii=False)
         + "\nReturn only source code."
     )
     return system, user
@@ -215,7 +220,10 @@ def extract_code(raw: str, language: str) -> str:
 
 def evaluate_candidate(engine: Any, task: dict[str, Any], language: str, code: str) -> dict[str, Any]:
     case_results = []
-    for index, case in enumerate(task["test_cases"]):
+    examples = task["examples"]
+    hidden = task.get("hidden_test_cases", [])
+    all_cases = [(case, "public_example") for case in examples] + [(case, "hidden_test") for case in hidden]
+    for index, (case, visibility) in enumerate(all_cases):
         result = engine.evaluate_submission(
             challenge_id=task["task_id"],
             track=task["domain"],
@@ -227,17 +235,21 @@ def evaluate_candidate(engine: Any, task: dict[str, Any], language: str, code: s
             sandbox_required=True,
         )
         case_results.append({
-            "case_index": index, "passed": bool(result.passed_tests), "compiled": bool(result.compiled),
+            "case_index": index, "visibility": visibility,
+            "passed": bool(result.passed_tests), "compiled": bool(result.compiled),
             "score": float(result.score), "environment": result.environment, "error": result.error,
             "source_sha256": result.source_sha256, "test_input_sha256": result.test_input_sha256,
         })
         if result.error == "SANDBOX_REQUIRED":
             break
-    passed = len(case_results) == len(task["test_cases"]) and all(row["passed"] for row in case_results)
+    passed = len(case_results) == len(all_cases) and all(row["passed"] for row in case_results)
     scores = [row["score"] for row in case_results]
     return {
         "passed": passed, "passed_cases": sum(1 for row in case_results if row["passed"]),
-        "total_cases": len(task["test_cases"]),
+        "total_cases": len(all_cases),
+        "public_example_count": len(examples),
+        "hidden_test_count": len(hidden),
+        "hidden_tests_present": bool(hidden),
         "mean_score": round(sum(scores) / len(scores), 4) if scores else 0.0,
         "environment": case_results[0]["environment"] if case_results else "unknown",
         "cases": case_results,
