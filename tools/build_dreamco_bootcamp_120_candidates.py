@@ -1,6 +1,6 @@
-"""Materialize review-only Bootcamp foundation candidates for all 121 model identities.
+"""Materialize review-only Bootcamp foundation candidates for all 120 model identities.
 
-The 65 MasterBots and 56 domain models remain separate training targets. This
+The 65 MasterBots and 55 domain models remain separate training targets. This
 builder reuses only DreamCo-authored seed lessons, creates independent
 candidate manifests per target, and never grants rights or starts training.
 Domain-specialist examples are deliberately marked NOT_POPULATED until
@@ -78,34 +78,34 @@ def build_all_candidates(
     domain_registry: dict[str, Any],
     catalog: dict[str, Any],
 ) -> dict[str, Any]:
-    if fleet.get("canonical_model_count") != 121:
-        raise ValueError("model fleet must declare exactly 121 model identities")
+    if fleet.get("canonical_model_count") != 120:
+        raise ValueError("model fleet must declare exactly 120 model identities")
     masterbots = fleet.get("masterbot_models")
     fleet_domains = fleet.get("domain_models")
     domains = domain_registry.get("domains")
     divisions = catalog.get("divisions")
     if not isinstance(masterbots, list) or len(masterbots) != 65:
         raise ValueError("fleet registry must contain 65 MasterBot models")
-    if not isinstance(fleet_domains, list) or len(fleet_domains) != 56:
-        raise ValueError("fleet registry must contain 56 domain models")
-    if domain_registry.get("canonical_count") != 56 or not isinstance(domains, list) or len(domains) != 56:
-        raise ValueError("domain registry must contain 56 independent domain models")
-    if catalog.get("schema") != "dreamco.canonical_121_division_catalog.v1" or len(divisions or []) != 121:
-        raise ValueError("a validated canonical 121-division catalog is required")
+    if not isinstance(fleet_domains, list) or len(fleet_domains) != 55:
+        raise ValueError("fleet registry must contain 55 domain models")
+    if domain_registry.get("canonical_count") != 55 or not isinstance(domains, list) or len(domains) != 55:
+        raise ValueError("domain registry must contain 55 independent domain models")
+    if catalog.get("schema") != "dreamco.canonical_120_division_catalog.v1" or len(divisions or []) != 120:
+        raise ValueError("a validated canonical 120-division catalog is required")
     if {row.get("model_id") for row in fleet_domains} != {row.get("model_id") for row in domains}:
         raise ValueError("domain registry and model fleet identities do not match")
 
     catalog_by_id = {row.get("division_id"): row for row in divisions}
-    if len(catalog_by_id) != 121:
+    if len(catalog_by_id) != 120:
         raise ValueError("canonical catalog division IDs must be unique")
     if sum(row.get("division_type") == "masterbot" for row in divisions) != 65:
         raise ValueError("canonical catalog must contain 65 MasterBot identities")
-    if sum(row.get("division_type") == "domain" for row in divisions) != 56:
-        raise ValueError("canonical catalog must contain 56 domain identities")
+    if sum(row.get("division_type") == "domain" for row in divisions) != 55:
+        raise ValueError("canonical catalog must contain 55 domain identities")
 
     masterbot_by_id = {int(row["masterbot_id"]): row for row in masterbots}
     domain_by_id = {str(row["domain_id"]): row for row in domains}
-    if len(masterbot_by_id) != 65 or len(domain_by_id) != 56:
+    if len(masterbot_by_id) != 65 or len(domain_by_id) != 55:
         raise ValueError("source model registries contain duplicate identities")
 
     target_records: list[dict[str, Any]] = []
@@ -138,9 +138,9 @@ def build_all_candidates(
         else:
             raise ValueError("unsupported canonical division type")
 
-    if len(target_records) != 121:
-        raise ValueError("all 121 independent training targets must be represented")
-    if len({row["model_id"] for row in target_records}) != 121:
+    if len(target_records) != 120:
+        raise ValueError("all 120 independent training targets must be represented")
+    if len({row["model_id"] for row in target_records}) != 120:
         raise ValueError("model IDs must remain independent and unique")
 
     masterbot_registry = {
@@ -163,7 +163,7 @@ def build_all_candidates(
                 if item["target_id"] == target["target_id"])
             rows, manifest = build_candidate(
                 examples, index, domain_registry_for_builder,
-                expected_count=56, target_label="domain-model",
+                expected_count=55, target_label="domain-model",
             )
             rows = [{
                 **{key: value for key, value in row.items() if key != "masterbot_id"},
@@ -243,15 +243,15 @@ def build_all_candidates(
             "card": card,
         })
 
-    if len({item["dataset_id"] for item in candidates}) != 121:
+    if len({item["dataset_id"] for item in candidates}) != 120:
         raise ValueError("every model identity must have a unique dataset candidate")
-    if len({item["manifest"]["candidate_sha256"] for item in candidates}) != 121:
+    if len({item["manifest"]["candidate_sha256"] for item in candidates}) != 120:
         raise ValueError("every target must have a distinct, target-bound candidate artifact")
     total_rows = sum(len(item["rows"]) for item in candidates)
     return {
-        "schema": "dreamco.bootcamp_121_candidate_build.v1",
+        "schema": "dreamco.bootcamp_120_candidate_build.v1",
         "status": "REVIEW_ONLY_NO_DATASET_INGESTION_NO_TRAINING",
-        "target_counts": {"masterbots": 65, "domain_models": 56, "total": 121},
+        "target_counts": {"masterbots": 65, "domain_models": 55, "total": 120},
         "seed_example_count": len(examples),
         "candidate_dataset_count": len(candidates),
         "candidate_row_count": total_rows,
