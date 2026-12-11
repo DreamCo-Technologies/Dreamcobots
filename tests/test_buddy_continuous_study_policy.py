@@ -35,7 +35,7 @@ def fixture():
             "unknown_rights": "BLOCKED",
         },
         "model_build": {
-            "target_parameters_per_division": 45000000,
+            "target_parameters_per_division": 45038208,
             "no_claim_of_gpt5_equivalence": True,
         },
     }
@@ -82,6 +82,13 @@ class ContinuousStudyPolicyTests(unittest.TestCase):
         errors = validate(fixture(), domains)
         self.assertIn("crosswalk must preserve 45 approved primary mappings", errors)
         self.assertIn("crosswalk must preserve 10 approved collaborator mappings", errors)
+    def test_rejects_superseded_45m_parameter_target(self):
+        policy = fixture()
+        policy["model_build"]["target_parameters_per_division"] = 45000000
+        self.assertIn(
+            "per-division parameter target must be exactly 45,038,208",
+            validate(policy, crosswalk_fixture()),
+        )
 
 
 if __name__ == "__main__":
