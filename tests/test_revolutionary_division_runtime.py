@@ -156,6 +156,25 @@ class RuntimeTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             dispatcher.build_mission_payload("dreamco.robotics", "task-1", "objective", {"large": "x" * 40000})
 
+    def test_remote_dispatch_requires_verified_target_authorizer(self):
+        dispatcher = CrossRepoMCPDispatcher(
+            github_token="test-token",
+            allow_remote=True,
+        )
+        result = dispatcher.dispatch_workflow("dreamco.robotics", "task-verified", "safe simulation")
+        self.assertFalse(result["dispatched"])
+        self.assertEqual(result["mode"], "blocked_unverified_target")
+        self.assertEqual(result["execution_state"], "NOT_EXECUTED")
+
+        denied = CrossRepoMCPDispatcher(
+            github_token="test-token",
+            allow_remote=True,
+            dispatch_authorizer=lambda capability_id, repository: False,
+        )
+        denied_result = denied.dispatch_workflow("dreamco.robotics", "task-denied", "safe simulation")
+        self.assertFalse(denied_result["dispatched"])
+        self.assertEqual(denied_result["mode"], "blocked_unverified_target")
+
 
 if __name__ == "__main__":
     unittest.main()
