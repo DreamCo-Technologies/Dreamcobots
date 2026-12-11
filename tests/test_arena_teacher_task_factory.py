@@ -1,7 +1,7 @@
 import unittest
 from scripts.arena_teacher_task_factory import (
     build_adversarial_test_prompt, build_task_generation_prompt,
-    parse_json_response, validate_generated_payload,
+    parse_json_response, validate_challenge_provenance, validate_generated_payload,
 )
 
 class ArenaTeacherTaskFactoryTests(unittest.TestCase):
@@ -13,7 +13,25 @@ class ArenaTeacherTaskFactoryTests(unittest.TestCase):
             "input_contract": "Hex-encoded bytes on stdin.",
             "output_contract": "Print normalized fields or a stable error code.",
             "correctness_dimensions": ["length validation", "endianness", "truncation"],
+            "source_rights_status": "dreamco_owned",
+            "permission_to_derive": True,
+            "provenance_reference": "dreamco://approved-challenge/RE-BIN-001",
+            "owner_approval_id": "DREAMCO-OWNER-APPROVAL-001",
         }
+
+    def test_challenge_provenance_requires_explicit_rights_and_owner_approval(self):
+        self.assertEqual(
+            validate_challenge_provenance(self.challenge),
+            ("dreamco_owned", "dreamco://approved-challenge/RE-BIN-001", "DREAMCO-OWNER-APPROVAL-001"),
+        )
+        for patch in (
+            {"source_rights_status": "unknown"},
+            {"permission_to_derive": False},
+            {"provenance_reference": ""},
+            {"owner_approval_id": ""},
+        ):
+            with self.subTest(patch=patch), self.assertRaises(PermissionError):
+                validate_challenge_provenance({**self.challenge, **patch})
 
     def test_parse_json_object_from_fenced_response(self):
         fence = chr(96) * 3
