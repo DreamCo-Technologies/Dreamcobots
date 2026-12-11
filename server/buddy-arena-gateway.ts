@@ -7,7 +7,8 @@ const TELEMETRY_RELATIVE_PATH = "website/data/language-arena-leaderboard.json";
 const REGISTRY_RELATIVE_PATH = "config/specialist-repository-registry.json";
 
 function containsSensitiveKey(value: unknown, depth = 0): boolean {
-  if (depth > 8 || value === null || typeof value !== "object") return false;
+  if (depth > 8) return true;
+  if (value === null || typeof value !== "object") return false;
   if (Array.isArray(value)) return value.some((item) => containsSensitiveKey(item, depth + 1));
   return Object.entries(value as Record<string, unknown>).some(([key, item]) =>
     /(?:secret|token|password|api[_-]?key|credential|authorization|private[_-]?key)/i.test(key)
