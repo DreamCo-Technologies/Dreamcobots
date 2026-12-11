@@ -33,6 +33,7 @@ CAPABILITY_TO_SPECIALIST_REPO = {
 _TASK_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$")
 _MAX_CONTEXT_BYTES = 32 * 1024
 _MAX_CONTEXT_DEPTH = 8
+_COMMIT_SHA = re.compile(r"^[0-9a-f]{40}$")
 
 
 def _validate_context_value(value: Any, depth: int = 0) -> None:
@@ -63,13 +64,45 @@ def _validate_context_value(value: Any, depth: int = 0) -> None:
     raise ValueError("context must contain only finite JSON-compatible values")
 
 
+def registry_dispatch_authorizer(registry: Any) -> Callable[[str, str], str | None]:
+    """Return a fail-closed authorizer backed by the specialist lifecycle registry.
+
+    The registry must have a trusted external evidence verifier configured. Only a
+    production-verified asset with an immutable pinned commit can authorize dispatch.
+    """
+    specialist_registry = getattr(registry, "specialist_registry", registry)
+
+    def authorize(capability_id: str, target_repository: str) -> str | None:
+        try:
+            matches = specialist_registry.discover_by_capability(
+                capability_id,
+                min_state="production-verified",
+            )
+            if len(matches) != 1:
+                return None
+            asset = matches[0]
+            if (
+                asset.repository != target_repository
+                or asset.current_state != "production-verified"
+                or asset.runtime_verified is not True
+                or not isinstance(asset.pinned_commit, str)
+                or not _COMMIT_SHA.fullmatch(asset.pinned_commit)
+            ):
+                return None
+            return asset.pinned_commit
+        except Exception:
+            return None
+
+    return authorize
+
+
 class CrossRepoMCPDispatcher:
     def __init__(
         self,
         github_token: str | None = None,
         *,
         allow_remote: bool = False,
-        dispatch_authorizer: Callable[[str, str], bool] | None = None,
+        dispatch_authorizer: Callable[[str, str], str | None] | None = None,
     ) -> None:
         self.github_token = github_token or os.getenv("DREAMCO_DISPATCH_TOKEN")
         self.allow_remote = allow_remote
@@ -148,10 +181,10 @@ class CrossRepoMCPDispatcher:
                 "payload": payload,
             }
         try:
-            authorized = self.dispatch_authorizer(capability_id, payload["target_repository"]) is True
+            target_commit = self.dispatch_authorizer(capability_id, payload["target_repository"])
         except Exception:
-            authorized = False
-        if not authorized:
+            target_commit = None
+        if not isinstance(target_commit, str) or not _COMMIT_SHA.fullmatch(target_commit):
             return {
                 "dispatched": False,
                 "mode": "blocked_unverified_target",
@@ -159,6 +192,7 @@ class CrossRepoMCPDispatcher:
                 "target_repo": payload["target_repository"],
                 "payload": payload,
             }
+        payload["target_commit"] = target_commit
         owner, repo = payload["target_repository"].split("/", 1)
         url = f"https://api.github.com/repos/{owner}/{repo}/dispatches"
         body = json.dumps(
