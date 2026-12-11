@@ -43,15 +43,15 @@ def normalize_event_lines(lines: list[str]) -> dict[str, Any]:
 def extract_python_ast_graph(source: str) -> dict[str, Any]:
     """Extract a language-neutral graph from Python source; other languages are not implied."""
     tree = ast.parse(source)
-    functions: list[dict[str, Any]] = []
+    functions = [
+        {"name": node.name, "line": node.lineno, "end_line": node.end_lineno}
+        for node in ast.walk(tree) if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+    ]
+    defined = {row["name"] for row in functions}
     calls: list[dict[str, Any]] = []
     control_flow: list[dict[str, Any]] = []
-    defined: set[str] = set()
     for node in ast.walk(tree):
-        if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)):
-            defined.add(node.name)
-            functions.append({"name": node.name, "line": node.lineno, "end_line": node.end_lineno})
-        elif isinstance(node, ast.Call):
+        if isinstance(node, ast.Call):
             if isinstance(node.func, ast.Name):
                 target = node.func.id
             elif isinstance(node.func, ast.Attribute):
@@ -64,13 +64,9 @@ def extract_python_ast_graph(source: str) -> dict[str, Any]:
     functions.sort(key=lambda row: (row["line"], row["name"]))
     calls.sort(key=lambda row: (row["line"], row["target"]))
     control_flow.sort(key=lambda row: (row["line"], row["kind"]))
-    return {
-        "language": "python",
-        "functions": functions,
-        "calls": calls,
-        "unresolved_calls": [row for row in calls if not row["resolved"]],
-        "control_flow": control_flow,
-    }
+    return {"language": "python", "functions": functions, "calls": calls,
+            "unresolved_calls": [row for row in calls if not row["resolved"]],
+            "control_flow": control_flow}
 
 
 def parse_concatenated_json(chunks: list[bytes], max_buffer_bytes: int = 1_048_576) -> dict[str, Any]:
@@ -252,23 +248,21 @@ def deterministic_map_reduce(events: list[dict[str, Any]], worker_count: int = 1
     if worker_count < 1 or worker_count > 32:
         raise ValueError("worker_count must be between 1 and 32")
     partitions = [events[index::worker_count] for index in range(worker_count)]
-    def reduce_partition(rows: list[dict[str, Any]]) -> dict[str, list[float]]:
+    def map_partition(rows: list[dict[str, Any]]) -> dict[str, list[float]]:
         partial: dict[str, list[float]] = {}
         for row in rows:
             key = str(row[group_key])
-            value = float(row[value_key])
-            bucket = partial.setdefault(key, [0.0, 0.0])
-            bucket[0] += 1.0; bucket[1] += value
+            partial.setdefault(key, []).append(float(row[value_key]))
         return partial
     with ThreadPoolExecutor(max_workers=worker_count) as pool:
-        partials = list(pool.map(reduce_partition, partitions))
-    merged: dict[str, list[float]] = {}
+        partials = list(pool.map(map_partition, partitions))
+    grouped: dict[str, list[float]] = {}
     for partial in partials:
-        for key, value in partial.items():
-            bucket = merged.setdefault(key, [0.0, 0.0])
-            bucket[0] += value[0]; bucket[1] += value[1]
-    return [{"group": key, "count": int(merged[key][0]), "sum": merged[key][1]}
-            for key in sorted(merged)]
+        for key, values in partial.items():
+            grouped.setdefault(key, []).extend(values)
+    import math
+    return [{"group": key, "count": len(grouped[key]), "sum": math.fsum(sorted(grouped[key]))}
+            for key in sorted(grouped)]
 
 
 def reconstruct_delimited_exports(data: bytes) -> dict[str, Any]:
