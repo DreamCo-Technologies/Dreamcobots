@@ -240,7 +240,6 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                         "clean_room_status": "requires_human_review" if sandbox.get("clean_room_passed", True) else "blocked_license_marker",
                         "sandbox": sandbox,
                         "provenance_status": "requires_independent_review",
-                        "clean_room_status": "requires_human_review",
                         "training_eligible": False, "training_status": "not_authorized_for_training",
                     })
 
