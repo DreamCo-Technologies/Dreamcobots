@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 import re
+import sys
 import urllib.error
 import urllib.request
 from datetime import datetime
@@ -13,6 +14,8 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 POLICY_PATH = ROOT / "config/language_arena/teacher-provider-policy.json"
 ENDPOINTS = {"openai": "https://api.openai.com/v1/chat/completions", "xai": "https://api.x.ai/v1/chat/completions"}
 API_KEYS = {"openai": "OPENAI_API_KEY", "xai": "XAI_API_KEY"}
