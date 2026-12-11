@@ -10,7 +10,7 @@ A LoRA/QLoRA adapter, prompt, retrieval index, API alias, routing rule, or froze
 
 ## Native architecture and tokenizer
 
-The reference implementation is \`buddy/models/native_45m.py\`. Its exact configuration is hidden size 384, 19 layers, 8 heads, intermediate size 1,536, and a 512-token byte-fallback vocabulary. The module graph is checked against the exact 45,038,208-parameter formula. The tokenizer maps UTF-8 bytes directly and defines twelve structural tokens; each division stores and hashes its own tokenizer snapshot.
+The reference implementation is \`buddy/models/native_45m.py\`. Its exact configuration is hidden size 384, 19 layers, 8 heads, intermediate size 1,536, and a 512-token byte-fallback vocabulary (12 structural tokens, 256 byte IDs, 244 reserved domain-token IDs). The module graph is checked against the exact 45,038,208-parameter formula. The tokenizer maps UTF-8 bytes directly and defines twelve structural tokens; each division stores and hashes its own tokenizer snapshot.
 
 The native trainer is wired through the v2 recipe path in `stages/05_model_foundry/train_weights.py`; it requires signed dataset evidence, a signed run ticket, explicit weight-update authorization, and Linux network-namespace isolation. The v2 path is implementation evidence only. It does not mean any of the 65 divisions has completed a run or passed evaluation.
 
