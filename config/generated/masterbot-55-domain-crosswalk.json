@@ -8,20 +8,21 @@
   ],
   "counts": {
     "masterbots": 65,
-    "domain_divisions": 55,
+    "domain_divisions": 56,
     "approved_primary_domain_mappings": 45,
     "approved_collaborator_mappings": 10,
     "approved_shared_platform_services": 20,
     "unresolved_domain_divisions": 0,
     "unresolved_masterbots": 0,
-    "domains_without_primary_owner": 10
+    "domains_without_primary_owner": 11
   },
   "rules": [
     "Forty-five exact-name MasterBot/domain relationships are approved primary mappings.",
     "Ten supplemental domains retain their own identities and approved collaborator links; no new MasterBot IDs are invented.",
-    "MasterBots 46-65 are shared-platform services available to all 55 domains and have no primary domain owner.",
     "Each of the first 45 MasterBots has at most one primary domain; collaborator relationships are separate.",
-    "Mapping approval does not imply training, runtime integration, evaluation, or production readiness."
+    "Mapping approval does not imply training, runtime integration, evaluation, or production readiness.",
+    "The domain division_number namespace is independent of MasterBot numeric IDs; explicit user-authorized numbers do not reassign MasterBot identities.",
+    "DreamHealth domain division 48, DreamScience domain division 47, and DreamBiotech domain division 23 are approved; MasterBot IDs 48, 47, and 23 retain their existing identities."
   ],
   "domains": [
     {
@@ -598,7 +599,8 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "division_number": 48
     },
     {
       "domain_id": "dreaminfluence",
@@ -1006,7 +1008,8 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "division_number": 47
     },
     {
       "domain_id": "dreamsocial",
@@ -1381,6 +1384,32 @@
         "repository_permission": "admin",
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
+        "cryptographic_signature": "not_present"
+      }
+    },
+    {
+      "domain_id": "dreambiotech",
+      "domain_name": "DreamBiotech",
+      "division_number": 23,
+      "masterbot_id": null,
+      "masterbot_name": null,
+      "mapping_status": "approved_collaborator_mapping",
+      "collaborator_masterbot_ids": [
+        30
+      ],
+      "collaborator_masterbot_names": [
+        "DreamScience"
+      ],
+      "related_primary_domain": "dreamscience",
+      "evidence": [
+        "shared/division-production-contract.ts",
+        "config/biomed-45m-specialist-category-registry.json"
+      ],
+      "review_required": false,
+      "owner_approval": {
+        "approval_record_id": "chat-approval-2026-12-11-biomed-division-ids",
+        "approval_source": "explicit_user_authorization_in_chat_2026-12-11",
+        "repository": "DreamCo-Technologies/Dreamcobots",
         "cryptographic_signature": "not_present"
       }
     }
