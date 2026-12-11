@@ -56,6 +56,11 @@ import {
   fleetExecutionRequestSchema,
   getFleetRuntimeRegistry,
 } from "./fleet-runtime";
+import {
+  buddyCodeDispatchRequestSchema,
+  buildCodeDispatchPlan,
+  readArenaTelemetrySnapshot,
+} from "./buddy-arena-gateway";
 import { outboundAdapterReadiness, SecureJsonWebhookAdapter } from "./outbound-adapters";
 import {
   assessCommunicationAction,
@@ -4577,6 +4582,73 @@ Any improvements or fixes (optional, 1-2 bullet points max)`;
     const parsed = deviceActionPlanRequestSchema.safeParse(req.body);
     if (!parsed.success) return res.status(400).json(zodValidationError(parsed.error));
     res.status(201).json(createDeviceActionPlan(parsed.data));
+  });
+
+  const buddyArenaGatewayRateLimit = rateLimit({
+    windowMs: 60_000,
+    limit: 30,
+    standardHeaders: "draft-8",
+    legacyHeaders: false,
+  });
+
+  app.get("/api/buddy/arena/telemetry", buddyArenaGatewayRateLimit, (req, res) => {
+    const identity = getAuthenticatedOAuthIdentity(req);
+    if (!identity) return res.status(401).json({ message: "Authentication required" });
+    res.setHeader("Cache-Control", "no-store");
+    try {
+      const snapshot = readArenaTelemetrySnapshot();
+      if (snapshot.status !== "evidence_available") {
+        return res.status(503).json({
+          ...snapshot,
+          reason: "arena_evidence_not_available",
+        });
+      }
+      return res.json(snapshot);
+    } catch {
+      return res.status(503).json({
+        schema: "dreamco.language_arena_leaderboard.v1",
+        status: "not_available",
+        reason: "arena_telemetry_artifact_missing_or_invalid",
+        freshness: "unavailable",
+        live_database_connected: false,
+        production_ready: false,
+        challenges: [],
+      });
+    }
+  });
+
+  app.post("/api/buddy/code/dispatch", buddyArenaGatewayRateLimit, (req, res) => {
+    const identity = getAuthenticatedOAuthIdentity(req);
+    if (!identity) return res.status(401).json({ message: "Authentication required" });
+    if (!isSameOriginRequest(req)) {
+      return res.status(403).json({ message: "A same-origin request is required." });
+    }
+    const parsed = buddyCodeDispatchRequestSchema.safeParse(req.body);
+    if (!parsed.success) return res.status(400).json(zodValidationError(parsed.error));
+    res.setHeader("Cache-Control", "no-store");
+    try {
+      const plan = buildCodeDispatchPlan(parsed.data);
+      const statusCode = plan.reason === "unknown_capability"
+        ? 404
+        : plan.status === "approval_required"
+          ? 428
+          : 409;
+      return res.status(statusCode).json(plan);
+    } catch {
+      return res.status(503).json({
+        schema: "dreamco.buddy_code_dispatch_plan.v1",
+        status: "blocked",
+        dispatch_performed: false,
+        target_repository: null,
+        capability_id: parsed.data.capability_id,
+        task_id: parsed.data.task_id,
+        runtime_verified: false,
+        current_state: null,
+        registry_status: null,
+        reason: "specialist_registry_unavailable_or_invalid",
+        next_gate: "restore_and_verify_the_canonical_specialist_registry",
+      });
+    }
   });
 
   app.get("/api/buddy/model-benchmarks/catalog-audit", buddyModelRouteGate("catalog"), (_req, res) => {
