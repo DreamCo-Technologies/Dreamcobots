@@ -1,6 +1,9 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { isResourceInventorySource } from "../tools/generate_buddy_success_program.ts";
+import {
+  isResourceInventoryDirectory,
+  isResourceInventorySource,
+} from "../tools/generate_buddy_success_program.ts";
 
 test("curriculum generator support files do not pollute public resource inventory", () => {
   for (const name of [
@@ -19,4 +22,13 @@ test("normal product and implementation source files remain in inventory", () =>
   assert.equal(isResourceInventorySource("buddy-guide.md"), true);
   assert.equal(isResourceInventorySource("bot-registry.json"), true);
   assert.equal(isResourceInventorySource("package-lock.json"), false);
+});
+
+
+test("generated build and coverage folders do not enter the public resource inventory", () => {
+  for (const name of ["build", "coverage", "target", ".next", "out", "dist", "node_modules"]) {
+    assert.equal(isResourceInventoryDirectory(name), false, name);
+  }
+  assert.equal(isResourceInventoryDirectory("docs"), true);
+  assert.equal(isResourceInventoryDirectory("foundry"), true);
 });
