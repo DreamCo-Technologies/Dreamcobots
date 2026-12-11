@@ -1,5 +1,5 @@
 import unittest
-from scripts.arena_teacher_distill import approved_providers, build_preferences, build_repair_prompt, compiler_error_text, extract_code, load_tasks, merge_hidden_tests, teacher_prompt, validate_task
+from scripts.arena_teacher_distill import approved_providers, build_preferences, build_repair_prompt, clean_room_check, compiler_error_text, extract_code, load_tasks, merge_hidden_tests, teacher_prompt, validate_task
 
 class ArenaTeacherDistillTests(unittest.TestCase):
     def setUp(self):
@@ -50,6 +50,11 @@ class ArenaTeacherDistillTests(unittest.TestCase):
         system, user = build_repair_prompt(self.task, "c", "int main(void) { return 0; }", "error: expected ';'")
         self.assertIn("hello", user)
         self.assertNotIn("secret", user)
+
+    def test_known_license_markers_fail_closed(self):
+        self.assertFalse(clean_room_check("/* MIT License */\nint main(void) { return 0; }")[0])
+        self.assertFalse(clean_room_check("// Copyright (c) 2026\nint main(void) { return 0; }")[0])
+        self.assertTrue(clean_room_check("int main(void) { return 0; }")[0])
 
     def test_holdout_and_unknown_rights_are_rejected(self):
         self.assertIn("holdout_or_answer_key_not_excluded", validate_task({**self.task, "holdout": True}))
