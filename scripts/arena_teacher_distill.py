@@ -144,8 +144,9 @@ def validate_task(task: Any) -> list[str]:
 def load_tasks(path: Path, max_tasks: int) -> list[dict[str, Any]]:
     resolved = path.resolve()
     allowed_roots = (ROOT / "config/language_arena", ROOT / "arena/prompts")
-    if not any(resolved.is_relative_to(root.resolve()) for root in allowed_roots):
-        raise PermissionError("prompt file must be inside config/language_arena or arena/prompts")
+    allowed_files = { (ROOT / "arena/telemetry/failed_tasks.jsonl").resolve() }
+    if resolved not in allowed_files and not any(resolved.is_relative_to(root.resolve()) for root in allowed_roots):
+        raise PermissionError("prompt file must be inside config/language_arena, arena/prompts, or the approved failed_tasks.jsonl file")
     path = resolved
     if not 1 <= max_tasks <= MAX_TASKS_HARD_LIMIT:
         raise ValueError(f"max_tasks must be between 1 and {MAX_TASKS_HARD_LIMIT}")
