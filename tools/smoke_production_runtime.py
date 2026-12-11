@@ -121,6 +121,11 @@ def main() -> int:
                     os.killpg(proc.pid, signal.SIGKILL)
                 except Exception:
                     pass
+    try:
+        stdout, stderr = proc.communicate(timeout=2)
+    except Exception as exc:
+        stdout, stderr = "", f"Unable to collect server startup logs: {exc}"
+    startup_log_tail = ((stdout or "") + "\\n" + (stderr or ""))[-6000:]
 
     runtime = evaluate_runtime_evidence(health, readiness)
     passed = bool(
@@ -155,6 +160,7 @@ def main() -> int:
         "health_latency_budget_ms": HEALTH_LATENCY_BUDGET_MS,
         "health": health,
         "readiness": readiness,
+        "startup_log_tail": startup_log_tail,
         **runtime,
         "passed": passed,
         "failures": failures,
