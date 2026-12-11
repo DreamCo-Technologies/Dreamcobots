@@ -2,14 +2,24 @@ name: Buddy Arena Dual-Teacher Distillation (Review Queue Only)
 on:
   workflow_dispatch:
     inputs:
-      prompt_file:
-        description: "DreamCo-owned, rights-approved, non-holdout JSONL task file"
+      operation:
+        description: "Run teacher solution collection or generate new task/reference candidates"
+        type: choice
+        options: [solve, generate]
         required: true
+        default: solve
+      prompt_file:
+        description: "DreamCo-owned, rights-approved, non-holdout JSONL task file (solve mode)"
+        required: false
         default: "config/language_arena/teacher-prompts.jsonl"
       max_tasks:
-        description: "Maximum number of tasks (1-25)"
-        required: true
+        description: "Maximum solve-mode tasks (1-25)"
+        required: false
         default: "10"
+      max_challenges:
+        description: "Maximum spec-only catalog challenges to generate (1-8)"
+        required: false
+        default: "2"
 permissions:
   contents: read
 concurrency:
@@ -28,7 +38,7 @@ jobs:
           python-version: "3.12"
       - name: Validate pipeline syntax and policy schema
         run: |
-          python3 -m py_compile scripts/arena_teacher_distill.py
+          python3 -m py_compile scripts/arena_teacher_distill.py scripts/arena_teacher_task_factory.py
           python3 - <<'PY'
           import json
           from pathlib import Path
@@ -46,7 +56,8 @@ jobs:
           echo "DREAMCO_ARENA_SANDBOX_IMAGE=$IMAGE_ID" >> "$GITHUB_ENV"
           echo "DREAMCO_ARENA_SANDBOX_REQUIRED=1" >> "$GITHUB_ENV"
           docker run --rm --network none --read-only --cap-drop ALL --security-opt no-new-privileges:true --pids-limit 64 --memory 512m --cpus 1 --user 10001:10001 "$IMAGE_ID" /bin/bash -lc 'python3 --version && clang --version && rustc --version && swiftc --version'
-      - name: Run dual-teacher collection and sandbox grading
+      - name: Run dual-teacher solution collection and sandbox grading
+        if: inputs.operation == 'solve'
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
@@ -62,6 +73,16 @@ jobs:
             --max-tasks "${{ inputs.max_tasks }}" \
             --output-dir artifacts/teacher-distill \
             "${hidden_args[@]}"
+      - name: Generate clean-room tasks, reference solutions, and adversarial assertions
+        if: inputs.operation == 'generate'
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
+        run: |
+          python3 scripts/arena_teacher_task_factory.py \
+            --max-challenges "${{ inputs.max_challenges }}" \
+            --batch-id "$GITHUB_RUN_ID" \
+            --output-dir artifacts/teacher-distill
       - name: Upload review-only evidence
         if: always()
         uses: actions/upload-artifact@v4
