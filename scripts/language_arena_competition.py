@@ -33,6 +33,19 @@ LANGUAGE_OWNERS = {
 }
 
 
+def build_compile_command(language: str, tool: str, source: Path, binary: Path, challenge_id: str) -> list[str]:
+    """Build deterministic compiler argv; add only challenge-declared native libraries."""
+    if language == "c":
+        command = [
+            tool, "-O2", "-std=c11", "-Wall", "-Wextra", "-Werror",
+            str(source), "-o", str(binary), "-lm",
+        ]
+        if challenge_id == "VC-LOG-001":
+            command.append("-ljson-c")
+        return command
+    return [tool, "-O", str(source), "-o", str(binary)]
+
+
 @dataclass
 class ArenaResult:
     challenge_id: str
@@ -249,9 +262,7 @@ class LanguageArenaEngine:
                 src = work / ("solution" + ext)
                 src.write_text(source_code, encoding="utf-8")
                 binary = work / "solution"
-                compile_cmd = ([tool, "-O2", "-std=c11", "-Wall", "-Wextra", "-Werror", str(src), "-o", str(binary), "-lm"]
-                               if language == "c" else
-                               [tool, "-O", str(src), "-o", str(binary)])
+                compile_cmd = build_compile_command(language, tool, src, binary, challenge_id)
                 run_cmd = [str(binary)]
                 artifact = binary
                 compiler_available = True
