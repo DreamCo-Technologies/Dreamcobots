@@ -873,6 +873,16 @@
       "tests": [
         "tests/test_arena_teacher_task_factory.py"
       ]
+    },
+    {
+      "sources": [
+        "config/specialist-repository-registry.json",
+        "website/data/specialist-repository-registry.json"
+      ],
+      "tests": [
+        "tests/test_specialist_repository_registry.py"
+      ],
+      "reason": "Keep specialist PR merge counts, lifecycle claims, and public registry projection aligned with verified GitHub state."
     }
   ],
   "evidence_rules": {
