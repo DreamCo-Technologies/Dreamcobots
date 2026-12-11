@@ -64,9 +64,9 @@ class QualityGateTests(unittest.TestCase):
             subprocess.run(["git", "add", "a.py"], cwd=root, check=True)
             subprocess.run(["git", "commit", "-qm", "base"], cwd=root, check=True)
             subprocess.run(["git", "branch", "-M", "main"], cwd=root, check=True)
+            subprocess.run(["git", "switch", "-c", "feature"], cwd=root, check=True)
             (root / "a.py").write_text("PLACEHOLDER = True\n", encoding="utf-8")
             subprocess.run(["git", "commit", "-qam", "candidate"], cwd=root, check=True)
-            subprocess.run(["git", "switch", "-c", "feature"], cwd=root, check=True)
             result = changed_files(root, "main")
             self.assertEqual(result, {"a.py"})
 
