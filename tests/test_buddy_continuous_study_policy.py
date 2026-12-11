@@ -35,7 +35,7 @@ def fixture():
             "unknown_rights": "BLOCKED",
         },
         "model_build": {
-            "target_parameters_per_division": 45000000,
+            "target_parameters_per_division": 45038208,
             "no_claim_of_gpt5_equivalence": True,
         },
     }
