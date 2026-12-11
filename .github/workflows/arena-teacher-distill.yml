@@ -73,15 +73,24 @@ jobs:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
           BUDDY_ARENA_HIDDEN_TESTS_JSON: ${{ secrets.BUDDY_ARENA_HIDDEN_TESTS_JSON }}
+          PROMPT_FILE: ${{ inputs.prompt_file }}
+          MAX_TASKS: ${{ inputs.max_tasks }}
         run: |
+          case "$MAX_TASKS" in
+            ''|*[!0-9]*) echo "max_tasks must contain digits only" >&2; exit 2 ;;
+          esac
+          if [ "$MAX_TASKS" -lt 1 ] || [ "$MAX_TASKS" -gt 25 ]; then
+            echo "max_tasks must be between 1 and 25" >&2
+            exit 2
+          fi
           hidden_args=()
           if [ -n "$BUDDY_ARENA_HIDDEN_TESTS_JSON" ]; then
             printf '%s' "$BUDDY_ARENA_HIDDEN_TESTS_JSON" > "$RUNNER_TEMP/buddy-hidden-tests.json"
             hidden_args+=(--hidden-tests "$RUNNER_TEMP/buddy-hidden-tests.json")
           fi
           python3 scripts/arena_teacher_distill.py \
-            --prompts "${{ inputs.prompt_file }}" \
-            --max-tasks "${{ inputs.max_tasks }}" \
+            --prompts "$PROMPT_FILE" \
+            --max-tasks "$MAX_TASKS" \
             --output-dir artifacts/teacher-distill \
             "${hidden_args[@]}"
       - name: Generate clean-room tasks, reference solutions, and adversarial assertions
@@ -89,9 +98,17 @@ jobs:
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
+          MAX_CHALLENGES: ${{ inputs.max_challenges }}
         run: |
+          case "$MAX_CHALLENGES" in
+            ''|*[!0-9]*) echo "max_challenges must contain digits only" >&2; exit 2 ;;
+          esac
+          if [ "$MAX_CHALLENGES" -lt 1 ] || [ "$MAX_CHALLENGES" -gt 8 ]; then
+            echo "max_challenges must be between 1 and 8" >&2
+            exit 2
+          fi
           python3 scripts/arena_teacher_task_factory.py \
-            --max-challenges "${{ inputs.max_challenges }}" \
+            --max-challenges "$MAX_CHALLENGES" \
             --batch-id "$GITHUB_RUN_ID" \
             --output-dir artifacts/teacher-distill
       - name: Upload review-only evidence
