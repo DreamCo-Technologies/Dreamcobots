@@ -6,13 +6,13 @@ on:
     paths:
       - "foundry/postgres_hybrid_rag.py"
       - "foundry/sql/pgvector_hybrid_retrieval_prototype.sql"
-      - "tests/test_postgres_hybrid_rag.py"
+      - "tests/postgres_hybrid_rag_integration.py"
       - ".github/workflows/pgvector-hybrid-retrieval.yml"
   pull_request:
     paths:
       - "foundry/postgres_hybrid_rag.py"
       - "foundry/sql/pgvector_hybrid_retrieval_prototype.sql"
-      - "tests/test_postgres_hybrid_rag.py"
+      - "tests/postgres_hybrid_rag_integration.py"
       - ".github/workflows/pgvector-hybrid-retrieval.yml"
   workflow_dispatch:
 
@@ -49,4 +49,4 @@ jobs:
       - name: Install isolated prototype test dependencies
         run: python -m pip install --upgrade pip pytest "psycopg[binary]>=3.2,<4"
       - name: Run live PostgreSQL + pgvector integration tests
-        run: python -m pytest -q tests/test_postgres_hybrid_rag.py
+        run: python -m pytest -q tests/postgres_hybrid_rag_integration.py
