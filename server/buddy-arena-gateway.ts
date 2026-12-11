@@ -71,6 +71,7 @@ export function readArenaTelemetrySnapshot(rootDirectory = process.cwd()) {
   }
   return {
     ...payload,
+    status: payload.status,
     telemetry_source: TELEMETRY_RELATIVE_PATH,
     freshness: "generated_snapshot_not_live",
     live_database_connected: false,
