@@ -1,0 +1,32 @@
+{
+  "schema": "dreamco.division_profile.v1",
+  "division_id": 23,
+  "division_name": "DreamBiotech",
+  "domain_id": "dreambiotech",
+  "model_id": "dreamco/domain/dreambiotech-45038208",
+  "model_status": "SPECIFIED_NOT_TRAINED",
+  "parameter_count_target": 45038208,
+  "purpose": "Support biotechnology education, bioinformatics, synthetic sequence analysis, laboratory workflow simulation, and reproducible computational biology.",
+  "serves": [
+    "students",
+    "bioinformatics learners",
+    "research support teams"
+  ],
+  "outcome": "Traceable educational biotechnology workflows using synthetic or rights-cleared reference materials.",
+  "boundary": "No clinical diagnosis, patient-specific genomic interpretation, wet-lab execution, biological agent engineering, or identifiable human genomic data; regulated work requires qualified oversight.",
+  "focus_areas": [
+    "bioinformatics",
+    "synthetic sequence analysis",
+    "molecular biology education",
+    "laboratory workflow simulation",
+    "biotechnology provenance"
+  ],
+  "training_gates": [
+    "rights-cleared item-level dataset manifests",
+    "division-owned train/validation/private-holdout splits",
+    "division-owned tokenizer",
+    "independent full-weight 45,038,208-parameter training",
+    "independent evaluation and release attestation"
+  ],
+  "runtime_status": "NOT_ENABLED_PENDING_DATA_RIGHTS_SCIENTIFIC_REVIEW_AND_RUNTIME_CONTRACT_TESTS"
+}
