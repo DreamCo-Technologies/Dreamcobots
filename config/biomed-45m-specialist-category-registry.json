@@ -1,0 +1,92 @@
+{
+  "schema": "dreamco.biomed_45m_specialist_category_registry.v1",
+  "version": "1.0.0",
+  "status": "USER_AUTHORIZED_SPECIFIED_NOT_TRAINED",
+  "purpose": "Canonical numeric IDs for biomedical domain divisions, explicitly separate from the 65-MasterBot identity namespace.",
+  "parameter_count_target": 45038208,
+  "parameter_count_tolerance": 0,
+  "model_architecture_reference": "config/model-fleet-120-registry.json",
+  "identity_namespace_rule": "division_id values below identify domain divisions only; they do not reassign or overwrite same-numbered MasterBot identities.",
+  "training_truth": "All targets are specified only. No training run, weights, tokenizer, benchmark mastery, or production readiness is claimed.",
+  "categories": [
+    {
+      "division_id": 48,
+      "division_name": "DreamHealth",
+      "domain_id": "dreamhealth",
+      "model_id": "dreamco/domain/dreamhealth-45038208",
+      "model_target_parameter_count": 45038208,
+      "target_type": "existing_45m_domain_model_category",
+      "existing_domain_model_record": "config/domain-55-training-registry.json",
+      "existing_masterbot_owner": {
+        "masterbot_id": 25,
+        "masterbot_name": "DreamHealth",
+        "relationship": "existing_primary_mapping_preserved"
+      },
+      "colliding_masterbot_identity_preserved": {
+        "masterbot_id": 48,
+        "masterbot_name": "DreamKnowledge",
+        "kind": "shared_platform_service",
+        "action": "retain_unchanged_in_masterbot_namespace"
+      },
+      "training_status": "SPECIFIED_NOT_TRAINED",
+      "safety_scope": "health education and scientific literacy only; no diagnosis, treatment, prescribing, triage, patient-specific risk interpretation, or identifiable health/genomic data"
+    },
+    {
+      "division_id": 47,
+      "division_name": "DreamScience",
+      "domain_id": "dreamscience",
+      "model_id": "dreamco/domain/dreamscience-45038208",
+      "model_target_parameter_count": 45038208,
+      "target_type": "existing_45m_domain_model_category",
+      "existing_domain_model_record": "config/domain-55-training-registry.json",
+      "existing_masterbot_owner": {
+        "masterbot_id": 30,
+        "masterbot_name": "DreamScience",
+        "relationship": "existing_primary_mapping_preserved"
+      },
+      "colliding_masterbot_identity_preserved": {
+        "masterbot_id": 47,
+        "masterbot_name": "DreamBenchmark",
+        "kind": "shared_platform_service",
+        "action": "retain_unchanged_in_masterbot_namespace"
+      },
+      "training_status": "SPECIFIED_NOT_TRAINED",
+      "safety_scope": "scientific method, molecular biology, reproducible computation, evidence appraisal, and synthetic/reference sequence exercises"
+    },
+    {
+      "division_id": 23,
+      "division_name": "DreamBiotech",
+      "domain_id": "dreambiotech",
+      "model_id": "dreamco/category/dreambiotech-45038208",
+      "model_target_parameter_count": 45038208,
+      "target_type": "45m_specialist_model_category",
+      "existing_domain_model_record": null,
+      "masterbot_mapping": {
+        "masterbot_id": null,
+        "masterbot_name": null,
+        "relationship": "no_primary_masterbot_reassignment"
+      },
+      "collaborator_masterbot_ids": [
+        30
+      ],
+      "colliding_masterbot_identity_preserved": {
+        "masterbot_id": 23,
+        "masterbot_name": "DreamLegal",
+        "kind": "domain_masterbot",
+        "action": "retain_unchanged_in_masterbot_namespace"
+      },
+      "training_status": "SPECIFIED_NOT_TRAINED",
+      "safety_scope": "bioinformatics, synthetic sequence laboratories, biotechnology concepts and robotics workflow simulation; no clinical or identifiable human genomic processing"
+    }
+  ],
+  "acceptance_gates": [
+    "domain_division_ids_unique_within_domain_namespace",
+    "masterbot_ids_unique_and_unchanged_within_masterbot_namespace",
+    "all_three_targets_exactly_45038208_parameters_when_built",
+    "rights_cleared_item_level_dataset_manifests",
+    "division_owned_tokenizer_and_train_validation_private_holdout",
+    "independent_full_weight_training_and_evaluation_evidence",
+    "scientific_review_and_biomedical_policy_approval",
+    "no_clinical_or_identifiable_human_genomic_data"
+  ]
+}
