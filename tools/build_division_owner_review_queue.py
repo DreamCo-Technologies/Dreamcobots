@@ -63,7 +63,7 @@ def build_owner_review_queue(
         owner_review_record = json.loads(owner_review_raw)
         counts = owner_review_record.get("counts", {})
         if (
-            owner_review_record.get("schema") != "dreamco.masterbot_domain_crosswalk_owner_review.v1"
+            owner_review_record.get("schema") != "dreamco.masterbot_domain_owner_review.v3"
             or owner_review_record.get("status") != "user_approved_github_identity_attested"
             or owner_review_record.get("conversation_approval_record") != "config/review/division-owner-conversation-approval.json"
             or counts.get("approved_exact_name_matches") != 45
