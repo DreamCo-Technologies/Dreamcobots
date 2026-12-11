@@ -235,7 +235,6 @@ def search_hybrid(
             "SELECT set_config('app.owner_id', %(owner_id)s, true)",
             {"owner_id": normalized_owner},
         )
-        connection.execute("SELECT set_config('hnsw.ef_search', '100', true)")
         cursor = connection.execute(_HYBRID_SEARCH_SQL, params)
         columns = [column.name for column in cursor.description]
         results = [dict(zip(columns, row)) for row in cursor.fetchall()]
