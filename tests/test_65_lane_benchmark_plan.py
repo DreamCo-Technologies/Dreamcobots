@@ -17,17 +17,17 @@ class BenchmarkPlanTests(unittest.TestCase):
             json.dumps({"canonical_count": 65, "divisions": divisions}), encoding="utf-8"
         )
         (root / "config/division-model-training-policy.json").write_text(json.dumps({
-            "student_size": {"initial_parameter_target": 45000000},
-            "tokenizer": {"default_mode": "division_owned_native_byte_fallback", "vocab_size": 268, "fit_split": "train", "shared_across_divisions": False},
+            "student_size": {"initial_parameter_target": 45038208},
+            "tokenizer": {"default_mode": "division_owned_native_byte_fallback", "vocab_size": 512, "fit_split": "train", "shared_across_divisions": False},
             "training": {
-                "qualifying_parameter_count": 45000000,
+                "qualifying_parameter_count": 45038208,
                 "qualifying_training_scope": "all_model_parameters_full_weight",
                 "strategy": "Full-weight SFT or full-weight continued pretraining only",
                 "adapter_methods": {"qualifies_as_independent_45m_model": False},
             },
         }), encoding="utf-8")
         (root / "config/generated/division-resource-readiness-map.json").write_text(json.dumps({
-            "resource_contract": {"model_strategy": "65 canonical MasterBots each have a 45,000,000-parameter full-weight model. No shared trainable weights or adapter-only substitutes count toward the 65. Each lane owns a division-owned native byte-fallback tokenizer, vocabulary 268."}
+            "resource_contract": {"model_strategy": "65 canonical MasterBots each have a 45,038,208-parameter full-weight model. No shared trainable weights or adapter-only substitutes count toward the 65. Each lane owns a division-owned native byte-fallback tokenizer, vocabulary 512."}
         }), encoding="utf-8")
         (root / "config/benchmark-adapter-map.json").write_text(json.dumps({
             "adapter_status": "planned-until-verified",
