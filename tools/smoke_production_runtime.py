@@ -70,9 +70,9 @@ def _redact_diagnostic(value: str, secrets: tuple[str, ...] = ()) -> str:
     for secret in secrets:
         if secret:
             result = result.replace(secret, "[REDACTED]")
-    result = re.sub(r"(?i)\\bBearer\\s+[A-Za-z0-9._~+/=-]+", "Bearer [REDACTED]", result)
-    result = re.sub(r"(?i)(postgres(?:ql)?://)[^@\\s]+@", r"\\1[REDACTED]@", result)
-    result = re.sub(r"(?i)(api[_-]?key|token|secret|password)\\s*[:=]\\s*['\\\"]?[^ ,;'\\\"]+", r"\\1=[REDACTED]", result)
+    result = re.sub(r"(?i)\bBearer\s+[A-Za-z0-9._~+/=-]+", "Bearer [REDACTED]", result)
+    result = re.sub(r"(?i)(postgres(?:ql)?://)[^@\s]+@", r"\1[REDACTED]@", result)
+    result = re.sub(r"(?i)(api[_-]?key|token|secret|password)\s*[:=]\s*['\\"]?[^ ,;'\\"]+", r"\1=[REDACTED]", result)
     return result[:1200]
 
 
@@ -185,7 +185,7 @@ def main() -> int:
         "truth_boundary": "This verifies route registration and a live database probe in the configured test environment. Stripe, webhook, OpenAI, other external providers, and the live deployment are reported separately and are not claimed connected by this smoke test.",
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
-    OUT.write_text(json.dumps(payload, indent=2) + "\\n", encoding="utf-8")
+    OUT.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
     print(json.dumps(payload, indent=2))
     return 0 if passed else 1
 
