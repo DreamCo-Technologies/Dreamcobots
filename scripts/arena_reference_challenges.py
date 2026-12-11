@@ -21,10 +21,13 @@ def _ascii_strip(value: str) -> str:
 
 
 def _is_json_scalar(value: Any) -> bool:
-    if value is None or isinstance(value, (str, bool, int)):
+    max_safe_number = 9_007_199_254_740_991
+    if value is None or isinstance(value, (str, bool)):
         return True
+    if isinstance(value, int):
+        return abs(value) <= max_safe_number
     if isinstance(value, float):
-        return math.isfinite(value)
+        return math.isfinite(value) and abs(value) <= max_safe_number
     return False
 
 
@@ -72,6 +75,7 @@ def normalize_event_lines(lines: list[str]) -> dict[str, Any]:
             not isinstance(value, str)
             or not _ascii_strip(value)
             or not _ascii_strip(value).isascii()
+            or any(ord(character) < 0x20 or ord(character) == 0x7f for character in _ascii_strip(value))
             for value in required
         ):
             malformed.append({
