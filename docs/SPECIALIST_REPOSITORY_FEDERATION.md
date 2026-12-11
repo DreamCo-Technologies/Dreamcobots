@@ -4,7 +4,26 @@
 
 `config/specialist-repository-registry.json` is the central catalog for the 15 specialist repositories. It maps each repository to a stable `repo_*` asset ID, one unique capability ID, a domain, a manifest path, owner divisions from the canonical 47-division roster, and per-repository promotion gates. Evidence state is keyed by the stable asset ID; GitHub verification callbacks receive the repository slug.
 
-The 14 existing non-media specialist repositories have operational-foundation PRs (`/pull/1`) that include a domain core, tests, CI workflow, integration contract, and richer `.dreamco/capability.json`. As of 2026-12-11, thirteen remain open; `dreamco-industrial-automation` PR #1 is merged and its registry status is `implemented`. Its lifecycle remains `discovered` and `runtime_verified` remains false: merging foundation code is not runtime verification. Separate manifest-only draft PRs (`/pull/2`) contain older `catalogued` stubs and must not be used as the canonical integration source; reconcile or close those duplicates only after the canonical PRs are reviewed. Media Studio is `catalogued` and `discovered`; its standalone GitHub repository has not yet been created. All 15 currently report `runtime_verified: false`.
+The 14 standalone specialist repositories now have refreshed current-main draft PRs. The 13 foundation PRs preserve current-main files, carry forward only still-missing implementation/contracts/tests, and have passing exact-head domain CI. Industrial Automation's capability manifest is already on main; its separate bounded interlock-simulator refresh is PR #5. The stale foundation PR #1 branches have been closed with links to their replacements, as have Industrial Automation PRs #2 and #4. None of these PRs has been merged by this work. All 14 remain at lifecycle state `discovered` with `runtime_verified: false`; passing repository CI is not proof of dispatch, sandbox, integration, live-service, hardware, or production readiness.
+
+| Specialist repository | Current PR |
+|---|---|
+| dreamco-game-simulation | [#5](https://github.com/DreamCo-Technologies/dreamco-game-simulation/pull/5) |
+| dreamco-rust-runtime | [#11](https://github.com/DreamCo-Technologies/dreamco-rust-runtime/pull/11) |
+| dreamco-cpp-inference | [#6](https://github.com/DreamCo-Technologies/dreamco-cpp-inference/pull/6) |
+| dreamco-c-embedded | [#10](https://github.com/DreamCo-Technologies/dreamco-c-embedded/pull/10) |
+| dreamco-swift-platform | [#11](https://github.com/DreamCo-Technologies/dreamco-swift-platform/pull/11) |
+| dreamco-kotlin-android | [#6](https://github.com/DreamCo-Technologies/dreamco-kotlin-android/pull/6) |
+| dreamco-go-cloud | [#6](https://github.com/DreamCo-Technologies/dreamco-go-cloud/pull/6) |
+| dreamco-data-science | [#6](https://github.com/DreamCo-Technologies/dreamco-data-science/pull/6) |
+| dreamco-robotics | [#6](https://github.com/DreamCo-Technologies/dreamco-robotics/pull/6) |
+| dreamco-gpu-compute | [#6](https://github.com/DreamCo-Technologies/dreamco-gpu-compute/pull/6) |
+| dreamco-devops-infrastructure | [#5](https://github.com/DreamCo-Technologies/dreamco-devops-infrastructure/pull/5) |
+| dreamco-security-engineering | [#6](https://github.com/DreamCo-Technologies/dreamco-security-engineering/pull/6) |
+| dreamco-industrial-automation | [#5](https://github.com/DreamCo-Technologies/dreamco-industrial-automation/pull/5) |
+| dreamco-language-labs | [#8](https://github.com/DreamCo-Technologies/dreamco-language-labs/pull/8) |
+
+Media Studio remains `catalogued` and `discovered`; its standalone GitHub repository has not yet been created and it is not dispatchable.
 
 ## Lifecycle
 
