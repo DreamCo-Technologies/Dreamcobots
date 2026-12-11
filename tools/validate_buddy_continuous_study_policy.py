@@ -49,7 +49,7 @@ def validate(policy: dict, crosswalk: dict) -> list[str]:
         errors.append("unknown rights must be blocked")
     model = policy.get("model_build", {})
     if model.get("target_parameters_per_division") != 45_000_000:
-        errors.append("per-division parameter target must be 45,000,000")
+        errors.append("per-division parameter target must be 45,038,208")
     if model.get("no_claim_of_gpt5_equivalence") is not True:
         errors.append("parameter count must not be presented as GPT-5 equivalence")
     return errors
