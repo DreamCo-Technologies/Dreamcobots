@@ -894,6 +894,17 @@
         "tests/test_specialist_repository_registry.py"
       ],
       "reason": "Keep specialist PR merge counts, lifecycle claims, and public registry projection aligned with verified GitHub state."
+    },
+    {
+      "sources": [
+        "tools/smoke_production_runtime.py",
+        ".github/workflows/full-system-certification.yml"
+      ],
+      "tests": [
+        "tests/test_smoke_production_runtime.py",
+        "tests/test_full_system_certification_workflow_order.py"
+      ],
+      "reason": "Require production smoke verification of registered routes and live database health, with redacted startup diagnostics for failures."
     }
   ],
   "evidence_rules": {
