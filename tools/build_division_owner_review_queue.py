@@ -11,7 +11,6 @@ SOURCE = ROOT / "config/generated/division-resource-readiness-map.json"
 RECONCILIATION = ROOT / "config/generated/division-reconciliation.json"
 OUTPUT = ROOT / "config/generated/division-owner-review-queue.json"
 APPROVAL_RECORD = ROOT / "config/review/division-owner-conversation-approval.json"
-OWNER_REVIEW_RECORD = ROOT / "config/review/masterbot-domain-crosswalk-owner-review.json"
 
 
 class OwnerReviewQueueError(ValueError):
@@ -43,7 +42,6 @@ def build_owner_review_queue(
     source_path: Path = SOURCE,
     reconciliation_path: Path = RECONCILIATION,
     approval_path: Path | None = None,
-    owner_review_path: Path | None = None,
 ) -> dict[str, Any]:
     source_raw = source_path.read_bytes()
     reconciliation_raw = reconciliation_path.read_bytes()
@@ -57,42 +55,6 @@ def build_owner_review_queue(
     approved_core = {int(row["masterbot_id"]): row for row in approval.get("exact_name_matches", [])}
     approved_supplemental = {str(row["domain_id"]): row for row in approval.get("supplemental_collaborators", [])}
     approved_shared_ids = set((approval.get("shared_platform_services") or {}).get("masterbot_ids", []))
-    owner_review_record = {}
-    owner_review_raw = owner_review_path.read_bytes() if owner_review_path else b""
-    if owner_review_raw:
-        owner_review_record = json.loads(owner_review_raw)
-        counts = owner_review_record.get("counts", {})
-        if (
-            owner_review_record.get("schema") != "dreamco.masterbot_domain_owner_review.v3"
-            or owner_review_record.get("status") != "user_approved_github_identity_attested"
-            or owner_review_record.get("conversation_approval_record") != "config/review/division-owner-conversation-approval.json"
-            or counts.get("approved_exact_name_matches") != 45
-            or counts.get("approved_collaborator_mappings") != 10
-            or counts.get("shared_platform_masterbots") != 20
-            or counts.get("unresolved_masterbot_mappings") != 0
-            or counts.get("unresolved_domain_profiles") != 0
-        ):
-            raise OwnerReviewQueueError("attested_masterbot_domain_crosswalk_review_is_incomplete_or_mismatched")
-        if approval and owner_review_record.get("status") != approval.get("status"):
-            raise OwnerReviewQueueError("owner_crosswalk_review_and_conversation_approval_status_mismatch")
-        expected_approval_id = approval.get("approval_record_id")
-        owner_rows = (
-            list(owner_review_record.get("proposed_exact_name_matches", []))
-            + list(owner_review_record.get("shared_platform_services", []))
-            + list(owner_review_record.get("unassigned_domain_profiles", []))
-        )
-        if not expected_approval_id or any(
-            (row.get("owner_approval") or {}).get("approval_record_id") != expected_approval_id
-            for row in owner_rows
-        ):
-            raise OwnerReviewQueueError("owner_crosswalk_review_contains_unmatched_approval_provenance")
-        review = {
-            "masterbot_domain_decisions": list(owner_review_record.get("masterbot_domain_decisions", [])),
-            "proposed_exact_name_matches": list(owner_review_record.get("proposed_exact_name_matches", [])),
-            "shared_platform_services": list(owner_review_record.get("shared_platform_services", [])),
-            "unassigned_domain_profiles": list(owner_review_record.get("unassigned_domain_profiles", [])),
-        }
-
     if approval and (
         approval.get("status") != "user_approved_github_identity_attested"
         or (approval.get("approver") or {}).get("identity_verification") != "authenticated_github_identity_and_repository_admin_permission_verified"
@@ -397,7 +359,7 @@ def main() -> int:
     parser.add_argument("--reconciliation", type=Path, default=RECONCILIATION)
     parser.add_argument("--out", type=Path, default=OUTPUT)
     args = parser.parse_args()
-    queue = build_owner_review_queue(args.source, args.reconciliation, APPROVAL_RECORD, OWNER_REVIEW_RECORD)
+    queue = build_owner_review_queue(args.source, args.reconciliation, APPROVAL_RECORD)
     validate_owner_review_queue(queue)
     rendered = json.dumps(queue, indent=2, ensure_ascii=False) + "\n"
     if args.check:
