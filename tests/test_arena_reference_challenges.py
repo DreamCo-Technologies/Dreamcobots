@@ -1,7 +1,6 @@
 from __future__ import annotations
 
 import json
-import sqlite3
 
 import pytest
 
@@ -54,13 +53,12 @@ def test_lexer_uses_longest_match_nested_comments_and_utf8_byte_offsets():
 
 
 def test_sqlite_fts_incremental_updates_are_idempotent_and_ranked(tmp_path):
-    try:
-        first = arena.update_sqlite_fts(tmp_path / "index.db", [
-            {"doc_id": "a", "content": "dreamco deterministic search"},
-            {"doc_id": "b", "content": "other content"},
-        ], query="dreamco")
-    except sqlite3.OperationalError as exc:
-        pytest.skip(f"SQLite FTS5 unavailable: {exc}")
+    # FTS5 is a required capability for this challenge, not an optional test.
+    # Missing FTS5 must fail the CI environment instead of silently skipping coverage.
+    first = arena.update_sqlite_fts(tmp_path / "index.db", [
+        {"doc_id": "a", "content": "dreamco deterministic search"},
+        {"doc_id": "b", "content": "other content"},
+    ], query="dreamco")
     assert first["indexed_count"] == 2
     assert [row["doc_id"] for row in first["results"]] == ["a"]
     second = arena.update_sqlite_fts(tmp_path / "index.db", [
