@@ -4,7 +4,7 @@ from pathlib import Path
 
 from buddy.runtime.revolutionary_division import MissionRequest, RevolutionaryDivisionBase, verify_receipt_hash
 from buddy.telemetry.evidence_ledger import BuddyEvidenceLedger
-from buddy.integration.cross_repo_dispatcher import CrossRepoMCPDispatcher
+from types import SimpleNamespace\nfrom unittest.mock import MagicMock, patch\n\nfrom buddy.integration.cross_repo_dispatcher import CrossRepoMCPDispatcher, registry_dispatch_authorizer
 
 
 class DemoDivision(RevolutionaryDivisionBase):
@@ -169,11 +169,73 @@ class RuntimeTests(unittest.TestCase):
         denied = CrossRepoMCPDispatcher(
             github_token="test-token",
             allow_remote=True,
-            dispatch_authorizer=lambda capability_id, repository: False,
+            dispatch_authorizer=lambda capability_id, repository: None,
         )
         denied_result = denied.dispatch_workflow("dreamco.robotics", "task-denied", "safe simulation")
         self.assertFalse(denied_result["dispatched"])
         self.assertEqual(denied_result["mode"], "blocked_unverified_target")
+
+    def test_registry_authorizer_requires_production_state_and_pinned_commit(self):
+        class FakeRegistry:
+            def __init__(self, *, state, runtime_verified, pinned_commit):
+                self.asset = SimpleNamespace(
+                    repository="DreamCo-Technologies/dreamco-robotics",
+                    current_state=state,
+                    runtime_verified=runtime_verified,
+                    pinned_commit=pinned_commit,
+                )
+
+            def discover_by_capability(self, capability_id, min_state):
+                self.assertions = (capability_id, min_state)
+                return [self.asset] if capability_id == "dreamco.robotics" else []
+
+        production = FakeRegistry(
+            state="production-verified",
+            runtime_verified=True,
+            pinned_commit="a" * 40,
+        )
+        authorize = registry_dispatch_authorizer(production)
+        self.assertEqual(
+            authorize("dreamco.robotics", "DreamCo-Technologies/dreamco-robotics"),
+            "a" * 40,
+        )
+
+        sandbox_only = FakeRegistry(
+            state="sandbox-verified",
+            runtime_verified=False,
+            pinned_commit="a" * 40,
+        )
+        self.assertIsNone(
+            registry_dispatch_authorizer(sandbox_only)(
+                "dreamco.robotics",
+                "DreamCo-Technologies/dreamco-robotics",
+            )
+        )
+
+    def test_remote_dispatch_pins_commit_and_never_claims_execution(self):
+        commit = "b" * 40
+        dispatcher = CrossRepoMCPDispatcher(
+            github_token="test-token",
+            allow_remote=True,
+            dispatch_authorizer=lambda capability_id, repository: commit,
+        )
+        response = MagicMock()
+        response.status = 204
+        with patch("buddy.integration.cross_repo_dispatcher.urllib.request.urlopen") as open_url:
+            open_url.return_value.__enter__.return_value = response
+            result = dispatcher.dispatch_workflow(
+                "dreamco.robotics",
+                "task-pinned",
+                "run safe simulation",
+            )
+        self.assertTrue(result["dispatched"])
+        self.assertEqual(result["execution_state"], "NOT_EXECUTED")
+        self.assertEqual(result["payload"]["target_commit"], commit)
+        request = open_url.call_args.args[0]
+        self.assertEqual(
+            json.loads(request.data)["client_payload"]["target_commit"],
+            commit,
+        )
 
 
 if __name__ == "__main__":
