@@ -170,8 +170,8 @@
   },
   "independent_model_acceptance": {
     "required_model_count": 65,
-    "required_per_model_parameters": 45000000,
-    "total_required_parameters": 2925000000,
+    "required_per_model_parameters": 45038208,
+    "total_required_parameters": 2927483520,
     "acceptance_rule": "Count a division only when its own full model tensors contain the required 45M parameters, have a unique immutable checkpoint digest and training run, and can be loaded and trained independently without another division's trainable weights.",
     "reject_if": [
       "shared backbone reused as the only trainable weight set",
