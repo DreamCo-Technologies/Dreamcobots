@@ -148,8 +148,12 @@ def test_vc_log_line_size_and_required_ascii_fields_fail_closed():
     result = arena.normalize_event_lines([
         oversized,
         '{"event_id":"é","timestamp":"t","event_type":"create"}',
+        '{"event_id":"x\\u0001","timestamp":"t","event_type":"create"}',
+        '{"event_id":"x","timestamp":"t","event_type":"create","count":9007199254740992}',
     ])
     assert [row["error"] for row in result["malformed"]] == [
         "line_exceeds_size_limit",
         "required_fields_must_be_nonempty_ascii_strings",
+        "required_fields_must_be_nonempty_ascii_strings",
+        "optional_fields_must_be_scalar",
     ]
