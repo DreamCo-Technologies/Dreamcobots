@@ -20,7 +20,7 @@
   },
   "tokenizer": {
     "default_mode": "division_owned_native_byte_fallback",
-    "reference_rule": "Each of the 120 model identities owns its tokenizer artifact and hash; the 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
+    "reference_rule": "Each of the 120 model identities owns its tokenizer artifact and hash; the canonical 512-token architecture requires full encode/decode coverage and train-split provenance. No fitted tokenizer state is shared across models.",
     "division_specific_override": "Not applicable to the initial 65-model release: each division owns its tokenizer. Any later tokenizer change requires a versioned migration, compatibility tests, and independent holdout review.",
     "required_evidence": [
       "tokenizer_implementation",
@@ -29,7 +29,7 @@
       "tokenizer_file_hashes",
       "special_token_map_hash"
     ],
-    "vocab_size": 268,
+    "vocab_size": 512,
     "fit_split": "train",
     "shared_across_divisions": false
   },
@@ -63,7 +63,7 @@
       "unconditional_retraining_every_tick": false,
       "retry_policy": "bounded retries with failure classification, quarantine, and no infinite retry loops"
     },
-    "qualifying_parameter_count": 45000000,
+    "qualifying_parameter_count": 45038208,
     "qualifying_training_scope": "all_model_parameters_full_weight",
     "adapter_methods": {
       "methods": [
