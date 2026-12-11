@@ -1,0 +1,12 @@
+{"event_id":" evt-002 ","timestamp":" 2026-12-11T10:00:02Z ","event_type":" CREATE "," region ":"us","retry":2}
+{"event_id":"evt-001","timestamp":"2026-12-11T10:00:03Z","event_type":"UPDATE","region":"eu"}
+{"event_id":"evt-001","timestamp":"2026-12-11T10:00:01Z","event_type":"CREATE","region":"old"}
+{"event_id":"evt-003","timestamp":"2026-12-11T10:00:02Z","event_type":"DELETE","active":true}
+not-json
+[1,2]
+{"event_id":"evt-missing","timestamp":"2026-12-11T10:00:05Z"}
+{"event_id":12,"timestamp":"2026-12-11T10:00:06Z","event_type":"BAD"}
+{"event_id":"evt-001","timestamp":"2026-12-11T10:00:04Z","event_type":" UPGRADE ","region":"apac","amount":4.5}
+{"event_id":"evt-004","timestamp":"2026-12-11T10:00:02Z","event_type":"LOGIN","region":"eu"}
+{"event_id":"evt-001","timestamp":"2026-12-11T10:00:04Z","event_type":"CHANGED","region":"later"}
+
