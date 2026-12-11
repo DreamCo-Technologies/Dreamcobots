@@ -69,7 +69,7 @@ const SKIP_DIRS = new Set([
   "test-results",
   "tmp",
 ]);
-const SKIP_FILES = new Set(["package-lock.json", "build_all_65_courses.py", "test_build_all_65_courses.py", "build_ai_college_task_routing.py", "test_build_ai_college_task_routing.py", "AI_COLLEGE_FOUR_TIER_EXECUTION.md", "ai-college-course-manifest.schema.json", "ai-college-task-routing-policy.json", "proposed-65-lane-curriculum.json", "PROPOSED_65_LANE_CURRICULUM_GENERATOR.md"]);
+const SKIP_FILES = new Set(["package-lock.json", "build_all_65_courses.py", "test_build_all_65_courses.py", "build_ai_college_task_routing.py", "test_build_ai_college_task_routing.py", "AI_COLLEGE_FOUR_TIER_EXECUTION.md", "ai-college-course-manifest.schema.json", "ai-college-task-routing-policy.json", "proposed-65-lane-curriculum.json", "PROPOSED_65_LANE_CURRICULUM_GENERATOR.md", "BIOMED_45M_DIVISION_ID_MIGRATION.md"]);
 
 export function isResourceInventorySource(entry: string) {
   return !SKIP_FILES.has(entry) && TEXT_EXTENSIONS.has(extname(entry).toLowerCase());
