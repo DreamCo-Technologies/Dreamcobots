@@ -2506,6 +2506,7 @@
       "crosswalk": {
         "collaborator_masterbot_ids": [],
         "collaborator_masterbot_names": [],
+        "domain_division_number": 48,
         "mapping_status": "approved_exact_name_match",
         "primary_masterbot_id": 25,
         "primary_masterbot_name": "DreamHealth",
@@ -2520,8 +2521,7 @@
       "model_version": "0.1.0",
       "parameter_count_target": 45038208,
       "shared_trainable_weights": false,
-      "training_scope": "all_model_parameters_full_weight",
-      "domain_division_number": 48
+      "training_scope": "all_model_parameters_full_weight"
     },
     {
       "adapter_only_qualifies": false,
@@ -2983,6 +2983,7 @@
       "crosswalk": {
         "collaborator_masterbot_ids": [],
         "collaborator_masterbot_names": [],
+        "domain_division_number": 47,
         "mapping_status": "approved_exact_name_match",
         "primary_masterbot_id": 30,
         "primary_masterbot_name": "DreamScience",
@@ -2997,8 +2998,7 @@
       "model_version": "0.1.0",
       "parameter_count_target": 45038208,
       "shared_trainable_weights": false,
-      "training_scope": "all_model_parameters_full_weight",
-      "domain_division_number": 47
+      "training_scope": "all_model_parameters_full_weight"
     },
     {
       "adapter_only_qualifies": false,
@@ -3433,37 +3433,37 @@
       "training_scope": "all_model_parameters_full_weight"
     },
     {
-      "division_id": "domain-dreambiotech",
-      "division_type": "domain",
-      "division_name": "DreamBiotech",
-      "domain_division_number": 23,
-      "model_id": "dreamco/domain/dreambiotech-45038208",
-      "model_version": "0.1.0",
-      "model_status": "SPECIFIED_NOT_TRAINED",
-      "parameter_count_target": 45038208,
-      "training_scope": "all_model_parameters_full_weight",
-      "independent_initialization": true,
-      "shared_trainable_weights": false,
       "adapter_only_qualifies": false,
       "artifacts": {
+        "private_holdout": "evaluation/private_holdout.json",
         "root": "artifacts/model-fleet/domains/dreambiotech/v0.1.0",
-        "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "weights": "weights/model.safetensors"
       },
       "crosswalk": {
-        "mapping_status": "approved_collaborator_mapping",
-        "primary_masterbot_id": null,
-        "primary_masterbot_name": null,
         "collaborator_masterbot_ids": [
           30
         ],
         "collaborator_masterbot_names": [
           "DreamScience"
         ],
+        "domain_division_number": 23,
+        "mapping_status": "approved_collaborator_mapping",
+        "primary_masterbot_id": null,
+        "primary_masterbot_name": null,
         "related_primary_domain": "dreamscience"
-      }
+      },
+      "division_id": "domain-dreambiotech",
+      "division_name": "DreamBiotech",
+      "division_type": "domain",
+      "independent_initialization": true,
+      "model_id": "dreamco/domain/dreambiotech-45038208",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "model_version": "0.1.0",
+      "parameter_count_target": 45038208,
+      "shared_trainable_weights": false,
+      "training_scope": "all_model_parameters_full_weight"
     }
   ],
   "identity_policy": {
