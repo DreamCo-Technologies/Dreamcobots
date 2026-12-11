@@ -91,7 +91,7 @@ def build_all_candidates(
     if domain_registry.get("canonical_count") != 56 or not isinstance(domains, list) or len(domains) != 56:
         raise ValueError("domain registry must contain 56 independent domain models")
     if catalog.get("schema") != "dreamco.canonical_121_division_catalog.v1" or len(divisions or []) != 121:
-        raise ValueError("a validated canonical 120-division catalog is required")
+        raise ValueError("a validated canonical 121-division catalog is required")
     if {row.get("model_id") for row in fleet_domains} != {row.get("model_id") for row in domains}:
         raise ValueError("domain registry and model fleet identities do not match")
 
@@ -139,7 +139,7 @@ def build_all_candidates(
             raise ValueError("unsupported canonical division type")
 
     if len(target_records) != 121:
-        raise ValueError("all 120 independent training targets must be represented")
+        raise ValueError("all 121 independent training targets must be represented")
     if len({row["model_id"] for row in target_records}) != 121:
         raise ValueError("model IDs must remain independent and unique")
 
@@ -243,7 +243,7 @@ def build_all_candidates(
             "card": card,
         })
 
-    if len({item["dataset_id"] for item in candidates}) != 120:
+    if len({item["dataset_id"] for item in candidates}) != 121:
         raise ValueError("every model identity must have a unique dataset candidate")
     if len({item["manifest"]["candidate_sha256"] for item in candidates}) != 120:
         raise ValueError("every target must have a distinct, target-bound candidate artifact")
@@ -251,7 +251,7 @@ def build_all_candidates(
     return {
         "schema": "dreamco.bootcamp_120_candidate_build.v1",
         "status": "REVIEW_ONLY_NO_DATASET_INGESTION_NO_TRAINING",
-        "target_counts": {"masterbots": 65, "domain_models": 55, "total": 120},
+        "target_counts": {"masterbots": 65, "domain_models": 56, "total": 121},
         "seed_example_count": len(examples),
         "candidate_dataset_count": len(candidates),
         "candidate_row_count": total_rows,
