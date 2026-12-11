@@ -208,6 +208,9 @@ jobs:
       - name: Supply-chain vulnerability gate
         run: npm audit --audit-level=high
 
+      - name: Bootstrap ephemeral CI database schema
+        run: npm run db:push
+
       - name: Smoke-test built production runtime
         run: python3 tools/smoke_production_runtime.py
 
