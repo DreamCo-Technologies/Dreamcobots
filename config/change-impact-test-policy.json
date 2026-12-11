@@ -873,6 +873,17 @@
       "tests": [
         "tests/test_arena_teacher_task_factory.py"
       ]
+    },
+    {
+      "sources": [
+        "config/division-model-training-policy.json",
+        "config/generated/masterbot-55-domain-crosswalk.json",
+        "config/review/division-owner-conversation-approval.json"
+      ],
+      "tests": [
+        "tests/test_division_model_registry.py"
+      ],
+      "reason": "Reconcile owner-approved 45 primary, ten collaborator-only, and 20 shared-platform mappings without fabricating primary owners."
     }
   ],
   "evidence_rules": {

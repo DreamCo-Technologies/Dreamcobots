@@ -112,9 +112,16 @@
     "owner_review_required_for_unresolved_mappings": false,
     "cross_division_raw_dataset_pooling": false,
     "shared_platform_masterbots": 20,
-    "exact_name_crosswalk_proposals_pending_attestation": 45,
-    "unassigned_domain_profiles_pending_owner_review": 10,
-    "owner_review_required_for_pending_crosswalks": true
+    "exact_name_crosswalk_proposals_pending_attestation": 0,
+    "unassigned_domain_profiles_pending_owner_review": 0,
+    "owner_review_required_for_pending_crosswalks": false,
+    "approved_exact_name_primary_mappings": 45,
+    "approved_collaborator_mappings": 10,
+    "collaborator_only_domain_profiles": 10,
+    "owner_approval_record_id": "chat-approval-2026-12-07-01",
+    "owner_approval_reference": "config/review/division-owner-conversation-approval.json",
+    "approved_crosswalk_reference": "config/generated/masterbot-55-domain-crosswalk.json",
+    "collaborator_only_domain_policy": "The ten collaborator-only domain profiles retain their approved collaborator links and intentionally have no primary MasterBot. Do not invent primary ownership without new explicit owner approval."
   },
   "evaluation": {
     "required_suites": [
