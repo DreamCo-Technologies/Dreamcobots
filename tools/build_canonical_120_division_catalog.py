@@ -66,7 +66,7 @@ def build_catalog(masterbot_doc: dict[str, Any], domain_doc: dict[str, Any],
     if sum(row.get("mapping_status") == "approved_exact_name_match" for row in domain_links) != 45:
         raise ValueError("crosswalk must contain exactly 45 approved primary domain links")
     if sum(row.get("mapping_status") == "approved_collaborator_mapping" for row in domain_links) != 11:
-        raise ValueError("crosswalk must contain exactly 10 approved collaborator domain links")
+        raise ValueError("crosswalk must contain exactly 11 approved collaborator domain links")
     if sum(row.get("shared_platform_service") is True for row in masterbot_links) != 20:
         raise ValueError("crosswalk must retain exactly 20 shared-platform MasterBots")
     if any(row.get("review_required") is True for row in domain_links + masterbot_links):
