@@ -45,7 +45,7 @@ class QualityGateTests(unittest.TestCase):
             root = Path(tmp)
             source = root / "tools" / "fleet_runtime_audit.py"
             source.parent.mkdir()
-            source.write_text("PLACEHOLDER = 'audit classification'\\nPLACEHOLDER = 'unfinished implementation'\\n", encoding="utf-8")
+            source.write_text("PLACEHOLDER = 'audit classification'\nPLACEHOLDER = 'unfinished implementation'\n", encoding="utf-8")
             entries = [{
                 "pattern": "tools/fleet_runtime_audit.py",
                 "line": "1",
