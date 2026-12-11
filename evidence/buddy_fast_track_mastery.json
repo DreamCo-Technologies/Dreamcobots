@@ -1,0 +1,24 @@
+{
+  "certified_at_unix": 1797031016,
+  "cost_note": "Not measured; hosted runner usage may consume plan quotas.",
+  "cost_usd": null,
+  "failure_reasons": [
+    "no_routing_dimensions_found"
+  ],
+  "holdout_records": 0,
+  "minimum_holdout_records_per_dimension": 20,
+  "parse_errors": [],
+  "required_accuracy": 1.0,
+  "restricted_records_excluded": 0,
+  "retrieval_index_records": 721,
+  "router_algorithm": "multinomial_naive_bayes_per_route_dimension",
+  "router_maturity": "baseline_not_neural",
+  "routing_dimensions": {},
+  "scope": "multi_head_lexical_router_holdout_only",
+  "split_leakage": [],
+  "status": "NOT_CERTIFIED",
+  "trained_routes": 0,
+  "training_records": 0,
+  "unique_vocabulary_tokens": 4059,
+  "unknown_rights_records_indexed_not_trained": 721
+}
