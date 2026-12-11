@@ -27,3 +27,10 @@ Run the workflow manually with a prompt file that follows the sample at config/l
 ## Training handoff
 
 Only after independent provenance, clean-room, privacy, and owner review may a separate approved training workflow consume candidate hashes. That workflow must use the existing baseline/hidden-holdout/repeated-evaluation/promotion contracts. This collector intentionally has no training or promotion permission.
+
+
+## Scope boundary
+
+This first phase solves existing approved non-holdout prompt batches, collects both teachers' candidate solutions, verifies them in the sandbox, and creates compiler-fix and preference-review candidates. It does not yet author new challenge specifications, mark catalog challenges implemented, run LoRA/full-weight training, or promote models.
+
+The canonical challenge catalog currently contains 10 challenge definitions; only 2 are fully implemented for four-language execution. The other 8 remain specification-only, even where bounded Python reference kernels exist. Do not count a Python reference kernel as a verified C/Rust/Swift implementation. A separate task-generation stage must generate public examples and reference implementations, obtain adversarial tests without exposing them to the solving teacher, and pass all four language implementations through the same sandbox before changing challenge status.
