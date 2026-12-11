@@ -1,12 +1,12 @@
 {
-  "canonical_division_count": 120,
+  "canonical_division_count": 121,
   "counts": {
-    "approved_collaborator_links": 10,
+    "approved_collaborator_links": 11,
     "approved_primary_links": 45,
-    "domain_divisions": 55,
+    "domain_divisions": 56,
     "masterbot_divisions": 65,
     "shared_platform_masterbots": 20,
-    "total_independent_training_targets": 120,
+    "total_independent_training_targets": 121,
     "unresolved_domain_mappings": 0,
     "unresolved_masterbot_mappings": 0
   },
@@ -2520,7 +2520,8 @@
       "model_version": "0.1.0",
       "parameter_count_target": 45038208,
       "shared_trainable_weights": false,
-      "training_scope": "all_model_parameters_full_weight"
+      "training_scope": "all_model_parameters_full_weight",
+      "domain_division_number": 48
     },
     {
       "adapter_only_qualifies": false,
@@ -2996,7 +2997,8 @@
       "model_version": "0.1.0",
       "parameter_count_target": 45038208,
       "shared_trainable_weights": false,
-      "training_scope": "all_model_parameters_full_weight"
+      "training_scope": "all_model_parameters_full_weight",
+      "domain_division_number": 47
     },
     {
       "adapter_only_qualifies": false,
@@ -3429,6 +3431,39 @@
       "parameter_count_target": 45038208,
       "shared_trainable_weights": false,
       "training_scope": "all_model_parameters_full_weight"
+    },
+    {
+      "division_id": "domain-dreambiotech",
+      "division_type": "domain",
+      "division_name": "DreamBiotech",
+      "domain_division_number": 23,
+      "model_id": "dreamco/domain/dreambiotech-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "artifacts": {
+        "root": "artifacts/model-fleet/domains/dreambiotech/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "crosswalk": {
+        "mapping_status": "approved_collaborator_mapping",
+        "primary_masterbot_id": null,
+        "primary_masterbot_name": null,
+        "collaborator_masterbot_ids": [
+          30
+        ],
+        "collaborator_masterbot_names": [
+          "DreamScience"
+        ],
+        "related_primary_domain": "dreamscience"
+      }
     }
   ],
   "identity_policy": {
@@ -3438,7 +3473,7 @@
     "shared_platform_services_are_not_domain_divisions": true,
     "shared_platform_services_remain_independent_masterbot_divisions": true
   },
-  "schema": "dreamco.canonical_120_division_catalog.v1",
+  "schema": "dreamco.canonical_121_division_catalog.v1",
   "source_of_truth": {
     "crosswalk": "config/generated/masterbot-55-domain-crosswalk.json",
     "domain_registry": "config/domain-55-training-registry.json",
