@@ -20,6 +20,23 @@ from scripts.arena_teacher_distill import (
 MAX_CHALLENGES = 8
 CATALOG = ROOT / "config/language_arena/challenges.json"
 
+ALLOWED_SOURCE_RIGHTS = {"dreamco_owned", "dreamco_commissioned_with_assignment"}
+
+
+def validate_challenge_provenance(challenge: dict[str, Any]) -> tuple[str, str, str]:
+    """Require explicit catalog provenance before deriving a teacher task."""
+    rights = challenge.get("source_rights_status")
+    permission = challenge.get("permission_to_derive")
+    reference = challenge.get("provenance_reference")
+    approval = challenge.get("owner_approval_id")
+    if rights not in ALLOWED_SOURCE_RIGHTS or permission is not True:
+        raise PermissionError("challenge source rights and permission_to_derive must be explicitly approved in the catalog")
+    if not isinstance(reference, str) or not reference.strip():
+        raise PermissionError("challenge provenance_reference is required")
+    if not isinstance(approval, str) or not approval.strip():
+        raise PermissionError("challenge owner_approval_id is required")
+    return rights, reference.strip(), approval.strip()
+
 
 def parse_json_response(raw: str) -> dict[str, Any]:
     raw = raw.strip()
@@ -160,6 +177,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     challenges = eligible[:args.max_challenges]
     if not challenges:
         raise ValueError("no eligible spec-only challenges were selected")
+    challenge_provenance = {item["id"]: validate_challenge_provenance(item) for item in challenges}
 
     from scripts.language_arena_competition import LanguageArenaEngine
     args.output_dir.mkdir(parents=True, exist_ok=True)
@@ -182,7 +200,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
             "task_id": task_id,
             "domain": challenge["track"],
             "prompt": generated["prompt"],
-            "source_rights_status": "dreamco_owned",
+            "source_rights_status": challenge_provenance[challenge["id"]][0],
             "permission_to_derive": True,
             "holdout": False,
             "contains_answer_key": False,
