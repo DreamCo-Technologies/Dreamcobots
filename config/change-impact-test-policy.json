@@ -848,6 +848,22 @@
         "tests/test_build_ai_college_task_routing.py"
       ],
       "reason": "55-division curriculum workflow validates approved collaborator coverage without relabeling it unresolved"
+    },
+    {
+      "sources": [
+        "scripts/arena_teacher_distill.py"
+      ],
+      "tests": [
+        "tests/test_arena_teacher_distill.py"
+      ]
+    },
+    {
+      "sources": [
+        "scripts/arena_teacher_task_factory.py"
+      ],
+      "tests": [
+        "tests/test_arena_teacher_task_factory.py"
+      ]
     }
   ],
   "evidence_rules": {
