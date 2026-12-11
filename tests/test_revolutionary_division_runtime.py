@@ -183,7 +183,8 @@ class RuntimeTests(unittest.TestCase):
         class FakeRegistry:
             def __init__(self, *, state, runtime_verified, pinned_commit):
                 self.asset = SimpleNamespace(
-                    repository="DreamCo-Technologies/dreamco-robotics",
+                    repository="dreamco-robotics",
+                    capability_id="dreamco.robotics",
                     current_state=state,
                     runtime_verified=runtime_verified,
                     pinned_commit=pinned_commit,
