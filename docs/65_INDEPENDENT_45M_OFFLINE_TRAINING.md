@@ -8,7 +8,7 @@ The generated recipes use the v2 contract, which routes scratch training to the 
 
 ## Exact 45,038,208-parameter architecture contract
 
-The canonical recipe policy specifies a bias-free decoder with tied embeddings, parameter-free rotary positions, RMSNorm, hidden size 384, 19 layers, 8 attention heads (48 dimensions per head), intermediate size 1,536, and a 512-token native byte-fallback vocabulary (256 byte values plus the reserved special tokens). Sequence length is 1,024 byte-level tokens. The deterministic architecture formula is:
+The canonical recipe policy specifies a bias-free decoder with tied embeddings, parameter-free rotary positions, RMSNorm, hidden size 384, 19 layers, 8 attention heads (48 dimensions per head), intermediate size 1,536, and a 512-token native byte-fallback vocabulary (12 structural tokens, 256 byte IDs, and 244 reserved domain-token IDs). Sequence length is 1,024 byte-level tokens. The deterministic architecture formula is:
 
 `vocab_size × hidden_size + layers × (4 × hidden_size² + 3 × hidden_size × intermediate_size + 2 × hidden_size) + hidden_size`
 
