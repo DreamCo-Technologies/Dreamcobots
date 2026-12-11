@@ -1,6 +1,5 @@
 #!/usr/bin/env python3
 from __future__ import annotations
-
 import json
 import os
 import re
@@ -36,10 +35,7 @@ def request_json(url: str, timeout: float = 2.0) -> tuple[int, dict[str, Any]]:
         return error.code, body if isinstance(body, dict) else {}
 
 
-def evaluate_runtime_evidence(
-    health: dict[str, Any] | None,
-    readiness: dict[str, Any] | None,
-) -> dict[str, Any]:
+def evaluate_runtime_evidence(health: dict[str, Any] | None, readiness: dict[str, Any] | None) -> dict[str, Any]:
     """Require registered routes and a successful DB probe; report providers separately."""
     health = health if isinstance(health, dict) else {}
     readiness = readiness if isinstance(readiness, dict) else {}
@@ -76,61 +72,40 @@ def _redact_diagnostic(value: str, secrets: tuple[str, ...] = ()) -> str:
             result = result.replace(secret, "[REDACTED]")
     result = re.sub(r"(?i)\\bBearer\\s+[A-Za-z0-9._~+/=-]+", "Bearer [REDACTED]", result)
     result = re.sub(r"(?i)(postgres(?:ql)?://)[^@\\s]+@", r"\\1[REDACTED]@", result)
-    result = re.sub(
-        r"(?i)(api[_-]?key|token|secret|password)\\s*[:=]\\s*['\\\"]?[^ ,;'\\\"]+",
-        r"\\1=[REDACTED]",
-        result,
-    )
+    result = re.sub(r"(?i)(api[_-]?key|token|secret|password)\\s*[:=]\\s*['\\\"]?[^ ,;'\\\"]+", r"\\1=[REDACTED]", result)
     return result[:1200]
 
 
 def extract_route_runtime_diagnostics(log_text: str, secrets: tuple[str, ...] = ()) -> list[str]:
-    """Return only the route-registration diagnostic, never arbitrary server logs."""
-    lines = [
+    """Return only route-registration diagnostics, never arbitrary server logs."""
+    return [
         _redact_diagnostic(line, secrets)
         for line in log_text.splitlines()
         if "DreamCo full route runtime unavailable" in line
-    ]
-    return lines[-5:]
+    ][-5:]
 
 
 def _sensitive_environment_values() -> tuple[str, ...]:
     markers = ("SECRET", "TOKEN", "PASSWORD", "API_KEY", "DATABASE_URL")
-    return tuple(
-        value for key, value in os.environ.items()
-        if value and len(value) >= 6 and any(marker in key.upper() for marker in markers)
-    )
+    return tuple(value for key, value in os.environ.items()
+                 if value and len(value) >= 6 and any(marker in key.upper() for marker in markers))
 
 
 def main() -> int:
     env = dict(os.environ)
-    env.update({
-        "NODE_ENV": "production",
-        "PORT": str(PORT),
-        "HOST": "127.0.0.1",
-        "DREAMCO_DISABLE_AUTO_SYNC": "1",
-    })
+    env.update({"NODE_ENV": "production", "PORT": str(PORT), "HOST": "127.0.0.1",
+                "DREAMCO_DISABLE_AUTO_SYNC": "1"})
     LOG.parent.mkdir(parents=True, exist_ok=True)
     started = time.perf_counter()
-    health = None
-    readiness = None
+    health = readiness = None
     error = None
-    latency_ms = None
-    health_status = None
-    readiness_status = None
+    latency_ms = health_status = readiness_status = server_exit_code = None
     startup_seconds = 0.0
-    server_exit_code = None
 
     with LOG.open("w", encoding="utf-8") as server_log:
-        proc = subprocess.Popen(
-            ["npm", "start"],
-            cwd=ROOT,
-            env=env,
-            stdout=server_log,
-            stderr=subprocess.STDOUT,
-            text=True,
-            start_new_session=True,
-        )
+        proc = subprocess.Popen(["npm", "start"], cwd=ROOT, env=env,
+                                stdout=server_log, stderr=subprocess.STDOUT,
+                                text=True, start_new_session=True)
         try:
             deadline = time.time() + STARTUP_BUDGET_SECONDS
             while time.time() < deadline:
@@ -146,7 +121,6 @@ def main() -> int:
                 except (urllib.error.URLError, TimeoutError, json.JSONDecodeError):
                     time.sleep(0.4)
                 time.sleep(0.2)
-
             startup_seconds = round(time.perf_counter() - started, 3)
             if health is None:
                 error = f"health endpoint did not become ready; server_exit_code={proc.poll()}"
@@ -172,14 +146,10 @@ def main() -> int:
     log_text = LOG.read_text(encoding="utf-8", errors="replace") if LOG.exists() else ""
     route_diagnostics = extract_route_runtime_diagnostics(log_text, _sensitive_environment_values())
     LOG.unlink(missing_ok=True)
-
     runtime = evaluate_runtime_evidence(health, readiness)
-    passed = bool(
-        health and health_status == 200
-        and startup_seconds <= STARTUP_BUDGET_SECONDS
-        and latency_ms is not None and latency_ms <= HEALTH_LATENCY_BUDGET_MS
-        and runtime["passed"]
-    )
+    passed = bool(health and health_status == 200 and startup_seconds <= STARTUP_BUDGET_SECONDS
+                  and latency_ms is not None and latency_ms <= HEALTH_LATENCY_BUDGET_MS
+                  and runtime["passed"])
     failures = []
     if not health:
         failures.append("health_endpoint_unavailable")
