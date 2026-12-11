@@ -100,7 +100,7 @@ def build_all_candidates(
         raise ValueError("canonical catalog division IDs must be unique")
     if sum(row.get("division_type") == "masterbot" for row in divisions) != 65:
         raise ValueError("canonical catalog must contain 65 MasterBot identities")
-    if sum(row.get("division_type") == "domain" for row in divisions) != 55:
+    if sum(row.get("division_type") == "domain" for row in divisions) != 56:
         raise ValueError("canonical catalog must contain 56 domain identities")
 
     masterbot_by_id = {int(row["masterbot_id"]): row for row in masterbots}
@@ -245,11 +245,11 @@ def build_all_candidates(
 
     if len({item["dataset_id"] for item in candidates}) != 121:
         raise ValueError("every model identity must have a unique dataset candidate")
-    if len({item["manifest"]["candidate_sha256"] for item in candidates}) != 120:
+    if len({item["manifest"]["candidate_sha256"] for item in candidates}) != 121:
         raise ValueError("every target must have a distinct, target-bound candidate artifact")
     total_rows = sum(len(item["rows"]) for item in candidates)
     return {
-        "schema": "dreamco.bootcamp_120_candidate_build.v1",
+        "schema": "dreamco.bootcamp_121_candidate_build.v1",
         "status": "REVIEW_ONLY_NO_DATASET_INGESTION_NO_TRAINING",
         "target_counts": {"masterbots": 65, "domain_models": 56, "total": 121},
         "seed_example_count": len(examples),
