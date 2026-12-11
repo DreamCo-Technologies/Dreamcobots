@@ -1,6 +1,6 @@
 {
   "schema": "dreamco.specialist_repository_registry.v1",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "updated_at": "2026-12-11",
   "orchestration": {
     "owner": "DreamCo-Technologies/Dreamcobots",
@@ -12,9 +12,11 @@
   },
   "summary": {
     "specialist_repositories": 15,
-    "manifest_pull_requests_open": 13,
+    "manifest_pull_requests_open": 9,
     "runtime_verified": 0,
-    "note": "Thirteen of fourteen standalone specialist repositories have refreshed current-main operational-foundation PRs open with exact-head domain CI passing. dreamco-industrial-automation has its capability manifest on main and a refreshed bounded interlock-simulator PR open. All fourteen remain runtime-unverified; passing repository CI is not Buddy dispatch or production evidence. dreamco-media-studio is catalogued inside Dreamcobots but has no standalone GitHub repository and is not dispatchable or verified."
+    "note": "Five of fourteen standalone specialist repositories have merged their capability manifests; nine still have refreshed manifest PRs open. Industrial Automation has also merged its bounded simulation-only interlock implementation. All fourteen remain runtime-unverified; passing repository CI is not Buddy dispatch, sandbox execution, or production evidence. dreamco-media-studio remains catalogued inside Dreamcobots but has no standalone repository and is not dispatchable or verified.",
+    "manifest_pull_requests_merged": 5,
+    "implementation_pull_requests_merged": 1
   },
   "specialist_repositories": [
     {
