@@ -24,7 +24,12 @@
         "malformed input handling",
         "stable ordering"
       ],
-      "scale": "100000 mixed records"
+      "scale": "100000 mixed records",
+      "reference_status": "python_reference_available_not_four_language_complete",
+      "reference_runner": "scripts/arena_reference_challenges.py",
+      "reference_function": "normalize_event_lines",
+      "four_language_execution_status": "NOT_IMPLEMENTED",
+      "untrusted_execution_status": "DISABLED"
     },
     {
       "id": "VC-INDEX-001",
@@ -76,7 +81,12 @@
         "control-flow edges",
         "source span fidelity"
       ],
-      "scale": "1000 source files"
+      "scale": "1000 source files",
+      "reference_status": "python_reference_available_not_four_language_complete",
+      "reference_runner": "scripts/arena_reference_challenges.py",
+      "reference_function": "extract_python_ast_graph",
+      "four_language_execution_status": "NOT_IMPLEMENTED",
+      "untrusted_execution_status": "DISABLED"
     },
     {
       "id": "VC-JSON-001",
@@ -93,7 +103,12 @@
         "truncation detection",
         "bounded buffering"
       ],
-      "scale": "1 GiB generated stream"
+      "scale": "1 GiB generated stream",
+      "reference_status": "python_reference_available_not_four_language_complete",
+      "reference_runner": "scripts/arena_reference_challenges.py",
+      "reference_function": "parse_concatenated_json",
+      "four_language_execution_status": "NOT_IMPLEMENTED",
+      "untrusted_execution_status": "DISABLED"
     },
     {
       "id": "VC-LEX-001",
@@ -110,7 +125,12 @@
         "comment nesting",
         "error recovery"
       ],
-      "scale": "100 MiB source corpus"
+      "scale": "100 MiB source corpus",
+      "reference_status": "python_reference_available_not_four_language_complete",
+      "reference_runner": "scripts/arena_reference_challenges.py",
+      "reference_function": "lex_source",
+      "four_language_execution_status": "NOT_IMPLEMENTED",
+      "untrusted_execution_status": "DISABLED"
     },
     {
       "id": "VC-SQL-001",
@@ -127,7 +147,12 @@
         "transaction recovery",
         "integrity check"
       ],
-      "scale": "250000 documents"
+      "scale": "250000 documents",
+      "reference_status": "python_reference_available_not_four_language_complete",
+      "reference_runner": "scripts/arena_reference_challenges.py",
+      "reference_function": "update_sqlite_fts",
+      "four_language_execution_status": "NOT_IMPLEMENTED",
+      "untrusted_execution_status": "DISABLED"
     },
     {
       "id": "RE-SCHEMA-001",
@@ -144,7 +169,12 @@
         "holdout generalization",
         "ambiguity reporting"
       ],
-      "scale": "10000 packet samples"
+      "scale": "10000 packet samples",
+      "reference_status": "python_reference_available_not_four_language_complete",
+      "reference_runner": "scripts/arena_reference_challenges.py",
+      "reference_function": "infer_binary_schema",
+      "four_language_execution_status": "NOT_IMPLEMENTED",
+      "untrusted_execution_status": "DISABLED"
     },
     {
       "id": "VC-CONC-001",
@@ -161,7 +191,12 @@
         "worker failure handling",
         "bounded concurrency"
       ],
-      "scale": "10 million events"
+      "scale": "10 million events",
+      "reference_status": "python_reference_available_not_four_language_complete",
+      "reference_runner": "scripts/arena_reference_challenges.py",
+      "reference_function": "deterministic_map_reduce",
+      "four_language_execution_status": "NOT_IMPLEMENTED",
+      "untrusted_execution_status": "DISABLED"
     },
     {
       "id": "RE-CSV-001",
@@ -178,7 +213,12 @@
         "schema drift",
         "lossless error reporting"
       ],
-      "scale": "5 GiB mixed exports"
+      "scale": "5 GiB mixed exports",
+      "reference_status": "python_reference_available_not_four_language_complete",
+      "reference_runner": "scripts/arena_reference_challenges.py",
+      "reference_function": "reconstruct_delimited_exports",
+      "four_language_execution_status": "NOT_IMPLEMENTED",
+      "untrusted_execution_status": "DISABLED"
     }
   ]
 }

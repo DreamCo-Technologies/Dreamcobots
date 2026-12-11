@@ -11,6 +11,8 @@ on:
       - "scripts/run_re_arena_demo.py"
       - "scripts/run_vc_vector_demo.py"
       - "scripts/validate_language_arena_catalog.py"
+      - "scripts/arena_reference_challenges.py"
+      - "tests/test_arena_reference_challenges.py"
       - "scripts/generate_language_arena_leaderboard.py"
       - "config/language_arena/challenges.json"
       - "tests/test_language_arena_competition.py"
@@ -33,7 +35,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m pip install --upgrade pip pytest
-      - run: python -m pytest -q tests/test_language_arena_competition.py tests/test_arena_sandbox.py tests/test_command_center_data.py
+      - run: python -m pytest -q tests/test_language_arena_competition.py tests/test_arena_sandbox.py tests/test_arena_reference_challenges.py tests/test_command_center_data.py
       - run: node --test tests/command-center-arena-tab.test.mjs
       - run: node --check website/command-center/app.js
 

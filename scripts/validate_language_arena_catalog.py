@@ -45,6 +45,20 @@ def validate_catalog(payload: dict) -> list[str]:
         errors.append("only RE-BIN-001 and VC-INDEX-001 may be marked implemented until other runners exist")
     if "VC-LOG-001" not in ids or "VC-INDEX-001" not in ids or "RE-AST-001" not in ids:
         errors.append("required initial benchmark families are missing")
+    reference_ids = {"VC-LOG-001", "RE-AST-001", "VC-JSON-001", "VC-LEX-001", "VC-SQL-001", "RE-SCHEMA-001", "VC-CONC-001", "RE-CSV-001"}
+    reference_rows = {item.get("id"): item for item in challenges if isinstance(item, dict)}
+    for challenge_id in reference_ids:
+        item = reference_rows.get(challenge_id, {})
+        if item.get("status") != "spec_only":
+            errors.append(f"{challenge_id} must remain spec_only until four-language evidence exists")
+        if item.get("reference_status") != "python_reference_available_not_four_language_complete":
+            errors.append(f"{challenge_id} missing truthful Python reference status")
+        if item.get("reference_runner") != "scripts/arena_reference_challenges.py" or not item.get("reference_function"):
+            errors.append(f"{challenge_id} missing bounded reference runner metadata")
+        elif not (ROOT / item["reference_runner"]).is_file():
+            errors.append(f"{challenge_id} reference runner file is missing")
+        if item.get("four_language_execution_status") != "NOT_IMPLEMENTED":
+            errors.append(f"{challenge_id} must not claim four-language execution")
     return errors
 
 
@@ -54,7 +68,8 @@ def main() -> int:
     if errors:
         raise SystemExit("\n".join(errors))
     print(json.dumps({"ok": True, "challenge_count": 10,
-                      "implemented_count": 2, "spec_only_count": 8}, sort_keys=True))
+                      "implemented_count": 2, "spec_only_count": 8,
+                      "python_reference_kernel_count": 8}, sort_keys=True))
     return 0
 
 
