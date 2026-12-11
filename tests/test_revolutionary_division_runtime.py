@@ -234,7 +234,7 @@ class RuntimeTests(unittest.TestCase):
             )
         self.assertTrue(result["dispatched"])
         self.assertEqual(result["execution_state"], "NOT_EXECUTED")
-        self.assertEqual(result["payload"]["target_commit"], commit)
+        self.assertEqual(result["target_commit"], commit)
         request = open_url.call_args.args[0]
         self.assertEqual(
             json.loads(request.data)["client_payload"]["target_commit"],
