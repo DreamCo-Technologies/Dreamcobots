@@ -19,6 +19,9 @@ class ArenaTeacherDistillTests(unittest.TestCase):
         self.assertIn("holdout_or_answer_key_not_excluded", validate_task({**self.task, "holdout": True}))
         self.assertIn("source_rights_not_approved", validate_task({**self.task, "source_rights_status": "unknown"}))
 
+    def test_unhashable_language_values_fail_closed(self):
+        self.assertIn("invalid_languages", validate_task({**self.task, "languages": [{}]}))
+
     def test_missing_permission_is_rejected(self):
         self.assertIn("permission_to_derive_missing", validate_task({**self.task, "permission_to_derive": False}))
 
