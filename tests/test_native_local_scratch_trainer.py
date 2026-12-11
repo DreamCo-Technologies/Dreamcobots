@@ -118,6 +118,16 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
             self.assertEqual(loaded["architecture"]["parameters_target"], 45038208)
             self.assertEqual(loaded["tokenizer"]["vocab_size"], 512)
 
+    def test_recipe_v2_rejects_legacy_268_token_vocabulary(self):
+        recipe = exact_45m_recipe()
+        recipe["architecture"]["vocab_size"] = 268
+        recipe["tokenizer"]["vocab_size"] = 268
+        with tempfile.TemporaryDirectory() as temp:
+            path = Path(temp) / "wrong-vocab.json"
+            path.write_text(json.dumps(recipe), encoding="utf-8")
+            with self.assertRaisesRegex(PermissionError, "exact 512-token vocabulary"):
+                weights_module.load_recipe(path)
+
     def test_native_loader_accepts_only_offline_full_weight_recipe_v2(self):
         recipe = exact_45m_recipe()
         with tempfile.TemporaryDirectory() as temp:
@@ -337,7 +347,7 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
                 }],
             }
             output = root / "checkpoint"
-            result = module.train_local_stage(
+            result = module._train_local_stage_impl(
                 "pretrain", recipe, manifest, tokenizer_path,
                 {
                     "train": [{"_resolved_path": str(train_shard)}],
