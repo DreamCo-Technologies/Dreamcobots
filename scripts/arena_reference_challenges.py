@@ -16,29 +16,92 @@ from pathlib import Path
 from typing import Any
 
 
+def _ascii_strip(value: str) -> str:
+    return value.strip(" \t\r\n\v\f")
+
+
+def _is_json_scalar(value: Any) -> bool:
+    if value is None or isinstance(value, (str, bool, int)):
+        return True
+    if isinstance(value, float):
+        return math.isfinite(value)
+    return False
+
+
 def normalize_event_lines(lines: list[str]) -> dict[str, Any]:
+    """Normalize flat JSONL events with stable errors and latest-wins deduplication.
+
+    Required fields are non-empty ASCII strings. Optional values are JSON
+    scalars only. Duplicate IDs keep the greatest lexical timestamp; ties keep
+    the first valid row. Output is sorted by timestamp then event ID.
+    """
     accepted: dict[str, dict[str, Any]] = {}
     malformed: list[dict[str, Any]] = []
-    for line_number, line in enumerate(lines, 1):
-        try:
-            row = json.loads(line)
-            if not isinstance(row, dict):
-                raise ValueError("record must be an object")
-            event_id = str(row.get("event_id", "")).strip()
-            timestamp = str(row.get("timestamp", "")).strip()
-            event_type = str(row.get("event_type", "")).strip().lower()
-            if not event_id or not timestamp or not event_type:
-                raise ValueError("event_id, timestamp and event_type are required")
-            normalized = {str(k).strip(): v for k, v in row.items() if str(k).strip()}
-            normalized.update({"event_id": event_id, "timestamp": timestamp, "event_type": event_type})
-            previous = accepted.get(event_id)
-            if previous is None or timestamp > previous["timestamp"]:
-                accepted[event_id] = normalized
-        except (json.JSONDecodeError, ValueError, TypeError) as exc:
-            malformed.append({"line": line_number, "error": str(exc)})
-    records = sorted(accepted.values(), key=lambda row: (row["timestamp"], row["event_id"]))
-    return {"records": records, "malformed": malformed, "duplicate_ids_resolved": len(lines) - len(records) - len(malformed)}
+    valid_count = 0
 
+    for line_number, line in enumerate(lines, 1):
+        if len(line.encode("utf-8")) > 65_536:
+            malformed.append({"line": line_number, "error": "line_exceeds_size_limit"})
+            continue
+        try:
+            row = json.loads(
+                line,
+                parse_constant=lambda _value: (_ for _ in ()).throw(ValueError("invalid_json")),
+            )
+        except (json.JSONDecodeError, ValueError, TypeError):
+            malformed.append({"line": line_number, "error": "invalid_json"})
+            continue
+        if not isinstance(row, dict):
+            malformed.append({"line": line_number, "error": "record_must_be_object"})
+            continue
+
+        normalized = {
+            str(key).strip(" \t\r\n\v\f"): value
+            for key, value in row.items()
+            if str(key).strip(" \t\r\n\v\f")
+        }
+        if any(not _is_json_scalar(value) for value in normalized.values()):
+            malformed.append({"line": line_number, "error": "optional_fields_must_be_scalar"})
+            continue
+
+        event_id = normalized.get("event_id")
+        timestamp = normalized.get("timestamp")
+        event_type = normalized.get("event_type")
+        required = (event_id, timestamp, event_type)
+        if any(
+            not isinstance(value, str)
+            or not _ascii_strip(value)
+            or not _ascii_strip(value).isascii()
+            for value in required
+        ):
+            malformed.append({
+                "line": line_number,
+                "error": "required_fields_must_be_nonempty_ascii_strings",
+            })
+            continue
+
+        event_id = _ascii_strip(event_id)
+        timestamp = _ascii_strip(timestamp)
+        event_type = _ascii_strip(event_type).lower()
+        normalized.update({
+            "event_id": event_id,
+            "timestamp": timestamp,
+            "event_type": event_type,
+        })
+        valid_count += 1
+        previous = accepted.get(event_id)
+        if previous is None or timestamp > previous["timestamp"]:
+            accepted[event_id] = normalized
+
+    records = sorted(
+        accepted.values(),
+        key=lambda row: (row["timestamp"], row["event_id"]),
+    )
+    return {
+        "records": records,
+        "malformed": malformed,
+        "duplicate_ids_resolved": valid_count - len(records),
+    }
 
 def extract_python_ast_graph(source: str) -> dict[str, Any]:
     """Extract a language-neutral graph from Python source; other languages are not implied."""
