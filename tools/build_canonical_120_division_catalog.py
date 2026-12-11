@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Build the canonical first-class catalog for all 120 DreamCo training divisions.
+"""Build the canonical first-class catalog for all 121 DreamCo training divisions.
 
 The two source registries remain authoritative and independent:
-65 MasterBot model records + 55 domain-model records = 120 divisions.
+65 MasterBot model records + 56 domain-model records = 121 divisions.
 The approved crosswalk supplies relationships; it never merges identities.
 """
 from __future__ import annotations
@@ -13,10 +13,10 @@ from pathlib import Path
 from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
-MASTERBOTS = ROOT / "config/model-fleet-120-registry.json"
-DOMAINS = ROOT / "config/domain-55-training-registry.json"
-CROSSWALK = ROOT / "config/generated/masterbot-55-domain-crosswalk.json"
-OUTPUT = ROOT / "config/generated/canonical-120-division-catalog.json"
+MASTERBOTS = ROOT / "config/model-fleet-121-registry.json"
+DOMAINS = ROOT / "config/domain-56-training-registry.json"
+CROSSWALK = ROOT / "config/generated/masterbot-56-domain-crosswalk.json"
+OUTPUT = ROOT / "config/generated/canonical-121-division-catalog.json"
 
 
 def load_json(path: Path) -> dict[str, Any]:
@@ -34,25 +34,25 @@ def build_catalog(masterbot_doc: dict[str, Any], domain_doc: dict[str, Any],
     domain_links = crosswalk.get("domains")
     masterbot_links = crosswalk.get("masterbots")
     counts = crosswalk.get("counts", {})
-    if masterbot_doc.get("canonical_model_count") != 120:
-        raise ValueError("model fleet must declare 120 independent model targets")
+    if masterbot_doc.get("canonical_model_count") != 121:
+        raise ValueError("model fleet must declare 121 independent model targets")
     if not isinstance(masterbots, list) or len(masterbots) != 65:
         raise ValueError("expected exactly 65 MasterBot model records")
-    if domain_doc.get("canonical_count") != 55 or not isinstance(domains, list) or len(domains) != 55:
-        raise ValueError("expected exactly 55 independent domain-model records")
-    if not isinstance(fleet_domains, list) or len(fleet_domains) != 55:
-        raise ValueError("120-model fleet registry must also contain exactly 55 domain-model records")
+    if domain_doc.get("canonical_count") != 56 or not isinstance(domains, list) or len(domains) != 56:
+        raise ValueError("expected exactly 56 independent domain-model records")
+    if not isinstance(fleet_domains, list) or len(fleet_domains) != 56:
+        raise ValueError("121-model fleet registry must also contain exactly 56 domain-model records")
     if {row.get("model_id") for row in fleet_domains} != {row.get("model_id") for row in domains}:
-        raise ValueError("domain registry and 120-model fleet registry model IDs do not match")
-    if not isinstance(domain_links, list) or len(domain_links) != 55:
-        raise ValueError("crosswalk must contain exactly 55 domain relationship rows")
+        raise ValueError("domain registry and 121-model fleet registry model IDs do not match")
+    if not isinstance(domain_links, list) or len(domain_links) != 56:
+        raise ValueError("crosswalk must contain exactly 56 domain relationship rows")
     if not isinstance(masterbot_links, list) or len(masterbot_links) != 65:
         raise ValueError("crosswalk must contain exactly 65 MasterBot relationship rows")
     expected_counts = {
         "masterbots": 65,
-        "domain_divisions": 55,
+        "domain_divisions": 56,
         "approved_primary_domain_mappings": 45,
-        "approved_collaborator_mappings": 10,
+        "approved_collaborator_mappings": 11,
         "approved_shared_platform_services": 20,
         "unresolved_domain_divisions": 0,
         "unresolved_masterbots": 0,
@@ -65,13 +65,13 @@ def build_catalog(masterbot_doc: dict[str, Any], domain_doc: dict[str, Any],
     masterbot_link_by_id = {str(row.get("masterbot_id")): row for row in masterbot_links}
     if sum(row.get("mapping_status") == "approved_exact_name_match" for row in domain_links) != 45:
         raise ValueError("crosswalk must contain exactly 45 approved primary domain links")
-    if sum(row.get("mapping_status") == "approved_collaborator_mapping" for row in domain_links) != 10:
+    if sum(row.get("mapping_status") == "approved_collaborator_mapping" for row in domain_links) != 11:
         raise ValueError("crosswalk must contain exactly 10 approved collaborator domain links")
     if sum(row.get("shared_platform_service") is True for row in masterbot_links) != 20:
         raise ValueError("crosswalk must retain exactly 20 shared-platform MasterBots")
     if any(row.get("review_required") is True for row in domain_links + masterbot_links):
         raise ValueError("crosswalk contains a division mapping that still requires review")
-    if len(domain_link_by_id) != 55 or len(masterbot_link_by_id) != 65:
+    if len(domain_link_by_id) != 56 or len(masterbot_link_by_id) != 65:
         raise ValueError("crosswalk identities must be unique")
 
     divisions: list[dict[str, Any]] = []
@@ -135,21 +135,21 @@ def build_catalog(masterbot_doc: dict[str, Any], domain_doc: dict[str, Any],
 
     division_ids = [row["division_id"] for row in divisions]
     model_ids = [row["model_id"] for row in divisions]
-    if len(divisions) != 120 or len(set(division_ids)) != 120 or len(set(model_ids)) != 120:
-        raise ValueError("all 120 divisions and model IDs must be unique")
+    if len(divisions) != 121 or len(set(division_ids)) != 121 or len(set(model_ids)) != 121:
+        raise ValueError("all 121 divisions and model IDs must be unique")
     if sum(row["division_type"] == "masterbot" for row in divisions) != 65:
         raise ValueError("catalog must contain exactly 65 MasterBot divisions")
-    if sum(row["division_type"] == "domain" for row in divisions) != 55:
-        raise ValueError("catalog must contain exactly 55 domain divisions")
+    if sum(row["division_type"] == "domain" for row in divisions) != 56:
+        raise ValueError("catalog must contain exactly 56 domain divisions")
 
     return {
-        "schema": "dreamco.canonical_120_division_catalog.v1",
+        "schema": "dreamco.canonical_121_division_catalog.v1",
         "status": "IDENTITY_CATALOG_ONLY_TRAINING_NOT_ATTESTED",
-        "canonical_division_count": 120,
+        "canonical_division_count": 121,
         "counts": {
             "masterbot_divisions": 65,
-            "domain_divisions": 55,
-            "total_independent_training_targets": 120,
+            "domain_divisions": 56,
+            "total_independent_training_targets": 121,
             "approved_primary_links": 45,
             "approved_collaborator_links": 10,
             "shared_platform_masterbots": 20,
@@ -164,9 +164,9 @@ def build_catalog(masterbot_doc: dict[str, Any], domain_doc: dict[str, Any],
             "mapping_does_not_imply_training_or_production_readiness": True,
         },
         "source_of_truth": {
-            "model_fleet": "config/model-fleet-120-registry.json",
-            "domain_registry": "config/domain-55-training-registry.json",
-            "crosswalk": "config/generated/masterbot-55-domain-crosswalk.json",
+            "model_fleet": "config/model-fleet-121-registry.json",
+            "domain_registry": "config/domain-56-training-registry.json",
+            "crosswalk": "config/generated/masterbot-56-domain-crosswalk.json",
         },
         "divisions": divisions,
     }
@@ -180,13 +180,13 @@ def main() -> int:
     rendered = json.dumps(catalog, indent=2, sort_keys=True) + "\n"
     if args.check:
         if not OUTPUT.is_file() or OUTPUT.read_text(encoding="utf-8") != rendered:
-            print("canonical 120-division catalog is missing or stale")
+            print("canonical 121-division catalog is missing or stale")
             return 1
     else:
         OUTPUT.parent.mkdir(parents=True, exist_ok=True)
         OUTPUT.write_text(rendered, encoding="utf-8")
-    print(json.dumps({"status": "valid", "canonical_divisions": 120,
-                      "masterbot_divisions": 65, "domain_divisions": 55,
+    print(json.dumps({"status": "valid", "canonical_divisions": 121,
+                      "masterbot_divisions": 65, "domain_divisions": 56,
                       "output": str(OUTPUT.relative_to(ROOT))}, indent=2))
     return 0
 
