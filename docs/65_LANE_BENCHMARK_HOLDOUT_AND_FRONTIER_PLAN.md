@@ -33,7 +33,7 @@ The frontier bundle's suite hash must match the exact bytes of the pinned suite 
 Before any lane can enter owner review, the planner checks both the canonical division model-training policy and the generated division resource map. The policy must target exactly 45,038,208 parameters, require all-model-parameters full-weight training, and explicitly state that adapter-only models do not qualify. The resource map must describe 65 independent full-weight models and reject shared trainable weights/adapter-only substitutes. If either source still describes the older shared-base/adapter strategy, all 65 lanes remain blocked. This prevents a benchmark plan from silently legitimizing a training strategy that conflicts with the approved product requirement.
 
 
-The global policy gate also requires a division-owned native byte-fallback tokenizer (vocabulary 268) fitted only on that lane's training split. A shared tokenizer runtime or shared fitted vocabulary is not accepted as the initial 65-model release contract.
+The global policy gate also requires a division-owned native byte-fallback tokenizer (vocabulary 512) fitted only on that lane's training split. A shared tokenizer runtime or shared fitted vocabulary is not accepted as the initial 65-model release contract.
 
 ## Independent 45M model policy gate
 
