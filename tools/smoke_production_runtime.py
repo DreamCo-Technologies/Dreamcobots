@@ -125,7 +125,7 @@ def main() -> int:
         stdout, stderr = proc.communicate(timeout=2)
     except Exception as exc:
         stdout, stderr = "", f"Unable to collect server startup logs: {exc}"
-    startup_log_tail = ((stdout or "") + "\\n" + (stderr or ""))[-6000:]
+    startup_log_tail = ((stdout or "") + "\n" + (stderr or ""))[-6000:]
 
     runtime = evaluate_runtime_evidence(health, readiness)
     passed = bool(
