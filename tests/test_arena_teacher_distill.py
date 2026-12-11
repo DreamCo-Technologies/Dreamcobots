@@ -1,5 +1,5 @@
 import unittest
-from scripts.arena_teacher_distill import approved_providers, build_preferences, extract_code, load_tasks, merge_hidden_tests, teacher_prompt, validate_task
+from scripts.arena_teacher_distill import approved_providers, build_preferences, build_repair_prompt, compiler_error_text, extract_code, load_tasks, merge_hidden_tests, teacher_prompt, validate_task
 
 class ArenaTeacherDistillTests(unittest.TestCase):
     def setUp(self):
@@ -41,6 +41,15 @@ class ArenaTeacherDistillTests(unittest.TestCase):
             path.write_text("{}\n")
             with self.assertRaises(PermissionError):
                 load_tasks(path, 1)
+
+    def test_compiler_repair_only_uses_compiler_errors(self):
+        self.assertIn("expected ';'", compiler_error_text({"cases": [{"compiled": False, "repair_error": "error: expected ';'"}]}))
+        self.assertIsNone(compiler_error_text({"cases": [{"compiled": False, "repair_error": "SANDBOX_REQUIRED"}]}))
+
+    def test_compiler_repair_prompt_omits_hidden_assertions(self):
+        system, user = build_repair_prompt(self.task, "c", "int main(void) { return 0; }", "error: expected ';'")
+        self.assertIn("hello", user)
+        self.assertNotIn("secret", user)
 
     def test_holdout_and_unknown_rights_are_rejected(self):
         self.assertIn("holdout_or_answer_key_not_excluded", validate_task({**self.task, "holdout": True}))
