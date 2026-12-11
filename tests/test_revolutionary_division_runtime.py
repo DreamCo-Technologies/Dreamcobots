@@ -1,10 +1,14 @@
+import json
 import tempfile
 import unittest
 from pathlib import Path
 
 from buddy.runtime.revolutionary_division import MissionRequest, RevolutionaryDivisionBase, verify_receipt_hash
 from buddy.telemetry.evidence_ledger import BuddyEvidenceLedger
-from buddy.integration.cross_repo_dispatcher import CrossRepoMCPDispatcher
+from types import SimpleNamespace
+from unittest.mock import MagicMock, patch
+
+from buddy.integration.cross_repo_dispatcher import CrossRepoMCPDispatcher, registry_dispatch_authorizer
 
 
 class DemoDivision(RevolutionaryDivisionBase):
@@ -106,17 +110,137 @@ class RuntimeTests(unittest.TestCase):
 
     def test_dispatch_is_dry_run_without_explicit_authorization(self):
         dispatcher = CrossRepoMCPDispatcher(github_token="not-used", allow_remote=False)
-        result = dispatcher.dispatch_workflow("robotics.python.kinematics_simulation", "task-5", "test mission")
+        result = dispatcher.dispatch_workflow("dreamco.robotics", "task-5", "test mission")
         self.assertFalse(result["dispatched"])
         self.assertEqual(result["mode"], "dry_run_not_authorized")
         self.assertEqual(result["target_repo"], "DreamCo-Technologies/dreamco-robotics")
+        self.assertEqual(result["execution_state"], "NOT_EXECUTED")
+        self.assertEqual(result["payload"]["schema"], "dreamco.specialist_task.v1")
 
     def test_dispatch_rejects_unknown_division_and_bad_task_id(self):
         dispatcher = CrossRepoMCPDispatcher()
         with self.assertRaises(ValueError):
             dispatcher.build_mission_payload("unknown.capability", "task", "objective")
         with self.assertRaises(ValueError):
-            dispatcher.build_mission_payload("robotics.python.kinematics_simulation", "bad task id", "objective")
+            dispatcher.build_mission_payload("dreamco.robotics", "bad task id", "objective")
+
+    def test_dispatch_uses_all_canonical_specialist_capability_ids(self):
+        dispatcher = CrossRepoMCPDispatcher()
+        expected = {
+            "dreamco.game_simulation": "dreamco-game-simulation",
+            "dreamco.rust_runtime": "dreamco-rust-runtime",
+            "dreamco.cpp_inference": "dreamco-cpp-inference",
+            "dreamco.c_embedded": "dreamco-c-embedded",
+            "dreamco.swift_platform": "dreamco-swift-platform",
+            "dreamco.kotlin_android": "dreamco-kotlin-android",
+            "dreamco.go_cloud": "dreamco-go-cloud",
+            "dreamco.data_science": "dreamco-data-science",
+            "dreamco.robotics": "dreamco-robotics",
+            "dreamco.gpu_compute": "dreamco-gpu-compute",
+            "dreamco.devops_infrastructure": "dreamco-devops-infrastructure",
+            "dreamco.security_engineering": "dreamco-security-engineering",
+            "dreamco.industrial_automation": "dreamco-industrial-automation",
+            "dreamco.language_labs": "dreamco-language-labs",
+        }
+        for capability_id, repository_slug in expected.items():
+            self.assertEqual(
+                dispatcher.resolve_target_repo(capability_id),
+                f"DreamCo-Technologies/{repository_slug}",
+            )
+        self.assertIsNone(dispatcher.resolve_target_repo("robotics.python.kinematics_simulation"))
+
+    def test_dispatch_context_is_json_only_and_bounded(self):
+        dispatcher = CrossRepoMCPDispatcher()
+        with self.assertRaises(ValueError):
+            dispatcher.build_mission_payload("dreamco.robotics", "task-1", "objective", [])
+        with self.assertRaises(ValueError):
+            dispatcher.build_mission_payload("dreamco.robotics", "task-1", "objective", {"bad": object()})
+        with self.assertRaises(ValueError):
+            dispatcher.build_mission_payload("dreamco.robotics", "task-1", "objective", {"bad": float("nan")})
+        with self.assertRaises(ValueError):
+            dispatcher.build_mission_payload("dreamco.robotics", "task-1", "objective", {"large": "x" * 40000})
+
+    def test_remote_dispatch_requires_verified_target_authorizer(self):
+        dispatcher = CrossRepoMCPDispatcher(
+            github_token="test-token",
+            allow_remote=True,
+        )
+        result = dispatcher.dispatch_workflow("dreamco.robotics", "task-verified", "safe simulation")
+        self.assertFalse(result["dispatched"])
+        self.assertEqual(result["mode"], "blocked_unverified_target")
+        self.assertEqual(result["execution_state"], "NOT_EXECUTED")
+
+        denied = CrossRepoMCPDispatcher(
+            github_token="test-token",
+            allow_remote=True,
+            dispatch_authorizer=lambda capability_id, repository: None,
+        )
+        denied_result = denied.dispatch_workflow("dreamco.robotics", "task-denied", "safe simulation")
+        self.assertFalse(denied_result["dispatched"])
+        self.assertEqual(denied_result["mode"], "blocked_unverified_target")
+
+    def test_registry_authorizer_requires_production_state_and_pinned_commit(self):
+        class FakeRegistry:
+            def __init__(self, *, state, runtime_verified, pinned_commit):
+                self.asset = SimpleNamespace(
+                    repository="dreamco-robotics",
+                    capability_id="dreamco.robotics",
+                    current_state=state,
+                    runtime_verified=runtime_verified,
+                    pinned_commit=pinned_commit,
+                )
+
+            def discover_by_capability(self, capability_id, min_state):
+                self.assertions = (capability_id, min_state)
+                return [self.asset] if capability_id == "dreamco.robotics" else []
+
+        production = FakeRegistry(
+            state="production-verified",
+            runtime_verified=True,
+            pinned_commit="a" * 40,
+        )
+        authorize = registry_dispatch_authorizer(production)
+        self.assertEqual(
+            authorize("dreamco.robotics", "DreamCo-Technologies/dreamco-robotics"),
+            "a" * 40,
+        )
+
+        sandbox_only = FakeRegistry(
+            state="sandbox-verified",
+            runtime_verified=False,
+            pinned_commit="a" * 40,
+        )
+        self.assertIsNone(
+            registry_dispatch_authorizer(sandbox_only)(
+                "dreamco.robotics",
+                "DreamCo-Technologies/dreamco-robotics",
+            )
+        )
+
+    def test_remote_dispatch_pins_commit_and_never_claims_execution(self):
+        commit = "b" * 40
+        dispatcher = CrossRepoMCPDispatcher(
+            github_token="test-token",
+            allow_remote=True,
+            dispatch_authorizer=lambda capability_id, repository: commit,
+        )
+        response = MagicMock()
+        response.status = 204
+        with patch("buddy.integration.cross_repo_dispatcher.urllib.request.urlopen") as open_url:
+            open_url.return_value.__enter__.return_value = response
+            result = dispatcher.dispatch_workflow(
+                "dreamco.robotics",
+                "task-pinned",
+                "run safe simulation",
+            )
+        self.assertTrue(result["dispatched"])
+        self.assertEqual(result["execution_state"], "NOT_EXECUTED")
+        self.assertEqual(result["target_commit"], commit)
+        request = open_url.call_args.args[0]
+        self.assertEqual(
+            json.loads(request.data)["client_payload"]["target_commit"],
+            commit,
+        )
 
 
 if __name__ == "__main__":
