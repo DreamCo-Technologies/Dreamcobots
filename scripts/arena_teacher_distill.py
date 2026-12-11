@@ -1,0 +1,310 @@
+#!/usr/bin/env python3
+"""Dual-teacher Arena collection; sandbox verification only, never automatic training."""
+from __future__ import annotations
+import argparse
+import hashlib
+import json
+import os
+import re
+import urllib.error
+import urllib.request
+from datetime import datetime
+from pathlib import Path
+from typing import Any
+
+ROOT = Path(__file__).resolve().parents[1]
+POLICY_PATH = ROOT / "config/language_arena/teacher-provider-policy.json"
+ENDPOINTS = {"openai": "https://api.openai.com/v1/chat/completions", "xai": "https://api.x.ai/v1/chat/completions"}
+API_KEYS = {"openai": "OPENAI_API_KEY", "xai": "XAI_API_KEY"}
+LANGUAGES = ("python", "c", "rust", "swift")
+MAX_CODE_BYTES, MAX_TASKS_HARD_LIMIT, MAX_CASES = 100_000, 25, 32
+
+
+def sha256(value: str) -> str:
+    return hashlib.sha256(value.encode("utf-8")).hexdigest()
+
+
+def load_policy(path: Path = POLICY_PATH) -> dict[str, Any]:
+    policy = json.loads(path.read_text(encoding="utf-8"))
+    if policy.get("schema") != "dreamco.language_arena_teacher_provider_policy.v1":
+        raise ValueError("unsupported teacher provider policy schema")
+    execution = policy.get("execution_policy", {})
+    if execution.get("manual_dispatch_only") is not True or execution.get("sandbox_required") is not True:
+        raise PermissionError("manual dispatch and mandatory sandbox policy are required")
+    if execution.get("automatic_weight_training") is not False:
+        raise PermissionError("teacher collection must not automatically train weights")
+    return policy
+
+
+def approved_providers(policy: dict[str, Any], environ: dict[str, str] | None = None) -> list[dict[str, str]]:
+    env = os.environ if environ is None else environ
+    approved = []
+    for name, entry in policy.get("providers", {}).items():
+        if name not in ENDPOINTS or not isinstance(entry, dict) or entry.get("enabled") is not True:
+            continue
+        model_id = entry.get("model_id")
+        reviewed_at = entry.get("terms_reviewed_at")
+        reference = entry.get("terms_review_reference")
+        if (
+            entry.get("terms_reviewed") is not True
+            or entry.get("output_training_permitted") is not True
+            or not entry.get("owner_approval_id")
+            or not isinstance(model_id, str) or not model_id.strip()
+            or not isinstance(reviewed_at, str)
+            or not isinstance(reference, str) or not reference.strip()
+        ):
+            raise PermissionError(f"{name} is enabled without complete model-specific terms and owner approval")
+        try:
+            parsed = datetime.fromisoformat(reviewed_at.replace("Z", "+00:00"))
+            if parsed.tzinfo is None:
+                raise ValueError("timezone required")
+        except ValueError as exc:
+            raise PermissionError(f"{name} terms review timestamp must be timezone-aware") from exc
+        key_name = API_KEYS[name]
+        if not env.get(key_name):
+            raise PermissionError(f"{key_name} is required for enabled provider {name}")
+        approved.append({
+            "provider": name,
+            "model_id": model_id.strip(),
+            "endpoint": ENDPOINTS[name],
+            "api_key": env[key_name],
+            "terms_review_reference": reference,
+            "owner_approval_id": str(entry["owner_approval_id"]),
+        })
+    if len(approved) != 2:
+        raise PermissionError("both OpenAI and xAI require explicit model-specific approval before dual-teacher runs")
+    return approved
+
+
+def validate_task(task: Any) -> list[str]:
+    errors: list[str] = []
+    if not isinstance(task, dict):
+        return ["task_not_object"]
+    task_id = task.get("task_id")
+    if not isinstance(task_id, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{2,95}", task_id):
+        errors.append("invalid_task_id")
+    if task.get("domain") not in {"vibe_coding", "reverse_engineering"}:
+        errors.append("invalid_domain")
+    if not isinstance(task.get("prompt"), str) or not task.get("prompt", "").strip():
+        errors.append("invalid_prompt")
+    if task.get("source_rights_status") not in {"dreamco_owned", "dreamco_commissioned_with_assignment"}:
+        errors.append("source_rights_not_approved")
+    if task.get("permission_to_derive") is not True:
+        errors.append("permission_to_derive_missing")
+    if task.get("holdout") is not False or task.get("contains_answer_key") is not False:
+        errors.append("holdout_or_answer_key_not_excluded")
+    if task.get("sensitive") is not False:
+        errors.append("sensitive_data_not_excluded")
+    languages = task.get("languages", list(LANGUAGES))
+    if not isinstance(languages, list) or not languages or len(set(languages)) != len(languages) or any(x not in LANGUAGES for x in languages):
+        errors.append("invalid_languages")
+    cases = task.get("test_cases")
+    if not isinstance(cases, list) or not 1 <= len(cases) <= MAX_CASES:
+        errors.append("invalid_test_cases")
+    else:
+        for index, case in enumerate(cases):
+            if not isinstance(case, dict) or not isinstance(case.get("stdin"), str) or not isinstance(case.get("expected_stdout"), str):
+                errors.append(f"invalid_test_case_{index}")
+    return errors
+
+
+def load_tasks(path: Path, max_tasks: int) -> list[dict[str, Any]]:
+    if not 1 <= max_tasks <= MAX_TASKS_HARD_LIMIT:
+        raise ValueError(f"max_tasks must be between 1 and {MAX_TASKS_HARD_LIMIT}")
+    tasks, seen = [], set()
+    for line_number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        if not line.strip():
+            continue
+        task = json.loads(line)
+        errors = validate_task(task)
+        if errors:
+            raise ValueError(f"prompt line {line_number} rejected: {','.join(errors)}")
+        if task["task_id"] in seen:
+            raise ValueError(f"duplicate task_id: {task['task_id']}")
+        seen.add(task["task_id"])
+        tasks.append(task)
+        if len(tasks) >= max_tasks:
+            break
+    if not tasks:
+        raise ValueError("no eligible non-holdout prompts found")
+    return tasks
+
+
+def teacher_prompt(task: dict[str, Any], language: str) -> tuple[str, str]:
+    system = (
+        f"You are a clean-room {language.upper()} programming instructor. "
+        "Write one self-contained program using only the language standard library. "
+        "Read input from stdin and emit exactly the required stdout. Do not use network access, "
+        "external packages, copied third-party code, license headers, copyright notices, or prose. Return source code only."
+    )
+    user = (
+        f"Task ID: {task['task_id']}\nDomain: {task['domain']}\nSpecification:\n{task['prompt']}\n\n"
+        "The following are public training examples, not private holdouts:\n"
+        + json.dumps(task["test_cases"], ensure_ascii=False)
+        + "\nReturn only source code."
+    )
+    return system, user
+
+
+def call_teacher(provider: dict[str, str], system: str, user: str, timeout: int = 60) -> str:
+    payload = {
+        "model": provider["model_id"],
+        "temperature": 0.2,
+        "max_tokens": 4096,
+        "messages": [{"role": "system", "content": system}, {"role": "user", "content": user}],
+    }
+    request = urllib.request.Request(
+        provider["endpoint"],
+        data=json.dumps(payload).encode("utf-8"),
+        headers={"Content-Type": "application/json", "Authorization": f"Bearer {provider['api_key']}"},
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
+            body = json.loads(response.read().decode("utf-8"))
+        content = body["choices"][0]["message"]["content"]
+        if not isinstance(content, str) or not content.strip():
+            raise ValueError("provider returned no text content")
+        return content
+    except (urllib.error.URLError, urllib.error.HTTPError, KeyError, IndexError, TypeError, json.JSONDecodeError, TimeoutError) as exc:
+        raise RuntimeError(f"teacher request failed for {provider['provider']} ({type(exc).__name__})") from exc
+
+
+def extract_code(raw: str, language: str) -> str:
+    aliases = {"python": ("python", "py"), "c": ("c", "h"), "rust": ("rust", "rs"), "swift": ("swift",)}[language]
+    fence = re.escape(chr(96) * 3)
+    blocks = re.findall(fence + r"([A-Za-z0-9_+-]*)\s*\n(.*?)" + fence, raw, re.DOTALL)
+    matching = [body.strip() for label, body in blocks if not label or label.lower() in aliases]
+    if len(matching) > 1:
+        raise ValueError("teacher returned multiple code blocks")
+    code = matching[0] if matching else raw.strip()
+    if len(code.encode("utf-8")) > MAX_CODE_BYTES:
+        raise ValueError("teacher source exceeds size limit")
+    if not code:
+        raise ValueError("teacher returned empty source")
+    return code
+
+
+def evaluate_candidate(engine: Any, task: dict[str, Any], language: str, code: str) -> dict[str, Any]:
+    case_results = []
+    for index, case in enumerate(task["test_cases"]):
+        result = engine.evaluate_submission(
+            challenge_id=task["task_id"],
+            track=task["domain"],
+            language=language,
+            source_code=code,
+            test_input=case["stdin"],
+            validator_fn=lambda actual, expected=case["expected_stdout"]: actual == expected,
+            source_commit="",
+            sandbox_required=True,
+        )
+        case_results.append({
+            "case_index": index, "passed": bool(result.passed_tests), "compiled": bool(result.compiled),
+            "score": float(result.score), "environment": result.environment, "error": result.error,
+            "source_sha256": result.source_sha256, "test_input_sha256": result.test_input_sha256,
+        })
+        if result.error == "SANDBOX_REQUIRED":
+            break
+    passed = len(case_results) == len(task["test_cases"]) and all(row["passed"] for row in case_results)
+    scores = [row["score"] for row in case_results]
+    return {
+        "passed": passed, "passed_cases": sum(1 for row in case_results if row["passed"]),
+        "total_cases": len(task["test_cases"]),
+        "mean_score": round(sum(scores) / len(scores), 4) if scores else 0.0,
+        "environment": case_results[0]["environment"] if case_results else "unknown",
+        "cases": case_results,
+    }
+
+
+def build_preferences(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    grouped: dict[tuple[str, str], list[dict[str, Any]]] = {}
+    for row in records:
+        grouped.setdefault((row["task_id"], row["language"]), []).append(row)
+    pairs = []
+    for (task_id, language), candidates in sorted(grouped.items()):
+        if len(candidates) != 2 or len({x["sandbox"]["environment"] for x in candidates}) != 1:
+            continue
+        ordered = sorted(
+            candidates,
+            key=lambda row: (bool(row["sandbox"]["passed"]), row["sandbox"]["mean_score"]),
+            reverse=True,
+        )
+        if ordered[0]["code_sha256"] == ordered[1]["code_sha256"]:
+            continue
+        pairs.append({
+            "task_id": task_id, "language": language,
+            "provisional_chosen_teacher": ordered[0]["teacher"],
+            "provisional_rejected_teacher": ordered[1]["teacher"],
+            "chosen_code_sha256": ordered[0]["code_sha256"],
+            "rejected_code_sha256": ordered[1]["code_sha256"],
+            "evidence_basis": "isolated_sandbox_correctness_then_same_environment_score",
+            "status": "preference_candidate_requires_human_review",
+            "training_eligible": False,
+        })
+    return pairs
+
+
+def run(args: argparse.Namespace) -> dict[str, Any]:
+    policy = load_policy(args.policy)
+    tasks = load_tasks(args.prompts, args.max_tasks)
+    providers = approved_providers(policy)
+    from scripts.language_arena_competition import LanguageArenaEngine
+
+    engine = LanguageArenaEngine(
+        db_path=str(args.evidence_db),
+        sft_out_path=str(args.output_dir / "not_used_for_training.jsonl"),
+        timeout_seconds=15,
+    )
+    records = []
+    for task in tasks:
+        for language in task.get("languages", list(LANGUAGES)):
+            system, user = teacher_prompt(task, language)
+            for provider in providers:
+                raw = call_teacher(provider, system, user)
+                code = extract_code(raw, language)
+                sandbox = evaluate_candidate(engine, task, language, code)
+                records.append({
+                    "task_id": task["task_id"], "domain": task["domain"], "language": language,
+                    "teacher": provider["provider"], "model_id": provider["model_id"],
+                    "owner_approval_id": provider["owner_approval_id"],
+                    "terms_review_reference": provider["terms_review_reference"],
+                    "prompt_sha256": sha256(task["prompt"]), "code_sha256": sha256(code),
+                    "code": code, "sandbox": sandbox,
+                    "provenance_status": "requires_independent_review",
+                    "clean_room_status": "requires_human_review",
+                    "training_eligible": False, "training_status": "not_authorized_for_training",
+                })
+    args.output_dir.mkdir(parents=True, exist_ok=True)
+    with (args.output_dir / "teacher_candidates.jsonl").open("w", encoding="utf-8") as handle:
+        for row in records:
+            handle.write(json.dumps(row, ensure_ascii=False) + "\n")
+    pairs = build_preferences(records)
+    with (args.output_dir / "preference_candidates.jsonl").open("w", encoding="utf-8") as handle:
+        for row in pairs:
+            handle.write(json.dumps(row, ensure_ascii=False) + "\n")
+    summary = {
+        "schema": "dreamco.arena_teacher_distill_run.v1", "task_count": len(tasks),
+        "candidate_count": len(records), "sandbox_passed": sum(1 for row in records if row["sandbox"]["passed"]),
+        "preference_candidate_count": len(pairs), "training_started": False,
+        "weights_changed": False, "checkpoint_promoted": False,
+        "committed_to_repository": False, "status": "review_queue_only",
+    }
+    (args.output_dir / "summary.json").write_text(json.dumps(summary, indent=2) + "\n", encoding="utf-8")
+    return summary
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--prompts", type=Path, required=True)
+    parser.add_argument("--policy", type=Path, default=POLICY_PATH)
+    parser.add_argument("--output-dir", type=Path, default=Path("artifacts/teacher-distill"))
+    parser.add_argument("--evidence-db", type=Path, default=Path("artifacts/telemetry/teacher-evidence.db"))
+    parser.add_argument("--max-tasks", type=int, default=10)
+    args = parser.parse_args()
+    summary = run(args)
+    print(json.dumps(summary, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
