@@ -1,0 +1,52 @@
+import unittest
+from scripts.arena_teacher_distill import approved_providers, build_preferences, extract_code, validate_task
+
+class ArenaTeacherDistillTests(unittest.TestCase):
+    def setUp(self):
+        self.task = {
+            "task_id": "VC-TEST-001", "domain": "vibe_coding",
+            "prompt": "Read one line and print it unchanged.",
+            "source_rights_status": "dreamco_owned", "permission_to_derive": True,
+            "holdout": False, "contains_answer_key": False, "sensitive": False,
+            "languages": ["python", "c", "rust", "swift"],
+            "test_cases": [{"stdin": "hello\n", "expected_stdout": "hello\n"}],
+        }
+
+    def test_valid_task(self):
+        self.assertEqual(validate_task(self.task), [])
+
+    def test_holdout_and_unknown_rights_are_rejected(self):
+        self.assertIn("holdout_or_answer_key_not_excluded", validate_task({**self.task, "holdout": True}))
+        self.assertIn("source_rights_not_approved", validate_task({**self.task, "source_rights_status": "unknown"}))
+
+    def test_missing_permission_is_rejected(self):
+        self.assertIn("permission_to_derive_missing", validate_task({**self.task, "permission_to_derive": False}))
+
+    def test_multiple_code_blocks_are_rejected(self):
+        fence = chr(96) * 3
+        with self.assertRaises(ValueError):
+            extract_code(fence + "python\nprint(1)\n" + fence + "\n" + fence + "python\nprint(2)\n" + fence, "python")
+
+    def test_language_fence_is_extracted(self):
+        fence = chr(96) * 3
+        self.assertEqual(extract_code(fence + "rust\nfn main() {}\n" + fence, "rust"), "fn main() {}")
+
+    def test_provider_policy_fails_closed_until_both_approved(self):
+        policy = {"providers": {"openai": {"enabled": False}, "xai": {"enabled": False}}}
+        with self.assertRaises(PermissionError):
+            approved_providers(policy, {})
+
+    def test_preference_pair_is_only_provisional_and_not_trainable(self):
+        base = {
+            "task_id": "VC-TEST-001", "language": "python",
+            "sandbox": {"passed": True, "mean_score": 90, "environment": "same"},
+            "code_sha256": "a" * 64, "teacher": "openai",
+        }
+        other = {**base, "teacher": "xai", "sandbox": {"passed": False, "mean_score": 0, "environment": "same"}, "code_sha256": "b" * 64}
+        pair = build_preferences([base, other])[0]
+        self.assertEqual(pair["status"], "preference_candidate_requires_human_review")
+        self.assertFalse(pair["training_eligible"])
+
+
+if __name__ == "__main__":
+    unittest.main()
