@@ -221,6 +221,7 @@ class CrossRepoMCPDispatcher:
                     "mode": "github_repository_dispatch",
                     "http_status": response.status,
                     "target_repo": payload["target_repository"],
+                    "target_commit": target_commit,
                     "execution_state": "NOT_EXECUTED",
                     "note": "GitHub accepted the event; specialist execution and result verification are separate gates.",
                 }
