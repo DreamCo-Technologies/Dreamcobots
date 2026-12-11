@@ -50,11 +50,18 @@ jobs:
         env:
           OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
           XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
+          BUDDY_ARENA_HIDDEN_TESTS_JSON: ${{ secrets.BUDDY_ARENA_HIDDEN_TESTS_JSON }}
         run: |
+          hidden_args=()
+          if [ -n "$BUDDY_ARENA_HIDDEN_TESTS_JSON" ]; then
+            printf '%s' "$BUDDY_ARENA_HIDDEN_TESTS_JSON" > "$RUNNER_TEMP/buddy-hidden-tests.json"
+            hidden_args+=(--hidden-tests "$RUNNER_TEMP/buddy-hidden-tests.json")
+          fi
           python3 scripts/arena_teacher_distill.py \
             --prompts "${{ inputs.prompt_file }}" \
             --max-tasks "${{ inputs.max_tasks }}" \
-            --output-dir artifacts/teacher-distill
+            --output-dir artifacts/teacher-distill \
+            "${hidden_args[@]}"
       - name: Upload review-only evidence
         if: always()
         uses: actions/upload-artifact@v4
