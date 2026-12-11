@@ -5,7 +5,10 @@ from pathlib import Path
 
 from buddy.runtime.revolutionary_division import MissionRequest, RevolutionaryDivisionBase, verify_receipt_hash
 from buddy.telemetry.evidence_ledger import BuddyEvidenceLedger
-from types import SimpleNamespace\nfrom unittest.mock import MagicMock, patch\n\nfrom buddy.integration.cross_repo_dispatcher import CrossRepoMCPDispatcher, registry_dispatch_authorizer
+from types import SimpleNamespace
+from unittest.mock import MagicMock, patch
+
+from buddy.integration.cross_repo_dispatcher import CrossRepoMCPDispatcher, registry_dispatch_authorizer
 
 
 class DemoDivision(RevolutionaryDivisionBase):
