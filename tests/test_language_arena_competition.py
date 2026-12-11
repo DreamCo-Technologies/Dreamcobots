@@ -6,7 +6,12 @@ import sqlite3
 import subprocess
 import sys
 
-from scripts.language_arena_competition import ArenaResult, LANGUAGE_OWNERS, LanguageArenaEngine
+from scripts.language_arena_competition import (
+    ArenaResult,
+    LANGUAGE_OWNERS,
+    LanguageArenaEngine,
+    build_compile_command,
+)
 from scripts.run_re_arena_demo import (
     SUBMISSIONS, TEST_HEX, TEST_CASES, load_specialist_commits, load_specialist_submissions, validate_packet_json,
 )
@@ -351,3 +356,15 @@ def test_specialist_commit_loader_rejects_dirty_worktrees(tmp_path):
     import pytest
     with pytest.raises(ValueError, match="Dirty specialist worktree"):
         load_specialist_commits(root)
+
+
+def test_vc_log_c_compiler_links_json_c_only_for_the_declared_challenge():
+    from pathlib import Path
+
+    source = Path("/tmp/arena.c")
+    binary = Path("/tmp/arena")
+    vc_log = build_compile_command("c", "clang", source, binary, "VC-LOG-001")
+    baseline = build_compile_command("c", "clang", source, binary, "RE-BIN-001")
+    assert vc_log[-2:] == ["-lm", "-ljson-c"]
+    assert "-ljson-c" not in baseline
+    assert baseline[-1] == "-lm"
