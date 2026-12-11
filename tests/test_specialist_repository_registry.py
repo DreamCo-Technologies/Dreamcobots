@@ -56,6 +56,10 @@ class SpecialistRepositoryRegistryTests(unittest.TestCase):
                     self.assertFalse(row["repository_exists"])
                     self.assertFalse(row["standalone_release_ready"])
                     self.assertNotIn("manifest_pr_url", row)
+                elif row["repository"] == "dreamco-industrial-automation":
+                    self.assertEqual(row["status"], "foundation_merged_not_runtime_verified")
+                    self.assertIn("/pull/1", row["manifest_pr_url"])
+                    self.assertFalse(row["runtime_verified"])
                 else:
                     self.assertEqual(row["status"], "manifest_pr_open")
                     self.assertIn("/pull/", row["manifest_pr_url"])

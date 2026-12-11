@@ -1,7 +1,7 @@
 {
   "schema": "dreamco.specialist_repository_registry.v1",
   "version": "1.1.0",
-  "updated_at": "2026-12-04",
+  "updated_at": "2026-12-11",
   "orchestration": {
     "owner": "DreamCo-Technologies/Dreamcobots",
     "component": "Buddy OS / CommandCore",
@@ -12,9 +12,9 @@
   },
   "summary": {
     "specialist_repositories": 15,
-    "manifest_pull_requests_open": 14,
+    "manifest_pull_requests_open": 13,
     "runtime_verified": 0,
-    "note": "Fourteen specialist repositories have manifest-only PRs open and remain runtime-unverified. dreamco-media-studio is catalogued inside Dreamcobots but its standalone GitHub repository does not yet exist; it is not dispatchable or verified."
+    "note": "Thirteen of fourteen existing specialist repositories still have their operational-foundation PRs open; dreamco-industrial-automation PR #1 is merged. All fourteen remain runtime-unverified. dreamco-media-studio is catalogued inside Dreamcobots but its standalone GitHub repository does not yet exist; it is not dispatchable or verified."
   },
   "specialist_repositories": [
     {
@@ -396,7 +396,7 @@
       "domain": "industrial_control",
       "manifest_path": ".dreamco/capability.json",
       "manifest_pr_url": "https://github.com/DreamCo-Technologies/dreamco-industrial-automation/pull/1",
-      "status": "manifest_pr_open",
+      "status": "foundation_merged_not_runtime_verified",
       "runtime_verified": false,
       "local_orchestration": false,
       "promotion_requirements": {
