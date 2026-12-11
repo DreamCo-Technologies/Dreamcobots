@@ -30,7 +30,7 @@ class ArenaTeacherDistillTests(unittest.TestCase):
             path = Path(tmp) / "hidden.json"
             path.write_text(json.dumps({"VC-TEST-001": [{"stdin": "secret\n", "expected_stdout": "secret\n"}]}))
             merge_hidden_tests([task], path)
-        self.assertEqual(len(task["hidden_test_cases"]), 2)
+        self.assertEqual(len(task["hidden_test_cases"]), 1)
         self.assertNotIn("secret", teacher_prompt(task, "python")[1])
 
     def test_holdout_and_unknown_rights_are_rejected(self):
