@@ -18,8 +18,8 @@ class Canonical121DivisionCatalogTests(unittest.TestCase):
     def test_every_model_is_a_first_class_division(self):
         rows = self.catalog["divisions"]
         self.assertEqual(121, len(rows))
-        self.assertEqual(120, len({row["division_id"] for row in rows}))
-        self.assertEqual(120, len({row["model_id"] for row in rows}))
+        self.assertEqual(121, len({row["division_id"] for row in rows}))
+        self.assertEqual(121, len({row["model_id"] for row in rows}))
 
     def test_masterbot_and_domain_divisions_remain_separate(self):
         rows = self.catalog["divisions"]
