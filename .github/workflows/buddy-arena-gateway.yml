@@ -7,6 +7,7 @@ on:
       - "server/buddy-arena-gateway.ts"
       - "server/routes.ts"
       - "tests/buddy-arena-gateway.test.ts"
+      - "tests/routes.test.ts"
       - ".github/workflows/buddy-arena-gateway.yml"
   pull_request:
     paths:
@@ -33,4 +34,4 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run check
-      - run: node --import tsx --test tests/buddy-arena-gateway.test.ts
+      - run: node --import tsx --test tests/buddy-arena-gateway.test.ts tests/routes.test.ts
