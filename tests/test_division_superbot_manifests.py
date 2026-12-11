@@ -43,7 +43,7 @@ class DivisionSuperbotManifestTests(unittest.TestCase):
         }
         self.policy = {
             "status": "PLAN_DEFINED_NOT_EXECUTED",
-            "student_size": {"initial_parameter_target": 45000000},
+            "student_size": {"initial_parameter_target": 45038208},
             "tokenizer": {"default_mode": "division_owned_native_byte_fallback", "vocab_size": 268, "fit_split": "train"},
             "training": {"strategy": "From-scratch native PyTorch full-weight pretraining, followed by full-weight SFT or continued pretraining.", "qualifying_training_scope": "all_model_parameters_full_weight", "adapter_methods": {"qualifies_as_independent_45m_model": False}},
         }
@@ -85,7 +85,7 @@ class DivisionSuperbotManifestTests(unittest.TestCase):
         self.assertEqual(result["domainProfile"]["serves"], ["traders", "finance teams"])
         self.assertEqual(result["candidateUserJobAreas"][0]["status"], "hypothesis_not_validated")
         self.assertEqual(result["modelTraining"]["status"], "planned")
-        self.assertEqual(result["modelTraining"]["parameterTarget"], 45000000)
+        self.assertEqual(result["modelTraining"]["parameterTarget"], 45038208)
         self.assertEqual(result["modelTraining"]["tokenizerMode"], "division_owned_native_byte_fallback")
         self.assertEqual(result["modelTraining"]["tokenizerVocabSize"], 268)
         self.assertTrue(result["modelTraining"]["tokenizerDivisionOwned"])
