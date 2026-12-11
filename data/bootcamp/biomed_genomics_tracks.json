@@ -1,7 +1,7 @@
 {
   "schema_version": "DREAMCO-BIOMED-GENOMICS-v1",
   "title": "DreamCo College of Biomedical Sciences & Genomics",
-  "status": "division_ids_authorized;_45m_category_targets_specified;_training_blocked_pending_rights_and_scientific_review",
+  "status": "OWNER_APPROVED_DOMAIN_NUMBERS;_45M_SPECIALIST_TARGETS_SPECIFIED;_TRAINING_BLOCKED_PENDING_RIGHTS_AND_SCIENTIFIC_REVIEW",
   "purpose": "Original educational curriculum for biology, bioinformatics, pre-clinical concepts, and supervised laboratory systems.",
   "safety_boundary": {
     "allowed": "Educational explanations, synthetic/reference-sequence computation, literature metadata review, and simulated laboratory workflows.",
@@ -13,26 +13,26 @@
     {
       "division_id": 48,
       "division": "DreamHealth",
+      "domain_id": "dreamhealth",
+      "model_id": "dreamco/domain/dreamhealth-45038208",
       "role": "Health education, medical-literature literacy, anatomy and physiology concepts; no clinical decision-making.",
-      "mapping_status": "approved_user_authorized_domain_division_namespace;_masterbot_namespace_owners_preserved"
+      "mapping_status": "approved_user_authorized_domain_division_number"
     },
     {
       "division_id": 47,
       "division": "DreamScience",
+      "domain_id": "dreamscience",
+      "model_id": "dreamco/domain/dreamscience-45038208",
       "role": "Scientific method, molecular biology, reproducible computation, evidence appraisal.",
-      "mapping_status": "approved_user_authorized_domain_division_namespace;_masterbot_namespace_owners_preserved"
+      "mapping_status": "approved_user_authorized_domain_division_number"
     },
     {
       "division_id": 23,
       "division": "DreamBiotech",
+      "category_id": "dreambiotech",
+      "model_id": "dreamco/category/dreambiotech-45038208",
       "role": "Bioinformatics, synthetic sequence laboratories, biotechnology concepts and robotics workflow simulation.",
-      "mapping_status": "approved_user_authorized_domain_division_namespace;_masterbot_namespace_owners_preserved"
-    },
-    {
-      "division_id": 23,
-      "division": "DreamBiotech",
-      "role": "Bioinformatics, synthetic sequence laboratories, biotechnology concepts and robotics workflow simulation.",
-      "mapping_status": "approved_user_authorized_domain_division_namespace;_masterbot_23_dreamlegal_retained_in_separate_masterbot_namespace"
+      "mapping_status": "approved_user_authorized_45m_specialist_category"
     }
   ],
   "roles": {
@@ -272,17 +272,20 @@
     "rule": "A receipt proves only that a specific sandbox computation ran; it does not prove scientific validity, model mastery, clinical competence, regulatory compliance, or production readiness."
   },
   "division_mapping": {
-    "status": "blocked_pending_owner_confirmation",
-    "reason": "The requested division IDs/names do not match the repository's current canonical and proposed registries. Do not route jobs or assign mastery until reconciled.",
+    "status": "owner_approved_domain_namespace",
+    "reason": "The user explicitly authorized DreamHealth 48, DreamScience 47, and DreamBiotech 23. These identifiers are domain division numbers, separate from the 65-MasterBot numeric identity namespace. DreamBiotech is a 45M specialist category under DreamScience, not an additional independent full-weight model.",
     "repository_evidence": {
+      "domain_registry": "config/domain-55-training-registry.json",
+      "model_fleet": "config/model-fleet-120-registry.json",
       "canonical_crosswalk": "config/generated/masterbot-55-domain-crosswalk.json",
-      "proposed_65_lane_registry": "config/proposed-65-lane-curriculum.json",
-      "current_division_profiles": [
-        "config/divisions/dreamhealth.json",
-        "config/divisions/dreamscience.json"
-      ],
-      "dreambiotech_profile": "not_found_at_config/divisions/dreambiotech.json"
+      "masterbot_registry": "config/masterbot-65-registry.json",
+      "category_registry": "config/biomed-45m-specialist-category-registry.json"
     },
-    "required_action": "Confirm the authoritative mapping for DreamHealth, DreamScience, and DreamBiotech before activating division-targeted runtime routing."
+    "masterbot_collision_resolution": {
+      "23": "DreamLegal remains MasterBot 23; DreamBiotech is domain category 23.",
+      "47": "DreamBenchmark remains MasterBot 47; DreamScience is domain division 47.",
+      "48": "DreamKnowledge remains MasterBot 48; DreamHealth is domain division 48."
+    },
+    "runtime_routing_status": "NOT_ENABLED_PENDING_DATA_RIGHTS_SCIENTIFIC_REVIEW_AND_RUNTIME_CONTRACT_TESTS"
   }
 }

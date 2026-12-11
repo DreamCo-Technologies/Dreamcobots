@@ -125,6 +125,7 @@ def build_catalog(masterbot_doc: dict[str, Any], domain_doc: dict[str, Any],
             "artifacts": row["artifacts"],
             "crosswalk": {
                 "mapping_status": link["mapping_status"],
+                "domain_division_number": row.get("division_number"),
                 "primary_masterbot_id": link.get("masterbot_id"),
                 "primary_masterbot_name": link.get("masterbot_name"),
                 "collaborator_masterbot_ids": link.get("collaborator_masterbot_ids", []),

@@ -21,7 +21,9 @@
     "Ten supplemental domains retain their own identities and approved collaborator links; no new MasterBot IDs are invented.",
     "MasterBots 46-65 are shared-platform services available to all 55 domains and have no primary domain owner.",
     "Each of the first 45 MasterBots has at most one primary domain; collaborator relationships are separate.",
-    "Mapping approval does not imply training, runtime integration, evaluation, or production readiness."
+    "Mapping approval does not imply training, runtime integration, evaluation, or production readiness.",
+    "Domain division numbers are a separate namespace from MasterBot numeric IDs; the user-authorized biomedical IDs do not reassign MasterBot identities.",
+    "DreamHealth domain division 48 and DreamScience domain division 47 retain MasterBot primary mappings 25 and 30; MasterBot IDs 47 and 48 remain DreamBenchmark and DreamKnowledge."
   ],
   "domains": [
     {
@@ -598,7 +600,8 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "division_number": 48
     },
     {
       "domain_id": "dreaminfluence",
@@ -1006,7 +1009,8 @@
         "verification_method": "authenticated_github_account_and_repository_permission_lookup",
         "verified_on": "2026-12-07",
         "cryptographic_signature": "not_present"
-      }
+      },
+      "division_number": 47
     },
     {
       "domain_id": "dreamsocial",

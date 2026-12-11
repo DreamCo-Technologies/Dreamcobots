@@ -98,6 +98,7 @@ export const DIVISION_DOMAIN_PROFILES: Record<string, DivisionDomainProfile> = {
     boundary: "Sensitive traits, third-party personal data, and high-impact decisions cannot be inferred or sold.",
     focusAreas: ["customer research", "feedback analysis", "retention evidence", "journey analysis", "service personalization"],
   },
+
   DreamCyber: {
     purpose: "Help owners assess, monitor, harden, and recover their authorized systems with defensive security evidence.",
     serves: ["business owners", "security teams", "developers"],

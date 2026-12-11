@@ -25,6 +25,9 @@ class ProductionClosureContractTests(unittest.TestCase):
         domains = json.loads((ROOT / "config/domain-55-training-registry.json").read_text(encoding="utf-8"))
         self.assertEqual(domains["canonical_count"], 55)
         self.assertEqual(len(domains["domains"]), 55)
+        by_name = {row["domain_name"]: row for row in domains["domains"]}
+        self.assertEqual(by_name["DreamHealth"]["division_number"], 48)
+        self.assertEqual(by_name["DreamScience"]["division_number"], 47)
         self.assertEqual(len({row["model_id"] for row in domains["domains"]}), 55)
         self.assertEqual(len({row["artifacts"]["root"] for row in domains["domains"]}), 55)
         self.assertTrue(all(row["parameter_count_target"] == 45_038_208 for row in domains["domains"]))

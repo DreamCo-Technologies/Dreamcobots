@@ -40,6 +40,11 @@ class Canonical120DivisionCatalogTests(unittest.TestCase):
             "unresolved_masterbot_mappings": 0,
         }, self.catalog["counts"])
 
+    def test_biomedical_domain_numbers_are_separate_from_masterbot_ids(self):
+        rows = {row["division_name"]: row for row in self.catalog["divisions"] if row["division_type"] == "domain"}
+        self.assertEqual(48, rows["DreamHealth"]["crosswalk"]["domain_division_number"])
+        self.assertEqual(47, rows["DreamScience"]["crosswalk"]["domain_division_number"])
+
     def test_all_records_keep_independent_full_weight_requirements(self):
         for row in self.catalog["divisions"]:
             with self.subTest(division=row["division_id"]):
