@@ -91,6 +91,22 @@ jobs:
   certify:
     runs-on: ubuntu-latest
     timeout-minutes: 240
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: dreamco_ci
+          POSTGRES_USER: dreamco_ci
+          POSTGRES_PASSWORD: dreamco_ci_only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U dreamco_ci -d dreamco_ci"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgresql://dreamco_ci:dreamco_ci_only@localhost:5432/dreamco_ci
     steps:
       - uses: actions/checkout@v7
         with:
