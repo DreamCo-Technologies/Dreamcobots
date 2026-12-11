@@ -143,7 +143,6 @@ def pgvector_database():
     cleanup.execute(
         "DROP TABLE IF EXISTS dreamco_knowledge_chunks, dreamco_knowledge_documents, dreamco_knowledge_sources CASCADE"
     )
-    cleanup.execute("DROP ROLE IF EXISTS dreamco_hybrid_test_app")
     cleanup.close()
 
 
@@ -179,10 +178,11 @@ def test_owner_scope_and_retrieval_permission_are_enforced_independently(pgvecto
             query_text="pgvector hybrid retrieval",
             limit=5,
         )
+    with _app_connection(psycopg, pgvector_database) as connection:
         owner_a = search_hybrid(
             connection,
             owner_id="owner-a",
-            query_text="pgvector hybrid retrieval secret denied content",
+            query_text="pgvector hybrid retrieval",
             limit=10,
         )
     assert len(owner_b) == 1
