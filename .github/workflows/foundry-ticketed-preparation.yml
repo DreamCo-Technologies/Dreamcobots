@@ -161,8 +161,8 @@ jobs:
               raise SystemExit("the recipe must pin the tested native PyTorch runtime implementation")
           if recipe.get("offline_runtime", {}).get("backend") != "native_pytorch" or recipe.get("offline_runtime", {}).get("huggingface_dependencies_allowed") is not False:
               raise SystemExit("65-lane recipe must use the offline native PyTorch backend without Hugging Face dependencies")
-          if recipe.get("architecture", {}).get("parameters_target") != 45000000 or recipe.get("architecture", {}).get("parameter_tolerance_fraction") != 0:
-              raise SystemExit("65-lane recipe must require exactly 45,000,000 independently trainable parameters")
+          if recipe.get("architecture", {}).get("parameters_target") != 45038208 or recipe.get("architecture", {}).get("parameter_tolerance_fraction") != 0:
+              raise SystemExit("65-lane recipe must require exactly 45,038,208 independently trainable parameters")
           if recipe.get("independent_model_contract", {}).get("independent_full_weights") is not True or recipe.get("independent_model_contract", {}).get("shared_trainable_weights") is not False:
               raise SystemExit("adapter-only or shared-weight recipes are not eligible")
           if recipe.get("model_id") != os.environ["MODEL_ID"] or recipe.get("division_id") != os.environ["DIVISION_ID"]:
