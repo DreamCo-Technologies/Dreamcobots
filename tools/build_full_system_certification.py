@@ -50,7 +50,9 @@ def runtime_connection_evidence_valid(document):
         runtime_verified = row.get("runtime_verified")
         if not isinstance(connection_id, str) or not connection_id.strip():
             return False
-        if state not in allowed_states or type(runtime_verified) is not bool:
+        if not isinstance(state, str) or state not in allowed_states:
+            return False
+        if type(runtime_verified) is not bool:
             return False
         if runtime_verified is not (state == "runtime_verified"):
             return False
