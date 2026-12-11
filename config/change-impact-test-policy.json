@@ -884,6 +884,18 @@
         "tests/test_division_model_registry.py"
       ],
       "reason": "Reconcile owner-approved 45 primary, ten collaborator-only, and 20 shared-platform mappings without fabricating primary owners."
+    },
+    {
+      "sources": [
+        "tools/smoke_production_runtime.py",
+        ".github/workflows/full-system-certification.yml"
+      ],
+      "tests": [
+        "tests/test_smoke_production_runtime.py",
+        "tests/test_full_system_operational_certification.py",
+        "tests/test_full_system_certification_workflow_order.py"
+      ],
+      "reason": "Require route registration and a live database probe in the production runtime smoke, with external provider configuration reported separately and a tested ephemeral database bootstrap."
     }
   ],
   "evidence_rules": {
