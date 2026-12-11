@@ -884,6 +884,16 @@
         "tests/test_division_model_registry.py"
       ],
       "reason": "Reconcile owner-approved 45 primary, ten collaborator-only, and 20 shared-platform mappings without fabricating primary owners."
+    },
+    {
+      "sources": [
+        "config/specialist-repository-registry.json",
+        "website/data/specialist-repository-registry.json"
+      ],
+      "tests": [
+        "tests/test_specialist_repository_registry.py"
+      ],
+      "reason": "Keep specialist PR merge counts, lifecycle claims, and public registry projection aligned with verified GitHub state."
     }
   ],
   "evidence_rules": {
