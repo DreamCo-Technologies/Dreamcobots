@@ -22,6 +22,10 @@ ENDPOINTS = {"openai": "https://api.openai.com/v1/chat/completions", "xai": "htt
 API_KEYS = {"openai": "OPENAI_API_KEY", "xai": "XAI_API_KEY"}
 LANGUAGES = ("python", "c", "rust", "swift")
 MAX_CODE_BYTES, MAX_TASKS_HARD_LIMIT, MAX_CASES = 100_000, 25, 32
+BANNED_LICENSE_PATTERNS = (
+    r"SPDX-License-Identifier", r"Copyright\\s+\\(c\\)", r"All rights reserved",
+    r"GNU General Public License", r"Apache License", r"MIT License", r"BSD \\d-Clause",
+)
 
 
 def sha256(value: str) -> str:
@@ -247,10 +251,28 @@ def extract_code(raw: str, language: str) -> str:
     return code
 
 
+def clean_room_check(code: str) -> tuple[bool, str]:
+    if not code or len(code.strip()) < 10:
+        return False, "empty_or_too_short"
+    for pattern in BANNED_LICENSE_PATTERNS:
+        if re.search(pattern, code, re.IGNORECASE):
+            return False, "license_or_copyright_marker"
+    return True, "no_known_license_marker_detected"
+
+
 def evaluate_candidate(engine: Any, task: dict[str, Any], language: str, code: str, include_repair_errors: bool = False) -> dict[str, Any]:
-    case_results = []
+    clean, clean_reason = clean_room_check(code)
     examples = task["examples"]
     hidden = task.get("hidden_test_cases", [])
+    if not clean:
+        return {
+            "passed": False, "passed_cases": 0, "total_cases": len(examples) + len(hidden),
+            "mean_score": -100.0, "environment": "clean_room_gate",
+            "public_example_count": len(examples), "hidden_test_count": len(hidden),
+            "hidden_tests_present": bool(hidden), "clean_room_passed": False,
+            "clean_room_reason": clean_reason, "cases": [],
+        }
+    case_results = []
     all_cases = [(case, "public_example") for case in examples] + [(case, "hidden_test") for case in hidden]
     for index, (case, visibility) in enumerate(all_cases):
         result = engine.evaluate_submission(
@@ -319,6 +341,8 @@ def build_preferences(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
     pairs = []
     for (task_id, language), candidates in sorted(grouped.items()):
         if len(candidates) != 2 or len({x["sandbox"]["environment"] for x in candidates}) != 1:
+            continue
+        if not all(row["sandbox"].get("clean_room_passed", True) for row in candidates):
             continue
         ordered = sorted(
             candidates,
@@ -398,7 +422,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                     "terms_review_reference": provider["terms_review_reference"],
                     "prompt_sha256": sha256(task["prompt"]),
                     "initial_code_sha256": sha256(initial_code), "code_sha256": sha256(code),
-                    "repair_attempts": repair_attempts, "code": code, "sandbox": sandbox,
+                    "repair_attempts": repair_attempts, "code": code if sandbox.get("clean_room_passed", True) else None, "sandbox": sandbox,
                     "provenance_status": "requires_independent_review",
                     "clean_room_status": "requires_human_review",
                     "training_eligible": False, "training_status": "not_authorized_for_training",
