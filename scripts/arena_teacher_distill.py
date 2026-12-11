@@ -407,8 +407,9 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                         "compiler_error_sha256": sha256(compiler_stderr),
                         "repair_compiled": all(case["compiled"] for case in repaired_sandbox["cases"]),
                         "repair_passed_all_tests": repaired_sandbox["passed"],
-                        "broken_code": code, "repaired_code": repaired,
-                        "status": "compiler_fix_candidate_requires_human_review",
+                        "broken_code": code if sandbox.get("clean_room_passed", True) else None,
+                        "repaired_code": repaired if repaired_sandbox.get("clean_room_passed", True) else None,
+                        "status": "compiler_fix_candidate_requires_human_review" if repaired_sandbox.get("clean_room_passed", True) else "blocked_clean_room_gate",
                         "training_eligible": False,
                     })
                     code, sandbox = repaired, repaired_sandbox
@@ -425,7 +426,7 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
                     "initial_code_sha256": sha256(initial_code), "code_sha256": sha256(code),
                     "repair_attempts": repair_attempts, "code": code if sandbox.get("clean_room_passed", True) else None, "sandbox": sandbox,
                     "provenance_status": "requires_independent_review",
-                    "clean_room_status": "requires_human_review",
+                    "clean_room_status": "requires_human_review" if sandbox.get("clean_room_passed", True) else "blocked_license_marker",
                     "training_eligible": False, "training_status": "not_authorized_for_training",
                 })
     args.output_dir.mkdir(parents=True, exist_ok=True)
