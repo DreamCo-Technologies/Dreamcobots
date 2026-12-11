@@ -15,21 +15,35 @@
       "title": "High-speed log and spec parser",
       "status": "spec_only",
       "objective": "Normalize noisy business/event lines into validated, deduplicated JSON records.",
-      "input_contract": "UTF-8 line stream with timestamps, event IDs, optional fields, malformed rows and duplicate IDs.",
-      "output_contract": "Canonical JSON array sorted by event timestamp and stable event ID; malformed rows reported separately.",
+      "input_contract": "UTF-8 JSON Lines; each line is a flat object with non-empty ASCII string fields event_id, timestamp and event_type; optional fields are JSON scalars only; maximum line size 65536 bytes.",
+      "output_contract": "JSON object with records sorted by timestamp then event_id, malformed rows containing stable error codes and 1-based line numbers, and duplicate_ids_resolved count.",
       "correctness_dimensions": [
-        "field normalization",
-        "schema validation",
-        "duplicate resolution",
-        "malformed input handling",
-        "stable ordering"
+        "ASCII field trimming",
+        "event_type lowercase normalization",
+        "scalar optional field preservation",
+        "latest-timestamp duplicate resolution with first-row tie break",
+        "stable malformed error codes",
+        "stable output ordering"
       ],
       "scale": "100000 mixed records",
       "reference_status": "python_reference_available_not_four_language_complete",
       "reference_runner": "scripts/arena_reference_challenges.py",
       "reference_function": "normalize_event_lines",
       "four_language_execution_status": "NOT_IMPLEMENTED",
-      "untrusted_execution_status": "DISABLED"
+      "untrusted_execution_status": "DISABLED",
+      "max_line_bytes": 65536,
+      "deduplication_policy": "Keep the row with the lexically greatest timestamp per event_id; on equal timestamps keep the first valid row.",
+      "malformed_error_codes": [
+        "invalid_json",
+        "record_must_be_object",
+        "required_fields_must_be_nonempty_ascii_strings",
+        "optional_fields_must_be_scalar",
+        "line_exceeds_size_limit"
+      ],
+      "fixture_paths": [
+        "fixtures/language_arena/vc-log-001/mixed.jsonl",
+        "fixtures/language_arena/vc-log-001/expected.json"
+      ]
     },
     {
       "id": "VC-INDEX-001",
