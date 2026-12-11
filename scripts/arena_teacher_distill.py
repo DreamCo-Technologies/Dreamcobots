@@ -23,8 +23,8 @@ API_KEYS = {"openai": "OPENAI_API_KEY", "xai": "XAI_API_KEY"}
 LANGUAGES = ("python", "c", "rust", "swift")
 MAX_CODE_BYTES, MAX_TASKS_HARD_LIMIT, MAX_CASES = 100_000, 25, 32
 BANNED_LICENSE_PATTERNS = (
-    r"SPDX-License-Identifier", r"Copyright\\s+\\(c\\)", r"All rights reserved",
-    r"GNU General Public License", r"Apache License", r"MIT License", r"BSD \\d-Clause",
+    r"SPDX-License-Identifier", r"Copyright\s+\(c\)", r"All rights reserved",
+    r"GNU General Public License", r"Apache License", r"MIT License", r"BSD \d-Clause",
 )
 
 
@@ -305,6 +305,7 @@ def evaluate_candidate(engine: Any, task: dict[str, Any], language: str, code: s
         "public_example_count": len(examples),
         "hidden_test_count": len(hidden),
         "hidden_tests_present": bool(hidden),
+        "clean_room_passed": True, "clean_room_reason": clean_reason,
         "mean_score": round(sum(scores) / len(scores), 4) if scores else 0.0,
         "environment": case_results[0]["environment"] if case_results else "unknown",
         "cases": case_results,
