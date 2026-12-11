@@ -14,7 +14,7 @@ def fixtures():
                "owner_approval": None} for i in range(1, 66)]
     divisions = [{"domain_id": f"domain{i}", "domain_name": f"Domain{i}",
                   "delivery": "shared_ai_model_literacy_foundation",
-                  "specialist_assignment": "review_required_before_owner_specific_work"}
+                  "specialist_assignment": "review_required_before_owner_specific_work", "review_required": True}
                  for i in range(1, 56)]
     assignments = [{"masterbot_id": i, "masterbot_name": f"Bot{i}",
                     "mapping_status": "proposed_exact_name_match" if i <= 45 else "unresolved",
@@ -90,7 +90,7 @@ class DivisionMasterBotCoverageTests(unittest.TestCase):
             "specialist_ownership_review_required": False,
         })
         report = audit(registry, crosswalk, course)
-        self.assertFalse(any("domain1" in error or "MasterBot 1" in error for error in report["errors"]))
+        self.assertFalse(any(error.startswith("division domain1 ") or error.startswith("MasterBot 1 ") for error in report["errors"]))
         self.assertEqual(report["approved_primary_domain_mappings"], 1)
         self.assertEqual(report["approved_masterbot_owners"], 1)
         self.assertFalse(report["specialist_routing_authorized_by_audit"])
