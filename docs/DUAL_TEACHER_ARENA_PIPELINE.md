@@ -22,7 +22,7 @@ This workflow adds ChatGPT/OpenAI and Grok/xAI as optional teacher providers for
 
 The provider policy ships disabled. The collector also enforces the canonical config/buddy-teacher-permissions.json default-DENY policy; a separate enabled flag cannot bypass it. Before enabling either provider, add a matching approved_teachers grant there and record the exact provider_id, model_id, timezone-aware terms review timestamp, terms reference, explicit permission for the intended output-training use, and owner approval ID. Add OPENAI_API_KEY and XAI_API_KEY as repository Actions secrets. Provider terms and output-use permission must be checked for the exact model and intended use; do not infer permission from API access.
 
-Run the workflow manually with a prompt file that follows the sample at config/language_arena/teacher-prompts.jsonl. Each task must state DreamCo ownership or documented assignment, permission_to_derive=true, holdout=false, contains_answer_key=false, sensitive=false, and exact test cases. Maximum batch size is 25 tasks.
+Run the workflow manually with a prompt file that follows the sample at config/language_arena/teacher-prompts.jsonl. Each public task must state DreamCo ownership or documented assignment, permission_to_derive=true, holdout=false, contains_answer_key=false, sensitive=false, and public examples. Optional private assertions can be supplied through the BUDDY_ARENA_HIDDEN_TESTS_JSON Actions secret, keyed by task_id; the collector runs them in the sandbox but never includes them in teacher prompts. Do not commit private assertions to a public repository. Maximum batch size is 25 tasks.
 
 ## Training handoff
 
