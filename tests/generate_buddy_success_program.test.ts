@@ -25,8 +25,12 @@ test("normal product and implementation source files remain in inventory", () =>
 });
 
 
-test("generated build and coverage folders do not enter the public resource inventory", () => {
-  for (const name of ["build", "coverage", "target", ".next", "out", "dist", "node_modules"]) {
+test("generated and transient build folders do not enter the public resource inventory", () => {
+  for (const name of [
+    ".git", ".cache", ".next", ".venv", "attached_assets", "build", "coverage",
+    "dist", "logs", "node_modules", "out", "playwright-report", "reports",
+    "target", "test-results", "tmp",
+  ]) {
     assert.equal(isResourceInventoryDirectory(name), false, name);
   }
   assert.equal(isResourceInventoryDirectory("docs"), true);

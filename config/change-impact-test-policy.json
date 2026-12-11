@@ -848,6 +848,15 @@
         "tests/test_build_ai_college_task_routing.py"
       ],
       "reason": "55-division curriculum workflow validates approved collaborator coverage without relabeling it unresolved"
+    },
+    {
+      "sources": [
+        "tools/generate_buddy_success_program.ts"
+      ],
+      "tests": [
+        "tests/generate_buddy_success_program.test.ts"
+      ],
+      "reason": "Generated resource inventory exclusions and deterministic Buddy Success output"
     }
   ],
   "evidence_rules": {
