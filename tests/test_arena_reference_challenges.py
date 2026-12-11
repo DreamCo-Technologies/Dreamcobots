@@ -77,10 +77,14 @@ def test_binary_schema_inference_reports_offsets_widths_and_ambiguity():
         {"hex": "020300"},
         {"hex": "0304ff"},
     ]
-    result = arena.infer_binary_schema(samples, {"first": [1, 2, 3], "tail": [512, 768, 1279]})
+    result = arena.infer_binary_schema(samples, {"first": [1, 2, 3], "length": [512, 768, 1279], "tail": [999999, 999999, 999999]})
     assert result["fields"]["first"]["status"] == "unique"
     assert result["fields"]["first"]["candidates"][0]["offset"] == 0
     assert result["fields"]["first"]["candidates"][0]["width"] == 1
+    assert result["fields"]["length"]["status"] == "unique"
+    assert result["fields"]["length"]["candidates"][0]["offset"] == 1
+    assert result["fields"]["length"]["candidates"][0]["width"] == 2
+    assert result["fields"]["length"]["candidates"][0]["endianness"] == "big"
     assert result["fields"]["tail"]["status"] == "unresolved"
     assert result["holdout_samples_used"] == 0
 
