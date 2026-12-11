@@ -48,6 +48,17 @@ jobs:
           assert policy["execution_policy"]["automatic_weight_training"] is False
           print("Teacher workflow is manual-only and review-queue-only.")
           PY
+      - name: Validate model-specific teacher permissions before sandbox build
+        env:
+          OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+          XAI_API_KEY: ${{ secrets.XAI_API_KEY }}
+        run: |
+          python3 - <<'PY'
+          from scripts.arena_teacher_distill import approved_providers, load_policy
+          approved = approved_providers(load_policy())
+          assert {item["provider"] for item in approved} == {"openai", "xai"}
+          print("Both exact teacher models have explicit terms, rights, owner approvals, and API credentials.")
+          PY
       - name: Build immutable four-language sandbox
         run: |
           docker pull swift:6.0.3-jammy
