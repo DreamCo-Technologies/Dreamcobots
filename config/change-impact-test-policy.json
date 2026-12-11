@@ -857,6 +857,22 @@
         "tests/generate_buddy_success_program.test.ts"
       ],
       "reason": "Generated resource inventory exclusions and deterministic Buddy Success output"
+    },
+    {
+      "sources": [
+        "scripts/arena_teacher_distill.py"
+      ],
+      "tests": [
+        "tests/test_arena_teacher_distill.py"
+      ]
+    },
+    {
+      "sources": [
+        "scripts/arena_teacher_task_factory.py"
+      ],
+      "tests": [
+        "tests/test_arena_teacher_task_factory.py"
+      ]
     }
   ],
   "evidence_rules": {
