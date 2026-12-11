@@ -1,4 +1,4 @@
-# Canonical Model Fleet Architecture — 120 Independent 45,038,208-Parameter Models
+# Canonical Model Fleet Architecture — 121 Independent 45,038,208-Parameter Models
 
 **Decision ID:** APR-020  
 **Approved:** 2026-12-07 by the DreamCo project owner in this conversation  
@@ -6,12 +6,12 @@
 
 ## 1. Binding fleet target
 
-DreamCo's canonical training target is **120 independent, fully trainable models**, each with exactly **45,038,208 trainable parameters**:
+DreamCo's canonical training target is **121 independent, fully trainable models**, each with exactly **45,038,208 trainable parameters**:
 
 - **65 MasterBot models** — one independently trainable model for every stable ID in `config/masterbot-65-registry.json`.
-- **55 domain-specialist models** — one independently trainable model for every domain profile in `shared/division-production-contract.ts` (excluding non-domain utility objects).
+- **56 domain-specialist models** — one independently trainable model for every domain profile in `shared/division-production-contract.ts` (excluding non-domain utility objects).
 
-The 55 domain profiles are not merely curriculum labels or routing aliases. Each gets its own complete model identity, full trainable weights, tokenizer artifact, dataset/split lineage, training run, checkpoint lineage, independent evaluation, model card and release identity—equivalent to the requirements applied to each MasterBot.
+The 56 domain profiles are not merely curriculum labels or routing aliases. Each gets its own complete model identity, full trainable weights, tokenizer artifact, dataset/split lineage, training run, checkpoint lineage, independent evaluation, model card and release identity—equivalent to the requirements applied to each MasterBot.
 
 Where a domain profile maps to a same-named or collaborator MasterBot, the two model identities remain distinct and independently trained. The approved crosswalk defines collaboration and routing relationships only; it does not merge models, datasets, weights, checkpoints or training histories.
 
@@ -43,7 +43,7 @@ the configuration evaluates to exactly **45,038,208 parameters**. The instantiat
 
 ## 3. Independent identity and artifact contract
 
-Every one of the 120 models must have:
+Every one of the 121 models must have:
 1. Stable immutable model ID, owner/scope, semantic version and lifecycle state.
 2. Its own complete full-weight tensor set; every parameter is eligible for training.
 3. Its own tokenizer snapshot, vocabulary/configuration and immutable hashes.
@@ -56,16 +56,16 @@ Shared orchestration, training code, schedulers, compute pools, storage, CI, eva
 
 ## 4. Domain and MasterBot taxonomy
 
-Preserve the exact 65 MasterBot IDs/names and 55 domain-profile names. Preserve the owner-approved mapping: 45 primary domain mappings, 10 supplemental collaborator mappings, and 20 shared-platform MasterBots (IDs 46–65). There are zero unresolved domain mappings and zero unresolved MasterBot role mappings in the approved crosswalk. Ten supplemental domains intentionally do not acquire a new primary MasterBot ID; they still each receive their own independent domain-specialist model.
+Preserve the exact 65 MasterBot IDs/names and 56 domain-profile names. Preserve the owner-approved mapping: 45 primary domain mappings, 10 supplemental collaborator mappings, and 20 shared-platform MasterBots (IDs 46–65). There are zero unresolved domain mappings and zero unresolved MasterBot role mappings in the approved crosswalk. Ten supplemental domains intentionally do not acquire a new primary MasterBot ID; they still each receive their own independent domain-specialist model.
 
 The 20 shared-platform MasterBots also each receive a separate full-weight model. Their shared-platform scope does not authorize shared weights.
 
 ## 5. Training, rights, compute and release gates
 
-This architecture approval does not grant data rights, authorize a particular dataset, approve paid compute, or claim any training has occurred. Each of the 120 models remains individually blocked until its own data manifest, rights review, compute budget, run ticket, tokenizer, runtime, private holdout and evaluation prerequisites are satisfied.
+This architecture approval does not grant data rights, authorize a particular dataset, approve paid compute, or claim any training has occurred. Each of the 121 models remains individually blocked until its own data manifest, rights review, compute budget, run ticket, tokenizer, runtime, private holdout and evaluation prerequisites are satisfied.
 
 A model is not trained because a recipe, registry row, course, synthetic fixture, architecture calculation or generated catalog exists. Training evidence requires real optimizer steps, measured loss, full-weight checkpoint files and hash-bound run evidence. Production release requires independent evaluation, security review, integration tests, live verification, owner approval and rollback evidence.
 
 ## 6. Approval provenance
 
-The project owner explicitly corrected the previous target in this conversation: “45,038,208 is a better target” and clarified that “The 55 domain names should be training like the masterbots.” This supersedes APR-019's 65-model / 45,000,000-parameter decision. Approval is conversational provenance, not a cryptographic signature.
+The project owner explicitly corrected the previous target in this conversation: “45,038,208 is a better target” and clarified that “The 56 domain names should be training like the masterbots.” This supersedes APR-019's 65-model / 45,000,000-parameter decision. Approval is conversational provenance, not a cryptographic signature.
