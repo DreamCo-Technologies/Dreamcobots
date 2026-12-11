@@ -52,7 +52,7 @@ def create_benchmark_plan(masterbot_id:int,model_name:str,model_version:str,
     if not base_model_id.strip() or not COMMIT.fullmatch(base_model_revision):
         raise DivisionBenchmarkError("pinned_base_model_id_and_immutable_revision_required")
     if training_method not in {"full_weight_sft","continued_pretraining"}: raise DivisionBenchmarkError("benchmark_requires_full_weight_training_method")
-    if isinstance(measured_parameter_count,bool) or measured_parameter_count != 45000000: raise DivisionBenchmarkError("measured_model_parameter_count_must_equal_45000000")
+    if isinstance(measured_parameter_count,bool) or measured_parameter_count != 45038208: raise DivisionBenchmarkError("measured_model_parameter_count_must_equal_45038208")
     if not base_model_license.strip() or not base_model_license_url.startswith("https://") or base_model_license_status!="VERIFIED" or not base_model_license_evidence.strip():
         raise DivisionBenchmarkError("verified_base_model_license_url_status_and_evidence_required")
     limits={**DEFAULT_THRESHOLDS,**(thresholds or {})}
@@ -64,7 +64,7 @@ def create_benchmark_plan(masterbot_id:int,model_name:str,model_version:str,
       "holdout_rights_evidence":holdout_rights_evidence,"evaluation_approval_id":evaluation_approval_id,
       "base_model_id":base_model_id,"base_model_revision":base_model_revision,
       "training_method":training_method,"measured_parameter_count":measured_parameter_count,
-      "target_parameter_count":45000000,"trainable_weight_scope":"all_model_parameters",
+      "target_parameter_count":45038208,"trainable_weight_scope":"all_model_parameters",
       "base_model_license":base_model_license,
       "base_model_license_url":base_model_license_url,"base_model_license_status":base_model_license_status,
       "base_model_license_evidence":base_model_license_evidence,

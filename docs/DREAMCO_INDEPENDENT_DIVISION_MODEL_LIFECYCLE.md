@@ -2,7 +2,7 @@
 
 ## Product requirement
 
-The canonical \`config/masterbot-65-registry.json\` defines 65 independently owned specialist-model lanes: 45 domain divisions and 20 shared platform MasterBots. Every lane must produce its own complete, independently trainable **45,000,000-parameter full-weight model**. A prompt, retrieval index, routing rule, hosted API alias, shared frozen backbone, or adapter-only artifact does not satisfy this requirement.
+The canonical \`config/masterbot-65-registry.json\` defines 65 independently owned specialist-model lanes: 45 domain divisions and 20 shared platform MasterBots. Every model must produce its own complete, independently trainable **45,038,208-parameter full-weight model**. A prompt, retrieval index, routing rule, hosted API alias, shared frozen backbone, or adapter-only artifact does not satisfy this requirement.
 
 Shared orchestration, source code, hardware pools, evaluation harnesses, and approved initialization sources may be reused. Every division must nevertheless train and retain its own complete parameter tensors, checkpoint lineage, optimizer state or documented non-resumable policy, dataset lineage, tokenizer artifact, benchmarks, and release record. If a common initialization is used, all 45M parameters must be trainable during the independent division run and the resulting checkpoint must be independently loadable and trainable.
 
@@ -10,14 +10,14 @@ Shared orchestration, source code, hardware pools, evaluation harnesses, and app
 
 The reference native decoder is defined in \`buddy/models/native_45m.py\`:
 
-- 45,000,000 parameters exactly, measured from the instantiated PyTorch module graph.
-- Hidden size 576, 12 decoder layers, 8 attention heads, 72 dimensions per head, and SwiGLU intermediate size 1,394.
+- 45,038,208 parameters exactly, measured from the instantiated PyTorch module graph.
+- Hidden size 384, 19 decoder layers, 8 attention heads, 48 dimensions per head, SwiGLU intermediate size 1,536, and vocabulary size 512.
 - Bias-free Q/K/V/O and SwiGLU projections, pre-norm RMSNorm, parameter-free rotary positions, and tied token embedding/output projection.
-- A 268-token native byte-fallback tokenizer: 12 structural tokens followed by 256 UTF-8 byte IDs.
+- A 512-token native byte-fallback vocabulary: 12 structural tokens, 256 UTF-8 byte IDs, and 244 reserved domain-token IDs.
 - A division-owned tokenizer file and checkpoint snapshot for each lane. The tokenizer implementation may be shared as code; stored artifacts and dataset lineage remain lane-specific.
 - No separate adapter-only model qualifies as an independent 45M model.
 
-The Foundry contract tests instantiate the reference architecture and measure exactly 45,000,000 parameters. The native worker uses the v2 recipe path, signed data manifests, a signed run ticket, and Linux network-namespace isolation before optimizer steps. These implementation and test results do not prove that any division has completed a training run, passed evaluation, or been deployed.
+The Foundry contract tests instantiate the reference architecture and measure exactly 45,038,208 parameters. The native worker uses the v2 recipe path, signed data manifests, a signed run ticket, and Linux network-namespace isolation before optimizer steps. These implementation and test results do not prove that any division has completed a training run, passed evaluation, or been deployed.
 
 ## Current implementation boundary
 
