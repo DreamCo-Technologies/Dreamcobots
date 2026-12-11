@@ -69,6 +69,5 @@ jobs:
           name: buddy-arena-teacher-review-${{ github.run_id }}
           path: |
             artifacts/teacher-distill/
-            artifacts/telemetry/teacher-evidence.db
           if-no-files-found: warn
           retention-days: 14
