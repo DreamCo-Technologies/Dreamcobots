@@ -81,8 +81,15 @@ def registry_dispatch_authorizer(registry: Any) -> Callable[[str, str], str | No
             if len(matches) != 1:
                 return None
             asset = matches[0]
+            _expected_owner, expected_slug = target_repository.split("/", 1)
+            registered_repository = asset.repository
+            repository_matches = registered_repository in {
+                expected_slug,
+                target_repository,
+            }
             if (
-                asset.repository != target_repository
+                getattr(asset, "capability_id", capability_id) != capability_id
+                or not repository_matches
                 or asset.current_state != "production-verified"
                 or asset.runtime_verified is not True
                 or not isinstance(asset.pinned_commit, str)
