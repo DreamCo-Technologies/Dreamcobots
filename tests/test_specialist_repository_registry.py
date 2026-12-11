@@ -60,11 +60,32 @@ class SpecialistRepositoryRegistryTests(unittest.TestCase):
                     self.assertEqual(row["status"], "implemented")
                     self.assertIn("/pull/1", row["manifest_pr_url"])
                     self.assertFalse(row["runtime_verified"])
+                elif row["repository"] in {
+                    "dreamco-game-simulation",
+                    "dreamco-rust-runtime",
+                    "dreamco-go-cloud",
+                    "dreamco-security-engineering",
+                    "dreamco-industrial-automation",
+                }:
+                    self.assertEqual(row["status"], "implemented")
+                    self.assertIn("/pull/", row["manifest_pr_url"])
                 else:
                     self.assertEqual(row["status"], "manifest_pr_open")
                     self.assertIn("/pull/", row["manifest_pr_url"])
                 self.assertIn("to_production_verified", row["promotion_requirements"])
                 self.assertIn("dispatch_receipt_sha256_verified", row["promotion_requirements"]["to_production_verified"])
+
+
+    def test_registry_merge_summary_and_website_projection_are_current(self):
+        registry = json.loads((ROOT / "config/specialist-repository-registry.json").read_text(encoding="utf-8"))
+        website = json.loads((ROOT / "website/data/specialist-repository-registry.json").read_text(encoding="utf-8"))
+        self.assertEqual(registry["summary"]["manifest_pull_requests_open"], 9)
+        self.assertEqual(registry["summary"]["manifest_pull_requests_merged"], 5)
+        self.assertEqual(registry["summary"]["implementation_pull_requests_merged"], 1)
+        self.assertEqual(website, registry)
+        self.assertEqual(sum(row["status"] == "manifest_pr_open" for row in registry["specialist_repositories"]), 9)
+        self.assertEqual(sum(row["status"] == "implemented" for row in registry["specialist_repositories"]), 5)
+        self.assertEqual(sum(row["runtime_verified"] is True for row in registry["specialist_repositories"]), 0)
 
     def test_commandcore_manifest_does_not_duplicate_orchestration(self):
         manifest = json.loads((ROOT / ".dreamco/capability.json").read_text(encoding="utf-8"))
