@@ -41,7 +41,7 @@ def pgvector_database():
     schema = SCHEMA_PATH.read_text(encoding="utf-8")
     admin.execute(schema)
     admin.execute(
-        "CREATE ROLE dreamco_hybrid_test_app LOGIN PASSWORD 'dreamco-test' NOSUPERUSER NOBYPASSRLS"
+        "CREATE ROLE dreamco_hybrid_test_app NOLOGIN NOSUPERUSER NOBYPASSRLS"
     )
     admin.execute(
         "GRANT USAGE ON SCHEMA public TO dreamco_hybrid_test_app"
@@ -143,11 +143,15 @@ def pgvector_database():
     cleanup.execute(
         "DROP TABLE IF EXISTS dreamco_knowledge_chunks, dreamco_knowledge_documents, dreamco_knowledge_sources CASCADE"
     )
+    cleanup.execute("REVOKE USAGE ON SCHEMA public FROM dreamco_hybrid_test_app")
+    cleanup.execute("DROP ROLE IF EXISTS dreamco_hybrid_test_app")
     cleanup.close()
 
 
 def _app_connection(psycopg, dsn: str):
-    return psycopg.connect(dsn, user="dreamco_hybrid_test_app", password="dreamco-test")
+    connection = psycopg.connect(dsn, autocommit=True)
+    connection.execute("SET ROLE dreamco_hybrid_test_app")
+    return connection
 
 
 def test_hybrid_search_fuses_lexical_and_vector_candidates_with_owner_rls(pgvector_database):
