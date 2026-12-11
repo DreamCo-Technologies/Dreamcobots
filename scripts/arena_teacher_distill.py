@@ -163,6 +163,29 @@ def load_tasks(path: Path, max_tasks: int) -> list[dict[str, Any]]:
     return tasks
 
 
+def merge_hidden_tests(tasks: list[dict[str, Any]], path: Path | None) -> None:
+    if path is None:
+        return
+    payload = json.loads(path.read_text(encoding="utf-8"))
+    if not isinstance(payload, dict):
+        raise ValueError("hidden test secret must be a JSON object keyed by task_id")
+    known_ids = {task["task_id"] for task in tasks}
+    unknown_ids = set(payload) - known_ids
+    if unknown_ids:
+        raise ValueError("hidden test secret contains task IDs absent from the public prompt batch")
+    for task in tasks:
+        extra = payload.get(task["task_id"], [])
+        if not isinstance(extra, list):
+            raise ValueError(f"hidden tests for {task['task_id']} must be a list")
+        current = task.get("hidden_test_cases", [])
+        if len(current) + len(extra) > MAX_CASES - len(task["examples"]):
+            raise ValueError(f"hidden test count exceeds limit for {task['task_id']}")
+        task["hidden_test_cases"] = current + extra
+        errors = validate_task(task)
+        if errors:
+            raise ValueError(f"hidden tests rejected for {task['task_id']}: {','.join(errors)}")
+
+
 def teacher_prompt(task: dict[str, Any], language: str) -> tuple[str, str]:
     system = (
         f"You are a clean-room {language.upper()} programming instructor. "
@@ -287,6 +310,7 @@ def build_preferences(records: list[dict[str, Any]]) -> list[dict[str, Any]]:
 def run(args: argparse.Namespace) -> dict[str, Any]:
     policy = load_policy(args.policy)
     tasks = load_tasks(args.prompts, args.max_tasks)
+    merge_hidden_tests(tasks, args.hidden_tests)
     providers = approved_providers(policy, permissions_path=args.permissions)
     from scripts.language_arena_competition import LanguageArenaEngine
 
@@ -338,6 +362,7 @@ def main() -> int:
     parser.add_argument("--prompts", type=Path, required=True)
     parser.add_argument("--policy", type=Path, default=POLICY_PATH)
     parser.add_argument("--permissions", type=Path, default=PERMISSIONS_PATH)
+    parser.add_argument("--hidden-tests", type=Path, default=None)
     parser.add_argument("--output-dir", type=Path, default=Path("artifacts/teacher-distill"))
     parser.add_argument("--evidence-db", type=Path, default=Path("artifacts/telemetry/teacher-evidence.db"))
     parser.add_argument("--max-tasks", type=int, default=10)
