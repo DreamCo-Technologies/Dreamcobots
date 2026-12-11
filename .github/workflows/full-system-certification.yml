@@ -91,6 +91,22 @@ jobs:
   certify:
     runs-on: ubuntu-latest
     timeout-minutes: 240
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_DB: dreamco_ci
+          POSTGRES_USER: dreamco_ci
+          POSTGRES_PASSWORD: dreamco_ci_only
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U dreamco_ci -d dreamco_ci"
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+    env:
+      DATABASE_URL: postgresql://dreamco_ci:dreamco_ci_only@localhost:5432/dreamco_ci
     steps:
       - uses: actions/checkout@v7
         with:
@@ -119,7 +135,7 @@ jobs:
 
       - name: Validate certification policies
         run: |
-          python3 -m unittest tests.test_full_system_operational_certification tests.test_trusted_code_delivery tests.test_change_impact_test_policy tests.test_recovery_ontology_workforce_runtime tests.test_unified_bot_cohorts tests.test_model_foundry tests.test_train_buddy_division_model_cli tests.test_full_system_certification_workflow_order
+          python3 -m unittest tests.test_smoke_production_runtime tests.test_full_system_operational_certification tests.test_trusted_code_delivery tests.test_change_impact_test_policy tests.test_recovery_ontology_workforce_runtime tests.test_unified_bot_cohorts tests.test_model_foundry tests.test_train_buddy_division_model_cli tests.test_full_system_certification_workflow_order
           node --import tsx --test tests/server-health-runtime-policy.test.ts
 
       - name: Recover and unify legacy bot system
@@ -191,6 +207,9 @@ jobs:
 
       - name: Supply-chain vulnerability gate
         run: npm audit --audit-level=high
+
+      - name: Bootstrap ephemeral CI database schema
+        run: npm run db:push
 
       - name: Smoke-test built production runtime
         run: python3 tools/smoke_production_runtime.py
