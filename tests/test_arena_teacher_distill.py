@@ -39,6 +39,21 @@ class ArenaTeacherDistillTests(unittest.TestCase):
         with self.assertRaises(PermissionError):
             approved_providers(policy, {})
 
+    def test_canonical_teacher_permissions_default_deny_blocks_all(self):
+        import json
+        import tempfile
+        from pathlib import Path
+        with tempfile.TemporaryDirectory() as tmp:
+            permissions = Path(tmp) / "permissions.json"
+            permissions.write_text(json.dumps({
+                "schema": "dreamco.buddy_teacher_permissions.v1",
+                "default": "DENY",
+                "blocked_teachers": ["*"],
+                "approved_teachers": [],
+            }))
+            with self.assertRaises(PermissionError):
+                approved_providers({"providers": {}}, {}, permissions)
+
     def test_preference_pair_is_only_provisional_and_not_trainable(self):
         base = {
             "task_id": "VC-TEST-001", "language": "python",
