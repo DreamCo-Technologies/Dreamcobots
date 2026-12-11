@@ -243,22 +243,28 @@ def test_reference_fasta_requires_item_level_rights_and_provenance(tmp_path):
     assert records[0]["sequence_sha256"] == hashlib.sha256(b"ACGT").hexdigest()
 
 
-def test_requested_biomedical_division_ids_remain_blocked_until_registry_reconciliation():
+def test_requested_biomedical_division_ids_are_authorized_in_domain_namespace():
     root = Path(__file__).resolve().parents[1]
-    registry = json.loads((root / "config/masterbot-65-registry.json").read_text())
-    owners = {row["name"]: row["id"] for row in registry["divisions"]}
-    assert owners["DreamHealth"] == 25
-    assert owners["DreamScience"] == 30
+    masterbots = json.loads((root / "config/masterbot-65-registry.json").read_text())
+    owners = {row["name"]: row["id"] for row in masterbots["divisions"]}
     assert owners["DreamLegal"] == 23
-    assert "DreamBiotech" not in owners
+    assert owners["DreamBenchmark"] == 47
+    assert owners["DreamKnowledge"] == 48
+
+    domains = json.loads((root / "config/domain-55-training-registry.json").read_text())
+    assert domains["canonical_count"] == 56
+    by_name = {row["domain_name"]: row for row in domains["domains"]}
+    assert by_name["DreamHealth"]["division_number"] == 48
+    assert by_name["DreamScience"]["division_number"] == 47
+    assert by_name["DreamBiotech"]["division_number"] == 23
+    assert all(by_name[name]["parameter_count_target"] == 45038208 for name in ("DreamHealth", "DreamScience", "DreamBiotech"))
+    assert all(by_name[name]["model_status"] == "SPECIFIED_NOT_TRAINED" for name in ("DreamHealth", "DreamScience", "DreamBiotech"))
 
     tracks = json.loads((root / "data/bootcamp/biomed_genomics_tracks.json").read_text())
     requested = {row["division"]: row["division_id"] for row in tracks["division_ownership"]}
     assert requested == {"DreamHealth": 48, "DreamScience": 47, "DreamBiotech": 23}
-    assert all(
-        row["mapping_status"] == "user_requested_id_pending_reconciliation_with_current_repository_registries"
-        for row in tracks["division_ownership"]
-    )
+    assert tracks["division_mapping"]["status"] == "owner_approved_domain_namespace"
+    assert tracks["division_mapping"]["runtime_routing_status"] == "NOT_ENABLED_PENDING_DATA_RIGHTS_SCIENTIFIC_REVIEW_AND_RUNTIME_CONTRACT_TESTS"
 
 
 def test_curriculum_is_registered_but_not_routed_or_published_before_review():
