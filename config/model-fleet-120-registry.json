@@ -2,7 +2,7 @@
   "schema": "dreamco.model_fleet_120.v1",
   "version": "1.0.0",
   "status": "OWNER_APPROVED_TARGET_NOT_TRAINED",
-  "canonical_model_count": 120,
+  "canonical_model_count": 121,
   "parameter_count_target": 45038208,
   "parameter_count_tolerance": 0,
   "architecture_spec": "docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md",
@@ -12,8 +12,8 @@
   "crosswalk": "config/generated/masterbot-55-domain-crosswalk.json",
   "counts": {
     "masterbot_models": 65,
-    "domain_specialist_models": 55,
-    "total_independent_models": 120,
+    "domain_specialist_models": 56,
+    "total_independent_models": 121,
     "shared_trainable_backbones": 0,
     "adapter_only_models_counted": 0
   },
@@ -2886,7 +2886,8 @@
         "checkpoint_and_tokenizer_sha256",
         "independent_domain_evaluation",
         "model_card_and_release_attestation"
-      ]
+      ],
+      "division_number": 48
     },
     {
       "domain_id": "dreaminfluence",
@@ -3515,7 +3516,8 @@
         "checkpoint_and_tokenizer_sha256",
         "independent_domain_evaluation",
         "model_card_and_release_attestation"
-      ]
+      ],
+      "division_number": 47
     },
     {
       "domain_id": "dreamsocial",
@@ -4039,6 +4041,46 @@
       },
       "artifacts": {
         "root": "artifacts/model-fleet/domains/dreamtravel/v0.1.0",
+        "weights": "weights/model.safetensors",
+        "tokenizer": "tokenizer/tokenizer.json",
+        "training_receipt": "training/training_receipt.json",
+        "private_holdout": "evaluation/private_holdout.json"
+      },
+      "requirements": [
+        "rights-cleared_domain_dataset_manifest",
+        "domain-owned_train_validation_private_holdout",
+        "domain-owned_tokenizer_artifact",
+        "independent_full_weight_training_run",
+        "exact_45038208_tensor_count",
+        "checkpoint_and_tokenizer_sha256",
+        "independent_domain_evaluation",
+        "model_card_and_release_attestation"
+      ]
+    },
+    {
+      "domain_id": "dreambiotech",
+      "domain_name": "DreamBiotech",
+      "division_number": 23,
+      "model_id": "dreamco/domain/dreambiotech-45038208",
+      "model_version": "0.1.0",
+      "model_status": "SPECIFIED_NOT_TRAINED",
+      "parameter_count_target": 45038208,
+      "parameter_count_tolerance": 0,
+      "training_scope": "all_model_parameters_full_weight",
+      "independent_initialization": true,
+      "shared_trainable_weights": false,
+      "adapter_only_qualifies": false,
+      "masterbot_mapping": {
+        "masterbot_id": null,
+        "masterbot_name": null,
+        "mapping_status": "approved_collaborator_mapping",
+        "collaborator_masterbot_ids": [
+          30
+        ],
+        "relationship": "collaborator"
+      },
+      "artifacts": {
+        "root": "artifacts/model-fleet/domains/dreambiotech/v0.1.0",
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
