@@ -96,7 +96,7 @@ def validate_task(task: Any) -> list[str]:
     if task.get("sensitive") is not False:
         errors.append("sensitive_data_not_excluded")
     languages = task.get("languages", list(LANGUAGES))
-    if not isinstance(languages, list) or not languages or len(set(languages)) != len(languages) or any(x not in LANGUAGES for x in languages):
+    if (not isinstance(languages, list) or not languages or any(not isinstance(x, str) or x not in LANGUAGES for x in languages) or len(set(languages)) != len(languages)):
         errors.append("invalid_languages")
     cases = task.get("test_cases")
     if not isinstance(cases, list) or not 1 <= len(cases) <= MAX_CASES:
