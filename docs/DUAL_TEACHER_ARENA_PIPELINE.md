@@ -20,7 +20,7 @@ This workflow adds ChatGPT/OpenAI and Grok/xAI as optional teacher providers for
 
 ## Enablement
 
-The provider policy ships disabled. Before enabling either provider, record the exact model ID, timezone-aware terms review timestamp, terms reference, explicit permission for the intended output-training use, and an owner approval ID. Add OPENAI_API_KEY and XAI_API_KEY as repository Actions secrets. Provider terms and output-use permission must be checked for the exact model and intended use; do not infer permission from API access.
+The provider policy ships disabled. The collector also enforces the canonical config/buddy-teacher-permissions.json default-DENY policy; a separate enabled flag cannot bypass it. Before enabling either provider, add a matching approved_teachers grant there and record the exact provider_id, model_id, timezone-aware terms review timestamp, terms reference, explicit permission for the intended output-training use, and owner approval ID. Add OPENAI_API_KEY and XAI_API_KEY as repository Actions secrets. Provider terms and output-use permission must be checked for the exact model and intended use; do not infer permission from API access.
 
 Run the workflow manually with a prompt file that follows the sample at config/language_arena/teacher-prompts.jsonl. Each task must state DreamCo ownership or documented assignment, permission_to_derive=true, holdout=false, contains_answer_key=false, sensitive=false, and exact test cases. Maximum batch size is 25 tasks.
 
