@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Buddy 4-Language Arena Leaderboard</title>
+  <style>
+    :root { --bg:#0b0f17; --panel:#131a26; --border:#233044; --text:#e6edf7; --muted:#8b9bb4; --accent:#38bdf8; }
+    body { background:var(--bg); color:var(--text); font-family:system-ui,monospace; padding:20px; }
+    .header { display:flex; justify-content:space-between; border-bottom:1px solid var(--border); padding-bottom:12px; margin-bottom:16px; }
+    .grid-4 { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:12px; }
+    .card { background:var(--panel); border:1px solid var(--border); border-radius:10px; padding:14px; }
+    .badge { border:1px solid rgba(56,189,248,.35); color:var(--accent); padding:4px 10px; border-radius:999px; font-size:.78rem; }
+    table { width:100%; border-collapse:collapse; font-size:.82rem; margin-top:12px; }
+    th,td { text-align:left; padding:8px; border-bottom:1px solid var(--border); }
+    th { color:var(--muted); }
+  </style>
+</head>
+<body>
+  <div class="header">
+    <div>
+      <h1>BUDDY 4-LANGUAGE ARENA</h1>
+      <div style="color:var(--muted);font-size:.8rem">Telemetry view · not production certification</div>
+    </div>
+    <span class="badge" id="match-counter">Matches: 0</span>
+  </div>
+  <div class="grid-4" id="lang-cards"></div>
+  <div class="card" style="margin-top:16px">
+    <h2 style="color:var(--accent);font-size:.95rem">Recent winners</h2>
+    <table><thead><tr><th>Task</th><th>Category</th><th>Winner</th><th>Score</th></tr></thead>
+    <tbody id="matches-table"></tbody></table>
+  </div>
+  <script>
+    async function loadTelemetry() {
+      try {
+        const res = await fetch("/api/buddy/arena/telemetry");
+        if (!res.ok) throw new Error("offline");
+        const data = await res.json();
+        document.getElementById("match-counter").textContent = `Matches: ${data.total_matches}`;
+        const cards = document.getElementById("lang-cards");
+        cards.innerHTML = "";
+        for (const lang of ["python","c","rust","swift"]) {
+          const s = data.languages[lang] || {wins:0,win_rate_pct:0,avg_latency_ms:0,avg_peak_mb:0,avg_score:0};
+          cards.innerHTML += `<div class="card"><strong>${lang}</strong><div>Wins ${s.wins} · ${s.win_rate_pct}%</div><div>Latency ${s.avg_latency_ms} ms</div><div>RAM ${s.avg_peak_mb} MB</div><div>Score ${s.avg_score}</div></div>`;
+        }
+        const body = document.getElementById("matches-table");
+        body.innerHTML = "";
+        for (const m of (data.recent_matches || [])) {
+          body.innerHTML += `<tr><td>${m.task_id}</td><td>${m.category}</td><td>${m.winning_lang}</td><td>${m.score}</td></tr>`;
+        }
+      } catch (e) {
+        document.getElementById("match-counter").textContent = "Offline / Waiting for API";
+      }
+    }
+    loadTelemetry();
+    setInterval(loadTelemetry, 10000);
+  </script>
+</body>
+</html>
