@@ -11,7 +11,7 @@ import os
 import re
 import urllib.error
 import urllib.request
-from typing import Any
+from typing import Any, Callable
 
 
 CAPABILITY_TO_SPECIALIST_REPO = {
@@ -64,9 +64,16 @@ def _validate_context_value(value: Any, depth: int = 0) -> None:
 
 
 class CrossRepoMCPDispatcher:
-    def __init__(self, github_token: str | None = None, *, allow_remote: bool = False) -> None:
+    def __init__(
+        self,
+        github_token: str | None = None,
+        *,
+        allow_remote: bool = False,
+        dispatch_authorizer: Callable[[str, str], bool] | None = None,
+    ) -> None:
         self.github_token = github_token or os.getenv("DREAMCO_DISPATCH_TOKEN")
         self.allow_remote = allow_remote
+        self.dispatch_authorizer = dispatch_authorizer
 
     def resolve_target_repo(self, capability_id: str) -> str | None:
         if not isinstance(capability_id, str):
@@ -128,6 +135,26 @@ class CrossRepoMCPDispatcher:
             return {
                 "dispatched": False,
                 "mode": "dry_run_no_token",
+                "execution_state": "NOT_EXECUTED",
+                "target_repo": payload["target_repository"],
+                "payload": payload,
+            }
+        if self.dispatch_authorizer is None:
+            return {
+                "dispatched": False,
+                "mode": "blocked_unverified_target",
+                "execution_state": "NOT_EXECUTED",
+                "target_repo": payload["target_repository"],
+                "payload": payload,
+            }
+        try:
+            authorized = self.dispatch_authorizer(capability_id, payload["target_repository"]) is True
+        except Exception:
+            authorized = False
+        if not authorized:
+            return {
+                "dispatched": False,
+                "mode": "blocked_unverified_target",
                 "execution_state": "NOT_EXECUTED",
                 "target_repo": payload["target_repository"],
                 "payload": payload,
