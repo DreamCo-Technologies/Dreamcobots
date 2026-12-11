@@ -260,7 +260,8 @@ def evaluate_candidate(engine: Any, task: dict[str, Any], language: str, code: s
         case_results.append({
             "case_index": index, "visibility": visibility,
             "passed": bool(result.passed_tests), "compiled": bool(result.compiled),
-            "score": float(result.score), "environment": result.environment, "error": result.error,
+            "score": float(result.score), "environment": result.environment, "error_present": bool(result.error),
+            "error_sha256": sha256(result.error or ""),
             "source_sha256": result.source_sha256, "test_input_sha256": result.test_input_sha256,
         })
         if result.error == "SANDBOX_REQUIRED":
@@ -346,6 +347,9 @@ def run(args: argparse.Namespace) -> dict[str, Any]:
     with (args.output_dir / "preference_candidates.jsonl").open("w", encoding="utf-8") as handle:
         for row in pairs:
             handle.write(json.dumps(row, ensure_ascii=False) + "\n")
+    # The Arena engine persists stdout/error details for local debugging. Do not
+    # publish that raw database because stdout can echo private hidden-test inputs.
+    args.evidence_db.unlink(missing_ok=True)
     summary = {
         "schema": "dreamco.arena_teacher_distill_run.v1", "task_count": len(tasks),
         "candidate_count": len(records), "sandbox_passed": sum(1 for row in records if row["sandbox"]["passed"]),
