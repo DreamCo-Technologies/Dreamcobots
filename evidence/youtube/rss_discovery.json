@@ -1,0 +1,84 @@
+{
+  "schema": "dreamco.youtube_rss_discovery.v1",
+  "feed_count": 2,
+  "video_count": 6,
+  "error_count": 0,
+  "feeds": [
+    {
+      "name": "freeCodeCamp.org",
+      "kind": "channel",
+      "feed_url": "https://www.youtube.com/feeds/videos.xml?channel_id=UC8butISFwT-Wl7EV0hUK0BQ",
+      "discovered_count": 3
+    },
+    {
+      "name": "Andrej Karpathy",
+      "kind": "channel",
+      "feed_url": "https://www.youtube.com/feeds/videos.xml?channel_id=UCXUPKJO5MZQN11PqgIvyuvQ",
+      "discovered_count": 3
+    }
+  ],
+  "videos": [
+    {
+      "video_id": "mIIqpQvEkH8",
+      "title": "Build AI Agents From Scratch with JavaScript \u2013 Full Course",
+      "url": "https://www.youtube.com/watch?v=mIIqpQvEkH8",
+      "published_at": "2026-12-09T17:29:20+00:00",
+      "feed_name": "freeCodeCamp.org",
+      "status": "DISCOVERED_METADATA_ONLY",
+      "caption_downloaded": false,
+      "training_authorized": false
+    },
+    {
+      "video_id": "DGDjlGCrHB0",
+      "title": "Build iOS & Android Apps Using Parallel AI Agents",
+      "url": "https://www.youtube.com/watch?v=DGDjlGCrHB0",
+      "published_at": "2026-12-04T15:25:01+00:00",
+      "feed_name": "freeCodeCamp.org",
+      "status": "DISCOVERED_METADATA_ONLY",
+      "caption_downloaded": false,
+      "training_authorized": false
+    },
+    {
+      "video_id": "5tigibIvyFo",
+      "title": "AI Agents for Beginners \u2013 From Architecture to a Working Sales & Lead Enrichment Agent",
+      "url": "https://www.youtube.com/watch?v=5tigibIvyFo",
+      "published_at": "2026-12-03T13:42:36+00:00",
+      "feed_name": "freeCodeCamp.org",
+      "status": "DISCOVERED_METADATA_ONLY",
+      "caption_downloaded": false,
+      "training_authorized": false
+    },
+    {
+      "video_id": "EWvNQjAaOHw",
+      "title": "How I use LLMs",
+      "url": "https://www.youtube.com/watch?v=EWvNQjAaOHw",
+      "published_at": "2025-02-27T22:29:56+00:00",
+      "feed_name": "Andrej Karpathy",
+      "status": "DISCOVERED_METADATA_ONLY",
+      "caption_downloaded": false,
+      "training_authorized": false
+    },
+    {
+      "video_id": "7xTGNNLPyMI",
+      "title": "Deep Dive into LLMs like ChatGPT",
+      "url": "https://www.youtube.com/watch?v=7xTGNNLPyMI",
+      "published_at": "2025-02-05T18:23:47+00:00",
+      "feed_name": "Andrej Karpathy",
+      "status": "DISCOVERED_METADATA_ONLY",
+      "caption_downloaded": false,
+      "training_authorized": false
+    },
+    {
+      "video_id": "l8pRSuU81PU",
+      "title": "Let's reproduce GPT-2 (124M)",
+      "url": "https://www.youtube.com/watch?v=l8pRSuU81PU",
+      "published_at": "2024-06-09T23:31:35+00:00",
+      "feed_name": "Andrej Karpathy",
+      "status": "DISCOVERED_METADATA_ONLY",
+      "caption_downloaded": false,
+      "training_authorized": false
+    }
+  ],
+  "errors": [],
+  "truth_boundary": "Metadata discovery only. No caption/media downloads, no source-text ingestion, and no training-rights inference."
+}
