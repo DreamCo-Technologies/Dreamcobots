@@ -15,26 +15,68 @@ def load(path): return json.loads(path.read_text()) if path.exists() else {}
 
 
 def runtime_connection_evidence_valid(document):
-    """Validate consistency and provenance of runtime connection claims."""
+    """Validate typed, timestamped, internally consistent runtime probe evidence."""
+    if not isinstance(document, dict):
+        return False
     rows = document.get("connections")
-    if not isinstance(rows, list) or document.get("connection_count") != len(rows):
+    connection_count = document.get("connection_count")
+    verified_count = document.get("runtime_verified_count")
+    all_verified_claim = document.get("all_declared_runtime_connections_verified")
+    if not isinstance(rows, list):
         return False
-    if any(not isinstance(row, dict) for row in rows):
+    if type(connection_count) is not int or connection_count != len(rows):
         return False
-    ids = [row.get("connection_id") for row in rows]
-    if any(not isinstance(value, str) or not value for value in ids) or len(ids) != len(set(ids)):
+    if type(verified_count) is not int:
         return False
-    verified_rows = [row for row in rows if row.get("state") == "runtime_verified"]
-    if any(row.get("runtime_verified") is not True for row in verified_rows):
+    if type(all_verified_claim) is not bool:
         return False
-    if any(not row.get("evidence_reference") or not row.get("tested_at") for row in verified_rows):
+
+    allowed_states = {
+        "declared",
+        "adapter_ready",
+        "credentials_required",
+        "sandbox_verified",
+        "runtime_verified",
+        "blocked",
+        "not_applicable",
+    }
+    ids = []
+    verified_rows = []
+    for row in rows:
+        if not isinstance(row, dict):
+            return False
+        connection_id = row.get("connection_id")
+        state = row.get("state")
+        runtime_verified = row.get("runtime_verified")
+        if not isinstance(connection_id, str) or not connection_id.strip():
+            return False
+        if state not in allowed_states or type(runtime_verified) is not bool:
+            return False
+        if runtime_verified is not (state == "runtime_verified"):
+            return False
+        ids.append(connection_id.strip())
+
+        if state == "runtime_verified":
+            evidence_reference = row.get("evidence_reference")
+            tested_at = row.get("tested_at")
+            if not isinstance(evidence_reference, str) or not evidence_reference.strip():
+                return False
+            if not isinstance(tested_at, str) or not tested_at.strip():
+                return False
+            try:
+                parsed_at = datetime.fromisoformat(tested_at.strip().replace("Z", "+00:00"))
+            except ValueError:
+                return False
+            if parsed_at.tzinfo is None or parsed_at.utcoffset() is None:
+                return False
+            verified_rows.append(row)
+
+    if len(ids) != len(set(ids)):
         return False
-    if any(row.get("runtime_verified") is True and row.get("state") != "runtime_verified" for row in rows):
-        return False
-    if document.get("runtime_verified_count") != len(verified_rows):
+    if verified_count != len(verified_rows):
         return False
     all_verified = bool(rows) and len(verified_rows) == len(rows)
-    return document.get("all_declared_runtime_connections_verified") is all_verified
+    return all_verified_claim is all_verified
 
 
 def work_platform_benchmarks_ready(document):
