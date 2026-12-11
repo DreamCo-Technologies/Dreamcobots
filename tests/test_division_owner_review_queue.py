@@ -233,6 +233,12 @@ class DivisionOwnerReviewQueueTests(unittest.TestCase):
             validate_owner_review_queue(queue)
 
 
+    def test_workflow_regenerates_when_owner_approval_changes_and_supports_manual_dispatch(self):
+        workflow = (ROOT / ".github/workflows/division-owner-review-queue.yml").read_text(encoding="utf-8")
+        self.assertIn("  workflow_dispatch:", workflow)
+        self.assertIn('      - "config/review/division-owner-conversation-approval.json"', workflow)
+        self.assertIn('      - "config/review/masterbot-domain-crosswalk-owner-review.json"', workflow)
+
     def test_workflow_snapshots_queue_before_pr_action_can_clean_worktree(self):
         workflow = (ROOT / ".github/workflows/division-owner-review-queue.yml").read_text(encoding="utf-8")
         snapshot = workflow.index("      - name: Snapshot generated queue before PR proposal")
