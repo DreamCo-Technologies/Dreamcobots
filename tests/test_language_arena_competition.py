@@ -132,6 +132,9 @@ def test_ten_challenge_catalog_is_valid_and_truthful():
     assert validate_catalog(payload) == []
     assert len(payload["challenges"]) == 10
     assert sum(item["status"] == "implemented" for item in payload["challenges"]) == 2
+    references = [item for item in payload["challenges"] if item.get("reference_status") == "python_reference_available_not_four_language_complete"]
+    assert len(references) == 8
+    assert all(item["status"] == "spec_only" and item["four_language_execution_status"] == "NOT_IMPLEMENTED" for item in references)
 
 
 def test_catalog_rejects_claiming_spec_only_challenge_is_implemented():
