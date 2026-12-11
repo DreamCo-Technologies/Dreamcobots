@@ -1,3 +1,4 @@
+import json
 import tempfile
 import unittest
 from pathlib import Path
@@ -26,6 +27,37 @@ class DivisionModelRegistryTests(unittest.TestCase):
   self.assertTrue(all(x["tokenizer"]["fit_split"] == "train" for x in payload["divisions"]))
   self.assertTrue(all(x["adapter_only_qualifies"] is False for x in payload["divisions"]))
   self.assertTrue(all(x["parameter_count_tolerance"] == 0 for x in payload["divisions"]))
+
+ def test_owner_approved_crosswalk_is_reconciled_without_inventing_primary_owners(self):
+  root=Path(__file__).resolve().parents[1]
+  policy=json.loads((root/"config/division-model-training-policy.json").read_text(encoding="utf-8"))
+  crosswalk=json.loads((root/"config/generated/masterbot-55-domain-crosswalk.json").read_text(encoding="utf-8"))
+  approval=json.loads((root/"config/review/division-owner-conversation-approval.json").read_text(encoding="utf-8"))
+  dataset=policy["dataset_policy"]
+  self.assertEqual(approval["status"],"user_approved_github_identity_attested")
+  self.assertEqual(approval["approval_record_id"],"chat-approval-2026-12-07-01")
+  self.assertEqual(len(approval["exact_name_matches"]),45)
+  self.assertEqual(len(approval["supplemental_collaborators"]),10)
+  self.assertEqual(crosswalk["status"],"owner_approved_github_identity_attested")
+  self.assertEqual(crosswalk["counts"]["approved_primary_domain_mappings"],45)
+  self.assertEqual(crosswalk["counts"]["approved_collaborator_mappings"],10)
+  self.assertEqual(crosswalk["counts"]["approved_shared_platform_services"],20)
+  self.assertEqual(crosswalk["counts"]["unresolved_domain_divisions"],0)
+  self.assertEqual(crosswalk["counts"]["unresolved_masterbots"],0)
+  self.assertEqual(dataset["approved_exact_name_primary_mappings"],45)
+  self.assertEqual(dataset["approved_collaborator_mappings"],10)
+  self.assertEqual(dataset["collaborator_only_domain_profiles"],10)
+  self.assertEqual(dataset["exact_name_crosswalk_proposals_pending_attestation"],0)
+  self.assertEqual(dataset["unassigned_domain_profiles_pending_owner_review"],0)
+  self.assertFalse(dataset["owner_review_required_for_pending_crosswalks"])
+  self.assertEqual(dataset["owner_approval_record_id"],approval["approval_record_id"])
+  primary=[row for row in crosswalk["domains"] if row["mapping_status"]=="approved_exact_name_match"]
+  collaborators=[row for row in crosswalk["domains"] if row["mapping_status"]=="approved_collaborator_mapping"]
+  self.assertEqual(len(primary),45)
+  self.assertEqual(len(collaborators),10)
+  self.assertTrue(all(row["masterbot_id"] is None and row["collaborator_masterbot_ids"] and not row["review_required"] for row in collaborators))
+  self.assertTrue(all(row["owner_approval"]["approval_record_id"]==approval["approval_record_id"] for row in crosswalk["domains"]))
+
  def test_identity_contains_versioned_artifacts_and_runtime_gate(self):
   model=get_division_model_identity(1)
   self.assertEqual(model["model_name"],"dreamco/dreamfinance-mini")
