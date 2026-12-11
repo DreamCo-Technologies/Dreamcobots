@@ -243,7 +243,7 @@ def test_reference_fasta_requires_item_level_rights_and_provenance(tmp_path):
     assert records[0]["sequence_sha256"] == hashlib.sha256(b"ACGT").hexdigest()
 
 
-def test_requested_biomedical_division_ids_are_authorized_in_domain_namespace():
+def test_requested_biomedical_division_ids_are_authorized_in_separate_domain_namespace():
     root = Path(__file__).resolve().parents[1]
     masterbots = json.loads((root / "config/masterbot-65-registry.json").read_text())
     owners = {row["name"]: row["id"] for row in masterbots["divisions"]}
@@ -252,13 +252,19 @@ def test_requested_biomedical_division_ids_are_authorized_in_domain_namespace():
     assert owners["DreamKnowledge"] == 48
 
     domains = json.loads((root / "config/domain-55-training-registry.json").read_text())
-    assert domains["canonical_count"] == 56
+    assert domains["canonical_count"] == 55
     by_name = {row["domain_name"]: row for row in domains["domains"]}
     assert by_name["DreamHealth"]["division_number"] == 48
     assert by_name["DreamScience"]["division_number"] == 47
-    assert by_name["DreamBiotech"]["division_number"] == 23
-    assert all(by_name[name]["parameter_count_target"] == 45038208 for name in ("DreamHealth", "DreamScience", "DreamBiotech"))
-    assert all(by_name[name]["model_status"] == "SPECIFIED_NOT_TRAINED" for name in ("DreamHealth", "DreamScience", "DreamBiotech"))
+    assert all(by_name[name]["parameter_count_target"] == 45038208 for name in ("DreamHealth", "DreamScience"))
+    assert all(by_name[name]["model_status"] == "SPECIFIED_NOT_TRAINED" for name in ("DreamHealth", "DreamScience"))
+
+    categories = json.loads((root / "config/biomed-45m-specialist-category-registry.json").read_text())
+    biotech = next(row for row in categories["categories"] if row["division_name"] == "DreamBiotech")
+    assert biotech["division_id"] == 23
+    assert biotech["model_id"] == "dreamco/category/dreambiotech-45038208"
+    assert biotech["target_type"] == "45m_specialist_model_category"
+    assert biotech["training_status"] == "SPECIFIED_NOT_TRAINED"
 
     tracks = json.loads((root / "data/bootcamp/biomed_genomics_tracks.json").read_text())
     requested = {row["division"]: row["division_id"] for row in tracks["division_ownership"]}
