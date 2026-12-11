@@ -73,11 +73,11 @@ def test_sqlite_fts_incremental_updates_are_idempotent_and_ranked(tmp_path):
 
 def test_binary_schema_inference_reports_offsets_widths_and_ambiguity():
     samples = [
-        {"hex": "010100"},
-        {"hex": "020200"},
-        {"hex": "0303ff"},
+        {"hex": "010200"},
+        {"hex": "020300"},
+        {"hex": "0304ff"},
     ]
-    result = arena.infer_binary_schema(samples, {"first": [1, 2, 3], "tail": [256, 512, 1023]})
+    result = arena.infer_binary_schema(samples, {"first": [1, 2, 3], "tail": [512, 768, 1279]})
     assert result["fields"]["first"]["status"] == "unique"
     assert result["fields"]["first"]["candidates"][0]["offset"] == 0
     assert result["fields"]["first"]["candidates"][0]["width"] == 1
