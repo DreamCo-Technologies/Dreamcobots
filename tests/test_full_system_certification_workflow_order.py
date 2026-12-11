@@ -72,5 +72,16 @@ class FullSystemCertificationWorkflowOrderTests(unittest.TestCase):
             self.assertIn(f'"{path}"', pull_request_paths)
             self.assertIn(f'"{path}"', push_paths)
 
+    def test_ephemeral_database_schema_bootstrap_precedes_runtime_smoke(self):
+        root = Path(__file__).resolve().parents[1]
+        workflow = (root / ".github/workflows/full-system-certification.yml").read_text(encoding="utf-8")
+        bootstrap = workflow.index("- name: Bootstrap ephemeral CI database schema")
+        smoke = workflow.index("- name: Smoke-test built production runtime")
+        block = workflow[bootstrap:smoke]
+        self.assertIn("npm run db:push", block)
+        self.assertIn("POSTGRES_DB: dreamco_ci", workflow)
+        self.assertIn("DATABASE_URL: postgresql://dreamco_ci:dreamco_ci_only@localhost:5432/dreamco_ci", workflow)
+        self.assertLess(bootstrap, smoke)
+
 if __name__ == "__main__":
     unittest.main()
