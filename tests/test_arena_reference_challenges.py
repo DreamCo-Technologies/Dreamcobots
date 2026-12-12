@@ -9,9 +9,9 @@ from scripts import arena_reference_challenges as arena
 
 def test_log_normalization_deduplicates_and_reports_malformed_lines():
     result = arena.normalize_event_lines([
-        '{"event_id":"x","timestamp":"2026-01-01T00:00:00Z","event_type":" CREATE "}',
-        '{"event_id":"x","timestamp":"2026-01-02T00:00:00Z","event_type":"UPDATE"}',
-        '{"event_id":"y","timestamp":"2026-01-01T00:00:00Z","event_type":"DELETE"}',
+        '{"event_id":"x","timestamp":"2026-01-01T00:00:00.000000Z","event_type":" CREATE "}',
+        '{"event_id":"x","timestamp":"2026-01-02T00:00:00.000000Z","event_type":"UPDATE"}',
+        '{"event_id":"y","timestamp":"2026-01-01T00:00:00.000000Z","event_type":"DELETE"}',
         'not-json',
     ])
     assert [row["event_id"] for row in result["records"]] == ["y", "x"]
@@ -19,6 +19,29 @@ def test_log_normalization_deduplicates_and_reports_malformed_lines():
     assert len(result["malformed"]) == 1
     assert result["duplicate_ids_resolved"] == 1
 
+
+def test_log_timestamp_contract_rejects_offsets_and_invalid_calendar_values():
+    result = arena.normalize_event_lines([
+        '{"event_id":"x","timestamp":"2025-12-31T23:59:59.999999Z","event_type":"CREATE"}',
+        '{"event_id":"x","timestamp":"2026-01-01T00:00:00.000001Z","event_type":"UPDATE"}',
+        '{"event_id":"offset","timestamp":"2026-01-01T01:00:00.000000+01:00","event_type":"CREATE"}',
+        '{"event_id":"date","timestamp":"2026-02-30T00:00:00.000000Z","event_type":"CREATE"}',
+    ])
+    assert [row["event_id"] for row in result["records"]] == ["x"]
+    assert result["records"][0]["timestamp"] == "2026-01-01T00:00:00.000001Z"
+    assert [row["error"] for row in result["malformed"]] == [
+        "timestamp_must_be_canonical_utc_microseconds",
+        "timestamp_must_be_canonical_utc_microseconds",
+    ]
+
+
+def test_log_reference_enforces_shared_input_bounds():
+    with pytest.raises(ValueError, match="line_size_limit_exceeded"):
+        arena.normalize_event_lines(["x" * 65_537])
+    with pytest.raises(ValueError, match="total_input_size_limit_exceeded"):
+        arena.normalize_event_lines(["x" * 60_000] * 280)
+    with pytest.raises(ValueError, match="line_count_limit_exceeded"):
+        arena.normalize_event_lines(["{}"] * 100_001)
 
 def test_python_ast_graph_has_source_spans_and_unresolved_calls():
     result = arena.extract_python_ast_graph("def known():\n    missing()\nif True:\n    known()\n")
