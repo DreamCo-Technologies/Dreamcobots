@@ -1,7 +1,7 @@
 {
   "schema": "dreamco.specialist_repository_registry.v1",
   "version": "1.2.0",
-  "updated_at": "2026-12-11",
+  "updated_at": "2026-12-12",
   "orchestration": {
     "owner": "DreamCo-Technologies/Dreamcobots",
     "component": "Buddy OS / CommandCore",
@@ -12,11 +12,12 @@
   },
   "summary": {
     "specialist_repositories": 15,
-    "manifest_pull_requests_open": 9,
+    "manifest_pull_requests_open": 0,
     "runtime_verified": 0,
-    "note": "Five of fourteen standalone specialist repositories have merged their capability manifests; nine still have refreshed manifest PRs open. Industrial Automation has also merged its bounded simulation-only interlock implementation. All fourteen remain runtime-unverified; passing repository CI is not Buddy dispatch, sandbox execution, or production evidence. dreamco-media-studio remains catalogued inside Dreamcobots but has no standalone repository and is not dispatchable or verified.",
-    "manifest_pull_requests_merged": 5,
-    "implementation_pull_requests_merged": 1
+    "note": "Six of fourteen standalone specialist repositories have merged their capability manifests; eight manifest PRs are closed without merge and require a fresh current-main replacement or documented supersession; none remain open. Industrial Automation has also merged bounded simulation-only interlock implementation. All fourteen standalone repositories remain runtime-unverified; passing repository CI is not Buddy dispatch, sandbox execution, or production evidence. dreamco-media-studio remains catalogued inside Dreamcobots but has no standalone repository and is not dispatchable or verified.",
+    "manifest_pull_requests_merged": 6,
+    "implementation_pull_requests_merged": 1,
+    "manifest_pull_requests_closed_unmerged": 8
   },
   "specialist_repositories": [
     {
@@ -87,7 +88,7 @@
       "domain": "model_inference",
       "manifest_path": ".dreamco/capability.json",
       "manifest_pr_url": "https://github.com/DreamCo-Technologies/dreamco-cpp-inference/pull/6",
-      "status": "manifest_pr_open",
+      "status": "manifest_pr_closed_unmerged",
       "runtime_verified": false,
       "local_orchestration": false,
       "promotion_requirements": {
@@ -118,7 +119,7 @@
       "domain": "embedded_systems",
       "manifest_path": ".dreamco/capability.json",
       "manifest_pr_url": "https://github.com/DreamCo-Technologies/dreamco-c-embedded/pull/10",
-      "status": "manifest_pr_open",
+      "status": "manifest_pr_closed_unmerged",
       "runtime_verified": false,
       "local_orchestration": false,
       "promotion_requirements": {
@@ -149,7 +150,7 @@
       "domain": "apple_platform",
       "manifest_path": ".dreamco/capability.json",
       "manifest_pr_url": "https://github.com/DreamCo-Technologies/dreamco-swift-platform/pull/11",
-      "status": "manifest_pr_open",
+      "status": "manifest_pr_closed_unmerged",
       "runtime_verified": false,
       "local_orchestration": false,
       "promotion_requirements": {
@@ -180,7 +181,7 @@
       "domain": "android_platform",
       "manifest_path": ".dreamco/capability.json",
       "manifest_pr_url": "https://github.com/DreamCo-Technologies/dreamco-kotlin-android/pull/6",
-      "status": "manifest_pr_open",
+      "status": "manifest_pr_closed_unmerged",
       "runtime_verified": false,
       "local_orchestration": false,
       "promotion_requirements": {
@@ -242,7 +243,7 @@
       "domain": "data_analytics",
       "manifest_path": ".dreamco/capability.json",
       "manifest_pr_url": "https://github.com/DreamCo-Technologies/dreamco-data-science/pull/6",
-      "status": "manifest_pr_open",
+      "status": "manifest_pr_closed_unmerged",
       "runtime_verified": false,
       "local_orchestration": false,
       "promotion_requirements": {
@@ -274,7 +275,7 @@
       "domain": "robotics",
       "manifest_path": ".dreamco/capability.json",
       "manifest_pr_url": "https://github.com/DreamCo-Technologies/dreamco-robotics/pull/6",
-      "status": "manifest_pr_open",
+      "status": "manifest_pr_closed_unmerged",
       "runtime_verified": false,
       "local_orchestration": false,
       "promotion_requirements": {
@@ -305,7 +306,7 @@
       "domain": "accelerated_compute",
       "manifest_path": ".dreamco/capability.json",
       "manifest_pr_url": "https://github.com/DreamCo-Technologies/dreamco-gpu-compute/pull/6",
-      "status": "manifest_pr_open",
+      "status": "manifest_pr_closed_unmerged",
       "runtime_verified": false,
       "local_orchestration": false,
       "promotion_requirements": {
@@ -336,7 +337,7 @@
       "domain": "infrastructure",
       "manifest_path": ".dreamco/capability.json",
       "manifest_pr_url": "https://github.com/DreamCo-Technologies/dreamco-devops-infrastructure/pull/5",
-      "status": "manifest_pr_open",
+      "status": "manifest_pr_closed_unmerged",
       "runtime_verified": false,
       "local_orchestration": false,
       "promotion_requirements": {
@@ -430,7 +431,7 @@
       "domain": "language_tooling",
       "manifest_path": ".dreamco/capability.json",
       "manifest_pr_url": "https://github.com/DreamCo-Technologies/dreamco-language-labs/pull/8",
-      "status": "manifest_pr_open",
+      "status": "manifest_pr_closed_unmerged",
       "runtime_verified": false,
       "local_orchestration": false,
       "promotion_requirements": {
