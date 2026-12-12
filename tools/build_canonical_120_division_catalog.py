@@ -66,8 +66,8 @@ def build_catalog(masterbot_doc: dict[str, Any], domain_doc: dict[str, Any],
     if masterbot_doc.get("canonical_model_count") != 120:
         raise ValueError("model fleet must declare 120 independent model targets")
     target_parameters = masterbot_doc.get("parameter_count_target")
-    if not isinstance(target_parameters, int) or target_parameters <= 0:
-        raise ValueError("model fleet must declare a positive canonical parameter target")
+    if target_parameters != 45038208:
+        raise ValueError("model fleet must use the canonical 45,038,208-parameter target")
     if not isinstance(masterbots, list) or len(masterbots) != 65:
         raise ValueError("expected exactly 65 MasterBot model records")
     if domain_doc.get("canonical_count") != 55 or not isinstance(domains, list) or len(domains) != 55:
@@ -88,6 +88,7 @@ def build_catalog(masterbot_doc: dict[str, Any], domain_doc: dict[str, Any],
         "approved_shared_platform_services": 20,
         "unresolved_domain_divisions": 0,
         "unresolved_masterbots": 0,
+        "domains_without_primary_owner": 10,
     }
     for key, expected in expected_counts.items():
         if counts.get(key) != expected:
@@ -105,6 +106,8 @@ def build_catalog(masterbot_doc: dict[str, Any], domain_doc: dict[str, Any],
         raise ValueError("crosswalk contains a division mapping that still requires review")
     if len(domain_link_by_id) != 55 or len(masterbot_link_by_id) != 65:
         raise ValueError("crosswalk identities must be unique")
+    if {row.get("masterbot_id") for row in masterbot_links} != set(range(1, 66)):
+        raise ValueError("crosswalk MasterBot IDs must cover exactly 1..65")
 
     if crosswalk.get("status") != "owner_approved_github_identity_attested":
         raise ValueError("crosswalk must carry the owner-approved identity-attested status")
