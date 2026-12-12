@@ -1198,7 +1198,8 @@
       "configuration_status": "always",
       "credential_references": [],
       "paid_calls_automatic": false,
-      "connection_truth": "local_planner_only"
+      "connection_truth": "local_planner_only",
+      "id": "buddy_native"
     },
     {
       "connector_id": "local_open_model",
@@ -1211,7 +1212,8 @@
         "LOCAL_MODEL_BASE_URL"
       ],
       "paid_calls_automatic": false,
-      "connection_truth": "contract_only_or_not_verified"
+      "connection_truth": "contract_only_or_not_verified",
+      "id": "local_open_model"
     },
     {
       "connector_id": "openai",
@@ -1225,7 +1227,8 @@
         "AI_INTEGRATIONS_OPENAI_API_KEY"
       ],
       "paid_calls_automatic": false,
-      "connection_truth": "adapter_exists_credentials_unverified"
+      "connection_truth": "adapter_exists_credentials_unverified",
+      "id": "openai"
     },
     {
       "connector_id": "anthropic",
@@ -1238,7 +1241,8 @@
         "ANTHROPIC_API_KEY"
       ],
       "paid_calls_automatic": false,
-      "connection_truth": "contract_only_or_not_verified"
+      "connection_truth": "contract_only_or_not_verified",
+      "id": "anthropic"
     },
     {
       "connector_id": "google_gemini",
@@ -1252,7 +1256,8 @@
         "GEMINI_API_KEY"
       ],
       "paid_calls_automatic": false,
-      "connection_truth": "contract_only_or_not_verified"
+      "connection_truth": "contract_only_or_not_verified",
+      "id": "google_gemini"
     },
     {
       "connector_id": "xai",
@@ -1265,7 +1270,8 @@
         "XAI_API_KEY"
       ],
       "paid_calls_automatic": false,
-      "connection_truth": "contract_only_or_not_verified"
+      "connection_truth": "contract_only_or_not_verified",
+      "id": "xai"
     },
     {
       "connector_id": "mistral",
@@ -1278,7 +1284,8 @@
         "MISTRAL_API_KEY"
       ],
       "paid_calls_automatic": false,
-      "connection_truth": "contract_only_or_not_verified"
+      "connection_truth": "contract_only_or_not_verified",
+      "id": "mistral"
     },
     {
       "connector_id": "cohere",
@@ -1291,7 +1298,8 @@
         "COHERE_API_KEY"
       ],
       "paid_calls_automatic": false,
-      "connection_truth": "contract_only_or_not_verified"
+      "connection_truth": "contract_only_or_not_verified",
+      "id": "cohere"
     },
     {
       "connector_id": "deepseek",
@@ -1304,7 +1312,8 @@
         "DEEPSEEK_API_KEY"
       ],
       "paid_calls_automatic": false,
-      "connection_truth": "contract_only_or_not_verified"
+      "connection_truth": "contract_only_or_not_verified",
+      "id": "deepseek"
     },
     {
       "connector_id": "openrouter",
@@ -1317,7 +1326,8 @@
         "OPENROUTER_API_KEY"
       ],
       "paid_calls_automatic": false,
-      "connection_truth": "contract_only_or_not_verified"
+      "connection_truth": "contract_only_or_not_verified",
+      "id": "openrouter"
     },
     {
       "connector_id": "azure_foundry",
@@ -1331,7 +1341,8 @@
         "AZURE_AI_FOUNDRY_API_KEY"
       ],
       "paid_calls_automatic": false,
-      "connection_truth": "contract_only_or_not_verified"
+      "connection_truth": "contract_only_or_not_verified",
+      "id": "azure_foundry"
     },
     {
       "connector_id": "amazon_bedrock",
@@ -1345,7 +1356,8 @@
         "AWS_PROFILE"
       ],
       "paid_calls_automatic": false,
-      "connection_truth": "contract_only_or_not_verified"
+      "connection_truth": "contract_only_or_not_verified",
+      "id": "amazon_bedrock"
     },
     {
       "connector_id": "huggingface",
@@ -1359,7 +1371,8 @@
         "HF_TOKEN"
       ],
       "paid_calls_automatic": false,
-      "connection_truth": "contract_only_or_not_verified"
+      "connection_truth": "contract_only_or_not_verified",
+      "id": "huggingface"
     },
     {
       "connector_id": "alibaba_model_studio",
@@ -1372,7 +1385,8 @@
         "DASHSCOPE_API_KEY"
       ],
       "paid_calls_automatic": false,
-      "connection_truth": "contract_only_or_not_verified"
+      "connection_truth": "contract_only_or_not_verified",
+      "id": "alibaba_model_studio"
     },
     {
       "connector_id": "baidu_qianfan",
@@ -1386,7 +1400,8 @@
         "QIANFAN_SECRET_KEY"
       ],
       "paid_calls_automatic": false,
-      "connection_truth": "contract_only_or_not_verified"
+      "connection_truth": "contract_only_or_not_verified",
+      "id": "baidu_qianfan"
     },
     {
       "connector_id": "nvidia_nim",
@@ -1400,7 +1415,8 @@
         "NGC_API_KEY"
       ],
       "paid_calls_automatic": false,
-      "connection_truth": "contract_only_or_not_verified"
+      "connection_truth": "contract_only_or_not_verified",
+      "id": "nvidia_nim"
     },
     {
       "connector_id": "groq",
@@ -1413,7 +1429,8 @@
         "GROQ_API_KEY"
       ],
       "paid_calls_automatic": false,
-      "connection_truth": "contract_only_or_not_verified"
+      "connection_truth": "contract_only_or_not_verified",
+      "id": "groq"
     },
     {
       "connector_id": "together_ai",
@@ -1426,7 +1443,8 @@
         "TOGETHER_API_KEY"
       ],
       "paid_calls_automatic": false,
-      "connection_truth": "contract_only_or_not_verified"
+      "connection_truth": "contract_only_or_not_verified",
+      "id": "together_ai"
     },
     {
       "connector_id": "fireworks_ai",
@@ -1439,7 +1457,8 @@
         "FIREWORKS_API_KEY"
       ],
       "paid_calls_automatic": false,
-      "connection_truth": "contract_only_or_not_verified"
+      "connection_truth": "contract_only_or_not_verified",
+      "id": "fireworks_ai"
     },
     {
       "connector_id": "cerebras",
@@ -1452,7 +1471,8 @@
         "CEREBRAS_API_KEY"
       ],
       "paid_calls_automatic": false,
-      "connection_truth": "contract_only_or_not_verified"
+      "connection_truth": "contract_only_or_not_verified",
+      "id": "cerebras"
     },
     {
       "connector_id": "replicate",
@@ -1465,7 +1485,8 @@
         "REPLICATE_API_TOKEN"
       ],
       "paid_calls_automatic": false,
-      "connection_truth": "contract_only_or_not_verified"
+      "connection_truth": "contract_only_or_not_verified",
+      "id": "replicate"
     },
     {
       "connector_id": "stability_ai",
@@ -1478,7 +1499,8 @@
         "STABILITY_API_KEY"
       ],
       "paid_calls_automatic": false,
-      "connection_truth": "contract_only_or_not_verified"
+      "connection_truth": "contract_only_or_not_verified",
+      "id": "stability_ai"
     },
     {
       "connector_id": "black_forest_labs",
@@ -1491,7 +1513,8 @@
         "BFL_API_KEY"
       ],
       "paid_calls_automatic": false,
-      "connection_truth": "contract_only_or_not_verified"
+      "connection_truth": "contract_only_or_not_verified",
+      "id": "black_forest_labs"
     }
   ]
 }
