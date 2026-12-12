@@ -47,6 +47,8 @@ class BuddyCourseTrackRegistryTests(unittest.TestCase):
         }
         library_ecosystems = load("config/library_ecosystems.json")
         library_seed_catalog = load("data/buddy-library-seed-catalog.json")
+        from buddy.learning.universal_library_registry import load_approved_guides
+        approved_library_guides = load_approved_guides(root)
         workforce = load("config/buddy-workforce-entrepreneurship-bootcamp.json")
         benchmark_index = load("config/buddy-benchmark-index.json")
         benchmark_tasks = load("config/buddy-benchmark-task-registry.json")
@@ -71,7 +73,7 @@ class BuddyCourseTrackRegistryTests(unittest.TestCase):
             + len(google["modules"])
             + len(fcc_catalog["videos"]) + len(specialist_video_ids) + len(triage_video_ids)
             + len(library_ecosystems["ecosystems"])
-            + len(library_seed_catalog["candidates"])
+            + len(library_seed_catalog["candidates"]) + len(approved_library_guides)
             + sum(len(path["subjects"]) for path in workforce["training_paths"])
             + len(benchmark_index["programs"]) + len(benchmark_tasks["tasks"])
             + 330 + len(robotics["capabilities"]) + len(dream_ai_401["modules"])
