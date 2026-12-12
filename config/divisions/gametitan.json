@@ -693,9 +693,9 @@
     }
   ],
   "modelTraining": {
-    "status": "planned",
-    "modelId": "dreamco/gametitan-mini",
-    "modelVersion": "0.0.0",
+    "status": "SPECIFIED_NOT_TRAINED",
+    "modelId": "dreamco/domain/gametitan-45038208",
+    "modelVersion": "0.1.0",
     "parameterTarget": 45038208,
     "tokenizerMode": "division_owned_native_byte_fallback",
     "tokenizerVocabSize": 512,
@@ -735,7 +735,25 @@
       "approval_record": null,
       "independent_review_required": true
     },
-    "modelManifestSource": "config/generated/division-model-manifest.json",
+    "modelArtifactRoot": "artifacts/model-fleet/domains/gametitan/v0.1.0",
+    "modelRequirements": [
+      "rights-cleared_domain_dataset_manifest",
+      "domain-owned_train_validation_private_holdout",
+      "domain-owned_tokenizer_artifact",
+      "independent_full_weight_training_run",
+      "exact_45038208_tensor_count",
+      "checkpoint_and_tokenizer_sha256",
+      "independent_domain_evaluation",
+      "model_card_and_release_attestation"
+    ],
+    "masterbotMapping": {
+      "masterbot_id": 16,
+      "masterbot_name": "GameTitan",
+      "mapping_status": "approved_exact_name_match",
+      "collaborator_masterbot_ids": [],
+      "relationship": "primary"
+    },
+    "modelManifestSource": "config/domain-55-training-registry.json",
     "policySource": "config/division-model-training-policy.json"
   },
   "commercial": {
