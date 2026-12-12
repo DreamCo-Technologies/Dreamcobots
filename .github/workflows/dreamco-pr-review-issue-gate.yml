@@ -95,7 +95,18 @@ jobs:
               else:
                   gh(["api", "--method", "POST", f"repos/{repo}/issues", "-f", f"title={title}", "-f", f"body={ticket_body}"])
           elif ticket:
-              gh(["api", "--method", "PATCH", f"repos/{repo}/issues/{ticket['number']}", "-f", "state=closed", "-f", "state_reason=completed"])
+              current_body = ticket.get("body", "").rstrip()
+              verification_note = (
+                  "\n\n## Current status\n"
+                  "No patch-level findings remain in the latest review. This remediation issue remains open "
+                  "until the source PR is merged and post-merge verification passes. "
+                  "The review bot must not close remediation issues automatically.\n"
+              )
+              if "post-merge verification passes" not in current_body:
+                  gh([
+                      "api", "--method", "PATCH", f"repos/{repo}/issues/{ticket['number']}",
+                      "-f", f"body={current_body}{verification_note}",
+                  ])
           summary = [
               "## DreamCo PR Trust and MR Issue Gate",
               f"- Review status: **{report['review_status']}**",
