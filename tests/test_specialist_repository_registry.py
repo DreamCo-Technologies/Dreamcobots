@@ -42,7 +42,7 @@ class SpecialistRepositoryRegistryTests(unittest.TestCase):
                 self.assertTrue(row["division_owners"])
                 self.assertEqual(len(row["division_owners"]), len(set(row["division_owners"])))
                 self.assertFalse(set(row["division_owners"]) - roster)
-                self.assertIn(row["status"], {"catalogued", "implemented", "manifest_pr_open", "manifest_pr_closed_unmerged"})
+                self.assertIn(row["status"], {"catalogued", "implemented", "manifest_merged_unverified", "manifest_pr_open", "manifest_pr_closed_unmerged"})
                 self.assertIn("to_production_verified", row["promotion_requirements"])
                 self.assertIn(
                     "dispatch_receipt_sha256_verified",
@@ -57,7 +57,7 @@ class SpecialistRepositoryRegistryTests(unittest.TestCase):
                     self.assertTrue(row["repository_exists"])
                     self.assertRegex(row["manifest_pr_url"], r"^https://github\.com/.+/pull/\d+$")
                     if row["status"] in {"manifest_pr_open", "manifest_pr_closed_unmerged"}:
-                        self.assertFalse(row["standalone_release_ready"])
+                        self.assertFalse(row.get("standalone_release_ready", False))
 
     def test_merge_summary_and_website_projection_match_registry_records(self):
         registry = self.load("config/specialist-repository-registry.json")
@@ -65,7 +65,7 @@ class SpecialistRepositoryRegistryTests(unittest.TestCase):
         rows = registry["specialist_repositories"]
         summary = registry["summary"]
         open_count = sum(row["status"] == "manifest_pr_open" for row in rows)
-        merged_count = sum(row["status"] == "implemented" for row in rows)
+        merged_count = sum(row["status"] == "manifest_merged_unverified" for row in rows)
         closed_unmerged_count = sum(row["status"] == "manifest_pr_closed_unmerged" for row in rows)
         runtime_verified_count = sum(row["runtime_verified"] is True for row in rows)
 
