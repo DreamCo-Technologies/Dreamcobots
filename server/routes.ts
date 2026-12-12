@@ -10,6 +10,7 @@ import { sql } from "drizzle-orm";
 import multer from "multer";
 import { rateLimit } from "express-rate-limit";
 import { storage, withBuddyConversationOwner } from "./storage";
+import { upsertBuddyBot } from "./buddy-bot-seeding";
 import { api } from "@shared/routes";
 import { ALL_BOTS } from "./bot-seed-registry";
 import { BUDDY_BOT } from "./seed-buddy-bot";
@@ -355,7 +356,7 @@ function loadRepositoryTestRegistry(): RepositoryTestRegistry {
 async function ensureSeeded() {
   const bots = await storage.listBotProfiles();
   const existingSlugs = new Set(bots.map(b => b.slug));
-  const missingBots = ALL_BOTS.filter(b => !existingSlugs.has(b.slug));
+  const missingBots = ALL_BOTS.filter(b => b.slug !== BUDDY_BOT.slug && !existingSlugs.has(b.slug));
   if (missingBots.length > 0) {
     for (const botData of missingBots) {
       try {
@@ -368,22 +369,11 @@ async function ensureSeeded() {
     console.log(`Seeded ${missingBots.length} new bots`);
   }
 
-  // Always upsert Buddy Bot with his full library curriculum so updates apply immediately
+  // Always upsert Buddy Bot from a fresh database read. It is excluded from the generic
+  // seed loop above so a stale startup snapshot cannot insert it twice.
   try {
-    const existingBuddy = bots.find(b => b.slug === "buddy-bot");
-    if (existingBuddy) {
-      await storage.updateBotProfile(existingBuddy.id, {
-        systemPrompt: BUDDY_BOT.systemPrompt,
-        capabilities: BUDDY_BOT.capabilities,
-        description: BUDDY_BOT.description,
-        traits: BUDDY_BOT.traits,
-        tier: BUDDY_BOT.tier,
-      });
-      console.log("Buddy Bot updated with full library curriculum");
-    } else {
-      await storage.createBotProfile(BUDDY_BOT);
-      console.log("Buddy Bot created with full library curriculum");
-    }
+    const buddySeedResult = await upsertBuddyBot(storage, BUDDY_BOT);
+    console.log(`Buddy Bot ${buddySeedResult === "created" ? "created" : "updated"} with full library curriculum`);
   } catch (e: any) {
     console.error("Buddy Bot upsert failed:", e?.message);
   }
