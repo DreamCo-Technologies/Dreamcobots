@@ -102,8 +102,10 @@ class Canonical120DivisionCatalogTests(unittest.TestCase):
 
     def test_shared_platform_services_must_be_masterbots_46_through_65(self):
         docs = copy.deepcopy(self.documents)
-        row = next(item for item in docs[2]["masterbots"] if item["masterbot_id"] == 45)
-        row["shared_platform_service"] = True
+        primary = next(item for item in docs[2]["masterbots"] if item["masterbot_id"] == 45)
+        platform = next(item for item in docs[2]["masterbots"] if item["masterbot_id"] == 65)
+        primary["shared_platform_service"] = True
+        platform["shared_platform_service"] = False
         with self.assertRaisesRegex(ValueError, "MasterBots 46..65 must be the 20 shared-platform services"):
             build_catalog(*docs)
 
@@ -115,7 +117,7 @@ class Canonical120DivisionCatalogTests(unittest.TestCase):
 
         docs = copy.deepcopy(self.documents)
         docs[2]["domains"][0]["review_required"] = True
-        with self.assertRaisesRegex(ValueError, "unresolved or review-required"):
+        with self.assertRaisesRegex(ValueError, "still requires review"):
             build_catalog(*docs)
 
     def test_shared_platform_masterbots_are_not_domain_divisions(self):
