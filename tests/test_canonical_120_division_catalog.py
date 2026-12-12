@@ -70,6 +70,45 @@ class Canonical120DivisionCatalogTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "canonical 45,038,208-parameter target"):
             build_catalog(*docs)
 
+    def test_lineage_optimizer_checkpoint_and_dataset_paths_are_required(self):
+        docs = copy.deepcopy(self.documents)
+        docs[0]["masterbot_models"][0]["artifacts"].pop("lineage")
+        with self.assertRaisesRegex(ValueError, "missing independent lineage artifact path"):
+            build_catalog(*docs)
+
+        docs = copy.deepcopy(self.documents)
+        docs[1]["domains"][0]["artifacts"].pop("optimizer_state")
+        with self.assertRaisesRegex(ValueError, "missing independent optimizer_state artifact path"):
+            build_catalog(*docs)
+
+        docs = copy.deepcopy(self.documents)
+        docs[0]["domain_models"][0]["artifacts"].pop("checkpoint")
+        with self.assertRaisesRegex(ValueError, "missing independent checkpoint artifact path"):
+            build_catalog(*docs)
+
+    def test_all_fleet_independence_flags_are_required(self):
+        docs = copy.deepcopy(self.documents)
+        docs[0]["independence"]["independent_optimizer_state"] = False
+        with self.assertRaisesRegex(ValueError, "fleet independence contract"):
+            build_catalog(*docs)
+
+        docs = copy.deepcopy(self.documents)
+        docs[0]["independence"]["shared_trainable_weights_allowed"] = True
+        with self.assertRaisesRegex(ValueError, "shared trainable backbones"):
+            build_catalog(*docs)
+
+    def test_domain_registry_must_declare_independent_models(self):
+        docs = copy.deepcopy(self.documents)
+        docs[1]["independent_models"] = False
+        with self.assertRaisesRegex(ValueError, "55-domain registry must declare independent"):
+            build_catalog(*docs)
+
+    def test_artifact_paths_remain_planned_until_real_training_evidence_exists(self):
+        docs = copy.deepcopy(self.documents)
+        docs[0]["masterbot_models"][0]["artifacts"]["status"] = "MATERIALIZED"
+        with self.assertRaisesRegex(ValueError, "must remain explicitly uncreated"):
+            build_catalog(*docs)
+
     def test_all_120_model_artifact_roots_are_unique(self):
         docs = copy.deepcopy(self.documents)
         docs[1]["domains"][0]["artifacts"]["root"] = docs[0]["masterbot_models"][0]["artifacts"]["root"]
