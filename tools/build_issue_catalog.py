@@ -23,41 +23,108 @@ CATEGORY_RULES = (
 def clean_text(value: Any) -> str:
     return re.sub(r"\s+", " ", str(value or "")).strip()
 
-def gh_api(path: str) -> Any:
-    result = subprocess.run(["gh", "api", path], capture_output=True, text=True, check=False)
-    if result.returncode:
-        raise RuntimeError(result.stderr.strip() or f"gh api failed for {path}")
-    return json.loads(result.stdout) if result.stdout.strip() else []
+GRAPHQL_ISSUES_QUERY = """
+query DreamCoIssueCatalog($owner: String!, $name: String!, $first: Int!, $after: String) {
+  repository(owner: $owner, name: $name) {
+    issues(first: $first, after: $after, states: [OPEN, CLOSED], orderBy: {field: UPDATED_AT, direction: DESC}) {
+      nodes {
+        __typename
+        number
+        title
+        state
+        url
+        createdAt
+        updatedAt
+        labels(first: 100) { nodes { name } }
+      }
+      pageInfo { hasNextPage endCursor }
+    }
+  }
+}
+"""
 
-def collect_issues(repo: str, api_call: Callable[[str], Any] = gh_api,
+def gh_api(owner: str, name: str, after: str | None, per_page: int) -> Any:
+    """Fetch one GraphQL cursor page from GitHub's issue connection."""
+    command = [
+        "gh", "api", "graphql",
+        "-f", f"query={GRAPHQL_ISSUES_QUERY}",
+        "-F", f"owner={owner}",
+        "-F", f"name={name}",
+        "-F", f"first={per_page}",
+    ]
+    if after is not None:
+        command.extend(["-F", f"after={after}"])
+    result = subprocess.run(command, capture_output=True, text=True, check=False)
+    if result.returncode:
+        raise RuntimeError(result.stderr.strip() or "GitHub GraphQL issue query failed")
+    try:
+        payload = json.loads(result.stdout)
+    except json.JSONDecodeError as exc:
+        raise RuntimeError("GitHub GraphQL returned invalid JSON") from exc
+    if payload.get("errors"):
+        raise RuntimeError("GitHub GraphQL issue query returned errors")
+    return payload
+
+def collect_issues(repo: str, api_call: Callable[[str, str, str | None, int], Any] = gh_api,
                    per_page: int = PER_PAGE, max_pages: int = MAX_PAGES) -> list[dict[str, Any]]:
-    """Read every page; fail rather than silently publishing a truncated scan."""
-    if not repo or "/" not in repo:
+    """Follow GitHub GraphQL cursors until exhausted; never publish partial scans."""
+    if not repo or "/" not in repo or repo.startswith("/") or repo.endswith("/"):
         raise ValueError("GITHUB_REPOSITORY must be owner/name")
+    if per_page < 1 or per_page > 100 or max_pages < 1:
+        raise ValueError("per_page must be 1..100 and max_pages must be positive")
+    owner, name = repo.split("/", 1)
     collected: dict[int, dict[str, Any]] = {}
+    cursor: str | None = None
+    seen_cursors: set[str] = set()
     for page in range(1, max_pages + 1):
-        path = (f"repos/{repo}/issues?state=all&per_page={per_page}"
-                f"&page={page}&sort=updated&direction=desc")
-        rows = api_call(path)
-        if not isinstance(rows, list):
-            raise RuntimeError(f"GitHub returned a non-list issue page: {page}")
-        if not rows:
-            return sorted(collected.values(), key=lambda x: (x["state"] != "open", -x["number"]))
+        payload = api_call(owner, name, cursor, per_page)
+        if not isinstance(payload, dict) or payload.get("errors"):
+            raise RuntimeError(f"GitHub returned an invalid GraphQL response on page {page}")
+        data = payload.get("data")
+        repository = data.get("repository") if isinstance(data, dict) else None
+        connection = repository.get("issues") if isinstance(repository, dict) else None
+        if not isinstance(connection, dict):
+            raise RuntimeError(f"GitHub returned no issue connection on page {page}")
+        rows = connection.get("nodes")
+        page_info = connection.get("pageInfo")
+        if not isinstance(rows, list) or not isinstance(page_info, dict):
+            raise RuntimeError(f"GitHub returned malformed issue pagination on page {page}")
         for row in rows:
-            if "pull_request" in row:
+            if not isinstance(row, dict) or row.get("__typename") not in (None, "Issue"):
                 continue
-            number = int(row["number"])
-            labels = sorted({str(lb.get("name", "")).strip() for lb in (row.get("labels") or [])
-                             if isinstance(lb, dict) and lb.get("name")})
+            try:
+                number = int(row["number"])
+            except (KeyError, TypeError, ValueError) as exc:
+                raise RuntimeError(f"GitHub returned an issue without a valid number on page {page}") from exc
+            labels_connection = row.get("labels") or {}
+            label_nodes = labels_connection.get("nodes", []) if isinstance(labels_connection, dict) else []
+            labels = sorted({
+                clean_text(lb.get("name")) for lb in label_nodes
+                if isinstance(lb, dict) and clean_text(lb.get("name"))
+            })
+            state = str(row.get("state", "")).lower()
+            if state not in {"open", "closed"}:
+                raise RuntimeError(f"GitHub returned an unsupported issue state for #{number}")
             collected[number] = {
-                "number": number, "title": clean_text(row.get("title", "")),
-                "state": str(row.get("state", "open")), "html_url": str(row.get("html_url", "")),
-                "created_at": str(row.get("created_at", "")), "updated_at": str(row.get("updated_at", "")),
+                "number": number,
+                "title": clean_text(row.get("title", "")),
+                "state": state,
+                "html_url": str(row.get("url", "")),
+                "created_at": str(row.get("createdAt", "")),
+                "updated_at": str(row.get("updatedAt", "")),
                 "labels": labels,
             }
-        if len(rows) < per_page:
+        has_next = page_info.get("hasNextPage")
+        next_cursor = page_info.get("endCursor")
+        if has_next is False:
             return sorted(collected.values(), key=lambda x: (x["state"] != "open", -x["number"]))
-    raise RuntimeError(f"Issue catalog exceeded safety limit of {max_pages} pages; refusing partial output")
+        if has_next is not True or not isinstance(next_cursor, str) or not next_cursor:
+            raise RuntimeError(f"GitHub returned incomplete cursor metadata on page {page}; refusing partial output")
+        if next_cursor in seen_cursors or next_cursor == cursor:
+            raise RuntimeError(f"GitHub repeated an issue cursor on page {page}; refusing partial output")
+        seen_cursors.add(next_cursor)
+        cursor = next_cursor
+    raise RuntimeError(f"Issue catalog exceeded safety limit of {max_pages} cursor pages; refusing partial output")
 
 def classify_issue(issue: dict[str, Any]) -> str:
     text = (" ".join(issue.get("labels", [])) + " " + issue.get("title", "")).lower()
