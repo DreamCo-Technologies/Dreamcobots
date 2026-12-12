@@ -1,0 +1,359 @@
+#!/usr/bin/env python3
+"""Build a fail-closed, privacy-minimized public telemetry projection.
+
+Only explicit allowlisted fields from canonical registries and aggregate-only
+telemetry inputs are exported. Raw SQLite databases, raw JSONL training rows,
+prompts, completions, credentials, environment values and arbitrary logs are
+never scanned or exported.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import os
+import re
+import tempfile
+from collections import defaultdict
+from datetime import datetime, timezone
+from pathlib import Path
+from typing import Any
+
+SCHEMA_VERSION = "dreamco.public_radar.v1"
+MODEL_METRIC_FIELDS = {
+    "model_id", "benchmark_id", "suite", "score_percent", "latency_ms",
+    "memory_mb", "evaluated_at", "commit_sha", "model_revision",
+    "holdout_status", "evidence_sha256",
+}
+DATA_FACTORY_FIELDS = {
+    "generated_at", "sample_count", "accepted_count", "rejected_count",
+    "max_ngram_overlap_percent", "deduplication_rejection_rate_percent",
+    "division_coverage_percent", "provenance_counts",
+}
+FORBIDDEN_KEYS = {
+    "prompt", "prompts", "completion", "completions", "response", "responses",
+    "messages", "raw_text", "raw_row", "training_row", "email", "phone",
+    "customer_id", "user_id", "api_key", "token", "secret", "password",
+    "authorization", "webhook_url", "private_key", "safetensors", "gguf",
+}
+SHA_RE = re.compile(r"^[0-9a-f]{40}$")
+HASH_RE = re.compile(r"^[0-9a-f]{64}$")
+
+
+def utc_now() -> str:
+    return datetime.now(timezone.utc).isoformat(timespec="seconds").replace("+00:00", "Z")
+
+
+def read_json(path: Path, *, required: bool = True) -> Any:
+    if not path.exists():
+        if required:
+            raise FileNotFoundError(f"Required public-radar source missing: {path}")
+        return None
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def check_no_forbidden_keys(value: Any, path: str = "$") -> None:
+    if isinstance(value, dict):
+        for key, child in value.items():
+            normalized = str(key).lower()
+            if normalized in FORBIDDEN_KEYS or any(part in normalized for part in ("secret", "password", "credential", "private_key")):
+                raise ValueError(f"Forbidden sensitive field at {path}.{key}")
+            check_no_forbidden_keys(child, f"{path}.{key}")
+    elif isinstance(value, list):
+        for index, child in enumerate(value):
+            check_no_forbidden_keys(child, f"{path}[{index}]")
+
+
+def number_or_none(value: Any, *, minimum: float = 0, maximum: float | None = None) -> float | None:
+    if value is None:
+        return None
+    if isinstance(value, bool) or not isinstance(value, (int, float)) or not math.isfinite(value):
+        raise ValueError("Metric must be a finite number")
+    if value < minimum or (maximum is not None and value > maximum):
+        raise ValueError("Metric outside allowed range")
+    return float(value)
+
+
+def percentile(values: list[float], p: float) -> float | None:
+    if not values:
+        return None
+    ordered = sorted(values)
+    if len(ordered) == 1:
+        return round(ordered[0], 3)
+    position = (len(ordered) - 1) * p
+    low = math.floor(position)
+    high = math.ceil(position)
+    value = ordered[low] + (ordered[high] - ordered[low]) * (position - low)
+    return round(value, 3)
+
+
+def compact_models(registry: dict[str, Any]) -> list[dict[str, Any]]:
+    records: list[dict[str, Any]] = []
+    for tier, field in (("masterbot", "masterbot_models"), ("domain_specialist", "domain_models")):
+        models = registry.get(field)
+        if not isinstance(models, list):
+            raise ValueError(f"Model registry field {field} must be an array")
+        for item in models:
+            if not isinstance(item, dict):
+                raise ValueError(f"Invalid model record in {field}")
+            model_id = item.get("model_id")
+            status = item.get("model_status") or item.get("status")
+            if not isinstance(model_id, str) or not model_id or not isinstance(status, str):
+                raise ValueError(f"Model record in {field} is missing ID or explicit status")
+            count = item.get("parameter_count_target", registry.get("parameter_count_target"))
+            if count is not None and (isinstance(count, bool) or not isinstance(count, int) or count < 1):
+                raise ValueError(f"Invalid parameter count for {model_id}")
+            name = item.get("masterbot_name") or item.get("domain_name") or item.get("name") or model_id
+            records.append({
+                "model_id": model_id,
+                "display_name": str(name)[:120],
+                "tier": tier,
+                "parameter_count_target": count,
+                "status": status,
+                "trained": status not in {"SPECIFIED_NOT_TRAINED", "PLANNED_PATHS_NOT_CREATED", "PROFILE_ONLY_NOT_TRAINED"},
+            })
+    if len(records) != registry.get("canonical_model_count"):
+        raise ValueError("Model registry count does not match canonical_model_count")
+    ids = [item["model_id"] for item in records]
+    if len(ids) != len(set(ids)):
+        raise ValueError("Duplicate model IDs in canonical model registry")
+    return records
+
+
+def aggregate_model_metrics(path: Path) -> dict[str, dict[str, Any]]:
+    if not path.exists():
+        return {}
+    grouped: dict[str, list[dict[str, Any]]] = defaultdict(list)
+    for line_number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
+        if not line.strip():
+            continue
+        record = json.loads(line)
+        if not isinstance(record, dict):
+            raise ValueError(f"Model aggregate line {line_number} must be an object")
+        check_no_forbidden_keys(record, f"model_aggregates[{line_number}]")
+        extra = set(record) - MODEL_METRIC_FIELDS
+        missing = {"model_id", "benchmark_id", "suite", "commit_sha", "holdout_status"} - set(record)
+        if extra or missing:
+            raise ValueError(f"Model aggregate line {line_number}: unknown={sorted(extra)}, missing={sorted(missing)}")
+        if not isinstance(record["model_id"], str) or not isinstance(record["benchmark_id"], str) or not isinstance(record["suite"], str):
+            raise ValueError(f"Model aggregate line {line_number} has invalid identifiers")
+        if not isinstance(record["commit_sha"], str) or not SHA_RE.fullmatch(record["commit_sha"]):
+            raise ValueError(f"Model aggregate line {line_number} must pin a 40-character commit SHA")
+        if record["holdout_status"] not in {"not_run", "passed", "failed", "blocked"}:
+            raise ValueError(f"Model aggregate line {line_number} has invalid holdout_status")
+        score = number_or_none(record.get("score_percent"), maximum=100)
+        latency = number_or_none(record.get("latency_ms"))
+        memory = number_or_none(record.get("memory_mb"))
+        if score is None and latency is None and memory is None:
+            raise ValueError(f"Model aggregate line {line_number} contains no measured metric")
+        if record.get("evidence_sha256") is not None and not HASH_RE.fullmatch(str(record["evidence_sha256"])):
+            raise ValueError(f"Model aggregate line {line_number} has invalid evidence hash")
+        grouped[record["model_id"]].append({
+            "benchmark_id": record["benchmark_id"],
+            "suite": record["suite"],
+            "score_percent": score,
+            "latency_ms": latency,
+            "memory_mb": memory,
+            "evaluated_at": record.get("evaluated_at"),
+            "commit_sha": record["commit_sha"],
+            "model_revision": record.get("model_revision"),
+            "holdout_status": record["holdout_status"],
+            "evidence_sha256": record.get("evidence_sha256"),
+        })
+    result: dict[str, dict[str, Any]] = {}
+    for model_id, entries in grouped.items():
+        scores = [e["score_percent"] for e in entries if e["score_percent"] is not None]
+        latencies = [e["latency_ms"] for e in entries if e["latency_ms"] is not None]
+        memories = [e["memory_mb"] for e in entries if e["memory_mb"] is not None]
+        result[model_id] = {
+            "benchmark_count": len(entries),
+            "score_mean_percent": round(sum(scores) / len(scores), 3) if scores else None,
+            "latency_ms": {"p50": percentile(latencies, .50), "p95": percentile(latencies, .95), "p99": percentile(latencies, .99)},
+            "memory_mb_peak": max(memories) if memories else None,
+            "holdout_status": "failed" if any(e["holdout_status"] == "failed" for e in entries) else
+                "blocked" if any(e["holdout_status"] == "blocked" for e in entries) else
+                "passed" if entries and all(e["holdout_status"] == "passed" for e in entries) else "not_run",
+            "evidence": entries,
+        }
+    return result
+
+
+def workflow_summary(path: Path | None) -> dict[str, Any]:
+    if path is None or not path.exists():
+        return {"status": "NOT_AVAILABLE", "source_window": 0, "latest_by_workflow": [], "pass_rate_percent": None}
+    payload = read_json(path)
+    runs = payload.get("workflow_runs", []) if isinstance(payload, dict) else payload
+    if not isinstance(runs, list):
+        raise ValueError("Workflow run source must contain a workflow_runs array")
+    latest: dict[str, dict[str, Any]] = {}
+    for run in runs:
+        if not isinstance(run, dict):
+            continue
+        workflow_id = run.get("workflow_id")
+        name = run.get("name")
+        if not workflow_id or not isinstance(name, str):
+            continue
+        candidate = {
+            "workflow_id": int(workflow_id),
+            "name": name[:120],
+            "status": run.get("status") if run.get("status") in {"queued", "in_progress", "completed"} else "unknown",
+            "conclusion": run.get("conclusion") if run.get("conclusion") in {"success", "failure", "cancelled", "skipped", "timed_out", "action_required", "neutral"} else None,
+            "run_number": run.get("run_number") if isinstance(run.get("run_number"), int) else None,
+            "updated_at": run.get("updated_at") if isinstance(run.get("updated_at"), str) else None,
+            "url": run.get("html_url") if isinstance(run.get("html_url"), str) and run.get("html_url", "").startswith("https://github.com/") else None,
+        }
+        previous = latest.get(str(workflow_id))
+        if previous is None or str(candidate["updated_at"] or "") > str(previous["updated_at"] or ""):
+            latest[str(workflow_id)] = candidate
+    rows = sorted(latest.values(), key=lambda x: x["name"].lower())
+    completed = [x for x in rows if x["status"] == "completed" and x["conclusion"] in {"success", "failure"}]
+    pass_rate = round(100 * sum(x["conclusion"] == "success" for x in completed) / len(completed), 2) if completed else None
+    return {"status": "AVAILABLE", "source_window": len(runs), "latest_by_workflow": rows, "pass_rate_percent": pass_rate}
+
+
+def build(root: Path, output: Path, runs_path: Path | None, commit_sha: str | None) -> dict[str, Any]:
+    registry = read_json(root / "config/model-fleet-120-registry.json")
+    specialist = read_json(root / "config/specialist-repository-catalog.json")
+    models = compact_models(registry)
+    model_metrics = aggregate_model_metrics(root / "artifacts/telemetry/public-radar/model-aggregates.jsonl")
+    generated = utc_now()
+    sha = commit_sha or os.environ.get("GITHUB_SHA") or "unknown"
+    if sha != "unknown" and not SHA_RE.fullmatch(sha):
+        raise ValueError("GITHUB_SHA must be a full 40-character commit SHA")
+    runs = workflow_summary(runs_path)
+
+    leaderboard_models = []
+    for model in models:
+        metrics = model_metrics.get(model["model_id"])
+        leaderboard_models.append({
+            **model,
+            "benchmark_status": "MEASURED" if metrics else "NOT_MEASURED",
+            "metrics": metrics,
+        })
+    leaderboard = {
+        "schema_version": SCHEMA_VERSION,
+        "generated_at": generated,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "commit_sha": sha,
+        "source_status": "CANONICAL_REGISTRY",
+        "model_count": len(models),
+        "trained_model_count": sum(m["trained"] for m in models),
+        "models": leaderboard_models,
+        "truth_boundary": "Registry targets and plans are not trained weights. Metrics are published only from aggregate-only, commit-pinned benchmark records. Missing metrics remain null.",
+    }
+
+    repositories = []
+    for item in specialist.get("repositories", []):
+        if not isinstance(item, dict):
+            continue
+        repositories.append({
+            "repository": item.get("repository_name"),
+            "domain": str(item.get("domain", ""))[:160],
+            "language": str(item.get("language", "unknown"))[:40],
+            "readiness": str(item.get("readiness", "unknown"))[:80],
+            "capability_ids": [str(x)[:120] for x in item.get("capability_ids", []) if isinstance(x, str)][:30],
+        })
+    capability = {
+        "schema_version": SCHEMA_VERSION,
+        "generated_at": generated,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "commit_sha": sha,
+        "specialist_repository_count": len(repositories),
+        "specialist_repositories": repositories,
+        "model_target_count": len(models),
+        "model_targets": [{"model_id": m["model_id"], "tier": m["tier"], "status": m["status"]} for m in models],
+        "truth_boundary": "Catalog presence and lifecycle labels do not prove a live adapter or production execution.",
+    }
+
+    data_factory_path = root / "artifacts/telemetry/public-radar/data-factory-aggregates.json"
+    data_factory_source = read_json(data_factory_path, required=False)
+    if data_factory_source is None:
+        factory = {
+            "schema_version": SCHEMA_VERSION, "generated_at": generated, "repository": "DreamCo-Technologies/Dreamcobots",
+            "commit_sha": sha, "status": "NOT_REPORTED", "sample_count": None, "accepted_count": None,
+            "rejected_count": None, "max_ngram_overlap_percent": None,
+            "deduplication_rejection_rate_percent": None, "division_coverage_percent": None,
+            "provenance_counts": [],
+            "truth_boundary": "No approved public aggregate was present; null means unknown, not zero.",
+        }
+    else:
+        check_no_forbidden_keys(data_factory_source)
+        extra = set(data_factory_source) - DATA_FACTORY_FIELDS
+        missing = {"sample_count", "accepted_count", "rejected_count"} - set(data_factory_source)
+        if extra or missing:
+            raise ValueError(f"Data-factory aggregate fields invalid: unknown={sorted(extra)}, missing={sorted(missing)}")
+        counts = {}
+        for field in ("sample_count", "accepted_count", "rejected_count"):
+            value = data_factory_source[field]
+            if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+                raise ValueError(f"Data-factory {field} must be a non-negative integer")
+            counts[field] = value
+        provenance = data_factory_source.get("provenance_counts", [])
+        if not isinstance(provenance, list):
+            raise ValueError("Data-factory provenance_counts must be an array")
+        safe_provenance = []
+        for item in provenance:
+            if not isinstance(item, dict) or set(item) != {"license", "count", "permission_class"}:
+                raise ValueError("Data-factory provenance entries must contain only license, count and permission_class")
+            if not isinstance(item["license"], str) or len(item["license"]) > 80:
+                raise ValueError("Invalid public provenance license label")
+            if isinstance(item["count"], bool) or not isinstance(item["count"], int) or item["count"] < 0:
+                raise ValueError("Invalid public provenance count")
+            if item["permission_class"] not in {"TRAINING_APPROVED", "RAG_ONLY", "FACT_EXTRACTION_ONLY", "BLOCKED", "UNKNOWN"}:
+                raise ValueError("Invalid public provenance permission class")
+            safe_provenance.append({"license": item["license"], "count": item["count"], "permission_class": item["permission_class"]})
+        factory = {
+            "schema_version": SCHEMA_VERSION, "generated_at": generated, "repository": "DreamCo-Technologies/Dreamcobots",
+            "commit_sha": sha, "status": "REPORTED", **counts,
+            "max_ngram_overlap_percent": number_or_none(data_factory_source.get("max_ngram_overlap_percent"), maximum=100),
+            "deduplication_rejection_rate_percent": number_or_none(data_factory_source.get("deduplication_rejection_rate_percent"), maximum=100),
+            "division_coverage_percent": number_or_none(data_factory_source.get("division_coverage_percent"), maximum=100),
+            "provenance_counts": safe_provenance,
+            "truth_boundary": "Only aggregate counters and rights-reviewed provenance classes are exposed; no source rows or corpus text.",
+        }
+
+    fleet = {
+        "schema_version": SCHEMA_VERSION,
+        "generated_at": generated,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "commit_sha": sha,
+        "workflow_health": runs,
+        "model_targets": {"total": len(models), "trained": sum(m["trained"] for m in models)},
+        "specialist_repositories": {"catalogued": len(repositories)},
+        "data_factory_status": factory["status"],
+        "truth_boundary": "Workflow metadata is not deployment evidence. Model and repository counts are catalog facts, not production-readiness claims.",
+    }
+
+    outputs = {
+        "fleet_health.json": fleet,
+        "model_leaderboard.json": leaderboard,
+        "data_factory_stats.json": factory,
+        "capability_catalog.json": capability,
+    }
+    output.mkdir(parents=True, exist_ok=True)
+    for name, payload in outputs.items():
+        check_no_forbidden_keys(payload)
+        target = output / name
+        with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=output, delete=False) as handle:
+            json.dump(payload, handle, indent=2, sort_keys=True)
+            handle.write("\n")
+            temp_name = handle.name
+        Path(temp_name).replace(target)
+    return outputs
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--root", type=Path, default=Path.cwd())
+    parser.add_argument("--output", type=Path, default=Path("public_radar"))
+    parser.add_argument("--workflow-runs-json", type=Path)
+    parser.add_argument("--commit-sha")
+    args = parser.parse_args()
+    build(args.root.resolve(), args.output.resolve(), args.workflow_runs_json, args.commit_sha)
+    print("Public Radar generated: fleet_health, model_leaderboard, data_factory_stats, capability_catalog")
+    print("Privacy boundary: allowlisted aggregate fields only; no raw prompts, completions, credentials, SQLite or model weights.")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

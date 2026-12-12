@@ -1,0 +1,15 @@
+{
+  "$schema":"https://json-schema.org/draft/2020-12/schema",
+  "$id":"https://dreamco-technologies.github.io/Dreamcobots/public_radar/schema_contracts/capability_catalog.schema.json",
+  "title":"DreamCo Public Capability Catalog","type":"object","additionalProperties":false,
+  "required":["schema_version","generated_at","repository","commit_sha","specialist_repository_count","specialist_repositories","model_target_count","model_targets","truth_boundary"],
+  "properties":{
+    "schema_version":{"const":"dreamco.public_radar.v1"},"generated_at":{"type":"string","format":"date-time"},"repository":{"const":"DreamCo-Technologies/Dreamcobots"},
+    "commit_sha":{"type":"string","pattern":"^([0-9a-f]{40}|unknown)$"},
+    "specialist_repository_count":{"type":"integer","minimum":0},
+    "specialist_repositories":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["repository","domain","language","readiness","capability_ids"],"properties":{"repository":{"type":["string","null"]},"domain":{"type":"string","maxLength":160},"language":{"type":"string","maxLength":40},"readiness":{"type":"string","maxLength":80},"capability_ids":{"type":"array","items":{"type":"string","maxLength":120},"maxItems":30}}}},
+    "model_target_count":{"type":"integer","minimum":0},
+    "model_targets":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["model_id","tier","status"],"properties":{"model_id":{"type":"string"},"tier":{"enum":["masterbot","domain_specialist"]},"status":{"type":"string"}}}},
+    "truth_boundary":{"type":"string","minLength":1}
+  }
+}

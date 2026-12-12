@@ -1,0 +1,65 @@
+name: Public Radar Sanitized Telemetry
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "tools/export_public_radar.py"
+      - "tests/test_public_radar_export.py"
+      - "public_radar/**"
+      - ".github/workflows/public-radar.yml"
+      - "config/model-fleet-120-registry.json"
+      - "config/specialist-repository-catalog.json"
+  push:
+    branches: [main]
+    paths:
+      - "tools/export_public_radar.py"
+      - "public_radar/**"
+      - "config/model-fleet-120-registry.json"
+      - "config/specialist-repository-catalog.json"
+      - "artifacts/telemetry/public-radar/**"
+  workflow_dispatch:
+  schedule:
+    - cron: "23 10 * * *"
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: public-radar-\${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  export:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Fetch public workflow metadata only
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: \${{ github.token }}
+        run: |
+          gh api "repos/\${GITHUB_REPOSITORY}/actions/runs?branch=main&per_page=100" > "$RUNNER_TEMP/public-radar-workflow-runs.json"
+      - name: Test sanitizer and export contract
+        env:
+          GITHUB_SHA: \${{ github.sha }}
+        run: |
+          python3 -m unittest tests.test_public_radar_export
+          if [ -f "$RUNNER_TEMP/public-radar-workflow-runs.json" ]; then
+            python3 tools/export_public_radar.py --root . --output public_radar --workflow-runs-json "$RUNNER_TEMP/public-radar-workflow-runs.json"
+          else
+            python3 tools/export_public_radar.py --root . --output public_radar
+          fi
+      - name: Upload sanitized public feed artifact
+        if: success() && github.event_name != 'pull_request'
+        uses: actions/upload-artifact@v4
+        with:
+          name: dreamco-public-radar-\${{ github.run_number }}
+          path: public_radar/*.json
+          if-no-files-found: error
+          retention-days: 30

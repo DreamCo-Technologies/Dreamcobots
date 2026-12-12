@@ -1,0 +1,100 @@
+from __future__ import annotations
+
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from tools.export_public_radar import build, workflow_summary
+
+
+class PublicRadarExportTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.root = Path(self.temp.name)
+        (self.root / "config").mkdir()
+        (self.root / "config/model-fleet-120-registry.json").write_text(json.dumps({
+            "canonical_model_count": 2,
+            "parameter_count_target": 45038208,
+            "masterbot_models": [{
+                "model_id": "dreamco/masterbot/001-alpha",
+                "masterbot_name": "Alpha",
+                "model_status": "SPECIFIED_NOT_TRAINED",
+                "parameter_count_target": 45038208
+            }],
+            "domain_models": [{
+                "model_id": "dreamco/domain/001-beta",
+                "domain_name": "Beta",
+                "model_status": "PLANNED_PATHS_NOT_CREATED",
+                "parameter_count_target": 45038208
+            }]
+        }), encoding="utf-8")
+        (self.root / "config/specialist-repository-catalog.json").write_text(json.dumps({
+            "repositories": [{
+                "repository_name": "dreamco-language-labs",
+                "domain": "Language arena",
+                "language": "Python",
+                "readiness": "review_pending",
+                "capability_ids": ["arena.python"]
+            }]
+        }), encoding="utf-8")
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def test_unknown_training_and_benchmarks_stay_unknown(self):
+        output = self.root / "out"
+        result = build(self.root, output, None, "a" * 40)
+        leaderboard = json.loads((output / "model_leaderboard.json").read_text())
+        self.assertEqual(leaderboard["model_count"], 2)
+        self.assertEqual(leaderboard["trained_model_count"], 0)
+        self.assertEqual(leaderboard["models"][0]["status"], "SPECIFIED_NOT_TRAINED")
+        self.assertFalse(leaderboard["models"][0]["trained"])
+        self.assertIsNone(leaderboard["models"][0]["metrics"])
+        fleet = json.loads((output / "fleet_health.json").read_text())
+        self.assertEqual(fleet["workflow_health"]["status"], "NOT_AVAILABLE")
+        factory = json.loads((output / "data_factory_stats.json").read_text())
+        self.assertEqual(factory["status"], "NOT_REPORTED")
+        self.assertIsNone(factory["sample_count"])
+
+    def test_commit_pinned_aggregate_metrics_are_summarized(self):
+        telemetry = self.root / "artifacts/telemetry/public-radar"
+        telemetry.mkdir(parents=True)
+        records = [
+            {"model_id":"dreamco/masterbot/001-alpha","benchmark_id":"b1","suite":"coding","score_percent":80,"latency_ms":10,"memory_mb":100,"evaluated_at":"2026-12-12T10:00:00Z","commit_sha":"b"*40,"model_revision":"rev-1","holdout_status":"passed","evidence_sha256":"c"*64},
+            {"model_id":"dreamco/masterbot/001-alpha","benchmark_id":"b2","suite":"coding","score_percent":90,"latency_ms":30,"memory_mb":120,"evaluated_at":"2026-12-12T11:00:00Z","commit_sha":"b"*40,"model_revision":"rev-1","holdout_status":"passed","evidence_sha256":"d"*64}
+        ]
+        (telemetry / "model-aggregates.jsonl").write_text("\n".join(json.dumps(x) for x in records), encoding="utf-8")
+        output = self.root / "out"
+        build(self.root, output, None, "a" * 40)
+        leaderboard = json.loads((output / "model_leaderboard.json").read_text())
+        metrics = leaderboard["models"][0]["metrics"]
+        self.assertEqual(metrics["benchmark_count"], 2)
+        self.assertEqual(metrics["score_mean_percent"], 85)
+        self.assertEqual(metrics["latency_ms"]["p50"], 20)
+        self.assertEqual(metrics["holdout_status"], "passed")
+
+    def test_raw_prompt_field_fails_closed(self):
+        telemetry = self.root / "artifacts/telemetry/public-radar"
+        telemetry.mkdir(parents=True)
+        record = {"model_id":"x","benchmark_id":"b","suite":"coding","commit_sha":"b"*40,"holdout_status":"not_run","score_percent":80,"prompt":"private"}
+        (telemetry / "model-aggregates.jsonl").write_text(json.dumps(record), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "Forbidden sensitive field"):
+            build(self.root, self.root / "out", None, "a" * 40)
+
+    def test_workflow_metadata_is_reduced_to_latest_public_status(self):
+        payload = {"workflow_runs":[
+            {"workflow_id":1,"name":"Core Health","status":"completed","conclusion":"failure","run_number":1,"updated_at":"2026-12-11T10:00:00Z","html_url":"https://github.com/DreamCo-Technologies/Dreamcobots/actions/runs/1","actor":{"login":"private-user"}},
+            {"workflow_id":1,"name":"Core Health","status":"completed","conclusion":"success","run_number":2,"updated_at":"2026-12-12T10:00:00Z","html_url":"https://github.com/DreamCo-Technologies/Dreamcobots/actions/runs/2","actor":{"login":"private-user"}}
+        ]}
+        path = self.root / "runs.json"
+        path.write_text(json.dumps(payload), encoding="utf-8")
+        summary = workflow_summary(path)
+        self.assertEqual(summary["pass_rate_percent"], 100)
+        self.assertEqual(len(summary["latest_by_workflow"]), 1)
+        self.assertEqual(summary["latest_by_workflow"][0]["conclusion"], "success")
+        self.assertNotIn("actor", summary["latest_by_workflow"][0])
+
+
+if __name__ == "__main__":
+    unittest.main()
