@@ -15,7 +15,7 @@ class IssueCatalogTests(unittest.TestCase):
                 "__typename": typename, "number": number, "title": title, "state": state,
                 "url": f"https://github.com/DreamCo-Technologies/Dreamcobots/issues/{number}",
                 "createdAt": "2026-12-01T00:00:00Z", "updatedAt": "2026-12-02T00:00:00Z",
-                "labels": {"nodes": [{"name": "status:new"}]},
+                "labels": {"nodes": [{"name": "status:new"}], "pageInfo": {"hasNextPage": False}},
             }
         pages = {
             None: {"data": {"repository": {"issues": {
@@ -47,7 +47,7 @@ class IssueCatalogTests(unittest.TestCase):
             if after is None:
                 return {"data": {"repository": {"issues": {
                     "nodes": [{"__typename": "Issue", "number": 1, "title": "A", "state": "OPEN",
-                               "labels": {"nodes": []}}],
+                               "labels": {"nodes": [], "pageInfo": {"hasNextPage": False}}}],
                     "pageInfo": {"hasNextPage": True, "endCursor": "cursor-1"},
                 }}}}
             raise RuntimeError("simulated API failure")
