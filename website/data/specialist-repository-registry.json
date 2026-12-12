@@ -14,7 +14,7 @@
     "specialist_repositories": 15,
     "manifest_pull_requests_open": 0,
     "runtime_verified": 0,
-    "note": "Six of fourteen standalone specialist repositories have merged their capability manifests; eight manifest PRs are closed without merge and require a fresh current-main replacement or documented supersession; none remain open. Industrial Automation has also merged bounded simulation-only interlock implementation. All fourteen standalone repositories remain runtime-unverified; passing repository CI is not Buddy dispatch, sandbox execution, or production evidence. dreamco-media-studio remains catalogued inside Dreamcobots but has no standalone repository and is not dispatchable or verified.",
+    "note": "Six of fourteen standalone specialist repositories have merged their capability manifests; eight manifest PRs are closed without merge and require a fresh current-main replacement or documented supersession; none remain open. A merged manifest is not a verified implementation. Industrial Automation has also merged bounded simulation-only interlock implementation. All fourteen standalone repositories remain runtime-unverified; passing repository CI is not Buddy dispatch, sandbox execution, or production evidence. dreamco-media-studio remains catalogued inside Dreamcobots but has no standalone repository and is not dispatchable or verified.",
     "manifest_pull_requests_merged": 6,
     "implementation_pull_requests_merged": 1,
     "manifest_pull_requests_closed_unmerged": 8
@@ -26,7 +26,7 @@
       "domain": "simulation_and_testing",
       "manifest_path": ".dreamco/capability.json",
       "manifest_pr_url": "https://github.com/DreamCo-Technologies/dreamco-game-simulation/pull/5",
-      "status": "implemented",
+      "status": "manifest_merged_unverified",
       "runtime_verified": false,
       "local_orchestration": false,
       "promotion_requirements": {
@@ -57,7 +57,7 @@
       "domain": "native_runtime",
       "manifest_path": ".dreamco/capability.json",
       "manifest_pr_url": "https://github.com/DreamCo-Technologies/dreamco-rust-runtime/pull/11",
-      "status": "implemented",
+      "status": "manifest_merged_unverified",
       "runtime_verified": false,
       "local_orchestration": false,
       "promotion_requirements": {
@@ -212,7 +212,7 @@
       "domain": "cloud_services",
       "manifest_path": ".dreamco/capability.json",
       "manifest_pr_url": "https://github.com/DreamCo-Technologies/dreamco-go-cloud/pull/6",
-      "status": "implemented",
+      "status": "manifest_merged_unverified",
       "runtime_verified": false,
       "local_orchestration": false,
       "promotion_requirements": {
@@ -368,7 +368,7 @@
       "domain": "security",
       "manifest_path": ".dreamco/capability.json",
       "manifest_pr_url": "https://github.com/DreamCo-Technologies/dreamco-security-engineering/pull/6",
-      "status": "implemented",
+      "status": "manifest_merged_unverified",
       "runtime_verified": false,
       "local_orchestration": false,
       "promotion_requirements": {
@@ -399,7 +399,7 @@
       "domain": "industrial_control",
       "manifest_path": ".dreamco/capability.json",
       "manifest_pr_url": "https://github.com/DreamCo-Technologies/dreamco-industrial-automation/pull/1",
-      "status": "implemented",
+      "status": "manifest_merged_unverified",
       "runtime_verified": false,
       "local_orchestration": false,
       "promotion_requirements": {
