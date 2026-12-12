@@ -938,10 +938,12 @@
         "tools/generate_120_target_training_recipes.py",
         "stages/05_model_foundry/train_weights.py",
         "config/generated/training-recipes-120.json",
-        ".github/workflows/120-target-native-training-recipes.yml"
+        ".github/workflows/120-target-native-training-recipes.yml",
+        ".github/workflows/dreamco-first-party-training-data.yml"
       ],
       "tests": [
-        "tests/test_120_target_training_recipes.py"
+        "tests/test_120_target_training_recipes.py",
+        "tests/test_canonical_120_division_catalog.py"
       ],
       "reason": "The native training recipe bundle must cover all 120 independent targets, bind each target to its exact registry identity and planned artifact root, and remain non-executable until rights-cleared target data and a signed run ticket exist."
     },
