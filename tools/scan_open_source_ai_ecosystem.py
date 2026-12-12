@@ -91,6 +91,10 @@ def main() -> int:
     datasets: list[dict] = []
     repos: list[dict] = []
 
+    target_config_path = ROOT / "config" / "model-hub-scan-targets.json"
+    target_config = json.loads(target_config_path.read_text(encoding="utf-8"))
+    source_inventory = target_config.get("hubs", [])
+
     try:
         models = [normalize_hf(row, "model") for row in hf_list("models", 100) if isinstance(row, dict)]
     except Exception as exc:
@@ -132,6 +136,8 @@ def main() -> int:
         "network_scan": True,
         "metadata_only": True,
         "counts": {"models": len(models), "datasets": len(datasets), "repositories": len(repos), "errors": len(errors)},
+        "source_inventory": source_inventory,
+        "scan_coverage": {"live_metadata_scans": ["huggingface_models", "huggingface_datasets", "github_repositories"], "catalog_only_sources": [item.get("id") for item in source_inventory if item.get("scan") == "catalog_only"], "retired_sources": target_config.get("retired_sources", [])},
         "models": models,
         "datasets": datasets,
         "repositories": repos,
