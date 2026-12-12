@@ -1,6 +1,7 @@
 """Regression tests for the canonical 120 first-class division catalog."""
 from __future__ import annotations
 
+import copy
 import json
 import unittest
 from pathlib import Path
@@ -13,7 +14,8 @@ from tools.build_canonical_120_division_catalog import (
 class Canonical120DivisionCatalogTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.catalog = build_catalog(load_json(MASTERBOTS), load_json(DOMAINS), load_json(CROSSWALK))
+        cls.documents = (load_json(MASTERBOTS), load_json(DOMAINS), load_json(CROSSWALK))
+        cls.catalog = build_catalog(*cls.documents)
 
     def test_every_model_is_a_first_class_division(self):
         rows = self.catalog["divisions"]
@@ -53,6 +55,54 @@ class Canonical120DivisionCatalogTests(unittest.TestCase):
                 self.assertFalse(row["shared_trainable_weights"])
                 self.assertFalse(row["adapter_only_qualifies"])
                 self.assertIn("weights", row["artifacts"])
+
+    def test_all_120_model_artifact_roots_are_unique(self):
+        docs = copy.deepcopy(self.documents)
+        docs[1]["domains"][0]["artifacts"]["root"] = docs[0]["masterbot_models"][0]["artifacts"]["root"]
+        with self.assertRaisesRegex(ValueError, "artifact root must be non-empty and unique"):
+            build_catalog(*docs)
+
+    def test_masterbot_records_require_full_weight_and_not_trained_state(self):
+        docs = copy.deepcopy(self.documents)
+        docs[0]["masterbot_models"][0]["training_scope"] = "adapter_only"
+        with self.assertRaisesRegex(ValueError, "full-weight training is required"):
+            build_catalog(*docs)
+
+        docs = copy.deepcopy(self.documents)
+        docs[0]["masterbot_models"][0]["model_status"] = "TRAINED"
+        with self.assertRaisesRegex(ValueError, "must not claim that weights have been trained"):
+            build_catalog(*docs)
+
+    def test_domain_crosswalk_must_match_domain_registry(self):
+        docs = copy.deepcopy(self.documents)
+        docs[1]["domains"][0]["masterbot_mapping"]["masterbot_id"] = 999
+        with self.assertRaisesRegex(ValueError, "domain registry/crosswalk masterbot_id mismatch"):
+            build_catalog(*docs)
+
+    def test_primary_domain_links_must_be_unique_and_owned_by_masterbots_1_to_45(self):
+        docs = copy.deepcopy(self.documents)
+        primary = [row for row in docs[2]["domains"] if row["mapping_status"] == "approved_exact_name_match"]
+        primary[1]["masterbot_id"] = primary[0]["masterbot_id"]
+        with self.assertRaisesRegex(ValueError, "45 primary domain links must map uniquely"):
+            build_catalog(*docs)
+
+    def test_shared_platform_services_must_be_masterbots_46_through_65(self):
+        docs = copy.deepcopy(self.documents)
+        row = next(item for item in docs[2]["masterbots"] if item["masterbot_id"] == 45)
+        row["shared_platform_service"] = True
+        with self.assertRaisesRegex(ValueError, "MasterBots 46..65 must be the 20 shared-platform services"):
+            build_catalog(*docs)
+
+    def test_crosswalk_must_be_owner_approved_and_fully_resolved(self):
+        docs = copy.deepcopy(self.documents)
+        docs[2]["status"] = "pending_review"
+        with self.assertRaisesRegex(ValueError, "owner-approved identity-attested status"):
+            build_catalog(*docs)
+
+        docs = copy.deepcopy(self.documents)
+        docs[2]["domains"][0]["review_required"] = True
+        with self.assertRaisesRegex(ValueError, "unresolved or review-required"):
+            build_catalog(*docs)
 
     def test_shared_platform_masterbots_are_not_domain_divisions(self):
         platform = [
