@@ -95,7 +95,7 @@ jobs:
               else:
                   gh(["api", "--method", "POST", f"repos/{repo}/issues", "-f", f"title={title}", "-f", f"body={ticket_body}"])
           elif ticket:
-              current_body = ticket.get("body", "").rstrip()
+              current_body = (ticket.get("body") or "").rstrip()
               verification_note = (
                   "\n\n## Current status\n"
                   "No patch-level findings remain in the latest review. This remediation issue remains open "
