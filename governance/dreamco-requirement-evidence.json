@@ -2,5 +2,72 @@
   "schema_version": 1,
   "description": "Curated, source-linked DreamCo requirement and production-gate evidence. Empty mappings remain unverified; evidence is never inferred from file existence.",
   "requirements": {},
-  "production_gates": {}
+  "production_gates": {
+    "source_coverage": {
+      "status": "VERIFIED",
+      "evidence": [
+        {
+          "path": "tools/dreamco_production_readiness.py",
+          "sha": "41a429b5e1dcf9107238226b1afcb66597989c98",
+          "check_id": "48992239753",
+          "note": "Production readiness source inventory completed; 265 Markdown candidates remain untriaged and are not counted as confirmed defects."
+        }
+      ]
+    },
+    "tests_pass": {
+      "status": "VERIFIED",
+      "evidence": [
+        {
+          "path": "tests/test_model_resource_catalog.py",
+          "sha": "41a429b5e1dcf9107238226b1afcb66597989c98",
+          "check_id": "48992239724",
+          "note": "Repository Test Matrix passed on the recorded evidence revision."
+        }
+      ]
+    },
+    "workflow_pass": {
+      "status": "VERIFIED",
+      "evidence": [
+        {
+          "path": ".github/workflows/full-system-certification.yml",
+          "sha": "41a429b5e1dcf9107238226b1afcb66597989c98",
+          "check_id": "48992239754",
+          "note": "Full System Certification completed 30/30 on the recorded evidence revision."
+        }
+      ]
+    },
+    "runtime_route_verified": {
+      "status": "VERIFIED",
+      "evidence": [
+        {
+          "path": "tools/smoke_production_runtime.py",
+          "sha": "41a429b5e1dcf9107238226b1afcb66597989c98",
+          "check_id": "48992239754",
+          "note": "CI runtime smoke verified registered routes and ephemeral PostgreSQL readiness; this is not live production deployment evidence."
+        }
+      ]
+    },
+    "security_scan_pass": {
+      "status": "VERIFIED",
+      "evidence": [
+        {
+          "path": ".github/workflows/codeql.yml",
+          "sha": "41a429b5e1dcf9107238226b1afcb66597989c98",
+          "check_id": "48992239703",
+          "note": "CodeQL Security Scan passed on the recorded evidence revision."
+        }
+      ]
+    },
+    "dependency_health": {
+      "status": "VERIFIED",
+      "evidence": [
+        {
+          "path": "package-lock.json",
+          "sha": "41a429b5e1dcf9107238226b1afcb66597989c98",
+          "check_id": "48992239652",
+          "note": "Dependency Review passed on the recorded evidence revision."
+        }
+      ]
+    }
+  }
 }
