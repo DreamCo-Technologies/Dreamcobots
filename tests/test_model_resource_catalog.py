@@ -63,6 +63,16 @@ class ModelResourceCatalogTests(unittest.TestCase):
         self.assertIn("renderResourceInventory();", page)
         self.assertIn("A catalog entry is not an authenticated connection", html)
 
+    def test_generated_open_model_lab_artifacts_match_the_validated_source(self):
+        generated = ROOT / "config/generated/buddy_open_model_coding_lab.json"
+        public = ROOT / "website/data/buddy-open-model-coding-lab.js"
+        expected_json = json.dumps(self.catalog, indent=2, ensure_ascii=True) + "\n"
+        expected_public = "window.BUDDY_OPEN_MODEL_CODING_LAB = " + json.dumps(
+            self.catalog, separators=(",", ":"), ensure_ascii=True
+        ) + ";\n"
+        self.assertEqual(expected_json, generated.read_text(encoding="utf-8"))
+        self.assertEqual(expected_public, public.read_text(encoding="utf-8"))
+
     def test_model_hub_targets_cover_sources_without_claiming_all_are_connected(self):
         targets = json.loads((ROOT / "config/model-hub-scan-targets.json").read_text(encoding="utf-8"))
         self.assertFalse(targets["automatic_download"])
