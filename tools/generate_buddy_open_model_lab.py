@@ -58,6 +58,21 @@ def validate(payload: dict[str, Any]) -> dict[str, Any]:
         if source.get("integration_status") not in {"connected_public_metadata_scan", "needs_secret_for_authenticated_sync", "connected_for_repository_metadata_only", "local_runtime_not_verified", "not_connected", "contract_only", "adapter_implemented_needs_secret"}:
             raise ValueError(f"Unknown model source integration status: {source.get('id')}")
     provider_ids = {item.get("connector_id") for item in provider_matrix}
+    router_path = ROOT / "config" / "buddy-model-router.json"
+    router_payload = json.loads(router_path.read_text(encoding="utf-8"))
+    router_connectors = {item.get("id"): item for item in router_payload.get("connectors", [])}
+    if provider_ids != set(router_connectors):
+        missing = sorted(set(router_connectors) - provider_ids)
+        extra = sorted(provider_ids - set(router_connectors))
+        raise ValueError(f"Inference provider matrix must exactly match the model router; missing={missing}, extra={extra}")
+    for provider in provider_matrix:
+        connector = router_connectors[provider["connector_id"]]
+        if provider.get("implementation_status") != connector.get("implementation_status") or provider.get("mode") != connector.get("mode"):
+            raise ValueError(f"Inference provider matrix is stale against router: {provider['connector_id']}")
+    for source in artifact_sources:
+        connector_id = source.get("router_connector_id")
+        if connector_id and connector_id not in router_connectors:
+            raise ValueError(f"Artifact source references an unknown router connector: {source.get('id')}")
     if len(provider_ids) != len(provider_matrix) or any(not value for value in provider_ids):
         raise ValueError("Inference provider connector ids must be unique and present.")
     for provider in provider_matrix:
