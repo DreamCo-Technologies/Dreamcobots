@@ -432,7 +432,7 @@ def train_local_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, An
         "family": "decoder_only_transformer", "vocab_size": 512, "hidden_size": 384,
         "layers": 19, "attention_heads": 8, "intermediate_size": 1536, "norms_per_layer": 2,
     }
-    if (recipe.get("schema") != "dreamco.foundry.recipe.v2"
+    if (recipe.get("schema") not in {"dreamco.foundry.recipe.v2", "dreamco.foundry.recipe.v3"}
             or recipe.get("status") != "RECIPE_ONLY_NATIVE_RUNTIME_IMPLEMENTED"
             or recipe.get("mode") != "scratch"
             or runtime_contract.get("backend") != "native_pytorch"
@@ -450,7 +450,7 @@ def train_local_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, An
             or independent_contract.get("independent_full_weights") is not True
             or independent_contract.get("shared_trainable_weights") is not False
             or independent_contract.get("adapter_only_is_not_compliant") is not True):
-        raise PermissionError("native optimizer steps require the validated exact 45M v2 recipe contract")
+        raise PermissionError("native optimizer steps require the validated exact 45M native recipe contract")
     return _train_local_stage_impl(stage, recipe, manifest, tokenizer_path, shard_payload, checkpoint, output)
 
 
