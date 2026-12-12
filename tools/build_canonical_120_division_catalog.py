@@ -26,6 +26,35 @@ def load_json(path: Path) -> dict[str, Any]:
     return value
 
 
+def _validate_independent_model_row(row: dict[str, Any], label: str, target_parameters: int,
+                                   model_ids: set[str], artifact_roots: set[str]) -> None:
+    model_id = row.get("model_id")
+    if not isinstance(model_id, str) or not model_id.strip() or model_id in model_ids:
+        raise ValueError(f"{label}: model_id must be non-empty and unique across all 120 targets")
+    model_ids.add(model_id)
+    if row.get("model_status") != "SPECIFIED_NOT_TRAINED":
+        raise ValueError(f"{label}: inventory must not claim that weights have been trained")
+    if row.get("parameter_count_target") != target_parameters or row.get("parameter_count_tolerance") != 0:
+        raise ValueError(f"{label}: model must use the exact canonical parameter target")
+    if row.get("training_scope") != "all_model_parameters_full_weight":
+        raise ValueError(f"{label}: full-weight training is required")
+    if row.get("independent_initialization") is not True:
+        raise ValueError(f"{label}: independent initialization is required")
+    if row.get("shared_trainable_weights") is not False or row.get("adapter_only_qualifies") is not False:
+        raise ValueError(f"{label}: shared trainable weights and adapter-only substitutes are prohibited")
+    artifacts = row.get("artifacts")
+    if not isinstance(artifacts, dict):
+        raise ValueError(f"{label}: independent artifact manifest is required")
+    root = artifacts.get("root")
+    if not isinstance(root, str) or not root.strip() or root in artifact_roots:
+        raise ValueError(f"{label}: artifact root must be non-empty and unique across all 120 targets")
+    artifact_roots.add(root)
+    for key in ("weights", "tokenizer", "training_receipt", "private_holdout"):
+        value = artifacts.get(key)
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError(f"{label}: missing independent {key} artifact path")
+
+
 def build_catalog(masterbot_doc: dict[str, Any], domain_doc: dict[str, Any],
                   crosswalk: dict[str, Any]) -> dict[str, Any]:
     masterbots = masterbot_doc.get("masterbot_models")
@@ -36,6 +65,9 @@ def build_catalog(masterbot_doc: dict[str, Any], domain_doc: dict[str, Any],
     counts = crosswalk.get("counts", {})
     if masterbot_doc.get("canonical_model_count") != 120:
         raise ValueError("model fleet must declare 120 independent model targets")
+    target_parameters = masterbot_doc.get("parameter_count_target")
+    if not isinstance(target_parameters, int) or target_parameters <= 0:
+        raise ValueError("model fleet must declare a positive canonical parameter target")
     if not isinstance(masterbots, list) or len(masterbots) != 65:
         raise ValueError("expected exactly 65 MasterBot model records")
     if domain_doc.get("canonical_count") != 55 or not isinstance(domains, list) or len(domains) != 55:
@@ -74,8 +106,48 @@ def build_catalog(masterbot_doc: dict[str, Any], domain_doc: dict[str, Any],
     if len(domain_link_by_id) != 55 or len(masterbot_link_by_id) != 65:
         raise ValueError("crosswalk identities must be unique")
 
+    if crosswalk.get("status") != "owner_approved_github_identity_attested":
+        raise ValueError("crosswalk must carry the owner-approved identity-attested status")
+    if any(row.get("review_required") is not False for row in domain_links + masterbot_links):
+        raise ValueError("crosswalk cannot contain unresolved or review-required relationships")
+
+    primary_links = [row for row in domain_links if row.get("mapping_status") == "approved_exact_name_match"]
+    collaborator_links = [row for row in domain_links if row.get("mapping_status") == "approved_collaborator_mapping"]
+    primary_masterbot_ids = [row.get("masterbot_id") for row in primary_links]
+    if len(primary_masterbot_ids) != 45 or set(primary_masterbot_ids) != set(range(1, 46)):
+        raise ValueError("the 45 primary domain links must map uniquely to MasterBots 1..45")
+    for row in collaborator_links:
+        collaborators = row.get("collaborator_masterbot_ids")
+        if row.get("masterbot_id") is not None or not isinstance(collaborators, list) or not collaborators:
+            raise ValueError(f"collaborator domain {row.get('domain_id')} must not claim a primary MasterBot")
+        if any(not isinstance(value, int) or value not in range(1, 66) for value in collaborators):
+            raise ValueError(f"collaborator domain {row.get('domain_id')} references an unknown MasterBot")
+
+    shared_platform_ids = {
+        row.get("masterbot_id") for row in masterbot_links
+        if row.get("shared_platform_service") is True
+    }
+    if shared_platform_ids != set(range(46, 66)):
+        raise ValueError("MasterBots 46..65 must be the 20 shared-platform services")
+
+    domain_registry_by_id = {row.get("domain_id"): row for row in domains}
+    for link in domain_links:
+        domain = domain_registry_by_id.get(link.get("domain_id"))
+        if domain is None:
+            raise ValueError(f"crosswalk references unknown domain {link.get('domain_id')!r}")
+        mapping = domain.get("masterbot_mapping") or {}
+        for field in ("mapping_status", "masterbot_id", "collaborator_masterbot_ids"):
+            expected = link.get(field, [] if field == "collaborator_masterbot_ids" else None)
+            actual = mapping.get(field, [] if field == "collaborator_masterbot_ids" else None)
+            if actual != expected:
+                raise ValueError(f"domain registry/crosswalk {field} mismatch for {link.get('domain_id')}")
+
+    model_ids_seen: set[str] = set()
+    artifact_roots_seen: set[str] = set()
     divisions: list[dict[str, Any]] = []
     for row in masterbots:
+        _validate_independent_model_row(row, f"MasterBot {row.get('masterbot_id')}", target_parameters,
+                                        model_ids_seen, artifact_roots_seen)
         ident = row.get("masterbot_id")
         link = masterbot_link_by_id.get(str(ident))
         if not link or link.get("masterbot_name") != row.get("masterbot_name"):
@@ -104,6 +176,8 @@ def build_catalog(masterbot_doc: dict[str, Any], domain_doc: dict[str, Any],
         })
 
     for row in domains:
+        _validate_independent_model_row(row, f"Domain {row.get('domain_id')}", target_parameters,
+                                        model_ids_seen, artifact_roots_seen)
         ident = row.get("domain_id")
         link = domain_link_by_id.get(ident)
         if not link or link.get("domain_name") != row.get("domain_name"):
