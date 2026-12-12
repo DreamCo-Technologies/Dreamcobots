@@ -1,0 +1,19 @@
+{"event_id":" evt-002 ","timestamp":" 2026-12-11T10:00:02.000000Z ","event_type":" CREATE "," region ":"us","retry":2}
+{"event_id":"evt-001","timestamp":"2026-12-11T10:00:03.000000Z","event_type":"UPDATE","region":"eu"}
+{"event_id":"evt-001","timestamp":"2026-12-11T10:00:01.000000Z","event_type":"CREATE","region":"old"}
+{"event_id":"evt-003","timestamp":"2026-12-11T10:00:02.000000Z","event_type":"DELETE","active":true}
+not-json
+[1,2]
+{"event_id":"evt-missing","timestamp":"2026-12-11T10:00:05.000000Z"}
+{"event_id":12,"timestamp":"2026-12-11T10:00:06.000000Z","event_type":"BAD"}
+{"event_id":"evt-001","timestamp":"2026-12-11T10:00:04.000000Z","event_type":" UPGRADE ","region":"apac","amount":4.5}
+{"event_id":"evt-004","timestamp":"2026-12-11T10:00:02.000000Z","event_type":"LOGIN","region":"eu"}
+{"event_id":"evt-001","timestamp":"2026-12-11T10:00:04.000000Z","event_type":"CHANGED","region":"later"}
+
+{"event_id":"evt-005","timestamp":"2025-12-31T23:59:59.999999Z","event_type":"CREATE","region":"year-boundary"}
+{"event_id":"evt-006","timestamp":"2026-01-01T00:00:00.000000Z","event_type":"CREATE","region":"fraction-old"}
+{"event_id":"evt-006","timestamp":"2026-01-01T00:00:00.000001Z","event_type":"UPDATE","region":"fraction-latest"}
+{"event_id":"evt-007","timestamp":"2026-01-01T01:00:00.000000+01:00","event_type":"CREATE"}
+{"event_id":"evt-008","timestamp":"2026-02-30T00:00:00.000000Z","event_type":"CREATE"}
+{"event_id":"evt-009","timestamp":"2026-01-01T00:00:00Z","event_type":"CREATE"}
+{"event_id":"evt-010","timestamp":"2026-01-01T00:00:00.1Z","event_type":"CREATE"}
