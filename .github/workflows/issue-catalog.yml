@@ -1,0 +1,74 @@
+name: DreamCo Complete Issue Catalog
+
+on:
+  schedule:
+    - cron: "23 8 * * *"
+  workflow_dispatch:
+  pull_request:
+    paths:
+      - "tools/build_issue_catalog.py"
+      - "tests/test_issue_catalog.py"
+      - ".github/workflows/issue-catalog.yml"
+      - "docs/ISSUE_CATALOG.md"
+      - "reports/issue-catalog.json"
+
+permissions:
+  contents: read
+  issues: read
+
+concurrency:
+  group: dreamco-issue-catalog
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    permissions:
+      contents: write
+      issues: read
+      pull-requests: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Test catalog pagination, privacy and grouping
+        run: python3 -m unittest tests.test_issue_catalog
+      - name: Build complete issue catalog
+        env:
+          GH_TOKEN: \${{ github.token }}
+          GITHUB_REPOSITORY: \${{ github.repository }}
+        run: python3 tools/build_issue_catalog.py
+      - name: Publish catalog updates as a reviewable pull request
+        if: github.event_name != 'pull_request'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          token: \${{ github.token }}
+          branch: automation/complete-issue-catalog
+          delete-branch: false
+          commit-message: "docs(issues): refresh complete issue catalog"
+          title: "docs(issues): refresh complete searchable issue catalog"
+          body: |
+            ## Summary
+            - Enumerate every GitHub issue across all API pages; exclude pull requests.
+            - Categorize issues and provide conservative related-title groups for root-cause triage.
+            - Publish a privacy-minimized Markdown index and machine-readable JSON snapshot.
+            - Keep every source issue unchanged; related-title groups are not proof of duplicate defects.
+
+            ## Verification
+            - python3 -m unittest tests.test_issue_catalog
+            - python3 tools/build_issue_catalog.py
+
+            This is an inventory aid, not an automatic issue closer or production-readiness certification.
+          add-paths: |
+            docs/ISSUE_CATALOG.md
+            reports/issue-catalog.json
+          labels: |
+            documentation
+            automation
+            issue-intelligence
