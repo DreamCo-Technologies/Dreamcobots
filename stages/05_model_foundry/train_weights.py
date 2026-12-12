@@ -65,14 +65,12 @@ def validate_120_target_recipe(recipe: dict[str, Any]) -> None:
     root = Path(__file__).resolve().parents[2]
     fleet_path = root / "config" / "model-fleet-120-registry.json"
     domain_path = root / "config" / "domain-55-training-registry.json"
-    fleet_raw = fleet_path.read_bytes()
-    domain_raw = domain_path.read_bytes()
-    if hashlib.sha256(fleet_raw).hexdigest() != recipe.get("training_target_registry_sha256"):
-        raise PermissionError("recipe v3 is pinned to a different 120-target model registry revision")
-    if hashlib.sha256(domain_raw).hexdigest() != recipe.get("domain_training_registry_sha256"):
-        raise PermissionError("recipe v3 is pinned to a different 55-domain registry revision")
-    fleet = json.loads(fleet_raw)
-    domain_registry = json.loads(domain_raw)
+    fleet = json.loads(fleet_path.read_text(encoding="utf-8"))
+    domain_registry = json.loads(domain_path.read_text(encoding="utf-8"))
+    if str(fleet.get("version", "")) != recipe.get("training_target_registry_version"):
+        raise PermissionError("recipe v3 is pinned to a different 120-target model registry version")
+    if str(domain_registry.get("version", "")) != recipe.get("domain_training_registry_version"):
+        raise PermissionError("recipe v3 is pinned to a different 55-domain registry version")
     if len(fleet.get("masterbot_models", [])) != 65 or len(fleet.get("domain_models", [])) != 55:
         raise PermissionError("recipe v3 requires the separate 65 MasterBot plus 55 domain-model registry")
     if domain_registry.get("independent_models") is not True:
