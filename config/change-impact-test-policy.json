@@ -931,6 +931,17 @@
         "tests/bot-seed-registry.test.ts"
       ],
       "reason": "Buddy Bot startup seed must be idempotent under stale snapshots and concurrent inserts; duplicate slug conflicts are re-read and reconciled."
+    },
+    {
+      "sources": [
+        "tools/dreamco_production_readiness.py",
+        "governance/dreamco-requirement-evidence.json",
+        "governance/dreamco-always-on-policy.json"
+      ],
+      "tests": [
+        "tests/test_dreamco_production_readiness.py"
+      ],
+      "reason": "Production-gate evidence must bind successful GitHub checks to immutable artifact blobs at the recorded evidence revision, without circular same-commit ledger requirements."
     }
   ],
   "evidence_rules": {

@@ -112,6 +112,32 @@ def verify_github_check(repository: str, check_id: str, current_sha: str, token:
     return False
 
 
+def artifact_matches_evidence_revision(
+    relative: Path, evidence_sha: str, current_sha: str, root: Path = ROOT,
+) -> bool:
+    """Require the referenced artifact blob to be identical at evidence and current revisions."""
+    if not re.fullmatch(r"[0-9a-f]{40}", evidence_sha) or not re.fullmatch(r"[0-9a-f]{40}", current_sha):
+        return False
+    path = relative.as_posix()
+    try:
+        evidence_blob = subprocess.run(
+            ["git", "rev-parse", f"{evidence_sha}:{path}"],
+            cwd=root, capture_output=True, text=True, check=False,
+        )
+        current_blob = subprocess.run(
+            ["git", "rev-parse", f"{current_sha}:{path}"],
+            cwd=root, capture_output=True, text=True, check=False,
+        )
+    except OSError:
+        return False
+    return (
+        evidence_blob.returncode == 0
+        and current_blob.returncode == 0
+        and evidence_blob.stdout.strip() == current_blob.stdout.strip()
+        and bool(evidence_blob.stdout.strip())
+    )
+
+
 def build_production_gate_records(
     policy: dict,
     evidence: dict,
@@ -121,8 +147,9 @@ def build_production_gate_records(
     *,
     root: Path = ROOT,
     verify_check=verify_github_check,
+    verify_artifact_revision=artifact_matches_evidence_revision,
 ) -> tuple[list[dict], list[dict]]:
-    """Require existing evidence artifacts and a successful GitHub check on the same SHA."""
+    """Require immutable artifacts and successful GitHub checks on their recorded evidence SHA."""
     records = []
     findings = []
     gate_evidence = evidence.get("production_gates", {})
@@ -151,14 +178,18 @@ def build_production_gate_records(
                 if not artifact.is_file():
                     errors.append(f"evidence artifact does not exist: {relative.as_posix()}")
                     continue
-                if ref["sha"] != current_sha:
-                    errors.append("evidence SHA does not match the current revision")
+                evidence_sha = str(ref["sha"])
+                if not re.fullmatch(r"[0-9a-f]{40}", evidence_sha):
+                    errors.append("evidence SHA must be a full 40-character commit SHA")
+                    continue
+                if not verify_artifact_revision(relative, evidence_sha, current_sha, root):
+                    errors.append("evidence artifact is missing or has changed since its recorded SHA")
                     continue
                 if not str(ref["check_id"]).isdigit():
                     errors.append("check_id must be a GitHub Actions run or check-run ID")
                     continue
-                if not verify_check(repository, str(ref["check_id"]), current_sha, token):
-                    errors.append("linked GitHub check did not complete successfully on the current revision")
+                if not verify_check(repository, str(ref["check_id"]), evidence_sha, token):
+                    errors.append("linked GitHub check did not complete successfully on the recorded evidence SHA")
                     continue
                 verified_refs.append(ref)
 
@@ -185,7 +216,7 @@ def build_production_gate_records(
                 "production_gate": gate,
                 "status": "BLOCKED",
                 "verification_errors": errors,
-                "next_action": f"Provide an existing artifact and a successful GitHub Actions run/check-run on the same current SHA for production gate: {gate}.",
+                "next_action": f"Provide an existing artifact unchanged since its recorded evidence SHA and a successful GitHub Actions run/check-run on that evidence SHA for production gate: {gate}.",
             })
     return records, findings
 
