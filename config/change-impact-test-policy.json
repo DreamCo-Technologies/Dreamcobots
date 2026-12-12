@@ -905,6 +905,21 @@
         "tests/test_full_system_certification_workflow_order.py"
       ],
       "reason": "Require production smoke verification of registered routes and live database health, with redacted startup diagnostics for failures."
+    },
+    {
+      "sources": [
+        "tools/generate_buddy_open_model_lab.py",
+        "config/buddy-open-model-coding-lab.json",
+        "config/buddy-model-router.json",
+        "config/model-hub-scan-targets.json",
+        "config/generated/buddy_open_model_coding_lab.json",
+        "website/data/buddy-open-model-coding-lab.js"
+      ],
+      "tests": [
+        "tests/test_model_resource_catalog.py",
+        "tests/test_amazon_ergo_catalog.py"
+      ],
+      "reason": "Validated open-model catalog, provider/router parity, metadata-only source controls, and generated JSON/public projection must remain synchronized."
     }
   ],
   "evidence_rules": {
