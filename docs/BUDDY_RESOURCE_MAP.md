@@ -3,6 +3,8 @@
 Source of truth: [`config/buddy/resource-registry.json`](../config/buddy/resource-registry.json) (schema `dreamco.buddy.resource_registry.v1`).
 Scanned on 2026-11-25 with read-only `gh api` calls, a repo grep and the box-local Grok teammate roster.
 
+The model artifact and inference-provider inventory is maintained separately in [`config/buddy-open-model-coding-lab.json`](../config/buddy-open-model-coding-lab.json) and [`config/model-hub-scan-targets.json`](../config/model-hub-scan-targets.json). See [`docs/MODEL_WEIGHTS_AND_PROVIDER_CONNECTIVITY.md`](MODEL_WEIGHTS_AND_PROVIDER_CONNECTIVITY.md) for exact checkpoint, license, access, and adapter-status rules. Cataloguing a provider does not make it live-connected.
+
 > Listing a resource is not a live integration. 'connected' means wired in this repository or the GitHub org, with evidence named in wired_into. Secrets are recorded by name and presence only, never by value. Nothing here sets production_ready, claimable or mastered.
 
 Validation: `npm run buddy:resource-connections` (`tools/generate_resource_connection_catalog.py --check`) checks this registry and embeds a summary in
