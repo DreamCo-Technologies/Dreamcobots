@@ -69,6 +69,16 @@ def validate(payload: dict[str, Any]) -> dict[str, Any]:
         connector = router_connectors[provider["connector_id"]]
         if provider.get("implementation_status") != connector.get("implementation_status") or provider.get("mode") != connector.get("mode"):
             raise ValueError(f"Inference provider matrix is stale against router: {provider['connector_id']}")
+    hub_targets_path = ROOT / "config" / "model-hub-scan-targets.json"
+    hub_targets = json.loads(hub_targets_path.read_text(encoding="utf-8"))
+    artifact_source_ids = {item.get("id") for item in artifact_sources}
+    scan_target_ids = {item.get("id") for item in hub_targets.get("hubs", [])}
+    if artifact_source_ids != scan_target_ids:
+        missing = sorted(artifact_source_ids - scan_target_ids)
+        extra = sorted(scan_target_ids - artifact_source_ids)
+        raise ValueError(f"Model artifact sources and scan targets must match; missing={missing}, extra={extra}")
+    if hub_targets.get("automatic_download") is not False or hub_targets.get("automatic_execution") is not False:
+        raise ValueError("Model hub discovery must remain metadata-only and non-executing.")
     for source in artifact_sources:
         connector_id = source.get("router_connector_id")
         if connector_id and connector_id not in router_connectors:
