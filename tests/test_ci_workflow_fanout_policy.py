@@ -82,6 +82,14 @@ class CIWorkflowFanoutPolicyTests(unittest.TestCase):
         self.assertNotIn('cron: "*/15 * * * *"', block)
         self.assertIn('cron: "17 */6 * * *"', block)
 
+    def test_bot_readiness_builder_never_pushes_directly_to_main(self):
+        text = workflow("bot-production-readiness.yml")
+        self.assertIn("peter-evans/create-pull-request@v7", text)
+        self.assertNotIn("git push", text)
+        self.assertNotIn("git commit", text)
+        self.assertIn("pull-requests: write", text)
+        self.assertIn("default: review", text)
+
 
 if __name__ == "__main__":
     unittest.main()
