@@ -765,12 +765,745 @@
     "automatic_merge": false,
     "live_execution_performed_by_catalog": false
   },
+  "model_artifact_sources": [
+    {
+      "id": "huggingface_hub",
+      "name": "Hugging Face Hub",
+      "url": "https://huggingface.co",
+      "access": "free_public_and_gated_downloads",
+      "metadata_status": "connected_public_metadata_scan",
+      "integration_status": "needs_secret_for_authenticated_sync",
+      "router_connector_id": "huggingface",
+      "credential_required_for_public_metadata": false,
+      "credential_required_for_download": true,
+      "exact_checkpoint_license_review_required": true,
+      "automatic_download": false,
+      "automatic_execution": false
+    },
+    {
+      "id": "modelscope",
+      "name": "ModelScope",
+      "url": "https://www.modelscope.cn",
+      "access": "free_public_and_gated_downloads",
+      "metadata_status": "cataloged_not_live_scanned",
+      "integration_status": "not_connected",
+      "router_connector_id": null,
+      "credential_required_for_public_metadata": false,
+      "credential_required_for_download": true,
+      "exact_checkpoint_license_review_required": true,
+      "automatic_download": false,
+      "automatic_execution": false
+    },
+    {
+      "id": "ollama_library",
+      "name": "Ollama Library",
+      "url": "https://ollama.com/library",
+      "access": "free_packaged_downloads_upstream_license_applies",
+      "metadata_status": "cataloged_not_live_scanned",
+      "integration_status": "local_runtime_not_verified",
+      "router_connector_id": "local_open_model",
+      "credential_required_for_public_metadata": false,
+      "credential_required_for_download": false,
+      "exact_checkpoint_license_review_required": true,
+      "automatic_download": false,
+      "automatic_execution": false
+    },
+    {
+      "id": "kaggle_models",
+      "name": "Kaggle Models",
+      "url": "https://www.kaggle.com/models",
+      "access": "free_and_gated_varies",
+      "metadata_status": "cataloged_not_live_scanned",
+      "integration_status": "not_connected",
+      "router_connector_id": null,
+      "credential_required_for_public_metadata": false,
+      "credential_required_for_download": true,
+      "exact_checkpoint_license_review_required": true,
+      "automatic_download": false,
+      "automatic_execution": false
+    },
+    {
+      "id": "nvidia_ngc",
+      "name": "NVIDIA NGC",
+      "url": "https://catalog.ngc.nvidia.com",
+      "access": "free_and_paid_entitlement_gated",
+      "metadata_status": "cataloged_not_live_scanned",
+      "integration_status": "contract_only",
+      "router_connector_id": "nvidia_nim",
+      "credential_required_for_public_metadata": false,
+      "credential_required_for_download": true,
+      "exact_checkpoint_license_review_required": true,
+      "automatic_download": false,
+      "automatic_execution": false
+    },
+    {
+      "id": "pytorch_hub",
+      "name": "PyTorch Hub",
+      "url": "https://pytorch.org/hub",
+      "access": "free_source_weights_license_varies",
+      "metadata_status": "cataloged_not_live_scanned",
+      "integration_status": "not_connected",
+      "router_connector_id": null,
+      "credential_required_for_public_metadata": false,
+      "credential_required_for_download": false,
+      "exact_checkpoint_license_review_required": true,
+      "automatic_download": false,
+      "automatic_execution": false
+    },
+    {
+      "id": "github_model_repositories",
+      "name": "GitHub model repos and release assets",
+      "url": "https://github.com/topics/machine-learning",
+      "access": "free_public_private_varies",
+      "metadata_status": "connected_repository_metadata",
+      "integration_status": "connected_for_repository_metadata_only",
+      "router_connector_id": null,
+      "credential_required_for_public_metadata": false,
+      "credential_required_for_download": true,
+      "exact_checkpoint_license_review_required": true,
+      "automatic_download": false,
+      "automatic_execution": false
+    },
+    {
+      "id": "allenai_olmo",
+      "name": "AllenAI OLMo",
+      "url": "https://allenai.org/olmo",
+      "access": "free_open_weights_per_asset_terms",
+      "metadata_status": "cataloged_not_live_scanned",
+      "integration_status": "not_connected",
+      "router_connector_id": null,
+      "credential_required_for_public_metadata": false,
+      "credential_required_for_download": false,
+      "exact_checkpoint_license_review_required": true,
+      "automatic_download": false,
+      "automatic_execution": false
+    },
+    {
+      "id": "google_model_garden",
+      "name": "Google Vertex AI Model Garden",
+      "url": "https://cloud.google.com/model-garden",
+      "access": "open_weights_and_paid_hosted_varies",
+      "metadata_status": "cataloged_not_live_scanned",
+      "integration_status": "contract_only",
+      "router_connector_id": "google_gemini",
+      "credential_required_for_public_metadata": false,
+      "credential_required_for_download": true,
+      "exact_checkpoint_license_review_required": true,
+      "automatic_download": false,
+      "automatic_execution": false
+    },
+    {
+      "id": "azure_ai_foundry",
+      "name": "Microsoft Azure AI Foundry",
+      "url": "https://ai.azure.com",
+      "access": "open_weights_and_paid_hosted_varies",
+      "metadata_status": "cataloged_not_live_scanned",
+      "integration_status": "contract_only",
+      "router_connector_id": "azure_foundry",
+      "credential_required_for_public_metadata": false,
+      "credential_required_for_download": true,
+      "exact_checkpoint_license_review_required": true,
+      "automatic_download": false,
+      "automatic_execution": false
+    },
+    {
+      "id": "aws_bedrock",
+      "name": "Amazon Bedrock",
+      "url": "https://aws.amazon.com/bedrock/",
+      "access": "hosted_inference_no_weight_download",
+      "metadata_status": "cataloged",
+      "integration_status": "contract_only",
+      "router_connector_id": "amazon_bedrock",
+      "credential_required_for_public_metadata": false,
+      "credential_required_for_download": true,
+      "exact_checkpoint_license_review_required": true,
+      "automatic_download": false,
+      "automatic_execution": false
+    },
+    {
+      "id": "replicate",
+      "name": "Replicate",
+      "url": "https://replicate.com",
+      "access": "hosted_api_and_public_source_varies",
+      "metadata_status": "cataloged_not_live_scanned",
+      "integration_status": "contract_only",
+      "router_connector_id": "replicate",
+      "credential_required_for_public_metadata": false,
+      "credential_required_for_download": true,
+      "exact_checkpoint_license_review_required": true,
+      "automatic_download": false,
+      "automatic_execution": false
+    },
+    {
+      "id": "together_ai",
+      "name": "Together AI",
+      "url": "https://www.together.ai",
+      "access": "hosted_api_and_some_open_checkpoint_serving",
+      "metadata_status": "cataloged_not_live_scanned",
+      "integration_status": "contract_only",
+      "router_connector_id": "together_ai",
+      "credential_required_for_public_metadata": false,
+      "credential_required_for_download": true,
+      "exact_checkpoint_license_review_required": true,
+      "automatic_download": false,
+      "automatic_execution": false
+    },
+    {
+      "id": "openrouter",
+      "name": "OpenRouter",
+      "url": "https://openrouter.ai",
+      "access": "hosted_api_only",
+      "metadata_status": "cataloged_not_live_scanned",
+      "integration_status": "contract_only",
+      "router_connector_id": "openrouter",
+      "credential_required_for_public_metadata": false,
+      "credential_required_for_download": true,
+      "exact_checkpoint_license_review_required": true,
+      "automatic_download": false,
+      "automatic_execution": false
+    },
+    {
+      "id": "fireworks_ai",
+      "name": "Fireworks AI",
+      "url": "https://fireworks.ai",
+      "access": "hosted_inference_and_deployment",
+      "metadata_status": "cataloged",
+      "integration_status": "contract_only",
+      "router_connector_id": "fireworks_ai",
+      "credential_required_for_public_metadata": false,
+      "credential_required_for_download": true,
+      "exact_checkpoint_license_review_required": true,
+      "automatic_download": false,
+      "automatic_execution": false
+    },
+    {
+      "id": "groq",
+      "name": "Groq",
+      "url": "https://groq.com",
+      "access": "hosted_api_only",
+      "metadata_status": "cataloged",
+      "integration_status": "contract_only",
+      "router_connector_id": "groq",
+      "credential_required_for_public_metadata": false,
+      "credential_required_for_download": true,
+      "exact_checkpoint_license_review_required": true,
+      "automatic_download": false,
+      "automatic_execution": false
+    },
+    {
+      "id": "cerebras",
+      "name": "Cerebras Inference",
+      "url": "https://cerebras.ai",
+      "access": "hosted_api_only",
+      "metadata_status": "cataloged",
+      "integration_status": "contract_only",
+      "router_connector_id": "cerebras",
+      "credential_required_for_public_metadata": false,
+      "credential_required_for_download": true,
+      "exact_checkpoint_license_review_required": true,
+      "automatic_download": false,
+      "automatic_execution": false
+    },
+    {
+      "id": "openai_platform",
+      "name": "OpenAI Platform",
+      "url": "https://platform.openai.com",
+      "access": "hosted_api_only_except_separate_gpt_oss_weights",
+      "metadata_status": "cataloged",
+      "integration_status": "adapter_implemented_needs_secret",
+      "router_connector_id": "openai",
+      "credential_required_for_public_metadata": false,
+      "credential_required_for_download": true,
+      "exact_checkpoint_license_review_required": true,
+      "automatic_download": false,
+      "automatic_execution": false
+    },
+    {
+      "id": "anthropic_api",
+      "name": "Anthropic API",
+      "url": "https://docs.anthropic.com",
+      "access": "hosted_api_only",
+      "metadata_status": "cataloged",
+      "integration_status": "contract_only",
+      "router_connector_id": "anthropic",
+      "credential_required_for_public_metadata": false,
+      "credential_required_for_download": true,
+      "exact_checkpoint_license_review_required": true,
+      "automatic_download": false,
+      "automatic_execution": false
+    },
+    {
+      "id": "mistral_ai",
+      "name": "Mistral AI",
+      "url": "https://docs.mistral.ai",
+      "access": "mixed_open_weights_and_hosted_api",
+      "metadata_status": "cataloged",
+      "integration_status": "contract_only",
+      "router_connector_id": "mistral",
+      "credential_required_for_public_metadata": false,
+      "credential_required_for_download": true,
+      "exact_checkpoint_license_review_required": true,
+      "automatic_download": false,
+      "automatic_execution": false
+    },
+    {
+      "id": "deepseek_platform",
+      "name": "DeepSeek Platform",
+      "url": "https://platform.deepseek.com",
+      "access": "mixed_open_weights_and_hosted_api",
+      "metadata_status": "cataloged",
+      "integration_status": "contract_only",
+      "router_connector_id": "deepseek",
+      "credential_required_for_public_metadata": false,
+      "credential_required_for_download": true,
+      "exact_checkpoint_license_review_required": true,
+      "automatic_download": false,
+      "automatic_execution": false
+    },
+    {
+      "id": "alibaba_model_studio",
+      "name": "Alibaba Cloud Model Studio",
+      "url": "https://www.alibabacloud.com/product/model-studio",
+      "access": "mixed_open_weights_and_hosted_api",
+      "metadata_status": "cataloged",
+      "integration_status": "contract_only",
+      "router_connector_id": "alibaba_model_studio",
+      "credential_required_for_public_metadata": false,
+      "credential_required_for_download": true,
+      "exact_checkpoint_license_review_required": true,
+      "automatic_download": false,
+      "automatic_execution": false
+    },
+    {
+      "id": "baidu_qianfan",
+      "name": "Baidu Qianfan",
+      "url": "https://cloud.baidu.com/product/wenxinworkshop",
+      "access": "hosted_api_only_or_separate_open_releases",
+      "metadata_status": "cataloged",
+      "integration_status": "contract_only",
+      "router_connector_id": "baidu_qianfan",
+      "credential_required_for_public_metadata": false,
+      "credential_required_for_download": true,
+      "exact_checkpoint_license_review_required": true,
+      "automatic_download": false,
+      "automatic_execution": false
+    }
+  ],
+  "weight_access_classes": [
+    {
+      "id": "free_open_weights",
+      "label": "Free public open weights",
+      "download_cost": "Public download has no charge",
+      "rights": "Exact checkpoint license determines use and redistribution"
+    },
+    {
+      "id": "gated_open_weights",
+      "label": "Free but gated weights",
+      "download_cost": "No download charge after account or publisher approval",
+      "rights": "Gating and license terms require owner approval"
+    },
+    {
+      "id": "paid_or_entitlement_weights",
+      "label": "Paid or entitlement-gated weights",
+      "download_cost": "Subscription, purchase, or negotiated entitlement may apply",
+      "rights": "Never purchase or accept terms automatically"
+    },
+    {
+      "id": "source_only",
+      "label": "Source available, weights not confirmed",
+      "download_cost": "Source may be public; weights may be absent",
+      "rights": "Code license and weight license are separate"
+    },
+    {
+      "id": "hosted_api_free_tier",
+      "label": "Hosted API with a limited free quota",
+      "download_cost": "No weight download; quota may change or expire",
+      "rights": "Verify current quotas and terms at use"
+    },
+    {
+      "id": "hosted_api_metered",
+      "label": "Paid hosted API",
+      "download_cost": "Usage billed by tokens, requests, or compute",
+      "rights": "Require explicit per-request approval"
+    },
+    {
+      "id": "unknown_blocked",
+      "label": "Unknown or unverified",
+      "download_cost": "Not assumed free",
+      "rights": "Blocked until publisher, revision, and license are verified"
+    }
+  ],
+  "capability_taxonomy": [
+    "text_generation_and_chat",
+    "coding_and_software_engineering",
+    "reasoning_and_math",
+    "agentic_tool_use",
+    "retrieval_and_rag",
+    "embeddings_and_vector_search",
+    "reranking",
+    "image_generation",
+    "image_editing_and_inpainting",
+    "vision_and_visual_question_answering",
+    "video_generation",
+    "video_understanding",
+    "speech_recognition_and_transcription",
+    "text_to_speech_and_voice",
+    "music_and_audio_generation",
+    "translation_and_multilingual",
+    "ocr_and_document_understanding",
+    "classification_and_sentiment",
+    "moderation_and_safety",
+    "structured_extraction",
+    "time_series_and_forecasting",
+    "scientific_and_research_models",
+    "medical_and_biomedical_models",
+    "finance_and_tabular_models",
+    "geospatial_and_remote_sensing",
+    "3d_and_spatial_generation",
+    "robotics_and_action_models",
+    "game_and_simulation_models",
+    "accessibility_and_captioning"
+  ],
+  "model_inventory_policy": {
+    "scope": "Dynamic catalog of model families, exact checkpoint revisions, artifact hosts, and hosted inference providers; not a claim to enumerate every model ever published.",
+    "discovery": "Public provider metadata APIs, official model cards, and repository releases. Refresh metadata on schedule and on demand.",
+    "checkpoint_identity": [
+      "publisher",
+      "model_id",
+      "revision_or_commit_sha",
+      "file_manifest_hash",
+      "license_id",
+      "license_text_hash",
+      "quantization",
+      "format",
+      "modality",
+      "task"
+    ],
+    "license_review_per_exact_revision": true,
+    "unknown_license_action": "blocked",
+    "automatic_download": false,
+    "automatic_code_execution": false,
+    "automatic_paid_inference": false,
+    "automatic_training_on_provider_outputs": false,
+    "private_or_gated_access_requires_owner_authorization": true,
+    "pricing_and_free_quota_rechecked_at_execution": true
+  },
+  "inference_provider_matrix": [
+    {
+      "connector_id": "buddy_native",
+      "provider": "Buddy Native",
+      "mode": "free",
+      "protocol": "local_planner",
+      "implementation_status": "local_ready",
+      "configuration_status": "always",
+      "credential_references": [],
+      "paid_calls_automatic": false,
+      "connection_truth": "local_planner_only"
+    },
+    {
+      "connector_id": "local_open_model",
+      "provider": "Local Open Model",
+      "mode": "free",
+      "protocol": "openai_compatible_local",
+      "implementation_status": "contract_only",
+      "configuration_status": "configuration_required",
+      "credential_references": [
+        "LOCAL_MODEL_BASE_URL"
+      ],
+      "paid_calls_automatic": false,
+      "connection_truth": "contract_only_or_not_verified"
+    },
+    {
+      "connector_id": "openai",
+      "provider": "OpenAI",
+      "mode": "premium",
+      "protocol": "provider_adapter",
+      "implementation_status": "adapter_implemented",
+      "configuration_status": "configuration_required",
+      "credential_references": [
+        "OPENAI_API_KEY",
+        "AI_INTEGRATIONS_OPENAI_API_KEY"
+      ],
+      "paid_calls_automatic": false,
+      "connection_truth": "adapter_exists_credentials_unverified"
+    },
+    {
+      "connector_id": "anthropic",
+      "provider": "Anthropic",
+      "mode": "premium",
+      "protocol": "provider_adapter",
+      "implementation_status": "contract_only",
+      "configuration_status": "configuration_required",
+      "credential_references": [
+        "ANTHROPIC_API_KEY"
+      ],
+      "paid_calls_automatic": false,
+      "connection_truth": "contract_only_or_not_verified"
+    },
+    {
+      "connector_id": "google_gemini",
+      "provider": "Google Gemini",
+      "mode": "premium",
+      "protocol": "provider_adapter",
+      "implementation_status": "contract_only",
+      "configuration_status": "configuration_required",
+      "credential_references": [
+        "GOOGLE_GENERATIVE_AI_API_KEY",
+        "GEMINI_API_KEY"
+      ],
+      "paid_calls_automatic": false,
+      "connection_truth": "contract_only_or_not_verified"
+    },
+    {
+      "connector_id": "xai",
+      "provider": "xAI",
+      "mode": "premium",
+      "protocol": "provider_adapter",
+      "implementation_status": "contract_only",
+      "configuration_status": "configuration_required",
+      "credential_references": [
+        "XAI_API_KEY"
+      ],
+      "paid_calls_automatic": false,
+      "connection_truth": "contract_only_or_not_verified"
+    },
+    {
+      "connector_id": "mistral",
+      "provider": "Mistral AI",
+      "mode": "premium",
+      "protocol": "provider_adapter",
+      "implementation_status": "contract_only",
+      "configuration_status": "configuration_required",
+      "credential_references": [
+        "MISTRAL_API_KEY"
+      ],
+      "paid_calls_automatic": false,
+      "connection_truth": "contract_only_or_not_verified"
+    },
+    {
+      "connector_id": "cohere",
+      "provider": "Cohere",
+      "mode": "premium",
+      "protocol": "provider_adapter",
+      "implementation_status": "contract_only",
+      "configuration_status": "configuration_required",
+      "credential_references": [
+        "COHERE_API_KEY"
+      ],
+      "paid_calls_automatic": false,
+      "connection_truth": "contract_only_or_not_verified"
+    },
+    {
+      "connector_id": "deepseek",
+      "provider": "DeepSeek",
+      "mode": "premium",
+      "protocol": "provider_adapter",
+      "implementation_status": "contract_only",
+      "configuration_status": "configuration_required",
+      "credential_references": [
+        "DEEPSEEK_API_KEY"
+      ],
+      "paid_calls_automatic": false,
+      "connection_truth": "contract_only_or_not_verified"
+    },
+    {
+      "connector_id": "openrouter",
+      "provider": "OpenRouter",
+      "mode": "premium",
+      "protocol": "provider_catalog_adapter",
+      "implementation_status": "contract_only",
+      "configuration_status": "configuration_required",
+      "credential_references": [
+        "OPENROUTER_API_KEY"
+      ],
+      "paid_calls_automatic": false,
+      "connection_truth": "contract_only_or_not_verified"
+    },
+    {
+      "connector_id": "azure_foundry",
+      "provider": "Microsoft Foundry",
+      "mode": "premium",
+      "protocol": "cloud_provider_adapter",
+      "implementation_status": "contract_only",
+      "configuration_status": "configuration_required",
+      "credential_references": [
+        "AZURE_OPENAI_API_KEY",
+        "AZURE_AI_FOUNDRY_API_KEY"
+      ],
+      "paid_calls_automatic": false,
+      "connection_truth": "contract_only_or_not_verified"
+    },
+    {
+      "connector_id": "amazon_bedrock",
+      "provider": "Amazon Bedrock",
+      "mode": "premium",
+      "protocol": "cloud_identity_adapter",
+      "implementation_status": "contract_only",
+      "configuration_status": "configuration_required",
+      "credential_references": [
+        "AWS_ACCESS_KEY_ID",
+        "AWS_PROFILE"
+      ],
+      "paid_calls_automatic": false,
+      "connection_truth": "contract_only_or_not_verified"
+    },
+    {
+      "connector_id": "huggingface",
+      "provider": "Hugging Face",
+      "mode": "premium",
+      "protocol": "provider_catalog_adapter",
+      "implementation_status": "contract_only",
+      "configuration_status": "configuration_required",
+      "credential_references": [
+        "HUGGINGFACE_TOKEN",
+        "HF_TOKEN"
+      ],
+      "paid_calls_automatic": false,
+      "connection_truth": "contract_only_or_not_verified"
+    },
+    {
+      "connector_id": "alibaba_model_studio",
+      "provider": "Alibaba Cloud Model Studio",
+      "mode": "premium",
+      "protocol": "cloud_provider_adapter",
+      "implementation_status": "contract_only",
+      "configuration_status": "configuration_required",
+      "credential_references": [
+        "DASHSCOPE_API_KEY"
+      ],
+      "paid_calls_automatic": false,
+      "connection_truth": "contract_only_or_not_verified"
+    },
+    {
+      "connector_id": "baidu_qianfan",
+      "provider": "Baidu Qianfan",
+      "mode": "premium",
+      "protocol": "cloud_provider_adapter",
+      "implementation_status": "contract_only",
+      "configuration_status": "configuration_required",
+      "credential_references": [
+        "QIANFAN_API_KEY",
+        "QIANFAN_SECRET_KEY"
+      ],
+      "paid_calls_automatic": false,
+      "connection_truth": "contract_only_or_not_verified"
+    },
+    {
+      "connector_id": "nvidia_nim",
+      "provider": "NVIDIA NIM",
+      "mode": "premium",
+      "protocol": "openai_compatible_provider",
+      "implementation_status": "contract_only",
+      "configuration_status": "configuration_required",
+      "credential_references": [
+        "NVIDIA_API_KEY",
+        "NGC_API_KEY"
+      ],
+      "paid_calls_automatic": false,
+      "connection_truth": "contract_only_or_not_verified"
+    },
+    {
+      "connector_id": "groq",
+      "provider": "Groq",
+      "mode": "premium",
+      "protocol": "openai_compatible_provider",
+      "implementation_status": "contract_only",
+      "configuration_status": "configuration_required",
+      "credential_references": [
+        "GROQ_API_KEY"
+      ],
+      "paid_calls_automatic": false,
+      "connection_truth": "contract_only_or_not_verified"
+    },
+    {
+      "connector_id": "together_ai",
+      "provider": "Together AI",
+      "mode": "premium",
+      "protocol": "openai_compatible_provider",
+      "implementation_status": "contract_only",
+      "configuration_status": "configuration_required",
+      "credential_references": [
+        "TOGETHER_API_KEY"
+      ],
+      "paid_calls_automatic": false,
+      "connection_truth": "contract_only_or_not_verified"
+    },
+    {
+      "connector_id": "fireworks_ai",
+      "provider": "Fireworks AI",
+      "mode": "premium",
+      "protocol": "openai_compatible_provider",
+      "implementation_status": "contract_only",
+      "configuration_status": "configuration_required",
+      "credential_references": [
+        "FIREWORKS_API_KEY"
+      ],
+      "paid_calls_automatic": false,
+      "connection_truth": "contract_only_or_not_verified"
+    },
+    {
+      "connector_id": "cerebras",
+      "provider": "Cerebras Inference",
+      "mode": "premium",
+      "protocol": "openai_compatible_provider",
+      "implementation_status": "contract_only",
+      "configuration_status": "configuration_required",
+      "credential_references": [
+        "CEREBRAS_API_KEY"
+      ],
+      "paid_calls_automatic": false,
+      "connection_truth": "contract_only_or_not_verified"
+    },
+    {
+      "connector_id": "replicate",
+      "provider": "Replicate",
+      "mode": "premium",
+      "protocol": "provider_catalog_adapter",
+      "implementation_status": "contract_only",
+      "configuration_status": "configuration_required",
+      "credential_references": [
+        "REPLICATE_API_TOKEN"
+      ],
+      "paid_calls_automatic": false,
+      "connection_truth": "contract_only_or_not_verified"
+    },
+    {
+      "connector_id": "stability_ai",
+      "provider": "Stability AI",
+      "mode": "premium",
+      "protocol": "media_provider_adapter",
+      "implementation_status": "contract_only",
+      "configuration_status": "configuration_required",
+      "credential_references": [
+        "STABILITY_API_KEY"
+      ],
+      "paid_calls_automatic": false,
+      "connection_truth": "contract_only_or_not_verified"
+    },
+    {
+      "connector_id": "black_forest_labs",
+      "provider": "Black Forest Labs",
+      "mode": "premium",
+      "protocol": "media_provider_adapter",
+      "implementation_status": "contract_only",
+      "configuration_status": "configuration_required",
+      "credential_references": [
+        "BFL_API_KEY"
+      ],
+      "paid_calls_automatic": false,
+      "connection_truth": "contract_only_or_not_verified"
+    }
+  ],
   "summary": {
     "model_families": 10,
     "frontier_references": 6,
     "developer_regions": 4,
     "coding_tasks": 10,
     "local_runtimes": 5,
+    "model_artifact_sources": 23,
+    "inference_providers": 23,
+    "ai_capabilities": 29,
+    "weight_access_classes": 7,
     "live_models_called": 0,
     "source_projects_executed": 0
   }
