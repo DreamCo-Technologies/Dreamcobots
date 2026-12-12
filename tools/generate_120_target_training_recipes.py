@@ -58,8 +58,8 @@ def make_recipe(
     kind: str,
     target_id: str,
     name: str,
-    fleet_sha: str,
-    domain_sha: str,
+    fleet_version: str,
+    domain_version: str,
 ) -> dict[str, Any]:
     artifacts = row.get("artifacts") or {}
     if artifacts.get("status") != "PLANNED_PATHS_NOT_CREATED":
@@ -81,8 +81,8 @@ def make_recipe(
         "training_target_kind": kind,
         "training_target_id": target_id,
         "training_target_name": name,
-        "training_target_registry_sha256": fleet_sha,
-        "domain_training_registry_sha256": domain_sha,
+        "training_target_registry_version": fleet_version,
+        "domain_training_registry_version": domain_version,
         "model_status": "SPECIFIED_NOT_TRAINED",
         "division_name": name,
         "division_id": division_id,
@@ -135,8 +135,10 @@ def make_recipe(
 def build_recipes(root: Path = ROOT) -> tuple[dict[str, dict[str, Any]], dict[str, Any]]:
     fleet, fleet_raw = read_json(root, FLEET_PATH)
     domains, domain_raw = read_json(root, DOMAIN_PATH)
-    fleet_sha = hashlib.sha256(fleet_raw).hexdigest()
-    domain_sha = hashlib.sha256(domain_raw).hexdigest()
+    fleet_version = str(fleet.get("version", ""))
+    domain_version = str(domains.get("version", ""))
+    if not fleet_version or not domain_version:
+        raise ValueError("both 120-target registries must declare explicit versions")
 
     masterbots = fleet.get("masterbot_models", [])
     fleet_domains = fleet.get("domain_models", [])
@@ -159,7 +161,7 @@ def build_recipes(root: Path = ROOT) -> tuple[dict[str, dict[str, Any]], dict[st
         target_id = f"{masterbot_id:03d}"
         name = row["masterbot_name"]
         kind = "masterbot"
-        recipe = make_recipe(row, kind, target_id, name, fleet_sha, domain_sha)
+        recipe = make_recipe(row, kind, target_id, name, fleet_version, domain_version)
         expected_id = f"dreamco/masterbot/{masterbot_id:03d}-{name.lower().replace(' ', '')}-45038208"
         if recipe["model_id"] != expected_id:
             raise ValueError(f"{kind}:{target_id}: model ID does not match the canonical MasterBot identity")
@@ -177,7 +179,7 @@ def build_recipes(root: Path = ROOT) -> tuple[dict[str, dict[str, Any]], dict[st
                 raise ValueError(f"domain model {target_id} disagrees with the domain registry for {key}")
         if row.get("artifacts", {}).get("root") != canonical.get("artifacts", {}).get("root"):
             raise ValueError(f"domain model {target_id} has inconsistent independent artifact roots")
-        recipe = make_recipe(row, "domain_model", target_id, row["domain_name"], fleet_sha, domain_sha)
+        recipe = make_recipe(row, "domain_model", target_id, row["domain_name"], fleet_version, domain_version)
         recipes[f"domain-{target_id}.json"] = recipe
 
     for filename, recipe in recipes.items():
@@ -198,8 +200,8 @@ def build_recipes(root: Path = ROOT) -> tuple[dict[str, dict[str, Any]], dict[st
         "masterbot_count": 65,
         "domain_model_count": 55,
         "total_training_targets": 120,
-        "training_target_registry_sha256": fleet_sha,
-        "domain_training_registry_sha256": domain_sha,
+        "training_target_registry_version": fleet_version,
+        "domain_training_registry_version": domain_version,
         "unique_artifact_roots": len(roots),
         "unique_training_seeds": len(seeds),
         "execution_policy": "NO_TRAINING_WITHOUT_RIGHTS_CLEARED_TARGET_DATA_AND_SIGNED_RUN_TICKET",
