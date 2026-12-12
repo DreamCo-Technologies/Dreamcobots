@@ -82,7 +82,7 @@ class Canonical120DivisionCatalogTests(unittest.TestCase):
             build_catalog(*docs)
 
         docs = copy.deepcopy(self.documents)
-        docs[0]["domain_models"][0]["artifacts"].pop("checkpoint")
+        docs[1]["domains"][0]["artifacts"].pop("checkpoint")
         with self.assertRaisesRegex(ValueError, "missing independent checkpoint artifact path"):
             build_catalog(*docs)
 
