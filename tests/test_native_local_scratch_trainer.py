@@ -239,6 +239,17 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
             self.assertEqual(sampled.shape[0], 2)
 
 
+    def test_native_trainer_accepts_v3_domain_recipe_but_blocks_without_target_scoped_data(self):
+        bundle = ROOT / "config" / "generated" / "training-recipes-120.json"
+        recipe = weights_module.load_recipe(bundle, "domain_model", "commandcore")
+        self.assertEqual(recipe["schema"], "dreamco.foundry.recipe.v3")
+        with tempfile.TemporaryDirectory() as temp:
+            with self.assertRaisesRegex(ValueError, "requires signed training dataset provenance"):
+                module.train_local_stage(
+                    "pretrain", recipe, {"datasets": []}, Path(temp) / "tokenizer",
+                    None, None, Path(temp) / "checkpoint",
+                )
+
     def test_production_trainer_rejects_non_v2_recipe_before_optimizer_steps(self):
         with tempfile.TemporaryDirectory() as temp:
             with self.assertRaisesRegex(PermissionError, "validated exact 45M v2"):
