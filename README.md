@@ -1,6 +1,6 @@
 # DreamCo Empire OS - Bot Registry
 
-**Start here:** [Owner guide: what exists and what needs setup](docs/REPOSITORY_OWNER_GUIDE.md) · [Website directory](https://dreamco-technologies.github.io/Dreamcobots/repository-guide.html) · [Repository map](https://dreamco-technologies.github.io/Dreamcobots/system-map.html)
+**Start here:** [Owner guide: what exists and what needs setup](docs/REPOSITORY_OWNER_GUIDE.md) · [Public issue catalog](docs/ISSUE_CATALOG.md) · [Website directory](https://dreamco-technologies.github.io/Dreamcobots/repository-guide.html) · [Repository map](https://dreamco-technologies.github.io/Dreamcobots/system-map.html)
 
 [![Bots](https://img.shields.io/badge/bots-live%20registry-blue)](App_bots/)
 [![Divisions](https://img.shields.io/badge/divisions-dynamic-purple)](App_bots/)
