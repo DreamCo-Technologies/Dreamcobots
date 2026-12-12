@@ -33,7 +33,7 @@ def architecture() -> dict[str, Any]:
     return {
         "family": "decoder_only_transformer",
         "parameters_target": PARAMETERS,
-        "parameter_tolerance_fraction": 0.0,
+        "parameter_tolerance_fraction": 0,
         "estimated_parameters": PARAMETERS,
         "formula_parameter_count": PARAMETERS,
         "parameter_count_method": "formula_plus_runtime_tensor_count",
@@ -123,7 +123,7 @@ def make_recipe(
         },
         "independent_model_contract": {
             "full_parameter_target": PARAMETERS,
-            "parameter_tolerance_fraction": 0.0,
+            "parameter_tolerance_fraction": 0,
             "independent_initialization": True,
             "independent_full_weights": True,
             "shared_trainable_weights": False,
