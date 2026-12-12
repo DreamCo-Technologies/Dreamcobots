@@ -100,7 +100,7 @@ def validate_120_target_recipe(recipe: dict[str, Any]) -> None:
         raise ValueError("recipe v3 must identify a masterbot or domain_model training target")
 
     if kind == "masterbot":
-        if not re.fullmatch(r"\\d{3}", target_id):
+        if not re.fullmatch(r"\d{3}", target_id):
             raise ValueError("MasterBot training_target_id must be a zero-padded three-digit ID")
         number = int(target_id)
         target = next((row for row in fleet["masterbot_models"] if row.get("masterbot_id") == number), None)
