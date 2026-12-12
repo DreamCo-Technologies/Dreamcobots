@@ -905,6 +905,17 @@
         "tests/test_full_system_certification_workflow_order.py"
       ],
       "reason": "Require production smoke verification of registered routes and live database health, with redacted startup diagnostics for failures."
+    },
+    {
+      "sources": [
+        "server/buddy-bot-seeding.ts",
+        "server/routes.ts"
+      ],
+      "tests": [
+        "tests/buddy-bot-seeding.test.ts",
+        "tests/bot-seed-registry.test.ts"
+      ],
+      "reason": "Buddy Bot startup seed must be idempotent under stale snapshots and concurrent inserts; duplicate slug conflicts are re-read and reconciled."
     }
   ],
   "evidence_rules": {
