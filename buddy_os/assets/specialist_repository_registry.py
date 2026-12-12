@@ -26,7 +26,7 @@ LIFECYCLE_ORDER = (
     "sandbox-verified",
     "production-verified",
 )
-REGISTRY_STATUSES = {"manifest_pr_open", "catalogued", "implemented"}
+REGISTRY_STATUSES = {"manifest_pr_open", "manifest_pr_closed_unmerged", "catalogued", "implemented"}
 
 
 class SpecialistRegistryError(ValueError):
