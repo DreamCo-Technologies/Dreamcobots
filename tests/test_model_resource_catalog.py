@@ -51,6 +51,18 @@ class ModelResourceCatalogTests(unittest.TestCase):
         self.assertEqual(policy["unknown_license_action"], "blocked")
         self.assertEqual(self.catalog["summary"]["live_models_called"], 0)
 
+    def test_discovery_scans_multiple_ai_task_families_and_keeps_catalog_ui_honest(self):
+        scanner = (ROOT / "tools/scan_open_source_ai_ecosystem.py").read_text(encoding="utf-8")
+        html = (ROOT / "website/open-model-lab.html").read_text(encoding="utf-8")
+        page = (ROOT / "website/open-model-lab.js").read_text(encoding="utf-8")
+        self.assertIn("MODEL_TASK_TAGS", scanner)
+        self.assertIn("automatic-speech-recognition", scanner)
+        self.assertIn("visual-question-answering", scanner)
+        self.assertIn("model-artifact-source-grid", html)
+        self.assertIn("model-inference-provider-grid", html)
+        self.assertIn("renderResourceInventory();", page)
+        self.assertIn("A catalog entry is not an authenticated connection", html)
+
     def test_model_hub_targets_cover_sources_without_claiming_all_are_connected(self):
         targets = json.loads((ROOT / "config/model-hub-scan-targets.json").read_text(encoding="utf-8"))
         self.assertFalse(targets["automatic_download"])
