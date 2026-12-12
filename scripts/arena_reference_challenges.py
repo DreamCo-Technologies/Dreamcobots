@@ -37,7 +37,7 @@ def _is_json_scalar(value: Any) -> bool:
 
 
 def _is_canonical_utc_microsecond_timestamp(value: str) -> bool:
-    if not re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{6}Z", value):
+    if not re.fullmatch(r"\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}\.\d{6}Z", value):
         return False
     try:
         datetime.strptime(value, "%Y-%m-%dT%H:%M:%S.%fZ")
