@@ -9,24 +9,67 @@ def issue(number, title, state="open", labels=None):
             "labels": labels or []}
 
 class IssueCatalogTests(unittest.TestCase):
-    def test_collects_all_pages_and_excludes_pull_requests(self):
+    def test_collects_all_cursor_pages_and_excludes_pull_requests(self):
+        def node(number, title, state="OPEN", typename="Issue"):
+            return {
+                "__typename": typename, "number": number, "title": title, "state": state,
+                "url": f"https://github.com/DreamCo-Technologies/Dreamcobots/issues/{number}",
+                "createdAt": "2026-12-01T00:00:00Z", "updatedAt": "2026-12-02T00:00:00Z",
+                "labels": {"nodes": [{"name": "status:new"}]},
+            }
         pages = {
-            1: [issue(9, "First"), {"number": 8, "title": "PR", "pull_request": {}, "labels": []}],
-            2: [issue(7, "Second", state="closed")],
+            None: {"data": {"repository": {"issues": {
+                "nodes": [node(9, "First"), node(8, "Pull request", typename="PullRequest")],
+                "pageInfo": {"hasNextPage": True, "endCursor": "cursor-1"},
+            }}}},
+            "cursor-1": {"data": {"repository": {"issues": {
+                "nodes": [node(7, "Second", state="CLOSED")],
+                "pageInfo": {"hasNextPage": False, "endCursor": None},
+            }}}},
         }
         requested = []
-        def api(path):
-            requested.append(path)
-            page = int(path.split("&page=")[1].split("&")[0])
-            return pages.get(page, [])
+        def api(owner, name, after, first):
+            requested.append((owner, name, after, first))
+            return pages[after]
         result = collect_issues("DreamCo-Technologies/Dreamcobots", api_call=api, per_page=2)
         self.assertEqual([x["number"] for x in result], [9, 7])
-        self.assertEqual(len(requested), 2)
+        self.assertEqual(requested, [
+            ("DreamCo-Technologies", "Dreamcobots", None, 2),
+            ("DreamCo-Technologies", "Dreamcobots", "cursor-1", 2),
+        ])
+        self.assertEqual(result[0]["labels"], ["status:new"])
+        self.assertEqual(result[1]["state"], "closed")
 
-    def test_refuses_silent_truncation_at_page_limit(self):
+    def test_refuses_partial_output_when_cursor_page_fails(self):
+        calls = []
+        def api(owner, name, after, first):
+            calls.append(after)
+            if after is None:
+                return {"data": {"repository": {"issues": {
+                    "nodes": [{"__typename": "Issue", "number": 1, "title": "A", "state": "OPEN",
+                               "labels": {"nodes": []}}],
+                    "pageInfo": {"hasNextPage": True, "endCursor": "cursor-1"},
+                }}}}
+            raise RuntimeError("simulated API failure")
+        with self.assertRaisesRegex(RuntimeError, "simulated API failure"):
+            collect_issues("DreamCo-Technologies/Dreamcobots", api_call=api)
+        self.assertEqual(calls, [None, "cursor-1"])
+
+    def test_refuses_silent_truncation_at_cursor_page_limit(self):
+        response = {"data": {"repository": {"issues": {
+            "nodes": [], "pageInfo": {"hasNextPage": True, "endCursor": "cursor-1"},
+        }}}}
         with self.assertRaisesRegex(RuntimeError, "safety limit"):
-            collect_issues("DreamCo-Technologies/Dreamcobots", api_call=lambda _: [issue(1, "A")],
+            collect_issues("DreamCo-Technologies/Dreamcobots", api_call=lambda *args: response,
                            per_page=1, max_pages=1)
+
+    def test_refuses_repeated_cursor(self):
+        response = {"data": {"repository": {"issues": {
+            "nodes": [], "pageInfo": {"hasNextPage": True, "endCursor": "cursor-1"},
+        }}}}
+        with self.assertRaisesRegex(RuntimeError, "repeated an issue cursor"):
+            collect_issues("DreamCo-Technologies/Dreamcobots", api_call=lambda *args: response,
+                           per_page=1, max_pages=3)
 
     def test_classifies_security_and_learning(self):
         self.assertEqual(classify_issue(issue(1, "Fix CodeQL security finding")), "security")
