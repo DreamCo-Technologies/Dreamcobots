@@ -1,0 +1,57 @@
+name: 120 Target Native Training Recipe Contract
+
+on:
+  pull_request:
+    paths:
+      - "config/model-fleet-120-registry.json"
+      - "config/domain-55-training-registry.json"
+      - "config/generated/training-recipes-120.json"
+      - "tools/generate_120_target_training_recipes.py"
+      - "stages/05_model_foundry/train_weights.py"
+      - "stages/05_model_foundry/local_scratch_trainer.py"
+      - "stages/05_model_foundry/local_byte_tokenizer.py"
+      - "tests/test_120_target_training_recipes.py"
+      - ".github/workflows/120-target-native-training-recipes.yml"
+  push:
+    branches: [main]
+    paths:
+      - "config/model-fleet-120-registry.json"
+      - "config/domain-55-training-registry.json"
+      - "config/generated/training-recipes-120.json"
+      - "tools/generate_120_target_training_recipes.py"
+      - "stages/05_model_foundry/train_weights.py"
+      - "stages/05_model_foundry/local_scratch_trainer.py"
+      - "stages/05_model_foundry/local_byte_tokenizer.py"
+      - "tests/test_120_target_training_recipes.py"
+      - ".github/workflows/120-target-native-training-recipes.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: 120-target-native-training-recipes-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    name: Validate 120 independent native recipes
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout exact revision
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements-ci-tools.txt
+      - name: Install governed tooling
+        run: python -m pip install -r requirements-ci-tools.txt
+      - name: Validate generated 120-target recipe bundle
+        run: python tools/generate_120_target_training_recipes.py --check
+      - name: Run target identity and recipe authorization tests
+        run: python -m unittest tests.test_120_target_training_recipes -v
