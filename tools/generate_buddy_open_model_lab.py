@@ -23,6 +23,12 @@ def validate(payload: dict[str, Any]) -> dict[str, Any]:
     frontier = payload.get("frontier_references", [])
     tasks = payload.get("coding_tasks", [])
     runtimes = payload.get("local_runtimes", [])
+    artifact_sources = payload.get("model_artifact_sources", [])
+    provider_matrix = payload.get("inference_provider_matrix", [])
+    capabilities = payload.get("capability_taxonomy", [])
+    access_classes = payload.get("weight_access_classes", [])
+    if len(artifact_sources) < 15 or len(provider_matrix) < 15 or len(capabilities) < 20 or len(access_classes) < 6:
+        raise ValueError("Model discovery needs broad artifact-source, inference-provider, capability, and access-class coverage.")
     if len(models) < 6 or len(frontier) < 3 or len(tasks) < 8 or len(runtimes) < 3:
         raise ValueError("The catalog needs global model, coding-task, and runtime coverage.")
 
@@ -35,6 +41,34 @@ def validate(payload: dict[str, Any]) -> dict[str, Any]:
     unique_ids(frontier, "Frontier reference")
     unique_ids(tasks, "Coding task")
     unique_ids(runtimes, "Runtime")
+    unique_ids(artifact_sources, "Model artifact source")
+    unique_ids(provider_matrix, "Inference provider")
+    if len(capabilities) != len(set(capabilities)) or any(not str(item).strip() for item in capabilities):
+        raise ValueError("AI capability taxonomy entries must be non-empty and unique.")
+    if len(access_classes) != len({item.get("id") for item in access_classes}) or any(not item.get("id") for item in access_classes):
+        raise ValueError("Weight access classes must have unique ids.")
+    for source in artifact_sources:
+        parsed = urlsplit(str(source.get("url", "")))
+        if parsed.scheme != "https" or not parsed.netloc:
+            raise ValueError(f"Artifact source requires an official HTTPS URL: {source.get('id')}")
+        if source.get("automatic_download") is not False or source.get("automatic_execution") is not False:
+            raise ValueError(f"Model source must remain metadata-first and non-executing: {source.get('id')}")
+        if source.get("exact_checkpoint_license_review_required") is not True:
+            raise ValueError(f"Exact checkpoint license review is required: {source.get('id')}")
+        if source.get("integration_status") not in {"connected_public_metadata_scan", "needs_secret_for_authenticated_sync", "connected_for_repository_metadata_only", "local_runtime_not_verified", "not_connected", "contract_only", "adapter_implemented_needs_secret"}:
+            raise ValueError(f"Unknown model source integration status: {source.get('id')}")
+    provider_ids = {item.get("connector_id") for item in provider_matrix}
+    if len(provider_ids) != len(provider_matrix) or any(not value for value in provider_ids):
+        raise ValueError("Inference provider connector ids must be unique and present.")
+    for provider in provider_matrix:
+        if provider.get("mode") not in {"free", "premium"} or provider.get("paid_calls_automatic") is not False:
+            raise ValueError(f"Provider cost and mode policy is invalid: {provider.get('connector_id')}")
+        if provider.get("mode") == "premium" and provider.get("connection_truth") != "adapter_implemented_credentials_unverified":
+            if provider.get("implementation_status") == "adapter_implemented" and provider.get("connection_truth") != "adapter_implemented_credentials_unverified":
+                raise ValueError(f"Implemented premium adapter must not be presented as live-connected: {provider.get('connector_id')}")
+    inventory_policy = payload.get("model_inventory_policy", {})
+    if inventory_policy.get("automatic_download") is not False or inventory_policy.get("automatic_paid_inference") is not False or inventory_policy.get("unknown_license_action") != "blocked":
+        raise ValueError("Model inventory must block unknown licenses and automatic downloads or paid inference.")
     regions = {str(model.get("developer_region", "")).strip() for model in models}
     if len(regions) < 3:
         raise ValueError("The catalog must represent at least three developer regions.")
@@ -91,6 +125,10 @@ def validate(payload: dict[str, Any]) -> dict[str, Any]:
             "developer_regions": len(regions),
             "coding_tasks": len(tasks),
             "local_runtimes": len(runtimes),
+            "model_artifact_sources": len(artifact_sources),
+            "inference_providers": len(provider_matrix),
+            "ai_capabilities": len(capabilities),
+            "weight_access_classes": len(access_classes),
             "live_models_called": 0,
             "source_projects_executed": 0,
         },
