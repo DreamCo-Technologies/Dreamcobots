@@ -189,8 +189,8 @@
         "website/professional-bootcamp.js"
       ],
       "tests": [
-        "tests/test_professional_training.py",
-        "tests/professional-bootcamp-page.test.mjs"
+        "tests/professional-bootcamp-page.test.mjs",
+        "tests/test_professional_training.py"
       ]
     },
     {
@@ -205,8 +205,8 @@
         "client/src/pages/SandboxPage.tsx"
       ],
       "tests": [
-        "tests/ui-library-compatibility.test.mjs",
-        "tests/practice-page.test.mjs"
+        "tests/practice-page.test.mjs",
+        "tests/ui-library-compatibility.test.mjs"
       ]
     },
     {
@@ -216,10 +216,10 @@
       ],
       "tests": [
         "tests/actions-page.test.mjs",
-        "tests/shared-repository-controls.test.mjs",
-        "tests/repository-workbench.browser.cjs",
         "tests/capability-workbench.test.mjs",
-        "tests/professional-bootcamp-page.test.mjs"
+        "tests/professional-bootcamp-page.test.mjs",
+        "tests/repository-workbench.browser.cjs",
+        "tests/shared-repository-controls.test.mjs"
       ]
     },
     {
@@ -227,9 +227,9 @@
         "website/buddy-command-center.js"
       ],
       "tests": [
+        "tests/buddy-model-auth-notice.test.mjs",
         "tests/command-center-page.test.mjs",
-        "tests/repository-workbench.browser.cjs",
-        "tests/buddy-model-auth-notice.test.mjs"
+        "tests/repository-workbench.browser.cjs"
       ]
     },
     {
@@ -274,8 +274,8 @@
         "server/seed-codelabs.ts"
       ],
       "tests": [
-        "tests/bot-seed-registry.test.ts",
-        "tests/bot-fleet-catalog.test.ts"
+        "tests/bot-fleet-catalog.test.ts",
+        "tests/bot-seed-registry.test.ts"
       ]
     },
     {
@@ -367,8 +367,8 @@
         "tools/generate_connection_indexes.py"
       ],
       "tests": [
-        "tests/test_connected_product.py",
-        "tests/connected-product.browser.cjs"
+        "tests/connected-product.browser.cjs",
+        "tests/test_connected_product.py"
       ]
     },
     {
@@ -377,8 +377,8 @@
         "tools/generate_bot_fleet_catalog.ts"
       ],
       "tests": [
-        "tests/supplemental-fleet.test.ts",
         "tests/fleet-runtime.test.ts",
+        "tests/supplemental-fleet.test.ts",
         "tests/test_full_system_certification_workflow_order.py"
       ]
     },
@@ -475,8 +475,8 @@
         "buddy/bootcamp/biomed_alignment.py"
       ],
       "tests": [
-        "tests/test_biomed_study_engine.py",
-        "tests/test_biomed_alignment.py"
+        "tests/test_biomed_alignment.py",
+        "tests/test_biomed_study_engine.py"
       ],
       "reason": "Biomedical sequence provenance, rights, and reference-baseline validation"
     },
@@ -515,8 +515,8 @@
         "tools/build_division_huggingface_taxonomy_map.py"
       ],
       "tests": [
-        "tests/test_division_huggingface_taxonomy_map.py",
-        "tests/test_buddy_bootcamp_curriculum.py"
+        "tests/test_buddy_bootcamp_curriculum.py",
+        "tests/test_division_huggingface_taxonomy_map.py"
       ],
       "reason": "Canonical MasterBot ownership and discovery-only Hugging Face taxonomy routing"
     },
@@ -576,8 +576,8 @@
       "tests": [
         "tests/test_buddy_course_track_registry.py",
         "tests/test_buddy_learning_runtime_bridge.py",
-        "tests/test_freecodecamp_specialist_routing.py",
-        "tests/test_freecodecamp_division_queues.py"
+        "tests/test_freecodecamp_division_queues.py",
+        "tests/test_freecodecamp_specialist_routing.py"
       ]
     },
     {
@@ -586,9 +586,9 @@
         "website/data/buddy-capability-certifications.js"
       ],
       "tests": [
-        "tests/supplemental-fleet.test.ts",
         "tests/bot-fleet-catalog.test.ts",
-        "tests/buddy-capability-certifications.test.mjs"
+        "tests/buddy-capability-certifications.test.mjs",
+        "tests/supplemental-fleet.test.ts"
       ],
       "reason": "Validate generated Buddy routing and capability indexes against canonical and supplemental fleet sources"
     },
@@ -597,9 +597,9 @@
         "tools/run_bot_fleet_e2e.ts"
       ],
       "tests": [
-        "tests/test_full_system_operational_certification.py",
+        "tests/buddy-capability-certifications.test.mjs",
         "tests/fleet-runtime.test.ts",
-        "tests/buddy-capability-certifications.test.mjs"
+        "tests/test_full_system_operational_certification.py"
       ],
       "reason": "Fleet E2E evidence generation ordering, write-only refresh semantics, and runtime certification contracts"
     },
@@ -668,8 +668,8 @@
         ".github/workflows/benchmark_500_matrix.yml"
       ],
       "tests": [
-        "tests/test_500_model_shard_planner.py",
-        "tests/test_500_model_prospectus_matrix.py"
+        "tests/test_500_model_prospectus_matrix.py",
+        "tests/test_500_model_shard_planner.py"
       ],
       "reason": "Fail-closed 10x50 sharded readiness planning and no model execution"
     },
@@ -690,15 +690,15 @@
         "server/route-params.ts"
       ],
       "tests": [
-        "tests/lead-engine-storage-contract.test.mjs",
-        "tests/oauth-login-policy.test.mjs",
+        "tests/bot-seed-registry.test.ts",
         "tests/buddy-expert-mode-page.test.mjs",
         "tests/buddy-learning-lab-page.test.mjs",
-        "tests/supplemental-fleet.test.ts",
-        "tests/fleet-runtime.test.ts",
-        "tests/bot-seed-registry.test.ts",
         "tests/communication-twin-storage-contract.test.mjs",
-        "tests/route-params.test.ts"
+        "tests/fleet-runtime.test.ts",
+        "tests/lead-engine-storage-contract.test.mjs",
+        "tests/oauth-login-policy.test.mjs",
+        "tests/route-params.test.ts",
+        "tests/supplemental-fleet.test.ts"
       ],
       "reason": "Lead Engine CRM routes, OAuth owner identity, same-origin writes, and Buddy readiness discovery."
     },
@@ -736,9 +736,10 @@
         "server/provider_integrations/audio/client.ts"
       ],
       "tests": [
-        "tests/conversation-owner-isolation.test.mjs",
-        "tests/conversation-owner-isolation.integration.test.ts",
+        "tests/buddy-bot-seeding.test.ts",
         "tests/buddy-expert-mode-page.test.mjs",
+        "tests/conversation-owner-isolation.integration.test.ts",
+        "tests/conversation-owner-isolation.test.mjs",
         "tests/lead-engine-storage-contract.test.mjs"
       ]
     },
@@ -805,10 +806,10 @@
         ".github/workflows/65-division-45m-recipe-contract.yml"
       ],
       "tests": [
-        "tests/test_fleet_runtime_audit.py",
-        "tests/test_fleet_runtime_dependency_contract.py",
+        "tests/buddy-model-auth-notice.test.mjs",
         "tests/test_65_division_recipe_contract_workflow.py",
-        "tests/buddy-model-auth-notice.test.mjs"
+        "tests/test_fleet_runtime_audit.py",
+        "tests/test_fleet_runtime_dependency_contract.py"
       ],
       "reason": "Fleet runtime test discovery, recipe-contract workflow dependencies, and Buddy Command Center gated model API authentication"
     },
@@ -901,8 +902,8 @@
         ".github/workflows/full-system-certification.yml"
       ],
       "tests": [
-        "tests/test_smoke_production_runtime.py",
-        "tests/test_full_system_certification_workflow_order.py"
+        "tests/test_full_system_certification_workflow_order.py",
+        "tests/test_smoke_production_runtime.py"
       ],
       "reason": "Require production smoke verification of registered routes and live database health, with redacted startup diagnostics for failures."
     },
@@ -916,10 +917,20 @@
         "website/data/buddy-open-model-coding-lab.js"
       ],
       "tests": [
-        "tests/test_model_resource_catalog.py",
-        "tests/test_amazon_ergo_catalog.py"
+        "tests/test_amazon_ergo_catalog.py",
+        "tests/test_model_resource_catalog.py"
       ],
       "reason": "Validated open-model catalog, provider/router parity, metadata-only source controls, and generated JSON/public projection must remain synchronized."
+    },
+    {
+      "sources": [
+        "server/buddy-bot-seeding.ts"
+      ],
+      "tests": [
+        "tests/buddy-bot-seeding.test.ts",
+        "tests/bot-seed-registry.test.ts"
+      ],
+      "reason": "Buddy Bot startup seed must be idempotent under stale snapshots and concurrent inserts; duplicate slug conflicts are re-read and reconciled."
     }
   ],
   "evidence_rules": {
