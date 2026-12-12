@@ -1,869 +1,1095 @@
 {
   "schema": "dreamco.division_owner_review_queue.v1",
-  "source_map_sha256": "afa212c8fa3627c26cb8aa30ceef44c3377e76f1e58e30a16ee922b93302115e",
+  "source_map_sha256": "5492a4bd9e21c35cfecb28198755506deeedb72674e5a108d55f3f16d00eb838",
   "reconciliation_sha256": "d99f7ec286308647fecfe756c219722395426d939babfbff5e5c39c059275de6",
   "conversation_approval_record": {
-    "record_id": "chat-approval-2026-11-24-01",
-    "status": "user_approved_pending_github_identity_attestation",
-    "sha256": "5f2cb1ad1d038719bb26d827174ab35fa7c4584e922c832897a300882446ef8c",
-    "github_identity_attestation_required": true,
+    "record_id": "chat-approval-2026-12-07-01",
+    "status": "user_approved_github_identity_attested",
+    "sha256": "6e78bb0309fb460fed726ffa95f4991cff037ef35f4ece5e0ac38bec1c82c67f",
+    "github_identity_attestation_required": false,
     "is_signed_github_review": false
   },
-  "masterbot_domain_decisions": [
+  "masterbot_domain_decisions": [],
+  "approved_primary_domain_mappings": [
     {
       "masterbot_id": 1,
       "masterbot_name": "DreamFinance",
+      "primary_domain_id": "dreamfinance",
       "resource_bundle_id": "division-resource-001",
-      "candidate_domain_ids": [
-        "dreamfinance"
-      ],
-      "proposed_primary_domain_id": "dreamfinance",
-      "decision": "PENDING_OWNER_REVIEW",
-      "user_approval_status": "APPROVED_BY_USER_IN_CHAT_PENDING_GITHUB_IDENTITY_ATTESTATION",
-      "github_identity_attestation_required": true,
-      "owner_approval": null,
+      "mapping_status": "approved_primary_domain_owner",
+      "decision": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "user_approval_status": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "github_identity_attestation_required": false,
+      "owner_approval": {
+        "approval_record_id": "chat-approval-2026-12-07-01",
+        "approver_github_login": "ireanjordan24",
+        "approver_github_user_id": 217240021,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "repository_permission": "admin",
+        "verification_method": "authenticated_github_account_and_repository_permission_lookup",
+        "verified_on": "2026-12-07",
+        "cryptographic_signature": "not_present"
+      },
       "evidence": [
         "config/generated/masterbot-55-domain-crosswalk.json",
-        "config/review/masterbot-domain-crosswalk-owner-review.json",
         "config/review/division-owner-conversation-approval.json"
-      ],
-      "no_mapping_inferred": true
+      ]
     },
     {
       "masterbot_id": 2,
       "masterbot_name": "DreamRealEstate",
+      "primary_domain_id": "dreamrealestate",
       "resource_bundle_id": "division-resource-002",
-      "candidate_domain_ids": [
-        "dreamrealestate"
-      ],
-      "proposed_primary_domain_id": "dreamrealestate",
-      "decision": "PENDING_OWNER_REVIEW",
-      "user_approval_status": "APPROVED_BY_USER_IN_CHAT_PENDING_GITHUB_IDENTITY_ATTESTATION",
-      "github_identity_attestation_required": true,
-      "owner_approval": null,
+      "mapping_status": "approved_primary_domain_owner",
+      "decision": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "user_approval_status": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "github_identity_attestation_required": false,
+      "owner_approval": {
+        "approval_record_id": "chat-approval-2026-12-07-01",
+        "approver_github_login": "ireanjordan24",
+        "approver_github_user_id": 217240021,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "repository_permission": "admin",
+        "verification_method": "authenticated_github_account_and_repository_permission_lookup",
+        "verified_on": "2026-12-07",
+        "cryptographic_signature": "not_present"
+      },
       "evidence": [
         "config/generated/masterbot-55-domain-crosswalk.json",
-        "config/review/masterbot-domain-crosswalk-owner-review.json",
         "config/review/division-owner-conversation-approval.json"
-      ],
-      "no_mapping_inferred": true
+      ]
     },
     {
       "masterbot_id": 3,
       "masterbot_name": "DreamSalesPro",
+      "primary_domain_id": "dreamsalespro",
       "resource_bundle_id": "division-resource-003",
-      "candidate_domain_ids": [
-        "dreamsalespro"
-      ],
-      "proposed_primary_domain_id": "dreamsalespro",
-      "decision": "PENDING_OWNER_REVIEW",
-      "user_approval_status": "APPROVED_BY_USER_IN_CHAT_PENDING_GITHUB_IDENTITY_ATTESTATION",
-      "github_identity_attestation_required": true,
-      "owner_approval": null,
+      "mapping_status": "approved_primary_domain_owner",
+      "decision": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "user_approval_status": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "github_identity_attestation_required": false,
+      "owner_approval": {
+        "approval_record_id": "chat-approval-2026-12-07-01",
+        "approver_github_login": "ireanjordan24",
+        "approver_github_user_id": 217240021,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "repository_permission": "admin",
+        "verification_method": "authenticated_github_account_and_repository_permission_lookup",
+        "verified_on": "2026-12-07",
+        "cryptographic_signature": "not_present"
+      },
       "evidence": [
         "config/generated/masterbot-55-domain-crosswalk.json",
-        "config/review/masterbot-domain-crosswalk-owner-review.json",
         "config/review/division-owner-conversation-approval.json"
-      ],
-      "no_mapping_inferred": true
+      ]
     },
     {
       "masterbot_id": 4,
       "masterbot_name": "DreamAIInfra",
+      "primary_domain_id": "dreamaiinfra",
       "resource_bundle_id": "division-resource-004",
-      "candidate_domain_ids": [
-        "dreamaiinfra"
-      ],
-      "proposed_primary_domain_id": "dreamaiinfra",
-      "decision": "PENDING_OWNER_REVIEW",
-      "user_approval_status": "APPROVED_BY_USER_IN_CHAT_PENDING_GITHUB_IDENTITY_ATTESTATION",
-      "github_identity_attestation_required": true,
-      "owner_approval": null,
+      "mapping_status": "approved_primary_domain_owner",
+      "decision": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "user_approval_status": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "github_identity_attestation_required": false,
+      "owner_approval": {
+        "approval_record_id": "chat-approval-2026-12-07-01",
+        "approver_github_login": "ireanjordan24",
+        "approver_github_user_id": 217240021,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "repository_permission": "admin",
+        "verification_method": "authenticated_github_account_and_repository_permission_lookup",
+        "verified_on": "2026-12-07",
+        "cryptographic_signature": "not_present"
+      },
       "evidence": [
         "config/generated/masterbot-55-domain-crosswalk.json",
-        "config/review/masterbot-domain-crosswalk-owner-review.json",
         "config/review/division-owner-conversation-approval.json"
-      ],
-      "no_mapping_inferred": true
+      ]
     },
     {
       "masterbot_id": 5,
       "masterbot_name": "DreamRetail",
+      "primary_domain_id": "dreamretail",
       "resource_bundle_id": "division-resource-005",
-      "candidate_domain_ids": [
-        "dreamretail"
-      ],
-      "proposed_primary_domain_id": "dreamretail",
-      "decision": "PENDING_OWNER_REVIEW",
-      "user_approval_status": "APPROVED_BY_USER_IN_CHAT_PENDING_GITHUB_IDENTITY_ATTESTATION",
-      "github_identity_attestation_required": true,
-      "owner_approval": null,
+      "mapping_status": "approved_primary_domain_owner",
+      "decision": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "user_approval_status": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "github_identity_attestation_required": false,
+      "owner_approval": {
+        "approval_record_id": "chat-approval-2026-12-07-01",
+        "approver_github_login": "ireanjordan24",
+        "approver_github_user_id": 217240021,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "repository_permission": "admin",
+        "verification_method": "authenticated_github_account_and_repository_permission_lookup",
+        "verified_on": "2026-12-07",
+        "cryptographic_signature": "not_present"
+      },
       "evidence": [
         "config/generated/masterbot-55-domain-crosswalk.json",
-        "config/review/masterbot-domain-crosswalk-owner-review.json",
         "config/review/division-owner-conversation-approval.json"
-      ],
-      "no_mapping_inferred": true
+      ]
     },
     {
       "masterbot_id": 6,
       "masterbot_name": "DreamProServices",
+      "primary_domain_id": "dreamproservices",
       "resource_bundle_id": "division-resource-006",
-      "candidate_domain_ids": [
-        "dreamproservices"
-      ],
-      "proposed_primary_domain_id": "dreamproservices",
-      "decision": "PENDING_OWNER_REVIEW",
-      "user_approval_status": "APPROVED_BY_USER_IN_CHAT_PENDING_GITHUB_IDENTITY_ATTESTATION",
-      "github_identity_attestation_required": true,
-      "owner_approval": null,
+      "mapping_status": "approved_primary_domain_owner",
+      "decision": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "user_approval_status": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "github_identity_attestation_required": false,
+      "owner_approval": {
+        "approval_record_id": "chat-approval-2026-12-07-01",
+        "approver_github_login": "ireanjordan24",
+        "approver_github_user_id": 217240021,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "repository_permission": "admin",
+        "verification_method": "authenticated_github_account_and_repository_permission_lookup",
+        "verified_on": "2026-12-07",
+        "cryptographic_signature": "not_present"
+      },
       "evidence": [
         "config/generated/masterbot-55-domain-crosswalk.json",
-        "config/review/masterbot-domain-crosswalk-owner-review.json",
         "config/review/division-owner-conversation-approval.json"
-      ],
-      "no_mapping_inferred": true
+      ]
     },
     {
       "masterbot_id": 7,
       "masterbot_name": "DreamData",
+      "primary_domain_id": "dreamdata",
       "resource_bundle_id": "division-resource-007",
-      "candidate_domain_ids": [
-        "dreamdata"
-      ],
-      "proposed_primary_domain_id": "dreamdata",
-      "decision": "PENDING_OWNER_REVIEW",
-      "user_approval_status": "APPROVED_BY_USER_IN_CHAT_PENDING_GITHUB_IDENTITY_ATTESTATION",
-      "github_identity_attestation_required": true,
-      "owner_approval": null,
+      "mapping_status": "approved_primary_domain_owner",
+      "decision": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "user_approval_status": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "github_identity_attestation_required": false,
+      "owner_approval": {
+        "approval_record_id": "chat-approval-2026-12-07-01",
+        "approver_github_login": "ireanjordan24",
+        "approver_github_user_id": 217240021,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "repository_permission": "admin",
+        "verification_method": "authenticated_github_account_and_repository_permission_lookup",
+        "verified_on": "2026-12-07",
+        "cryptographic_signature": "not_present"
+      },
       "evidence": [
         "config/generated/masterbot-55-domain-crosswalk.json",
-        "config/review/masterbot-domain-crosswalk-owner-review.json",
         "config/review/division-owner-conversation-approval.json"
-      ],
-      "no_mapping_inferred": true
+      ]
     },
     {
       "masterbot_id": 8,
       "masterbot_name": "DreamGlobal",
+      "primary_domain_id": "dreamglobal",
       "resource_bundle_id": "division-resource-008",
-      "candidate_domain_ids": [
-        "dreamglobal"
-      ],
-      "proposed_primary_domain_id": "dreamglobal",
-      "decision": "PENDING_OWNER_REVIEW",
-      "user_approval_status": "APPROVED_BY_USER_IN_CHAT_PENDING_GITHUB_IDENTITY_ATTESTATION",
-      "github_identity_attestation_required": true,
-      "owner_approval": null,
+      "mapping_status": "approved_primary_domain_owner",
+      "decision": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "user_approval_status": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "github_identity_attestation_required": false,
+      "owner_approval": {
+        "approval_record_id": "chat-approval-2026-12-07-01",
+        "approver_github_login": "ireanjordan24",
+        "approver_github_user_id": 217240021,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "repository_permission": "admin",
+        "verification_method": "authenticated_github_account_and_repository_permission_lookup",
+        "verified_on": "2026-12-07",
+        "cryptographic_signature": "not_present"
+      },
       "evidence": [
         "config/generated/masterbot-55-domain-crosswalk.json",
-        "config/review/masterbot-domain-crosswalk-owner-review.json",
         "config/review/division-owner-conversation-approval.json"
-      ],
-      "no_mapping_inferred": true
+      ]
     },
     {
       "masterbot_id": 9,
       "masterbot_name": "DreamAutomation",
+      "primary_domain_id": "dreamautomation",
       "resource_bundle_id": "division-resource-009",
-      "candidate_domain_ids": [
-        "dreamautomation"
-      ],
-      "proposed_primary_domain_id": "dreamautomation",
-      "decision": "PENDING_OWNER_REVIEW",
-      "user_approval_status": "APPROVED_BY_USER_IN_CHAT_PENDING_GITHUB_IDENTITY_ATTESTATION",
-      "github_identity_attestation_required": true,
-      "owner_approval": null,
+      "mapping_status": "approved_primary_domain_owner",
+      "decision": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "user_approval_status": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "github_identity_attestation_required": false,
+      "owner_approval": {
+        "approval_record_id": "chat-approval-2026-12-07-01",
+        "approver_github_login": "ireanjordan24",
+        "approver_github_user_id": 217240021,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "repository_permission": "admin",
+        "verification_method": "authenticated_github_account_and_repository_permission_lookup",
+        "verified_on": "2026-12-07",
+        "cryptographic_signature": "not_present"
+      },
       "evidence": [
         "config/generated/masterbot-55-domain-crosswalk.json",
-        "config/review/masterbot-domain-crosswalk-owner-review.json",
         "config/review/division-owner-conversation-approval.json"
-      ],
-      "no_mapping_inferred": true
+      ]
     },
     {
       "masterbot_id": 10,
       "masterbot_name": "DreamEmpire",
+      "primary_domain_id": "dreamempire",
       "resource_bundle_id": "division-resource-010",
-      "candidate_domain_ids": [
-        "dreamempire"
-      ],
-      "proposed_primary_domain_id": "dreamempire",
-      "decision": "PENDING_OWNER_REVIEW",
-      "user_approval_status": "APPROVED_BY_USER_IN_CHAT_PENDING_GITHUB_IDENTITY_ATTESTATION",
-      "github_identity_attestation_required": true,
-      "owner_approval": null,
+      "mapping_status": "approved_primary_domain_owner",
+      "decision": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "user_approval_status": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "github_identity_attestation_required": false,
+      "owner_approval": {
+        "approval_record_id": "chat-approval-2026-12-07-01",
+        "approver_github_login": "ireanjordan24",
+        "approver_github_user_id": 217240021,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "repository_permission": "admin",
+        "verification_method": "authenticated_github_account_and_repository_permission_lookup",
+        "verified_on": "2026-12-07",
+        "cryptographic_signature": "not_present"
+      },
       "evidence": [
         "config/generated/masterbot-55-domain-crosswalk.json",
-        "config/review/masterbot-domain-crosswalk-owner-review.json",
         "config/review/division-owner-conversation-approval.json"
-      ],
-      "no_mapping_inferred": true
+      ]
     },
     {
       "masterbot_id": 11,
       "masterbot_name": "DreamContent",
+      "primary_domain_id": "dreamcontent",
       "resource_bundle_id": "division-resource-011",
-      "candidate_domain_ids": [
-        "dreamcontent"
-      ],
-      "proposed_primary_domain_id": "dreamcontent",
-      "decision": "PENDING_OWNER_REVIEW",
-      "user_approval_status": "APPROVED_BY_USER_IN_CHAT_PENDING_GITHUB_IDENTITY_ATTESTATION",
-      "github_identity_attestation_required": true,
-      "owner_approval": null,
+      "mapping_status": "approved_primary_domain_owner",
+      "decision": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "user_approval_status": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "github_identity_attestation_required": false,
+      "owner_approval": {
+        "approval_record_id": "chat-approval-2026-12-07-01",
+        "approver_github_login": "ireanjordan24",
+        "approver_github_user_id": 217240021,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "repository_permission": "admin",
+        "verification_method": "authenticated_github_account_and_repository_permission_lookup",
+        "verified_on": "2026-12-07",
+        "cryptographic_signature": "not_present"
+      },
       "evidence": [
         "config/generated/masterbot-55-domain-crosswalk.json",
-        "config/review/masterbot-domain-crosswalk-owner-review.json",
         "config/review/division-owner-conversation-approval.json"
-      ],
-      "no_mapping_inferred": true
+      ]
     },
     {
       "masterbot_id": 12,
       "masterbot_name": "DreamTrade",
+      "primary_domain_id": "dreamtrade",
       "resource_bundle_id": "division-resource-012",
-      "candidate_domain_ids": [
-        "dreamtrade"
-      ],
-      "proposed_primary_domain_id": "dreamtrade",
-      "decision": "PENDING_OWNER_REVIEW",
-      "user_approval_status": "APPROVED_BY_USER_IN_CHAT_PENDING_GITHUB_IDENTITY_ATTESTATION",
-      "github_identity_attestation_required": true,
-      "owner_approval": null,
+      "mapping_status": "approved_primary_domain_owner",
+      "decision": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "user_approval_status": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "github_identity_attestation_required": false,
+      "owner_approval": {
+        "approval_record_id": "chat-approval-2026-12-07-01",
+        "approver_github_login": "ireanjordan24",
+        "approver_github_user_id": 217240021,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "repository_permission": "admin",
+        "verification_method": "authenticated_github_account_and_repository_permission_lookup",
+        "verified_on": "2026-12-07",
+        "cryptographic_signature": "not_present"
+      },
       "evidence": [
         "config/generated/masterbot-55-domain-crosswalk.json",
-        "config/review/masterbot-domain-crosswalk-owner-review.json",
         "config/review/division-owner-conversation-approval.json"
-      ],
-      "no_mapping_inferred": true
+      ]
     },
     {
       "masterbot_id": 13,
       "masterbot_name": "DreamFlow",
+      "primary_domain_id": "dreamflow",
       "resource_bundle_id": "division-resource-013",
-      "candidate_domain_ids": [
-        "dreamflow"
-      ],
-      "proposed_primary_domain_id": "dreamflow",
-      "decision": "PENDING_OWNER_REVIEW",
-      "user_approval_status": "APPROVED_BY_USER_IN_CHAT_PENDING_GITHUB_IDENTITY_ATTESTATION",
-      "github_identity_attestation_required": true,
-      "owner_approval": null,
+      "mapping_status": "approved_primary_domain_owner",
+      "decision": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "user_approval_status": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "github_identity_attestation_required": false,
+      "owner_approval": {
+        "approval_record_id": "chat-approval-2026-12-07-01",
+        "approver_github_login": "ireanjordan24",
+        "approver_github_user_id": 217240021,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "repository_permission": "admin",
+        "verification_method": "authenticated_github_account_and_repository_permission_lookup",
+        "verified_on": "2026-12-07",
+        "cryptographic_signature": "not_present"
+      },
       "evidence": [
         "config/generated/masterbot-55-domain-crosswalk.json",
-        "config/review/masterbot-domain-crosswalk-owner-review.json",
         "config/review/division-owner-conversation-approval.json"
-      ],
-      "no_mapping_inferred": true
+      ]
     },
     {
       "masterbot_id": 14,
       "masterbot_name": "DreamMarket",
+      "primary_domain_id": "dreammarket",
       "resource_bundle_id": "division-resource-014",
-      "candidate_domain_ids": [
-        "dreammarket"
-      ],
-      "proposed_primary_domain_id": "dreammarket",
-      "decision": "PENDING_OWNER_REVIEW",
-      "user_approval_status": "APPROVED_BY_USER_IN_CHAT_PENDING_GITHUB_IDENTITY_ATTESTATION",
-      "github_identity_attestation_required": true,
-      "owner_approval": null,
+      "mapping_status": "approved_primary_domain_owner",
+      "decision": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "user_approval_status": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "github_identity_attestation_required": false,
+      "owner_approval": {
+        "approval_record_id": "chat-approval-2026-12-07-01",
+        "approver_github_login": "ireanjordan24",
+        "approver_github_user_id": 217240021,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "repository_permission": "admin",
+        "verification_method": "authenticated_github_account_and_repository_permission_lookup",
+        "verified_on": "2026-12-07",
+        "cryptographic_signature": "not_present"
+      },
       "evidence": [
         "config/generated/masterbot-55-domain-crosswalk.json",
-        "config/review/masterbot-domain-crosswalk-owner-review.json",
         "config/review/division-owner-conversation-approval.json"
-      ],
-      "no_mapping_inferred": true
+      ]
     },
     {
       "masterbot_id": 15,
       "masterbot_name": "CommandCore",
+      "primary_domain_id": "commandcore",
       "resource_bundle_id": "division-resource-015",
-      "candidate_domain_ids": [
-        "commandcore"
-      ],
-      "proposed_primary_domain_id": "commandcore",
-      "decision": "PENDING_OWNER_REVIEW",
-      "user_approval_status": "APPROVED_BY_USER_IN_CHAT_PENDING_GITHUB_IDENTITY_ATTESTATION",
-      "github_identity_attestation_required": true,
-      "owner_approval": null,
+      "mapping_status": "approved_primary_domain_owner",
+      "decision": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "user_approval_status": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "github_identity_attestation_required": false,
+      "owner_approval": {
+        "approval_record_id": "chat-approval-2026-12-07-01",
+        "approver_github_login": "ireanjordan24",
+        "approver_github_user_id": 217240021,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "repository_permission": "admin",
+        "verification_method": "authenticated_github_account_and_repository_permission_lookup",
+        "verified_on": "2026-12-07",
+        "cryptographic_signature": "not_present"
+      },
       "evidence": [
         "config/generated/masterbot-55-domain-crosswalk.json",
-        "config/review/masterbot-domain-crosswalk-owner-review.json",
         "config/review/division-owner-conversation-approval.json"
-      ],
-      "no_mapping_inferred": true
+      ]
     },
     {
       "masterbot_id": 16,
       "masterbot_name": "GameTitan",
+      "primary_domain_id": "gametitan",
       "resource_bundle_id": "division-resource-016",
-      "candidate_domain_ids": [
-        "gametitan"
-      ],
-      "proposed_primary_domain_id": "gametitan",
-      "decision": "PENDING_OWNER_REVIEW",
-      "user_approval_status": "APPROVED_BY_USER_IN_CHAT_PENDING_GITHUB_IDENTITY_ATTESTATION",
-      "github_identity_attestation_required": true,
-      "owner_approval": null,
+      "mapping_status": "approved_primary_domain_owner",
+      "decision": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "user_approval_status": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "github_identity_attestation_required": false,
+      "owner_approval": {
+        "approval_record_id": "chat-approval-2026-12-07-01",
+        "approver_github_login": "ireanjordan24",
+        "approver_github_user_id": 217240021,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "repository_permission": "admin",
+        "verification_method": "authenticated_github_account_and_repository_permission_lookup",
+        "verified_on": "2026-12-07",
+        "cryptographic_signature": "not_present"
+      },
       "evidence": [
         "config/generated/masterbot-55-domain-crosswalk.json",
-        "config/review/masterbot-domain-crosswalk-owner-review.json",
         "config/review/division-owner-conversation-approval.json"
-      ],
-      "no_mapping_inferred": true
+      ]
     },
     {
       "masterbot_id": 17,
       "masterbot_name": "DreamInfluence",
+      "primary_domain_id": "dreaminfluence",
       "resource_bundle_id": "division-resource-017",
-      "candidate_domain_ids": [
-        "dreaminfluence"
-      ],
-      "proposed_primary_domain_id": "dreaminfluence",
-      "decision": "PENDING_OWNER_REVIEW",
-      "user_approval_status": "APPROVED_BY_USER_IN_CHAT_PENDING_GITHUB_IDENTITY_ATTESTATION",
-      "github_identity_attestation_required": true,
-      "owner_approval": null,
+      "mapping_status": "approved_primary_domain_owner",
+      "decision": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "user_approval_status": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "github_identity_attestation_required": false,
+      "owner_approval": {
+        "approval_record_id": "chat-approval-2026-12-07-01",
+        "approver_github_login": "ireanjordan24",
+        "approver_github_user_id": 217240021,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "repository_permission": "admin",
+        "verification_method": "authenticated_github_account_and_repository_permission_lookup",
+        "verified_on": "2026-12-07",
+        "cryptographic_signature": "not_present"
+      },
       "evidence": [
         "config/generated/masterbot-55-domain-crosswalk.json",
-        "config/review/masterbot-domain-crosswalk-owner-review.json",
         "config/review/division-owner-conversation-approval.json"
-      ],
-      "no_mapping_inferred": true
+      ]
     },
     {
       "masterbot_id": 18,
       "masterbot_name": "DreamDecision",
+      "primary_domain_id": "dreamdecision",
       "resource_bundle_id": "division-resource-018",
-      "candidate_domain_ids": [
-        "dreamdecision"
-      ],
-      "proposed_primary_domain_id": "dreamdecision",
-      "decision": "PENDING_OWNER_REVIEW",
-      "user_approval_status": "APPROVED_BY_USER_IN_CHAT_PENDING_GITHUB_IDENTITY_ATTESTATION",
-      "github_identity_attestation_required": true,
-      "owner_approval": null,
+      "mapping_status": "approved_primary_domain_owner",
+      "decision": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "user_approval_status": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "github_identity_attestation_required": false,
+      "owner_approval": {
+        "approval_record_id": "chat-approval-2026-12-07-01",
+        "approver_github_login": "ireanjordan24",
+        "approver_github_user_id": 217240021,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "repository_permission": "admin",
+        "verification_method": "authenticated_github_account_and_repository_permission_lookup",
+        "verified_on": "2026-12-07",
+        "cryptographic_signature": "not_present"
+      },
       "evidence": [
         "config/generated/masterbot-55-domain-crosswalk.json",
-        "config/review/masterbot-domain-crosswalk-owner-review.json",
         "config/review/division-owner-conversation-approval.json"
-      ],
-      "no_mapping_inferred": true
+      ]
     },
     {
       "masterbot_id": 19,
       "masterbot_name": "DreamOps",
+      "primary_domain_id": "dreamops",
       "resource_bundle_id": "division-resource-019",
-      "candidate_domain_ids": [
-        "dreamops"
-      ],
-      "proposed_primary_domain_id": "dreamops",
-      "decision": "PENDING_OWNER_REVIEW",
-      "user_approval_status": "APPROVED_BY_USER_IN_CHAT_PENDING_GITHUB_IDENTITY_ATTESTATION",
-      "github_identity_attestation_required": true,
-      "owner_approval": null,
+      "mapping_status": "approved_primary_domain_owner",
+      "decision": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "user_approval_status": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "github_identity_attestation_required": false,
+      "owner_approval": {
+        "approval_record_id": "chat-approval-2026-12-07-01",
+        "approver_github_login": "ireanjordan24",
+        "approver_github_user_id": 217240021,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "repository_permission": "admin",
+        "verification_method": "authenticated_github_account_and_repository_permission_lookup",
+        "verified_on": "2026-12-07",
+        "cryptographic_signature": "not_present"
+      },
       "evidence": [
         "config/generated/masterbot-55-domain-crosswalk.json",
-        "config/review/masterbot-domain-crosswalk-owner-review.json",
         "config/review/division-owner-conversation-approval.json"
-      ],
-      "no_mapping_inferred": true
+      ]
     },
     {
       "masterbot_id": 20,
       "masterbot_name": "DreamPlanetary",
+      "primary_domain_id": "dreamplanetary",
       "resource_bundle_id": "division-resource-020",
-      "candidate_domain_ids": [
-        "dreamplanetary"
-      ],
-      "proposed_primary_domain_id": "dreamplanetary",
-      "decision": "PENDING_OWNER_REVIEW",
-      "user_approval_status": "APPROVED_BY_USER_IN_CHAT_PENDING_GITHUB_IDENTITY_ATTESTATION",
-      "github_identity_attestation_required": true,
-      "owner_approval": null,
+      "mapping_status": "approved_primary_domain_owner",
+      "decision": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "user_approval_status": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "github_identity_attestation_required": false,
+      "owner_approval": {
+        "approval_record_id": "chat-approval-2026-12-07-01",
+        "approver_github_login": "ireanjordan24",
+        "approver_github_user_id": 217240021,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "repository_permission": "admin",
+        "verification_method": "authenticated_github_account_and_repository_permission_lookup",
+        "verified_on": "2026-12-07",
+        "cryptographic_signature": "not_present"
+      },
       "evidence": [
         "config/generated/masterbot-55-domain-crosswalk.json",
-        "config/review/masterbot-domain-crosswalk-owner-review.json",
         "config/review/division-owner-conversation-approval.json"
-      ],
-      "no_mapping_inferred": true
+      ]
     },
     {
       "masterbot_id": 21,
       "masterbot_name": "DreamEntFinance",
+      "primary_domain_id": "dreamentfinance",
       "resource_bundle_id": "division-resource-021",
-      "candidate_domain_ids": [
-        "dreamentfinance"
-      ],
-      "proposed_primary_domain_id": "dreamentfinance",
-      "decision": "PENDING_OWNER_REVIEW",
-      "user_approval_status": "APPROVED_BY_USER_IN_CHAT_PENDING_GITHUB_IDENTITY_ATTESTATION",
-      "github_identity_attestation_required": true,
-      "owner_approval": null,
+      "mapping_status": "approved_primary_domain_owner",
+      "decision": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "user_approval_status": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "github_identity_attestation_required": false,
+      "owner_approval": {
+        "approval_record_id": "chat-approval-2026-12-07-01",
+        "approver_github_login": "ireanjordan24",
+        "approver_github_user_id": 217240021,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "repository_permission": "admin",
+        "verification_method": "authenticated_github_account_and_repository_permission_lookup",
+        "verified_on": "2026-12-07",
+        "cryptographic_signature": "not_present"
+      },
       "evidence": [
         "config/generated/masterbot-55-domain-crosswalk.json",
-        "config/review/masterbot-domain-crosswalk-owner-review.json",
         "config/review/division-owner-conversation-approval.json"
-      ],
-      "no_mapping_inferred": true
+      ]
     },
     {
       "masterbot_id": 22,
       "masterbot_name": "DreamCustIntel",
+      "primary_domain_id": "dreamcustintel",
       "resource_bundle_id": "division-resource-022",
-      "candidate_domain_ids": [
-        "dreamcustintel"
-      ],
-      "proposed_primary_domain_id": "dreamcustintel",
-      "decision": "PENDING_OWNER_REVIEW",
-      "user_approval_status": "APPROVED_BY_USER_IN_CHAT_PENDING_GITHUB_IDENTITY_ATTESTATION",
-      "github_identity_attestation_required": true,
-      "owner_approval": null,
+      "mapping_status": "approved_primary_domain_owner",
+      "decision": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "user_approval_status": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "github_identity_attestation_required": false,
+      "owner_approval": {
+        "approval_record_id": "chat-approval-2026-12-07-01",
+        "approver_github_login": "ireanjordan24",
+        "approver_github_user_id": 217240021,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "repository_permission": "admin",
+        "verification_method": "authenticated_github_account_and_repository_permission_lookup",
+        "verified_on": "2026-12-07",
+        "cryptographic_signature": "not_present"
+      },
       "evidence": [
         "config/generated/masterbot-55-domain-crosswalk.json",
-        "config/review/masterbot-domain-crosswalk-owner-review.json",
         "config/review/division-owner-conversation-approval.json"
-      ],
-      "no_mapping_inferred": true
+      ]
     },
     {
       "masterbot_id": 23,
       "masterbot_name": "DreamLegal",
+      "primary_domain_id": "dreamlegal",
       "resource_bundle_id": "division-resource-023",
-      "candidate_domain_ids": [
-        "dreamlegal"
-      ],
-      "proposed_primary_domain_id": "dreamlegal",
-      "decision": "PENDING_OWNER_REVIEW",
-      "user_approval_status": "APPROVED_BY_USER_IN_CHAT_PENDING_GITHUB_IDENTITY_ATTESTATION",
-      "github_identity_attestation_required": true,
-      "owner_approval": null,
+      "mapping_status": "approved_primary_domain_owner",
+      "decision": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "user_approval_status": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "github_identity_attestation_required": false,
+      "owner_approval": {
+        "approval_record_id": "chat-approval-2026-12-07-01",
+        "approver_github_login": "ireanjordan24",
+        "approver_github_user_id": 217240021,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "repository_permission": "admin",
+        "verification_method": "authenticated_github_account_and_repository_permission_lookup",
+        "verified_on": "2026-12-07",
+        "cryptographic_signature": "not_present"
+      },
       "evidence": [
         "config/generated/masterbot-55-domain-crosswalk.json",
-        "config/review/masterbot-domain-crosswalk-owner-review.json",
         "config/review/division-owner-conversation-approval.json"
-      ],
-      "no_mapping_inferred": true
+      ]
     },
     {
       "masterbot_id": 24,
       "masterbot_name": "DreamCyber",
+      "primary_domain_id": "dreamcyber",
       "resource_bundle_id": "division-resource-024",
-      "candidate_domain_ids": [
-        "dreamcyber"
-      ],
-      "proposed_primary_domain_id": "dreamcyber",
-      "decision": "PENDING_OWNER_REVIEW",
-      "user_approval_status": "APPROVED_BY_USER_IN_CHAT_PENDING_GITHUB_IDENTITY_ATTESTATION",
-      "github_identity_attestation_required": true,
-      "owner_approval": null,
+      "mapping_status": "approved_primary_domain_owner",
+      "decision": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "user_approval_status": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "github_identity_attestation_required": false,
+      "owner_approval": {
+        "approval_record_id": "chat-approval-2026-12-07-01",
+        "approver_github_login": "ireanjordan24",
+        "approver_github_user_id": 217240021,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "repository_permission": "admin",
+        "verification_method": "authenticated_github_account_and_repository_permission_lookup",
+        "verified_on": "2026-12-07",
+        "cryptographic_signature": "not_present"
+      },
       "evidence": [
         "config/generated/masterbot-55-domain-crosswalk.json",
-        "config/review/masterbot-domain-crosswalk-owner-review.json",
         "config/review/division-owner-conversation-approval.json"
-      ],
-      "no_mapping_inferred": true
+      ]
     },
     {
       "masterbot_id": 25,
       "masterbot_name": "DreamHealth",
+      "primary_domain_id": "dreamhealth",
       "resource_bundle_id": "division-resource-025",
-      "candidate_domain_ids": [
-        "dreamhealth"
-      ],
-      "proposed_primary_domain_id": "dreamhealth",
-      "decision": "PENDING_OWNER_REVIEW",
-      "user_approval_status": "APPROVED_BY_USER_IN_CHAT_PENDING_GITHUB_IDENTITY_ATTESTATION",
-      "github_identity_attestation_required": true,
-      "owner_approval": null,
+      "mapping_status": "approved_primary_domain_owner",
+      "decision": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "user_approval_status": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "github_identity_attestation_required": false,
+      "owner_approval": {
+        "approval_record_id": "chat-approval-2026-12-07-01",
+        "approver_github_login": "ireanjordan24",
+        "approver_github_user_id": 217240021,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "repository_permission": "admin",
+        "verification_method": "authenticated_github_account_and_repository_permission_lookup",
+        "verified_on": "2026-12-07",
+        "cryptographic_signature": "not_present"
+      },
       "evidence": [
         "config/generated/masterbot-55-domain-crosswalk.json",
-        "config/review/masterbot-domain-crosswalk-owner-review.json",
         "config/review/division-owner-conversation-approval.json"
-      ],
-      "no_mapping_inferred": true
+      ]
     },
     {
       "masterbot_id": 26,
       "masterbot_name": "DreamEducation",
+      "primary_domain_id": "dreameducation",
       "resource_bundle_id": "division-resource-026",
-      "candidate_domain_ids": [
-        "dreameducation"
-      ],
-      "proposed_primary_domain_id": "dreameducation",
-      "decision": "PENDING_OWNER_REVIEW",
-      "user_approval_status": "APPROVED_BY_USER_IN_CHAT_PENDING_GITHUB_IDENTITY_ATTESTATION",
-      "github_identity_attestation_required": true,
-      "owner_approval": null,
+      "mapping_status": "approved_primary_domain_owner",
+      "decision": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "user_approval_status": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "github_identity_attestation_required": false,
+      "owner_approval": {
+        "approval_record_id": "chat-approval-2026-12-07-01",
+        "approver_github_login": "ireanjordan24",
+        "approver_github_user_id": 217240021,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "repository_permission": "admin",
+        "verification_method": "authenticated_github_account_and_repository_permission_lookup",
+        "verified_on": "2026-12-07",
+        "cryptographic_signature": "not_present"
+      },
       "evidence": [
         "config/generated/masterbot-55-domain-crosswalk.json",
-        "config/review/masterbot-domain-crosswalk-owner-review.json",
         "config/review/division-owner-conversation-approval.json"
-      ],
-      "no_mapping_inferred": true
+      ]
     },
     {
       "masterbot_id": 27,
       "masterbot_name": "DreamConstruction",
+      "primary_domain_id": "dreamconstruction",
       "resource_bundle_id": "division-resource-027",
-      "candidate_domain_ids": [
-        "dreamconstruction"
-      ],
-      "proposed_primary_domain_id": "dreamconstruction",
-      "decision": "PENDING_OWNER_REVIEW",
-      "user_approval_status": "APPROVED_BY_USER_IN_CHAT_PENDING_GITHUB_IDENTITY_ATTESTATION",
-      "github_identity_attestation_required": true,
-      "owner_approval": null,
+      "mapping_status": "approved_primary_domain_owner",
+      "decision": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "user_approval_status": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "github_identity_attestation_required": false,
+      "owner_approval": {
+        "approval_record_id": "chat-approval-2026-12-07-01",
+        "approver_github_login": "ireanjordan24",
+        "approver_github_user_id": 217240021,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "repository_permission": "admin",
+        "verification_method": "authenticated_github_account_and_repository_permission_lookup",
+        "verified_on": "2026-12-07",
+        "cryptographic_signature": "not_present"
+      },
       "evidence": [
         "config/generated/masterbot-55-domain-crosswalk.json",
-        "config/review/masterbot-domain-crosswalk-owner-review.json",
         "config/review/division-owner-conversation-approval.json"
-      ],
-      "no_mapping_inferred": true
+      ]
     },
     {
       "masterbot_id": 28,
       "masterbot_name": "DreamTransport",
+      "primary_domain_id": "dreamtransport",
       "resource_bundle_id": "division-resource-028",
-      "candidate_domain_ids": [
-        "dreamtransport"
-      ],
-      "proposed_primary_domain_id": "dreamtransport",
-      "decision": "PENDING_OWNER_REVIEW",
-      "user_approval_status": "APPROVED_BY_USER_IN_CHAT_PENDING_GITHUB_IDENTITY_ATTESTATION",
-      "github_identity_attestation_required": true,
-      "owner_approval": null,
+      "mapping_status": "approved_primary_domain_owner",
+      "decision": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "user_approval_status": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "github_identity_attestation_required": false,
+      "owner_approval": {
+        "approval_record_id": "chat-approval-2026-12-07-01",
+        "approver_github_login": "ireanjordan24",
+        "approver_github_user_id": 217240021,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "repository_permission": "admin",
+        "verification_method": "authenticated_github_account_and_repository_permission_lookup",
+        "verified_on": "2026-12-07",
+        "cryptographic_signature": "not_present"
+      },
       "evidence": [
         "config/generated/masterbot-55-domain-crosswalk.json",
-        "config/review/masterbot-domain-crosswalk-owner-review.json",
         "config/review/division-owner-conversation-approval.json"
-      ],
-      "no_mapping_inferred": true
+      ]
     },
     {
       "masterbot_id": 29,
       "masterbot_name": "DreamFood",
+      "primary_domain_id": "dreamfood",
       "resource_bundle_id": "division-resource-029",
-      "candidate_domain_ids": [
-        "dreamfood"
-      ],
-      "proposed_primary_domain_id": "dreamfood",
-      "decision": "PENDING_OWNER_REVIEW",
-      "user_approval_status": "APPROVED_BY_USER_IN_CHAT_PENDING_GITHUB_IDENTITY_ATTESTATION",
-      "github_identity_attestation_required": true,
-      "owner_approval": null,
+      "mapping_status": "approved_primary_domain_owner",
+      "decision": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "user_approval_status": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "github_identity_attestation_required": false,
+      "owner_approval": {
+        "approval_record_id": "chat-approval-2026-12-07-01",
+        "approver_github_login": "ireanjordan24",
+        "approver_github_user_id": 217240021,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "repository_permission": "admin",
+        "verification_method": "authenticated_github_account_and_repository_permission_lookup",
+        "verified_on": "2026-12-07",
+        "cryptographic_signature": "not_present"
+      },
       "evidence": [
         "config/generated/masterbot-55-domain-crosswalk.json",
-        "config/review/masterbot-domain-crosswalk-owner-review.json",
         "config/review/division-owner-conversation-approval.json"
-      ],
-      "no_mapping_inferred": true
+      ]
     },
     {
       "masterbot_id": 30,
       "masterbot_name": "DreamScience",
+      "primary_domain_id": "dreamscience",
       "resource_bundle_id": "division-resource-030",
-      "candidate_domain_ids": [
-        "dreamscience"
-      ],
-      "proposed_primary_domain_id": "dreamscience",
-      "decision": "PENDING_OWNER_REVIEW",
-      "user_approval_status": "APPROVED_BY_USER_IN_CHAT_PENDING_GITHUB_IDENTITY_ATTESTATION",
-      "github_identity_attestation_required": true,
-      "owner_approval": null,
+      "mapping_status": "approved_primary_domain_owner",
+      "decision": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "user_approval_status": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "github_identity_attestation_required": false,
+      "owner_approval": {
+        "approval_record_id": "chat-approval-2026-12-07-01",
+        "approver_github_login": "ireanjordan24",
+        "approver_github_user_id": 217240021,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "repository_permission": "admin",
+        "verification_method": "authenticated_github_account_and_repository_permission_lookup",
+        "verified_on": "2026-12-07",
+        "cryptographic_signature": "not_present"
+      },
       "evidence": [
         "config/generated/masterbot-55-domain-crosswalk.json",
-        "config/review/masterbot-domain-crosswalk-owner-review.json",
         "config/review/division-owner-conversation-approval.json"
-      ],
-      "no_mapping_inferred": true
+      ]
     },
     {
       "masterbot_id": 31,
       "masterbot_name": "DreamArts",
+      "primary_domain_id": "dreamarts",
       "resource_bundle_id": "division-resource-031",
-      "candidate_domain_ids": [
-        "dreamarts"
-      ],
-      "proposed_primary_domain_id": "dreamarts",
-      "decision": "PENDING_OWNER_REVIEW",
-      "user_approval_status": "APPROVED_BY_USER_IN_CHAT_PENDING_GITHUB_IDENTITY_ATTESTATION",
-      "github_identity_attestation_required": true,
-      "owner_approval": null,
+      "mapping_status": "approved_primary_domain_owner",
+      "decision": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "user_approval_status": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "github_identity_attestation_required": false,
+      "owner_approval": {
+        "approval_record_id": "chat-approval-2026-12-07-01",
+        "approver_github_login": "ireanjordan24",
+        "approver_github_user_id": 217240021,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "repository_permission": "admin",
+        "verification_method": "authenticated_github_account_and_repository_permission_lookup",
+        "verified_on": "2026-12-07",
+        "cryptographic_signature": "not_present"
+      },
       "evidence": [
         "config/generated/masterbot-55-domain-crosswalk.json",
-        "config/review/masterbot-domain-crosswalk-owner-review.json",
         "config/review/division-owner-conversation-approval.json"
-      ],
-      "no_mapping_inferred": true
+      ]
     },
     {
       "masterbot_id": 32,
       "masterbot_name": "DreamProtection",
+      "primary_domain_id": "dreamprotection",
       "resource_bundle_id": "division-resource-032",
-      "candidate_domain_ids": [
-        "dreamprotection"
-      ],
-      "proposed_primary_domain_id": "dreamprotection",
-      "decision": "PENDING_OWNER_REVIEW",
-      "user_approval_status": "APPROVED_BY_USER_IN_CHAT_PENDING_GITHUB_IDENTITY_ATTESTATION",
-      "github_identity_attestation_required": true,
-      "owner_approval": null,
+      "mapping_status": "approved_primary_domain_owner",
+      "decision": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "user_approval_status": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "github_identity_attestation_required": false,
+      "owner_approval": {
+        "approval_record_id": "chat-approval-2026-12-07-01",
+        "approver_github_login": "ireanjordan24",
+        "approver_github_user_id": 217240021,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "repository_permission": "admin",
+        "verification_method": "authenticated_github_account_and_repository_permission_lookup",
+        "verified_on": "2026-12-07",
+        "cryptographic_signature": "not_present"
+      },
       "evidence": [
         "config/generated/masterbot-55-domain-crosswalk.json",
-        "config/review/masterbot-domain-crosswalk-owner-review.json",
         "config/review/division-owner-conversation-approval.json"
-      ],
-      "no_mapping_inferred": true
+      ]
     },
     {
       "masterbot_id": 33,
       "masterbot_name": "DreamAgriculture",
+      "primary_domain_id": "dreamagriculture",
       "resource_bundle_id": "division-resource-033",
-      "candidate_domain_ids": [
-        "dreamagriculture"
-      ],
-      "proposed_primary_domain_id": "dreamagriculture",
-      "decision": "PENDING_OWNER_REVIEW",
-      "user_approval_status": "APPROVED_BY_USER_IN_CHAT_PENDING_GITHUB_IDENTITY_ATTESTATION",
-      "github_identity_attestation_required": true,
-      "owner_approval": null,
+      "mapping_status": "approved_primary_domain_owner",
+      "decision": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "user_approval_status": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "github_identity_attestation_required": false,
+      "owner_approval": {
+        "approval_record_id": "chat-approval-2026-12-07-01",
+        "approver_github_login": "ireanjordan24",
+        "approver_github_user_id": 217240021,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "repository_permission": "admin",
+        "verification_method": "authenticated_github_account_and_repository_permission_lookup",
+        "verified_on": "2026-12-07",
+        "cryptographic_signature": "not_present"
+      },
       "evidence": [
         "config/generated/masterbot-55-domain-crosswalk.json",
-        "config/review/masterbot-domain-crosswalk-owner-review.json",
         "config/review/division-owner-conversation-approval.json"
-      ],
-      "no_mapping_inferred": true
+      ]
     },
     {
       "masterbot_id": 34,
       "masterbot_name": "DreamMaintenance",
+      "primary_domain_id": "dreammaintenance",
       "resource_bundle_id": "division-resource-034",
-      "candidate_domain_ids": [
-        "dreammaintenance"
-      ],
-      "proposed_primary_domain_id": "dreammaintenance",
-      "decision": "PENDING_OWNER_REVIEW",
-      "user_approval_status": "APPROVED_BY_USER_IN_CHAT_PENDING_GITHUB_IDENTITY_ATTESTATION",
-      "github_identity_attestation_required": true,
-      "owner_approval": null,
+      "mapping_status": "approved_primary_domain_owner",
+      "decision": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "user_approval_status": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "github_identity_attestation_required": false,
+      "owner_approval": {
+        "approval_record_id": "chat-approval-2026-12-07-01",
+        "approver_github_login": "ireanjordan24",
+        "approver_github_user_id": 217240021,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "repository_permission": "admin",
+        "verification_method": "authenticated_github_account_and_repository_permission_lookup",
+        "verified_on": "2026-12-07",
+        "cryptographic_signature": "not_present"
+      },
       "evidence": [
         "config/generated/masterbot-55-domain-crosswalk.json",
-        "config/review/masterbot-domain-crosswalk-owner-review.json",
         "config/review/division-owner-conversation-approval.json"
-      ],
-      "no_mapping_inferred": true
+      ]
     },
     {
       "masterbot_id": 35,
       "masterbot_name": "DreamProduction",
+      "primary_domain_id": "dreamproduction",
       "resource_bundle_id": "division-resource-035",
-      "candidate_domain_ids": [
-        "dreamproduction"
-      ],
-      "proposed_primary_domain_id": "dreamproduction",
-      "decision": "PENDING_OWNER_REVIEW",
-      "user_approval_status": "APPROVED_BY_USER_IN_CHAT_PENDING_GITHUB_IDENTITY_ATTESTATION",
-      "github_identity_attestation_required": true,
-      "owner_approval": null,
+      "mapping_status": "approved_primary_domain_owner",
+      "decision": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "user_approval_status": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "github_identity_attestation_required": false,
+      "owner_approval": {
+        "approval_record_id": "chat-approval-2026-12-07-01",
+        "approver_github_login": "ireanjordan24",
+        "approver_github_user_id": 217240021,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "repository_permission": "admin",
+        "verification_method": "authenticated_github_account_and_repository_permission_lookup",
+        "verified_on": "2026-12-07",
+        "cryptographic_signature": "not_present"
+      },
       "evidence": [
         "config/generated/masterbot-55-domain-crosswalk.json",
-        "config/review/masterbot-domain-crosswalk-owner-review.json",
         "config/review/division-owner-conversation-approval.json"
-      ],
-      "no_mapping_inferred": true
+      ]
     },
     {
       "masterbot_id": 36,
       "masterbot_name": "DreamSocial",
+      "primary_domain_id": "dreamsocial",
       "resource_bundle_id": "division-resource-036",
-      "candidate_domain_ids": [
-        "dreamsocial"
-      ],
-      "proposed_primary_domain_id": "dreamsocial",
-      "decision": "PENDING_OWNER_REVIEW",
-      "user_approval_status": "APPROVED_BY_USER_IN_CHAT_PENDING_GITHUB_IDENTITY_ATTESTATION",
-      "github_identity_attestation_required": true,
-      "owner_approval": null,
+      "mapping_status": "approved_primary_domain_owner",
+      "decision": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "user_approval_status": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "github_identity_attestation_required": false,
+      "owner_approval": {
+        "approval_record_id": "chat-approval-2026-12-07-01",
+        "approver_github_login": "ireanjordan24",
+        "approver_github_user_id": 217240021,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "repository_permission": "admin",
+        "verification_method": "authenticated_github_account_and_repository_permission_lookup",
+        "verified_on": "2026-12-07",
+        "cryptographic_signature": "not_present"
+      },
       "evidence": [
         "config/generated/masterbot-55-domain-crosswalk.json",
-        "config/review/masterbot-domain-crosswalk-owner-review.json",
         "config/review/division-owner-conversation-approval.json"
-      ],
-      "no_mapping_inferred": true
+      ]
     },
     {
       "masterbot_id": 37,
       "masterbot_name": "DreamAdmin",
+      "primary_domain_id": "dreamadmin",
       "resource_bundle_id": "division-resource-037",
-      "candidate_domain_ids": [
-        "dreamadmin"
-      ],
-      "proposed_primary_domain_id": "dreamadmin",
-      "decision": "PENDING_OWNER_REVIEW",
-      "user_approval_status": "APPROVED_BY_USER_IN_CHAT_PENDING_GITHUB_IDENTITY_ATTESTATION",
-      "github_identity_attestation_required": true,
-      "owner_approval": null,
+      "mapping_status": "approved_primary_domain_owner",
+      "decision": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "user_approval_status": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "github_identity_attestation_required": false,
+      "owner_approval": {
+        "approval_record_id": "chat-approval-2026-12-07-01",
+        "approver_github_login": "ireanjordan24",
+        "approver_github_user_id": 217240021,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "repository_permission": "admin",
+        "verification_method": "authenticated_github_account_and_repository_permission_lookup",
+        "verified_on": "2026-12-07",
+        "cryptographic_signature": "not_present"
+      },
       "evidence": [
         "config/generated/masterbot-55-domain-crosswalk.json",
-        "config/review/masterbot-domain-crosswalk-owner-review.json",
         "config/review/division-owner-conversation-approval.json"
-      ],
-      "no_mapping_inferred": true
+      ]
     },
     {
       "masterbot_id": 38,
       "masterbot_name": "DreamCrypto",
+      "primary_domain_id": "dreamcrypto",
       "resource_bundle_id": "division-resource-038",
-      "candidate_domain_ids": [
-        "dreamcrypto"
-      ],
-      "proposed_primary_domain_id": "dreamcrypto",
-      "decision": "PENDING_OWNER_REVIEW",
-      "user_approval_status": "APPROVED_BY_USER_IN_CHAT_PENDING_GITHUB_IDENTITY_ATTESTATION",
-      "github_identity_attestation_required": true,
-      "owner_approval": null,
+      "mapping_status": "approved_primary_domain_owner",
+      "decision": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "user_approval_status": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "github_identity_attestation_required": false,
+      "owner_approval": {
+        "approval_record_id": "chat-approval-2026-12-07-01",
+        "approver_github_login": "ireanjordan24",
+        "approver_github_user_id": 217240021,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "repository_permission": "admin",
+        "verification_method": "authenticated_github_account_and_repository_permission_lookup",
+        "verified_on": "2026-12-07",
+        "cryptographic_signature": "not_present"
+      },
       "evidence": [
         "config/generated/masterbot-55-domain-crosswalk.json",
-        "config/review/masterbot-domain-crosswalk-owner-review.json",
         "config/review/division-owner-conversation-approval.json"
-      ],
-      "no_mapping_inferred": true
+      ]
     },
     {
       "masterbot_id": 39,
       "masterbot_name": "DreamPayments",
+      "primary_domain_id": "dreampayments",
       "resource_bundle_id": "division-resource-039",
-      "candidate_domain_ids": [
-        "dreampayments"
-      ],
-      "proposed_primary_domain_id": "dreampayments",
-      "decision": "PENDING_OWNER_REVIEW",
-      "user_approval_status": "APPROVED_BY_USER_IN_CHAT_PENDING_GITHUB_IDENTITY_ATTESTATION",
-      "github_identity_attestation_required": true,
-      "owner_approval": null,
+      "mapping_status": "approved_primary_domain_owner",
+      "decision": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "user_approval_status": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "github_identity_attestation_required": false,
+      "owner_approval": {
+        "approval_record_id": "chat-approval-2026-12-07-01",
+        "approver_github_login": "ireanjordan24",
+        "approver_github_user_id": 217240021,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "repository_permission": "admin",
+        "verification_method": "authenticated_github_account_and_repository_permission_lookup",
+        "verified_on": "2026-12-07",
+        "cryptographic_signature": "not_present"
+      },
       "evidence": [
         "config/generated/masterbot-55-domain-crosswalk.json",
-        "config/review/masterbot-domain-crosswalk-owner-review.json",
         "config/review/division-owner-conversation-approval.json"
-      ],
-      "no_mapping_inferred": true
+      ]
     },
     {
       "masterbot_id": 40,
       "masterbot_name": "DreamBizLaunch",
+      "primary_domain_id": "dreambizlaunch",
       "resource_bundle_id": "division-resource-040",
-      "candidate_domain_ids": [
-        "dreambizlaunch"
-      ],
-      "proposed_primary_domain_id": "dreambizlaunch",
-      "decision": "PENDING_OWNER_REVIEW",
-      "user_approval_status": "APPROVED_BY_USER_IN_CHAT_PENDING_GITHUB_IDENTITY_ATTESTATION",
-      "github_identity_attestation_required": true,
-      "owner_approval": null,
+      "mapping_status": "approved_primary_domain_owner",
+      "decision": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "user_approval_status": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "github_identity_attestation_required": false,
+      "owner_approval": {
+        "approval_record_id": "chat-approval-2026-12-07-01",
+        "approver_github_login": "ireanjordan24",
+        "approver_github_user_id": 217240021,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "repository_permission": "admin",
+        "verification_method": "authenticated_github_account_and_repository_permission_lookup",
+        "verified_on": "2026-12-07",
+        "cryptographic_signature": "not_present"
+      },
       "evidence": [
         "config/generated/masterbot-55-domain-crosswalk.json",
-        "config/review/masterbot-domain-crosswalk-owner-review.json",
         "config/review/division-owner-conversation-approval.json"
-      ],
-      "no_mapping_inferred": true
+      ]
     },
     {
       "masterbot_id": 41,
       "masterbot_name": "DreamCodeLab",
+      "primary_domain_id": "dreamcodelab",
       "resource_bundle_id": "division-resource-041",
-      "candidate_domain_ids": [
-        "dreamcodelab"
-      ],
-      "proposed_primary_domain_id": "dreamcodelab",
-      "decision": "PENDING_OWNER_REVIEW",
-      "user_approval_status": "APPROVED_BY_USER_IN_CHAT_PENDING_GITHUB_IDENTITY_ATTESTATION",
-      "github_identity_attestation_required": true,
-      "owner_approval": null,
+      "mapping_status": "approved_primary_domain_owner",
+      "decision": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "user_approval_status": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "github_identity_attestation_required": false,
+      "owner_approval": {
+        "approval_record_id": "chat-approval-2026-12-07-01",
+        "approver_github_login": "ireanjordan24",
+        "approver_github_user_id": 217240021,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "repository_permission": "admin",
+        "verification_method": "authenticated_github_account_and_repository_permission_lookup",
+        "verified_on": "2026-12-07",
+        "cryptographic_signature": "not_present"
+      },
       "evidence": [
         "config/generated/masterbot-55-domain-crosswalk.json",
-        "config/review/masterbot-domain-crosswalk-owner-review.json",
         "config/review/division-owner-conversation-approval.json"
-      ],
-      "no_mapping_inferred": true
+      ]
     },
     {
       "masterbot_id": 42,
       "masterbot_name": "DreamLoans",
+      "primary_domain_id": "dreamloans",
       "resource_bundle_id": "division-resource-042",
-      "candidate_domain_ids": [
-        "dreamloans"
-      ],
-      "proposed_primary_domain_id": "dreamloans",
-      "decision": "PENDING_OWNER_REVIEW",
-      "user_approval_status": "APPROVED_BY_USER_IN_CHAT_PENDING_GITHUB_IDENTITY_ATTESTATION",
-      "github_identity_attestation_required": true,
-      "owner_approval": null,
+      "mapping_status": "approved_primary_domain_owner",
+      "decision": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "user_approval_status": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "github_identity_attestation_required": false,
+      "owner_approval": {
+        "approval_record_id": "chat-approval-2026-12-07-01",
+        "approver_github_login": "ireanjordan24",
+        "approver_github_user_id": 217240021,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "repository_permission": "admin",
+        "verification_method": "authenticated_github_account_and_repository_permission_lookup",
+        "verified_on": "2026-12-07",
+        "cryptographic_signature": "not_present"
+      },
       "evidence": [
         "config/generated/masterbot-55-domain-crosswalk.json",
-        "config/review/masterbot-domain-crosswalk-owner-review.json",
         "config/review/division-owner-conversation-approval.json"
-      ],
-      "no_mapping_inferred": true
+      ]
     },
     {
       "masterbot_id": 43,
       "masterbot_name": "DreamPersonalCare",
+      "primary_domain_id": "dreampersonalcare",
       "resource_bundle_id": "division-resource-043",
-      "candidate_domain_ids": [
-        "dreampersonalcare"
-      ],
-      "proposed_primary_domain_id": "dreampersonalcare",
-      "decision": "PENDING_OWNER_REVIEW",
-      "user_approval_status": "APPROVED_BY_USER_IN_CHAT_PENDING_GITHUB_IDENTITY_ATTESTATION",
-      "github_identity_attestation_required": true,
-      "owner_approval": null,
+      "mapping_status": "approved_primary_domain_owner",
+      "decision": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "user_approval_status": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "github_identity_attestation_required": false,
+      "owner_approval": {
+        "approval_record_id": "chat-approval-2026-12-07-01",
+        "approver_github_login": "ireanjordan24",
+        "approver_github_user_id": 217240021,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "repository_permission": "admin",
+        "verification_method": "authenticated_github_account_and_repository_permission_lookup",
+        "verified_on": "2026-12-07",
+        "cryptographic_signature": "not_present"
+      },
       "evidence": [
         "config/generated/masterbot-55-domain-crosswalk.json",
-        "config/review/masterbot-domain-crosswalk-owner-review.json",
         "config/review/division-owner-conversation-approval.json"
-      ],
-      "no_mapping_inferred": true
+      ]
     },
     {
       "masterbot_id": 44,
       "masterbot_name": "DreamMilitary",
+      "primary_domain_id": "dreammilitary",
       "resource_bundle_id": "division-resource-044",
-      "candidate_domain_ids": [
-        "dreammilitary"
-      ],
-      "proposed_primary_domain_id": "dreammilitary",
-      "decision": "PENDING_OWNER_REVIEW",
-      "user_approval_status": "APPROVED_BY_USER_IN_CHAT_PENDING_GITHUB_IDENTITY_ATTESTATION",
-      "github_identity_attestation_required": true,
-      "owner_approval": null,
+      "mapping_status": "approved_primary_domain_owner",
+      "decision": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "user_approval_status": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "github_identity_attestation_required": false,
+      "owner_approval": {
+        "approval_record_id": "chat-approval-2026-12-07-01",
+        "approver_github_login": "ireanjordan24",
+        "approver_github_user_id": 217240021,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "repository_permission": "admin",
+        "verification_method": "authenticated_github_account_and_repository_permission_lookup",
+        "verified_on": "2026-12-07",
+        "cryptographic_signature": "not_present"
+      },
       "evidence": [
         "config/generated/masterbot-55-domain-crosswalk.json",
-        "config/review/masterbot-domain-crosswalk-owner-review.json",
         "config/review/division-owner-conversation-approval.json"
-      ],
-      "no_mapping_inferred": true
+      ]
     },
     {
       "masterbot_id": 45,
       "masterbot_name": "DreamAgents",
+      "primary_domain_id": "dreamagents",
       "resource_bundle_id": "division-resource-045",
-      "candidate_domain_ids": [
-        "dreamagents"
-      ],
-      "proposed_primary_domain_id": "dreamagents",
-      "decision": "PENDING_OWNER_REVIEW",
-      "user_approval_status": "APPROVED_BY_USER_IN_CHAT_PENDING_GITHUB_IDENTITY_ATTESTATION",
-      "github_identity_attestation_required": true,
-      "owner_approval": null,
+      "mapping_status": "approved_primary_domain_owner",
+      "decision": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "user_approval_status": "APPROVED_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "github_identity_attestation_required": false,
+      "owner_approval": {
+        "approval_record_id": "chat-approval-2026-12-07-01",
+        "approver_github_login": "ireanjordan24",
+        "approver_github_user_id": 217240021,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "repository_permission": "admin",
+        "verification_method": "authenticated_github_account_and_repository_permission_lookup",
+        "verified_on": "2026-12-07",
+        "cryptographic_signature": "not_present"
+      },
       "evidence": [
         "config/generated/masterbot-55-domain-crosswalk.json",
-        "config/review/masterbot-domain-crosswalk-owner-review.json",
         "config/review/division-owner-conversation-approval.json"
-      ],
-      "no_mapping_inferred": true
+      ]
     }
   ],
   "shared_platform_masterbots": [
@@ -885,11 +1111,20 @@
         "pack.rerank",
         "pack.summarize"
       ],
-      "decision": "SHARED_PLATFORM_ROLE_REQUIRES_OWNER_CONFIRMATION",
-      "user_approval_status": "ACCEPTED_AS_SHARED_PLATFORM_SERVICES_NO_PRIMARY_DOMAIN_OWNER",
-      "github_identity_attestation_required": true,
-      "owner_confirmation_required": true,
-      "owner_approval": null,
+      "decision": "APPROVED_SHARED_PLATFORM_ROLE_NO_PRIMARY_DOMAIN",
+      "user_approval_status": "APPROVED_SHARED_PLATFORM_SERVICES_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "github_identity_attestation_required": false,
+      "owner_confirmation_required": false,
+      "owner_approval": {
+        "approval_record_id": "chat-approval-2026-12-07-01",
+        "approver_github_login": "ireanjordan24",
+        "approver_github_user_id": 217240021,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "repository_permission": "admin",
+        "verification_method": "authenticated_github_account_and_repository_permission_lookup",
+        "verified_on": "2026-12-07",
+        "cryptographic_signature": "not_present"
+      },
       "evidence": [
         "config/masterbot-65-registry.json",
         "config/division-reconciliation-policy.json",
@@ -913,11 +1148,20 @@
         "pack.reason",
         "pack.safety"
       ],
-      "decision": "SHARED_PLATFORM_ROLE_REQUIRES_OWNER_CONFIRMATION",
-      "user_approval_status": "ACCEPTED_AS_SHARED_PLATFORM_SERVICES_NO_PRIMARY_DOMAIN_OWNER",
-      "github_identity_attestation_required": true,
-      "owner_confirmation_required": true,
-      "owner_approval": null,
+      "decision": "APPROVED_SHARED_PLATFORM_ROLE_NO_PRIMARY_DOMAIN",
+      "user_approval_status": "APPROVED_SHARED_PLATFORM_SERVICES_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "github_identity_attestation_required": false,
+      "owner_confirmation_required": false,
+      "owner_approval": {
+        "approval_record_id": "chat-approval-2026-12-07-01",
+        "approver_github_login": "ireanjordan24",
+        "approver_github_user_id": 217240021,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "repository_permission": "admin",
+        "verification_method": "authenticated_github_account_and_repository_permission_lookup",
+        "verified_on": "2026-12-07",
+        "cryptographic_signature": "not_present"
+      },
       "evidence": [
         "config/masterbot-65-registry.json",
         "config/division-reconciliation-policy.json",
@@ -943,11 +1187,20 @@
         "pack.embed",
         "pack.summarize"
       ],
-      "decision": "SHARED_PLATFORM_ROLE_REQUIRES_OWNER_CONFIRMATION",
-      "user_approval_status": "ACCEPTED_AS_SHARED_PLATFORM_SERVICES_NO_PRIMARY_DOMAIN_OWNER",
-      "github_identity_attestation_required": true,
-      "owner_confirmation_required": true,
-      "owner_approval": null,
+      "decision": "APPROVED_SHARED_PLATFORM_ROLE_NO_PRIMARY_DOMAIN",
+      "user_approval_status": "APPROVED_SHARED_PLATFORM_SERVICES_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "github_identity_attestation_required": false,
+      "owner_confirmation_required": false,
+      "owner_approval": {
+        "approval_record_id": "chat-approval-2026-12-07-01",
+        "approver_github_login": "ireanjordan24",
+        "approver_github_user_id": 217240021,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "repository_permission": "admin",
+        "verification_method": "authenticated_github_account_and_repository_permission_lookup",
+        "verified_on": "2026-12-07",
+        "cryptographic_signature": "not_present"
+      },
       "evidence": [
         "config/masterbot-65-registry.json",
         "config/division-reconciliation-policy.json",
@@ -971,11 +1224,20 @@
         "pack.reason",
         "pack.safety"
       ],
-      "decision": "SHARED_PLATFORM_ROLE_REQUIRES_OWNER_CONFIRMATION",
-      "user_approval_status": "ACCEPTED_AS_SHARED_PLATFORM_SERVICES_NO_PRIMARY_DOMAIN_OWNER",
-      "github_identity_attestation_required": true,
-      "owner_confirmation_required": true,
-      "owner_approval": null,
+      "decision": "APPROVED_SHARED_PLATFORM_ROLE_NO_PRIMARY_DOMAIN",
+      "user_approval_status": "APPROVED_SHARED_PLATFORM_SERVICES_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "github_identity_attestation_required": false,
+      "owner_confirmation_required": false,
+      "owner_approval": {
+        "approval_record_id": "chat-approval-2026-12-07-01",
+        "approver_github_login": "ireanjordan24",
+        "approver_github_user_id": 217240021,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "repository_permission": "admin",
+        "verification_method": "authenticated_github_account_and_repository_permission_lookup",
+        "verified_on": "2026-12-07",
+        "cryptographic_signature": "not_present"
+      },
       "evidence": [
         "config/masterbot-65-registry.json",
         "config/division-reconciliation-policy.json",
@@ -1000,11 +1262,20 @@
         "pack.safety",
         "pack.code"
       ],
-      "decision": "SHARED_PLATFORM_ROLE_REQUIRES_OWNER_CONFIRMATION",
-      "user_approval_status": "ACCEPTED_AS_SHARED_PLATFORM_SERVICES_NO_PRIMARY_DOMAIN_OWNER",
-      "github_identity_attestation_required": true,
-      "owner_confirmation_required": true,
-      "owner_approval": null,
+      "decision": "APPROVED_SHARED_PLATFORM_ROLE_NO_PRIMARY_DOMAIN",
+      "user_approval_status": "APPROVED_SHARED_PLATFORM_SERVICES_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "github_identity_attestation_required": false,
+      "owner_confirmation_required": false,
+      "owner_approval": {
+        "approval_record_id": "chat-approval-2026-12-07-01",
+        "approver_github_login": "ireanjordan24",
+        "approver_github_user_id": 217240021,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "repository_permission": "admin",
+        "verification_method": "authenticated_github_account_and_repository_permission_lookup",
+        "verified_on": "2026-12-07",
+        "cryptographic_signature": "not_present"
+      },
       "evidence": [
         "config/masterbot-65-registry.json",
         "config/division-reconciliation-policy.json",
@@ -1028,11 +1299,20 @@
         "pack.reason",
         "pack.safety"
       ],
-      "decision": "SHARED_PLATFORM_ROLE_REQUIRES_OWNER_CONFIRMATION",
-      "user_approval_status": "ACCEPTED_AS_SHARED_PLATFORM_SERVICES_NO_PRIMARY_DOMAIN_OWNER",
-      "github_identity_attestation_required": true,
-      "owner_confirmation_required": true,
-      "owner_approval": null,
+      "decision": "APPROVED_SHARED_PLATFORM_ROLE_NO_PRIMARY_DOMAIN",
+      "user_approval_status": "APPROVED_SHARED_PLATFORM_SERVICES_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "github_identity_attestation_required": false,
+      "owner_confirmation_required": false,
+      "owner_approval": {
+        "approval_record_id": "chat-approval-2026-12-07-01",
+        "approver_github_login": "ireanjordan24",
+        "approver_github_user_id": 217240021,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "repository_permission": "admin",
+        "verification_method": "authenticated_github_account_and_repository_permission_lookup",
+        "verified_on": "2026-12-07",
+        "cryptographic_signature": "not_present"
+      },
       "evidence": [
         "config/masterbot-65-registry.json",
         "config/division-reconciliation-policy.json",
@@ -1057,11 +1337,20 @@
         "pack.safety",
         "pack.translate"
       ],
-      "decision": "SHARED_PLATFORM_ROLE_REQUIRES_OWNER_CONFIRMATION",
-      "user_approval_status": "ACCEPTED_AS_SHARED_PLATFORM_SERVICES_NO_PRIMARY_DOMAIN_OWNER",
-      "github_identity_attestation_required": true,
-      "owner_confirmation_required": true,
-      "owner_approval": null,
+      "decision": "APPROVED_SHARED_PLATFORM_ROLE_NO_PRIMARY_DOMAIN",
+      "user_approval_status": "APPROVED_SHARED_PLATFORM_SERVICES_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "github_identity_attestation_required": false,
+      "owner_confirmation_required": false,
+      "owner_approval": {
+        "approval_record_id": "chat-approval-2026-12-07-01",
+        "approver_github_login": "ireanjordan24",
+        "approver_github_user_id": 217240021,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "repository_permission": "admin",
+        "verification_method": "authenticated_github_account_and_repository_permission_lookup",
+        "verified_on": "2026-12-07",
+        "cryptographic_signature": "not_present"
+      },
       "evidence": [
         "config/masterbot-65-registry.json",
         "config/division-reconciliation-policy.json",
@@ -1086,11 +1375,20 @@
         "pack.safety",
         "pack.vision"
       ],
-      "decision": "SHARED_PLATFORM_ROLE_REQUIRES_OWNER_CONFIRMATION",
-      "user_approval_status": "ACCEPTED_AS_SHARED_PLATFORM_SERVICES_NO_PRIMARY_DOMAIN_OWNER",
-      "github_identity_attestation_required": true,
-      "owner_confirmation_required": true,
-      "owner_approval": null,
+      "decision": "APPROVED_SHARED_PLATFORM_ROLE_NO_PRIMARY_DOMAIN",
+      "user_approval_status": "APPROVED_SHARED_PLATFORM_SERVICES_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "github_identity_attestation_required": false,
+      "owner_confirmation_required": false,
+      "owner_approval": {
+        "approval_record_id": "chat-approval-2026-12-07-01",
+        "approver_github_login": "ireanjordan24",
+        "approver_github_user_id": 217240021,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "repository_permission": "admin",
+        "verification_method": "authenticated_github_account_and_repository_permission_lookup",
+        "verified_on": "2026-12-07",
+        "cryptographic_signature": "not_present"
+      },
       "evidence": [
         "config/masterbot-65-registry.json",
         "config/division-reconciliation-policy.json",
@@ -1115,11 +1413,20 @@
         "pack.safety",
         "pack.speech"
       ],
-      "decision": "SHARED_PLATFORM_ROLE_REQUIRES_OWNER_CONFIRMATION",
-      "user_approval_status": "ACCEPTED_AS_SHARED_PLATFORM_SERVICES_NO_PRIMARY_DOMAIN_OWNER",
-      "github_identity_attestation_required": true,
-      "owner_confirmation_required": true,
-      "owner_approval": null,
+      "decision": "APPROVED_SHARED_PLATFORM_ROLE_NO_PRIMARY_DOMAIN",
+      "user_approval_status": "APPROVED_SHARED_PLATFORM_SERVICES_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "github_identity_attestation_required": false,
+      "owner_confirmation_required": false,
+      "owner_approval": {
+        "approval_record_id": "chat-approval-2026-12-07-01",
+        "approver_github_login": "ireanjordan24",
+        "approver_github_user_id": 217240021,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "repository_permission": "admin",
+        "verification_method": "authenticated_github_account_and_repository_permission_lookup",
+        "verified_on": "2026-12-07",
+        "cryptographic_signature": "not_present"
+      },
       "evidence": [
         "config/masterbot-65-registry.json",
         "config/division-reconciliation-policy.json",
@@ -1144,11 +1451,20 @@
         "pack.safety",
         "pack.speech"
       ],
-      "decision": "SHARED_PLATFORM_ROLE_REQUIRES_OWNER_CONFIRMATION",
-      "user_approval_status": "ACCEPTED_AS_SHARED_PLATFORM_SERVICES_NO_PRIMARY_DOMAIN_OWNER",
-      "github_identity_attestation_required": true,
-      "owner_confirmation_required": true,
-      "owner_approval": null,
+      "decision": "APPROVED_SHARED_PLATFORM_ROLE_NO_PRIMARY_DOMAIN",
+      "user_approval_status": "APPROVED_SHARED_PLATFORM_SERVICES_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "github_identity_attestation_required": false,
+      "owner_confirmation_required": false,
+      "owner_approval": {
+        "approval_record_id": "chat-approval-2026-12-07-01",
+        "approver_github_login": "ireanjordan24",
+        "approver_github_user_id": 217240021,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "repository_permission": "admin",
+        "verification_method": "authenticated_github_account_and_repository_permission_lookup",
+        "verified_on": "2026-12-07",
+        "cryptographic_signature": "not_present"
+      },
       "evidence": [
         "config/masterbot-65-registry.json",
         "config/division-reconciliation-policy.json",
@@ -1173,11 +1489,20 @@
         "pack.safety",
         "pack.code"
       ],
-      "decision": "SHARED_PLATFORM_ROLE_REQUIRES_OWNER_CONFIRMATION",
-      "user_approval_status": "ACCEPTED_AS_SHARED_PLATFORM_SERVICES_NO_PRIMARY_DOMAIN_OWNER",
-      "github_identity_attestation_required": true,
-      "owner_confirmation_required": true,
-      "owner_approval": null,
+      "decision": "APPROVED_SHARED_PLATFORM_ROLE_NO_PRIMARY_DOMAIN",
+      "user_approval_status": "APPROVED_SHARED_PLATFORM_SERVICES_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "github_identity_attestation_required": false,
+      "owner_confirmation_required": false,
+      "owner_approval": {
+        "approval_record_id": "chat-approval-2026-12-07-01",
+        "approver_github_login": "ireanjordan24",
+        "approver_github_user_id": 217240021,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "repository_permission": "admin",
+        "verification_method": "authenticated_github_account_and_repository_permission_lookup",
+        "verified_on": "2026-12-07",
+        "cryptographic_signature": "not_present"
+      },
       "evidence": [
         "config/masterbot-65-registry.json",
         "config/division-reconciliation-policy.json",
@@ -1202,11 +1527,20 @@
         "pack.safety",
         "pack.rerank"
       ],
-      "decision": "SHARED_PLATFORM_ROLE_REQUIRES_OWNER_CONFIRMATION",
-      "user_approval_status": "ACCEPTED_AS_SHARED_PLATFORM_SERVICES_NO_PRIMARY_DOMAIN_OWNER",
-      "github_identity_attestation_required": true,
-      "owner_confirmation_required": true,
-      "owner_approval": null,
+      "decision": "APPROVED_SHARED_PLATFORM_ROLE_NO_PRIMARY_DOMAIN",
+      "user_approval_status": "APPROVED_SHARED_PLATFORM_SERVICES_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "github_identity_attestation_required": false,
+      "owner_confirmation_required": false,
+      "owner_approval": {
+        "approval_record_id": "chat-approval-2026-12-07-01",
+        "approver_github_login": "ireanjordan24",
+        "approver_github_user_id": 217240021,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "repository_permission": "admin",
+        "verification_method": "authenticated_github_account_and_repository_permission_lookup",
+        "verified_on": "2026-12-07",
+        "cryptographic_signature": "not_present"
+      },
       "evidence": [
         "config/masterbot-65-registry.json",
         "config/division-reconciliation-policy.json",
@@ -1230,11 +1564,20 @@
         "pack.reason",
         "pack.safety"
       ],
-      "decision": "SHARED_PLATFORM_ROLE_REQUIRES_OWNER_CONFIRMATION",
-      "user_approval_status": "ACCEPTED_AS_SHARED_PLATFORM_SERVICES_NO_PRIMARY_DOMAIN_OWNER",
-      "github_identity_attestation_required": true,
-      "owner_confirmation_required": true,
-      "owner_approval": null,
+      "decision": "APPROVED_SHARED_PLATFORM_ROLE_NO_PRIMARY_DOMAIN",
+      "user_approval_status": "APPROVED_SHARED_PLATFORM_SERVICES_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "github_identity_attestation_required": false,
+      "owner_confirmation_required": false,
+      "owner_approval": {
+        "approval_record_id": "chat-approval-2026-12-07-01",
+        "approver_github_login": "ireanjordan24",
+        "approver_github_user_id": 217240021,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "repository_permission": "admin",
+        "verification_method": "authenticated_github_account_and_repository_permission_lookup",
+        "verified_on": "2026-12-07",
+        "cryptographic_signature": "not_present"
+      },
       "evidence": [
         "config/masterbot-65-registry.json",
         "config/division-reconciliation-policy.json",
@@ -1259,11 +1602,20 @@
         "pack.safety",
         "pack.summarize"
       ],
-      "decision": "SHARED_PLATFORM_ROLE_REQUIRES_OWNER_CONFIRMATION",
-      "user_approval_status": "ACCEPTED_AS_SHARED_PLATFORM_SERVICES_NO_PRIMARY_DOMAIN_OWNER",
-      "github_identity_attestation_required": true,
-      "owner_confirmation_required": true,
-      "owner_approval": null,
+      "decision": "APPROVED_SHARED_PLATFORM_ROLE_NO_PRIMARY_DOMAIN",
+      "user_approval_status": "APPROVED_SHARED_PLATFORM_SERVICES_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "github_identity_attestation_required": false,
+      "owner_confirmation_required": false,
+      "owner_approval": {
+        "approval_record_id": "chat-approval-2026-12-07-01",
+        "approver_github_login": "ireanjordan24",
+        "approver_github_user_id": 217240021,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "repository_permission": "admin",
+        "verification_method": "authenticated_github_account_and_repository_permission_lookup",
+        "verified_on": "2026-12-07",
+        "cryptographic_signature": "not_present"
+      },
       "evidence": [
         "config/masterbot-65-registry.json",
         "config/division-reconciliation-policy.json",
@@ -1287,11 +1639,20 @@
         "pack.reason",
         "pack.safety"
       ],
-      "decision": "SHARED_PLATFORM_ROLE_REQUIRES_OWNER_CONFIRMATION",
-      "user_approval_status": "ACCEPTED_AS_SHARED_PLATFORM_SERVICES_NO_PRIMARY_DOMAIN_OWNER",
-      "github_identity_attestation_required": true,
-      "owner_confirmation_required": true,
-      "owner_approval": null,
+      "decision": "APPROVED_SHARED_PLATFORM_ROLE_NO_PRIMARY_DOMAIN",
+      "user_approval_status": "APPROVED_SHARED_PLATFORM_SERVICES_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "github_identity_attestation_required": false,
+      "owner_confirmation_required": false,
+      "owner_approval": {
+        "approval_record_id": "chat-approval-2026-12-07-01",
+        "approver_github_login": "ireanjordan24",
+        "approver_github_user_id": 217240021,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "repository_permission": "admin",
+        "verification_method": "authenticated_github_account_and_repository_permission_lookup",
+        "verified_on": "2026-12-07",
+        "cryptographic_signature": "not_present"
+      },
       "evidence": [
         "config/masterbot-65-registry.json",
         "config/division-reconciliation-policy.json",
@@ -1317,11 +1678,20 @@
         "pack.code",
         "pack.vision"
       ],
-      "decision": "SHARED_PLATFORM_ROLE_REQUIRES_OWNER_CONFIRMATION",
-      "user_approval_status": "ACCEPTED_AS_SHARED_PLATFORM_SERVICES_NO_PRIMARY_DOMAIN_OWNER",
-      "github_identity_attestation_required": true,
-      "owner_confirmation_required": true,
-      "owner_approval": null,
+      "decision": "APPROVED_SHARED_PLATFORM_ROLE_NO_PRIMARY_DOMAIN",
+      "user_approval_status": "APPROVED_SHARED_PLATFORM_SERVICES_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "github_identity_attestation_required": false,
+      "owner_confirmation_required": false,
+      "owner_approval": {
+        "approval_record_id": "chat-approval-2026-12-07-01",
+        "approver_github_login": "ireanjordan24",
+        "approver_github_user_id": 217240021,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "repository_permission": "admin",
+        "verification_method": "authenticated_github_account_and_repository_permission_lookup",
+        "verified_on": "2026-12-07",
+        "cryptographic_signature": "not_present"
+      },
       "evidence": [
         "config/masterbot-65-registry.json",
         "config/division-reconciliation-policy.json",
@@ -1347,11 +1717,20 @@
         "pack.embed",
         "pack.rerank"
       ],
-      "decision": "SHARED_PLATFORM_ROLE_REQUIRES_OWNER_CONFIRMATION",
-      "user_approval_status": "ACCEPTED_AS_SHARED_PLATFORM_SERVICES_NO_PRIMARY_DOMAIN_OWNER",
-      "github_identity_attestation_required": true,
-      "owner_confirmation_required": true,
-      "owner_approval": null,
+      "decision": "APPROVED_SHARED_PLATFORM_ROLE_NO_PRIMARY_DOMAIN",
+      "user_approval_status": "APPROVED_SHARED_PLATFORM_SERVICES_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "github_identity_attestation_required": false,
+      "owner_confirmation_required": false,
+      "owner_approval": {
+        "approval_record_id": "chat-approval-2026-12-07-01",
+        "approver_github_login": "ireanjordan24",
+        "approver_github_user_id": 217240021,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "repository_permission": "admin",
+        "verification_method": "authenticated_github_account_and_repository_permission_lookup",
+        "verified_on": "2026-12-07",
+        "cryptographic_signature": "not_present"
+      },
       "evidence": [
         "config/masterbot-65-registry.json",
         "config/division-reconciliation-policy.json",
@@ -1375,11 +1754,20 @@
         "pack.reason",
         "pack.safety"
       ],
-      "decision": "SHARED_PLATFORM_ROLE_REQUIRES_OWNER_CONFIRMATION",
-      "user_approval_status": "ACCEPTED_AS_SHARED_PLATFORM_SERVICES_NO_PRIMARY_DOMAIN_OWNER",
-      "github_identity_attestation_required": true,
-      "owner_confirmation_required": true,
-      "owner_approval": null,
+      "decision": "APPROVED_SHARED_PLATFORM_ROLE_NO_PRIMARY_DOMAIN",
+      "user_approval_status": "APPROVED_SHARED_PLATFORM_SERVICES_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "github_identity_attestation_required": false,
+      "owner_confirmation_required": false,
+      "owner_approval": {
+        "approval_record_id": "chat-approval-2026-12-07-01",
+        "approver_github_login": "ireanjordan24",
+        "approver_github_user_id": 217240021,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "repository_permission": "admin",
+        "verification_method": "authenticated_github_account_and_repository_permission_lookup",
+        "verified_on": "2026-12-07",
+        "cryptographic_signature": "not_present"
+      },
       "evidence": [
         "config/masterbot-65-registry.json",
         "config/division-reconciliation-policy.json",
@@ -1405,11 +1793,20 @@
         "pack.embed",
         "pack.rerank"
       ],
-      "decision": "SHARED_PLATFORM_ROLE_REQUIRES_OWNER_CONFIRMATION",
-      "user_approval_status": "ACCEPTED_AS_SHARED_PLATFORM_SERVICES_NO_PRIMARY_DOMAIN_OWNER",
-      "github_identity_attestation_required": true,
-      "owner_confirmation_required": true,
-      "owner_approval": null,
+      "decision": "APPROVED_SHARED_PLATFORM_ROLE_NO_PRIMARY_DOMAIN",
+      "user_approval_status": "APPROVED_SHARED_PLATFORM_SERVICES_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "github_identity_attestation_required": false,
+      "owner_confirmation_required": false,
+      "owner_approval": {
+        "approval_record_id": "chat-approval-2026-12-07-01",
+        "approver_github_login": "ireanjordan24",
+        "approver_github_user_id": 217240021,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "repository_permission": "admin",
+        "verification_method": "authenticated_github_account_and_repository_permission_lookup",
+        "verified_on": "2026-12-07",
+        "cryptographic_signature": "not_present"
+      },
       "evidence": [
         "config/masterbot-65-registry.json",
         "config/division-reconciliation-policy.json",
@@ -1433,11 +1830,20 @@
         "pack.reason",
         "pack.safety"
       ],
-      "decision": "SHARED_PLATFORM_ROLE_REQUIRES_OWNER_CONFIRMATION",
-      "user_approval_status": "ACCEPTED_AS_SHARED_PLATFORM_SERVICES_NO_PRIMARY_DOMAIN_OWNER",
-      "github_identity_attestation_required": true,
-      "owner_confirmation_required": true,
-      "owner_approval": null,
+      "decision": "APPROVED_SHARED_PLATFORM_ROLE_NO_PRIMARY_DOMAIN",
+      "user_approval_status": "APPROVED_SHARED_PLATFORM_SERVICES_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "github_identity_attestation_required": false,
+      "owner_confirmation_required": false,
+      "owner_approval": {
+        "approval_record_id": "chat-approval-2026-12-07-01",
+        "approver_github_login": "ireanjordan24",
+        "approver_github_user_id": 217240021,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "repository_permission": "admin",
+        "verification_method": "authenticated_github_account_and_repository_permission_lookup",
+        "verified_on": "2026-12-07",
+        "cryptographic_signature": "not_present"
+      },
       "evidence": [
         "config/masterbot-65-registry.json",
         "config/division-reconciliation-policy.json",
@@ -1456,19 +1862,29 @@
       ],
       "proposed_collaborator_masterbot_id": 3,
       "related_domain": "DreamSalesPro",
-      "masterbot_link_status": "proposed_requires_owner_review",
+      "masterbot_link_status": "approved_collaborator_mapping_no_primary_domain",
       "resource_bundle_id": "domain-resource-dreamaffiliate",
-      "decision": "PENDING_OWNER_REVIEW",
-      "user_approval_status": "APPROVED_BY_USER_IN_CHAT_PENDING_GITHUB_IDENTITY_ATTESTATION",
-      "github_identity_attestation_required": true,
-      "owner_approval": null,
+      "decision": "APPROVED_COLLABORATOR_MAPPING_NO_PRIMARY_DOMAIN_BOT",
+      "user_approval_status": "APPROVED_COLLABORATOR_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "github_identity_attestation_required": false,
+      "owner_approval": {
+        "approval_record_id": "chat-approval-2026-12-07-01",
+        "approver_github_login": "ireanjordan24",
+        "approver_github_user_id": 217240021,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "repository_permission": "admin",
+        "verification_method": "authenticated_github_account_and_repository_permission_lookup",
+        "verified_on": "2026-12-07",
+        "cryptographic_signature": "not_present"
+      },
       "evidence": [
         "App_bots/DreamAffiliate.json",
         "config/division-reconciliation-policy.json",
         "config/generated/division-reconciliation.json",
         "shared/division-production-contract.ts"
       ],
-      "no_mapping_inferred": true
+      "no_mapping_inferred": true,
+      "no_primary_domain_owner": true
     },
     {
       "domain_id": "dreamagency",
@@ -1478,19 +1894,29 @@
       ],
       "proposed_collaborator_masterbot_id": 6,
       "related_domain": "DreamProServices",
-      "masterbot_link_status": "proposed_requires_owner_review",
+      "masterbot_link_status": "approved_collaborator_mapping_no_primary_domain",
       "resource_bundle_id": "domain-resource-dreamagency",
-      "decision": "PENDING_OWNER_REVIEW",
-      "user_approval_status": "APPROVED_BY_USER_IN_CHAT_PENDING_GITHUB_IDENTITY_ATTESTATION",
-      "github_identity_attestation_required": true,
-      "owner_approval": null,
+      "decision": "APPROVED_COLLABORATOR_MAPPING_NO_PRIMARY_DOMAIN_BOT",
+      "user_approval_status": "APPROVED_COLLABORATOR_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "github_identity_attestation_required": false,
+      "owner_approval": {
+        "approval_record_id": "chat-approval-2026-12-07-01",
+        "approver_github_login": "ireanjordan24",
+        "approver_github_user_id": 217240021,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "repository_permission": "admin",
+        "verification_method": "authenticated_github_account_and_repository_permission_lookup",
+        "verified_on": "2026-12-07",
+        "cryptographic_signature": "not_present"
+      },
       "evidence": [
         "App_bots/DreamAgency.json",
         "config/division-reconciliation-policy.json",
         "config/generated/division-reconciliation.json",
         "shared/division-production-contract.ts"
       ],
-      "no_mapping_inferred": true
+      "no_mapping_inferred": true,
+      "no_primary_domain_owner": true
     },
     {
       "domain_id": "dreamfoundry",
@@ -1500,19 +1926,29 @@
       ],
       "proposed_collaborator_masterbot_id": 4,
       "related_domain": "DreamAIInfra",
-      "masterbot_link_status": "proposed_requires_owner_review",
+      "masterbot_link_status": "approved_collaborator_mapping_no_primary_domain",
       "resource_bundle_id": "domain-resource-dreamfoundry",
-      "decision": "PENDING_OWNER_REVIEW",
-      "user_approval_status": "APPROVED_BY_USER_IN_CHAT_PENDING_GITHUB_IDENTITY_ATTESTATION",
-      "github_identity_attestation_required": true,
-      "owner_approval": null,
+      "decision": "APPROVED_COLLABORATOR_MAPPING_NO_PRIMARY_DOMAIN_BOT",
+      "user_approval_status": "APPROVED_COLLABORATOR_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "github_identity_attestation_required": false,
+      "owner_approval": {
+        "approval_record_id": "chat-approval-2026-12-07-01",
+        "approver_github_login": "ireanjordan24",
+        "approver_github_user_id": 217240021,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "repository_permission": "admin",
+        "verification_method": "authenticated_github_account_and_repository_permission_lookup",
+        "verified_on": "2026-12-07",
+        "cryptographic_signature": "not_present"
+      },
       "evidence": [
         "App_bots/DreamFoundry.json",
         "config/division-reconciliation-policy.json",
         "config/generated/division-reconciliation.json",
         "shared/division-production-contract.ts"
       ],
-      "no_mapping_inferred": true
+      "no_mapping_inferred": true,
+      "no_primary_domain_owner": true
     },
     {
       "domain_id": "dreamfranchise",
@@ -1522,19 +1958,29 @@
       ],
       "proposed_collaborator_masterbot_id": 40,
       "related_domain": "DreamBizLaunch",
-      "masterbot_link_status": "proposed_requires_owner_review",
+      "masterbot_link_status": "approved_collaborator_mapping_no_primary_domain",
       "resource_bundle_id": "domain-resource-dreamfranchise",
-      "decision": "PENDING_OWNER_REVIEW",
-      "user_approval_status": "APPROVED_BY_USER_IN_CHAT_PENDING_GITHUB_IDENTITY_ATTESTATION",
-      "github_identity_attestation_required": true,
-      "owner_approval": null,
+      "decision": "APPROVED_COLLABORATOR_MAPPING_NO_PRIMARY_DOMAIN_BOT",
+      "user_approval_status": "APPROVED_COLLABORATOR_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "github_identity_attestation_required": false,
+      "owner_approval": {
+        "approval_record_id": "chat-approval-2026-12-07-01",
+        "approver_github_login": "ireanjordan24",
+        "approver_github_user_id": 217240021,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "repository_permission": "admin",
+        "verification_method": "authenticated_github_account_and_repository_permission_lookup",
+        "verified_on": "2026-12-07",
+        "cryptographic_signature": "not_present"
+      },
       "evidence": [
         "App_bots/DreamFranchise.json",
         "config/division-reconciliation-policy.json",
         "config/generated/division-reconciliation.json",
         "shared/division-production-contract.ts"
       ],
-      "no_mapping_inferred": true
+      "no_mapping_inferred": true,
+      "no_primary_domain_owner": true
     },
     {
       "domain_id": "dreamintegrations",
@@ -1544,19 +1990,29 @@
       ],
       "proposed_collaborator_masterbot_id": 41,
       "related_domain": "DreamCodeLab",
-      "masterbot_link_status": "proposed_requires_owner_review",
+      "masterbot_link_status": "approved_collaborator_mapping_no_primary_domain",
       "resource_bundle_id": "domain-resource-dreamintegrations",
-      "decision": "PENDING_OWNER_REVIEW",
-      "user_approval_status": "APPROVED_BY_USER_IN_CHAT_PENDING_GITHUB_IDENTITY_ATTESTATION",
-      "github_identity_attestation_required": true,
-      "owner_approval": null,
+      "decision": "APPROVED_COLLABORATOR_MAPPING_NO_PRIMARY_DOMAIN_BOT",
+      "user_approval_status": "APPROVED_COLLABORATOR_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "github_identity_attestation_required": false,
+      "owner_approval": {
+        "approval_record_id": "chat-approval-2026-12-07-01",
+        "approver_github_login": "ireanjordan24",
+        "approver_github_user_id": 217240021,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "repository_permission": "admin",
+        "verification_method": "authenticated_github_account_and_repository_permission_lookup",
+        "verified_on": "2026-12-07",
+        "cryptographic_signature": "not_present"
+      },
       "evidence": [
         "App_bots/DreamIntegrations.json",
         "config/division-reconciliation-policy.json",
         "config/generated/division-reconciliation.json",
         "shared/division-production-contract.ts"
       ],
-      "no_mapping_inferred": true
+      "no_mapping_inferred": true,
+      "no_primary_domain_owner": true
     },
     {
       "domain_id": "dreamlicensing",
@@ -1566,19 +2022,29 @@
       ],
       "proposed_collaborator_masterbot_id": 23,
       "related_domain": "DreamLegal",
-      "masterbot_link_status": "proposed_requires_owner_review",
+      "masterbot_link_status": "approved_collaborator_mapping_no_primary_domain",
       "resource_bundle_id": "domain-resource-dreamlicensing",
-      "decision": "PENDING_OWNER_REVIEW",
-      "user_approval_status": "APPROVED_BY_USER_IN_CHAT_PENDING_GITHUB_IDENTITY_ATTESTATION",
-      "github_identity_attestation_required": true,
-      "owner_approval": null,
+      "decision": "APPROVED_COLLABORATOR_MAPPING_NO_PRIMARY_DOMAIN_BOT",
+      "user_approval_status": "APPROVED_COLLABORATOR_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "github_identity_attestation_required": false,
+      "owner_approval": {
+        "approval_record_id": "chat-approval-2026-12-07-01",
+        "approver_github_login": "ireanjordan24",
+        "approver_github_user_id": 217240021,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "repository_permission": "admin",
+        "verification_method": "authenticated_github_account_and_repository_permission_lookup",
+        "verified_on": "2026-12-07",
+        "cryptographic_signature": "not_present"
+      },
       "evidence": [
         "App_bots/DreamLicensing.json",
         "config/division-reconciliation-policy.json",
         "config/generated/division-reconciliation.json",
         "shared/division-production-contract.ts"
       ],
-      "no_mapping_inferred": true
+      "no_mapping_inferred": true,
+      "no_primary_domain_owner": true
     },
     {
       "domain_id": "dreamrobotics",
@@ -1588,19 +2054,29 @@
       ],
       "proposed_collaborator_masterbot_id": 4,
       "related_domain": "DreamAIInfra",
-      "masterbot_link_status": "proposed_requires_owner_review",
+      "masterbot_link_status": "approved_collaborator_mapping_no_primary_domain",
       "resource_bundle_id": "domain-resource-dreamrobotics",
-      "decision": "PENDING_OWNER_REVIEW",
-      "user_approval_status": "APPROVED_BY_USER_IN_CHAT_PENDING_GITHUB_IDENTITY_ATTESTATION",
-      "github_identity_attestation_required": true,
-      "owner_approval": null,
+      "decision": "APPROVED_COLLABORATOR_MAPPING_NO_PRIMARY_DOMAIN_BOT",
+      "user_approval_status": "APPROVED_COLLABORATOR_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "github_identity_attestation_required": false,
+      "owner_approval": {
+        "approval_record_id": "chat-approval-2026-12-07-01",
+        "approver_github_login": "ireanjordan24",
+        "approver_github_user_id": 217240021,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "repository_permission": "admin",
+        "verification_method": "authenticated_github_account_and_repository_permission_lookup",
+        "verified_on": "2026-12-07",
+        "cryptographic_signature": "not_present"
+      },
       "evidence": [
         "App_bots/DreamRobotics.json",
         "config/division-reconciliation-policy.json",
         "config/generated/division-reconciliation.json",
         "shared/division-production-contract.ts"
       ],
-      "no_mapping_inferred": true
+      "no_mapping_inferred": true,
+      "no_primary_domain_owner": true
     },
     {
       "domain_id": "dreamsaas",
@@ -1610,19 +2086,29 @@
       ],
       "proposed_collaborator_masterbot_id": 9,
       "related_domain": "DreamAutomation",
-      "masterbot_link_status": "proposed_requires_owner_review",
+      "masterbot_link_status": "approved_collaborator_mapping_no_primary_domain",
       "resource_bundle_id": "domain-resource-dreamsaas",
-      "decision": "PENDING_OWNER_REVIEW",
-      "user_approval_status": "APPROVED_BY_USER_IN_CHAT_PENDING_GITHUB_IDENTITY_ATTESTATION",
-      "github_identity_attestation_required": true,
-      "owner_approval": null,
+      "decision": "APPROVED_COLLABORATOR_MAPPING_NO_PRIMARY_DOMAIN_BOT",
+      "user_approval_status": "APPROVED_COLLABORATOR_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "github_identity_attestation_required": false,
+      "owner_approval": {
+        "approval_record_id": "chat-approval-2026-12-07-01",
+        "approver_github_login": "ireanjordan24",
+        "approver_github_user_id": 217240021,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "repository_permission": "admin",
+        "verification_method": "authenticated_github_account_and_repository_permission_lookup",
+        "verified_on": "2026-12-07",
+        "cryptographic_signature": "not_present"
+      },
       "evidence": [
         "App_bots/DreamSaaS.json",
         "config/division-reconciliation-policy.json",
         "config/generated/division-reconciliation.json",
         "shared/division-production-contract.ts"
       ],
-      "no_mapping_inferred": true
+      "no_mapping_inferred": true,
+      "no_primary_domain_owner": true
     },
     {
       "domain_id": "dreamstreaming",
@@ -1632,19 +2118,29 @@
       ],
       "proposed_collaborator_masterbot_id": 11,
       "related_domain": "DreamContent",
-      "masterbot_link_status": "proposed_requires_owner_review",
+      "masterbot_link_status": "approved_collaborator_mapping_no_primary_domain",
       "resource_bundle_id": "domain-resource-dreamstreaming",
-      "decision": "PENDING_OWNER_REVIEW",
-      "user_approval_status": "APPROVED_BY_USER_IN_CHAT_PENDING_GITHUB_IDENTITY_ATTESTATION",
-      "github_identity_attestation_required": true,
-      "owner_approval": null,
+      "decision": "APPROVED_COLLABORATOR_MAPPING_NO_PRIMARY_DOMAIN_BOT",
+      "user_approval_status": "APPROVED_COLLABORATOR_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "github_identity_attestation_required": false,
+      "owner_approval": {
+        "approval_record_id": "chat-approval-2026-12-07-01",
+        "approver_github_login": "ireanjordan24",
+        "approver_github_user_id": 217240021,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "repository_permission": "admin",
+        "verification_method": "authenticated_github_account_and_repository_permission_lookup",
+        "verified_on": "2026-12-07",
+        "cryptographic_signature": "not_present"
+      },
       "evidence": [
         "App_bots/DreamStreaming.json",
         "config/division-reconciliation-policy.json",
         "config/generated/division-reconciliation.json",
         "shared/division-production-contract.ts"
       ],
-      "no_mapping_inferred": true
+      "no_mapping_inferred": true,
+      "no_primary_domain_owner": true
     },
     {
       "domain_id": "dreamtravel",
@@ -1654,26 +2150,39 @@
       ],
       "proposed_collaborator_masterbot_id": 28,
       "related_domain": "DreamTransport",
-      "masterbot_link_status": "proposed_requires_owner_review",
+      "masterbot_link_status": "approved_collaborator_mapping_no_primary_domain",
       "resource_bundle_id": "domain-resource-dreamtravel",
-      "decision": "PENDING_OWNER_REVIEW",
-      "user_approval_status": "APPROVED_BY_USER_IN_CHAT_PENDING_GITHUB_IDENTITY_ATTESTATION",
-      "github_identity_attestation_required": true,
-      "owner_approval": null,
+      "decision": "APPROVED_COLLABORATOR_MAPPING_NO_PRIMARY_DOMAIN_BOT",
+      "user_approval_status": "APPROVED_COLLABORATOR_BY_USER_GITHUB_IDENTITY_ATTESTED",
+      "github_identity_attestation_required": false,
+      "owner_approval": {
+        "approval_record_id": "chat-approval-2026-12-07-01",
+        "approver_github_login": "ireanjordan24",
+        "approver_github_user_id": 217240021,
+        "repository": "DreamCo-Technologies/Dreamcobots",
+        "repository_permission": "admin",
+        "verification_method": "authenticated_github_account_and_repository_permission_lookup",
+        "verified_on": "2026-12-07",
+        "cryptographic_signature": "not_present"
+      },
       "evidence": [
         "App_bots/DreamTravel.json",
         "config/division-reconciliation-policy.json",
         "config/generated/division-reconciliation.json",
         "shared/division-production-contract.ts"
       ],
-      "no_mapping_inferred": true
+      "no_mapping_inferred": true,
+      "no_primary_domain_owner": true
     }
   ],
   "counts": {
-    "pending_masterbot_mappings": 45,
+    "pending_masterbot_mappings": 0,
+    "approved_primary_domain_mappings": 45,
     "shared_platform_role_confirmations": 20,
+    "approved_shared_platform_roles": 20,
     "unassigned_domain_profiles": 10,
-    "proposed_supplemental_collaborator_links": 10
+    "approved_supplemental_collaborator_links": 10,
+    "proposed_supplemental_collaborator_links": 0
   },
   "policy": {
     "auto_assignment": false,
@@ -1682,7 +2191,8 @@
     "evidence_reference_required": true,
     "shared_platform_roles_are_not_domain_owners": true,
     "training_or_model_promotion_blocked_until_required_review": true,
+    "approved_mapping_does_not_authorize_runtime_or_training": true,
     "conversation_approval_is_not_signed_github_review": true
   },
-  "truth_boundary": "The 20 MasterBots classified by the reconciliation policy as shared platform services are not assigned to a primary domain. Their role and operational owner still require owner confirmation. Supplemental-domain collaborator IDs are evidence-backed proposals, not approved assignments. Chat approval provenance does not replace GitHub identity attestation or owner review. No model training or production readiness is implied."
+  "truth_boundary": "The 45 primary domain mappings, 20 shared-platform roles, and 10 supplemental collaborator links have owner approval recorded with authenticated GitHub account and repository-permission provenance. This is not a cryptographic signature. Shared platform services have no primary domain owner; supplemental domains have collaborator links but no primary owner. Approval does not authorize runtime routing, dataset use, training, or production promotion. Resource bundles remain requirements-defined, not provisioned."
 }
