@@ -50,7 +50,7 @@ jobs:
         uses: peter-evans/create-pull-request@v7
         with:
           token: ${{ github.token }}
-          branch: bot-readiness/refresh-${{ github.run_id }}
+          branch: bot-readiness/production-profile-refresh
           delete-branch: true
           commit-message: "chore: ensure bot production profile completeness"
           title: "chore(bot-readiness): refresh production profile evidence"
