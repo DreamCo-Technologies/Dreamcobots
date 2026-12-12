@@ -83,5 +83,12 @@ class CIWorkflowFanoutPolicyTests(unittest.TestCase):
         self.assertIn('cron: "17 */6 * * *"', block)
 
 
+    def test_builder_issue_reconciler_never_closes_issues_automatically(self):
+        script = (ROOT / "tools" / "reconcile_builder_issues.mjs").read_text(encoding="utf-8")
+        self.assertNotIn('state: "closed"', script)
+        self.assertIn("This bot never closes issues", script)
+        self.assertIn("linked PR is merged", script)
+        self.assertIn("post-merge verification is confirmed", script)
+
 if __name__ == "__main__":
     unittest.main()
