@@ -287,7 +287,7 @@ def load_recipe(path: Path, training_target_kind: str | None = None, training_ta
         if (packing.get("train_split") != "train" or packing.get("validation_split") != "validation"
                 or packing.get("holdout_split") != "holdout" or packing.get("cross_division_mixing") is not False):
             raise ValueError("recipe v2 must keep division data splits isolated")
-        if recipe.get("schema") == "dreamco.foundry.recipe.v2":
+        if recipe.get("schema") in {"dreamco.foundry.recipe.v2", "dreamco.foundry.recipe.v3"}:
             division_number = recipe.get("division_number")
             if isinstance(division_number, bool) or not isinstance(division_number, int) or not 1 <= division_number <= 65:
                 raise ValueError("recipe v2 must identify one canonical division number from 1 to 65")
@@ -821,6 +821,8 @@ def main():
     parser.add_argument("--signature", type=Path, required=True)
     parser.add_argument("--public-key", type=Path, required=True)
     parser.add_argument("--recipe", type=Path, required=True)
+    parser.add_argument("--training-target-kind", choices=["masterbot", "domain_model"], help="required when --recipe is the generated 120-target recipe bundle")
+    parser.add_argument("--training-target-id", help="zero-padded MasterBot ID or canonical domain_id when selecting from the 120-target bundle")
     parser.add_argument("--tokenizer", type=Path, required=True)
     parser.add_argument("--token-shards", type=Path)
     parser.add_argument("--shard-manifest", type=Path)
@@ -842,18 +844,18 @@ def main():
     parser.add_argument("--max-token-budget", type=int, required=True)
     args = parser.parse_args()
 
-    recipe = load_recipe(args.recipe)
+    recipe = load_recipe(args.recipe, args.training_target_kind, args.training_target_id)
     if recipe.get("schema") == "dreamco.foundry.recipe.v2":
         expected_manifest = (Path(__file__).resolve().parents[2] / recipe["dataset"]["manifest_path"]).resolve()
         if args.manifest.resolve() != expected_manifest:
             raise PermissionError("native v2 training must use the signed authorization manifest bound by the recipe")
         require_division_tokenizer(args.tokenizer, args.division_id)
     backend = args.backend if args.backend != "auto" else ("local_torch" if recipe.get("mode") == "scratch" else "transformers")
-    if recipe.get("schema") == "dreamco.foundry.recipe.v2" and backend != "local_torch":
+    if recipe.get("schema") in {"dreamco.foundry.recipe.v2", "dreamco.foundry.recipe.v3"} and backend != "local_torch":
         raise PermissionError("recipe v2 may execute only through the native local_torch backend")
     if recipe.get("run_name") != args.model_id:
         raise PermissionError("run-ticket model ID must match the Foundry recipe run_name")
-    if recipe.get("schema") == "dreamco.foundry.recipe.v2" and recipe.get("model_id") != args.model_id:
+    if recipe.get("schema") in {"dreamco.foundry.recipe.v2", "dreamco.foundry.recipe.v3"} and recipe.get("model_id") != args.model_id:
         raise PermissionError("run-ticket model ID must match the recipe's canonical model_id")
     if recipe.get("division_id") != args.division_id:
         raise PermissionError("run-ticket division ID must match the Foundry recipe division_id")
@@ -910,7 +912,7 @@ def main():
             args.shard_manifest, args.shard_signature, args.manifest, args.signature, args.public_key,
             shard_public_key_path=args.shard_public_key,
         )
-        if recipe.get("schema") == "dreamco.foundry.recipe.v2" and shard_payload.get("division_id") != args.division_id:
+        if recipe.get("schema") in {"dreamco.foundry.recipe.v2", "dreamco.foundry.recipe.v3"} and shard_payload.get("division_id") != args.division_id:
             raise PermissionError("signed token-shard manifest division_id does not match the selected lane")
         if shard_payload.get("sequence_length") != int(recipe["packing"]["sequence_length"]):
             raise ValueError("signed token-shard sequence_length does not match the selected training recipe")
