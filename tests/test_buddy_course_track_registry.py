@@ -75,7 +75,7 @@ class BuddyCourseTrackRegistryTests(unittest.TestCase):
             + len(google["modules"])
             + len(fcc_catalog["videos"]) + specialist_path_count + len(triage_video_ids)
             + len(library_ecosystems["ecosystems"])
-            + len(library_seed_catalog["candidates"]) + len(approved_library_guides)
+            + len(library_seed_catalog["candidates"])
             + sum(len(path["subjects"]) for path in workforce["training_paths"])
             + len(benchmark_index["programs"]) + len(benchmark_tasks["tasks"])
             + 330 + len(robotics["capabilities"]) + len(dream_ai_401["modules"])
