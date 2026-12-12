@@ -12,6 +12,8 @@ on:
       - "tools/scan_open_source_ai_ecosystem.py"
       - "tests/test_full_potential_sandbox.py"
       - "tools/generate_buddy_open_model_lab.py"
+      - "config/buddy-open-model-coding-lab.json"
+      - "tests/test_amazon_ergo_catalog.py"
       - "tools/generate_buddy_model_router.py"
       - "tools/check_repository_dependencies.py"
       - ".github/workflows/open-source-evolution.yml"
@@ -48,6 +50,7 @@ jobs:
       - name: Check current open-model and model-routing knowledge
         run: |
           npm run buddy:open-model-lab
+          python3 -m unittest tests.test_amazon_ergo_catalog
           npm run buddy:models
           npm run buddy:model-benchmarks
       - name: Check repository dependencies and reusable libraries
