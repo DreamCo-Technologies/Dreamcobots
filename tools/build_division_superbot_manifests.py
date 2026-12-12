@@ -165,7 +165,7 @@ def build_division_manifest(
     if not model_record:
         gaps.append({"area": "model_training", "reason": "No division model registry record was found."})
     elif model_record.get("model_status") != "TRAINED":
-        gaps.append({"area": "model_training", "reason": "The independent domain model is specified but untrained; no production checkpoint is certified."})
+        gaps.append({"area": "model_training", "reason": "The division model remains planned or experimental; no production checkpoint is certified."})
 
     capabilities = _capabilities(canonical_profiles)
     proposed_capabilities = _capabilities(proposed_profiles)
