@@ -72,7 +72,7 @@ def _redact_diagnostic(value: str, secrets: tuple[str, ...] = ()) -> str:
             result = result.replace(secret, "[REDACTED]")
     result = re.sub(r"(?i)\bBearer\s+[A-Za-z0-9._~+/=-]+", "Bearer [REDACTED]", result)
     result = re.sub(r"(?i)(postgres(?:ql)?://)[^@\s]+@", r"\1[REDACTED]@", result)
-    result = re.sub(r"(?i)(api[_-]?key|token|secret|password)\s*[:=]\s*['\\"]?[^ ,;'\\"]+", r"\1=[REDACTED]", result)
+    result = re.sub(r"(?i)(api[_-]?key|token|secret|password)\s*[:=]\s*[^\s,;]+", r"\1=[REDACTED]", result)
     return result[:1200]
 
 
