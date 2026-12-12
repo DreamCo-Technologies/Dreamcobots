@@ -71,7 +71,7 @@ class CompetitiveBenchmarkTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 validate_candidate(path, checkpoint, tokenizer, adapter, "dreamcyber")
             tokenizer.write_bytes(b"tokenizer-v1")
-            manifest["parameter_count"] = 45038208
+            manifest["parameter_count"] = 45000000
             path.write_text(json.dumps(manifest), encoding="utf-8")
             with self.assertRaises(ValueError):
                 validate_candidate(path, checkpoint, tokenizer, adapter, "dreamcyber")
