@@ -845,7 +845,7 @@ def main():
     args = parser.parse_args()
 
     recipe = load_recipe(args.recipe, args.training_target_kind, args.training_target_id)
-    if recipe.get("schema") == "dreamco.foundry.recipe.v2":
+    if recipe.get("schema") in {"dreamco.foundry.recipe.v2", "dreamco.foundry.recipe.v3"}:
         expected_manifest = (Path(__file__).resolve().parents[2] / recipe["dataset"]["manifest_path"]).resolve()
         if args.manifest.resolve() != expected_manifest:
             raise PermissionError("native v2 training must use the signed authorization manifest bound by the recipe")
