@@ -96,7 +96,7 @@ def validate_job(job: dict, approval_id: str) -> tuple[Path,list[dict]]:
     if identity.get("target_parameter_count") != 45038208 or identity.get("trainable_weight_scope") != "all_model_parameters" or identity.get("adapter_only_qualifies") is not False:
         raise TrainingExecutionError("Job does not satisfy the independent 45M full-weight (45,038,208-parameter) division contract")
     if cfg.get("target_parameter_count") != 45038208 or cfg.get("train_all_parameters") is not True or cfg.get("adapter_only") is not False:
-        raise TrainingExecutionError("Training config must require all 45,038,208 parameters and prohibit adapter-only training")
+        raise TrainingExecutionError("Training config must require the full 45,038,208-parameter model and prohibit adapter-only training")
     hub=Path(job["dataset_hub_path"]).resolve()
     dataset_card=DatasetHub(hub).get(job["dataset_id"],int(job["dataset_version"]))
     if not dataset_card or dataset_card.get("training_approved") is not True or dataset_card.get("rights_status") != "VERIFIED" or dataset_card.get("holdout"):
