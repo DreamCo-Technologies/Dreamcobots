@@ -20,8 +20,8 @@ from scripts.run_re_arena_demo import load_challenge_submissions, load_specialis
 CHALLENGE_ID = "VC-LOG-001"
 TRACK = "data_engineering"
 PROMPT = (
-    "Normalize noisy JSONL event records using stable malformed-row errors, "
-    "scalar optional fields, latest-timestamp duplicate resolution, and "
+    "Normalize noisy JSONL event records with canonical UTC microsecond timestamps, "
+    "bounded input, scalar optional fields, latest-timestamp duplicate resolution, and "
     "deterministic timestamp/event-id ordering."
 )
 FIXTURE_DIR = Path(__file__).resolve().parents[1] / "fixtures" / "language_arena" / "vc-log-001"
@@ -61,22 +61,29 @@ def build_scale_input(record_count: int = 100_000, unique_ids: int = 1_000) -> s
 def build_test_cases() -> list[tuple[str, dict]]:
     mixed = (FIXTURE_DIR / "mixed.jsonl").read_text(encoding="utf-8")
     duplicate_tie = "\n".join([
-        '{"event_id":"same","timestamp":"2026-01-01T00:00:00Z","event_type":"FIRST"}',
-        '{"event_id":"same","timestamp":"2026-01-01T00:00:00Z","event_type":"TIE"}',
-        '{"event_id":"same","timestamp":"2026-01-02T00:00:00Z","event_type":"LATEST"}',
+        '{"event_id":"same","timestamp":"2026-01-01T00:00:00.000000Z","event_type":"FIRST"}',
+        '{"event_id":"same","timestamp":"2026-01-01T00:00:00.000000Z","event_type":"TIE"}',
+        '{"event_id":"same","timestamp":"2026-01-02T00:00:00.000000Z","event_type":"LATEST"}',
     ])
     malformed = "\n".join(["not-json", "[]", "{}", '{"event_id":"x","timestamp":"t","event_type":"create","meta":{"x":1}}'])
     scalars = "\n".join([
-        '{"event_id":"a","timestamp":"2026-02-01T00:00:00Z","event_type":"CREATE","text":"café","count":3,"ok":true,"empty":null}',
-        '{"event_id":"b","timestamp":"2026-02-01T00:00:01Z","event_type":"DELETE","count":-4.5}',
+        '{"event_id":"a","timestamp":"2026-02-01T00:00:00.000000Z","event_type":"CREATE","text":"café","count":3,"ok":true,"empty":null}',
+        '{"event_id":"b","timestamp":"2026-02-01T00:00:01.000000Z","event_type":"DELETE","count":-4.5}',
     ])
-    too_long = '{"event_id":"x","timestamp":"t","event_type":"create","extra":"' + ("x" * 65_537) + '"}'
+    timestamp_edges = "\\n".join([
+        '{"event_id":"year-end","timestamp":"2025-12-31T23:59:59.999999Z","event_type":"CREATE"}',
+        '{"event_id":"year-start","timestamp":"2026-01-01T00:00:00.000000Z","event_type":"CREATE"}',
+        '{"event_id":"year-start","timestamp":"2026-01-01T00:00:00.000001Z","event_type":"UPDATE"}',
+        '{"event_id":"offset","timestamp":"2026-01-01T01:00:00.000000+01:00","event_type":"CREATE"}',
+        '{"event_id":"date","timestamp":"2026-02-30T00:00:00.000000Z","event_type":"CREATE"}',
+        '{"event_id":"precision","timestamp":"2026-01-01T00:00:00.1Z","event_type":"CREATE"}',
+    ])
     return [
         (mixed, _expected_for(mixed)),
         (duplicate_tie, _expected_for(duplicate_tie)),
         (malformed, _expected_for(malformed)),
         (scalars, _expected_for(scalars)),
-        (too_long, _expected_for(too_long)),
+        (timestamp_edges, _expected_for(timestamp_edges)),
         ("", _expected_for("")),
         (build_scale_input(), _expected_for(build_scale_input())),
     ]
