@@ -41,7 +41,7 @@ class DivisionModelManifestTests(unittest.TestCase):
             self.assertFalse(row["tokenizer"]["shared_across_divisions"])
             self.assertEqual(row["tokenizer"]["status"], "SPECIFIED_NOT_TRAINED")
             self.assertEqual(row["training"]["schedule"]["planner_cron"], "*/5 * * * *")
-            self.assertIn("From-scratch native PyTorch full-weight pretraining", row["training"]["recipe"])
+            self.assertIn("From-scratch native PyTorch full-weight training", row["training"]["recipe"])
             self.assertFalse(row["training"]["weights_trained"])
             self.assertIsNone(row["training"]["checkpoint"])
             self.assertIn("private_evaluation_only_holdout", row["evaluation"]["suite"])
