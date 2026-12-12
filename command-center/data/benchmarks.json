@@ -230,22 +230,21 @@
       "status": "implemented"
     }
   ],
+  "language_arena": {
+    "challenges": [],
+    "message": "No arena evidence database has been generated yet.",
+    "schema": "dreamco.language_arena_leaderboard.v1",
+    "status": "not_available",
+    "summary": {
+      "challenge_count": 0,
+      "passing_submissions": 0
+    }
+  },
   "schema": "dreamco.command_center.benchmarks.v1",
-  "source_sha256": "ea6fb232b1831e2983550f9d7a7f9cf301140ceb1a2346a70f8c939e24738c5b",
+  "source_sha256": "84bb9251e4e32fe36ee597e6d43bf05e73e8572e0375f63bddad069d121440f8",
   "summary": {
     "executed_in_this_generation": 0,
     "registered_benchmark_programs": 13
   },
-  "truth": "This catalog does not claim a benchmark ran; execution evidence must be recorded separately.",
-  "language_arena": {
-    "schema": "dreamco.language_arena_leaderboard.v1",
-    "status": "not_available",
-    "message": "No arena evidence database has been materialized in this checkout. Do not rank languages until verified evidence is available.",
-    "summary": {
-      "challenge_count": 0,
-      "passing_submissions": 0,
-      "contender_records": 0
-    },
-    "challenges": []
-  }
+  "truth": "The catalog does not claim a benchmark ran; language-arena results are included only when verified SQLite evidence is available."
 }

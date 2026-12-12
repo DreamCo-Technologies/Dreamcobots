@@ -1,3 +1,12 @@
 {"schema":"dreamco.file_prospectus.shard.v1","shard":"migrations","rows":[
-["migrations/0001_learning_srs.sql",25,"auto-summary: sql file '0001 learning srs' in migrations",0,1220,0,[],0,[],24]
+["migrations/0001_learning_srs.sql",40,"auto-summary: sql file '0001 learning srs' in migrations",0,1234,0,[],0,[],24],
+["migrations/0002_lead_engine_crm.sql",40,"auto-summary: sql file '0002 lead engine crm' in migrations",0,1234,0,["config/divisions/dreamcustintel.json","config/divisions/dreaminfluence.json"],4,[],24],
+["migrations/0003_buddy_communication_twin.sql",40,"auto-summary: sql file '0003 buddy communication twin' in migrations",0,1234,0,["tests/conversation-owner-isolation.test.mjs"],1,["tests/conversation-owner-isolation.test.mjs"],24],
+["migrations/0004_buddy_conversation_owner.sql",40,"auto-summary: sql file '0004 buddy conversation owner' in migrations",0,1234,0,["tests/conversation-owner-isolation.test.mjs"],1,["tests/conversation-owner-isolation.test.mjs"],24],
+["migrations/0005_buddy_conversation_rls.sql",40,"auto-summary: sql file '0005 buddy conversation rls' in migrations",0,1234,0,["tests/conversation-owner-isolation.test.mjs"],1,["tests/conversation-owner-isolation.test.mjs"],24],
+["migrations/20261130_sales_processing.sql",40,"auto-summary: sql file '20261130 sales processing' in migrations",0,1234,0,["config/divisions/dreamcustintel.json","config/divisions/dreaminfluence.json"],4,[],24],
+["migrations/20261204_command_center_records.sql",40,"auto-summary: sql file '20261204 command center records' in migrations",0,1234,0,["tests/command-center-persistence-contract.test.mjs"],1,["tests/command-center-persistence-contract.test.mjs"],24],
+["migrations/20261205_repair_owner_unique_constraints.sql",40,"auto-summary: sql file '20261205 repair owner unique constraints' in migrations",0,1234,0,["tests/command-center-persistence-contract.test.mjs"],1,["tests/command-center-persistence-contract.test.mjs"],24],
+["migrations/20261207_command_center_records_rls.sql",40,"auto-summary: sql file '20261207 command center records rls' in migrations",0,1234,0,["tests/command-center-persistence-contract.test.mjs","tests/conversation-owner-isolation.test.mjs"],2,["tests/command-center-persistence-contract.test.mjs","tests/conversation-owner-isolation.test.mjs"],24],
+["migrations/20261209_lead_engine_owner_composite_fk.sql",40,"auto-summary: sql file '20261209 lead engine owner composite fk' in migrations",0,1234,0,[],0,[],24]
 ]}
