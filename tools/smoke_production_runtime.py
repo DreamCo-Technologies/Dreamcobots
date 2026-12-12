@@ -94,7 +94,8 @@ def _sensitive_environment_values() -> tuple[str, ...]:
 def main() -> int:
     env = dict(os.environ)
     env.update({"NODE_ENV": "production", "PORT": str(PORT), "HOST": "127.0.0.1",
-                "DREAMCO_DISABLE_AUTO_SYNC": "1", "DREAMCO_RUNTIME_SMOKE": "1"})
+                "DREAMCO_DISABLE_AUTO_SYNC": "1", "DREAMCO_RUNTIME_SMOKE": "1",
+                "DREAMCO_RUNTIME_SMOKE_KEY": "dreamco-runtime-smoke-" + "x" * 40})
     LOG.parent.mkdir(parents=True, exist_ok=True)
     started = time.perf_counter()
     health = readiness = None
