@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Repository-wide implementation quality inventory and changed-code regression gate."""
 from __future__ import annotations
-import argparse, ast, fnmatch, json, re, subprocess, sys
+import argparse, ast, fnmatch, json, os, re, subprocess, sys
 from pathlib import Path
 from typing import Any
 
@@ -19,12 +19,28 @@ MEDIUM_PATTERN = re.compile(r"\b(?:TODO|FIXME|XXX)\b", re.I)
 class QualityGateError(ValueError):
     pass
 
+def _git_environment() -> dict[str, str]:
+    """Avoid accidentally running a temporary-repo check against a parent checkout."""
+    env = os.environ.copy()
+    for key in (
+        "GIT_DIR",
+        "GIT_WORK_TREE",
+        "GIT_INDEX_FILE",
+        "GIT_COMMON_DIR",
+        "GIT_PREFIX",
+        "GIT_OBJECT_DIRECTORY",
+        "GIT_ALTERNATE_OBJECT_DIRECTORIES",
+    ):
+        env.pop(key, None)
+    return env
+
+
 def git_files(root: Path) -> list[str]:
-    result = subprocess.run(["git", "ls-files", "-z"], cwd=root, check=True, capture_output=True)
+    result = subprocess.run(["git", "ls-files", "-z"], cwd=root, check=True, capture_output=True, env=_git_environment())
     return sorted(x for x in result.stdout.decode().split("\0") if x)
 
 def changed_files(root: Path, base_ref: str) -> set[str]:
-    result = subprocess.run(["git", "diff", "--name-only", "--diff-filter=ACMR", f"{base_ref}...HEAD"], cwd=root, check=True, capture_output=True, text=True)
+    result = subprocess.run(["git", "diff", "--name-only", "--diff-filter=ACMR", f"{base_ref}...HEAD"], cwd=root, check=True, capture_output=True, text=True, env=_git_environment())
     return {x.strip() for x in result.stdout.splitlines() if x.strip()}
 
 def is_test(path: str) -> bool:
