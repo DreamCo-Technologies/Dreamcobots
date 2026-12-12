@@ -35,7 +35,7 @@ class BuddyGovernmentOperatingSystemTests(unittest.TestCase):
     def test_211_navigator_remains_broad_and_user_controlled(self):
         self.assertGreaterEqual(len(self.navigator["service_domains"]), 25)
         self.assertGreaterEqual(len(self.navigator["user_journey"]), 15)
-        self.assertIn("user-supervised_submission_handoff", self.navigator["application_assistance_levels"])
+        self.assertIn("user_supervised_submission_handoff", self.navigator["application_assistance_levels"])
         self.assertIn("final eligibility determination", self.navigator["never_autonomous"])
 
     def test_spending_and_contract_signals_are_not_outcome_claims(self):
