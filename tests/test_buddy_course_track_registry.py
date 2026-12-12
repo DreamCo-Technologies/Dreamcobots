@@ -45,6 +45,10 @@ class BuddyCourseTrackRegistryTests(unittest.TestCase):
             if {str(value).casefold() for value in video.get("categories", [])} == {"other_or_unclassified"}
             and str(video["video_id"]) not in specialist_video_ids
         }
+        # The specialist-path parser emits a path for every catalog video
+        # outside the explicit unclassified-metadata triage queue, including
+        # categories that have not yet matched a dedicated routing rule.
+        specialist_path_count = len(fcc_catalog["videos"]) - len(triage_video_ids)
         library_ecosystems = load("config/library_ecosystems.json")
         library_seed_catalog = load("data/buddy-library-seed-catalog.json")
         workforce = load("config/buddy-workforce-entrepreneurship-bootcamp.json")
@@ -69,7 +73,7 @@ class BuddyCourseTrackRegistryTests(unittest.TestCase):
             + len(fcc["study_sequence"]) + len(fcc["video_learning_tracks"])
             + len(hf_full["official_courses"]) + len(hf_full["ecosystem_modules"])
             + len(google["modules"])
-            + len(fcc_catalog["videos"]) + len(specialist_video_ids) + len(triage_video_ids)
+            + len(fcc_catalog["videos"]) + specialist_path_count + len(triage_video_ids)
             + len(library_ecosystems["ecosystems"])
             + len(library_seed_catalog["candidates"])
             + sum(len(path["subjects"]) for path in workforce["training_paths"])

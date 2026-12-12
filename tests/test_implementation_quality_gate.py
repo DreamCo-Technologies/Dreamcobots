@@ -3,6 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 import subprocess
+from unittest.mock import patch
 
 from tools.implementation_quality_gate import run, scan_file, changed_files, is_generated, QualityGateError
 
@@ -67,7 +68,12 @@ class QualityGateTests(unittest.TestCase):
             subprocess.run(["git", "switch", "-c", "feature"], cwd=root, check=True)
             (root / "a.py").write_text("PLACEHOLDER = True\n", encoding="utf-8")
             subprocess.run(["git", "commit", "-qam", "candidate"], cwd=root, check=True)
-            result = changed_files(root, "main")
+            outer_root = Path(__file__).resolve().parents[1]
+            with patch.dict("os.environ", {
+                "GIT_DIR": str(outer_root / ".git"),
+                "GIT_WORK_TREE": str(outer_root),
+            }):
+                result = changed_files(root, "main")
             self.assertEqual(result, {"a.py"})
 
 
