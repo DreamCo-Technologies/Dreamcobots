@@ -8271,6 +8271,566 @@ All records remain `catalogued`, `not_implemented`, and `not_verified` until the
 - **Acceptance criteria:** Dedicated subsystem ID and category section; Source mappings validated; Owner and interface assigned; Category-specific tests and benchmark/checklist; Failure and rollback behavior documented
 - **Dependencies:** buddy_master_orchestrator; buddy_policy_system; buddy_observability_system
 
+### un_global_marketplace
+
+- **Subsystem ID:** `taxonomy_government_source_adapter_un_global_marketplace`
+- **Group:** `government_source_adapter`
+- **Mission:** Dedicated government source adapter subsystem for "un_global_marketplace".
+- **Source files:** `config/global-government-source-adapters.json`
+- **Source resource IDs:** `un_global_marketplace`
+- **Source record count:** 1
+- **Lifecycle:** `catalogued` / `not_implemented` / `not_verified`
+- **Inputs:** Exact source labels and identifiers; Source provenance, licensing, and freshness metadata; Approved Buddy task requests
+- **Outputs:** Category-specific knowledge and routing metadata; Structured evidence and lifecycle records; Recommendations or governed execution requests
+- **Permissions:** Least privilege; No external side effects without required approval
+- **Safety controls:** Validate source provenance; Preserve exact labels and source IDs; Expose blocked, stale, and unresolved states; Audit consequential actions
+- **Metrics:** Category coverage; Source freshness; Correctness; Reliability; Cost where applicable
+- **Acceptance criteria:** Dedicated subsystem ID and category section; Source mappings validated; Owner and interface assigned; Category-specific tests and benchmark/checklist; Failure and rollback behavior documented
+- **Dependencies:** buddy_master_orchestrator; buddy_policy_system; buddy_observability_system
+
+### world_bank_procurement
+
+- **Subsystem ID:** `taxonomy_government_source_adapter_world_bank_procurement`
+- **Group:** `government_source_adapter`
+- **Mission:** Dedicated government source adapter subsystem for "world_bank_procurement".
+- **Source files:** `config/global-government-source-adapters.json`
+- **Source resource IDs:** `world_bank_procurement`
+- **Source record count:** 1
+- **Lifecycle:** `catalogued` / `not_implemented` / `not_verified`
+- **Inputs:** Exact source labels and identifiers; Source provenance, licensing, and freshness metadata; Approved Buddy task requests
+- **Outputs:** Category-specific knowledge and routing metadata; Structured evidence and lifecycle records; Recommendations or governed execution requests
+- **Permissions:** Least privilege; No external side effects without required approval
+- **Safety controls:** Validate source provenance; Preserve exact labels and source IDs; Expose blocked, stale, and unresolved states; Audit consequential actions
+- **Metrics:** Category coverage; Source freshness; Correctness; Reliability; Cost where applicable
+- **Acceptance criteria:** Dedicated subsystem ID and category section; Source mappings validated; Owner and interface assigned; Category-specific tests and benchmark/checklist; Failure and rollback behavior documented
+- **Dependencies:** buddy_master_orchestrator; buddy_policy_system; buddy_observability_system
+
+### eu_funding_tenders
+
+- **Subsystem ID:** `taxonomy_government_source_adapter_eu_funding_tenders`
+- **Group:** `government_source_adapter`
+- **Mission:** Dedicated government source adapter subsystem for "eu_funding_tenders".
+- **Source files:** `config/global-government-source-adapters.json`
+- **Source resource IDs:** `eu_funding_tenders`
+- **Source record count:** 1
+- **Lifecycle:** `catalogued` / `not_implemented` / `not_verified`
+- **Inputs:** Exact source labels and identifiers; Source provenance, licensing, and freshness metadata; Approved Buddy task requests
+- **Outputs:** Category-specific knowledge and routing metadata; Structured evidence and lifecycle records; Recommendations or governed execution requests
+- **Permissions:** Least privilege; No external side effects without required approval
+- **Safety controls:** Validate source provenance; Preserve exact labels and source IDs; Expose blocked, stale, and unresolved states; Audit consequential actions
+- **Metrics:** Category coverage; Source freshness; Correctness; Reliability; Cost where applicable
+- **Acceptance criteria:** Dedicated subsystem ID and category section; Source mappings validated; Owner and interface assigned; Category-specific tests and benchmark/checklist; Failure and rollback behavior documented
+- **Dependencies:** buddy_master_orchestrator; buddy_policy_system; buddy_observability_system
+
+### undp_procurement_notices
+
+- **Subsystem ID:** `taxonomy_government_source_adapter_undp_procurement_notices`
+- **Group:** `government_source_adapter`
+- **Mission:** Dedicated government source adapter subsystem for "undp_procurement_notices".
+- **Source files:** `config/global-government-source-adapters.json`
+- **Source resource IDs:** `undp_procurement_notices`
+- **Source record count:** 1
+- **Lifecycle:** `catalogued` / `not_implemented` / `not_verified`
+- **Inputs:** Exact source labels and identifiers; Source provenance, licensing, and freshness metadata; Approved Buddy task requests
+- **Outputs:** Category-specific knowledge and routing metadata; Structured evidence and lifecycle records; Recommendations or governed execution requests
+- **Permissions:** Least privilege; No external side effects without required approval
+- **Safety controls:** Validate source provenance; Preserve exact labels and source IDs; Expose blocked, stale, and unresolved states; Audit consequential actions
+- **Metrics:** Category coverage; Source freshness; Correctness; Reliability; Cost where applicable
+- **Acceptance criteria:** Dedicated subsystem ID and category section; Source mappings validated; Owner and interface assigned; Category-specific tests and benchmark/checklist; Failure and rollback behavior documented
+- **Dependencies:** buddy_master_orchestrator; buddy_policy_system; buddy_observability_system
+
+### adb_procurement
+
+- **Subsystem ID:** `taxonomy_government_source_adapter_adb_procurement`
+- **Group:** `government_source_adapter`
+- **Mission:** Dedicated government source adapter subsystem for "adb_procurement".
+- **Source files:** `config/global-government-source-adapters.json`
+- **Source resource IDs:** `adb_procurement`
+- **Source record count:** 1
+- **Lifecycle:** `catalogued` / `not_implemented` / `not_verified`
+- **Inputs:** Exact source labels and identifiers; Source provenance, licensing, and freshness metadata; Approved Buddy task requests
+- **Outputs:** Category-specific knowledge and routing metadata; Structured evidence and lifecycle records; Recommendations or governed execution requests
+- **Permissions:** Least privilege; No external side effects without required approval
+- **Safety controls:** Validate source provenance; Preserve exact labels and source IDs; Expose blocked, stale, and unresolved states; Audit consequential actions
+- **Metrics:** Category coverage; Source freshness; Correctness; Reliability; Cost where applicable
+- **Acceptance criteria:** Dedicated subsystem ID and category section; Source mappings validated; Owner and interface assigned; Category-specific tests and benchmark/checklist; Failure and rollback behavior documented
+- **Dependencies:** buddy_master_orchestrator; buddy_policy_system; buddy_observability_system
+
+### afdb_procurement
+
+- **Subsystem ID:** `taxonomy_government_source_adapter_afdb_procurement`
+- **Group:** `government_source_adapter`
+- **Mission:** Dedicated government source adapter subsystem for "afdb_procurement".
+- **Source files:** `config/global-government-source-adapters.json`
+- **Source resource IDs:** `afdb_procurement`
+- **Source record count:** 1
+- **Lifecycle:** `catalogued` / `not_implemented` / `not_verified`
+- **Inputs:** Exact source labels and identifiers; Source provenance, licensing, and freshness metadata; Approved Buddy task requests
+- **Outputs:** Category-specific knowledge and routing metadata; Structured evidence and lifecycle records; Recommendations or governed execution requests
+- **Permissions:** Least privilege; No external side effects without required approval
+- **Safety controls:** Validate source provenance; Preserve exact labels and source IDs; Expose blocked, stale, and unresolved states; Audit consequential actions
+- **Metrics:** Category coverage; Source freshness; Correctness; Reliability; Cost where applicable
+- **Acceptance criteria:** Dedicated subsystem ID and category section; Source mappings validated; Owner and interface assigned; Category-specific tests and benchmark/checklist; Failure and rollback behavior documented
+- **Dependencies:** buddy_master_orchestrator; buddy_policy_system; buddy_observability_system
+
+### idb_procurement
+
+- **Subsystem ID:** `taxonomy_government_source_adapter_idb_procurement`
+- **Group:** `government_source_adapter`
+- **Mission:** Dedicated government source adapter subsystem for "idb_procurement".
+- **Source files:** `config/global-government-source-adapters.json`
+- **Source resource IDs:** `idb_procurement`
+- **Source record count:** 1
+- **Lifecycle:** `catalogued` / `not_implemented` / `not_verified`
+- **Inputs:** Exact source labels and identifiers; Source provenance, licensing, and freshness metadata; Approved Buddy task requests
+- **Outputs:** Category-specific knowledge and routing metadata; Structured evidence and lifecycle records; Recommendations or governed execution requests
+- **Permissions:** Least privilege; No external side effects without required approval
+- **Safety controls:** Validate source provenance; Preserve exact labels and source IDs; Expose blocked, stale, and unresolved states; Audit consequential actions
+- **Metrics:** Category coverage; Source freshness; Correctness; Reliability; Cost where applicable
+- **Acceptance criteria:** Dedicated subsystem ID and category section; Source mappings validated; Owner and interface assigned; Category-specific tests and benchmark/checklist; Failure and rollback behavior documented
+- **Dependencies:** buddy_master_orchestrator; buddy_policy_system; buddy_observability_system
+
+### gef_projects
+
+- **Subsystem ID:** `taxonomy_government_source_adapter_gef_projects`
+- **Group:** `government_source_adapter`
+- **Mission:** Dedicated government source adapter subsystem for "gef_projects".
+- **Source files:** `config/global-government-source-adapters.json`
+- **Source resource IDs:** `gef_projects`
+- **Source record count:** 1
+- **Lifecycle:** `catalogued` / `not_implemented` / `not_verified`
+- **Inputs:** Exact source labels and identifiers; Source provenance, licensing, and freshness metadata; Approved Buddy task requests
+- **Outputs:** Category-specific knowledge and routing metadata; Structured evidence and lifecycle records; Recommendations or governed execution requests
+- **Permissions:** Least privilege; No external side effects without required approval
+- **Safety controls:** Validate source provenance; Preserve exact labels and source IDs; Expose blocked, stale, and unresolved states; Audit consequential actions
+- **Metrics:** Category coverage; Source freshness; Correctness; Reliability; Cost where applicable
+- **Acceptance criteria:** Dedicated subsystem ID and category section; Source mappings validated; Owner and interface assigned; Category-specific tests and benchmark/checklist; Failure and rollback behavior documented
+- **Dependencies:** buddy_master_orchestrator; buddy_policy_system; buddy_observability_system
+
+### green_climate_fund
+
+- **Subsystem ID:** `taxonomy_government_source_adapter_green_climate_fund`
+- **Group:** `government_source_adapter`
+- **Mission:** Dedicated government source adapter subsystem for "green_climate_fund".
+- **Source files:** `config/global-government-source-adapters.json`
+- **Source resource IDs:** `green_climate_fund`
+- **Source record count:** 1
+- **Lifecycle:** `catalogued` / `not_implemented` / `not_verified`
+- **Inputs:** Exact source labels and identifiers; Source provenance, licensing, and freshness metadata; Approved Buddy task requests
+- **Outputs:** Category-specific knowledge and routing metadata; Structured evidence and lifecycle records; Recommendations or governed execution requests
+- **Permissions:** Least privilege; No external side effects without required approval
+- **Safety controls:** Validate source provenance; Preserve exact labels and source IDs; Expose blocked, stale, and unresolved states; Audit consequential actions
+- **Metrics:** Category coverage; Source freshness; Correctness; Reliability; Cost where applicable
+- **Acceptance criteria:** Dedicated subsystem ID and category section; Source mappings validated; Owner and interface assigned; Category-specific tests and benchmark/checklist; Failure and rollback behavior documented
+- **Dependencies:** buddy_master_orchestrator; buddy_policy_system; buddy_observability_system
+
+### wi_211_region_lookup
+
+- **Subsystem ID:** `taxonomy_government_source_adapter_wi_211_region_lookup`
+- **Group:** `government_source_adapter`
+- **Mission:** Dedicated government source adapter subsystem for "wi_211_region_lookup".
+- **Source files:** `config/global-government-source-adapters.json`
+- **Source resource IDs:** `wi_211_region_lookup`
+- **Source record count:** 1
+- **Lifecycle:** `catalogued` / `not_implemented` / `not_verified`
+- **Inputs:** Exact source labels and identifiers; Source provenance, licensing, and freshness metadata; Approved Buddy task requests
+- **Outputs:** Category-specific knowledge and routing metadata; Structured evidence and lifecycle records; Recommendations or governed execution requests
+- **Permissions:** Least privilege; No external side effects without required approval
+- **Safety controls:** Validate source provenance; Preserve exact labels and source IDs; Expose blocked, stale, and unresolved states; Audit consequential actions
+- **Metrics:** Category coverage; Source freshness; Correctness; Reliability; Cost where applicable
+- **Acceptance criteria:** Dedicated subsystem ID and category section; Source mappings validated; Owner and interface assigned; Category-specific tests and benchmark/checklist; Failure and rollback behavior documented
+- **Dependencies:** buddy_master_orchestrator; buddy_policy_system; buddy_observability_system
+
+### janesville_city_services
+
+- **Subsystem ID:** `taxonomy_government_source_adapter_janesville_city_services`
+- **Group:** `government_source_adapter`
+- **Mission:** Dedicated government source adapter subsystem for "janesville_city_services".
+- **Source files:** `config/global-government-source-adapters.json`
+- **Source resource IDs:** `janesville_city_services`
+- **Source record count:** 1
+- **Lifecycle:** `catalogued` / `not_implemented` / `not_verified`
+- **Inputs:** Exact source labels and identifiers; Source provenance, licensing, and freshness metadata; Approved Buddy task requests
+- **Outputs:** Category-specific knowledge and routing metadata; Structured evidence and lifecycle records; Recommendations or governed execution requests
+- **Permissions:** Least privilege; No external side effects without required approval
+- **Safety controls:** Validate source provenance; Preserve exact labels and source IDs; Expose blocked, stale, and unresolved states; Audit consequential actions
+- **Metrics:** Category coverage; Source freshness; Correctness; Reliability; Cost where applicable
+- **Acceptance criteria:** Dedicated subsystem ID and category section; Source mappings validated; Owner and interface assigned; Category-specific tests and benchmark/checklist; Failure and rollback behavior documented
+- **Dependencies:** buddy_master_orchestrator; buddy_policy_system; buddy_observability_system
+
+### janesville_city_service_directory
+
+- **Subsystem ID:** `taxonomy_government_source_adapter_janesville_city_service_directory`
+- **Group:** `government_source_adapter`
+- **Mission:** Dedicated government source adapter subsystem for "janesville_city_service_directory".
+- **Source files:** `config/global-government-source-adapters.json`
+- **Source resource IDs:** `janesville_city_service_directory`
+- **Source record count:** 1
+- **Lifecycle:** `catalogued` / `not_implemented` / `not_verified`
+- **Inputs:** Exact source labels and identifiers; Source provenance, licensing, and freshness metadata; Approved Buddy task requests
+- **Outputs:** Category-specific knowledge and routing metadata; Structured evidence and lifecycle records; Recommendations or governed execution requests
+- **Permissions:** Least privilege; No external side effects without required approval
+- **Safety controls:** Validate source provenance; Preserve exact labels and source IDs; Expose blocked, stale, and unresolved states; Audit consequential actions
+- **Metrics:** Category coverage; Source freshness; Correctness; Reliability; Cost where applicable
+- **Acceptance criteria:** Dedicated subsystem ID and category section; Source mappings validated; Owner and interface assigned; Category-specific tests and benchmark/checklist; Failure and rollback behavior documented
+- **Dependencies:** buddy_master_orchestrator; buddy_policy_system; buddy_observability_system
+
+### janesville_city_online_requests
+
+- **Subsystem ID:** `taxonomy_government_source_adapter_janesville_city_online_requests`
+- **Group:** `government_source_adapter`
+- **Mission:** Dedicated government source adapter subsystem for "janesville_city_online_requests".
+- **Source files:** `config/global-government-source-adapters.json`
+- **Source resource IDs:** `janesville_city_online_requests`
+- **Source record count:** 1
+- **Lifecycle:** `catalogued` / `not_implemented` / `not_verified`
+- **Inputs:** Exact source labels and identifiers; Source provenance, licensing, and freshness metadata; Approved Buddy task requests
+- **Outputs:** Category-specific knowledge and routing metadata; Structured evidence and lifecycle records; Recommendations or governed execution requests
+- **Permissions:** Least privilege; No external side effects without required approval
+- **Safety controls:** Validate source provenance; Preserve exact labels and source IDs; Expose blocked, stale, and unresolved states; Audit consequential actions
+- **Metrics:** Category coverage; Source freshness; Correctness; Reliability; Cost where applicable
+- **Acceptance criteria:** Dedicated subsystem ID and category section; Source mappings validated; Owner and interface assigned; Category-specific tests and benchmark/checklist; Failure and rollback behavior documented
+- **Dependencies:** buddy_master_orchestrator; buddy_policy_system; buddy_observability_system
+
+### janesville_city_i_want_to
+
+- **Subsystem ID:** `taxonomy_government_source_adapter_janesville_city_i_want_to`
+- **Group:** `government_source_adapter`
+- **Mission:** Dedicated government source adapter subsystem for "janesville_city_i_want_to".
+- **Source files:** `config/global-government-source-adapters.json`
+- **Source resource IDs:** `janesville_city_i_want_to`
+- **Source record count:** 1
+- **Lifecycle:** `catalogued` / `not_implemented` / `not_verified`
+- **Inputs:** Exact source labels and identifiers; Source provenance, licensing, and freshness metadata; Approved Buddy task requests
+- **Outputs:** Category-specific knowledge and routing metadata; Structured evidence and lifecycle records; Recommendations or governed execution requests
+- **Permissions:** Least privilege; No external side effects without required approval
+- **Safety controls:** Validate source provenance; Preserve exact labels and source IDs; Expose blocked, stale, and unresolved states; Audit consequential actions
+- **Metrics:** Category coverage; Source freshness; Correctness; Reliability; Cost where applicable
+- **Acceptance criteria:** Dedicated subsystem ID and category section; Source mappings validated; Owner and interface assigned; Category-specific tests and benchmark/checklist; Failure and rollback behavior documented
+- **Dependencies:** buddy_master_orchestrator; buddy_policy_system; buddy_observability_system
+
+### rock_county_departments
+
+- **Subsystem ID:** `taxonomy_government_source_adapter_rock_county_departments`
+- **Group:** `government_source_adapter`
+- **Mission:** Dedicated government source adapter subsystem for "rock_county_departments".
+- **Source files:** `config/global-government-source-adapters.json`
+- **Source resource IDs:** `rock_county_departments`
+- **Source record count:** 1
+- **Lifecycle:** `catalogued` / `not_implemented` / `not_verified`
+- **Inputs:** Exact source labels and identifiers; Source provenance, licensing, and freshness metadata; Approved Buddy task requests
+- **Outputs:** Category-specific knowledge and routing metadata; Structured evidence and lifecycle records; Recommendations or governed execution requests
+- **Permissions:** Least privilege; No external side effects without required approval
+- **Safety controls:** Validate source provenance; Preserve exact labels and source IDs; Expose blocked, stale, and unresolved states; Audit consequential actions
+- **Metrics:** Category coverage; Source freshness; Correctness; Reliability; Cost where applicable
+- **Acceptance criteria:** Dedicated subsystem ID and category section; Source mappings validated; Owner and interface assigned; Category-specific tests and benchmark/checklist; Failure and rollback behavior documented
+- **Dependencies:** buddy_master_orchestrator; buddy_policy_system; buddy_observability_system
+
+### rock_county_dhs_resources
+
+- **Subsystem ID:** `taxonomy_government_source_adapter_rock_county_dhs_resources`
+- **Group:** `government_source_adapter`
+- **Mission:** Dedicated government source adapter subsystem for "rock_county_dhs_resources".
+- **Source files:** `config/global-government-source-adapters.json`
+- **Source resource IDs:** `rock_county_dhs_resources`
+- **Source record count:** 1
+- **Lifecycle:** `catalogued` / `not_implemented` / `not_verified`
+- **Inputs:** Exact source labels and identifiers; Source provenance, licensing, and freshness metadata; Approved Buddy task requests
+- **Outputs:** Category-specific knowledge and routing metadata; Structured evidence and lifecycle records; Recommendations or governed execution requests
+- **Permissions:** Least privilege; No external side effects without required approval
+- **Safety controls:** Validate source provenance; Preserve exact labels and source IDs; Expose blocked, stale, and unresolved states; Audit consequential actions
+- **Metrics:** Category coverage; Source freshness; Correctness; Reliability; Cost where applicable
+- **Acceptance criteria:** Dedicated subsystem ID and category section; Source mappings validated; Owner and interface assigned; Category-specific tests and benchmark/checklist; Failure and rollback behavior documented
+- **Dependencies:** buddy_master_orchestrator; buddy_policy_system; buddy_observability_system
+
+### rock_county_purchasing
+
+- **Subsystem ID:** `taxonomy_government_source_adapter_rock_county_purchasing`
+- **Group:** `government_source_adapter`
+- **Mission:** Dedicated government source adapter subsystem for "rock_county_purchasing".
+- **Source files:** `config/global-government-source-adapters.json`
+- **Source resource IDs:** `rock_county_purchasing`
+- **Source record count:** 1
+- **Lifecycle:** `catalogued` / `not_implemented` / `not_verified`
+- **Inputs:** Exact source labels and identifiers; Source provenance, licensing, and freshness metadata; Approved Buddy task requests
+- **Outputs:** Category-specific knowledge and routing metadata; Structured evidence and lifecycle records; Recommendations or governed execution requests
+- **Permissions:** Least privilege; No external side effects without required approval
+- **Safety controls:** Validate source provenance; Preserve exact labels and source IDs; Expose blocked, stale, and unresolved states; Audit consequential actions
+- **Metrics:** Category coverage; Source freshness; Correctness; Reliability; Cost where applicable
+- **Acceptance criteria:** Dedicated subsystem ID and category section; Source mappings validated; Owner and interface assigned; Category-specific tests and benchmark/checklist; Failure and rollback behavior documented
+- **Dependencies:** buddy_master_orchestrator; buddy_policy_system; buddy_observability_system
+
+### rock_county_current_bids
+
+- **Subsystem ID:** `taxonomy_government_source_adapter_rock_county_current_bids`
+- **Group:** `government_source_adapter`
+- **Mission:** Dedicated government source adapter subsystem for "rock_county_current_bids".
+- **Source files:** `config/global-government-source-adapters.json`
+- **Source resource IDs:** `rock_county_current_bids`
+- **Source record count:** 1
+- **Lifecycle:** `catalogued` / `not_implemented` / `not_verified`
+- **Inputs:** Exact source labels and identifiers; Source provenance, licensing, and freshness metadata; Approved Buddy task requests
+- **Outputs:** Category-specific knowledge and routing metadata; Structured evidence and lifecycle records; Recommendations or governed execution requests
+- **Permissions:** Least privilege; No external side effects without required approval
+- **Safety controls:** Validate source provenance; Preserve exact labels and source IDs; Expose blocked, stale, and unresolved states; Audit consequential actions
+- **Metrics:** Category coverage; Source freshness; Correctness; Reliability; Cost where applicable
+- **Acceptance criteria:** Dedicated subsystem ID and category section; Source mappings validated; Owner and interface assigned; Category-specific tests and benchmark/checklist; Failure and rollback behavior documented
+- **Dependencies:** buddy_master_orchestrator; buddy_policy_system; buddy_observability_system
+
+### rock_county_community_initiatives_funding
+
+- **Subsystem ID:** `taxonomy_government_source_adapter_rock_county_community_initiatives_funding`
+- **Group:** `government_source_adapter`
+- **Mission:** Dedicated government source adapter subsystem for "rock_county_community_initiatives_funding".
+- **Source files:** `config/global-government-source-adapters.json`
+- **Source resource IDs:** `rock_county_community_initiatives_funding`
+- **Source record count:** 1
+- **Lifecycle:** `catalogued` / `not_implemented` / `not_verified`
+- **Inputs:** Exact source labels and identifiers; Source provenance, licensing, and freshness metadata; Approved Buddy task requests
+- **Outputs:** Category-specific knowledge and routing metadata; Structured evidence and lifecycle records; Recommendations or governed execution requests
+- **Permissions:** Least privilege; No external side effects without required approval
+- **Safety controls:** Validate source provenance; Preserve exact labels and source IDs; Expose blocked, stale, and unresolved states; Audit consequential actions
+- **Metrics:** Category coverage; Source freshness; Correctness; Reliability; Cost where applicable
+- **Acceptance criteria:** Dedicated subsystem ID and category section; Source mappings validated; Owner and interface assigned; Category-specific tests and benchmark/checklist; Failure and rollback behavior documented
+- **Dependencies:** buddy_master_orchestrator; buddy_policy_system; buddy_observability_system
+
+### wi_resident_business_directories
+
+- **Subsystem ID:** `taxonomy_government_source_adapter_wi_resident_business_directories`
+- **Group:** `government_source_adapter`
+- **Mission:** Dedicated government source adapter subsystem for "wi_resident_business_directories".
+- **Source files:** `config/global-government-source-adapters.json`
+- **Source resource IDs:** `wi_resident_business_directories`
+- **Source record count:** 1
+- **Lifecycle:** `catalogued` / `not_implemented` / `not_verified`
+- **Inputs:** Exact source labels and identifiers; Source provenance, licensing, and freshness metadata; Approved Buddy task requests
+- **Outputs:** Category-specific knowledge and routing metadata; Structured evidence and lifecycle records; Recommendations or governed execution requests
+- **Permissions:** Least privilege; No external side effects without required approval
+- **Safety controls:** Validate source provenance; Preserve exact labels and source IDs; Expose blocked, stale, and unresolved states; Audit consequential actions
+- **Metrics:** Category coverage; Source freshness; Correctness; Reliability; Cost where applicable
+- **Acceptance criteria:** Dedicated subsystem ID and category section; Source mappings validated; Owner and interface assigned; Category-specific tests and benchmark/checklist; Failure and rollback behavior documented
+- **Dependencies:** buddy_master_orchestrator; buddy_policy_system; buddy_observability_system
+
+### wi_esupplier_vendornet
+
+- **Subsystem ID:** `taxonomy_government_source_adapter_wi_esupplier_vendornet`
+- **Group:** `government_source_adapter`
+- **Mission:** Dedicated government source adapter subsystem for "wi_esupplier_vendornet".
+- **Source files:** `config/global-government-source-adapters.json`
+- **Source resource IDs:** `wi_esupplier_vendornet`
+- **Source record count:** 1
+- **Lifecycle:** `catalogued` / `not_implemented` / `not_verified`
+- **Inputs:** Exact source labels and identifiers; Source provenance, licensing, and freshness metadata; Approved Buddy task requests
+- **Outputs:** Category-specific knowledge and routing metadata; Structured evidence and lifecycle records; Recommendations or governed execution requests
+- **Permissions:** Least privilege; No external side effects without required approval
+- **Safety controls:** Validate source provenance; Preserve exact labels and source IDs; Expose blocked, stale, and unresolved states; Audit consequential actions
+- **Metrics:** Category coverage; Source freshness; Correctness; Reliability; Cost where applicable
+- **Acceptance criteria:** Dedicated subsystem ID and category section; Source mappings validated; Owner and interface assigned; Category-specific tests and benchmark/checklist; Failure and rollback behavior documented
+- **Dependencies:** buddy_master_orchestrator; buddy_policy_system; buddy_observability_system
+
+### wi_dwd_grant_funding
+
+- **Subsystem ID:** `taxonomy_government_source_adapter_wi_dwd_grant_funding`
+- **Group:** `government_source_adapter`
+- **Mission:** Dedicated government source adapter subsystem for "wi_dwd_grant_funding".
+- **Source files:** `config/global-government-source-adapters.json`
+- **Source resource IDs:** `wi_dwd_grant_funding`
+- **Source record count:** 1
+- **Lifecycle:** `catalogued` / `not_implemented` / `not_verified`
+- **Inputs:** Exact source labels and identifiers; Source provenance, licensing, and freshness metadata; Approved Buddy task requests
+- **Outputs:** Category-specific knowledge and routing metadata; Structured evidence and lifecycle records; Recommendations or governed execution requests
+- **Permissions:** Least privilege; No external side effects without required approval
+- **Safety controls:** Validate source provenance; Preserve exact labels and source IDs; Expose blocked, stale, and unresolved states; Audit consequential actions
+- **Metrics:** Category coverage; Source freshness; Correctness; Reliability; Cost where applicable
+- **Acceptance criteria:** Dedicated subsystem ID and category section; Source mappings validated; Owner and interface assigned; Category-specific tests and benchmark/checklist; Failure and rollback behavior documented
+- **Dependencies:** buddy_master_orchestrator; buddy_policy_system; buddy_observability_system
+
+### wi_local_government_directory
+
+- **Subsystem ID:** `taxonomy_government_source_adapter_wi_local_government_directory`
+- **Group:** `government_source_adapter`
+- **Mission:** Dedicated government source adapter subsystem for "wi_local_government_directory".
+- **Source files:** `config/global-government-source-adapters.json`
+- **Source resource IDs:** `wi_local_government_directory`
+- **Source record count:** 1
+- **Lifecycle:** `catalogued` / `not_implemented` / `not_verified`
+- **Inputs:** Exact source labels and identifiers; Source provenance, licensing, and freshness metadata; Approved Buddy task requests
+- **Outputs:** Category-specific knowledge and routing metadata; Structured evidence and lifecycle records; Recommendations or governed execution requests
+- **Permissions:** Least privilege; No external side effects without required approval
+- **Safety controls:** Validate source provenance; Preserve exact labels and source IDs; Expose blocked, stale, and unresolved states; Audit consequential actions
+- **Metrics:** Category coverage; Source freshness; Correctness; Reliability; Cost where applicable
+- **Acceptance criteria:** Dedicated subsystem ID and category section; Source mappings validated; Owner and interface assigned; Category-specific tests and benchmark/checklist; Failure and rollback behavior documented
+- **Dependencies:** buddy_master_orchestrator; buddy_policy_system; buddy_observability_system
+
+### us_usa_gov_services_benefits
+
+- **Subsystem ID:** `taxonomy_government_source_adapter_us_usa_gov_services_benefits`
+- **Group:** `government_source_adapter`
+- **Mission:** Dedicated government source adapter subsystem for "us_usa_gov_services_benefits".
+- **Source files:** `config/global-government-source-adapters.json`
+- **Source resource IDs:** `us_usa_gov_services_benefits`
+- **Source record count:** 1
+- **Lifecycle:** `catalogued` / `not_implemented` / `not_verified`
+- **Inputs:** Exact source labels and identifiers; Source provenance, licensing, and freshness metadata; Approved Buddy task requests
+- **Outputs:** Category-specific knowledge and routing metadata; Structured evidence and lifecycle records; Recommendations or governed execution requests
+- **Permissions:** Least privilege; No external side effects without required approval
+- **Safety controls:** Validate source provenance; Preserve exact labels and source IDs; Expose blocked, stale, and unresolved states; Audit consequential actions
+- **Metrics:** Category coverage; Source freshness; Correctness; Reliability; Cost where applicable
+- **Acceptance criteria:** Dedicated subsystem ID and category section; Source mappings validated; Owner and interface assigned; Category-specific tests and benchmark/checklist; Failure and rollback behavior documented
+- **Dependencies:** buddy_master_orchestrator; buddy_policy_system; buddy_observability_system
+
+### us_grants_gov
+
+- **Subsystem ID:** `taxonomy_government_source_adapter_us_grants_gov`
+- **Group:** `government_source_adapter`
+- **Mission:** Dedicated government source adapter subsystem for "us_grants_gov".
+- **Source files:** `config/global-government-source-adapters.json`
+- **Source resource IDs:** `us_grants_gov`
+- **Source record count:** 1
+- **Lifecycle:** `catalogued` / `not_implemented` / `not_verified`
+- **Inputs:** Exact source labels and identifiers; Source provenance, licensing, and freshness metadata; Approved Buddy task requests
+- **Outputs:** Category-specific knowledge and routing metadata; Structured evidence and lifecycle records; Recommendations or governed execution requests
+- **Permissions:** Least privilege; No external side effects without required approval
+- **Safety controls:** Validate source provenance; Preserve exact labels and source IDs; Expose blocked, stale, and unresolved states; Audit consequential actions
+- **Metrics:** Category coverage; Source freshness; Correctness; Reliability; Cost where applicable
+- **Acceptance criteria:** Dedicated subsystem ID and category section; Source mappings validated; Owner and interface assigned; Category-specific tests and benchmark/checklist; Failure and rollback behavior documented
+- **Dependencies:** buddy_master_orchestrator; buddy_policy_system; buddy_observability_system
+
+### us_sam_assistance_listings
+
+- **Subsystem ID:** `taxonomy_government_source_adapter_us_sam_assistance_listings`
+- **Group:** `government_source_adapter`
+- **Mission:** Dedicated government source adapter subsystem for "us_sam_assistance_listings".
+- **Source files:** `config/global-government-source-adapters.json`
+- **Source resource IDs:** `us_sam_assistance_listings`
+- **Source record count:** 1
+- **Lifecycle:** `catalogued` / `not_implemented` / `not_verified`
+- **Inputs:** Exact source labels and identifiers; Source provenance, licensing, and freshness metadata; Approved Buddy task requests
+- **Outputs:** Category-specific knowledge and routing metadata; Structured evidence and lifecycle records; Recommendations or governed execution requests
+- **Permissions:** Least privilege; No external side effects without required approval
+- **Safety controls:** Validate source provenance; Preserve exact labels and source IDs; Expose blocked, stale, and unresolved states; Audit consequential actions
+- **Metrics:** Category coverage; Source freshness; Correctness; Reliability; Cost where applicable
+- **Acceptance criteria:** Dedicated subsystem ID and category section; Source mappings validated; Owner and interface assigned; Category-specific tests and benchmark/checklist; Failure and rollback behavior documented
+- **Dependencies:** buddy_master_orchestrator; buddy_policy_system; buddy_observability_system
+
+### us_sam_contract_opportunities
+
+- **Subsystem ID:** `taxonomy_government_source_adapter_us_sam_contract_opportunities`
+- **Group:** `government_source_adapter`
+- **Mission:** Dedicated government source adapter subsystem for "us_sam_contract_opportunities".
+- **Source files:** `config/global-government-source-adapters.json`
+- **Source resource IDs:** `us_sam_contract_opportunities`
+- **Source record count:** 1
+- **Lifecycle:** `catalogued` / `not_implemented` / `not_verified`
+- **Inputs:** Exact source labels and identifiers; Source provenance, licensing, and freshness metadata; Approved Buddy task requests
+- **Outputs:** Category-specific knowledge and routing metadata; Structured evidence and lifecycle records; Recommendations or governed execution requests
+- **Permissions:** Least privilege; No external side effects without required approval
+- **Safety controls:** Validate source provenance; Preserve exact labels and source IDs; Expose blocked, stale, and unresolved states; Audit consequential actions
+- **Metrics:** Category coverage; Source freshness; Correctness; Reliability; Cost where applicable
+- **Acceptance criteria:** Dedicated subsystem ID and category section; Source mappings validated; Owner and interface assigned; Category-specific tests and benchmark/checklist; Failure and rollback behavior documented
+- **Dependencies:** buddy_master_orchestrator; buddy_policy_system; buddy_observability_system
+
+### us_sba_loans
+
+- **Subsystem ID:** `taxonomy_government_source_adapter_us_sba_loans`
+- **Group:** `government_source_adapter`
+- **Mission:** Dedicated government source adapter subsystem for "us_sba_loans".
+- **Source files:** `config/global-government-source-adapters.json`
+- **Source resource IDs:** `us_sba_loans`
+- **Source record count:** 1
+- **Lifecycle:** `catalogued` / `not_implemented` / `not_verified`
+- **Inputs:** Exact source labels and identifiers; Source provenance, licensing, and freshness metadata; Approved Buddy task requests
+- **Outputs:** Category-specific knowledge and routing metadata; Structured evidence and lifecycle records; Recommendations or governed execution requests
+- **Permissions:** Least privilege; No external side effects without required approval
+- **Safety controls:** Validate source provenance; Preserve exact labels and source IDs; Expose blocked, stale, and unresolved states; Audit consequential actions
+- **Metrics:** Category coverage; Source freshness; Correctness; Reliability; Cost where applicable
+- **Acceptance criteria:** Dedicated subsystem ID and category section; Source mappings validated; Owner and interface assigned; Category-specific tests and benchmark/checklist; Failure and rollback behavior documented
+- **Dependencies:** buddy_master_orchestrator; buddy_policy_system; buddy_observability_system
+
+### us_govloans
+
+- **Subsystem ID:** `taxonomy_government_source_adapter_us_govloans`
+- **Group:** `government_source_adapter`
+- **Mission:** Dedicated government source adapter subsystem for "us_govloans".
+- **Source files:** `config/global-government-source-adapters.json`
+- **Source resource IDs:** `us_govloans`
+- **Source record count:** 1
+- **Lifecycle:** `catalogued` / `not_implemented` / `not_verified`
+- **Inputs:** Exact source labels and identifiers; Source provenance, licensing, and freshness metadata; Approved Buddy task requests
+- **Outputs:** Category-specific knowledge and routing metadata; Structured evidence and lifecycle records; Recommendations or governed execution requests
+- **Permissions:** Least privilege; No external side effects without required approval
+- **Safety controls:** Validate source provenance; Preserve exact labels and source IDs; Expose blocked, stale, and unresolved states; Audit consequential actions
+- **Metrics:** Category coverage; Source freshness; Correctness; Reliability; Cost where applicable
+- **Acceptance criteria:** Dedicated subsystem ID and category section; Source mappings validated; Owner and interface assigned; Category-specific tests and benchmark/checklist; Failure and rollback behavior documented
+- **Dependencies:** buddy_master_orchestrator; buddy_policy_system; buddy_observability_system
+
+### us_studentaid
+
+- **Subsystem ID:** `taxonomy_government_source_adapter_us_studentaid`
+- **Group:** `government_source_adapter`
+- **Mission:** Dedicated government source adapter subsystem for "us_studentaid".
+- **Source files:** `config/global-government-source-adapters.json`
+- **Source resource IDs:** `us_studentaid`
+- **Source record count:** 1
+- **Lifecycle:** `catalogued` / `not_implemented` / `not_verified`
+- **Inputs:** Exact source labels and identifiers; Source provenance, licensing, and freshness metadata; Approved Buddy task requests
+- **Outputs:** Category-specific knowledge and routing metadata; Structured evidence and lifecycle records; Recommendations or governed execution requests
+- **Permissions:** Least privilege; No external side effects without required approval
+- **Safety controls:** Validate source provenance; Preserve exact labels and source IDs; Expose blocked, stale, and unresolved states; Audit consequential actions
+- **Metrics:** Category coverage; Source freshness; Correctness; Reliability; Cost where applicable
+- **Acceptance criteria:** Dedicated subsystem ID and category section; Source mappings validated; Owner and interface assigned; Category-specific tests and benchmark/checklist; Failure and rollback behavior documented
+- **Dependencies:** buddy_master_orchestrator; buddy_policy_system; buddy_observability_system
+
+### un_m49_country_area_codes
+
+- **Subsystem ID:** `taxonomy_government_source_adapter_un_m49_country_area_codes`
+- **Group:** `government_source_adapter`
+- **Mission:** Dedicated government source adapter subsystem for "un_m49_country_area_codes".
+- **Source files:** `config/global-government-source-adapters.json`
+- **Source resource IDs:** `un_m49_country_area_codes`
+- **Source record count:** 1
+- **Lifecycle:** `catalogued` / `not_implemented` / `not_verified`
+- **Inputs:** Exact source labels and identifiers; Source provenance, licensing, and freshness metadata; Approved Buddy task requests
+- **Outputs:** Category-specific knowledge and routing metadata; Structured evidence and lifecycle records; Recommendations or governed execution requests
+- **Permissions:** Least privilege; No external side effects without required approval
+- **Safety controls:** Validate source provenance; Preserve exact labels and source IDs; Expose blocked, stale, and unresolved states; Audit consequential actions
+- **Metrics:** Category coverage; Source freshness; Correctness; Reliability; Cost where applicable
+- **Acceptance criteria:** Dedicated subsystem ID and category section; Source mappings validated; Owner and interface assigned; Category-specific tests and benchmark/checklist; Failure and rollback behavior documented
+- **Dependencies:** buddy_master_orchestrator; buddy_policy_system; buddy_observability_system
+
+### us_cfpb_card_agreements
+
+- **Subsystem ID:** `taxonomy_government_source_adapter_us_cfpb_card_agreements`
+- **Group:** `government_source_adapter`
+- **Mission:** Dedicated government source adapter subsystem for "us_cfpb_card_agreements".
+- **Source files:** `config/global-government-source-adapters.json`
+- **Source resource IDs:** `us_cfpb_card_agreements`
+- **Source record count:** 1
+- **Lifecycle:** `catalogued` / `not_implemented` / `not_verified`
+- **Inputs:** Exact source labels and identifiers; Source provenance, licensing, and freshness metadata; Approved Buddy task requests
+- **Outputs:** Category-specific knowledge and routing metadata; Structured evidence and lifecycle records; Recommendations or governed execution requests
+- **Permissions:** Least privilege; No external side effects without required approval
+- **Safety controls:** Validate source provenance; Preserve exact labels and source IDs; Expose blocked, stale, and unresolved states; Audit consequential actions
+- **Metrics:** Category coverage; Source freshness; Correctness; Reliability; Cost where applicable
+- **Acceptance criteria:** Dedicated subsystem ID and category section; Source mappings validated; Owner and interface assigned; Category-specific tests and benchmark/checklist; Failure and rollback behavior documented
+- **Dependencies:** buddy_master_orchestrator; buddy_policy_system; buddy_observability_system
+
+### us_cfpb_card_terms_survey
+
+- **Subsystem ID:** `taxonomy_government_source_adapter_us_cfpb_card_terms_survey`
+- **Group:** `government_source_adapter`
+- **Mission:** Dedicated government source adapter subsystem for "us_cfpb_card_terms_survey".
+- **Source files:** `config/global-government-source-adapters.json`
+- **Source resource IDs:** `us_cfpb_card_terms_survey`
+- **Source record count:** 1
+- **Lifecycle:** `catalogued` / `not_implemented` / `not_verified`
+- **Inputs:** Exact source labels and identifiers; Source provenance, licensing, and freshness metadata; Approved Buddy task requests
+- **Outputs:** Category-specific knowledge and routing metadata; Structured evidence and lifecycle records; Recommendations or governed execution requests
+- **Permissions:** Least privilege; No external side effects without required approval
+- **Safety controls:** Validate source provenance; Preserve exact labels and source IDs; Expose blocked, stale, and unresolved states; Audit consequential actions
+- **Metrics:** Category coverage; Source freshness; Correctness; Reliability; Cost where applicable
+- **Acceptance criteria:** Dedicated subsystem ID and category section; Source mappings validated; Owner and interface assigned; Category-specific tests and benchmark/checklist; Failure and rollback behavior documented
+- **Dependencies:** buddy_master_orchestrator; buddy_policy_system; buddy_observability_system
 
 ## 211 Service Domain
 
