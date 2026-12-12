@@ -4,7 +4,6 @@
 from __future__ import annotations
 
 import argparse
-import hashlib
 import json
 import sys
 from pathlib import Path
@@ -21,12 +20,11 @@ OUTPUT_DIR = Path("config/generated/training-recipes-120")
 PARAMETERS = 45_038_208
 
 
-def read_json(root: Path, relative: Path) -> tuple[dict[str, Any], bytes]:
-    raw = (root / relative).read_bytes()
-    value = json.loads(raw)
+def read_json(root: Path, relative: Path) -> dict[str, Any]:
+    value = json.loads((root / relative).read_text(encoding="utf-8"))
     if not isinstance(value, dict):
         raise ValueError(f"{relative} must contain a JSON object")
-    return value, raw
+    return value
 
 
 def architecture() -> dict[str, Any]:
@@ -133,8 +131,8 @@ def make_recipe(
 
 
 def build_recipes(root: Path = ROOT) -> tuple[dict[str, dict[str, Any]], dict[str, Any]]:
-    fleet, fleet_raw = read_json(root, FLEET_PATH)
-    domains, domain_raw = read_json(root, DOMAIN_PATH)
+    fleet = read_json(root, FLEET_PATH)
+    domains = read_json(root, DOMAIN_PATH)
     fleet_version = str(fleet.get("version", ""))
     domain_version = str(domains.get("version", ""))
     if not fleet_version or not domain_version:
