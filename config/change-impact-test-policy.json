@@ -920,6 +920,17 @@
         "tests/test_amazon_ergo_catalog.py"
       ],
       "reason": "Validated open-model catalog, provider/router parity, metadata-only source controls, and generated JSON/public projection must remain synchronized."
+    },
+    {
+      "sources": [
+        "server/buddy-bot-seeding.ts",
+        "server/routes.ts"
+      ],
+      "tests": [
+        "tests/buddy-bot-seeding.test.ts",
+        "tests/bot-seed-registry.test.ts"
+      ],
+      "reason": "Buddy Bot startup seed must be idempotent under stale snapshots and concurrent inserts; duplicate slug conflicts are re-read and reconciled."
     }
   ],
   "evidence_rules": {
