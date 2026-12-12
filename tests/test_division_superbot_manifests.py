@@ -49,7 +49,7 @@ class DivisionSuperbotManifestTests(unittest.TestCase):
         self.policy = {
             "status": "PLAN_DEFINED_NOT_EXECUTED",
             "student_size": {"initial_parameter_target": 45038208},
-            "tokenizer": {"default_mode": "division_owned_native_byte_fallback", "vocab_size": 512, "fit_split": "train"},
+            "tokenizer": {"default_mode": "division_owned_native_byte_fallback", "vocab_size": 512, "fit_split": "train", "shared_across_divisions": False},
             "training": {"strategy": "From-scratch native PyTorch full-weight pretraining, followed by full-weight SFT or continued pretraining.", "qualifying_training_scope": "all_model_parameters_full_weight", "adapter_methods": {"qualifies_as_independent_45m_model": False}},
         }
 
