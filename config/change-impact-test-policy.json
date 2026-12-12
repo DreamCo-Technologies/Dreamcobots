@@ -920,6 +920,17 @@
         "tests/test_amazon_ergo_catalog.py"
       ],
       "reason": "Validated open-model catalog, provider/router parity, metadata-only source controls, and generated JSON/public projection must remain synchronized."
+    },
+    {
+      "sources": [
+        "tools/build_canonical_120_division_catalog.py",
+        "config/model-fleet-120-registry.json",
+        "config/domain-55-training-registry.json"
+      ],
+      "tests": [
+        "tests/test_canonical_120_division_catalog.py"
+      ],
+      "reason": "Fail-closed 120-target identity, full-weight training, isolated artifact, and approved crosswalk contract."
     }
   ],
   "evidence_rules": {
