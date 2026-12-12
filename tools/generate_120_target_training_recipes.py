@@ -219,55 +219,53 @@ def build_recipes(root: Path = ROOT) -> tuple[dict[str, dict[str, Any]], dict[st
     return recipes, index
 
 
-def rendered_files(root: Path = ROOT) -> dict[Path, str]:
+def render_bundle(root: Path = ROOT) -> dict[str, Any]:
     recipes, index = build_recipes(root)
-    output: dict[Path, str] = {}
-    for filename, recipe in recipes.items():
-        output[OUTPUT_DIR / filename] = json.dumps(recipe, indent=2, sort_keys=True) + "\n"
-    output[OUTPUT_DIR / "index.json"] = json.dumps(index, indent=2, sort_keys=True) + "\n"
-    return output
+    return {
+        "schema": "dreamco.foundry.recipe_bundle.v1",
+        "status": "RECIPE_ONLY_NOT_TRAINED",
+        "execution_policy": "NO_TRAINING_WITHOUT_RIGHTS_CLEARED_TARGET_DATA_AND_SIGNED_RUN_TICKET",
+        "index": index,
+        "recipes": [recipe for _, recipe in sorted(recipes.items())],
+    }
 
 
-def check_files(root: Path = ROOT) -> list[str]:
-    expected = rendered_files(root)
-    errors: list[str] = []
-    directory = root / OUTPUT_DIR
-    actual = {path.relative_to(root) for path in directory.glob("*.json")} if directory.exists() else set()
-    expected_paths = set(expected)
-    for path in sorted(expected_paths):
-        full = root / path
-        if not full.is_file():
-            errors.append(f"missing generated recipe: {path}")
-        elif full.read_text(encoding="utf-8") != expected[path]:
-            errors.append(f"stale generated recipe: {path}")
-    for extra in sorted(actual - expected_paths):
-        errors.append(f"unexpected generated recipe: {extra}")
-    return errors
+def output_path(root: Path = ROOT) -> Path:
+    return root / "config/generated/training-recipes-120.json"
 
 
-def write_files(root: Path = ROOT) -> None:
-    for relative, content in rendered_files(root).items():
-        target = root / relative
-        target.parent.mkdir(parents=True, exist_ok=True)
-        target.write_text(content, encoding="utf-8")
+def check_file(root: Path = ROOT) -> list[str]:
+    expected = json.dumps(render_bundle(root), indent=2, sort_keys=True) + "\\n"
+    target = output_path(root)
+    if not target.is_file():
+        return [f"missing generated 120-target training recipe bundle: {target.relative_to(root)}"]
+    if target.read_text(encoding="utf-8") != expected:
+        return [f"stale generated 120-target training recipe bundle: {target.relative_to(root)}"]
+    return []
+
+
+def write_file(root: Path = ROOT) -> None:
+    target = output_path(root)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(json.dumps(render_bundle(root), indent=2, sort_keys=True) + "\\n", encoding="utf-8")
 
 
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     mode = parser.add_mutually_exclusive_group(required=True)
-    mode.add_argument("--write", action="store_true", help="write the 120 generated recipes")
-    mode.add_argument("--check", action="store_true", help="fail if generated recipes are missing or stale")
+    mode.add_argument("--write", action="store_true", help="write the generated 120-target recipe bundle")
+    mode.add_argument("--check", action="store_true", help="fail if the generated recipe bundle is missing or stale")
     args = parser.parse_args()
     if args.write:
-        write_files()
-        print("Wrote 120 independent native training recipes; no training was started.")
+        write_file()
+        print("Wrote the 120-target native recipe bundle; no training was started.")
         return 0
-    errors = check_files()
+    errors = check_file()
     if errors:
         for error in errors:
             print(f"ERROR: {error}")
         return 1
-    print("Validated 120 independent native training recipes; no training was started.")
+    print("Validated the 120-target native recipe bundle; no training was started.")
     return 0
 
 
