@@ -1,0 +1,81 @@
+{
+  "duplicate_ids_resolved": 4,
+  "malformed": [
+    {
+      "error": "invalid_json",
+      "line": 5
+    },
+    {
+      "error": "record_must_be_object",
+      "line": 6
+    },
+    {
+      "error": "required_fields_must_be_nonempty_ascii_strings",
+      "line": 7
+    },
+    {
+      "error": "required_fields_must_be_nonempty_ascii_strings",
+      "line": 8
+    },
+    {
+      "error": "invalid_json",
+      "line": 12
+    },
+    {
+      "error": "timestamp_must_be_canonical_utc_microseconds",
+      "line": 16
+    },
+    {
+      "error": "timestamp_must_be_canonical_utc_microseconds",
+      "line": 17
+    },
+    {
+      "error": "timestamp_must_be_canonical_utc_microseconds",
+      "line": 18
+    },
+    {
+      "error": "timestamp_must_be_canonical_utc_microseconds",
+      "line": 19
+    }
+  ],
+  "records": [
+    {
+      "event_id": "evt-005",
+      "event_type": "create",
+      "region": "year-boundary",
+      "timestamp": "2025-12-31T23:59:59.999999Z"
+    },
+    {
+      "event_id": "evt-006",
+      "event_type": "update",
+      "region": "fraction-latest",
+      "timestamp": "2026-01-01T00:00:00.000001Z"
+    },
+    {
+      "event_id": "evt-002",
+      "event_type": "create",
+      "region": "us",
+      "retry": 2,
+      "timestamp": "2026-12-11T10:00:02.000000Z"
+    },
+    {
+      "active": true,
+      "event_id": "evt-003",
+      "event_type": "delete",
+      "timestamp": "2026-12-11T10:00:02.000000Z"
+    },
+    {
+      "event_id": "evt-004",
+      "event_type": "login",
+      "region": "eu",
+      "timestamp": "2026-12-11T10:00:02.000000Z"
+    },
+    {
+      "amount": 4.5,
+      "event_id": "evt-001",
+      "event_type": "upgrade",
+      "region": "apac",
+      "timestamp": "2026-12-11T10:00:04.000000Z"
+    }
+  ]
+}
