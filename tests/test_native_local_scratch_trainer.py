@@ -353,7 +353,7 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
                     "train": [{"_resolved_path": str(train_shard)}],
                     "validation": [{"_resolved_path": str(validation_shard)}],
                 },
-                None, output, test_only_allow_noncanonical=True,
+                None, output,
             )
             evidence = json.loads((result / "checkpoint_manifest.json").read_text(encoding="utf-8"))
             with self.assertRaisesRegex(PermissionError, "does not match the requested lane"):

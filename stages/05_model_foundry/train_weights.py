@@ -80,6 +80,10 @@ def load_recipe(path: Path) -> dict[str, Any]:
         runtime = recipe.get("offline_runtime") or {}
         tokenizer = recipe.get("tokenizer") or {}
         contract = recipe.get("independent_model_contract") or {}
+        # Check the tokenizer contract before derived architecture math so a
+        # malformed vocabulary reports the actionable policy violation first.
+        if architecture.get("vocab_size") != tokenizer.get("vocab_size") or tokenizer.get("vocab_size") != 512:
+            raise PermissionError("recipe v2 architecture and native tokenizer must use the exact 512-token vocabulary")
         if recipe.get("mode") != "scratch":
             raise ValueError("recipe v2 is reserved for independent native scratch models")
         if recipe.get("status") != "RECIPE_ONLY_NATIVE_RUNTIME_IMPLEMENTED":
@@ -129,8 +133,6 @@ def load_recipe(path: Path) -> dict[str, Any]:
             raise ValueError("recipe v2 requires the canonical 1,024-token context window")
         if architecture.get("parameter_count_method") != "formula_plus_runtime_tensor_count":
             raise ValueError("recipe v2 must declare runtime tensor-count verification")
-        if architecture.get("vocab_size") != tokenizer.get("vocab_size") or tokenizer.get("vocab_size") != 512:
-            raise ValueError("recipe v2 architecture and native tokenizer must use the exact 512-token vocabulary")
         try:
             from .local_byte_tokenizer import SPECIAL_TOKENS
         except ImportError:

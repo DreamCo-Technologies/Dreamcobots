@@ -155,7 +155,7 @@ class AITaskRoutingTests(unittest.TestCase):
             crosswalk.write_text(json.dumps({"domains": [
                 {"domain_id": "primary", "domain_name": "Lane1", "masterbot_id": 1,
                  "masterbot_name": "Lane1", "mapping_status": "approved_exact_name_match",
-                 "review_required": False, "owner_approval": True},
+                 "review_required": False, "owner_approval": {"approval_record_id": "TEST-APPROVAL"}},
                 {"domain_id": "collab", "domain_name": "Affiliate", "masterbot_id": None,
                  "mapping_status": "approved_collaborator_mapping"},
                 {"domain_id": "pending", "domain_name": "Future", "masterbot_id": None,
@@ -166,6 +166,7 @@ class AITaskRoutingTests(unittest.TestCase):
             self.assertEqual(report["approved_primary_domain_mapping_count"], 1)
             self.assertEqual(report["approved_collaborator_domain_count"], 1)
             self.assertEqual(report["unresolved_supplemental_domain_count"], 1)
+            self.assertEqual(report["domain_mappings_owner_approved"], 1)
 
     def test_curriculum_workflow_asserts_approved_collaborator_not_unresolved_count(self):
         workflow = Path(__file__).resolve().parents[1] / ".github/workflows/dreamco-division-curriculum.yml"

@@ -283,7 +283,14 @@ def generate(
         "unresolved_supplemental_domain_count": unresolved_supplemental_domains,
         # Backward-compatible alias; new consumers should use the approved name.
         "proposed_domain_mapping_count": len(domain_crosswalk),
-        "domain_mappings_owner_approved": sum(1 for row in domain_crosswalk.values() if row.get("owner_approval") is True),
+        "domain_mappings_owner_approved": sum(
+            1 for row in domain_crosswalk.values()
+            if row.get("owner_approval") is True
+            or (
+                isinstance(row.get("owner_approval"), dict)
+                and bool(row["owner_approval"].get("approval_record_id"))
+            )
+        ),
         "lanes_with_validation_errors": invalid,
         "task_assignment_file_present": assignments_path.exists(),
         "graduation_claimed": False,
