@@ -27,6 +27,10 @@ class AmazonErgoCatalogTests(unittest.TestCase):
         self.assertEqual(hosted["pricing_usd_per_million_tokens"]["global"]["output"], 3.0)
         self.assertEqual(hosted["adapter_status"], "configuration_required")
         self.assertEqual(catalog["summary"]["live_models_called"], 0)
+        public_path = ROOT / "website/data/buddy-open-model-coding-lab.js"
+        public_catalog = public_path.read_text(encoding="utf-8")
+        self.assertIn("amazon-ergo-1.0", public_catalog)
+        self.assertIn("frontier-amazon-ergo-bedrock", public_catalog)
 
 
 if __name__ == "__main__":
