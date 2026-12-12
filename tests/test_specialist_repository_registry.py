@@ -56,7 +56,7 @@ class SpecialistRepositoryRegistryTests(unittest.TestCase):
                 else:
                     self.assertTrue(row["repository_exists"])
                     self.assertRegex(row["manifest_pr_url"], r"^https://github\.com/.+/pull/\d+$")
-                    if row["status"] in {"manifest_pr_open", "manifest_pr_closed_unmerged"}:
+                    if row["status"] in {"manifest_pr_open", "manifest_pr_closed_unmerged", "manifest_merged_unverified"}:
                         self.assertFalse(row.get("standalone_release_ready", False))
 
     def test_merge_summary_and_website_projection_match_registry_records(self):
