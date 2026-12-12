@@ -15,8 +15,8 @@
       "title": "High-speed log and spec parser",
       "status": "spec_only",
       "objective": "Normalize noisy business/event lines into validated, deduplicated JSON records.",
-      "input_contract": "UTF-8 line stream with timestamps, event IDs, optional fields, malformed rows and duplicate IDs.",
-      "output_contract": "Canonical JSON array sorted by event timestamp and stable event ID; malformed rows reported separately.",
+      "input_contract": "UTF-8 JSON Lines; event_id and event_type are non-empty printable ASCII strings; timestamp is a valid UTC value in exact YYYY-MM-DDTHH:MM:SS.ffffffZ form; optional fields are scalar JSON values only; maximum line 65,536 bytes, total input 16,777,216 bytes, and 100,000 lines.",
+      "output_contract": "Canonical JSON object with latest record per event ID, records sorted by canonical UTC timestamp then event ID, stable malformed line/error-code entries, and duplicate_ids_resolved.",
       "correctness_dimensions": [
         "field normalization",
         "schema validation",
@@ -24,7 +24,7 @@
         "malformed input handling",
         "stable ordering"
       ],
-      "scale": "100000 mixed records",
+      "scale": "100,000 mixed records; 16 MiB total input, 100,000 lines, 65,536 bytes per line.",
       "reference_status": "python_reference_available_not_four_language_complete",
       "reference_runner": "scripts/arena_reference_challenges.py",
       "reference_function": "normalize_event_lines",
