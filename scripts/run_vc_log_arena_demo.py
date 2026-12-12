@@ -70,7 +70,7 @@ def build_test_cases() -> list[tuple[str, dict]]:
         '{"event_id":"a","timestamp":"2026-02-01T00:00:00.000000Z","event_type":"CREATE","text":"café","count":3,"ok":true,"empty":null}',
         '{"event_id":"b","timestamp":"2026-02-01T00:00:01.000000Z","event_type":"DELETE","count":-4.5}',
     ])
-    timestamp_edges = "\\n".join([
+    timestamp_edges = "\n".join([
         '{"event_id":"year-end","timestamp":"2025-12-31T23:59:59.999999Z","event_type":"CREATE"}',
         '{"event_id":"year-start","timestamp":"2026-01-01T00:00:00.000000Z","event_type":"CREATE"}',
         '{"event_id":"year-start","timestamp":"2026-01-01T00:00:00.000001Z","event_type":"UPDATE"}',
