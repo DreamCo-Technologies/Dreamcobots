@@ -1,0 +1,12 @@
+{"schema":"dreamco.file_prospectus.shard.v1","shard":"reverse_engineer","rows":[
+["reverse_engineer/__init__.py",37,"DreamCo permissioned clean-room analysis toolkit.",1,1237,0,[],0,[],24],
+["reverse_engineer/clean_room_gen/generator.py",37,"Original scaffold generator.",1,1237,0,["tests/test_reverse_engineer.py"],1,["tests/test_reverse_engineer.py"],24],
+["reverse_engineer/intake/router.py",37,"Deterministic intake detection.",1,1237,0,["reverse_engineer/service.py","tests/test_reverse_engineer.py"],2,["tests/test_reverse_engineer.py"],24],
+["reverse_engineer/parsers/api.py",37,"OpenAPI JSON and HAR metadata parsers.",1,1237,0,["reverse_engineer/service.py","tests/test_reverse_engineer.py"],2,["tests/test_reverse_engineer.py"],24],
+["reverse_engineer/parsers/code.py",37,"Python AST parser.",1,1237,0,["reverse_engineer/service.py","tests/test_reverse_engineer.py"],2,["tests/test_reverse_engineer.py"],24],
+["reverse_engineer/parsers/data.py",37,"CSV/JSON schema inference; never emits data row values.",1,1237,0,["reverse_engineer/service.py","tests/test_reverse_engineer.py"],2,["tests/test_reverse_engineer.py"],24],
+["reverse_engineer/parsers/treesitter.py",37,"Optional Tree-sitter adapter for supported source languages.",1,1237,0,["reverse_engineer/service.py","stages/02_intake_parser/__main__.py"],2,[],24],
+["reverse_engineer/policy_gate.py",37,"Fail-closed permission, redaction, fixture, license and similarity checks.",1,1237,0,["reverse_engineer/__init__.py","reverse_engineer/service.py"],3,["tests/test_reverse_engineer.py"],24],
+["reverse_engineer/service.py",37,"High-level permissioned orchestration.",1,1237,0,["tests/test_reverse_engineer.py"],1,["tests/test_reverse_engineer.py"],24],
+["reverse_engineer/spec_builder/builder.py",37,"Build a source-minimized functional blueprint.",1,1237,0,["reverse_engineer/service.py","tests/test_reverse_engineer.py"],2,["tests/test_reverse_engineer.py"],24]
+]}
