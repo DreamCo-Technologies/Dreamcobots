@@ -1,4 +1,5 @@
 import unittest
+from pathlib import Path
 
 from scripts.dreamco_pr_and_issue_auditor import audit
 
@@ -152,6 +153,19 @@ class AuditorTests(unittest.TestCase):
             and item["path"] == "checkpoints/buddy-sec/model.safetensors"
             for item in report["gate_findings"]
         ))
+
+
+    def test_pr_review_workflow_never_auto_closes_remediation_issues(self):
+        workflow = (
+            Path(__file__).resolve().parents[1]
+            / ".github"
+            / "workflows"
+            / "dreamco-pr-review-issue-gate.yml"
+        ).read_text(encoding="utf-8")
+        self.assertNotIn('"state=closed"', workflow)
+        self.assertNotIn('"state_reason=completed"', workflow)
+        self.assertIn("post-merge verification passes", workflow)
+        self.assertIn("must not close remediation issues automatically", workflow)
 
 if __name__ == "__main__":
     unittest.main()
