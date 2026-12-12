@@ -1,6 +1,6 @@
 {
   "schema": "dreamco.buddy_open_model_coding_lab.v1",
-  "catalog_reviewed_on": "2026-08-01",
+  "catalog_reviewed_on": "2026-12-11",
   "stale_after_days": 7,
   "comparison_policy": {
     "comparison_unit": "exact_model_checkpoint",
@@ -437,6 +437,52 @@
       ],
       "hardware_note": "Hardware requirements and redistribution terms depend on the exact checkpoint.",
       "exact_checkpoint_review_required": true
+    },
+    {
+      "id": "amazon-ergo-1.0",
+      "label": "Amazon Ergo 1.0",
+      "developer": "Amazon Frontier Model Research",
+      "developer_region": "United States",
+      "access": "open_weight",
+      "license": "Amazon Ergo Open-Weights License; commercial use permitted subject to AUP; include license; separate written agreement required for MaaS only above US$20M aggregate annual gross revenue",
+      "official_source": "https://huggingface.co/Amazon-FMR/Ergo",
+      "model_id": "Amazon-FMR/Ergo",
+      "architecture": "1.1T-parameter mixture-of-experts; 55B active parameters per token",
+      "modalities": [
+        "text"
+      ],
+      "context_window_tokens": 1048576,
+      "maximum_output_tokens": 131072,
+      "coding_fit": [
+        "agentic software engineering",
+        "repository repair",
+        "multi-step coding",
+        "tool use",
+        "long-context code analysis"
+      ],
+      "weight_formats": [
+        "safetensors"
+      ],
+      "checkpoint_variants": [
+        {
+          "id": "mxfp4",
+          "repository": "Amazon-FMR/Ergo",
+          "download_size_gb": 626
+        },
+        {
+          "id": "mxfp8",
+          "repository": "Amazon-FMR/Ergo-mxfp8",
+          "download_size_gb": 1170
+        },
+        {
+          "id": "bf16",
+          "repository": "Amazon-FMR/Ergo-bf16",
+          "download_size_gb": 2220
+        }
+      ],
+      "hardware_note": "The published MXFP4 checkpoint is about 626 GB; MXFP8 about 1.17 TB; BF16 about 2.22 TB. Not suitable for the owner's 24 GB laptop. Treat as server/cluster evaluation only unless a verified smaller compatible artifact is published.",
+      "hosted_inference": "Amazon Bedrock is paid and must remain separately approval-gated; published global cross-region standard pricing is USD 1.00 per 1M input tokens and USD 3.00 per 1M output tokens; US cross-region is USD 1.10 / USD 3.30. No free inference allowance is assumed.",
+      "exact_checkpoint_review_required": true
     }
   ],
   "frontier_references": [
@@ -484,6 +530,35 @@
       "official_source": "https://docs.x.ai/developers/models",
       "exact_model_id_required_at_run": true,
       "adapter_status": "configuration_required"
+    },
+    {
+      "id": "frontier-amazon-ergo-bedrock",
+      "label": "Amazon Ergo 1.0 on Amazon Bedrock",
+      "provider": "Amazon",
+      "access": "hosted_api",
+      "official_source": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html",
+      "exact_model_id_required_at_run": true,
+      "exact_model_id": "amazon.ergo-1.0",
+      "inference_profiles": [
+        "global.amazon.ergo-1.0",
+        "us.amazon.ergo-1.0"
+      ],
+      "adapter_status": "configuration_required",
+      "free_tier": false,
+      "paid_approval_required": true,
+      "pricing_usd_per_million_tokens": {
+        "global": {
+          "input": 1,
+          "output": 3,
+          "cache_read": 0.03
+        },
+        "us": {
+          "input": 1.1,
+          "output": 3.3,
+          "cache_read": 0.033
+        }
+      },
+      "note": "Hosted inference is metered and not free. Never call automatically; require explicit approval and a configured adapter."
     }
   ],
   "coding_tasks": [
@@ -691,8 +766,8 @@
     "live_execution_performed_by_catalog": false
   },
   "summary": {
-    "model_families": 9,
-    "frontier_references": 5,
+    "model_families": 10,
+    "frontier_references": 6,
     "developer_regions": 4,
     "coding_tasks": 10,
     "local_runtimes": 5,
