@@ -58,7 +58,7 @@ jobs:
       - name: Check current open-model and model-routing knowledge
         run: |
           npm run buddy:open-model-lab
-          python3 -m unittest tests.test_model_resource_catalog
+          python3 -m unittest tests.test_amazon_ergo_catalog tests.test_model_resource_catalog
           node --check website/open-model-lab.js
           npm run buddy:models
           npm run buddy:model-benchmarks
