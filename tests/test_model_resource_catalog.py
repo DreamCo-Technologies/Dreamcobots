@@ -1,0 +1,66 @@
+from __future__ import annotations
+
+import json
+import unittest
+from pathlib import Path
+
+from tools.generate_buddy_open_model_lab import validate
+
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class ModelResourceCatalogTests(unittest.TestCase):
+    def setUp(self):
+        self.source = json.loads((ROOT / "config/buddy-open-model-coding-lab.json").read_text(encoding="utf-8"))
+        self.catalog = validate(self.source)
+
+    def test_ergo_weights_are_free_but_bedrock_is_paid(self):
+        ergo = next(item for item in self.catalog["model_families"] if item["id"] == "amazon-ergo-1.0")
+        self.assertEqual(ergo["access"], "open_weight")
+        self.assertEqual(ergo["model_id"], "Amazon-FMR/Ergo")
+        self.assertEqual(ergo["checkpoint_variants"][0]["download_size_gb"], 626)
+        self.assertIn("24 GB laptop", ergo["hardware_note"])
+        bedrock = next(item for item in self.catalog["frontier_references"] if item["id"] == "frontier-amazon-ergo-bedrock")
+        self.assertFalse(bedrock["free_tier"])
+        self.assertTrue(bedrock["paid_approval_required"])
+        self.assertEqual(bedrock["pricing_usd_per_million_tokens"]["global"]["input"], 1.0)
+        self.assertEqual(bedrock["pricing_usd_per_million_tokens"]["global"]["output"], 3.0)
+
+    def test_model_artifact_sources_and_inference_providers_are_broad_and_unique(self):
+        sources = self.catalog["model_artifact_sources"]
+        providers = self.catalog["inference_provider_matrix"]
+        self.assertGreaterEqual(len(sources), 20)
+        self.assertGreaterEqual(len(providers), 20)
+        self.assertEqual(len({item["id"] for item in sources}), len(sources))
+        self.assertEqual(len({item["connector_id"] for item in providers}), len(providers))
+        self.assertIn("huggingface_hub", {item["id"] for item in sources})
+        self.assertIn("modelscope", {item["id"] for item in sources})
+        self.assertIn("ollama_library", {item["id"] for item in sources})
+        self.assertIn("aws_bedrock", {item["id"] for item in sources})
+        self.assertIn("anthropic_api", {item["id"] for item in sources})
+        self.assertIn("amazon_bedrock", {item["connector_id"] for item in providers})
+        self.assertIn("openai", {item["connector_id"] for item in providers})
+
+    def test_catalog_never_assumes_every_model_is_free_or_auto_connects(self):
+        self.assertGreaterEqual(len(self.catalog["capability_taxonomy"]), 20)
+        self.assertGreaterEqual(len(self.catalog["weight_access_classes"]), 6)
+        policy = self.catalog["model_inventory_policy"]
+        self.assertFalse(policy["automatic_download"])
+        self.assertFalse(policy["automatic_paid_inference"])
+        self.assertEqual(policy["unknown_license_action"], "blocked")
+        self.assertEqual(self.catalog["summary"]["live_models_called"], 0)
+
+    def test_model_hub_targets_cover_sources_without_claiming_all_are_connected(self):
+        targets = json.loads((ROOT / "config/model-hub-scan-targets.json").read_text(encoding="utf-8"))
+        self.assertFalse(targets["automatic_download"])
+        self.assertFalse(targets["automatic_execution"])
+        self.assertGreaterEqual(len(targets["hubs"]), 20)
+        statuses = {item["integration_status"] for item in targets["hubs"]}
+        self.assertIn("contract_only", statuses)
+        self.assertIn("not_connected", statuses)
+        self.assertIn("retired_upstream", {item["status"] for item in targets["retired_sources"]})
+
+
+if __name__ == "__main__":
+    unittest.main()
