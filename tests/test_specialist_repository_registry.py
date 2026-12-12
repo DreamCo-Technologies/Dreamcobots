@@ -42,7 +42,7 @@ class SpecialistRepositoryRegistryTests(unittest.TestCase):
                 self.assertTrue(row["division_owners"])
                 self.assertEqual(len(row["division_owners"]), len(set(row["division_owners"])))
                 self.assertFalse(set(row["division_owners"]) - roster)
-                self.assertIn(row["status"], {"catalogued", "implemented", "manifest_pr_open"})
+                self.assertIn(row["status"], {"catalogued", "implemented", "manifest_pr_open", "manifest_pr_closed_unmerged"})
                 self.assertIn("to_production_verified", row["promotion_requirements"])
                 self.assertIn(
                     "dispatch_receipt_sha256_verified",
@@ -56,7 +56,7 @@ class SpecialistRepositoryRegistryTests(unittest.TestCase):
                 else:
                     self.assertTrue(row["repository_exists"])
                     self.assertRegex(row["manifest_pr_url"], r"^https://github\.com/.+/pull/\d+$")
-                    if row["status"] == "manifest_pr_open":
+                    if row["status"] in {"manifest_pr_open", "manifest_pr_closed_unmerged"}:
                         self.assertFalse(row["standalone_release_ready"])
 
     def test_merge_summary_and_website_projection_match_registry_records(self):
@@ -66,13 +66,18 @@ class SpecialistRepositoryRegistryTests(unittest.TestCase):
         summary = registry["summary"]
         open_count = sum(row["status"] == "manifest_pr_open" for row in rows)
         merged_count = sum(row["status"] == "implemented" for row in rows)
+        closed_unmerged_count = sum(row["status"] == "manifest_pr_closed_unmerged" for row in rows)
         runtime_verified_count = sum(row["runtime_verified"] is True for row in rows)
 
         self.assertEqual(website, registry)
         self.assertEqual(summary["specialist_repositories"], len(rows))
         self.assertEqual(summary["manifest_pull_requests_open"], open_count)
         self.assertEqual(summary["manifest_pull_requests_merged"], merged_count)
+        self.assertEqual(summary["manifest_pull_requests_closed_unmerged"], closed_unmerged_count)
         self.assertEqual(summary["runtime_verified"], runtime_verified_count)
+        self.assertEqual(open_count, 0)
+        self.assertEqual(merged_count, 6)
+        self.assertEqual(closed_unmerged_count, 8)
         self.assertIsInstance(summary["implementation_pull_requests_merged"], int)
         self.assertGreaterEqual(summary["implementation_pull_requests_merged"], 0)
         self.assertEqual(runtime_verified_count, 0)
