@@ -36,6 +36,7 @@ on:
       - "tools/build_work_platform_benchmarks.py"
       - "tools/audit_runtime_connections.py"
       - "tools/train_buddy_division_model.py"
+      - "requirements/ci-model-foundry.txt"
       - "stages/05_model_foundry/guardrails.py"
       - "stages/05_model_foundry/holdout.py"
       - "stages/05_model_foundry/run_holdout_eval.py"
@@ -82,6 +83,7 @@ on:
       - "tools/build_work_platform_benchmarks.py"
       - "tools/audit_runtime_connections.py"
       - "tools/train_buddy_division_model.py"
+      - "requirements/ci-model-foundry.txt"
       - "stages/05_model_foundry/guardrails.py"
       - "stages/05_model_foundry/holdout.py"
       - "stages/05_model_foundry/run_holdout_eval.py"
@@ -150,6 +152,7 @@ jobs:
         run: |
           npm ci
           python3 -m pip install --disable-pip-version-check openpyxl
+          python3 -m pip install --disable-pip-version-check -r requirements/ci-model-foundry.txt
 
       - name: Refresh generated verification contracts
         run: |
