@@ -56,6 +56,20 @@ class Canonical120DivisionCatalogTests(unittest.TestCase):
                 self.assertFalse(row["adapter_only_qualifies"])
                 self.assertIn("weights", row["artifacts"])
 
+    def test_model_ids_must_be_unique_across_masterbots_and_domains(self):
+        docs = copy.deepcopy(self.documents)
+        shared_id = docs[0]["masterbot_models"][0]["model_id"]
+        docs[0]["domain_models"][0]["model_id"] = shared_id
+        docs[1]["domains"][0]["model_id"] = shared_id
+        with self.assertRaisesRegex(ValueError, "model_id must be non-empty and unique"):
+            build_catalog(*docs)
+
+    def test_parameter_count_target_cannot_drift_from_45m_contract(self):
+        docs = copy.deepcopy(self.documents)
+        docs[0]["parameter_count_target"] = 45038209
+        with self.assertRaisesRegex(ValueError, "canonical 45,038,208-parameter target"):
+            build_catalog(*docs)
+
     def test_all_120_model_artifact_roots_are_unique(self):
         docs = copy.deepcopy(self.documents)
         docs[1]["domains"][0]["artifacts"]["root"] = docs[0]["masterbot_models"][0]["artifacts"]["root"]
