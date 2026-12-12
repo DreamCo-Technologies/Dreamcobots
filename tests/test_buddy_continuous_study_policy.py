@@ -22,36 +22,52 @@ def fixture():
             "shared_platform_masterbot_count": 20,
             "daily_lesson_slots_per_domain": 5,
             "daily_planned_slots": 275,
+            "model_target_count": 120,
+            "daily_lesson_slots_per_model": 5,
+            "domain_model_count": 55,
+            "masterbot_model_count": 65,
         },
         "mastery": {"require_holdout_for_mastery": True, "regression_must_pass": True},
         "resource_governors": {
             "paid_compute_requires_separate_approval": True,
             "pause_when_no_authorized_work_exists": True,
+            "max_concurrent_training_jobs": 1,
+            "no_infinite_retry_loops": True,
         },
         "source_permissions": {
             "transcript_download_default": False,
             "media_download_default": False,
             "model_training_default": False,
             "unknown_rights": "BLOCKED",
+            "require_item_level_rights_evidence": True,
+            "evaluation_permission_separate_from_training_permission": True,
         },
         "model_build": {
             "target_parameters_per_division": 45038208,
             "no_claim_of_gpt5_equivalence": True,
+            "division_specific_data_and_evaluation": True,
+        },
+        "model_training": {
+            "canonical_model_count": 120,
+            "masterbot_models": 65,
+            "domain_specialist_models": 55,
+            "parameter_count_target": 45038208,
+            "parameter_count_tolerance": 0,
+            "full_weight_training_required": True,
+            "shared_trainable_weights_allowed": False,
+            "training_status": "BLOCKED_UNTIL_RUNTIME_MIGRATION_AND_PER_MODEL_RIGHTS_APPROVAL",
         },
     }
 
 
 class ContinuousStudyPolicyTests(unittest.TestCase):
-    def test_valid_policy_separates_domains_from_shared_masterbots(self):
+    def test_valid_policy_separates_domains_masterbots_and_model_targets(self):
         self.assertEqual(validate(fixture(), crosswalk_fixture()), [])
 
     def test_rejects_wrong_slot_count(self):
         policy = fixture()
         policy["schedule"]["daily_planned_slots"] = 320
-        self.assertIn(
-            "daily_planned_slots must equal per-domain slots times the 55 domain profiles",
-            validate(policy, crosswalk_fixture()),
-        )
+        self.assertIn("daily_planned_slots must equal per-domain slots times the 55 domain profiles", validate(policy, crosswalk_fixture()))
 
     def test_rejects_wrong_domain_and_masterbot_counts(self):
         policy = fixture()
@@ -82,13 +98,42 @@ class ContinuousStudyPolicyTests(unittest.TestCase):
         errors = validate(fixture(), domains)
         self.assertIn("crosswalk must preserve 45 approved primary mappings", errors)
         self.assertIn("crosswalk must preserve 10 approved collaborator mappings", errors)
+
     def test_rejects_superseded_45m_parameter_target(self):
         policy = fixture()
         policy["model_build"]["target_parameters_per_division"] = 45000000
-        self.assertIn(
-            "per-division parameter target must be exactly 45,038,208",
-            validate(policy, crosswalk_fixture()),
-        )
+        self.assertIn("per-division parameter target must be exactly 45,038,208", validate(policy, crosswalk_fixture()))
+
+    def test_rejects_missing_holdout_even_when_regression_is_enabled(self):
+        policy = fixture()
+        policy["mastery"]["require_holdout_for_mastery"] = False
+        self.assertIn("holdout must be required for mastery", validate(policy, crosswalk_fixture()))
+
+    def test_rejects_wrong_120_model_fleet_counts(self):
+        policy = fixture()
+        policy["model_training"]["canonical_model_count"] = 65
+        self.assertIn("canonical model target must remain exactly 120 (55 domain + 65 MasterBot)", validate(policy, crosswalk_fixture()))
+
+    def test_rejects_shared_weights_or_adapter_only_training(self):
+        policy = fixture()
+        policy["model_training"]["shared_trainable_weights_allowed"] = True
+        policy["model_training"]["full_weight_training_required"] = False
+        errors = validate(policy, crosswalk_fixture())
+        self.assertIn("each model must require independently trained full weights", errors)
+        self.assertIn("shared trainable weights must remain disallowed", errors)
+
+    def test_rejects_training_unblocked_before_runtime_and_rights_gates(self):
+        policy = fixture()
+        policy["model_training"]["training_status"] = "READY"
+        self.assertIn("model training must remain blocked until runtime migration and per-model rights approval", validate(policy, crosswalk_fixture()))
+
+    def test_rejects_unbounded_or_parallel_training(self):
+        policy = fixture()
+        policy["resource_governors"]["max_concurrent_training_jobs"] = 4
+        policy["resource_governors"]["no_infinite_retry_loops"] = False
+        errors = validate(policy, crosswalk_fixture())
+        self.assertIn("training concurrency must remain limited to one job", errors)
+        self.assertIn("unbounded training retry loops must be disabled", errors)
 
 
 if __name__ == "__main__":
