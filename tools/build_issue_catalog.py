@@ -35,7 +35,7 @@ query DreamCoIssueCatalog($owner: String!, $name: String!, $first: Int!, $after:
         url
         createdAt
         updatedAt
-        labels(first: 100) { nodes { name } }
+        labels(first: 100) { nodes { name } pageInfo { hasNextPage } }
       }
       pageInfo { hasNextPage endCursor }
     }
@@ -97,7 +97,14 @@ def collect_issues(repo: str, api_call: Callable[[str, str, str | None, int], An
             except (KeyError, TypeError, ValueError) as exc:
                 raise RuntimeError(f"GitHub returned an issue without a valid number on page {page}") from exc
             labels_connection = row.get("labels") or {}
-            label_nodes = labels_connection.get("nodes", []) if isinstance(labels_connection, dict) else []
+            if not isinstance(labels_connection, dict):
+                raise RuntimeError(f"GitHub returned malformed labels for issue #{number}")
+            label_page_info = labels_connection.get("pageInfo")
+            if not isinstance(label_page_info, dict) or label_page_info.get("hasNextPage") is not False:
+                raise RuntimeError(f"GitHub returned incomplete label pagination for issue #{number}")
+            label_nodes = labels_connection.get("nodes", [])
+            if not isinstance(label_nodes, list):
+                raise RuntimeError(f"GitHub returned malformed labels for issue #{number}")
             labels = sorted({
                 clean_text(lb.get("name")) for lb in label_nodes
                 if isinstance(lb, dict) and clean_text(lb.get("name"))
