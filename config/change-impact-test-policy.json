@@ -905,6 +905,18 @@
         "tests/test_full_system_certification_workflow_order.py"
       ],
       "reason": "Require production smoke verification of registered routes and live database health, with redacted startup diagnostics for failures."
+    },
+    {
+      "sources": [
+        "tools/build_canonical_120_division_catalog.py",
+        "config/model-fleet-120-registry.json",
+        "config/domain-55-training-registry.json",
+        "config/generated/masterbot-55-domain-crosswalk.json"
+      ],
+      "tests": [
+        "tests/test_canonical_120_division_catalog.py"
+      ],
+      "reason": "Fail-closed 120-target identity, full-weight training, isolated artifact, and approved crosswalk contract."
     }
   ],
   "evidence_rules": {
