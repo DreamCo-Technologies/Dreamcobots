@@ -65,7 +65,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_masterbot_dataset_manifest",
@@ -75,8 +81,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_masterbot_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 42001
     },
     {
       "masterbot_id": 2,
@@ -95,7 +105,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_masterbot_dataset_manifest",
@@ -105,8 +121,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_masterbot_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 42002
     },
     {
       "masterbot_id": 3,
@@ -125,7 +145,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_masterbot_dataset_manifest",
@@ -135,8 +161,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_masterbot_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 42003
     },
     {
       "masterbot_id": 4,
@@ -155,7 +185,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_masterbot_dataset_manifest",
@@ -165,8 +201,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_masterbot_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 42004
     },
     {
       "masterbot_id": 5,
@@ -185,7 +225,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_masterbot_dataset_manifest",
@@ -195,8 +241,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_masterbot_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 42005
     },
     {
       "masterbot_id": 6,
@@ -215,7 +265,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_masterbot_dataset_manifest",
@@ -225,8 +281,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_masterbot_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 42006
     },
     {
       "masterbot_id": 7,
@@ -245,7 +305,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_masterbot_dataset_manifest",
@@ -255,8 +321,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_masterbot_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 42007
     },
     {
       "masterbot_id": 8,
@@ -275,7 +345,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_masterbot_dataset_manifest",
@@ -285,8 +361,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_masterbot_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 42008
     },
     {
       "masterbot_id": 9,
@@ -305,7 +385,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_masterbot_dataset_manifest",
@@ -315,8 +401,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_masterbot_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 42009
     },
     {
       "masterbot_id": 10,
@@ -335,7 +425,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_masterbot_dataset_manifest",
@@ -345,8 +441,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_masterbot_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 42010
     },
     {
       "masterbot_id": 11,
@@ -365,7 +465,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_masterbot_dataset_manifest",
@@ -375,8 +481,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_masterbot_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 42011
     },
     {
       "masterbot_id": 12,
@@ -395,7 +505,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_masterbot_dataset_manifest",
@@ -405,8 +521,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_masterbot_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 42012
     },
     {
       "masterbot_id": 13,
@@ -425,7 +545,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_masterbot_dataset_manifest",
@@ -435,8 +561,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_masterbot_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 42013
     },
     {
       "masterbot_id": 14,
@@ -455,7 +585,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_masterbot_dataset_manifest",
@@ -465,8 +601,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_masterbot_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 42014
     },
     {
       "masterbot_id": 15,
@@ -485,7 +625,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_masterbot_dataset_manifest",
@@ -495,8 +641,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_masterbot_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 42015
     },
     {
       "masterbot_id": 16,
@@ -515,7 +665,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_masterbot_dataset_manifest",
@@ -525,8 +681,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_masterbot_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 42016
     },
     {
       "masterbot_id": 17,
@@ -545,7 +705,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_masterbot_dataset_manifest",
@@ -555,8 +721,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_masterbot_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 42017
     },
     {
       "masterbot_id": 18,
@@ -575,7 +745,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_masterbot_dataset_manifest",
@@ -585,8 +761,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_masterbot_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 42018
     },
     {
       "masterbot_id": 19,
@@ -605,7 +785,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_masterbot_dataset_manifest",
@@ -615,8 +801,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_masterbot_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 42019
     },
     {
       "masterbot_id": 20,
@@ -635,7 +825,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_masterbot_dataset_manifest",
@@ -645,8 +841,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_masterbot_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 42020
     },
     {
       "masterbot_id": 21,
@@ -665,7 +865,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_masterbot_dataset_manifest",
@@ -675,8 +881,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_masterbot_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 42021
     },
     {
       "masterbot_id": 22,
@@ -695,7 +905,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_masterbot_dataset_manifest",
@@ -705,8 +921,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_masterbot_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 42022
     },
     {
       "masterbot_id": 23,
@@ -725,7 +945,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_masterbot_dataset_manifest",
@@ -735,8 +961,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_masterbot_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 42023
     },
     {
       "masterbot_id": 24,
@@ -755,7 +985,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_masterbot_dataset_manifest",
@@ -765,8 +1001,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_masterbot_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 42024
     },
     {
       "masterbot_id": 25,
@@ -785,7 +1025,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_masterbot_dataset_manifest",
@@ -795,8 +1041,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_masterbot_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 42025
     },
     {
       "masterbot_id": 26,
@@ -815,7 +1065,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_masterbot_dataset_manifest",
@@ -825,8 +1081,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_masterbot_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 42026
     },
     {
       "masterbot_id": 27,
@@ -845,7 +1105,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_masterbot_dataset_manifest",
@@ -855,8 +1121,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_masterbot_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 42027
     },
     {
       "masterbot_id": 28,
@@ -875,7 +1145,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_masterbot_dataset_manifest",
@@ -885,8 +1161,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_masterbot_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 42028
     },
     {
       "masterbot_id": 29,
@@ -905,7 +1185,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_masterbot_dataset_manifest",
@@ -915,8 +1201,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_masterbot_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 42029
     },
     {
       "masterbot_id": 30,
@@ -935,7 +1225,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_masterbot_dataset_manifest",
@@ -945,8 +1241,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_masterbot_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 42030
     },
     {
       "masterbot_id": 31,
@@ -965,7 +1265,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_masterbot_dataset_manifest",
@@ -975,8 +1281,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_masterbot_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 42031
     },
     {
       "masterbot_id": 32,
@@ -995,7 +1305,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_masterbot_dataset_manifest",
@@ -1005,8 +1321,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_masterbot_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 42032
     },
     {
       "masterbot_id": 33,
@@ -1025,7 +1345,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_masterbot_dataset_manifest",
@@ -1035,8 +1361,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_masterbot_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 42033
     },
     {
       "masterbot_id": 34,
@@ -1055,7 +1385,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_masterbot_dataset_manifest",
@@ -1065,8 +1401,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_masterbot_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 42034
     },
     {
       "masterbot_id": 35,
@@ -1085,7 +1425,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_masterbot_dataset_manifest",
@@ -1095,8 +1441,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_masterbot_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 42035
     },
     {
       "masterbot_id": 36,
@@ -1115,7 +1465,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_masterbot_dataset_manifest",
@@ -1125,8 +1481,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_masterbot_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 42036
     },
     {
       "masterbot_id": 37,
@@ -1145,7 +1505,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_masterbot_dataset_manifest",
@@ -1155,8 +1521,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_masterbot_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 42037
     },
     {
       "masterbot_id": 38,
@@ -1175,7 +1545,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_masterbot_dataset_manifest",
@@ -1185,8 +1561,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_masterbot_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 42038
     },
     {
       "masterbot_id": 39,
@@ -1205,7 +1585,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_masterbot_dataset_manifest",
@@ -1215,8 +1601,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_masterbot_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 42039
     },
     {
       "masterbot_id": 40,
@@ -1235,7 +1625,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_masterbot_dataset_manifest",
@@ -1245,8 +1641,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_masterbot_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 42040
     },
     {
       "masterbot_id": 41,
@@ -1265,7 +1665,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_masterbot_dataset_manifest",
@@ -1275,8 +1681,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_masterbot_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 42041
     },
     {
       "masterbot_id": 42,
@@ -1295,7 +1705,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_masterbot_dataset_manifest",
@@ -1305,8 +1721,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_masterbot_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 42042
     },
     {
       "masterbot_id": 43,
@@ -1325,7 +1745,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_masterbot_dataset_manifest",
@@ -1335,8 +1761,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_masterbot_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 42043
     },
     {
       "masterbot_id": 44,
@@ -1355,7 +1785,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_masterbot_dataset_manifest",
@@ -1365,8 +1801,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_masterbot_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 42044
     },
     {
       "masterbot_id": 45,
@@ -1385,7 +1825,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_masterbot_dataset_manifest",
@@ -1395,8 +1841,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_masterbot_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 42045
     },
     {
       "masterbot_id": 46,
@@ -1415,7 +1865,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_masterbot_dataset_manifest",
@@ -1425,8 +1881,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_masterbot_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 42046
     },
     {
       "masterbot_id": 47,
@@ -1445,7 +1905,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_masterbot_dataset_manifest",
@@ -1455,8 +1921,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_masterbot_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 42047
     },
     {
       "masterbot_id": 48,
@@ -1475,7 +1945,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_masterbot_dataset_manifest",
@@ -1485,8 +1961,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_masterbot_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 42048
     },
     {
       "masterbot_id": 49,
@@ -1505,7 +1985,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_masterbot_dataset_manifest",
@@ -1515,8 +2001,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_masterbot_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 42049
     },
     {
       "masterbot_id": 50,
@@ -1535,7 +2025,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_masterbot_dataset_manifest",
@@ -1545,8 +2041,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_masterbot_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 42050
     },
     {
       "masterbot_id": 51,
@@ -1565,7 +2065,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_masterbot_dataset_manifest",
@@ -1575,8 +2081,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_masterbot_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 42051
     },
     {
       "masterbot_id": 52,
@@ -1595,7 +2105,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_masterbot_dataset_manifest",
@@ -1605,8 +2121,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_masterbot_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 42052
     },
     {
       "masterbot_id": 53,
@@ -1625,7 +2145,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_masterbot_dataset_manifest",
@@ -1635,8 +2161,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_masterbot_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 42053
     },
     {
       "masterbot_id": 54,
@@ -1655,7 +2185,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_masterbot_dataset_manifest",
@@ -1665,8 +2201,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_masterbot_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 42054
     },
     {
       "masterbot_id": 55,
@@ -1685,7 +2225,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_masterbot_dataset_manifest",
@@ -1695,8 +2241,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_masterbot_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 42055
     },
     {
       "masterbot_id": 56,
@@ -1715,7 +2265,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_masterbot_dataset_manifest",
@@ -1725,8 +2281,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_masterbot_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 42056
     },
     {
       "masterbot_id": 57,
@@ -1745,7 +2305,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_masterbot_dataset_manifest",
@@ -1755,8 +2321,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_masterbot_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 42057
     },
     {
       "masterbot_id": 58,
@@ -1775,7 +2345,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_masterbot_dataset_manifest",
@@ -1785,8 +2361,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_masterbot_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 42058
     },
     {
       "masterbot_id": 59,
@@ -1805,7 +2385,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_masterbot_dataset_manifest",
@@ -1815,8 +2401,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_masterbot_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 42059
     },
     {
       "masterbot_id": 60,
@@ -1835,7 +2425,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_masterbot_dataset_manifest",
@@ -1845,8 +2441,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_masterbot_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 42060
     },
     {
       "masterbot_id": 61,
@@ -1865,7 +2465,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_masterbot_dataset_manifest",
@@ -1875,8 +2481,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_masterbot_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 42061
     },
     {
       "masterbot_id": 62,
@@ -1895,7 +2505,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_masterbot_dataset_manifest",
@@ -1905,8 +2521,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_masterbot_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 42062
     },
     {
       "masterbot_id": 63,
@@ -1925,7 +2545,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_masterbot_dataset_manifest",
@@ -1935,8 +2561,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_masterbot_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 42063
     },
     {
       "masterbot_id": 64,
@@ -1955,7 +2585,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_masterbot_dataset_manifest",
@@ -1965,8 +2601,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_masterbot_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 42064
     },
     {
       "masterbot_id": 65,
@@ -1985,7 +2625,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_masterbot_dataset_manifest",
@@ -1995,8 +2641,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_masterbot_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 42065
     }
   ],
   "domain_models": [
@@ -2024,7 +2674,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_domain_dataset_manifest",
@@ -2034,8 +2690,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_domain_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 52001
     },
     {
       "domain_id": "dreamaiinfra",
@@ -2061,7 +2721,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_domain_dataset_manifest",
@@ -2071,8 +2737,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_domain_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 52002
     },
     {
       "domain_id": "dreamadmin",
@@ -2098,7 +2768,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_domain_dataset_manifest",
@@ -2108,8 +2784,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_domain_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 52003
     },
     {
       "domain_id": "dreamagents",
@@ -2135,7 +2815,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_domain_dataset_manifest",
@@ -2145,8 +2831,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_domain_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 52004
     },
     {
       "domain_id": "dreamagriculture",
@@ -2172,7 +2862,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_domain_dataset_manifest",
@@ -2182,8 +2878,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_domain_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 52005
     },
     {
       "domain_id": "dreamarts",
@@ -2209,7 +2909,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_domain_dataset_manifest",
@@ -2219,8 +2925,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_domain_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 52006
     },
     {
       "domain_id": "dreamautomation",
@@ -2246,7 +2956,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_domain_dataset_manifest",
@@ -2256,8 +2972,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_domain_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 52007
     },
     {
       "domain_id": "dreambizlaunch",
@@ -2283,7 +3003,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_domain_dataset_manifest",
@@ -2293,8 +3019,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_domain_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 52008
     },
     {
       "domain_id": "dreamcodelab",
@@ -2320,7 +3050,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_domain_dataset_manifest",
@@ -2330,8 +3066,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_domain_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 52009
     },
     {
       "domain_id": "dreamconstruction",
@@ -2357,7 +3097,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_domain_dataset_manifest",
@@ -2367,8 +3113,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_domain_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 52010
     },
     {
       "domain_id": "dreamcontent",
@@ -2394,7 +3144,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_domain_dataset_manifest",
@@ -2404,8 +3160,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_domain_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 52011
     },
     {
       "domain_id": "dreamcrypto",
@@ -2431,7 +3191,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_domain_dataset_manifest",
@@ -2441,8 +3207,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_domain_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 52012
     },
     {
       "domain_id": "dreamcustintel",
@@ -2468,7 +3238,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_domain_dataset_manifest",
@@ -2478,8 +3254,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_domain_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 52013
     },
     {
       "domain_id": "dreamcyber",
@@ -2505,7 +3285,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_domain_dataset_manifest",
@@ -2515,8 +3301,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_domain_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 52014
     },
     {
       "domain_id": "dreamdata",
@@ -2542,7 +3332,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_domain_dataset_manifest",
@@ -2552,8 +3348,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_domain_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 52015
     },
     {
       "domain_id": "dreamdecision",
@@ -2579,7 +3379,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_domain_dataset_manifest",
@@ -2589,8 +3395,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_domain_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 52016
     },
     {
       "domain_id": "dreameducation",
@@ -2616,7 +3426,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_domain_dataset_manifest",
@@ -2626,8 +3442,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_domain_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 52017
     },
     {
       "domain_id": "dreamempire",
@@ -2653,7 +3473,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_domain_dataset_manifest",
@@ -2663,8 +3489,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_domain_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 52018
     },
     {
       "domain_id": "dreamentfinance",
@@ -2690,7 +3520,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_domain_dataset_manifest",
@@ -2700,8 +3536,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_domain_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 52019
     },
     {
       "domain_id": "dreamfinance",
@@ -2727,7 +3567,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_domain_dataset_manifest",
@@ -2737,8 +3583,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_domain_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 52020
     },
     {
       "domain_id": "dreamflow",
@@ -2764,7 +3614,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_domain_dataset_manifest",
@@ -2774,8 +3630,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_domain_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 52021
     },
     {
       "domain_id": "dreamfood",
@@ -2801,7 +3661,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_domain_dataset_manifest",
@@ -2811,8 +3677,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_domain_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 52022
     },
     {
       "domain_id": "dreamglobal",
@@ -2838,7 +3708,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_domain_dataset_manifest",
@@ -2848,8 +3724,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_domain_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 52023
     },
     {
       "domain_id": "dreamhealth",
@@ -2875,7 +3755,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_domain_dataset_manifest",
@@ -2885,9 +3771,13 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_domain_evaluation",
-        "model_card_and_release_attestation"
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
       ],
-      "division_number": 48
+      "division_number": 48,
+      "training_seed": 52024
     },
     {
       "domain_id": "dreaminfluence",
@@ -2913,7 +3803,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_domain_dataset_manifest",
@@ -2923,8 +3819,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_domain_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 52025
     },
     {
       "domain_id": "dreamlegal",
@@ -2950,7 +3850,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_domain_dataset_manifest",
@@ -2960,8 +3866,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_domain_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 52026
     },
     {
       "domain_id": "dreamloans",
@@ -2987,7 +3897,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_domain_dataset_manifest",
@@ -2997,8 +3913,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_domain_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 52027
     },
     {
       "domain_id": "dreammaintenance",
@@ -3024,7 +3944,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_domain_dataset_manifest",
@@ -3034,8 +3960,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_domain_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 52028
     },
     {
       "domain_id": "dreammarket",
@@ -3061,7 +3991,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_domain_dataset_manifest",
@@ -3071,8 +4007,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_domain_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 52029
     },
     {
       "domain_id": "dreammilitary",
@@ -3098,7 +4038,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_domain_dataset_manifest",
@@ -3108,8 +4054,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_domain_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 52030
     },
     {
       "domain_id": "dreamops",
@@ -3135,7 +4085,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_domain_dataset_manifest",
@@ -3145,8 +4101,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_domain_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 52031
     },
     {
       "domain_id": "dreampayments",
@@ -3172,7 +4132,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_domain_dataset_manifest",
@@ -3182,8 +4148,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_domain_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 52032
     },
     {
       "domain_id": "dreampersonalcare",
@@ -3209,7 +4179,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_domain_dataset_manifest",
@@ -3219,8 +4195,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_domain_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 52033
     },
     {
       "domain_id": "dreamplanetary",
@@ -3246,7 +4226,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_domain_dataset_manifest",
@@ -3256,8 +4242,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_domain_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 52034
     },
     {
       "domain_id": "dreamproservices",
@@ -3283,7 +4273,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_domain_dataset_manifest",
@@ -3293,8 +4289,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_domain_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 52035
     },
     {
       "domain_id": "dreamproduction",
@@ -3320,7 +4320,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_domain_dataset_manifest",
@@ -3330,8 +4336,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_domain_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 52036
     },
     {
       "domain_id": "dreamprotection",
@@ -3357,7 +4367,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_domain_dataset_manifest",
@@ -3367,8 +4383,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_domain_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 52037
     },
     {
       "domain_id": "dreamrealestate",
@@ -3394,7 +4414,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_domain_dataset_manifest",
@@ -3404,8 +4430,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_domain_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 52038
     },
     {
       "domain_id": "dreamretail",
@@ -3431,7 +4461,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_domain_dataset_manifest",
@@ -3441,8 +4477,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_domain_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 52039
     },
     {
       "domain_id": "dreamsalespro",
@@ -3468,7 +4508,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_domain_dataset_manifest",
@@ -3478,8 +4524,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_domain_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 52040
     },
     {
       "domain_id": "dreamscience",
@@ -3505,7 +4555,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_domain_dataset_manifest",
@@ -3515,9 +4571,13 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_domain_evaluation",
-        "model_card_and_release_attestation"
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
       ],
-      "division_number": 47
+      "division_number": 47,
+      "training_seed": 52041
     },
     {
       "domain_id": "dreamsocial",
@@ -3543,7 +4603,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_domain_dataset_manifest",
@@ -3553,8 +4619,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_domain_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 52042
     },
     {
       "domain_id": "dreamtrade",
@@ -3580,7 +4650,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_domain_dataset_manifest",
@@ -3590,8 +4666,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_domain_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 52043
     },
     {
       "domain_id": "dreamtransport",
@@ -3617,7 +4697,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_domain_dataset_manifest",
@@ -3627,8 +4713,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_domain_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 52044
     },
     {
       "domain_id": "gametitan",
@@ -3654,7 +4744,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_domain_dataset_manifest",
@@ -3664,8 +4760,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_domain_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 52045
     },
     {
       "domain_id": "dreamaffiliate",
@@ -3693,7 +4793,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_domain_dataset_manifest",
@@ -3703,8 +4809,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_domain_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 52046
     },
     {
       "domain_id": "dreamagency",
@@ -3732,7 +4842,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_domain_dataset_manifest",
@@ -3742,8 +4858,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_domain_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 52047
     },
     {
       "domain_id": "dreamfoundry",
@@ -3771,7 +4891,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_domain_dataset_manifest",
@@ -3781,8 +4907,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_domain_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 52048
     },
     {
       "domain_id": "dreamfranchise",
@@ -3810,7 +4940,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_domain_dataset_manifest",
@@ -3820,8 +4956,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_domain_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 52049
     },
     {
       "domain_id": "dreamintegrations",
@@ -3849,7 +4989,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_domain_dataset_manifest",
@@ -3859,8 +5005,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_domain_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 52050
     },
     {
       "domain_id": "dreamlicensing",
@@ -3888,7 +5038,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_domain_dataset_manifest",
@@ -3898,8 +5054,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_domain_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 52051
     },
     {
       "domain_id": "dreamrobotics",
@@ -3927,7 +5087,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_domain_dataset_manifest",
@@ -3937,8 +5103,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_domain_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 52052
     },
     {
       "domain_id": "dreamsaas",
@@ -3966,7 +5136,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_domain_dataset_manifest",
@@ -3976,8 +5152,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_domain_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 52053
     },
     {
       "domain_id": "dreamstreaming",
@@ -4005,7 +5185,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_domain_dataset_manifest",
@@ -4015,8 +5201,12 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_domain_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 52054
     },
     {
       "domain_id": "dreamtravel",
@@ -4044,7 +5234,13 @@
         "weights": "weights/model.safetensors",
         "tokenizer": "tokenizer/tokenizer.json",
         "training_receipt": "training/training_receipt.json",
-        "private_holdout": "evaluation/private_holdout.json"
+        "private_holdout": "evaluation/private_holdout.json",
+        "status": "PLANNED_PATHS_NOT_CREATED",
+        "lineage": "lineage/lineage.json",
+        "optimizer_state": "training/optimizer_state.pt",
+        "checkpoint": "checkpoints/checkpoint_manifest.json",
+        "dataset_manifest": "training/dataset_manifest.json",
+        "evaluation_report": "evaluation/evaluation_report.json"
       },
       "requirements": [
         "rights-cleared_domain_dataset_manifest",
@@ -4054,8 +5250,18 @@
         "exact_45038208_tensor_count",
         "checkpoint_and_tokenizer_sha256",
         "independent_domain_evaluation",
-        "model_card_and_release_attestation"
-      ]
+        "model_card_and_release_attestation",
+        "independent_dataset_lineage",
+        "independent_optimizer_state",
+        "independent_checkpoint"
+      ],
+      "training_seed": 52055
     }
-  ]
+  ],
+  "training_seed_policy": {
+    "algorithm": "fixed_disjoint_ranges_v1",
+    "masterbot_seed_base": 42000,
+    "domain_seed_base": 52000,
+    "unique_across_all_120_targets": true
+  }
 }
