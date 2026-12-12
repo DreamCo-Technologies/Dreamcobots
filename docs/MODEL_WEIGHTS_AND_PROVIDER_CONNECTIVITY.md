@@ -62,3 +62,11 @@ For local Ergo serving, budget for a server-class multi-GPU node comparable to t
 9. Owner approval recorded before download, paid use, training, or production routing.
 
 Catalog presence is discovery evidence only; it is never a production-readiness attestation.
+
+## Primary references
+
+- [Amazon Ergo model card and checkpoint variants](https://huggingface.co/Amazon-FMR/Ergo)
+- [AWS Labs Amazon Ergo overview and memory sizing](https://awslabs.github.io/accelerated-compute-tutorials/ai-infra/model-recipes/ergo/)
+- [AWS Labs serving Amazon Ergo on an 8-GPU B200 node](https://awslabs.github.io/accelerated-compute-tutorials/ai-infra/model-recipes/ergo/p6-b200/)
+- [Hugging Face Hub model download documentation](https://huggingface.co/docs/hub/models-downloading)
+- [NVIDIA DGX GB200 platform](https://www.nvidia.com/en-us/data-center/dgx-gb200/)
