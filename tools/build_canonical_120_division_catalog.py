@@ -45,14 +45,24 @@ def _validate_independent_model_row(row: dict[str, Any], label: str, target_para
     artifacts = row.get("artifacts")
     if not isinstance(artifacts, dict):
         raise ValueError(f"{label}: independent artifact manifest is required")
+    if artifacts.get("status") != "PLANNED_PATHS_NOT_CREATED":
+        raise ValueError(f"{label}: artifact paths must remain explicitly uncreated until real training evidence exists")
     root = artifacts.get("root")
     if not isinstance(root, str) or not root.strip() or root in artifact_roots:
         raise ValueError(f"{label}: artifact root must be non-empty and unique across all 120 targets")
+    if Path(root).is_absolute() or ".." in Path(root).parts:
+        raise ValueError(f"{label}: artifact root must be a safe repository-relative path")
     artifact_roots.add(root)
-    for key in ("weights", "tokenizer", "training_receipt", "private_holdout"):
+    for key in ("weights", "tokenizer", "lineage", "optimizer_state", "checkpoint",
+                "training_receipt", "private_holdout", "dataset_manifest", "evaluation_report"):
         value = artifacts.get(key)
         if not isinstance(value, str) or not value.strip():
             raise ValueError(f"{label}: missing independent {key} artifact path")
+        if Path(value).is_absolute() or ".." in Path(value).parts:
+            raise ValueError(f"{label}: {key} artifact path must be repository-relative")
+    required = {"independent_dataset_lineage", "independent_optimizer_state", "independent_checkpoint"}
+    if not required.issubset(set(row.get("requirements") or [])):
+        raise ValueError(f"{label}: missing independent lineage, optimizer-state, or checkpoint requirement")
 
 
 def build_catalog(masterbot_doc: dict[str, Any], domain_doc: dict[str, Any],
@@ -65,6 +75,18 @@ def build_catalog(masterbot_doc: dict[str, Any], domain_doc: dict[str, Any],
     counts = crosswalk.get("counts", {})
     if masterbot_doc.get("canonical_model_count") != 120:
         raise ValueError("model fleet must declare 120 independent model targets")
+    independence = masterbot_doc.get("independence") or {}
+    required_independence_flags = (
+        "full_weight_per_model", "independent_initialization", "independent_tokenizer_artifact",
+        "independent_dataset_lineage", "independent_optimizer_state", "independent_checkpoint",
+        "independent_holdout",
+    )
+    if any(independence.get(flag) is not True for flag in required_independence_flags):
+        raise ValueError("120-model fleet independence contract must enable every independent artifact/training flag")
+    if independence.get("shared_trainable_weights_allowed") is not False:
+        raise ValueError("shared trainable backbones must remain prohibited")
+    if domain_doc.get("independent_models") is not True:
+        raise ValueError("55-domain registry must declare independent model identities")
     target_parameters = masterbot_doc.get("parameter_count_target")
     if target_parameters != 45038208:
         raise ValueError("model fleet must use the canonical 45,038,208-parameter target")
