@@ -1,7 +1,7 @@
 """Source-backed Division Superbot manifest generation tests."""
 import unittest
 
-from tools.build_division_superbot_manifests import build_division_manifest, load_domain_profiles, ROOT
+from tools.build_division_superbot_manifests import build_division_manifest, load_domain_profiles, validate_domain_model_registry, ROOT
 
 
 class DivisionSuperbotManifestTests(unittest.TestCase):
@@ -33,18 +33,23 @@ class DivisionSuperbotManifestTests(unittest.TestCase):
             "focusAreas": ["portfolio risk", "backtesting"],
         }
         self.model = {
-            "model_id": "dreamco.division.dreamfinance",
-            "model_version": "0.0.0",
-            "lifecycle_state": "planned",
-            "training": {"checkpoint": None, "checkpoint_sha256": None},
-            "evaluation": {"last_result": None},
-            "serving": {"endpoint": None},
-            "release_evidence": {"model_card": None},
+            "domain_id": "dreamfinance",
+            "domain_name": "DreamFinance",
+            "model_id": "dreamco/domain/dreamfinance-45038208",
+            "model_version": "0.1.0",
+            "model_status": "SPECIFIED_NOT_TRAINED",
+            "parameter_count_target": 45038208,
+            "parameter_count_tolerance": 0,
+            "training_scope": "all_model_parameters_full_weight",
+            "adapter_only_qualifies": False,
+            "masterbot_mapping": {"masterbot_id": 1, "masterbot_name": "DreamFinance", "relationship": "primary"},
+            "artifacts": {"root": "artifacts/model-fleet/domains/dreamfinance/v0.1.0"},
+            "requirements": ["rights-cleared_domain_dataset_manifest", "independent_full_weight_training_run"],
         }
         self.policy = {
             "status": "PLAN_DEFINED_NOT_EXECUTED",
             "student_size": {"initial_parameter_target": 45038208},
-            "tokenizer": {"default_mode": "division_owned_native_byte_fallback", "vocab_size": 268, "fit_split": "train"},
+            "tokenizer": {"default_mode": "division_owned_native_byte_fallback", "vocab_size": 512, "fit_split": "train"},
             "training": {"strategy": "From-scratch native PyTorch full-weight pretraining, followed by full-weight SFT or continued pretraining.", "qualifying_training_scope": "all_model_parameters_full_weight", "adapter_methods": {"qualifies_as_independent_45m_model": False}},
         }
 
@@ -84,10 +89,15 @@ class DivisionSuperbotManifestTests(unittest.TestCase):
         self.assertEqual(result["mission"], self.domain["purpose"])
         self.assertEqual(result["domainProfile"]["serves"], ["traders", "finance teams"])
         self.assertEqual(result["candidateUserJobAreas"][0]["status"], "hypothesis_not_validated")
-        self.assertEqual(result["modelTraining"]["status"], "planned")
+        self.assertEqual(result["modelTraining"]["status"], "SPECIFIED_NOT_TRAINED")
+        self.assertEqual(result["modelTraining"]["modelId"], "dreamco/domain/dreamfinance-45038208")
+        self.assertEqual(result["modelTraining"]["modelVersion"], "0.1.0")
+        self.assertEqual(result["modelTraining"]["modelArtifactRoot"], "artifacts/model-fleet/domains/dreamfinance/v0.1.0")
+        self.assertEqual(result["modelTraining"]["masterbotMapping"]["masterbot_id"], 1)
+        self.assertEqual(result["modelTraining"]["modelManifestSource"], "config/domain-55-training-registry.json")
         self.assertEqual(result["modelTraining"]["parameterTarget"], 45038208)
         self.assertEqual(result["modelTraining"]["tokenizerMode"], "division_owned_native_byte_fallback")
-        self.assertEqual(result["modelTraining"]["tokenizerVocabSize"], 268)
+        self.assertEqual(result["modelTraining"]["tokenizerVocabSize"], 512)
         self.assertTrue(result["modelTraining"]["tokenizerDivisionOwned"])
         self.assertEqual(result["modelTraining"]["tokenizerFitSplit"], "train")
         self.assertEqual(result["modelTraining"]["trainingScope"], "all_model_parameters_full_weight")
@@ -113,6 +123,28 @@ class DivisionSuperbotManifestTests(unittest.TestCase):
         self.assertEqual(result["userJobs"][0]["source_bot_slug"], "algo-trading")
         self.assertEqual(result["workflows"][0]["source_path"], "App_bots/DreamFinance.json")
 
+
+    def test_all_generated_superbots_reference_their_independent_domain_model(self):
+        domains = json.loads((ROOT / "config/domain-55-training-registry.json").read_text(encoding="utf-8"))
+        by_name = {row["domain_name"]: row for row in domains["domains"]}
+        files = sorted((ROOT / "config/divisions").glob("*.json"))
+        self.assertEqual(len(files), 45)
+        for path in files:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+            name = payload["identity"]["division"]
+            expected = by_name[name]
+            model = payload["modelTraining"]
+            with self.subTest(division=name):
+                self.assertEqual(model["modelId"], expected["model_id"])
+                self.assertEqual(model["modelVersion"], expected["model_version"])
+                self.assertEqual(model["status"], expected["model_status"])
+                self.assertEqual(model["modelArtifactRoot"], expected["artifacts"]["root"])
+                self.assertEqual(model["modelManifestSource"], "config/domain-55-training-registry.json")
+
+    def test_domain_registry_and_120_model_fleet_are_consistent(self):
+        domain_registry = json.loads((ROOT / "config/domain-55-training-registry.json").read_text(encoding="utf-8"))
+        fleet_registry = json.loads((ROOT / "config/model-fleet-120-registry.json").read_text(encoding="utf-8"))
+        validate_domain_model_registry(domain_registry, fleet_registry)
 
 if __name__ == "__main__":
     unittest.main()
