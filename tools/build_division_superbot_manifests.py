@@ -14,7 +14,8 @@ INVENTORY = ROOT / "config" / "generated" / "superbot-repository-inventory.json"
 BOT_MANIFEST = ROOT / "config" / "bots" / "bot-manifests.generated.json"
 APP_BOTS = ROOT / "App_bots"
 DOMAIN_CONTRACT = ROOT / "shared" / "division-production-contract.ts"
-MODEL_MANIFEST = ROOT / "config" / "generated" / "division-model-manifest.json"
+DOMAIN_MODEL_REGISTRY = ROOT / "config" / "domain-55-training-registry.json"
+MODEL_FLEET_REGISTRY = ROOT / "config" / "model-fleet-120-registry.json"
 TRAINING_POLICY = ROOT / "config" / "division-model-training-policy.json"
 OUT = ROOT / "config" / "divisions"
 
@@ -163,7 +164,7 @@ def build_division_manifest(
         gaps.append({"area": "proposed_ownership", "reason": "Proposed profiles remain excluded from canonical capabilities until an owner approves their route."})
     if not model_record:
         gaps.append({"area": "model_training", "reason": "No division model registry record was found."})
-    elif model_record.get("lifecycle_state") != "trained":
+    elif model_record.get("model_status") != "TRAINED":
         gaps.append({"area": "model_training", "reason": "The division model remains planned or experimental; no production checkpoint is certified."})
 
     capabilities = _capabilities(canonical_profiles)
@@ -182,23 +183,41 @@ def build_division_manifest(
         })
 
     model_training = {
-        "status": model_record.get("lifecycle_state", "unregistered") if model_record else "unregistered",
+        "status": model_record.get("model_status", "UNREGISTERED") if model_record else "unregistered",
         "modelId": model_record.get("model_id") if model_record else None,
         "modelVersion": model_record.get("model_version") if model_record else None,
-        "parameterTarget": (training_policy.get("student_size") or {}).get("initial_parameter_target"),
+        "parameterTarget": model_record.get("parameter_count_target") if model_record else (training_policy.get("student_size") or {}).get("initial_parameter_target"),
         "tokenizerMode": (training_policy.get("tokenizer") or {}).get("default_mode"),
         "tokenizerVocabSize": (training_policy.get("tokenizer") or {}).get("vocab_size"),
-        "tokenizerDivisionOwned": (training_policy.get("tokenizer") or {}).get("default_mode") == "division_owned_native_byte_fallback",
+        "tokenizerDivisionOwned": (training_policy.get("tokenizer") or {}).get("shared_across_divisions") is False,
         "tokenizerFitSplit": (training_policy.get("tokenizer") or {}).get("fit_split"),
         "trainingStrategy": (training_policy.get("training") or {}).get("strategy"),
-        "trainingScope": (training_policy.get("training") or {}).get("qualifying_training_scope"),
-        "adapterOnlyQualifies": (training_policy.get("training") or {}).get("adapter_methods", {}).get("qualifies_as_independent_45m_model"),
-        "checkpoint": (model_record.get("training") or {}).get("checkpoint") if model_record else None,
-        "checkpointSha256": (model_record.get("training") or {}).get("checkpoint_sha256") if model_record else None,
-        "evaluation": model_record.get("evaluation") if model_record else None,
-        "serving": model_record.get("serving") if model_record else None,
-        "releaseEvidence": model_record.get("release_evidence") if model_record else None,
-        "modelManifestSource": "config/generated/division-model-manifest.json",
+        "trainingScope": model_record.get("training_scope") if model_record else (training_policy.get("training") or {}).get("qualifying_training_scope"),
+        "adapterOnlyQualifies": model_record.get("adapter_only_qualifies") if model_record else (training_policy.get("training") or {}).get("adapter_methods", {}).get("qualifies_as_independent_45m_model"),
+        "checkpoint": None,
+        "checkpointSha256": None,
+        "evaluation": {
+            "suite": (training_policy.get("evaluation") or {}).get("required_suites", []),
+            "last_result": None,
+            "benchmark_status": "NOT_RUN",
+            "test_split_used_for_training": False,
+        },
+        "serving": {
+            "endpoint": None,
+            "deployment_revision": None,
+            "runtime_candidates": (training_policy.get("runtime") or {}).get("candidate_modes", []),
+            "status": "NOT_DEPLOYED",
+        },
+        "releaseEvidence": {
+            "model_card": None,
+            "license_review": None,
+            "approval_record": None,
+            "independent_review_required": True,
+        },
+        "modelArtifactRoot": (model_record.get("artifacts") or {}).get("root") if model_record else None,
+        "modelRequirements": model_record.get("requirements", []) if model_record else [],
+        "masterbotMapping": model_record.get("masterbot_mapping") if model_record else None,
+        "modelManifestSource": "config/domain-55-training-registry.json",
         "policySource": "config/division-model-training-policy.json",
     }
     return {
@@ -266,14 +285,36 @@ def build_division_manifest(
     }
 
 
+def validate_domain_model_registry(domain_registry: dict[str, Any], fleet_registry: dict[str, Any]) -> None:
+    domains = domain_registry.get("domains")
+    fleet_domains = fleet_registry.get("domain_models")
+    if domain_registry.get("canonical_count") != 55 or not isinstance(domains, list) or len(domains) != 55:
+        raise ValueError("domain model registry must contain exactly 55 independent domain models")
+    if not isinstance(fleet_domains, list) or len(fleet_domains) != 55:
+        raise ValueError("120-model fleet must contain exactly 55 domain model records")
+    by_id = {row.get("model_id"): row for row in domains}
+    fleet_by_id = {row.get("model_id"): row for row in fleet_domains}
+    if len(by_id) != 55 or len(fleet_by_id) != 55 or set(by_id) != set(fleet_by_id):
+        raise ValueError("domain registry and 120-model fleet model IDs must match exactly")
+    for model_id, row in by_id.items():
+        fleet_row = fleet_by_id[model_id]
+        for field in ("domain_name", "model_version", "parameter_count_target", "training_scope"):
+            if row.get(field) != fleet_row.get(field):
+                raise ValueError(f"domain registry and fleet disagree for {model_id}: {field}")
+        if row.get("parameter_count_target") != 45_038_208 or row.get("model_status") != "SPECIFIED_NOT_TRAINED":
+            raise ValueError(f"domain model {model_id} must remain a specified, untrained 45,038,208-parameter target")
+
+
 def build_all(config: dict[str, Any], inventory: dict[str, Any], bot_registry: dict[str, Any],
               app_profiles: list[dict[str, Any]], domain_profiles: dict[str, dict[str, Any]],
-              model_manifest: dict[str, Any], training_policy: dict[str, Any]) -> dict[str, dict[str, Any]]:
+              domain_model_registry: dict[str, Any], training_policy: dict[str, Any]) -> dict[str, dict[str, Any]]:
     output = {}
     records = inventory.get("records", [])
-    model_records = {row.get("division_name"): row for row in model_manifest.get("records", [])}
+    model_records = {row.get("domain_name"): row for row in domain_model_registry.get("domains", [])}
     for division in config.get("division_superbots", []):
         name = division["division"]
+        if name not in model_records:
+            raise ValueError(f"no independent domain-model identity is registered for Division Superbot {name}")
         canonical = [p for p in app_profiles if p["route"].get("primary_domain_owner") == name]
         proposed = [p for p in app_profiles if not p["route"].get("primary_domain_owner")
                     and p["route"].get("proposed_domain_owner") == name]
@@ -293,14 +334,17 @@ def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--check", action="store_true", help="fail when generated division manifests are stale")
     args = parser.parse_args(argv)
-    required = (CONFIG, INVENTORY, BOT_MANIFEST, DOMAIN_CONTRACT, MODEL_MANIFEST, TRAINING_POLICY)
+    required = (CONFIG, INVENTORY, BOT_MANIFEST, DOMAIN_CONTRACT, DOMAIN_MODEL_REGISTRY, MODEL_FLEET_REGISTRY, TRAINING_POLICY)
     for path in required:
         if not path.exists():
             raise SystemExit(f"required input missing: {path.relative_to(ROOT)}")
     bot_registry = load_json(BOT_MANIFEST)
+    domain_model_registry = load_json(DOMAIN_MODEL_REGISTRY)
+    model_fleet_registry = load_json(MODEL_FLEET_REGISTRY)
+    validate_domain_model_registry(domain_model_registry, model_fleet_registry)
     manifests = build_all(
         load_json(CONFIG), load_json(INVENTORY), bot_registry, profile_rows(APP_BOTS, bot_registry),
-        load_domain_profiles(DOMAIN_CONTRACT), load_json(MODEL_MANIFEST), load_json(TRAINING_POLICY))
+        load_domain_profiles(DOMAIN_CONTRACT), load_json(DOMAIN_MODEL_REGISTRY), load_json(TRAINING_POLICY))
     expected = {name: render(payload) for name, payload in manifests.items()}
     existing = {path.name for path in OUT.glob("*.json")} if OUT.exists() else set()
     stale = sorted(name for name, content in expected.items()
