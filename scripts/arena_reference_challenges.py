@@ -9,35 +9,92 @@ import ast
 import csv
 import io
 import json
+import math
 import re
+from datetime import datetime
 import sqlite3
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Any
 
 
+MAX_VC_LOG_LINE_BYTES = 65_536
+MAX_VC_LOG_TOTAL_BYTES = 16_777_216
+MAX_VC_LOG_LINES = 100_000
+_ASCII_WHITESPACE = " \\t\\r\\n\\v\\f"
+
+
+def _reject_json_constant(_value: str) -> None:
+    raise ValueError("invalid_json")
+
+
+def _is_json_scalar(value: Any) -> bool:
+    if value is None or isinstance(value, (str, bool)):
+        return True
+    if isinstance(value, int):
+        return abs(value) <= 9_007_199_254_740_991
+    return isinstance(value, float) and math.isfinite(value) and abs(value) <= 9_007_199_254_740_991
+
+
+def _is_canonical_utc_microsecond_timestamp(value: str) -> bool:
+    if not re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{6}Z", value):
+        return False
+    try:
+        datetime.strptime(value, "%Y-%m-%dT%H:%M:%S.%fZ")
+    except ValueError:
+        return False
+    return True
+
+
 def normalize_event_lines(lines: list[str]) -> dict[str, Any]:
+    if len(lines) > MAX_VC_LOG_LINES:
+        raise ValueError("line_count_limit_exceeded")
+    total_bytes = sum(len(line.encode("utf-8")) + 1 for line in lines)
+    if total_bytes > MAX_VC_LOG_TOTAL_BYTES:
+        raise ValueError("total_input_size_limit_exceeded")
+
     accepted: dict[str, dict[str, Any]] = {}
     malformed: list[dict[str, Any]] = []
+    valid_count = 0
     for line_number, line in enumerate(lines, 1):
+        if len(line.encode("utf-8")) > MAX_VC_LOG_LINE_BYTES:
+            raise ValueError("line_size_limit_exceeded")
         try:
-            row = json.loads(line)
+            row = json.loads(line, parse_constant=_reject_json_constant)
             if not isinstance(row, dict):
-                raise ValueError("record must be an object")
-            event_id = str(row.get("event_id", "")).strip()
-            timestamp = str(row.get("timestamp", "")).strip()
-            event_type = str(row.get("event_type", "")).strip().lower()
-            if not event_id or not timestamp or not event_type:
-                raise ValueError("event_id, timestamp and event_type are required")
-            normalized = {str(k).strip(): v for k, v in row.items() if str(k).strip()}
+                raise ValueError("record_must_be_object")
+            normalized: dict[str, Any] = {}
+            for key, value in row.items():
+                normalized_key = key.strip(_ASCII_WHITESPACE)
+                if normalized_key:
+                    normalized[normalized_key] = value
+            if any(not _is_json_scalar(value) for value in normalized.values()):
+                raise ValueError("optional_fields_must_be_scalar")
+            required = [normalized.get("event_id"), normalized.get("timestamp"), normalized.get("event_type")]
+            if any(
+                not isinstance(value, str)
+                or not value.strip(_ASCII_WHITESPACE)
+                or not value.strip(_ASCII_WHITESPACE).isascii()
+                or any(ord(character) < 0x20 or ord(character) == 0x7f for character in value.strip(_ASCII_WHITESPACE))
+                for value in required
+            ):
+                raise ValueError("required_fields_must_be_nonempty_ascii_strings")
+            event_id = required[0].strip(_ASCII_WHITESPACE)
+            timestamp = required[1].strip(_ASCII_WHITESPACE)
+            event_type = required[2].strip(_ASCII_WHITESPACE).lower()
+            if not _is_canonical_utc_microsecond_timestamp(timestamp):
+                raise ValueError("timestamp_must_be_canonical_utc_microseconds")
             normalized.update({"event_id": event_id, "timestamp": timestamp, "event_type": event_type})
+            valid_count += 1
             previous = accepted.get(event_id)
             if previous is None or timestamp > previous["timestamp"]:
                 accepted[event_id] = normalized
-        except (json.JSONDecodeError, ValueError, TypeError) as exc:
-            malformed.append({"line": line_number, "error": str(exc)})
+        except json.JSONDecodeError:
+            malformed.append({"line": line_number, "error": "invalid_json"})
+        except (ValueError, TypeError) as exc:
+            malformed.append({"line": line_number, "error": str(exc) or "invalid_json"})
     records = sorted(accepted.values(), key=lambda row: (row["timestamp"], row["event_id"]))
-    return {"records": records, "malformed": malformed, "duplicate_ids_resolved": len(lines) - len(records) - len(malformed)}
+    return {"records": records, "malformed": malformed, "duplicate_ids_resolved": valid_count - len(records)}
 
 
 def extract_python_ast_graph(source: str) -> dict[str, Any]:
