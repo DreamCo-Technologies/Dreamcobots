@@ -895,7 +895,7 @@
         "tests/test_full_system_operational_certification.py",
         "tests/test_full_system_certification_workflow_order.py"
       ],
-      "reason": "Require production runtime smoke evidence to prove registered application routes and a live database probe while reporting external provider credentials separately."
+      "reason": "Require production runtime smoke evidence to prove registered application routes and a live database probe, bootstrap only the ephemeral CI database, and report external provider credentials separately."
     }
   ],
   "evidence_rules": {
