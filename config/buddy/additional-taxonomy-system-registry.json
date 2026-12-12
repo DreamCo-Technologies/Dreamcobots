@@ -25,7 +25,7 @@
     "config/buddy/technology-discovery-policy.json"
   ],
   "counts": {
-    "total": 713,
+    "total": 746,
     "groups": {
       "opportunity_category": 17,
       "web_source_domain": 112,
@@ -46,7 +46,7 @@
       "buddy_tool": 10,
       "buddy_skill": 5,
       "hf_capability_pack": 6,
-      "government_source_adapter": 9,
+      "government_source_adapter": 42,
       "211_service_domain": 27,
       "211_user_journey_stage": 17,
       "211_source_priority": 5,
@@ -13905,6 +13905,567 @@
       "verification_status": "not_verified",
       "contract_profile": "web_source_domain",
       "mission": "Dedicated web source domain subsystem for \"workflow-orchestration\"."
+    },
+    {
+      "id": "taxonomy_government_source_adapter_un_global_marketplace",
+      "group": "government_source_adapter",
+      "category": "un_global_marketplace",
+      "source_files": [
+        "config/global-government-source-adapters.json"
+      ],
+      "source_resource_ids": [
+        "un_global_marketplace"
+      ],
+      "source_item_count": 1,
+      "lifecycle_status": "catalogued",
+      "implementation_status": "not_implemented",
+      "verification_status": "not_verified",
+      "contract_profile": "government_source_adapter",
+      "mission": "Dedicated government source adapter subsystem for \"un_global_marketplace\"."
+    },
+    {
+      "id": "taxonomy_government_source_adapter_world_bank_procurement",
+      "group": "government_source_adapter",
+      "category": "world_bank_procurement",
+      "source_files": [
+        "config/global-government-source-adapters.json"
+      ],
+      "source_resource_ids": [
+        "world_bank_procurement"
+      ],
+      "source_item_count": 1,
+      "lifecycle_status": "catalogued",
+      "implementation_status": "not_implemented",
+      "verification_status": "not_verified",
+      "contract_profile": "government_source_adapter",
+      "mission": "Dedicated government source adapter subsystem for \"world_bank_procurement\"."
+    },
+    {
+      "id": "taxonomy_government_source_adapter_eu_funding_tenders",
+      "group": "government_source_adapter",
+      "category": "eu_funding_tenders",
+      "source_files": [
+        "config/global-government-source-adapters.json"
+      ],
+      "source_resource_ids": [
+        "eu_funding_tenders"
+      ],
+      "source_item_count": 1,
+      "lifecycle_status": "catalogued",
+      "implementation_status": "not_implemented",
+      "verification_status": "not_verified",
+      "contract_profile": "government_source_adapter",
+      "mission": "Dedicated government source adapter subsystem for \"eu_funding_tenders\"."
+    },
+    {
+      "id": "taxonomy_government_source_adapter_undp_procurement_notices",
+      "group": "government_source_adapter",
+      "category": "undp_procurement_notices",
+      "source_files": [
+        "config/global-government-source-adapters.json"
+      ],
+      "source_resource_ids": [
+        "undp_procurement_notices"
+      ],
+      "source_item_count": 1,
+      "lifecycle_status": "catalogued",
+      "implementation_status": "not_implemented",
+      "verification_status": "not_verified",
+      "contract_profile": "government_source_adapter",
+      "mission": "Dedicated government source adapter subsystem for \"undp_procurement_notices\"."
+    },
+    {
+      "id": "taxonomy_government_source_adapter_adb_procurement",
+      "group": "government_source_adapter",
+      "category": "adb_procurement",
+      "source_files": [
+        "config/global-government-source-adapters.json"
+      ],
+      "source_resource_ids": [
+        "adb_procurement"
+      ],
+      "source_item_count": 1,
+      "lifecycle_status": "catalogued",
+      "implementation_status": "not_implemented",
+      "verification_status": "not_verified",
+      "contract_profile": "government_source_adapter",
+      "mission": "Dedicated government source adapter subsystem for \"adb_procurement\"."
+    },
+    {
+      "id": "taxonomy_government_source_adapter_afdb_procurement",
+      "group": "government_source_adapter",
+      "category": "afdb_procurement",
+      "source_files": [
+        "config/global-government-source-adapters.json"
+      ],
+      "source_resource_ids": [
+        "afdb_procurement"
+      ],
+      "source_item_count": 1,
+      "lifecycle_status": "catalogued",
+      "implementation_status": "not_implemented",
+      "verification_status": "not_verified",
+      "contract_profile": "government_source_adapter",
+      "mission": "Dedicated government source adapter subsystem for \"afdb_procurement\"."
+    },
+    {
+      "id": "taxonomy_government_source_adapter_idb_procurement",
+      "group": "government_source_adapter",
+      "category": "idb_procurement",
+      "source_files": [
+        "config/global-government-source-adapters.json"
+      ],
+      "source_resource_ids": [
+        "idb_procurement"
+      ],
+      "source_item_count": 1,
+      "lifecycle_status": "catalogued",
+      "implementation_status": "not_implemented",
+      "verification_status": "not_verified",
+      "contract_profile": "government_source_adapter",
+      "mission": "Dedicated government source adapter subsystem for \"idb_procurement\"."
+    },
+    {
+      "id": "taxonomy_government_source_adapter_gef_projects",
+      "group": "government_source_adapter",
+      "category": "gef_projects",
+      "source_files": [
+        "config/global-government-source-adapters.json"
+      ],
+      "source_resource_ids": [
+        "gef_projects"
+      ],
+      "source_item_count": 1,
+      "lifecycle_status": "catalogued",
+      "implementation_status": "not_implemented",
+      "verification_status": "not_verified",
+      "contract_profile": "government_source_adapter",
+      "mission": "Dedicated government source adapter subsystem for \"gef_projects\"."
+    },
+    {
+      "id": "taxonomy_government_source_adapter_green_climate_fund",
+      "group": "government_source_adapter",
+      "category": "green_climate_fund",
+      "source_files": [
+        "config/global-government-source-adapters.json"
+      ],
+      "source_resource_ids": [
+        "green_climate_fund"
+      ],
+      "source_item_count": 1,
+      "lifecycle_status": "catalogued",
+      "implementation_status": "not_implemented",
+      "verification_status": "not_verified",
+      "contract_profile": "government_source_adapter",
+      "mission": "Dedicated government source adapter subsystem for \"green_climate_fund\"."
+    },
+    {
+      "id": "taxonomy_government_source_adapter_wi_211_region_lookup",
+      "group": "government_source_adapter",
+      "category": "wi_211_region_lookup",
+      "source_files": [
+        "config/global-government-source-adapters.json"
+      ],
+      "source_resource_ids": [
+        "wi_211_region_lookup"
+      ],
+      "source_item_count": 1,
+      "lifecycle_status": "catalogued",
+      "implementation_status": "not_implemented",
+      "verification_status": "not_verified",
+      "contract_profile": "government_source_adapter",
+      "mission": "Dedicated government source adapter subsystem for \"wi_211_region_lookup\"."
+    },
+    {
+      "id": "taxonomy_government_source_adapter_janesville_city_services",
+      "group": "government_source_adapter",
+      "category": "janesville_city_services",
+      "source_files": [
+        "config/global-government-source-adapters.json"
+      ],
+      "source_resource_ids": [
+        "janesville_city_services"
+      ],
+      "source_item_count": 1,
+      "lifecycle_status": "catalogued",
+      "implementation_status": "not_implemented",
+      "verification_status": "not_verified",
+      "contract_profile": "government_source_adapter",
+      "mission": "Dedicated government source adapter subsystem for \"janesville_city_services\"."
+    },
+    {
+      "id": "taxonomy_government_source_adapter_janesville_city_service_directory",
+      "group": "government_source_adapter",
+      "category": "janesville_city_service_directory",
+      "source_files": [
+        "config/global-government-source-adapters.json"
+      ],
+      "source_resource_ids": [
+        "janesville_city_service_directory"
+      ],
+      "source_item_count": 1,
+      "lifecycle_status": "catalogued",
+      "implementation_status": "not_implemented",
+      "verification_status": "not_verified",
+      "contract_profile": "government_source_adapter",
+      "mission": "Dedicated government source adapter subsystem for \"janesville_city_service_directory\"."
+    },
+    {
+      "id": "taxonomy_government_source_adapter_janesville_city_online_requests",
+      "group": "government_source_adapter",
+      "category": "janesville_city_online_requests",
+      "source_files": [
+        "config/global-government-source-adapters.json"
+      ],
+      "source_resource_ids": [
+        "janesville_city_online_requests"
+      ],
+      "source_item_count": 1,
+      "lifecycle_status": "catalogued",
+      "implementation_status": "not_implemented",
+      "verification_status": "not_verified",
+      "contract_profile": "government_source_adapter",
+      "mission": "Dedicated government source adapter subsystem for \"janesville_city_online_requests\"."
+    },
+    {
+      "id": "taxonomy_government_source_adapter_janesville_city_i_want_to",
+      "group": "government_source_adapter",
+      "category": "janesville_city_i_want_to",
+      "source_files": [
+        "config/global-government-source-adapters.json"
+      ],
+      "source_resource_ids": [
+        "janesville_city_i_want_to"
+      ],
+      "source_item_count": 1,
+      "lifecycle_status": "catalogued",
+      "implementation_status": "not_implemented",
+      "verification_status": "not_verified",
+      "contract_profile": "government_source_adapter",
+      "mission": "Dedicated government source adapter subsystem for \"janesville_city_i_want_to\"."
+    },
+    {
+      "id": "taxonomy_government_source_adapter_rock_county_departments",
+      "group": "government_source_adapter",
+      "category": "rock_county_departments",
+      "source_files": [
+        "config/global-government-source-adapters.json"
+      ],
+      "source_resource_ids": [
+        "rock_county_departments"
+      ],
+      "source_item_count": 1,
+      "lifecycle_status": "catalogued",
+      "implementation_status": "not_implemented",
+      "verification_status": "not_verified",
+      "contract_profile": "government_source_adapter",
+      "mission": "Dedicated government source adapter subsystem for \"rock_county_departments\"."
+    },
+    {
+      "id": "taxonomy_government_source_adapter_rock_county_dhs_resources",
+      "group": "government_source_adapter",
+      "category": "rock_county_dhs_resources",
+      "source_files": [
+        "config/global-government-source-adapters.json"
+      ],
+      "source_resource_ids": [
+        "rock_county_dhs_resources"
+      ],
+      "source_item_count": 1,
+      "lifecycle_status": "catalogued",
+      "implementation_status": "not_implemented",
+      "verification_status": "not_verified",
+      "contract_profile": "government_source_adapter",
+      "mission": "Dedicated government source adapter subsystem for \"rock_county_dhs_resources\"."
+    },
+    {
+      "id": "taxonomy_government_source_adapter_rock_county_purchasing",
+      "group": "government_source_adapter",
+      "category": "rock_county_purchasing",
+      "source_files": [
+        "config/global-government-source-adapters.json"
+      ],
+      "source_resource_ids": [
+        "rock_county_purchasing"
+      ],
+      "source_item_count": 1,
+      "lifecycle_status": "catalogued",
+      "implementation_status": "not_implemented",
+      "verification_status": "not_verified",
+      "contract_profile": "government_source_adapter",
+      "mission": "Dedicated government source adapter subsystem for \"rock_county_purchasing\"."
+    },
+    {
+      "id": "taxonomy_government_source_adapter_rock_county_current_bids",
+      "group": "government_source_adapter",
+      "category": "rock_county_current_bids",
+      "source_files": [
+        "config/global-government-source-adapters.json"
+      ],
+      "source_resource_ids": [
+        "rock_county_current_bids"
+      ],
+      "source_item_count": 1,
+      "lifecycle_status": "catalogued",
+      "implementation_status": "not_implemented",
+      "verification_status": "not_verified",
+      "contract_profile": "government_source_adapter",
+      "mission": "Dedicated government source adapter subsystem for \"rock_county_current_bids\"."
+    },
+    {
+      "id": "taxonomy_government_source_adapter_rock_county_community_initiatives_funding",
+      "group": "government_source_adapter",
+      "category": "rock_county_community_initiatives_funding",
+      "source_files": [
+        "config/global-government-source-adapters.json"
+      ],
+      "source_resource_ids": [
+        "rock_county_community_initiatives_funding"
+      ],
+      "source_item_count": 1,
+      "lifecycle_status": "catalogued",
+      "implementation_status": "not_implemented",
+      "verification_status": "not_verified",
+      "contract_profile": "government_source_adapter",
+      "mission": "Dedicated government source adapter subsystem for \"rock_county_community_initiatives_funding\"."
+    },
+    {
+      "id": "taxonomy_government_source_adapter_wi_resident_business_directories",
+      "group": "government_source_adapter",
+      "category": "wi_resident_business_directories",
+      "source_files": [
+        "config/global-government-source-adapters.json"
+      ],
+      "source_resource_ids": [
+        "wi_resident_business_directories"
+      ],
+      "source_item_count": 1,
+      "lifecycle_status": "catalogued",
+      "implementation_status": "not_implemented",
+      "verification_status": "not_verified",
+      "contract_profile": "government_source_adapter",
+      "mission": "Dedicated government source adapter subsystem for \"wi_resident_business_directories\"."
+    },
+    {
+      "id": "taxonomy_government_source_adapter_wi_esupplier_vendornet",
+      "group": "government_source_adapter",
+      "category": "wi_esupplier_vendornet",
+      "source_files": [
+        "config/global-government-source-adapters.json"
+      ],
+      "source_resource_ids": [
+        "wi_esupplier_vendornet"
+      ],
+      "source_item_count": 1,
+      "lifecycle_status": "catalogued",
+      "implementation_status": "not_implemented",
+      "verification_status": "not_verified",
+      "contract_profile": "government_source_adapter",
+      "mission": "Dedicated government source adapter subsystem for \"wi_esupplier_vendornet\"."
+    },
+    {
+      "id": "taxonomy_government_source_adapter_wi_dwd_grant_funding",
+      "group": "government_source_adapter",
+      "category": "wi_dwd_grant_funding",
+      "source_files": [
+        "config/global-government-source-adapters.json"
+      ],
+      "source_resource_ids": [
+        "wi_dwd_grant_funding"
+      ],
+      "source_item_count": 1,
+      "lifecycle_status": "catalogued",
+      "implementation_status": "not_implemented",
+      "verification_status": "not_verified",
+      "contract_profile": "government_source_adapter",
+      "mission": "Dedicated government source adapter subsystem for \"wi_dwd_grant_funding\"."
+    },
+    {
+      "id": "taxonomy_government_source_adapter_wi_local_government_directory",
+      "group": "government_source_adapter",
+      "category": "wi_local_government_directory",
+      "source_files": [
+        "config/global-government-source-adapters.json"
+      ],
+      "source_resource_ids": [
+        "wi_local_government_directory"
+      ],
+      "source_item_count": 1,
+      "lifecycle_status": "catalogued",
+      "implementation_status": "not_implemented",
+      "verification_status": "not_verified",
+      "contract_profile": "government_source_adapter",
+      "mission": "Dedicated government source adapter subsystem for \"wi_local_government_directory\"."
+    },
+    {
+      "id": "taxonomy_government_source_adapter_us_usa_gov_services_benefits",
+      "group": "government_source_adapter",
+      "category": "us_usa_gov_services_benefits",
+      "source_files": [
+        "config/global-government-source-adapters.json"
+      ],
+      "source_resource_ids": [
+        "us_usa_gov_services_benefits"
+      ],
+      "source_item_count": 1,
+      "lifecycle_status": "catalogued",
+      "implementation_status": "not_implemented",
+      "verification_status": "not_verified",
+      "contract_profile": "government_source_adapter",
+      "mission": "Dedicated government source adapter subsystem for \"us_usa_gov_services_benefits\"."
+    },
+    {
+      "id": "taxonomy_government_source_adapter_us_grants_gov",
+      "group": "government_source_adapter",
+      "category": "us_grants_gov",
+      "source_files": [
+        "config/global-government-source-adapters.json"
+      ],
+      "source_resource_ids": [
+        "us_grants_gov"
+      ],
+      "source_item_count": 1,
+      "lifecycle_status": "catalogued",
+      "implementation_status": "not_implemented",
+      "verification_status": "not_verified",
+      "contract_profile": "government_source_adapter",
+      "mission": "Dedicated government source adapter subsystem for \"us_grants_gov\"."
+    },
+    {
+      "id": "taxonomy_government_source_adapter_us_sam_assistance_listings",
+      "group": "government_source_adapter",
+      "category": "us_sam_assistance_listings",
+      "source_files": [
+        "config/global-government-source-adapters.json"
+      ],
+      "source_resource_ids": [
+        "us_sam_assistance_listings"
+      ],
+      "source_item_count": 1,
+      "lifecycle_status": "catalogued",
+      "implementation_status": "not_implemented",
+      "verification_status": "not_verified",
+      "contract_profile": "government_source_adapter",
+      "mission": "Dedicated government source adapter subsystem for \"us_sam_assistance_listings\"."
+    },
+    {
+      "id": "taxonomy_government_source_adapter_us_sam_contract_opportunities",
+      "group": "government_source_adapter",
+      "category": "us_sam_contract_opportunities",
+      "source_files": [
+        "config/global-government-source-adapters.json"
+      ],
+      "source_resource_ids": [
+        "us_sam_contract_opportunities"
+      ],
+      "source_item_count": 1,
+      "lifecycle_status": "catalogued",
+      "implementation_status": "not_implemented",
+      "verification_status": "not_verified",
+      "contract_profile": "government_source_adapter",
+      "mission": "Dedicated government source adapter subsystem for \"us_sam_contract_opportunities\"."
+    },
+    {
+      "id": "taxonomy_government_source_adapter_us_sba_loans",
+      "group": "government_source_adapter",
+      "category": "us_sba_loans",
+      "source_files": [
+        "config/global-government-source-adapters.json"
+      ],
+      "source_resource_ids": [
+        "us_sba_loans"
+      ],
+      "source_item_count": 1,
+      "lifecycle_status": "catalogued",
+      "implementation_status": "not_implemented",
+      "verification_status": "not_verified",
+      "contract_profile": "government_source_adapter",
+      "mission": "Dedicated government source adapter subsystem for \"us_sba_loans\"."
+    },
+    {
+      "id": "taxonomy_government_source_adapter_us_govloans",
+      "group": "government_source_adapter",
+      "category": "us_govloans",
+      "source_files": [
+        "config/global-government-source-adapters.json"
+      ],
+      "source_resource_ids": [
+        "us_govloans"
+      ],
+      "source_item_count": 1,
+      "lifecycle_status": "catalogued",
+      "implementation_status": "not_implemented",
+      "verification_status": "not_verified",
+      "contract_profile": "government_source_adapter",
+      "mission": "Dedicated government source adapter subsystem for \"us_govloans\"."
+    },
+    {
+      "id": "taxonomy_government_source_adapter_us_studentaid",
+      "group": "government_source_adapter",
+      "category": "us_studentaid",
+      "source_files": [
+        "config/global-government-source-adapters.json"
+      ],
+      "source_resource_ids": [
+        "us_studentaid"
+      ],
+      "source_item_count": 1,
+      "lifecycle_status": "catalogued",
+      "implementation_status": "not_implemented",
+      "verification_status": "not_verified",
+      "contract_profile": "government_source_adapter",
+      "mission": "Dedicated government source adapter subsystem for \"us_studentaid\"."
+    },
+    {
+      "id": "taxonomy_government_source_adapter_un_m49_country_area_codes",
+      "group": "government_source_adapter",
+      "category": "un_m49_country_area_codes",
+      "source_files": [
+        "config/global-government-source-adapters.json"
+      ],
+      "source_resource_ids": [
+        "un_m49_country_area_codes"
+      ],
+      "source_item_count": 1,
+      "lifecycle_status": "catalogued",
+      "implementation_status": "not_implemented",
+      "verification_status": "not_verified",
+      "contract_profile": "government_source_adapter",
+      "mission": "Dedicated government source adapter subsystem for \"un_m49_country_area_codes\"."
+    },
+    {
+      "id": "taxonomy_government_source_adapter_us_cfpb_card_agreements",
+      "group": "government_source_adapter",
+      "category": "us_cfpb_card_agreements",
+      "source_files": [
+        "config/global-government-source-adapters.json"
+      ],
+      "source_resource_ids": [
+        "us_cfpb_card_agreements"
+      ],
+      "source_item_count": 1,
+      "lifecycle_status": "catalogued",
+      "implementation_status": "not_implemented",
+      "verification_status": "not_verified",
+      "contract_profile": "government_source_adapter",
+      "mission": "Dedicated government source adapter subsystem for \"us_cfpb_card_agreements\"."
+    },
+    {
+      "id": "taxonomy_government_source_adapter_us_cfpb_card_terms_survey",
+      "group": "government_source_adapter",
+      "category": "us_cfpb_card_terms_survey",
+      "source_files": [
+        "config/global-government-source-adapters.json"
+      ],
+      "source_resource_ids": [
+        "us_cfpb_card_terms_survey"
+      ],
+      "source_item_count": 1,
+      "lifecycle_status": "catalogued",
+      "implementation_status": "not_implemented",
+      "verification_status": "not_verified",
+      "contract_profile": "government_source_adapter",
+      "mission": "Dedicated government source adapter subsystem for \"us_cfpb_card_terms_survey\"."
     }
   ]
 }
