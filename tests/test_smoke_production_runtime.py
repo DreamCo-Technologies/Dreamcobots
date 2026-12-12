@@ -2,7 +2,7 @@ from __future__ import annotations
 
 import unittest
 
-from tools.smoke_production_runtime import evaluate_runtime_evidence
+from tools.smoke_production_runtime import evaluate_runtime_evidence, extract_route_runtime_diagnostics
 
 
 def make_health(route_initialized=True):
@@ -31,6 +31,18 @@ def make_readiness(route_initialized=True, database_configured=True, database_he
 
 
 class ProductionRuntimeSmokeTests(unittest.TestCase):
+    def test_route_diagnostics_are_filtered_and_secrets_redacted(self):
+        logs = "\n".join([
+            "ordinary startup line with a credential that must never be published",
+            "DreamCo full route runtime unavailable: Bearer abc123secret",
+            "DreamCo full route runtime unavailable: DATABASE_URL=postgresql://user:password@localhost/db",
+        ])
+        result = extract_route_runtime_diagnostics(logs, ("abc123secret", "postgresql://user:password@localhost/db"))
+        self.assertEqual(len(result), 2)
+        self.assertTrue(all("ordinary startup" not in line for line in result))
+        self.assertTrue(all("abc123secret" not in line for line in result))
+        self.assertTrue(all("user:password" not in line for line in result))
+        self.assertIn("[REDACTED]", result[0])
     def test_requires_registered_routes_and_live_database_probe(self):
         result = evaluate_runtime_evidence(make_health(), make_readiness())
         self.assertTrue(result["passed"])
