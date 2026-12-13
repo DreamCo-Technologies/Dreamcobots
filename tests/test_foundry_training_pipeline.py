@@ -186,6 +186,11 @@ class FoundryGuardrailTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             HOLDOUT_HELPERS.split_tasks([{"task_id": "x"}], holdout_percent=20)
 
+    def test_network_namespace_isolation_requires_loopback_only(self):
+        self.assertTrue(GUARDRAILS.network_namespace_isolated("net:[2]", "net:[1]", {"lo"}))
+        self.assertFalse(GUARDRAILS.network_namespace_isolated("net:[1]", "net:[1]", {"lo"}))
+        self.assertFalse(GUARDRAILS.network_namespace_isolated("net:[2]", "net:[1]", {"lo", "eth0"}))
+
     def test_holdout_runner_uses_deterministic_text_normalization(self):
         self.assertEqual(HOLDOUT_RUNNER.normalized("Hello, WORLD!"), "hello world")
         self.assertEqual(HOLDOUT_RUNNER.normalized("  A   B  "), "a b")
