@@ -14,7 +14,7 @@ This manifest contains 55 domain profiles (45 core profiles plus 10 supplemental
 
 ## Ownership is not inferred
 
-The 55-to-65 crosswalk remains proposed. Exact-name matches are not approved ownership. Unresolved records remain unresolved; no fuzzy mapping is generated. Owner review is required before privileged routing or domain-specific authority is granted.
+The canonical 55-domain/65-MasterBot crosswalk is owner-approved and identity-attested: 45 primary domain links, 10 collaborator links, 20 shared-platform MasterBots, and zero unresolved mappings. The 10 collaborator-linked domain profiles remain separate domain targets; they are not collapsed into the 65 MasterBots. Exact-name matches without explicit approval remain proposals. Crosswalk approval does not authorize privileged runtime routing, model-weight training, mastery, or production promotion; those still require separate implementation and evidence gates.
 
 ## Completion truth
 
