@@ -116,6 +116,13 @@ import {
   saveLeadEngineRecord,
 } from "./lead-engine-storage";
 import {
+  listRealEstateBuyerBuyboxes,
+  matchRealEstateBuyers,
+  realEstateBuyerBuyboxSchema,
+  realEstateBuyerMatchRequestSchema,
+  saveRealEstateBuyerBuybox,
+} from "./real-estate-buyer-storage";
+import {
   createDeviceActionPlan,
   deviceActionPlanRequestSchema,
 } from "./device-action-policy";
@@ -2737,6 +2744,54 @@ export async function registerRoutes(
       if (error instanceof Error && error.message.startsWith("lead_engine_")) {
         return res.status(404).json({ error: error.message });
       }
+      throw error;
+    }
+  });
+
+  // Private owner-scoped real-estate buyer buy boxes. No contact data or outreach actions.
+  app.get("/api/buddy/real-estate/buyers", leadEngineRateLimit, async (req, res) => {
+    const identity = leadEngineIdentity(req, res);
+    if (!identity) return;
+    res.setHeader("Cache-Control", "no-store, private");
+    try {
+      const limit = req.query.limit === undefined ? 100 : Number(req.query.limit);
+      return res.json({
+        buyers: await listRealEstateBuyerBuyboxes(identity.ownerId, limit),
+        persistence: "postgres_owner_scoped",
+        contactDetailsStored: false,
+      });
+    } catch (error) {
+      if (error instanceof z.ZodError) return res.status(400).json(zodValidationError(error));
+      throw error;
+    }
+  });
+
+  app.put("/api/buddy/real-estate/buyers", leadEngineRateLimit, async (req, res) => {
+    const identity = leadEngineIdentity(req, res);
+    if (!identity) return;
+    if (!leadEngineSameOrigin(req)) return res.status(403).json({ error: "Same-origin request required." });
+    try {
+      const input = realEstateBuyerBuyboxSchema.parse(req.body);
+      return res.status(200).json({
+        buyer: await saveRealEstateBuyerBuybox(identity.ownerId, input),
+        humanApprovalRequired: true,
+        externalActionsEnabled: false,
+      });
+    } catch (error) {
+      if (error instanceof z.ZodError) return res.status(400).json(zodValidationError(error));
+      throw error;
+    }
+  });
+
+  app.post("/api/buddy/real-estate/buyers/match", leadEngineRateLimit, async (req, res) => {
+    const identity = leadEngineIdentity(req, res);
+    if (!identity) return;
+    if (!leadEngineSameOrigin(req)) return res.status(403).json({ error: "Same-origin request required." });
+    try {
+      const input = realEstateBuyerMatchRequestSchema.parse(req.body);
+      return res.json(await matchRealEstateBuyers(identity.ownerId, input));
+    } catch (error) {
+      if (error instanceof z.ZodError) return res.status(400).json(zodValidationError(error));
       throw error;
     }
   });
