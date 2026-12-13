@@ -13,6 +13,8 @@ test("buyer buy-box table is owner-scoped and has no personal contact columns", 
   assert.match(migration, /ENABLE ROW LEVEL SECURITY/);
   assert.match(migration, /FORCE ROW LEVEL SECURITY/);
   assert.match(migration, /current_setting\('app\.owner_id', true\)/);
+  assert.match(migration, /DO \$migration\$[\s\S]*?\$migration\$;/);
+  assert.match(migration, /real_estate_buyer_buyboxes_proof_window/);
   assert.doesNotMatch(migration, /phone|email|contact_name|owner_name/i);
   assert.doesNotMatch(schema.slice(schema.indexOf("realEstateBuyerBuyBoxes"), schema.indexOf("Owner-scoped CRM persistence")), /phone|email|contactName|ownerName/i);
 });
