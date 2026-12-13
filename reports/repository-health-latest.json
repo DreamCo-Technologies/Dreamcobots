@@ -1,30 +1,70 @@
 {
   "schema": "dreamco.repository_health_audit.v1",
-  "generated_at": "2026-12-13T00:39:23.097752+00:00",
+  "generated_at": "2026-12-13T13:54:22.850311+00:00",
   "repository": "DreamCo-Technologies/Dreamcobots",
-  "commit_sha": "cf2698042a1d1b06f01fee1e982d9a615497732d",
-  "workflow_run_id": "49046789353",
+  "commit_sha": "eb487405c37390a98261fd9d51a82158c97ec7cd",
+  "workflow_run_id": "49118061091",
   "mode": "read_only_static_inventory",
   "counts": {
-    "tracked_files": 7245,
-    "json_files": 1820,
-    "python_files": 1802,
+    "tracked_files": 7272,
+    "json_files": 1821,
+    "python_files": 1820,
     "html_files": 302,
     "workflow_files": 291
   },
   "pull_requests": {
     "available": true,
-    "count": 65,
-    "draft_count": 31,
-    "ready_count": 34,
+    "count": 66,
+    "draft_count": 33,
+    "ready_count": 33,
     "items": [
+      {
+        "number": 19405,
+        "title": "fix(fleet): align foreclosure privacy and shard generated quality data",
+        "draft": true,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19405",
+        "updated_at": "2026-12-13T13:52:45Z",
+        "head_sha": "2f0129aa1358f30fe523eeafc9c9621027e22cd7",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 19404,
+        "title": "feat(real-estate): connect property evidence to buyer matching",
+        "draft": true,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19404",
+        "updated_at": "2026-12-13T13:28:33Z",
+        "head_sha": "481b4e9e0474b3b1907a3bf853686d1503151c38",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 19387,
+        "title": "fix(models): enforce independent 120-target contracts in production stack",
+        "draft": false,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19387",
+        "updated_at": "2026-12-13T08:12:48Z",
+        "head_sha": "d513fa04573d63ffbe711fac18c8cb889aac6469",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 19386,
+        "title": "fix(dispatch): add pinned specialist authorization to production stack",
+        "draft": false,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19386",
+        "updated_at": "2026-12-13T08:12:04Z",
+        "head_sha": "4722bf3809da00ee13c8e5cc3994b2e323e7bf6e",
+        "mergeable": null,
+        "mergeable_state": null
+      },
       {
         "number": 19395,
         "title": "feat(public-radar): add sanitized Glass Box telemetry feeds",
         "draft": false,
         "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19395",
-        "updated_at": "2026-12-13T00:25:39Z",
-        "head_sha": "e3428f52296b2700e9fc282c3d56c76ac39a9f35",
+        "updated_at": "2026-12-13T01:48:17Z",
+        "head_sha": "5eb84a3238f05a3d4faadd8c08a25a78de7fa627",
         "mergeable": null,
         "mergeable_state": null
       },
@@ -39,42 +79,12 @@
         "mergeable_state": null
       },
       {
-        "number": 19387,
-        "title": "fix(models): enforce independent 120-target contracts in production stack",
-        "draft": false,
-        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19387",
-        "updated_at": "2026-12-13T00:22:56Z",
-        "head_sha": "63da3f90d538813b665c39b4204629e2ec513a70",
-        "mergeable": null,
-        "mergeable_state": null
-      },
-      {
-        "number": 19386,
-        "title": "fix(dispatch): add pinned specialist authorization to production stack",
-        "draft": false,
-        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19386",
-        "updated_at": "2026-12-13T00:21:54Z",
-        "head_sha": "f4f92ba1d7adc46ddedf249184185a0bf033754c",
-        "mergeable": null,
-        "mergeable_state": null
-      },
-      {
         "number": 19396,
         "title": "feat(radar): add sanitized public telemetry glass box",
         "draft": false,
         "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19396",
         "updated_at": "2026-12-13T00:05:59Z",
         "head_sha": "0f1af85bb61b4a8a57da471e8a55124b04b146f3",
-        "mergeable": null,
-        "mergeable_state": null
-      },
-      {
-        "number": 19398,
-        "title": "ci(certification): require full system checks for governance and radar changes",
-        "draft": false,
-        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19398",
-        "updated_at": "2026-12-13T00:05:48Z",
-        "head_sha": "4290b5985a9235da46e1d0b7fabdb7af860ee078",
         "mergeable": null,
         "mergeable_state": null
       },
