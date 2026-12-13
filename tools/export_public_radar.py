@@ -229,11 +229,14 @@ def workflow_summary(path: Path | None) -> dict[str, Any]:
         if previous is None or str(candidate["updated_at"] or "") > str(previous["updated_at"] or ""):
             latest[str(workflow_id)] = candidate
     rows = sorted(latest.values(), key=lambda x: x["name"].lower())
-    completed = [x for x in runs if isinstance(x, dict) and x.get("status") == "completed" and x.get("conclusion") in {"success", "failure"}]
+    # Report the latest completed outcome per workflow, not every historical run
+    # in the API window. Otherwise one old failure can keep the fleet score red
+    # after a later successful rerun of that same workflow.
+    completed = [x for x in rows if x.get("status") == "completed" and x.get("conclusion") in {"success", "failure"}]
     successes = sum(x.get("conclusion") == "success" for x in completed)
     failures = sum(x.get("conclusion") == "failure" for x in completed)
     pass_rate = round(100 * successes / len(completed), 2) if completed else None
-    in_progress = sum(isinstance(x, dict) and x.get("status") == "in_progress" for x in runs)
+    in_progress = sum(x.get("status") in {"queued", "in_progress"} for x in rows)
     return {"status": "AVAILABLE", "source_window": len(runs), "latest_by_workflow": rows, "pass_rate_percent": pass_rate, "success_count": successes, "failure_count": failures, "in_progress_count": in_progress}
 
 
