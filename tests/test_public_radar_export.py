@@ -100,7 +100,20 @@ class PublicRadarExportTests(unittest.TestCase):
                 "free_tier": False,
                 "paid_approval_required": True,
                 "pricing_usd_per_million_tokens": {"global": {"input": 1.0, "output": 3.0}}
-            }]
+            }],
+            "model_artifact_sources": [{
+                "id": "public-hub", "name": "Public Hub", "url": "https://example.org",
+                "access": "free_public", "metadata_status": "connected", "integration_status": "needs_secret",
+                "router_connector_id": "hub", "exact_checkpoint_license_review_required": True,
+                "automatic_download": False, "automatic_execution": False, "secret_references": ["HF_TOKEN"]
+            }],
+            "inference_provider_matrix": [{
+                "id": "buddy_native", "provider": "Buddy Native", "mode": "free", "protocol": "local_planner",
+                "implementation_status": "local_ready", "configuration_status": "always",
+                "paid_calls_automatic": False, "connection_truth": "local_planner_only", "credential_references": ["SECRET"]
+            }],
+            "weight_access_classes": [{"id":"free_open_weights","label":"Free public open weights","download_cost":"No charge","rights":"Exact license review required"}],
+            "capability_taxonomy": ["coding_and_software_engineering"]
         }), encoding="utf-8")
 
     def tearDown(self):
@@ -140,6 +153,11 @@ class PublicRadarExportTests(unittest.TestCase):
         self.assertTrue(external["hosted_provider_models"][0]["paid_approval_required"])
         self.assertFalse(external["hosted_provider_models"][0]["free_tier"])
         self.assertNotIn("hardware_note", external["model_families"][0])
+        self.assertEqual(external["artifact_source_count"], 1)
+        self.assertEqual(external["inference_provider_count"], 1)
+        self.assertEqual(external["capability_areas"], ["coding_and_software_engineering"])
+        self.assertNotIn("secret_references", external["artifact_sources"][0])
+        self.assertNotIn("credential_references", external["inference_providers"][0])
 
     def test_only_explicit_trained_states_count_as_trained(self):
         registry_path = self.root / "config/model-fleet-120-registry.json"
