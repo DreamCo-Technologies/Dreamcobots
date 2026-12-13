@@ -164,7 +164,7 @@ jobs:
       - name: Clean locked dependency install
         run: |
           npm ci
-          python3 -m pip install --disable-pip-version-check openpyxl
+          python3 -m pip install --disable-pip-version-check openpyxl pyyaml
           python3 -m pip install --disable-pip-version-check -r requirements/ci-model-foundry.txt
 
       - name: Refresh generated verification contracts

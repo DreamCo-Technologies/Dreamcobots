@@ -52,6 +52,11 @@ class FullSystemCertificationWorkflowOrderTests(unittest.TestCase):
         self.assertLess(build, enforce)
         self.assertLess(enforce, summary)
 
+    def test_model_foundry_policy_tests_install_pyyaml(self):
+        root = Path(__file__).resolve().parents[1]
+        workflow = (root / ".github/workflows/full-system-certification.yml").read_text(encoding="utf-8")
+        install = workflow.split("- name: Clean locked dependency install", 1)[1].split("- name: Refresh generated verification contracts", 1)[0]
+        self.assertIn("pyyaml", install.lower())
     def test_fleet_catalog_is_refreshed_after_legacy_recovery(self):
         root = Path(__file__).resolve().parents[1]
         workflow = (root / ".github/workflows/full-system-certification.yml").read_text(encoding="utf-8")

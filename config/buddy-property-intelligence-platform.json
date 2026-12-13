@@ -1,0 +1,291 @@
+{
+  "schema": "dreamco.real_estate_intelligence_platform.v1",
+  "version": "1.0.0",
+  "status": "partial_implementation_offline_unverified",
+  "owner_division": "DreamLoans",
+  "product_id": "buddy-property-intelligence",
+  "scope": {
+    "jurisdiction_mode": "multi_state_fail_closed",
+    "initial_policy_profile": "US-WI",
+    "pilot_market": "requires_user_confirmation"
+  },
+  "reuse_existing": [
+    "bots/foreclosure-finder.md",
+    "config/divisions/dreamloans.json",
+    "shared/deal-calculations.ts",
+    "client/src/pages/DealsPage.tsx",
+    "server/routes.ts lead-engine",
+    "config/buddy-master-scout-opportunity-resource-library-program.json"
+  ],
+  "modules": [
+    {
+      "id": "property-radar",
+      "status": "partial_offline_normalizer_only",
+      "capabilities": [
+        "authorized_public_records",
+        "licensed_listing_feeds",
+        "tax_and_code_signals",
+        "auction_and_reo_feeds",
+        "parcel_resolution",
+        "source_provenance",
+        "freshness_tracking"
+      ]
+    },
+    {
+      "id": "deal-underwriting",
+      "status": "offline_underwriting_implemented_unverified",
+      "capabilities": [
+        "comparable_sales",
+        "arv_ranges",
+        "repair_estimates",
+        "mao_scenarios",
+        "assignment_spread",
+        "holding_and_closing_costs",
+        "sensitivity_analysis"
+      ]
+    },
+    {
+      "id": "seller-workspace",
+      "status": "planned",
+      "capabilities": [
+        "lead_intake",
+        "qualification",
+        "consent_provenance",
+        "contact_preferences",
+        "do_not_contact",
+        "message_drafts",
+        "human_approved_dispatch"
+      ]
+    },
+    {
+      "id": "buyer-crm",
+      "status": "postgres_api_implemented_pending_ci_and_migration",
+      "capabilities": [
+        "owner_scoped_opaque_buyer_ids",
+        "operator_reviewed_cash_capacity_proof_expiry",
+        "terms_and_deal_summary_consent_gates",
+        "state_zip_property_type_price_repair_ltv_buy_box_matching",
+        "server_clock_proof_freshness_enforcement",
+        "privacy_minimized_match_evidence",
+        "no_contact_details_or_skip_tracing",
+        "authenticated_oauth_owner_identity",
+        "forced_postgres_row_level_security"
+      ],
+      "entrypoint": "server/real-estate-buyer-storage.ts",
+      "match_binding": "buddy.hustles.buyer_registry.apply_verified_buyer_matches",
+      "runtime_boundary": "committed_api_and_migration_not_yet_live_deployed_or_production_verified",
+      "proof_validation": "operator_assertion_and_reference_only_not_independently_verified_by_registry",
+      "routes": [
+        "GET /api/buddy/real-estate/buyers",
+        "PUT /api/buddy/real-estate/buyers",
+        "POST /api/buddy/real-estate/buyers/match"
+      ],
+      "persistence": "postgresql_owner_scoped_forced_rls",
+      "migration": "migrations/20261213_buddy_real_estate_buyer_registry.sql"
+    },
+    {
+      "id": "deal-room",
+      "status": "planned",
+      "capabilities": [
+        "contract_milestones",
+        "disclosure_checklists",
+        "title_and_closing_coordination",
+        "document_versioning",
+        "human_approval",
+        "audit_log"
+      ]
+    },
+    {
+      "id": "investor-saas",
+      "status": "planned",
+      "capabilities": [
+        "tenant_isolation",
+        "rbac",
+        "billing_entitlements",
+        "usage_metering",
+        "data_export_and_deletion",
+        "audit_trails"
+      ]
+    }
+  ],
+  "controls": {
+    "contract_execution": "human_only",
+    "negotiation": "human_only_pending_legal_review",
+    "money_movement": "human_only",
+    "external_marketing": "disabled_until_consent_provider_and_legal_gates_pass",
+    "legal_advice": "prohibited",
+    "distress_targeting": "property_level_signals_only_no_personal_vulnerability_scoring",
+    "source_scraping": "prohibited_without_authorization_and_terms_review",
+    "synthetic_data": "sandbox_only_never_reported_as_live"
+  },
+  "wisconsin_profile": {
+    "statute": "Wis. Stat. § 710.13",
+    "residential_scope": "1_to_4_dwelling_units",
+    "seller_disclosure": "written notice no later than entering purchase agreement as buyer",
+    "assignee_disclosure": "written notice no later than entering assignment contract; state equitable interest and transfer of contract rights, not title",
+    "licensing_review": "Wis. Stat. ch. 452 and DSPS guidance; ambiguous brokerage activity blocked pending counsel/licensed professional review",
+    "status": "requires_attorney_approved_templates_and_current_jurisdiction_review"
+  },
+  "acceptance_gates": [
+    "runtime_implementation",
+    "authentication_and_authorization",
+    "schema_validation",
+    "unit_and_integration_tests",
+    "negative_security_tests",
+    "provider_terms_and_provenance",
+    "human_approval_payload_binding",
+    "jurisdiction_tests",
+    "observability_and_runbooks",
+    "live_verification_evidence",
+    "buyer_registry_authentication_and_production_rls",
+    "buyer_proof_and_consent_lifecycle"
+  ],
+  "revenue_paths": [
+    "DreamCo_owned_or_controlled_contract_interest_transactions_when_lawful",
+    "investor_saas_subscriptions",
+    "enterprise_workflow_licenses"
+  ],
+  "no_guaranteed_income": true,
+  "watchtower_pipeline": {
+    "entrypoint": "buddy.hustles.real_estate_flipper.ContractFlippingEngine",
+    "stages": [
+      "INGEST_WITH_SOURCE_PROVENANCE",
+      "UNDERWRITE_CONSERVATIVELY",
+      "SCORE_0_TO_100",
+      "GENERATE_HUSTLE_PLAN",
+      "HUMAN_APPROVE_OUTREACH_AND_OFFER",
+      "VERIFY_EXECUTED_CONTRACT_AND_ASSIGNABILITY",
+      "MATCH_VERIFIED_BUYERS_FROM_TENANT_SCOPED_REGISTRY",
+      "HUMAN_APPROVE_ASSIGNMENT_AND_CLOSING",
+      "RECONCILE_SETTLEMENT_AND_LOG_REALIZED_RESULT"
+    ],
+    "score_weights": {
+      "verified_property_level_signal": 30,
+      "conservative_margin_after_target_fee": 30,
+      "verified_zero_cash_feasibility": 20,
+      "verified_recent_cash_sales_activity": 20
+    },
+    "thresholds": {
+      "minimum_score": 75,
+      "minimum_conservative_net_spread_usd": 8000,
+      "minimum_safety_buffer_usd": 5000,
+      "minimum_recent_cash_sales": 3,
+      "radius_miles": 1,
+      "lookback_days": 90
+    },
+    "scoring_caveats": [
+      "Recent cash-sale count is market-activity evidence, not proof of identified active buyers.",
+      "Buyer identities and buy boxes must be separately verified.",
+      "No upfront cash is not guaranteed; all contingent obligations and third-party fees must be disclosed.",
+      "Life events and personal vulnerability are not distress-scoring features.",
+      "No lead may be marketed or contacted until source rights, consent, suppression, jurisdiction, and human approval checks pass.",
+      "All qualifying strategies require a verified pre-matched buyer; co-wholesale JV also requires verified partner, approved JV agreement, and contract assignability."
+    ],
+    "zero_cash_strategies": [
+      "assignable_wholesale",
+      "co_wholesale_jv",
+      "buyer_first",
+      "land_infill"
+    ],
+    "human_gates": [
+      "seller_outreach_and_offer",
+      "contract_execution",
+      "assignment_and_buyer_selection",
+      "earnest_money_and_other_payments",
+      "closing_statement_and_wire_payout"
+    ],
+    "gps_ledger": {
+      "module": "buddy.gps.hustle_ledger.BuddyGPSLedger",
+      "tenant_scoped": true,
+      "append_only": true,
+      "hash_chained_receipts": true,
+      "projected_and_realized_profit_separate": true,
+      "production_audit_log_required": true
+    },
+    "actor_routing": {
+      "ai": [
+        "source_triage",
+        "explainable_scoring",
+        "underwriting_scenarios",
+        "drafts",
+        "buyer_fit_analysis",
+        "deadline_alerts"
+      ],
+      "software": [
+        "authorized_feed_ingestion",
+        "crm",
+        "reminders",
+        "document_versioning",
+        "audit_receipts"
+      ],
+      "human": [
+        "market_validation",
+        "negotiation",
+        "legal_review",
+        "contract_signing",
+        "payments",
+        "final_close_approval"
+      ],
+      "field_ops": [
+        "authorized_property_access",
+        "photos_and_condition_verification"
+      ]
+    },
+    "daily_digest": {
+      "entrypoint": "buddy.hustles.daily_real_estate_digest.build_daily_digest",
+      "maximum_plans": 5,
+      "deduplication_key": "property_id",
+      "deterministic_order": [
+        "hustle_score_desc",
+        "conservative_net_after_target_fee_desc",
+        "source_observed_at_desc",
+        "deal_id_asc"
+      ],
+      "live_source_connection_verified": false,
+      "max_source_age_days": 7,
+      "stale_or_future_sources": "held_before_underwriting",
+      "ledger_side_effects": "disabled_for_digest_reads"
+    },
+    "property_signal_normalizer": {
+      "entrypoint": "stages.09_watchtower.real_estate_signals.normalize_property_signal",
+      "policy_document": "docs/REAL_ESTATE_MOTIVATED_SELLER_SIGNAL_POLICY.md",
+      "supported_property_signals": [
+        "foreclosure_filing",
+        "foreclosure_auction_notice",
+        "reo_listing",
+        "estate_property_listing",
+        "court_ordered_property_sale_listing",
+        "stale_listing",
+        "price_reduction",
+        "as_is_listing",
+        "cash_only_listing",
+        "vacant_property_verified",
+        "code_violation_verified"
+      ],
+      "excluded_personal_signals": [
+        "death",
+        "deceased_owner",
+        "probate",
+        "will",
+        "inheritance",
+        "divorce",
+        "separation",
+        "bankruptcy",
+        "illness",
+        "disability",
+        "elderly",
+        "age",
+        "financial_hardship"
+      ],
+      "points_require": [
+        "source_provenance_verified",
+        "source_terms_reviewed",
+        "explicitly_marketed_for_sale",
+        "seller_or_representative_authority_verified",
+        "jurisdiction_approved"
+      ],
+      "owner_contact_data_persisted": false,
+      "automatic_contact_enabled": false
+    }
+  }
+}

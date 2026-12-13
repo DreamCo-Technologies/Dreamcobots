@@ -116,6 +116,13 @@ import {
   saveLeadEngineRecord,
 } from "./lead-engine-storage";
 import {
+  listRealEstateBuyerBuyboxes,
+  matchRealEstateBuyers,
+  realEstateBuyerBuyboxSchema,
+  realEstateBuyerMatchRequestSchema,
+  saveRealEstateBuyerBuybox,
+} from "./real-estate-buyer-storage";
+import {
   createDeviceActionPlan,
   deviceActionPlanRequestSchema,
 } from "./device-action-policy";
@@ -2741,6 +2748,54 @@ export async function registerRoutes(
     }
   });
 
+  // Private owner-scoped real-estate buyer buy boxes. No contact data or outreach actions.
+  app.get("/api/buddy/real-estate/buyers", leadEngineRateLimit, async (req, res) => {
+    const identity = leadEngineIdentity(req, res);
+    if (!identity) return;
+    res.setHeader("Cache-Control", "no-store, private");
+    try {
+      const limit = req.query.limit === undefined ? 100 : Number(req.query.limit);
+      return res.json({
+        buyers: await listRealEstateBuyerBuyboxes(identity.ownerId, limit),
+        persistence: "postgres_owner_scoped",
+        contactDetailsStored: false,
+      });
+    } catch (error) {
+      if (error instanceof z.ZodError) return res.status(400).json(zodValidationError(error));
+      throw error;
+    }
+  });
+
+  app.put("/api/buddy/real-estate/buyers", leadEngineRateLimit, async (req, res) => {
+    const identity = leadEngineIdentity(req, res);
+    if (!identity) return;
+    if (!leadEngineSameOrigin(req)) return res.status(403).json({ error: "Same-origin request required." });
+    try {
+      const input = realEstateBuyerBuyboxSchema.parse(req.body);
+      return res.status(200).json({
+        buyer: await saveRealEstateBuyerBuybox(identity.ownerId, input),
+        humanApprovalRequired: true,
+        externalActionsEnabled: false,
+      });
+    } catch (error) {
+      if (error instanceof z.ZodError) return res.status(400).json(zodValidationError(error));
+      throw error;
+    }
+  });
+
+  app.post("/api/buddy/real-estate/buyers/match", leadEngineRateLimit, async (req, res) => {
+    const identity = leadEngineIdentity(req, res);
+    if (!identity) return;
+    if (!leadEngineSameOrigin(req)) return res.status(403).json({ error: "Same-origin request required." });
+    try {
+      const input = realEstateBuyerMatchRequestSchema.parse(req.body);
+      return res.json(await matchRealEstateBuyers(identity.ownerId, input));
+    } catch (error) {
+      if (error instanceof z.ZodError) return res.status(400).json(zodValidationError(error));
+      throw error;
+    }
+  });
+
   app.get("/api/buddy/features", async (_req, res) => {
     res.json({
       features: [
@@ -2752,6 +2807,7 @@ export async function registerRoutes(
         { name: "Model Benchmark Tracker", route: "GET /api/buddy/models/progress", status: "catalog-live-evidence-pending", description: "500 target readiness records, free and premium top-20 task councils, benchmark roadmaps, Bootcamp tracks, and rights-safe dataset package templates" },
         { name: "Owned Task Board", route: "Buddy web task workspace", status: "live-local", description: "Capture every freeform request, add tasks at any time, and run, pause, complete, or remove locally stored work" },
         { name: "Opportunity and Workforce Engine", route: "POST /api/buddy/workforce/job-analysis", status: "shadow-ready", description: "Classify work A-F, match real Buddy bots, simulate services and economics, and stop at professional, external-action, payment, and owner-approval gates" },
+        { name: "Real-Estate Buyer Registry", route: "GET/PUT /api/buddy/real-estate/buyers; POST /api/buddy/real-estate/buyers/match", status: "owner-scoped-api-implemented-ci-pending", description: "Private buy boxes, operator-reviewed proof freshness, deterministic property matching, no contact-data storage, and human approval before transaction-specific action" },
         { name: "Web Search", route: "POST /api/search/web", status: "live", description: "GitHub + OpenAI synthesis search" },
         { name: "GitHub Intelligence", route: "GET /api/github-intel/trending", status: "live", description: "Hourly GitHub trending + search" },
         { name: "Council Governance", route: "GET /api/council/proposals", status: "live", description: "Bot proposal submission and approval" },
