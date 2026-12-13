@@ -31,6 +31,14 @@ on:
       - "config/buddy-25m-cpu-architecture-profile.json"
       - "config/buddy-small-cpu-architecture-profile.json"
       - "tools/build_full_system_certification.py"
+      - "tools/verify_live_production_runtime.py"
+      - "tests/test_live_production_runtime.py"
+      - "tools/build_live_user_testing_readiness.py"
+      - "config/live-user-testing-readiness.json"
+      - "config/production-readiness-contract.json"
+      - "config/full-system-operational-certification.json"
+      - "shared/universal-verification-contract.ts"
+      - "tools/run_universal_verification.ts"
       - "tools/smoke_production_runtime.py"
       - "tests/test_smoke_production_runtime.py"
       - "tools/build_work_platform_benchmarks.py"
@@ -68,6 +76,12 @@ on:
       - "public_radar/**"
       - ".github/agents/**"
   workflow_dispatch:
+    inputs:
+      run_live_production_smoke:
+        description: "Run read-only GET probes against the already-deployed production runtime. No writes or deployments."
+        required: false
+        default: false
+        type: boolean
   schedule:
     - cron: "41 9 * * *"
   push:
@@ -256,8 +270,20 @@ jobs:
       - name: Bootstrap ephemeral CI database schema
         run: npm run db:push
 
-      - name: Smoke-test built production runtime
+      - name: Smoke-test production-mode runtime in isolated CI
         run: python3 tools/smoke_production_runtime.py
+
+      - name: Run explicitly authorized read-only live production smoke
+        if: github.event_name == 'workflow_dispatch' && inputs.run_live_production_smoke == true && github.actor == 'ireanjordan24'
+        env:
+          DREAMCO_LIVE_PRODUCTION_URL: ${{ secrets.DREAMCO_LIVE_PRODUCTION_URL }}
+          DREAMCO_LIVE_PRODUCTION_HEALTH_URL: ${{ secrets.DREAMCO_LIVE_PRODUCTION_HEALTH_URL }}
+          DREAMCO_LIVE_PRODUCTION_READY_URL: ${{ secrets.DREAMCO_LIVE_PRODUCTION_READY_URL }}
+          DREAMCO_LIVE_SMOKE_TOKEN: ${{ secrets.DREAMCO_LIVE_SMOKE_TOKEN }}
+          GITHUB_SHA: ${{ github.sha }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+          GITHUB_RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: python3 tools/verify_live_production_runtime.py
 
       - name: Final Buddy success program refresh after all production evidence
         run: node --import tsx tools/generate_buddy_success_program.ts
@@ -265,7 +291,7 @@ jobs:
       - name: Final repository test registry reconciliation after all production evidence
         run: python3 tools/generate_repository_test_registry.py
 
-      - name: Run full production verification
+      - name: Run universal verification expectations (not full certification)
         run: npx tsx tools/run_universal_verification.ts --production
 
       - name: Build full certification receipt
@@ -325,6 +351,11 @@ jobs:
           print(f"- Speed: **{d['speed_summary']['passed']}/{d['speed_summary']['total']}**")
           print(f"- Accuracy: **{d['accuracy_summary']['passed']}/{d['accuracy_summary']['total']}**")
           print(f"- Runtime connections: **{d['connection_summary']['runtime_verified']}/{d['connection_summary']['declared']}**")
+          print(f"- Runtime connections unverified: **{d['connection_summary']['unverified']}**")
+          print(f"- Isolated CI production-mode smoke: **{d['runtime_summary']['ci_core_smoke_passed']}**")
+          print(f"- Live production smoke: **{d['runtime_summary']['live_smoke_passed']}**")
+          print(f"- Live application ready: **{d['runtime_summary']['application_ready']}**")
+          print(f"- External provider configuration: **{d['runtime_summary']['external_configuration']}**")
           print(f"- Internal repository references/blockers: **{d['connection_summary']['internal_references']}/{d['connection_summary']['internal_blockers']}**")
           print(f"- Legacy files/candidates: **{d['recovery_summary']['legacy_files']}/{d['recovery_summary']['recoverable_candidates']}**")
           print(f"- Sandbox overlays: **{d['sandbox_summary']['overlays']}**")
@@ -349,6 +380,7 @@ jobs:
             config/generated/full-system-operational-certification.json
             config/generated/system-speed-accuracy-benchmarks.json
             config/generated/production-runtime-smoke.json
+            config/generated/live-production-runtime-smoke.json
             config/generated/runtime-connection-readiness.json
             config/generated/repository-system-connections.json
             config/generated/trusted-code-delivery-audit.json
