@@ -16,7 +16,8 @@
     "truth_boundary",
     "routing_policy",
     "routing_metrics_status",
-    "router_confusion_matrix"
+    "router_confusion_matrix",
+    "external_model_catalog"
   ],
   "properties": {
     "schema_version": {
@@ -353,6 +354,241 @@
         "object",
         "null"
       ]
+    },
+    "external_model_catalog": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "catalog_reviewed_on",
+        "stale_after_days",
+        "model_family_count",
+        "hosted_provider_model_count",
+        "model_families",
+        "hosted_provider_models"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "NOT_REPORTED",
+            "CATALOGUED"
+          ]
+        },
+        "catalog_reviewed_on": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "stale_after_days": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "model_family_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "hosted_provider_model_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "model_families": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "label",
+              "developer",
+              "access",
+              "license",
+              "official_source",
+              "model_id",
+              "architecture",
+              "modalities",
+              "context_window_tokens",
+              "maximum_output_tokens",
+              "weight_formats",
+              "checkpoint_variants",
+              "exact_checkpoint_review_required"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string",
+                "maxLength": 160
+              },
+              "developer": {
+                "type": "string",
+                "maxLength": 120
+              },
+              "access": {
+                "type": "string",
+                "maxLength": 80
+              },
+              "license": {
+                "type": "string",
+                "maxLength": 500
+              },
+              "official_source": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uri"
+              },
+              "model_id": {
+                "type": "string",
+                "maxLength": 160
+              },
+              "architecture": {
+                "type": "string",
+                "maxLength": 240
+              },
+              "modalities": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 20
+              },
+              "context_window_tokens": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1
+              },
+              "maximum_output_tokens": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1
+              },
+              "weight_formats": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 20
+              },
+              "checkpoint_variants": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "id",
+                    "repository",
+                    "download_size_gb"
+                  ],
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "repository": {
+                      "type": "string",
+                      "maxLength": 160
+                    },
+                    "download_size_gb": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "minimum": 0
+                    }
+                  }
+                }
+              },
+              "exact_checkpoint_review_required": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "hosted_provider_models": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "label",
+              "provider",
+              "access",
+              "official_source",
+              "exact_model_id_required_at_run",
+              "exact_model_id",
+              "inference_profiles",
+              "adapter_status",
+              "free_tier",
+              "paid_approval_required",
+              "pricing_usd_per_million_tokens"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string",
+                "maxLength": 160
+              },
+              "provider": {
+                "type": "string",
+                "maxLength": 80
+              },
+              "access": {
+                "type": "string",
+                "maxLength": 80
+              },
+              "official_source": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uri"
+              },
+              "exact_model_id_required_at_run": {
+                "type": "boolean"
+              },
+              "exact_model_id": {
+                "type": "string",
+                "maxLength": 160
+              },
+              "inference_profiles": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 20
+              },
+              "adapter_status": {
+                "type": "string",
+                "maxLength": 80
+              },
+              "free_tier": {
+                "type": "boolean"
+              },
+              "paid_approval_required": {
+                "type": "boolean"
+              },
+              "pricing_usd_per_million_tokens": {
+                "type": [
+                  "object",
+                  "null"
+                ]
+              }
+            }
+          }
+        }
+      }
     }
   }
 }
