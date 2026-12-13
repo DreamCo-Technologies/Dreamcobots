@@ -15,7 +15,7 @@ The public projection is intentionally narrower than the internal system. It doe
 | \`data_factory_stats.json\` | Sample counts, deduplication and overlap summaries, license classes | Privacy-reviewed aggregate-only JSON |
 | \`capability_catalog.json\` | Specialist repository inventory and model-target IDs | Specialist repository catalog + 120-model registry |
 
-Schema contracts are versioned under \`public_radar/schema_contracts/\`.
+Schema contracts are versioned under \`public_radar/schema_contracts/\`. Existing architecture references are `ARCHITECTURE.md` and `docs/ARCHITECTURE.md`. A canonical `api_design.md` and `dreamcoin_protocol.md` were not present in the inspected main tree, so Public Radar does not invent or publish those specifications; they remain cataloguing gaps until authoritative source contracts are added.
 
 ## Holdout integrity
 
