@@ -202,7 +202,7 @@ class ContractFlippingEngine:
             result["gps_receipt"] = self.gps.log_event(
                 tenant_id=tenant_id, user_id=user_id, hustle_domain="REAL_ESTATE_CONTRACT_FLIPPING",
                 deal_id=deal_id, stage="SCORED_PENDING_HUMAN_REVIEW" if qualified else "HELD_BY_GUARDRAILS",
-                actor="BUDDY_WATCHTOWER_SCORER", upfront_cash_required=emd,
+                actor="BUDDY_WATCHTOWER_SCORER", upfront_cash_required=(0.0 if (emd == 0 or (buyer_funded_emd_verified and bool(lead.get("title_company_escrow_confirmation", False)))) else emd),
                 projected_profit=max(economics["conservative_net_after_target_fee"], 0.0) if qualified else 0.0,
                 market_region=f"{state}-{zip_code}",
                 approval_status="PENDING_HUMAN_REVIEW" if qualified else "NOT_APPROVED",
