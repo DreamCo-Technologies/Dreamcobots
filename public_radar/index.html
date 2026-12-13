@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="color-scheme" content="dark">
+<title>DreamCo Public Telemetry Radar</title>
+<style>
+:root{color-scheme:dark;--bg:#0d1117;--panel:#161b22;--line:#30363d;--text:#e6edf3;--muted:#8b949e;--accent:#58a6ff;--ok:#3fb950;--warn:#d29922;--bad:#f85149}
+*{box-sizing:border-box}body{margin:0;padding:24px;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}main{max-width:1100px;margin:auto}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:16px;margin-bottom:24px}
+h1{font-size:1.45rem;margin:0}.muted{color:var(--muted);font-size:.85rem}.badge{border:1px solid var(--line);border-radius:999px;padding:3px 10px;font-size:.78rem;font-weight:700}
+.healthy{color:var(--ok)}.degraded{color:var(--warn)}.critical{color:var(--bad)}.unknown{color:var(--muted)}
+button{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:6px;padding:7px 12px;cursor:pointer}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:14px;margin-bottom:28px}.card{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px}
+.label{font-size:.8rem;color:var(--muted)}.value{font-size:1.65rem;font-weight:700}.sub{font-size:.8rem;color:var(--muted)}
+section{margin:26px 0}h2{font-size:1.1rem;margin:0 0 12px}table{width:100%;border-collapse:collapse;background:var(--panel);border:1px solid var(--line);font-size:.88rem}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}th{font-size:.75rem;color:var(--muted);text-transform:uppercase}tr:last-child td{border:0}
+.notice{border:1px solid var(--line);border-radius:8px;padding:12px;color:var(--muted);margin:18px 0}.error{display:none;color:var(--bad);border-color:var(--bad)}
+@media(max-width:620px){body{padding:14px}table{display:block;overflow-x:auto;white-space:nowrap}}
+</style>
+</head>
+<body><main>
+<header><div><h1>DreamCo Public Telemetry Radar</h1><div id="meta" class="muted">Loading sanitized JSON feeds…</div></div><div><span id="status" class="badge unknown">UNKNOWN</span> <button id="refresh" type="button">Refresh</button></div></header>
+<div id="error" class="notice error" role="alert"></div>
+<div class="grid">
+<article class="card"><div class="label">CI gate pass rate</div><div class="value" id="rate">—</div><div class="sub" id="runs">No run evidence</div></article>
+<article class="card"><div class="label">Arena tasks evaluated</div><div class="value" id="tasks">—</div><div class="sub">Fixture aggregate, not holdout proof</div></article>
+<article class="card"><div class="label">Dedup manifest entries</div><div class="value" id="hashes">—</div><div class="sub">Not rights or clean-room certification</div></article>
+<article class="card"><div class="label">Specialist repositories</div><div class="value" id="repos">—</div><div class="sub" id="runtime">Runtime verification not established</div></article>
+</div>
+<section><h2>4-language arena snapshot</h2><table><thead><tr><th>Language</th><th>Candidate</th><th>Wins</th><th>Pass rate</th><th>Avg score</th><th>Avg latency</th><th>Avg peak RSS</th><th>Training state</th></tr></thead><tbody id="leaderboard"><tr><td colspan="8" class="muted">Waiting for feed…</td></tr></tbody></table></section>
+<section><h2>Recent CI evidence gates</h2><table><thead><tr><th>Gate</th><th>Status</th><th>Receipt fingerprint</th></tr></thead><tbody id="gates"><tr><td colspan="3" class="muted">Waiting for feed…</td></tr></tbody></table></section>
+<p class="notice">Transparency boundary: sanitized CI telemetry is not production certification, live deployment proof, trained model weights, or a private holdout result. Private prompts, completions, datasets, credentials, and model artifacts are not published.</p>
+</main>
+<script>
+"use strict";
+const el=id=>document.getElementById(id);
+const cell=(row,value)=>{const td=document.createElement("td");td.textContent=value==null?"—":String(value);row.append(td);};
+const fmt=(v,n=2)=>Number.isFinite(v)?v.toFixed(n):"—";
+async function load(){
+ const error=el("error");error.style.display="none";
+ try{
+  const [fleet,board,factory]=await Promise.all(["fleet_health.json","model_leaderboard.json","data_factory_stats.json"].map(async name=>{const r=await fetch("./"+name+"?t="+Date.now(),{cache:"no-store"});if(!r.ok)throw new Error(name+" returned HTTP "+r.status);return r.json();}));
+  const s=fleet.summary||{},status=String(s.status||"UNKNOWN").toUpperCase();
+  el("status").textContent=status;el("status").className="badge "+status.toLowerCase();
+  el("meta").textContent="Commit "+String(fleet.commit_sha||"unknown").slice(0,12)+" · Exported "+String(fleet.generated_at||"unknown");
+  el("rate").textContent=s.pass_rate==null?"—":fmt(s.pass_rate*100,1)+"%";
+  el("runs").textContent=String(s.passed_runs||0)+" / "+String(s.sampled_runs||0)+" sampled runs passed";
+  el("tasks").textContent=String(board.total_tasks_evaluated??0);
+  const m=factory.metrics||{};el("hashes").textContent=String(m.dedup_manifest_entries??0);el("repos").textContent=String(m.registered_specialist_repositories??0);
+  el("runtime").textContent=String(m.runtime_verified_specialist_repositories??0)+" runtime-verified records";
+  const lb=el("leaderboard");lb.replaceChildren();
+  for(const x of board.contenders||[]){const tr=document.createElement("tr");cell(tr,String(x.language||"").toUpperCase());cell(tr,x.model_id);cell(tr,x.wins);cell(tr,fmt((x.pass_rate??0)*100,1)+"%");cell(tr,fmt(x.avg_composite_score,4));cell(tr,x.avg_latency_ms==null?"—":fmt(x.avg_latency_ms)+" ms");cell(tr,x.avg_peak_mb==null?"—":fmt(x.avg_peak_mb)+" MB");cell(tr,x.training_status);lb.append(tr);}
+  if(!lb.children.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=8;td.textContent="No arena contender records.";tr.append(td);lb.append(tr);}
+  const gates=el("gates");gates.replaceChildren();
+  for(const x of fleet.recent_gates||[]){const tr=document.createElement("tr");cell(tr,x.gate);cell(tr,x.passed?"PASS":"FAIL");cell(tr,x.receipt_fingerprint);gates.append(tr);}
+  if(!gates.children.length){const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=3;td.textContent="No CI receipts recorded.";tr.append(td);gates.append(tr);}
+ }catch(err){error.textContent="Telemetry unavailable: "+err.message;error.style.display="block";el("status").textContent="UNKNOWN";el("status").className="badge unknown";}
+}
+el("refresh").addEventListener("click",load);load();
+</script></body></html>
