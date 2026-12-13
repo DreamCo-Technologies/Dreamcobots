@@ -45,11 +45,14 @@ test("every declared capability has repeatable evidence and an honest competitor
   assert.equal(program.summary.live_end_to_end_profiles_passed, 0);
   const capabilities = program.bots.flatMap((bot) => bot.benchmark_plan.capabilities);
   assert.equal(new Set(capabilities.map((capability) => capability.fixture_id)).size, 8408);
-  assert.ok(capabilities.every((capability) => capability.repository_contract_status === "passed"));
-  assert.ok(capabilities.every((capability) => capability.live_competitor_benchmark_status === "not_run"));
-  assert.ok(capabilities.every((capability) => capability.live_end_to_end_status === "not_run"));
   assert.ok(program.benchmark_dimensions.length >= 10);
-  assert.ok(capabilities.every((capability) => capability.benchmark_dimensions_ref === "benchmark_dimensions"));
+  assert.equal(program.capability_evidence_policy.competitor_discovery_status, "current_sources_required");
+  assert.equal(program.capability_evidence_policy.live_competitor_benchmark_status, "not_run");
+  assert.equal(program.capability_evidence_policy.live_end_to_end_status, "not_run");
+  assert.ok(program.bots.every((bot) => bot.evidence.repository_capability_contracts_passed === bot.evidence.repository_capability_contracts_total));
+  assert.ok(program.bots.every((bot) => typeof bot.evidence.repository_contract_evidence === "string"));
+  assert.ok(capabilities.every((capability) => !("benchmark_dimensions" in capability)));
+  assert.ok(capabilities.every((capability) => !("repository_contract_status" in capability)));
 });
 
 test("quality workers resolve to real fleet profiles and cannot self-release", () => {
