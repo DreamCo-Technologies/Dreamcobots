@@ -28,7 +28,15 @@
   "truth_boundary": "Initial static snapshot from canonical registries only. Live workflow and issue telemetry was not available during snapshot generation; no performance or production status is inferred.",
   "bot_profiles": {
     "catalogued": 1051,
-    "registry_status": "CANONICAL_PROFILE_REGISTRY"
+    "registry_status": "CANONICAL_PROFILE_REGISTRY",
+    "production_ready": 0
   },
-  "routing_metrics_status": "NOT_REPORTED"
+  "routing_metrics_status": "NOT_REPORTED",
+  "runtime_connections": {
+    "status": "NOT_REPORTED",
+    "declared": null,
+    "verified": null,
+    "unverified": null,
+    "all_verified": null
+  }
 }
