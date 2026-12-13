@@ -234,6 +234,7 @@ def build(root: Path, output: Path, runs_path: Path | None, commit_sha: str | No
     specialist = read_json(root / "config/specialist-repository-catalog.json")
     bot_accounting = read_json(root / "config/generated/bot-accounting-placement-audit.json", required=False)
     router = read_json(root / "config/buddy-model-router.json", required=False)
+    open_model_lab = read_json(root / "config/generated/buddy_open_model_coding_lab.json", required=False)
     models = compact_models(registry)
     model_metrics = aggregate_model_metrics(root / "artifacts/telemetry/public-radar/model-aggregates.jsonl")
     generated = utc_now()
@@ -277,6 +278,63 @@ def build(root: Path, output: Path, runs_path: Path | None, commit_sha: str | No
             "free_fallback_required": policy.get("free_fallback_required"),
             "connectors": routing_connectors,
         }
+    external_catalog = {"status": "NOT_REPORTED", "catalog_reviewed_on": None, "stale_after_days": None, "model_family_count": 0, "hosted_provider_model_count": 0, "model_families": [], "hosted_provider_models": []}
+    if open_model_lab is not None:
+        safe_families = []
+        for item in open_model_lab.get("model_families", []):
+            if not isinstance(item, dict):
+                raise ValueError("Invalid external model family record")
+            variants = []
+            for variant in item.get("checkpoint_variants", []):
+                if not isinstance(variant, dict):
+                    continue
+                size = number_or_none(variant.get("download_size_gb"))
+                variants.append({"id": str(variant.get("id", "unknown"))[:80], "repository": str(variant.get("repository", ""))[:160], "download_size_gb": size})
+            safe_families.append({
+                "id": str(item.get("id", ""))[:120],
+                "label": str(item.get("label", ""))[:160],
+                "developer": str(item.get("developer", ""))[:120],
+                "access": str(item.get("access", "unknown"))[:80],
+                "license": str(item.get("license", "unknown"))[:500],
+                "official_source": item.get("official_source") if isinstance(item.get("official_source"), str) and item.get("official_source", "").startswith("https://") else None,
+                "model_id": str(item.get("model_id", ""))[:160],
+                "architecture": str(item.get("architecture", ""))[:240],
+                "modalities": [str(x)[:40] for x in item.get("modalities", []) if isinstance(x, str)][:20],
+                "context_window_tokens": item.get("context_window_tokens") if isinstance(item.get("context_window_tokens"), int) else None,
+                "maximum_output_tokens": item.get("maximum_output_tokens") if isinstance(item.get("maximum_output_tokens"), int) else None,
+                "weight_formats": [str(x)[:40] for x in item.get("weight_formats", []) if isinstance(x, str)][:20],
+                "checkpoint_variants": variants,
+                "exact_checkpoint_review_required": item.get("exact_checkpoint_review_required") is True,
+            })
+        safe_frontier = []
+        for item in open_model_lab.get("frontier_references", []):
+            if not isinstance(item, dict):
+                continue
+            pricing = item.get("pricing_usd_per_million_tokens")
+            safe_pricing = pricing if isinstance(pricing, dict) else None
+            safe_frontier.append({
+                "id": str(item.get("id", ""))[:120],
+                "label": str(item.get("label", ""))[:160],
+                "provider": str(item.get("provider", ""))[:80],
+                "access": str(item.get("access", "unknown"))[:80],
+                "official_source": item.get("official_source") if isinstance(item.get("official_source"), str) and item.get("official_source", "").startswith("https://") else None,
+                "exact_model_id_required_at_run": item.get("exact_model_id_required_at_run") is True,
+                "exact_model_id": str(item.get("exact_model_id", ""))[:160],
+                "inference_profiles": [str(x)[:160] for x in item.get("inference_profiles", []) if isinstance(x, str)][:20],
+                "adapter_status": str(item.get("adapter_status", "unknown"))[:80],
+                "free_tier": item.get("free_tier") is True,
+                "paid_approval_required": item.get("paid_approval_required") is True,
+                "pricing_usd_per_million_tokens": safe_pricing,
+            })
+        external_catalog = {
+            "status": "CATALOGUED",
+            "catalog_reviewed_on": open_model_lab.get("catalog_reviewed_on"),
+            "stale_after_days": open_model_lab.get("stale_after_days"),
+            "model_family_count": len(safe_families),
+            "hosted_provider_model_count": len(safe_frontier),
+            "model_families": safe_families,
+            "hosted_provider_models": safe_frontier,
+        }
     leaderboard = {
         "schema_version": SCHEMA_VERSION,
         "generated_at": generated,
@@ -289,6 +347,7 @@ def build(root: Path, output: Path, runs_path: Path | None, commit_sha: str | No
         "routing_policy": routing_policy,
         "routing_metrics_status": "NOT_REPORTED",
         "router_confusion_matrix": None,
+        "external_model_catalog": external_catalog,
         "truth_boundary": "Registry targets and plans are not trained weights. Metrics are published only from aggregate-only, commit-pinned benchmark records. Missing metrics remain null.",
     }
 
