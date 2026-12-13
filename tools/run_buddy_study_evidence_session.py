@@ -944,7 +944,7 @@ def run_session(args: argparse.Namespace) -> int:
 
     blockers = [
         "No external videos, transcripts, or third-party documentation were accessed; item-level rights were not verified in this run.",
-        "The 45 proposed exact-name and 10 unresolved specialist mappings remain pending owner review; no specialist owner was assigned.",
+        "The identity crosswalk is owner-approved and identity-attested: 45 primary links, 10 collaborator links, 20 shared-platform MasterBots, and zero unresolved mappings. Mapping approval does not establish privileged runtime execution, model-weight training, mastery, or production readiness.",
         "No neural model-weight training or distillation was performed or authorized.",
         "This is a shared-foundation session, not completion of each division's specialist curriculum or mastery gate.",
     ]
