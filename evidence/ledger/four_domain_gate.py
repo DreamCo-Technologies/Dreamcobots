@@ -149,7 +149,8 @@ class FourDomainEvidenceGate:
             old=json.loads(self.manifest_path.read_text())
             if old.get("commit_sha")==commit_sha: manifest=old
         manifest.pop("signature",None); manifest["receipts"][domain]=self.hash_file(path)
-        self._atomic(self.manifest_path,{**manifest,"signature":{"algorithm":"HMAC-SHA256","value":self._sign(manifest)}})
+        self._atomic(self.manifest_path,{**manifest,"signed_payload":_canonical(manifest).decode("utf-8"),
+            "signature":{"algorithm":"HMAC-SHA256","value":self._sign(manifest)}})
         return receipt
 
     def assert_production_ready(self,expected_commit_sha: str)->dict[str,Any]:
@@ -157,16 +158,21 @@ class FourDomainEvidenceGate:
         if not self.manifest_path.is_file(): raise EvidenceGateError("BLOCKED: Missing signed evidence/manifest.json")
         try: manifest=json.loads(self.manifest_path.read_text())
         except (OSError,json.JSONDecodeError) as exc: raise EvidenceGateError(f"BLOCKED: Invalid manifest: {exc}") from exc
-        payload={k:v for k,v in manifest.items() if k!="signature"}; sig=manifest.get("signature",{})
-        if sig.get("algorithm")!="HMAC-SHA256" or not hmac.compare_digest(str(sig.get("value","")),self._sign(payload)): raise EvidenceGateError("BLOCKED: Manifest signature invalid")
+        payload={k:v for k,v in manifest.items() if k not in ("signature","signed_payload")}; sig=manifest.get("signature",{})
+        signed_payload=manifest.get("signed_payload")
+        if not isinstance(signed_payload,str) or signed_payload!=_canonical(payload).decode("utf-8"): raise EvidenceGateError("BLOCKED: Manifest canonical payload mismatch")
+        if sig.get("algorithm")!="HMAC-SHA256" or not hmac.compare_digest(str(sig.get("value","")),hmac.new(self.key,signed_payload.encode("utf-8"),hashlib.sha256).hexdigest()): raise EvidenceGateError("BLOCKED: Manifest signature invalid")
         if manifest.get("schema")!="dreamco.four_domain_manifest.v1" or manifest.get("commit_sha")!=expected_commit_sha: raise EvidenceGateError("BLOCKED: Manifest stale/malformed")
         receipts=manifest.get("receipts",{}); summary={}
         for domain in REQUIRED_DOMAINS:
             path=self.ledger_dir/(domain+"_receipt.json")
             if not path.is_file(): raise EvidenceGateError(f"BLOCKED: Missing receipt for {domain}")
             if receipts.get(domain)!=self.hash_file(path): raise EvidenceGateError(f"BLOCKED: Manifest digest mismatch for {domain}")
-            data=json.loads(path.read_text()); body={k:v for k,v in data.items() if k!="signature"}; signature=data.get("signature",{})
-            if signature.get("algorithm")!="HMAC-SHA256" or not hmac.compare_digest(str(signature.get("value","")),self._sign(body)): raise EvidenceGateError(f"BLOCKED: Receipt signature invalid for {domain}")
+            data=json.loads(path.read_text()); body={k:v for k,v in data.items() if k not in ("signature","signed_payload")}; signature=data.get("signature",{})
+            signed_payload=data.get("signed_payload")
+            if not isinstance(signed_payload,str) or signed_payload!=_canonical(body).decode("utf-8"): raise EvidenceGateError(f"BLOCKED: Receipt canonical payload mismatch for {domain}")
+            expected_signature=hmac.new(self.key,signed_payload.encode("utf-8"),hashlib.sha256).hexdigest()
+            if signature.get("algorithm")!="HMAC-SHA256" or not hmac.compare_digest(str(signature.get("value","")),expected_signature): raise EvidenceGateError(f"BLOCKED: Receipt signature invalid for {domain}")
             if data.get("schema")!="dreamco.four_domain_receipt.v1" or data.get("domain")!=domain or data.get("commit_sha")!=expected_commit_sha: raise EvidenceGateError(f"BLOCKED: Receipt identity/SHA mismatch for {domain}")
             age=(self.now-_time(data.get("timestamp_utc"),domain+" receipt")).total_seconds()
             if age < -60 or age>self.receipt_ttl_seconds: raise EvidenceGateError(f"BLOCKED: Expired receipt for {domain}")
