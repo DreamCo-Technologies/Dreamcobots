@@ -71,6 +71,74 @@ class IssueCatalogTests(unittest.TestCase):
             collect_issues("DreamCo-Technologies/Dreamcobots", api_call=lambda *args: response,
                            per_page=1, max_pages=3)
 
+    def test_discovers_and_scans_every_repository_across_inventory_pages(self):
+        from tools.build_issue_catalog import collect_organization_issues
+        repo_pages = {
+            1: [{"full_name": "DreamCo-Technologies/Alpha", "archived": False},
+                {"full_name": "DreamCo-Technologies/Beta", "archived": True}],
+            2: [],
+        }
+        issue_calls = []
+        def repositories_api(org, page, first):
+            self.assertEqual(org, "DreamCo-Technologies")
+            self.assertEqual(first, 2)
+            return repo_pages[page]
+        def issues_api(owner, name, after, first):
+            issue_calls.append((owner, name, after, first))
+            return {"data": {"repository": {"issues": {
+                "nodes": [{
+                    "__typename": "Issue", "number": 7, "title": "Same failure",
+                    "state": "OPEN", "url": f"https://github.com/{owner}/{name}/issues/7",
+                    "createdAt": "2026-12-01T00:00:00Z", "updatedAt": "2026-12-02T00:00:00Z",
+                    "labels": {"nodes": [], "pageInfo": {"hasNextPage": False}},
+                }],
+                "pageInfo": {"hasNextPage": False, "endCursor": None},
+            }}}}
+        rows, coverage = collect_organization_issues(
+            "DreamCo-Technologies", repositories_api=repositories_api,
+            issues_api=issues_api, per_page=2,
+        )
+        self.assertTrue(coverage["complete"])
+        self.assertEqual(coverage["repositories_discovered"], 2)
+        self.assertEqual(coverage["repositories_scanned"], 2)
+        self.assertEqual({x["repository_full_name"] for x in rows}, {
+            "DreamCo-Technologies/Alpha", "DreamCo-Technologies/Beta",
+        })
+        self.assertEqual(len(issue_calls), 2)
+        catalog = build_catalog(rows, coverage=coverage)
+        self.assertEqual(catalog["counts"]["total"], 2)
+        for item in catalog["issues"]:
+            self.assertEqual(item["related_issue_count"], 2)
+            self.assertEqual(len(item["related_issue_urls"]), 2)
+
+    def test_organization_scan_records_repository_failures_as_incomplete(self):
+        from tools.build_issue_catalog import collect_organization_issues
+        def repositories_api(org, page, first):
+            return [{"full_name": "DreamCo-Technologies/Visible", "archived": False}] if page == 1 else []
+        def issues_api(owner, name, after, first):
+            raise RuntimeError("issues permission denied")
+        rows, coverage = collect_organization_issues(
+            "DreamCo-Technologies", repositories_api=repositories_api,
+            issues_api=issues_api,
+        )
+        self.assertEqual(rows, [])
+        self.assertFalse(coverage["complete"])
+        self.assertEqual(coverage["repositories_failed"], 1)
+        self.assertEqual(coverage["failures"][0]["repository_full_name"],
+                         "DreamCo-Technologies/Visible")
+
+    def test_organization_inventory_rejects_duplicate_repository_entries(self):
+        from tools.build_issue_catalog import collect_organization_issues
+        def repositories_api(org, page, first):
+            if page == 1:
+                return [{"full_name": "DreamCo-Technologies/Alpha"}]
+            return [{"full_name": "DreamCo-Technologies/Alpha"}]
+        with self.assertRaisesRegex(RuntimeError, "repeated repository"):
+            collect_organization_issues(
+                "DreamCo-Technologies", repositories_api=repositories_api,
+                issues_api=lambda *args: [], per_page=1, max_pages=3,
+            )
+
     def test_classifies_security_and_learning(self):
         self.assertEqual(classify_issue(issue(1, "Fix CodeQL security finding")), "security")
         self.assertEqual(classify_issue(issue(2, "Complete division learning paths")), "division_learning")
@@ -94,7 +162,7 @@ class IssueCatalogTests(unittest.TestCase):
         markdown = render_markdown(build_catalog([issue(42, "Fix issue catalog")],
                                                   generated_at="2026-12-12T00:00:00+00:00"))
         self.assertIn("# DreamCo GitHub issue catalog", markdown)
-        self.assertIn("[#42 — Fix issue catalog](https://github.com/DreamCo-Technologies/Dreamcobots/issues/42)", markdown)
+        self.assertIn("[DreamCo-Technologies/Dreamcobots #42 — Fix issue catalog](https://github.com/DreamCo-Technologies/Dreamcobots/issues/42)", markdown)
         self.assertIn("Search-engine crawling and indexing are not guaranteed", markdown)
 
 if __name__ == "__main__":
