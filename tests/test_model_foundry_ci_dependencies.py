@@ -10,6 +10,7 @@ class ModelFoundryCIDependencyTests(unittest.TestCase):
         requirements = (ROOT / "requirements/ci-model-foundry.txt").read_text(encoding="utf-8")
         self.assertIn("numpy==2.5.5", requirements)
         self.assertIn("cryptography==51.0.1", requirements)
+        self.assertIn("PyYAML==6.0.3", requirements)
 
     def test_full_system_certification_installs_dependencies_before_tests(self):
         workflow = (ROOT / ".github/workflows/full-system-certification.yml").read_text(encoding="utf-8")
