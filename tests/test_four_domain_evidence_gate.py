@@ -93,3 +93,26 @@ def test_signing_key_required(tmp_path,monkeypatch):
 def test_http_503_blocks(setup,artifacts):
     h=json.loads((artifacts/"connector_health.json").read_text()); h["http_status"]=503; (artifacts/"connector_health.json").write_text(json.dumps(h))
     with pytest.raises(EvidenceGateError,match="live endpoint"): setup.record_receipt("live_data_connections",SHA,files(artifacts,"live_data_connections"))
+
+
+def test_cli_collector_handoff_to_buddy_ledger(tmp_path, artifacts, monkeypatch):
+    import sys
+    from scripts import collect_domain_evidence
+    from buddy.evidence.ledger import BuddyEvidenceLedger
+
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("BUDDY_EVIDENCE_SIGNING_KEY", KEY)
+    monkeypatch.setattr(subprocess, "check_output", lambda *args, **kwargs: "")
+    monkeypatch.setattr(sys, "argv", [
+        "collect_domain_evidence.py", "--domain", "all",
+        "--artifacts-dir", str(artifacts),
+        "--ledger-dir", str(tmp_path / "evidence" / "ledger"),
+        "--commit-sha", SHA, "--verify",
+    ])
+    assert collect_domain_evidence.main() == 0
+    ledger = BuddyEvidenceLedger(
+        ledger_dir=str(tmp_path / "evidence" / "ledger"), signing_key=KEY
+    )
+    report = ledger.assert_production_ready(SHA)
+    assert report["production_ready"] is True
+    assert set(report["domains"]) == set(REQUIRED_DOMAINS)
