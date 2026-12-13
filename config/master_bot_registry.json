@@ -277423,7 +277423,7 @@
         "accessibility_label": "Foreclosure Finder Bot logo"
       },
       "prospectus": {
-        "mission": "Finds pre-foreclosure, foreclosure, and distressed property opportunities with owner contact data and equity analysis.",
+        "mission": "Finds property-level foreclosure, auction, REO, listing-status and equity signals from authorized sources; does not target people based on personal circumstances.",
         "target_users": "Real estate investors, wholesalers",
         "catalog_business_model": "SaaS subscription",
         "catalog_price_range": "$199/mo",
@@ -277452,18 +277452,18 @@
         "specialization": {
           "division": "DreamLoans",
           "category": "real-estate",
-          "mission": "Finds pre-foreclosure, foreclosure, and distressed property opportunities with owner contact data and equity analysis.",
+          "mission": "Finds property-level foreclosure, auction, REO, listing-status and equity signals from authorized sources; does not target people based on personal circumstances.",
           "ideal_customer_segments": [
             "Real estate investors",
             "wholesalers"
           ],
-          "core_offer": "Foreclosure Finder Bot: Finds pre-foreclosure, foreclosure, and distressed property opportunities with owner contact data and equity analysis.",
+          "core_offer": "Foreclosure Finder Bot: Finds property-level foreclosure, auction, REO, listing-status and equity signals from authorized sources; does not target people based on personal circumstances.",
           "promised_outputs": [
-            "Pre-foreclosure detection",
-            "Public records search automation",
-            "Distressed property scoring",
-            "Owner contact data enrichment",
-            "Equity stack analysis"
+            "Pre-foreclosure property-status detection from authorized records",
+            "Authorized public property records search",
+            "Property-level opportunity evidence scoring",
+            "Parcel identity and source provenance verification",
+            "Equity and conservative underwriting analysis"
           ],
           "catalog_revenue_model": "SaaS subscription",
           "catalog_price_range": "$199/mo",
@@ -277493,11 +277493,11 @@
               "wholesalers"
             ],
             "need_signals": [
-              "Needs help with Pre-foreclosure detection",
-              "Needs help with Public records search automation",
-              "Needs help with Distressed property scoring",
-              "Needs help with Owner contact data enrichment",
-              "Needs help with Equity stack analysis"
+              "Needs help with Pre-foreclosure property-status detection from authorized records",
+              "Needs help with Authorized public property records search",
+              "Needs help with Property-level opportunity evidence scoring",
+              "Needs help with Parcel identity and source provenance verification",
+              "Needs help with Equity and conservative underwriting analysis"
             ],
             "exclusion_rules": [
               "no minors",
@@ -277508,10 +277508,10 @@
           },
           "discovery": {
             "query_templates": [
-              "Real estate investors, wholesalers requesting Pre-foreclosure detection",
+              "Real estate investors, wholesalers requesting Pre-foreclosure property-status detection from authorized records",
               "organizations seeking real-estate support",
               "inbound requests matching Foreclosure Finder Bot",
-              "existing customers who opted in to Pre-foreclosure detection updates"
+              "existing customers who opted in to Pre-foreclosure property-status detection from authorized records updates"
             ],
             "authorized_source_types": [
               "owner supplied records",
@@ -277606,66 +277606,66 @@
       },
       "capabilities": [
         {
-          "name": "Pre-foreclosure detection",
+          "name": "Pre-foreclosure property-status detection from authorized records",
           "source": "App_bots/DreamLoans.json",
           "evidence_level": "catalog_declared",
-          "test_id": "capability-test-9d92ab0972c366a967d6",
+          "test_id": "capability-test-516115ea32defd750f60",
           "test_status": "reported_by_fleet_e2e",
           "test_evidence": "website/data/bot-capability-tests/DreamLoans.json#foreclosure-finder"
         },
         {
-          "name": "Public records search automation",
+          "name": "Authorized public property records search",
           "source": "App_bots/DreamLoans.json",
           "evidence_level": "catalog_declared",
-          "test_id": "capability-test-55d1cd26f0c76d49b147",
+          "test_id": "capability-test-991d23a1db2ef8de81ce",
           "test_status": "reported_by_fleet_e2e",
           "test_evidence": "website/data/bot-capability-tests/DreamLoans.json#foreclosure-finder"
         },
         {
-          "name": "Distressed property scoring",
+          "name": "Property-level opportunity evidence scoring",
           "source": "App_bots/DreamLoans.json",
           "evidence_level": "catalog_declared",
-          "test_id": "capability-test-dfec021c6e83c776cc72",
+          "test_id": "capability-test-af30af6e8c6a34bcc5a1",
           "test_status": "reported_by_fleet_e2e",
           "test_evidence": "website/data/bot-capability-tests/DreamLoans.json#foreclosure-finder"
         },
         {
-          "name": "Owner contact data enrichment",
+          "name": "Parcel identity and source provenance verification",
           "source": "App_bots/DreamLoans.json",
           "evidence_level": "catalog_declared",
-          "test_id": "capability-test-06110462440a3dc0bbf7",
+          "test_id": "capability-test-923c2f5db90bee222fa0",
           "test_status": "reported_by_fleet_e2e",
           "test_evidence": "website/data/bot-capability-tests/DreamLoans.json#foreclosure-finder"
         },
         {
-          "name": "Equity stack analysis",
+          "name": "Equity and conservative underwriting analysis",
           "source": "App_bots/DreamLoans.json",
           "evidence_level": "catalog_declared",
-          "test_id": "capability-test-6bd9967c08d2911f1eb1",
+          "test_id": "capability-test-3f3c5112a918bced8b14",
           "test_status": "reported_by_fleet_e2e",
           "test_evidence": "website/data/bot-capability-tests/DreamLoans.json#foreclosure-finder"
         },
         {
-          "name": "Auction calendar tracking",
+          "name": "Auction calendar tracking from authorized sources",
           "source": "App_bots/DreamLoans.json",
           "evidence_level": "catalog_declared",
-          "test_id": "capability-test-a6a64c3b7940c6ff82d4",
+          "test_id": "capability-test-a9c6f0a271a9817f5549",
           "test_status": "reported_by_fleet_e2e",
           "test_evidence": "website/data/bot-capability-tests/DreamLoans.json#foreclosure-finder"
         },
         {
-          "name": "Skip tracing integration",
+          "name": "Source freshness and listing-status verification",
           "source": "App_bots/DreamLoans.json",
           "evidence_level": "catalog_declared",
-          "test_id": "capability-test-14e8339bc73bdca3131e",
+          "test_id": "capability-test-e5d144f8e1840304ec5b",
           "test_status": "reported_by_fleet_e2e",
           "test_evidence": "website/data/bot-capability-tests/DreamLoans.json#foreclosure-finder"
         },
         {
-          "name": "REO portfolio identification",
+          "name": "REO portfolio identification from authorized feeds",
           "source": "App_bots/DreamLoans.json",
           "evidence_level": "catalog_declared",
-          "test_id": "capability-test-021cdc649fe901652bae",
+          "test_id": "capability-test-1b0cd9862fc7c7aff67d",
           "test_status": "reported_by_fleet_e2e",
           "test_evidence": "website/data/bot-capability-tests/DreamLoans.json#foreclosure-finder"
         }
@@ -277720,10 +277720,10 @@
           "evidence": "server/governed-leads.ts"
         },
         {
-          "id": "buddy_connection_broker",
-          "name": "Buddy Connection Broker",
-          "status": "backend_broker_available",
-          "evidence": "dreamco_platform/connections/broker.py"
+          "id": "buddy_game_lab",
+          "name": "Buddy Game Lab",
+          "status": "adapter_contract_available",
+          "evidence": "dreamco_platform/games/harness.py"
         }
       ],
       "api_candidates": [],
@@ -277740,8 +277740,10 @@
           "sandbox evidence",
           "approval request when required"
         ],
-        "sensitivity": "standard_business_data",
-        "sensitive_domains": [],
+        "sensitivity": "potentially_sensitive",
+        "sensitive_domains": [
+          "personal"
+        ],
         "storage_policy": "store useful project artifacts only; raw credentials are forbidden; raw biometric media remains local or in an encrypted owner vault",
         "retention": "owner-configurable with deletion and revocation support"
       },
@@ -277794,7 +277796,7 @@
         ],
         "runtime_seed_duplicates": 0
       },
-      "sample_test_prompt": "Test every declared capability for Foreclosure Finder Bot in sandbox mode: Pre-foreclosure detection; Public records search automation; Distressed property scoring; Owner contact data enrichment; Equity stack analysis; Auction calendar tracking; Skip tracing integration; REO portfolio identification. Use synthetic data, record separate evidence for each capability, and stop before any live external action."
+      "sample_test_prompt": "Test every declared capability for Foreclosure Finder Bot in sandbox mode: Pre-foreclosure property-status detection from authorized records; Authorized public property records search; Property-level opportunity evidence scoring; Parcel identity and source provenance verification; Equity and conservative underwriting analysis; Auction calendar tracking from authorized sources; Source freshness and listing-status verification; REO portfolio identification from authorized feeds. Use synthetic data, record separate evidence for each capability, and stop before any live external action."
     },
     {
       "identity": {
