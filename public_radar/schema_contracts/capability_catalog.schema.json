@@ -1,0 +1,87 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DreamCo Public Capability Catalog",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "generated_at",
+    "commit_sha",
+    "registered_count",
+    "runtime_verified_count",
+    "capabilities",
+    "interpretation"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "commit_sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "registered_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "runtime_verified_count": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "interpretation": {
+      "type": "string"
+    },
+    "capabilities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "repository",
+          "capability_id",
+          "domain",
+          "lifecycle_state",
+          "repository_exists",
+          "runtime_verified"
+        ],
+        "properties": {
+          "repository": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]{1,79}$"
+          },
+          "capability_id": {
+            "type": "string",
+            "pattern": "^dreamco\\.[a-z0-9_.-]{2,80}$"
+          },
+          "domain": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "lifecycle_state": {
+            "enum": [
+              "discovered",
+              "configured",
+              "connected",
+              "authorized",
+              "healthy",
+              "sandbox-verified",
+              "production-verified",
+              "unrecognized"
+            ]
+          },
+          "repository_exists": {
+            "type": "boolean"
+          },
+          "runtime_verified": {
+            "type": "boolean"
+          }
+        }
+      }
+    }
+  }
+}
