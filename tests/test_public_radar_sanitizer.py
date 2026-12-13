@@ -50,7 +50,7 @@ class PublicRadarSanitizerTests(unittest.TestCase):
             patch.object(exporter, "DISTILL_MANIFEST_CANDIDATES", (self.manifest,)),
             patch.object(exporter, "CATALOG_CANDIDATES", (self.catalog,)),
             patch.object(exporter, "OUTPUT_DIR", self.output),
-            patch.object(exporter, "get_git_commit_sha", return_value="1" * 40),
+            patch.object(exporter, "git_sha", return_value="1" * 40),
         ]
         for item in self.patches:
             item.start()
