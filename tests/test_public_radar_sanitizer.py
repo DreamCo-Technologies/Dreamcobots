@@ -66,7 +66,7 @@ class PublicRadarSanitizerTests(unittest.TestCase):
         self.assertEqual(2, fleet["summary"]["sampled_runs"])
         self.assertEqual(1, fleet["summary"]["passed_runs"])
         self.assertEqual(0.5, fleet["summary"]["pass_rate"])
-        self.assertEqual("degraded", fleet["summary"]["status"])
+        self.assertEqual("DEGRADED", fleet["summary"]["status"])
         board = json.loads((self.output / "model_leaderboard.json").read_text())
         rust = next(row for row in board["contenders"] if row["language"] == "rust")
         self.assertEqual(1, rust["wins"])
@@ -87,7 +87,7 @@ class PublicRadarSanitizerTests(unittest.TestCase):
     def test_missing_database_is_unknown_not_healthy(self):
         self.db.unlink()
         payload = exporter.export_fleet_health("1" * 40, "2026-12-12T00:00:00Z")
-        self.assertEqual("unknown", payload["summary"]["status"])
+        self.assertEqual("UNKNOWN", payload["summary"]["status"])
         self.assertIsNone(payload["summary"]["pass_rate"])
 
     def test_unreadable_database_fails_closed(self):
