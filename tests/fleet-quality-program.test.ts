@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
-import { buildFleetQualityProgram } from "../tools/generate_buddy_fleet_quality_program";
+import { buildFleetQualityIndex, buildFleetQualityProgram, buildFleetQualityShards } from "../tools/generate_buddy_fleet_quality_program";
 
 test("every fleet profile has a governed production build and learning plan", () => {
   const program = buildFleetQualityProgram();
@@ -53,6 +53,21 @@ test("every declared capability has repeatable evidence and an honest competitor
   assert.ok(program.bots.every((bot) => typeof bot.evidence.repository_contract_evidence === "string"));
   assert.ok(capabilities.every((capability) => !("benchmark_dimensions" in capability)));
   assert.ok(capabilities.every((capability) => !("repository_contract_status" in capability)));
+});
+
+test("fleet quality output is sharded by division without losing bot coverage", () => {
+  const program = buildFleetQualityProgram();
+  const index = buildFleetQualityIndex(program);
+  const shards = buildFleetQualityShards(program);
+  assert.equal(index.schema, "dreamco.buddy_fleet_quality_program.v2");
+  assert.equal(index.summary.profiles, 1051);
+  assert.equal(index.bot_shards.length, 45);
+  assert.equal("bots" in index, false);
+  assert.equal(shards.size, 45);
+  const shardedBots = [...shards.values()].flatMap((shard) => shard.bots);
+  assert.equal(shardedBots.length, 1051);
+  assert.equal(new Set(shardedBots.map((bot) => bot.bot_id)).size, 1051);
+  assert.equal(shards.get("dreamloans.json")?.bots.some((bot) => bot.bot_id === "foreclosure-finder"), true);
 });
 
 test("quality workers resolve to real fleet profiles and cannot self-release", () => {
