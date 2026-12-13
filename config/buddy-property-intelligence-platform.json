@@ -62,7 +62,7 @@
       "status": "offline_registry_implemented_unverified",
       "capabilities": [
         "tenant_user_scoped_opaque_buyer_ids",
-        "verified_cash_capacity_proof_expiry",
+        "operator_reviewed_cash_capacity_proof_expiry",
         "terms_and_deal_summary_consent_gates",
         "state_zip_property_type_price_repair_ltv_buy_box_matching",
         "privacy_minimized_match_evidence",
@@ -70,7 +70,8 @@
       ],
       "entrypoint": "buddy.hustles.buyer_registry.BuyerRegistry",
       "match_binding": "buddy.hustles.buyer_registry.apply_verified_buyer_matches",
-      "runtime_boundary": "offline_sqlite_only_no_authenticated_api_or_production_rls"
+      "runtime_boundary": "offline_sqlite_only_no_authenticated_api_or_production_rls",
+      "proof_validation": "operator_assertion_and_reference_only_not_independently_verified_by_registry"
     },
     {
       "id": "deal-room",
