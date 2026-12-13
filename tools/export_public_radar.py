@@ -30,6 +30,7 @@ DATA_FACTORY_FIELDS = {
     "max_ngram_overlap_percent", "deduplication_rejection_rate_percent",
     "division_coverage_percent", "provenance_counts",
 }
+TRAINED_STATES = {"TRAINED", "TRAINED_UNVALIDATED", "TRAINED_NOT_EVALUATED", "BENCHMARKED", "CERTIFIED", "PRODUCTION_VERIFIED"}
 FORBIDDEN_KEYS = {
     "prompt", "prompts", "completion", "completions", "response", "responses",
     "messages", "raw_text", "raw_row", "training_row", "email", "phone",
@@ -110,7 +111,7 @@ def compact_models(registry: dict[str, Any]) -> list[dict[str, Any]]:
                 "tier": tier,
                 "parameter_count_target": count,
                 "status": status,
-                "trained": status not in {"SPECIFIED_NOT_TRAINED", "PLANNED_PATHS_NOT_CREATED", "PROFILE_ONLY_NOT_TRAINED"},
+                "trained": status in TRAINED_STATES,
             })
     if len(records) != registry.get("canonical_model_count"):
         raise ValueError("Model registry count does not match canonical_model_count")
