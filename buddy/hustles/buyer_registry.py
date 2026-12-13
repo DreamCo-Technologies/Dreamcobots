@@ -263,10 +263,12 @@ class BuyerRegistry:
 
 
 
-def apply_verified_buyer_matches(lead: dict[str, Any], match_result: dict[str, Any]) -> dict[str, Any]:
+def apply_verified_buyer_matches(lead: dict[str, Any], match_result: dict[str, Any], *, tenant_id: str, user_id: str) -> dict[str, Any]:
     """Bind only this registry's verified match result into underwriting evidence."""
     if not isinstance(lead, dict) or not isinstance(match_result, dict):
         raise ValueError("lead and match_result must be objects")
+    if match_result.get("tenant_id") != tenant_id or match_result.get("user_id") != user_id:
+        raise ValueError("buyer match result scope does not match the underwriting owner")
     if match_result.get("no_contact_details_returned") is not True:
         raise ValueError("buyer match result is not privacy-minimized")
     matches = match_result.get("matches")
