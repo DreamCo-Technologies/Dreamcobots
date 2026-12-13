@@ -1,0 +1,115 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DreamCo Public Arena Leaderboard",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "generated_at",
+    "commit_sha",
+    "total_tasks_evaluated",
+    "malformed_records_skipped",
+    "contenders",
+    "interpretation"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "commit_sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "total_tasks_evaluated": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "malformed_records_skipped": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "interpretation": {
+      "type": "string"
+    },
+    "contenders": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "language",
+          "model_id",
+          "wins",
+          "attempts",
+          "passes",
+          "pass_rate",
+          "avg_composite_score",
+          "avg_latency_ms",
+          "avg_peak_mb",
+          "training_status"
+        ],
+        "properties": {
+          "language": {
+            "enum": [
+              "python",
+              "c",
+              "rust",
+              "swift"
+            ]
+          },
+          "model_id": {
+            "type": "string",
+            "pattern": "^arena_(python|c|rust|swift)_candidate$"
+          },
+          "wins": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "attempts": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "passes": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "pass_rate": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          },
+          "avg_composite_score": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "maximum": 1
+          },
+          "avg_latency_ms": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "avg_peak_mb": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0
+          },
+          "training_status": {
+            "const": "SPECIFIED_NOT_TRAINED"
+          }
+        }
+      }
+    }
+  }
+}
