@@ -2,7 +2,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from buddy.hustles.buyer_registry import BuyerRegistry
+from buddy.hustles.buyer_registry import BuyerRegistry, apply_verified_buyer_matches
 
 
 class BuyerRegistryTests(unittest.TestCase):
@@ -91,7 +91,7 @@ class BuyerRegistryTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.register(max_ltv_ratio=1.2)
 
-    def test_no_personal_contact_fields_are_returned(self):
+    def test_registry_result_binds_verified_evidence_for_underwriting(self):\n        self.register()\n        result = self.match()\n        lead = apply_verified_buyer_matches({"deal_id": "deal-1"}, result)\n        self.assertEqual(lead["identified_vetted_buyers"], 1)\n        self.assertEqual(lead["verified_buyer_matches"], 1)\n        self.assertTrue(lead["buyer_match_evidence_verified"])\n        self.assertEqual(lead["verified_buyer_match_ids"], ["buyer-opaque-001"])\n\n    def test_untrusted_match_payload_cannot_be_bound(self):\n        with self.assertRaises(ValueError):\n            apply_verified_buyer_matches({}, {"no_contact_details_returned": False, "matches": []})\n    def test_no_personal_contact_fields_are_returned(self):
         self.register()
         result = self.match()
         serialized = str(result).lower()
