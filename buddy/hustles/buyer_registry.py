@@ -212,13 +212,20 @@ class BuyerRegistry:
 
         matches = []
         held = 0
+        verified_buyer_count = 0
         for row in rows:
-            if not row["cash_verified"] or not row["terms_reviewed"] or not row["consent_to_receive_deal_summaries"]:
+            proof_verified = _timestamp(row["proof_verified_at"], "proof_verified_at")
+            proof_expires = _timestamp(row["proof_expires_at"], "proof_expires_at")
+            if (
+                not row["cash_verified"]
+                or not row["terms_reviewed"]
+                or not row["consent_to_receive_deal_summaries"]
+                or proof_verified > current
+                or proof_expires <= current
+            ):
                 held += 1
                 continue
-            if _timestamp(row["proof_expires_at"], "proof_expires_at") <= current:
-                held += 1
-                continue
+            verified_buyer_count += 1
             states = json.loads(row["states_json"])
             prefixes = json.loads(row["zip_prefixes_json"])
             types = json.loads(row["property_types_json"])
@@ -246,9 +253,38 @@ class BuyerRegistry:
             "tenant_id": tenant_id,
             "user_id": user_id,
             "match_count": len(matches),
+            "verified_buyer_count": verified_buyer_count,
             "held_unverified_or_expired_count": held,
             "matches": matches,
             "no_contact_details_returned": True,
             "human_approval_required": True,
             "external_actions_enabled": False,
         }
+
+
+
+def apply_verified_buyer_matches(lead: dict[str, Any], match_result: dict[str, Any]) -> dict[str, Any]:
+    """Bind only this registry's verified match result into underwriting evidence."""
+    if not isinstance(lead, dict) or not isinstance(match_result, dict):
+        raise ValueError("lead and match_result must be objects")
+    if match_result.get("no_contact_details_returned") is not True:
+        raise ValueError("buyer match result is not privacy-minimized")
+    matches = match_result.get("matches")
+    if not isinstance(matches, list):
+        raise ValueError("buyer match result must include a matches list")
+    if any(
+        not isinstance(item, dict)
+        or not isinstance(item.get("buyer_id"), str)
+        or not isinstance(item.get("evidence"), dict)
+        or item["evidence"].get("cash_capacity_verified") is not True
+        or item["evidence"].get("deal_summary_consent") is not True
+        or item["evidence"].get("terms_reviewed") is not True
+        for item in matches
+    ):
+        raise ValueError("buyer match evidence is incomplete")
+    result = dict(lead)
+    result["identified_vetted_buyers"] = int(match_result.get("verified_buyer_count", 0))
+    result["verified_buyer_matches"] = len(matches)
+    result["buyer_match_evidence_verified"] = bool(matches)
+    result["verified_buyer_match_ids"] = [item["buyer_id"] for item in matches]
+    return result
