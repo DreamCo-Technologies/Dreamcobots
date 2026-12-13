@@ -41,10 +41,15 @@ jobs:
         run: python3 -m unittest tests.test_issue_catalog
       - name: Build complete organization issue catalog
         env:
-          GH_TOKEN: ${{ secrets.DREAMCO_ORG_READ_TOKEN || github.token }}
+          GH_TOKEN: ${{ secrets.DREAMCO_ORG_READ_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           GITHUB_ORGANIZATION: DreamCo-Technologies
-        run: python3 tools/build_issue_catalog.py
+        run: |
+          if [ -z "$GH_TOKEN" ]; then
+            echo "::error::DREAMCO_ORG_READ_TOKEN is required for a complete organization-wide issue inventory; refusing a repository-scoped partial scan."
+            exit 1
+          fi
+          python3 tools/build_issue_catalog.py
       - name: Publish catalog updates as a reviewable pull request
         if: github.event_name != 'pull_request'
         uses: peter-evans/create-pull-request@v7
