@@ -305,10 +305,6 @@ export function writeFleetQualityProgram({ check = false } = {}) {
   if (check) {
     for (const [path, expected] of outputs) {
       if (readFileSync(path, "utf8") !== expected) {
-        if (path === GENERATED_PATH) {
-          console.error("Expected fleet quality index:", JSON.stringify(JSON.parse(expected), null, 2));
-          console.error("Committed fleet quality index:", JSON.stringify(JSON.parse(readFileSync(path, "utf8")), null, 2));
-        }
         throw new Error(`${relative(ROOT, path)} is stale; regenerate the fleet quality program`);
       }
     }
