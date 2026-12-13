@@ -133,7 +133,7 @@ class FourDomainEvidenceGate:
         files={k:Path(v) for k,v in artifacts.items()}; metrics=self._validate(domain,files,commit_sha)
         hashes={k:self.hash_file(v) for k,v in sorted(files.items())}
         payload={"schema":"dreamco.four_domain_receipt.v1","domain":domain,"commit_sha":commit_sha,
-                 "timestamp_utc":datetime.now(timezone.utc).isoformat(),"artifact_hashes":hashes,"metrics":metrics}
+                 "timestamp_utc":self.now.isoformat(),"artifact_hashes":hashes,"metrics":metrics}
         receipt={**payload,"signature":{"algorithm":"HMAC-SHA256","value":self._sign(payload)}}
         path=self.ledger_dir/(domain+"_receipt.json"); self._atomic(path,receipt)
         manifest={"schema":"dreamco.four_domain_manifest.v1","commit_sha":commit_sha,"receipts":{}}

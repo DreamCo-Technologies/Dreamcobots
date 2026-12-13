@@ -11,7 +11,7 @@ NOW=datetime(2026,12,13,18,0,tzinfo=timezone.utc)
 
 @pytest.fixture
 def artifacts(tmp_path):
-    root=tmp_path/"artifacts"; root.mkdir()
+    root=tmp_path/"evidence"/"artifacts"; root.mkdir(parents=True)
     weights=root/"weights.safetensors"; weights.write_bytes(b"checkpoint-bytes")
     wh=hashlib.sha256(weights.read_bytes()).hexdigest()
     values={
@@ -34,6 +34,7 @@ def artifacts(tmp_path):
 @pytest.fixture
 def setup(tmp_path,monkeypatch):
     monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr(subprocess,"check_output",lambda *a,**k:"")
     return FourDomainEvidenceGate("evidence/ledger",signing_key=KEY,now=NOW)
 
 def files(root,domain): return {n:root/n for n in REQUIRED_ARTIFACTS[domain]}
