@@ -49,6 +49,24 @@ class PublicRadarExportTests(unittest.TestCase):
                 "source": "private/source/path.json"
             }]
         }), encoding="utf-8")
+        (self.root / "config/buddy-model-router.json").write_text(json.dumps({
+            "default_mode": "free",
+            "policy": {
+                "automatic_paid_upgrade": False,
+                "paid_use_requires_per_request_approval": True,
+                "free_fallback_required": True
+            },
+            "connectors": [{
+                "id": "premium-test",
+                "label": "Premium Test",
+                "mode": "premium",
+                "protocol": "provider_adapter",
+                "implementation_status": "contract_only",
+                "availability": "configuration_required",
+                "task_types": ["reasoning"],
+                "secret_references": ["DO_NOT_EXPORT_API_KEY"]
+            }]
+        }), encoding="utf-8")
 
     def tearDown(self):
         self.temp.cleanup()
@@ -73,6 +91,14 @@ class PublicRadarExportTests(unittest.TestCase):
         self.assertEqual(capability["bot_profiles"][0]["lifecycle_state"], "CATALOGUED")
         self.assertIsNone(capability["bot_profiles"][0]["dependencies"])
         self.assertNotIn("source", capability["bot_profiles"][0])
+        leaderboard = json.loads((output / "model_leaderboard.json").read_text())
+        self.assertEqual(leaderboard["routing_policy"]["default_mode"], "free")
+        self.assertFalse(leaderboard["routing_policy"]["automatic_paid_upgrade"])
+        self.assertTrue(leaderboard["routing_policy"]["paid_use_requires_per_request_approval"])
+        self.assertEqual(leaderboard["routing_policy"]["connectors"][0]["mode"], "premium")
+        self.assertNotIn("secret_references", leaderboard["routing_policy"]["connectors"][0])
+        self.assertEqual(leaderboard["routing_metrics_status"], "NOT_REPORTED")
+        self.assertIsNone(leaderboard["router_confusion_matrix"])
 
     def test_only_explicit_trained_states_count_as_trained(self):
         registry_path = self.root / "config/model-fleet-120-registry.json"
