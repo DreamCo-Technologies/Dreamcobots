@@ -215,7 +215,7 @@ export function buildFleetQualityProgram() {
 }
 
 function stableJson(value: unknown) {
-  return `${JSON.stringify(value, null, 2)}\n`;
+  return `${JSON.stringify(value)}\n`;
 }
 
 function report(program: ReturnType<typeof buildFleetQualityProgram>) {
