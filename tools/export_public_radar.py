@@ -255,6 +255,7 @@ def build(root: Path, output: Path, runs_path: Path | None, commit_sha: str | No
     registry = read_json(root / "config/model-fleet-120-registry.json")
     specialist = read_json(root / "config/specialist-repository-catalog.json")
     bot_accounting = read_json(root / "config/generated/bot-accounting-placement-audit.json", required=False)
+    connection_readiness = read_json(root / "config/generated/runtime-connection-readiness.json", required=False)
     router = read_json(root / "config/buddy-model-router.json", required=False)
     open_model_lab = read_json(root / "config/generated/buddy_open_model_coding_lab.json", required=False)
     models = compact_models(registry)
@@ -514,6 +515,25 @@ def build(root: Path, output: Path, runs_path: Path | None, commit_sha: str | No
             "truth_boundary": "Only aggregate counters and rights-reviewed provenance classes are exposed; no source rows or corpus text.",
         }
 
+    runtime_connections = {"status": "NOT_REPORTED", "declared": None, "verified": None, "unverified": None, "all_verified": None}
+    if connection_readiness is not None:
+        declared = connection_readiness.get("connection_count")
+        verified = connection_readiness.get("runtime_verified_count")
+        all_verified = connection_readiness.get("all_declared_runtime_connections_verified")
+        if any(isinstance(value, bool) or not isinstance(value, int) or value < 0 for value in (declared, verified)) or verified > declared or not isinstance(all_verified, bool):
+            raise ValueError("Runtime connection readiness summary is invalid")
+        runtime_connections = {
+            "status": "VERIFIED" if all_verified and declared == verified else "CONNECTIONS_PENDING",
+            "declared": declared,
+            "verified": verified,
+            "unverified": declared - verified,
+            "all_verified": all_verified,
+        }
+    production_ready_bots = None
+    if bot_accounting is not None:
+        value = bot_accounting.get("production_ready_profiles")
+        if isinstance(value, int) and not isinstance(value, bool) and value >= 0:
+            production_ready_bots = value
     fleet = {
         "schema_version": SCHEMA_VERSION,
         "generated_at": generated,
@@ -523,7 +543,8 @@ def build(root: Path, output: Path, runs_path: Path | None, commit_sha: str | No
         "issue_health": issues,
         "model_targets": {"total": len(models), "trained": sum(m["trained"] for m in models)},
         "specialist_repositories": {"catalogued": len(repositories)},
-        "bot_profiles": {"catalogued": len(bot_profiles), "registry_status": bot_registry_status},
+        "bot_profiles": {"catalogued": len(bot_profiles), "production_ready": production_ready_bots, "registry_status": bot_registry_status},
+        "runtime_connections": runtime_connections,
         "data_factory_status": factory["status"],
         "routing_metrics_status": "NOT_REPORTED",
         "truth_boundary": "Workflow metadata is not deployment evidence. Model and repository counts are catalog facts, not production-readiness claims.",
