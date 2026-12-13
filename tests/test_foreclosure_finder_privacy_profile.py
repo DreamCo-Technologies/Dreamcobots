@@ -23,7 +23,7 @@ class ForeclosureFinderPrivacyProfileTests(unittest.TestCase):
         catalog = json.loads((ROOT / "App_bots" / "DreamLoans.json").read_text(encoding="utf-8"))
         profile = next(item for item in catalog["bots"] if item["slug"] == "foreclosure-finder")
         markdown = (ROOT / "bots" / "foreclosure-finder.md").read_text(encoding="utf-8")
-        capability_block = re.search(r"## Capabilities\\n(.*?)(?=\\n## )", markdown, re.S)
+        capability_block = re.search(r"## Capabilities\n(.*?)(?=\n## )", markdown, re.S)
         self.assertIsNotNone(capability_block)
         listed = [line[2:].strip() for line in capability_block.group(1).splitlines() if line.startswith("- ")]
         self.assertEqual(listed, profile["capabilities"])
