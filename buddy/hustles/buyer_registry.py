@@ -271,6 +271,8 @@ def apply_verified_buyer_matches(lead: dict[str, Any], match_result: dict[str, A
         raise ValueError("buyer match result scope does not match the underwriting owner")
     if match_result.get("no_contact_details_returned") is not True:
         raise ValueError("buyer match result is not privacy-minimized")
+    if match_result.get("human_approval_required") is not True or match_result.get("external_actions_enabled") is not False:
+        raise ValueError("buyer match result must remain human-gated with external actions disabled")
     matches = match_result.get("matches")
     if not isinstance(matches, list):
         raise ValueError("buyer match result must include a matches list")
