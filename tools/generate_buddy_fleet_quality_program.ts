@@ -257,7 +257,7 @@ export function buildFleetQualityShards(program = buildFleetQualityProgram()) {
   for (const bot of program.bots) {
     grouped.set(bot.division, [...(grouped.get(bot.division) || []), bot]);
   }
-  const orderedDivisions = [...grouped.entries()].sort(([left], [right]) => left.localeCompare(right));
+  const orderedDivisions = [...grouped.entries()].sort(([left], [right]) => left < right ? -1 : left > right ? 1 : 0);
   const shards = new Map();
   for (let offset = 0; offset < orderedDivisions.length; offset += 5) {
     const divisionGroup = orderedDivisions.slice(offset, offset + 5);
