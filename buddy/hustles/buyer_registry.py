@@ -136,7 +136,7 @@ class BuyerRegistry:
         ltv = _amount(max_ltv_ratio, "max_ltv_ratio")
         if maximum < minimum or ltv > 1:
             raise ValueError("purchase range or max_ltv_ratio is invalid")
-        if not all(isinstance(flag, bool) for flag in (cash_verified, terms_reviewed, consent_to_receive_deal_summaries, active)):
+        if not all(isinstance(flag, bool) for flag in (cash_capacity_proof_reviewed, terms_reviewed, consent_to_receive_deal_summaries, active)):
             raise ValueError("verification, consent and active flags must be booleans")
 
         updated = datetime.now(timezone.utc).isoformat()
