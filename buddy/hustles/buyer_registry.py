@@ -68,7 +68,7 @@ class BuyerRegistry:
                     max_purchase_price REAL NOT NULL,
                     max_repair_budget REAL NOT NULL,
                     max_ltv_ratio REAL NOT NULL,
-                    cash_verified INTEGER NOT NULL,
+                    cash_proof_reviewed INTEGER NOT NULL,
                     proof_reference TEXT NOT NULL,
                     proof_verified_at TEXT NOT NULL,
                     proof_expires_at TEXT NOT NULL,
@@ -104,7 +104,7 @@ class BuyerRegistry:
         max_purchase_price: float,
         max_repair_budget: float,
         max_ltv_ratio: float,
-        cash_verified: bool,
+        cash_capacity_proof_reviewed: bool,
         proof_reference: str,
         proof_verified_at: str,
         proof_expires_at: str,
@@ -145,7 +145,7 @@ class BuyerRegistry:
                 INSERT INTO buyer_buyboxes (
                     tenant_id, user_id, buyer_id, states_json, zip_prefixes_json,
                     property_types_json, min_purchase_price, max_purchase_price,
-                    max_repair_budget, max_ltv_ratio, cash_verified, proof_reference,
+                    max_repair_budget, max_ltv_ratio, cash_proof_reviewed, proof_reference,
                     proof_verified_at, proof_expires_at, terms_reviewed,
                     consent_to_receive_deal_summaries, active, updated_at
                 ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
@@ -157,7 +157,7 @@ class BuyerRegistry:
                     max_purchase_price=excluded.max_purchase_price,
                     max_repair_budget=excluded.max_repair_budget,
                     max_ltv_ratio=excluded.max_ltv_ratio,
-                    cash_verified=excluded.cash_verified,
+                    cash_proof_reviewed=excluded.cash_proof_reviewed,
                     proof_reference=excluded.proof_reference,
                     proof_verified_at=excluded.proof_verified_at,
                     proof_expires_at=excluded.proof_expires_at,
@@ -168,7 +168,7 @@ class BuyerRegistry:
             """, (
                 tenant_id, user_id, buyer_id, json.dumps(states_clean),
                 json.dumps(zips_clean), json.dumps(types_clean), minimum, maximum,
-                repairs, ltv, int(cash_verified), proof_reference.strip(),
+                repairs, ltv, int(cash_capacity_proof_reviewed), proof_reference.strip(),
                 verified.isoformat(), expires.isoformat(), int(terms_reviewed),
                 int(consent_to_receive_deal_summaries), int(active), updated,
             ))
@@ -212,12 +212,12 @@ class BuyerRegistry:
 
         matches = []
         held = 0
-        verified_buyer_count = 0
+        reviewed_buyer_count = 0
         for row in rows:
             proof_verified = _timestamp(row["proof_verified_at"], "proof_verified_at")
             proof_expires = _timestamp(row["proof_expires_at"], "proof_expires_at")
             if (
-                not row["cash_verified"]
+                not row["cash_proof_reviewed"]
                 or not row["terms_reviewed"]
                 or not row["consent_to_receive_deal_summaries"]
                 or proof_verified > current
@@ -225,7 +225,7 @@ class BuyerRegistry:
             ):
                 held += 1
                 continue
-            verified_buyer_count += 1
+            reviewed_buyer_count += 1
             states = json.loads(row["states_json"])
             prefixes = json.loads(row["zip_prefixes_json"])
             types = json.loads(row["property_types_json"])
@@ -242,7 +242,7 @@ class BuyerRegistry:
                         "purchase_price_fit": True,
                         "repair_budget_fit": True,
                         "ltv_fit": True,
-                        "cash_capacity_verified": True,
+                        "cash_capacity_proof_reviewed": True,
                         "proof_reference": row["proof_reference"],
                         "proof_expires_at": row["proof_expires_at"],
                         "terms_reviewed": True,
@@ -253,7 +253,7 @@ class BuyerRegistry:
             "tenant_id": tenant_id,
             "user_id": user_id,
             "match_count": len(matches),
-            "verified_buyer_count": verified_buyer_count,
+            "reviewed_buyer_count": reviewed_buyer_count,
             "held_unverified_or_expired_count": held,
             "matches": matches,
             "no_contact_details_returned": True,
@@ -278,14 +278,14 @@ def apply_verified_buyer_matches(lead: dict[str, Any], match_result: dict[str, A
         not isinstance(item, dict)
         or not isinstance(item.get("buyer_id"), str)
         or not isinstance(item.get("evidence"), dict)
-        or item["evidence"].get("cash_capacity_verified") is not True
+        or item["evidence"].get("cash_capacity_proof_reviewed") is not True
         or item["evidence"].get("deal_summary_consent") is not True
         or item["evidence"].get("terms_reviewed") is not True
         for item in matches
     ):
         raise ValueError("buyer match evidence is incomplete")
     result = dict(lead)
-    result["identified_vetted_buyers"] = int(match_result.get("verified_buyer_count", 0))
+    result["identified_vetted_buyers"] = int(match_result.get("reviewed_buyer_count", 0))
     result["verified_buyer_matches"] = len(matches)
     result["buyer_match_evidence_verified"] = bool(matches)
     result["verified_buyer_match_ids"] = [item["buyer_id"] for item in matches]
