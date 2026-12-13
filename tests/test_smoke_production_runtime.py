@@ -39,6 +39,8 @@ class ProductionRuntimeSmokeTests(unittest.TestCase):
     def test_missing_external_provider_credentials_are_not_claimed_connected(self):
         result = evaluate_runtime_evidence(make_health(), make_readiness(stripe=False, webhook=False, openai=False, ready=False))
         self.assertTrue(result["passed"])
+        self.assertTrue(result["core_smoke_passed"])
+        self.assertEqual(result["smoke_scope"], "isolated_ci_production_mode")
         self.assertFalse(result["application_ready"])
         self.assertEqual(result["external_configuration"], {"stripe": False, "stripe_webhook": False, "openai": False})
 
