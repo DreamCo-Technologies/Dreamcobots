@@ -130,7 +130,7 @@ class EvidenceArtifactEmitter:
         if peak_ram_mb <= 0 or hardware_budget_mb <= 0 or peak_ram_mb > hardware_budget_mb:
             raise EvidenceArtifactError("Measured peak RAM must be positive and within the declared hardware budget.")
         ordered = sorted(float(x) for x in latencies_ms)
-        p95 = ordered[max(0, math.ceil(0.95 * len(ordered)) - 1)]
+        p95 = ordered[min(len(ordered) - 1, math.ceil(0.95 * len(ordered)))]
         p50 = ordered[max(0, math.ceil(0.50 * len(ordered)) - 1)]
         samples = []
         for item in (sample_outputs or [])[:5]:
