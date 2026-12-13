@@ -1,0 +1,88 @@
+name: DreamCo Generated Artifact Refresh
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened]
+    paths:
+      - ".github/workflows/generated-artifact-refresh.yml"
+      - "config/buddy-fleet-quality-program.json"
+      - "config/master_bot_registry.json"
+      - "shared/division-formulas.ts"
+      - "tools/generate_buddy_fleet_quality_program.ts"
+      - "tools/generate_buddy_bot_calculators.py"
+      - "tools/generate_bot_fleet_catalog.ts"
+      - "App_bots/**/*.json"
+      - "bots/**/*.md"
+      - "config/divisions/**/*.json"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: dreamco-generated-artifacts-\${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+jobs:
+  refresh-review-branch:
+    if: startsWith(github.head_ref, 'automation/generated-artifact-refresh-') && github.event.pull_request.author_association == 'OWNER'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout the review branch only
+        uses: actions/checkout@v7
+        with:
+          ref: \${{ github.head_ref }}
+          persist-credentials: true
+          fetch-depth: 1
+
+      - name: Set up Node
+        uses: actions/setup-node@v7
+        with:
+          node-version: "22"
+          cache: npm
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Install locked Node dependencies
+        run: npm ci
+
+      - name: Regenerate Buddy calculator outputs
+        run: python3 tools/generate_buddy_bot_calculators.py
+
+      - name: Regenerate Buddy fleet-quality outputs
+        run: npx tsx tools/generate_buddy_fleet_quality_program.ts
+
+      - name: Verify generated contracts and regression tests
+        run: |
+          npm run buddy:calculators
+          npm run buddy:fleet-quality
+          python3 -m unittest tests.test_buddy_bot_calculators
+          node --import tsx --test tests/fleet-quality-program.test.ts
+
+      - name: Commit generated artifacts to this review branch
+        env:
+          BRANCH_NAME: \${{ github.head_ref }}
+        run: |
+          set -euo pipefail
+          git diff --check
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add \
+            config/generated/bot_calculators.json \
+            website/data/bot-calculators.json \
+            reports/BOT_CALCULATORS.md \
+            config/generated/buddy_fleet_quality_program.json \
+            website/data/buddy-fleet-quality-program.js \
+            reports/BUDDY_FLEET_QUALITY_PROGRAM.md
+          if git diff --cached --quiet; then
+            echo "Generated artifacts already match their source contracts." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git diff --cached --stat >> "$GITHUB_STEP_SUMMARY"
+          git commit -m "chore(generated): refresh Buddy calculator and fleet-quality artifacts"
+          git push origin "HEAD:refs/heads/\${BRANCH_NAME}"
+          echo "Generated artifact changes were pushed to the review branch only. Human review and normal required checks remain mandatory." >> "$GITHUB_STEP_SUMMARY"
