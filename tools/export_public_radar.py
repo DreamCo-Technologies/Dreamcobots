@@ -180,7 +180,7 @@ def aggregate_model_metrics(path: Path) -> dict[str, dict[str, Any]]:
 
 def workflow_summary(path: Path | None) -> dict[str, Any]:
     if path is None or not path.exists():
-        return {"status": "NOT_AVAILABLE", "source_window": 0, "latest_by_workflow": [], "pass_rate_percent": None}
+        return {"status": "NOT_AVAILABLE", "source_window": 0, "latest_by_workflow": [], "pass_rate_percent": None, "success_count": 0, "failure_count": 0, "in_progress_count": 0}
     payload = read_json(path)
     runs = payload.get("workflow_runs", []) if isinstance(payload, dict) else payload
     if not isinstance(runs, list):
@@ -206,12 +206,29 @@ def workflow_summary(path: Path | None) -> dict[str, Any]:
         if previous is None or str(candidate["updated_at"] or "") > str(previous["updated_at"] or ""):
             latest[str(workflow_id)] = candidate
     rows = sorted(latest.values(), key=lambda x: x["name"].lower())
-    completed = [x for x in rows if x["status"] == "completed" and x["conclusion"] in {"success", "failure"}]
-    pass_rate = round(100 * sum(x["conclusion"] == "success" for x in completed) / len(completed), 2) if completed else None
-    return {"status": "AVAILABLE", "source_window": len(runs), "latest_by_workflow": rows, "pass_rate_percent": pass_rate}
+    completed = [x for x in runs if isinstance(x, dict) and x.get("status") == "completed" and x.get("conclusion") in {"success", "failure"}]
+    successes = sum(x.get("conclusion") == "success" for x in completed)
+    failures = sum(x.get("conclusion") == "failure" for x in completed)
+    pass_rate = round(100 * successes / len(completed), 2) if completed else None
+    in_progress = sum(isinstance(x, dict) and x.get("status") == "in_progress" for x in runs)
+    return {"status": "AVAILABLE", "source_window": len(runs), "latest_by_workflow": rows, "pass_rate_percent": pass_rate, "success_count": successes, "failure_count": failures, "in_progress_count": in_progress}
 
 
-def build(root: Path, output: Path, runs_path: Path | None, commit_sha: str | None) -> dict[str, Any]:
+def issue_summary(path: Path | None) -> dict[str, Any]:
+    if path is None or not path.exists():
+        return {"status": "NOT_AVAILABLE", "open_issues": None, "open_production_readiness_issues": None}
+    payload = read_json(path)
+    if not isinstance(payload, dict) or set(payload) != {"open_issues", "open_production_readiness_issues"}:
+        raise ValueError("Issue summary must contain only open_issues and open_production_readiness_issues")
+    values = {}
+    for field, value in payload.items():
+        if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+            raise ValueError(f"Issue count {field} must be a non-negative integer")
+        values[field] = value
+    return {"status": "AVAILABLE", **values}
+
+
+def build(root: Path, output: Path, runs_path: Path | None, commit_sha: str | None, issue_counts_path: Path | None = None) -> dict[str, Any]:
     registry = read_json(root / "config/model-fleet-120-registry.json")
     specialist = read_json(root / "config/specialist-repository-catalog.json")
     models = compact_models(registry)
@@ -221,6 +238,7 @@ def build(root: Path, output: Path, runs_path: Path | None, commit_sha: str | No
     if sha != "unknown" and not SHA_RE.fullmatch(sha):
         raise ValueError("GITHUB_SHA must be a full 40-character commit SHA")
     runs = workflow_summary(runs_path)
+    issues = issue_summary(issue_counts_path)
 
     leaderboard_models = []
     for model in models:
@@ -318,6 +336,7 @@ def build(root: Path, output: Path, runs_path: Path | None, commit_sha: str | No
         "repository": "DreamCo-Technologies/Dreamcobots",
         "commit_sha": sha,
         "workflow_health": runs,
+        "issue_health": issues,
         "model_targets": {"total": len(models), "trained": sum(m["trained"] for m in models)},
         "specialist_repositories": {"catalogued": len(repositories)},
         "data_factory_status": factory["status"],
@@ -347,9 +366,10 @@ def main() -> int:
     parser.add_argument("--root", type=Path, default=Path.cwd())
     parser.add_argument("--output", type=Path, default=Path("public_radar"))
     parser.add_argument("--workflow-runs-json", type=Path)
+    parser.add_argument("--issue-counts-json", type=Path)
     parser.add_argument("--commit-sha")
     args = parser.parse_args()
-    build(args.root.resolve(), args.output.resolve(), args.workflow_runs_json, args.commit_sha)
+    build(args.root.resolve(), args.output.resolve(), args.workflow_runs_json, args.commit_sha, args.issue_counts_json)
     print("Public Radar generated: fleet_health, model_leaderboard, data_factory_stats, capability_catalog")
     print("Privacy boundary: allowlisted aggregate fields only; no raw prompts, completions, credentials, SQLite or model weights.")
     return 0
