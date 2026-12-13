@@ -7,7 +7,7 @@ from evidence.ledger.four_domain_gate import EvidenceGateError, FourDomainEviden
 
 SHA="f"*40
 KEY="unit-test-key-with-more-than-thirty-two-bytes"
-NOW=datetime(2026,12,13,18,0,tzinfo=timezone.utc)
+NOW=datetime.now(timezone.utc)
 
 @pytest.fixture
 def artifacts(tmp_path):
