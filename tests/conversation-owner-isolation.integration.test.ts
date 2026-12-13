@@ -218,3 +218,93 @@ test("Command Center backup restore is owner-bound, merge-only, and idempotent",
     await withBuddyConversationOwner(targetOwner, (tx) => tx.delete(commandCenterRecords).where(eq(commandCenterRecords.ownerId, targetOwner)));
   }
 });
+
+
+test("real-estate buyer buy boxes enforce PostgreSQL owner isolation and server-time proof gates", {
+  skip: !databaseReady && "DATABASE_ADMIN_URL and BUDDY_APP_DATABASE_URL are required for PostgreSQL integration coverage",
+}, async () => {
+  const pg = await import("pg");
+  const AdminPool = pg.Pool ?? pg.default?.Pool;
+  assert.ok(AdminPool, "pg.Pool must be available for the admin fixture connection");
+  const admin = new AdminPool({ connectionString: process.env.DATABASE_ADMIN_URL, max: 1 });
+  process.env.DATABASE_URL = process.env.BUDDY_APP_DATABASE_URL!;
+  const [{ pool }, { saveRealEstateBuyerBuybox, listRealEstateBuyerBuyboxes, matchRealEstateBuyers }] = await Promise.all([
+    import("../server/db"),
+    import("../server/real-estate-buyer-storage"),
+  ]);
+  closeDatabase = async () => { await pool.end(); await admin.end(); };
+
+  const ownerA = "oauth_" + randomBytes(24).toString("hex");
+  const ownerB = "oauth_" + randomBytes(24).toString("hex");
+  const buyerId = "buyer-" + randomUUID();
+  const now = new Date();
+  const proofVerifiedAt = new Date(now.getTime() - 60_000).toISOString();
+  const proofExpiresAt = new Date(now.getTime() + 86_400_000).toISOString();
+
+  try {
+    await saveRealEstateBuyerBuybox(ownerA, {
+      buyerId,
+      states: ["WI"],
+      zipPrefixes: ["535"],
+      propertyTypes: ["single_family"],
+      minPurchasePrice: 50_000,
+      maxPurchasePrice: 180_000,
+      maxRepairBudget: 30_000,
+      maxLtvRatio: 0.75,
+      cashProofReviewed: true,
+      proofReference: "vault://proof/" + buyerId,
+      proofVerifiedAt,
+      proofExpiresAt,
+      termsReviewed: true,
+      consentToDealSummaries: true,
+      active: true,
+    });
+
+    const ownerABuyers = await listRealEstateBuyerBuyboxes(ownerA);
+    const ownerBBuyers = await listRealEstateBuyerBuyboxes(ownerB);
+    assert.ok(ownerABuyers.some((row) => row.buyerId === buyerId));
+    assert.ok(!ownerBBuyers.some((row) => row.buyerId === buyerId));
+
+    const matchRequest = {
+      state: "WI",
+      zipCode: "53545",
+      propertyType: "single_family",
+      purchasePrice: 100_000,
+      repairEstimate: 20_000,
+      afterRepairValue: 200_000,
+    };
+    const ownerAMatches = await matchRealEstateBuyers(ownerA, matchRequest);
+    const ownerBMatches = await matchRealEstateBuyers(ownerB, matchRequest);
+    assert.equal(ownerAMatches.matchCount, 1);
+    assert.equal(ownerAMatches.matches[0].buyerId, buyerId);
+    assert.equal(ownerBMatches.matchCount, 0);
+    assert.equal(ownerAMatches.contactDetailsReturned, false);
+    assert.equal(ownerAMatches.humanApprovalRequired, true);
+    assert.equal(ownerAMatches.externalActionsEnabled, false);
+
+    await saveRealEstateBuyerBuybox(ownerA, {
+      buyerId: buyerId + "-expired",
+      states: ["WI"],
+      zipPrefixes: ["535"],
+      propertyTypes: ["single_family"],
+      minPurchasePrice: 50_000,
+      maxPurchasePrice: 180_000,
+      maxRepairBudget: 30_000,
+      maxLtvRatio: 0.75,
+      cashProofReviewed: true,
+      proofReference: "vault://proof/" + buyerId + "-expired",
+      proofVerifiedAt: new Date(now.getTime() - 172_800_000).toISOString(),
+      proofExpiresAt: new Date(now.getTime() - 86_400_000).toISOString(),
+      termsReviewed: true,
+      consentToDealSummaries: true,
+      active: true,
+    });
+    const afterExpired = await matchRealEstateBuyers(ownerA, matchRequest);
+    assert.equal(afterExpired.matchCount, 1);
+    assert.equal(afterExpired.heldUnverifiedOrExpiredCount, 1);
+  } finally {
+    await admin.query("DELETE FROM real_estate_buyer_buyboxes WHERE owner_id = ANY($1::text[])", [[ownerA, ownerB]]);
+    await admin.end();
+    await pool.end();
+  }
+});
