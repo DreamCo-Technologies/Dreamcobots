@@ -129,7 +129,7 @@ class PropertyToBuyerWorkflowTests(unittest.TestCase):
         self.registry.register_buyer(
             tenant_id="tenant-a",
             user_id="user-a",
-            buyer_id="buyer-opaque-002",
+            buyer_id="buyer-opaque-001",
             states=["WI"],
             zip_prefixes=["535"],
             property_types=["single_family"],
@@ -138,15 +138,17 @@ class PropertyToBuyerWorkflowTests(unittest.TestCase):
             max_repair_budget=30000,
             max_ltv_ratio=0.75,
             cash_capacity_proof_reviewed=True,
-            proof_reference="vault://proof/buyer-opaque-002",
+            proof_reference="vault://proof/buyer-opaque-001",
             proof_verified_at="2026-12-01T00:00:00Z",
             proof_expires_at="2027-01-01T00:00:00Z",
             terms_reviewed=True,
             consent_to_receive_deal_summaries=False,
         )
         result = self.evaluate()
-        self.assertEqual(result["buyer_match_count"], 1)
-        self.assertEqual(result["status"], "READY_FOR_HUMAN_REVIEW")
+        self.assertEqual(result["buyer_match_count"], 0)
+        self.assertEqual(result["buyer_match"]["held_unverified_or_expired_count"], 1)
+        self.assertEqual(result["status"], "HELD_BY_UNDERWRITING_GATES")
+        self.assertFalse(result["underwriting"]["qualified_for_human_review"])
 
     def test_owner_contact_fields_are_not_echoed_and_digest_reads_are_side_effect_free(self):
         first = self.evaluate()
