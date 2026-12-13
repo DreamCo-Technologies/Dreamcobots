@@ -69,13 +69,13 @@ class EvidenceArtifactEmitter:
         weights_src, tokenizer_src = Path(weights_path), Path(tokenizer_path)
         weights_hash = self._sha256_file(weights_src)
         self._sha256_file(tokenizer_src)
-        if not model_id or len(loss_history) < 2 or any(not isinstance(x, (int, float)) or not math.isfinite(x) or x < 0 for x in loss_history):
+        if not model_id or len(loss_history) < 2 or any(isinstance(x, bool) or not isinstance(x, (int, float)) or not math.isfinite(x) or x < 0 for x in loss_history):
             raise EvidenceArtifactError("Real model identity and at least two finite non-negative loss measurements are required.")
-        if isinstance(steps_completed, bool) or steps_completed < len(loss_history):
+        if isinstance(steps_completed, bool) or not isinstance(steps_completed, int) or steps_completed < len(loss_history):
             raise EvidenceArtifactError("steps_completed must cover the supplied observed loss history.")
         if loss_history[-1] >= loss_history[0]:
             raise EvidenceArtifactError("Observed training loss did not decrease.")
-        if not isinstance(holdout_pass_at_1, (int, float)) or not 0 <= holdout_pass_at_1 <= 1:
+        if isinstance(holdout_pass_at_1, bool) or not isinstance(holdout_pass_at_1, (int, float)) or not math.isfinite(holdout_pass_at_1) or not 0 <= holdout_pass_at_1 <= 1:
             raise EvidenceArtifactError("Holdout pass@1 must be an observed score in [0, 1].")
         train, holdout = self._hashes(train_prompt_hashes), self._hashes(holdout_prompt_hashes)
         overlap = sorted(set(train) & set(holdout))
@@ -125,9 +125,9 @@ class EvidenceArtifactEmitter:
             raise FileNotFoundError(f"missing JUnit report: {junit}")
         if adapter_mode != "local_checkpoint":
             raise EvidenceArtifactError("Only an explicitly selected local checkpoint may produce runtime evidence.")
-        if not specialist_name or traces_executed < 1 or not latencies_ms or any(not math.isfinite(x) or x <= 0 for x in latencies_ms):
+        if not specialist_name or isinstance(traces_executed, bool) or not isinstance(traces_executed, int) or traces_executed < 1 or not latencies_ms or any(isinstance(x, bool) or not isinstance(x, (int, float)) or not math.isfinite(x) or x <= 0 for x in latencies_ms):
             raise EvidenceArtifactError("Measured specialist identity, traces, and positive latency samples are required.")
-        if peak_ram_mb <= 0 or hardware_budget_mb <= 0 or peak_ram_mb > hardware_budget_mb:
+        if any(isinstance(x, bool) or not isinstance(x, (int, float)) or not math.isfinite(x) for x in (peak_ram_mb, hardware_budget_mb)) or peak_ram_mb <= 0 or hardware_budget_mb <= 0 or peak_ram_mb > hardware_budget_mb:
             raise EvidenceArtifactError("Measured peak RAM must be positive and within the declared hardware budget.")
         ordered = sorted(float(x) for x in latencies_ms)
         p95 = ordered[min(len(ordered) - 1, math.ceil(0.95 * len(ordered)))]
@@ -136,6 +136,8 @@ class EvidenceArtifactEmitter:
         for item in (sample_outputs or [])[:5]:
             prompt = item.get("prompt", "")
             output = item.get("output", "")
+            if not isinstance(prompt, str) or not isinstance(output, str):
+                raise EvidenceArtifactError("Runtime trace prompt/output samples must be strings.")
             samples.append({
                 "prompt_sha256": hashlib.sha256(prompt.encode()).hexdigest(),
                 "output_sha256": hashlib.sha256(output.encode()).hexdigest(),
@@ -163,7 +165,13 @@ class EvidenceArtifactEmitter:
     ) -> dict[str, Path]:
         if not connector_name or not endpoint_url.startswith("https://"):
             raise EvidenceArtifactError("Connector name and HTTPS endpoint are required.")
-        live = bool(is_live_source)
+        if type(is_live_source) is not bool or type(auth_verified) is not bool or type(credential_valid) is not bool:
+            raise EvidenceArtifactError("Connector live/authentication flags must be explicit booleans.")
+        if isinstance(http_status, bool) or not isinstance(http_status, int) or isinstance(records_ingested, bool) or not isinstance(records_ingested, int):
+            raise EvidenceArtifactError("Connector HTTP status and ingested record count must be measured integers.")
+        if not isinstance(required_scopes, list) or not isinstance(granted_scopes, list) or any(not isinstance(x, str) or not x.strip() for x in required_scopes + granted_scopes):
+            raise EvidenceArtifactError("Connector scopes must be explicit non-empty strings.")
+        live = is_live_source
         health = self._atomic_write_json("connector_health.json", {
             "connector_name": connector_name, "endpoint_url": endpoint_url,
             "source_mode": "live" if live else "fixture",
