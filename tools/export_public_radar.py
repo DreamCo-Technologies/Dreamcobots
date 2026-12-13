@@ -300,7 +300,7 @@ def build(root: Path, output: Path, runs_path: Path | None, commit_sha: str | No
             "free_fallback_required": policy.get("free_fallback_required"),
             "connectors": routing_connectors,
         }
-    external_catalog = {"status": "NOT_REPORTED", "catalog_reviewed_on": None, "stale_after_days": None, "model_family_count": 0, "hosted_provider_model_count": 0, "model_families": [], "hosted_provider_models": []}
+    external_catalog = {"status": "NOT_REPORTED", "catalog_reviewed_on": None, "stale_after_days": None, "model_family_count": 0, "hosted_provider_model_count": 0, "artifact_source_count": 0, "inference_provider_count": 0, "model_families": [], "hosted_provider_models": [], "artifact_sources": [], "inference_providers": [], "weight_access_classes": [], "capability_areas": []}
     if open_model_lab is not None:
         safe_families = []
         for item in open_model_lab.get("model_families", []):
@@ -348,14 +348,61 @@ def build(root: Path, output: Path, runs_path: Path | None, commit_sha: str | No
                 "paid_approval_required": item.get("paid_approval_required") is True,
                 "pricing_usd_per_million_tokens": safe_pricing,
             })
+        safe_artifact_sources = []
+        for item in open_model_lab.get("model_artifact_sources", []):
+            if not isinstance(item, dict):
+                continue
+            safe_artifact_sources.append({
+                "id": str(item.get("id", ""))[:120],
+                "name": str(item.get("name", ""))[:160],
+                "url": item.get("url") if isinstance(item.get("url"), str) and item.get("url", "").startswith("https://") else None,
+                "access": str(item.get("access", "unknown"))[:100],
+                "metadata_status": str(item.get("metadata_status", "unknown"))[:100],
+                "integration_status": str(item.get("integration_status", "unknown"))[:100],
+                "router_connector_id": str(item.get("router_connector_id", ""))[:120],
+                "exact_checkpoint_license_review_required": item.get("exact_checkpoint_license_review_required") is True,
+                "automatic_download": item.get("automatic_download") is True,
+                "automatic_execution": item.get("automatic_execution") is True,
+            })
+        safe_inference_providers = []
+        for item in open_model_lab.get("inference_provider_matrix", []):
+            if not isinstance(item, dict):
+                continue
+            safe_inference_providers.append({
+                "id": str(item.get("id", item.get("connector_id", "")))[:120],
+                "provider": str(item.get("provider", ""))[:120],
+                "mode": str(item.get("mode", "unknown"))[:40],
+                "protocol": str(item.get("protocol", "unknown"))[:80],
+                "implementation_status": str(item.get("implementation_status", "unknown"))[:80],
+                "configuration_status": str(item.get("configuration_status", "unknown"))[:80],
+                "paid_calls_automatic": item.get("paid_calls_automatic") is True,
+                "connection_truth": str(item.get("connection_truth", "unknown"))[:120],
+            })
+        safe_weight_classes = []
+        for item in open_model_lab.get("weight_access_classes", []):
+            if not isinstance(item, dict):
+                continue
+            safe_weight_classes.append({
+                "id": str(item.get("id", ""))[:80],
+                "label": str(item.get("label", ""))[:120],
+                "download_cost": str(item.get("download_cost", ""))[:300],
+                "rights": str(item.get("rights", ""))[:300],
+            })
+        capability_areas = [str(x)[:100] for x in open_model_lab.get("capability_taxonomy", []) if isinstance(x, str)][:100]
         external_catalog = {
             "status": "CATALOGUED",
             "catalog_reviewed_on": open_model_lab.get("catalog_reviewed_on"),
             "stale_after_days": open_model_lab.get("stale_after_days"),
             "model_family_count": len(safe_families),
             "hosted_provider_model_count": len(safe_frontier),
+            "artifact_source_count": len(safe_artifact_sources),
+            "inference_provider_count": len(safe_inference_providers),
             "model_families": safe_families,
             "hosted_provider_models": safe_frontier,
+            "artifact_sources": safe_artifact_sources,
+            "inference_providers": safe_inference_providers,
+            "weight_access_classes": safe_weight_classes,
+            "capability_areas": capability_areas,
         }
     leaderboard = {
         "schema_version": SCHEMA_VERSION,
