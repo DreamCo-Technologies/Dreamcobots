@@ -65,6 +65,47 @@
 </section>
 <section class="cc-grid"><div class="cc-panel"><p class="actions-kicker">Universal Task Engine</p><h2>Give Buddy a job</h2><p>Describe the real outcome you want. Buddy will turn it into a capability plan and a testable definition of done.</p><textarea id="cc-task" class="cc-input" placeholder="Example: Build a small inventory app that tracks parts, lets me search them, exports CSV, and has tests."></textarea><div class="cc-controls"><button class="btn btn-primary" id="cc-plan">Plan Task</button><button class="btn btn-outline" id="cc-benchmark">Create Benchmark</button><button class="btn btn-outline" id="cc-clear">Clear</button></div><p id="cc-status" class="cc-status">Ready — local planning mode.</p></div>
 <div class="cc-panel"><p class="actions-kicker">Capability Router</p><h2>Suggested capabilities</h2><div id="cc-capabilities" class="cc-cards"></div></div></section>
+<section class="cc-panel" style="margin-top:16px" aria-labelledby="cc-real-estate-heading">
+  <p class="actions-kicker">DreamRealEstate · Private owner workspace</p>
+  <h2 id="cc-real-estate-heading">Buyer Registry &amp; Deal Matching</h2>
+  <p>Store opaque buyer IDs and investment criteria only. Do not enter buyer names, phone numbers, emails, bank account numbers, or personal circumstances. Cash-capacity proof is an operator-reviewed assertion, not independent bank verification.</p>
+  <div class="cc-grid">
+    <div class="cc-panel">
+      <h3>Buyer buy box</h3>
+      <div class="cc-controls"><label for="re-buyer-id">Opaque buyer ID</label><input id="re-buyer-id" class="cc-input" maxlength="80" placeholder="buyer-investor-001"></div>
+      <div class="cc-controls"><label for="re-buyer-states">States (comma separated)</label><input id="re-buyer-states" class="cc-input" maxlength="120" value="WI" placeholder="WI, IL"></div>
+      <div class="cc-controls"><label for="re-buyer-zips">ZIP prefixes (comma separated; blank = any)</label><input id="re-buyer-zips" class="cc-input" maxlength="240" placeholder="535, 537"></div>
+      <div class="cc-controls"><label for="re-buyer-types">Property types (comma separated)</label><input id="re-buyer-types" class="cc-input" maxlength="120" value="single_family" placeholder="single_family, small_multifamily"></div>
+      <div class="cc-controls"><label for="re-buyer-min">Minimum purchase ($)</label><input id="re-buyer-min" class="cc-input" type="number" min="0" step="1000" value="50000"></div>
+      <div class="cc-controls"><label for="re-buyer-max">Maximum purchase ($)</label><input id="re-buyer-max" class="cc-input" type="number" min="0" step="1000" value="180000"></div>
+      <div class="cc-controls"><label for="re-buyer-repairs">Maximum repairs ($)</label><input id="re-buyer-repairs" class="cc-input" type="number" min="0" step="1000" value="30000"></div>
+      <div class="cc-controls"><label for="re-buyer-ltv">Maximum combined purchase + repairs / ARV (0–1)</label><input id="re-buyer-ltv" class="cc-input" type="number" min="0" max="1" step="0.01" value="0.75"></div>
+      <div class="cc-controls"><label for="re-buyer-proof">Proof reference (vault ID only)</label><input id="re-buyer-proof" class="cc-input" maxlength="240" placeholder="vault://proof/buyer-investor-001"></div>
+      <div class="cc-controls"><label for="re-buyer-verified">Proof reviewed at</label><input id="re-buyer-verified" class="cc-input" type="datetime-local"></div>
+      <div class="cc-controls"><label for="re-buyer-expires">Proof expires at</label><input id="re-buyer-expires" class="cc-input" type="datetime-local"></div>
+      <div class="cc-controls"><label><input id="re-buyer-cash-reviewed" type="checkbox"> Operator reviewed cash-capacity proof</label></div>
+      <div class="cc-controls"><label><input id="re-buyer-terms" type="checkbox"> Source/provider terms reviewed</label></div>
+      <div class="cc-controls"><label><input id="re-buyer-consent" type="checkbox"> Buyer consented to receive deal summaries</label></div>
+      <div class="cc-controls"><label><input id="re-buyer-active" type="checkbox" checked> Buy box active</label></div>
+      <div class="cc-controls"><button class="btn btn-primary" id="re-buyer-save">Save / update buy box</button><button class="btn btn-outline" id="re-buyer-load">Load my buy boxes</button></div>
+      <p id="re-buyer-status" class="cc-status" aria-live="polite">Sign in to manage private buyer records.</p>
+    </div>
+    <div class="cc-panel">
+      <h3>Match a property</h3>
+      <div class="cc-controls"><label for="re-match-state">State</label><input id="re-match-state" class="cc-input" maxlength="2" value="WI"></div>
+      <div class="cc-controls"><label for="re-match-zip">ZIP code</label><input id="re-match-zip" class="cc-input" inputmode="numeric" maxlength="5" value="53545"></div>
+      <div class="cc-controls"><label for="re-match-type">Property type</label><select id="re-match-type" class="cc-input"><option value="single_family">Single family</option><option value="small_multifamily">Small multifamily</option><option value="condo">Condo</option><option value="land">Land</option><option value="commercial">Commercial</option></select></div>
+      <div class="cc-controls"><label for="re-match-price">Purchase price ($)</label><input id="re-match-price" class="cc-input" type="number" min="0" step="1000" value="100000"></div>
+      <div class="cc-controls"><label for="re-match-repairs">Repair estimate ($)</label><input id="re-match-repairs" class="cc-input" type="number" min="0" step="1000" value="20000"></div>
+      <div class="cc-controls"><label for="re-match-arv">Conservative after-repair value ($)</label><input id="re-match-arv" class="cc-input" type="number" min="1" step="1000" value="200000"></div>
+      <div class="cc-controls"><button class="btn btn-primary" id="re-buyer-match">Find matching buyers</button></div>
+      <p id="re-match-status" class="cc-status" aria-live="polite">Matching uses current server time and only your own active buy boxes.</p>
+      <pre id="re-match-results" class="cc-log" aria-live="polite">No match has been run.</pre>
+    </div>
+  </div>
+  <h3>Your saved buy boxes</h3>
+  <pre id="re-buyer-list" class="cc-log" aria-live="polite">No buyer records loaded.</pre>
+</section>
 <section class="cc-panel" style="margin-top:16px"><p class="actions-kicker">Evidence Journal</p><h2>What Buddy actually did</h2><div id="cc-log" class="cc-log">Command Center initialized.\nNo execution has been claimed.\n</div></section>
 <section class="cc-grid" style="margin-top:16px"><div class="cc-panel"><p class="actions-kicker">Sandbox Contract</p><h2>Test harness</h2><p>Use this area to prepare reproducible inputs and expected outcomes. A local runner can consume the contract later without changing the dashboard.</p><textarea id="cc-contract" class="cc-code">{
   "task": "",
