@@ -128,5 +128,90 @@
     "investor_saas_subscriptions",
     "enterprise_workflow_licenses"
   ],
-  "no_guaranteed_income": true
+  "no_guaranteed_income": true,
+  "watchtower_pipeline": {
+    "entrypoint": "buddy.hustles.real_estate_flipper.ContractFlippingEngine",
+    "stages": [
+      "INGEST_WITH_SOURCE_PROVENANCE",
+      "UNDERWRITE_CONSERVATIVELY",
+      "SCORE_0_TO_100",
+      "GENERATE_HUSTLE_PLAN",
+      "HUMAN_APPROVE_OUTREACH_AND_OFFER",
+      "VERIFY_EXECUTED_CONTRACT_AND_ASSIGNABILITY",
+      "MATCH_VETTED_BUYERS",
+      "HUMAN_APPROVE_ASSIGNMENT_AND_CLOSING",
+      "RECONCILE_SETTLEMENT_AND_LOG_REALIZED_RESULT"
+    ],
+    "score_weights": {
+      "verified_property_level_signal": 30,
+      "conservative_margin_after_target_fee": 30,
+      "verified_zero_cash_feasibility": 20,
+      "verified_recent_cash_sales_activity": 20
+    },
+    "thresholds": {
+      "minimum_score": 75,
+      "minimum_conservative_net_spread_usd": 8000,
+      "minimum_safety_buffer_usd": 5000,
+      "minimum_recent_cash_sales": 3,
+      "radius_miles": 1,
+      "lookback_days": 90
+    },
+    "scoring_caveats": [
+      "Recent cash-sale count is market-activity evidence, not proof of identified active buyers.",
+      "Buyer identities and buy boxes must be separately verified.",
+      "No upfront cash is not guaranteed; all contingent obligations and third-party fees must be disclosed.",
+      "Life events and personal vulnerability are not distress-scoring features.",
+      "No lead may be marketed or contacted until source rights, consent, suppression, jurisdiction, and human approval checks pass."
+    ],
+    "zero_cash_strategies": [
+      "assignable_wholesale",
+      "co_wholesale_jv",
+      "buyer_first",
+      "land_infill"
+    ],
+    "human_gates": [
+      "seller_outreach_and_offer",
+      "contract_execution",
+      "assignment_and_buyer_selection",
+      "earnest_money_and_other_payments",
+      "closing_statement_and_wire_payout"
+    ],
+    "gps_ledger": {
+      "module": "buddy.gps.hustle_ledger.BuddyGPSLedger",
+      "tenant_scoped": true,
+      "append_only": true,
+      "hash_chained_receipts": true,
+      "projected_and_realized_profit_separate": true,
+      "production_audit_log_required": true
+    },
+    "actor_routing": {
+      "ai": [
+        "source_triage",
+        "explainable_scoring",
+        "underwriting_scenarios",
+        "drafts",
+        "buyer_fit_analysis",
+        "deadline_alerts"
+      ],
+      "software": [
+        "authorized_feed_ingestion",
+        "crm",
+        "reminders",
+        "document_versioning",
+        "audit_receipts"
+      ],
+      "human": [
+        "market_validation",
+        "negotiation",
+        "legal_review",
+        "contract_signing",
+        "payments",
+        "final_close_approval"
+      ],
+      "field_ops": [
+        "authorized_property_access",
+        "photos_and_condition_verification"
+      ]
+    }
+  }
 }
