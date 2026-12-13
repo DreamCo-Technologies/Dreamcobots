@@ -6,7 +6,7 @@ The private buyer workspace is part of \`website/buddy-command-center.html\` and
 
 ## Capabilities
 
-- Create or update an opaque buyer ID and investment buy box.
+- Create or update an opaque buyer ID in the required `buyer-...` namespace and investment buy box.
 - Set target states, ZIP prefixes, property types, purchase-price range, maximum repairs, and maximum combined purchase-plus-repairs LTV.
 - Record an operator's review of cash-capacity proof, a vault reference, verification time, and expiry.
 - Record source/provider terms review and buyer consent to receive deal summaries.
