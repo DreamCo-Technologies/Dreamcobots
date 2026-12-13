@@ -100,7 +100,7 @@ class ContractFlippingEngine:
             "max_allowable_offer": max_offer,
         }
 
-    def evaluate_deal(self, *, tenant_id: str, user_id: str, lead: dict[str, Any]) -> dict[str, Any]:
+    def evaluate_deal(self, *, tenant_id: str, user_id: str, lead: dict[str, Any], record_event: bool = True) -> dict[str, Any]:
         if not tenant_id.strip() or not user_id.strip():
             raise ValueError("tenant_id and user_id are required")
         state = str(lead.get("state", "")).upper()
@@ -155,12 +155,19 @@ class ContractFlippingEngine:
         if emd > 0 and not buyer_funded_emd_verified:
             risk_flags.append("BUYER_FUNDED_EMD_NOT_VERIFIED")
 
+        jv_ready = strategy != "co_wholesale_jv" or all(bool(lead.get(key, False)) for key in (
+            "verified_jv_partner", "jv_agreement_approved", "contract_assignability_verified"
+        ))
+        if strategy == "co_wholesale_jv" and not jv_ready:
+            risk_flags.append("CO_WHOLESALE_JV_PARTNER_AGREEMENT_OR_ASSIGNABILITY_UNVERIFIED")
+
         qualified = (
             score >= self.qualification_score
             and margin_pass
             and economics["conservative_net_after_target_fee"] >= self.minimum_safety_buffer
             and zero_cash_feasible
-            and (not buyer_first or pre_matched_buyer)
+            and pre_matched_buyer
+            and jv_ready
         )
         compliance_status = str(lead.get("jurisdiction_review_status", "NOT_REVIEWED"))
         compliance_blocked = compliance_status != "APPROVED_FOR_THIS_WORKFLOW"
@@ -198,7 +205,7 @@ class ContractFlippingEngine:
             "no_money_down_disclaimer": "Zero upfront cash is not guaranteed. Deposits, inspections, title, legal, access, and termination obligations may still create costs or liability.",
         }
 
-        if self.gps:
+        if self.gps and record_event:
             result["gps_receipt"] = self.gps.log_event(
                 tenant_id=tenant_id, user_id=user_id, hustle_domain="REAL_ESTATE_CONTRACT_FLIPPING",
                 deal_id=deal_id, stage="SCORED_PENDING_HUMAN_REVIEW" if qualified else "HELD_BY_GUARDRAILS",
