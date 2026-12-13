@@ -19,7 +19,15 @@ class EvidenceGateError(RuntimeError):
     """Required proof is absent, stale, invalid, or cryptographically untrusted."""
 
 def _canonical(obj: Any) -> bytes:
-    return json.dumps(obj, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
+    def normalize(value: Any) -> Any:
+        if isinstance(value, float) and math.isfinite(value) and value.is_integer():
+            return int(value)
+        if isinstance(value, dict):
+            return {key: normalize(item) for key, item in value.items()}
+        if isinstance(value, (list, tuple)):
+            return [normalize(item) for item in value]
+        return value
+    return json.dumps(normalize(obj), sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode()
 
 def _json(path: Path) -> dict[str, Any]:
     if not path.is_file() or path.stat().st_size == 0:
