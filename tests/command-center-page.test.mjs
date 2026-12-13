@@ -27,6 +27,22 @@ test('every command center button has a real event handler', () => {
   }
 });
 
+test('real-estate buyer workspace uses private owner-scoped APIs and avoids contact data', () => {
+  for (const id of [
+    're-buyer-id', 're-buyer-proof', 're-buyer-cash-reviewed',
+    're-buyer-terms', 're-buyer-consent', 're-buyer-active',
+    're-buyer-save', 're-buyer-load', 're-buyer-match',
+    're-buyer-list', 're-match-results',
+  ]) assert.match(html, new RegExp('id="' + id + '"'));
+  assert.match(html, /operator-reviewed assertion, not independent bank verification/);
+  assert.match(html, /Do not enter buyer names, phone numbers, emails/);
+  assert.match(script, /\/api\/buddy\/real-estate\/buyers/);
+  assert.match(script, /\/api\/buddy\/real-estate\/buyers\/match/);
+  assert.match(script, /credentials: "same-origin"/);
+  assert.match(script, /human approval remains required/);
+  assert.doesNotMatch(script, /sendEmail|sendSms|sendMail|skip.?trace/i);
+});
+
 test('deployment truth is explicit', () => {
   assert.match(html, /Real code execution happens only through an explicitly configured local runner/);
   assert.match(script, /Production readiness remains evidence-gated/);
