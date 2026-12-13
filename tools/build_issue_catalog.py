@@ -133,6 +133,93 @@ def collect_issues(repo: str, api_call: Callable[[str, str, str | None, int], An
         cursor = next_cursor
     raise RuntimeError(f"Issue catalog exceeded safety limit of {max_pages} cursor pages; refusing partial output")
 
+def gh_repositories_api(org: str, page: int, per_page: int) -> Any:
+    """Fetch one REST page of repositories visible to the workflow token."""
+    endpoint = f"orgs/{org}/repos?type=all&per_page={per_page}&page={page}"
+    result = subprocess.run(["gh", "api", endpoint], capture_output=True, text=True, check=False)
+    if result.returncode:
+        raise RuntimeError(result.stderr.strip() or "GitHub organization repository discovery failed")
+    try:
+        payload = json.loads(result.stdout)
+    except json.JSONDecodeError as exc:
+        raise RuntimeError("GitHub returned invalid JSON for organization repositories") from exc
+    if not isinstance(payload, list):
+        raise RuntimeError("GitHub returned a malformed organization repository page")
+    return payload
+
+
+def collect_organization_issues(
+    org: str,
+    repositories_api: Callable[[str, int, int], Any] = gh_repositories_api,
+    issues_api: Callable[[str, str, str | None, int], Any] = gh_api,
+    per_page: int = PER_PAGE,
+    max_pages: int = MAX_PAGES,
+) -> tuple[list[dict[str, Any]], dict[str, Any]]:
+    """Discover the live organization inventory and scan each visible repository."""
+    if not re.fullmatch(r"[A-Za-z0-9_.-]+", org or ""):
+        raise ValueError("GITHUB_ORGANIZATION must be a valid organization login")
+    if per_page < 1 or per_page > 100 or max_pages < 1:
+        raise ValueError("per_page must be 1..100 and max_pages must be positive")
+    repositories: list[dict[str, Any]] = []
+    seen_repositories: set[str] = set()
+    for page in range(1, max_pages + 1):
+        page_rows = repositories_api(org, page, per_page)
+        if not isinstance(page_rows, list):
+            raise RuntimeError(f"GitHub returned malformed repository inventory page {page}")
+        for item in page_rows:
+            if not isinstance(item, dict):
+                raise RuntimeError(f"GitHub returned malformed repository metadata on page {page}")
+            full_name = clean_text(item.get("full_name"))
+            if not full_name or full_name.split("/", 1)[0].casefold() != org.casefold():
+                raise RuntimeError(f"GitHub returned a repository outside {org} or without full_name")
+            if full_name.casefold() in seen_repositories:
+                raise RuntimeError(f"GitHub repeated repository {full_name}; refusing ambiguous inventory")
+            seen_repositories.add(full_name.casefold())
+            repositories.append({"full_name": full_name, "archived": bool(item.get("archived", False))})
+        if len(page_rows) < per_page:
+            break
+    else:
+        raise RuntimeError(f"Organization repository inventory exceeded {max_pages} pages; refusing partial scan")
+
+    rows: list[dict[str, Any]] = []
+    failures: list[dict[str, str]] = []
+    repository_results: list[dict[str, Any]] = []
+    for repository in repositories:
+        full_name = repository["full_name"]
+        try:
+            found = collect_issues(full_name, api_call=issues_api, per_page=per_page, max_pages=max_pages)
+            for issue in found:
+                rows.append({**issue, "repository_full_name": full_name})
+            repository_results.append({
+                "repository_full_name": full_name,
+                "archived": repository["archived"],
+                "status": "complete",
+                "issue_count": len(found),
+                "open_count": sum(x["state"] == "open" for x in found),
+                "closed_count": sum(x["state"] == "closed" for x in found),
+            })
+        except Exception as exc:
+            message = clean_text(exc)[:500]
+            failures.append({"repository_full_name": full_name, "error": message})
+            repository_results.append({
+                "repository_full_name": full_name,
+                "archived": repository["archived"],
+                "status": "incomplete",
+                "error": message,
+            })
+    coverage = {
+        "organization": org,
+        "inventory_source": "GitHub organization repositories REST API; repositories visible to the configured token",
+        "repositories_discovered": len(repositories),
+        "repositories_scanned": len(repositories) - len(failures),
+        "repositories_failed": len(failures),
+        "complete": bool(repositories) and not failures,
+        "repositories": repository_results,
+        "failures": failures,
+    }
+    return rows, coverage
+
+
 def classify_issue(issue: dict[str, Any]) -> str:
     text = (" ".join(issue.get("labels", [])) + " " + issue.get("title", "")).lower()
     for category, terms in CATEGORY_RULES:
@@ -145,12 +232,12 @@ def classify_issue(issue: dict[str, Any]) -> str:
 def priority(issue: dict[str, Any], category: str) -> str:
     labels = [x.lower() for x in issue.get("labels", [])]
     if any(x in {"priority:critical", "severity:critical", "priority:p0"} for x in labels):
-        return "critical"
+        return "P0"
     if "severity:high" in labels or "priority:high" in labels or category == "security" or "status:blocked" in labels:
-        return "high"
+        return "P1"
     if category in {"ci_workflow", "production_readiness", "tests_and_quality"}:
-        return "medium"
-    return "normal"
+        return "P2"
+    return "P3"
 
 def lifecycle(issue: dict[str, Any]) -> str:
     for label in issue.get("labels", []):
@@ -169,21 +256,27 @@ def related_key(title: str) -> str:
     title = re.sub(r"\s+", " ", title).strip(" -:[]")
     return hashlib.sha256(title.encode("utf-8")).hexdigest()[:16]
 
-def build_catalog(rows: list[dict[str, Any]], generated_at: str | None = None) -> dict[str, Any]:
+def build_catalog(rows: list[dict[str, Any]], generated_at: str | None = None, coverage: dict[str, Any] | None = None) -> dict[str, Any]:
     generated_at = generated_at or datetime.now(timezone.utc).replace(microsecond=0).isoformat()
     issues, groups, counts = [], defaultdict(list), Counter()
     for row in rows:
         category, key = classify_issue(row), related_key(row.get("title", ""))
-        item = {**row, "category": category, "priority": priority(row, category),
-                "lifecycle": lifecycle(row), "related_group_key": key}
-        issues.append(item); groups[key].append(int(row["number"])); counts[category] += 1
+        repository = clean_text(row.get("repository_full_name") or os.environ.get("GITHUB_REPOSITORY", "DreamCo-Technologies/Dreamcobots"))
+        item = {**row, "repository_full_name": repository, "category": category,
+                "priority": priority(row, category), "lifecycle": lifecycle(row),
+                "related_group_key": key}
+        issues.append(item); groups[key].append((repository, int(row["number"]))); counts[category] += 1
     for item in issues:
-        item["related_issue_numbers"] = sorted(groups[item["related_group_key"]])
-        item["related_issue_count"] = len(item["related_issue_numbers"])
+        related = sorted(groups[item["related_group_key"]])
+        item["related_issue_numbers"] = [number for _, number in related]
+        item["related_issue_urls"] = [f"https://github.com/{repository}/issues/{number}" for repository, number in related]
+        item["related_issue_count"] = len(related)
     return {
         "schema": "dreamco.github_issue_catalog.v1", "generated_at": generated_at,
         "repository": os.environ.get("GITHUB_REPOSITORY", "DreamCo-Technologies/Dreamcobots"),
-        "scope": "all GitHub issues across every API page; pull requests excluded",
+        "organization": (coverage or {}).get("organization"),
+        "coverage": coverage or {"complete": False, "reason": "organization-wide coverage was not supplied"},
+        "scope": "all issues in every discovered organization repository visible to the configured token; pull requests excluded",
         "privacy": "Issue bodies, comments, assignees, and profile data are intentionally omitted.",
         "counts": {"total": len(issues), "open": sum(x["state"] == "open" for x in issues),
                    "closed": sum(x["state"] == "closed" for x in issues),
@@ -196,8 +289,9 @@ def render_markdown(catalog: dict[str, Any]) -> str:
     lines = [
         "# DreamCo GitHub issue catalog", "",
         f"**Generated:** {catalog['generated_at']}  ",
-        f"**Repository:** [{catalog['repository']}](https://github.com/{catalog['repository']})  ",
-        f"**Coverage:** {counts['total']} issues — {counts['open']} open, {counts['closed']} closed. Pull requests are excluded.",
+        f"**Organization:** [{catalog.get('organization') or catalog['repository'].split('/', 1)[0]}](https://github.com/{catalog.get('organization') or catalog['repository'].split('/', 1)[0]})  ",
+        f"**Coverage:** {counts['total']} issues — {counts['open']} open, {counts['closed']} closed. Pull requests are excluded.  ",
+        f"**Repository scan:** {catalog['coverage'].get('repositories_scanned', 0)}/{catalog['coverage'].get('repositories_discovered', 0)} repositories; complete = {str(catalog['coverage'].get('complete', False)).lower()}.",
         "",
         "This index is generated from every page of the GitHub Issues API and links to canonical public issue records. Search-engine crawling and indexing are not guaranteed.",
         "",
@@ -215,21 +309,31 @@ def render_markdown(catalog: dict[str, Any]) -> str:
         lines += ["", f"## {category.replace('_', ' ').title()}", ""]
         for item in (x for x in catalog["issues"] if x["category"] == category):
             title = item["title"].replace("\\", "\\\\").replace("[", "\\[").replace("]", "\\]")
-            url = item["html_url"] or f"https://github.com/{catalog['repository']}/issues/{item['number']}"
+            url = item["html_url"] or f"https://github.com/{item['repository_full_name']}/issues/{item['number']}"
             related = f"; {item['related_issue_count']} related-title records" if item["related_issue_count"] > 1 else ""
-            lines.append(f"- [#{item['number']} — {title}]({url}) ({item['state']}; {item['priority']}; {item['lifecycle']}{related})")
+            lines.append(f"- [{item['repository_full_name']} #{item['number']} — {title}]({url}) ({item['state']}; {item['priority']}; {item['lifecycle']}{related})")
     lines += ["", "---", "", "Generated by tools/build_issue_catalog.py; see .github/workflows/issue-catalog.yml.", ""]
     return "\n".join(lines)
 
 def main() -> int:
     repo = os.environ.get("GITHUB_REPOSITORY", "DreamCo-Technologies/Dreamcobots")
-    catalog = build_catalog(collect_issues(repo))
+    org = os.environ.get("GITHUB_ORGANIZATION", repo.split("/", 1)[0])
+    rows, coverage = collect_organization_issues(org)
+    catalog = build_catalog(rows, coverage=coverage)
     json_path = Path(os.environ.get("ISSUE_CATALOG_JSON", "reports/issue-catalog.json"))
     markdown_path = Path(os.environ.get("ISSUE_CATALOG_MARKDOWN", "docs/ISSUE_CATALOG.md"))
     json_path.parent.mkdir(parents=True, exist_ok=True); markdown_path.parent.mkdir(parents=True, exist_ok=True)
     json_path.write_text(json.dumps(catalog, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     markdown_path.write_text(render_markdown(catalog), encoding="utf-8")
-    print(json.dumps(catalog["counts"], sort_keys=True))
+    print(json.dumps({"counts": catalog["counts"], "coverage": {
+        "repositories_discovered": coverage["repositories_discovered"],
+        "repositories_scanned": coverage["repositories_scanned"],
+        "repositories_failed": coverage["repositories_failed"],
+        "complete": coverage["complete"],
+    }}, sort_keys=True))
+    if not coverage["complete"]:
+        print("organization issue catalog is incomplete; refusing to publish partial coverage as complete", file=sys.stderr)
+        return 1
     return 0
 
 if __name__ == "__main__":
