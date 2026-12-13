@@ -308,22 +308,22 @@ def label_value(labels: list[str], prefixes: tuple[str, ...], default: str) -> s
 
 def extract_evidence(body: str) -> dict[str, list[str]]:
     run_urls = sorted(set(re.findall(
-        r"https://github\\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/actions/runs/\\d+(?:/jobs/\\d+)?",
+        r"https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/actions/runs/\d+(?:/jobs/\d+)?",
         body,
     )))
     run_ids = sorted(set(re.findall(
-        r"https://github\\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/actions/runs/(\\d+)",
+        r"https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/actions/runs/(\d+)",
         body,
     )))
     commit_shas = sorted(set(re.findall(
-        r"\\b(?:commit|sha|head|merge commit)\\s*(?:[:=#]|\\bis\\b)\\s*([0-9a-f]{7,40})\\b",
+        r"\b(?:commit|sha|head|merge commit)\s*(?:[:=#]|\bis\b)\s*([0-9a-f]{7,40})\b",
         body,
         re.IGNORECASE,
     )))
     file_paths = sorted(set(
         path.rstrip(".,:;)")
         for path in re.findall(
-            r"(?<![A-Za-z0-9_./-])((?:\\.github/workflows|tools|tests|config|scripts|src|website|docs|reports|artifacts)/[A-Za-z0-9_./-]+)",
+            r"(?<![A-Za-z0-9_./-])((?:\.github/workflows|tools|tests|config|scripts|src|website|docs|reports|artifacts)/[A-Za-z0-9_./-]+)",
             body,
         )
     ))
@@ -337,10 +337,10 @@ def extract_evidence(body: str) -> dict[str, list[str]]:
 
 def extract_related_prs(body: str, repository: str) -> list[str]:
     urls = set(re.findall(
-        r"https://github\\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/pull/\\d+",
+        r"https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/pull/\d+",
         body,
     ))
-    numbers = set(re.findall(r"\\b(?:PR|pull request)\\s*#(\\d+)\\b", body, re.IGNORECASE))
+    numbers = set(re.findall(r"\b(?:PR|pull request)\s*#(\d+)\b", body, re.IGNORECASE))
     urls.update(f"https://github.com/{repository}/pull/{number}" for number in numbers)
     return sorted(urls)
 
@@ -348,12 +348,12 @@ def extract_related_prs(body: str, repository: str) -> list[str]:
 def related_key(title: str) -> str:
     """Conservative title grouping; a group is not proof of a shared defect."""
     title = title.strip().lower()
-    match = re.match(r"actions run\\s+\\d+\\s+failed:\\s*(.+)$", title)
+    match = re.match(r"actions run\s+\d+\s+failed:\s*(.+)$", title)
     if match:
         title = "actions failure: " + match.group(1)
-    title = re.sub(r"\\([0-9a-f]{8,40}\\)", "", title)
-    title = re.sub(r"\\b(?:run|commit|sha)\\s*[#:=]?\\s*[0-9a-f]{7,40}\\b", "", title)
-    title = re.sub(r"\\s+", " ", title).strip(" -:[]")
+    title = re.sub(r"\([0-9a-f]{8,40}\)", "", title)
+    title = re.sub(r"\b(?:run|commit|sha)\s*[#:=]?\s*[0-9a-f]{7,40}\b", "", title)
+    title = re.sub(r"\s+", " ", title).strip(" -:[]")
     return hashlib.sha256(title.encode("utf-8")).hexdigest()[:16]
 
 
