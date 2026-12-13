@@ -1,4 +1,4 @@
-import { and, desc, eq } from "drizzle-orm";
+import { and, desc, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "./db";
 import { realEstateBuyerBuyBoxes } from "@shared/schema";
@@ -51,7 +51,7 @@ async function withOwner<T>(ownerId: string, operation: (tx: OwnerTx) => Promise
   return db.transaction(async (tx) => {
     await tx.execute(
       // Transaction-local owner context is cleared automatically at commit/rollback.
-      (await import("drizzle-orm")).sql`select set_config('app.owner_id', ${safeOwnerId}, true)`,
+      sql`select set_config('app.owner_id', ${safeOwnerId}, true)`,
     );
     return operation(tx);
   });
