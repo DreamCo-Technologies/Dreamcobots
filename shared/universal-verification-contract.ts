@@ -28,6 +28,7 @@ export const universalVerificationReportSchema = z.object({
   startedAt: z.string().datetime(),
   completedAt: z.string().datetime(),
   mode: z.enum(["quick","ci","full","production"]),
+  scope: z.literal("universal_verification_expectations_only"),
   results: z.array(verificationResultSchema),
   totals: z.object({
     passed: z.number().int().min(0),
