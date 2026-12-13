@@ -28,8 +28,8 @@ def lead(property_id, price=90000, observed="2026-12-12T10:00:00Z"):
 class DailyRealEstateDigestTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
-        ledger = BuddyGPSLedger(Path(self.temp.name) / "gps.sqlite")
-        self.engine = ContractFlippingEngine(ledger)
+        self.ledger = BuddyGPSLedger(Path(self.temp.name) / "gps.sqlite")
+        self.engine = ContractFlippingEngine(self.ledger)
 
     def tearDown(self):
         self.temp.cleanup()
@@ -69,6 +69,27 @@ class DailyRealEstateDigestTests(unittest.TestCase):
         self.assertEqual(result["selected_count"], 0)
         self.assertEqual(result["held_count"], 1)
 
+    def test_stale_and_future_source_records_are_held_before_scoring(self):
+        stale = lead("stale", observed="2026-11-01T10:00:00Z")
+        future = lead("future", observed="2026-12-14T10:00:00Z")
+        result = build_daily_digest(
+            engine=self.engine, tenant_id="t1", user_id="u1",
+            leads=[stale, future], generated_at="2026-12-13T08:00:00Z",
+        )
+        self.assertEqual(result["selected_count"], 0)
+        self.assertEqual(result["stale_source_count"], 2)
+        self.assertEqual(result["held_count"], 2)
+
+    def test_repeated_digest_reads_do_not_append_gps_events(self):
+        leads = [lead("repeat")]
+        for _ in range(2):
+            build_daily_digest(
+                engine=self.engine, tenant_id="t1", user_id="u1",
+                leads=leads, generated_at="2026-12-13T08:00:00Z",
+            )
+        with self.ledger._connect() as conn:
+            count = conn.execute("SELECT COUNT(*) FROM gps_hustle_events").fetchone()[0]
+        self.assertEqual(count, 0)
     def test_digest_requires_tenant_and_user_scope(self):
         with self.assertRaises(ValueError):
             build_daily_digest(engine=self.engine, tenant_id="", user_id="u1", leads=[])
