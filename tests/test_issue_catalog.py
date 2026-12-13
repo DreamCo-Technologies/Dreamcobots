@@ -142,6 +142,41 @@ class IssueCatalogTests(unittest.TestCase):
         self.assertFalse(catalog["coverage"]["complete"])
         self.assertTrue(catalog["coverage"]["public_catalog_complete"])
         self.assertEqual(catalog["issues"][0]["related_issue_count"], 1)
+        markdown = render_markdown(catalog)
+        self.assertNotIn("PrivateRepo", markdown)
+        self.assertNotIn("Private issue title must never publish", markdown)
+
+    def test_private_repository_failures_are_aggregated_without_identifiers(self):
+        from tools.build_issue_catalog import collect_organization_issues
+        def repositories_api(org, page, first):
+            if page == 1:
+                return [
+                    {"full_name": "DreamCo-Technologies/PublicRepo", "visibility": "public"},
+                    {"full_name": "DreamCo-Technologies/SecretRepo", "visibility": "private"},
+                ]
+            return []
+        def issues_api(owner, name, after, first):
+            if name == "SecretRepo":
+                raise RuntimeError("private repo secret issue scan failed")
+            return {"data": {"repository": {"issues": {
+                "nodes": [{
+                    "__typename": "Issue", "number": 1, "title": "Public issue",
+                    "state": "OPEN", "url": f"https://github.com/{owner}/{name}/issues/1",
+                    "labels": {"nodes": [], "pageInfo": {"hasNextPage": False}},
+                }],
+                "pageInfo": {"hasNextPage": False, "endCursor": None},
+            }}}}
+        rows, coverage = collect_organization_issues(
+            "DreamCo-Technologies", repositories_api=repositories_api,
+            issues_api=issues_api, per_page=2,
+        )
+        catalog = build_catalog(rows, coverage=coverage)
+        serialized = json.dumps(catalog) + render_markdown(catalog)
+        self.assertNotIn("SecretRepo", serialized)
+        self.assertNotIn("private repo secret issue scan failed", serialized)
+        self.assertEqual(catalog["coverage"]["private_scan_failures"], 1)
+        self.assertFalse(catalog["coverage"]["organization_scan_complete"])
+        self.assertTrue(catalog["coverage"]["public_catalog_complete"])
 
     def test_unknown_visibility_fails_closed(self):
         from tools.build_issue_catalog import collect_organization_issues
