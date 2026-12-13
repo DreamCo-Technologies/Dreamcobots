@@ -4,6 +4,10 @@ from pathlib import Path
 
 from tools.build_full_system_certification import (
     runtime_connection_evidence_valid,
+    runtime_connections_fully_verified,
+    ci_production_mode_runtime_smoke_ready,
+    external_provider_configuration_ready,
+    live_production_runtime_smoke_ready,
     production_runtime_smoke_ready,
     work_platform_benchmarks_ready,
 )
@@ -129,6 +133,62 @@ class FullSystemOperationalCertificationTests(unittest.TestCase):
         self.assertTrue(production_runtime_smoke_ready(ready))
         failed_liveness = dict(ready, health_status=503)
         self.assertFalse(production_runtime_smoke_ready(failed_liveness))
+
+    def test_ci_production_mode_smoke_is_not_misreported_as_live_production_readiness(self):
+        ci_smoke = {
+            "smoke_scope": "isolated_ci_production_mode",
+            "core_smoke_passed": True,
+            "passed": True,
+            "health_status": 200,
+            "readiness_status": 503,
+            "application_ready": False,
+            "route_runtime_initialized": True,
+            "database_configured": True,
+            "database_healthy": True,
+        }
+        self.assertTrue(ci_production_mode_runtime_smoke_ready(ci_smoke))
+        self.assertFalse(production_runtime_smoke_ready(ci_smoke))
+        self.assertFalse(live_production_runtime_smoke_ready(ci_smoke))
+
+    def test_external_provider_configuration_is_an_explicit_gate(self):
+        self.assertFalse(external_provider_configuration_ready({}))
+        self.assertFalse(external_provider_configuration_ready({
+            "external_configuration": {"stripe": True, "stripe_webhook": False, "openai": True}
+        }))
+        self.assertTrue(external_provider_configuration_ready({
+            "external_configuration": {"stripe": True, "stripe_webhook": True, "openai": True}
+        }))
+
+    def test_runtime_connection_truth_and_full_verification_are_separate_gates(self):
+        partial = {
+            "connection_count": 3,
+            "runtime_verified_count": 0,
+            "all_declared_runtime_connections_verified": False,
+            "connections": [
+                {"connection_id": "github", "state": "credentials_required", "runtime_verified": False},
+                {"connection_id": "local_device", "state": "credentials_required", "runtime_verified": False},
+                {"connection_id": "custom_app", "state": "adapter_ready", "runtime_verified": False},
+            ],
+        }
+        self.assertTrue(runtime_connection_evidence_valid(partial))
+        self.assertFalse(runtime_connections_fully_verified(partial))
+        verified = {
+            "connection_count": 1,
+            "runtime_verified_count": 1,
+            "all_declared_runtime_connections_verified": True,
+            "connections": [{
+                "connection_id": "provider-a", "state": "runtime_verified", "runtime_verified": True,
+                "evidence_reference": "probe-run-123", "tested_at": "2026-12-13T12:00:00Z",
+            }],
+        }
+        self.assertTrue(runtime_connections_fully_verified(verified))
+
+    def test_universal_verification_report_has_narrow_scope_label(self):
+        contract = (ROOT / "shared" / "universal-verification-contract.ts").read_text(encoding="utf-8")
+        runner = (ROOT / "tools" / "run_universal_verification.ts").read_text(encoding="utf-8")
+        self.assertIn("universal_verification_expectations_only", contract)
+        self.assertIn("requiredProductionChecksPassed", runner)
+        self.assertNotIn("productionReady, runPassed", runner)
 
     def test_work_platform_catalog_missing_or_empty_backlog_blocks_certification(self):
         self.assertFalse(work_platform_benchmarks_ready({
