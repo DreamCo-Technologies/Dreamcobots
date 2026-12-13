@@ -163,8 +163,8 @@ class PublicRadarExportTests(unittest.TestCase):
         telemetry = self.root / "artifacts/telemetry/public-radar"
         telemetry.mkdir(parents=True)
         records = [
-            {"model_id":"dreamco/masterbot/001-alpha","benchmark_id":"b1","suite":"coding","score_percent":80,"latency_ms":10,"memory_mb":100,"evaluated_at":"2026-12-12T10:00:00Z","commit_sha":"b"*40,"model_revision":"rev-1","holdout_status":"passed","evidence_sha256":"c"*64},
-            {"model_id":"dreamco/masterbot/001-alpha","benchmark_id":"b2","suite":"coding","score_percent":90,"latency_ms":30,"memory_mb":120,"evaluated_at":"2026-12-12T11:00:00Z","commit_sha":"b"*40,"model_revision":"rev-1","holdout_status":"passed","evidence_sha256":"d"*64}
+            {"model_id":"dreamco/masterbot/001-alpha","benchmark_id":"b1","suite":"coding","score_percent":80,"pass_rate_percent":70,"latency_ms":10,"memory_mb":100,"evaluated_at":"2026-12-12T10:00:00Z","commit_sha":"b"*40,"model_revision":"rev-1","holdout_status":"passed","evidence_sha256":"c"*64},
+            {"model_id":"dreamco/masterbot/001-alpha","benchmark_id":"b2","suite":"coding","score_percent":90,"pass_rate_percent":80,"latency_ms":30,"memory_mb":120,"evaluated_at":"2026-12-12T11:00:00Z","commit_sha":"b"*40,"model_revision":"rev-1","holdout_status":"passed","evidence_sha256":"d"*64}
         ]
         (telemetry / "model-aggregates.jsonl").write_text("\n".join(json.dumps(x) for x in records), encoding="utf-8")
         output = self.root / "out"
@@ -175,6 +175,9 @@ class PublicRadarExportTests(unittest.TestCase):
         self.assertEqual(metrics["score_mean_percent"], 85)
         self.assertEqual(metrics["latency_ms"]["p50"], 20)
         self.assertEqual(metrics["holdout_status"], "passed")
+        self.assertEqual(metrics["pass_rate_mean_percent"], 75)
+        self.assertEqual(metrics["suite_metrics"][0]["suite"], "coding")
+        self.assertEqual(metrics["suite_metrics"][0]["pass_rate_mean_percent"], 75)
 
     def test_raw_prompt_field_fails_closed(self):
         telemetry = self.root / "artifacts/telemetry/public-radar"
