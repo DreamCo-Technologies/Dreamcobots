@@ -61,6 +61,8 @@ def evaluate_runtime_evidence(health: dict[str, Any] | None, readiness: dict[str
         "database_healthy": database_healthy,
         "application_ready": readiness.get("ready") is True,
         "external_configuration": external_configuration,
+        "smoke_scope": "isolated_ci_production_mode",
+        "core_smoke_passed": bool(route_initialized and database_configured and database_healthy),
         "passed": bool(route_initialized and database_configured and database_healthy),
     }
 
@@ -166,7 +168,8 @@ def main() -> int:
         failures.append(error)
 
     payload = {
-        "schema": "dreamco.production_runtime_smoke.v3",
+        "schema": "dreamco.production_runtime_smoke.v4",
+        "smoke_scope": "isolated_ci_production_mode",
         "url": URL,
         "readiness_url": READY_URL,
         "health_status": health_status,
@@ -180,10 +183,11 @@ def main() -> int:
         "readiness": readiness,
         **runtime,
         "route_runtime_diagnostics": route_diagnostics,
+        "core_smoke_passed": passed,
         "passed": passed,
         "failures": failures,
         "error": error,
-        "truth_boundary": "This verifies route registration and a live database probe in the configured test environment. Stripe, webhook, OpenAI, other external providers, and the live deployment are reported separately and are not claimed connected by this smoke test.",
+        "truth_boundary": "This is an isolated CI production-mode smoke. It verifies route registration and a live database probe in the configured test environment. It is not a live production probe and does not prove external provider configuration or deployment readiness.",
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(payload, indent=2) + "\n", encoding="utf-8")
