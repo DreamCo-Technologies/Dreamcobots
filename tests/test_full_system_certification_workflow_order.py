@@ -36,14 +36,19 @@ class FullSystemCertificationWorkflowOrderTests(unittest.TestCase):
         self.assertLess(generator_step, fleet_check_step)
         self.assertLess(fleet_check_command, production_step)
 
-    def test_pr_receipt_is_report_only_while_main_certification_stays_strict(self):
+    def test_pr_receipt_is_fail_closed_until_core_and_connections_are_certified(self):
         root = Path(__file__).resolve().parents[1]
         workflow = (root / ".github/workflows/full-system-certification.yml").read_text(encoding="utf-8")
-        step = workflow.index("- name: Build full certification receipt")
-        summary = workflow.index("- name: Build live-user readiness", step)
-        block = workflow[step:summary]
+        receipt = workflow.index("- name: Build full certification receipt")
+        enforce = workflow.index("- name: Enforce certified receipt for pull requests", receipt)
+        summary = workflow.index("- name: Build live-user readiness", enforce)
+        block = workflow[receipt:summary]
         self.assertIn("if: always()", block)
-        self.assertIn("continue-on-error: ${{ github.event_name == 'pull_request' }}", block)
+        self.assertNotIn("continue-on-error:", block)
+        self.assertIn('receipt.get("status") != "certified"', block)
+        self.assertIn('receipt.get("all_declared_runtime_connections_verified") is not True', block)
+        self.assertLess(receipt, enforce)
+        self.assertLess(enforce, summary)
 
     def test_fleet_catalog_is_refreshed_after_legacy_recovery(self):
         root = Path(__file__).resolve().parents[1]
