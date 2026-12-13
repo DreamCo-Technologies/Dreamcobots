@@ -63,7 +63,7 @@ class FullSystemCertificationWorkflowOrderTests(unittest.TestCase):
         recovery = workflow.index("- name: Recover and unify legacy bot system")
         refresh = workflow.index("- name: Refresh fleet catalog after legacy bot recovery")
         fleet_e2e = workflow.index("- name: Regenerate canonical fleet end-to-end evidence")
-        production = workflow.index("- name: Run full production verification")
+        production = workflow.index("- name: Run universal verification expectations (not full certification)")
         block = workflow[refresh:fleet_e2e]
         self.assertIn("node --import tsx tools/generate_bot_fleet_catalog.ts", block)
         self.assertLess(recovery, refresh)
@@ -88,12 +88,43 @@ class FullSystemCertificationWorkflowOrderTests(unittest.TestCase):
         root = Path(__file__).resolve().parents[1]
         workflow = (root / ".github/workflows/full-system-certification.yml").read_text(encoding="utf-8")
         bootstrap = workflow.index("- name: Bootstrap ephemeral CI database schema")
-        smoke = workflow.index("- name: Smoke-test built production runtime")
+        smoke = workflow.index("- name: Smoke-test production-mode runtime in isolated CI")
         block = workflow[bootstrap:smoke]
         self.assertIn("npm run db:push", block)
         self.assertIn("POSTGRES_DB: dreamco_ci", workflow)
         self.assertIn("DATABASE_URL: postgresql://dreamco_ci:dreamco_ci_only@localhost:5432/dreamco_ci", workflow)
         self.assertLess(bootstrap, smoke)
+
+    def test_live_production_smoke_is_manual_owner_only_and_read_only(self):
+        root = Path(__file__).resolve().parents[1]
+        workflow = (root / ".github/workflows/full-system-certification.yml").read_text(encoding="utf-8")
+        self.assertIn("run_live_production_smoke:", workflow)
+        self.assertIn("default: false", workflow)
+        self.assertIn("github.event_name == 'workflow_dispatch'", workflow)
+        self.assertIn("inputs.run_live_production_smoke == true", workflow)
+        self.assertIn("github.actor == 'ireanjordan24'", workflow)
+        self.assertIn("python3 tools/verify_live_production_runtime.py", workflow)
+        self.assertIn("config/generated/live-production-runtime-smoke.json", workflow)
+        probe = (root / "tools/verify_live_production_runtime.py").read_text(encoding="utf-8")
+        self.assertIn('method="GET"', probe)
+        self.assertIn('"writes_performed": False', probe)
+        self.assertIn('"deployment_performed": False', probe)
+
+    def test_certification_path_filters_include_live_smoke_and_scoped_verification_contract(self):
+        root = Path(__file__).resolve().parents[1]
+        workflow = (root / ".github/workflows/full-system-certification.yml").read_text(encoding="utf-8")
+        pull_request_paths = workflow.split("  pull_request:", 1)[1].split("  workflow_dispatch:", 1)[0]
+        push_paths = workflow.split("  push:", 1)[1].split("\npermissions:", 1)[0]
+        required = (
+            "tools/verify_live_production_runtime.py",
+            "tests/test_live_production_runtime.py",
+            "shared/universal-verification-contract.ts",
+            "tools/run_universal_verification.ts",
+            "tools/build_live_user_testing_readiness.py",
+        )
+        for path in required:
+            self.assertIn(f'"{path}"', pull_request_paths)
+            self.assertIn(f'"{path}"', push_paths)
 
 if __name__ == "__main__":
     unittest.main()
