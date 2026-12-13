@@ -25,7 +25,7 @@ class BuyerRegistryTests(unittest.TestCase):
             "max_purchase_price": 180000,
             "max_repair_budget": 30000,
             "max_ltv_ratio": 0.75,
-            "cash_verified": True,
+            "cash_capacity_proof_reviewed": True,
             "proof_reference": "vault://proof/buyer-opaque-001",
             "proof_verified_at": "2026-12-01T00:00:00Z",
             "proof_expires_at": "2027-01-01T00:00:00Z",
@@ -65,7 +65,7 @@ class BuyerRegistryTests(unittest.TestCase):
         self.assertEqual(self.match(user_id="user-b")["match_count"], 0)
 
     def test_unverified_or_nonconsenting_buyers_are_held(self):
-        self.register(cash_verified=False, consent_to_receive_deal_summaries=False)
+        self.register(cash_capacity_proof_reviewed=False, consent_to_receive_deal_summaries=False)
         result = self.match()
         self.assertEqual(result["match_count"], 0)
         self.assertEqual(result["held_unverified_or_expired_count"], 1)
