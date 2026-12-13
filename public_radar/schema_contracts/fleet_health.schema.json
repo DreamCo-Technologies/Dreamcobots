@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DreamCo Public Fleet Health",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "generated_at",
+    "repository",
+    "commit_sha",
+    "overall_status",
+    "summary",
+    "recent_gates",
+    "certification_boundary"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "repository": {
+      "type": "string",
+      "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"
+    },
+    "commit_sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "overall_status": {
+      "enum": [
+        "HEALTHY",
+        "DEGRADED",
+        "CRITICAL",
+        "UNKNOWN"
+      ]
+    },
+    "summary": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "sampled_runs",
+        "passed_runs",
+        "failed_runs",
+        "pass_rate",
+        "status",
+        "evidence_source"
+      ],
+      "properties": {
+        "sampled_runs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "passed_runs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "failed_runs": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "pass_rate": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 1
+        },
+        "status": {
+          "enum": [
+            "HEALTHY",
+            "DEGRADED",
+            "CRITICAL",
+            "UNKNOWN"
+          ]
+        },
+        "evidence_source": {
+          "enum": [
+            "READ",
+            "MISSING"
+          ]
+        }
+      }
+    },
+    "recent_gates": {
+      "type": "array",
+      "maxItems": 15,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "gate",
+          "passed",
+          "receipt_fingerprint"
+        ],
+        "properties": {
+          "gate": {
+            "type": "string",
+            "maxLength": 64
+          },
+          "passed": {
+            "type": "boolean"
+          },
+          "receipt_fingerprint": {
+            "type": "string",
+            "pattern": "^(?:[0-9a-f]{16}|unavailable)$"
+          }
+        }
+      }
+    },
+    "certification_boundary": {
+      "type": "string",
+      "maxLength": 160
+    }
+  }
+}
