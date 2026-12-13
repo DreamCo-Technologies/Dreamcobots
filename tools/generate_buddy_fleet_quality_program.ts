@@ -79,18 +79,12 @@ export function buildFleetQualityProgram() {
       learning_module_id: `learning-module-${digest(`${bot.identity.slug}:${capability.name}:learning:v1`)}`,
       learning_order: index + 1,
       competitor_benchmark_id: `competitor-benchmark-${digest(`${bot.identity.slug}:${capability.name}:benchmark:v1`)}`,
-      repository_contract_status: capability.test_status === "reported_by_fleet_e2e" ? "passed" : "missing",
-      repository_evidence: capability.test_evidence,
-      benchmark_dimensions_ref: "benchmark_dimensions",
-      competitor_discovery_status: "current_sources_required",
-      live_competitor_benchmark_status: "not_run",
-      live_end_to_end_status: "not_run",
     }));
     const learningPathId = `learning-path-${digest(`${bot.identity.slug}:${source.learning_path_policy.curriculum_version}`)}`;
     const competitorSuiteId = `competitor-suite-${digest(`${bot.identity.slug}:competitors:v1`)}`;
     const stageStatus: Record<string, string> = {
       mission_orientation: "passed_repository_evidence",
-      capability_practice: capabilities.every((item) => item.repository_contract_status === "passed")
+      capability_practice: bot.capabilities.every((item) => item.test_status === "reported_by_fleet_e2e")
         ? "passed_repository_evidence"
         : "gaps_detected",
       dependency_adapter_lab: "planned",
@@ -123,7 +117,8 @@ export function buildFleetQualityProgram() {
       evidence: {
         buddy_route: bot.readiness.buddy_chat_route,
         governed_runtime: bot.readiness.executable_runtime_instance,
-        repository_capability_contracts_passed: capabilities.filter((item) => item.repository_contract_status === "passed").length,
+        repository_capability_contracts_passed: bot.capabilities.filter((item) => item.test_status === "reported_by_fleet_e2e").length,
+        repository_contract_evidence: bot.capabilities[0]?.test_evidence ?? null,
         repository_capability_contracts_total: capabilities.length,
         configured_external_adapters: 0,
         live_end_to_end_flows_passed: 0,
@@ -203,6 +198,14 @@ export function buildFleetQualityProgram() {
       production_ready_profiles: 0,
     },
     benchmark_dimensions: source.benchmark_dimensions,
+    capability_evidence_policy: {
+      repository_contract_status_source: "bots[].evidence.repository_capability_contracts_passed",
+      repository_contract_evidence_source: "bots[].evidence.repository_contract_evidence",
+      competitor_discovery_status: "current_sources_required",
+      live_competitor_benchmark_status: "not_run",
+      live_end_to_end_status: "not_run",
+      benchmark_dimensions_source: "benchmark_dimensions",
+    },
     competitor_discovery: source.competitor_discovery,
     quality_workers: qualityWorkers,
     release_pipeline: source.release_pipeline,
