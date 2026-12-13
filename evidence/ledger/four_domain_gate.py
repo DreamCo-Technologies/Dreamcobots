@@ -44,11 +44,11 @@ def _time(value: Any, name: str) -> datetime:
 class FourDomainEvidenceGate:
     def __init__(self, ledger_dir: str | Path = "evidence/ledger", *, signing_key: str | bytes | None = None,
                  freshness_ttl_seconds: int = 3600, receipt_ttl_seconds: int = 86400,
-                 now: datetime | None = None):
+                 artifacts_dir: str | Path = "evidence/artifacts", now: datetime | None = None):
         key = signing_key if signing_key is not None else os.getenv("BUDDY_EVIDENCE_SIGNING_KEY")
         if isinstance(key,str): key = key.encode()
         if not isinstance(key,bytes) or len(key)<32: raise EvidenceGateError("BUDDY_EVIDENCE_SIGNING_KEY must be at least 32 bytes")
-        self.key=key; self.ledger_dir=Path(ledger_dir); self.manifest_path=self.ledger_dir.parent/"manifest.json"
+        self.key=key; self.ledger_dir=Path(ledger_dir); self.manifest_path=self.ledger_dir.parent/"manifest.json"; self.artifacts_dir=Path(artifacts_dir)
         self.freshness_ttl_seconds=freshness_ttl_seconds; self.receipt_ttl_seconds=receipt_ttl_seconds
         self.now=now or datetime.now(timezone.utc); self.ledger_dir.mkdir(parents=True,exist_ok=True)
 
@@ -166,7 +166,7 @@ class FourDomainEvidenceGate:
             if set(hashes)!=set(REQUIRED_ARTIFACTS[domain]): raise EvidenceGateError(f"BLOCKED: Incomplete artifact inventory for {domain}")
             for name,digest in hashes.items():
                 if not isinstance(digest,str) or not SHA.fullmatch(digest): raise EvidenceGateError(f"BLOCKED: Invalid artifact digest {domain}/{name}")
-                target=Path("evidence/artifacts")/name
+                target=self.artifacts_dir/name
                 if not target.is_file() or self.hash_file(target)!=digest: raise EvidenceGateError(f"BLOCKED: Artifact changed/missing {domain}/{name}")
             summary[domain]={"verified":True,"timestamp_utc":data["timestamp_utc"],"artifact_count":len(hashes),"metrics":data["metrics"]}
         if set(receipts)!=set(REQUIRED_DOMAINS): raise EvidenceGateError("BLOCKED: Manifest must contain exactly four domains")
