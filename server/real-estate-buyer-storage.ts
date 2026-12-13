@@ -41,7 +41,6 @@ export const realEstateBuyerMatchRequestSchema = z.object({
   purchasePrice: z.number().finite().min(0).max(100_000_000),
   repairEstimate: z.number().finite().min(0).max(100_000_000),
   afterRepairValue: z.number().finite().positive().max(500_000_000),
-  now: z.string().datetime({ offset: true }).optional(),
 }).strict();
 
 type OwnerTx = Parameters<Parameters<typeof db.transaction>[0]>[0];
@@ -139,7 +138,8 @@ export async function listRealEstateBuyerBuyboxes(ownerId: string, limit = 100) 
 export async function matchRealEstateBuyers(ownerId: string, input: unknown) {
   const safeOwnerId = ownerIdSchema.parse(ownerId);
   const request = realEstateBuyerMatchRequestSchema.parse(input);
-  const now = request.now ? new Date(request.now) : new Date();
+  // The caller cannot backdate proof validity; always use the server clock.
+  const now = new Date();
   const state = request.state.toUpperCase();
   const combinedLtv = (request.purchasePrice + request.repairEstimate) / request.afterRepairValue;
 
