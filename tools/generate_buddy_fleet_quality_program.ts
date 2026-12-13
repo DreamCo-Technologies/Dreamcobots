@@ -1,5 +1,5 @@
 import { createHash } from "node:crypto";
-import { readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, relative, resolve } from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
 
@@ -29,6 +29,7 @@ type QualitySource = {
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const SOURCE_PATH = resolve(ROOT, "config", "buddy-fleet-quality-program.json");
 const GENERATED_PATH = resolve(ROOT, "config", "generated", "buddy_fleet_quality_program.json");
+const SHARDS_DIR = resolve(ROOT, "config", "generated", "buddy_fleet_quality_program");
 const PUBLIC_PATH = resolve(ROOT, "website", "data", "buddy-fleet-quality-program.js");
 const REPORT_PATH = resolve(ROOT, "reports", "BUDDY_FLEET_QUALITY_PROGRAM.md");
 const PUBLIC_DATA_URL = "https://raw.githubusercontent.com/DreamCo-Technologies/Dreamcobots/main/config/generated/buddy_fleet_quality_program.json";
@@ -251,11 +252,56 @@ function report(program: ReturnType<typeof buildFleetQualityProgram>) {
   return `${lines.join("\n")}\n`;
 }
 
+function shardFileName(division: string) {
+  return `${division.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}.json`;
+}
+
+export function buildFleetQualityShards(program = buildFleetQualityProgram()) {
+  const grouped = new Map<string, typeof program.bots>();
+  for (const bot of program.bots) {
+    grouped.set(bot.division, [...(grouped.get(bot.division) || []), bot]);
+  }
+  return new Map(
+    [...grouped.entries()]
+      .sort(([left], [right]) => left.localeCompare(right))
+      .map(([division, bots]) => [
+        shardFileName(division),
+        {
+          schema: "dreamco.buddy_fleet_quality_program_shard.v1",
+          division,
+          bot_count: bots.length,
+          bots,
+        },
+      ] as const),
+  );
+}
+
+export function buildFleetQualityIndex(program = buildFleetQualityProgram()) {
+  const shards = buildFleetQualityShards(program);
+  const { bots: _bots, ...metadata } = program;
+  return {
+    ...metadata,
+    bot_shards: [...shards.entries()].map(([file, shard]) => ({
+      division: shard.division,
+      file,
+      bot_count: shard.bot_count,
+    })),
+  };
+}
+
+function publicDataScript() {
+  const shardBaseUrl = PUBLIC_DATA_URL.replace(/[^/]+$/, "buddy_fleet_quality_program/");
+  return `window.BUDDY_FLEET_QUALITY_PROGRAM={summary:{},bots:[],quality_workers:[],release_pipeline:[]};
+window.BUDDY_FLEET_QUALITY_PROGRAM_READY=fetch(${JSON.stringify(PUBLIC_DATA_URL)},{cache:"no-store"}).then(async response=>{if(!response.ok)throw new Error("Fleet quality index unavailable: "+response.status);const index=await response.json();const groups=await Promise.all((index.bot_shards||[]).map(async shard=>{const result=await fetch(${JSON.stringify(shardBaseUrl)}+encodeURIComponent(shard.file),{cache:"no-store"});if(!result.ok)throw new Error("Fleet quality shard unavailable: "+shard.file);const data=await result.json();if(data.division!==shard.division||data.bot_count!==shard.bot_count||!Array.isArray(data.bots)||data.bots.length!==shard.bot_count)throw new Error("Fleet quality shard integrity mismatch: "+shard.file);return data.bots;}));const data={...index,bots:groups.flat()};window.BUDDY_FLEET_QUALITY_PROGRAM=data;return data;}).catch(()=>window.BUDDY_FLEET_QUALITY_PROGRAM);
+`;
+}
+
 export function writeFleetQualityProgram({ check = false } = {}) {
   const program = buildFleetQualityProgram();
+  const shards = buildFleetQualityShards(program);
   const outputs = [
-    [GENERATED_PATH, stableJson(program)],
-    [PUBLIC_PATH, `window.BUDDY_FLEET_QUALITY_PROGRAM={summary:{},bots:[],quality_workers:[],release_pipeline:[]};\nwindow.BUDDY_FLEET_QUALITY_PROGRAM_READY=fetch(${JSON.stringify(PUBLIC_DATA_URL)},{cache:"no-store"}).then(response=>{if(!response.ok)throw new Error("Fleet quality data unavailable: "+response.status);return response.json();}).then(data=>(window.BUDDY_FLEET_QUALITY_PROGRAM=data)).catch(()=>window.BUDDY_FLEET_QUALITY_PROGRAM);\n`],
+    [GENERATED_PATH, stableJson(buildFleetQualityIndex(program))],
+    [PUBLIC_PATH, publicDataScript()],
     [REPORT_PATH, report(program)],
   ] as const;
   if (check) {
@@ -264,10 +310,29 @@ export function writeFleetQualityProgram({ check = false } = {}) {
         throw new Error(`${relative(ROOT, path)} is stale; regenerate the fleet quality program`);
       }
     }
+    const actualFiles = readdirSync(SHARDS_DIR).filter((file) => file.endsWith(".json")).sort();
+    const expectedFiles = [...shards.keys()].sort();
+    if (JSON.stringify(actualFiles) !== JSON.stringify(expectedFiles)) {
+      throw new Error("config/generated/buddy_fleet_quality_program shard inventory is stale");
+    }
+    for (const [file, shard] of shards) {
+      if (readFileSync(resolve(SHARDS_DIR, file), "utf8") !== stableJson(shard)) {
+        throw new Error(`config/generated/buddy_fleet_quality_program/${file} is stale`);
+      }
+    }
   } else {
+    rmSync(SHARDS_DIR, { recursive: true, force: true });
+    mkdirSync(SHARDS_DIR, { recursive: true });
+    for (const [file, shard] of shards) {
+      writeFileSync(resolve(SHARDS_DIR, file), stableJson(shard), "utf8");
+    }
     for (const [path, content] of outputs) writeFileSync(path, content, "utf8");
   }
-  return program.summary;
+  return {
+    ...program.summary,
+    quality_shards: shards.size,
+    quality_index_bytes: outputs[0][1].length,
+  };
 }
 
 if (process.argv[1] && pathToFileURL(resolve(process.argv[1])).href === import.meta.url) {
