@@ -16,7 +16,8 @@
     "truth_boundary",
     "issue_health",
     "bot_profiles",
-    "routing_metrics_status"
+    "routing_metrics_status",
+    "runtime_connections"
   ],
   "properties": {
     "schema_version": {
@@ -237,6 +238,13 @@
             "NOT_REPORTED",
             "CANONICAL_PROFILE_REGISTRY"
           ]
+        },
+        "production_ready": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
         }
       }
     },
@@ -245,6 +253,53 @@
         "NOT_REPORTED",
         "REPORTED"
       ]
+    },
+    "runtime_connections": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "declared",
+        "verified",
+        "unverified",
+        "all_verified"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "NOT_REPORTED",
+            "VERIFIED",
+            "CONNECTIONS_PENDING"
+          ]
+        },
+        "declared": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "verified": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "unverified": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "all_verified": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      }
     }
   }
 }
