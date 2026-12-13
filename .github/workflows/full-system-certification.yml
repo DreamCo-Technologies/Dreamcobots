@@ -257,8 +257,28 @@ jobs:
 
       - name: Build full certification receipt
         if: always()
-        continue-on-error: ${{ github.event_name == 'pull_request' }}
         run: python3 tools/build_full_system_certification.py
+      - name: Enforce certified receipt for pull requests
+        if: github.event_name == 'pull_request'
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          path = Path("config/generated/full-system-operational-certification.json")
+          if not path.is_file():
+              raise SystemExit("Full System Certification receipt is missing")
+          receipt = json.loads(path.read_text(encoding="utf-8"))
+          blockers = receipt.get("release_blockers", [])
+          if (
+              receipt.get("status") != "certified"
+              or receipt.get("core_operational_certified") is not True
+              or receipt.get("all_declared_runtime_connections_verified") is not True
+              or receipt.get("fully_operational_and_connected_claim_allowed") is not True
+          ):
+              print(json.dumps({"status": receipt.get("status"), "blockers": blockers}, indent=2))
+              raise SystemExit("PR merge blocked: exact-head Full System Certification receipt is not fully certified")
+          print("Exact-head Full System Certification receipt is certified and all declared runtime connections are verified.")
+          PY
 
       - name: Build live-user readiness
         if: always()
