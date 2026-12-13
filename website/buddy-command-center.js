@@ -37,7 +37,130 @@
       ].map(([label, value]) => `<article class="cc-metric"><strong>${Number(value).toLocaleString()}</strong><span>${label}</span></article>`).join('');
       const generatedCapabilities = capabilityData.items.slice(0, 40).map(item => [item.name, `${item.bot_ids.length.toLocaleString()} registered bot route${item.bot_ids.length === 1 ? '' : 's'} · ${item.status.replaceAll('_', ' ')}`]);
       if (generatedCapabilities.length) catalog = generatedCapabilities;
-      renderCaps();
+      const buyerStatus = $("re-buyer-status");
+  const buyerList = $("re-buyer-list");
+  const matchStatus = $("re-match-status");
+  const matchResults = $("re-match-results");
+
+  function commaList(value) {
+    return value.split(",").map((item) => item.trim()).filter(Boolean);
+  }
+
+  function localDateToIso(id) {
+    const value = $(id).value;
+    if (!value) throw new Error("Both proof review and expiry dates are required.");
+    const date = new Date(value);
+    if (!Number.isFinite(date.getTime())) throw new Error("Enter valid proof timestamps.");
+    return date.toISOString();
+  }
+
+  async function buyerApi(path, options = {}) {
+    const response = await fetch(path, {
+      cache: "no-store",
+      credentials: "same-origin",
+      ...options,
+      headers: { ...(options.headers || {}), ...(options.body ? { "Content-Type": "application/json" } : {}) },
+    });
+    const result = await response.json().catch(() => ({}));
+    if (response.status === 401) throw new Error("Sign in with your verified account to use private buyer records.");
+    if (!response.ok) throw new Error(result.error || result.message || ("HTTP " + response.status));
+    return result;
+  }
+
+  async function loadBuyerBuyboxes() {
+    buyerStatus.textContent = "Loading your private buyer buy boxes…";
+    buyerStatus.className = "cc-status";
+    try {
+      const result = await buyerApi("/api/buddy/real-estate/buyers");
+      const rows = Array.isArray(result.buyers) ? result.buyers : [];
+      buyerList.textContent = rows.length
+        ? rows.map((row) => [
+            "Buyer ID: " + row.buyerId,
+            "Markets: " + (row.states || []).join(", "),
+            "ZIP prefixes: " + ((row.zipPrefixes || []).join(", ") || "Any"),
+            "Property types: " + (row.propertyTypes || []).join(", "),
+            "Purchase range: $" + Number(row.minPurchasePrice).toLocaleString() + "–$" + Number(row.maxPurchasePrice).toLocaleString(),
+            "Max repairs: $" + Number(row.maxRepairBudget).toLocaleString(),
+            "Max combined LTV: " + Number(row.maxLtvRatio).toFixed(2),
+            "Cash proof operator-reviewed: " + Boolean(row.cashProofReviewed),
+            "Terms reviewed: " + Boolean(row.termsReviewed),
+            "Deal-summary consent: " + Boolean(row.consentToDealSummaries),
+            "Active: " + Boolean(row.active),
+            "Proof expires: " + new Date(row.proofExpiresAt).toLocaleString(),
+          ].join("\n")).join("\n\n") : "No buy boxes saved yet.";
+      buyerStatus.textContent = "Loaded " + rows.length + " owner-scoped buy box record(s). Contact details are not stored or returned.";
+      buyerStatus.className = "cc-status good";
+    } catch (error) {
+      buyerStatus.textContent = error.message;
+      buyerStatus.className = "cc-status warn";
+      buyerList.textContent = "Private buyer records are unavailable.";
+    }
+  }
+
+  $('re-buyer-save').addEventListener("click", async () => {
+    buyerStatus.textContent = "Validating and saving your buy box…";
+    buyerStatus.className = "cc-status";
+    try {
+      const payload = {
+        buyerId: $("re-buyer-id").value.trim(),
+        states: commaList($("re-buyer-states").value),
+        zipPrefixes: commaList($("re-buyer-zips").value),
+        propertyTypes: commaList($("re-buyer-types").value),
+        minPurchasePrice: Number($("re-buyer-min").value),
+        maxPurchasePrice: Number($("re-buyer-max").value),
+        maxRepairBudget: Number($("re-buyer-repairs").value),
+        maxLtvRatio: Number($("re-buyer-ltv").value),
+        proofReference: $("re-buyer-proof").value.trim(),
+        proofVerifiedAt: localDateToIso("re-buyer-verified"),
+        proofExpiresAt: localDateToIso("re-buyer-expires"),
+        cashProofReviewed: $("re-buyer-cash-reviewed").checked,
+        termsReviewed: $("re-buyer-terms").checked,
+        consentToDealSummaries: $("re-buyer-consent").checked,
+        active: $("re-buyer-active").checked,
+      };
+      const result = await buyerApi("/api/buddy/real-estate/buyers", {
+        method: "PUT",
+        body: JSON.stringify(payload),
+      });
+      buyerStatus.textContent = "Saved buy box for " + result.buyer.buyerId + ". Human approval remains required; no buyer was contacted.";
+      buyerStatus.className = "cc-status good";
+      await loadBuyerBuyboxes();
+    } catch (error) {
+      buyerStatus.textContent = "Buy box not saved: " + error.message;
+      buyerStatus.className = "cc-status warn";
+    }
+  });
+
+  $('re-buyer-load').addEventListener("click", loadBuyerBuyboxes);
+
+  $('re-buyer-match').addEventListener("click", async () => {
+    matchStatus.textContent = "Matching against your active, consented buy boxes…";
+    matchStatus.className = "cc-status";
+    matchResults.textContent = "Working…";
+    try {
+      const payload = {
+        state: $("re-match-state").value.trim().toUpperCase(),
+        zipCode: $("re-match-zip").value.trim(),
+        propertyType: $("re-match-type").value,
+        purchasePrice: Number($("re-match-price").value),
+        repairEstimate: Number($("re-match-repairs").value),
+        afterRepairValue: Number($("re-match-arv").value),
+      };
+      const result = await buyerApi("/api/buddy/real-estate/buyers/match", {
+        method: "POST",
+        body: JSON.stringify(payload),
+      });
+      matchResults.textContent = JSON.stringify(result, null, 2);
+      matchStatus.textContent = result.matchCount + " matching buyer(s); " + result.heldUnverifiedOrExpiredCount + " buyer record(s) held for proof, terms, or consent.";
+      matchStatus.className = "cc-status good";
+    } catch (error) {
+      matchResults.textContent = "No match result returned.";
+      matchStatus.textContent = "Matching unavailable: " + error.message;
+      matchStatus.className = "cc-status warn";
+    }
+  });
+
+  renderCaps();
       dataStatus.textContent = `Loaded ${index.artifacts.length} hashed artifacts. Production readiness remains evidence-gated.`;
       dataStatus.className = 'cc-status good';
     } catch (error) {

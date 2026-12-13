@@ -92,6 +92,8 @@ class BuyerRegistryTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.register(buyer_id="A")
         with self.assertRaises(ValueError):
+            self.register(buyer_id="5551234567")
+        with self.assertRaises(ValueError):
             self.register(states=["Wisconsin"])
         with self.assertRaises(ValueError):
             self.register(max_ltv_ratio=1.2)

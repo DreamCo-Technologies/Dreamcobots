@@ -23,6 +23,7 @@ test("buyer storage sets transaction-local owner context and filters every read 
   assert.match(storage, /set_config\('app\.owner_id'/);
   assert.match(storage, /eq\(realEstateBuyerBuyBoxes\.ownerId, ownerId\)/);
   assert.match(storage, /eq\(realEstateBuyerBuyBoxes\.ownerId, safeOwnerId\)/);
+  assert.match(storage, /buyer-\[A-Za-z0-9\]/);
   assert.match(storage, /cashProofReviewed/);
   assert.match(storage, /termsReviewed/);
   assert.match(storage, /consentToDealSummaries/);

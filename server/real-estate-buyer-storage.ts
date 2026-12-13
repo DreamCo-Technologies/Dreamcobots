@@ -10,7 +10,7 @@ const proofReferenceSchema = z.string().trim().min(3).max(240)
   .refine((value) => !/(?:[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}|\+?\d[\d\s().-]{7,}\d)/.test(value), "Proof reference must not contain personal contact information");
 
 export const realEstateBuyerBuyboxSchema = z.object({
-  buyerId: z.string().regex(/^[A-Za-z0-9][A-Za-z0-9._-]{2,79}$/),
+  buyerId: z.string().regex(/^buyer-[A-Za-z0-9][A-Za-z0-9._-]{2,74}$/),
   states: z.array(z.string().regex(/^[A-Za-z]{2}$/)).min(1).max(30),
   zipPrefixes: z.array(z.string().regex(/^\d{2,5}$/)).max(100).default([]),
   propertyTypes: z.array(z.enum(propertyTypes)).min(1).max(5),
