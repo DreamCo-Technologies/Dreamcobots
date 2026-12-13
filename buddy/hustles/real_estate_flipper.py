@@ -136,7 +136,6 @@ class ContractFlippingEngine:
         # Cash-sale comps indicate market activity, not three identified buyers.
         identified_buyers = int(_finite_number(lead.get("identified_vetted_buyers", 0), "identified_vetted_buyers"))
         buyer_matches = int(_finite_number(lead.get("verified_buyer_matches", 0), "verified_buyer_matches"))
-        buyer_first = strategy == "buyer_first"
         pre_matched_buyer = buyer_matches >= 1 and bool(lead.get("buyer_match_evidence_verified", False))
 
         risk_flags: list[str] = []
