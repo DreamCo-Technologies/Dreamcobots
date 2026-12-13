@@ -1,0 +1,132 @@
+{
+  "schema": "dreamco.real_estate_intelligence_platform.v1",
+  "version": "1.0.0",
+  "status": "architecture_specification_only",
+  "owner_division": "DreamLoans",
+  "product_id": "buddy-property-intelligence",
+  "scope": {
+    "jurisdiction_mode": "multi_state_fail_closed",
+    "initial_policy_profile": "US-WI",
+    "pilot_market": "requires_user_confirmation"
+  },
+  "reuse_existing": [
+    "bots/foreclosure-finder.md",
+    "config/divisions/dreamloans.json",
+    "shared/deal-calculations.ts",
+    "client/src/pages/DealsPage.tsx",
+    "server/routes.ts lead-engine",
+    "config/buddy-master-scout-opportunity-resource-library-program.json"
+  ],
+  "modules": [
+    {
+      "id": "property-radar",
+      "status": "planned",
+      "capabilities": [
+        "authorized_public_records",
+        "licensed_listing_feeds",
+        "tax_and_code_signals",
+        "auction_and_reo_feeds",
+        "parcel_resolution",
+        "source_provenance",
+        "freshness_tracking"
+      ]
+    },
+    {
+      "id": "deal-underwriting",
+      "status": "planned",
+      "capabilities": [
+        "comparable_sales",
+        "arv_ranges",
+        "repair_estimates",
+        "mao_scenarios",
+        "assignment_spread",
+        "holding_and_closing_costs",
+        "sensitivity_analysis"
+      ]
+    },
+    {
+      "id": "seller-workspace",
+      "status": "planned",
+      "capabilities": [
+        "lead_intake",
+        "qualification",
+        "consent_provenance",
+        "contact_preferences",
+        "do_not_contact",
+        "message_drafts",
+        "human_approved_dispatch"
+      ]
+    },
+    {
+      "id": "buyer-crm",
+      "status": "planned",
+      "capabilities": [
+        "buyer_criteria",
+        "geographic_fit",
+        "authorized_purchase_history",
+        "capacity_verification_status",
+        "explainable_matching"
+      ]
+    },
+    {
+      "id": "deal-room",
+      "status": "planned",
+      "capabilities": [
+        "contract_milestones",
+        "disclosure_checklists",
+        "title_and_closing_coordination",
+        "document_versioning",
+        "human_approval",
+        "audit_log"
+      ]
+    },
+    {
+      "id": "investor-saas",
+      "status": "planned",
+      "capabilities": [
+        "tenant_isolation",
+        "rbac",
+        "billing_entitlements",
+        "usage_metering",
+        "data_export_and_deletion",
+        "audit_trails"
+      ]
+    }
+  ],
+  "controls": {
+    "contract_execution": "human_only",
+    "negotiation": "human_only_pending_legal_review",
+    "money_movement": "human_only",
+    "external_marketing": "disabled_until_consent_provider_and_legal_gates_pass",
+    "legal_advice": "prohibited",
+    "distress_targeting": "property_level_signals_only_no_personal_vulnerability_scoring",
+    "source_scraping": "prohibited_without_authorization_and_terms_review",
+    "synthetic_data": "sandbox_only_never_reported_as_live"
+  },
+  "wisconsin_profile": {
+    "statute": "Wis. Stat. § 710.13",
+    "residential_scope": "1_to_4_dwelling_units",
+    "seller_disclosure": "written notice no later than entering purchase agreement as buyer",
+    "assignee_disclosure": "written notice no later than entering assignment contract; state equitable interest and transfer of contract rights, not title",
+    "licensing_review": "Wis. Stat. ch. 452 and DSPS guidance; ambiguous brokerage activity blocked pending counsel/licensed professional review",
+    "status": "requires_attorney_approved_templates_and_current_jurisdiction_review"
+  },
+  "acceptance_gates": [
+    "runtime_implementation",
+    "authentication_and_authorization",
+    "schema_validation",
+    "unit_and_integration_tests",
+    "negative_security_tests",
+    "provider_terms_and_provenance",
+    "human_approval_payload_binding",
+    "jurisdiction_tests",
+    "observability_and_runbooks",
+    "live_verification_evidence"
+  ],
+  "revenue_paths": [
+    "DreamCo_owned_or_controlled_contract_interest_transactions_when_lawful",
+    "investor_saas_subscriptions",
+    "enterprise_workflow_licenses"
+  ],
+  "no_guaranteed_income": true
+}
