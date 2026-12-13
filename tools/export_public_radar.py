@@ -233,6 +233,7 @@ def build(root: Path, output: Path, runs_path: Path | None, commit_sha: str | No
     registry = read_json(root / "config/model-fleet-120-registry.json")
     specialist = read_json(root / "config/specialist-repository-catalog.json")
     bot_accounting = read_json(root / "config/generated/bot-accounting-placement-audit.json", required=False)
+    router = read_json(root / "config/buddy-model-router.json", required=False)
     models = compact_models(registry)
     model_metrics = aggregate_model_metrics(root / "artifacts/telemetry/public-radar/model-aggregates.jsonl")
     generated = utc_now()
@@ -250,6 +251,32 @@ def build(root: Path, output: Path, runs_path: Path | None, commit_sha: str | No
             "benchmark_status": "MEASURED" if metrics else "NOT_MEASURED",
             "metrics": metrics,
         })
+    routing_connectors = []
+    routing_policy = {"default_mode": "NOT_REPORTED", "automatic_paid_upgrade": None, "paid_use_requires_per_request_approval": None, "free_fallback_required": None, "connectors": []}
+    if router is not None:
+        policy = router.get("policy", {})
+        for item in router.get("connectors", []):
+            if not isinstance(item, dict):
+                raise ValueError("Invalid model-router connector record")
+            connector_id, label, mode = item.get("id"), item.get("label"), item.get("mode")
+            if not isinstance(connector_id, str) or not isinstance(label, str) or mode not in {"free", "premium"}:
+                raise ValueError("Model-router connector is missing safe public identity or mode")
+            routing_connectors.append({
+                "id": connector_id,
+                "label": label[:120],
+                "mode": mode,
+                "protocol": str(item.get("protocol", "unknown"))[:80],
+                "implementation_status": str(item.get("implementation_status", "unknown"))[:80],
+                "availability": str(item.get("availability", "unknown"))[:80],
+                "task_types": [str(x)[:80] for x in item.get("task_types", []) if isinstance(x, str)][:30],
+            })
+        routing_policy = {
+            "default_mode": router.get("default_mode", "NOT_REPORTED"),
+            "automatic_paid_upgrade": policy.get("automatic_paid_upgrade"),
+            "paid_use_requires_per_request_approval": policy.get("paid_use_requires_per_request_approval"),
+            "free_fallback_required": policy.get("free_fallback_required"),
+            "connectors": routing_connectors,
+        }
     leaderboard = {
         "schema_version": SCHEMA_VERSION,
         "generated_at": generated,
@@ -259,6 +286,9 @@ def build(root: Path, output: Path, runs_path: Path | None, commit_sha: str | No
         "model_count": len(models),
         "trained_model_count": sum(m["trained"] for m in models),
         "models": leaderboard_models,
+        "routing_policy": routing_policy,
+        "routing_metrics_status": "NOT_REPORTED",
+        "router_confusion_matrix": None,
         "truth_boundary": "Registry targets and plans are not trained weights. Metrics are published only from aggregate-only, commit-pinned benchmark records. Missing metrics remain null.",
     }
 
@@ -367,6 +397,7 @@ def build(root: Path, output: Path, runs_path: Path | None, commit_sha: str | No
         "specialist_repositories": {"catalogued": len(repositories)},
         "bot_profiles": {"catalogued": len(bot_profiles), "registry_status": bot_registry_status},
         "data_factory_status": factory["status"],
+        "routing_metrics_status": "NOT_REPORTED",
         "truth_boundary": "Workflow metadata is not deployment evidence. Model and repository counts are catalog facts, not production-readiness claims.",
     }
 
