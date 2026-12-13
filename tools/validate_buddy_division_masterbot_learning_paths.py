@@ -88,6 +88,10 @@ def validate(paths, registry, crosswalk, contract_text):
         "approved_shared_platform_services": sum(
             row.get("mapping_status") == "approved_shared_platform_service" for row in crosswalk_masterbots
         ),
+        "domains_without_primary_owner": sum(
+            not row.get("masterbot_id") and bool(row.get("collaborator_masterbot_ids"))
+            for row in crosswalk_domains
+        ),
         "unresolved_domain_divisions": sum(bool(row.get("review_required")) for row in crosswalk_domains),
         "unresolved_masterbots": sum(bool(row.get("review_required")) for row in crosswalk_masterbots),
     }
