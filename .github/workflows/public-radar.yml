@@ -12,12 +12,6 @@ on:
       - "config/specialist-repository-catalog.json"
   push:
     branches: [main]
-    paths:
-      - "tools/export_public_radar.py"
-      - "public_radar/**"
-      - "config/model-fleet-120-registry.json"
-      - "config/specialist-repository-catalog.json"
-      - "artifacts/telemetry/public-radar/**"
   workflow_dispatch:
   schedule:
     - cron: "23 10 * * *"
@@ -25,9 +19,10 @@ on:
 permissions:
   contents: read
   actions: read
+  issues: read
 
 concurrency:
-  group: public-radar-\${{ github.ref }}
+  group: public-radar-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -42,24 +37,35 @@ jobs:
       - name: Fetch public workflow metadata only
         if: github.event_name != 'pull_request'
         env:
-          GH_TOKEN: \${{ github.token }}
+          GH_TOKEN: ${{ github.token }}
         run: |
-          gh api "repos/\${GITHUB_REPOSITORY}/actions/runs?branch=main&per_page=100" > "$RUNNER_TEMP/public-radar-workflow-runs.json"
+          gh api "repos/${GITHUB_REPOSITORY}/actions/runs?branch=main&per_page=100" > "$RUNNER_TEMP/public-radar-workflow-runs.json"
+      - name: Fetch public issue counts only
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          open_issues=$(gh api "search/issues?q=repo:${GITHUB_REPOSITORY}+is:issue+is:open&per_page=1")
+          readiness_issues=$(gh api "search/issues?q=repo:${GITHUB_REPOSITORY}+is:issue+is:open+label:production-readiness&per_page=1")
+          jq -n --argjson open "$open_issues" --argjson readiness "$readiness_issues" '{open_issues:$open.total_count,open_production_readiness_issues:$readiness.total_count}' > "$RUNNER_TEMP/public-radar-issue-counts.json"
       - name: Test sanitizer and export contract
         env:
-          GITHUB_SHA: \${{ github.sha }}
+          GITHUB_SHA: ${{ github.sha }}
         run: |
           python3 -m unittest tests.test_public_radar_export
+          args=(--root . --output public_radar)
           if [ -f "$RUNNER_TEMP/public-radar-workflow-runs.json" ]; then
-            python3 tools/export_public_radar.py --root . --output public_radar --workflow-runs-json "$RUNNER_TEMP/public-radar-workflow-runs.json"
-          else
-            python3 tools/export_public_radar.py --root . --output public_radar
+            args+=(--workflow-runs-json "$RUNNER_TEMP/public-radar-workflow-runs.json")
           fi
+          if [ -f "$RUNNER_TEMP/public-radar-issue-counts.json" ]; then
+            args+=(--issue-counts-json "$RUNNER_TEMP/public-radar-issue-counts.json")
+          fi
+          python3 tools/export_public_radar.py "${args[@]}"
       - name: Upload sanitized public feed artifact
         if: success() && github.event_name != 'pull_request'
         uses: actions/upload-artifact@v4
         with:
-          name: dreamco-public-radar-\${{ github.run_number }}
+          name: dreamco-public-radar-${{ github.run_number }}
           path: public_radar/*.json
           if-no-files-found: error
           retention-days: 30
