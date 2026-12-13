@@ -1,6 +1,10 @@
+import json
 import unittest
+from pathlib import Path
 
 from tools.validate_buddy_division_masterbot_learning_paths import validate
+
+ROOT = Path(__file__).resolve().parents[1]
 
 
 class DivisionMasterbotLearningPathTests(unittest.TestCase):
@@ -160,6 +164,42 @@ class DivisionMasterbotLearningPathTests(unittest.TestCase):
         self.assertTrue(any("not owner-approved" in e for e in validate(
             self.paths, self.registry, self.crosswalk, self.contract
         )))
+
+    def test_repository_learning_paths_match_the_approved_crosswalk(self):
+        paths = json.loads((ROOT / "config/buddy-division-masterbot-learning-paths.json").read_text())
+        registry = json.loads((ROOT / "config/masterbot-65-registry.json").read_text())
+        crosswalk = json.loads((ROOT / "config/generated/masterbot-55-domain-crosswalk.json").read_text())
+        contract = (ROOT / "shared/division-production-contract.ts").read_text()
+        self.assertEqual(validate(paths, registry, crosswalk, contract), [])
+
+    def test_120_model_targets_remain_independent_65_plus_55_records(self):
+        fleet = json.loads((ROOT / "config/model-fleet-120-registry.json").read_text())
+        crosswalk = json.loads((ROOT / "config/generated/masterbot-55-domain-crosswalk.json").read_text())
+        masterbots = fleet["masterbot_models"]
+        domains = fleet["domain_models"]
+        masterbot_ids = {row["model_id"] for row in masterbots}
+        domain_ids = {row["model_id"] for row in domains}
+        self.assertEqual(len(masterbots), 65)
+        self.assertEqual(len(domains), 55)
+        self.assertEqual(len(masterbot_ids | domain_ids), 120)
+        self.assertFalse(masterbot_ids & domain_ids)
+        self.assertTrue(all(row["model_status"] == "SPECIFIED_NOT_TRAINED" for row in masterbots + domains))
+        self.assertTrue(all(row["shared_trainable_weights"] is False for row in masterbots + domains))
+        self.assertTrue(all(row["adapter_only_qualifies"] is False for row in masterbots + domains))
+        self.assertEqual(crosswalk["counts"]["masterbots"], 65)
+        self.assertEqual(crosswalk["counts"]["domain_divisions"], 55)
+        self.assertEqual(crosswalk["counts"]["approved_primary_domain_mappings"], 45)
+        self.assertEqual(crosswalk["counts"]["approved_collaborator_mappings"], 10)
+        self.assertEqual(crosswalk["counts"]["approved_shared_platform_services"], 20)
+        self.assertEqual(crosswalk["counts"]["unresolved_domain_divisions"], 0)
+        self.assertEqual(crosswalk["counts"]["unresolved_masterbots"], 0)
+        domain_crosswalk = {row["domain_id"]: row for row in crosswalk["domains"]}
+        for model in domains:
+            approved = domain_crosswalk[model["domain_id"]]
+            mapping = model["masterbot_mapping"]
+            self.assertEqual(mapping["mapping_status"], approved["mapping_status"])
+            self.assertEqual(mapping.get("masterbot_id"), approved.get("masterbot_id"))
+            self.assertEqual(mapping.get("collaborator_masterbot_ids", []), approved.get("collaborator_masterbot_ids", []))
 
 
 if __name__ == "__main__":
