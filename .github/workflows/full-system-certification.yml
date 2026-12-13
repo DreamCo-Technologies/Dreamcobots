@@ -56,6 +56,15 @@ on:
       - "package.json"
       - "package-lock.json"
       - ".github/workflows/full-system-certification.yml"
+      - ".github/workflows/dreamco-pr-review-issue-gate.yml"
+      - "tools/reconcile_builder_issues.mjs"
+      - "tests/test_dreamco_pr_and_issue_auditor.py"
+      - "tests/test_reconcile_builder_issues.py"
+      - "tests/test_ci_workflow_fanout_policy.py"
+      - ".github/workflows/publish_public_radar.yml"
+      - "tools/export_public_radar.py"
+      - "tests/test_public_radar_sanitizer.py"
+      - "public_radar/**"
       - ".github/agents/**"
   workflow_dispatch:
   schedule:
