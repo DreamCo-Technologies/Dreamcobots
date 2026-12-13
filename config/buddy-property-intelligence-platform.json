@@ -59,14 +59,18 @@
     },
     {
       "id": "buyer-crm",
-      "status": "planned",
+      "status": "offline_registry_implemented_unverified",
       "capabilities": [
-        "buyer_criteria",
-        "geographic_fit",
-        "authorized_purchase_history",
-        "capacity_verification_status",
-        "explainable_matching"
-      ]
+        "tenant_user_scoped_opaque_buyer_ids",
+        "verified_cash_capacity_proof_expiry",
+        "terms_and_deal_summary_consent_gates",
+        "state_zip_property_type_price_repair_ltv_buy_box_matching",
+        "privacy_minimized_match_evidence",
+        "no_contact_details_or_skip_tracing"
+      ],
+      "entrypoint": "buddy.hustles.buyer_registry.BuyerRegistry",
+      "match_binding": "buddy.hustles.buyer_registry.apply_verified_buyer_matches",
+      "runtime_boundary": "offline_sqlite_only_no_authenticated_api_or_production_rls"
     },
     {
       "id": "deal-room",
@@ -121,7 +125,9 @@
     "human_approval_payload_binding",
     "jurisdiction_tests",
     "observability_and_runbooks",
-    "live_verification_evidence"
+    "live_verification_evidence",
+    "buyer_registry_authentication_and_production_rls",
+    "buyer_proof_and_consent_lifecycle"
   ],
   "revenue_paths": [
     "DreamCo_owned_or_controlled_contract_interest_transactions_when_lawful",
@@ -138,7 +144,7 @@
       "GENERATE_HUSTLE_PLAN",
       "HUMAN_APPROVE_OUTREACH_AND_OFFER",
       "VERIFY_EXECUTED_CONTRACT_AND_ASSIGNABILITY",
-      "MATCH_VETTED_BUYERS",
+      "MATCH_VERIFIED_BUYERS_FROM_TENANT_SCOPED_REGISTRY",
       "HUMAN_APPROVE_ASSIGNMENT_AND_CLOSING",
       "RECONCILE_SETTLEMENT_AND_LOG_REALIZED_RESULT"
     ],
@@ -161,7 +167,8 @@
       "Buyer identities and buy boxes must be separately verified.",
       "No upfront cash is not guaranteed; all contingent obligations and third-party fees must be disclosed.",
       "Life events and personal vulnerability are not distress-scoring features.",
-      "No lead may be marketed or contacted until source rights, consent, suppression, jurisdiction, and human approval checks pass."
+      "No lead may be marketed or contacted until source rights, consent, suppression, jurisdiction, and human approval checks pass.",
+      "All qualifying strategies require a verified pre-matched buyer; co-wholesale JV also requires verified partner, approved JV agreement, and contract assignability."
     ],
     "zero_cash_strategies": [
       "assignable_wholesale",
@@ -223,7 +230,10 @@
         "source_observed_at_desc",
         "deal_id_asc"
       ],
-      "live_source_connection_verified": false
+      "live_source_connection_verified": false,
+      "max_source_age_days": 7,
+      "stale_or_future_sources": "held_before_underwriting",
+      "ledger_side_effects": "disabled_for_digest_reads"
     },
     "property_signal_normalizer": {
       "entrypoint": "stages.09_watchtower.real_estate_signals.normalize_property_signal",
