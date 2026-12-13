@@ -1,0 +1,83 @@
+name: Publish Sanitized Public Radar Preview
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - "tools/export_public_radar.py"
+      - "tests/test_public_radar_sanitizer.py"
+      - "public_radar/**"
+      - ".github/workflows/publish_public_radar.yml"
+      - "arena/results/winners.jsonl"
+      - "arena/distill/**"
+      - "config/specialist-repository-registry.json"
+      - "artifacts/telemetry/**"
+  push:
+    branches: [main]
+    paths:
+      - "tools/export_public_radar.py"
+      - "tests/test_public_radar_sanitizer.py"
+      - "public_radar/**"
+      - ".github/workflows/publish_public_radar.yml"
+      - "arena/results/winners.jsonl"
+      - "arena/distill/**"
+      - "config/specialist-repository-registry.json"
+      - "artifacts/telemetry/**"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: public-radar-preview-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  sanitize-and-validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Run sanitizer regression tests
+        run: python -m unittest tests.test_public_radar_sanitizer -v
+      - name: Export sanitized telemetry
+        run: python tools/export_public_radar.py
+      - name: Validate public JSON contracts
+        run: |
+          python -m pip install --disable-pip-version-check jsonschema
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from jsonschema import Draft202012Validator
+          for name in ("fleet_health", "model_leaderboard", "data_factory_stats"):
+              schema = json.loads(Path(f"public_radar/schema_contracts/{name}.schema.json").read_text())
+              payload = json.loads(Path(f"public_radar/{name}.json").read_text())
+              Draft202012Validator.check_schema(schema)
+              errors = list(Draft202012Validator(schema).iter_errors(payload))
+              if errors:
+                  raise SystemExit(f"{name}.json failed schema validation: " + "; ".join(e.message for e in errors))
+              print(f"[PASS] {name}.json")
+          PY
+      - name: Verify no sensitive-value patterns in public feeds
+        run: |
+          python - <<'PY'
+          import re
+          from pathlib import Path
+          forbidden = re.compile(r'(sk-[A-Za-z0-9_-]{12,}|gh[pousr]_[A-Za-z0-9]{12,}|github_pat_[A-Za-z0-9_]{12,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}|/home/|/var/|/etc/|[A-Za-z]:\\)', re.I)
+          for path in Path("public_radar").glob("*.json"):
+              if forbidden.search(path.read_text(encoding="utf-8")):
+                  raise SystemExit(f"Sensitive-value pattern found in {path}")
+          print("No sensitive-value patterns found.")
+          PY
+      - name: Upload sanitized preview artifact (not published automatically)
+        uses: actions/upload-artifact@v4
+        with:
+          name: dreamco-public-radar-preview
+          path: public_radar/*.json
+          if-no-files-found: error
+          retention-days: 14
