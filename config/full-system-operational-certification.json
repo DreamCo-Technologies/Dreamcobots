@@ -35,9 +35,17 @@
     "speed",
     "accuracy"
   ],
-  "connection_truth_states": ["declared", "adapter_ready", "credentials_required", "sandbox_verified", "runtime_verified", "blocked", "not_applicable"],
-  "connection_rule": "A named integration is not fully connected until a successful runtime probe is recorded for an authorized connection. Configuration or adapter existence alone is not connection proof.",
-  "build_rule": "Production-ready requires a clean install from the lockfile, type/syntax checks, required test suites, production build, startup smoke or equivalent runtime verification, and rollback/recovery evidence where applicable.",
+  "connection_truth_states": [
+    "declared",
+    "adapter_ready",
+    "credentials_required",
+    "sandbox_verified",
+    "runtime_verified",
+    "blocked",
+    "not_applicable"
+  ],
+  "connection_rule": "A named integration is not fully connected until a successful runtime probe is recorded for an authorized connection, bound to its exact connection ID, commit, timestamp, probe ID, and evidence hash. Adapter existence or credentials alone are not connection proof; every declared runtime connection must have a valid probe receipt before a fully connected claim.",
+  "build_rule": "Production-ready requires a clean install from the lockfile, type/syntax checks, required test suites, production build, an isolated CI production-mode runtime smoke, a separate read-only live-production health/readiness smoke bound to the exact commit and GitHub workflow run, required external provider configuration, every declared runtime connection verified by probe receipts, and rollback/recovery evidence where applicable.",
   "speed_rule": "Measure wall-clock duration for representative deterministic subsystem checks and compare to explicit generous budgets. Record regressions even when still under budget.",
   "accuracy_rule": "Deterministic correctness suites require 100% pass rate. Probabilistic/model tasks require versioned held-out fixtures, a metric appropriate to the task, a declared minimum threshold, and before/after evidence.",
   "release_blockers": [
@@ -51,8 +59,17 @@
     "speed above hard budget",
     "deployment smoke fails",
     "required rollback/recovery path missing",
-    "known release-blocking Code Trust finding"
+    "known release-blocking Code Trust finding",
+    "missing live production runtime smoke",
+    "required external provider configuration incomplete",
+    "declared runtime connections not fully verified"
   ],
-  "status_values": ["not_run", "passed", "failed", "blocked", "not_applicable"],
-  "truth_rule": "Full certification is commit- and environment-specific. DreamCo must never claim the entire repository is fully operational or fully connected unless every required dimension has current runtime evidence."
+  "status_values": [
+    "not_run",
+    "passed",
+    "failed",
+    "blocked",
+    "not_applicable"
+  ],
+  "truth_rule": "Full certification is commit- and environment-specific. A universal-verification expectation report or isolated CI production-mode smoke is not a live-production certification. DreamCo must never claim the entire repository is fully operational or fully connected unless every required dimension has current runtime evidence, the live production smoke passes, required external provider configuration is ready, and every declared runtime connection has a valid probe receipt. Live smoke is read-only and never deploys or mutates production data."
 }
