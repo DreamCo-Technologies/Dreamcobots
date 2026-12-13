@@ -40,6 +40,7 @@ jobs:
       - name: Test catalog pagination, privacy and grouping
         run: python3 -m unittest tests.test_issue_catalog
       - name: Build public issue catalog and report private coverage
+        if: github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ secrets.DREAMCO_ORG_READ_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
