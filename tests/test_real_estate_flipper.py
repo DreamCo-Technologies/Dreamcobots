@@ -62,6 +62,20 @@ class ContractFlippingEngineTests(unittest.TestCase):
         self.assertFalse(result["qualified_for_human_review"])
         self.assertIn("ZERO_CASH_NOT_VERIFIED", result["risk_flags"])
 
+    def test_verified_buyer_funded_emd_is_not_counted_as_user_cash(self):
+        lead = self.valid_lead()
+        lead["emd_required"] = 500
+        lead["buyer_funded_emd_verified"] = True
+        lead["title_company_escrow_confirmation"] = True
+        lead["no_unfunded_obligations_confirmed"] = True
+        self.engine.evaluate_deal(tenant_id="tenant-a", user_id="user-a", lead=lead)
+        with self.ledger._connect() as conn:
+            row = conn.execute(
+                "SELECT upfront_cash_required FROM gps_hustle_events WHERE deal_id = ?",
+                ("deal-1",),
+            ).fetchone()
+        self.assertEqual(row["upfront_cash_required"], 0.0)
+
     def test_invalid_negative_and_nonfinite_inputs_are_rejected(self):
         for value in (-1, float("nan"), float("inf")):
             lead = self.valid_lead()
