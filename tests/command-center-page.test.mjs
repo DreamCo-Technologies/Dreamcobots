@@ -39,7 +39,7 @@ test('real-estate buyer workspace uses private owner-scoped APIs and avoids cont
   assert.match(script, /\/api\/buddy\/real-estate\/buyers/);
   assert.match(script, /\/api\/buddy\/real-estate\/buyers\/match/);
   assert.match(script, /credentials: "same-origin"/);
-  assert.match(script, /human approval remains required/);
+  assert.match(script, /human approval remains required/i);
   assert.doesNotMatch(script, /sendEmail|sendSms|sendMail|skip.?trace/i);
 });
 
