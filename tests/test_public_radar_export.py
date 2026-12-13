@@ -41,6 +41,7 @@ class PublicRadarExportTests(unittest.TestCase):
         (self.root / "config/generated").mkdir(parents=True)
         (self.root / "config/generated/bot-accounting-placement-audit.json").write_text(json.dumps({
             "canonical_bot_count": 1,
+            "production_ready_profiles": 0,
             "canonical_profiles": [{
                 "slug": "buddy-test",
                 "division": "TestDivision",
@@ -48,6 +49,12 @@ class PublicRadarExportTests(unittest.TestCase):
                 "cohort": "canonical",
                 "source": "private/source/path.json"
             }]
+        }), encoding="utf-8")
+        (self.root / "config/generated/runtime-connection-readiness.json").write_text(json.dumps({
+            "connection_count": 3,
+            "runtime_verified_count": 0,
+            "all_declared_runtime_connections_verified": False,
+            "connections": [{"connection_id": "secret-connection-name"}]
         }), encoding="utf-8")
         (self.root / "config/buddy-model-router.json").write_text(json.dumps({
             "default_mode": "free",
@@ -136,6 +143,12 @@ class PublicRadarExportTests(unittest.TestCase):
         capability = json.loads((output / "capability_catalog.json").read_text())
         self.assertEqual(capability["bot_registry_status"], "CANONICAL_PROFILE_REGISTRY")
         self.assertEqual(capability["bot_profile_count"], 1)
+        fleet = json.loads((output / "fleet_health.json").read_text())
+        self.assertEqual(fleet["bot_profiles"]["production_ready"], 0)
+        self.assertEqual(fleet["runtime_connections"]["declared"], 3)
+        self.assertEqual(fleet["runtime_connections"]["verified"], 0)
+        self.assertEqual(fleet["runtime_connections"]["status"], "CONNECTIONS_PENDING")
+        self.assertNotIn("connections", fleet["runtime_connections"])
         self.assertEqual(capability["bot_profiles"][0]["lifecycle_state"], "CATALOGUED")
         self.assertIsNone(capability["bot_profiles"][0]["dependencies"])
         self.assertNotIn("source", capability["bot_profiles"][0])
