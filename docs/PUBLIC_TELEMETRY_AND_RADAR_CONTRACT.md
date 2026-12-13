@@ -4,18 +4,18 @@
 
 Expose sanitized system facts that help collaborators and automated reviewers understand DreamCo's structure, recent CI health, benchmark evidence and data provenance without exposing proprietary model assets or private operational data.
 
-The public projection is intentionally narrower than the internal system. It does not read internal SQLite databases or arbitrary JSONL files. It consumes canonical JSON registries, GitHub's public workflow-run metadata, and two explicitly designated aggregate-only telemetry inputs under \`artifacts/telemetry/public-radar/\`.
+The public projection is intentionally narrower than the internal system. It does not read internal SQLite databases or arbitrary JSONL files. It consumes canonical JSON registries, GitHub's public workflow-run metadata, and two explicitly designated aggregate-only telemetry inputs under `artifacts/telemetry/public-radar/`.
 
 ## Feeds and schemas
 
 | Feed | Purpose | Source |
 |---|---|---|
-| \`fleet_health.json\` | Commit identity, latest workflow status and catalog counts | GitHub Actions run metadata + canonical registries |
-| \`model_leaderboard.json\` | Model tier, target parameter count, lifecycle status and measured aggregate metrics | 120-model registry + commit-pinned aggregate benchmark JSONL |
-| \`data_factory_stats.json\` | Sample counts, deduplication and overlap summaries, license classes | Privacy-reviewed aggregate-only JSON |
-| \`capability_catalog.json\` | Specialist repository inventory and model-target IDs | Specialist repository catalog + 120-model registry |
+| `fleet_health.json` | Commit identity, latest workflow status and catalog counts | GitHub Actions run metadata + canonical registries |
+| `model_leaderboard.json` | Model tier, target parameter count, lifecycle status and measured aggregate metrics | 120-model registry + commit-pinned aggregate benchmark JSONL |
+| `data_factory_stats.json` | Sample counts, deduplication and overlap summaries, license classes | Privacy-reviewed aggregate-only JSON |
+| `capability_catalog.json` | Specialist repository inventory and model-target IDs | Specialist repository catalog + 120-model registry |
 
-Schema contracts are versioned under \`public_radar/schema_contracts/\`. Existing architecture references are `ARCHITECTURE.md` and `docs/ARCHITECTURE.md`. A canonical `api_design.md` and `dreamcoin_protocol.md` were not present in the inspected main tree, so Public Radar does not invent or publish those specifications; they remain cataloguing gaps until authoritative source contracts are added.
+Schema contracts are versioned under `public_radar/schema_contracts/`. Existing architecture references are `ARCHITECTURE.md` and `docs/ARCHITECTURE.md`. A canonical `api_design.md` and `dreamcoin_protocol.md` were not present in the inspected main tree, so Public Radar does not invent or publish those specifications; they remain cataloguing gaps until authoritative source contracts are added.
 
 ## Holdout integrity
 
@@ -25,7 +25,7 @@ A holdout metric is displayed only as an aggregate record tied to:
 - the explicit holdout status;
 - an evidence SHA-256.
 
-No holdout prompt, answer, expected output, hidden task, or generated completion is exported. A missing or absent record means \`NOT_MEASURED\` / \`not_run\`, not a zero score or a pass. This projection does not certify holdout independence; the evaluator and dataset-lineage controls remain authoritative.
+No holdout prompt, answer, expected output, hidden task, or generated completion is exported. A missing or absent record means `NOT_MEASURED` / `not_run`, not a zero score or a pass. This projection does not certify holdout independence; the evaluator and dataset-lineage controls remain authoritative.
 
 ## Model and router metrics
 
@@ -33,7 +33,7 @@ The current exporter publishes only aggregate model benchmark evidence when the 
 
 ## Provenance and curriculum
 
-The initial data-factory feed is \`NOT_REPORTED\` until reviewed aggregate counters are supplied. Do not publish source rows, n-gram samples, curriculum lesson text, private skill mappings, or source URLs that have not passed license review. The capability feed exposes the 14 specialist repository records, 1,051 canonical bot profile IDs/divisions/categories, and 120 model-target IDs/statuses. Bot profiles are marked `CATALOGUED` because that is the evidenced registry state; dependency lists remain null rather than asserting that no dependencies exist.
+The initial data-factory feed is `NOT_REPORTED` until reviewed aggregate counters are supplied. Do not publish source rows, n-gram samples, curriculum lesson text, private skill mappings, or source URLs that have not passed license review. The capability feed exposes the 14 specialist repository records, 1,051 canonical bot profile IDs/divisions/categories, and 120 model-target IDs/statuses. Bot profiles are marked `CATALOGUED` because that is the evidenced registry state; dependency lists remain null rather than asserting that no dependencies exist.
 
 ## Publication boundary
 
