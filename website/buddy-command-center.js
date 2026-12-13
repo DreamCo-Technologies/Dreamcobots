@@ -97,7 +97,7 @@
     }
   }
 
-  $("re-buyer-save").addEventListener("click", async () => {
+  $('re-buyer-save').addEventListener("click", async () => {
     buyerStatus.textContent = "Validating and saving your buy box…";
     buyerStatus.className = "cc-status";
     try {
@@ -131,9 +131,9 @@
     }
   });
 
-  $("re-buyer-load").addEventListener("click", loadBuyerBuyboxes);
+  $('re-buyer-load').addEventListener("click", loadBuyerBuyboxes);
 
-  $("re-buyer-match").addEventListener("click", async () => {
+  $('re-buyer-match').addEventListener("click", async () => {
     matchStatus.textContent = "Matching against your active, consented buy boxes…";
     matchStatus.className = "cc-status";
     matchResults.textContent = "Working…";
