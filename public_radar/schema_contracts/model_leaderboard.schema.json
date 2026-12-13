@@ -107,7 +107,9 @@
               "latency_ms",
               "memory_mb_peak",
               "holdout_status",
-              "evidence"
+              "evidence",
+              "pass_rate_mean_percent",
+              "suite_metrics"
             ],
             "properties": {
               "benchmark_count": {
@@ -184,7 +186,8 @@
                     "commit_sha",
                     "model_revision",
                     "holdout_status",
-                    "evidence_sha256"
+                    "evidence_sha256",
+                    "pass_rate_percent"
                   ],
                   "properties": {
                     "benchmark_id": {
@@ -245,6 +248,101 @@
                         "null"
                       ],
                       "pattern": "^[0-9a-f]{64}$"
+                    },
+                    "pass_rate_percent": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "minimum": 0,
+                      "maximum": 100
+                    }
+                  }
+                }
+              },
+              "pass_rate_mean_percent": {
+                "type": [
+                  "number",
+                  "null"
+                ],
+                "minimum": 0,
+                "maximum": 100
+              },
+              "suite_metrics": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "suite",
+                    "benchmark_count",
+                    "score_mean_percent",
+                    "pass_rate_mean_percent",
+                    "latency_ms",
+                    "memory_mb_peak"
+                  ],
+                  "properties": {
+                    "suite": {
+                      "type": "string"
+                    },
+                    "benchmark_count": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "score_mean_percent": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "minimum": 0,
+                      "maximum": 100
+                    },
+                    "pass_rate_mean_percent": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "minimum": 0,
+                      "maximum": 100
+                    },
+                    "latency_ms": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "required": [
+                        "p50",
+                        "p95",
+                        "p99"
+                      ],
+                      "properties": {
+                        "p50": {
+                          "type": [
+                            "number",
+                            "null"
+                          ],
+                          "minimum": 0
+                        },
+                        "p95": {
+                          "type": [
+                            "number",
+                            "null"
+                          ],
+                          "minimum": 0
+                        },
+                        "p99": {
+                          "type": [
+                            "number",
+                            "null"
+                          ],
+                          "minimum": 0
+                        }
+                      }
+                    },
+                    "memory_mb_peak": {
+                      "type": [
+                        "number",
+                        "null"
+                      ],
+                      "minimum": 0
                     }
                   }
                 }
