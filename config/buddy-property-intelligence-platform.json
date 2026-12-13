@@ -1,7 +1,7 @@
 {
   "schema": "dreamco.real_estate_intelligence_platform.v1",
   "version": "1.0.0",
-  "status": "architecture_specification_only",
+  "status": "partial_implementation_offline_unverified",
   "owner_division": "DreamLoans",
   "product_id": "buddy-property-intelligence",
   "scope": {
@@ -20,7 +20,7 @@
   "modules": [
     {
       "id": "property-radar",
-      "status": "planned",
+      "status": "partial_offline_normalizer_only",
       "capabilities": [
         "authorized_public_records",
         "licensed_listing_feeds",
@@ -33,7 +33,7 @@
     },
     {
       "id": "deal-underwriting",
-      "status": "planned",
+      "status": "offline_underwriting_implemented_unverified",
       "capabilities": [
         "comparable_sales",
         "arv_ranges",
@@ -212,6 +212,59 @@
         "authorized_property_access",
         "photos_and_condition_verification"
       ]
+    },
+    "daily_digest": {
+      "entrypoint": "buddy.hustles.daily_real_estate_digest.build_daily_digest",
+      "maximum_plans": 5,
+      "deduplication_key": "property_id",
+      "deterministic_order": [
+        "hustle_score_desc",
+        "conservative_net_after_target_fee_desc",
+        "source_observed_at_desc",
+        "deal_id_asc"
+      ],
+      "live_source_connection_verified": false
+    },
+    "property_signal_normalizer": {
+      "entrypoint": "stages.09_watchtower.real_estate_signals.normalize_property_signal",
+      "policy_document": "docs/REAL_ESTATE_MOTIVATED_SELLER_SIGNAL_POLICY.md",
+      "supported_property_signals": [
+        "foreclosure_filing",
+        "foreclosure_auction_notice",
+        "reo_listing",
+        "estate_property_listing",
+        "court_ordered_property_sale_listing",
+        "stale_listing",
+        "price_reduction",
+        "as_is_listing",
+        "cash_only_listing",
+        "vacant_property_verified",
+        "code_violation_verified"
+      ],
+      "excluded_personal_signals": [
+        "death",
+        "deceased_owner",
+        "probate",
+        "will",
+        "inheritance",
+        "divorce",
+        "separation",
+        "bankruptcy",
+        "illness",
+        "disability",
+        "elderly",
+        "age",
+        "financial_hardship"
+      ],
+      "points_require": [
+        "source_provenance_verified",
+        "source_terms_reviewed",
+        "explicitly_marketed_for_sale",
+        "seller_or_representative_authority_verified",
+        "jurisdiction_approved"
+      ],
+      "owner_contact_data_persisted": false,
+      "automatic_contact_enabled": false
     }
   }
 }
