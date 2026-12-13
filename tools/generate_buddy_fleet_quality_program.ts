@@ -252,28 +252,26 @@ function report(program: ReturnType<typeof buildFleetQualityProgram>) {
   return `${lines.join("\n")}\n`;
 }
 
-function shardFileName(division: string) {
-  return `${division.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "")}.json`;
-}
-
 export function buildFleetQualityShards(program = buildFleetQualityProgram()) {
   const grouped = new Map<string, typeof program.bots>();
   for (const bot of program.bots) {
     grouped.set(bot.division, [...(grouped.get(bot.division) || []), bot]);
   }
-  return new Map(
-    [...grouped.entries()]
-      .sort(([left], [right]) => left.localeCompare(right))
-      .map(([division, bots]) => [
-        shardFileName(division),
-        {
-          schema: "dreamco.buddy_fleet_quality_program_shard.v1",
-          division,
-          bot_count: bots.length,
-          bots,
-        },
-      ] as const),
-  );
+  const orderedDivisions = [...grouped.entries()].sort(([left], [right]) => left.localeCompare(right));
+  const shards = new Map();
+  for (let offset = 0; offset < orderedDivisions.length; offset += 5) {
+    const divisionGroup = orderedDivisions.slice(offset, offset + 5);
+    const divisions = divisionGroup.map(([division]) => division);
+    const bots = divisionGroup.flatMap(([, rows]) => rows);
+    const file = `division-group-${String(Math.floor(offset / 5) + 1).padStart(2, "0")}.json`;
+    shards.set(file, {
+      schema: "dreamco.buddy_fleet_quality_program_shard.v1",
+      divisions,
+      bot_count: bots.length,
+      bots,
+    });
+  }
+  return shards;
 }
 
 export function buildFleetQualityIndex(program = buildFleetQualityProgram()) {
@@ -282,7 +280,7 @@ export function buildFleetQualityIndex(program = buildFleetQualityProgram()) {
   return {
     ...metadata,
     bot_shards: [...shards.entries()].map(([file, shard]) => ({
-      division: shard.division,
+      divisions: shard.divisions,
       file,
       bot_count: shard.bot_count,
     })),
@@ -292,7 +290,7 @@ export function buildFleetQualityIndex(program = buildFleetQualityProgram()) {
 function publicDataScript() {
   const shardBaseUrl = PUBLIC_DATA_URL.replace(/[^/]+$/, "buddy_fleet_quality_program/");
   return `window.BUDDY_FLEET_QUALITY_PROGRAM={summary:{},bots:[],quality_workers:[],release_pipeline:[]};
-window.BUDDY_FLEET_QUALITY_PROGRAM_READY=fetch(${JSON.stringify(PUBLIC_DATA_URL)},{cache:"no-store"}).then(async response=>{if(!response.ok)throw new Error("Fleet quality index unavailable: "+response.status);const index=await response.json();const groups=await Promise.all((index.bot_shards||[]).map(async shard=>{const result=await fetch(${JSON.stringify(shardBaseUrl)}+encodeURIComponent(shard.file),{cache:"no-store"});if(!result.ok)throw new Error("Fleet quality shard unavailable: "+shard.file);const data=await result.json();if(data.division!==shard.division||data.bot_count!==shard.bot_count||!Array.isArray(data.bots)||data.bots.length!==shard.bot_count)throw new Error("Fleet quality shard integrity mismatch: "+shard.file);return data.bots;}));const data={...index,bots:groups.flat()};window.BUDDY_FLEET_QUALITY_PROGRAM=data;return data;}).catch(()=>window.BUDDY_FLEET_QUALITY_PROGRAM);
+window.BUDDY_FLEET_QUALITY_PROGRAM_READY=fetch(${JSON.stringify(PUBLIC_DATA_URL)},{cache:"no-store"}).then(async response=>{if(!response.ok)throw new Error("Fleet quality index unavailable: "+response.status);const index=await response.json();const groups=await Promise.all((index.bot_shards||[]).map(async shard=>{const result=await fetch(${JSON.stringify(shardBaseUrl)}+encodeURIComponent(shard.file),{cache:"no-store"});if(!result.ok)throw new Error("Fleet quality shard unavailable: "+shard.file);const data=await result.json();if(JSON.stringify(data.divisions)!==JSON.stringify(shard.divisions)||data.bot_count!==shard.bot_count||!Array.isArray(data.bots)||data.bots.length!==shard.bot_count)throw new Error("Fleet quality shard integrity mismatch: "+shard.file);return data.bots;}));const data={...index,bots:groups.flat()};window.BUDDY_FLEET_QUALITY_PROGRAM=data;return data;}).catch(()=>window.BUDDY_FLEET_QUALITY_PROGRAM);
 `;
 }
 
