@@ -21,7 +21,7 @@ from typing import Any
 
 SCHEMA_VERSION = "dreamco.public_radar.v1"
 MODEL_METRIC_FIELDS = {
-    "model_id", "benchmark_id", "suite", "score_percent", "latency_ms",
+    "model_id", "benchmark_id", "suite", "score_percent", "pass_rate_percent", "latency_ms",
     "memory_mb", "evaluated_at", "commit_sha", "model_revision",
     "holdout_status", "evidence_sha256",
 }
@@ -143,9 +143,10 @@ def aggregate_model_metrics(path: Path) -> dict[str, dict[str, Any]]:
         if record["holdout_status"] not in {"not_run", "passed", "failed", "blocked"}:
             raise ValueError(f"Model aggregate line {line_number} has invalid holdout_status")
         score = number_or_none(record.get("score_percent"), maximum=100)
+        pass_rate = number_or_none(record.get("pass_rate_percent"), maximum=100)
         latency = number_or_none(record.get("latency_ms"))
         memory = number_or_none(record.get("memory_mb"))
-        if score is None and latency is None and memory is None:
+        if score is None and pass_rate is None and latency is None and memory is None:
             raise ValueError(f"Model aggregate line {line_number} contains no measured metric")
         if record.get("evidence_sha256") is not None and not HASH_RE.fullmatch(str(record["evidence_sha256"])):
             raise ValueError(f"Model aggregate line {line_number} has invalid evidence hash")
@@ -153,6 +154,7 @@ def aggregate_model_metrics(path: Path) -> dict[str, dict[str, Any]]:
             "benchmark_id": record["benchmark_id"],
             "suite": record["suite"],
             "score_percent": score,
+            "pass_rate_percent": pass_rate,
             "latency_ms": latency,
             "memory_mb": memory,
             "evaluated_at": record.get("evaluated_at"),
@@ -164,11 +166,31 @@ def aggregate_model_metrics(path: Path) -> dict[str, dict[str, Any]]:
     result: dict[str, dict[str, Any]] = {}
     for model_id, entries in grouped.items():
         scores = [e["score_percent"] for e in entries if e["score_percent"] is not None]
+        pass_rates = [e["pass_rate_percent"] for e in entries if e["pass_rate_percent"] is not None]
         latencies = [e["latency_ms"] for e in entries if e["latency_ms"] is not None]
         memories = [e["memory_mb"] for e in entries if e["memory_mb"] is not None]
+        by_suite: dict[str, list[dict[str, Any]]] = defaultdict(list)
+        for entry in entries:
+            by_suite[entry["suite"]].append(entry)
+        suite_metrics = []
+        for suite, suite_entries in sorted(by_suite.items()):
+            suite_scores = [e["score_percent"] for e in suite_entries if e["score_percent"] is not None]
+            suite_pass_rates = [e["pass_rate_percent"] for e in suite_entries if e["pass_rate_percent"] is not None]
+            suite_latencies = [e["latency_ms"] for e in suite_entries if e["latency_ms"] is not None]
+            suite_memories = [e["memory_mb"] for e in suite_entries if e["memory_mb"] is not None]
+            suite_metrics.append({
+                "suite": suite,
+                "benchmark_count": len(suite_entries),
+                "score_mean_percent": round(sum(suite_scores) / len(suite_scores), 3) if suite_scores else None,
+                "pass_rate_mean_percent": round(sum(suite_pass_rates) / len(suite_pass_rates), 3) if suite_pass_rates else None,
+                "latency_ms": {"p50": percentile(suite_latencies, .50), "p95": percentile(suite_latencies, .95), "p99": percentile(suite_latencies, .99)},
+                "memory_mb_peak": max(suite_memories) if suite_memories else None,
+            })
         result[model_id] = {
             "benchmark_count": len(entries),
             "score_mean_percent": round(sum(scores) / len(scores), 3) if scores else None,
+            "pass_rate_mean_percent": round(sum(pass_rates) / len(pass_rates), 3) if pass_rates else None,
+            "suite_metrics": suite_metrics,
             "latency_ms": {"p50": percentile(latencies, .50), "p95": percentile(latencies, .95), "p99": percentile(latencies, .99)},
             "memory_mb_peak": max(memories) if memories else None,
             "holdout_status": "failed" if any(e["holdout_status"] == "failed" for e in entries) else
