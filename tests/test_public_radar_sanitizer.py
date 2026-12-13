@@ -74,6 +74,10 @@ class PublicRadarSanitizerTests(unittest.TestCase):
         factory = json.loads((self.output / "data_factory_stats.json").read_text())
         self.assertEqual(2, factory["metrics"]["dedup_manifest_entries"])
         self.assertEqual(0, factory["metrics"]["verified_unique_cleanroom_artifacts"])
+        capability = json.loads((self.output / "capability_catalog.json").read_text())
+        self.assertEqual(1, capability["registered_count"])
+        self.assertEqual(0, capability["runtime_verified_count"])
+        self.assertNotIn("manifest_pr_url", capability["capabilities"][0])
 
     def test_canary_secrets_and_private_text_never_appear_in_outputs(self):
         exporter.main()
