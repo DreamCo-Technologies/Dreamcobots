@@ -399,7 +399,7 @@ jobs:
     steps:
       - uses: actions/checkout@v7
         with:
-          ref: \${{ github.head_ref }}
+          ref: ${{ github.head_ref }}
           persist-credentials: true
           fetch-depth: 1
       - uses: actions/setup-node@v7
@@ -426,7 +426,7 @@ jobs:
           node --import tsx --test tests/bot-fleet-catalog.test.ts tests/fleet-quality-program.test.ts
       - name: Commit generated artifacts to this review branch only
         env:
-          BRANCH_NAME: \${{ github.head_ref }}
+          BRANCH_NAME: ${{ github.head_ref }}
         run: |
           set -euo pipefail
           git diff --check
@@ -451,6 +451,6 @@ jobs:
           fi
           git diff --cached --stat >> "$GITHUB_STEP_SUMMARY"
           git commit -m "chore(generated): refresh canonical Buddy fleet artifacts"
-          git push origin "HEAD:refs/heads/\${BRANCH_NAME}"
+          git push origin "HEAD:refs/heads/${BRANCH_NAME}"
           echo "Generated outputs were pushed to this review branch only; human review and required checks remain mandatory." >> "$GITHUB_STEP_SUMMARY"
 
