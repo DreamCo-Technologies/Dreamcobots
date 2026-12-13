@@ -100,7 +100,7 @@ class ContractFlippingEngineTests(unittest.TestCase):
         lead.update({"verified_jv_partner": True, "jv_agreement_approved": True, "contract_assignability_verified": True})
         approved = self.engine.evaluate_deal(tenant_id="tenant-a", user_id="user-a", lead=lead)
         self.assertTrue(approved["qualified_for_human_review"])
-    def test_personal_life_event_tags_do_not_score_distress(self):
+    def test_watchtower_property_signals_are_recognized_by_underwriting(self):\n        signals = [\n            "foreclosure_filing", "foreclosure_auction_notice", "reo_listing",\n            "estate_property_listing", "court_ordered_property_sale_listing",\n            "stale_listing", "price_reduction", "as_is_listing", "cash_only_listing",\n            "vacant_property_verified", "code_violation_verified",\n        ]\n        for signal in signals:\n            with self.subTest(signal=signal):\n                lead = self.valid_lead()\n                lead["property_signal_tags"] = [signal]\n                result = self.engine.evaluate_deal(tenant_id="tenant-a", user_id="user-a", lead=lead)\n                self.assertEqual(result["hustle_score"], 100)\n    def test_personal_life_event_tags_do_not_score_distress(self):
         lead = self.valid_lead()
         lead["property_signal_tags"] = ["probate", "divorce", "inherited"]
         lead["days_on_market"] = 0
