@@ -232,12 +232,12 @@ def classify_issue(issue: dict[str, Any]) -> str:
 def priority(issue: dict[str, Any], category: str) -> str:
     labels = [x.lower() for x in issue.get("labels", [])]
     if any(x in {"priority:critical", "severity:critical", "priority:p0"} for x in labels):
-        return "critical"
+        return "P0"
     if "severity:high" in labels or "priority:high" in labels or category == "security" or "status:blocked" in labels:
-        return "high"
+        return "P1"
     if category in {"ci_workflow", "production_readiness", "tests_and_quality"}:
-        return "medium"
-    return "normal"
+        return "P2"
+    return "P3"
 
 def lifecycle(issue: dict[str, Any]) -> str:
     for label in issue.get("labels", []):
