@@ -1,0 +1,739 @@
+{
+  "schema_version": "dreamco.public_radar.v1",
+  "generated_at": "2026-12-13T00:09:55.659Z",
+  "repository": "DreamCo-Technologies/Dreamcobots",
+  "commit_sha": "cf2698042a1d1b06f01fee1e982d9a615497732d",
+  "specialist_repository_count": 14,
+  "specialist_repositories": [
+    {
+      "repository": "dreamco-rust-runtime",
+      "domain": "Safe systems runtime and task lifecycle",
+      "language": "Rust",
+      "readiness": "review_pending",
+      "capability_ids": [
+        "runtime.rust.task_lifecycle"
+      ]
+    },
+    {
+      "repository": "dreamco-cpp-inference",
+      "domain": "Portable CPU inference primitives and model input validation",
+      "language": "C++",
+      "readiness": "review_pending",
+      "capability_ids": [
+        "inference.cpp.cpu_primitives"
+      ]
+    },
+    {
+      "repository": "dreamco-c-embedded",
+      "domain": "Memory-bounded embedded runtime utilities",
+      "language": "C",
+      "readiness": "review_pending",
+      "capability_ids": [
+        "embedded.c.ring_buffer"
+      ]
+    },
+    {
+      "repository": "dreamco-swift-platform",
+      "domain": "Apple platform capability and resource-safety adapters",
+      "language": "Swift",
+      "readiness": "review_pending",
+      "capability_ids": [
+        "apple.swift.device_safety"
+      ]
+    },
+    {
+      "repository": "dreamco-kotlin-android",
+      "domain": "Android-ready device capability and lifecycle policy core",
+      "language": "Kotlin/JVM",
+      "readiness": "review_pending",
+      "capability_ids": [
+        "android.kotlin.device_policy"
+      ]
+    },
+    {
+      "repository": "dreamco-go-cloud",
+      "domain": "Cloud health and capability discovery API",
+      "language": "Go",
+      "readiness": "review_pending",
+      "capability_ids": [
+        "cloud.go.health_api"
+      ]
+    },
+    {
+      "repository": "dreamco-data-science",
+      "domain": "Dataset validation and reproducible descriptive analytics",
+      "language": "Python",
+      "readiness": "review_pending",
+      "capability_ids": [
+        "data_science.python.dataset_quality"
+      ]
+    },
+    {
+      "repository": "dreamco-robotics",
+      "domain": "Offline robotics kinematics and motion safety simulation",
+      "language": "Python",
+      "readiness": "review_pending",
+      "capability_ids": [
+        "robotics.python.kinematics_simulation"
+      ]
+    },
+    {
+      "repository": "dreamco-gpu-compute",
+      "domain": "Compute backend selection with deterministic CPU fallback",
+      "language": "Python",
+      "readiness": "review_pending",
+      "capability_ids": [
+        "gpu.python.backend_selection"
+      ]
+    },
+    {
+      "repository": "dreamco-devops-infrastructure",
+      "domain": "Infrastructure configuration validation and deployment guardrails",
+      "language": "Python",
+      "readiness": "review_pending",
+      "capability_ids": [
+        "devops.python.release_guardrails"
+      ]
+    },
+    {
+      "repository": "dreamco-security-engineering",
+      "domain": "Defensive security policy checks and secret-safe logging",
+      "language": "Python",
+      "readiness": "review_pending",
+      "capability_ids": [
+        "security.python.secret_redaction"
+      ]
+    },
+    {
+      "repository": "dreamco-industrial-automation",
+      "domain": "Offline PLC-style state machine and safety interlocks",
+      "language": "Python",
+      "readiness": "review_pending",
+      "capability_ids": [
+        "industrial.python.plc_interlocks"
+      ]
+    },
+    {
+      "repository": "dreamco-game-simulation",
+      "domain": "Deterministic fixed-step game simulation core",
+      "language": "Python",
+      "readiness": "review_pending",
+      "capability_ids": [
+        "games.python.fixed_step_world"
+      ]
+    },
+    {
+      "repository": "dreamco-language-labs",
+      "domain": "Safe expression language parser and evaluator",
+      "language": "Python",
+      "readiness": "review_pending",
+      "capability_ids": [
+        "language.python.safe_expression_eval"
+      ]
+    }
+  ],
+  "model_target_count": 120,
+  "model_targets": [
+    {
+      "model_id": "dreamco/masterbot/001-dreamfinance-45038208",
+      "tier": "masterbot",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/masterbot/002-dreamrealestate-45038208",
+      "tier": "masterbot",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/masterbot/003-dreamsalespro-45038208",
+      "tier": "masterbot",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/masterbot/004-dreamaiinfra-45038208",
+      "tier": "masterbot",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/masterbot/005-dreamretail-45038208",
+      "tier": "masterbot",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/masterbot/006-dreamproservices-45038208",
+      "tier": "masterbot",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/masterbot/007-dreamdata-45038208",
+      "tier": "masterbot",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/masterbot/008-dreamglobal-45038208",
+      "tier": "masterbot",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/masterbot/009-dreamautomation-45038208",
+      "tier": "masterbot",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/masterbot/010-dreamempire-45038208",
+      "tier": "masterbot",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/masterbot/011-dreamcontent-45038208",
+      "tier": "masterbot",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/masterbot/012-dreamtrade-45038208",
+      "tier": "masterbot",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/masterbot/013-dreamflow-45038208",
+      "tier": "masterbot",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/masterbot/014-dreammarket-45038208",
+      "tier": "masterbot",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/masterbot/015-commandcore-45038208",
+      "tier": "masterbot",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/masterbot/016-gametitan-45038208",
+      "tier": "masterbot",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/masterbot/017-dreaminfluence-45038208",
+      "tier": "masterbot",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/masterbot/018-dreamdecision-45038208",
+      "tier": "masterbot",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/masterbot/019-dreamops-45038208",
+      "tier": "masterbot",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/masterbot/020-dreamplanetary-45038208",
+      "tier": "masterbot",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/masterbot/021-dreamentfinance-45038208",
+      "tier": "masterbot",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/masterbot/022-dreamcustintel-45038208",
+      "tier": "masterbot",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/masterbot/023-dreamlegal-45038208",
+      "tier": "masterbot",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/masterbot/024-dreamcyber-45038208",
+      "tier": "masterbot",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/masterbot/025-dreamhealth-45038208",
+      "tier": "masterbot",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/masterbot/026-dreameducation-45038208",
+      "tier": "masterbot",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/masterbot/027-dreamconstruction-45038208",
+      "tier": "masterbot",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/masterbot/028-dreamtransport-45038208",
+      "tier": "masterbot",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/masterbot/029-dreamfood-45038208",
+      "tier": "masterbot",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/masterbot/030-dreamscience-45038208",
+      "tier": "masterbot",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/masterbot/031-dreamarts-45038208",
+      "tier": "masterbot",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/masterbot/032-dreamprotection-45038208",
+      "tier": "masterbot",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/masterbot/033-dreamagriculture-45038208",
+      "tier": "masterbot",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/masterbot/034-dreammaintenance-45038208",
+      "tier": "masterbot",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/masterbot/035-dreamproduction-45038208",
+      "tier": "masterbot",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/masterbot/036-dreamsocial-45038208",
+      "tier": "masterbot",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/masterbot/037-dreamadmin-45038208",
+      "tier": "masterbot",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/masterbot/038-dreamcrypto-45038208",
+      "tier": "masterbot",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/masterbot/039-dreampayments-45038208",
+      "tier": "masterbot",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/masterbot/040-dreambizlaunch-45038208",
+      "tier": "masterbot",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/masterbot/041-dreamcodelab-45038208",
+      "tier": "masterbot",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/masterbot/042-dreamloans-45038208",
+      "tier": "masterbot",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/masterbot/043-dreampersonalcare-45038208",
+      "tier": "masterbot",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/masterbot/044-dreammilitary-45038208",
+      "tier": "masterbot",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/masterbot/045-dreamagents-45038208",
+      "tier": "masterbot",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/masterbot/046-dreamresearch-45038208",
+      "tier": "masterbot",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/masterbot/047-dreambenchmark-45038208",
+      "tier": "masterbot",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/masterbot/048-dreamknowledge-45038208",
+      "tier": "masterbot",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/masterbot/049-dreamevolution-45038208",
+      "tier": "masterbot",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/masterbot/050-dreamintegration-45038208",
+      "tier": "masterbot",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/masterbot/051-dreamreason-45038208",
+      "tier": "masterbot",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/masterbot/052-dreamworld-45038208",
+      "tier": "masterbot",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/masterbot/053-dreamvision-45038208",
+      "tier": "masterbot",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/masterbot/054-dreamvoice-45038208",
+      "tier": "masterbot",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/masterbot/055-dreamhuman-45038208",
+      "tier": "masterbot",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/masterbot/056-dreamsecurity-45038208",
+      "tier": "masterbot",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/masterbot/057-dreamproduct-45038208",
+      "tier": "masterbot",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/masterbot/058-dreamoperations-45038208",
+      "tier": "masterbot",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/masterbot/059-dreamstrategy-45038208",
+      "tier": "masterbot",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/masterbot/060-dreamexperiment-45038208",
+      "tier": "masterbot",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/masterbot/061-dreamsimulation-45038208",
+      "tier": "masterbot",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/masterbot/062-dreamdiscovery-45038208",
+      "tier": "masterbot",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/masterbot/063-dreamquality-45038208",
+      "tier": "masterbot",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/masterbot/064-dreamresource-45038208",
+      "tier": "masterbot",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/masterbot/065-dreamfuture-45038208",
+      "tier": "masterbot",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/domain/commandcore-45038208",
+      "tier": "domain_specialist",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/domain/dreamaiinfra-45038208",
+      "tier": "domain_specialist",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/domain/dreamadmin-45038208",
+      "tier": "domain_specialist",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/domain/dreamagents-45038208",
+      "tier": "domain_specialist",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/domain/dreamagriculture-45038208",
+      "tier": "domain_specialist",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/domain/dreamarts-45038208",
+      "tier": "domain_specialist",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/domain/dreamautomation-45038208",
+      "tier": "domain_specialist",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/domain/dreambizlaunch-45038208",
+      "tier": "domain_specialist",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/domain/dreamcodelab-45038208",
+      "tier": "domain_specialist",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/domain/dreamconstruction-45038208",
+      "tier": "domain_specialist",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/domain/dreamcontent-45038208",
+      "tier": "domain_specialist",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/domain/dreamcrypto-45038208",
+      "tier": "domain_specialist",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/domain/dreamcustintel-45038208",
+      "tier": "domain_specialist",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/domain/dreamcyber-45038208",
+      "tier": "domain_specialist",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/domain/dreamdata-45038208",
+      "tier": "domain_specialist",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/domain/dreamdecision-45038208",
+      "tier": "domain_specialist",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/domain/dreameducation-45038208",
+      "tier": "domain_specialist",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/domain/dreamempire-45038208",
+      "tier": "domain_specialist",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/domain/dreamentfinance-45038208",
+      "tier": "domain_specialist",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/domain/dreamfinance-45038208",
+      "tier": "domain_specialist",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/domain/dreamflow-45038208",
+      "tier": "domain_specialist",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/domain/dreamfood-45038208",
+      "tier": "domain_specialist",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/domain/dreamglobal-45038208",
+      "tier": "domain_specialist",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/domain/dreamhealth-45038208",
+      "tier": "domain_specialist",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/domain/dreaminfluence-45038208",
+      "tier": "domain_specialist",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/domain/dreamlegal-45038208",
+      "tier": "domain_specialist",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/domain/dreamloans-45038208",
+      "tier": "domain_specialist",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/domain/dreammaintenance-45038208",
+      "tier": "domain_specialist",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/domain/dreammarket-45038208",
+      "tier": "domain_specialist",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/domain/dreammilitary-45038208",
+      "tier": "domain_specialist",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/domain/dreamops-45038208",
+      "tier": "domain_specialist",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/domain/dreampayments-45038208",
+      "tier": "domain_specialist",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/domain/dreampersonalcare-45038208",
+      "tier": "domain_specialist",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/domain/dreamplanetary-45038208",
+      "tier": "domain_specialist",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/domain/dreamproservices-45038208",
+      "tier": "domain_specialist",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/domain/dreamproduction-45038208",
+      "tier": "domain_specialist",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/domain/dreamprotection-45038208",
+      "tier": "domain_specialist",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/domain/dreamrealestate-45038208",
+      "tier": "domain_specialist",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/domain/dreamretail-45038208",
+      "tier": "domain_specialist",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/domain/dreamsalespro-45038208",
+      "tier": "domain_specialist",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/domain/dreamscience-45038208",
+      "tier": "domain_specialist",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/domain/dreamsocial-45038208",
+      "tier": "domain_specialist",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/domain/dreamtrade-45038208",
+      "tier": "domain_specialist",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/domain/dreamtransport-45038208",
+      "tier": "domain_specialist",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/domain/gametitan-45038208",
+      "tier": "domain_specialist",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/domain/dreamaffiliate-45038208",
+      "tier": "domain_specialist",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/domain/dreamagency-45038208",
+      "tier": "domain_specialist",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/domain/dreamfoundry-45038208",
+      "tier": "domain_specialist",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/domain/dreamfranchise-45038208",
+      "tier": "domain_specialist",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/domain/dreamintegrations-45038208",
+      "tier": "domain_specialist",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/domain/dreamlicensing-45038208",
+      "tier": "domain_specialist",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/domain/dreamrobotics-45038208",
+      "tier": "domain_specialist",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/domain/dreamsaas-45038208",
+      "tier": "domain_specialist",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/domain/dreamstreaming-45038208",
+      "tier": "domain_specialist",
+      "status": "SPECIFIED_NOT_TRAINED"
+    },
+    {
+      "model_id": "dreamco/domain/dreamtravel-45038208",
+      "tier": "domain_specialist",
+      "status": "SPECIFIED_NOT_TRAINED"
+    }
+  ],
+  "truth_boundary": "Catalog presence and lifecycle labels do not prove a live adapter, runtime execution or production readiness."
+}
