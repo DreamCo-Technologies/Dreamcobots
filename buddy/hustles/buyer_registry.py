@@ -16,7 +16,7 @@ from typing import Any
 
 
 PROPERTY_TYPES = {"single_family", "small_multifamily", "condo", "land", "commercial"}
-BUYER_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]{2,79}$")
+BUYER_ID = re.compile(r"^buyer-[A-Za-z0-9][A-Za-z0-9._-]{2,74}$")
 
 
 def _timestamp(value: str, field: str) -> datetime:
