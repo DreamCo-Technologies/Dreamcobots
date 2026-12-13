@@ -54,7 +54,7 @@ jobs:
           import json
           from pathlib import Path
           from jsonschema import Draft202012Validator
-          for name in ("fleet_health", "model_leaderboard", "data_factory_stats"):
+          for name in ("fleet_health", "model_leaderboard", "data_factory_stats", "capability_catalog"):
               schema = json.loads(Path(f"public_radar/schema_contracts/{name}.schema.json").read_text())
               payload = json.loads(Path(f"public_radar/{name}.json").read_text())
               Draft202012Validator.check_schema(schema)
