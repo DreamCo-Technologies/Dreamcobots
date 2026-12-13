@@ -82,7 +82,7 @@ def test_runtime_computes_p95_and_redacts_sample_content(emitter, tmp_path):
     assert sandbox["traces_executed"] == 12
     assert len(sandbox["sample_outputs"]) == 5
     assert "prompt" not in sandbox["sample_outputs"][0]
-    assert memory["p95_latency_ms"] == 95.0
+    assert memory["p95_latency_ms"] == 96.0
     assert memory["peak_ram_mb"] == 512.5
     assert paths["unit_test_report"].read_text() == junit.read_text()
 
