@@ -14,7 +14,8 @@
     "specialist_repositories",
     "data_factory_status",
     "truth_boundary",
-    "issue_health"
+    "issue_health",
+    "bot_profiles"
   ],
   "properties": {
     "schema_version": {
@@ -215,6 +216,26 @@
             "null"
           ],
           "minimum": 0
+        }
+      }
+    },
+    "bot_profiles": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "catalogued",
+        "registry_status"
+      ],
+      "properties": {
+        "catalogued": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "registry_status": {
+          "enum": [
+            "NOT_REPORTED",
+            "CANONICAL_PROFILE_REGISTRY"
+          ]
         }
       }
     }
