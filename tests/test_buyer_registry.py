@@ -70,7 +70,12 @@ class BuyerRegistryTests(unittest.TestCase):
         self.assertEqual(result["match_count"], 0)
         self.assertEqual(result["held_unverified_or_expired_count"], 1)
 
-    def test_future_dated_proof_is_held(self):\n        self.register(proof_verified_at="2026-12-14T00:00:00Z")\n        result = self.match()\n        self.assertEqual(result["match_count"], 0)\n        self.assertEqual(result["held_unverified_or_expired_count"], 1)\n    def test_expired_proof_is_held(self):
+    def test_future_dated_proof_is_held(self):
+        self.register(proof_verified_at="2026-12-14T00:00:00Z")
+        result = self.match()
+        self.assertEqual(result["match_count"], 0)
+        self.assertEqual(result["held_unverified_or_expired_count"], 1)
+    def test_expired_proof_is_held(self):
         self.register(proof_expires_at="2026-12-12T00:00:00Z")
         result = self.match()
         self.assertEqual(result["match_count"], 0)
@@ -91,7 +96,26 @@ class BuyerRegistryTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             self.register(max_ltv_ratio=1.2)
 
-    def test_registry_result_binds_verified_evidence_for_underwriting(self):\n        self.register()\n        result = self.match()\n        lead = apply_verified_buyer_matches({"deal_id": "deal-1"}, result, tenant_id="tenant-a", user_id="user-a")\n        self.assertEqual(lead["identified_vetted_buyers"], 1)\n        self.assertEqual(lead["verified_buyer_matches"], 1)\n        self.assertTrue(lead["buyer_match_evidence_verified"])\n        self.assertEqual(lead["verified_buyer_match_ids"], ["buyer-opaque-001"])\n\n    def test_untrusted_match_payload_cannot_be_bound(self):\n        with self.assertRaises(ValueError):\n            apply_verified_buyer_matches({}, {"tenant_id": "tenant-a", "user_id": "user-a", "no_contact_details_returned": False, "matches": []}, tenant_id="tenant-a", user_id="user-a")\n    def test_registry_evidence_cannot_cross_tenant_or_user_scope(self):\n        self.register()\n        result = self.match()\n        with self.assertRaises(ValueError):\n            apply_verified_buyer_matches({}, result, tenant_id="tenant-b", user_id="user-a")\n        with self.assertRaises(ValueError):\n            apply_verified_buyer_matches({}, result, tenant_id="tenant-a", user_id="user-b")\n    def test_no_personal_contact_fields_are_returned(self):
+    def test_registry_result_binds_verified_evidence_for_underwriting(self):
+        self.register()
+        result = self.match()
+        lead = apply_verified_buyer_matches({"deal_id": "deal-1"}, result, tenant_id="tenant-a", user_id="user-a")
+        self.assertEqual(lead["identified_vetted_buyers"], 1)
+        self.assertEqual(lead["verified_buyer_matches"], 1)
+        self.assertTrue(lead["buyer_match_evidence_verified"])
+        self.assertEqual(lead["verified_buyer_match_ids"], ["buyer-opaque-001"])
+
+    def test_untrusted_match_payload_cannot_be_bound(self):
+        with self.assertRaises(ValueError):
+            apply_verified_buyer_matches({}, {"tenant_id": "tenant-a", "user_id": "user-a", "no_contact_details_returned": False, "matches": []}, tenant_id="tenant-a", user_id="user-a")
+    def test_registry_evidence_cannot_cross_tenant_or_user_scope(self):
+        self.register()
+        result = self.match()
+        with self.assertRaises(ValueError):
+            apply_verified_buyer_matches({}, result, tenant_id="tenant-b", user_id="user-a")
+        with self.assertRaises(ValueError):
+            apply_verified_buyer_matches({}, result, tenant_id="tenant-a", user_id="user-b")
+    def test_no_personal_contact_fields_are_returned(self):
         self.register()
         result = self.match()
         serialized = str(result).lower()
