@@ -29,7 +29,7 @@ No holdout prompt, answer, expected output, hidden task, or generated completion
 
 ## Model and router metrics
 
-The current exporter publishes only aggregate model benchmark evidence when the dedicated allowlisted JSONL exists. It also projects the reviewed external model catalog and the 23-connector free/premium routing policy without secret references. Amazon Ergo is distinguished as an open-weight checkpoint family; Amazon Bedrock hosted inference is separately shown as paid and approval-gated. Router confusion matrices, escalation/fallback rates, p50/p95/p99 latency and memory metrics remain `NOT_REPORTED` until a dedicated aggregate-only producer emits pinned model/provider versions and task-suite identifiers. No metric is inferred from model catalogs or planned benchmarks.
+The current exporter publishes only aggregate model benchmark evidence when the dedicated allowlisted JSONL exists, including per-suite pass-rate/score summaries and p50/p95/p99 latency. It also projects the reviewed external model catalog and the 23-connector free/premium routing policy without secret references. Amazon Ergo is distinguished as an open-weight checkpoint family; Amazon Bedrock hosted inference is separately shown as paid and approval-gated. Router confusion matrices, escalation/fallback rates, p50/p95/p99 latency and memory metrics remain `NOT_REPORTED` until a dedicated aggregate-only producer emits pinned model/provider versions and task-suite identifiers. No metric is inferred from model catalogs or planned benchmarks.
 
 ## Provenance and curriculum
 
