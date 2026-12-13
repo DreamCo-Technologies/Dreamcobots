@@ -74,6 +74,24 @@ class PublicRadarExportTests(unittest.TestCase):
         self.assertIsNone(capability["bot_profiles"][0]["dependencies"])
         self.assertNotIn("source", capability["bot_profiles"][0])
 
+    def test_only_explicit_trained_states_count_as_trained(self):
+        registry_path = self.root / "config/model-fleet-120-registry.json"
+        registry = json.loads(registry_path.read_text(encoding="utf-8"))
+        registry["domain_models"][0]["model_status"] = "TRAINED_UNVALIDATED"
+        registry_path.write_text(json.dumps(registry), encoding="utf-8")
+        output = self.root / "trained-out"
+        build(self.root, output, None, "a" * 40)
+        leaderboard = json.loads((output / "model_leaderboard.json").read_text())
+        self.assertEqual(leaderboard["trained_model_count"], 1)
+        self.assertTrue(leaderboard["models"][1]["trained"])
+        registry["domain_models"][0]["model_status"] = "TRAINING_PLANNED"
+        registry_path.write_text(json.dumps(registry), encoding="utf-8")
+        output = self.root / "unknown-out"
+        build(self.root, output, None, "a" * 40)
+        leaderboard = json.loads((output / "model_leaderboard.json").read_text())
+        self.assertEqual(leaderboard["trained_model_count"], 0)
+        self.assertFalse(leaderboard["models"][1]["trained"])
+
     def test_commit_pinned_aggregate_metrics_are_summarized(self):
         telemetry = self.root / "artifacts/telemetry/public-radar"
         telemetry.mkdir(parents=True)
