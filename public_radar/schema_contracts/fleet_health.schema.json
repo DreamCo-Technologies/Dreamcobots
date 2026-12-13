@@ -15,7 +15,8 @@
     "data_factory_status",
     "truth_boundary",
     "issue_health",
-    "bot_profiles"
+    "bot_profiles",
+    "routing_metrics_status"
   ],
   "properties": {
     "schema_version": {
@@ -238,6 +239,12 @@
           ]
         }
       }
+    },
+    "routing_metrics_status": {
+      "enum": [
+        "NOT_REPORTED",
+        "REPORTED"
+      ]
     }
   }
 }
