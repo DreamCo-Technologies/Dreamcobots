@@ -228,7 +228,7 @@ def export_data_factory_stats(commit_sha: str, generated_at: str) -> dict[str, A
     if catalog_path:
         try:
             catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
-            rows = catalog if isinstance(catalog, list) else catalog.get("repositories", catalog.get("specialists", [])) if isinstance(catalog, dict) else None
+            rows = catalog if isinstance(catalog, list) else catalog.get("specialist_repositories", catalog.get("repositories", catalog.get("specialists", []))) if isinstance(catalog, dict) else None
             if not isinstance(rows, list):
                 raise ValueError("Unsupported specialist catalog shape")
             registered = len(rows)
@@ -250,6 +250,53 @@ def export_data_factory_stats(commit_sha: str, generated_at: str) -> dict[str, A
     }
 
 
+
+def export_capability_catalog(commit_sha: str, generated_at: str) -> dict[str, Any]:
+    """Publish only public-safe capability identifiers and coarse lifecycle states."""
+    catalog_path = first_existing(CATALOG_CANDIDATES)
+    rows: list[Any] = []
+    if catalog_path:
+        try:
+            catalog = json.loads(catalog_path.read_text(encoding="utf-8"))
+            rows = catalog if isinstance(catalog, list) else catalog.get("specialist_repositories", catalog.get("repositories", catalog.get("specialists", []))) if isinstance(catalog, dict) else None
+            if not isinstance(rows, list):
+                raise ValueError("Unsupported specialist catalog shape")
+        except (OSError, json.JSONDecodeError, ValueError) as exc:
+            raise RuntimeError("Capability catalog could not be safely interpreted; refusing to publish.") from exc
+    allowed_states = {"discovered", "configured", "connected", "authorized", "healthy", "sandbox-verified", "production-verified"}
+    capabilities = []
+    for row in rows:
+        if not isinstance(row, dict):
+            continue
+        repo = str(row.get("repository", ""))
+        capability = str(row.get("capability_id", ""))
+        domain = str(row.get("domain", ""))
+        state = str(row.get("current_state", "discovered")).lower()
+        if not re.fullmatch(r"[a-z0-9][a-z0-9-]{1,79}", repo):
+            continue
+        if not re.fullmatch(r"dreamco\.[a-z0-9_.-]{2,80}", capability):
+            continue
+        if not re.fullmatch(r"[a-z0-9_ -]{2,64}", domain):
+            domain = "unclassified"
+        capabilities.append({
+            "repository": repo,
+            "capability_id": capability,
+            "domain": domain,
+            "lifecycle_state": state if state in allowed_states else "unrecognized",
+            "repository_exists": row.get("repository_exists") is True,
+            "runtime_verified": row.get("runtime_verified") is True,
+        })
+    return {
+        "schema_version": "1.0.0",
+        "generated_at": generated_at,
+        "commit_sha": commit_sha,
+        "registered_count": len(capabilities),
+        "runtime_verified_count": sum(1 for item in capabilities if item["runtime_verified"]),
+        "capabilities": capabilities,
+        "interpretation": "Catalog metadata only; runtime_verified is true only when explicitly recorded by the source registry.",
+    }
+
+
 def assert_public_safe(payload: dict[str, Any]) -> None:
     serialized = json.dumps(payload, sort_keys=True)
     if SECRET_VALUE.search(serialized) or PRIVATE_PATH.search(serialized) or PRIVATE_EMAIL.search(serialized):
@@ -265,6 +312,7 @@ def main() -> None:
         "fleet_health.json": export_fleet_health(commit_sha, generated_at),
         "model_leaderboard.json": export_model_leaderboard(commit_sha, generated_at),
         "data_factory_stats.json": export_data_factory_stats(commit_sha, generated_at),
+        "capability_catalog.json": export_capability_catalog(commit_sha, generated_at),
     }
     OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
     for filename, payload in outputs.items():
