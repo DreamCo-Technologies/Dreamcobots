@@ -83,6 +83,23 @@ class ContractFlippingEngineTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 self.engine.evaluate_deal(tenant_id="tenant-a", user_id="user-a", lead=lead)
 
+    def test_all_qualified_strategies_require_a_verified_buyer_match(self):
+        lead = self.valid_lead()
+        lead["verified_buyer_matches"] = 0
+        lead["buyer_match_evidence_verified"] = False
+        result = self.engine.evaluate_deal(tenant_id="tenant-a", user_id="user-a", lead=lead)
+        self.assertFalse(result["qualified_for_human_review"])
+        self.assertIn("NO_VERIFIED_PREMATCHED_BUYER", result["risk_flags"])
+
+    def test_co_wholesale_requires_verified_partner_agreement_and_assignability(self):
+        lead = self.valid_lead()
+        lead["strategy"] = "co_wholesale_jv"
+        result = self.engine.evaluate_deal(tenant_id="tenant-a", user_id="user-a", lead=lead)
+        self.assertFalse(result["qualified_for_human_review"])
+        self.assertIn("CO_WHOLESALE_JV_PARTNER_AGREEMENT_OR_ASSIGNABILITY_UNVERIFIED", result["risk_flags"])
+        lead.update({"verified_jv_partner": True, "jv_agreement_approved": True, "contract_assignability_verified": True})
+        approved = self.engine.evaluate_deal(tenant_id="tenant-a", user_id="user-a", lead=lead)
+        self.assertTrue(approved["qualified_for_human_review"])
     def test_personal_life_event_tags_do_not_score_distress(self):
         lead = self.valid_lead()
         lead["property_signal_tags"] = ["probate", "divorce", "inherited"]
