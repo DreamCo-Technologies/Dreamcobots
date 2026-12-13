@@ -232,7 +232,6 @@ test("real-estate buyer buy boxes enforce PostgreSQL owner isolation and server-
     import("../server/db"),
     import("../server/real-estate-buyer-storage"),
   ]);
-  closeDatabase = async () => { await pool.end(); await admin.end(); };
 
   const ownerA = "oauth_" + randomBytes(24).toString("hex");
   const ownerB = "oauth_" + randomBytes(24).toString("hex");
@@ -304,5 +303,7 @@ test("real-estate buyer buy boxes enforce PostgreSQL owner isolation and server-
     assert.equal(afterExpired.heldUnverifiedOrExpiredCount, 1);
   } finally {
     await admin.query("DELETE FROM real_estate_buyer_buyboxes WHERE owner_id = ANY($1::text[])", [[ownerA, ownerB]]);
+    await admin.end();
+    await pool.end();
   }
 });
