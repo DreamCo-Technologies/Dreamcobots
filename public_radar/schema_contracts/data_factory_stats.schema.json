@@ -1,0 +1,57 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DreamCo Public Data Factory Summary",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "generated_at",
+    "commit_sha",
+    "metrics",
+    "interpretation"
+  ],
+  "properties": {
+    "schema_version": {
+      "type": "string",
+      "pattern": "^\\d+\\.\\d+\\.\\d+$"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "commit_sha": {
+      "type": "string",
+      "pattern": "^[0-9a-f]{40}$"
+    },
+    "interpretation": {
+      "type": "string"
+    },
+    "metrics": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "dedup_manifest_entries",
+        "registered_specialist_repositories",
+        "runtime_verified_specialist_repositories",
+        "verified_unique_cleanroom_artifacts"
+      ],
+      "properties": {
+        "dedup_manifest_entries": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "registered_specialist_repositories": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "runtime_verified_specialist_repositories": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "verified_unique_cleanroom_artifacts": {
+          "const": 0
+        }
+      }
+    }
+  }
+}
