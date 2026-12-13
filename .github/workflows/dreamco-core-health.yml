@@ -86,6 +86,9 @@ jobs:
       - name: Bot fleet contract
         run: |
           npx tsx tools/generate_bot_fleet_catalog.ts
+          python3 tools/generate_buddy_bot_calculators.py
+          npx tsx tools/generate_buddy_fleet_quality_program.ts
+          npm run buddy:calculators
           npm run buddy:fleet-quality
           # Regenerate deterministic E2E evidence before the strict committed-artifact check.
           node --import tsx tools/run_bot_fleet_e2e.ts
