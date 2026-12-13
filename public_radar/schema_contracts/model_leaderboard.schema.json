@@ -463,7 +463,13 @@
         "model_family_count",
         "hosted_provider_model_count",
         "model_families",
-        "hosted_provider_models"
+        "hosted_provider_models",
+        "artifact_source_count",
+        "inference_provider_count",
+        "artifact_sources",
+        "inference_providers",
+        "weight_access_classes",
+        "capability_areas"
       ],
       "properties": {
         "status": {
@@ -685,6 +691,161 @@
               }
             }
           }
+        },
+        "artifact_source_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "inference_provider_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "artifact_sources": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "name",
+              "url",
+              "access",
+              "metadata_status",
+              "integration_status",
+              "router_connector_id",
+              "exact_checkpoint_license_review_required",
+              "automatic_download",
+              "automatic_execution"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string",
+                "maxLength": 160
+              },
+              "url": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uri"
+              },
+              "access": {
+                "type": "string",
+                "maxLength": 100
+              },
+              "metadata_status": {
+                "type": "string",
+                "maxLength": 100
+              },
+              "integration_status": {
+                "type": "string",
+                "maxLength": 100
+              },
+              "router_connector_id": {
+                "type": "string",
+                "maxLength": 120
+              },
+              "exact_checkpoint_license_review_required": {
+                "type": "boolean"
+              },
+              "automatic_download": {
+                "type": "boolean"
+              },
+              "automatic_execution": {
+                "type": "boolean"
+              }
+            }
+          }
+        },
+        "inference_providers": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "provider",
+              "mode",
+              "protocol",
+              "implementation_status",
+              "configuration_status",
+              "paid_calls_automatic",
+              "connection_truth"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "provider": {
+                "type": "string",
+                "maxLength": 120
+              },
+              "mode": {
+                "type": "string",
+                "maxLength": 40
+              },
+              "protocol": {
+                "type": "string",
+                "maxLength": 80
+              },
+              "implementation_status": {
+                "type": "string",
+                "maxLength": 80
+              },
+              "configuration_status": {
+                "type": "string",
+                "maxLength": 80
+              },
+              "paid_calls_automatic": {
+                "type": "boolean"
+              },
+              "connection_truth": {
+                "type": "string",
+                "maxLength": 120
+              }
+            }
+          }
+        },
+        "weight_access_classes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "label",
+              "download_cost",
+              "rights"
+            ],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "label": {
+                "type": "string",
+                "maxLength": 120
+              },
+              "download_cost": {
+                "type": "string",
+                "maxLength": 300
+              },
+              "rights": {
+                "type": "string",
+                "maxLength": 300
+              }
+            }
+          }
+        },
+        "capability_areas": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 100
+          },
+          "maxItems": 100
         }
       }
     }
