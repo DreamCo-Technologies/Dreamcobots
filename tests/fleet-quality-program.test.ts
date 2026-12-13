@@ -48,7 +48,8 @@ test("every declared capability has repeatable evidence and an honest competitor
   assert.ok(capabilities.every((capability) => capability.repository_contract_status === "passed"));
   assert.ok(capabilities.every((capability) => capability.live_competitor_benchmark_status === "not_run"));
   assert.ok(capabilities.every((capability) => capability.live_end_to_end_status === "not_run"));
-  assert.ok(capabilities.every((capability) => capability.benchmark_dimensions.length >= 10));
+  assert.ok(program.benchmark_dimensions.length >= 10);
+  assert.ok(capabilities.every((capability) => capability.benchmark_dimensions_ref === "benchmark_dimensions"));
 });
 
 test("quality workers resolve to real fleet profiles and cannot self-release", () => {
