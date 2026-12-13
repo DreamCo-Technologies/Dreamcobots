@@ -81,6 +81,16 @@ def runtime_connection_evidence_valid(document):
     return all_verified_claim is all_verified
 
 
+def production_runtime_smoke_ready(document):
+    """Require application readiness, not only a healthy liveness endpoint."""
+    return (
+        document.get("passed") is True
+        and document.get("health_status") == 200
+        and document.get("readiness_status") == 200
+        and document.get("application_ready") is True
+    )
+
+
 def work_platform_benchmarks_ready(document):
     """A missing work catalog or empty generated backlog is a certification failure."""
     cases = document.get("cases")
@@ -101,7 +111,7 @@ def main()->int:
     checks={
       'production_verification':d['verification'].get('productionReady') is True,
       'speed_accuracy':d['speed_accuracy'].get('ok') is True,
-      'production_runtime_smoke':d['runtime_smoke'].get('passed') is True,
+      'production_runtime_smoke':production_runtime_smoke_ready(d['runtime_smoke']),
       'trusted_code_static_audit':not d['code_trust'].get('release_blockers',['missing']),
       'bot_accounting':d['bot_accounting'].get('accounting_complete') is True,
       'legacy_recovery_inventory':d['legacy_recovery'].get('file_count',0)>0,

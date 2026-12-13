@@ -47,6 +47,7 @@ on:
       - "tests/test_foundry_training_pipeline.py"
       - "tests/test_buddy_private_holdout_benchmark.py"
       - "tests/test_model_foundry_ci_dependencies.py"
+      - "tests/test_runtime_connection_probe_evidence.py"
       - "docs/DREAMCO_PRIVATE_HOLDOUT_BENCHMARKS.md"
       - "docs/FULL_SYSTEM_CERTIFICATION_AND_HOLDOUT_VALIDATION.md"
       - "tests/test_full_system_operational_certification.py"
@@ -104,6 +105,7 @@ on:
       - "tests/test_foundry_training_pipeline.py"
       - "tests/test_buddy_private_holdout_benchmark.py"
       - "tests/test_model_foundry_ci_dependencies.py"
+      - "tests/test_runtime_connection_probe_evidence.py"
       - "docs/DREAMCO_PRIVATE_HOLDOUT_BENCHMARKS.md"
       - "docs/FULL_SYSTEM_CERTIFICATION_AND_HOLDOUT_VALIDATION.md"
       - "tests/test_full_system_operational_certification.py"
@@ -176,7 +178,7 @@ jobs:
 
       - name: Validate certification policies
         run: |
-          python3 -m unittest tests.test_smoke_production_runtime tests.test_full_system_operational_certification tests.test_trusted_code_delivery tests.test_change_impact_test_policy tests.test_recovery_ontology_workforce_runtime tests.test_unified_bot_cohorts tests.test_model_foundry tests.test_train_buddy_division_model_cli tests.test_full_system_certification_workflow_order tests.test_foundry_training_pipeline tests.test_buddy_private_holdout_benchmark tests.test_model_foundry_ci_dependencies
+          python3 -m unittest tests.test_smoke_production_runtime tests.test_full_system_operational_certification tests.test_trusted_code_delivery tests.test_change_impact_test_policy tests.test_recovery_ontology_workforce_runtime tests.test_unified_bot_cohorts tests.test_model_foundry tests.test_train_buddy_division_model_cli tests.test_full_system_certification_workflow_order tests.test_foundry_training_pipeline tests.test_buddy_private_holdout_benchmark tests.test_model_foundry_ci_dependencies tests.test_runtime_connection_probe_evidence
           node --import tsx --test tests/server-health-runtime-policy.test.ts
 
       - name: Recover and unify legacy bot system
@@ -268,6 +270,36 @@ jobs:
         if: always()
         continue-on-error: ${{ github.event_name == 'pull_request' }}
         run: python3 tools/build_full_system_certification.py
+
+      - name: Enforce exact-head full system certification
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import json
+          from pathlib import Path
+          path = Path("config/generated/full-system-operational-certification.json")
+          if not path.is_file():
+              raise SystemExit("Full System Certification receipt is missing")
+          receipt = json.loads(path.read_text(encoding="utf-8"))
+          blockers = receipt.get("release_blockers", [])
+          certified = (
+              receipt.get("status") == "certified"
+              and receipt.get("core_operational_certified") is True
+              and receipt.get("all_declared_runtime_connections_verified") is True
+              and receipt.get("fully_operational_and_connected_claim_allowed") is True
+              and not blockers
+          )
+          if not certified:
+              print(json.dumps({
+                  "status": receipt.get("status"),
+                  "core_operational_certified": receipt.get("core_operational_certified"),
+                  "runtime_connections_verified": receipt.get("all_declared_runtime_connections_verified"),
+                  "fully_operational_claim_allowed": receipt.get("fully_operational_and_connected_claim_allowed"),
+                  "release_blockers": blockers,
+              }, indent=2))
+              raise SystemExit("Certification blocked: exact-head receipt is not fully certified")
+          print("Exact-head Full System Certification is fully certified.")
+          PY
 
       - name: Build live-user readiness
         if: always()
