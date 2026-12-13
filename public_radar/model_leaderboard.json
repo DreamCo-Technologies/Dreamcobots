@@ -1532,5 +1532,294 @@
     ]
   },
   "routing_metrics_status": "NOT_REPORTED",
-  "router_confusion_matrix": null
+  "router_confusion_matrix": null,
+  "external_model_catalog": {
+    "status": "CATALOGUED",
+    "catalog_reviewed_on": "2026-12-11",
+    "stale_after_days": 7,
+    "model_family_count": 10,
+    "hosted_provider_model_count": 6,
+    "model_families": [
+      {
+        "id": "gpt-oss",
+        "label": "gpt-oss",
+        "developer": "OpenAI",
+        "access": "open_weight",
+        "license": "Apache-2.0 plus usage policy",
+        "official_source": "https://openai.com/open-models/",
+        "modalities": [],
+        "context_window_tokens": null,
+        "maximum_output_tokens": null,
+        "weight_formats": [
+          "safetensors"
+        ],
+        "checkpoint_variants": [],
+        "exact_checkpoint_review_required": true
+      },
+      {
+        "id": "gemma",
+        "label": "Gemma",
+        "developer": "Google",
+        "access": "open_weight",
+        "license": "Gemma Terms of Use; verify the exact release",
+        "official_source": "https://ai.google.dev/gemma/docs",
+        "modalities": [],
+        "context_window_tokens": null,
+        "maximum_output_tokens": null,
+        "weight_formats": [
+          "safetensors"
+        ],
+        "checkpoint_variants": [],
+        "exact_checkpoint_review_required": true
+      },
+      {
+        "id": "qwen-coder",
+        "label": "Qwen Coder",
+        "developer": "Qwen",
+        "access": "open_weight",
+        "license": "Varies by exact checkpoint; verify the model card",
+        "official_source": "https://github.com/QwenLM/Qwen",
+        "modalities": [],
+        "context_window_tokens": null,
+        "maximum_output_tokens": null,
+        "weight_formats": [
+          "safetensors"
+        ],
+        "checkpoint_variants": [],
+        "exact_checkpoint_review_required": true
+      },
+      {
+        "id": "deepseek-coder",
+        "label": "DeepSeek Coder",
+        "developer": "DeepSeek",
+        "access": "open_weight",
+        "license": "Code and model licenses apply; verify the exact checkpoint",
+        "official_source": "https://github.com/deepseek-ai/DeepSeek-Coder",
+        "modalities": [],
+        "context_window_tokens": null,
+        "maximum_output_tokens": null,
+        "weight_formats": [
+          "safetensors"
+        ],
+        "checkpoint_variants": [],
+        "exact_checkpoint_review_required": true
+      },
+      {
+        "id": "mistral-open-code",
+        "label": "Mistral Open Coding",
+        "developer": "Mistral AI",
+        "access": "mixed_by_checkpoint",
+        "license": "Varies from Apache-2.0 to custom terms; verify the exact checkpoint",
+        "official_source": "https://docs.mistral.ai/models/",
+        "modalities": [],
+        "context_window_tokens": null,
+        "maximum_output_tokens": null,
+        "weight_formats": [
+          "safetensors"
+        ],
+        "checkpoint_variants": [],
+        "exact_checkpoint_review_required": true
+      },
+      {
+        "id": "starcoder2",
+        "label": "StarCoder2",
+        "developer": "BigCode collaboration",
+        "access": "open_weight",
+        "license": "BigCode OpenRAIL-M v1",
+        "official_source": "https://huggingface.co/docs/transformers/model_doc/starcoder2",
+        "modalities": [],
+        "context_window_tokens": null,
+        "maximum_output_tokens": null,
+        "weight_formats": [
+          "safetensors"
+        ],
+        "checkpoint_variants": [],
+        "exact_checkpoint_review_required": true
+      },
+      {
+        "id": "llama",
+        "label": "Llama",
+        "developer": "Meta",
+        "access": "source_available_weights",
+        "license": "Llama community license; not automatically an open-source license",
+        "official_source": "https://www.llama.com/llama-downloads/",
+        "modalities": [],
+        "context_window_tokens": null,
+        "maximum_output_tokens": null,
+        "weight_formats": [
+          "safetensors"
+        ],
+        "checkpoint_variants": [],
+        "exact_checkpoint_review_required": true
+      },
+      {
+        "id": "olmo",
+        "label": "OLMo",
+        "developer": "Allen Institute for AI",
+        "access": "open_weight_and_training_artifacts",
+        "license": "Varies by exact checkpoint and data artifact; verify the model card",
+        "official_source": "https://allenai.org/olmo",
+        "modalities": [],
+        "context_window_tokens": null,
+        "maximum_output_tokens": null,
+        "weight_formats": [
+          "safetensors"
+        ],
+        "checkpoint_variants": [],
+        "exact_checkpoint_review_required": true
+      },
+      {
+        "id": "nemotron",
+        "label": "Nemotron",
+        "developer": "NVIDIA",
+        "access": "mixed_by_checkpoint",
+        "license": "Verify the exact model card and release terms",
+        "official_source": "https://build.nvidia.com/explore/discover",
+        "modalities": [],
+        "context_window_tokens": null,
+        "maximum_output_tokens": null,
+        "weight_formats": [
+          "safetensors"
+        ],
+        "checkpoint_variants": [],
+        "exact_checkpoint_review_required": true
+      },
+      {
+        "id": "amazon-ergo-1.0",
+        "label": "Amazon Ergo 1.0",
+        "developer": "Amazon Frontier Model Research",
+        "access": "open_weight",
+        "license": "Amazon Ergo Open-Weights License; commercial use permitted subject to AUP; include license; separate written agreement required for MaaS only above US$20M aggregate annual gross revenue",
+        "official_source": "https://huggingface.co/Amazon-FMR/Ergo",
+        "model_id": "Amazon-FMR/Ergo",
+        "architecture": "1.1T-parameter mixture-of-experts; 55B active parameters per token",
+        "modalities": [
+          "text"
+        ],
+        "context_window_tokens": 1048576,
+        "maximum_output_tokens": 131072,
+        "weight_formats": [
+          "safetensors"
+        ],
+        "checkpoint_variants": [
+          {
+            "id": "mxfp4",
+            "repository": "Amazon-FMR/Ergo",
+            "download_size_gb": 626
+          },
+          {
+            "id": "mxfp8",
+            "repository": "Amazon-FMR/Ergo-mxfp8",
+            "download_size_gb": 1170
+          },
+          {
+            "id": "bf16",
+            "repository": "Amazon-FMR/Ergo-bf16",
+            "download_size_gb": 2220
+          }
+        ],
+        "exact_checkpoint_review_required": true
+      }
+    ],
+    "hosted_provider_models": [
+      {
+        "id": "frontier-openai-api",
+        "label": "OpenAI frontier API",
+        "provider": "OpenAI",
+        "access": "hosted_api",
+        "official_source": "https://platform.openai.com/docs/models",
+        "exact_model_id_required_at_run": true,
+        "exact_model_id": "",
+        "inference_profiles": [],
+        "adapter_status": "configuration_required",
+        "free_tier": false,
+        "paid_approval_required": false,
+        "pricing_usd_per_million_tokens": null
+      },
+      {
+        "id": "frontier-anthropic-api",
+        "label": "Anthropic frontier API",
+        "provider": "Anthropic",
+        "access": "hosted_api",
+        "official_source": "https://docs.anthropic.com/en/docs/about-claude/models/overview",
+        "exact_model_id_required_at_run": true,
+        "exact_model_id": "",
+        "inference_profiles": [],
+        "adapter_status": "configuration_required",
+        "free_tier": false,
+        "paid_approval_required": false,
+        "pricing_usd_per_million_tokens": null
+      },
+      {
+        "id": "frontier-gemini-api",
+        "label": "Gemini frontier API",
+        "provider": "Google",
+        "access": "hosted_api",
+        "official_source": "https://ai.google.dev/gemini-api/docs/models",
+        "exact_model_id_required_at_run": true,
+        "exact_model_id": "",
+        "inference_profiles": [],
+        "adapter_status": "configuration_required",
+        "free_tier": false,
+        "paid_approval_required": false,
+        "pricing_usd_per_million_tokens": null
+      },
+      {
+        "id": "frontier-mistral-api",
+        "label": "Mistral frontier API",
+        "provider": "Mistral AI",
+        "access": "hosted_api",
+        "official_source": "https://docs.mistral.ai/models/",
+        "exact_model_id_required_at_run": true,
+        "exact_model_id": "",
+        "inference_profiles": [],
+        "adapter_status": "configuration_required",
+        "free_tier": false,
+        "paid_approval_required": false,
+        "pricing_usd_per_million_tokens": null
+      },
+      {
+        "id": "frontier-xai-api",
+        "label": "xAI frontier API",
+        "provider": "xAI",
+        "access": "hosted_api",
+        "official_source": "https://docs.x.ai/developers/models",
+        "exact_model_id_required_at_run": true,
+        "exact_model_id": "",
+        "inference_profiles": [],
+        "adapter_status": "configuration_required",
+        "free_tier": false,
+        "paid_approval_required": false,
+        "pricing_usd_per_million_tokens": null
+      },
+      {
+        "id": "frontier-amazon-ergo-bedrock",
+        "label": "Amazon Ergo 1.0 on Amazon Bedrock",
+        "provider": "Amazon",
+        "access": "hosted_api",
+        "official_source": "https://docs.aws.amazon.com/bedrock/latest/userguide/model-card-amazon-ergo-1-0.html",
+        "exact_model_id_required_at_run": true,
+        "exact_model_id": "amazon.ergo-1.0",
+        "inference_profiles": [
+          "global.amazon.ergo-1.0",
+          "us.amazon.ergo-1.0"
+        ],
+        "adapter_status": "configuration_required",
+        "free_tier": false,
+        "paid_approval_required": true,
+        "pricing_usd_per_million_tokens": {
+          "global": {
+            "input": 1,
+            "output": 3,
+            "cache_read": 0.03
+          },
+          "us": {
+            "input": 1.1,
+            "output": 3.3,
+            "cache_read": 0.033
+          }
+        }
+      }
+    ]
+  }
 }
