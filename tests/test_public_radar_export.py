@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tools.export_public_radar import build, workflow_summary
+from tools.export_public_radar import build, issue_summary, workflow_summary
 
 
 class PublicRadarExportTests(unittest.TestCase):
@@ -82,6 +82,17 @@ class PublicRadarExportTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "Forbidden sensitive field"):
             build(self.root, self.root / "out", None, "a" * 40)
 
+    def test_issue_summary_exposes_only_aggregate_counts(self):
+        path = self.root / "issue-counts.json"
+        path.write_text(json.dumps({"open_issues": 100, "open_production_readiness_issues": 16}), encoding="utf-8")
+        summary = issue_summary(path)
+        self.assertEqual(summary["status"], "AVAILABLE")
+        self.assertEqual(summary["open_issues"], 100)
+        self.assertEqual(summary["open_production_readiness_issues"], 16)
+        path.write_text(json.dumps({"open_issues": 1, "open_production_readiness_issues": 0, "issue_titles": ["private"]}), encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "only open_issues"):
+            issue_summary(path)
+
     def test_workflow_metadata_is_reduced_to_latest_public_status(self):
         payload = {"workflow_runs":[
             {"workflow_id":1,"name":"Core Health","status":"completed","conclusion":"failure","run_number":1,"updated_at":"2026-12-11T10:00:00Z","html_url":"https://github.com/DreamCo-Technologies/Dreamcobots/actions/runs/1","actor":{"login":"private-user"}},
@@ -91,6 +102,8 @@ class PublicRadarExportTests(unittest.TestCase):
         path.write_text(json.dumps(payload), encoding="utf-8")
         summary = workflow_summary(path)
         self.assertEqual(summary["pass_rate_percent"], 100)
+        self.assertEqual(summary["success_count"], 1)
+        self.assertEqual(summary["failure_count"], 0)
         self.assertEqual(len(summary["latest_by_workflow"]), 1)
         self.assertEqual(summary["latest_by_workflow"][0]["conclusion"], "success")
         self.assertNotIn("actor", summary["latest_by_workflow"][0])
