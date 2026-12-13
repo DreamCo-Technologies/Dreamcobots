@@ -51,7 +51,7 @@ class ContractFlippingEngineTests(unittest.TestCase):
         lead["identified_vetted_buyers"] = 0
         lead["buyer_match_evidence_verified"] = False
         result = self.engine.evaluate_deal(tenant_id="tenant-a", user_id="user-a", lead=lead)
-        self.assertIsNone(result["evidence"]["verified_buyer_matches"] if not lead["buyer_match_evidence_verified"] else 0)
+        self.assertEqual(result["evidence"]["verified_buyer_matches"], 0)
         self.assertTrue(result["evidence"]["cash_sales_are_not_buyer_identity_proof"])
 
     def test_no_cash_is_not_claimed_without_verified_funding_and_no_obligations(self):
