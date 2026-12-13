@@ -38,3 +38,24 @@ The underwriting engine now requires a operator-reviewed, consented pre-matched 
 ## Validation
 
 Unit tests cover tenant/user isolation, expired or unverified proof, buyer consent, market and underwriting fit, privacy-minimized output, and binding of verified matches into underwriting evidence.
+
+
+## Authenticated application integration
+
+The repository now also includes a PostgreSQL-backed application path:
+
+- \`shared/schema.ts\`: owner-scoped \`real_estate_buyer_buyboxes\` Drizzle table.
+- \`migrations/20261213_buddy_real_estate_buyer_registry.sql\`: table constraints, owner index, forced row-level security, and transaction-local owner policy.
+- \`server/real-estate-buyer-storage.ts\`: owner-scoped persistence, buy-box validation, proof freshness checks, and server-side deterministic matching.
+- \`server/routes.ts\`: authenticated routes:
+  - \`GET /api/buddy/real-estate/buyers\`
+  - \`PUT /api/buddy/real-estate/buyers\`
+  - \`POST /api/buddy/real-estate/buyers/match\`
+
+The API derives the owner from the verified OAuth session; it does not accept an owner or tenant ID from request JSON. Write routes require same-origin requests. Buyer proof freshness uses the server clock, so callers cannot backdate an expired proof. The API returns opaque buyer IDs and evidence flags only, not contact details. It does not send buyer packets or outreach.
+
+The cash-capacity flag is explicitly an operator-reviewed assertion plus a proof reference. The application does not inspect bank documents or independently verify balances. Humans must re-check current proof and approve each transaction-specific disclosure or offer.
+
+### Deployment boundary
+
+The migration is committed but is not evidence that it has been applied to the production database. The API and migration require exact-head CI, deployment migration execution, authenticated integration tests, and a live owner-isolation verification before being marked production-verified.
