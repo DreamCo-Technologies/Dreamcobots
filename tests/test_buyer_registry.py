@@ -70,7 +70,7 @@ class BuyerRegistryTests(unittest.TestCase):
         self.assertEqual(result["match_count"], 0)
         self.assertEqual(result["held_unverified_or_expired_count"], 1)
 
-    def test_expired_proof_is_held(self):
+    def test_future_dated_proof_is_held(self):\n        self.register(proof_verified_at="2026-12-14T00:00:00Z")\n        result = self.match()\n        self.assertEqual(result["match_count"], 0)\n        self.assertEqual(result["held_unverified_or_expired_count"], 1)\n    def test_expired_proof_is_held(self):
         self.register(proof_expires_at="2026-12-12T00:00:00Z")
         result = self.match()
         self.assertEqual(result["match_count"], 0)
