@@ -34,7 +34,7 @@ CREATE TABLE IF NOT EXISTS public.real_estate_buyer_buyboxes (
 -- Drizzle may create the table before this SQL migration runs. Add the
 -- integrity constraints separately so both fresh and pre-provisioned schemas
 -- receive the same checks.
-DO $
+DO $migration$
 BEGIN
   IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conrelid = 'public.real_estate_buyer_buyboxes'::regclass AND conname = 'real_estate_buyer_buyboxes_price_range') THEN
     ALTER TABLE public.real_estate_buyer_buyboxes ADD CONSTRAINT real_estate_buyer_buyboxes_price_range
@@ -65,7 +65,7 @@ BEGIN
       CHECK (jsonb_typeof(property_types) = 'array');
   END IF;
 END
-$;
+$migration$;
 
 CREATE INDEX IF NOT EXISTS real_estate_buyer_buyboxes_owner_active_idx
   ON public.real_estate_buyer_buyboxes (owner_id, active);
