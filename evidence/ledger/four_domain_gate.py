@@ -104,7 +104,8 @@ class FourDomainEvidenceGate:
         if domain=="specialist_runtime":
             run=_json(files["sandbox_execution.json"]); mem=_json(files["memory_profile.json"])
             if run.get("adapter_mode")!="local_checkpoint" or run.get("used_mock_adapter") is not False: raise EvidenceGateError("Runtime must use local checkpoint, never mock fallback")
-            if int(run.get("traces_executed",0))<1 or not run.get("checkpoint_sha256"): raise EvidenceGateError("Live inference trace/checkpoint SHA missing")
+            traces=run.get("traces_executed")
+            if isinstance(traces,bool) or not isinstance(traces,int) or traces<1 or not isinstance(run.get("checkpoint_sha256"),str) or not SHA.fullmatch(run["checkpoint_sha256"]): raise EvidenceGateError("Live inference trace/checkpoint SHA missing")
             try: root=ET.parse(files["unit_test_report.xml"]).getroot()
             except (OSError,ET.ParseError) as exc: raise EvidenceGateError(f"Invalid JUnit XML: {exc}") from exc
             suites=[root] if root.tag=="testsuite" else list(root.findall(".//testsuite"))
@@ -117,12 +118,15 @@ class FourDomainEvidenceGate:
             return {"passed_tests":total,"failed_tests":fail,"skipped_tests":skip,"peak_ram_mb":ram,"hardware_budget_mb":budget,"p50_latency_ms":p50,"p95_latency_ms":p95}
         if domain=="live_data_connections":
             health=_json(files["connector_health.json"]); auth=_json(files["auth_scope_audit.json"]); mark=_json(files["freshness_watermark.json"])
-            status=int(health.get("http_status",0))
+            status=health.get("http_status")
+            if isinstance(status,bool) or not isinstance(status,int): raise EvidenceGateError("Connector HTTP status must be a measured integer")
             if health.get("source_mode")!="live" or health.get("used_cached_fixture") is not False or not 200<=status<300: raise EvidenceGateError("Connector is not a successful live endpoint")
             if auth.get("auth_verified") is not True or auth.get("credential_valid") is not True: raise EvidenceGateError("Connector credentials are expired/unverified")
             required=auth.get("required_scopes"); granted=auth.get("granted_scopes")
-            if not isinstance(required,list) or not required or not isinstance(granted,list) or not set(required)<=set(granted): raise EvidenceGateError("Required connector scopes missing")
-            count=int(mark.get("records_ingested",0)); age=(self.now-_time(mark.get("watermark_utc"),"watermark")).total_seconds()
+            if not isinstance(required,list) or not required or not isinstance(granted,list) or any(not isinstance(x,str) or not x.strip() for x in required+granted) or not set(required)<=set(granted): raise EvidenceGateError("Required connector scopes missing")
+            count=mark.get("records_ingested")
+            if isinstance(count,bool) or not isinstance(count,int): raise EvidenceGateError("Connector record count must be a measured integer")
+            age=(self.now-_time(mark.get("watermark_utc"),"watermark")).total_seconds()
             if count<1 or age < -60 or age>self.freshness_ttl_seconds: raise EvidenceGateError("Connector watermark is empty, future-dated, or stale")
             return {"http_status":status,"records_ingested":count,"auth_verified":True,"watermark_age_seconds":int(age)}
         deploy=_json(files["deployment_manifest.json"]); rollback=_json(files["rollback_drill.json"]); sbom=_json(files["sbom.cyclonedx.json"])
