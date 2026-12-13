@@ -81,7 +81,10 @@
         "POST /api/buddy/real-estate/buyers/match"
       ],
       "persistence": "postgresql_owner_scoped_forced_rls",
-      "migration": "migrations/20261213_buddy_real_estate_buyer_registry.sql"
+      "migration": "migrations/20261213_buddy_real_estate_buyer_registry.sql",
+      "ui": "website/buddy-command-center.html#cc-real-estate-heading",
+      "ui_script": "website/buddy-command-center.js",
+      "ui_status": "implemented_pending_browser_and_authenticated_integration_tests"
     },
     {
       "id": "deal-room",
