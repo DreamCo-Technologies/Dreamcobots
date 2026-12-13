@@ -49,6 +49,10 @@ on:
       - "tests/test_model_foundry_ci_dependencies.py"
       - "docs/DREAMCO_PRIVATE_HOLDOUT_BENCHMARKS.md"
       - "docs/FULL_SYSTEM_CERTIFICATION_AND_HOLDOUT_VALIDATION.md"
+      - "tools/export_public_radar.py"
+      - "tests/test_public_radar_export.py"
+      - "public_radar/**"
+      - ".github/workflows/public-radar.yml"
       - "tests/test_full_system_operational_certification.py"
       - "tests/test_model_foundry.py"
       - "tests/test_train_buddy_division_model_cli.py"
@@ -97,6 +101,10 @@ on:
       - "tests/test_model_foundry_ci_dependencies.py"
       - "docs/DREAMCO_PRIVATE_HOLDOUT_BENCHMARKS.md"
       - "docs/FULL_SYSTEM_CERTIFICATION_AND_HOLDOUT_VALIDATION.md"
+      - "tools/export_public_radar.py"
+      - "tests/test_public_radar_export.py"
+      - "public_radar/**"
+      - ".github/workflows/public-radar.yml"
       - "tests/test_full_system_operational_certification.py"
       - "tests/test_model_foundry.py"
       - "tests/test_train_buddy_division_model_cli.py"
@@ -167,7 +175,7 @@ jobs:
 
       - name: Validate certification policies
         run: |
-          python3 -m unittest tests.test_smoke_production_runtime tests.test_full_system_operational_certification tests.test_trusted_code_delivery tests.test_change_impact_test_policy tests.test_recovery_ontology_workforce_runtime tests.test_unified_bot_cohorts tests.test_model_foundry tests.test_train_buddy_division_model_cli tests.test_full_system_certification_workflow_order tests.test_foundry_training_pipeline tests.test_buddy_private_holdout_benchmark tests.test_model_foundry_ci_dependencies
+          python3 -m unittest tests.test_smoke_production_runtime tests.test_full_system_operational_certification tests.test_trusted_code_delivery tests.test_change_impact_test_policy tests.test_recovery_ontology_workforce_runtime tests.test_unified_bot_cohorts tests.test_model_foundry tests.test_train_buddy_division_model_cli tests.test_full_system_certification_workflow_order tests.test_foundry_training_pipeline tests.test_buddy_private_holdout_benchmark tests.test_model_foundry_ci_dependencies tests.test_public_radar_export
           node --import tsx --test tests/server-health-runtime-policy.test.ts
 
       - name: Recover and unify legacy bot system
