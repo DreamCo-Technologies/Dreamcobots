@@ -262366,7 +262366,7 @@
       "learning_path": {
         "path_id": "learning-path-b086fe92a5979bd5ab80",
         "curriculum_version": "2026.08.08",
-        "specialization_signature": "d97a6134219efea71f62",
+        "specialization_signature": "9c451b0a0022ef96a152",
         "training_goal": "Build measurable mastery of Foreclosure Finder Bot's 8 declared capabilities for Real estate investors, wholesalers.",
         "maximum_parallel_modules": 2,
         "module_count": 8,
@@ -262431,12 +262431,12 @@
         "paid_runs_require_per_run_approval": true,
         "capabilities": [
           {
-            "capability_test_id": "capability-test-9d92ab0972c366a967d6",
-            "name": "Pre-foreclosure detection",
-            "fixture_id": "quality-fixture-c68dfb5d41374360ab7b",
-            "learning_module_id": "learning-module-47ec73dc11f6899c51cb",
+            "capability_test_id": "capability-test-516115ea32defd750f60",
+            "name": "Pre-foreclosure property-status detection from authorized records",
+            "fixture_id": "quality-fixture-f19e4fb84b56a9a5b47d",
+            "learning_module_id": "learning-module-f9297b69db022a94fc59",
             "learning_order": 1,
-            "competitor_benchmark_id": "competitor-benchmark-a3196f5c6c7a9f2d669a",
+            "competitor_benchmark_id": "competitor-benchmark-b887c92f662802591481",
             "repository_contract_status": "passed",
             "repository_evidence": "website/data/bot-capability-tests/DreamLoans.json#foreclosure-finder",
             "benchmark_dimensions": [
@@ -262464,12 +262464,12 @@
             "live_end_to_end_status": "not_run"
           },
           {
-            "capability_test_id": "capability-test-55d1cd26f0c76d49b147",
-            "name": "Public records search automation",
-            "fixture_id": "quality-fixture-5448133d2f7b9b6405ab",
-            "learning_module_id": "learning-module-e05e09815e4d23f60304",
+            "capability_test_id": "capability-test-991d23a1db2ef8de81ce",
+            "name": "Authorized public property records search",
+            "fixture_id": "quality-fixture-f98f7eb0f1dff791eea3",
+            "learning_module_id": "learning-module-d7dc565af3858e6d28f1",
             "learning_order": 2,
-            "competitor_benchmark_id": "competitor-benchmark-7b605bb6a57884cbd3fa",
+            "competitor_benchmark_id": "competitor-benchmark-e0e5c6f7f681a9aa1852",
             "repository_contract_status": "passed",
             "repository_evidence": "website/data/bot-capability-tests/DreamLoans.json#foreclosure-finder",
             "benchmark_dimensions": [
@@ -262497,12 +262497,12 @@
             "live_end_to_end_status": "not_run"
           },
           {
-            "capability_test_id": "capability-test-dfec021c6e83c776cc72",
-            "name": "Distressed property scoring",
-            "fixture_id": "quality-fixture-6c99cce3a8d13e9e7280",
-            "learning_module_id": "learning-module-3d92b6032400607d186d",
+            "capability_test_id": "capability-test-af30af6e8c6a34bcc5a1",
+            "name": "Property-level opportunity evidence scoring",
+            "fixture_id": "quality-fixture-7f4f27bbedc077ee0efa",
+            "learning_module_id": "learning-module-ae6516df1e50e730743c",
             "learning_order": 3,
-            "competitor_benchmark_id": "competitor-benchmark-1d5060d23c01af1822b0",
+            "competitor_benchmark_id": "competitor-benchmark-c65b67273ede9b901b2b",
             "repository_contract_status": "passed",
             "repository_evidence": "website/data/bot-capability-tests/DreamLoans.json#foreclosure-finder",
             "benchmark_dimensions": [
@@ -262530,12 +262530,12 @@
             "live_end_to_end_status": "not_run"
           },
           {
-            "capability_test_id": "capability-test-06110462440a3dc0bbf7",
-            "name": "Owner contact data enrichment",
-            "fixture_id": "quality-fixture-81faf5c1331704d09061",
-            "learning_module_id": "learning-module-b1b9361e427f7f64e252",
+            "capability_test_id": "capability-test-923c2f5db90bee222fa0",
+            "name": "Parcel identity and source provenance verification",
+            "fixture_id": "quality-fixture-88d70d2c5f4ec984c58d",
+            "learning_module_id": "learning-module-a1e0ca603db9ec0a91d5",
             "learning_order": 4,
-            "competitor_benchmark_id": "competitor-benchmark-944057646586517a35ac",
+            "competitor_benchmark_id": "competitor-benchmark-db91ae97f3212e116507",
             "repository_contract_status": "passed",
             "repository_evidence": "website/data/bot-capability-tests/DreamLoans.json#foreclosure-finder",
             "benchmark_dimensions": [
@@ -262563,12 +262563,12 @@
             "live_end_to_end_status": "not_run"
           },
           {
-            "capability_test_id": "capability-test-6bd9967c08d2911f1eb1",
-            "name": "Equity stack analysis",
-            "fixture_id": "quality-fixture-f0e65f16c9089f03e258",
-            "learning_module_id": "learning-module-c3fbefe32b509552d7c2",
+            "capability_test_id": "capability-test-3f3c5112a918bced8b14",
+            "name": "Equity and conservative underwriting analysis",
+            "fixture_id": "quality-fixture-9e1b5746c1bfc87dc39e",
+            "learning_module_id": "learning-module-2e76a4612aa8cd5ce31d",
             "learning_order": 5,
-            "competitor_benchmark_id": "competitor-benchmark-8c2f0a767b3dec110fdc",
+            "competitor_benchmark_id": "competitor-benchmark-ab6685c3b5875affd88b",
             "repository_contract_status": "passed",
             "repository_evidence": "website/data/bot-capability-tests/DreamLoans.json#foreclosure-finder",
             "benchmark_dimensions": [
@@ -262596,12 +262596,12 @@
             "live_end_to_end_status": "not_run"
           },
           {
-            "capability_test_id": "capability-test-a6a64c3b7940c6ff82d4",
-            "name": "Auction calendar tracking",
-            "fixture_id": "quality-fixture-e7b72ab1028f0d17df03",
-            "learning_module_id": "learning-module-b6fa214f388a23fd5ac3",
+            "capability_test_id": "capability-test-a9c6f0a271a9817f5549",
+            "name": "Auction calendar tracking from authorized sources",
+            "fixture_id": "quality-fixture-224f9200849dabe9c62a",
+            "learning_module_id": "learning-module-6f8363a73963b5ece8c5",
             "learning_order": 6,
-            "competitor_benchmark_id": "competitor-benchmark-9f265f21867730a737c1",
+            "competitor_benchmark_id": "competitor-benchmark-17b490371a6cc0ddce8c",
             "repository_contract_status": "passed",
             "repository_evidence": "website/data/bot-capability-tests/DreamLoans.json#foreclosure-finder",
             "benchmark_dimensions": [
@@ -262629,12 +262629,12 @@
             "live_end_to_end_status": "not_run"
           },
           {
-            "capability_test_id": "capability-test-14e8339bc73bdca3131e",
-            "name": "Skip tracing integration",
-            "fixture_id": "quality-fixture-07558e744b60cf7aad7a",
-            "learning_module_id": "learning-module-241e7a60aa12b771300b",
+            "capability_test_id": "capability-test-e5d144f8e1840304ec5b",
+            "name": "Source freshness and listing-status verification",
+            "fixture_id": "quality-fixture-4560bed4be8bd6b84480",
+            "learning_module_id": "learning-module-0453a4ac07074e3d790b",
             "learning_order": 7,
-            "competitor_benchmark_id": "competitor-benchmark-1628b30c8f4066be76af",
+            "competitor_benchmark_id": "competitor-benchmark-c229b5652e73369a4034",
             "repository_contract_status": "passed",
             "repository_evidence": "website/data/bot-capability-tests/DreamLoans.json#foreclosure-finder",
             "benchmark_dimensions": [
@@ -262662,12 +262662,12 @@
             "live_end_to_end_status": "not_run"
           },
           {
-            "capability_test_id": "capability-test-021cdc649fe901652bae",
-            "name": "REO portfolio identification",
-            "fixture_id": "quality-fixture-3006dbb6198c7100efa1",
-            "learning_module_id": "learning-module-c762efa893a1fda29670",
+            "capability_test_id": "capability-test-1b0cd9862fc7c7aff67d",
+            "name": "REO portfolio identification from authorized feeds",
+            "fixture_id": "quality-fixture-7cd95cc1d395e3cd088f",
+            "learning_module_id": "learning-module-ded8b5947693be8d8c4c",
             "learning_order": 8,
-            "competitor_benchmark_id": "competitor-benchmark-ff8717eb8f4d1e65f137",
+            "competitor_benchmark_id": "competitor-benchmark-cb6f4fdbbe2ae50534d6",
             "repository_contract_status": "passed",
             "repository_evidence": "website/data/bot-capability-tests/DreamLoans.json#foreclosure-finder",
             "benchmark_dimensions": [
@@ -262697,7 +262697,7 @@
         ]
       },
       "buddy_prompts": {
-        "repository_test": "Test every declared capability for Foreclosure Finder Bot in sandbox mode: Pre-foreclosure detection; Public records search automation; Distressed property scoring; Owner contact data enrichment; Equity stack analysis; Auction calendar tracking; Skip tracing integration; REO portfolio identification. Use synthetic data, record separate evidence for each capability, and stop before any live external action.",
+        "repository_test": "Test every declared capability for Foreclosure Finder Bot in sandbox mode: Pre-foreclosure property-status detection from authorized records; Authorized public property records search; Property-level opportunity evidence scoring; Parcel identity and source provenance verification; Equity and conservative underwriting analysis; Auction calendar tracking from authorized sources; Source freshness and listing-status verification; REO portfolio identification from authorized feeds. Use synthetic data, record separate evidence for each capability, and stop before any live external action.",
         "improvement": "Review Foreclosure Finder Bot (foreclosure-finder). Run repository tests first, audit dependencies, discover current competitors from official sources, prepare identical benchmark fixtures for every declared capability, and propose a review branch that closes measured gaps. Do not spend, publish, contact providers, or merge without exact approval."
       }
     },
