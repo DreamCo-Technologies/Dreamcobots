@@ -43,7 +43,7 @@ class PublicRadarSanitizerTests(unittest.TestCase):
             ]
         }) + "\n", encoding="utf-8")
         self.manifest.write_text(json.dumps(["a" * 64, "b" * 64]), encoding="utf-8")
-        self.catalog.write_text(json.dumps({"repositories": [{"id": "specialist_1", "secret": CANARIES[0], "runtime_verified": False}]}), encoding="utf-8")
+        self.catalog.write_text(json.dumps({"repositories": [{"repository": "dreamco-rust-runtime", "capability_id": "dreamco.rust_runtime", "domain": "native_runtime", "current_state": "discovered", "repository_exists": True, "secret": CANARIES[0], "manifest_pr_url": "https://private.invalid/pr/7", "runtime_verified": False}]}), encoding="utf-8")
         self.patches = [
             patch.object(exporter, "EVIDENCE_DB_CANDIDATES", (self.db,)),
             patch.object(exporter, "WINNERS_JSONL_PATH", self.winners),
