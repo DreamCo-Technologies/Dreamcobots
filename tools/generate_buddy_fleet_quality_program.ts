@@ -81,7 +81,7 @@ export function buildFleetQualityProgram() {
       competitor_benchmark_id: `competitor-benchmark-${digest(`${bot.identity.slug}:${capability.name}:benchmark:v1`)}`,
       repository_contract_status: capability.test_status === "reported_by_fleet_e2e" ? "passed" : "missing",
       repository_evidence: capability.test_evidence,
-      benchmark_dimensions: dimensionIds,
+      benchmark_dimensions_ref: "benchmark_dimensions",
       competitor_discovery_status: "current_sources_required",
       live_competitor_benchmark_status: "not_run",
       live_end_to_end_status: "not_run",
@@ -183,7 +183,7 @@ export function buildFleetQualityProgram() {
     0,
   );
   return {
-    schema: "dreamco.buddy_fleet_quality_program.v1",
+    schema: "dreamco.buddy_fleet_quality_program.v2",
     catalog_reviewed_on: source.catalog_reviewed_on,
     stale_after_days: source.stale_after_days,
     truth_policy: source.truth_policy,
