@@ -22,7 +22,7 @@ A match is a review candidate, not proof of funds currently available, an offer,
 
 ## Underwriting binding
 
-`apply_verified_buyer_matches` transfers only the registry's verified buyer count, match count, evidence flag, and opaque buyer IDs into a copied underwriting lead. It rejects results that do not assert the privacy-minimized response contract.
+`apply_verified_buyer_matches` requires the expected tenant and user IDs and transfers only the registry's verified buyer count, match count, evidence flag, and opaque buyer IDs into a copied underwriting lead. It rejects cross-tenant/user results and results that do not assert the privacy-minimized response contract.
 
 The underwriting engine now requires a verified pre-matched buyer before any strategy can qualify for human review. Co-wholesale JV additionally requires a verified JV partner, approved JV agreement, and verified contract assignability.
 
