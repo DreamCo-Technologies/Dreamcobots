@@ -71,7 +71,11 @@ jobs:
                 python3 tools/build_bot_sandbox_curriculum.py
                 python3 -m unittest tests.test_bot_sandbox_curriculum
                 python3 tools/audit_bot_division_placement.py
+                npx tsx tools/generate_bot_fleet_catalog.ts
+                python3 tools/generate_buddy_bot_calculators.py
+                npx tsx tools/generate_buddy_fleet_quality_program.ts
                 npm run buddy:fleet
+                npm run buddy:calculators
                 npm run buddy:fleet-quality
                 npm run buddy:fleet:e2e
                 npm run buddy:daily-division-benchmarks
@@ -87,6 +91,9 @@ jobs:
               {
                 python3 tools/build_bot_sandbox_curriculum.py
                 python3 -m unittest tests.test_bot_sandbox_curriculum
+                npx tsx tools/generate_bot_fleet_catalog.ts
+                python3 tools/generate_buddy_bot_calculators.py
+                npx tsx tools/generate_buddy_fleet_quality_program.ts
                 npm run test:repository
               } 2>&1 | tee tmp/control-center/run.log
               ;;
