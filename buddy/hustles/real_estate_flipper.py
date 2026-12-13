@@ -20,8 +20,11 @@ REHAB_COST_PER_SQFT = {
     "land": 0.0,
 }
 PROPERTY_SIGNAL_TAGS = {
-    "stale_listing", "price_reduction", "as_is", "cash_only",
-    "code_violation", "vacant_property", "auction_notice",
+    "foreclosure_filing", "foreclosure_auction_notice", "reo_listing",
+    "estate_property_listing", "court_ordered_property_sale_listing",
+    "stale_listing", "price_reduction", "as_is", "as_is_listing",
+    "cash_only", "cash_only_listing", "code_violation", "code_violation_verified",
+    "vacant_property", "vacant_property_verified", "auction_notice",
 }
 SUPPORTED_STRATEGIES = {
     "assignable_wholesale", "co_wholesale_jv", "buyer_first",
