@@ -304,7 +304,5 @@ test("real-estate buyer buy boxes enforce PostgreSQL owner isolation and server-
     assert.equal(afterExpired.heldUnverifiedOrExpiredCount, 1);
   } finally {
     await admin.query("DELETE FROM real_estate_buyer_buyboxes WHERE owner_id = ANY($1::text[])", [[ownerA, ownerB]]);
-    await admin.end();
-    await pool.end();
   }
 });
