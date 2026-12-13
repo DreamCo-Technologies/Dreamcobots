@@ -231,6 +231,7 @@ def issue_summary(path: Path | None) -> dict[str, Any]:
 def build(root: Path, output: Path, runs_path: Path | None, commit_sha: str | None, issue_counts_path: Path | None = None) -> dict[str, Any]:
     registry = read_json(root / "config/model-fleet-120-registry.json")
     specialist = read_json(root / "config/specialist-repository-catalog.json")
+    bot_accounting = read_json(root / "config/generated/bot-accounting-placement-audit.json", required=False)
     models = compact_models(registry)
     model_metrics = aggregate_model_metrics(root / "artifacts/telemetry/public-radar/model-aggregates.jsonl")
     generated = utc_now()
@@ -260,6 +261,27 @@ def build(root: Path, output: Path, runs_path: Path | None, commit_sha: str | No
         "truth_boundary": "Registry targets and plans are not trained weights. Metrics are published only from aggregate-only, commit-pinned benchmark records. Missing metrics remain null.",
     }
 
+    bot_profiles = []
+    bot_registry_status = "NOT_REPORTED"
+    if bot_accounting is not None:
+        profiles = bot_accounting.get("canonical_profiles")
+        if not isinstance(profiles, list):
+            raise ValueError("Bot accounting source must contain canonical_profiles array")
+        seen_bot_ids = set()
+        for item in profiles:
+            if not isinstance(item, dict):
+                raise ValueError("Invalid canonical bot profile")
+            bot_id, division, category, cohort = item.get("slug"), item.get("division"), item.get("category"), item.get("cohort")
+            if not all(isinstance(value, str) and value.strip() for value in (bot_id, division, category, cohort)):
+                raise ValueError("Canonical bot profile is missing a required public identity field")
+            if bot_id in seen_bot_ids:
+                raise ValueError(f"Duplicate canonical bot ID: {bot_id}")
+            seen_bot_ids.add(bot_id)
+            bot_profiles.append({"bot_id": bot_id, "division": division, "category": category, "cohort": cohort, "lifecycle_state": "CATALOGUED", "dependencies": None})
+        if len(bot_profiles) != bot_accounting.get("canonical_bot_count"):
+            raise ValueError("Canonical bot profile count does not match canonical_bot_count")
+        bot_registry_status = "CANONICAL_PROFILE_REGISTRY"
+
     repositories = []
     for item in specialist.get("repositories", []):
         if not isinstance(item, dict):
@@ -278,6 +300,9 @@ def build(root: Path, output: Path, runs_path: Path | None, commit_sha: str | No
         "commit_sha": sha,
         "specialist_repository_count": len(repositories),
         "specialist_repositories": repositories,
+        "bot_registry_status": bot_registry_status,
+        "bot_profile_count": len(bot_profiles),
+        "bot_profiles": bot_profiles,
         "model_target_count": len(models),
         "model_targets": [{"model_id": m["model_id"], "tier": m["tier"], "status": m["status"]} for m in models],
         "truth_boundary": "Catalog presence and lifecycle labels do not prove a live adapter or production execution.",
@@ -339,6 +364,7 @@ def build(root: Path, output: Path, runs_path: Path | None, commit_sha: str | No
         "issue_health": issues,
         "model_targets": {"total": len(models), "trained": sum(m["trained"] for m in models)},
         "specialist_repositories": {"catalogued": len(repositories)},
+        "bot_profiles": {"catalogued": len(bot_profiles), "registry_status": bot_registry_status},
         "data_factory_status": factory["status"],
         "truth_boundary": "Workflow metadata is not deployment evidence. Model and repository counts are catalog facts, not production-readiness claims.",
     }
