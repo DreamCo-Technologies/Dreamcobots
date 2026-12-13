@@ -142,13 +142,14 @@ class FourDomainEvidenceGate:
         hashes={k:self.hash_file(v) for k,v in sorted(files.items())}
         payload={"schema":"dreamco.four_domain_receipt.v1","domain":domain,"commit_sha":commit_sha,
                  "timestamp_utc":self.now.isoformat(),"artifact_hashes":hashes,"metrics":metrics}
-        receipt={**payload,"signature":{"algorithm":"HMAC-SHA256","value":self._sign(payload)}}
+        receipt={**payload,"signed_payload":_canonical(payload).decode("utf-8"),
+                 "signature":{"algorithm":"HMAC-SHA256","value":hmac.new(self.key,_canonical(payload),hashlib.sha256).hexdigest()}}
         path=self.ledger_dir/(domain+"_receipt.json"); self._atomic(path,receipt)
         manifest={"schema":"dreamco.four_domain_manifest.v1","commit_sha":commit_sha,"receipts":{}}
         if self.manifest_path.exists():
             old=json.loads(self.manifest_path.read_text())
             if old.get("commit_sha")==commit_sha: manifest=old
-        manifest.pop("signature",None); manifest["receipts"][domain]=self.hash_file(path)
+        manifest.pop("signature",None); manifest.pop("signed_payload",None); manifest["receipts"][domain]=self.hash_file(path)
         self._atomic(self.manifest_path,{**manifest,"signed_payload":_canonical(manifest).decode("utf-8"),
             "signature":{"algorithm":"HMAC-SHA256","value":self._sign(manifest)}})
         return receipt
