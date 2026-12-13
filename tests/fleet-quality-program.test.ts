@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
 
-import { buildFleetQualityProgram } from "../tools/generate_buddy_fleet_quality_program";
+import { buildFleetQualityIndex, buildFleetQualityProgram, buildFleetQualityShards } from "../tools/generate_buddy_fleet_quality_program";
 
 test("every fleet profile has a governed production build and learning plan", () => {
   const program = buildFleetQualityProgram();
@@ -45,10 +45,29 @@ test("every declared capability has repeatable evidence and an honest competitor
   assert.equal(program.summary.live_end_to_end_profiles_passed, 0);
   const capabilities = program.bots.flatMap((bot) => bot.benchmark_plan.capabilities);
   assert.equal(new Set(capabilities.map((capability) => capability.fixture_id)).size, 8408);
-  assert.ok(capabilities.every((capability) => capability.repository_contract_status === "passed"));
-  assert.ok(capabilities.every((capability) => capability.live_competitor_benchmark_status === "not_run"));
-  assert.ok(capabilities.every((capability) => capability.live_end_to_end_status === "not_run"));
-  assert.ok(capabilities.every((capability) => capability.benchmark_dimensions.length >= 10));
+  assert.ok(program.benchmark_dimensions.length >= 10);
+  assert.equal(program.capability_evidence_policy.competitor_discovery_status, "current_sources_required");
+  assert.equal(program.capability_evidence_policy.live_competitor_benchmark_status, "not_run");
+  assert.equal(program.capability_evidence_policy.live_end_to_end_status, "not_run");
+  assert.ok(program.bots.every((bot) => bot.evidence.repository_capability_contracts_passed === bot.evidence.repository_capability_contracts_total));
+  assert.ok(program.bots.every((bot) => typeof bot.evidence.repository_contract_evidence === "string"));
+  assert.ok(capabilities.every((capability) => !("benchmark_dimensions" in capability)));
+  assert.ok(capabilities.every((capability) => !("repository_contract_status" in capability)));
+});
+
+test("fleet quality output is sharded by division without losing bot coverage", () => {
+  const program = buildFleetQualityProgram();
+  const index = buildFleetQualityIndex(program);
+  const shards = buildFleetQualityShards(program);
+  assert.equal(index.schema, "dreamco.buddy_fleet_quality_program.v2");
+  assert.equal(index.summary.profiles, 1051);
+  assert.equal(index.bot_shards.length, 9);
+  assert.equal("bots" in index, false);
+  assert.equal(shards.size, 9);
+  const shardedBots = [...shards.values()].flatMap((shard) => shard.bots);
+  assert.equal(shardedBots.length, 1051);
+  assert.equal(new Set(shardedBots.map((bot) => bot.bot_id)).size, 1051);
+  assert.equal([...shards.values()].some((shard) => shard.divisions.includes("DreamLoans") && shard.bots.some((bot) => bot.bot_id === "foreclosure-finder")), true);
 });
 
 test("quality workers resolve to real fleet profiles and cannot self-release", () => {
