@@ -77,11 +77,11 @@ const totals = {
 const failedIds = new Set(results.filter(r => r.state === "failed").map(r => r.expectationId));
 const mergeReady = expectations.filter(e => e.requiredForMerge).every(e => !failedIds.has(e.id) && results.find(r => r.expectationId === e.id)?.state === "passed");
 const productionReady = expectations.filter(e => e.requiredForProduction).every(e => results.find(r => r.expectationId === e.id)?.state === "passed");
-const report: UniversalVerificationReport = { schema: "dreamco.universal_verification_report.v1", startedAt, completedAt: new Date().toISOString(), mode, results, totals, mergeReady, productionReady };
+const report: UniversalVerificationReport = { schema: "dreamco.universal_verification_report.v1", startedAt, completedAt: new Date().toISOString(), mode, scope: "universal_verification_expectations_only", results, totals, mergeReady, productionReady };
 
 const outDir = resolve("tmp", "dreamco-verification");
 mkdirSync(outDir, { recursive: true });
 writeFileSync(resolve(outDir, "latest.json"), JSON.stringify(report, null, 2));
 const runPassed = isVerificationRunSuccessful({ mode, ...totals, mergeReady, productionReady });
-console.log(`\nVerification summary: ${JSON.stringify({ mode, ...totals, mergeReady, productionReady, runPassed })}`);
+console.log(`\nVerification summary: ${JSON.stringify({ mode, scope: report.scope, ...totals, mergeReady, requiredProductionChecksPassed: productionReady, runPassed })}`);
 process.exit(runPassed ? 0 : 1);
