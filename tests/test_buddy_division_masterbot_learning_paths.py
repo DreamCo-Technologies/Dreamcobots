@@ -59,13 +59,14 @@ class DivisionMasterbotLearningPathTests(unittest.TestCase):
                 },
             ],
         }
-        self.contract = (
-            "export const DIVISION_DOMAIN_PROFILES: Record<string, DivisionDomainProfile> = {\\n"
-            "  Alpha: {\\n    purpose: \\"Purpose\\", serves: [\\"users\\"], outcome: \\"Outcome\\", "
-            "boundary: \\"Boundary\\", focusAreas: [\\"area\\"],\\n  },\\n"
-            "  Beta: {\\n    purpose: \\"Purpose\\", serves: [\\"users\\"], outcome: \\"Outcome\\", "
-            "boundary: \\"Boundary\\", focusAreas: [\\"area\\"],\\n  },\\n};"
-        )
+        self.contract = """export const DIVISION_DOMAIN_PROFILES: Record<string, DivisionDomainProfile> = {
+  Alpha: {
+    purpose: "Purpose", serves: ["users"], outcome: "Outcome", boundary: "Boundary", focusAreas: ["area"],
+  },
+  Beta: {
+    purpose: "Purpose", serves: ["users"], outcome: "Outcome", boundary: "Boundary", focusAreas: ["area"],
+  },
+};"""
         stages = [
             "mission_and_boundaries", "domain_fundamentals", "tools_and_software",
             "professional_workflows", "specialist_capabilities", "benchmark_and_transfer",
