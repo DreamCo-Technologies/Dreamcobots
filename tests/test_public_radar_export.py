@@ -67,6 +67,41 @@ class PublicRadarExportTests(unittest.TestCase):
                 "secret_references": ["DO_NOT_EXPORT_API_KEY"]
             }]
         }), encoding="utf-8")
+        (self.root / "config/generated/buddy_open_model_coding_lab.json").write_text(json.dumps({
+            "catalog_reviewed_on": "2026-12-11",
+            "stale_after_days": 7,
+            "model_families": [{
+                "id": "amazon-ergo-1.0",
+                "label": "Amazon Ergo 1.0",
+                "developer": "Amazon",
+                "access": "open_weight",
+                "license": "review required",
+                "official_source": "https://huggingface.co/Amazon-FMR/Ergo",
+                "model_id": "Amazon-FMR/Ergo",
+                "architecture": "MoE",
+                "modalities": ["text"],
+                "context_window_tokens": 1048576,
+                "maximum_output_tokens": 131072,
+                "weight_formats": ["safetensors"],
+                "checkpoint_variants": [{"id": "mxfp4", "repository": "Amazon-FMR/Ergo", "download_size_gb": 626}],
+                "exact_checkpoint_review_required": True,
+                "hardware_note": "private owner hardware note"
+            }],
+            "frontier_references": [{
+                "id": "frontier-amazon-ergo-bedrock",
+                "label": "Amazon Ergo on Bedrock",
+                "provider": "Amazon",
+                "access": "hosted_api",
+                "official_source": "https://docs.aws.amazon.com/bedrock/",
+                "exact_model_id_required_at_run": True,
+                "exact_model_id": "amazon.ergo-1.0",
+                "inference_profiles": ["global.amazon.ergo-1.0"],
+                "adapter_status": "configuration_required",
+                "free_tier": False,
+                "paid_approval_required": True,
+                "pricing_usd_per_million_tokens": {"global": {"input": 1.0, "output": 3.0}}
+            }]
+        }), encoding="utf-8")
 
     def tearDown(self):
         self.temp.cleanup()
@@ -99,6 +134,12 @@ class PublicRadarExportTests(unittest.TestCase):
         self.assertNotIn("secret_references", leaderboard["routing_policy"]["connectors"][0])
         self.assertEqual(leaderboard["routing_metrics_status"], "NOT_REPORTED")
         self.assertIsNone(leaderboard["router_confusion_matrix"])
+        external = leaderboard["external_model_catalog"]
+        self.assertEqual(external["status"], "CATALOGUED")
+        self.assertEqual(external["model_families"][0]["access"], "open_weight")
+        self.assertTrue(external["hosted_provider_models"][0]["paid_approval_required"])
+        self.assertFalse(external["hosted_provider_models"][0]["free_tier"])
+        self.assertNotIn("hardware_note", external["model_families"][0])
 
     def test_only_explicit_trained_states_count_as_trained(self):
         registry_path = self.root / "config/model-fleet-120-registry.json"
