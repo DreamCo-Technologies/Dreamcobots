@@ -33,7 +33,7 @@ The current exporter publishes only aggregate model benchmark evidence when the 
 
 ## Provenance and curriculum
 
-The initial data-factory feed is \`NOT_REPORTED\` until reviewed aggregate counters are supplied. Do not publish source rows, n-gram samples, curriculum lesson text, private skill mappings, or source URLs that have not passed license review. The capability feed exposes IDs and lifecycle labels only.
+The initial data-factory feed is \`NOT_REPORTED\` until reviewed aggregate counters are supplied. Do not publish source rows, n-gram samples, curriculum lesson text, private skill mappings, or source URLs that have not passed license review. The capability feed exposes the 14 specialist repository records, 1,051 canonical bot profile IDs/divisions/categories, and 120 model-target IDs/statuses. Bot profiles are marked `CATALOGUED` because that is the evidenced registry state; dependency lists remain null rather than asserting that no dependencies exist.
 
 ## Publication boundary
 
