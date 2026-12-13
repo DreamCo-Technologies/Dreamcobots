@@ -12,7 +12,7 @@ A buyer is eligible for matching only when all of the following are true:
 
 - The record belongs to the requesting tenant and user.
 - The buyer profile is active.
-- Cash-capacity verification is marked true and has a proof reference.
+- An authorized operator has reviewed cash-capacity proof, recorded as `cash_capacity_proof_reviewed`, and attached a proof reference. The registry stores that review assertion; it does not independently validate document contents, balances, or funds availability.
 - The proof verification timestamp is not in the future and the proof has not expired.
 - Source/provider terms have been reviewed.
 - The buyer has consented to receive deal summaries.
