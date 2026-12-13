@@ -38,6 +38,17 @@ class PublicRadarExportTests(unittest.TestCase):
                 "capability_ids": ["arena.python"]
             }]
         }), encoding="utf-8")
+        (self.root / "config/generated").mkdir(parents=True)
+        (self.root / "config/generated/bot-accounting-placement-audit.json").write_text(json.dumps({
+            "canonical_bot_count": 1,
+            "canonical_profiles": [{
+                "slug": "buddy-test",
+                "division": "TestDivision",
+                "category": "test",
+                "cohort": "canonical",
+                "source": "private/source/path.json"
+            }]
+        }), encoding="utf-8")
 
     def tearDown(self):
         self.temp.cleanup()
@@ -56,6 +67,12 @@ class PublicRadarExportTests(unittest.TestCase):
         factory = json.loads((output / "data_factory_stats.json").read_text())
         self.assertEqual(factory["status"], "NOT_REPORTED")
         self.assertIsNone(factory["sample_count"])
+        capability = json.loads((output / "capability_catalog.json").read_text())
+        self.assertEqual(capability["bot_registry_status"], "CANONICAL_PROFILE_REGISTRY")
+        self.assertEqual(capability["bot_profile_count"], 1)
+        self.assertEqual(capability["bot_profiles"][0]["lifecycle_state"], "CATALOGUED")
+        self.assertIsNone(capability["bot_profiles"][0]["dependencies"])
+        self.assertNotIn("source", capability["bot_profiles"][0])
 
     def test_commit_pinned_aggregate_metrics_are_summarized(self):
         telemetry = self.root / "artifacts/telemetry/public-radar"
