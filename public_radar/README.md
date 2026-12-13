@@ -4,7 +4,7 @@ Public Radar is a deliberately small, fail-closed projection of DreamCo's public
 
 ## Generated feeds
 
-- \`fleet_health.json\`: current commit, latest public workflow status per workflow, and aggregate catalog counts.
+- \`fleet_health.json\`: current commit, latest public workflow status per workflow, rolling success/failure counts, aggregate open-issue counts and catalog counts.
 - \`model_leaderboard.json\`: the 120-model catalog with explicit lifecycle state. Score, latency, memory and holdout fields remain null until a commit-pinned aggregate benchmark record exists.
 - \`data_factory_stats.json\`: approved aggregate sample, deduplication, overlap and division-coverage counts. Missing input is \`NOT_REPORTED\`, never zero.
 - \`capability_catalog.json\`: sanitized specialist repository and model-target identifiers, domains, languages, capability IDs and readiness labels.
