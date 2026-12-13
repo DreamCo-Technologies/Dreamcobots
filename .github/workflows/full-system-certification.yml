@@ -389,6 +389,7 @@ jobs:
           if-no-files-found: warn
           retention-days: 21
 
+  # Review-only generated artifact refresh: the guarded job writes only to its authorized PR branch.
   refresh-generated-review-branch:
     name: Refresh generated Buddy artifacts on review branch
     if: github.event_name == 'pull_request' && startsWith(github.head_ref, 'automation/generated-artifact-refresh-') && github.event.pull_request.user.login == 'ireanjordan24'
