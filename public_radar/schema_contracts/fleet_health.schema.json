@@ -1,29 +1,222 @@
 {
-  "$schema":"https://json-schema.org/draft/2020-12/schema",
-  "$id":"https://dreamco-technologies.github.io/Dreamcobots/public_radar/schema_contracts/fleet_health.schema.json",
-  "title":"DreamCo Public Fleet Health",
-  "type":"object",
-  "additionalProperties":false,
-  "required":["schema_version","generated_at","repository","commit_sha","workflow_health","model_targets","specialist_repositories","data_factory_status","truth_boundary"],
-  "properties":{
-    "schema_version":{"const":"dreamco.public_radar.v1"},
-    "generated_at":{"type":"string","format":"date-time"},
-    "repository":{"const":"DreamCo-Technologies/Dreamcobots"},
-    "commit_sha":{"type":"string","pattern":"^([0-9a-f]{40}|unknown)$"},
-    "workflow_health":{"type":"object","additionalProperties":false,"required":["status","source_window","latest_by_workflow","pass_rate_percent"],"properties":{
-      "status":{"enum":["AVAILABLE","NOT_AVAILABLE"]},
-      "source_window":{"type":"integer","minimum":0},
-      "pass_rate_percent":{"type":["number","null"],"minimum":0,"maximum":100},
-      "latest_by_workflow":{"type":"array","items":{"type":"object","additionalProperties":false,"required":["workflow_id","name","status","conclusion","run_number","updated_at","url"],"properties":{
-        "workflow_id":{"type":"integer","minimum":1},"name":{"type":"string","maxLength":120},
-        "status":{"enum":["queued","in_progress","completed","unknown"]},
-        "conclusion":{"type":["string","null"],"enum":["success","failure","cancelled","skipped","timed_out","action_required","neutral",null]},
-        "run_number":{"type":["integer","null"],"minimum":1},"updated_at":{"type":["string","null"]},"url":{"type":["string","null"],"format":"uri"}
-      }}}
-    }},
-    "model_targets":{"type":"object","additionalProperties":false,"required":["total","trained"],"properties":{"total":{"type":"integer","minimum":0},"trained":{"type":"integer","minimum":0}}},
-    "specialist_repositories":{"type":"object","additionalProperties":false,"required":["catalogued"],"properties":{"catalogued":{"type":"integer","minimum":0}}},
-    "data_factory_status":{"enum":["NOT_REPORTED","REPORTED"]},
-    "truth_boundary":{"type":"string","minLength":1}
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://dreamco-technologies.github.io/Dreamcobots/public_radar/schema_contracts/fleet_health.schema.json",
+  "title": "DreamCo Public Fleet Health",
+  "type": "object",
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "generated_at",
+    "repository",
+    "commit_sha",
+    "workflow_health",
+    "model_targets",
+    "specialist_repositories",
+    "data_factory_status",
+    "truth_boundary",
+    "issue_health"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": "dreamco.public_radar.v1"
+    },
+    "generated_at": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "repository": {
+      "const": "DreamCo-Technologies/Dreamcobots"
+    },
+    "commit_sha": {
+      "type": "string",
+      "pattern": "^([0-9a-f]{40}|unknown)$"
+    },
+    "workflow_health": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "source_window",
+        "latest_by_workflow",
+        "pass_rate_percent",
+        "success_count",
+        "failure_count",
+        "in_progress_count"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "AVAILABLE",
+            "NOT_AVAILABLE"
+          ]
+        },
+        "source_window": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "pass_rate_percent": {
+          "type": [
+            "number",
+            "null"
+          ],
+          "minimum": 0,
+          "maximum": 100
+        },
+        "latest_by_workflow": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "workflow_id",
+              "name",
+              "status",
+              "conclusion",
+              "run_number",
+              "updated_at",
+              "url"
+            ],
+            "properties": {
+              "workflow_id": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "name": {
+                "type": "string",
+                "maxLength": 120
+              },
+              "status": {
+                "enum": [
+                  "queued",
+                  "in_progress",
+                  "completed",
+                  "unknown"
+                ]
+              },
+              "conclusion": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "enum": [
+                  "success",
+                  "failure",
+                  "cancelled",
+                  "skipped",
+                  "timed_out",
+                  "action_required",
+                  "neutral",
+                  null
+                ]
+              },
+              "run_number": {
+                "type": [
+                  "integer",
+                  "null"
+                ],
+                "minimum": 1
+              },
+              "updated_at": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "url": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "format": "uri"
+              }
+            }
+          }
+        },
+        "success_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "failure_count": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "in_progress_count": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "model_targets": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "total",
+        "trained"
+      ],
+      "properties": {
+        "total": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "trained": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "specialist_repositories": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "catalogued"
+      ],
+      "properties": {
+        "catalogued": {
+          "type": "integer",
+          "minimum": 0
+        }
+      }
+    },
+    "data_factory_status": {
+      "enum": [
+        "NOT_REPORTED",
+        "REPORTED"
+      ]
+    },
+    "truth_boundary": {
+      "type": "string",
+      "minLength": 1
+    },
+    "issue_health": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "status",
+        "open_issues",
+        "open_production_readiness_issues"
+      ],
+      "properties": {
+        "status": {
+          "enum": [
+            "AVAILABLE",
+            "NOT_AVAILABLE"
+          ]
+        },
+        "open_issues": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        },
+        "open_production_readiness_issues": {
+          "type": [
+            "integer",
+            "null"
+          ],
+          "minimum": 0
+        }
+      }
+    }
   }
 }
