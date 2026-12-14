@@ -81,6 +81,7 @@ from tools.buddy_hourly_reconciliation import (
     classify_issue,
     extract_issue_references,
     issue_duplicate_candidates,
+    workflow_run_endpoint,
 )
 
 
@@ -147,3 +148,14 @@ def test_issue_failure_families_match_the_canonical_taxonomy_contract():
         "quality", "architecture", "product", "branch_management", "bot_agent",
         "evidence", "traceability", "external_blocker",
     }
+
+
+def test_hourly_workflow_history_uses_a_bounded_30_day_window():
+    from datetime import datetime, timezone
+
+    endpoint, created_range = workflow_run_endpoint(
+        "DreamCo-Technologies/Dreamcobots",
+        datetime(2026, 12, 14, tzinfo=timezone.utc),
+    )
+    assert created_range == "2026-11-14..2026-12-14"
+    assert endpoint.endswith("?created=2026-11-14..2026-12-14")
