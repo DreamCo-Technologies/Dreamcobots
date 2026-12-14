@@ -49,3 +49,8 @@ artifacts/buddy-safe-repair/trajectories/
 
 # Local-only IP audit receipts
 /artifacts/ip_audit/
+
+# Generated, commit-bound Buddy evidence; never commit runtime proof or signing receipts.
+evidence/artifacts/
+evidence/ledger/*_receipt.json
+evidence/manifest.json
