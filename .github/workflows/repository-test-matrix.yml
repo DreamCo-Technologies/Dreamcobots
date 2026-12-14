@@ -120,6 +120,8 @@ jobs:
         run: npx tsx tools/generate_buddy_fleet_quality_program.ts
       - name: Audit bot division placement
         run: python3 tools/audit_bot_division_placement.py
+      - name: Test schema-checked builder-bot taxonomy index
+        run: python3 -m unittest tests.test_builder_bot_taxonomy_index -v
       - name: Audit all bots categories divisions and specialist agents
         run: python3 tools/audit_all_bots_categories_and_agents.py
       - name: Regenerate canonical bot runtime manifests before repository inventory
