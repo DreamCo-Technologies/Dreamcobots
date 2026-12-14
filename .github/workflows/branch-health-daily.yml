@@ -38,7 +38,7 @@ jobs:
         run: python3 tools/branch_health_daily.py
 
       - name: Test PR work-preservation classification
-        run: python3 -m unittest tests.test_pr_continuity_audit -v
+        run: python3 -m pytest -q tests/test_pr_continuity_audit.py
 
       - name: Audit preservation of all open, merged, and closed PR work
         env:
