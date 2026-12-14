@@ -124,8 +124,8 @@ TITLE_FAMILY_RULES = [
     ("product", ("user flow", "missing capability", "broken experience", "bad default")),
     ("external_blocker", ("external blocker", "provider outage", "hardware unavailable", "owner approval")),
 ]
-PR_REFERENCE = re.compile(r"(?i)#(\\d+)")
-PR_CLOSING_REFERENCE = re.compile(r"(?i)\\b(?:close[sd]?|fix(?:es|ed)?|resolve[sd]?)\\s+#(\\d+)")
+PR_REFERENCE = re.compile(r"(?i)#(\d+)")
+PR_CLOSING_REFERENCE = re.compile(r"(?i)\b(?:close[sd]?|fix(?:es|ed)?|resolve[sd]?)\s+#(\d+)")
 
 
 def classify_issue(issue: dict[str, Any]) -> dict[str, Any]:
