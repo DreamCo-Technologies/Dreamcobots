@@ -1,0 +1,124 @@
+{
+  "schema": "dreamco.buddy.daily_distillation_measurement.v1",
+  "status": "measurement_contract_defined_runtime_emitter_and_evaluator_integration_required",
+  "fleet": {
+    "total_independent_targets": 120,
+    "masterbot_targets": 65,
+    "domain_model_targets": 55,
+    "parameter_count_per_model": 45038208
+  },
+  "invariants": [
+    "study_completion_never_implies_coding_exercise_completion",
+    "coding_exercise_completion_never_implies_model_weight_update",
+    "model_weight_update_requires_real_full_weight_tensor_change",
+    "missing_evidence_is_unknown_or_blocked_not_pass",
+    "holdout_data_is_evaluation_only",
+    "no_adapter_only_artifact_counts_as_an_independent_full_weight_update"
+  ],
+  "measurements": [
+    {
+      "id": "study_learning_completed",
+      "label": "Study/learning completed",
+      "unit": "verified_sessions",
+      "required_evidence": [
+        "model_or_buddy_identity",
+        "lesson_id",
+        "source_provenance",
+        "rights_and_use_scope",
+        "teach_back_or_knowledge_check",
+        "assessment_result",
+        "evidence_hash"
+      ],
+      "does_not_prove": [
+        "coding_exercise_completed",
+        "model_weights_updated"
+      ]
+    },
+    {
+      "id": "coding_exercise_completed",
+      "label": "Coding exercise completed",
+      "unit": "verified_exercises",
+      "required_evidence": [
+        "learner_identity",
+        "task_id",
+        "sandbox_id",
+        "source_revision",
+        "artifact_hash",
+        "test_command",
+        "test_results",
+        "rubric_and_score",
+        "independent_or_repeat_verification"
+      ],
+      "does_not_prove": [
+        "study_mastery",
+        "model_weights_updated"
+      ]
+    },
+    {
+      "id": "full_weight_update_completed",
+      "label": "45M model weights actually updated",
+      "unit": "verified_training_runs",
+      "required_evidence": [
+        "canonical_model_id",
+        "model_class",
+        "parameter_count_exact_45038208",
+        "run_id",
+        "dataset_manifest_hash",
+        "rights_approval_reference",
+        "train_validation_holdout_hashes",
+        "code_revision",
+        "dependency_lock_hash",
+        "seed",
+        "hardware_and_compute_budget",
+        "optimizer_configuration",
+        "optimizer_steps_greater_than_zero",
+        "trainable_parameter_coverage_100_percent",
+        "measured_training_metrics",
+        "before_after_weight_digest",
+        "checkpoint_sha256",
+        "checkpoint_reload_result",
+        "independent_holdout_evaluation",
+        "regression_and_safety_results"
+      ],
+      "does_not_prove": [
+        "study_session_completed",
+        "coding_exercise_completed"
+      ]
+    }
+  ],
+  "status_values": [
+    "passed",
+    "failed",
+    "blocked",
+    "unknown",
+    "not_applicable"
+  ],
+  "daily_rollup": {
+    "per_model": true,
+    "fleet_level": true,
+    "required_separate_counts": [
+      "study_learning_completed",
+      "coding_exercise_completed",
+      "full_weight_update_completed"
+    ],
+    "required_blockers": true,
+    "require_evidence_references": true,
+    "no_cross_category_inference": true
+  },
+  "weight_update_acceptance": {
+    "model_parameter_count": 45038208,
+    "exact_count_required": true,
+    "optimizer_steps_minimum": 1,
+    "full_weight_training_required": true,
+    "nonzero_tensor_delta_required": true,
+    "checkpoint_reload_required": true,
+    "independent_holdout_required": true,
+    "adapter_only_disallowed": true
+  },
+  "privacy_and_rights": {
+    "private_user_data_shared_training_opt_in_required": true,
+    "rights_clearance_before_ingestion": true,
+    "holdout_never_used_for_training": true,
+    "secret_or_credential_training_prohibited": true
+  }
+}
