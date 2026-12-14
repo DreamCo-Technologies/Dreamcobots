@@ -139,6 +139,9 @@
     "required_rollup_targets": 120,
     "no_event_status": "unknown",
     "no_event_is_success": false,
-    "production_promotion": false
+    "production_promotion": false,
+    "trusted_workflow": ".github/workflows/buddy-trusted-daily-distillation.yml",
+    "pull_request_jobs_receive_production_signing_secret": false,
+    "production_event_store": "NOT_CONNECTED"
   }
 }
