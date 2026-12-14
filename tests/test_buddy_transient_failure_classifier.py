@@ -26,6 +26,8 @@ class TestBuddyTransientFailureClassifier(unittest.TestCase):
     def test_only_allowlisted_read_only_ci_workflows_can_be_retried(self):
         self.assertTrue(is_safe_rerun_target("Repository Test Matrix", "pull_request"))
         self.assertTrue(is_safe_rerun_target("CodeQL Security Scan", "push"))
+        self.assertTrue(is_safe_rerun_target("Buddy Hourly Fleet Reconciliation", "schedule"))
+        self.assertTrue(is_safe_rerun_target("Daily branch health inventory", "schedule"))
         self.assertFalse(is_safe_rerun_target("Production Deployment", "push"))
         self.assertFalse(is_safe_rerun_target("Repository Test Matrix", "issue_comment"))
 
