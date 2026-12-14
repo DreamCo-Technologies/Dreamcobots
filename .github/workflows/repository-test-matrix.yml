@@ -125,6 +125,9 @@ jobs:
 
       - name: Test hourly issue taxonomy, pagination, and PR traceability
         run: python3 -m pytest -q tests/test_buddy_hourly_reconciliation.py
+
+      - name: Test unified Actions Issues and builder-agent incident orchestration
+        run: python3 -m unittest tests.test_buddy_repair_orchestrator -v
       - name: Audit all bots categories divisions and specialist agents
         run: python3 tools/audit_all_bots_categories_and_agents.py
       - name: Regenerate canonical bot runtime manifests before repository inventory
