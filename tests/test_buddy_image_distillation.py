@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import hashlib
 import json
 
 import pytest
@@ -64,6 +65,7 @@ def test_ingestion_writes_metadata_stripped_canonical_asset_and_manifest(tmp_pat
     {"permitted_purposes": ["evaluation"]},
     {"rights_evidence_ref": ""},
     {"owner_assignment_verified": False},
+    {"license_id": "CC-BY-NC-4.0"},
 ])
 def test_rights_fail_closed(overrides, tmp_path):
     source = _image(tmp_path / "source.png")
@@ -74,7 +76,8 @@ def test_rights_fail_closed(overrides, tmp_path):
 def test_consent_scope_must_include_model_training(tmp_path):
     source = _image(tmp_path / "source.png")
     rights = _rights(consent_required=True, consent_status="ACTIVE",
-                     consent_id="consent-123", consent_scope=["personal"])
+                     consent_id="consent-123", consent_scope=["personal"],
+                     consent_reference_sha256=hashlib.sha256(source.read_bytes()).hexdigest())
     with pytest.raises(ImageDistillationError, match="consent scope"):
         ingest_image_asset(source, tmp_path / "assets", rights)
 
@@ -128,3 +131,19 @@ def test_split_configuration_rejects_empty_holdout():
         assign_group_split("group", "seed", holdout_percent=0)
     with pytest.raises(ImageDistillationError):
         assign_group_split("group", "seed", holdout_percent=50, validation_percent=50)
+
+
+def test_private_user_assets_are_not_shared_without_explicit_authorization(tmp_path):
+    source = _image(tmp_path / "private.png")
+    rights = _rights(source_scope="private_user", shared_training_authorized=False)
+    with pytest.raises(ImageDistillationError, match="private user assets"):
+        ingest_image_asset(source, tmp_path / "assets", rights)
+
+
+def test_consent_must_match_exact_source_hash(tmp_path):
+    source = _image(tmp_path / "consented.png")
+    rights = _rights(consent_required=True, consent_status="ACTIVE",
+                     consent_id="consent-456", consent_scope=["model_training"],
+                     consent_reference_sha256="0" * 64)
+    with pytest.raises(ImageDistillationError, match="exact source image hash"):
+        ingest_image_asset(source, tmp_path / "assets", rights)
