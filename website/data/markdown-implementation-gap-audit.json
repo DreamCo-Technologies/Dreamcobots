@@ -1,24 +1,24 @@
 {
   "schema": "dreamco.buddy.markdown_implementation_gap_audit.v1",
-  "generated_at": "2026-12-13T18:08:05Z",
+  "generated_at": "2026-12-14T07:50:06Z",
   "inventory_mode": "all_tracked_markdown_files",
-  "document_count": 1959,
-  "actionable_claim_lines": 14487,
-  "documents_with_count_claims": 176,
-  "numeric_inventory_claim_count": 534,
+  "document_count": 1960,
+  "actionable_claim_lines": 14493,
+  "documents_with_count_claims": 177,
+  "numeric_inventory_claim_count": 535,
   "gap_status_counts": {
-    "broken_path_references": 109,
+    "broken_path_references": 110,
     "implementation_and_test_paths_referenced_not_verified": 16,
     "implementation_reference_missing": 1638,
-    "reference_only": 87,
-    "test_reference_missing": 109
+    "reference_only": 88,
+    "test_reference_missing": 108
   },
-  "documents_with_missing_paths": 109,
+  "documents_with_missing_paths": 110,
   "documents_with_path_templates": 27,
   "path_template_reference_count": 47,
   "documents_with_external_paths": 7,
   "external_path_reference_count": 111,
-  "documents_without_implementation_references": 1808,
+  "documents_without_implementation_references": 1809,
   "documents_without_test_references": 124,
   "documents": [
     {
@@ -25701,7 +25701,7 @@
     {
       "path": "docs/AI_COLLEGE_FOUR_TIER_EXECUTION.md",
       "title": "AI College four-tier execution contract",
-      "sha256": "bebf09a837bf1f4ae5293614292aa386bd3e033d593e7a6fb971123c9f19d8e1",
+      "sha256": "90032e12f204fc50b491102ca6573d4e08ae51f89dded382e70e3e810ade818e",
       "actionable_claim_lines": 9,
       "numeric_inventory_claims": [
         {
@@ -26389,8 +26389,8 @@
     {
       "path": "docs/BUDDY_25M_CPU_LLM_STUDY_GUIDE.md",
       "title": "Buddy 25M-Class CPU-First LLM Engineering — Study Guide",
-      "sha256": "6e3f80640c636be17cde7b7c17e2c71c691b6f9632e65b946ecda06fb88f6df4",
-      "actionable_claim_lines": 12,
+      "sha256": "486f95c27b5d9aa5f3aee84ffa482aaa0944e8f6a8f30dafec27de46c25dffc9",
+      "actionable_claim_lines": 11,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
       "referenced_paths": [
@@ -26415,7 +26415,7 @@
     {
       "path": "docs/BUDDY_55_DIVISION_SPECIALIST_COURSES.md",
       "title": "55 division specialist course drafts",
-      "sha256": "2257dc486d7492372c159cdc18578955ccd45e2e467b8516762859659a22533c",
+      "sha256": "842cb03fc8fd4a032286b71de3ffc72808e677073e6491c937664c79cf8c1eb2",
       "actionable_claim_lines": 1,
       "numeric_inventory_claims": [
         {
@@ -26987,7 +26987,7 @@
     {
       "path": "docs/BUDDY_BOOTCAMP_65_DIVISION_CURRICULUM.md",
       "title": "Buddy Bootcamp: 55 canonical domains and 65 MasterBot learning lanes",
-      "sha256": "fc7b83569ba48537bea5d29e4050632c37400d4bc6cffb615ded1cb7c473cce7",
+      "sha256": "038bdd1fd0671e07072760450f46e31b499c1655cccfd5bb15fcda976784adc2",
       "actionable_claim_lines": 2,
       "numeric_inventory_claims": [
         {
@@ -27629,8 +27629,8 @@
     {
       "path": "docs/BUDDY_DIVISION_MASTERBOT_LEARNING_PATHS.md",
       "title": "Ordered learning paths for all canonical divisions and MasterBot lanes",
-      "sha256": "b4b09e09c1c029c75b16ac29ba492645655ee77883b694c713179f9de75d9d65",
-      "actionable_claim_lines": 1,
+      "sha256": "57b3e56ecd6d762a8f70824c5ae0d9ebc2fb4452f9219837ac4dbea1700b8a68",
+      "actionable_claim_lines": 0,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
       "referenced_paths": [
@@ -27648,7 +27648,7 @@
         "config/schemas/masterbot-65-mission-contracts.schema.json"
       ],
       "documentation_paths": [],
-      "gap_status": "implementation_reference_missing",
+      "gap_status": "reference_only",
       "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
       "execution_verified": false
     },
@@ -33046,7 +33046,7 @@
     {
       "path": "docs/ISSUE_CATALOG.md",
       "title": "DreamCo GitHub issue catalog",
-      "sha256": "5658399d3b622a7932c89fb9f1f97b30d2626e6d4ff5fb7e59622ba99f3f17cf",
+      "sha256": "da285dd870c5f47a9a42cab8aeaae979ad24ea5cb4d660058805ee84b62342d5",
       "actionable_claim_lines": 2,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -33352,29 +33352,33 @@
     },
     {
       "path": "docs/MASTERBOT_45_DOMAIN_CROSSWALK.md",
-      "title": "Verified MasterBot-to-Domain Crosswalk",
-      "sha256": "02a5b9aa81635d3bac940e020412cc37284d365449fd131b91c2b5ccbbcf95d7",
-      "actionable_claim_lines": 0,
-      "numeric_inventory_claims": [],
-      "count_claim_review_required": false,
+      "title": "Owner-approved 55-domain / 65-MasterBot crosswalk",
+      "sha256": "2feda5314a97d82bfbac9551aaf8ca3f95bce06534694b851a4b56b36c2547a3",
+      "actionable_claim_lines": 2,
+      "numeric_inventory_claims": [
+        {
+          "line": 38,
+          "match": "120 model",
+          "excerpt": "- Each of the 120 model targets still requires its own lawful data lineage,",
+          "review_required": true
+        }
+      ],
+      "count_claim_review_required": true,
       "referenced_paths": [
-        "config/masterbot-65-registry.json",
-        "shared/division-production-contract.ts"
+        "config/generated/masterbot-55-domain-crosswalk.json"
       ],
       "missing_paths": [],
       "path_templates": [],
       "external_paths": [],
-      "implementation_paths": [
-        "shared/division-production-contract.ts"
-      ],
+      "implementation_paths": [],
       "test_paths": [],
       "workflow_paths": [],
       "configuration_paths": [
-        "config/masterbot-65-registry.json"
+        "config/generated/masterbot-55-domain-crosswalk.json"
       ],
       "documentation_paths": [],
-      "gap_status": "test_reference_missing",
-      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
+      "gap_status": "implementation_reference_missing",
+      "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
       "execution_verified": false
     },
     {
@@ -36513,29 +36517,29 @@
     {
       "path": "docs/bootcamp/FREECODECAMP_DREAMCO_ALIGNMENT_PLAN.md",
       "title": "DreamCo x freeCodeCamp: division, video, repository, and engineering alignment",
-      "sha256": "6907db31cbd4da1a8e96be496074b86827bf309390f8cbe777ebe1324b820d70",
+      "sha256": "29e8c12ab3dae8c3b81a2a232d747aad8a1b89267ca4b6f028ba1aaf092652ec",
       "actionable_claim_lines": 30,
       "numeric_inventory_claims": [
         {
-          "line": 22,
+          "line": 24,
           "match": "22 categories",
           "excerpt": "| Video subject taxonomy | 22 categories | Supports multi-label routing across domains |",
           "review_required": true
         },
         {
-          "line": 84,
+          "line": 86,
           "match": "22-category",
           "excerpt": "Use the existing 22-category taxonomy and the 55 curated domain-category profiles as the first routing layer. Use the video title and public description only as discovery metadata. Do not treat title matching as proof that a video teaches every skill in a target division.",
           "review_required": true
         },
         {
-          "line": 99,
+          "line": 101,
           "match": "22 categories",
           "excerpt": "The existing `config/freecodecamp-division-category-profiles.json` is the authoritative first-pass mapping from each domain to the relevant categories. The 22 categories are:",
           "review_required": true
         },
         {
-          "line": 224,
+          "line": 226,
           "match": "198 workflows",
           "excerpt": "- [#18631 — Actions runtime health](https://github.com/DreamCo-Technologies/Dreamcobots/issues/18631): 198 workflows were statically valid in the recorded report, but runtime status was unknown for all 198.",
           "review_required": true
@@ -36543,7 +36547,8 @@
       ],
       "count_claim_review_required": true,
       "referenced_paths": [
-        "config/freecodecamp-division-category-profiles.json"
+        "config/freecodecamp-division-category-profiles.json",
+        "config/generated/masterbot-55-domain-crosswalk.json"
       ],
       "missing_paths": [],
       "path_templates": [],
@@ -36552,7 +36557,8 @@
       "test_paths": [],
       "workflow_paths": [],
       "configuration_paths": [
-        "config/freecodecamp-division-category-profiles.json"
+        "config/freecodecamp-division-category-profiles.json",
+        "config/generated/masterbot-55-domain-crosswalk.json"
       ],
       "documentation_paths": [],
       "gap_status": "implementation_reference_missing",
@@ -38967,6 +38973,36 @@
       "documentation_paths": [],
       "gap_status": "reference_only",
       "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
+      "execution_verified": false
+    },
+    {
+      "path": "evidence/ledger/FOUR_DOMAIN_GATE.md",
+      "title": "Artifact emitter and local verification",
+      "sha256": "deeddc3daaf81590e52599b0c892735b87c310ca7c7af56fc64f96ad6bb6db88",
+      "actionable_claim_lines": 6,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        "buddy/evidence/emitter.py",
+        "scripts/collect_domain_evidence.py"
+      ],
+      "missing_paths": [
+        "buddy/connectors/sync_runner.py",
+        "buddy/runtime/sandbox_runner.py",
+        "command_center/routes/evidence.py",
+        "scripts/train_student.py"
+      ],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "buddy/evidence/emitter.py"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "broken_path_references",
+      "next_action": "Repair or explicitly supersede the missing repository path references.",
       "execution_verified": false
     },
     {
@@ -42256,7 +42292,7 @@
     {
       "path": "reports/FLEET_RUNTIME_AUDIT.md",
       "title": "Fleet Runtime Truth Audit",
-      "sha256": "ae94043919f541e2eb07b9f24d67c78f1ecd8a32494d912031fd5cda09772b97",
+      "sha256": "ebcb6983e443bab25aa4de543c35dac2f678ad459c5502f183f0a70b95a15d1d",
       "actionable_claim_lines": 4,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,

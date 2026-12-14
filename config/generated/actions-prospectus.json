@@ -10841,14 +10841,14 @@
     },
     {
       "workflow": ".github/workflows/issue-catalog.yml",
-      "name": "DreamCo Complete Issue Catalog",
+      "name": "DreamCo Public Issue Catalog and Private Coverage",
       "goal": "evidence data",
       "purpose": "Keep generated registries and dashboards current",
       "what_happens": [
         "Checkout repository",
         "Set up Python",
         "Test catalog pagination, privacy and grouping",
-        "Build complete organization issue catalog",
+        "Build public issue catalog and report private coverage",
         "Publish catalog updates as a reviewable pull request"
       ],
       "outputs": [
