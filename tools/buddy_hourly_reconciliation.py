@@ -123,7 +123,7 @@ def collect(repo: str, max_pages: int = MAX_PAGES) -> dict[str, Any]:
         base = pr.get("base") or {}
         head_sha = head.get("sha", "")
         check_runs: list[dict[str, Any]] = []
-        checks_cov = {"complete": True, "items_returned": 0}
+        checks_cov = {"complete": False, "items_returned": 0}
         if head_sha:
             check_payload, checks_cov = gh_pages(
                 f"repos/{repo}/commits/{head_sha}/check-runs",
