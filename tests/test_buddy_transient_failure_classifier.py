@@ -1,4 +1,4 @@
-from tools.buddy_transient_failure_classifier import classify_log
+from tools.buddy_transient_failure_classifier import classify_log, is_safe_rerun_target
 
 
 def test_known_network_failures_are_transient():
@@ -22,3 +22,10 @@ def test_code_and_assertion_failures_are_not_retried():
 
 def test_empty_logs_do_not_trigger_a_retry():
     assert classify_log("")["classification"] == "NON_TRANSIENT_OR_UNKNOWN"
+
+
+def test_only_allowlisted_read_only_ci_workflows_can_be_retried():
+    assert is_safe_rerun_target("Repository Test Matrix", "pull_request") is True
+    assert is_safe_rerun_target("CodeQL Security Scan", "push") is True
+    assert is_safe_rerun_target("Production Deployment", "push") is False
+    assert is_safe_rerun_target("Repository Test Matrix", "issue_comment") is False
