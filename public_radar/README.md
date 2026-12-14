@@ -1,6 +1,6 @@
 # DreamCo Public Radar
 
-Public Radar is a deliberately small, fail-closed projection of DreamCo's public-safe system metadata.
+Public Radar is a deliberately small, fail-closed projection of DreamCo's public-safe system metadata. `index.html` is a dependency-free local viewer for the four generated feeds.
 
 ## Generated feeds
 
@@ -26,7 +26,7 @@ gh api "repos/DreamCo-Technologies/Dreamcobots/actions/runs?branch=main&per_page
 python3 tools/export_public_radar.py --root . --output public_radar --workflow-runs-json /tmp/workflow-runs.json
 ```
 
-The `Public Radar Sanitized Telemetry` workflow runs on relevant pushes, pull requests, a daily schedule, and manual dispatch. It tests the exporter and uploads the generated feeds as a 30-day workflow artifact. It does not push generated telemetry directly to `main`, publish a GitHub Pages site, or bypass PR review. The generated JSON can be reviewed and published as a normal PR when the owner chooses.
+The `Public Radar Sanitized Telemetry Preview` workflow runs on relevant pull requests, pushes to main, a daily schedule, and manual dispatch. It validates schemas and sensitive-value patterns, then uploads the viewer, schemas, and generated feeds as a 14-day workflow artifact. It does not push generated telemetry directly to `main`, publish a GitHub Pages site, or bypass PR review. The generated JSON can be reviewed and published as a normal PR when the owner chooses. No GitHub Pages deployment or automatic public publication is enabled.
 
 ## Supplying aggregate measurements
 
