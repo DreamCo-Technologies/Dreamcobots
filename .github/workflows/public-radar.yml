@@ -85,7 +85,7 @@ jobs:
           forbidden = re.compile(
               r'(sk-[A-Za-z0-9_-]{12,}|gh[pousr]_[A-Za-z0-9]{12,}|github_pat_[A-Za-z0-9_]{12,}|'
               r'AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY-----|'
-              r'[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}|(?:^|\\s)(?:/home/|/var/|/etc/|[A-Za-z]:\\\\))',
+              r'[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}|(?:^|\s)(?:/home/|/var/|/etc/|[A-Za-z]:\\))',
               re.I,
           )
           for name in ("fleet_health", "model_leaderboard", "data_factory_stats", "capability_catalog"):
