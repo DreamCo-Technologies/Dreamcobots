@@ -15,6 +15,31 @@ import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
 
+SAFE_RERUN_WORKFLOWS = {
+    "Repository Test Matrix",
+    "Code Trust Gate",
+    "CodeQL Security Scan",
+    "Dependency Review",
+    "DreamCo PR Quality Gate",
+    "DreamCo PR Review Guardian",
+    "DreamCo PR Review Manifest",
+    "DreamCo Global Reconciliation",
+    "DreamCo Production Closure Audit",
+    "DreamCo Production Readiness Master List",
+    "Five-Minute Repository Health Audit",
+    "Buddy Markdown Implementation Gap Audit",
+    "Buddy Daily Capability Audit",
+    "Buddy DreamCo Repository Learning",
+    "Markdown Capability Compiler",
+    "Actions Health",
+}
+SAFE_RERUN_EVENTS = {"pull_request", "push", "schedule", "workflow_dispatch"}
+
+
+def is_safe_rerun_target(workflow_name: str, event: str) -> bool:
+    return workflow_name in SAFE_RERUN_WORKFLOWS and event in SAFE_RERUN_EVENTS
+
+
 TRANSIENT_SIGNALS = {
     "connection_reset": re.compile(r"connection reset by peer|ECONNRESET", re.I),
     "network_timeout": re.compile(r"ETIMEDOUT|connection timed out|TLS handshake timeout", re.I),
@@ -59,6 +84,8 @@ def main() -> int:
     parser.add_argument("--repo", required=True)
     parser.add_argument("--run-id", required=True, type=int)
     parser.add_argument("--run-attempt", required=True, type=int)
+    parser.add_argument("--workflow-name", required=True)
+    parser.add_argument("--event", required=True)
     parser.add_argument("--output", default="reports/actions-transient-retry.json")
     args = parser.parse_args()
     payload = {
@@ -67,6 +94,8 @@ def main() -> int:
         "repository": args.repo,
         "run_id": args.run_id,
         "run_attempt": args.run_attempt,
+        "workflow_name": args.workflow_name,
+        "event": args.event,
         "classification": "NOT_EVALUATED",
         "matched_signals": [],
         "action": "NO_ACTION",
@@ -74,6 +103,10 @@ def main() -> int:
     }
     if args.run_attempt != 1:
         payload["action"] = "SKIPPED_RETRY_LIMIT_REACHED"
+        write_report(payload, args.output)
+        return 0
+    if not is_safe_rerun_target(args.workflow_name, args.event):
+        payload["action"] = "SKIPPED_WORKFLOW_OR_EVENT_NOT_ALLOWLISTED"
         write_report(payload, args.output)
         return 0
 
