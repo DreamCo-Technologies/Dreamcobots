@@ -26,7 +26,7 @@ The contribution path is:
 8. Publish only the approved package and record a commit/release receipt.
 9. Support future revocation, stop future distribution, and issue takedown requests where possible.
 
-The local CommunityContributionLedger stages data in SQLite and enforces owner scoping, explicit opt-ins, review-before-export, package hashing, and revocation. It does not upload or publish. An authorized publisher, destination allowlist, UI, authentication, review queue, and end-to-end publication tests remain required for a production community workflow.
+The local CommunityContributionLedger stores only owner-scoped metadata, hashes, and a fingerprint of an encrypted-vault reference in SQLite; selected payload content stays in the user's encrypted vault and is supplied transiently for preview/export with a matching SHA-256 check. It enforces explicit opt-ins, independent review, exact-preview confirmation, owner-scoped export, and revocation. It does not upload or publish. An authorized publisher, destination allowlist, UI, authentication, review queue, and end-to-end publication tests remain required for a production community workflow.
 
 ### Public release limitations
 
