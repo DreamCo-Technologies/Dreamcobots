@@ -77,6 +77,7 @@ def test_gh_pages_supports_nested_workflow_run_payloads():
 
 
 from tools.buddy_hourly_reconciliation import (
+    FAILURE_FAMILIES,
     classify_issue,
     extract_issue_references,
     issue_duplicate_candidates,
@@ -138,3 +139,14 @@ def test_duplicate_issue_titles_are_candidates_not_auto_closed():
         "left_issue": 10, "right_issue": 11, "title_similarity": 1.0,
         "disposition": "HUMAN_REVIEW_ONLY", "auto_close_allowed": False,
     }]
+
+
+def test_issue_failure_families_match_the_canonical_taxonomy_contract():
+    assert FAILURE_FAMILIES == {
+        "source_syntax", "unit_integration_test", "ci_configuration",
+        "dependency_supply_chain", "permissions_credentials", "data_schema",
+        "generated_artifact_drift", "runtime_availability", "performance_resource",
+        "security_privacy", "deployment_release", "evidence_attestation",
+        "training_benchmark", "documentation_traceability",
+        "merge_conflict_branch_drift", "owner_external_blocker",
+    }
