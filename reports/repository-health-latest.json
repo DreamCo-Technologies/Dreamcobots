@@ -1,90 +1,110 @@
 {
   "schema": "dreamco.repository_health_audit.v1",
-  "generated_at": "2026-12-13T13:54:22.850311+00:00",
+  "generated_at": "2026-12-14T04:51:20.163442+00:00",
   "repository": "DreamCo-Technologies/Dreamcobots",
-  "commit_sha": "eb487405c37390a98261fd9d51a82158c97ec7cd",
-  "workflow_run_id": "49118061091",
+  "commit_sha": "344fdf110a5af0a9bb39ea3b66559f91f0b7535d",
+  "workflow_run_id": "49215154051",
   "mode": "read_only_static_inventory",
   "counts": {
-    "tracked_files": 7272,
-    "json_files": 1821,
-    "python_files": 1820,
+    "tracked_files": 7315,
+    "json_files": 1851,
+    "python_files": 1830,
     "html_files": 302,
     "workflow_files": 291
   },
   "pull_requests": {
     "available": true,
-    "count": 66,
-    "draft_count": 33,
-    "ready_count": 33,
+    "count": 65,
+    "draft_count": 31,
+    "ready_count": 34,
     "items": [
       {
-        "number": 19405,
-        "title": "fix(fleet): align foreclosure privacy and shard generated quality data",
+        "number": 19439,
+        "title": "fix(real-estate): accept opaque vault proof UUIDs",
+        "draft": false,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19439",
+        "updated_at": "2026-12-14T04:39:11Z",
+        "head_sha": "61241273073d9654d34288308cc0ed73f4bf8a57",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 19438,
+        "title": "feat(radar): add sanitized public telemetry preview and safe viewer",
+        "draft": false,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19438",
+        "updated_at": "2026-12-14T04:35:55Z",
+        "head_sha": "f2058c8b73fd310f99b67d97b460b234d39e431c",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 19417,
+        "title": "chore(generated): refresh Buddy fleet, calculator, and quality artifacts",
+        "draft": false,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19417",
+        "updated_at": "2026-12-14T04:34:47Z",
+        "head_sha": "ca4587edf5747c9d57a12fb70a6bbb88fdca1a89",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 19437,
+        "title": "feat(foundry): enforce 120 independent 45M training targets",
+        "draft": false,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19437",
+        "updated_at": "2026-12-14T04:33:54Z",
+        "head_sha": "f02c1ed0fff03f1e731a96f47bc4e44f3eefbc03",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 19418,
+        "title": "fix(dispatch): require pinned production-verified specialist targets",
+        "draft": false,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19418",
+        "updated_at": "2026-12-14T04:33:52Z",
+        "head_sha": "c00ea7c350b0ed52d86020281c00477392ec2103",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 19416,
+        "title": "fix(foundry): enforce isolated holdout attestations on current main",
+        "draft": false,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19416",
+        "updated_at": "2026-12-14T04:33:51Z",
+        "head_sha": "c8f0f865e3f58d3b911ce419bf24d0d175193d87",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 18951,
+        "title": "feat(divisions): add shared runtime and non-overwriting 65-division bootstrapper",
         "draft": true,
-        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19405",
-        "updated_at": "2026-12-13T13:52:45Z",
-        "head_sha": "2f0129aa1358f30fe523eeafc9c9621027e22cd7",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/18951",
+        "updated_at": "2026-12-14T03:44:06Z",
+        "head_sha": "f5b8ac3d7c6607f312e248d0d145c20cbf50e3a4",
         "mergeable": null,
         "mergeable_state": null
       },
       {
-        "number": 19404,
-        "title": "feat(real-estate): connect property evidence to buyer matching",
+        "number": 18948,
+        "title": "feat(divisions): establish Golden Division Blueprint audit gate",
         "draft": true,
-        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19404",
-        "updated_at": "2026-12-13T13:28:33Z",
-        "head_sha": "481b4e9e0474b3b1907a3bf853686d1503151c38",
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/18948",
+        "updated_at": "2026-12-14T03:44:04Z",
+        "head_sha": "642eb933fc0a6f7ca4b6e4b4bf0c7c47f00fd074",
         "mergeable": null,
         "mergeable_state": null
       },
       {
-        "number": 19387,
-        "title": "fix(models): enforce independent 120-target contracts in production stack",
-        "draft": false,
-        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19387",
-        "updated_at": "2026-12-13T08:12:48Z",
-        "head_sha": "d513fa04573d63ffbe711fac18c8cb889aac6469",
-        "mergeable": null,
-        "mergeable_state": null
-      },
-      {
-        "number": 19386,
-        "title": "fix(dispatch): add pinned specialist authorization to production stack",
-        "draft": false,
-        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19386",
-        "updated_at": "2026-12-13T08:12:04Z",
-        "head_sha": "4722bf3809da00ee13c8e5cc3994b2e323e7bf6e",
-        "mergeable": null,
-        "mergeable_state": null
-      },
-      {
-        "number": 19395,
-        "title": "feat(public-radar): add sanitized Glass Box telemetry feeds",
-        "draft": false,
-        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19395",
-        "updated_at": "2026-12-13T01:48:17Z",
-        "head_sha": "5eb84a3238f05a3d4faadd8c08a25a78de7fa627",
-        "mergeable": null,
-        "mergeable_state": null
-      },
-      {
-        "number": 19397,
-        "title": "fix(holdout): require isolated evaluation attestations",
-        "draft": false,
-        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19397",
-        "updated_at": "2026-12-13T00:24:39Z",
-        "head_sha": "8176b700fc6b681392fdb7d5e3ffc862ad4e5ba8",
-        "mergeable": null,
-        "mergeable_state": null
-      },
-      {
-        "number": 19396,
-        "title": "feat(radar): add sanitized public telemetry glass box",
-        "draft": false,
-        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19396",
-        "updated_at": "2026-12-13T00:05:59Z",
-        "head_sha": "0f1af85bb61b4a8a57da471e8a55124b04b146f3",
+        "number": 19100,
+        "title": "fix(training): block jobs without a separate holdout",
+        "draft": true,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19100",
+        "updated_at": "2026-12-14T03:44:02Z",
+        "head_sha": "5369886c93c77bc6eb91262fcb5b318c837124f3",
         "mergeable": null,
         "mergeable_state": null
       },
@@ -93,7 +113,7 @@
         "title": "Add GPU scheduling, QLoRA and distillation control plane",
         "draft": true,
         "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/18887",
-        "updated_at": "2026-12-12T15:58:17Z",
+        "updated_at": "2026-12-14T03:44:00Z",
         "head_sha": "c2eec50bc321639ad49d11ecb32252acc3bf661c",
         "mergeable": null,
         "mergeable_state": null
@@ -103,7 +123,7 @@
         "title": "Enforce full-weight 45M training jobs for all 65 divisions",
         "draft": true,
         "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19005",
-        "updated_at": "2026-12-12T15:58:13Z",
+        "updated_at": "2026-12-14T03:43:58Z",
         "head_sha": "c1f38de48a368cb1ca2178da92c1046bc249956c",
         "mergeable": null,
         "mergeable_state": null
@@ -113,7 +133,7 @@
         "title": "Enforce 120 independent model targets and repair production closure gates",
         "draft": true,
         "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19243",
-        "updated_at": "2026-12-12T15:41:17Z",
+        "updated_at": "2026-12-14T03:43:56Z",
         "head_sha": "c08d0dec4c18501a8ae1439530c99f5d7bb2d29d",
         "mergeable": null,
         "mergeable_state": null
@@ -189,16 +209,6 @@
         "mergeable_state": null
       },
       {
-        "number": 18948,
-        "title": "feat(divisions): establish Golden Division Blueprint audit gate",
-        "draft": true,
-        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/18948",
-        "updated_at": "2026-12-11T22:53:32Z",
-        "head_sha": "642eb933fc0a6f7ca4b6e4b4bf0c7c47f00fd074",
-        "mergeable": null,
-        "mergeable_state": null
-      },
-      {
         "number": 18996,
         "title": "Add repository-wide implementation quality gate on current main",
         "draft": true,
@@ -229,16 +239,6 @@
         "mergeable_state": null
       },
       {
-        "number": 19100,
-        "title": "fix(training): block jobs without a separate holdout",
-        "draft": true,
-        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19100",
-        "updated_at": "2026-12-11T19:58:49Z",
-        "head_sha": "5369886c93c77bc6eb91262fcb5b318c837124f3",
-        "mergeable": null,
-        "mergeable_state": null
-      },
-      {
         "number": 19099,
         "title": "feat(bootcamp): add 20 platform profiles and robotics curriculum gates",
         "draft": true,
@@ -265,16 +265,6 @@
         "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/18943",
         "updated_at": "2026-12-11T19:58:38Z",
         "head_sha": "017900a3ee3347368718d804918f583388f15a14",
-        "mergeable": null,
-        "mergeable_state": null
-      },
-      {
-        "number": 18951,
-        "title": "feat(divisions): add shared runtime and non-overwriting 65-division bootstrapper",
-        "draft": true,
-        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/18951",
-        "updated_at": "2026-12-11T22:53:34Z",
-        "head_sha": "f5b8ac3d7c6607f312e248d0d145c20cbf50e3a4",
         "mergeable": null,
         "mergeable_state": null
       },
