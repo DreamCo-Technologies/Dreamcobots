@@ -23,10 +23,12 @@ class DailyDistillationMeasurementsTest(unittest.TestCase):
         self.registry = self.root / "registry.json"
         masterbots = [{"model_id": f"masterbot-{i:03d}"} for i in range(1, 66)]
         domains = [{"model_id": f"domain-{i:03d}"} for i in range(1, 56)]
+        domain_registry = self.root / "domain-registry.json"
+        domain_registry.write_text(json.dumps({"canonical_count": 55, "domains": domains}), encoding="utf-8")
         self.registry.write_text(json.dumps({
             "canonical_model_count": 120,
             "masterbot_models": masterbots,
-            "domain_models": domains,
+            "domain_registry": "domain-registry.json",
         }), encoding="utf-8")
         self.events = self.root / "events.json"
         self.events.write_text(json.dumps({
