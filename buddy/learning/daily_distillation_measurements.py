@@ -126,7 +126,8 @@ def _verify_event(event: dict, root: Path, key: bytes, day: str) -> tuple[str, s
             and all(ch in "0123456789abcdef" for ch in evidence["source_revision"].lower())
             and bool(evidence.get("rights_approval_ref"))
             and sandbox.get("isolated") is True and bool(sandbox.get("attestation_id"))
-            and tests.get("exit_code") == 0 and _positive_int(tests.get("count"))
+            and type(tests.get("exit_code")) is int and tests.get("exit_code") == 0
+            and _positive_int(tests.get("count"))
             and tests.get("independent_verification") == "passed"
             and artifact_ok and score_ok
         )
@@ -157,6 +158,7 @@ def _verify_event(event: dict, root: Path, key: bytes, day: str) -> tuple[str, s
         and _is_sha256(training.get("validation_split_sha256"))
         and bool(training.get("rights_approval_ref"))
         and isinstance(training.get("code_revision"), str) and len(training["code_revision"]) == 40
+        and all(ch in "0123456789abcdef" for ch in training["code_revision"].lower())
         and _is_sha256(training.get("dependency_lock_sha256"))
         and bool(training.get("seed") is not None)
         and bool(training.get("hardware"))
@@ -188,8 +190,8 @@ def build_report(registry_path: Path, events_path: Path, evidence_root: Path, da
             rejected.append({"event_id": event_id, "reason": "missing_or_duplicate_event_id"})
             continue
         seen.add(event_id)
-        if model_id not in by_model:
-            rejected.append({"event_id": event_id, "reason": "unknown_model_id"})
+        if not isinstance(model_id, str) or model_id not in by_model:
+            rejected.append({"event_id": event_id, "reason": "unknown_or_malformed_model_id"})
             continue
         category = event.get("category")
         if category == "full_weight_update_completed" and event.get("model_class") != model_classes[model_id]:
