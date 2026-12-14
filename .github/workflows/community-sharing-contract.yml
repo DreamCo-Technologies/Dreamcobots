@@ -1,0 +1,44 @@
+name: Community Sharing Contract
+
+on:
+  pull_request:
+    paths:
+      - "dreamco_platform/privacy/community_contributions.py"
+      - "tests/test_community_contributions.py"
+      - "config/buddy-update-policy.v1.json"
+      - "schemas/buddy-update-manifest.schema.json"
+      - "docs/COMMUNITY_DATA_SHARING_AND_DEVICE_UPDATES.md"
+      - ".github/workflows/community-sharing-contract.yml"
+  push:
+    branches: [main]
+    paths:
+      - "dreamco_platform/privacy/community_contributions.py"
+      - "tests/test_community_contributions.py"
+      - "config/buddy-update-policy.v1.json"
+      - "schemas/buddy-update-manifest.schema.json"
+      - "docs/COMMUNITY_DATA_SHARING_AND_DEVICE_UPDATES.md"
+      - ".github/workflows/community-sharing-contract.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: community-sharing-contract-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  contract-tests:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Validate JSON contracts
+        run: |
+          python -m json.tool config/buddy-update-policy.v1.json > /dev/null
+          python -m json.tool schemas/buddy-update-manifest.schema.json > /dev/null
+      - name: Run contribution privacy and lifecycle tests
+        run: python -m unittest tests.test_community_contributions tests.test_buddy_conversation_learning_policy
