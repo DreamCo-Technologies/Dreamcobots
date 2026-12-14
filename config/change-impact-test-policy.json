@@ -942,6 +942,17 @@
         "tests/test_dreamco_production_readiness.py"
       ],
       "reason": "Production-gate evidence must bind successful GitHub checks to immutable artifact blobs at the recorded evidence revision, without circular same-commit ledger requirements."
+    },
+    {
+      "sources": [
+        "stages/05_model_foundry/eval_holdout.py",
+        "stages/05_model_foundry/run_holdout_eval.py",
+        "tests/test_foundry_training_pipeline.py"
+      ],
+      "tests": [
+        "tests/test_foundry_training_pipeline.py"
+      ],
+      "reason": "Private holdout promotion must validate exact signed task coverage, evaluation-only access, network isolation attestation and training exclusion."
     }
   ],
   "evidence_rules": {
