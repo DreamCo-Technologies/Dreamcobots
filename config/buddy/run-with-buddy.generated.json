@@ -950,6 +950,18 @@
    "covered_by_curated_job": "gap_closure_research"
   },
   {
+   "id": "wf_buddy_github_cpu_training_proof",
+   "family": "workflow",
+   "title": "Buddy GitHub CPU Training Proof",
+   "workflow": "buddy-github-cpu-training-proof.yml",
+   "risk_tier": "read_only",
+   "requires_owner_approval": false,
+   "triggerable": true,
+   "inputs": {},
+   "generated": true,
+   "notes": "Generated from .github/workflows/buddy-github-cpu-training-proof.yml."
+  },
+  {
    "id": "hub_learning_packages",
    "family": "workflow",
    "title": "Buddy Hub Learning Packages",
@@ -1530,6 +1542,18 @@
    "inputs": {},
    "generated": true,
    "notes": "Generated from .github/workflows/committed-tree-prepush-validation.yml."
+  },
+  {
+   "id": "wf_community_sharing_contract",
+   "family": "workflow",
+   "title": "Community Sharing Contract",
+   "workflow": "community-sharing-contract.yml",
+   "risk_tier": "read_only",
+   "requires_owner_approval": false,
+   "triggerable": true,
+   "inputs": {},
+   "generated": true,
+   "notes": "Generated from .github/workflows/community-sharing-contract.yml."
   },
   {
    "id": "wf_compile_md_bots",
@@ -2894,7 +2918,7 @@
   {
    "id": "wf_issue_catalog",
    "family": "workflow",
-   "title": "DreamCo Complete Issue Catalog",
+   "title": "DreamCo Public Issue Catalog and Private Coverage",
    "workflow": "issue-catalog.yml",
    "risk_tier": "writes_code",
    "requires_owner_approval": true,

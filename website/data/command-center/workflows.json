@@ -850,6 +850,18 @@
     },
     {
       "evidence_refs": [
+        ".github/workflows/buddy-github-cpu-training-proof.yml"
+      ],
+      "execution_status": "not_checked_by_offline_generator",
+      "id": "buddy-github-cpu-training-proof",
+      "name": "Buddy GitHub CPU Training Proof",
+      "source_refs": [
+        ".github/workflows/buddy-github-cpu-training-proof.yml"
+      ],
+      "status": "implemented"
+    },
+    {
+      "evidence_refs": [
         ".github/workflows/buddy-hub-learning-packages.yml"
       ],
       "execution_status": "not_checked_by_offline_generator",
@@ -1409,6 +1421,18 @@
       "name": "Committed Tree Pre-Push Validation",
       "source_refs": [
         ".github/workflows/committed-tree-prepush-validation.yml"
+      ],
+      "status": "implemented"
+    },
+    {
+      "evidence_refs": [
+        ".github/workflows/community-sharing-contract.yml"
+      ],
+      "execution_status": "not_checked_by_offline_generator",
+      "id": "community-sharing-contract",
+      "name": "Community Sharing Contract",
+      "source_refs": [
+        ".github/workflows/community-sharing-contract.yml"
       ],
       "status": "implemented"
     },
@@ -2594,7 +2618,7 @@
       ],
       "execution_status": "not_checked_by_offline_generator",
       "id": "issue-catalog",
-      "name": "DreamCo Complete Issue Catalog",
+      "name": "DreamCo Public Issue Catalog and Private Coverage",
       "source_refs": [
         ".github/workflows/issue-catalog.yml"
       ],
@@ -3502,9 +3526,9 @@
     }
   ],
   "schema": "dreamco.command_center.workflows.v1",
-  "source_sha256": "cf87083e60b0bb4a173ff0775f651893318f567b564f30a060d9c293e6618f9b",
+  "source_sha256": "6509819efa0d9c76edb48bd03a012057540e3faa7cd8dbd4745a09d4b821f518",
   "summary": {
     "live_runs_checked": 0,
-    "workflow_definitions": 291
+    "workflow_definitions": 293
   }
 }
