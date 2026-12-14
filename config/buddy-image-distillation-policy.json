@@ -54,7 +54,10 @@
     "unknown_rights": "BLOCKED",
     "public_visibility_is_training_permission": false,
     "commercial_use_is_separate_from_training_permission": true,
-    "consent_when_applicable": "ACTIVE_AND_HASH_BOUND_TO_ASSET_AND_MODEL_TRAINING_SCOPE"
+    "consent_when_applicable": "ACTIVE_AND_HASH_BOUND_TO_ASSET_AND_MODEL_TRAINING_SCOPE",
+    "require_training_license_allowlist": true,
+    "internal_owned_requires_owner_assignment_and_contributor_rights": true,
+    "consent_must_match_exact_source_sha256": true
   },
   "duplicates": {
     "exact_file_hash": "DETECT",
@@ -107,7 +110,7 @@
     "require_approved_signing_and_independent_verification": true
   },
   "privacy": {
-    "private_user_assets_shared_training_default": "DENY",
+    "private_user_assets_shared_training_default": "DENY_UNLESS_EXPLICIT_SCOPED_AUTHORIZATION",
     "public_reports_must_not_expose_asset_urls_or_raw_annotations": true,
     "biometric_identity_matching_or_sensitive_trait_inference": "PROHIBITED_UNLESS_EXPLICITLY_LAWFUL_NECESSARY_AUTHORIZED_AND_POLICY_COMPLIANT",
     "takedown_must_propagate_to_derived_assets_and_training_lineage": true
