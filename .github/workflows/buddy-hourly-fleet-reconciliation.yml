@@ -70,12 +70,20 @@ jobs:
           python -m py_compile tools/buddy_hourly_reconciliation.py
           python tools/buddy_hourly_reconciliation.py --output reports/buddy-hourly-reconciliation.json
 
+      - name: Build unified Actions, Issues, and builder-agent incident queue
+        id: orchestrator
+        continue-on-error: true
+        run: |
+          python -m py_compile tools/buddy_repair_orchestrator.py
+          python tools/buddy_repair_orchestrator.py
+
       - name: Preserve audit outcomes as a failing signal when a source audit is blocked
         if: always()
         env:
           ACTIONS_AUDIT_OUTCOME: ${{ steps.actions_audit.outcome }}
           AGENTS_AUDIT_OUTCOME: ${{ steps.agents_audit.outcome }}
           TAXONOMY_INDEX_OUTCOME: ${{ steps.taxonomy_index.outcome }}
+          ORCHESTRATOR_OUTCOME: ${{ steps.orchestrator.outcome }}
         run: |
           printf '%s\n' "- Actions source audit: **$ACTIONS_AUDIT_OUTCOME**" >> "$GITHUB_STEP_SUMMARY"
           printf '%s\n' "- Builder/agent inventory audit: **$AGENTS_AUDIT_OUTCOME**" >> "$GITHUB_STEP_SUMMARY"
@@ -96,6 +104,8 @@ jobs:
             reports/BOT_ACCOUNTING_PLACEMENT_AUDIT.md
             reports/BOT_DIVISION_PLACEMENT_AUDIT.md
             reports/BUILDER_BOT_TAXONOMY_INDEX.md
+            reports/BUDDY_INCIDENT_ORCHESTRATOR.md
+            reports/buddy-incident-orchestrator.json
             config/generated/builder-bot-taxonomy-index.json
             config/generated/actions-health-report.json
             config/generated/bot-accounting-placement-audit.json
