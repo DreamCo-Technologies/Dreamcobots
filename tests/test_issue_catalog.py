@@ -1,11 +1,13 @@
 """Regression tests for paginated issue coverage, evidence extraction, and private-data redaction."""
 import json
 import unittest
+from unittest.mock import patch
 
 from tools.build_issue_catalog import (
     build_catalog,
     classify_issue,
     collect_issues,
+    priority,
     related_key,
     render_markdown,
 )
@@ -178,6 +180,58 @@ class IssueCatalogTests(unittest.TestCase):
         self.assertFalse(catalog["coverage"]["organization_scan_complete"])
         self.assertTrue(catalog["coverage"]["public_catalog_complete"])
 
+    def test_public_only_fallback_never_claims_private_coverage_complete(self):
+        from tools.build_issue_catalog import collect_organization_issues
+
+        def repositories_api(org, page, first):
+            if page == 1:
+                return [{
+                    "full_name": "DreamCo-Technologies/PublicRepo",
+                    "archived": False,
+                    "visibility": "public",
+                }]
+            return []
+
+        def issues_api(owner, name, after, first):
+            return {"data": {"repository": {"issues": {
+                "nodes": [{
+                    "__typename": "Issue", "number": 11, "title": "Public CI issue",
+                    "body": "", "state": "OPEN",
+                    "url": f"https://github.com/{owner}/{name}/issues/11",
+                    "createdAt": "2026-12-01T00:00:00Z",
+                    "updatedAt": "2026-12-02T00:00:00Z",
+                    "labels": {"nodes": [], "pageInfo": {"hasNextPage": False}},
+                }],
+                "pageInfo": {"hasNextPage": False, "endCursor": None},
+            }}}}
+
+        with patch.dict("os.environ", {"ISSUE_CATALOG_PRIVATE_COVERAGE_VERIFIED": "false"}):
+            rows, coverage = collect_organization_issues(
+                "DreamCo-Technologies", repositories_api=repositories_api,
+                issues_api=issues_api,
+            )
+
+        catalog = build_catalog(rows, coverage=coverage)
+        self.assertTrue(catalog["coverage"]["public_catalog_complete"])
+        self.assertFalse(catalog["coverage"]["organization_scan_complete"])
+        self.assertFalse(catalog["coverage"]["private_coverage_verified"])
+        self.assertEqual(catalog["coverage"]["private_repositories_redacted"], "unverified")
+        self.assertFalse(catalog["coverage"]["private_details_persisted"])
+        self.assertFalse(catalog["coverage"]["complete"])
+        self.assertIn("coverage verified = false", render_markdown(catalog))
+
+    def test_public_only_fallback_queries_public_repository_inventory(self):
+        from types import SimpleNamespace
+        from tools.build_issue_catalog import gh_repositories_api
+
+        with patch.dict("os.environ", {"ISSUE_CATALOG_PRIVATE_COVERAGE_VERIFIED": "false"}):
+            with patch("tools.build_issue_catalog.subprocess.run",
+                       return_value=SimpleNamespace(returncode=0, stdout="[]", stderr="")) as run:
+                gh_repositories_api("DreamCo-Technologies", 1, 100)
+
+        endpoint = run.call_args.args[0][2]
+        self.assertIn("type=public", endpoint)
+
     def test_unknown_visibility_fails_closed(self):
         from tools.build_issue_catalog import collect_organization_issues
         with self.assertRaisesRegex(RuntimeError, "visibility is missing or unsupported"):
@@ -218,6 +272,13 @@ class IssueCatalogTests(unittest.TestCase):
             collect_organization_issues(
                 "DreamCo-Technologies", repositories_api=repositories_api,
                 issues_api=lambda *args: [], per_page=1, max_pages=3,
+            )
+
+    def test_priority_respects_all_explicit_p0_p3_labels(self):
+        for level in ("p0", "p1", "p2", "p3"):
+            self.assertEqual(
+                priority(issue(10, "Generic issue", labels=[f"priority:{level}"]), "other"),
+                level.upper(),
             )
 
     def test_classifies_security_and_learning(self):
