@@ -12,7 +12,7 @@ def request(**overrides):
         content_form="verified_procedure", title="Reusable local workflow",
         payload={"summary": "A generalized workflow", "steps": ["inspect", "test", "verify"]},
         license_id="CC-BY-4.0", explicit_opt_in=True,
-        explicit_publication_confirmation=True, cross_user_sharing_opt_in=True,
+        cross_user_sharing_opt_in=True,
         source_rights_verified=True, rights_evidence_reference="rights:source-project:v1",
         provenance_reference="provenance:source-project:v1", privacy_review_passed=True,
     )
@@ -25,10 +25,9 @@ class CommunityContributionTests(unittest.TestCase):
         self.ledger = CommunityContributionLedger(Path(self.temp.name) / "community.sqlite3")
     def tearDown(self):
         self.temp.cleanup()
-    def test_requires_two_explicit_confirmations(self):
-        for change in ({"explicit_opt_in": False}, {"explicit_publication_confirmation": False}):
-            with self.subTest(change=change), self.assertRaises(CommunityContributionError):
-                self.ledger.prepare(request(**change))
+    def test_staging_requires_explicit_opt_in(self):
+        with self.assertRaises(CommunityContributionError):
+            self.ledger.prepare(request(explicit_opt_in=False))
     def test_rejects_sensitive_third_party_minor_credentials_and_transcripts(self):
         for field in ("contains_sensitive_data", "contains_third_party_personal_data",
                       "contains_minor_data", "contains_credentials", "raw_transcript"):
@@ -50,12 +49,23 @@ class CommunityContributionTests(unittest.TestCase):
                 self.ledger.prepare(request(**change))
     def test_approval_precedes_export_and_export_is_owner_scoped(self):
         receipt = self.ledger.prepare(request())
+        cid = receipt["contribution_id"]
         with self.assertRaises(CommunityContributionError):
-            self.ledger.export_package(receipt["contribution_id"], owner_user_id="user-123")
-        self.ledger.approve(receipt["contribution_id"], reviewer_reference="review:123", human_review_passed=True)
+            self.ledger.preview_package(cid, owner_user_id="user-123")
+        self.ledger.approve(cid, reviewer_reference="review:123", human_review_passed=True)
+        preview = self.ledger.preview_package(cid, owner_user_id="user-123")
+        self.assertTrue(preview["publication_requires_separate_confirmation"])
         with self.assertRaises(CommunityContributionError):
-            self.ledger.export_package(receipt["contribution_id"], owner_user_id="other-user")
-        package = self.ledger.export_package(receipt["contribution_id"], owner_user_id="user-123")
+            self.ledger.confirm_publication(cid, owner_user_id="user-123",
+                confirmed_payload_sha256="0" * 64, explicit_confirmation=True)
+        with self.assertRaises(CommunityContributionError):
+            self.ledger.confirm_publication(cid, owner_user_id="user-123",
+                confirmed_payload_sha256=preview["payload_sha256"], explicit_confirmation=False)
+        with self.assertRaises(CommunityContributionError):
+            self.ledger.preview_package(cid, owner_user_id="other-user")
+        self.ledger.confirm_publication(cid, owner_user_id="user-123",
+            confirmed_payload_sha256=preview["payload_sha256"], explicit_confirmation=True)
+        package = self.ledger.export_package(cid, owner_user_id="user-123")
         self.assertFalse(package["owner_identity_included"])
         self.assertEqual(package["license"], "CC-BY-4.0")
     def test_publication_receipt_and_revocation(self):
