@@ -65,7 +65,121 @@ def similarity(left: str, right: str) -> float:
     return len(a & b) / len(a | b) if a and b else 0.0
 
 
-def overlap_pairs(prs: list[dict[str, Any]], issues: list[dict[str, Any]]) -> list[dict[str, Any]]:
+
+FAILURE_FAMILIES = {
+    "build", "runtime", "integration", "data", "workflow", "security",
+    "quality", "architecture", "product", "branch_management", "bot_agent",
+    "evidence", "traceability", "external_blocker",
+}
+LABEL_FAMILY_RULES = [
+    ("security", "security"), ("ci-failure", "workflow"),
+    ("ci:workflow", "workflow"), ("actions", "workflow"),
+    ("production-readiness", "evidence"), ("certification", "evidence"),
+    ("evidence", "evidence"), ("branch-management", "branch_management"),
+    ("merge-conflict", "branch_management"), ("dependency", "build"),
+    ("runtime", "runtime"), ("integration", "integration"), ("data", "data"),
+    ("traceability", "traceability"), ("architecture", "architecture"),
+    ("quality", "quality"), ("product", "product"), ("bot-agent", "bot_agent"),
+    ("external-blocker", "external_blocker"),
+]
+TITLE_FAMILY_RULES = [
+    ("security", ("security", "vulnerability", "secret leak", "credential exposure")),
+    ("workflow", ("workflow", "github actions", "ci failure", "test matrix", "actions run", "code trust gate")),
+    ("runtime", ("runtime", "service unavailable", "crash", "startup", "timeout", "health check")),
+    ("integration", ("api integration", "mcp", "webhook", "provider", "connector", "oauth")),
+    ("data", ("database", "postgres", "sqlite", "migration", "schema", "corrupt data")),
+    ("build", ("dependency", "lockfile", "compile", "typecheck", "bundler")),
+    ("quality", ("test failure", "regression", "accessibility", "performance", "coverage")),
+    ("branch_management", ("merge conflict", "behind main", "branch drift", "stale branch", "patch loss", "unmergeable")),
+    ("bot_agent", ("agent", "bot", "tool contract", "sandbox", "agent loop")),
+    ("evidence", ("production readiness", "certification", "evidence receipt", "attestation", "production gate")),
+    ("traceability", ("orphaned issue", "orphaned pr", "traceability", "approved work")),
+    ("architecture", ("architecture", "duplicate system", "circular dependency", "contract drift")),
+    ("product", ("user flow", "missing capability", "broken experience", "bad default")),
+]
+PR_REFERENCE = re.compile(r"(?i)#(\d+)")
+PR_CLOSING_REFERENCE = re.compile(r"(?i)\b(?:close[sd]?|fix(?:es|ed)?|resolve[sd]?)\s+#(\d+)")
+
+
+def classify_issue(issue: dict[str, Any]) -> dict[str, Any]:
+    labels = {
+        str(label.get("name", "") if isinstance(label, dict) else label).strip().lower()
+        for label in issue.get("labels", [])
+    }
+    title = str(issue.get("title", "")).lower()
+    matched_families = []
+    for label, candidate in LABEL_FAMILY_RULES:
+        if label in labels and candidate not in matched_families:
+            matched_families.append(candidate)
+    family = matched_families[0] if matched_families else None
+    source = "explicit_label" if family else "unclassified"
+    if not family:
+        for candidate, needles in TITLE_FAMILY_RULES:
+            if any(needle in title for needle in needles):
+                family = candidate
+                source = "title_heuristic"
+                matched_families = [candidate]
+                break
+    if family not in FAILURE_FAMILIES:
+        family = "UNCLASSIFIED"
+        matched_families = []
+        source = "unclassified"
+    severity = next((f"sev{n}" for n in range(5) if f"sev{n}" in labels or f"severity:sev{n}" in labels), "UNCLASSIFIED")
+    if severity == "UNCLASSIFIED":
+        severity = next((value for label, value in (("severity:critical", "sev0"), ("severity:high", "sev1"), ("severity:medium", "sev2"), ("severity:low", "sev3")) if label in labels), "UNCLASSIFIED")
+    priority = {"sev0": "P0", "sev1": "P1", "sev2": "P2", "sev3": "P3", "sev4": "P3"}.get(severity, "UNCLASSIFIED")
+    priority_label = next((value for label, value in (("priority:p0", "P0"), ("priority:p1", "P1"), ("priority:p2", "P2"), ("priority:p3", "P3")) if label in labels), None)
+    if priority_label:
+        priority = priority_label
+    if "status:blocked" in labels or "blocked-owner" in labels:
+        state = "blocked_owner"
+    elif "needs-owner" in labels or "owner-review" in labels:
+        state = "awaiting_human_review"
+    else:
+        state = "detected"
+    next_action = {
+        "workflow": "inspect_failed_job_logs_and_exact_head_sha",
+        "security": "route_to_security_review_without_automatic_mutation",
+        "evidence": "inspect_receipt_provenance_and_production_gate",
+        "branch_management": "compare_head_base_and_preserve_unique_patch_work",
+        "external_blocker": "record_owner_provider_or_hardware_blocker",
+        "build": "reproduce_dependency_or_build_failure_in_isolated_test",
+        "runtime": "reproduce_runtime_failure_and_capture_health_evidence",
+    }.get(family, "triage_with_focused_reproduction_and_evidence")
+    return {
+        "failure_family": family,
+        "failure_families": matched_families or ["UNCLASSIFIED"],
+        "classification_source": source,
+        "classification_confidence": "high" if source == "explicit_label" else "medium" if source == "title_heuristic" else "unclassified",
+        "severity": severity,
+        "priority": priority,
+        "triage_state": state,
+        "root_cause_status": "NOT_ESTABLISHED",
+        "next_action": next_action,
+        "automatic_mutation_allowed": False,
+    }
+
+
+def issue_duplicate_candidates(issues: list[dict[str, Any]]) -> list[dict[str, Any]]:
+    candidates = []
+    for left, right in combinations(issues, 2):
+        score = similarity(left.get("title", ""), right.get("title", ""))
+        if score >= 0.9:
+            candidates.append({
+                "left_issue": left["number"], "right_issue": right["number"],
+                "title_similarity": round(score, 3),
+                "disposition": "HUMAN_REVIEW_ONLY",
+                "auto_close_allowed": False,
+            })
+    return candidates
+
+
+def extract_issue_references(pr_body: str) -> tuple[list[int], list[int]]:
+    referenced = sorted({int(value) for value in PR_REFERENCE.findall(pr_body or "")})
+    closing = sorted({int(value) for value in PR_CLOSING_REFERENCE.findall(pr_body or "")})
+    return referenced, closing
+
+\ndef overlap_pairs(prs: list[dict[str, Any]], issues: list[dict[str, Any]]) -> list[dict[str, Any]]:
     pairs: list[dict[str, Any]] = []
     for left, right in combinations(prs, 2):
         lf, rf = set(left.get("changed_files_list", [])), set(right.get("changed_files_list", []))
@@ -143,6 +257,7 @@ def collect(repo: str, max_pages: int = MAX_PAGES) -> dict[str, Any]:
         pending_checks = [{
             "name": check.get("name"), "status": check.get("status"),
         } for check in check_runs if check.get("status") != "completed" or check.get("conclusion") is None]
+        referenced_issues, closing_issues = extract_issue_references(pr.get("body", ""))
         pr_records.append({
             "number": number, "title": pr.get("title", ""),
             "url": pr.get("html_url", ""), "state": pr.get("state", ""),
@@ -154,6 +269,8 @@ def collect(repo: str, max_pages: int = MAX_PAGES) -> dict[str, Any]:
             "changed_files": len(files), "changed_files_list": files,
             "mergeable": pr.get("mergeable"),
             "mergeable_state": pr.get("mergeable_state"),
+            "referenced_issue_numbers": referenced_issues,
+            "closing_issue_numbers": closing_issues,
             "failed_exact_head_checks": failed_checks,
             "pending_exact_head_checks": pending_checks,
             "exact_head_check_count": len(check_runs),
@@ -161,11 +278,26 @@ def collect(repo: str, max_pages: int = MAX_PAGES) -> dict[str, Any]:
             "check_scan_complete": checks_cov["complete"],
         })
 
-    issue_records = [{
-        "number": int(item["number"]), "title": item.get("title", ""),
-        "url": item.get("html_url", ""), "updated_at": item.get("updated_at", ""),
-        "labels": [label.get("name", "") for label in item.get("labels", [])],
-    } for item in issues]
+    linked_prs_by_issue: dict[int, list[int]] = {}
+    closing_prs_by_issue: dict[int, list[int]] = {}
+    for pr_record in pr_records:
+        for issue_number in pr_record.get("referenced_issue_numbers", []):
+            linked_prs_by_issue.setdefault(issue_number, []).append(pr_record["number"])
+        for issue_number in pr_record.get("closing_issue_numbers", []):
+            closing_prs_by_issue.setdefault(issue_number, []).append(pr_record["number"])
+    issue_records = []
+    for item in issues:
+        labels = [label.get("name", "") if isinstance(label, dict) else str(label) for label in item.get("labels", [])]
+        issue_row = {
+            "number": int(item["number"]), "title": item.get("title", ""),
+            "url": item.get("html_url", ""), "updated_at": item.get("updated_at", ""),
+            "labels": labels,
+            "linked_pull_requests": sorted(linked_prs_by_issue.get(int(item["number"]), [])),
+            "closing_pull_requests": sorted(closing_prs_by_issue.get(int(item["number"]), [])),
+        }
+        issue_row.update(classify_issue({**item, "labels": labels}))
+        issue_records.append(issue_row)
+    duplicate_candidates = issue_duplicate_candidates(issue_records)
 
     failed_runs = [{
         "id": run.get("id"), "name": run.get("name"),
@@ -209,6 +341,9 @@ def collect(repo: str, max_pages: int = MAX_PAGES) -> dict[str, Any]:
         "summary": {
             "open_pull_requests_scanned": len(pr_records),
             "open_issues_scanned": len(issue_records),
+            "issues_with_classified_failure_family": sum(item["failure_family"] != "UNCLASSIFIED" for item in issue_records),
+            "issues_with_unclassified_failure_family": sum(item["failure_family"] == "UNCLASSIFIED" for item in issue_records),
+            "issue_duplicate_candidates": len(duplicate_candidates),
             "workflow_runs_scanned": len(workflow_runs),
             "failed_or_cancelled_runs_scanned": len(failed_runs),
             "overlap_candidates": len(pairs),
@@ -218,6 +353,7 @@ def collect(repo: str, max_pages: int = MAX_PAGES) -> dict[str, Any]:
             "pull_requests_by_base": by_base,
         },
         "overlap_candidates": pairs,
+        "issue_duplicate_candidates": duplicate_candidates,
         "open_pull_requests": pr_records,
         "open_issues": issue_records,
         "recent_failed_workflow_runs": failed_runs,
