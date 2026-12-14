@@ -14,7 +14,7 @@ def fixture_reports():
         }],
         "open_issues": [{
             "number": 12, "title": "Workflow failed", "url": "https://github.com/example/issues/12",
-            "failure_family": "workflow", "severity": "UNCLASSIFIED", "priority": "UNCLASSIFIED",
+            "failure_family": "ci_configuration", "severity": "UNCLASSIFIED", "priority": "UNCLASSIFIED",
             "triage_state": "detected", "classification_confidence": "high",
             "next_action": "inspect_failed_job_logs", "labels": ["ci-failure"], "linked_pull_requests": [9],
         }],
@@ -70,5 +70,5 @@ def test_agent_and_taxonomy_blockers_become_evidence_linked_incidents():
     bots["release_blockers"] = ["missing specialist owner"]
     taxonomy["validation_errors"] = ["expected 120 model targets, found 119"]
     report = build_orchestration(reconciliation, actions, bots, taxonomy)
-    assert any(item["source"] == "agent" and item["failure_family"] == "bot_agent" for item in report["incidents"])
-    assert any(item["source"] == "agent" and item["failure_family"] == "evidence" for item in report["incidents"])
+    assert any(item["source"] == "agent" and item["failure_family"] == "owner_external_blocker" for item in report["incidents"])
+    assert any(item["source"] == "agent" and item["failure_family"] == "evidence_attestation" for item in report["incidents"])
