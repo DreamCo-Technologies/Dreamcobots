@@ -1,4 +1,4 @@
-name: DreamCo Complete Issue Catalog
+name: DreamCo Public Issue Catalog and Private Coverage
 
 on:
   schedule:
@@ -39,7 +39,8 @@ jobs:
           python-version: "3.12"
       - name: Test catalog pagination, privacy and grouping
         run: python3 -m unittest tests.test_issue_catalog
-      - name: Build complete organization issue catalog
+      - name: Build public issue catalog and report private coverage
+        if: github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ secrets.DREAMCO_ORG_READ_TOKEN }}
           GITHUB_REPOSITORY: ${{ github.repository }}
@@ -57,23 +58,22 @@ jobs:
           token: ${{ github.token }}
           branch: automation/complete-issue-catalog
           delete-branch: false
-          commit-message: "docs(issues): refresh complete issue catalog"
-          title: "docs(issues): refresh complete searchable issue catalog"
+          commit-message: "docs(issues): refresh public issue catalog"
+          title: "docs(issues): refresh public searchable issue catalog"
           body: |
             ## Summary
             - Discover the current DreamCo-Technologies repository inventory on every run, including archived repositories visible to the token.
-            - Enumerate every issue across every discovered repository and every cursor page; exclude pull requests.
-            - Record per-repository coverage and fail closed when any repository cannot be scanned.
-            - Use repository-qualified issue identities and canonical issue URLs.
-            - Categorize issues and provide conservative related-title groups for root-cause triage.
-            - Publish a privacy-minimized Markdown index and machine-readable JSON snapshot.
-            - Keep every source issue unchanged; related-title groups are not proof of duplicate defects.
+            - Paginate open and closed issues in every discovered public and private repository; exclude pull requests.
+            - Publish detailed issue records only for public repositories; redact private repository names and issue details from all public outputs.
+            - Report private scan coverage as aggregate counts only; private detail persistence remains blocked until an approved private destination is configured.
+            - Record P0-P3 priority, explicit root-cause/subsystem/division labels, evidence references, related PRs, and next actions without claiming unverified root causes.
+            - Preserve every source issue unchanged; related-title groups remain candidates, not proof of duplicate defects.
 
             ## Verification
             - python3 -m unittest tests.test_issue_catalog
             - python3 tools/build_issue_catalog.py
 
-            The workflow uses the pre-existing DREAMCO_ORG_READ_TOKEN secret when configured, otherwise GITHUB_TOKEN. The catalog is limited to repositories visible to that token and fails when a discovered repository cannot be fully scanned. This is an inventory aid, not an automatic issue closer or production-readiness certification.
+            The workflow requires the DREAMCO_ORG_READ_TOKEN secret and does not fall back to GITHUB_TOKEN. The public catalog contains only public-repository issue details. Private repositories are scanned for coverage, but names and issue details are redacted; the overall organization detail catalog remains incomplete until an approved private storage destination is configured. This is an inventory aid, not an automatic issue closer or production-readiness certification.
           add-paths: |
             docs/ISSUE_CATALOG.md
             reports/issue-catalog.json
