@@ -8,6 +8,11 @@ from .data_wallet import (
     DataWalletError,
     PrivacyRightsRequest,
 )
+from .community_contributions import (
+    CommunityContributionError,
+    CommunityContributionLedger,
+    CommunityContributionRequest,
+)
 
 __all__ = [
     "BuddyDataWallet",
@@ -16,4 +21,7 @@ __all__ = [
     "DataSource",
     "DataWalletError",
     "PrivacyRightsRequest",
+    "CommunityContributionError",
+    "CommunityContributionLedger",
+    "CommunityContributionRequest",
 ]
