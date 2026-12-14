@@ -44,14 +44,17 @@ def test_incident_ids_are_stable_for_the_same_source_event():
 
 def test_orchestrator_unifies_actions_issues_agents_and_pending_checks():
     reconciliation, actions, bots, taxonomy = fixture_reports()
-    report = build_orchestration(reconciliation, actions, bots, taxonomy, "c" * 40)
+    report = build_orchestration(reconciliation, actions, bots, taxonomy, "c" * 40, {"hourly_reconciliation": "d" * 64})
     assert report["coverage_status"] == "COMPLETE"
+    assert report["source_report_sha256"]["hourly_reconciliation"] == "d" * 64
     assert report["source_inventory"]["model_targets"] == 120
     assert report["source_inventory"]["builder_bot_profiles"] == 1101
     assert report["summary"]["pending_exact_head_verifications"] == 1
     assert {incident["source"] for incident in report["incidents"]} == {"actions", "issue"}
     assert all(incident["automatic_mutation_allowed"] is False for incident in report["incidents"])
     assert all(incident["root_cause_status"] == "NOT_ESTABLISHED" for incident in report["incidents"])
+    assert all(incident["event_id"].startswith("evt-") for incident in report["incidents"])
+    assert all(incident["actor"] == "buddy-hourly-reconciliation" for incident in report["incidents"])
 
 
 def test_incomplete_reconciliation_never_reports_complete_coverage():
