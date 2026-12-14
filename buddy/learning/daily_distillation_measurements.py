@@ -156,6 +156,10 @@ def _verify_event(event: dict, root: Path, key: bytes, day: str) -> tuple[str, s
         and _is_sha256(training.get("dataset_manifest_sha256"))
         and _is_sha256(training.get("train_split_sha256"))
         and _is_sha256(training.get("validation_split_sha256"))
+        and _is_sha256(training.get("holdout_sha256"))
+        and _is_sha256(training.get("evaluation_receipt_sha256"))
+        and bool(training.get("holdout_evaluator_id"))
+        and bool(training.get("run_id"))
         and bool(training.get("rights_approval_ref"))
         and isinstance(training.get("code_revision"), str) and len(training["code_revision"]) == 40
         and all(ch in "0123456789abcdef" for ch in training["code_revision"].lower())
