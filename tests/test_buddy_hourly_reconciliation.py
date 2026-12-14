@@ -74,3 +74,88 @@ def test_gh_pages_supports_nested_workflow_run_payloads():
 
     assert items == [{"id": 42}]
     assert coverage["complete"] is True
+
+
+from tools.buddy_hourly_reconciliation import (
+    FAILURE_FAMILIES,
+    classify_issue,
+    extract_issue_references,
+    issue_duplicate_candidates,
+    workflow_run_endpoint,
+)
+
+
+def test_issue_family_and_priority_come_from_explicit_labels():
+    result = classify_issue({
+        "title": "Actions run failed",
+        "labels": [{"name": "ci-failure"}, {"name": "sev1"}, {"name": "buddy-incident"}],
+    })
+    assert result["failure_family"] == "workflow"
+    assert result["failure_families"] == ["workflow"]
+    assert result["severity"] == "sev1"
+    assert result["priority"] == "P1"
+    assert result["classification_source"] == "explicit_label"
+    assert result["root_cause_status"] == "NOT_ESTABLISHED"
+    assert result["automatic_mutation_allowed"] is False
+
+
+def test_issue_title_heuristic_classifies_without_claiming_root_cause():
+    result = classify_issue({
+        "title": "Postgres schema migration fails on main",
+        "labels": [],
+    })
+    assert result["failure_family"] == "data"
+    assert result["classification_source"] == "title_heuristic"
+    assert result["root_cause_status"] == "NOT_ESTABLISHED"
+
+
+def test_issue_without_evidence_remains_unclassified():
+    result = classify_issue({"title": "General request", "labels": []})
+    assert result["failure_family"] == "UNCLASSIFIED"
+    assert result["priority"] == "UNCLASSIFIED"
+    assert result["automatic_mutation_allowed"] is False
+
+
+def test_issue_classifier_preserves_multiple_explicit_failure_families():
+    result = classify_issue({
+        "title": "Production readiness and workflow blocker",
+        "labels": [{"name": "ci-failure"}, {"name": "production-readiness"}, {"name": "architecture"}],
+    })
+    assert result["failure_family"] == "workflow"
+    assert result["failure_families"] == ["workflow", "evidence"]
+
+
+def test_pull_request_references_create_traceable_issue_links():
+    referenced, closing = extract_issue_references("Related: #42. Closes #43 and fixes #44.")
+    assert referenced == [42, 43, 44]
+    assert closing == [43, 44]
+
+
+def test_duplicate_issue_titles_are_candidates_not_auto_closed():
+    candidates = issue_duplicate_candidates([
+        {"number": 10, "title": "Repeated Actions failure"},
+        {"number": 11, "title": "Repeated Actions failure"},
+    ])
+    assert candidates == [{
+        "left_issue": 10, "right_issue": 11, "title_similarity": 1.0,
+        "disposition": "HUMAN_REVIEW_ONLY", "auto_close_allowed": False,
+    }]
+
+
+def test_issue_failure_families_match_the_canonical_taxonomy_contract():
+    assert FAILURE_FAMILIES == {
+        "build", "runtime", "integration", "data", "workflow", "security",
+        "quality", "architecture", "product", "branch_management", "bot_agent",
+        "evidence", "traceability", "external_blocker",
+    }
+
+
+def test_hourly_workflow_history_uses_a_bounded_30_day_window():
+    from datetime import datetime, timezone
+
+    endpoint, created_range = workflow_run_endpoint(
+        "DreamCo-Technologies/Dreamcobots",
+        datetime(2026, 12, 14, tzinfo=timezone.utc),
+    )
+    assert created_range == "2026-11-14..2026-12-14"
+    assert endpoint.endswith("?created=2026-11-14..2026-12-14")
