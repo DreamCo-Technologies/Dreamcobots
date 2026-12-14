@@ -10,7 +10,7 @@ The consumer reads `config/model-fleet-120-registry.json` and follows its `domai
 
 ## Runtime event envelope
 
-Append event objects to `buddy/learning/daily_distillation_events.json` using schema `dreamco.buddy.daily_distillation_events.v1`. The trusted runtime must sign the complete event object, excluding only `attestation_hmac_sha256`, with HMAC-SHA256 using the secret `BUDDY_DISTILLATION_EVIDENCE_HMAC_KEY`. Serialize the unsigned event as UTF-8 JSON with sorted keys and compact separators before signing. Do not put the secret in the repository, event payload, logs, or artifacts.
+The trusted event pipeline must materialize event objects into the daily verifier input using schema `dreamco.buddy.daily_distillation_events.v1`. The checked-in `buddy/learning/daily_distillation_events.json` is an empty CI fixture, not a production event store. Production must retrieve signed events and evidence from durable protected storage before running the verifier. The trusted runtime must sign the complete event object, excluding only `attestation_hmac_sha256`, with HMAC-SHA256 using the secret `BUDDY_DISTILLATION_EVIDENCE_HMAC_KEY`. Serialize the unsigned event as UTF-8 JSON with sorted keys and compact separators before signing. Do not put the secret in the repository, event payload, logs, or artifacts.
 
 Required envelope fields:
 - `event_id`: globally unique, non-empty identifier.
@@ -38,7 +38,7 @@ The receipt must bind the canonical model class and ID to exactly 45,038,208 ins
 
 ## Daily report
 
-Run:
+Run the trusted scheduled workflow `.github/workflows/buddy-trusted-daily-distillation.yml` from `main` after provisioning the protected secret and connecting the durable evidence source. For local fixture validation, run:
 
 `python buddy/learning/daily_distillation_measurements.py --registry config/model-fleet-120-registry.json --events buddy/learning/daily_distillation_events.json --evidence-root artifacts/daily-distillation-evidence --out artifacts/daily-distillation-report.json`
 
