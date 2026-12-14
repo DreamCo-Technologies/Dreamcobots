@@ -13,7 +13,7 @@ def test_overlapping_prs_share_file_evidence():
     assert overlap_pairs(prs, []) == [{
         "kind": "pull_request_overlap", "left": 1, "right": 2,
         "shared_file_count": 2, "shared_files": ["tests/test_routes.py", "tools/routes.py"],
-        "title_similarity": similarity("Build dataset routes", "Improve dataset route builder"),
+        "title_similarity": round(similarity("Build dataset routes", "Improve dataset route builder"), 3),
         "confidence": "high" if len({"tools/routes.py", "tests/test_routes.py"} & {"tools/routes.py", "tests/test_routes.py", "docs/routes.md"}) >= 3 else "review",
     }]
 
@@ -38,7 +38,7 @@ from tools.buddy_hourly_reconciliation import gh_pages
 
 def test_gh_pages_reads_until_a_short_page_and_marks_complete():
     def fake_gh_json(endpoint):
-        if "page=1" in endpoint:
+        if endpoint.endswith("page=1"):
             return [{"id": index} for index in range(100)]
         return [{"id": 100}]
 
@@ -122,7 +122,7 @@ def test_issue_classifier_preserves_multiple_explicit_failure_families():
         "labels": [{"name": "ci-failure"}, {"name": "production-readiness"}, {"name": "architecture"}],
     })
     assert result["failure_family"] == "workflow"
-    assert result["failure_families"] == ["workflow", "evidence"]
+    assert result["failure_families"] == ["workflow", "evidence", "architecture"]
 
 
 def test_pull_request_references_create_traceable_issue_links():
