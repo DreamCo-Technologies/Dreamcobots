@@ -68,6 +68,16 @@ class DailyDistillationMeasurementsTest(unittest.TestCase):
         self.write_events(events)
         return build_report(self.registry, self.events, self.evidence, "2026-12-14", self.key)
 
+    def test_actual_canonical_registry_resolves_65_plus_55_distinct_targets(self):
+        repo_root = Path(__file__).resolve().parents[2]
+        targets = __import__(
+            "buddy.learning.daily_distillation_measurements",
+            fromlist=["load_targets"],
+        ).load_targets(repo_root / "config" / "model-fleet-120-registry.json")
+        self.assertEqual(len(targets), 120)
+        self.assertEqual(sum(row["model_class"] == "masterbot" for row in targets), 65)
+        self.assertEqual(sum(row["model_class"] == "domain" for row in targets), 55)
+
     def test_empty_day_reports_all_120_targets_unknown_in_all_three_streams(self):
         report = self.report([])
         self.assertEqual(len(report["models"]), 120)
