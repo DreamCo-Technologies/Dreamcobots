@@ -103,7 +103,7 @@ def build_orchestration(
         run_id = str(run.get("id", "unknown"))
         incidents.append(_incident(
             "actions", run_id, f"Workflow failed: {run.get('name', 'unknown')}",
-            "ci_configuration", [run.get("url", "")],
+            "workflow", [run.get("url", "")],
             [run.get("workflow", ""), run.get("name", "")],
             "inspect_failed_job_logs_and_classify_root_cause",
             ref=run.get("head_sha") or run.get("branch", ""),
@@ -119,7 +119,7 @@ def build_orchestration(
             incidents.append(_incident(
                 "actions", f"pr:{number}:{head_sha}:{check_name}",
                 f"PR #{number} exact-head check failed: {check_name}",
-                "ci_configuration", [pr_url, str(check.get("url") or "")],
+                "workflow", [pr_url, str(check.get("url") or "")],
                 [f"PR #{number}", check_name],
                 "inspect_failed_check_logs_for_the_exact_head_sha",
                 ref=head_sha, related=[f"PR #{number}"], commit_sha=head_sha,
@@ -137,7 +137,7 @@ def build_orchestration(
             incidents.append(_incident(
                 "monitor", f"pr-conflict:{number}:{head_sha}",
                 f"PR #{number} has a merge conflict",
-                "merge_conflict_branch_drift", [pr_url],
+                "branch_management", [pr_url],
                 [f"PR #{number}", str(pr.get("head_branch") or "")],
                 "preserve_branch_and_request_semantic_conflict_resolution",
                 ref=head_sha, related=[f"PR #{number}"], commit_sha=head_sha,
@@ -166,7 +166,7 @@ def build_orchestration(
             incidents.append(_incident(
                 "actions", f"static:{path}:{error}",
                 f"Static Actions workflow finding: {finding.get('display_name', path)}",
-                "ci_configuration", [f"https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/{path}"],
+                "workflow", [f"https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/{path}"],
                 [path], "repair_workflow_only_after_root_cause_and_owner_review",
                 state="detected", ref=source_commit, commit_sha=source_commit,
             ))
@@ -174,7 +174,7 @@ def build_orchestration(
     for blocker in bots.get("release_blockers", []):
         incidents.append(_incident(
             "agent", f"bot-audit:{blocker}", f"Builder-agent inventory blocker: {blocker}",
-            "owner_external_blocker", ["config/generated/bot-accounting-placement-audit.json"],
+            "bot_agent", ["config/generated/bot-accounting-placement-audit.json"],
             ["App_bots", ".github/agents", "division placement registry"],
             "inspect_bot_accounting_and_placement_evidence",
             state="blocked_owner", ref=source_commit, commit_sha=source_commit,
@@ -182,7 +182,7 @@ def build_orchestration(
     for error in taxonomy.get("validation_errors", []):
         incidents.append(_incident(
             "agent", f"taxonomy:{error}", f"Builder taxonomy validation: {error}",
-            "evidence_attestation", ["config/generated/builder-bot-taxonomy-index.json"],
+            "evidence", ["config/generated/builder-bot-taxonomy-index.json"],
             ["builder bot taxonomy", "120-model fleet registry"],
             "repair_registry_contract_or_source_metadata_without_promoting_readiness",
             state="blocked_owner", ref=source_commit, commit_sha=source_commit,
@@ -193,7 +193,7 @@ def build_orchestration(
         incidents.append(_incident(
             "monitor", "hourly-inventory-coverage",
             "Hourly reconciliation inventory is incomplete",
-            "evidence_attestation", [],
+            "evidence", [],
             ["open pull requests", "open issues", "workflow runs", "exact-head checks"],
             "inspect_pagination_coverage_and_complete_the_missing_inventory",
             state="blocked_owner", ref=source_commit, commit_sha=source_commit,
