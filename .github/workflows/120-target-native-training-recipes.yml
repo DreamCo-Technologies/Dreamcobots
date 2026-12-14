@@ -48,9 +48,9 @@ jobs:
         with:
           python-version: "3.13"
           cache: pip
-          cache-dependency-path: requirements-ci-tools.txt
+          cache-dependency-path: requirements/ci-model-foundry.txt
       - name: Install governed tooling
-        run: python -m pip install -r requirements-ci-tools.txt
+        run: python -m pip install -r requirements/ci-model-foundry.txt
       - name: Validate generated 120-target recipe bundle
         run: python tools/generate_120_target_training_recipes.py --check
       - name: Run target identity and recipe authorization tests
