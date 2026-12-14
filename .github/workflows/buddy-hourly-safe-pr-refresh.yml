@@ -5,10 +5,6 @@ on:
     - cron: "15 * * * *"
   workflow_dispatch:
     inputs:
-      apply:
-        description: "Request safe update-branch operations"
-        type: boolean
-        default: true
 
 permissions:
   contents: write
@@ -44,9 +40,14 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
+          APPLY: ${{ github.event_name != 'workflow_dispatch' || inputs.apply }}
         run: |
           python -m py_compile tools/branch_conflict_team.py
-          python tools/branch_conflict_team.py --apply --max-updates 10 --output reports/buddy-safe-pr-refresh.json
+          if [ "$APPLY" = "true" ]; then
+            python tools/branch_conflict_team.py --apply --max-updates 10 --output reports/buddy-safe-pr-refresh.json
+          else
+            python tools/branch_conflict_team.py --max-updates 10 --output reports/buddy-safe-pr-refresh.json
+          fi
 
       - name: Upload branch refresh report
         if: always()
