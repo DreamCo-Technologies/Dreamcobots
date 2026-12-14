@@ -94,8 +94,26 @@ jobs:
           --output artifacts/buddy-safe-repair/stage06-plan.json
           --trajectory-dir artifacts/buddy-safe-repair/trajectories
       - name: Run exact allowlisted repair for a failed default-branch workflow
+        id: safe_repair
         if: github.event_name == 'workflow_run'
+        continue-on-error: true
         run: python -m tools.buddy_safe_repair --observation artifacts/buddy-safe-repair/observation.json --out artifacts/buddy-safe-repair/result.json
+      - name: Continue only for an explicit no-allowlist block
+        if: steps.safe_repair.outcome == 'failure'
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          result_path = Path("artifacts/buddy-safe-repair/result.json")
+          if not result_path.is_file():
+              raise SystemExit("Safe repair failed without a machine-readable result; stopping.")
+          result = json.loads(result_path.read_text(encoding="utf-8"))
+          if result.get("status") != "NO_ALLOWLISTED_AUTOMATIC_REPAIR":
+              raise SystemExit("Safe repair failed for a reason other than an explicit no-allowlist block; stopping.")
+          if result.get("executed") is not False or result.get("changed_files"):
+              raise SystemExit("No-allowlist result unexpectedly reports execution or changed files; stopping.")
+          print("No automatic repair was authorized for this failure class. Human review remains required; independent deterministic index regeneration may continue.")
+          PY
       - name: Regenerate allowlisted deterministic indexes
         run: |
           set -euo pipefail
