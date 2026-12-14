@@ -6,6 +6,8 @@ The generated public index lists every paginated open and closed GitHub issue fr
 
 The machine-readable public snapshot is reports/issue-catalog.json. The coverage block reports the number of private repositories redacted and whether private detail persistence is blocked. The overall organization detail catalog is not complete while private issue details lack an approved private storage destination.
 
+If `DREAMCO_ORG_READ_TOKEN` is unavailable, the scheduled workflow falls back to `GITHUB_TOKEN` and enumerates public repositories only. It sets `private_coverage_verified` to false, reports the overall organization scan as incomplete, and never presents a public-only snapshot as a complete organization inventory. Configure the organization read token to verify private-repository coverage.
+
 The index is linked from the repository README so search engines and external reviewers can discover public canonical issue records. Search-engine crawling and indexing are controlled by the search provider and are not guaranteed.
 
 ## Triage rules

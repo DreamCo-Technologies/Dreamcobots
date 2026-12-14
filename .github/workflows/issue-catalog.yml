@@ -42,15 +42,11 @@ jobs:
       - name: Build public issue catalog and report private coverage
         if: github.event_name != 'pull_request'
         env:
-          GH_TOKEN: ${{ secrets.DREAMCO_ORG_READ_TOKEN }}
+          GH_TOKEN: ${{ secrets.DREAMCO_ORG_READ_TOKEN || github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
           GITHUB_ORGANIZATION: DreamCo-Technologies
-        run: |
-          if [ -z "$GH_TOKEN" ]; then
-            echo "::error::DREAMCO_ORG_READ_TOKEN is required for a complete organization-wide issue inventory; refusing a repository-scoped partial scan."
-            exit 1
-          fi
-          python3 tools/build_issue_catalog.py
+          ISSUE_CATALOG_PRIVATE_COVERAGE_VERIFIED: ${{ secrets.DREAMCO_ORG_READ_TOKEN != '' }}
+        run: python3 tools/build_issue_catalog.py
       - name: Publish catalog updates as a reviewable pull request
         if: github.event_name != 'pull_request'
         uses: peter-evans/create-pull-request@v7
@@ -73,7 +69,7 @@ jobs:
             - python3 -m unittest tests.test_issue_catalog
             - python3 tools/build_issue_catalog.py
 
-            The workflow requires the DREAMCO_ORG_READ_TOKEN secret and does not fall back to GITHUB_TOKEN. The public catalog contains only public-repository issue details. Private repositories are scanned for coverage, but names and issue details are redacted; the overall organization detail catalog remains incomplete until an approved private storage destination is configured. This is an inventory aid, not an automatic issue closer or production-readiness certification.
+            When DREAMCO_ORG_READ_TOKEN is configured, the workflow scans all repositories visible to that organization-read token. If it is absent, the workflow falls back to GITHUB_TOKEN for a public-only inventory, sets private_coverage_verified=false, and keeps overall organization completeness=false. The public catalog contains only public-repository issue details. When private repositories are scanned, their names and issue details are redacted; private detail persistence remains blocked until an approved private storage destination is configured. This is an inventory aid, not an automatic issue closer or production-readiness certification.
           add-paths: |
             docs/ISSUE_CATALOG.md
             reports/issue-catalog.json
