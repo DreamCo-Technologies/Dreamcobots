@@ -61,6 +61,7 @@ const SKIP_DIRS = new Set([
   ".cache",
   ".next",
   "build",
+  "command-center",
   "coverage",
   ".venv",
   "attached_assets",
