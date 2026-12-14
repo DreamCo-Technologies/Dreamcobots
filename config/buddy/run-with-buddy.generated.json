@@ -446,20 +446,14 @@
   {
    "id": "branch_health_scan",
    "family": "workflow",
-   "title": "Daily branch health and conflict team",
+   "title": "Daily branch health inventory",
    "workflow": "branch-health-daily.yml",
-   "risk_tier": "writes_code",
-   "requires_owner_approval": true,
-   "triggerable": false,
-   "inputs": {
-    "resolve": {
-     "type": "boolean",
-     "default": true
-    }
-   },
+   "risk_tier": "read_only",
+   "requires_owner_approval": false,
+   "triggerable": true,
+   "inputs": {},
    "generated": true,
-   "notes": "pushes to main; writes_code jobs must be PR-only",
-   "blocked_reason": "pushes to main; writes_code jobs must be PR-only",
+   "notes": "Generated from .github/workflows/branch-health-daily.yml.",
    "covered_by_curated_job": "branch_health_scan"
   },
   {
@@ -948,6 +942,47 @@
    "generated": true,
    "notes": "Generated from .github/workflows/buddy-gap-closure-24h.yml.",
    "covered_by_curated_job": "gap_closure_research"
+  },
+  {
+   "id": "wf_buddy_github_cpu_training_proof",
+   "family": "workflow",
+   "title": "Buddy GitHub CPU Training Proof",
+   "workflow": "buddy-github-cpu-training-proof.yml",
+   "risk_tier": "read_only",
+   "requires_owner_approval": false,
+   "triggerable": true,
+   "inputs": {},
+   "generated": true,
+   "notes": "Generated from .github/workflows/buddy-github-cpu-training-proof.yml."
+  },
+  {
+   "id": "wf_buddy_hourly_fleet_reconciliation",
+   "family": "workflow",
+   "title": "Buddy Hourly Fleet Reconciliation",
+   "workflow": "buddy-hourly-fleet-reconciliation.yml",
+   "risk_tier": "read_only",
+   "requires_owner_approval": false,
+   "triggerable": true,
+   "inputs": {},
+   "generated": true,
+   "notes": "Generated from .github/workflows/buddy-hourly-fleet-reconciliation.yml."
+  },
+  {
+   "id": "wf_buddy_hourly_safe_pr_refresh",
+   "family": "workflow",
+   "title": "Buddy Hourly Safe PR Branch Refresh",
+   "workflow": "buddy-hourly-safe-pr-refresh.yml",
+   "risk_tier": "writes_reports",
+   "requires_owner_approval": true,
+   "triggerable": true,
+   "inputs": {
+    "apply": {
+     "type": "boolean",
+     "default": true
+    }
+   },
+   "generated": true,
+   "notes": "Generated from .github/workflows/buddy-hourly-safe-pr-refresh.yml."
   },
   {
    "id": "hub_learning_packages",
@@ -1530,6 +1565,18 @@
    "inputs": {},
    "generated": true,
    "notes": "Generated from .github/workflows/committed-tree-prepush-validation.yml."
+  },
+  {
+   "id": "wf_community_sharing_contract",
+   "family": "workflow",
+   "title": "Community Sharing Contract",
+   "workflow": "community-sharing-contract.yml",
+   "risk_tier": "read_only",
+   "requires_owner_approval": false,
+   "triggerable": true,
+   "inputs": {},
+   "generated": true,
+   "notes": "Generated from .github/workflows/community-sharing-contract.yml."
   },
   {
    "id": "wf_compile_md_bots",
@@ -2894,7 +2941,7 @@
   {
    "id": "wf_issue_catalog",
    "family": "workflow",
-   "title": "DreamCo Complete Issue Catalog",
+   "title": "DreamCo Public Issue Catalog and Private Coverage",
    "workflow": "issue-catalog.yml",
    "risk_tier": "writes_code",
    "requires_owner_approval": true,
