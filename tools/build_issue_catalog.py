@@ -175,7 +175,14 @@ def collect_organization_issues(
             if full_name.casefold() in seen_repositories:
                 raise RuntimeError(f"GitHub repeated repository {full_name}; refusing ambiguous inventory")
             seen_repositories.add(full_name.casefold())
-            repositories.append({"full_name": full_name, "archived": bool(item.get("archived", False))})
+            private = item.get("private")
+            if not isinstance(private, bool):
+                raise RuntimeError(f"GitHub repository metadata omitted visibility for {full_name}; refusing public catalog generation")
+            repositories.append({
+                "full_name": full_name,
+                "archived": bool(item.get("archived", False)),
+                "private": private,
+            })
         if len(page_rows) < per_page:
             break
     else:
@@ -184,7 +191,10 @@ def collect_organization_issues(
     rows: list[dict[str, Any]] = []
     failures: list[dict[str, str]] = []
     repository_results: list[dict[str, Any]] = []
-    for repository in repositories:
+    public_repositories = [repository for repository in repositories if not repository["private"]]
+    private_repositories_excluded = sum(1 for repository in repositories if repository["private"])
+    # This artifact is public. Never query or serialize issue metadata from private repositories.
+    for repository in public_repositories:
         full_name = repository["full_name"]
         try:
             found = collect_issues(full_name, api_call=issues_api, per_page=per_page, max_pages=max_pages)
@@ -193,6 +203,7 @@ def collect_organization_issues(
             repository_results.append({
                 "repository_full_name": full_name,
                 "archived": repository["archived"],
+                "visibility": "public",
                 "status": "complete",
                 "issue_count": len(found),
                 "open_count": sum(x["state"] == "open" for x in found),
@@ -204,14 +215,17 @@ def collect_organization_issues(
             repository_results.append({
                 "repository_full_name": full_name,
                 "archived": repository["archived"],
+                "visibility": "public",
                 "status": "incomplete",
                 "error": message,
             })
     coverage = {
         "organization": org,
-        "inventory_source": "GitHub organization repositories REST API; repositories visible to the configured token",
+        "inventory_source": "GitHub organization repositories REST API; public repositories only are scanned for this public catalog",
         "repositories_discovered": len(repositories),
-        "repositories_scanned": len(repositories) - len(failures),
+        "public_repositories_discovered": len(public_repositories),
+        "private_repositories_excluded": private_repositories_excluded,
+        "repositories_scanned": len(public_repositories) - len(failures),
         "repositories_failed": len(failures),
         "complete": bool(repositories) and not failures,
         "repositories": repository_results,
@@ -276,8 +290,8 @@ def build_catalog(rows: list[dict[str, Any]], generated_at: str | None = None, c
         "repository": os.environ.get("GITHUB_REPOSITORY", "DreamCo-Technologies/Dreamcobots"),
         "organization": (coverage or {}).get("organization"),
         "coverage": coverage or {"complete": False, "reason": "organization-wide coverage was not supplied"},
-        "scope": "all issues in every discovered organization repository visible to the configured token; pull requests excluded",
-        "privacy": "Issue bodies, comments, assignees, and profile data are intentionally omitted.",
+        "scope": "issues in public repositories discovered in the organization; private repositories are excluded from this public catalog; pull requests excluded",
+        "privacy": "Private repositories are excluded before issue queries; issue bodies, comments, assignees, and profile data are omitted.",
         "counts": {"total": len(issues), "open": sum(x["state"] == "open" for x in issues),
                    "closed": sum(x["state"] == "closed" for x in issues),
                    "categories": dict(sorted(counts.items()))},
@@ -291,13 +305,13 @@ def render_markdown(catalog: dict[str, Any]) -> str:
         f"**Generated:** {catalog['generated_at']}  ",
         f"**Organization:** [{catalog.get('organization') or catalog['repository'].split('/', 1)[0]}](https://github.com/{catalog.get('organization') or catalog['repository'].split('/', 1)[0]})  ",
         f"**Coverage:** {counts['total']} issues — {counts['open']} open, {counts['closed']} closed. Pull requests are excluded.  ",
-        f"**Repository scan:** {catalog['coverage'].get('repositories_scanned', 0)}/{catalog['coverage'].get('repositories_discovered', 0)} repositories; complete = {str(catalog['coverage'].get('complete', False)).lower()}.",
+        f"**Repository scan:** {catalog['coverage'].get('repositories_scanned', 0)}/{catalog['coverage'].get('public_repositories_discovered', catalog['coverage'].get('repositories_discovered', 0))} public repositories; {catalog['coverage'].get('private_repositories_excluded', 0)} private repositories excluded; complete = {str(catalog['coverage'].get('complete', False)).lower()}.",
         "",
         "This index is generated from every page of the GitHub Issues API and links to canonical public issue records. Search-engine crawling and indexing are not guaranteed.",
         "",
         "Related-title groups are triage hints only, not proof of a shared root cause or duplicate defect. This catalog never closes, relabels, edits, or comments on issues.",
         "",
-        "Issue bodies, comments, assignees, and profile data are intentionally omitted.",
+        "Private repositories are excluded from this public catalog. Issue bodies, comments, assignees, and profile data are omitted.",
         "", "## Category totals", "", "| Category | Total | Open | Closed |", "|---|---:|---:|---:|",
     ]
     categories = sorted({x["category"] for x in catalog["issues"]})
