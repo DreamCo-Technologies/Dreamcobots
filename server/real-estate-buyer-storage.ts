@@ -10,7 +10,7 @@ const proofReferenceSchema = z.string().trim().min(3).max(240)
   .refine((value) => {
     // Vault proof references are opaque identifiers, not contact fields. Do not misclassify
     // numeric-looking UUIDs as phone numbers; the vault owns the underlying proof record.
-    if (/^vault:\/\/proof\/[A-Za-z0-9][A-Za-z0-9._-]{2,220}$/.test(value)) return true;
+    if (/^vault:\/\/proof\/[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value)) return true;
     return !/(?:[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}|\+?\d[\d\s().-]{7,}\d)/.test(value);
   }, "Proof reference must not contain personal contact information");
 
