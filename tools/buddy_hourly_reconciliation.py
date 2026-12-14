@@ -72,15 +72,23 @@ def collect(repo: str) -> dict[str, Any]:
         number = int(pr["number"])
         files_payload = gh_json(f"repos/{repo}/pulls/{number}/files?per_page=100") or []
         files = sorted(x.get("filename", "") for x in files_payload if x.get("filename"))
+        head_sha = (pr.get("head") or {}).get("sha", "")
+        check_payload = gh_json(f"repos/{repo}/commits/{head_sha}/check-runs?per_page=100") if head_sha else {}
+        check_runs = check_payload.get("check_runs", []) if isinstance(check_payload, dict) else []
+        failed_checks = [{
+            "name": check.get("name"), "status": check.get("status"),
+            "conclusion": check.get("conclusion"), "url": check.get("html_url"),
+        } for check in check_runs if check.get("conclusion") in {"failure", "timed_out", "action_required"}]
         pr_records.append({
             "number": number, "title": pr.get("title", ""),
             "url": pr.get("html_url", ""), "state": pr.get("state", ""),
             "draft": bool(pr.get("draft")), "base": (pr.get("base") or {}).get("ref", ""),
-            "head_sha": (pr.get("head") or {}).get("sha", ""),
+            "head_sha": head_sha,
             "head_branch": (pr.get("head") or {}).get("ref", ""),
             "updated_at": pr.get("updated_at", ""),
             "changed_files": len(files), "changed_files_list": files,
             "mergeable_state": pr.get("mergeable_state"),
+            "failed_exact_head_checks": failed_checks,
         })
 
     issue_records = [{
@@ -121,6 +129,8 @@ def collect(repo: str) -> dict[str, Any]:
             "workflow_runs_sampled": len(workflow_runs),
             "failed_or_cancelled_runs_sampled": len(failed_runs),
             "overlap_candidates": len(pairs),
+            "pull_requests_with_failed_exact_head_checks": sum(bool(pr.get("failed_exact_head_checks")) for pr in pr_records),
+            "failed_exact_head_check_count": sum(len(pr.get("failed_exact_head_checks", [])) for pr in pr_records),
             "pull_requests_by_base": by_base,
         },
         "overlap_candidates": pairs,
