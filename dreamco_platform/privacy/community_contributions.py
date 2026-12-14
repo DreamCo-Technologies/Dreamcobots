@@ -152,7 +152,7 @@ class CommunityContributionLedger:
             raise CommunityContributionError("Sensitive, third-party personal, minor, credential, or raw transcript data cannot be contributed.")
         if request.content_form == "aggregate_pattern" and request.cohort_size < 20:
             raise CommunityContributionError("Aggregate patterns require a minimum cohort of 20.")
-        payload_json, payload_hash = _canonical_payload(request.payload)
+        _, payload_hash = _canonical_payload(request.payload)
         if len(request.title.strip()) < 3 or len(request.title) > 160:
             raise CommunityContributionError("Contribution title must contain 3–160 characters.")
         if EMAIL_RE.search(request.title) or SECRET_RE.search(request.title) or PHONE_RE.search(request.title):
