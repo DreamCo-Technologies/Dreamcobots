@@ -12,6 +12,10 @@ on:
       - "bots/**"
       - "server/seed-bots.ts"
       - "config/generated/bots.catalog.json"
+  pull_request:
+    paths:
+      - ".github/workflows/buddy-bot-manifest-refresh.yml"
+      - "tests/test_buddy_bot_manifest_refresh_workflow.py"
   schedule:
     - cron: "23 8 * * *"
 permissions:
