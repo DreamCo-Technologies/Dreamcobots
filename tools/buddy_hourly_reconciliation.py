@@ -107,19 +107,30 @@ def classify_issue(issue: dict[str, Any]) -> dict[str, Any]:
         for label in issue.get("labels", [])
     }
     title = str(issue.get("title", "")).lower()
-    family = next((family for label, family in LABEL_FAMILY_RULES if label in labels), None)
+    matched_families = []
+    for label, candidate in LABEL_FAMILY_RULES:
+        if label in labels and candidate not in matched_families:
+            matched_families.append(candidate)
+    family = matched_families[0] if matched_families else None
     source = "explicit_label" if family else "unclassified"
     if not family:
         for candidate, needles in TITLE_FAMILY_RULES:
             if any(needle in title for needle in needles):
                 family = candidate
                 source = "title_heuristic"
+                matched_families = [candidate]
                 break
     if family not in FAILURE_FAMILIES:
         family = "UNCLASSIFIED"
+        matched_families = []
         source = "unclassified"
     severity = next((f"sev{n}" for n in range(5) if f"sev{n}" in labels or f"severity:sev{n}" in labels), "UNCLASSIFIED")
+    if severity == "UNCLASSIFIED":
+        severity = next((value for label, value in (("severity:critical", "sev0"), ("severity:high", "sev1"), ("severity:medium", "sev2"), ("severity:low", "sev3")) if label in labels), "UNCLASSIFIED")
     priority = {"sev0": "P0", "sev1": "P1", "sev2": "P2", "sev3": "P3", "sev4": "P3"}.get(severity, "UNCLASSIFIED")
+    priority_label = next((value for label, value in (("priority:p0", "P0"), ("priority:p1", "P1"), ("priority:p2", "P2"), ("priority:p3", "P3")) if label in labels), None)
+    if priority_label:
+        priority = priority_label
     if "status:blocked" in labels or "blocked-owner" in labels:
         state = "blocked_owner"
     elif "needs-owner" in labels or "owner-review" in labels:
@@ -137,6 +148,7 @@ def classify_issue(issue: dict[str, Any]) -> dict[str, Any]:
     }.get(family, "triage_with_focused_reproduction_and_evidence")
     return {
         "failure_family": family,
+        "failure_families": matched_families or ["UNCLASSIFIED"],
         "classification_source": source,
         "classification_confidence": "high" if source == "explicit_label" else "medium" if source == "title_heuristic" else "unclassified",
         "severity": severity,
