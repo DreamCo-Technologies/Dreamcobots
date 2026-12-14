@@ -34,7 +34,7 @@ jobs:
           python-version: "3.13"
 
       - name: Test transient failure classification
-        run: python3 -m unittest tests.test_buddy_transient_failure_classifier -v
+        run: python3 -m pytest -q tests/test_buddy_transient_failure_classifier.py
 
       - name: Retry only known transient failures, once per run
         env:
