@@ -45,6 +45,9 @@ jobs:
           --health-interval 10s
           --health-timeout 5s
           --health-retries 5
+    env:
+      BUDDY_RLS_TEST_ADMIN_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/dreamco_test
+      BUDDY_RLS_TEST_DATABASE_URL: postgresql://buddy_app:buddy_app@localhost:5432/dreamco_test
     steps:
       - uses: actions/checkout@v7
         with:
@@ -74,9 +77,28 @@ jobs:
       - run: npm ci
       - name: Verify real-estate buyer registry API and privacy contracts
         run: node --test tests/real-estate-buyer-registry-contract.test.mjs
-      - name: Verify Buddy conversation RLS on PostgreSQL
+      - name: Provision schema and least-privilege RLS test role
         env:
-          BUDDY_RLS_TEST_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/dreamco_test
+          DATABASE_URL: ${{ env.BUDDY_RLS_TEST_ADMIN_DATABASE_URL }}
+        run: |
+          npm run db:push
+          psql "$BUDDY_RLS_TEST_ADMIN_DATABASE_URL" -v ON_ERROR_STOP=1 <<'SQL'
+          DO $$
+          BEGIN
+            IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'buddy_app') THEN
+              CREATE ROLE buddy_app LOGIN PASSWORD 'buddy_app'
+                NOSUPERUSER NOCREATEDB NOCREATEROLE NOINHERIT NOBYPASSRLS;
+            END IF;
+          END
+          $$;
+          GRANT CONNECT ON DATABASE dreamco_test TO buddy_app;
+          GRANT USAGE ON SCHEMA public TO buddy_app;
+          GRANT SELECT, INSERT, UPDATE, DELETE ON ALL TABLES IN SCHEMA public TO buddy_app;
+          GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA public TO buddy_app;
+          SQL
+      - name: Verify governed RLS workflow contract
+        run: python -m unittest tests.test_repository_test_matrix_rls -v
+      - name: Verify Buddy conversation RLS on PostgreSQL
         run: npm run test:oauth-login
       - name: Verify Buddy model progress center
         run: npm run buddy:model-progress
