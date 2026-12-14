@@ -175,6 +175,7 @@ def build_report(registry_path: Path, events_path: Path, evidence_root: Path, da
     if key is None:
         key = b""
     by_model = {target["model_id"]: {category: [] for category in CATEGORIES} for target in targets}
+    model_classes = {target["model_id"]: target["model_class"] for target in targets}
     seen = set()
     rejected = []
     for event in payload["events"]:
@@ -190,8 +191,11 @@ def build_report(registry_path: Path, events_path: Path, evidence_root: Path, da
         if model_id not in by_model:
             rejected.append({"event_id": event_id, "reason": "unknown_model_id"})
             continue
-        status, reason, evidence = _verify_event(event, evidence_root, key, day)
         category = event.get("category")
+        if category == "full_weight_update_completed" and event.get("model_class") != model_classes[model_id]:
+            status, reason = "failed", "model_class_does_not_match_canonical_registry"
+        else:
+            status, reason, _ = _verify_event(event, evidence_root, key, day)
         if category in CATEGORIES:
             by_model[model_id][category].append({
                 "event_id": event_id, "status": status, "reason": reason,
