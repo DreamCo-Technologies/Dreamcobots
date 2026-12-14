@@ -220,6 +220,50 @@ test("Command Center backup restore is owner-bound, merge-only, and idempotent",
 });
 
 
+test("opaque UUID proof references pass while phone and email contact data are rejected", async () => {
+  const previousDatabaseUrl = process.env.DATABASE_URL;
+  process.env.DATABASE_URL ??= "postgres://unused:unused@localhost:5432/unused";
+  const [{ pool }, { realEstateBuyerBuyboxSchema }] = await Promise.all([
+    import("../server/db"),
+    import("../server/real-estate-buyer-storage"),
+  ]);
+  closeDatabase ??= () => pool.end();
+
+  const buyerId = "buyer-12345678-1234-4123-8123-123456789012";
+  const valid = {
+    buyerId,
+    states: ["WI"],
+    zipPrefixes: ["535"],
+    propertyTypes: ["single_family"],
+    minPurchasePrice: 50_000,
+    maxPurchasePrice: 180_000,
+    maxRepairBudget: 30_000,
+    maxLtvRatio: 0.75,
+    cashProofReviewed: true,
+    proofReference: "vault://proof/" + buyerId,
+    proofVerifiedAt: "2026-12-14T12:00:00.000Z",
+    proofExpiresAt: "2026-12-15T12:00:00.000Z",
+    termsReviewed: true,
+    consentToDealSummaries: true,
+    active: true,
+  };
+
+  try {
+    assert.doesNotThrow(() => realEstateBuyerBuyboxSchema.parse(valid));
+    assert.throws(
+      () => realEstateBuyerBuyboxSchema.parse({ ...valid, proofReference: "vault://proof/555-123-4567" }),
+      /Proof reference must not contain personal contact information/,
+    );
+    assert.throws(
+      () => realEstateBuyerBuyboxSchema.parse({ ...valid, proofReference: "vault://proof/owner@example.com" }),
+      /Proof reference must not contain personal contact information/,
+    );
+  } finally {
+    if (previousDatabaseUrl === undefined) delete process.env.DATABASE_URL;
+    else process.env.DATABASE_URL = previousDatabaseUrl;
+  }
+});
+
 test("real-estate buyer buy boxes enforce PostgreSQL owner isolation and server-time proof gates", {
   skip: !databaseReady && "DATABASE_ADMIN_URL and BUDDY_APP_DATABASE_URL are required for PostgreSQL integration coverage",
 }, async () => {

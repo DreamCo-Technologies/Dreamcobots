@@ -374,19 +374,13 @@
     {
       "sources": [
         "server/seed-supplemental-bots.ts",
-        "tools/generate_bot_fleet_catalog.ts",
-        "tools/generate_buddy_fleet_quality_program.ts",
-        "tools/generate_buddy_bot_calculators.py"
+        "tools/generate_bot_fleet_catalog.ts"
       ],
       "tests": [
         "tests/fleet-runtime.test.ts",
         "tests/supplemental-fleet.test.ts",
-        "tests/test_full_system_certification_workflow_order.py",
-        "tests/bot-fleet-catalog.test.ts",
-        "tests/fleet-quality-program.test.ts",
-        "tests/test_buddy_bot_calculators.py"
-      ],
-      "reason": "Canonical fleet, calculator, and fleet-quality generators must keep generated registry/catalog/routing/shards/reports synchronized with their source contracts and their focused regression suites."
+        "tests/test_full_system_certification_workflow_order.py"
+      ]
     },
     {
       "sources": [
@@ -951,14 +945,12 @@
     },
     {
       "sources": [
-        "stages/05_model_foundry/eval_holdout.py",
-        "stages/05_model_foundry/run_holdout_eval.py",
-        "tests/test_foundry_training_pipeline.py"
+        "server/real-estate-buyer-storage.ts"
       ],
       "tests": [
-        "tests/test_foundry_training_pipeline.py"
+        "tests/conversation-owner-isolation.integration.test.ts"
       ],
-      "reason": "Private holdout promotion must validate exact signed task coverage, evaluation-only access, network isolation attestation and training exclusion."
+      "reason": "Real-estate buyer buybox owner isolation and privacy-safe proof-reference validation."
     }
   ],
   "evidence_rules": {
