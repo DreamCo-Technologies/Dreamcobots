@@ -13,7 +13,6 @@ import json
 import os
 import platform
 import sqlite3
-import sys
 import time
 from pathlib import Path
 from typing import Any
