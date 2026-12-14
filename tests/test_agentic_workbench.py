@@ -104,7 +104,7 @@ class WorkbenchTests(unittest.TestCase):
             with self.assertRaises(WorkbenchError):
                 workbench.execute_tool({"tool": "review_diff", "base": "--help", "head": "HEAD"})
             with self.assertRaises(WorkbenchError):
-                workbench.execute_tool({"tool": "review_diff", "base": "origin/main", "head": "HEAD~1")
+                workbench.execute_tool({"tool": "review_diff", "base": "origin/main", "head": "HEAD~1"})
 
 
 if __name__ == "__main__":
