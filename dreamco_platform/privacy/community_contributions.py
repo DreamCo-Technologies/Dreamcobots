@@ -10,6 +10,7 @@ import re
 import sqlite3
 import time
 import uuid
+from contextlib import contextmanager
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
@@ -40,7 +41,6 @@ class CommunityContributionRequest:
     payload: dict[str, Any]
     license_id: str
     explicit_opt_in: bool
-    explicit_publication_confirmation: bool
     cross_user_sharing_opt_in: bool
     source_rights_verified: bool
     rights_evidence_reference: str
@@ -104,19 +104,24 @@ class CommunityContributionLedger:
             )""")
             db.execute("CREATE INDEX IF NOT EXISTS idx_community_owner ON community_contributions(owner_user_id, created_at)")
 
-    def _connect(self) -> sqlite3.Connection:
+    @contextmanager
+    def _connect(self):
         db = sqlite3.connect(self.path, timeout=10)
         db.row_factory = sqlite3.Row
         db.execute("PRAGMA foreign_keys=ON")
-        return db
+        try:
+            with db:
+                yield db
+        finally:
+            db.close()
 
     def prepare(self, request: CommunityContributionRequest) -> dict[str, Any]:
         if not re.fullmatch(r"[A-Za-z0-9_.:-]{2,80}", request.owner_user_id or ""):
             raise CommunityContributionError("A valid owner scope is required.")
         if not re.fullmatch(r"[a-z][a-z0-9-]{2,63}", request.source_id or ""):
             raise CommunityContributionError("A stable source identifier is required.")
-        if not (request.explicit_opt_in and request.explicit_publication_confirmation):
-            raise CommunityContributionError("Separate explicit sharing and public-publication confirmations are required.")
+        if not request.explicit_opt_in:
+            raise CommunityContributionError("Explicit opt-in to stage this contribution for community review is required.")
         if not request.cross_user_sharing_opt_in:
             raise CommunityContributionError("Cross-user community sharing must be separately enabled.")
         if request.content_form not in ALLOWED_CONTENT_FORMS:
@@ -165,12 +170,43 @@ class CommunityContributionLedger:
             raise CommunityContributionError("A passing human review and reviewer evidence reference are required.")
         with self._connect() as db:
             result = db.execute("""UPDATE community_contributions
-                SET status='APPROVED', reviewed_at=?, reviewer_reference=?
+                SET status='REVIEWED', reviewed_at=?, reviewer_reference=?
                 WHERE contribution_id=? AND status='PENDING_REVIEW' AND revoked_at IS NULL""",
                 (time.time(), reviewer_reference, contribution_id))
             if result.rowcount != 1:
                 raise CommunityContributionError("Only an active pending contribution can be approved.")
-        return {"contribution_id": contribution_id, "status": "APPROVED", "published": False}
+        return {"contribution_id": contribution_id, "status": "REVIEWED", "published": False}
+
+    def preview_package(self, contribution_id: str, *, owner_user_id: str) -> dict[str, Any]:
+        with self._connect() as db:
+            row = db.execute("""SELECT * FROM community_contributions
+                WHERE contribution_id=? AND owner_user_id=? AND status='REVIEWED' AND revoked_at IS NULL""",
+                (contribution_id, owner_user_id)).fetchone()
+        if row is None:
+            raise CommunityContributionError("An owner-scoped, reviewed, active contribution is required.")
+        payload = json.loads(row["payload_json"])
+        return {"schema": "dreamco.open_source_community_preview.v1",
+                "contribution_id": row["contribution_id"], "content_form": row["content_form"],
+                "title": row["title"], "license": row["license_id"], "payload": payload,
+                "payload_sha256": row["payload_sha256"],
+                "publication_requires_separate_confirmation": True,
+                "network_transfer_performed": False}
+
+    def confirm_publication(self, contribution_id: str, *, owner_user_id: str,
+                            confirmed_payload_sha256: str, explicit_confirmation: bool) -> dict[str, Any]:
+        if not explicit_confirmation:
+            raise CommunityContributionError("The owner must explicitly confirm publication after reviewing the exact preview.")
+        with self._connect() as db:
+            row = db.execute("""SELECT payload_sha256 FROM community_contributions
+                WHERE contribution_id=? AND owner_user_id=? AND status='REVIEWED' AND revoked_at IS NULL""",
+                (contribution_id, owner_user_id)).fetchone()
+            if row is None or row["payload_sha256"] != confirmed_payload_sha256:
+                raise CommunityContributionError("The preview hash does not match an active reviewed contribution owned by this user.")
+            db.execute("""UPDATE community_contributions SET status='APPROVED'
+                WHERE contribution_id=? AND owner_user_id=? AND status='REVIEWED' AND revoked_at IS NULL""",
+                (contribution_id, owner_user_id))
+        return {"contribution_id": contribution_id, "status": "APPROVED",
+                "confirmed_payload_sha256": confirmed_payload_sha256, "published": False}
 
     def export_package(self, contribution_id: str, *, owner_user_id: str) -> dict[str, Any]:
         with self._connect() as db:
