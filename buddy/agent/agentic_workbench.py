@@ -20,6 +20,8 @@ from dataclasses import asdict, dataclass
 from pathlib import Path, PurePosixPath
 from typing import Any, Iterable
 
+from buddy.review.code_reviewer import review_diff as deterministic_review_diff
+
 
 IGNORED_DIRS = {
     ".git", ".venv", "venv", "__pycache__", "node_modules", ".mypy_cache",
@@ -447,6 +449,19 @@ class AgenticWorkbench:
             result = self.terminal.run(call["argv"], int(call.get("timeout", 120)))
         elif tool == "load_instructions":
             result = self.intel.load_project_instructions()
+        elif tool == "review_diff":
+            base = str(call.get("base", "origin/main"))
+            head = str(call.get("head", "HEAD"))
+            for label, ref in (("base", base), ("head", head)):
+                if (
+                    not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._/-]{0,127}", ref)
+                    or ".." in ref
+                    or "//" in ref
+                    or ref.endswith(("/", "."))
+                    or "/." in ref
+                ):
+                    raise WorkbenchError(f"Unsafe Git {label} reference.")
+            result = deterministic_review_diff(self.root, base, head)
         else:
             raise WorkbenchError(f"Unsupported tool: {tool}")
         event_hash = self.ledger.append("tool_execution", {"tool": tool, "result_type": type(result).__name__})
@@ -459,7 +474,7 @@ class AgenticWorkbench:
             "status": "PLANNED_NOT_EXECUTED",
             "objective": objective,
             "reason": "No reasoning adapter is configured. Deterministic tools are available; no model call or autonomous edit was made.",
-            "available_tools": ["symbol_map", "search_repo", "read_file", "apply_patch", "write_file", "run_terminal", "load_instructions"],
+            "available_tools": ["symbol_map", "search_repo", "read_file", "apply_patch", "write_file", "run_terminal", "load_instructions", "review_diff"],
         }
         self.ledger.append("mission_plan", result)
         return result

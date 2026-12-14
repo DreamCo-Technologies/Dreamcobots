@@ -13,6 +13,8 @@ from buddy.agent.agentic_workbench import (
     normalized_repo_path,
 )
 
+from unittest.mock import patch
+
 
 class WorkbenchTests(unittest.TestCase):
     def test_symbol_map_finds_classes_functions_imports_and_callers(self):
@@ -82,6 +84,27 @@ class WorkbenchTests(unittest.TestCase):
             result = AgenticWorkbench(Path(tmp)).run_mission("inspect the project")
             self.assertEqual(result["status"], "PLANNED_NOT_EXECUTED")
             self.assertIn("No reasoning adapter is configured", result["reason"])
+
+
+
+    def test_review_diff_is_available_as_a_deterministic_workbench_tool(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            workbench = AgenticWorkbench(root, evidence_db=root / "evidence.db")
+            report = {"summary": {"decision": "DETERMINISTIC_CHECKS_CLEAR"}, "findings": []}
+            with patch("buddy.agent.agentic_workbench.deterministic_review_diff", return_value=report) as review:
+                result = workbench.execute_tool({"tool": "review_diff", "base": "origin/main", "head": "HEAD"})
+            self.assertEqual(result["result"], report)
+            review.assert_called_once_with(root.resolve(), "origin/main", "HEAD")
+
+    def test_review_diff_rejects_option_injection_in_git_refs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            workbench = AgenticWorkbench(root, evidence_db=root / "evidence.db")
+            with self.assertRaises(WorkbenchError):
+                workbench.execute_tool({"tool": "review_diff", "base": "--help", "head": "HEAD"})
+            with self.assertRaises(WorkbenchError):
+                workbench.execute_tool({"tool": "review_diff", "base": "origin/main", "head": "HEAD~1"})
 
 
 if __name__ == "__main__":
