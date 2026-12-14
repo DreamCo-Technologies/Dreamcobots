@@ -1,0 +1,140 @@
+import hashlib
+import hmac
+import json
+import tempfile
+import unittest
+from pathlib import Path
+
+from buddy.learning.daily_distillation_measurements import (
+    CATEGORIES,
+    build_report,
+    canonical,
+)
+
+
+class DailyDistillationMeasurementsTest(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.temp.cleanup)
+        self.root = Path(self.temp.name)
+        self.evidence = self.root / "evidence"
+        self.evidence.mkdir()
+        self.key = b"test-only-key"
+        self.registry = self.root / "registry.json"
+        masterbots = [{"model_id": f"masterbot-{i:03d}"} for i in range(1, 66)]
+        domains = [{"model_id": f"domain-{i:03d}"} for i in range(1, 56)]
+        self.registry.write_text(json.dumps({
+            "canonical_model_count": 120,
+            "masterbot_models": masterbots,
+            "domain_models": domains,
+        }), encoding="utf-8")
+        self.events = self.root / "events.json"
+        self.events.write_text(json.dumps({
+            "schema": "dreamco.buddy.daily_distillation_events.v1",
+            "events": [],
+        }), encoding="utf-8")
+
+    def write_evidence(self, name, value):
+        path = self.evidence / name
+        path.write_text(json.dumps(value, sort_keys=True), encoding="utf-8")
+        return path
+
+    def event(self, event_id, model_id, category, evidence):
+        evidence_path = self.write_evidence(event_id + ".json", evidence)
+        event = {
+            "event_id": event_id,
+            "event_date": "2026-12-14",
+            "model_id": model_id,
+            "category": category,
+            "evidence_path": evidence_path.name,
+            "evidence_sha256": hashlib.sha256(evidence_path.read_bytes()).hexdigest(),
+        }
+        event["attestation_hmac_sha256"] = hmac.new(
+            self.key, canonical(event), hashlib.sha256
+        ).hexdigest()
+        return event
+
+    def write_events(self, events):
+        self.events.write_text(json.dumps({
+            "schema": "dreamco.buddy.daily_distillation_events.v1",
+            "events": events,
+        }), encoding="utf-8")
+
+    def report(self, events):
+        self.write_events(events)
+        return build_report(self.registry, self.events, self.evidence, "2026-12-14", self.key)
+
+    def test_empty_day_reports_all_120_targets_unknown_in_all_three_streams(self):
+        report = self.report([])
+        self.assertEqual(len(report["models"]), 120)
+        for category in CATEGORIES:
+            self.assertEqual(report["fleet"][category]["unknown_targets"], 120)
+            self.assertEqual(report["fleet"][category]["passed_targets"], 0)
+
+    def test_three_independent_verified_measurements_are_counted_separately(self):
+        study = {
+            "model_id": "masterbot-001", "lesson_id": "lesson-1",
+            "source_provenance": "https://example.org/lesson",
+            "rights_approval_ref": "rights-1", "teach_back": "learner explanation",
+            "assessment": {"evaluator_id": "eval-1", "passed": True},
+        }
+        artifact = self.evidence / "exercise.py"
+        artifact.write_text("print('verified')\n", encoding="utf-8")
+        coding = {
+            "model_id": "masterbot-001", "task_id": "task-1",
+            "source_revision": "a" * 40,
+            "sandbox": {"isolated": True, "attestation_id": "sandbox-1"},
+            "tests": {"exit_code": 0, "count": 3, "independent_verification": "passed"},
+            "artifact_path": artifact.name,
+            "artifact_sha256": hashlib.sha256(artifact.read_bytes()).hexdigest(),
+            "rubric": {"score": 0.95, "minimum_score": 0.8},
+        }
+        checkpoint = self.evidence / "checkpoint.bin"
+        checkpoint.write_bytes(b"actual checkpoint bytes")
+        training = {
+            "model_id": "masterbot-001", "model_class": "masterbot",
+            "training": {
+                "parameter_count": 45038208, "trainable_parameter_count": 45038208,
+                "training_scope": "all_model_parameters", "optimizer_steps": 5,
+                "before_weights_sha256": "1" * 64, "after_weights_sha256": "2" * 64,
+                "checkpoint_path": checkpoint.name,
+                "checkpoint_sha256": hashlib.sha256(checkpoint.read_bytes()).hexdigest(),
+                "checkpoint_reload_verified": True, "independent_holdout_passed": True,
+                "regression_passed": True, "safety_passed": True,
+                "dataset_manifest_sha256": "3" * 64, "rights_approval_ref": "rights-2",
+                "code_revision": "b" * 40, "dependency_lock_sha256": "4" * 64,
+                "optimizer_configuration": {"name": "AdamW"},
+                "metrics": {"train_loss": 1.2, "validation_loss": 1.4},
+            },
+        }
+        events = [
+            self.event("study-1", "masterbot-001", CATEGORIES[0], study),
+            self.event("coding-1", "masterbot-001", CATEGORIES[1], coding),
+            self.event("weights-1", "masterbot-001", CATEGORIES[2], training),
+        ]
+        report = self.report(events)
+        row = report["models"][0]["measurements"]
+        self.assertEqual([row[category]["status"] for category in CATEGORIES], ["passed"] * 3)
+        for category in CATEGORIES:
+            self.assertEqual(report["fleet"][category]["passed_targets"], 1)
+            self.assertEqual(report["fleet"][category]["denominator"], 120)
+
+    def test_invalid_attestation_never_passes(self):
+        event = self.event("study-2", "masterbot-001", CATEGORIES[0], {
+            "model_id": "masterbot-001", "lesson_id": "lesson-2",
+            "source_provenance": "https://example.org", "rights_approval_ref": "rights",
+            "teach_back": "explanation", "assessment": {"evaluator_id": "eval", "passed": True},
+        })
+        event["attestation_hmac_sha256"] = "0" * 64
+        report = self.report([event])
+        self.assertEqual(report["models"][0]["measurements"][CATEGORIES[0]]["status"], "blocked")
+
+    def test_unknown_model_is_rejected_and_does_not_change_counts(self):
+        event = self.event("study-3", "unregistered-model", CATEGORIES[0], {"model_id": "unregistered-model"})
+        report = self.report([event])
+        self.assertEqual(report["rejected_events"][0]["reason"], "unknown_model_id")
+        self.assertEqual(report["fleet"][CATEGORIES[0]]["unknown_targets"], 120)
+
+
+if __name__ == "__main__":
+    unittest.main()
