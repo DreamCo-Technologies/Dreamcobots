@@ -1,5 +1,6 @@
-version: 1
-# Repository-backed bot control registry. Existing bots can be mapped here incrementally.
+version: 2
+# Repository-backed bot control registry. This file is the source of truth for
+# declared bot roles; runtime readiness must be supported by independent evidence.
 controls:
   - inspect
   - start
@@ -13,19 +14,83 @@ controls:
   - monitor
   - deploy
 
+taxonomy_contract:
+  required_fields:
+    - capability_domain
+    - role
+    - lifecycle_stage
+    - readiness_state
+    - repository
+    - modes
+    - controls
+    - permission_profile
+    - input_contract_ref
+    - output_contract_refs
+    - test_suites
+    - evidence_refs
+    - failure_families
+  lifecycle_states:
+    - CATALOGUED
+    - DESIGNED
+    - IMPLEMENTED
+    - REPOSITORY_TESTED
+    - SANDBOX_TESTED
+    - INTEGRATION_TESTED
+    - LIVE_VERIFIED
+    - PRODUCTION_READY
+  readiness_states:
+    - UNCLASSIFIED
+    - NOT_PRODUCTION_VERIFIED
+    - BLOCKED
+    - PARTIALLY_VERIFIED
+    - VERIFIED
+  unverified_value: UNCLASSIFIED
+  evidence_rule: "A lifecycle or readiness transition requires exact-commit, independently verifiable evidence."
+  failure_taxonomy_ref: buddy_os/debugging/failure_taxonomy.yaml
+
 bots:
   buddy:
+    capability_domain: orchestration
     role: master_orchestrator
+    lifecycle_stage: CATALOGUED
+    readiness_state: NOT_PRODUCTION_VERIFIED
+    repository: DreamCo-Technologies/Dreamcobots
     modes: [chat, builder, research, coding, autonomous, governance, security, dreamco]
     controls: [inspect, start, stop, restart, pause, resume, update, train, test, monitor, deploy]
+    permission_profile: DECLARED_CONTROLS_ONLY
+    input_contract_ref: null
+    output_contract_refs: []
+    test_suites: []
+    evidence_refs: []
+    failure_families: [build, runtime, integration, data, workflow, security, quality, architecture, product, branch_management, evidence, traceability, bot_agent]
   money:
+    capability_domain: revenue_operations
     role: revenue_orchestrator
+    lifecycle_stage: CATALOGUED
+    readiness_state: NOT_PRODUCTION_VERIFIED
+    repository: DreamCo-Technologies/Dreamcobots
     modes: [research, coding, revenue, governance]
     controls: [inspect, start, stop, restart, pause, resume, update, train, test, monitor, deploy]
+    permission_profile: DECLARED_CONTROLS_ONLY
+    input_contract_ref: null
+    output_contract_refs: []
+    test_suites: []
+    evidence_refs: []
+    failure_families: [runtime, integration, data, workflow, security, quality, product, branch_management, evidence, traceability, external_blocker]
   debug:
+    capability_domain: engineering_reliability
     role: engineering_reliability
+    lifecycle_stage: CATALOGUED
+    readiness_state: NOT_PRODUCTION_VERIFIED
+    repository: DreamCo-Technologies/Dreamcobots
     modes: [coding, builder, security, governance]
     controls: [inspect, start, stop, restart, pause, resume, update, train, test, monitor, deploy]
+    permission_profile: DECLARED_CONTROLS_ONLY
+    input_contract_ref: null
+    output_contract_refs: []
+    test_suites: []
+    evidence_refs: []
+    failure_families: [build, runtime, integration, data, workflow, security, quality, architecture, product, branch_management, evidence, traceability, bot_agent, external_blocker]
 
 # Discovery policy for the rest of the repository.
 discovery:
@@ -36,6 +101,17 @@ discovery:
     - orchestrator
     - worker
   default_control_set: [inspect, start, stop, restart, pause, resume, update, train, test, monitor, deploy]
+  default_metadata:
+    capability_domain: UNCLASSIFIED
+    lifecycle_stage: CATALOGUED
+    readiness_state: UNCLASSIFIED
+    permission_profile: UNVERIFIED
+    input_contract_ref: null
+    output_contract_refs: []
+    test_suites: []
+    evidence_refs: []
+    failure_families: [UNCLASSIFIED]
   require_health_check_before_start: true
   require_permission_for_deploy: true
   require_confirmation_for_destructive_actions: true
+  require_exact_commit_evidence_for_readiness_transition: true
