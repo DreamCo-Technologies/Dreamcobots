@@ -179,7 +179,8 @@ def extract_issue_references(pr_body: str) -> tuple[list[int], list[int]]:
     closing = sorted({int(value) for value in PR_CLOSING_REFERENCE.findall(pr_body or "")})
     return referenced, closing
 
-\ndef overlap_pairs(prs: list[dict[str, Any]], issues: list[dict[str, Any]]) -> list[dict[str, Any]]:
+
+def overlap_pairs(prs: list[dict[str, Any]], issues: list[dict[str, Any]]) -> list[dict[str, Any]]:
     pairs: list[dict[str, Any]] = []
     for left, right in combinations(prs, 2):
         lf, rf = set(left.get("changed_files_list", [])), set(right.get("changed_files_list", []))
