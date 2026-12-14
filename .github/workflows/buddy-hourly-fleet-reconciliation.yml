@@ -55,6 +55,13 @@ jobs:
         continue-on-error: true
         run: python tools/audit_all_bots_categories_and_agents.py
 
+      - name: Build schema-checked builder-bot and 120-model taxonomy index
+        id: taxonomy_index
+        continue-on-error: true
+        run: |
+          python -m py_compile tools/build_builder_bot_taxonomy_index.py
+          python tools/build_builder_bot_taxonomy_index.py
+
       - name: Reconcile open work and recent failures
         env:
           GH_TOKEN: ${{ github.token }}
@@ -68,10 +75,12 @@ jobs:
         env:
           ACTIONS_AUDIT_OUTCOME: ${{ steps.actions_audit.outcome }}
           AGENTS_AUDIT_OUTCOME: ${{ steps.agents_audit.outcome }}
+          TAXONOMY_INDEX_OUTCOME: ${{ steps.taxonomy_index.outcome }}
         run: |
           printf '%s\n' "- Actions source audit: **$ACTIONS_AUDIT_OUTCOME**" >> "$GITHUB_STEP_SUMMARY"
           printf '%s\n' "- Builder/agent inventory audit: **$AGENTS_AUDIT_OUTCOME**" >> "$GITHUB_STEP_SUMMARY"
-          if [ "$ACTIONS_AUDIT_OUTCOME" != "success" ] || [ "$AGENTS_AUDIT_OUTCOME" != "success" ]; then
+          printf '%s\n' "- Builder taxonomy index: **$TAXONOMY_INDEX_OUTCOME**" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$ACTIONS_AUDIT_OUTCOME" != "success" ] || [ "$AGENTS_AUDIT_OUTCOME" != "success" ] || [ "$TAXONOMY_INDEX_OUTCOME" != "success" ]; then
             echo "One or more source audits reported blockers; inspect the uploaded report artifacts."
             exit 1
           fi
