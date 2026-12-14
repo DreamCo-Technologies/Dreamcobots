@@ -181,6 +181,7 @@ def run_training_proof(output_dir: Path, *, epochs: int = 60, seed: int = 202612
         "train": {"loss_before": train_before["cross_entropy"], "loss_after": train_after["cross_entropy"]},
         "validation": {"loss_before": validation_before["cross_entropy"], "loss_after": validation_after["cross_entropy"]},
         "holdout": holdout,
+        "optimizer_steps": optimizer_steps,
         "optimizer": {"name": "AdamW", "steps": optimizer_steps, "epochs": epochs, "seed": seed},
         "initial_weights_sha256": initial_hash,
         "final_weights_sha256": final_hash,
