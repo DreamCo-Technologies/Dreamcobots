@@ -32,6 +32,8 @@ SAFE_RERUN_WORKFLOWS = {
     "Buddy DreamCo Repository Learning",
     "Markdown Capability Compiler",
     "Actions Health",
+    "Buddy Hourly Fleet Reconciliation",
+    "Daily branch health inventory",
 }
 SAFE_RERUN_EVENTS = {"pull_request", "push", "schedule", "workflow_dispatch"}
 
