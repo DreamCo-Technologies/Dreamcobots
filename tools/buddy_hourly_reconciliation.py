@@ -12,13 +12,14 @@ import json
 import os
 import re
 import subprocess
-from datetime import datetime, timezone
+from datetime import datetime, timedelta, timezone
 from itertools import combinations
 from pathlib import Path
 from typing import Any
 
 PAGE_SIZE = 100
 MAX_PAGES = 50
+WORKFLOW_RUN_WINDOW_DAYS = 30
 STOP_WORDS = {"the", "and", "for", "with", "from", "into", "buddy", "dreamco", "feat", "fix", "docs", "chore"}
 
 
@@ -54,6 +55,14 @@ def gh_pages(endpoint: str, items_key: str | None = None, max_pages: int = MAX_P
         "page_limit": max_pages,
         "complete": complete,
     }
+
+
+def workflow_run_endpoint(repo: str, now: datetime | None = None) -> tuple[str, str]:
+    current = now or datetime.now(timezone.utc)
+    end_date = current.date()
+    start_date = end_date - timedelta(days=WORKFLOW_RUN_WINDOW_DAYS)
+    created_range = f"{start_date.isoformat()}..{end_date.isoformat()}"
+    return f"repos/{repo}/actions/runs?created={created_range}", created_range
 
 
 def tokens(value: str) -> set[str]:
@@ -245,9 +254,12 @@ def collect(repo: str, max_pages: int = MAX_PAGES) -> dict[str, Any]:
     issues_raw, issue_coverage = gh_pages(
         f"repos/{repo}/issues?state=open&sort=updated&direction=desc", max_pages=max_pages
     )
+    workflow_endpoint, workflow_created_range = workflow_run_endpoint(repo)
     workflow_runs, run_coverage = gh_pages(
-        f"repos/{repo}/actions/runs", items_key="workflow_runs", max_pages=max_pages
+        workflow_endpoint, items_key="workflow_runs", max_pages=max_pages
     )
+    run_coverage["window_days"] = WORKFLOW_RUN_WINDOW_DAYS
+    run_coverage["created_range"] = workflow_created_range
     issues = [item for item in issues_raw if "pull_request" not in item]
 
     pr_records: list[dict[str, Any]] = []
@@ -376,6 +388,7 @@ def collect(repo: str, max_pages: int = MAX_PAGES) -> dict[str, Any]:
             "issues_with_unclassified_failure_family": sum(item["failure_family"] == "UNCLASSIFIED" for item in issue_records),
             "issue_duplicate_candidates": len(duplicate_candidates),
             "workflow_runs_scanned": len(workflow_runs),
+            "workflow_run_window_days": WORKFLOW_RUN_WINDOW_DAYS,
             "failed_or_cancelled_runs_scanned": len(failed_runs),
             "overlap_candidates": len(pairs),
             "pull_requests_with_failed_exact_head_checks": sum(bool(pr.get("failed_exact_head_checks")) for pr in pr_records),
@@ -389,7 +402,8 @@ def collect(repo: str, max_pages: int = MAX_PAGES) -> dict[str, Any]:
         "open_issues": issue_records,
         "recent_failed_workflow_runs": failed_runs,
         "limitations": [
-            f"Each paginated collection is capped at {max_pages * PAGE_SIZE} records per hourly pass; any cap hit sets coverage_status=INCOMPLETE.",
+            f"Open PRs and issues are paginated up to {max_pages * PAGE_SIZE} records per hourly pass; any cap hit sets coverage_status=INCOMPLETE.",
+            f"Workflow run history is deliberately bounded to the last {WORKFLOW_RUN_WINDOW_DAYS} days to control runner/API cost; older workflow incidents must be retained as GitHub issues or separate historical evidence.",
             "Per-PR file lists and exact-head check runs are independently paginated and disclose incomplete PR numbers.",
             "Title and changed-file overlap are triage signals, not proof that work is duplicate.",
             "A PR is not verified while exact-head checks are pending, failed, incomplete, or attached to another SHA.",
