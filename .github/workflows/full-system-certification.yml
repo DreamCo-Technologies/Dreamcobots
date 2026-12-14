@@ -414,6 +414,10 @@ jobs:
         run: npm ci
       - name: Rebuild canonical bot fleet catalog from App_bots and runtime sources
         run: npx tsx tools/generate_bot_fleet_catalog.ts
+      - name: Execute repository-controlled sandbox capability contracts and refresh evidence
+        run: node --import tsx tools/run_bot_fleet_e2e.ts --write-only
+      - name: Rebuild fleet catalog from fresh sandbox evidence
+        run: npx tsx tools/generate_bot_fleet_catalog.ts
       - name: Rebuild dependent calculator and fleet-quality artifacts
         run: |
           python3 tools/generate_buddy_bot_calculators.py
@@ -421,6 +425,7 @@ jobs:
       - name: Verify generated contracts and regression tests
         run: |
           npm run buddy:fleet
+          npm run buddy:fleet:e2e
           npm run buddy:calculators
           npm run buddy:fleet-quality
           python3 -m unittest tests.test_buddy_bot_calculators
@@ -440,6 +445,10 @@ jobs:
             website/data/buddy-routing-index.js \
             website/data/bot-fleet/ \
             reports/BOT_FLEET_PROSPECTUS.md \
+            reports/BOT_FLEET_E2E.md \
+            website/data/bot-fleet-e2e.json \
+            website/data/buddy-capability-certifications.js \
+            website/data/bot-capability-tests/ \
             config/generated/bot_calculators.json \
             website/data/bot-calculators.json \
             reports/BOT_CALCULATORS.md \
