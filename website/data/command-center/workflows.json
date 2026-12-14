@@ -374,7 +374,7 @@
       ],
       "execution_status": "not_checked_by_offline_generator",
       "id": "branch-health-daily",
-      "name": "Daily branch health and conflict team",
+      "name": "Daily branch health inventory",
       "source_refs": [
         ".github/workflows/branch-health-daily.yml"
       ],
@@ -845,6 +845,42 @@
       "name": "Buddy Gap Closure - 24h Research Loop",
       "source_refs": [
         ".github/workflows/buddy-gap-closure-24h.yml"
+      ],
+      "status": "implemented"
+    },
+    {
+      "evidence_refs": [
+        ".github/workflows/buddy-github-cpu-training-proof.yml"
+      ],
+      "execution_status": "not_checked_by_offline_generator",
+      "id": "buddy-github-cpu-training-proof",
+      "name": "Buddy GitHub CPU Training Proof",
+      "source_refs": [
+        ".github/workflows/buddy-github-cpu-training-proof.yml"
+      ],
+      "status": "implemented"
+    },
+    {
+      "evidence_refs": [
+        ".github/workflows/buddy-hourly-fleet-reconciliation.yml"
+      ],
+      "execution_status": "not_checked_by_offline_generator",
+      "id": "buddy-hourly-fleet-reconciliation",
+      "name": "Buddy Hourly Fleet Reconciliation",
+      "source_refs": [
+        ".github/workflows/buddy-hourly-fleet-reconciliation.yml"
+      ],
+      "status": "implemented"
+    },
+    {
+      "evidence_refs": [
+        ".github/workflows/buddy-hourly-safe-pr-refresh.yml"
+      ],
+      "execution_status": "not_checked_by_offline_generator",
+      "id": "buddy-hourly-safe-pr-refresh",
+      "name": "Buddy Hourly Safe PR Branch Refresh",
+      "source_refs": [
+        ".github/workflows/buddy-hourly-safe-pr-refresh.yml"
       ],
       "status": "implemented"
     },
@@ -1409,6 +1445,18 @@
       "name": "Committed Tree Pre-Push Validation",
       "source_refs": [
         ".github/workflows/committed-tree-prepush-validation.yml"
+      ],
+      "status": "implemented"
+    },
+    {
+      "evidence_refs": [
+        ".github/workflows/community-sharing-contract.yml"
+      ],
+      "execution_status": "not_checked_by_offline_generator",
+      "id": "community-sharing-contract",
+      "name": "Community Sharing Contract",
+      "source_refs": [
+        ".github/workflows/community-sharing-contract.yml"
       ],
       "status": "implemented"
     },
@@ -2594,7 +2642,7 @@
       ],
       "execution_status": "not_checked_by_offline_generator",
       "id": "issue-catalog",
-      "name": "DreamCo Complete Issue Catalog",
+      "name": "DreamCo Public Issue Catalog and Private Coverage",
       "source_refs": [
         ".github/workflows/issue-catalog.yml"
       ],
@@ -3502,9 +3550,9 @@
     }
   ],
   "schema": "dreamco.command_center.workflows.v1",
-  "source_sha256": "cf87083e60b0bb4a173ff0775f651893318f567b564f30a060d9c293e6618f9b",
+  "source_sha256": "927fe6427cb0d716119b3b8d8daaf25598c618ced7ebbe68337c4add936ca163",
   "summary": {
     "live_runs_checked": 0,
-    "workflow_definitions": 291
+    "workflow_definitions": 295
   }
 }
