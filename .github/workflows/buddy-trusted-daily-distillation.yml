@@ -27,7 +27,7 @@ jobs:
           python -m json.tool buddy/learning/daily_distillation_events.json > /dev/null
       - name: Run trusted signed-evidence verifier
         env:
-          BUDDY_DISTILLATION_EVIDENCE_HMAC_KEY: \${{ secrets.BUDDY_DISTILLATION_EVIDENCE_HMAC_KEY }}
+          BUDDY_DISTILLATION_EVIDENCE_HMAC_KEY: ${{ secrets.BUDDY_DISTILLATION_EVIDENCE_HMAC_KEY }}
         run: |
           set -euo pipefail
           test -n "$BUDDY_DISTILLATION_EVIDENCE_HMAC_KEY"
