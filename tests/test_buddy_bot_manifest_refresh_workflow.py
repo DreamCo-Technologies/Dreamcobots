@@ -10,6 +10,8 @@ class BuddyBotManifestRefreshWorkflowTests(unittest.TestCase):
     def test_refresh_can_run_from_the_dedicated_review_trigger_branch(self):
         text = WORKFLOW.read_text(encoding="utf-8")
         self.assertIn("automation/bot-manifest-refresh-trigger-20261214", text)
+        self.assertIn("pull_request:", text)
+        self.assertIn("tests/test_buddy_bot_manifest_refresh_workflow.py", text)
         self.assertIn("ref: main", text)
 
     def test_manifest_generator_is_checked_before_proposing_outputs(self):
