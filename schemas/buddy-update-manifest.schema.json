@@ -9,7 +9,7 @@
     "schema": {"const": "dreamco.buddy_update_manifest.v1"},
     "release_id": {"type": "string", "minLength": 3, "maxLength": 128},
     "component": {"type": "string", "pattern": "^[a-z][a-z0-9._-]{1,63}$"},
-    "version": {"type": "string", "pattern": "^[0-9]+\\\\.[0-9]+\\\\.[0-9]+(?:[-+][A-Za-z0-9.-]+)?$"},
+    "version": {"type": "string", "pattern": "^[0-9]+[.][0-9]+[.][0-9]+(?:[-+][A-Za-z0-9.-]+)?$"},
     "channel": {"enum": ["stable", "security", "beta"]},
     "platform": {"type": "string", "minLength": 2, "maxLength": 80},
     "created_at": {"type": "string", "format": "date-time"},
