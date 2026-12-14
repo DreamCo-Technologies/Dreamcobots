@@ -1,0 +1,153 @@
+{
+  "schema": "dreamco.buddy_image_distillation_policy.v1",
+  "status": "POLICY_ONLY_RUNTIME_REVIEW_REQUIRED",
+  "default_decision": "BLOCKED",
+  "task_types": [
+    "image_classification",
+    "object_detection",
+    "segmentation",
+    "ocr_document_understanding",
+    "visual_question_answering",
+    "image_text_retrieval",
+    "image_captioning",
+    "image_grounding",
+    "image_generation",
+    "image_editing",
+    "multimodal_reasoning"
+  ],
+  "capability_separation": {
+    "perception_and_understanding": "SEPARATE_CAPABILITY",
+    "image_generation_and_editing": "SEPARATE_CAPABILITY",
+    "embeddings_and_indexing": "NOT_WEIGHT_TRAINING",
+    "captions_and_pseudo_labels": "NOT_GROUND_TRUTH_WITHOUT_REVIEW",
+    "parameter_training": "REQUIRES_AUTHORIZED_MODEL_AND_SIGNED_RUN_EVIDENCE"
+  },
+  "ingestion": {
+    "accepted_formats": [
+      "JPEG",
+      "PNG",
+      "WEBP",
+      "TIFF"
+    ],
+    "max_file_bytes": 26214400,
+    "max_pixels": 40000000,
+    "max_aspect_ratio": 20,
+    "animated_or_multiframe": "QUARANTINE_FOR_SEPARATE_REVIEW",
+    "corrupt_or_unidentified": "REJECT",
+    "canonicalization": [
+      "verify_decoder",
+      "apply_exif_orientation",
+      "convert_rgb",
+      "strip_metadata",
+      "encode_png"
+    ],
+    "metadata_exif": "STRIP_AFTER_ORIENTATION"
+  },
+  "rights": {
+    "require_source_owner": true,
+    "require_item_level_license": true,
+    "require_rights_evidence_reference": true,
+    "require_explicit_ai_training_permission": true,
+    "require_content_rights_verified": true,
+    "require_privacy_review": "PASSED",
+    "require_model_training_purpose": true,
+    "unknown_rights": "BLOCKED",
+    "public_visibility_is_training_permission": false,
+    "commercial_use_is_separate_from_training_permission": true,
+    "consent_when_applicable": "ACTIVE_AND_HASH_BOUND_TO_ASSET_AND_MODEL_TRAINING_SCOPE"
+  },
+  "duplicates": {
+    "exact_file_hash": "DETECT",
+    "canonical_pixel_hash": "DETECT",
+    "perceptual_hash": "CANDIDATE_ONLY",
+    "near_duplicate_hamming_distance": 4,
+    "auto_delete": false,
+    "split_grouping": [
+      "source",
+      "subject_or_event",
+      "duplicate_cluster",
+      "derived_asset_lineage"
+    ]
+  },
+  "splits": {
+    "deterministic": true,
+    "default_locked_holdout_percent": 10,
+    "default_validation_percent": 10,
+    "group_aware": true,
+    "holdout_mutable_by_training_job": false,
+    "synthetic_variants_in_holdout": false
+  },
+  "annotation": {
+    "machine_generated_labels_distinct_from_human_labels": true,
+    "require_label_provenance": true,
+    "captions_must_be_pixel_grounded": true,
+    "low_confidence_requires_human_review": true,
+    "evaluation_gold_labels_require_human_review": true,
+    "pii_and_secret_redaction_required": true
+  },
+  "model_training": {
+    "require_canonical_target_registry_membership": true,
+    "preserve_65_masterbots_and_55_domain_models_as_separate_targets": true,
+    "no_automatic_modality_upgrade_for_text_only_targets": true,
+    "require_authorized_base_checkpoint_and_processor": true,
+    "require_checkpoint_reload_verification": true,
+    "require_locked_holdout": true,
+    "require_independent_signed_receipt": true,
+    "embeddings_or_caption_jobs_count_as_training": false
+  },
+  "evidence": {
+    "bind_exact_code_commit": true,
+    "bind_source_and_canonical_hashes": true,
+    "bind_dataset_split_and_holdout_hashes": true,
+    "bind_rights_and_consent_evidence": true,
+    "bind_preprocessing_and_annotation_versions": true,
+    "bind_teacher_student_and_processor_versions": true,
+    "bind_seed_hardware_optimizer_steps_and_metrics": true,
+    "sha256_is_signature": false,
+    "require_approved_signing_and_independent_verification": true
+  },
+  "privacy": {
+    "private_user_assets_shared_training_default": "DENY",
+    "public_reports_must_not_expose_asset_urls_or_raw_annotations": true,
+    "biometric_identity_matching_or_sensitive_trait_inference": "PROHIBITED_UNLESS_EXPLICITLY_LAWFUL_NECESSARY_AUTHORIZED_AND_POLICY_COMPLIANT",
+    "takedown_must_propagate_to_derived_assets_and_training_lineage": true
+  },
+  "required_evaluation_metrics": {
+    "classification": [
+      "accuracy",
+      "macro_f1",
+      "calibration"
+    ],
+    "detection": [
+      "mAP",
+      "IoU"
+    ],
+    "segmentation": [
+      "IoU",
+      "Dice"
+    ],
+    "ocr": [
+      "character_error_rate",
+      "word_error_rate"
+    ],
+    "retrieval": [
+      "Recall@K",
+      "MRR"
+    ],
+    "captioning": [
+      "grounding",
+      "hallucination_rate",
+      "human_review"
+    ],
+    "all_tasks": [
+      "robustness",
+      "safety_regression",
+      "privacy_regression",
+      "latency",
+      "memory",
+      "throughput",
+      "model_footprint"
+    ]
+  },
+  "hard_rule": "An ingested image or generated caption is not a trained model, approved dataset, or production-ready vision capability."
+}
