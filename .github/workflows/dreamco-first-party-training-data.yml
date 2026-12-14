@@ -10,7 +10,21 @@ on:
       - "data/dreamco_training/**"
       - "config/model-fleet-120-registry.json"
       - "config/domain-55-training-registry.json"
+      - "config/generated/training-recipes-120.json"
+      - "tools/generate_120_target_training_recipes.py"
+      - "stages/05_model_foundry/train_weights.py"
+      - "stages/05_model_foundry/local_scratch_trainer.py"
+      - "tests/test_120_target_training_recipes.py"
+      - ".github/workflows/120-target-native-training-recipes.yml"
+      - "config/generated/training-recipes-120.json"
+      - "tools/generate_120_target_training_recipes.py"
+      - "stages/05_model_foundry/train_weights.py"
+      - "stages/05_model_foundry/local_scratch_trainer.py"
+      - "tests/test_120_target_training_recipes.py"
+      - ".github/workflows/120-target-native-training-recipes.yml"
       - "config/generated/canonical-120-division-catalog.json"
+      - "stages/05_model_foundry/local_byte_tokenizer.py"
+      - "stages/05_model_foundry/local_byte_tokenizer.py"
       - "config/generated/masterbot-55-domain-crosswalk.json"
       - "tools/build_canonical_120_division_catalog.py"
       - "tests/test_canonical_120_division_catalog.py"
@@ -102,9 +116,13 @@ jobs:
             tools/build_dreamco_bootcamp_seed_data.py \
             tools/build_dreamco_bootcamp_120_candidates.py \
             tools/build_canonical_120_division_catalog.py \
+            tools/generate_120_target_training_recipes.py \
+            stages/05_model_foundry/train_weights.py \
+            stages/05_model_foundry/local_scratch_trainer.py \
             tools/build_dreamco_training_factory.py \
             tests/test_dreamco_bootcamp_120_candidates.py \
             tests/test_canonical_120_division_catalog.py \
+            tests/test_120_target_training_recipes.py \
             tests/test_dreamco_bootcamp_seed_data.py \
             tests/test_dreamco_training_factory.py \
             tests/test_buddy_dataset_research_metadata_adapters.py \
@@ -117,6 +135,7 @@ jobs:
           python -m unittest discover -s tests -p "test_dreamco_bootcamp_seed_data.py" -v
           python -m unittest discover -s tests -p "test_dreamco_bootcamp_120_candidates.py" -v
           python -m unittest discover -s tests -p "test_canonical_120_division_catalog.py" -v
+          python -m unittest discover -s tests -p "test_120_target_training_recipes.py" -v
           python -m unittest discover -s tests -p "test_dreamco_training_factory.py" -v
           python -m unittest discover -s tests -p "test_buddy_dataset_research_metadata_adapters.py" -v
           python -m unittest discover -s tests -p "test_buddy_dataset_license_policy.py" -v
@@ -129,6 +148,7 @@ jobs:
           set -euo pipefail
           out="${RUNNER_TEMP}/dreamco-bootcamp-candidates"
           python tools/build_canonical_120_division_catalog.py --check
+          python tools/generate_120_target_training_recipes.py --check
           python tools/build_dreamco_bootcamp_120_candidates.py --out "$out"
           python - "$out/build-report.json" <<'PY'
           import json, pathlib, sys
