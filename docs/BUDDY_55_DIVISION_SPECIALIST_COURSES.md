@@ -11,7 +11,7 @@ This curriculum pack turns the canonical `DIVISION_DOMAIN_PROFILES` into 55 orig
 
 ## Ownership boundary
 
-The course is authored for each canonical division profile, not assigned to a MasterBot. The separate 55-to-65 crosswalk remains proposed and requires owner approval before specialist routing or privileged task execution.
+The course is authored for each canonical domain profile, not collapsed into a MasterBot. The 55-domain/65-MasterBot identity crosswalk is owner-approved and identity-attested: 45 primary links, 10 collaborator links, 20 shared-platform MasterBots, and zero unresolved mappings. This mapping approval does not authorize privileged task execution, model-weight training, or production promotion; those remain separately gated.
 
 ## Completion boundary
 
