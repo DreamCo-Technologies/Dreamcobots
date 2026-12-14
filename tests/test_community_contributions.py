@@ -14,7 +14,9 @@ def request(**overrides):
         content_form="verified_procedure", title="Reusable local workflow",
         payload={"summary": "A generalized workflow", "steps": ["inspect", "test", "verify"]},
         license_id="CC-BY-4.0", explicit_opt_in=True,
+        community_consent_receipt_reference="consent:community:user-123:v1",
         cross_user_sharing_opt_in=True,
+        cross_user_consent_receipt_reference="consent:cross-user:user-123:v1",
         source_rights_verified=True, rights_evidence_reference="rights:source-project:v1",
         provenance_reference="provenance:source-project:v1", privacy_review_passed=True,
     )
@@ -35,6 +37,12 @@ class CommunityContributionTests(unittest.TestCase):
                       "contains_minor_data", "contains_credentials", "raw_transcript"):
             with self.subTest(field=field), self.assertRaises(CommunityContributionError):
                 self.ledger.prepare(request(**{field: True}))
+    def test_requires_separate_durable_consent_receipts(self):
+        with self.assertRaises(CommunityContributionError):
+            self.ledger.prepare(request(community_consent_receipt_reference=""))
+        with self.assertRaises(CommunityContributionError):
+            self.ledger.prepare(request(cross_user_consent_receipt_reference="consent:community:user-123:v1"))
+
     def test_rejects_identifiers_secrets_and_contact_data(self):
         for payload in ({"email": "person@example.com"}, {"access_token": "secret"},
                         {"notes": "Call me at 555-555-1212"}):
@@ -97,6 +105,9 @@ class CommunityContributionTests(unittest.TestCase):
             columns = {row[1] for row in db.execute("PRAGMA table_info(community_contributions)")}
         self.assertNotIn("payload_json", columns)
         self.assertIn("payload_reference_fingerprint", columns)
+        self.assertIn("community_consent_fingerprint", columns)
+        self.assertIn("cross_user_consent_fingerprint", columns)
+        self.assertIn("consent_policy_version", columns)
 
     def test_wrong_owner_cannot_revoke(self):
         receipt = self.ledger.prepare(request())
