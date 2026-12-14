@@ -251,7 +251,7 @@ test("real-estate buyer buy boxes enforce PostgreSQL owner isolation and server-
       maxRepairBudget: 30_000,
       maxLtvRatio: 0.75,
       cashProofReviewed: true,
-      proofReference: "vault://proof/" + buyerId,
+      proofReference: "vault://proof/12345678-1234-4123-8123-123456789abc",
       proofVerifiedAt,
       proofExpiresAt,
       termsReviewed: true,
