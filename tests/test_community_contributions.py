@@ -9,6 +9,7 @@ from dreamco_platform.privacy.community_contributions import (
 def request(**overrides):
     values = dict(
         owner_user_id="user-123", source_id="source-project",
+        encrypted_payload_reference="vault://user-123/community-source",
         content_form="verified_procedure", title="Reusable local workflow",
         payload={"summary": "A generalized workflow", "steps": ["inspect", "test", "verify"]},
         license_id="CC-BY-4.0", explicit_opt_in=True,
@@ -51,7 +52,7 @@ class CommunityContributionTests(unittest.TestCase):
         receipt = self.ledger.prepare(request())
         cid = receipt["contribution_id"]
         with self.assertRaises(CommunityContributionError):
-            self.ledger.preview_package(cid, owner_user_id="user-123")
+            self.ledger.preview_package(cid, owner_user_id="user-123", payload=request().payload)
         self.ledger.approve(cid, reviewer_reference="review:123", human_review_passed=True)
         preview = self.ledger.preview_package(cid, owner_user_id="user-123")
         self.assertTrue(preview["publication_requires_separate_confirmation"])
@@ -62,10 +63,10 @@ class CommunityContributionTests(unittest.TestCase):
             self.ledger.confirm_publication(cid, owner_user_id="user-123",
                 confirmed_payload_sha256=preview["payload_sha256"], explicit_confirmation=False)
         with self.assertRaises(CommunityContributionError):
-            self.ledger.preview_package(cid, owner_user_id="other-user")
+            self.ledger.preview_package(cid, owner_user_id="other-user", payload=request().payload)
         self.ledger.confirm_publication(cid, owner_user_id="user-123",
             confirmed_payload_sha256=preview["payload_sha256"], explicit_confirmation=True)
-        package = self.ledger.export_package(cid, owner_user_id="user-123")
+        package = self.ledger.export_package(cid, owner_user_id="user-123", payload=request().payload)
         self.assertFalse(package["owner_identity_included"])
         self.assertEqual(package["license"], "CC-BY-4.0")
     def test_publication_receipt_and_revocation(self):
