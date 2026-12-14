@@ -136,6 +136,17 @@ class DailyDistillationMeasurementsTest(unittest.TestCase):
         report = self.report([event])
         self.assertEqual(report["models"][0]["measurements"][CATEGORIES[0]]["status"], "blocked")
 
+    def test_missing_trusted_key_blocks_even_a_well_formed_signature(self):
+        event = self.event("study-no-key", "masterbot-001", CATEGORIES[0], {
+            "model_id": "masterbot-001", "lesson_id": "lesson-3",
+            "source_provenance": "https://example.org", "rights_approval_ref": "rights",
+            "rights_status": "VERIFIED", "teach_back": "explanation",
+            "assessment": {"evaluator_id": "eval", "passed": True},
+        })
+        self.write_events([event])
+        report = build_report(self.registry, self.events, self.evidence, "2026-12-14", None)
+        self.assertEqual(report["models"][0]["measurements"][CATEGORIES[0]]["status"], "blocked")
+
     def test_unknown_model_is_rejected_and_does_not_change_counts(self):
         event = self.event("study-3", "unregistered-model", CATEGORIES[0], {"model_id": "unregistered-model"})
         report = self.report([event])
