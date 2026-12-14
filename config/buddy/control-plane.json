@@ -4,12 +4,18 @@
   "default_ref": "main",
   "command_label": "buddy-command",
   "router_workflow": "buddy-command-router.yml",
-  "operators": ["ireanjordan24"],
-  "owners": ["ireanjordan24"],
+  "operators": [
+    "ireanjordan24"
+  ],
+  "owners": [
+    "ireanjordan24"
+  ],
   "policy": {
     "fail_closed": true,
     "dispatch_ref_is_fixed": true,
-    "never_dispatch_tiers": ["money"],
+    "never_dispatch_tiers": [
+      "money"
+    ],
     "never_dispatch_destructive": true,
     "writes_code_must_be_pr_only": true,
     "never_flip_production_ready_or_claimable": true,
@@ -92,10 +98,11 @@
       "family": "cert gate",
       "title": "Full system certification (fail-closed)",
       "workflow": "full-system-certification.yml",
-      "risk_tier": "read_only",
-      "requires_owner_approval": false,
+      "risk_tier": "writes_reports",
+      "requires_owner_approval": true,
       "triggerable": true,
-      "inputs": {}
+      "inputs": {},
+      "notes": "Refreshes generated evidence and commits only allow-listed reports/data to this review branch; no source-code writes or production deployment."
     },
     {
       "id": "benchmark_evidence",
@@ -126,7 +133,9 @@
       "requires_owner_approval": true,
       "triggerable": true,
       "inputs": {},
-      "fixed_inputs": {"resolve": "false"},
+      "fixed_inputs": {
+        "resolve": "false"
+      },
       "notes": "resolve=false is forced. The workflow tries to commit the branch-health report files to main (continue-on-error; artifact fallback), so owner approval is required."
     },
     {
@@ -139,7 +148,9 @@
       "triggerable": false,
       "blocked_reason": "writes_code jobs must be PR-only; this workflow also pushes report commits to main. Enable after the report step opens a PR instead.",
       "inputs": {},
-      "fixed_inputs": {"resolve": "true"}
+      "fixed_inputs": {
+        "resolve": "true"
+      }
     },
     {
       "id": "hf_study_packs",
@@ -225,7 +236,15 @@
       "requires_owner_approval": false,
       "triggerable": true,
       "inputs": {
-        "mode": {"type": "choice", "options": ["quick", "standard", "maximum"], "default": "quick"}
+        "mode": {
+          "type": "choice",
+          "options": [
+            "quick",
+            "standard",
+            "maximum"
+          ],
+          "default": "quick"
+        }
       },
       "notes": "Opens or updates a repair issue when steps fail. No dedicated data-package build or license/provenance gate workflow exists yet."
     },
@@ -337,8 +356,16 @@
       "triggerable": false,
       "blocked_reason": "Not run directly: use /buddy customize <bot-id|division:Name|file:path> with one yaml patch; the router dispatches this job after authorization.",
       "inputs": {
-        "issue": {"type": "string", "pattern": "^[0-9]{1,7}$", "max_length": 7},
-        "comment": {"type": "string", "pattern": "^[0-9]{1,15}$", "max_length": 15}
+        "issue": {
+          "type": "string",
+          "pattern": "^[0-9]{1,7}$",
+          "max_length": 7
+        },
+        "comment": {
+          "type": "string",
+          "pattern": "^[0-9]{1,15}$",
+          "max_length": 15
+        }
       },
       "notes": "Validates against the editable-field allowlist (buddy/fleet_runtime/customize.py), commits only config/bots/customizations.json or config/files/prospectus-overrides.json to a new branch and opens a PR. Requires the fleet runtime (#13729/#13731) on the default branch."
     }
