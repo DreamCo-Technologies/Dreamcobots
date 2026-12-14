@@ -5,7 +5,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from tools.export_public_radar import build, issue_summary, workflow_summary
+from tools.export_public_radar import build, check_no_sensitive_values, issue_summary, workflow_summary
 
 
 class PublicRadarExportTests(unittest.TestCase):
@@ -209,6 +209,13 @@ class PublicRadarExportTests(unittest.TestCase):
         self.assertEqual(metrics["pass_rate_mean_percent"], 75)
         self.assertEqual(metrics["suite_metrics"][0]["suite"], "coding")
         self.assertEqual(metrics["suite_metrics"][0]["pass_rate_mean_percent"], 75)
+
+    def test_sensitive_value_patterns_fail_closed_without_task_name_false_positives(self):
+        with self.assertRaisesRegex(ValueError, "Sensitive value pattern"):
+            check_no_sensitive_values({"public_name": "key sk-12345678901234567890"})
+        with self.assertRaisesRegex(ValueError, "Sensitive value pattern"):
+            check_no_sensitive_values({"contact": "person@example.com"})
+        check_no_sensitive_values({"repository": "dreamco-task-automation-engine"})
 
     def test_raw_prompt_field_fails_closed(self):
         telemetry = self.root / "artifacts/telemetry/public-radar"
