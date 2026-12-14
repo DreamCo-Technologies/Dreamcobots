@@ -22,9 +22,9 @@
     "ai_organization_records": 296,
     "alliance_directory_members": 196,
     "dynamic_model_discovery_sources": 20,
-    "referenced_resource_hosts": 1187,
+    "referenced_resource_hosts": 1188,
     "verified_live_resource_hosts": 0,
-    "source_files_scanned_for_resources": 6071,
+    "source_files_scanned_for_resources": 6101,
     "robot_division_archetypes": 45
   },
   "questionnaire": [
@@ -5281,7 +5281,7 @@
     "secure_key_intake": "authenticated_loopback_to_macos_keychain"
   },
   "resource_inventory": {
-    "source_files_scanned": 6071,
+    "source_files_scanned": 6101,
     "resources": [
       {
         "id": "resource-12ca17b49af22894",
@@ -8355,7 +8355,7 @@
       {
         "id": "resource-b4047e3f2a0ec63a",
         "host": "dreamco-technologies.github.io",
-        "mention_count": 60,
+        "mention_count": 57,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -8697,7 +8697,7 @@
       {
         "id": "resource-26789e2036611e84",
         "host": "example.invalid",
-        "mention_count": 12,
+        "mention_count": 13,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -9057,7 +9057,7 @@
       {
         "id": "resource-c0b0109d9439de57",
         "host": "github",
-        "mention_count": 4,
+        "mention_count": 7,
         "status": "reference_only",
         "verified_live": false,
         "health_check_evidence": null,
@@ -9075,7 +9075,7 @@
       {
         "id": "resource-3aeb002460381c6f",
         "host": "github.com",
-        "mention_count": 5594,
+        "mention_count": 5621,
         "status": "configuration_required",
         "verified_live": false,
         "health_check_evidence": null,
@@ -11460,6 +11460,15 @@
       {
         "id": "resource-3dc86e6666d7a5f2",
         "host": "react.dev",
+        "mention_count": 2,
+        "status": "reference_only",
+        "verified_live": false,
+        "health_check_evidence": null,
+        "next_step": "Review the official API or export path, define least-privilege scopes, and add a sandboxed connector contract."
+      },
+      {
+        "id": "resource-178dd48cbf99a29e",
+        "host": "records.example.gov",
         "mention_count": 2,
         "status": "reference_only",
         "verified_live": false,
