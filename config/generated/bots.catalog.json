@@ -64694,9 +64694,9 @@
         },
         "accessibility_label": "Foreclosure Finder Bot logo"
       },
-      "mission": "Finds pre-foreclosure, foreclosure, and distressed property opportunities with owner contact data and equity analysis.",
+      "mission": "Finds property-level foreclosure, auction, REO, listing-status and equity signals from authorized sources; does not target people based on personal circumstances.",
       "capability_count": 8,
-      "capability_search": "Pre-foreclosure detection | Public records search automation | Distressed property scoring | Owner contact data enrichment | Equity stack analysis | Auction calendar tracking | Skip tracing integration | REO portfolio identification",
+      "capability_search": "Pre-foreclosure property-status detection from authorized records | Authorized public property records search | Property-level opportunity evidence scoring | Parcel identity and source provenance verification | Equity and conservative underwriting analysis | Auction calendar tracking from authorized sources | Source freshness and listing-status verification | REO portfolio identification from authorized feeds",
       "tool_summary": [
         {
           "id": "buddy_fleet_runtime",
@@ -64739,9 +64739,9 @@
           "status": "sandbox_ready_external_adapters_required"
         },
         {
-          "id": "buddy_connection_broker",
-          "name": "Buddy Connection Broker",
-          "status": "backend_broker_available"
+          "id": "buddy_game_lab",
+          "name": "Buddy Game Lab",
+          "status": "adapter_contract_available"
         }
       ],
       "api_candidate_count": 0,
@@ -64760,7 +64760,7 @@
         "catalog_source": "App_bots/DreamLoans.json",
         "runtime_source_count": 1
       },
-      "sample_test_prompt": "Test every declared capability for Foreclosure Finder Bot in sandbox mode: Pre-foreclosure detection; Public records search automation; Distressed property scoring; Owner contact data enrichment; Equity stack analysis; Auction calendar tracking; Skip tracing integration; REO portfolio identification. Use synthetic data, record separate evidence for each capability, and stop before any live external action.",
+      "sample_test_prompt": "Test every declared capability for Foreclosure Finder Bot in sandbox mode: Pre-foreclosure property-status detection from authorized records; Authorized public property records search; Property-level opportunity evidence scoring; Parcel identity and source provenance verification; Equity and conservative underwriting analysis; Auction calendar tracking from authorized sources; Source freshness and listing-status verification; REO portfolio identification from authorized feeds. Use synthetic data, record separate evidence for each capability, and stop before any live external action.",
       "prospectus_ref": "data/bot-fleet/DreamLoans.json#foreclosure-finder"
     },
     {
