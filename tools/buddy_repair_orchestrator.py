@@ -65,7 +65,7 @@ def _incident(
         "state": state,
         "confidence": confidence,
         "root_cause_status": "NOT_ESTABLISHED",
-        "evidence_attestation": sorted(set(item for item in evidence if item)),
+        "evidence": sorted(set(item for item in evidence if item)),
         "affected_components": sorted(set(item for item in affected_components if item)),
         "related": sorted(set(related or [])),
         "next_action": next_action,
@@ -104,7 +104,7 @@ def build_orchestration(
         incidents.append(_incident(
             "actions", run_id, f"Workflow failed: {run.get('name', 'unknown')}",
             "ci_configuration", [run.get("url", "")],
-            [run.get("ci_configuration", ""), run.get("name", "")],
+            [run.get("workflow", ""), run.get("name", "")],
             "inspect_failed_job_logs_and_classify_root_cause",
             ref=run.get("head_sha") or run.get("branch", ""),
             commit_sha=run.get("head_sha", ""),
@@ -162,7 +162,7 @@ def build_orchestration(
     for finding in actions.get("findings", []):
         errors = finding.get("errors") or []
         for error in errors:
-            path = str(finding.get("ci_configuration") or "unknown-workflow")
+            path = str(finding.get("workflow") or "unknown-workflow")
             incidents.append(_incident(
                 "actions", f"static:{path}:{error}",
                 f"Static Actions workflow finding: {finding.get('display_name', path)}",
