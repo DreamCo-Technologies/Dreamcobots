@@ -1,0 +1,45 @@
+name: Buddy Trusted Daily Distillation Rollup
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 3 * * *"
+
+permissions:
+  contents: read
+
+jobs:
+  trusted-daily-rollup:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: main
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - name: Validate canonical registries and event inbox
+        run: |
+          python -m json.tool config/model-fleet-120-registry.json > /dev/null
+          python -m json.tool config/domain-55-training-registry.json > /dev/null
+          python -m json.tool buddy/learning/daily_distillation_events.json > /dev/null
+      - name: Run trusted signed-evidence verifier
+        env:
+          BUDDY_DISTILLATION_EVIDENCE_HMAC_KEY: \${{ secrets.BUDDY_DISTILLATION_EVIDENCE_HMAC_KEY }}
+        run: |
+          set -euo pipefail
+          test -n "$BUDDY_DISTILLATION_EVIDENCE_HMAC_KEY"
+          python buddy/learning/daily_distillation_measurements.py \
+            --registry config/model-fleet-120-registry.json \
+            --events buddy/learning/daily_distillation_events.json \
+            --evidence-root artifacts/daily-distillation-evidence \
+            --out artifacts/daily-distillation-report.json
+      - name: Upload trusted daily distillation report
+        uses: actions/upload-artifact@v7
+        with:
+          name: buddy-trusted-daily-distillation-report
+          path: artifacts/daily-distillation-report.json
+          if-no-files-found: error
+          retention-days: 90
