@@ -1,7 +1,9 @@
 name: Buddy Bot Manifest Refresh
 on:
   push:
-    branches: [main]
+    branches:
+      - main
+      - automation/bot-manifest-refresh-trigger-20261214
     paths:
       - ".github/workflows/buddy-bot-manifest-refresh.yml"
       - "tools/generate_bot_manifests.py"
@@ -44,7 +46,7 @@ jobs:
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
           base: main
-          branch: automation/bot-manifest-refresh
+          branch: automation/bot-manifest-refresh-20261214
           delete-branch: false
           add-paths: |
             config/bots/bot-manifests.generated.json
