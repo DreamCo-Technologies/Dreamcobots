@@ -465,7 +465,8 @@ jobs:
             reports/BUDDY_FLEET_QUALITY_PROGRAM.md \
             config/generated/buddy_success_program.json \
             website/data/buddy-success-program.js \
-            reports/BUDDY_SUCCESS_PROGRAM.md
+            reports/BUDDY_SUCCESS_PROGRAM.md \
+            website/data/buddy-control-plane.json
           if git diff --cached --quiet; then
             echo "All generated Buddy artifacts already match their source contracts." >> "$GITHUB_STEP_SUMMARY"
             exit 0
