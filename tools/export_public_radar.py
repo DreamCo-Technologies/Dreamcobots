@@ -39,6 +39,13 @@ FORBIDDEN_KEYS = {
 }
 SHA_RE = re.compile(r"^[0-9a-f]{40}$")
 HASH_RE = re.compile(r"^[0-9a-f]{64}$")
+SENSITIVE_VALUE_RE = re.compile(
+    r"(?<![A-Za-z0-9])(?:sk-[A-Za-z0-9_-]{12,}|gh[pousr]_[A-Za-z0-9]{12,}|github_pat_[A-Za-z0-9_]{12,}|AKIA[0-9A-Z]{16})"
+    r"|-----BEGIN [A-Z ]*PRIVATE KEY-----"
+    r"|[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}"
+    r"|(?<![A-Za-z0-9])(?:/home/|/var/|/etc/|[A-Za-z]:\\\\)",
+    re.I,
+)
 
 
 def utc_now() -> str:
@@ -63,6 +70,17 @@ def check_no_forbidden_keys(value: Any, path: str = "$") -> None:
     elif isinstance(value, list):
         for index, child in enumerate(value):
             check_no_forbidden_keys(child, f"{path}[{index}]")
+
+
+def check_no_sensitive_values(value: Any, path: str = "$") -> None:
+    if isinstance(value, dict):
+        for key, child in value.items():
+            check_no_sensitive_values(child, f"{path}.{key}")
+    elif isinstance(value, list):
+        for index, child in enumerate(value):
+            check_no_sensitive_values(child, f"{path}[{index}]")
+    elif isinstance(value, str) and SENSITIVE_VALUE_RE.search(value):
+        raise ValueError(f"Sensitive value pattern detected at {path}")
 
 
 def number_or_none(value: Any, *, minimum: float = 0, maximum: float | None = None) -> float | None:
@@ -562,6 +580,7 @@ def build(root: Path, output: Path, runs_path: Path | None, commit_sha: str | No
     output.mkdir(parents=True, exist_ok=True)
     for name, payload in outputs.items():
         check_no_forbidden_keys(payload)
+        check_no_sensitive_values(payload)
         target = output / name
         with tempfile.NamedTemporaryFile("w", encoding="utf-8", dir=output, delete=False) as handle:
             json.dump(payload, handle, indent=2, sort_keys=True)
