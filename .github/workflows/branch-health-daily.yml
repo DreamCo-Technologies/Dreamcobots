@@ -37,6 +37,14 @@ jobs:
           BRANCH_HEALTH_UPSERT_ISSUE: "0"
         run: python3 tools/branch_health_daily.py
 
+      - name: Audit preservation of all open, merged, and closed PR work
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          python3 -m py_compile tools/pr_continuity_audit.py
+          python3 tools/pr_continuity_audit.py --repo "$GITHUB_REPOSITORY" --base-ref origin/main --output reports/pr-work-preservation-audit.json
+
       - name: Upload branch health report
         if: always()
         uses: actions/upload-artifact@v7
