@@ -118,6 +118,8 @@ class DailyDistillationMeasurementsTest(unittest.TestCase):
                 "regression_passed": True, "safety_passed": True,
                 "dataset_manifest_sha256": "3" * 64, "rights_approval_ref": "rights-2",
                 "train_split_sha256": "5" * 64, "validation_split_sha256": "6" * 64,
+                "holdout_sha256": "7" * 64, "evaluation_receipt_sha256": "8" * 64,
+                "holdout_evaluator_id": "independent-evaluator", "run_id": "training-run-1",
                 "code_revision": "b" * 40, "dependency_lock_sha256": "4" * 64,
                 "seed": 7, "hardware": "cpu-test", "compute_budget": {"max_cost_usd": 0},
                 "optimizer_configuration": {"name": "AdamW"},
