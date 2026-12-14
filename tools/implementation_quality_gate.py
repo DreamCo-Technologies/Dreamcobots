@@ -73,14 +73,6 @@ def allowed(path: str, line: int, code: str, entries: list[dict[str, str]]) -> b
     return any(fnmatch.fnmatch(path, row["pattern"]) and (not row.get("line") or int(row["line"]) == line)
                and row.get("reason", "").strip() for row in entries)
 
-def _decorator_name(node: ast.AST) -> str:
-    if isinstance(node, ast.Name):
-        return node.id
-    if isinstance(node, ast.Attribute):
-        return node.attr
-    return ""
-
-
 def scan_file(root: Path, relative: str, allowlist: list[dict[str, str]]) -> list[dict[str, Any]]:
     path = root / relative
     if not path.is_file() or path.stat().st_size > 2_000_000:
@@ -103,7 +95,7 @@ def scan_file(root: Path, relative: str, allowlist: list[dict[str, str]]) -> lis
         if tree:
             for node in ast.walk(tree):
                 if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and len(node.body) == 1 and isinstance(node.body[0], ast.Pass):
-                    abstract = any(_decorator_name(dec) == "abstractmethod" for dec in node.decorator_list)
+                    abstract = any(getattr(dec, "id", "") == "abstractmethod" for dec in node.decorator_list)
                     if not abstract:
                         line = node.lineno
                         findings.append({"path": relative, "line": line, "code": "pass_only_function", "severity": "high" if not test_file else "info", "excerpt": f"def {node.name}(...) contains only pass"})

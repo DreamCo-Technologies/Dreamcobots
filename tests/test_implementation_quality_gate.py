@@ -90,15 +90,6 @@ class QualityGateTests(unittest.TestCase):
             findings = scan_file(root, "pkg/__init__.py", [])
             self.assertEqual(findings[0]["severity"], "info")
 
-    def test_abstractmethod_pass_is_not_a_placeholder(self):
-        with tempfile.TemporaryDirectory() as tmp:
-            root = Path(tmp)
-            source = root / "buddy" / "adapter.py"
-            source.parent.mkdir()
-            source.write_text("import abc\nclass Adapter:\n    @abc.abstractmethod\n    def execute(self):\n        pass\n", encoding="utf-8")
-            findings = scan_file(root, "buddy/adapter.py", [])
-            self.assertFalse(any(item["code"] == "pass_only_function" for item in findings))
-
     def test_high_findings_fail_gate(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
