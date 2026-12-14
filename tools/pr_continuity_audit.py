@@ -45,6 +45,9 @@ def gh_pages(endpoint: str, max_pages: int = MAX_PAGES) -> tuple[list[dict[str, 
 def git_ancestor(sha: str, base_ref: str) -> bool:
     if not sha:
         return False
+    object_check = subprocess.run(["git", "cat-file", "-e", f"{sha}^{{commit}}"], capture_output=True, text=True, check=False)
+    if object_check.returncode != 0:
+        return False
     proc = subprocess.run(["git", "merge-base", "--is-ancestor", sha, base_ref], capture_output=True, text=True, check=False)
     if proc.returncode not in (0, 1):
         raise RuntimeError(f"Unable to compare commit {sha[:12]} with {base_ref}: {proc.stderr[-800:]}")
