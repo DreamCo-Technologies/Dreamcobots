@@ -19,6 +19,9 @@ class SuperbotMigrationLedgerWorkflowTests(unittest.TestCase):
         self.assertNotIn("git push origin main", text)
         self.assertNotIn("gh pr merge", text)
         self.assertIn("automation/division-superbot-manifests", text)
+        self.assertIn("automation/division-superbot-manifests-20261214", text)
+        self.assertIn("ref: main", text)
+        self.assertIn("pull_request", text)
 
 
 if __name__ == "__main__":
