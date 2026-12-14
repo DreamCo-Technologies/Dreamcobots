@@ -210,3 +210,10 @@ does not train weights. See `docs/BOOTCAMP_120_TARGET_CANDIDATE_PIPELINE.md`.
 ## Domain and MasterBot model training coverage
 
 The canonical learning fabric covers 55 domain profiles and 65 MasterBot identities. Both populations receive Bootcamp study plans and independent model-training pathways: 120 model identities total, each targeting 45,038,208 trainable parameters. The 55 domain profiles are not routing-only aliases. Crosswalk links connect learning and collaboration while preserving separate model weights, datasets, tokenizers, training runs, checkpoints and holdout evaluations. Model training remains blocked until the runtime architecture migration, dataset rights and per-model run authorizations are verified.
+
+
+## GitHub CPU optimizer-training proof
+
+The GitHub-hosted CPU micro-model training proof is documented in [Buddy GitHub CPU Training Proof](../../docs/BUDDY_GITHUB_CPU_TRAINING_PROOF.md). It executes real PyTorch optimizer steps on an original synthetic next-token task, verifies training/validation loss improvement, checks changed parameter hashes, saves and reloads a checkpoint, and records a SQLite integrity receipt. The scheduled/manual GitHub Actions workflow retains the evidence artifact.
+
+This is an educational micro-model and is not one of the 120 independent division targets or a sellable model. The production 120-target training path remains the canonical signed Foundry workflow and requires per-division rights-cleared datasets, immutable splits, signed run tickets, approved compute, isolated workers, full-weight checkpoints, and independent holdout evaluation. GitHub-hosted CPU training does not provide a free GPU.
