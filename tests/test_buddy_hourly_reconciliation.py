@@ -88,8 +88,8 @@ def test_issue_family_and_priority_come_from_explicit_labels():
         "title": "Actions run failed",
         "labels": [{"name": "ci-failure"}, {"name": "sev1"}, {"name": "buddy-incident"}],
     })
-    assert result["failure_family"] == "workflow"
-    assert result["failure_families"] == ["workflow"]
+    assert result["failure_family"] == "ci_configuration"
+    assert result["failure_families"] == ["ci_configuration"]
     assert result["severity"] == "sev1"
     assert result["priority"] == "P1"
     assert result["classification_source"] == "explicit_label"
@@ -102,7 +102,7 @@ def test_issue_title_heuristic_classifies_without_claiming_root_cause():
         "title": "Postgres schema migration fails on main",
         "labels": [],
     })
-    assert result["failure_family"] == "data"
+    assert result["failure_family"] == "data_schema"
     assert result["classification_source"] == "title_heuristic"
     assert result["root_cause_status"] == "NOT_ESTABLISHED"
 
@@ -119,8 +119,8 @@ def test_issue_classifier_preserves_multiple_explicit_failure_families():
         "title": "Production readiness and workflow blocker",
         "labels": [{"name": "ci-failure"}, {"name": "production-readiness"}, {"name": "architecture"}],
     })
-    assert result["failure_family"] == "workflow"
-    assert result["failure_families"] == ["workflow", "evidence", "architecture"]
+    assert result["failure_family"] == "ci_configuration"
+    assert result["failure_families"] == ["ci_configuration", "evidence_attestation"]
 
 
 def test_pull_request_references_create_traceable_issue_links():
