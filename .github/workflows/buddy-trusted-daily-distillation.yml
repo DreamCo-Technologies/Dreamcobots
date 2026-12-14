@@ -1,7 +1,6 @@
 name: Buddy Trusted Daily Distillation Rollup
 
 on:
-  workflow_dispatch:
   schedule:
     - cron: "17 3 * * *"
 
