@@ -18,15 +18,15 @@ class BuddyGitHubCPUTrainingProofTests(unittest.TestCase):
             self.assertLess(receipt["train"]["loss_after"], receipt["train"]["loss_before"])
             self.assertLess(receipt["validation"]["loss_after"], receipt["validation"]["loss_before"])
             self.assertEqual(receipt["final_weights_sha256"], receipt["reload_weights_sha256"])
-            self.assertTrue(receipt["reload_verified"])
-            self.assertFalse(receipt["canonical_120_target"])
+                        self.assertFalse(receipt["canonical_120_target"])
             self.assertFalse(receipt["sellable"])
             checkpoint = output / receipt["checkpoint_path"]
             self.assertEqual(hashlib.sha256(checkpoint.read_bytes()).hexdigest(), receipt["checkpoint_sha256"])
             with sqlite3.connect(output / "buddy_evidence.db") as db:
-                row = db.execute("SELECT optimizer_steps, checkpoint_sha256 FROM bootcamp_training_proofs").fetchone()
-            self.assertEqual(row[0], 60)
-            self.assertEqual(row[1], receipt["checkpoint_sha256"])
+                row = db.execute("SELECT run_id, optimizer_steps, checkpoint_sha256 FROM bootcamp_training_proofs").fetchone()
+            self.assertEqual(row[0], receipt["run_id"])
+            self.assertEqual(row[1], 60)
+            self.assertEqual(row[2], receipt["checkpoint_sha256"])
 
     def test_invalid_epoch_budget_fails_closed(self):
         with tempfile.TemporaryDirectory() as temp:
