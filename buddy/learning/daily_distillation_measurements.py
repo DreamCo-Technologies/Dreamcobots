@@ -46,7 +46,10 @@ def load_targets(registry_path: Path) -> list[dict]:
     domain_registry_ref = registry.get("domain_registry")
     if not isinstance(masterbots, list) or not isinstance(domain_registry_ref, str):
         raise ValueError("fleet registry must contain masterbot_models and a domain_registry path")
-    domain_registry_path = registry_path.parent / domain_registry_ref
+    domain_registry_path = Path(domain_registry_ref)
+    if not domain_registry_path.is_absolute():
+        local_candidate = registry_path.parent / domain_registry_path
+        domain_registry_path = local_candidate if local_candidate.is_file() else Path.cwd() / domain_registry_path
     domain_registry = json.loads(domain_registry_path.read_text(encoding="utf-8"))
     domains = domain_registry.get("domains")
     if not isinstance(domains, list):
