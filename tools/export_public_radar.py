@@ -42,8 +42,8 @@ HASH_RE = re.compile(r"^[0-9a-f]{64}$")
 SENSITIVE_VALUE_RE = re.compile(
     r"(?<![A-Za-z0-9])(?:sk-[A-Za-z0-9_-]{12,}|gh[pousr]_[A-Za-z0-9]{12,}|github_pat_[A-Za-z0-9_]{12,}|AKIA[0-9A-Z]{16})"
     r"|-----BEGIN [A-Z ]*PRIVATE KEY-----"
-    r"|[A-Z0-9._%+-]+@[A-Z0-9.-]+\\.[A-Z]{2,}"
-    r"|(?<![A-Za-z0-9])(?:/home/|/var/|/etc/|[A-Za-z]:\\\\)",
+    r"|[A-Z0-9._%+-]+@[A-Z0-9.-]+\.[A-Z]{2,}"
+    r"|(?<![A-Za-z0-9])(?:/home/|/var/|/etc/|[A-Za-z]:\\)",
     re.I,
 )
 
