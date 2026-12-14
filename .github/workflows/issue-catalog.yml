@@ -66,14 +66,14 @@ jobs:
             - Record per-repository coverage and fail closed when any repository cannot be scanned.
             - Use repository-qualified issue identities and canonical issue URLs.
             - Categorize issues and provide conservative related-title groups for root-cause triage.
-            - Publish a privacy-minimized Markdown index and machine-readable JSON snapshot.
+            - Publish a privacy-minimized Markdown index and machine-readable JSON snapshot; exclude private repositories before issue queries and expose only an aggregate private-repository exclusion count.
             - Keep every source issue unchanged; related-title groups are not proof of duplicate defects.
 
             ## Verification
             - python3 -m unittest tests.test_issue_catalog
             - python3 tools/build_issue_catalog.py
 
-            The workflow uses the pre-existing DREAMCO_ORG_READ_TOKEN secret when configured, otherwise GITHUB_TOKEN. The catalog is limited to repositories visible to that token and fails when a discovered repository cannot be fully scanned. This is an inventory aid, not an automatic issue closer or production-readiness certification.
+            The workflow requires the pre-existing DREAMCO_ORG_READ_TOKEN secret and does not fall back to GITHUB_TOKEN. Only public repositories are queried for this public catalog; private repositories are excluded before issue enumeration and represented only by an aggregate exclusion count. The catalog is limited to repositories visible to that token and fails when a discovered public repository cannot be fully scanned. This is an inventory aid, not an automatic issue closer or production-readiness certification.
           add-paths: |
             docs/ISSUE_CATALOG.md
             reports/issue-catalog.json
