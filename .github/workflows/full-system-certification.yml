@@ -384,7 +384,8 @@ jobs:
             website/data/buddy-success-program.js
             config/generated/repository_test_registry.json
             website/data/repository-test-registry.json
-            reports/BUDDY_SUCCESS_PROGRAM.md
+            reports/BUDDY_SUCCESS_PROGRAM.md \
+            website/data/buddy-control-plane.json
             website/data/bot-capability-tests/
           if-no-files-found: warn
           retention-days: 21
@@ -423,6 +424,12 @@ jobs:
           python3 tools/generate_buddy_bot_calculators.py
           npx tsx tools/generate_buddy_fleet_quality_program.ts
           npx tsx tools/generate_buddy_success_program.ts
+      - name: Validate and publish Buddy control-plane registry
+        run: |
+          python3 -m pip install --disable-pip-version-check -r requirements/ci-model-foundry.txt
+          python3 tools/buddy_control_plane.py check
+          python3 tools/buddy_control_plane.py publish-registry
+          python3 -m unittest tests.test_buddy_control_plane
       - name: Verify generated contracts and regression tests
         run: |
           npm run buddy:fleet
