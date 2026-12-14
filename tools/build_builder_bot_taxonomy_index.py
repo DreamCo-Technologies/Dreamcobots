@@ -70,6 +70,10 @@ def validate_record(record: dict[str, Any], schema: dict[str, Any]) -> list[str]
     return errors
 
 
+def summary_profile_count(bot_audit: dict[str, Any]) -> int:
+    return len(bot_audit.get("canonical_profiles", [])) + len(bot_audit.get("supplemental_profiles", []))
+
+
 def build_index(
     bot_audit: dict[str, Any],
     model_fleet: dict[str, Any],
@@ -162,6 +166,18 @@ def build_index(
         validation_errors.append(f"expected 55 domain-model records, found {len(domains)}")
     if len(model_targets) != 120:
         validation_errors.append(f"expected 120 independent model targets, found {len(model_targets)}")
+    if model_fleet.get("canonical_model_count") != 120:
+        validation_errors.append(f"fleet registry canonical_model_count must be 120, found {model_fleet.get('canonical_model_count')}")
+    if domain_registry.get("canonical_count") != 55:
+        validation_errors.append(f"domain registry canonical_count must be 55, found {domain_registry.get('canonical_count')}")
+    declared_counts = model_fleet.get("counts", {})
+    for key, expected in (("masterbot_models", 65), ("domain_specialist_models", 55), ("total_independent_models", 120)):
+        if declared_counts.get(key) != expected:
+            validation_errors.append(f"fleet registry counts.{key} must be {expected}, found {declared_counts.get(key)}")
+    if bot_audit.get("specialist_agent_count") not in (None, len(bot_audit.get("specialist_agents", []))):
+        validation_errors.append("specialist_agent_count does not match specialist_agents records")
+    if bot_audit.get("total_profile_count") not in (None, summary_profile_count(bot_audit)):
+        validation_errors.append("total_profile_count does not match canonical and supplemental profile records")
     if len([value for value in model_ids if value]) != len(set(value for value in model_ids if value)):
         validation_errors.append("duplicate model_id values found across the 120-target registry")
     cross_counts = crosswalk.get("counts", {})
@@ -186,7 +202,7 @@ def build_index(
         "masterbot_models": len(masterbots),
         "domain_models": len(domains),
         "independent_model_targets": len(model_targets),
-        "production_ready_builder_records": 0,
+        "production_ready_claims_from_this_inventory": 0,
         "model_targets_claimed_trained": 0,
     }
     return {
