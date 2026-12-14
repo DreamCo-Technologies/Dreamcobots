@@ -51,6 +51,8 @@ class DailyDistillationMeasurementsTest(unittest.TestCase):
             "evidence_path": evidence_path.name,
             "evidence_sha256": hashlib.sha256(evidence_path.read_bytes()).hexdigest(),
         }
+        if category == CATEGORIES[2]:
+            event["model_class"] = evidence.get("model_class")
         event["attestation_hmac_sha256"] = hmac.new(
             self.key, canonical(event), hashlib.sha256
         ).hexdigest()
@@ -77,14 +79,15 @@ class DailyDistillationMeasurementsTest(unittest.TestCase):
         study = {
             "model_id": "masterbot-001", "lesson_id": "lesson-1",
             "source_provenance": "https://example.org/lesson",
-            "rights_approval_ref": "rights-1", "teach_back": "learner explanation",
+            "rights_approval_ref": "rights-1", "rights_status": "VERIFIED",
+            "teach_back": "learner explanation",
             "assessment": {"evaluator_id": "eval-1", "passed": True},
         }
         artifact = self.evidence / "exercise.py"
         artifact.write_text("print('verified')\n", encoding="utf-8")
         coding = {
             "model_id": "masterbot-001", "task_id": "task-1",
-            "source_revision": "a" * 40,
+            "source_revision": "a" * 40, "rights_approval_ref": "rights-code",
             "sandbox": {"isolated": True, "attestation_id": "sandbox-1"},
             "tests": {"exit_code": 0, "count": 3, "independent_verification": "passed"},
             "artifact_path": artifact.name,
@@ -104,7 +107,9 @@ class DailyDistillationMeasurementsTest(unittest.TestCase):
                 "checkpoint_reload_verified": True, "independent_holdout_passed": True,
                 "regression_passed": True, "safety_passed": True,
                 "dataset_manifest_sha256": "3" * 64, "rights_approval_ref": "rights-2",
+                "train_split_sha256": "5" * 64, "validation_split_sha256": "6" * 64,
                 "code_revision": "b" * 40, "dependency_lock_sha256": "4" * 64,
+                "seed": 7, "hardware": "cpu-test", "compute_budget": {"max_cost_usd": 0},
                 "optimizer_configuration": {"name": "AdamW"},
                 "metrics": {"train_loss": 1.2, "validation_loss": 1.4},
             },
@@ -125,7 +130,7 @@ class DailyDistillationMeasurementsTest(unittest.TestCase):
         event = self.event("study-2", "masterbot-001", CATEGORIES[0], {
             "model_id": "masterbot-001", "lesson_id": "lesson-2",
             "source_provenance": "https://example.org", "rights_approval_ref": "rights",
-            "teach_back": "explanation", "assessment": {"evaluator_id": "eval", "passed": True},
+            "rights_status": "VERIFIED", "teach_back": "explanation", "assessment": {"evaluator_id": "eval", "passed": True},
         })
         event["attestation_hmac_sha256"] = "0" * 64
         report = self.report([event])
