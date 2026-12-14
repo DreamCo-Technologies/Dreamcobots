@@ -160,7 +160,7 @@ class DailyDistillationMeasurementsTest(unittest.TestCase):
     def test_unknown_model_is_rejected_and_does_not_change_counts(self):
         event = self.event("study-3", "unregistered-model", CATEGORIES[0], {"model_id": "unregistered-model"})
         report = self.report([event])
-        self.assertEqual(report["rejected_events"][0]["reason"], "unknown_model_id")
+        self.assertEqual(report["rejected_events"][0]["reason"], "unknown_or_malformed_model_id")
         self.assertEqual(report["fleet"][CATEGORIES[0]]["unknown_targets"], 120)
 
 
