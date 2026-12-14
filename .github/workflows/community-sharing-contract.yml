@@ -24,7 +24,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: community-sharing-contract-\${{ github.ref }}
+  group: community-sharing-contract-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
