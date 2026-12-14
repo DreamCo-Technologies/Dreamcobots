@@ -6,7 +6,6 @@ import hashlib
 import hmac
 import json
 import os
-from collections import defaultdict
 from datetime import date, datetime, timezone
 from pathlib import Path
 
@@ -44,9 +43,14 @@ def _safe_file(root: Path, relative: object) -> Path:
 def load_targets(registry_path: Path) -> list[dict]:
     registry = json.loads(registry_path.read_text(encoding="utf-8"))
     masterbots = registry.get("masterbot_models")
-    domains = registry.get("domain_models")
-    if not isinstance(masterbots, list) or not isinstance(domains, list):
-        raise ValueError("registry must contain masterbot_models and domain_models arrays")
+    domain_registry_ref = registry.get("domain_registry")
+    if not isinstance(masterbots, list) or not isinstance(domain_registry_ref, str):
+        raise ValueError("fleet registry must contain masterbot_models and a domain_registry path")
+    domain_registry_path = registry_path.parent / domain_registry_ref
+    domain_registry = json.loads(domain_registry_path.read_text(encoding="utf-8"))
+    domains = domain_registry.get("domains")
+    if not isinstance(domains, list):
+        raise ValueError("domain registry must contain a domains array")
     if len(masterbots) != 65 or len(domains) != 55 or registry.get("canonical_model_count") != 120:
         raise ValueError("canonical registry must contain exactly 65 MasterBots and 55 domain models")
     targets = []
