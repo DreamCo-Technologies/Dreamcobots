@@ -7,7 +7,12 @@ const ownerIdSchema = z.string().trim().min(2).max(80).regex(/^[A-Za-z0-9_.:-]+$
 const propertyTypes = ["single_family", "small_multifamily", "condo", "land", "commercial"] as const;
 const proofReferenceSchema = z.string().trim().min(3).max(240)
   .regex(/^[A-Za-z0-9][A-Za-z0-9._:/-]+$/)
-  .refine((value) => !/(?:[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}|\+?\d[\d\s().-]{7,}\d)/.test(value), "Proof reference must not contain personal contact information");
+  .refine((value) => {
+    // Vault proof references are opaque identifiers, not contact fields. Do not misclassify
+    // numeric-looking UUIDs as phone numbers; the vault owns the underlying proof record.
+    if (/^vault:\/\/proof\/[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(value)) return true;
+    return !/(?:[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}|\+?\d[\d\s().-]{7,}\d)/.test(value);
+  }, "Proof reference must not contain personal contact information");
 
 export const realEstateBuyerBuyboxSchema = z.object({
   buyerId: z.string().regex(/^buyer-[A-Za-z0-9][A-Za-z0-9._-]{2,74}$/),
