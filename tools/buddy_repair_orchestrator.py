@@ -43,14 +43,20 @@ def _incident(
     confidence: float = 0.0,
     commit_sha: str = "",
 ) -> dict[str, Any]:
+    incident_id = stable_incident_id(source, source_id, family, commit_sha)
+    occurred_at = datetime.now(timezone.utc).isoformat()
+    event_id = "evt-" + hashlib.sha256(f"{incident_id}|{occurred_at}".encode("utf-8")).hexdigest()[:24]
     return {
-        "incident_id": stable_incident_id(source, source_id, family, commit_sha),
+        "event_id": event_id,
+        "incident_id": incident_id,
         "source": source,
+        "actor": "buddy-hourly-reconciliation",
         "source_id": source_id,
         "event_type": "detected",
-        "occurred_at": datetime.now(timezone.utc).isoformat(),
+        "occurred_at": occurred_at,
         "repository": "DreamCo-Technologies/Dreamcobots",
         "ref": ref or commit_sha or "unknown",
+        "commit_sha": commit_sha or None,
         "status": "blocked" if state == "blocked_owner" else "failure" if source == "actions" else "unknown",
         "title": title,
         "failure_family": family or UNCLASSIFIED,
@@ -88,6 +94,7 @@ def build_orchestration(
     bots: dict[str, Any],
     taxonomy: dict[str, Any],
     source_commit: str = "unknown",
+    source_report_hashes: dict[str, str] | None = None,
 ) -> dict[str, Any]:
     incidents: list[dict[str, Any]] = []
     pending_verifications: list[dict[str, Any]] = []
@@ -181,11 +188,6 @@ def build_orchestration(
             state="blocked_owner", ref=source_commit, commit_sha=source_commit,
         ))
 
-    incidents.sort(key=lambda item: (item["source"], item["incident_id"]))
-    by_source = Counter(item["source"] for item in incidents)
-    by_family = Counter(item["failure_family"] for item in incidents)
-    by_priority = Counter(item["priority"] for item in incidents)
-    by_state = Counter(item["state"] for item in incidents)
     coverage = reconciliation.get("coverage_status", "UNKNOWN")
     if coverage != "COMPLETE":
         incidents.append(_incident(
@@ -196,6 +198,11 @@ def build_orchestration(
             "inspect_pagination_coverage_and_complete_the_missing_inventory",
             state="blocked_owner", ref=source_commit, commit_sha=source_commit,
         ))
+    incidents.sort(key=lambda item: (item["source"], item["incident_id"]))
+    by_source = Counter(item["source"] for item in incidents)
+    by_family = Counter(item["failure_family"] for item in incidents)
+    by_priority = Counter(item["priority"] for item in incidents)
+    by_state = Counter(item["state"] for item in incidents)
     source_counts = {
         "open_issues": reconciliation.get("summary", {}).get("open_issues_scanned", 0),
         "open_pull_requests": reconciliation.get("summary", {}).get("open_pull_requests_scanned", 0),
@@ -211,6 +218,7 @@ def build_orchestration(
         "generated_at": datetime.now(timezone.utc).isoformat(),
         "repository": "DreamCo-Technologies/Dreamcobots",
         "source_commit": source_commit,
+        "source_report_sha256": source_report_hashes or {},
         "coverage_status": "COMPLETE" if coverage == "COMPLETE" and taxonomy.get("index_status") == "PASS" else "INCOMPLETE",
         "source_inventory": source_counts,
         "readiness_truth": {
@@ -277,7 +285,14 @@ def main() -> int:
         read(args.reconciliation), read(args.actions), read(args.bots), read(args.taxonomy)
     )
     commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=False).stdout.strip() or "unknown"
-    report = build_orchestration(reconciliation, actions, bots, taxonomy, commit)
+    source_paths = {
+        "hourly_reconciliation": ROOT / args.reconciliation,
+        "actions_health": ROOT / args.actions,
+        "bot_accounting": ROOT / args.bots,
+        "builder_taxonomy": ROOT / args.taxonomy,
+    }
+    source_hashes = {name: _sha256(path) for name, path in source_paths.items()}
+    report = build_orchestration(reconciliation, actions, bots, taxonomy, commit, source_hashes)
     json_path, md_path = ROOT / args.json_output, ROOT / args.markdown_output
     json_path.parent.mkdir(parents=True, exist_ok=True)
     md_path.parent.mkdir(parents=True, exist_ok=True)
@@ -300,7 +315,7 @@ def main() -> int:
     lines += ["", "## Owner / repair boundaries", "", report["truth_boundary"], ""]
     md_path.write_text("\n".join(lines), encoding="utf-8")
     print(json.dumps({"coverage_status": report["coverage_status"], **report["summary"]}, sort_keys=True))
-    return 0
+    return 0 if report["coverage_status"] == "COMPLETE" else 2
 
 
 if __name__ == "__main__":
