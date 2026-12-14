@@ -1,23 +1,53 @@
 {
   "schema": "dreamco.repository_health_audit.v1",
-  "generated_at": "2026-12-14T04:51:20.163442+00:00",
+  "generated_at": "2026-12-14T21:52:35.920841+00:00",
   "repository": "DreamCo-Technologies/Dreamcobots",
-  "commit_sha": "344fdf110a5af0a9bb39ea3b66559f91f0b7535d",
-  "workflow_run_id": "49215154051",
+  "commit_sha": "e9f193046565bcfe357523585f179e30ad4b4ecc",
+  "workflow_run_id": "49401964190",
   "mode": "read_only_static_inventory",
   "counts": {
-    "tracked_files": 7315,
-    "json_files": 1851,
-    "python_files": 1830,
+    "tracked_files": 7347,
+    "json_files": 1854,
+    "python_files": 1848,
     "html_files": 302,
-    "workflow_files": 291
+    "workflow_files": 295
   },
   "pull_requests": {
     "available": true,
-    "count": 65,
-    "draft_count": 31,
-    "ready_count": 34,
+    "count": 64,
+    "draft_count": 32,
+    "ready_count": 32,
     "items": [
+      {
+        "number": 19466,
+        "title": "feat(self-healing): unify Actions, agents, issues, and repair evidence",
+        "draft": true,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19466",
+        "updated_at": "2026-12-14T21:51:47Z",
+        "head_sha": "2c7c75a1575542231fcc71af2a8e5112cdd58cda",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 19443,
+        "title": "chore(generated): refresh fleet, calculator, quality, and Buddy Success artifacts",
+        "draft": false,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19443",
+        "updated_at": "2026-12-14T19:05:55Z",
+        "head_sha": "41a3e7be24cf4bf666ce04d2781435523fc39bcc",
+        "mergeable": null,
+        "mergeable_state": null
+      },
+      {
+        "number": 18920,
+        "title": "actions: bump github/codeql-action from 4.39.3 to 4.39.5 in the github-actions group across 1 directory",
+        "draft": false,
+        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/18920",
+        "updated_at": "2026-12-14T16:51:57Z",
+        "head_sha": "bd874750d37bdd7557491a9e48cce4f9b2f27932",
+        "mergeable": null,
+        "mergeable_state": null
+      },
       {
         "number": 19439,
         "title": "fix(real-estate): accept opaque vault proof UUIDs",
@@ -39,16 +69,6 @@
         "mergeable_state": null
       },
       {
-        "number": 19417,
-        "title": "chore(generated): refresh Buddy fleet, calculator, and quality artifacts",
-        "draft": false,
-        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19417",
-        "updated_at": "2026-12-14T04:34:47Z",
-        "head_sha": "ca4587edf5747c9d57a12fb70a6bbb88fdca1a89",
-        "mergeable": null,
-        "mergeable_state": null
-      },
-      {
         "number": 19437,
         "title": "feat(foundry): enforce 120 independent 45M training targets",
         "draft": false,
@@ -65,16 +85,6 @@
         "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19418",
         "updated_at": "2026-12-14T04:33:52Z",
         "head_sha": "c00ea7c350b0ed52d86020281c00477392ec2103",
-        "mergeable": null,
-        "mergeable_state": null
-      },
-      {
-        "number": 19416,
-        "title": "fix(foundry): enforce isolated holdout attestations on current main",
-        "draft": false,
-        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19416",
-        "updated_at": "2026-12-14T04:33:51Z",
-        "head_sha": "c8f0f865e3f58d3b911ce419bf24d0d175193d87",
         "mergeable": null,
         "mergeable_state": null
       },
@@ -135,26 +145,6 @@
         "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19243",
         "updated_at": "2026-12-14T03:43:56Z",
         "head_sha": "c08d0dec4c18501a8ae1439530c99f5d7bb2d29d",
-        "mergeable": null,
-        "mergeable_state": null
-      },
-      {
-        "number": 19212,
-        "title": "deps: bump the npm-patch-minor group across 1 directory with 13 updates",
-        "draft": false,
-        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/19212",
-        "updated_at": "2026-12-11T22:54:30Z",
-        "head_sha": "431f7a283becd595c50ad2938b2555c59568bd0e",
-        "mergeable": null,
-        "mergeable_state": null
-      },
-      {
-        "number": 18920,
-        "title": "actions: bump github/codeql-action from 4.39.3 to 4.39.5 in the github-actions group across 1 directory",
-        "draft": false,
-        "url": "https://github.com/DreamCo-Technologies/Dreamcobots/pull/18920",
-        "updated_at": "2026-12-11T22:54:28Z",
-        "head_sha": "ab983b805118bce9f250a867374eb055f752084d",
         "mergeable": null,
         "mergeable_state": null
       },
