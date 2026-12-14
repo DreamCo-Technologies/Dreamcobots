@@ -68,7 +68,17 @@ def load_targets(registry_path: Path) -> list[dict]:
     return targets
 
 
+def _is_sha256(value: object) -> bool:
+    return isinstance(value, str) and len(value) == 64 and all(ch in "0123456789abcdef" for ch in value)
+
+
+def _positive_int(value: object) -> bool:
+    return isinstance(value, int) and not isinstance(value, bool) and value > 0
+
+
 def _verify_event(event: dict, root: Path, key: bytes, day: str) -> tuple[str, str, dict | None]:
+    if not key:
+        return "blocked", "trusted_runtime_hmac_secret_unavailable", None
     signature = event.get("attestation_hmac_sha256")
     unsigned = {k: v for k, v in event.items() if k != "attestation_hmac_sha256"}
     expected = hmac.new(key, canonical(unsigned), hashlib.sha256).hexdigest()
@@ -96,7 +106,9 @@ def _verify_event(event: dict, root: Path, key: bytes, day: str) -> tuple[str, s
             if isinstance(evidence.get("assessment"), dict) else None,
         )
         assessment = evidence.get("assessment") if isinstance(evidence.get("assessment"), dict) else {}
-        passed = all(isinstance(v, str) and v.strip() for v in required) and assessment.get("passed") is True
+        passed = (all(isinstance(v, str) and v.strip() for v in required)
+                  and evidence.get("rights_status") in {"APPROVED_FOR_STUDY", "VERIFIED"}
+                  and assessment.get("passed") is True)
         return ("passed", "authorized_lesson_and_independent_assessment_verified", evidence) if passed else ("blocked", "study_provenance_or_assessment_incomplete", evidence)
     if category == "coding_exercise_completed":
         sandbox = evidence.get("sandbox") if isinstance(evidence.get("sandbox"), dict) else {}
@@ -111,8 +123,10 @@ def _verify_event(event: dict, root: Path, key: bytes, day: str) -> tuple[str, s
         passed = (
             isinstance(evidence.get("task_id"), str) and bool(evidence["task_id"].strip())
             and isinstance(evidence.get("source_revision"), str) and len(evidence["source_revision"]) == 40
+            and all(ch in "0123456789abcdef" for ch in evidence["source_revision"].lower())
+            and bool(evidence.get("rights_approval_ref"))
             and sandbox.get("isolated") is True and bool(sandbox.get("attestation_id"))
-            and tests.get("exit_code") == 0 and int(tests.get("count", 0) or 0) > 0
+            and tests.get("exit_code") == 0 and _positive_int(tests.get("count"))
             and tests.get("independent_verification") == "passed"
             and artifact_ok and score_ok
         )
@@ -128,19 +142,25 @@ def _verify_event(event: dict, root: Path, key: bytes, day: str) -> tuple[str, s
     metrics = training.get("metrics") if isinstance(training.get("metrics"), dict) else {}
     passed = (
         evidence.get("model_class") in {"masterbot", "domain"}
+        and evidence.get("model_class") == event.get("model_class")
         and training.get("parameter_count") == TARGET_PARAMETERS
         and training.get("trainable_parameter_count") == TARGET_PARAMETERS
         and training.get("training_scope") == "all_model_parameters"
-        and int(training.get("optimizer_steps", 0) or 0) > 0
-        and isinstance(before, str) and isinstance(after, str) and before != after
+        and _positive_int(training.get("optimizer_steps"))
+        and _is_sha256(before) and _is_sha256(after) and before != after
         and checkpoint_ok and training.get("checkpoint_reload_verified") is True
         and training.get("independent_holdout_passed") is True
         and training.get("regression_passed") is True
         and training.get("safety_passed") is True
-        and bool(training.get("dataset_manifest_sha256"))
+        and _is_sha256(training.get("dataset_manifest_sha256"))
+        and _is_sha256(training.get("train_split_sha256"))
+        and _is_sha256(training.get("validation_split_sha256"))
         and bool(training.get("rights_approval_ref"))
-        and bool(training.get("code_revision"))
-        and bool(training.get("dependency_lock_sha256"))
+        and isinstance(training.get("code_revision"), str) and len(training["code_revision"]) == 40
+        and _is_sha256(training.get("dependency_lock_sha256"))
+        and bool(training.get("seed") is not None)
+        and bool(training.get("hardware"))
+        and bool(training.get("compute_budget"))
         and bool(training.get("optimizer_configuration"))
         and bool(metrics)
     )
@@ -152,7 +172,7 @@ def build_report(registry_path: Path, events_path: Path, evidence_root: Path, da
     payload = json.loads(events_path.read_text(encoding="utf-8"))
     if payload.get("schema") != SCHEMA or not isinstance(payload.get("events"), list):
         raise ValueError("daily event input has an unsupported schema")
-    if not key:
+    if key is None:
         key = b""
     by_model = {target["model_id"]: {category: [] for category in CATEGORIES} for target in targets}
     seen = set()
