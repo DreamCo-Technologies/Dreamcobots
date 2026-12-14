@@ -88,7 +88,8 @@ jobs:
           printf '%s\n' "- Actions source audit: **$ACTIONS_AUDIT_OUTCOME**" >> "$GITHUB_STEP_SUMMARY"
           printf '%s\n' "- Builder/agent inventory audit: **$AGENTS_AUDIT_OUTCOME**" >> "$GITHUB_STEP_SUMMARY"
           printf '%s\n' "- Builder taxonomy index: **$TAXONOMY_INDEX_OUTCOME**" >> "$GITHUB_STEP_SUMMARY"
-          if [ "$ACTIONS_AUDIT_OUTCOME" != "success" ] || [ "$AGENTS_AUDIT_OUTCOME" != "success" ] || [ "$TAXONOMY_INDEX_OUTCOME" != "success" ]; then
+          printf '%s\n' "- Unified incident orchestrator: **$ORCHESTRATOR_OUTCOME**" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$ACTIONS_AUDIT_OUTCOME" != "success" ] || [ "$AGENTS_AUDIT_OUTCOME" != "success" ] || [ "$TAXONOMY_INDEX_OUTCOME" != "success" ] || [ "$ORCHESTRATOR_OUTCOME" != "success" ]; then
             echo "One or more source audits reported blockers; inspect the uploaded report artifacts."
             exit 1
           fi
