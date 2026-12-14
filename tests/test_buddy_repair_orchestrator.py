@@ -53,6 +53,7 @@ def test_orchestrator_unifies_actions_issues_agents_and_pending_checks():
     assert {incident["source"] for incident in report["incidents"]} == {"actions", "issue"}
     assert all(incident["automatic_mutation_allowed"] is False for incident in report["incidents"])
     assert all(incident["root_cause_status"] == "NOT_ESTABLISHED" for incident in report["incidents"])
+    assert all("evidence" in incident for incident in report["incidents"])
     assert all(incident["event_id"].startswith("evt-") for incident in report["incidents"])
     assert all(incident["actor"] == "buddy-hourly-reconciliation" for incident in report["incidents"])
 
