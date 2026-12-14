@@ -1414,6 +1414,18 @@
     },
     {
       "evidence_refs": [
+        ".github/workflows/community-sharing-contract.yml"
+      ],
+      "execution_status": "not_checked_by_offline_generator",
+      "id": "community-sharing-contract",
+      "name": "Community Sharing Contract",
+      "source_refs": [
+        ".github/workflows/community-sharing-contract.yml"
+      ],
+      "status": "implemented"
+    },
+    {
+      "evidence_refs": [
         ".github/workflows/compile-md-bots.yml"
       ],
       "execution_status": "not_checked_by_offline_generator",
@@ -2594,7 +2606,7 @@
       ],
       "execution_status": "not_checked_by_offline_generator",
       "id": "issue-catalog",
-      "name": "DreamCo Complete Issue Catalog",
+      "name": "DreamCo Public Issue Catalog and Private Coverage",
       "source_refs": [
         ".github/workflows/issue-catalog.yml"
       ],
@@ -3502,9 +3514,9 @@
     }
   ],
   "schema": "dreamco.command_center.workflows.v1",
-  "source_sha256": "cf87083e60b0bb4a173ff0775f651893318f567b564f30a060d9c293e6618f9b",
+  "source_sha256": "f11efc8b995c491fe21130f1743a5e7b568d7510de8c2aefbd41494c5ff8e957",
   "summary": {
     "live_runs_checked": 0,
-    "workflow_definitions": 291
+    "workflow_definitions": 292
   }
 }
