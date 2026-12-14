@@ -89,8 +89,8 @@ def test_issue_family_and_priority_come_from_explicit_labels():
         "title": "Actions run failed",
         "labels": [{"name": "ci-failure"}, {"name": "sev1"}, {"name": "buddy-incident"}],
     })
-    assert result["failure_family"] == "ci_configuration"
-    assert result["failure_families"] == ["ci_configuration"]
+    assert result["failure_family"] == "workflow"
+    assert result["failure_families"] == ["workflow"]
     assert result["severity"] == "sev1"
     assert result["priority"] == "P1"
     assert result["classification_source"] == "explicit_label"
@@ -103,7 +103,7 @@ def test_issue_title_heuristic_classifies_without_claiming_root_cause():
         "title": "Postgres schema migration fails on main",
         "labels": [],
     })
-    assert result["failure_family"] == "data_schema"
+    assert result["failure_family"] == "data"
     assert result["classification_source"] == "title_heuristic"
     assert result["root_cause_status"] == "NOT_ESTABLISHED"
 
@@ -120,8 +120,8 @@ def test_issue_classifier_preserves_multiple_explicit_failure_families():
         "title": "Production readiness and workflow blocker",
         "labels": [{"name": "ci-failure"}, {"name": "production-readiness"}, {"name": "architecture"}],
     })
-    assert result["failure_family"] == "ci_configuration"
-    assert result["failure_families"] == ["ci_configuration", "evidence_attestation"]
+    assert result["failure_family"] == "workflow"
+    assert result["failure_families"] == ["workflow", "evidence"]
 
 
 def test_pull_request_references_create_traceable_issue_links():
@@ -143,10 +143,7 @@ def test_duplicate_issue_titles_are_candidates_not_auto_closed():
 
 def test_issue_failure_families_match_the_canonical_taxonomy_contract():
     assert FAILURE_FAMILIES == {
-        "source_syntax", "unit_integration_test", "ci_configuration",
-        "dependency_supply_chain", "permissions_credentials", "data_schema",
-        "generated_artifact_drift", "runtime_availability", "performance_resource",
-        "security_privacy", "deployment_release", "evidence_attestation",
-        "training_benchmark", "documentation_traceability",
-        "merge_conflict_branch_drift", "owner_external_blocker",
+        "build", "runtime", "integration", "data", "workflow", "security",
+        "quality", "architecture", "product", "branch_management", "bot_agent",
+        "evidence", "traceability", "external_blocker",
     }
