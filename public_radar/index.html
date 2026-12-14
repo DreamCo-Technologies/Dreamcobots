@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<title>DreamCo Public Radar</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1220;--panel:#121d30;--line:#283851;--text:#edf3fb;--muted:#a6b5c9;--accent:#8cb8ff;--good:#73d7a4;--warn:#f4c66b;--bad:#ff8c8c}
+*{box-sizing:border-box}body{margin:0;padding:24px;background:var(--bg);color:var(--text);font:15px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+main{max-width:1180px;margin:0 auto}header{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:18px;margin-bottom:22px}
+h1{font-size:1.5rem;margin:0}h2{font-size:1.05rem;margin:0 0 12px}.muted,.sub{color:var(--muted);font-size:.86rem}
+button{background:var(--panel);border:1px solid var(--line);border-radius:7px;color:var(--text);padding:8px 12px;cursor:pointer}
+.badge{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:3px 9px;font-size:.76rem;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin:20px 0 28px}
+.card,section{background:var(--panel);border:1px solid var(--line);border-radius:9px;padding:15px}
+.value{font-size:1.7rem;font-weight:750;letter-spacing:-.02em}.label{font-size:.78rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+section{margin:18px 0}table{width:100%;border-collapse:collapse;font-size:.87rem}th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:.72rem;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}tr:last-child td{border-bottom:0}
+.table-wrap{overflow-x:auto}.notice{border:1px solid var(--line);border-radius:8px;padding:12px;margin:16px 0;color:var(--muted)}
+.error{display:none;border-color:var(--bad);color:var(--bad)}.good{color:var(--good)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+@media(max-width:620px){body{padding:13px}.value{font-size:1.45rem}}
+</style>
+</head>
+<body>
+<main>
+<header>
+ <div><h1>DreamCo Public Radar</h1><div id="meta" class="muted">Loading sanitized feeds…</div></div>
+ <div><span id="overall" class="badge">UNKNOWN</span> <button id="refresh" type="button">Refresh feeds</button></div>
+</header>
+<div id="error" class="notice error" role="alert"></div>
+<div class="grid" aria-label="System summary">
+ <article class="card"><div class="label">Latest CI pass rate</div><div class="value" id="ci-rate">—</div><div class="sub" id="ci-runs">No workflow evidence</div></article>
+ <article class="card"><div class="label">Open issues</div><div class="value" id="issues">—</div><div class="sub" id="readiness-issues">Production-readiness issues: unknown</div></article>
+ <article class="card"><div class="label">Model targets</div><div class="value" id="models">—</div><div class="sub" id="trained">Trained models: unknown</div></article>
+ <article class="card"><div class="label">Runtime connections</div><div class="value" id="connections">—</div><div class="sub" id="connection-status">Verification unknown</div></article>
+ <article class="card"><div class="label">Canonical bot profiles</div><div class="value" id="bots">—</div><div class="sub" id="production-bots">Production-ready: unknown</div></article>
+ <article class="card"><div class="label">Specialist repositories</div><div class="value" id="specialists">—</div><div class="sub" id="data-factory">Data factory: unknown</div></article>
+</div>
+<section>
+ <h2>Model target catalog</h2>
+ <p class="sub">Registry targets are not trained weights. Metrics remain unknown until commit-pinned aggregate benchmark evidence is supplied.</p>
+ <div class="table-wrap"><table><thead><tr><th>Model</th><th>Tier</th><th>Parameter target</th><th>Lifecycle</th><th>Benchmarks</th><th>Holdout</th></tr></thead><tbody id="model-rows"><tr><td colspan="6" class="muted">Waiting for model feed…</td></tr></tbody></table></div>
+</section>
+<section>
+ <h2>Specialist repository catalog</h2>
+ <div class="table-wrap"><table><thead><tr><th>Repository</th><th>Domain</th><th>Language</th><th>Readiness</th><th>Capabilities</th></tr></thead><tbody id="specialist-rows"><tr><td colspan="5" class="muted">Waiting for capability feed…</td></tr></tbody></table></div>
+</section>
+<section>
+ <h2>Latest workflow evidence</h2>
+ <div class="table-wrap"><table><thead><tr><th>Workflow</th><th>Status</th><th>Conclusion</th><th>Updated</th></tr></thead><tbody id="workflow-rows"><tr><td colspan="4" class="muted">Waiting for workflow feed…</td></tr></tbody></table></div>
+</section>
+<section>
+ <h2>Data factory aggregates</h2>
+ <div id="factory-summary" class="sub">No aggregate data reported.</div>
+</section>
+<p class="notice">Transparency boundary: this preview contains allow-listed public aggregates only. It is not production certification, live deployment proof, trained model weights, clean-room rights certification, or private holdout evidence. Unknown values remain unknown. GitHub Pages is not enabled by this workflow.</p>
+</main>
+<script>
+"use strict";
+const el=(id)=>document.getElementById(id);
+const cell=(row,value)=>{const td=document.createElement("td");td.textContent=value==null?"—":String(value);row.append(td);};
+const emptyRow=(body,cols,message)=>{const tr=document.createElement("tr"),td=document.createElement("td");td.colSpan=cols;td.className="muted";td.textContent=message;tr.append(td);body.append(tr);};
+const fmt=(value,digits=1)=>Number.isFinite(value)?value.toFixed(digits):"—";
+const compact=(value)=>Number.isFinite(value)?new Intl.NumberFormat().format(value):"—";
+async function loadFeeds(){
+ const error=el("error");error.style.display="none";
+ try{
+  const names=["fleet_health.json","model_leaderboard.json","data_factory_stats.json","capability_catalog.json"];
+  const feeds=await Promise.all(names.map(async name=>{const response=await fetch("./"+name+"?t="+Date.now(),{cache:"no-store"});if(!response.ok)throw new Error(name+" returned HTTP "+response.status);return response.json();}));
+  const [fleet,board,factory,catalog]=feeds;
+  const ci=fleet.workflow_health||{},issues=fleet.issue_health||{},models=fleet.model_targets||{},connections=fleet.runtime_connections||{},bots=fleet.bot_profiles||{},specialists=fleet.specialist_repositories||{};
+  const pass=ci.pass_rate_percent;
+  el("ci-rate").textContent=pass==null?"—":fmt(pass)+"%";
+  el("ci-runs").textContent=compact(ci.success_count||0)+" passed · "+compact(ci.failure_count||0)+" failed · "+compact(ci.in_progress_count||0)+" running";
+  el("issues").textContent=compact(issues.open_issues);
+  el("readiness-issues").textContent="Production-readiness issues: "+compact(issues.open_production_readiness_issues);
+  el("models").textContent=compact(models.total);
+  el("trained").textContent="Trained models: "+compact(models.trained);
+  el("connections").textContent=connections.verified==null?"—":compact(connections.verified)+" / "+compact(connections.declared);
+  el("connection-status").textContent=String(connections.status||"UNKNOWN").replaceAll("_"," ");
+  el("bots").textContent=compact(bots.catalogued);
+  el("production-bots").textContent="Production-ready: "+compact(bots.production_ready);
+  el("specialists").textContent=compact(specialists.catalogued);
+  el("data-factory").textContent="Data factory: "+String(fleet.data_factory_status||"NOT_REPORTED").replaceAll("_"," ");
+  const overall=connections.all_verified===true&&ci.status==="AVAILABLE"&&issues.status==="AVAILABLE"?"REPORTED":"PARTIAL";
+  el("overall").textContent=overall;
+  el("overall").className="badge "+(overall==="REPORTED"?"good":"warn");
+  el("meta").textContent="Commit "+String(fleet.commit_sha||"unknown").slice(0,12)+" · Exported "+String(fleet.generated_at||"unknown");
+  const modelRows=el("model-rows");modelRows.replaceChildren();
+  for(const model of board.models||[]){const tr=document.createElement("tr");cell(tr,model.display_name||model.model_id);cell(tr,model.tier);cell(tr,model.parameter_count_target==null?"—":compact(model.parameter_count_target));cell(tr,model.status);cell(tr,model.benchmark_status);cell(tr,model.metrics?.holdout_status||"not_run");modelRows.append(tr);}
+  if(!modelRows.children.length)emptyRow(modelRows,6,"No model targets reported.");
+  const repoRows=el("specialist-rows");repoRows.replaceChildren();
+  for(const item of catalog.specialist_repositories||[]){const tr=document.createElement("tr");cell(tr,item.repository);cell(tr,item.domain);cell(tr,item.language);cell(tr,item.readiness);cell(tr,(item.capability_ids||[]).length);repoRows.append(tr);}
+  if(!repoRows.children.length)emptyRow(repoRows,5,"No specialist repositories reported.");
+  const workflowRows=el("workflow-rows");workflowRows.replaceChildren();
+  for(const run of ci.latest_by_workflow||[]){const tr=document.createElement("tr");cell(tr,run.name);cell(tr,run.status);cell(tr,run.conclusion||"unknown");cell(tr,run.updated_at);workflowRows.append(tr);}
+  if(!workflowRows.children.length)emptyRow(workflowRows,4,"No workflow metadata available for this run.");
+  const provenance=(factory.provenance_counts||[]).map(item=>item.license+": "+compact(item.count)+" ("+item.permission_class+")").join(" · ");
+  el("factory-summary").textContent="Status: "+String(factory.status||"NOT_REPORTED").replaceAll("_"," ")+" · Samples: "+compact(factory.sample_count)+" · Accepted: "+compact(factory.accepted_count)+" · Rejected: "+compact(factory.rejected_count)+" · Max overlap: "+(factory.max_ngram_overlap_percent==null?"—":fmt(factory.max_ngram_overlap_percent)+"%")+" · "+(provenance||"No provenance aggregates reported.");
+ }catch(err){
+  error.textContent="Sanitized telemetry unavailable: "+err.message;error.style.display="block";
+  el("overall").textContent="UNKNOWN";el("overall").className="badge bad";
+ }
+}
+el("refresh").addEventListener("click",loadFeeds);
+loadFeeds();
+</script>
+</body>
+</html>
