@@ -17,6 +17,7 @@ from typing import Any
 
 ALLOWED_LICENSES = {"CC0-1.0", "CC-BY-4.0", "CC-BY-SA-4.0", "MIT", "Apache-2.0", "ODbL-1.0"}
 ALLOWED_CONTENT_FORMS = {"aggregate_pattern", "verified_procedure", "public_dataset", "open_source_tool"}
+CONSENT_POLICY_VERSION = "buddy-community-sharing-v1"
 BLOCKED_KEYS = {
     "user_id", "owner_id", "account_id", "conversation_id", "email", "phone",
     "address", "street_address", "ip_address", "device_id", "access_token",
@@ -42,7 +43,9 @@ class CommunityContributionRequest:
     payload: dict[str, Any]
     license_id: str
     explicit_opt_in: bool
+    community_consent_receipt_reference: str
     cross_user_sharing_opt_in: bool
+    cross_user_consent_receipt_reference: str
     source_rights_verified: bool
     rights_evidence_reference: str
     provenance_reference: str
@@ -105,6 +108,9 @@ class CommunityContributionLedger:
                 payload_reference_fingerprint TEXT NOT NULL,
                 payload_sha256 TEXT NOT NULL,
                 license_id TEXT NOT NULL,
+                community_consent_fingerprint TEXT NOT NULL,
+                cross_user_consent_fingerprint TEXT NOT NULL,
+                consent_policy_version TEXT NOT NULL,
                 provenance_fingerprint TEXT NOT NULL,
                 status TEXT NOT NULL,
                 created_at REAL NOT NULL,
@@ -137,6 +143,10 @@ class CommunityContributionLedger:
             raise CommunityContributionError("Explicit opt-in to stage this contribution for community review is required.")
         if not request.cross_user_sharing_opt_in:
             raise CommunityContributionError("Cross-user community sharing must be separately enabled.")
+        if (not _valid_ref(request.community_consent_receipt_reference)
+                or not _valid_ref(request.cross_user_consent_receipt_reference)
+                or request.community_consent_receipt_reference == request.cross_user_consent_receipt_reference):
+            raise CommunityContributionError("Separate, distinct consent receipt references are required for community publication and cross-user sharing.")
         if request.content_form not in ALLOWED_CONTENT_FORMS:
             raise CommunityContributionError("This content form is not approved for community contribution.")
         if request.license_id not in ALLOWED_LICENSES:
@@ -160,17 +170,22 @@ class CommunityContributionLedger:
         contribution_id = f"community-{uuid.uuid4().hex}"
         payload_reference_fingerprint = hashlib.sha256(request.encrypted_payload_reference.encode("utf-8")).hexdigest()
         provenance_hash = hashlib.sha256(request.provenance_reference.encode("utf-8")).hexdigest()
+        community_consent_hash = hashlib.sha256(request.community_consent_receipt_reference.encode("utf-8")).hexdigest()
+        cross_user_consent_hash = hashlib.sha256(request.cross_user_consent_receipt_reference.encode("utf-8")).hexdigest()
         with self._connect() as db:
             db.execute("""INSERT INTO community_contributions
                 (contribution_id, owner_user_id, source_id, content_form, title, payload_reference_fingerprint,
-                 payload_sha256, license_id, provenance_fingerprint, status, created_at)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'PENDING_REVIEW', ?)""",
+                 payload_sha256, license_id, community_consent_fingerprint, cross_user_consent_fingerprint,
+                 consent_policy_version, provenance_fingerprint, status, created_at)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'PENDING_REVIEW', ?)""",
                 (contribution_id, request.owner_user_id, request.source_id, request.content_form,
                  request.title.strip(), payload_reference_fingerprint, payload_hash, request.license_id,
+                 community_consent_hash, cross_user_consent_hash, CONSENT_POLICY_VERSION,
                  provenance_hash, time.time()))
         return {"schema": "dreamco.community_contribution_receipt.v1",
                 "contribution_id": contribution_id, "status": "PENDING_REVIEW",
                 "payload_sha256": payload_hash, "license_id": request.license_id,
+                "consent_policy_version": CONSENT_POLICY_VERSION,
                 "network_transfer_performed": False, "public_release_performed": False}
 
     def approve(self, contribution_id: str, *, reviewer_reference: str, human_review_passed: bool) -> dict[str, Any]:
