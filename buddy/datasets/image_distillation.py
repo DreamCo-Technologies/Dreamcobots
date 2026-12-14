@@ -16,6 +16,8 @@ from typing import Any, Mapping
 
 from PIL import Image, ImageOps, UnidentifiedImageError
 
+from .license_policy import ALLOWLIST, normalize_license
+
 
 class ImageDistillationError(ValueError):
     """Raised when an image cannot safely enter the governed ingestion flow."""
@@ -44,8 +46,8 @@ def _require_training_rights(rights: Mapping[str, Any]) -> None:
     if missing:
         raise ImageDistillationError("missing rights fields: " + ", ".join(missing))
 
-    license_id = str(rights["license_id"]).strip()
-    if license_id.lower() in _UNKNOWN_RIGHTS:
+    license_id = normalize_license(rights["license_id"])
+    if str(license_id).strip().lower() in _UNKNOWN_RIGHTS:
         raise ImageDistillationError("unknown image license is blocked")
     if license_id == "DREAMCO_INTERNAL_OWNED":
         internal_requirements = (
@@ -55,6 +57,8 @@ def _require_training_rights(rights: Mapping[str, Any]) -> None:
         )
         if not all(internal_requirements):
             raise ImageDistillationError("internal ownership and contributor-rights evidence is incomplete")
+    elif license_id not in ALLOWLIST:
+        raise ImageDistillationError("image license is not on the approved training-candidate allowlist")
     if rights.get("ai_training_allowed") is not True:
         raise ImageDistillationError("explicit AI-training permission is required")
     if rights.get("content_rights_verified") is not True:
@@ -149,6 +153,11 @@ def ingest_image_asset(
     size_bytes = source.stat().st_size
     if size_bytes <= 0 or size_bytes > max_file_bytes:
         raise ImageDistillationError("source image is empty or exceeds max_file_bytes")
+    source_sha256 = _sha256_file(source)
+    if rights.get("source_scope") == "private_user" and rights.get("shared_training_authorized") is not True:
+        raise ImageDistillationError("private user assets are excluded from shared training by default")
+    if rights.get("consent_required") is True and rights.get("consent_reference_sha256") != source_sha256:
+        raise ImageDistillationError("consent is not bound to the exact source image hash")
 
     try:
         with warnings.catch_warnings():
@@ -192,6 +201,8 @@ def ingest_image_asset(
         "schema": "dreamco.image_asset_manifest.v1",
         "asset_id": asset_id,
         "source_ref": str(rights["source_ref"]),
+        "source_scope": rights.get("source_scope", "authorized_external_or_internal"),
+        "shared_training_authorized": rights.get("shared_training_authorized") is True,
         "source_owner": str(rights["source_owner"]),
         "license_id": str(rights["license_id"]),
         "rights_evidence_ref": str(rights["rights_evidence_ref"]),
@@ -207,7 +218,7 @@ def ingest_image_asset(
         "attribution_required": rights.get("attribution_required") is True,
         "attribution": rights.get("attribution"),
         "commercial_use_allowed": rights.get("commercial_use_allowed") is True,
-        "source_sha256": _sha256_file(source),
+        "source_sha256": source_sha256,
         "canonical_sha256": _sha256_bytes(canonical_bytes),
         "pixel_sha256": _sha256_bytes(pixel_bytes),
         "average_hash": _average_hash(normalized),
