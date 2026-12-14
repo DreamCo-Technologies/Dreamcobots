@@ -46,6 +46,8 @@ jobs:
             --repo "$GITHUB_REPOSITORY" \
             --run-id "${{ github.event.workflow_run.id }}" \
             --run-attempt "${{ github.event.workflow_run.run_attempt }}" \
+            --workflow-name "${{ github.event.workflow_run.name }}" \
+            --event "${{ github.event.workflow_run.event }}" \
             --output reports/actions-transient-retry.json
 
       - name: Upload sanitized retry decision
