@@ -1,0 +1,63 @@
+name: Buddy Hourly Fleet Reconciliation
+
+on:
+  schedule:
+    - cron: "0 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pull-requests: read
+  issues: read
+  actions: read
+  checks: read
+
+concurrency:
+  group: buddy-hourly-fleet-reconciliation
+  cancel-in-progress: false
+
+jobs:
+  reconcile:
+    name: Scan overlap, stale PRs, and existing failures
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Checkout current main
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Authenticate read-only GitHub CLI
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh auth status
+
+      - name: Install test runner
+        run: python -m pip install --disable-pip-version-check "pytest>=8,<10"
+
+      - name: Test reconciliation heuristics
+        run: python -m pytest -q tests/test_buddy_hourly_reconciliation.py
+
+      - name: Reconcile open work and recent failures
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          python -m py_compile tools/buddy_hourly_reconciliation.py
+          python tools/buddy_hourly_reconciliation.py --output reports/buddy-hourly-reconciliation.json
+
+      - name: Upload reconciliation report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: buddy-hourly-reconciliation-${{ github.run_id }}
+          path: reports/buddy-hourly-reconciliation.json
+          if-no-files-found: warn
+          retention-days: 30
