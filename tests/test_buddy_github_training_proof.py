@@ -14,6 +14,7 @@ class BuddyGitHubCPUTrainingProofTests(unittest.TestCase):
             receipt = run_training_proof(output, epochs=60, seed=20261214)
             self.assertEqual(receipt["status"], "MICRO_MODEL_TRAINED_AND_RELOADED_CI_PROOF")
             self.assertTrue(receipt["run_id"].startswith("buddy-micro-"))
+            self.assertEqual(receipt["optimizer_steps"], 60)
             self.assertNotEqual(receipt["initial_weights_sha256"], receipt["final_weights_sha256"])
             self.assertLess(receipt["train"]["loss_after"], receipt["train"]["loss_before"])
             self.assertLess(receipt["validation"]["loss_after"], receipt["validation"]["loss_before"])
