@@ -162,6 +162,7 @@ def run_training_proof(output_dir: Path, *, epochs: int = 60, seed: int = 202612
     receipt: dict[str, Any] = {
         "schema": "dreamco.buddy.github_cpu_training_proof.v1",
         "status": "MICRO_MODEL_TRAINED_AND_RELOADED_CI_PROOF",
+        "run_id": run_id,
         "model_id": "dreamco/bootcamp/micro-next-token-ci-proof",
         "model_scope": "educational_micro_model_not_canonical_division_model",
         "canonical_120_target": False,
