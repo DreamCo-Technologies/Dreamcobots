@@ -54,7 +54,7 @@ class CommunityContributionTests(unittest.TestCase):
         with self.assertRaises(CommunityContributionError):
             self.ledger.preview_package(cid, owner_user_id="user-123", payload=request().payload)
         self.ledger.approve(cid, reviewer_reference="review:123", human_review_passed=True)
-        preview = self.ledger.preview_package(cid, owner_user_id="user-123")
+        preview = self.ledger.preview_package(cid, owner_user_id="user-123", payload=request().payload)
         self.assertTrue(preview["publication_requires_separate_confirmation"])
         with self.assertRaises(CommunityContributionError):
             self.ledger.confirm_publication(cid, owner_user_id="user-123",
@@ -73,6 +73,9 @@ class CommunityContributionTests(unittest.TestCase):
         receipt = self.ledger.prepare(request())
         cid = receipt["contribution_id"]
         self.ledger.approve(cid, reviewer_reference="review:123", human_review_passed=True)
+        preview = self.ledger.preview_package(cid, owner_user_id="user-123", payload=request().payload)
+        self.ledger.confirm_publication(cid, owner_user_id="user-123",
+            confirmed_payload_sha256=preview["payload_sha256"], explicit_confirmation=True)
         with self.assertRaises(CommunityContributionError):
             self.ledger.record_publication(cid, publication_receipt="")
         self.ledger.record_publication(cid, publication_receipt="github:repo:commit:abc123")
@@ -81,7 +84,7 @@ class CommunityContributionTests(unittest.TestCase):
         self.assertTrue(revoked["external_takedown_request_required"])
         self.assertTrue(revoked["copies_already_downloaded_or_forked_may_persist"])
         with self.assertRaises(CommunityContributionError):
-            self.ledger.export_package(cid, owner_user_id="user-123")
+            self.ledger.export_package(cid, owner_user_id="user-123", payload=request().payload)
     def test_wrong_owner_cannot_revoke(self):
         receipt = self.ledger.prepare(request())
         with self.assertRaises(CommunityContributionError):
