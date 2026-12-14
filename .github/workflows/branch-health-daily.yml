@@ -37,6 +37,9 @@ jobs:
           BRANCH_HEALTH_UPSERT_ISSUE: "0"
         run: python3 tools/branch_health_daily.py
 
+      - name: Test PR work-preservation classification
+        run: python3 -m unittest tests.test_pr_continuity_audit -v
+
       - name: Audit preservation of all open, merged, and closed PR work
         env:
           GH_TOKEN: ${{ github.token }}
