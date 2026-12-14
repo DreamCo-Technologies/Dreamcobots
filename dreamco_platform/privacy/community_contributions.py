@@ -36,6 +36,7 @@ class CommunityContributionError(ValueError):
 class CommunityContributionRequest:
     owner_user_id: str
     source_id: str
+    encrypted_payload_reference: str
     content_form: str
     title: str
     payload: dict[str, Any]
@@ -77,6 +78,16 @@ def _valid_ref(value: str) -> bool:
     return bool(re.fullmatch(r"[A-Za-z][A-Za-z0-9_.:/-]{2,127}", value or ""))
 
 
+def _canonical_payload(payload: dict[str, Any]) -> tuple[str, str]:
+    if not isinstance(payload, dict) or not payload:
+        raise CommunityContributionError("A non-empty structured payload is required.")
+    encoded = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    if len(encoded.encode("utf-8")) > 1_000_000:
+        raise CommunityContributionError("Contribution payload exceeds the 1 MB staging limit.")
+    _scan(payload)
+    return encoded, hashlib.sha256(encoded.encode("utf-8")).hexdigest()
+
+
 class CommunityContributionLedger:
     """Owner-scoped SQLite ledger for locally staged contribution packages."""
 
@@ -91,7 +102,7 @@ class CommunityContributionLedger:
                 source_id TEXT NOT NULL,
                 content_form TEXT NOT NULL,
                 title TEXT NOT NULL,
-                payload_json TEXT NOT NULL,
+                payload_reference_fingerprint TEXT NOT NULL,
                 payload_sha256 TEXT NOT NULL,
                 license_id TEXT NOT NULL,
                 provenance_fingerprint TEXT NOT NULL,
@@ -120,6 +131,8 @@ class CommunityContributionLedger:
             raise CommunityContributionError("A valid owner scope is required.")
         if not re.fullmatch(r"[a-z][a-z0-9-]{2,63}", request.source_id or ""):
             raise CommunityContributionError("A stable source identifier is required.")
+        if not request.encrypted_payload_reference.startswith("vault://") or not _valid_ref(request.encrypted_payload_reference):
+            raise CommunityContributionError("Contribution content must remain in the user's encrypted vault.")
         if not request.explicit_opt_in:
             raise CommunityContributionError("Explicit opt-in to stage this contribution for community review is required.")
         if not request.cross_user_sharing_opt_in:
@@ -139,26 +152,21 @@ class CommunityContributionLedger:
             raise CommunityContributionError("Sensitive, third-party personal, minor, credential, or raw transcript data cannot be contributed.")
         if request.content_form == "aggregate_pattern" and request.cohort_size < 20:
             raise CommunityContributionError("Aggregate patterns require a minimum cohort of 20.")
-        if not isinstance(request.payload, dict) or not request.payload:
-            raise CommunityContributionError("A non-empty structured payload is required.")
+        payload_json, payload_hash = _canonical_payload(request.payload)
         if len(request.title.strip()) < 3 or len(request.title) > 160:
             raise CommunityContributionError("Contribution title must contain 3–160 characters.")
-        payload_json = json.dumps(request.payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
-        if len(payload_json.encode("utf-8")) > 1_000_000:
-            raise CommunityContributionError("Contribution payload exceeds the 1 MB staging limit.")
-        _scan(request.payload)
         if EMAIL_RE.search(request.title) or SECRET_RE.search(request.title) or PHONE_RE.search(request.title):
             raise CommunityContributionError("Contribution title contains possible personal or secret data.")
         contribution_id = f"community-{uuid.uuid4().hex}"
-        payload_hash = hashlib.sha256(payload_json.encode("utf-8")).hexdigest()
+        payload_reference_fingerprint = hashlib.sha256(request.encrypted_payload_reference.encode("utf-8")).hexdigest()
         provenance_hash = hashlib.sha256(request.provenance_reference.encode("utf-8")).hexdigest()
         with self._connect() as db:
             db.execute("""INSERT INTO community_contributions
-                (contribution_id, owner_user_id, source_id, content_form, title, payload_json,
+                (contribution_id, owner_user_id, source_id, content_form, title, payload_reference_fingerprint,
                  payload_sha256, license_id, provenance_fingerprint, status, created_at)
                 VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'PENDING_REVIEW', ?)""",
                 (contribution_id, request.owner_user_id, request.source_id, request.content_form,
-                 request.title.strip(), payload_json, payload_hash, request.license_id,
+                 request.title.strip(), payload_reference_fingerprint, payload_hash, request.license_id,
                  provenance_hash, time.time()))
         return {"schema": "dreamco.community_contribution_receipt.v1",
                 "contribution_id": contribution_id, "status": "PENDING_REVIEW",
@@ -177,14 +185,16 @@ class CommunityContributionLedger:
                 raise CommunityContributionError("Only an active pending contribution can be approved.")
         return {"contribution_id": contribution_id, "status": "REVIEWED", "published": False}
 
-    def preview_package(self, contribution_id: str, *, owner_user_id: str) -> dict[str, Any]:
+    def preview_package(self, contribution_id: str, *, owner_user_id: str, payload: dict[str, Any]) -> dict[str, Any]:
         with self._connect() as db:
             row = db.execute("""SELECT * FROM community_contributions
                 WHERE contribution_id=? AND owner_user_id=? AND status='REVIEWED' AND revoked_at IS NULL""",
                 (contribution_id, owner_user_id)).fetchone()
         if row is None:
             raise CommunityContributionError("An owner-scoped, reviewed, active contribution is required.")
-        payload = json.loads(row["payload_json"])
+        _, payload_hash = _canonical_payload(payload)
+        if payload_hash != row["payload_sha256"]:
+            raise CommunityContributionError("Preview content does not match the staged encrypted-vault content hash.")
         return {"schema": "dreamco.open_source_community_preview.v1",
                 "contribution_id": row["contribution_id"], "content_form": row["content_form"],
                 "title": row["title"], "license": row["license_id"], "payload": payload,
@@ -208,17 +218,16 @@ class CommunityContributionLedger:
         return {"contribution_id": contribution_id, "status": "APPROVED",
                 "confirmed_payload_sha256": confirmed_payload_sha256, "published": False}
 
-    def export_package(self, contribution_id: str, *, owner_user_id: str) -> dict[str, Any]:
+    def export_package(self, contribution_id: str, *, owner_user_id: str, payload: dict[str, Any]) -> dict[str, Any]:
         with self._connect() as db:
             row = db.execute("""SELECT * FROM community_contributions
                 WHERE contribution_id=? AND owner_user_id=? AND status='APPROVED' AND revoked_at IS NULL""",
                 (contribution_id, owner_user_id)).fetchone()
         if row is None:
             raise CommunityContributionError("An owner-scoped, approved, active contribution is required.")
-        payload = json.loads(row["payload_json"])
-        canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
-        if hashlib.sha256(canonical.encode("utf-8")).hexdigest() != row["payload_sha256"]:
-            raise CommunityContributionError("Staged contribution integrity check failed.")
+        _, payload_hash = _canonical_payload(payload)
+        if payload_hash != row["payload_sha256"]:
+            raise CommunityContributionError("Export content does not match the staged encrypted-vault content hash.")
         return {"schema": "dreamco.open_source_community_package.v1",
                 "contribution_id": row["contribution_id"], "content_form": row["content_form"],
                 "title": row["title"], "license": row["license_id"], "payload": payload,
