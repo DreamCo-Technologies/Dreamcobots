@@ -1,0 +1,58 @@
+name: Buddy Bounded Transient Actions Retry
+
+on:
+  workflow_run:
+    types: [completed]
+
+permissions:
+  actions: write
+  contents: read
+
+concurrency:
+  group: buddy-transient-rerun-${{ github.event.workflow_run.id }}
+  cancel-in-progress: false
+
+jobs:
+  classify-and-rerun-once:
+    if: >-
+      ${{ github.event.workflow_run.conclusion == 'failure' &&
+          github.event.workflow_run.run_attempt == 1 &&
+          github.event.workflow_run.name != 'Buddy Bounded Transient Actions Retry' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Check out trusted mainline classifier
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 1
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+
+      - name: Test transient failure classification
+        run: python3 -m unittest tests.test_buddy_transient_failure_classifier -v
+
+      - name: Retry only known transient failures, once per run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+        run: |
+          python3 -m py_compile tools/buddy_transient_failure_classifier.py
+          python3 tools/buddy_transient_failure_classifier.py \
+            --repo "$GITHUB_REPOSITORY" \
+            --run-id "${{ github.event.workflow_run.id }}" \
+            --run-attempt "${{ github.event.workflow_run.run_attempt }}" \
+            --output reports/actions-transient-retry.json
+
+      - name: Upload sanitized retry decision
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: actions-transient-retry-${{ github.event.workflow_run.id }}
+          path: reports/actions-transient-retry.json
+          if-no-files-found: warn
+          retention-days: 30
