@@ -41,7 +41,7 @@ def test_builder_records_are_catalogued_and_unverified_by_default():
     assert index["summary"]["builder_bot_records"] == 3
     assert all(row["lifecycle_stage"] == "CATALOGUED" for row in index["bot_records"])
     assert all(row["readiness_state"] == "UNCLASSIFIED" for row in index["bot_records"])
-    assert index["summary"]["production_ready_builder_records"] == 0
+    assert index["summary"]["production_ready_claims_from_this_inventory"] == 0
 
 
 def test_120_model_targets_remain_separate_from_builder_bot_records():
