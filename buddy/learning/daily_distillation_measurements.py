@@ -1,0 +1,235 @@
+"""Fail-closed daily rollup for Buddy's three independent learning measurements."""
+from __future__ import annotations
+
+import argparse
+import hashlib
+import hmac
+import json
+import os
+from collections import defaultdict
+from datetime import date, datetime, timezone
+from pathlib import Path
+
+SCHEMA = "dreamco.buddy.daily_distillation_events.v1"
+REPORT_SCHEMA = "dreamco.buddy.daily_distillation_report.v1"
+CATEGORIES = ("study_learning_completed", "coding_exercise_completed", "full_weight_update_completed")
+TARGET_PARAMETERS = 45_038_208
+
+
+def canonical(value: object) -> bytes:
+    return json.dumps(value, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")
+
+
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as stream:
+        for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _safe_file(root: Path, relative: object) -> Path:
+    if not isinstance(relative, str) or not relative.strip():
+        raise ValueError("evidence_path must be a non-empty relative path")
+    candidate = root / relative
+    if candidate.is_symlink():
+        raise ValueError("symlink evidence is prohibited")
+    resolved_root = root.resolve(strict=True)
+    resolved = candidate.resolve(strict=True)
+    if resolved_root not in resolved.parents or not resolved.is_file():
+        raise ValueError("evidence path must be a regular file inside evidence_root")
+    return resolved
+
+
+def load_targets(registry_path: Path) -> list[dict]:
+    registry = json.loads(registry_path.read_text(encoding="utf-8"))
+    masterbots = registry.get("masterbot_models")
+    domains = registry.get("domain_models")
+    if not isinstance(masterbots, list) or not isinstance(domains, list):
+        raise ValueError("registry must contain masterbot_models and domain_models arrays")
+    if len(masterbots) != 65 or len(domains) != 55 or registry.get("canonical_model_count") != 120:
+        raise ValueError("canonical registry must contain exactly 65 MasterBots and 55 domain models")
+    targets = []
+    for model_class, rows in (("masterbot", masterbots), ("domain", domains)):
+        for row in rows:
+            model_id = row.get("model_id")
+            if not isinstance(model_id, str) or not model_id.strip():
+                raise ValueError(f"{model_class} registry row is missing model_id")
+            targets.append({"model_id": model_id, "model_class": model_class})
+    if len({row["model_id"] for row in targets}) != 120:
+        raise ValueError("model IDs must be unique across all 120 independent targets")
+    return targets
+
+
+def _verify_event(event: dict, root: Path, key: bytes, day: str) -> tuple[str, str, dict | None]:
+    signature = event.get("attestation_hmac_sha256")
+    unsigned = {k: v for k, v in event.items() if k != "attestation_hmac_sha256"}
+    expected = hmac.new(key, canonical(unsigned), hashlib.sha256).hexdigest()
+    if not isinstance(signature, str) or not hmac.compare_digest(signature, expected):
+        return "blocked", "trusted_runtime_attestation_missing_or_invalid", None
+    if event.get("event_date") != day:
+        return "blocked", "event_date_does_not_match_requested_daily_window", None
+    category = event.get("category")
+    if category not in CATEGORIES:
+        return "failed", "unknown_measurement_category", None
+    try:
+        evidence_path = _safe_file(root, event.get("evidence_path"))
+        if sha256_file(evidence_path) != event.get("evidence_sha256"):
+            return "failed", "evidence_sha256_mismatch", None
+        evidence = json.loads(evidence_path.read_text(encoding="utf-8"))
+    except (OSError, ValueError, json.JSONDecodeError) as exc:
+        return "blocked", "evidence_unavailable_or_invalid:" + type(exc).__name__, None
+    if not isinstance(evidence, dict) or evidence.get("model_id") != event.get("model_id"):
+        return "failed", "evidence_model_identity_mismatch", None
+    if category == "study_learning_completed":
+        required = (
+            evidence.get("lesson_id"), evidence.get("source_provenance"),
+            evidence.get("rights_approval_ref"), evidence.get("teach_back"),
+            evidence.get("assessment", {}).get("evaluator_id")
+            if isinstance(evidence.get("assessment"), dict) else None,
+        )
+        assessment = evidence.get("assessment") if isinstance(evidence.get("assessment"), dict) else {}
+        passed = all(isinstance(v, str) and v.strip() for v in required) and assessment.get("passed") is True
+        return ("passed", "authorized_lesson_and_independent_assessment_verified", evidence) if passed else ("blocked", "study_provenance_or_assessment_incomplete", evidence)
+    if category == "coding_exercise_completed":
+        sandbox = evidence.get("sandbox") if isinstance(evidence.get("sandbox"), dict) else {}
+        tests = evidence.get("tests") if isinstance(evidence.get("tests"), dict) else {}
+        rubric = evidence.get("rubric") if isinstance(evidence.get("rubric"), dict) else {}
+        try:
+            artifact = _safe_file(root, evidence.get("artifact_path"))
+            artifact_ok = sha256_file(artifact) == evidence.get("artifact_sha256")
+            score_ok = float(rubric.get("score", -1)) >= float(rubric.get("minimum_score", 1.0))
+        except (OSError, ValueError, TypeError):
+            artifact_ok, score_ok = False, False
+        passed = (
+            isinstance(evidence.get("task_id"), str) and bool(evidence["task_id"].strip())
+            and isinstance(evidence.get("source_revision"), str) and len(evidence["source_revision"]) == 40
+            and sandbox.get("isolated") is True and bool(sandbox.get("attestation_id"))
+            and tests.get("exit_code") == 0 and int(tests.get("count", 0) or 0) > 0
+            and tests.get("independent_verification") == "passed"
+            and artifact_ok and score_ok
+        )
+        return ("passed", "sandbox_artifact_tests_and_independent_rubric_verified", evidence) if passed else ("blocked", "coding_exercise_execution_or_verification_incomplete", evidence)
+    training = evidence.get("training") if isinstance(evidence.get("training"), dict) else {}
+    try:
+        checkpoint = _safe_file(root, training.get("checkpoint_path"))
+        checkpoint_ok = sha256_file(checkpoint) == training.get("checkpoint_sha256")
+    except (OSError, ValueError):
+        checkpoint_ok = False
+    before = training.get("before_weights_sha256")
+    after = training.get("after_weights_sha256")
+    metrics = training.get("metrics") if isinstance(training.get("metrics"), dict) else {}
+    passed = (
+        evidence.get("model_class") in {"masterbot", "domain"}
+        and training.get("parameter_count") == TARGET_PARAMETERS
+        and training.get("trainable_parameter_count") == TARGET_PARAMETERS
+        and training.get("training_scope") == "all_model_parameters"
+        and int(training.get("optimizer_steps", 0) or 0) > 0
+        and isinstance(before, str) and isinstance(after, str) and before != after
+        and checkpoint_ok and training.get("checkpoint_reload_verified") is True
+        and training.get("independent_holdout_passed") is True
+        and training.get("regression_passed") is True
+        and training.get("safety_passed") is True
+        and bool(training.get("dataset_manifest_sha256"))
+        and bool(training.get("rights_approval_ref"))
+        and bool(training.get("code_revision"))
+        and bool(training.get("dependency_lock_sha256"))
+        and bool(training.get("optimizer_configuration"))
+        and bool(metrics)
+    )
+    return ("passed", "full_weight_update_and_independent_evaluation_verified", evidence) if passed else ("blocked", "full_weight_training_evidence_incomplete_or_invalid", evidence)
+
+
+def build_report(registry_path: Path, events_path: Path, evidence_root: Path, day: str, key: bytes | None) -> dict:
+    targets = load_targets(registry_path)
+    payload = json.loads(events_path.read_text(encoding="utf-8"))
+    if payload.get("schema") != SCHEMA or not isinstance(payload.get("events"), list):
+        raise ValueError("daily event input has an unsupported schema")
+    if not key:
+        key = b""
+    by_model = {target["model_id"]: {category: [] for category in CATEGORIES} for target in targets}
+    seen = set()
+    rejected = []
+    for event in payload["events"]:
+        if not isinstance(event, dict):
+            rejected.append({"reason": "event_must_be_object"})
+            continue
+        event_id = event.get("event_id")
+        model_id = event.get("model_id")
+        if not isinstance(event_id, str) or not event_id.strip() or event_id in seen:
+            rejected.append({"event_id": event_id, "reason": "missing_or_duplicate_event_id"})
+            continue
+        seen.add(event_id)
+        if model_id not in by_model:
+            rejected.append({"event_id": event_id, "reason": "unknown_model_id"})
+            continue
+        status, reason, evidence = _verify_event(event, evidence_root, key, day)
+        category = event.get("category")
+        if category in CATEGORIES:
+            by_model[model_id][category].append({
+                "event_id": event_id, "status": status, "reason": reason,
+                "evidence_path": event.get("evidence_path"),
+                "evidence_sha256": event.get("evidence_sha256"),
+            })
+        else:
+            rejected.append({"event_id": event_id, "reason": reason})
+    model_rows = []
+    for target in targets:
+        measurements = {}
+        for category in CATEGORIES:
+            rows = by_model[target["model_id"]][category]
+            passed = [row for row in rows if row["status"] == "passed"]
+            failed = [row for row in rows if row["status"] == "failed"]
+            blocked = [row for row in rows if row["status"] == "blocked"]
+            status = "passed" if passed else ("failed" if failed else ("blocked" if blocked else "unknown"))
+            measurements[category] = {
+                "status": status, "verified_event_count": len(passed),
+                "events": rows,
+                "blockers": [row["reason"] for row in rows if row["status"] != "passed"],
+            }
+        model_rows.append({**target, "measurements": measurements})
+    fleet = {}
+    for category in CATEGORIES:
+        statuses = [row["measurements"][category]["status"] for row in model_rows]
+        fleet[category] = {
+            "passed_targets": statuses.count("passed"),
+            "failed_targets": statuses.count("failed"),
+            "blocked_targets": statuses.count("blocked"),
+            "unknown_targets": statuses.count("unknown"),
+            "denominator": 120,
+        }
+    return {
+        "schema": REPORT_SCHEMA, "event_schema": SCHEMA, "date": day,
+        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "fleet": fleet, "models": model_rows, "rejected_events": rejected,
+        "truth_boundary": {
+            "measurement_categories_are_independent": True,
+            "missing_evidence_is_not_a_pass": True,
+            "weights_trained_claimed_by_default": False,
+            "production_ready": False,
+            "reason": "This report measures signed daily evidence; it does not authorize training or production promotion.",
+        },
+    }
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--registry", default="config/model-fleet-120-registry.json")
+    parser.add_argument("--events", default="buddy/learning/daily_distillation_events.json")
+    parser.add_argument("--evidence-root", default="artifacts/daily-distillation-evidence")
+    parser.add_argument("--out", default="artifacts/daily-distillation-report.json")
+    parser.add_argument("--day", default=date.today().isoformat())
+    args = parser.parse_args()
+    root = Path(args.evidence_root)
+    root.mkdir(parents=True, exist_ok=True)
+    key_text = os.environ.get("BUDDY_DISTILLATION_EVIDENCE_HMAC_KEY", "")
+    report = build_report(Path(args.registry), Path(args.events), root, args.day, key_text.encode("utf-8") if key_text else None)
+    output = Path(args.out)
+    output.parent.mkdir(parents=True, exist_ok=True)
+    output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n", encoding="utf-8")
+    print(json.dumps({"date": report["date"], "fleet": report["fleet"], "model_targets": len(report["models"])}, indent=2))
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
