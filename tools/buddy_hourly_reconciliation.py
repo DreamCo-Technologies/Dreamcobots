@@ -97,8 +97,8 @@ TITLE_FAMILY_RULES = [
     ("architecture", ("architecture", "duplicate system", "circular dependency", "contract drift")),
     ("product", ("user flow", "missing capability", "broken experience", "bad default")),
 ]
-PR_REFERENCE = re.compile(r"(?i)#(\\d+)")
-PR_CLOSING_REFERENCE = re.compile(r"(?i)\\b(?:close[sd]?|fix(?:es|ed)?|resolve[sd]?)\\s+#(\\d+)")
+PR_REFERENCE = re.compile(r"(?i)#(\d+)")
+PR_CLOSING_REFERENCE = re.compile(r"(?i)\b(?:close[sd]?|fix(?:es|ed)?|resolve[sd]?)\s+#(\d+)")
 
 
 def classify_issue(issue: dict[str, Any]) -> dict[str, Any]:
