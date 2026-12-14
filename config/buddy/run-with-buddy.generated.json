@@ -1532,6 +1532,18 @@
    "notes": "Generated from .github/workflows/committed-tree-prepush-validation.yml."
   },
   {
+   "id": "wf_community_sharing_contract",
+   "family": "workflow",
+   "title": "Community Sharing Contract",
+   "workflow": "community-sharing-contract.yml",
+   "risk_tier": "read_only",
+   "requires_owner_approval": false,
+   "triggerable": true,
+   "inputs": {},
+   "generated": true,
+   "notes": "Generated from .github/workflows/community-sharing-contract.yml."
+  },
+  {
    "id": "wf_compile_md_bots",
    "family": "workflow",
    "title": "Compile Markdown Bots",
@@ -2894,7 +2906,7 @@
   {
    "id": "wf_issue_catalog",
    "family": "workflow",
-   "title": "DreamCo Complete Issue Catalog",
+   "title": "DreamCo Public Issue Catalog and Private Coverage",
    "workflow": "issue-catalog.yml",
    "risk_tier": "writes_code",
    "requires_owner_approval": true,

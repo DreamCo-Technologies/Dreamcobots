@@ -1227,6 +1227,12 @@
     {
       "area": ".github",
       "kind": "delivery",
+      "path": ".github/workflows/community-sharing-contract.yml",
+      "protected": false
+    },
+    {
+      "area": ".github",
+      "kind": "delivery",
       "path": ".github/workflows/compile-md-bots.yml",
       "protected": false
     },
@@ -11907,6 +11913,24 @@
     {
       "area": "buddy",
       "kind": "orchestration",
+      "path": "buddy/evidence/__init__.py",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
+      "path": "buddy/evidence/emitter.py",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
+      "path": "buddy/evidence/ledger.py",
+      "protected": false
+    },
+    {
+      "area": "buddy",
+      "kind": "orchestration",
       "path": "buddy/fleet_runtime/__init__.py",
       "protected": false
     },
@@ -16479,6 +16503,12 @@
     {
       "area": "config",
       "kind": "configuration",
+      "path": "config/buddy-update-policy.v1.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
       "path": "config/buddy-user-data-ownership-policy.json",
       "protected": false
     },
@@ -17973,6 +18003,12 @@
     {
       "area": "config",
       "kind": "configuration",
+      "path": "config/generated/file-prospectus/baselines.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
       "path": "config/generated/file-prospectus/benchmarks.json",
       "protected": false
     },
@@ -17992,6 +18028,12 @@
       "area": "config",
       "kind": "configuration",
       "path": "config/generated/file-prospectus/buddy_os.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/generated/file-prospectus/businesses.json",
       "protected": false
     },
     {
@@ -18027,6 +18069,24 @@
     {
       "area": "config",
       "kind": "configuration",
+      "path": "config/generated/file-prospectus/contracts.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/generated/file-prospectus/core.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/generated/file-prospectus/courses.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
       "path": "config/generated/file-prospectus/data.json",
       "protected": false
     },
@@ -18039,7 +18099,25 @@
     {
       "area": "config",
       "kind": "configuration",
+      "path": "config/generated/file-prospectus/divisions.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/generated/file-prospectus/docker.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
       "path": "config/generated/file-prospectus/docs.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/generated/file-prospectus/dreamco.json",
       "protected": false
     },
     {
@@ -18057,7 +18135,19 @@
     {
       "area": "config",
       "kind": "configuration",
+      "path": "config/generated/file-prospectus/evals.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
       "path": "config/generated/file-prospectus/evidence.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/generated/file-prospectus/examples.json",
       "protected": false
     },
     {
@@ -18070,6 +18160,12 @@
       "area": "config",
       "kind": "configuration",
       "path": "config/generated/file-prospectus/framework.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/generated/file-prospectus/githooks.json",
       "protected": false
     },
     {
@@ -18117,6 +18213,18 @@
     {
       "area": "config",
       "kind": "configuration",
+      "path": "config/generated/file-prospectus/masterbots.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/generated/file-prospectus/media_studio.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
       "path": "config/generated/file-prospectus/migrations.json",
       "protected": false
     },
@@ -18153,7 +18261,25 @@
     {
       "area": "config",
       "kind": "configuration",
+      "path": "config/generated/file-prospectus/registry.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
       "path": "config/generated/file-prospectus/reports.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/generated/file-prospectus/requirements.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/generated/file-prospectus/reverse_engineer.json",
       "protected": false
     },
     {
@@ -18207,7 +18333,19 @@
     {
       "area": "config",
       "kind": "configuration",
+      "path": "config/generated/file-prospectus/stages.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
       "path": "config/generated/file-prospectus/study_packs.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/generated/file-prospectus/study_plans.json",
       "protected": false
     },
     {
@@ -18232,6 +18370,18 @@
       "area": "config",
       "kind": "configuration",
       "path": "config/generated/file-prospectus/tools.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/generated/file-prospectus/videos.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/generated/file-prospectus/vscode.json",
       "protected": false
     },
     {
@@ -19012,6 +19162,12 @@
       "area": "config",
       "kind": "configuration",
       "path": "config/review/freecodecamp-supplemental-domain-learning-approval.json",
+      "protected": false
+    },
+    {
+      "area": "config",
+      "kind": "configuration",
+      "path": "config/review/generated-artifact-refresh-2026-12-13.json",
       "protected": false
     },
     {
@@ -21393,6 +21549,12 @@
     {
       "area": "docs",
       "kind": "documentation",
+      "path": "docs/COMMUNITY_DATA_SHARING_AND_DEVICE_UPDATES.md",
+      "protected": false
+    },
+    {
+      "area": "docs",
+      "kind": "documentation",
       "path": "docs/CONSOLIDATED_PR_INTEGRATION_MANIFEST.md",
       "protected": false
     },
@@ -23487,6 +23649,12 @@
     {
       "area": "dreamco_platform",
       "kind": "platform",
+      "path": "dreamco_platform/privacy/community_contributions.py",
+      "protected": false
+    },
+    {
+      "area": "dreamco_platform",
+      "kind": "platform",
       "path": "dreamco_platform/privacy/data_wallet.py",
       "protected": false
     },
@@ -23757,7 +23925,19 @@
     {
       "area": "evidence",
       "kind": "evidence",
+      "path": "evidence/ledger/FOUR_DOMAIN_GATE.md",
+      "protected": false
+    },
+    {
+      "area": "evidence",
+      "kind": "evidence",
       "path": "evidence/ledger/README.md",
+      "protected": false
+    },
+    {
+      "area": "evidence",
+      "kind": "evidence",
+      "path": "evidence/ledger/four_domain_gate.py",
       "protected": false
     },
     {
@@ -25863,6 +26043,12 @@
     {
       "area": "reports",
       "kind": "supporting",
+      "path": "reports/GENERATED_ARTIFACT_REFRESH_REVIEW_2026-12-14.md",
+      "protected": false
+    },
+    {
+      "area": "reports",
+      "kind": "supporting",
       "path": "reports/GOALS_TO_PRODUCTION_GATES.md",
       "protected": false
     },
@@ -26499,6 +26685,12 @@
     {
       "area": "schemas",
       "kind": "supporting",
+      "path": "schemas/buddy-update-manifest.schema.json",
+      "protected": false
+    },
+    {
+      "area": "schemas",
+      "kind": "supporting",
       "path": "schemas/capability-release-request.schema.json",
       "protected": false
     },
@@ -26691,6 +26883,12 @@
     {
       "area": "scripts",
       "kind": "supporting",
+      "path": "scripts/collect_domain_evidence.py",
+      "protected": false
+    },
+    {
+      "area": "scripts",
+      "kind": "supporting",
       "path": "scripts/dreamco",
       "protected": false
     },
@@ -26848,6 +27046,12 @@
       "area": "scripts",
       "kind": "supporting",
       "path": "scripts/verify-committed-tree.sh",
+      "protected": false
+    },
+    {
+      "area": "scripts",
+      "kind": "supporting",
+      "path": "scripts/verify_end_to_end.sh",
       "protected": false
     },
     {
@@ -33447,6 +33651,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_buddy_bot_manifest_refresh_workflow.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_buddy_byte_bpe_trainer.py",
       "protected": false
     },
@@ -34677,6 +34887,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_community_contributions.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_compile_md_bots.py",
       "protected": false
     },
@@ -35169,6 +35385,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_evidence_emitter.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_evidence_ledger.py",
       "protected": false
     },
@@ -35326,6 +35548,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/test_foundry_training_pipeline.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_four_domain_evidence_gate.py",
       "protected": false
     },
     {
@@ -36441,6 +36669,12 @@
     {
       "area": "tests",
       "kind": "verification",
+      "path": "tests/test_repository_test_matrix_rls.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
       "path": "tests/test_research_benchmark_bridge.py",
       "protected": false
     },
@@ -36682,6 +36916,12 @@
       "area": "tests",
       "kind": "verification",
       "path": "tests/test_study_resource_scheduler.py",
+      "protected": false
+    },
+    {
+      "area": "tests",
+      "kind": "verification",
+      "path": "tests/test_superbot_migration_ledger_workflow.py",
       "protected": false
     },
     {
@@ -44240,7 +44480,7 @@
   "schema": "dreamco.command_center.repository_browser.v1",
   "scope": "Every Git-tracked path, including generated artifacts. File existence is not execution evidence.",
   "summary": {
-    "files": 7285,
+    "files": 7325,
     "pages": 242,
     "protected_paths": 3
   }

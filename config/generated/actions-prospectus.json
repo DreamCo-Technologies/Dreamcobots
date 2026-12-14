@@ -5,12 +5,12 @@
     "website/data/actions-health-report.json"
   ],
   "summary": {
-    "workflows": 291,
-    "static_passing_workflows": 291,
+    "workflows": 292,
+    "static_passing_workflows": 292,
     "static_failing_workflows": 0,
     "runtime_passing_workflows": 0,
     "runtime_failing_workflows": 0,
-    "runtime_unknown_workflows": 291,
+    "runtime_unknown_workflows": 292,
     "possible_duplicate_groups": 5,
     "possible_duplicate_workflows": 14,
     "workflows_with_benchmark_commands": 77,
@@ -21,7 +21,7 @@
       "deployment": 4,
       "evidence data": 24,
       "repository health": 16,
-      "repository operations": 103,
+      "repository operations": 104,
       "security": 3,
       "verification": 39
     },
@@ -73,7 +73,7 @@
       "success": "All applicable doctor checks pass with evidence.",
       "fallback": "Leave failed checks visible and produce owner-action guidance.",
       "progress": "configured",
-      "workflow_count": 291
+      "workflow_count": 292
     },
     {
       "id": "test",
@@ -108,7 +108,7 @@
       "success": "Applicable tests pass; blocked tests are explicitly reported.",
       "fallback": "Run focused tests and record blocker.",
       "progress": "configured",
-      "workflow_count": 291
+      "workflow_count": 292
     },
     {
       "id": "lint",
@@ -142,7 +142,7 @@
       "success": "Configured quality gates pass.",
       "fallback": "Identify exact files/rules requiring repair.",
       "progress": "configured",
-      "workflow_count": 291
+      "workflow_count": 292
     },
     {
       "id": "security",
@@ -177,7 +177,7 @@
       "success": "No unreviewed blocking findings.",
       "fallback": "Block promotion and create owner-action item.",
       "progress": "configured",
-      "workflow_count": 291
+      "workflow_count": 292
     },
     {
       "id": "benchmark",
@@ -212,7 +212,7 @@
       "success": "Results meet the registered benchmark threshold with repeat evidence.",
       "fallback": "Mark unverified or blocked; never fabricate a score.",
       "progress": "configured",
-      "workflow_count": 291
+      "workflow_count": 292
     },
     {
       "id": "repair",
@@ -248,7 +248,7 @@
       "success": "Repair is verified by evidence and recurrence falls or remains absent.",
       "fallback": "Escalate genuine owner blocker.",
       "progress": "configured",
-      "workflow_count": 291
+      "workflow_count": 292
     },
     {
       "id": "pages",
@@ -283,7 +283,7 @@
       "success": "Required public datasets exist, validate, and render.",
       "fallback": "Keep stale/missing datasets visibly flagged.",
       "progress": "configured",
-      "workflow_count": 291
+      "workflow_count": 292
     },
     {
       "id": "bundle",
@@ -318,7 +318,7 @@
       "success": "Supported package builds and launches under its documented permissions.",
       "fallback": "Publish exact build blocker; do not claim the package is bug-free.",
       "progress": "configured",
-      "workflow_count": 291
+      "workflow_count": 292
     },
     {
       "id": "refresh",
@@ -354,7 +354,7 @@
       "success": "Current public run evidence is loaded and timestamped.",
       "fallback": "Use static evidence and mark live state unavailable.",
       "progress": "configured",
-      "workflow_count": 291
+      "workflow_count": 292
     }
   ],
   "duplicate_candidate_groups": [
@@ -2751,6 +2751,7 @@
       "benchmark_commands": [],
       "triggers": [
         "push",
+        "pull request",
         "schedule"
       ],
       "github_url": "https://github.com/DreamCo-Technologies/Dreamcobots/actions/workflows/buddy-bot-manifest-refresh.yml",
@@ -2928,6 +2929,7 @@
         "Normalize failed job into a safe repair observation",
         "Build keyless Stage 06 repair plan from trusted failure observation",
         "Run exact allowlisted repair for a failed default-branch workflow",
+        "Continue only for an explicit no-allowlist block",
         "Regenerate allowlisted deterministic indexes",
         "Regenerate canonical bot fleet catalog after certification drift",
         "Regenerate canonical fleet end-to-end evidence after certification drift",
@@ -4004,7 +4006,7 @@
       "warnings": [],
       "runner_jobs": 1,
       "controls": {
-        "permissions_declared": false,
+        "permissions_declared": true,
         "concurrency_declared": false,
         "job_timeouts_declared": 0,
         "runner_jobs": 1,
@@ -4013,9 +4015,7 @@
       "upgrades": [
         "Publish machine-readable evidence for every run.",
         "Keep external writes behind explicit authorization and bounded policy.",
-        "Preserve failures and regressions instead of converting unknown states into passes.",
-        "upgrade recommendation: actions/checkout@v4 -> v7",
-        "upgrade recommendation: actions/setup-python@v5 -> v7"
+        "Preserve failures and regressions instead of converting unknown states into passes."
       ],
       "possible_duplicate": false,
       "duplicate_candidate_group": null,
@@ -6098,6 +6098,49 @@
       "possible_duplicates": [],
       "progress": "configured",
       "prospectus_card": "data/run-prospectus.json#wf_committed_tree_prepush_validation",
+      "investor_note": "Static configuration is inspectable. Operational evidence is required before claiming workflow health, product readiness, or model mastery."
+    },
+    {
+      "workflow": ".github/workflows/community-sharing-contract.yml",
+      "name": "Community Sharing Contract",
+      "goal": "repository operations",
+      "purpose": "Operate Community Sharing Contract as a bounded DreamCo repository workflow",
+      "what_happens": [
+        "Validate JSON contracts",
+        "Run contribution privacy and lifecycle tests"
+      ],
+      "outputs": [
+        "GitHub Actions run log"
+      ],
+      "benchmark_commands": [],
+      "triggers": [
+        "manual",
+        "push",
+        "pull request"
+      ],
+      "github_url": "https://github.com/DreamCo-Technologies/Dreamcobots/actions/workflows/community-sharing-contract.yml",
+      "static_status": "static_checks_passed",
+      "runtime_status": "unknown_until_run_evidence_loaded",
+      "errors": [],
+      "warnings": [],
+      "runner_jobs": 1,
+      "controls": {
+        "permissions_declared": true,
+        "concurrency_declared": true,
+        "job_timeouts_declared": 1,
+        "runner_jobs": 1,
+        "artifacts_declared": false
+      },
+      "upgrades": [
+        "Publish machine-readable evidence for every run.",
+        "Keep external writes behind explicit authorization and bounded policy.",
+        "Preserve failures and regressions instead of converting unknown states into passes."
+      ],
+      "possible_duplicate": false,
+      "duplicate_candidate_group": null,
+      "possible_duplicates": [],
+      "progress": "configured",
+      "prospectus_card": "data/run-prospectus.json#wf_community_sharing_contract",
       "investor_note": "Static configuration is inspectable. Operational evidence is required before claiming workflow health, product readiness, or model mastery."
     },
     {
@@ -10197,7 +10240,10 @@
         "Upload certification evidence",
         "Install locked dependencies",
         "Rebuild canonical bot fleet catalog from App_bots and runtime sources",
-        "Rebuild dependent calculator and fleet-quality artifacts",
+        "Execute repository-controlled sandbox capability contracts and refresh evidence",
+        "Rebuild fleet catalog from fresh sandbox evidence",
+        "Rebuild dependent calculator, fleet-quality, and Buddy Success artifacts",
+        "Validate and publish Buddy control-plane registry",
         "Verify generated contracts and regression tests",
         "Commit generated artifacts to this review branch only"
       ],
@@ -10841,14 +10887,14 @@
     },
     {
       "workflow": ".github/workflows/issue-catalog.yml",
-      "name": "DreamCo Complete Issue Catalog",
+      "name": "DreamCo Public Issue Catalog and Private Coverage",
       "goal": "evidence data",
       "purpose": "Keep generated registries and dashboards current",
       "what_happens": [
         "Checkout repository",
         "Set up Python",
         "Test catalog pagination, privacy and grouping",
-        "Build complete organization issue catalog",
+        "Build public issue catalog and report private coverage",
         "Publish catalog updates as a reviewable pull request"
       ],
       "outputs": [
@@ -13179,6 +13225,8 @@
         "Validate pretrained model store catalog and publication gates",
         "Test evidence-linked model release candidate gates",
         "Verify real-estate buyer registry API and privacy contracts",
+        "Provision schema and least-privilege RLS test role",
+        "Verify governed RLS workflow contract",
         "Verify Buddy conversation RLS on PostgreSQL",
         "Verify Buddy model progress center",
         "Check Actions health",
