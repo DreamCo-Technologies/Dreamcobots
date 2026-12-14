@@ -74,8 +74,8 @@ class IssueCatalogTests(unittest.TestCase):
     def test_discovers_and_scans_every_repository_across_inventory_pages(self):
         from tools.build_issue_catalog import collect_organization_issues
         repo_pages = {
-            1: [{"full_name": "DreamCo-Technologies/Alpha", "archived": False},
-                {"full_name": "DreamCo-Technologies/Beta", "archived": True}],
+            1: [{"full_name": "DreamCo-Technologies/Alpha", "archived": False, "private": False},
+                {"full_name": "DreamCo-Technologies/Beta", "archived": True, "private": False}],
             2: [],
         }
         issue_calls = []
@@ -111,10 +111,52 @@ class IssueCatalogTests(unittest.TestCase):
             self.assertEqual(item["related_issue_count"], 2)
             self.assertEqual(len(item["related_issue_urls"]), 2)
 
+    def test_private_repositories_are_excluded_before_issue_queries_and_public_output(self):
+        from tools.build_issue_catalog import collect_organization_issues
+        def repositories_api(org, page, first):
+            return [
+                {"full_name": "DreamCo-Technologies/PublicRepo", "archived": False, "private": False},
+                {"full_name": "DreamCo-Technologies/PrivateRepo", "archived": False, "private": True},
+            ] if page == 1 else []
+        issue_calls = []
+        def issues_api(owner, name, after, first):
+            issue_calls.append(name)
+            return {"data": {"repository": {"issues": {
+                "nodes": [{
+                    "__typename": "Issue", "number": 5, "title": "Public issue",
+                    "state": "OPEN", "url": f"https://github.com/{owner}/{name}/issues/5",
+                    "createdAt": "2026-12-01T00:00:00Z", "updatedAt": "2026-12-02T00:00:00Z",
+                    "labels": {"nodes": [], "pageInfo": {"hasNextPage": False}},
+                }],
+                "pageInfo": {"hasNextPage": False, "endCursor": None},
+            }}}}
+        rows, coverage = collect_organization_issues(
+            "DreamCo-Technologies", repositories_api=repositories_api,
+            issues_api=issues_api,
+        )
+        catalog = build_catalog(rows, coverage=coverage)
+        self.assertEqual(issue_calls, ["PublicRepo"])
+        self.assertEqual([row["repository_full_name"] for row in rows],
+                         ["DreamCo-Technologies/PublicRepo"])
+        self.assertEqual(coverage["private_repositories_excluded"], 1)
+        self.assertNotIn("PrivateRepo", str(coverage))
+        self.assertNotIn("PrivateRepo", str(catalog))
+        self.assertTrue(coverage["complete"])
+
+    def test_repository_visibility_metadata_is_required(self):
+        from tools.build_issue_catalog import collect_organization_issues
+        def repositories_api(org, page, first):
+            return [{"full_name": "DreamCo-Technologies/UnknownVisibility"}] if page == 1 else []
+        with self.assertRaisesRegex(RuntimeError, "omitted visibility"):
+            collect_organization_issues(
+                "DreamCo-Technologies", repositories_api=repositories_api,
+                issues_api=lambda *args: [],
+            )
+
     def test_organization_scan_records_repository_failures_as_incomplete(self):
         from tools.build_issue_catalog import collect_organization_issues
         def repositories_api(org, page, first):
-            return [{"full_name": "DreamCo-Technologies/Visible", "archived": False}] if page == 1 else []
+            return [{"full_name": "DreamCo-Technologies/Visible", "archived": False, "private": False}] if page == 1 else []
         def issues_api(owner, name, after, first):
             raise RuntimeError("issues permission denied")
         rows, coverage = collect_organization_issues(
@@ -131,8 +173,8 @@ class IssueCatalogTests(unittest.TestCase):
         from tools.build_issue_catalog import collect_organization_issues
         def repositories_api(org, page, first):
             if page == 1:
-                return [{"full_name": "DreamCo-Technologies/Alpha"}]
-            return [{"full_name": "DreamCo-Technologies/Alpha"}]
+                return [{"full_name": "DreamCo-Technologies/Alpha", "private": False}]
+            return [{"full_name": "DreamCo-Technologies/Alpha", "private": False}]
         with self.assertRaisesRegex(RuntimeError, "repeated repository"):
             collect_organization_issues(
                 "DreamCo-Technologies", repositories_api=repositories_api,
