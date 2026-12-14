@@ -384,7 +384,8 @@ jobs:
             website/data/buddy-success-program.js
             config/generated/repository_test_registry.json
             website/data/repository-test-registry.json
-            reports/BUDDY_SUCCESS_PROGRAM.md
+            reports/BUDDY_SUCCESS_PROGRAM.md \
+            website/data/buddy-control-plane.json
             website/data/bot-capability-tests/
           if-no-files-found: warn
           retention-days: 21
@@ -414,17 +415,29 @@ jobs:
         run: npm ci
       - name: Rebuild canonical bot fleet catalog from App_bots and runtime sources
         run: npx tsx tools/generate_bot_fleet_catalog.ts
-      - name: Rebuild dependent calculator and fleet-quality artifacts
+      - name: Execute repository-controlled sandbox capability contracts and refresh evidence
+        run: node --import tsx tools/run_bot_fleet_e2e.ts --write-only
+      - name: Rebuild fleet catalog from fresh sandbox evidence
+        run: npx tsx tools/generate_bot_fleet_catalog.ts
+      - name: Rebuild dependent calculator, fleet-quality, and Buddy Success artifacts
         run: |
           python3 tools/generate_buddy_bot_calculators.py
           npx tsx tools/generate_buddy_fleet_quality_program.ts
+          npx tsx tools/generate_buddy_success_program.ts
+      - name: Validate and publish Buddy control-plane registry
+        run: |
+          python3 -m pip install --disable-pip-version-check -r requirements/ci-model-foundry.txt
+          python3 tools/buddy_control_plane.py check
+          python3 tools/buddy_control_plane.py publish-registry
+          python3 -m unittest tests.test_buddy_control_plane
       - name: Verify generated contracts and regression tests
         run: |
           npm run buddy:fleet
+          npm run buddy:fleet:e2e
           npm run buddy:calculators
           npm run buddy:fleet-quality
           python3 -m unittest tests.test_buddy_bot_calculators
-          node --import tsx --test tests/bot-fleet-catalog.test.ts tests/fleet-quality-program.test.ts
+          node --import tsx --test tests/bot-fleet-catalog.test.ts tests/fleet-quality-program.test.ts tests/generate_buddy_success_program.test.ts tests/buddy-success-policy.test.ts tests/buddy-success-page.test.mjs
       - name: Commit generated artifacts to this review branch only
         env:
           BRANCH_NAME: ${{ github.head_ref }}
@@ -440,12 +453,21 @@ jobs:
             website/data/buddy-routing-index.js \
             website/data/bot-fleet/ \
             reports/BOT_FLEET_PROSPECTUS.md \
+            reports/BOT_FLEET_E2E.md \
+            website/data/bot-fleet-e2e.json \
+            website/data/buddy-capability-certifications.js \
+            website/data/bot-capability-tests/ \
             config/generated/bot_calculators.json \
             website/data/bot-calculators.json \
             reports/BOT_CALCULATORS.md \
             config/generated/buddy_fleet_quality_program.json \
+            config/generated/buddy_fleet_quality_program/ \
             website/data/buddy-fleet-quality-program.js \
-            reports/BUDDY_FLEET_QUALITY_PROGRAM.md
+            reports/BUDDY_FLEET_QUALITY_PROGRAM.md \
+            config/generated/buddy_success_program.json \
+            website/data/buddy-success-program.js \
+            reports/BUDDY_SUCCESS_PROGRAM.md \
+            website/data/buddy-control-plane.json
           if git diff --cached --quiet; then
             echo "All generated Buddy artifacts already match their source contracts." >> "$GITHUB_STEP_SUMMARY"
             exit 0

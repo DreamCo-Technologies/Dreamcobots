@@ -117,6 +117,11 @@ class RegistrySchemaTest(unittest.TestCase):
         errs = self.mutate(lambda r: self.job(r, "issue_cleaner").update(triggerable=True))
         self.assertTrue(any("destructive" in e for e in errs))
 
+    def test_cert_gate_is_owner_approved_report_write(self):
+        job = self.job(REGISTRY, "cert_gate")
+        self.assertEqual(job["risk_tier"], "writes_reports")
+        self.assertTrue(job["requires_owner_approval"])
+
     def test_writes_code_needs_owner_approval(self):
         errs = self.mutate(lambda r: self.job(r, "branch_health_resolve").update(requires_owner_approval=False))
         self.assertTrue(any("writes_code requires owner approval" in e for e in errs))

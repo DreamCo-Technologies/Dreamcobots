@@ -374,13 +374,19 @@
     {
       "sources": [
         "server/seed-supplemental-bots.ts",
-        "tools/generate_bot_fleet_catalog.ts"
+        "tools/generate_bot_fleet_catalog.ts",
+        "tools/generate_buddy_fleet_quality_program.ts",
+        "tools/generate_buddy_bot_calculators.py"
       ],
       "tests": [
         "tests/fleet-runtime.test.ts",
         "tests/supplemental-fleet.test.ts",
-        "tests/test_full_system_certification_workflow_order.py"
-      ]
+        "tests/test_full_system_certification_workflow_order.py",
+        "tests/bot-fleet-catalog.test.ts",
+        "tests/fleet-quality-program.test.ts",
+        "tests/test_buddy_bot_calculators.py"
+      ],
+      "reason": "Canonical fleet, calculator, and fleet-quality generators must keep generated registry/catalog/routing/shards/reports synchronized with their source contracts and their focused regression suites."
     },
     {
       "sources": [
