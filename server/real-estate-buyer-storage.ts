@@ -11,7 +11,7 @@ const proofReferenceSchema = z.string().trim().min(3).max(240)
     // Vault proof references are opaque identifiers, not contact fields. Do not misclassify
     // numeric-looking UUIDs as phone numbers; the vault owns the underlying proof record.
     if (/^vault:\/\/proof\/[A-Za-z0-9][A-Za-z0-9._-]{2,220}$/.test(value)) return true;
-    return !/(?:[\\w.+-]+@[\\w.-]+\\.[A-Za-z]{2,}|\\+?\\d[\\d\\s().-]{7,}\\d)/.test(value);
+    return !/(?:[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}|\+?\d[\d\s().-]{7,}\d)/.test(value);
   }, "Proof reference must not contain personal contact information");
 
 export const realEstateBuyerBuyboxSchema = z.object({
