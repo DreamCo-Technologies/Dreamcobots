@@ -1,4 +1,5 @@
 from __future__ import annotations
+import sqlite3
 import tempfile
 import unittest
 from pathlib import Path
@@ -85,6 +86,18 @@ class CommunityContributionTests(unittest.TestCase):
         self.assertTrue(revoked["copies_already_downloaded_or_forked_may_persist"])
         with self.assertRaises(CommunityContributionError):
             self.ledger.export_package(cid, owner_user_id="user-123", payload=request().payload)
+    def test_preview_rejects_changed_payload_and_ledger_does_not_store_payload(self):
+        receipt = self.ledger.prepare(request())
+        cid = receipt["contribution_id"]
+        self.ledger.approve(cid, reviewer_reference="review:123", human_review_passed=True)
+        changed = {"summary": "Changed content"}
+        with self.assertRaises(CommunityContributionError):
+            self.ledger.preview_package(cid, owner_user_id="user-123", payload=changed)
+        with sqlite3.connect(self.ledger.path) as db:
+            columns = {row[1] for row in db.execute("PRAGMA table_info(community_contributions)")}
+        self.assertNotIn("payload_json", columns)
+        self.assertIn("payload_reference_fingerprint", columns)
+
     def test_wrong_owner_cannot_revoke(self):
         receipt = self.ledger.prepare(request())
         with self.assertRaises(CommunityContributionError):
