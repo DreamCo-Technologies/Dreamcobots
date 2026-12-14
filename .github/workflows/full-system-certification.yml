@@ -418,10 +418,11 @@ jobs:
         run: node --import tsx tools/run_bot_fleet_e2e.ts --write-only
       - name: Rebuild fleet catalog from fresh sandbox evidence
         run: npx tsx tools/generate_bot_fleet_catalog.ts
-      - name: Rebuild dependent calculator and fleet-quality artifacts
+      - name: Rebuild dependent calculator, fleet-quality, and Buddy Success artifacts
         run: |
           python3 tools/generate_buddy_bot_calculators.py
           npx tsx tools/generate_buddy_fleet_quality_program.ts
+          npx tsx tools/generate_buddy_success_program.ts
       - name: Verify generated contracts and regression tests
         run: |
           npm run buddy:fleet
@@ -429,7 +430,7 @@ jobs:
           npm run buddy:calculators
           npm run buddy:fleet-quality
           python3 -m unittest tests.test_buddy_bot_calculators
-          node --import tsx --test tests/bot-fleet-catalog.test.ts tests/fleet-quality-program.test.ts
+          node --import tsx --test tests/bot-fleet-catalog.test.ts tests/fleet-quality-program.test.ts tests/generate_buddy_success_program.test.ts tests/buddy-success-policy.test.ts tests/buddy-success-page.test.mjs
       - name: Commit generated artifacts to this review branch only
         env:
           BRANCH_NAME: ${{ github.head_ref }}
@@ -454,7 +455,10 @@ jobs:
             reports/BOT_CALCULATORS.md \
             config/generated/buddy_fleet_quality_program.json \
             website/data/buddy-fleet-quality-program.js \
-            reports/BUDDY_FLEET_QUALITY_PROGRAM.md
+            reports/BUDDY_FLEET_QUALITY_PROGRAM.md \
+            config/generated/buddy_success_program.json \
+            website/data/buddy-success-program.js \
+            reports/BUDDY_SUCCESS_PROGRAM.md
           if git diff --cached --quiet; then
             echo "All generated Buddy artifacts already match their source contracts." >> "$GITHUB_STEP_SUMMARY"
             exit 0
