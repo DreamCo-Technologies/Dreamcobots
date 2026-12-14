@@ -32,7 +32,8 @@
       "does_not_prove": [
         "coding_exercise_completed",
         "model_weights_updated"
-      ]
+      ],
+      "runtime_event_category": "study_learning_completed"
     },
     {
       "id": "coding_exercise_completed",
@@ -52,7 +53,8 @@
       "does_not_prove": [
         "study_mastery",
         "model_weights_updated"
-      ]
+      ],
+      "runtime_event_category": "coding_exercise_completed"
     },
     {
       "id": "full_weight_update_completed",
@@ -83,7 +85,8 @@
       "does_not_prove": [
         "study_session_completed",
         "coding_exercise_completed"
-      ]
+      ],
+      "runtime_event_category": "full_weight_update_completed"
     }
   ],
   "status_values": [
@@ -120,5 +123,22 @@
     "rights_clearance_before_ingestion": true,
     "holdout_never_used_for_training": true,
     "secret_or_credential_training_prohibited": true
+  },
+  "runtime_evidence_pipeline": {
+    "event_schema": "dreamco.buddy.daily_distillation_events.v1",
+    "event_inbox": "buddy/learning/daily_distillation_events.json",
+    "verifier": "buddy/learning/daily_distillation_measurements.py",
+    "report": "artifacts/daily-distillation-report.json",
+    "authentication": {
+      "algorithm": "HMAC-SHA256",
+      "environment_secret": "BUDDY_DISTILLATION_EVIDENCE_HMAC_KEY",
+      "missing_or_invalid_signature": "blocked",
+      "key_must_be_available_only_to_trusted_runtime_emitters_and_verifier": true
+    },
+    "artifact_integrity": "SHA-256",
+    "required_rollup_targets": 120,
+    "no_event_status": "unknown",
+    "no_event_is_success": false,
+    "production_promotion": false
   }
 }
