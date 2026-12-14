@@ -19,7 +19,7 @@ class BuddyGitHubCPUTrainingProofTests(unittest.TestCase):
             self.assertLess(receipt["train"]["loss_after"], receipt["train"]["loss_before"])
             self.assertLess(receipt["validation"]["loss_after"], receipt["validation"]["loss_before"])
             self.assertEqual(receipt["final_weights_sha256"], receipt["reload_weights_sha256"])
-                        self.assertFalse(receipt["canonical_120_target"])
+            self.assertFalse(receipt["canonical_120_target"])
             self.assertFalse(receipt["sellable"])
             checkpoint = output / receipt["checkpoint_path"]
             self.assertEqual(hashlib.sha256(checkpoint.read_bytes()).hexdigest(), receipt["checkpoint_sha256"])
