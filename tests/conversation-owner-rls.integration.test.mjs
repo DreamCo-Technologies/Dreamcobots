@@ -10,8 +10,9 @@ test("OAuth login suite loads the TypeScript runtime for RLS integration imports
 });
 
 const databaseUrl = process.env.BUDDY_RLS_TEST_DATABASE_URL;
+const adminDatabaseUrl = process.env.BUDDY_RLS_TEST_ADMIN_DATABASE_URL;
 test("PostgreSQL RLS isolates Buddy conversations and messages for non-bypass OAuth owners", {
-  skip: !databaseUrl,
+  skip: !databaseUrl || !adminDatabaseUrl,
 }, async () => {
   const pg = await import("pg");
   const Pool = pg.Pool ?? pg.default?.Pool;
@@ -23,7 +24,12 @@ test("PostgreSQL RLS isolates Buddy conversations and messages for non-bypass OA
   const bypassRoleName = `buddy_rls_bypass_${suffix}`;
   const appPassword = randomBytes(24).toString("hex");
   const bypassPassword = randomBytes(24).toString("hex");
-  const admin = new Pool({ connectionString: databaseUrl, max: 1 });
+  assert.notEqual(
+    new URL(adminDatabaseUrl).username,
+    new URL(databaseUrl).username,
+    "RLS test provisioning must use a distinct administrator database role",
+  );
+  const admin = new Pool({ connectionString: adminDatabaseUrl, max: 1 });
   let app;
   let bypass;
   let schemaCreated = false;
