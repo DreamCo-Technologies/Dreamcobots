@@ -70,6 +70,19 @@ This is an access/inventory discrepancy, not proof that the repositories were de
 | Go | Cloud repository exists; no Training Strategy College adapter verified yet | Planned |
 | GPU / robotics / industrial runtimes | Supporting environments discovered; strategy-specific hardware adapters and measurements not yet verified | Planned |
 
+## VC-LOG-001 cross-language Arena implementation
+
+The four native submissions now use the same equal-timestamp rule: select the lexicographically greatest canonical JSON record, independent of input order. Their PR commits are pinned in the central sandbox workflow branch, not merged to main.
+
+| Runtime | VC-LOG PR | Exact-head repository CI | Central sandbox |
+|---|---|---|---|
+| Python | [dreamco-language-labs #12](https://github.com/DreamCo-Technologies/dreamco-language-labs/pull/12) | Passed, run [49490756123](https://github.com/DreamCo-Technologies/dreamco-language-labs/actions/runs/49490756123) | Pending |
+| C | [dreamco-c-embedded #16](https://github.com/DreamCo-Technologies/dreamco-c-embedded/pull/16) | Passed, run [49490761077](https://github.com/DreamCo-Technologies/dreamco-c-embedded/actions/runs/49490761077) | Pending |
+| Rust | [dreamco-rust-runtime #17](https://github.com/DreamCo-Technologies/dreamco-rust-runtime/pull/17) | Passed, run [49490766728](https://github.com/DreamCo-Technologies/dreamco-rust-runtime/actions/runs/49490766728) | Pending |
+| Swift | [dreamco-swift-platform #19](https://github.com/DreamCo-Technologies/dreamco-swift-platform/pull/19) | Build, unit/security-contract tests, compiled Arena tests, and VC-LOG submission build passed; workflow completion pending | Pending |
+
+Central runner: [Dreamcobots PR #19499](https://github.com/DreamCo-Technologies/Dreamcobots/pull/19499). It runs the full VC-LOG fixture plus forward and reversed duplicate-tie probes inside the network-disabled Docker sandbox. VC-LOG-001 remains catalogued as spec-only until that exact-head sandbox workflow passes.
+
 ## Required per-repository lifecycle
 
 Every repository must independently progress through:
