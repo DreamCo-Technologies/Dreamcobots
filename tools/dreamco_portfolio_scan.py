@@ -361,12 +361,12 @@ def render_markdown(report:dict[str,Any])->str:
       f"- 24-hour sandbox soak: {soak.get('status','unknown')} (history file present: {soak.get('history_file_present','unknown')}).",
       f"- [120-model registry]({model.get('registry_source_url','https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/config/model-fleet-120-registry.json')}) · [runtime connection evidence]({connections.get('source_url','https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/config/runtime-connection-evidence.json')}) · [production ledger]({production.get('source_url','https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/config/generated/production-evidence-ledger.json')}).",
       "","## All 120 canonical model targets","","| Model ID | Target | Class | Registry status | Parameters | Weights path | Training receipt path | Holdout path | Sandbox receipt | Source |",
-      "|---|---|---|---|---:|---|---|---|---|---|"]
+      "|---|---|---|---|---:|---|---|---|---|---|"])
     for target in model.get("targets",[]):
         artifacts=target.get("artifact_presence",{})
         lines.append(f"| {target.get('model_id','unknown')} | {target.get('model_name','unknown')} | {target.get('model_class','unknown')} | {target.get('model_status','unknown')} | {target.get('parameter_count_target','unknown')} | {artifacts.get('weights',False)} | {artifacts.get('training_receipt',False)} | {artifacts.get('private_holdout',False)} | {target.get('sandbox_receipt_status','unknown')} | [registry]({target.get('source_url','https://github.com/DreamCo-Technologies/Dreamcobots')}) |")
-      "","## Repository status","","| Repository | Language | Issues | PRs | Green runs | Failed runs | Missing foundations | Needs testing | Sandbox | Integration | Live | Production |",
-      "|---|---|---:|---:|---:|---:|---|---|---|---|---|---|"]
+    lines.extend(["","## Repository status","","| Repository | Language | Issues | PRs | Green runs | Failed runs | Missing foundations | Needs testing | Sandbox | Integration | Live | Production |",
+      "|---|---|---:|---:|---:|---:|---|---|---|---|---|---|"])
     for r in report["repositories"]:
         board=r["status_board"]
         missing_text=", ".join(board["missing_foundations"]) or "none observed"
