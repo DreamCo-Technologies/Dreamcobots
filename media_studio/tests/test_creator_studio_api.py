@@ -285,3 +285,17 @@ def test_plan_endpoint_rejects_unverified_or_partial_cast_resolution():
         "asset_selection_ids": ["voice-enrollment-1"],
     })
     assert response.status_code == 403
+
+
+def test_commercial_creator_job_is_blocked_while_release_flag_is_false(monkeypatch):
+    monkeypatch.delenv("COMMERCIAL_LICENSING_ENABLED", raising=False)
+    client, pipeline = build_client()
+    request = payload()
+    request["commercial_intent"] = True
+    response = client.post(
+        "/api/buddy/creator/jobs",
+        headers={"Idempotency-Key": "commercial-flag-closed"},
+        json=request,
+    )
+    assert response.status_code == 503
+    assert pipeline.submitted is None
