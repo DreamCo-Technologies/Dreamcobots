@@ -1,0 +1,59 @@
+name: GameTitan Spatial and GIS Contracts
+on:
+  pull_request:
+    paths: ["buddy/gaming/**", "tests/test_gametitan_*.py", ".github/workflows/gametitan-spatial-gis.yml"]
+  push:
+    branches: [main]
+    paths: ["buddy/gaming/**", "tests/test_gametitan_*.py", ".github/workflows/gametitan-spatial-gis.yml"]
+  schedule:
+    - cron: "23 8 * * 2"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: gametitan-spatial-gis-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  deterministic-contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: Compile GameTitan spatial and GIS modules
+        run: python -m py_compile buddy/gaming/spatial/quadtree.py buddy/gaming/gis/osm.py
+      - name: Run deterministic contracts
+        run: python -m unittest tests.test_gametitan_quadtree tests.test_gametitan_osm tests.test_gametitan_osm_live -v
+      - name: Check 120-model and distillation truth boundaries
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          fleet=json.loads(Path("config/model-fleet-120-registry.json").read_text())
+          assert fleet["canonical_model_count"]==120
+          assert fleet["counts"]["masterbot_models"]==65
+          assert fleet["counts"]["domain_specialist_models"]==55
+          assert fleet["counts"]["total_independent_models"]==120
+          assert fleet["status"]=="OWNER_APPROVED_TARGET_NOT_TRAINED"
+          assert fleet["counts"]["shared_trainable_backbones"]==0
+          policy=json.loads(Path("config/language_arena/teacher-provider-policy.json").read_text())
+          assert policy["execution_policy"]["sandbox_required"] is True
+          assert policy["execution_policy"]["automatic_weight_training"] is False
+          print("Registry and review-only distillation truth contracts passed.")
+          PY
+  live-overpass:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-python@v5
+        with: {python-version: "3.12"}
+      - name: Verify real OpenStreetMap Overpass fetch
+        env:
+          GAMETITAN_OSM_LIVE: "1"
+          GAMETITAN_OSM_USER_AGENT: "DreamCo-GameTitan-CI/1.0 (https://github.com/DreamCo-Technologies/Dreamcobots)"
+        run: python -m unittest tests.test_gametitan_osm_live -v
