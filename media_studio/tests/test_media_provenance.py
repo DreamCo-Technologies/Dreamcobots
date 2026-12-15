@@ -10,8 +10,12 @@ class EvidenceLedger:
     def __init__(self):
         self.receipts = []
 
-    def record_receipt(self, domain, receipt):
-        self.receipts.append((domain, receipt))
+    def record_media_provenance_receipt(self, receipt, *, signature_verifier):
+        payload = {key: value for key, value in receipt.items()
+                   if key not in {"provenance_signature", "evidence_receipt_id"}}
+        from media_studio.rights.signing import canonical_payload_digest
+        assert signature_verifier(canonical_payload_digest(payload), receipt["provenance_signature"])
+        self.receipts.append(receipt)
         return f"evidence-{len(self.receipts)}"
 
 
@@ -31,7 +35,7 @@ def test_provenance_receipt_hashes_actual_render_bytes_and_signs(tmp_path, monke
     assert receipt["output_sha256"] == hashlib.sha256(b"actual rendered bytes").hexdigest()
     assert receipt["evidence_receipt_id"] == "evidence-1"
     assert emitter.verify(receipt)
-    assert ledger.receipts[0][0] == "specialist_runtime"
+    assert ledger.receipts[0]["receipt_id"] == "prov-1"
 
 
 def test_provenance_receipt_rejects_outside_root_and_hash_mismatch(tmp_path, monkeypatch):
