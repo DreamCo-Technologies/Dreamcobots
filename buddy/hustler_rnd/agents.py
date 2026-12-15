@@ -96,14 +96,27 @@ class RDSynthesizer:
         ], paid_approval_id=paid_approval_id)
         result = response["result"]
         ids = result.get("evidence_record_ids")
-        if not isinstance(ids, list) or not ids or any(str(item) not in allowed_ids for item in ids):
+        if not isinstance(ids, list) or not ids or any(
+            not isinstance(item, str) or item not in allowed_ids for item in ids
+        ):
             raise ValueError("model returned missing or unsupported evidence record IDs")
-        if not isinstance(result.get("hypothesis"), str) or not result["hypothesis"].strip():
-            raise ValueError("model response is missing a hypothesis")
+        hypothesis = result.get("hypothesis")
+        rationale = result.get("rationale", "")
+        contradictions = result.get("contradictions_or_gaps", [])
+        experiments = result.get("next_experiments", [])
+        if not isinstance(hypothesis, str) or not hypothesis.strip() or len(hypothesis) > 3000:
+            raise ValueError("model response is missing a valid hypothesis")
+        if not isinstance(rationale, str) or len(rationale) > 6000:
+            raise ValueError("model rationale must be text up to 6000 characters")
+        for field_name, values in (("contradictions_or_gaps", contradictions), ("next_experiments", experiments)):
+            if not isinstance(values, list) or len(values) > 20 or any(
+                not isinstance(value, str) or not value.strip() or len(value) > 1000 for value in values
+            ):
+                raise ValueError("model response has an invalid " + field_name + " list")
         return {"status": "HYPOTHESIS_ONLY", "research_question": question,
-                "hypothesis": result["hypothesis"], "rationale": str(result.get("rationale", "")),
-                "contradictions_or_gaps": result.get("contradictions_or_gaps", []),
-                "evidence_record_ids": ids, "next_experiments": result.get("next_experiments", []),
+                "hypothesis": hypothesis, "rationale": rationale,
+                "contradictions_or_gaps": contradictions,
+                "evidence_record_ids": ids, "next_experiments": experiments,
                 "provider": response["provider"], "model": response["model"],
                 "clinical_or_product_claim_authorized": False,
                 "patentability_or_novelty_established": False,
