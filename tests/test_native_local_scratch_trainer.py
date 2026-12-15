@@ -51,7 +51,7 @@ def exact_45m_recipe():
             "positional_embedding": "rotary_parameter_free",
         },
         "tokenizer": {
-            "algorithm": "DreamCo native byte-fallback tokenizer",
+            "algorithm": "DreamCo native byte-level BPE tokenizer with full UTF-8 byte fallback",
             "vocab_size": 512,
             "division_owned": True,
             "fit_split": "train",
