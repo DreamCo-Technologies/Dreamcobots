@@ -1,0 +1,73 @@
+name: Clean-Room Ownership and Training Gate
+
+on:
+  pull_request:
+    paths:
+      - "scripts/ownership_curriculum_builder.py"
+      - "tests/test_ownership_curriculum_builder.py"
+      - "data/bootcamp/cleanroom_blueprints.jsonl"
+      - ".github/workflows/ownership_and_training_gate.yml"
+      - "THIRD_PARTY_NOTICES.md"
+  push:
+    branches: [main]
+    paths:
+      - "scripts/ownership_curriculum_builder.py"
+      - "tests/test_ownership_curriculum_builder.py"
+      - "data/bootcamp/cleanroom_blueprints.jsonl"
+      - ".github/workflows/ownership_and_training_gate.yml"
+      - "THIRD_PARTY_NOTICES.md"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ownership-gate-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  ownership-screen:
+    name: Clean-room provenance contract
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run ownership gate contract tests
+        run: python -m unittest tests.test_ownership_curriculum_builder -v
+      - name: Verify seven-domain coverage manifest when blueprints exist
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ ! -f data/bootcamp/cleanroom_blueprints.jsonl ]]; then
+            echo "::error::Missing reviewed cleanroom_blueprints.jsonl; training remains blocked."
+            exit 1
+          fi
+          python scripts/ownership_curriculum_builder.py \
+            --input data/bootcamp/cleanroom_blueprints.jsonl \
+            --output /tmp/cleanroom-corpus.jsonl \
+            --manifest /tmp/cleanroom-manifest.json
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          expected = {
+              "freecodecamp_engineering", "huggingface_ml_benchmarks",
+              "onet_occupations_tasks", "official_vendor_security_docs",
+              "open_academic_textbooks", "gov_grants_procurement",
+              "dreamco_ci_debugging_sims",
+          }
+          manifest = json.loads(Path("/tmp/cleanroom-manifest.json").read_text())
+          counts = manifest["domain_counts"]
+          missing = sorted(d for d in expected if counts.get(d, 0) < 1)
+          if missing:
+              raise SystemExit("Missing required domains: " + ", ".join(missing))
+          if manifest["ownership_guarantee"] is not False:
+              raise SystemExit("Invalid ownership guarantee assertion")
+          print("Seven-domain provenance coverage passed; legal review remains mandatory.")
+          PY
+      - name: Ensure training gate is not bypassed
+        run: |
+          test -f buddy/training/training_gate.py || { echo "::error::Training readiness gate missing"; exit 1; }
