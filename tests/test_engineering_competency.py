@@ -7,6 +7,7 @@ from buddy.learning.engineering_competency import (
     QUESTION_COUNT,
     create_exam,
     grade_exam,
+    load_exam,
 )
 
 
@@ -25,15 +26,15 @@ class EngineeringCompetencyExamTests(unittest.TestCase):
         return answers
 
     def test_every_cycle_has_100_unique_questions_and_new_ids(self):
-        first = create_exam("repo-test:main:abc123")
-        second = create_exam("repo-test:main:def456")
+        first = create_exam("repo-test:main:abc123", self.database)
+        second = create_exam("repo-test:main:def456", self.database)
         self.assertEqual(len(first.questions), QUESTION_COUNT)
         self.assertEqual(len({q["question_id"] for q in first.questions}), QUESTION_COUNT)
         self.assertNotEqual({q["question_id"] for q in first.questions}, {q["question_id"] for q in second.questions})
         self.assertTrue(all(set(q["options"]) == set("ABCD") for q in first.questions))
 
     def test_each_question_has_a_distinct_competency_specific_correct_policy(self):
-        exam = create_exam("repo-test:main:unique-policies")
+        exam = create_exam("repo-test:main:unique-policies", self.database)
         correct_policies = {
             question["options"][exam._answer_key[question["question_id"]]]
             for question in exam.questions
@@ -67,26 +68,38 @@ class EngineeringCompetencyExamTests(unittest.TestCase):
         self.assertEqual(result["autonomy_level"], "instructor_led_remediation")
 
     def test_below_92_requires_remediation(self):
-        exam = create_exam("repo-test:main:91pct")
+        exam = create_exam("repo-test:main:91pct", self.database)
         result = grade_exam(
             exam,
             self.perfect_answers(exam, wrong=9),
             practical_checks={"repair": True},
             independent_reviewer="instructor-gpt6",
+            database=self.database,
         )
         self.assertEqual(result["score_percent"], 91)
         self.assertFalse(result["qualified"])
 
     def test_self_review_is_rejected(self):
-        exam = create_exam("repo-test:main:self-review")
+        exam = create_exam("repo-test:main:self-review", self.database)
         with self.assertRaisesRegex(ValueError, "independent reviewer"):
             grade_exam(exam, self.perfect_answers(exam), practical_checks={"repair": True},
-                       independent_reviewer="buddy", candidate_id="buddy")
+                       independent_reviewer="buddy", candidate_id="buddy", database=self.database)
 
     def test_missing_or_extra_answers_are_rejected(self):
-        exam = create_exam("repo-test:main:incomplete")
+        exam = create_exam("repo-test:main:incomplete", self.database)
         with self.assertRaisesRegex(ValueError, "exactly one response"):
-            grade_exam(exam, {}, practical_checks={"repair": True}, independent_reviewer="instructor")
+            grade_exam(exam, {}, practical_checks={"repair": True}, independent_reviewer="instructor", database=self.database)
+
+    def test_exam_can_be_reloaded_for_independent_grading(self):
+        exam = create_exam("repo-test:main:reload", self.database)
+        reloaded = load_exam("repo-test:main:reload", self.database)
+        self.assertEqual([q["question_id"] for q in exam.questions],
+                         [q["question_id"] for q in reloaded.questions])
+        self.assertEqual(dict(exam._answer_key), dict(reloaded._answer_key))
+        result = grade_exam(reloaded, self.perfect_answers(reloaded),
+                            practical_checks={"isolated_repair": True},
+                            independent_reviewer="instructor-gpt6", database=self.database)
+        self.assertTrue(result["qualified"])
 
     def test_duplicate_cycle_cannot_be_persisted_or_graded_twice(self):
         exam = create_exam("repo-test:main:unique-cycle", self.database)
