@@ -1293,6 +1293,6 @@
   "UNASSIGNED": "SPEC_ONLY"
  },
  "links_broken": [],
- "policy": "CI fails when a bot drops below its baseline state, a new internal link breaks, or manifests drift. Raise the baseline (--write-baseline) in the PR that lifts bots; never lower it to hide a regression.",
+ "policy": "CI fails when a bot drops below its evidence-backed baseline state, a new internal link breaks, or manifests drift. TESTED requires a passing hand-written bot-specific fixture; generated fixtures never count. Baseline reductions are allowed only for documented evidence-policy corrections with reviewed before/after counts, never to hide a regression.",
  "schema": "dreamco.fleet_runtime_baseline.v1"
 }
