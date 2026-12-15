@@ -32,6 +32,19 @@ class LocalByteTokenizerTests(unittest.TestCase):
         self.assertEqual([row["dataset_id"] for row in holdout], ["holdout-a"])
         self.assertNotEqual(training[0]["policy_decision_id"], holdout[0]["policy_decision_id"])
 
+    def test_holdout_budget_is_checked_before_tokenizer_allocation(self):
+        from unittest.mock import patch
+
+        class RejectingTokenizer:
+            def encode(self, text):
+                raise AssertionError("over-budget holdout must not be tokenized")
+
+        with patch.object(TRAINER, "corpus", return_value=iter(["x" * 8])):
+            with self.assertRaisesRegex(ValueError, "private holdout exceeds the signed tokenizer evaluation budget"):
+                TRAINER._evaluate_holdout(
+                    RejectingTokenizer(), {"datasets": []}, "DIV-01", 4
+                )
+
     def test_tokenizer_artifact_hashes_are_complete_and_deterministic(self):
         tokenizer = LocalByteTokenizer(512)
         with tempfile.TemporaryDirectory() as tmp:
