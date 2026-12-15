@@ -30,6 +30,9 @@ def test_daily_builder_creates_120_independent_packages_and_1200_exercises(tmp_p
         package = json.loads(path.read_text(encoding="utf-8"))
         assert package["exercise_count"] == 10
         assert len(package["exercises"]) == 10
+        assert package["image_exercise_count"] == 1
+        assert sum(item["modality"] == "image" for item in package["exercises"]) == 1
+        assert package["learning_map_is_training_data"] is False
         assert {exercise["level"] for exercise in package["exercises"]} == set(LEVELS)
         assert len({exercise["prompt"] for exercise in package["exercises"]}) == 10
         assert package["run_control"]["execution_started"] is False
