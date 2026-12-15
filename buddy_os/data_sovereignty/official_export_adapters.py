@@ -91,6 +91,27 @@ class SpotifyOAuthApiClient:
             raise RuntimeError("FAIL-CLOSED: Spotify OAuth API client factory is required.")
         self.client_factory = client_factory
 
+    def describe(self) -> DataSource:
+        return DataSource(
+            source_id="spotify_oauth_api",
+            display_name="Spotify Web API (scoped OAuth)",
+            data_categories=tuple(self.REQUIRED_SCOPES),
+            capabilities=("oauth_scoped_read",),
+            limitations=("Only explicitly granted scopes are available.",
+                         "API pagination is partial until the provider client completes every page.",
+                         "This is not a complete Spotify privacy archive."),
+            connected=False,
+        )
+
+    def request_export(self, categories: tuple[str, ...]) -> dict:
+        selected = tuple(sorted(set(categories)))
+        if not selected or not set(selected).issubset(self.REQUIRED_SCOPES):
+            raise ValueError("Unsupported Spotify OAuth export category.")
+        scopes = sorted(set().union(*(self.REQUIRED_SCOPES[item] for item in selected)))
+        return {"source_id": "spotify_oauth_api", "status": "OAUTH_SESSION_REQUIRED",
+                "categories": list(selected), "required_scopes": scopes,
+                "training_allowed": False}
+
     def fetch_authorized_archive(self, oauth_token: str, granted_scopes: set[str],
                                  categories: tuple[str, ...]) -> dict:
         if not oauth_token:
