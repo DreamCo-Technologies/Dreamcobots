@@ -12,7 +12,6 @@ import argparse
 import hashlib
 import json
 import re
-from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
@@ -188,7 +187,7 @@ def build(source: dict[str, Any]) -> dict[str, Any]:
         "version": source["version"],
         "title": source["title"],
         "owner": source["owner"],
-        "generated_at": datetime.now(timezone.utc).isoformat(),
+        "build_policy": "deterministic_from_pinned_source_blueprint",
         "source_blueprint": "config/dreamco-proprietary-education-curriculum.json",
         "source_sha256": sha256(canonical(source)),
         "summary": {
