@@ -434,7 +434,7 @@ def main(argv: list[str] | None = None) -> int:
         print(f"[{item.status}] {item.root_cause_id}: {item.name}")
         for detail in item.details:
             print("  - " + detail)
-    print(f"Receipt: {args.receipt.relative_to(ROOT)}")
+    print(f"Receipt: {args.receipt.resolve().relative_to(ROOT.resolve())}")
     print(f"Overall: {report['overall_status']}")
     return 1 if blocked else 0
 
