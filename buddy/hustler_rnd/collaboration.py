@@ -183,6 +183,8 @@ def activate_collaboration_plan(
     if not isinstance(expected, str) or _digest(candidate) != expected:
         raise ValueError("collaboration plan digest mismatch")
     participant_ids = {row["participant_id"] for row in candidate["participants"]}
+    if any(row["role"] == "collaborator" and row.get("host_identity_verified") is not True for row in candidate["participants"]):
+        raise PermissionError("every collaborator requires host-verified identity and expertise before activation")
     if not isinstance(acceptances, list) or len(acceptances) != len(participant_ids):
         raise PermissionError("every participant must provide one signed acceptance")
     if not callable(consent_verifier) or not callable(agreement_verifier):
