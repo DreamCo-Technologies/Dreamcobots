@@ -83,7 +83,7 @@ class SQLiteEvidenceLedger:
                     state_json TEXT NOT NULL,
                     committed_at TEXT NOT NULL
                 );
-            )")
+            """)
 
     def consume_approval_nonce(self, nonce: str, approval_id: str) -> None:
         if not nonce or not approval_id:
