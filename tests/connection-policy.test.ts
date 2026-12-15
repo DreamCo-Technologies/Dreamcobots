@@ -17,6 +17,8 @@ import {
 } from "../server/token-transfer";
 import type { PlatformConnection } from "../shared/schema";
 
+const stripeFixtureToken = "sk_live_" + "A".repeat(24);
+
 test("connection plans store references rather than credential values", () => {
   const parsed = connectionPlanRequestSchema.parse({
     platform: "custom-api",
@@ -56,7 +58,6 @@ test("business database and server plans preserve least-privilege settings", () 
 });
 
 test("token-shaped values and credential-bearing URLs are rejected", () => {
-  const stripeFixtureToken = "sk_live_" + "A".repeat(24);
   const token = connectionPlanRequestSchema.safeParse({
     platform: "custom-api",
     name: "Client API",
