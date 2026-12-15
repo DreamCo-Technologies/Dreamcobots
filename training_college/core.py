@@ -189,7 +189,7 @@ def certify_strategy(*, candidate: TrainerStrategy, baseline: TrainerStrategy,
     production alias, deploys a model, or grants mastery.
     """
     import time
-    if not division_target or not re.fullmatch(r"(masterbot-\\d{3}|domain-[a-z0-9-]+)", division_target) or not suite_id or not split_id:
+    if not division_target or not re.fullmatch(r"(masterbot-\d{3}|domain-[a-z0-9-]+)", division_target) or not suite_id or not split_id:
         raise TrainingContractError("canonical division_target, suite_id, and split_id are required")
     if baseline.college_id != "college_0_statistical":
         raise TrainingContractError("certification baseline must be a College 0 statistical strategy")
