@@ -15,14 +15,16 @@
       "title": "High-speed log and spec parser",
       "status": "spec_only",
       "objective": "Normalize noisy business/event lines into validated, deduplicated JSON records.",
-      "input_contract": "UTF-8 line stream with timestamps, event IDs, optional fields, malformed rows and duplicate IDs.",
+      "input_contract": "UTF-8 JSON-lines stream; timestamps must be real UTC calendar values in exact YYYY-MM-DDTHH:MM:SS.ffffffZ form; records may include optional fields, malformed rows and duplicate IDs.",
       "output_contract": "Canonical JSON array sorted by event timestamp and stable event ID; malformed rows reported separately.",
       "correctness_dimensions": [
         "field normalization",
         "schema validation",
         "duplicate resolution",
         "malformed input handling",
-        "stable ordering"
+        "stable ordering",
+        "canonical UTC timestamp validation",
+        "input-order-independent duplicate tie-breaking"
       ],
       "scale": "100000 mixed records",
       "reference_status": "python_reference_available_not_four_language_complete",
