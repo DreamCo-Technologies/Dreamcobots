@@ -119,6 +119,22 @@ class SpecializedEngineTests(unittest.TestCase):
         with self.assertRaises(LLMClientError):
             complete_json("ollama", "local-test", messages, data_classification="internal")
 
+    def test_anthropic_adapter_receives_system_prompt_separately(self):
+        response = {"response_text": "{\"ok\": true}", "provider_id": "anthropic",
+                    "model": "claude-test", "status": "COMPLETED"}
+        with patch.dict(os.environ, {"DREAMCO_ANTHROPIC_ALLOWED_MODELS": "claude-test"}):
+            with patch("buddy.models.native_provider_runtime.anthropic_messages", return_value=response) as adapter:
+                result = complete_json(
+                    "anthropic", "claude-test",
+                    [{"role": "system", "content": "system instructions"},
+                     {"role": "user", "content": "return JSON"}],
+                    paid_approval_id="approved",
+                )
+        self.assertTrue(result["result"]["ok"])
+        args, kwargs = adapter.call_args
+        self.assertEqual(args[1], [{"role": "user", "content": "return JSON"}])
+        self.assertEqual(kwargs["system"], "system instructions")
+
     def test_rd_hypothesis_needs_multiple_evidence_records(self):
         with self.assertRaises(ValueError):
             RDSynthesizer().synthesize("Research question", [
