@@ -17,6 +17,7 @@ from training_college.college_2_supervised_peft.dora_aft import (
     DoRALinear,
     PEFTDoRABackend,
     frozen_base_fingerprint,
+    _tensor_sha256,
     iter_dora_layers,
 )
 from training_college.core import (
@@ -98,6 +99,21 @@ def strategy(seed=17, tokenizer_sha=TOKENIZER_SHA, revision="aaaaaaaaaaaaaaaaaaa
 
 
 class DoRAAFTTests(unittest.TestCase):
+    def test_tensor_fingerprint_streams_exact_view_bytes(self):
+        base = torch.arange(40, dtype=torch.float32)
+        contiguous_offset_view = base[7:23]
+        self.assertTrue(contiguous_offset_view.is_contiguous())
+        self.assertGreater(contiguous_offset_view.storage_offset(), 0)
+        self.assertEqual(
+            _tensor_sha256(contiguous_offset_view),
+            _tensor_sha256(contiguous_offset_view.clone()),
+        )
+        non_contiguous_view = base.reshape(8, 5)[:, 1:4]
+        self.assertEqual(
+            _tensor_sha256(non_contiguous_view),
+            _tensor_sha256(non_contiguous_view.clone()),
+        )
+
     def test_dora_initialization_preserves_base_output_and_freezes_base(self):
         torch.manual_seed(5)
         base = nn.Linear(5, 4)
