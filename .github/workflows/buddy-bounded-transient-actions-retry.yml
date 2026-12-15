@@ -181,3 +181,28 @@ jobs:
           path: reports/actions-transient-retry-manual.json
           if-no-files-found: warn
           retention-days: 30
+
+
+  skip-retry-with-explicit-reason:
+    if: >-
+      ${{
+        github.event_name == 'workflow_run' &&
+        (
+          github.event.workflow_run.conclusion != 'failure' ||
+          github.event.workflow_run.run_attempt != 1 ||
+          github.event.workflow_run.name == 'Buddy Bounded Transient Actions Retry' ||
+          github.event.workflow_run.name == '.github/workflows/buddy-bounded-transient-actions-retry.yml'
+        )
+      }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    permissions:
+      contents: read
+    steps:
+      - name: Record why no retry was attempted
+        env:
+          CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+          WORKFLOW_NAME: ${{ github.event.workflow_run.name }}
+        run: |
+          echo "No retry requested: conclusion=$CONCLUSION attempt=$ATTEMPT workflow=$WORKFLOW_NAME"
