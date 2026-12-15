@@ -14,7 +14,7 @@ All signed JSON uses Ed25519 over canonical UTF-8 JSON (sorted keys and compact 
 
 ## Protected environment trust anchors
 
-Set these fingerprints through the protected local secret store or CI environment; never place private signing keys or fingerprints in a user-controlled dataset:
+Set these fingerprints through the protected local secret store or CI environment; never place private signing keys or fingerprints in a user-controlled dataset. The active worker environment must also set `BUDDY_TRAINING_WORKER_ID`, `BUDDY_TRAINING_ATTESTATION_ID`, and `BUDDY_TRAINING_RUNTIME_SHA256` (JSON mapping) to values supplied by the trusted worker attestor. The gate compares these live values to the signed attestation so a valid attestation cannot be replayed on a different worker or runtime:
 
 - `BUDDY_TRAINING_DATASET_PUBLIC_KEY_SHA256`
 - `BUDDY_TRAINING_TICKET_PUBLIC_KEY_SHA256`
