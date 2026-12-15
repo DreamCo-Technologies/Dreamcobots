@@ -178,9 +178,11 @@ def build(out,registry,day,workflow_url,progress_path,selected_model_id=None,sel
                 prompt += f" Canonical curriculum goal for {level}: {stage['goal']}."
             if stage.get("practice"):
                 prompt += f" Guided practice: {stage['practice']}."
-            source_refs=[f"https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/{target['source_registry']}",
-                "https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md"]+
-                [f"https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/{path}" for path in target.get("mission_source_refs",[])]
+            source_refs=(
+                [f"https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/{target['source_registry']}",
+                 "https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md"]
+                + [f"https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/{path}" for path in target.get("mission_source_refs",[])]
+            )
             rubric_criteria=["correctness","source provenance","safety and privacy","reproducibility","independent verification"]
             exercises.append({"exercise_id":f"{pid}-E{n:02d}","package_id":pid,"model_id":target["model_id"],
               "capability_id":f"{target['model_id']}:{level}:exercise-{n:02d}",
