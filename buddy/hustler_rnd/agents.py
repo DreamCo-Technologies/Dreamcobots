@@ -1,9 +1,10 @@
 """Specialized Scout, Builder, R&D Synthesizer and Gatekeeper agents."""
 from __future__ import annotations
 
+import json
 from typing import Any
 
-from .contracts import EvidenceRef, Mode, Opportunity, WorkStatus
+from .contracts import Mode, Opportunity, WorkStatus
 
 
 class ScoutAgent:
@@ -91,7 +92,7 @@ class RDSynthesizer:
         }
         response = complete_json(provider, model, [
             {"role": "system", "content": "You are a cautious research synthesis assistant. Evidence boundaries are mandatory."},
-            {"role": "user", "content": __import__("json").dumps(prompt, ensure_ascii=False)}
+            {"role": "user", "content": json.dumps(prompt, ensure_ascii=False)}
         ], paid_approval_id=paid_approval_id)
         result = response["result"]
         ids = result.get("evidence_record_ids")
