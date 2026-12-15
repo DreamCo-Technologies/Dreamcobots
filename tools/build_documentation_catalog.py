@@ -72,8 +72,9 @@ def _classify(path: Path, text: str, register: dict[str, Any], document_sha: str
     exact_run = isinstance(verified_sha, str) and bool(re.fullmatch(r"[0-9a-f]{40}", verified_sha)) and test_run_sha == verified_sha
     check_url = explicit.get("test_run_url", "")
     if status == "tested":
-        if exact_document and exact_run and explicit.get("check_status") == "success" and isinstance(check_url, str) and check_url.startswith("https://") and refs:
-            return "tested", "document_hash_and_exact_successful_test_commit_verified", list(refs), verified_sha
+        valid_refs = isinstance(refs, list) and bool(refs) and all(isinstance(ref, str) and ref.strip() for ref in refs)
+        if exact_document and exact_run and explicit.get("check_status") == "success" and isinstance(check_url, str) and check_url.startswith("https://") and valid_refs:
+            return "tested", "document_hash_and_exact_successful_test_commit_verified", refs, verified_sha
         return "needs_testing", "test_claim_lacks_matching_document_hash_exact_commit_success_and_evidence_refs", list(refs), None
     if status in CATEGORIES:
         return status, "explicit_documentation_status", list(refs), None
@@ -113,11 +114,14 @@ def build_catalog() -> dict[str, Any]:
             "evidence_refs": refs,
             "verified_commit_sha": verified_sha
         })
+    register_bytes = REGISTER.read_bytes() if REGISTER.exists() else b"{}"
+    source_hash.update(b"status-register\\0" + register_bytes)
     total = len(rows)
     percentages = {name: round((counts[name] / total * 100), 2) if total else 0.0 for name in CATEGORIES}
     return {
         "schema": "dreamco.command_center.documentation_catalog.v1",
         "source_sha256": source_hash.hexdigest(),
+        "status_register_sha256": hashlib.sha256(register_bytes).hexdigest(),
         "status_register": "docs/documentation-status-register.json",
         "summary": {
             "markdown_files": total,
