@@ -45,8 +45,11 @@ class EvidenceRef:
     def validate(self) -> None:
         for name in ("source_id", "record_id", "url", "retrieved_at", "content_sha256", "rights_status"):
             value = getattr(self, name)
-            if not isinstance(value, str) or not value.strip():
-                raise ValueError(f"evidence {name} is required")
+            if not isinstance(value, str) or not value.strip() or value != value.strip():
+                raise ValueError(f"evidence {name} is required and must be trimmed")
+        if self.rights_status not in {"REVIEW_REQUIRED", "VERIFIED", "APPROVED_FOR_RESEARCH",
+                                      "APPROVED_FOR_COMMERCIAL_USE", "BLOCKED"}:
+            raise ValueError("evidence rights_status is not a recognized authorization state")
         parsed = urlparse(self.url)
         if parsed.scheme != "https" or not parsed.hostname or parsed.username or parsed.password:
             raise ValueError("evidence URLs must be credential-free HTTPS URLs")
@@ -95,18 +98,40 @@ class Opportunity:
                 raise ValueError(f"{name} must be between 0 and 1")
         if len(self.evidence) > 100:
             raise ValueError("evidence limit exceeded")
+        evidence_keys = set()
         for evidence_ref in self.evidence:
             if not isinstance(evidence_ref, EvidenceRef):
                 raise ValueError("evidence entries must be EvidenceRef instances")
             evidence_ref.validate()
+            key = (evidence_ref.source_id, evidence_ref.record_id)
+            if key in evidence_keys:
+                raise ValueError("duplicate source/record evidence references are not allowed")
+            evidence_keys.add(key)
         if not isinstance(self.category, str) or not self.category.strip() or len(self.category) > 100:
             raise ValueError("category must be a non-empty string up to 100 characters")
         if not isinstance(self.controls, dict) or not isinstance(self.economics, dict):
             raise ValueError("controls and economics must be objects")
+        try:
+            canonical_json(self.controls)
+            canonical_json(self.economics)
+        except (TypeError, ValueError):
+            raise ValueError("controls and economics must contain finite JSON-compatible values") from None
+        if not isinstance(self.opportunity_id, str) or not self.opportunity_id.strip() or len(self.opportunity_id) > 128:
+            raise ValueError("opportunity_id must be a non-empty string up to 128 characters")
+        if not isinstance(self.caveats, list) or len(self.caveats) > 100 or any(
+            not isinstance(item, str) or len(item) > 1000 for item in self.caveats
+        ):
+            raise ValueError("caveats must be a list of at most 100 bounded strings")
         if self.budget_usd is not None and (isinstance(self.budget_usd, bool) or not isinstance(self.budget_usd, (int, float)) or not math.isfinite(float(self.budget_usd)) or self.budget_usd < 0):
             raise ValueError("budget_usd must be null or a non-negative number")
         if not isinstance(self.findings, list) or len(self.findings) > 50:
             raise ValueError("findings must be a list of at most 50 items")
+        if any(not isinstance(item, dict) for item in self.findings):
+            raise ValueError("findings entries must be objects")
+        try:
+            canonical_json(self.findings)
+        except (TypeError, ValueError):
+            raise ValueError("findings must contain finite JSON-compatible values") from None
 
     def to_dict(self) -> dict[str, Any]:
         self.validate()
