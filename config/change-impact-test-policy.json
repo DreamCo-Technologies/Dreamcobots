@@ -969,6 +969,15 @@
         "tests/test_master_preflight_repair.py"
       ],
       "reason": "Public-site archival snapshot classification must accept only dated, calendar-valid internal reconciliation records."
+    },
+    {
+      "sources": [
+        "tools/validate_governed_agent_contracts.py"
+      ],
+      "tests": [
+        "tests/test_governed_agent_contracts.py"
+      ],
+      "reason": "Governed-agent JSON Schema validation must report the exact invalid field path; direct negative-path regression coverage verifies malformed commit_sha rejection."
     }
   ],
   "evidence_rules": {
