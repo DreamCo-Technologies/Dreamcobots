@@ -85,13 +85,13 @@ class VerifiedDatasetSplit:
     training_approved: bool
 
     def validate(self, role: str) -> None:
-        if not self.dataset_id or not self.split_id or self.loader_split_id != self.split_id:
+        if not isinstance(self.dataset_id, str) or not self.dataset_id.strip() or not isinstance(self.split_id, str) or not self.split_id.strip() or self.loader_split_id != self.split_id:
             raise TrainingContractError("dataset loader must be bound to its exact immutable split ID")
         hashes = (self.manifest_sha256, self.rights_receipt_sha256,
                   self.provenance_receipt_sha256, self.split_receipt_sha256)
         if any(not isinstance(value, str) or not re.fullmatch(r"[0-9a-f]{64}", value) for value in hashes):
             raise TrainingContractError("dataset manifest and verification receipts require SHA-256 identities")
-        if not all((self.rights_verified, self.provenance_verified, self.split_hash_verified)):
+        if any(value is not True for value in (self.rights_verified, self.provenance_verified, self.split_hash_verified)):
             raise TrainingContractError("dataset rights, provenance, and split hashes must be independently verified")
         if role == "training":
             if self.data_plane not in {"dreamco_owned_training", "licensed_training", "user_contributed_opt_in_training"}:
@@ -189,8 +189,10 @@ def certify_strategy(*, candidate: TrainerStrategy, baseline: TrainerStrategy,
     production alias, deploys a model, or grants mastery.
     """
     import time
-    if not division_target or not suite_id or not split_id:
-        raise TrainingContractError("division_target, suite_id, and split_id are required")
+    if not division_target or not re.fullmatch(r"(masterbot-\\d{3}|domain-[a-z0-9-]+)", division_target) or not suite_id or not split_id:
+        raise TrainingContractError("canonical division_target, suite_id, and split_id are required")
+    if baseline.college_id != "college_0_statistical":
+        raise TrainingContractError("certification baseline must be a College 0 statistical strategy")
     if isinstance(min_improvement, bool) or not math.isfinite(min_improvement) or min_improvement < 0:
         raise TrainingContractError("min_improvement must be a finite non-negative number")
     if not isinstance(data_binding, VerifiedDataSplitBinding):
