@@ -319,6 +319,19 @@ class TrainingReadinessGate:
         worker_id = attestation.get("worker_id")
         if not isinstance(worker_id, str) or not re.fullmatch(r"[A-Za-z0-9._:-]{3,120}", worker_id):
             raise PermissionError("worker attestation is missing a valid worker identity")
+        if os.environ.get("BUDDY_TRAINING_WORKER_ID") != worker_id:
+            raise PermissionError("attested worker identity does not match the active worker environment")
+        attestation_id = attestation.get("attestation_id")
+        if not isinstance(attestation_id, str) or not attestation_id.strip():
+            raise PermissionError("worker attestation requires a unique attestation_id")
+        if os.environ.get("BUDDY_TRAINING_ATTESTATION_ID") != attestation_id:
+            raise PermissionError("worker attestation ID does not match the active worker environment")
+        try:
+            active_runtime_hashes = json.loads(os.environ.get("BUDDY_TRAINING_RUNTIME_SHA256", ""))
+        except json.JSONDecodeError as exc:
+            raise PermissionError("active worker runtime hashes are not valid JSON") from exc
+        if active_runtime_hashes != actual:
+            raise PermissionError("active worker runtime hashes do not match the signed worker attestation")
         return attestation
 
     def evaluate(
