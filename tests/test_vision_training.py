@@ -38,8 +38,12 @@ class VisionTrainingGateTests(unittest.TestCase):
         with self.assertRaisesRegex(VisionTrainingError, "canonical training readiness gate"):
             train_image_classifier(
                 model=None, train_loader=None, private_holdout_loader=None,
-                optimizer=None, criterion=None, dataset_manifest={},
-                gate_result={}, checkpoint_path="not-created.pt"
+                optimizer=None, criterion=None, dataset_manifest={
+                    "dataset_status": "APPROVED", "signature_status": "VERIFIED",
+                    "training_permission": True, "commercial_use_permission": True,
+                    "split_sha256s": {"train": "a" * 64, "validation": "b" * 64, "private_holdout": "c" * 64},
+                    "private_holdout_locked": True
+                }, gate_result={}, checkpoint_path="not-created.pt"
             )
 
     def test_unapproved_device_is_blocked(self):
