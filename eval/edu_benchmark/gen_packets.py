@@ -228,7 +228,7 @@ def main(argv=None):
     ]:
         destination = out / relative_path
         destination.parent.mkdir(parents=True, exist_ok=True)
-        destination.write_text(json.dumps(packet, indent=2, ensure_ascii=False) + "\\n", encoding="utf-8")
+        destination.write_text(json.dumps(packet, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
         print("wrote", destination)
     print(f"sources: {SRC_MODE} ({SRC})")
     for warning in WARN:
