@@ -35,11 +35,20 @@ def _require_sha256(value: str, label: str) -> str:
 
 def _tensor_sha256(tensor: Tensor) -> str:
     value = tensor.detach().to(device="cpu").contiguous()
+    # A contiguous view may still have a non-zero storage offset. Clone only
+    # that case so the hashed storage contains exactly this tensor's bytes.
+    storage = value.untyped_storage()
+    expected_bytes = value.numel() * value.element_size()
+    if value.storage_offset() != 0 or storage.nbytes() != expected_bytes:
+        value = value.clone(memory_format=torch.contiguous_format)
+    raw = value.view(torch.uint8).reshape(-1)
     digest = hashlib.sha256()
     digest.update(str(value.dtype).encode("ascii"))
     digest.update(json.dumps(list(value.shape), separators=(",", ":")).encode("ascii"))
-    # Avoid NumPy: the CPU-only training worker intentionally installs PyTorch without it.
-    digest.update(bytes(value.view(torch.uint8).reshape(-1).tolist()))
+    # Stream small CPU chunks: no NumPy dependency and no multi-gigabyte Python list.
+    chunk_size = 1 << 20
+    for start in range(0, raw.numel(), chunk_size):
+        digest.update(bytes(raw[start:start + chunk_size].tolist()))
     return digest.hexdigest()
 
 
