@@ -206,6 +206,7 @@ class DoRAAFTTests(unittest.TestCase):
         self.assertTrue(mask[6, 6])
         self.assertFalse(mask[6, 7])
         self.assertFalse(mask[11, 0])
+        self.assertEqual(batch["position_ids"].tolist(), [[0, 1, 2, 3, 4, 5, 0, 1, 2, 3, 4, 5]])
 
     def test_train_and_holdout_evaluation_use_assistant_token_perplexity(self):
         trainer = strategy()
