@@ -412,7 +412,8 @@ def render_markdown(report:dict[str,Any])->str:
             if x["conclusion"] in {"failure","timed_out","action_required"}:
                 lines.append(f"- [{r['repository']} · {x['name']} · run {x['run_id']}]({x['url']}) — {x['conclusion']} on {x['head_sha']}")
     merged_rows = report.get("recently_merged_pull_requests", [])
-    lines.extend(["", "## Recently merged changes for Buddy to study", ""])
+    lines.extend(["", "## Recently merged changes for Buddy to study", "",
+      "A merge is a lesson candidate, not proof of success; each change must be reproduced and independently verified before Buddy can learn from it.", ""])
     if not merged_rows:
         lines.append("No recently merged pull requests were observed in the configured time window.")
     for row in merged_rows:
