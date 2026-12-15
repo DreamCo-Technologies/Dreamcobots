@@ -131,16 +131,20 @@ def test_ten_challenge_catalog_is_valid_and_truthful():
     payload = json.loads(CATALOG.read_text(encoding="utf-8"))
     assert validate_catalog(payload) == []
     assert len(payload["challenges"]) == 10
-    assert sum(item["status"] == "implemented" for item in payload["challenges"]) == 2
+    assert sum(item["status"] == "implemented" for item in payload["challenges"]) == 3
     references = [item for item in payload["challenges"] if item.get("reference_status") == "python_reference_available_not_four_language_complete"]
-    assert len(references) == 8
+    assert len(references) == 7
     assert all(item["status"] == "spec_only" and item["four_language_execution_status"] == "NOT_IMPLEMENTED" for item in references)
 
 
 def test_catalog_rejects_claiming_spec_only_challenge_is_implemented():
     payload = json.loads(CATALOG.read_text(encoding="utf-8"))
-    payload["challenges"][0]["status"] = "implemented"
-    assert any("only RE-BIN-001 and VC-INDEX-001" in error for error in validate_catalog(payload))
+    spec_only = next(item for item in payload["challenges"] if item["status"] == "spec_only")
+    spec_only["status"] = "implemented"
+    assert any(
+        "only RE-BIN-001, VC-INDEX-001, and sandbox-verified VC-LOG-001" in error
+        for error in validate_catalog(payload)
+    )
 
 
 def test_language_owners_match_independent_specialist_repositories():
