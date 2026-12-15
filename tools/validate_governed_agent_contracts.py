@@ -83,7 +83,13 @@ def validate_instance(contract_id: str, instance: Any, root: Path = ROOT) -> lis
         raise ContractRegistryError(f"unknown_contract:{contract_id}")
     schema = _load_json(registry[contract_id])
     validator = Draft202012Validator(schema, format_checker=FormatChecker())
-    return [error.message for error in sorted(validator.iter_errors(instance), key=lambda item: list(item.path))]
+    errors = sorted(validator.iter_errors(instance), key=lambda item: (list(item.absolute_path), item.message))
+    return [
+        f"{'.'.join(str(part) for part in error.absolute_path)}: {error.message}"
+        if error.absolute_path
+        else error.message
+        for error in errors
+    ]
 
 
 def validate_registry(root: Path = ROOT) -> dict[str, Any]:
