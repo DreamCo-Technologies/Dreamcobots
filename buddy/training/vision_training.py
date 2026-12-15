@@ -17,6 +17,7 @@ from buddy.training.training_gate import (
     TrainingReadinessGate,
     trusted_key_fingerprints_from_env,
 )
+from scripts.provenance_signature_verifier import ProvenanceVerificationError, verify_provenance_signature
 
 _REQUIRED_GATES = (
     "authorized_datasets",
@@ -39,11 +40,13 @@ def _sha256(path: Path) -> str:
     return digest.hexdigest()
 
 
-def _validate_manifest(manifest: Mapping[str, Any]) -> None:
+def _validate_manifest(manifest: Mapping[str, Any]) -> dict[str, str]:
     if manifest.get("dataset_status") != "APPROVED":
         raise VisionTrainingError("dataset must be approved by the trusted provenance service")
-    if manifest.get("signature_status") != "VERIFIED":
-        raise VisionTrainingError("dataset provenance signature must be verified")
+    try:
+        provenance = verify_provenance_signature(manifest)
+    except ProvenanceVerificationError as exc:
+        raise VisionTrainingError("dataset provenance signature must be cryptographically verified") from exc
     if manifest.get("training_permission") is not True:
         raise VisionTrainingError("dataset training permission is not approved")
     if manifest.get("commercial_use_permission") is not True:
@@ -61,6 +64,7 @@ def _validate_manifest(manifest: Mapping[str, Any]) -> None:
         raise VisionTrainingError("all dataset splits require distinct SHA-256 hashes")
     if manifest.get("private_holdout_locked") is not True:
         raise VisionTrainingError("private holdout must be locked from training and tuning")
+    return provenance
 
 
 def _validate_gate(gate_result: GateResult, dataset_manifest: Mapping[str, Any]) -> None:
@@ -110,7 +114,7 @@ def train_image_classifier(
     device: str = "cpu",
 ) -> dict[str, Any]:
     """Train full model parameters only after this worker verifies all five prerequisites."""
-    _validate_manifest(dataset_manifest)
+    provenance_verification = _validate_manifest(dataset_manifest)
     gate_result = TrainingReadinessGate(
         workspace_root,
         trusted_key_sha256=trusted_key_fingerprints_from_env(),
@@ -182,7 +186,8 @@ def train_image_classifier(
         "status": "TRAINED_UNRELEASED",
         "dataset_id": dataset_manifest.get("dataset_id"),
         "dataset_version": dataset_manifest.get("dataset_version"),
-        "dataset_manifest_sha256": dataset_manifest.get("manifest_sha256"),
+        "dataset_manifest_sha256": provenance_verification["manifest_sha256"],
+        "provenance_verification": provenance_verification,
         "division_id": gate_result.target_id,
         "model_id": dataset_manifest.get("model_id"),
         "worker_identity": gate_result.checks["verified_training_worker"].get("worker_id"),
