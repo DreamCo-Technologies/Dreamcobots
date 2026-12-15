@@ -12,6 +12,10 @@ on:
       - "buddy/models/division_model_registry.py"
       - "tests/test_45m_checkpoint_gates.py"
       - "tests/test_division_model_registry.py"
+      - "tests/test_120_target_training_recipes.py"
+      - "config/generated/training-recipes-120.json"
+      - "config/model-fleet-120-registry.json"
+      - "config/domain-55-training-registry.json"
       - "config/division-model-45m-offline-policy.json"
       - "config/generated/domain-55-model-recipes.json"
       - "tools/verify_45m_checkpoints.py"
@@ -81,6 +85,7 @@ jobs:
           tests.test_local_byte_tokenizer
           tests.test_45m_checkpoint_gates
           tests.test_division_model_registry
+          tests.test_120_target_training_recipes
           tests.test_native_local_scratch_trainer
           tests.test_generate_self_play_rollouts
           tests.test_pack_tokens
