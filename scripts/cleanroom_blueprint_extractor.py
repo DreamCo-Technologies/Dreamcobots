@@ -16,6 +16,8 @@ def extract(payload: dict[str, Any]) -> dict[str, Any]:
     forbidden = FORBIDDEN_FIELDS.intersection(payload)
     if forbidden:
         raise ValueError("raw source content fields are prohibited in the fact-blueprint input: " + ", ".join(sorted(forbidden)))
+    if not payload.get("source_id"):
+        raise ValueError("source_id is required")
     if payload.get("rights_policy") not in {"FACT_EXTRACTION_ONLY", "PUBLIC_DOMAIN_FACTS", "PERMISSIVE_COMMERCIAL"}:
         raise ValueError("source policy does not permit fact-blueprint extraction")
     if payload.get("human_fact_review") != "APPROVED" or not payload.get("source_revision") or not payload.get("rights_evidence_ref"):
