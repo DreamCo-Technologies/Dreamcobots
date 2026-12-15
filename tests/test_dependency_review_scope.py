@@ -1,4 +1,3 @@
-import re
 import unittest
 from pathlib import Path
 
@@ -34,12 +33,15 @@ class DependencyReviewScopeTests(unittest.TestCase):
         )
         self.assertIn("fail-on-severity: high", text)
 
-    def test_workflow_is_still_triggered_for_all_main_pull_requests(self):
+    def test_workflow_is_scoped_to_dependency_related_main_pull_requests(self):
         text = WORKFLOW.read_text(encoding="utf-8")
         trigger = text.split("permissions:", 1)[0]
         self.assertIn("pull_request:", trigger)
         self.assertIn("branches: [main]", trigger)
-        self.assertNotIn("paths:", trigger)
+        self.assertIn("paths:", trigger)
+        for pattern in ("package.json", "requirements", "pyproject.toml", "Cargo.toml", "go.mod", ".github/workflows/"):
+            with self.subTest(pattern=pattern):
+                self.assertIn(pattern, trigger)
 
 
 if __name__ == "__main__":
