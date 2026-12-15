@@ -1,6 +1,6 @@
 {
   "schema": "dreamco.buddy.daily_distillation_measurement.v1",
-  "status": "measurement_contract_defined_runtime_emitter_and_evaluator_integration_required",
+  "status": "four_independent_measurement_streams_defined_runtime_emitters_and_evaluator_integration_required",
   "fleet": {
     "total_independent_targets": 120,
     "masterbot_targets": 65,
@@ -13,7 +13,8 @@
     "model_weight_update_requires_real_full_weight_tensor_change",
     "missing_evidence_is_unknown_or_blocked_not_pass",
     "holdout_data_is_evaluation_only",
-    "no_adapter_only_artifact_counts_as_an_independent_full_weight_update"
+    "no_adapter_only_artifact_counts_as_an_independent_full_weight_update",
+    "image_distillation_completion_never_implies_text_study_coding_or_weight_update"
   ],
   "measurements": [
     {
@@ -87,6 +88,30 @@
         "coding_exercise_completed"
       ],
       "runtime_event_category": "full_weight_update_completed"
+    },
+    {
+      "id": "image_distillation_completed",
+      "label": "Rights-cleared image distillation completed",
+      "unit": "verified_image_distillation_sessions",
+      "required_evidence": [
+        "canonical_model_id",
+        "image_asset_sha256",
+        "image_source_url",
+        "image_license",
+        "rights_approval_reference",
+        "visual_output_hash",
+        "vision_capable_runtime_id",
+        "independent_visual_assessment",
+        "independent_image_holdout",
+        "holdout_never_used_for_training"
+      ],
+      "does_not_prove": [
+        "study_learning_completed",
+        "coding_exercise_completed",
+        "full_weight_update_completed"
+      ],
+      "runtime_event_category": "image_distillation_completed",
+      "runtime_boundary": "Requires an independently verified vision-capable runtime. The 120-target text model registry and SVG learning aids do not themselves establish image model capability."
     }
   ],
   "status_values": [
@@ -102,7 +127,8 @@
     "required_separate_counts": [
       "study_learning_completed",
       "coding_exercise_completed",
-      "full_weight_update_completed"
+      "full_weight_update_completed",
+      "image_distillation_completed"
     ],
     "required_blockers": true,
     "require_evidence_references": true,
@@ -142,6 +168,14 @@
     "production_promotion": false,
     "trusted_workflow": ".github/workflows/buddy-trusted-daily-distillation.yml",
     "pull_request_jobs_receive_production_signing_secret": false,
-    "production_event_store": "NOT_CONNECTED"
+    "production_event_store": "NOT_CONNECTED",
+    "image_distillation": {
+      "event_category": "image_distillation_completed",
+      "rights_status_required": "APPROVED_FOR_IMAGE_DISTILLATION",
+      "vision_capable_runtime_required": true,
+      "image_and_output_sha256_required": true,
+      "independent_holdout_required": true,
+      "holdout_used_for_training": false
+    }
   }
 }
