@@ -148,7 +148,7 @@ def render_markdown(report:dict)->str:
     for category,counts in report["daily_measurement_status_counts"].items():
         lines.append(f"- {category}: " + ", ".join(f"{status}={count}" for status,count in sorted(counts.items())))
     lines.extend(["","## Per-target status","","| Model ID | Target | Class | Model status | Training status | Readiness | Study | Coding | Weight update | Image | Weights file | Tokenizer file | Training receipt | Holdout | Dataset rights | Runtime | Benchmark | Mastery |",
-      "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+      "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"])
     for r in report["records"]:
         a=r["artifact_presence"]
         m=r["daily_measurement_status"]
