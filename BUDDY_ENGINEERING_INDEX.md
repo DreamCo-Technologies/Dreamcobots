@@ -38,6 +38,14 @@
 | Existing reconciliation | tools/buddy_hourly_reconciliation.py |
 | Existing safe generated-artifact repair | tools/buddy_safe_repair.py |
 | Portfolio Bootcamp intake | buddy/bootcamp/portfolio_repair_intake.py |
+| Connector/data-portability audit | tools/buddy_connector_capability_audit.py, config/buddy-connector-registry.json |
+| Private app workflow memory | buddy_os/learning/app_workflow_analyzer.py |
+| Portable encrypted .buddyvault codec | buddy_os/data_sovereignty/buddyvault_bundle.py |
+| Official provider export adapters | buddy_os/data_sovereignty/official_export_adapters.py |
+| Buddy rights signing and identity | media_studio/rights/signing.py, media_studio/rights/identity_adapter.py, media_studio/rights/consent_ledger.py |
+| Creator render router and provenance | media_studio/creator/router.py, media_studio/creator/provenance.py |
+| Money OS escrow adapter | media_studio/commerce/commercial_ledger.py |
+| Creator release gates | config/buddy-creator-release-gates.json, docs/engineering/BUDDY_CREATOR_RELEASE_GATES.md |
 | Production evidence ledger | config/generated/production-evidence-ledger.json |
 | Runtime connection evidence | config/runtime-connection-evidence.json |
 
@@ -78,4 +86,7 @@
 
 - Portfolio closure ledger: https://github.com/DreamCo-Technologies/Dreamcobots/issues/19454
 - Original daily distillation evidence PR: https://github.com/DreamCo-Technologies/Dreamcobots/pull/19470
-- New daily workflow integration is being delivered on the original distillation branch, not as a replacement daily job.
+- Daily workflow integration remains on the original distillation workflow; the connector capability audit reads checked-in metadata only and never inspects private user content.
+- Buddy App & Data Center / Creator Studio issue #19472: https://github.com/DreamCo-Technologies/Dreamcobots/issues/19472
+- Draft implementation PR #19473: https://github.com/DreamCo-Technologies/Dreamcobots/pull/19473
+- Creator release flags remain false until exact-head CI, authenticated host mounting, provider/KMS/payment integrations, and legal/security evidence are verified.
