@@ -116,7 +116,7 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
             )
             row = {"task_id": task_id, "division_id": division_id, **payload}
             path = root / f"{category}-{index}.jsonl"
-            path.write_text(json.dumps(row) + "\\n", encoding="utf-8")
+            path.write_text(json.dumps(row) + "\n", encoding="utf-8")
             datasets.append({
                 "dataset_id": f"{category}-{index}", "division_id": division_id,
                 "category": category, "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
