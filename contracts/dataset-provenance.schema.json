@@ -1,0 +1,194 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:dreamco:contracts:dataset-provenance:v1",
+  "title": "DreamCo Dataset Provenance Record",
+  "type": "object",
+  "required": [
+    "schema",
+    "dataset_id",
+    "dataset_version",
+    "division_id",
+    "domain",
+    "records",
+    "rights_review_status",
+    "training_permission",
+    "commercial_use_permission",
+    "privacy_review",
+    "signature_status"
+  ],
+  "properties": {
+    "schema": {
+      "const": "dreamco.dataset_provenance.v1"
+    },
+    "dataset_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "dataset_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "division_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "domain": {
+      "type": "string",
+      "minLength": 1
+    },
+    "family": {
+      "enum": [
+        "engineering_programming",
+        "ai_machine_learning",
+        "robotics_autonomy",
+        "cybersecurity_infrastructure",
+        "business_commercial",
+        "science_mathematics",
+        "professional_applied"
+      ]
+    },
+    "records": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "record_id",
+          "learning_objective",
+          "difficulty",
+          "prompt",
+          "completion",
+          "verification_test",
+          "source_rights_refs",
+          "authoring_method",
+          "content_sha256",
+          "approval_status",
+          "privacy_review",
+          "training_permission",
+          "commercial_use_permission"
+        ],
+        "properties": {
+          "record_id": {
+            "type": "string"
+          },
+          "learning_objective": {
+            "type": "string"
+          },
+          "difficulty": {
+            "enum": [
+              "G0",
+              "G1",
+              "G2",
+              "G3",
+              "G4",
+              "G5",
+              "G6"
+            ]
+          },
+          "prompt": {
+            "type": "string",
+            "minLength": 1
+          },
+          "completion": {
+            "type": "string",
+            "minLength": 1
+          },
+          "verification_test": {
+            "type": "string",
+            "minLength": 1
+          },
+          "source_rights_refs": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "authoring_method": {
+            "enum": [
+              "DREAMCO_HUMAN_AUTHORED",
+              "DREAMCO_MODEL_ASSISTED_REVIEWED",
+              "FACT_BLUEPRINT_TO_ORIGINAL_CONTENT"
+            ]
+          },
+          "content_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
+          },
+          "approval_status": {
+            "enum": [
+              "DRAFT",
+              "REVIEW_REQUIRED",
+              "APPROVED",
+              "REJECTED"
+            ]
+          },
+          "privacy_review": {
+            "enum": [
+              "PENDING",
+              "PASSED",
+              "FAILED"
+            ]
+          },
+          "training_permission": {
+            "type": "boolean"
+          },
+          "commercial_use_permission": {
+            "type": "boolean"
+          }
+        }
+      }
+    },
+    "rights_review_status": {
+      "enum": [
+        "PENDING",
+        "APPROVED",
+        "REJECTED"
+      ]
+    },
+    "training_permission": {
+      "type": "boolean"
+    },
+    "commercial_use_permission": {
+      "type": "boolean"
+    },
+    "privacy_review": {
+      "enum": [
+        "PENDING",
+        "PASSED",
+        "FAILED"
+      ]
+    },
+    "signature_status": {
+      "enum": [
+        "UNSIGNED",
+        "VERIFIED",
+        "INVALID"
+      ]
+    },
+    "signed_provenance_receipt": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "holdout_split_sha256": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "train_split_sha256": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "validation_split_sha256": {
+      "type": [
+        "string",
+        "null"
+      ]
+    }
+  },
+  "additionalProperties": false
+}
