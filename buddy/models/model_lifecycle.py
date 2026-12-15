@@ -77,7 +77,7 @@ class ModelInstaller:
             self.verify(manifest["model_id"], manifest["revision"],
                         expected_manifest_sha256=verified["manifest_sha256"],
                         signature_verifier=signature_verifier, rights_verifier=rights_verifier)
-            return {"status": "ALREADY_INSTALLED", **verified, "offline": True}
+            return {**verified, "status": "ALREADY_INSTALLED", "offline": True}
         if staging.exists():
             shutil.rmtree(staging)
         staging.mkdir(parents=True, exist_ok=False)
@@ -117,7 +117,7 @@ class ModelInstaller:
                 "model_id": manifest["model_id"], "revision": manifest["revision"],
                 "manifest_sha256": verified["manifest_sha256"],
             })
-            return {"status": "INSTALLED", **verified, "offline": True,
+            return {**verified, "status": "INSTALLED", "offline": True,
                     "previous_revision": previous.get("revision") if previous else None}
         except Exception:
             if staging.exists():
