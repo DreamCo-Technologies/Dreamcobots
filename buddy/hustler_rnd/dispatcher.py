@@ -49,6 +49,9 @@ class BuddyHustlerAgentDispatcher:
 
     def __init__(
         self, ledger=None, risk_gate: RiskGate | None = None, *,
+        rights_verifier: Callable[[Any, str], bool] | None = None,
+        rd_synthesizer: RDSynthesizer | None = None,
+        bio_agent: Any = None,
         collaboration_participant_verifier: Callable[[dict[str, Any]], bool] | None = None,
         collaboration_scope_verifier: Callable[[str, str], bool] | None = None,
         collaboration_consent_verifier: Callable[[dict[str, Any], str, str], bool] | None = None,
@@ -61,7 +64,8 @@ class BuddyHustlerAgentDispatcher:
         self.revenue_router = router_type()
         self.scout = ScoutAgent(rights_verifier=rights_verifier)
         self.builder = BuilderAgent()
-        self.rd = RDSynthesizer()
+        self.rd = rd_synthesizer or RDSynthesizer()
+        self.bio_agent = bio_agent
         self.risk_gate = risk_gate or RiskGate()
         self.commerce = CommercePipeline(risk_gate=self.risk_gate)
         self.gatekeeper = RiskComplianceGatekeeper(self.risk_gate)
@@ -215,6 +219,103 @@ class BuddyHustlerAgentDispatcher:
         if any(not isinstance(item, Opportunity) or item.mode != Mode.RND_INVENTION for item in opportunities):
             raise ValueError("every opportunity must be an R&D-mode Opportunity")
         return await asyncio.to_thread(self._dispatch_rd_sync, opportunities)
+
+    async def dispatch_rd_with_llm(
+        self,
+        opportunities: list[Opportunity],
+        *,
+        provider: str,
+        model: str,
+        approvals: dict[str, dict[str, Any]] | None = None,
+        paid_approval_ids: dict[str, str] | None = None,
+    ) -> dict[str, Any]:
+        """Run separately approved public-evidence LLM synthesis; paid calls need per-item approvals."""
+        if not isinstance(opportunities, list) or len(opportunities) > 20:
+            raise ValueError("LLM research batches must contain at most 20 opportunities")
+        if any(not isinstance(item, Opportunity) or item.mode != Mode.RND_INVENTION for item in opportunities):
+            raise ValueError("every opportunity must be an R&D-mode Opportunity")
+        if provider not in {"openai", "anthropic", "ollama"} or not isinstance(model, str) or not model.strip():
+            raise ValueError("provider and model must identify an approved LLM route")
+        if approvals is not None and not isinstance(approvals, dict):
+            raise ValueError("approvals must be an object keyed by opportunity_id")
+        if paid_approval_ids is not None and not isinstance(paid_approval_ids, dict):
+            raise ValueError("paid_approval_ids must be an object keyed by opportunity_id")
+        return await asyncio.to_thread(
+            self._dispatch_rd_llm_sync, opportunities, provider, model,
+            approvals or {}, paid_approval_ids or {},
+        )
+
+    def _dispatch_rd_llm_sync(
+        self, opportunities: list[Opportunity], provider: str, model: str,
+        approvals: dict[str, dict[str, Any]], paid_approval_ids: dict[str, str],
+    ) -> dict[str, Any]:
+        rows = []
+        for item in opportunities:
+            item.validate()
+            is_paid = provider in {"openai", "anthropic"}
+            action = {
+                "action_type": "paid_api" if is_paid else "local_analysis",
+                "provider": provider, "model": model, "opportunity_id": item.opportunity_id,
+                "max_tokens": 1200, "external_side_effects": is_paid, "production": False,
+            }
+            risk_review = self.gatekeeper.review(
+                action, approvals.get(item.opportunity_id) if is_paid else None
+            )
+            if not risk_review["allowed"]:
+                hypothesis = {"status": "BLOCKED_BY_RISK_GATE",
+                              "reason": risk_review["reason"],
+                              "clinical_or_product_claim_authorized": False,
+                              "patentability_or_novelty_established": False}
+            elif is_paid and not isinstance(paid_approval_ids.get(item.opportunity_id), str):
+                hypothesis = {"status": "BLOCKED_BY_RISK_GATE",
+                              "reason": "paid_provider_approval_id_required",
+                              "clinical_or_product_claim_authorized": False,
+                              "patentability_or_novelty_established": False}
+            else:
+                self.scout.score(item)
+                finding_keys = {(str(row.get("source_id")), str(row.get("record_id")))
+                                for row in item.findings if isinstance(row, dict)}
+                finding_sources = {source_id for source_id, _ in finding_keys}
+                evidence_keys = {(row.source_id, row.record_id) for row in item.evidence}
+                if item.status != WorkStatus.READY_FOR_REVIEW or len(finding_keys) < 2 or len(finding_sources) < 2 or not finding_keys.issubset(evidence_keys):
+                    hypothesis = {"status": "NEEDS_EVIDENCE",
+                                  "reason": "host_verified_rights_and_two_distinct_source_records_required",
+                                  "clinical_or_product_claim_authorized": False,
+                                  "patentability_or_novelty_established": False}
+                else:
+                    try:
+                        hypothesis = self.rd.synthesize_with_llm(
+                            item.problem, item.findings, provider=provider, model=model,
+                            paid_approval_id=paid_approval_ids.get(item.opportunity_id) if is_paid else None,
+                        )
+                    except PermissionError:
+                        hypothesis = {"status": "BLOCKED_BY_RESEARCH_AUTHORIZATION",
+                                      "reason": "host_finding_authorization_denied",
+                                      "clinical_or_product_claim_authorized": False,
+                                      "patentability_or_novelty_established": False}
+                    except Exception as exc:
+                        hypothesis = {"status": "SYNTHESIS_FAILED",
+                                      "reason": type(exc).__name__,
+                                      "clinical_or_product_claim_authorized": False,
+                                      "patentability_or_novelty_established": False}
+            receipt_id = self.ledger.record_receipt("inventor_support", {
+                "opportunity_id": item.opportunity_id, "title": item.title,
+                "hypothesis_record": hypothesis, "source_evidence": [asdict(ref) for ref in item.evidence],
+                "provider": provider, "model": model, "risk_review": risk_review,
+                "external_side_effects": False,
+            })
+            item.status = (WorkStatus.READY_FOR_REVIEW if hypothesis.get("status") == "HYPOTHESIS_ONLY"
+                           else WorkStatus.NEEDS_EVIDENCE)
+            rows.append({"opportunity_id": item.opportunity_id, "hypothesis": hypothesis,
+                         "receipt_id": receipt_id, "risk_review": risk_review,
+                         "builder_spec": self.builder.build_spec(item)})
+        ready = bool(rows) and all(row["hypothesis"].get("status") == "HYPOTHESIS_ONLY" for row in rows)
+        return {"mode": Mode.RND_INVENTION.value,
+                "status": "HYPOTHESES_STAGED_FOR_REVIEW" if ready else "STAGED_WITH_EVIDENCE_GAPS",
+                "canonical_ledger": "stages/09_watchtower/opportunity_engine.py",
+                "opportunity_count": len(rows), "results": rows,
+                "external_side_effects": False, "clinical_claims_authorized": False,
+                "patentability_established": False}
 
     def _dispatch_rd_sync(self, opportunities: list[Opportunity]) -> dict[str, Any]:
         rows = []
