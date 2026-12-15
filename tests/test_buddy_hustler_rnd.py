@@ -61,6 +61,11 @@ class HustlerRndTests(unittest.TestCase):
         scored = ScoutAgent().score(item)
         self.assertEqual(scored.status, WorkStatus.NEEDS_EVIDENCE)
 
+    def test_sandbox_label_cannot_authorize_external_effects(self):
+        result = RiskGate().evaluate({"action_type": "local_analysis", "external_side_effects": True})
+        self.assertFalse(result.allowed)
+        self.assertEqual(result.status, "BLOCKED")
+
     def test_prohibited_medical_action_is_blocked(self):
         result = RiskGate().evaluate({"action_type": "autonomous_diagnosis"})
         self.assertEqual(result.status, "BLOCKED")
