@@ -1,6 +1,6 @@
 {
   "schema": "dreamco.civic_opportunity_sources.v1",
-  "version": "1.3.0",
+  "version": "1.4.0",
   "last_curated": "2026-12-09",
   "sources": [
     {
@@ -607,6 +607,38 @@
       "url": "https://sam.gov/content/opportunities",
       "purpose": "Federal solicitations and notices; current status and deadlines must be checked in SAM.gov",
       "authoritative": true
+    },
+    {
+      "source_id": "pubmed",
+      "lane": "inventor_support",
+      "title": "PubMed Literature Database",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/",
+      "purpose": "Read-only bibliographic and abstract discovery through NCBI E-utilities; not clinical evidence, treatment advice, or a substitute for expert review.",
+      "authoritative": false
+    },
+    {
+      "source_id": "ncbi_gene",
+      "lane": "inventor_support",
+      "title": "NCBI Gene Database",
+      "url": "https://www.ncbi.nlm.nih.gov/gene/",
+      "purpose": "Read-only gene record and organism metadata discovery through NCBI E-utilities; not a validated genomic diagnosis or treatment recommendation.",
+      "authoritative": false
+    },
+    {
+      "source_id": "chembl",
+      "lane": "inventor_support",
+      "title": "ChEMBL Bioactive Molecule and Assay Database",
+      "url": "https://www.ebi.ac.uk/chembl/",
+      "purpose": "Read-only molecule and assay observation discovery; assay values are context-specific and are not clinical efficacy or validated binding claims.",
+      "authoritative": false
+    },
+    {
+      "source_id": "youtube",
+      "lane": "hustles",
+      "title": "YouTube Data API",
+      "url": "https://www.youtube.com/",
+      "purpose": "Read-only public video metadata and trend discovery through the YouTube Data API; no video downloading, reposting, or creator-content reuse is authorized.",
+      "authoritative": false
     }
   ]
 }
