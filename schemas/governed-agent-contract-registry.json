@@ -1,7 +1,7 @@
 {
   "schema": "dreamco.governed_agent_contract_registry.v1",
   "version": "1.0.0",
-  "contract_count": 10,
+  "contract_count": 11,
   "contracts": [
     {
       "id": "capability_manifest",
@@ -42,6 +42,10 @@
     {
       "id": "buddy_benchmark_evidence",
       "path": "schemas/buddy-benchmark-evidence-packet.schema.json"
+    },
+    {
+      "id": "governed_capability_registry",
+      "path": "schemas/governed-capability-registry.schema.json"
     }
   ]
 }
