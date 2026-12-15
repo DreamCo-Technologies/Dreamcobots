@@ -12,6 +12,11 @@ on:
       - "tools/normalize_legacy_portfolios.py"
       - "tools/generate_command_center_data.py"
       - "tools/build_command_center_data_observability.py"
+      - "tools/build_documentation_catalog.py"
+      - "config/documentation-status-overrides.json"
+      - "tests/test_documentation_catalog.py"
+      - "tests/command-center-docs-vibe.test.mjs"
+      - "docs/REPOSITORY_DOCUMENTATION_STATUS_STANDARD.md"
       - "tests/test_command_center_data.py"
       - "tests/test_command_center_data_observability.py"
       - "tests/test_repository_browser.py"
@@ -21,6 +26,7 @@ on:
       - "artifacts/buddy-dataset-hub/**"
       - "command-center/data/**"
       - "command-center/app.js"
+      - "website/command-center/app.js"
       - "command-center/styles.css"
       - "website/data/command-center/**"
       - "website/command-center/app.js"
@@ -44,7 +50,7 @@ jobs:
           python-version: "3.13"
       - name: Verify generator tests
         run: |
-          python3 -m unittest tests.test_command_center_data tests.test_command_center_data_observability tests.test_repository_browser tests.test_legacy_portfolios tests.test_branch_health_public_report
+          python3 -m unittest tests.test_command_center_data tests.test_command_center_data_observability tests.test_repository_browser tests.test_legacy_portfolios tests.test_branch_health_public_report tests.test_documentation_catalog
           python3 tools/connect_repository_pages.py --check
       - name: Regenerate derived command-center data
         run: python3 tools/generate_command_center_data.py
@@ -54,11 +60,13 @@ jobs:
         run: python3 tools/build_command_center_data_observability.py
       - name: Verify data observability snapshot is current
         run: python3 tools/build_command_center_data_observability.py --check
+      - name: Verify Markdown status catalog is current
+        run: python3 tools/build_documentation_catalog.py --check
       - name: Verify command-center route, controls, and JavaScript syntax
         run: |
           node --check command-center/app.js
           node --check website/command-center/app.js
-          node --test tests/command-center-page.test.mjs
+          node --test tests/command-center-page.test.mjs tests/command-center-docs-vibe.test.mjs
       - name: Upload generated data observability snapshots
         uses: actions/upload-artifact@v7
         with:
@@ -66,6 +74,8 @@ jobs:
           path: |
             command-center/data/data-observability.json
             website/data/command-center/data-observability.json
+            command-center/data/documentation-status.json
+            website/data/command-center/documentation-status.json
           if-no-files-found: error
           retention-days: 30
       - name: Verify JSON syntax
