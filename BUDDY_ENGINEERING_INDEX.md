@@ -24,6 +24,9 @@
 | 65 + 55 model registries | config/model-fleet-120-registry.json, config/domain-55-training-registry.json |
 | 45,038,208-parameter architecture | docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md |
 | Bootcamp task router | buddy/bootcamp/task_learning_router.py |
+| Canonical MasterBot missions | config/masterbot-65-mission-contracts.json |
+| Domain learning paths and crosswalk | config/buddy-division-masterbot-learning-paths.json, config/generated/masterbot-55-domain-crosswalk.json |
+| Bootcamp training-unit schema | config/buddy-bootcamp-curriculum-v1.json |
 | Bootcamp execution bridge | buddy/bootcamp/live_learning_bridge.py |
 | Daily 120-package builder | buddy/bootcamp/daily_package_builder.py |
 | Mastery progress schema/state | buddy/bootcamp/mastery_progress.json |
@@ -52,7 +55,7 @@
 - The daily package builder generates exercises and images; generation does not mean an exercise ran.
 - Package run controls open the trusted workflow and can prepare a selected-package request. Until the authorized sandbox/FleetExecutor binding is connected, selected requests remain blocked and no execution is claimed.
 - The mastery ledger is empty unless verified runtime receipts update it. No mastery is fabricated.
-- The daily distillation event inbox is empty until study, sandbox coding, and full-weight training services emit trusted signed receipts.
+- The daily distillation event inbox is empty until study, sandbox coding, full-weight training, and vision-capable image-distillation services emit trusted signed receipts.
 - A model registry row or an artifact path does not prove actual weights, training, checkpoint reload, or evaluation.
 - A complete GitHub inventory depends on a read-only token with access to all intended private repositories. Missing access is a blocker.
 - No automatic source-code edits, merge, deployment, paid compute, credential change, or training is authorized by the scanner.
