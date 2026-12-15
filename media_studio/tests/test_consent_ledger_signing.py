@@ -1,6 +1,7 @@
 import hashlib
 import sqlite3
 import time
+import pytest
 
 from media_studio.rights.consent_ledger import LicenseTerms, MutualConsentVault
 from media_studio.rights.signing import AwsKmsSigner
@@ -20,7 +21,8 @@ class FakeKms:
         return {"SignatureValid": expected == (kwargs["KeyId"], kwargs["Message"])}
 
 
-def test_consent_vault_uses_kms_for_asset_and_license_signatures():
+def test_consent_vault_uses_kms_for_asset_and_license_signatures(monkeypatch):
+    monkeypatch.setenv("COMMERCIAL_LICENSING_ENABLED", "true")
     kms = FakeKms()
     signer = AwsKmsSigner(kms, "alias/buddy-rights")
     vault = MutualConsentVault(
@@ -28,6 +30,7 @@ def test_consent_vault_uses_kms_for_asset_and_license_signatures():
         identity_verifier=lambda uid: uid in {"owner", "recipient"},
         asset_rights_verifier=lambda owner, digest, provenance, synthetic: provenance.get("rights") == "verified",
         signer=signer,
+        commercial_identity_verifier=lambda uid: uid in {"owner", "recipient"},
     )
     digest = hashlib.sha256(b"voice-sample").hexdigest()
     asset_id = vault.register_asset(
@@ -59,6 +62,7 @@ def test_consent_vault_rejects_tampered_asset_signature():
         identity_verifier=lambda uid: uid == "owner",
         asset_rights_verifier=lambda *args: True,
         signer=AwsKmsSigner(kms, "alias/buddy-rights"),
+        commercial_identity_verifier=lambda uid: uid == "owner",
     )
     digest = hashlib.sha256(b"voice").hexdigest()
     asset_id = vault.register_asset("owner", "voice", digest, provenance={"rights": "verified"})
