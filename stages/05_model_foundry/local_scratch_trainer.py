@@ -422,7 +422,7 @@ def _model_state_sha256(model: Any) -> str:
 def train_local_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, Any],
                       tokenizer_path: Path, shard_payload: dict[str, Any] | None,
                       checkpoint: Path | None, output: Path) -> Path:
-    """Production entry point: only the validated exact 45M native v2 contract may train."""
+    """Production entry point: only validated exact 45M native v2/v3 recipes may train."""
     architecture_contract = recipe.get("architecture", {})
     runtime_contract = recipe.get("offline_runtime", {})
     tokenizer_contract = recipe.get("tokenizer", {})
@@ -432,7 +432,7 @@ def train_local_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, An
         "family": "decoder_only_transformer", "vocab_size": 512, "hidden_size": 384,
         "layers": 19, "attention_heads": 8, "intermediate_size": 1536, "norms_per_layer": 2,
     }
-    if (recipe.get("schema") != "dreamco.foundry.recipe.v2"
+    if (recipe.get("schema") not in {"dreamco.foundry.recipe.v2", "dreamco.foundry.recipe.v3"}
             or recipe.get("status") != "RECIPE_ONLY_NATIVE_RUNTIME_IMPLEMENTED"
             or recipe.get("mode") != "scratch"
             or runtime_contract.get("backend") != "native_pytorch"
@@ -450,7 +450,7 @@ def train_local_stage(stage: str, recipe: dict[str, Any], manifest: dict[str, An
             or independent_contract.get("independent_full_weights") is not True
             or independent_contract.get("shared_trainable_weights") is not False
             or independent_contract.get("adapter_only_is_not_compliant") is not True):
-        raise PermissionError("native optimizer steps require the validated exact 45M v2 recipe contract")
+        raise PermissionError("native optimizer steps require the validated exact 45M native recipe contract")
     return _train_local_stage_impl(stage, recipe, manifest, tokenizer_path, shard_payload, checkpoint, output)
 
 
@@ -466,10 +466,11 @@ def _train_local_stage_impl(stage: str, recipe: dict[str, Any], manifest: dict[s
     torch.manual_seed(seed)
     if torch.cuda.is_available():
         torch.cuda.manual_seed_all(seed)
-    tokenizer = LocalByteTokenizer.from_pretrained(tokenizer_path)
-    config = local_model_config(recipe, tokenizer)
     active_stages = list(manifest.get("_active_training_stages", [stage]))
     training_dataset_entries, training_dataset_sha256 = _training_dataset_evidence(manifest, active_stages, checkpoint, recipe.get("division_id"))
+    # Fail on missing or unsigned target-scoped data before touching tokenizer/model artifacts.
+    tokenizer = LocalByteTokenizer.from_pretrained(tokenizer_path)
+    config = local_model_config(recipe, tokenizer)
     model = Model(config)
     actual_parameters = sum(parameter.numel() for parameter in model.parameters())
     trainable_parameters = sum(parameter.numel() for parameter in model.parameters() if parameter.requires_grad)
