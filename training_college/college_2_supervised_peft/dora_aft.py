@@ -591,8 +591,8 @@ class DoRAAFTStrategy(TrainerStrategy):
             self.model.train(was_training)
 
     def export_checkpoint(self, destination: Path) -> Mapping[str, Any]:
-        if self.verified_data_binding is None or self.data_binding_sha256 is None:
-            raise TrainingContractError("checkpoint export requires a verified dataset binding")
+        if self.verified_data_binding is None or self.data_binding_sha256 is None or self.record_binding_sha256 is None:
+            raise TrainingContractError("checkpoint export requires verified dataset and record-set bindings")
         self._verify_frozen_base(include_fingerprint=True)
         payload = {
             "schema": _SCHEMA,
@@ -665,11 +665,14 @@ class DoRAAFTStrategy(TrainerStrategy):
     def save_adapter(self, destination: str | Path) -> Mapping[str, Any]:
         destination = Path(destination)
         destination.parent.mkdir(parents=True, exist_ok=True)
+        if self.record_binding_sha256 is None:
+            raise TrainingContractError("adapter export requires a verified record-set binding")
         self._verify_frozen_base(include_fingerprint=True)
         payload = {"schema": _SCHEMA, "base_model_id": self.config["base_model_id"],
                    "base_model_revision": self.config["base_model_revision"],
                    "base_fingerprint": self.base_fingerprint, "tokenizer_sha256": self.config["tokenizer_sha256"],
-                   "config": self.config, "adapter_state": adapter_state_dict(self.model)}
+                   "config": self.config, "record_binding_sha256": self.record_binding_sha256,
+                   "adapter_state": adapter_state_dict(self.model)}
         try:
             with destination.open("xb") as stream:
                 torch.save(payload, stream)
