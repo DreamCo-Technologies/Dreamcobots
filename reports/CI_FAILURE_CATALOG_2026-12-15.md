@@ -45,6 +45,13 @@ PR #19477 now has a candidate cryptographic correction for the earlier self-repo
 
 Current PR #19477 head is `3e59ae18f08ab01c91e42076d3efa767e8ce1b1a`; one check was queued at the latest poll. The PR remains Draft and its mergeability is false against its recorded base. These changes are not verified or production-active until exact-head checks pass and the base-branch conflict is reconciled.
 
+## Additional PR verification queue
+
+- PR #19523 head `529723a5d681f17d0a70406d028730775e7670d2`: the engineering trace/exam implementation is present, with 1 successful, 5 skipped, and 26 queued checks at the latest poll. No Buddy exam result or 92% qualification has been recorded.
+- PR #19489 head `3f85b2a040acab5d1e090be01c2ee6a2c6ab1817`: 5 failing required checks remain despite candidate code for the two CodeRabbit P1 findings.
+- PR #19488 head `4ebddaabe2faa6e4f4a4d5640a2edb1cf10952e3`: 13 failing checks and one cancelled check remain; the earlier dependency-review vulnerability needs a package-specific disposition. Do not infer that the P1 comments being addressed means the PR is ready.
+- PR #19441 head `acdd6684cea7f532e2cf5c19b88fa27d13c24622`: the generated crosswalk currently includes the seven rules and tests assert them; 96 checks succeeded and 4 were skipped. The review finding appears addressed in the current artifact, but merge/base state still needs a fresh check.
+
 ## Latest exact-head status
 
 - Dreamcobots PR #19526 is the branch carrying this catalog, so its exact head is intentionally resolved live rather than self-pinned in the artifact. Before the final catalog update, 20 checks were queued and 6 skipped; the final catalog commit requires a fresh exact-head check poll. No successful exact-head verification is claimed.
@@ -66,10 +73,10 @@ The incident triage workflow also records check-run annotation count and redacte
 | #19523 | Buddy engineering action traces | Draft; CodeRabbit skipped | Verify ledger, exam contract, privacy, and runtime integration |
 | #19522 | Evidence/readiness documentation | Draft; CodeRabbit skipped | Verify catalog outputs and all required checks |
 | #19521 | Runtime credential fixtures | Draft; CodeRabbit skipped | Verify secret-scanning and fixture behavior |
-| #19489 | Seven-college strategy contract | CodeRabbit P1 findings: requested suite/split identity, fresh checkpoint export; also checkpoint/ledger path aliasing | Candidate code and regression tests added to its feature branch; current PR head/CI must be reconciled before declaring addressed |
-| #19488 | Documentation classification and cryptography advisories | CodeRabbit P1 findings on trusted workflow trigger and undefined `stem`; review text says both were addressed in later commits; dependency review reported a vulnerable package | Verify current branch head, regenerated artifacts, dependency remediation, and exact-head checks |
+| #19489 | Seven-college strategy contract | CodeRabbit P1 findings: requested suite/split identity and fresh checkpoint export; checkpoint/ledger path aliasing | Current code appears to address the two P1s, but exact-head checks still show 5 failures, 18 successes, 2 neutral, and 2 skipped; investigate failures before review/merge |
+| #19488 | Documentation classification and cryptography advisories | Earlier CodeRabbit P1 findings on trusted workflow trigger and undefined `stem` were reported addressed; dependency review reported a vulnerable package | Exact-head checks still show 13 failures, 25 successes, 2 neutral, 1 cancelled, and 6 skipped; identify the vulnerable package and reconcile failing checks |
 | #19477 | Proprietary G0-G6 Bootcamp | CodeRabbit requested provenance and gate-contract corrections | Candidate Ed25519 verifier, externally pinned key, signed asset-manifest hashes, allowlisted licenses, and regression tests added; head `3e59ae18f08ab01c91e42076d3efa767e8ce1b1a` has 1 queued check and is not mergeable against its recorded base yet |
-| #19441 | Approved crosswalk | Generated crosswalk artifact reported stale | Regenerate and verify artifact on current PR head |
+| #19441 | Approved crosswalk | Generated crosswalk artifact reported stale | Current artifact contains the seven approved identity rules and regression assertions; latest head has 96 successful and 4 skipped checks. Recheck base-branch mergeability before closing the review finding |
 
 Draft/review-skipped is not an approval. A green Cloudflare deployment status is not a GitHub required-check pass. A mergeable flag is not a merge authorization.
 
