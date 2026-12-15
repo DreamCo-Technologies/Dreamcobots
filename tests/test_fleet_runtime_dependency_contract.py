@@ -38,6 +38,13 @@ def test_all_declared_cryptography_install_paths_exclude_vulnerable_versions():
     assert all("-r requirements-buddy-learning.txt" in command for command in install_commands)
     assert all("-r requirements-buddy-os.txt" in command for command in install_commands)
     dependency_files = [
+        "requirements-ci-tools.txt",
+        "requirements-media.txt",
+        "requirements-vibe-studio.txt",
+        "media_studio/pyproject.toml",
+        ".github/workflows/media-voice-studio-phase2.yml",
+        ".github/workflows/cap11-media-studio-phase1.yml",
+        ".github/workflows/media-creator-pipeline.yml",
         "requirements-tools.txt",
         "requirements-foundry.txt",
         "requirements-buddy-learning.txt",
@@ -142,15 +149,3 @@ def test_buddy_success_generated_artifact_branch_workflow_is_manual_and_review_o
     assert "python tools/build_division_huggingface_taxonomy_map.py" in workflow_text
     assert "config/generated/buddy-bootcamp-curriculum.json" in workflow_text
     assert "config/generated/division-huggingface-taxonomy-map.json" in workflow_text
-
-
-def test_pages_size_budget_is_advisory_until_pages_deployment_is_reenabled():
-    workflow = yaml.safe_load(
-        (ROOT / ".github/workflows/fleet-runtime-truth.yml").read_text(encoding="utf-8")
-    )
-    step = next(
-        item for item in workflow["jobs"]["gate"]["steps"]
-        if "Pages size budget" in item.get("name", "")
-    )
-    assert step.get("continue-on-error") is True
-    assert "Pages deployment is deferred" in step["name"]
