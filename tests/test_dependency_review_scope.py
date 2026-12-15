@@ -1,3 +1,4 @@
+import re
 import unittest
 from pathlib import Path
 
@@ -27,7 +28,10 @@ class DependencyReviewScopeTests(unittest.TestCase):
         self.assertIn("if: always()", text)
         self.assertIn("REVIEW_OUTCOME", text)
         self.assertIn("Dependency applicability is unknown; failing closed.", text)
-        self.assertIn("actions/dependency-review-action@v5", text)
+        self.assertRegex(
+            text,
+            r"uses: actions/dependency-review-action@[0-9a-f]{40}",
+        )
         self.assertIn("fail-on-severity: high", text)
 
     def test_workflow_is_still_triggered_for_all_main_pull_requests(self):
