@@ -54,7 +54,9 @@ def load_targets(path):
     if not domain_path.is_absolute():
         candidate=path.parent/domain_path
         domain_path=candidate if candidate.is_file() else Path.cwd()/domain_path
-    domains=json.loads(domain_path.read_text(encoding="utf-8")).get("domains")
+    domain_registry=json.loads(domain_path.read_text(encoding="utf-8"))
+    domains=domain_registry.get("domains")
+    crosswalk_ref=domain_registry.get("crosswalk","config/generated/masterbot-55-domain-crosswalk.json")
     if not isinstance(domains,list) or len(master)!=65 or len(domains)!=55 or root.get("canonical_model_count")!=120:
         raise ValueError("expected canonical 65 MasterBots plus 55 domain models")
     out=[]
@@ -67,23 +69,32 @@ def load_targets(path):
             profile={}
             if division_file.is_file():
                 profile=json.loads(division_file.read_text(encoding="utf-8"))
-            mission=missions.get(name,{})
+            mapping=row.get("masterbot_mapping",{}) if isinstance(row.get("masterbot_mapping"),dict) else {}
+            mapped_mission=missions.get(mapping.get("masterbot_name"),{}) if kind=="domain" else {}
+            mission=missions.get(name,{}) or mapped_mission
             domain_profile=profile.get("domainProfile",{}) if isinstance(profile.get("domainProfile"),dict) else {}
-            mission_text=(row.get("mission") or mission.get("mission") or profile.get("mission") or domain_profile.get("purpose") or "")
+            mission_text=(row.get("mission") or profile.get("mission") or domain_profile.get("purpose") or mission.get("mission") or "")
             focus=(row.get("focus_areas") or mission.get("focus_areas") or domain_profile.get("focusAreas") or [])
             serves=(row.get("serves") or mission.get("serves") or domain_profile.get("serves") or [])
             outcome=(row.get("outcome") or mission.get("outcome") or domain_profile.get("outcome") or "")
             boundary=(row.get("authority_boundary") or mission.get("authority_boundary") or domain_profile.get("boundary") or "")
             mission_refs=[]
-            if mission_path.is_file() and name in missions:
+            if mission_path.is_file() and (name in missions or mapped_mission):
                 mission_refs.append("config/masterbot-65-mission-contracts.json")
             if division_file.is_file():
                 mission_refs.append(f"config/divisions/{division_file.name}")
+            if kind=="domain" and mapping:
+                mission_refs.append(str(crosswalk_ref))
             out.append({"model_id":mid,"model_class":kind,"name":name,"slug":slug(name),
               "parameter_count_target":row.get("parameter_count_target"),
               "mission":mission_text,"focus_areas":focus if isinstance(focus,list) else [],
               "serves":serves if isinstance(serves,list) else [],"outcome":outcome,"authority_boundary":boundary,
-              "curriculum_source_status":"MISSION_PROFILE_FOUND" if mission_text and (mission_refs or row.get("mission")) else "REGISTRY_ONLY_NEEDS_ENRICHMENT",
+              "masterbot_mapping":mapping if mapping else None,
+              "curriculum_source_status":("MISSION_PROFILE_FOUND" if division_file.is_file() else
+                ("MASTERBOT_MISSION_CONTRACT_FOUND" if kind=="masterbot" and mission_text else
+                ("MAPPED_MASTERBOT_CONTEXT_REVIEW_REQUIRED" if kind=="domain" and mapped_mission else
+                ("DOMAIN_REGISTRY_MISSION_FOUND" if kind=="domain" and row.get("mission") else
+                "REGISTRY_ONLY_NEEDS_ENRICHMENT"))),
               "mission_source_refs":mission_refs,
               "source_registry":"config/model-fleet-120-registry.json" if kind=="masterbot" else "config/domain-55-training-registry.json"})
     if len(out)!=120 or len({x["model_id"] for x in out})!=120: raise ValueError("target identities are not 120 unique records")
