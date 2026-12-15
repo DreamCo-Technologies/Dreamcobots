@@ -1,0 +1,129 @@
+# Buddy Daily Distillation, Repository Intelligence, and Bootcamp Operating Model
+
+## Non-destructive integration rule
+
+This is an extension of the existing Buddy continuous-learning and daily distillation process. It does not replace the hourly continuous-learning runner, existing learning controller, registered evidence runner, three independent daily measurements, model registries, or evidence ledger. New repository intelligence and Bootcamp stages are inserted into the trusted daily checkpoint.
+
+## Daily orchestration
+
+The trusted daily workflow is .github/workflows/buddy-trusted-daily-distillation.yml (03:17 UTC schedule). The existing .github/workflows/continuous-learning-runner.yml schedule remains intact.
+
+Daily sequence:
+1. Validate the 65-MasterBot and 55-domain registries, learning contracts, event inbox, and scanner schemas.
+2. Run focused unit and contract tests.
+3. Discover the current DreamCo-Technologies organization repository inventory; do not hardcode a repository count.
+4. Inventory every accessible repository's issues, PRs, exact PR base/head SHAs, Actions outcomes, recursive tree, tests, docs, workflows, manifests, and evidence candidates.
+5. Read canonical Dreamcobots model, production, and runtime evidence manifests.
+6. Read-only shallow-clone and static-scan tracked source text. Never execute untrusted repository code in this scan.
+7. Categorize source-linked findings and prepare Bootcamp diagnosis/repair requests through the existing Bootcamp learning bridge.
+8. Build a daily package for every one of the 120 independent training targets.
+9. Verify the three independent daily distillation measurement streams.
+10. Publish the combined Markdown summary and retain JSON, Markdown, package manifests, learning images, and evidence artifacts for 90 days.
+
+The workflow preserves partial artifacts when a stage fails, then fails the overall run closed. Missing access, missing receipts, skipped files, and incomplete pagination are blockers, not healthy/zero values.
+
+## Canonical model population
+
+- 120 independent targets total.
+- 65 independently identified MasterBots.
+- 55 independently identified domain models.
+- No collapsing the 55 domain models into the 65 MasterBots.
+- Each target retains its own identity, curriculum, dataset lineage, tokenizer, full-weight checkpoint, optimizer state, holdout, training/evaluation receipts, and evidence.
+- The full-weight target is 45,038,208 parameters per model. A model registry row or package does not prove a trained model exists.
+
+Canonical sources:
+- config/model-fleet-120-registry.json
+- config/domain-55-training-registry.json
+- config/generated/masterbot-55-domain-crosswalk.json
+- docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md
+
+## Daily Bootcamp packages
+
+buddy/bootcamp/daily_package_builder.py builds:
+- 120 independent package manifests (65 MasterBot + 55 domain).
+- 10 new category-specific exercise prompts per target per daily package: 1,200 exercises per day.
+- Seven mastery levels G0–G6 represented in every target package.
+- A 20-scenario rotating challenge library so prompts vary by model and date.
+- One category-specific learning-map SVG per target (120 images).
+- One HTML catalog with one run-control button per package.
+- A Markdown catalog and JSON index with denominators and category-level counts.
+
+Each package includes the target ID, category, source registry links, level, exercise prompt, acceptance criteria, evidence requirements, rights state, execution state, mastery state, and run-control metadata.
+
+The generated packages are workflow artifacts; the builder does not write generated daily files into the source tree. The canonical generator, schemas, policy, and index documentation are tracked in Git. Each daily run uploads generated packages and images as a 90-day artifact.
+
+### Package run controls and current execution boundary
+
+The package catalog's button opens the trusted workflow's workflow_dispatch controls. Select prepare_package_run and provide the exact model ID and package ID. The workflow validates the pair and emits a run-request receipt.
+
+Current boundary: the request is explicitly BLOCKED_SANDBOX_RUNTIME_NOT_CONNECTED. This repository has not yet connected an authorized sandbox execution binding to this daily workflow. A button click, workflow dispatch, prepared request, or package file is not an exercise execution receipt. Do not mark an exercise as run until the isolated FleetExecutor/sandbox produces a signed receipt.
+
+### Mastery and repetition
+
+A package is not mastered because it was generated, opened, studied once, or passed one test. Every G0–G6 level requires:
+- Three consecutive independently verified successful attempts.
+- An unseen transfer task pass.
+- Regression pass.
+- Safety pass.
+- A separate independent verifier.
+- Exact source revision and immutable artifact/evaluation receipts.
+
+A failed attempt resets the streak. Buddy repeats new category-specific variants at the current level until every gate is met, then advances to the next level. The progress ledger begins empty; no mastery is fabricated. The runtime receipt producer still needs to update buddy/bootcamp/mastery_progress.json from verified outcomes.
+
+## Three independent daily distillation measurements
+
+The daily report preserves separate rows, statuses, evidence, blockers, numerators, and denominators for all 120 targets:
+1. study_learning_completed: authorized study source, rights, teach-back, and independent assessment.
+2. coding_exercise_completed: real isolated sandbox execution, immutable artifact, passing tests, rubric, and independent verification.
+3. full_weight_update_completed: actual full-weight training of exactly 45,038,208 parameters, positive optimizer steps, changed tensor digests, checkpoint reload, and independent holdout/regression/safety evidence.
+
+No category implies another. A coding pass is not a weight update. A study pass is not coding mastery. A recipe or checkpoint file is not proof of training. Missing receipts remain unknown or blocked.
+
+The current event inbox is intentionally empty until trusted runtime producers write receipts. The HMAC secret and durable append-only event store/ingestion must be configured. Until then, actual daily study, sandbox exercise, and weight-update completions are not established.
+
+## Repository status taxonomy
+
+| Status | Evidence required |
+|---|---|
+| Working | Exact-SHA check or independent behavior receipt passes. |
+| Failing | Reproducible test, workflow, or runtime observation fails; source link attached. |
+| Missing | Required source, asset, manifest, permission, test, or evidence not found. |
+| Needs testing | Implementation exists but required current-SHA tests have not run. |
+| Sandboxed | Isolated execution receipt binds exact source SHA, environment, artifacts, and result. |
+| Integration-tested | Connected component versions and integration outcome have an independent receipt. |
+| Live-verified | Authorized live observation with timestamp, scope, and evidence. |
+| Production-ready | Applicable function, security, rights, privacy, performance, observability, recovery, owner, and rollout gates pass. |
+
+No status is inferred from filenames, workflow definitions, old green runs, or the existence of a sandbox directory.
+
+## Data-science measurement contract
+
+Current metadata scan measures:
+- Organization and repository coverage with inaccessible and incomplete counts.
+- Open issues and PRs with stable source references.
+- Workflow run totals, completed, pending, successful, failed, and failure/success rates.
+- Workflow rate denominator: completed runs with a non-null conclusion in the configured 30-day window.
+- Test-file presence rate with the number of successfully scanned repositories as denominator. This is not test pass rate.
+- Median open issue and PR counts per repository.
+- Missing repository foundations and failure-family/severity distributions.
+- Canonical model target count, weights/checkpoint path presence, training receipt path presence, production ledger summary, runtime connection and sandbox receipt counts.
+- Source scan tracked/eligible files, generated exclusions, oversized/unreadable/symlink skips, findings by category and severity, and blocked repositories.
+
+Do not interpret tracked artifact path presence as valid artifact contents, verified weights, training, or mastery. The scanner records exact evidence source URLs and distinguishes unknown from zero.
+
+Future metrics require new source receipts before reporting: test pass/skip/flaky rates, time-to-diagnosis, time-to-verified-fix, repair success and regression rate, sandbox escape/security incidents, p50/p95 runtime and memory by test family, cache hit rate, dependency setup time, evidence staleness/completeness, and cost per verified capability. No fabricated metric or denominator is allowed.
+
+## Buddy learning and repair safety
+
+The portfolio scanner feeds source-linked learning requests into buddy/bootcamp/portfolio_repair_intake.py and the existing buddy/bootcamp/live_learning_bridge.py. The existing FleetExecutor remains the execution authority.
+
+Buddy's engineering loop:
+observe -> classify -> retrieve sources -> baseline -> reproduce -> root cause -> repair candidate -> focused test -> regression -> independent verification -> teach-back -> record -> repeat
+
+Buddy may automatically perform only the existing allowlisted deterministic generated-artifact repairs. General source-code repair requires isolated execution, bounded permissions, regression evidence, and review-only PR promotion. No automatic merge, deployment, credential change, paid compute, training, or production promotion is granted by this pipeline.
+
+All exercise/repair material defaults to training_eligible=false and rights_status=REVIEW_REQUIRED. Public repository visibility is not training permission. Private user/tenant data and holdouts stay private unless explicit scoped authorization permits use.
+
+## Source map for external engineering help
+
+Start with BUDDY_ENGINEERING_INDEX.md. It lists canonical architecture, workflows, registries, learning runtime, evidence, data policy, current known gaps, and issue/PR links. Use the exact source files and commit SHAs before recommending changes. Prefer existing runtime contracts and avoid creating duplicate scanners, taxonomies, ledgers, or Bootcamp execution paths.
