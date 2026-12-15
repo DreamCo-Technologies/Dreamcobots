@@ -41,6 +41,13 @@ def slug(v):
 
 def load_targets(path):
     root=json.loads(path.read_text(encoding="utf-8"))
+    config_root=path.parent
+    mission_path=config_root/"masterbot-65-mission-contracts.json"
+    mission_rows=[]
+    if mission_path.is_file():
+        mission_rows=json.loads(mission_path.read_text(encoding="utf-8")).get("divisions",[])
+    missions={row.get("masterbot_name"):row for row in mission_rows if isinstance(row,dict)}
+    division_root=config_root/"divisions"
     master=root.get("masterbot_models"); ref=root.get("domain_registry")
     if not isinstance(master,list) or not isinstance(ref,str): raise ValueError("invalid fleet registry")
     domain_path=Path(ref)
@@ -56,8 +63,28 @@ def load_targets(path):
             name=row.get("masterbot_name") if kind=="masterbot" else row.get("domain_name")
             mid=row.get("model_id")
             if not isinstance(name,str) or not isinstance(mid,str): raise ValueError("invalid target identity")
+            division_file=division_root/(slug(name)+".json")
+            profile={}
+            if division_file.is_file():
+                profile=json.loads(division_file.read_text(encoding="utf-8"))
+            mission=missions.get(name,{})
+            domain_profile=profile.get("domainProfile",{}) if isinstance(profile.get("domainProfile"),dict) else {}
+            mission_text=(row.get("mission") or mission.get("mission") or profile.get("mission") or domain_profile.get("purpose") or "")
+            focus=(row.get("focus_areas") or mission.get("focus_areas") or domain_profile.get("focusAreas") or [])
+            serves=(row.get("serves") or mission.get("serves") or domain_profile.get("serves") or [])
+            outcome=(row.get("outcome") or mission.get("outcome") or domain_profile.get("outcome") or "")
+            boundary=(row.get("authority_boundary") or mission.get("authority_boundary") or domain_profile.get("boundary") or "")
+            mission_refs=[]
+            if mission_path.is_file() and name in missions:
+                mission_refs.append("config/masterbot-65-mission-contracts.json")
+            if division_file.is_file():
+                mission_refs.append(f"config/divisions/{division_file.name}")
             out.append({"model_id":mid,"model_class":kind,"name":name,"slug":slug(name),
               "parameter_count_target":row.get("parameter_count_target"),
+              "mission":mission_text,"focus_areas":focus if isinstance(focus,list) else [],
+              "serves":serves if isinstance(serves,list) else [],"outcome":outcome,"authority_boundary":boundary,
+              "curriculum_source_status":"MISSION_PROFILE_FOUND" if mission_text and (mission_refs or row.get("mission")) else "REGISTRY_ONLY_NEEDS_ENRICHMENT",
+              "mission_source_refs":mission_refs,
               "source_registry":"config/model-fleet-120-registry.json" if kind=="masterbot" else "config/domain-55-training-registry.json"})
     if len(out)!=120 or len({x["model_id"] for x in out})!=120: raise ValueError("target identities are not 120 unique records")
     return out
@@ -95,7 +122,8 @@ def build(out,registry,day,workflow_url,progress_path):
         for n,idx in enumerate(SELECTED,1):
             level,template=TEMPLATES[idx]; counts[level]+=1
             scenario=SCENARIOS[(day_ordinal+offset+n*7)%len(SCENARIOS)]
-            prompt=template.format(category=target["name"])+f" Today's new scenario: {scenario}. Apply it specifically to {target['name']} and do not reuse a prior day's answer."
+            context=" ".join(x for x in [target.get("mission",""),"Focus areas: "+", ".join(target.get("focus_areas",[])) if target.get("focus_areas") else "", "Outcome: "+target.get("outcome","") if target.get("outcome") else "", "Authority boundary: "+target.get("authority_boundary","") if target.get("authority_boundary") else ""] if x)
+            prompt=template.format(category=target["name"])+f" Category mission context: {context or 'mission source not yet linked; keep the exercise generic and create a curriculum-gap finding'}. Today's new scenario: {scenario}. Apply it specifically to {target['name']} and do not reuse a prior day's answer."
             modality="image" if n==10 else "text"
             if modality=="image":
                 prompt=f"IMAGE DISTILLATION TASK for {target['name']}: using a separately rights-cleared image relevant to this category, describe visual evidence, identify uncertainty, produce a structured visual interpretation, and verify it against an independent visual holdout. Record source URL, license, image SHA-256, output SHA-256, vision-capable runtime ID, and rights approval. Never use the holdout for training. Scenario: {scenario}."
@@ -107,10 +135,12 @@ def build(out,registry,day,workflow_url,progress_path):
                 "independent verification passes without critical regression"],
               "evidence_required":["task_id","source_revision","artifact_sha256","test_receipt","independent_verification","rights_approval_ref"],
               "source_refs":[f"https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/{target['source_registry']}",
-                "https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md"],
+                "https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md"]+
+                [f"https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/{path}" for path in target.get("mission_source_refs",[])],
               "rights_status":"REVIEW_REQUIRED","training_eligible":False,"execution_status":"NOT_RUN",
               "mastery_status":mastery["levels"][level]["status"]})
         package={"schema":SCHEMA,"package_id":pid,"generated_for_date":day,"model":target,
+          "curriculum_source_status":target["curriculum_source_status"],
           "exercise_count":10,"image_exercise_count":sum(item["modality"]=="image" for item in exercises),
           "image_distillation_status":"NOT_RUN","learning_map_is_training_data":False,
           "exercises":exercises,"mastery":mastery,
@@ -135,6 +165,8 @@ def build(out,registry,day,workflow_url,progress_path):
     summary={"schema":"dreamco.buddy.daily_bootcamp_catalog.v1","date":day,"target_count":120,"package_count":120,
       "exercise_count":1200,"exercise_count_per_target":10,"image_exercise_count":120,"levels":list(LEVELS),"exercise_counts_by_level":dict(sorted(counts.items())),
       "scenario_library_count":len(SCENARIOS),"daily_scenario_rotation":"stable target/day-derived scenario assignment; prompts differ by model and date",
+      "targets_with_mission_profiles":sum(p["model"]["curriculum_source_status"]=="MISSION_PROFILE_FOUND" for p in packages),
+      "targets_needing_curriculum_enrichment":sum(p["model"]["curriculum_source_status"]!="MISSION_PROFILE_FOUND" for p in packages),
       "masterbot_package_count":65,"domain_package_count":55,"execution_started":False,"mastery_claimed":False,
       "rights_review_required":True,"training_eligible_by_default":False,
       "packages":[{"package_id":p["package_id"],"model_id":p["model"]["model_id"],"model_name":p["model"]["name"],
