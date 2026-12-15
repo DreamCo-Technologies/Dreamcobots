@@ -160,7 +160,7 @@ test("token handoff accepts references only and blocks cross-app audiences", () 
     destination: { provider: "managed_vault", locator: "clients/client-app/api-token" },
     sourceAudience: "https://app.example.com",
     destinationAudience: "https://app.example.com",
-    reason: `Move ${'${stripeFixtureToken}'} into storage.`,
+    reason: `Move ${stripeFixtureToken} into storage.`,
     explicitUserApproval: true,
   });
   assert.equal(tokenInReason.success, false);
