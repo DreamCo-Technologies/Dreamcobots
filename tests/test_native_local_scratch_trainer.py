@@ -106,6 +106,67 @@ weights_spec.loader.exec_module(weights_module)
 
 
 class NativeLocalScratchTrainerTests(unittest.TestCase):
+    def _write_lane_manifest(self, root, category, records):
+        guardrails = importlib.import_module("stages.05_model_foundry.guardrails")
+        datasets = []
+        for index, (division_id, payload) in enumerate(records, 1):
+            task_id = next(
+                f"{division_id}-task-{value}" for value in range(1000)
+                if guardrails.split_name(f"{division_id}-task-{value}") == "train"
+            )
+            row = {"task_id": task_id, "division_id": division_id, **payload}
+            path = root / f"{category}-{index}.jsonl"
+            path.write_text(json.dumps(row) + "\\n", encoding="utf-8")
+            datasets.append({
+                "dataset_id": f"{category}-{index}", "division_id": division_id,
+                "category": category, "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+                "_resolved_path": str(path),
+            })
+        return {"datasets": datasets}
+
+    def test_native_sft_masks_non_assistant_tokens_and_isolates_division(self):
+        tokenizer_module = importlib.util.spec_from_file_location("dreamco_sft_tokenizer", STAGE_DIR / "local_byte_tokenizer.py")
+        tokenizer_module_obj = importlib.util.module_from_spec(tokenizer_module)
+        tokenizer_module.loader.exec_module(tokenizer_module_obj)
+        tokenizer = tokenizer_module_obj.LocalByteTokenizer(512)
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            manifest = self._write_lane_manifest(root, "study_guides", [
+                ("DIV-01", {"messages": [{"role": "assistant", "content": "LANE_ONE_ONLY"}]}),
+                ("DIV-02", {"messages": [{"role": "assistant", "content": "LANE_TWO_ONLY"}]}),
+            ])
+            dataset = module._sft_dataset(manifest, tokenizer, 256, "DIV-01")
+            self.assertEqual(len(dataset), 1)
+            item = dataset[0]
+            decoded = tokenizer.decode(item["input_ids"].tolist())
+            self.assertIn("LANE_ONE_ONLY", decoded)
+            self.assertNotIn("LANE_TWO_ONLY", decoded)
+            self.assertTrue((item["labels"] != -100).any().item())
+
+    def test_native_dpo_preferences_are_division_scoped(self):
+        tokenizer_module = importlib.util.spec_from_file_location("dreamco_dpo_tokenizer", STAGE_DIR / "local_byte_tokenizer.py")
+        tokenizer_module_obj = importlib.util.module_from_spec(tokenizer_module)
+        tokenizer_module.loader.exec_module(tokenizer_module_obj)
+        tokenizer = tokenizer_module_obj.LocalByteTokenizer(512)
+        evidence = {
+            "sandbox_run_id": "run-good", "rejected_sandbox_run_id": "run-bad",
+            "grader_version": "grader-v1", "test_suite_sha256": "a" * 64,
+            "rubric_sha256": "b" * 64, "grader_attestation_sha256": "c" * 64,
+            "rejected_grader_attestation_sha256": "d" * 64,
+            "chosen_status": "LAB_PASSED", "teach_back_verified": True,
+            "rejected_status": "LAB_FAILED",
+        }
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            manifest = self._write_lane_manifest(root, "verified_preferences", [
+                ("DIV-01", {"prompt": "prompt", "chosen": "CHOSEN_LANE_ONE", "rejected": "bad-one", **evidence}),
+                ("DIV-02", {"prompt": "prompt", "chosen": "CHOSEN_LANE_TWO", "rejected": "bad-two", **evidence}),
+            ])
+            pairs = module._dpo_pairs(manifest, tokenizer, 256, "DIV-01")
+            self.assertEqual(len(pairs), 1)
+            self.assertIn("CHOSEN_LANE_ONE", tokenizer.decode(pairs[0][0]))
+            self.assertNotIn("CHOSEN_LANE_TWO", tokenizer.decode(pairs[0][0]))
+
     def test_network_namespace_contract_requires_isolated_loopback_only(self):
         self.assertTrue(weights_module.network_namespace_isolated("net:[100]", "net:[1]", {"lo"}))
         self.assertFalse(weights_module.network_namespace_isolated("net:[1]", "net:[1]", {"lo"}))
