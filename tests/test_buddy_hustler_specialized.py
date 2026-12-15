@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import unittest
+import json
 import os
 from unittest.mock import patch
 
@@ -50,6 +51,27 @@ class SpecializedEngineTests(unittest.TestCase):
                 allowed = ResearchCollectors(source_authorizer=lambda source_id, authorization: source_id == "pubmed" and authorization == "host-verified")
                 with self.assertRaises(CollectorError):
                     allowed.pubmed_search("gene expression", authorization="unverified")
+
+    def test_pubmed_abstract_parser_uses_authorized_bounded_xml_response(self):
+        class FakeResponse:
+            status = 200
+            def __enter__(self):
+                return self
+            def __exit__(self, *args):
+                return False
+            def read(self, limit):
+                return b"<PubmedArticleSet><PubmedArticle><MedlineCitation><PMID>123</PMID><Article><ArticleTitle>Test title</ArticleTitle><Abstract><AbstractText Label='BACKGROUND'>Test abstract.</AbstractText></Abstract></Article></MedlineCitation></PubmedArticle></PubmedArticleSet>"
+        with tempfile.TemporaryDirectory() as temp:
+            with patch.dict(os.environ, {"NCBI_EMAIL": "research@example.org",
+                                         "YOUTUBE_QUOTA_DB": str(Path(temp) / "quota.sqlite3")}):
+                collector = ResearchCollectors(
+                    opener=lambda request, timeout: FakeResponse(),
+                    source_authorizer=lambda source_id, authorization: source_id == "pubmed" and authorization == "approved"
+                )
+                result = collector.pubmed_abstracts(["123"], authorization="approved")
+                self.assertEqual(result["records"][0]["record_id"], "123")
+                self.assertIn("Test abstract.", result["records"][0]["abstract"])
+                self.assertFalse(result["records"][0]["training_eligible"])
 
     def test_rd_hypothesis_needs_multiple_evidence_records(self):
         with self.assertRaises(ValueError):
