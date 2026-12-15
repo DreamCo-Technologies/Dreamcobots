@@ -104,6 +104,8 @@ jobs:
         run: npm run buddy:model-progress
       - name: Check Actions health
         run: python3 tools/audit_actions_health.py
+      - name: Test safe Buddy branch reconciliation and deletion guards
+        run: python3 -m unittest tests.test_buddy_fleet_reconciler -v
       - name: Check builder team readiness
         run: npx tsx tools/check_builder_team_readiness.ts
       - name: Validate Buddy personality and acting program
