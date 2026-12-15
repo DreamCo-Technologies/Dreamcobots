@@ -162,7 +162,7 @@ jobs:
             --progress buddy/bootcamp/mastery_progress.json \
             --model-id "$SELECTED_MODEL_ID" \
             --package-id "$SELECTED_PACKAGE_ID"
-      - name: Prepare selected package run request
+      - name: Prepare selected package run request (execution remains separately blocked)
         id: package_run_request
         if: github.event_name == 'workflow_dispatch' && inputs.run_mode == 'prepare_package_run'
         continue-on-error: true
@@ -250,6 +250,9 @@ jobs:
           printf '%s\n' "- 120-target training readiness report: **$TRAINING_READINESS_OUTCOME**" >> "$GITHUB_STEP_SUMMARY"
           printf '%s\n' "- Full daily package builder: **$PACKAGE_BUILDER_FULL_OUTCOME**" >> "$GITHUB_STEP_SUMMARY"
           printf '%s\n' "- Selected package builder: **$PACKAGE_BUILDER_SELECTED_OUTCOME**" >> "$GITHUB_STEP_SUMMARY"
+          if [ -f artifacts/buddy-daily-bootcamp/run-request.json ]; then
+            printf '%s\n' "- Selected package request: **prepared only; sandbox execution remains blocked until the FleetExecutor binding is connected**" >> "$GITHUB_STEP_SUMMARY"
+          fi
           if [ "$VALIDATION_OUTCOME" != "success" ] || [ "$TEST_OUTCOME" != "success" ]; then
             echo "Validation or focused tests failed."
             exit 1
