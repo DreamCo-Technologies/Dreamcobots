@@ -3,28 +3,37 @@ name: Buddy Bounded Transient Actions Retry
 on:
   push:
     branches: [main]
+    paths:
+      - ".github/workflows/buddy-bounded-transient-actions-retry.yml"
+      - "tools/buddy_transient_failure_classifier.py"
+      - "tests/test_buddy_transient_failure_classifier.py"
   pull_request:
     branches: [main]
+    paths:
+      - ".github/workflows/buddy-bounded-transient-actions-retry.yml"
+      - "tools/buddy_transient_failure_classifier.py"
+      - "tests/test_buddy_transient_failure_classifier.py"
     types: [opened, synchronize, reopened, ready_for_review]
   workflow_run:
     workflows:
       - "Repository Test Matrix"
-      - "Full System Certification"
       - "Code Trust Gate"
-      - "Repository Documentation Catalog"
-      - "Command Center Data Contract"
-      - "DreamCo Live Dashboard"
-      - "Repository Implementation Quality Gate"
-      - "Buddy Daily Capability Audit"
+      - "CodeQL Security Scan"
       - "Dependency Review"
-      - "Release Supply Chain Evidence"
-      - "DreamCo Division Mastery Engine"
-      - "Training Readiness Gate Contract"
+      - "DreamCo PR Quality Gate"
+      - "DreamCo PR Review Guardian"
       - "DreamCo PR Review Manifest"
-      - "Buddy Sandbox Bootcamp"
-      - "Foundry Distillation and Data-Control CPU Tests"
-      - "Bootcamp Completion Stages"
+      - "DreamCo Global Reconciliation"
+      - "DreamCo Production Closure Audit"
+      - "DreamCo Production Readiness Master List"
+      - "Five-Minute Repository Health Audit"
       - "Buddy Markdown Implementation Gap Audit"
+      - "Buddy Daily Capability Audit"
+      - "Buddy DreamCo Repository Learning"
+      - "Markdown Capability Compiler"
+      - "Actions Health"
+      - "Buddy Hourly Fleet Reconciliation"
+      - "Daily branch health inventory"
     types: [completed]
   workflow_dispatch:
     inputs:
@@ -125,30 +134,6 @@ jobs:
           path: reports/actions-transient-retry.json
           if-no-files-found: warn
           retention-days: 30
-
-  skip-retry-with-explicit-reason:
-    if: >-
-      ${{
-        github.event_name == 'workflow_run' &&
-        (
-          github.event.workflow_run.conclusion != 'failure' ||
-          github.event.workflow_run.run_attempt != 1 ||
-          github.event.workflow_run.name == 'Buddy Bounded Transient Actions Retry' ||
-          github.event.workflow_run.name == '.github/workflows/buddy-bounded-transient-actions-retry.yml'
-        )
-      }}
-    runs-on: ubuntu-latest
-    timeout-minutes: 1
-    permissions:
-      contents: read
-    steps:
-      - name: Record why no retry was attempted
-        env:
-          CONCLUSION: ${{ github.event.workflow_run.conclusion }}
-          ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
-          WORKFLOW_NAME: ${{ github.event.workflow_run.name }}
-        run: |
-          echo "No retry requested: conclusion=$CONCLUSION attempt=$ATTEMPT workflow=$WORKFLOW_NAME"
 
   manual-run-inspection:
     if: github.event_name == 'workflow_dispatch' && inputs.run_id != ''
