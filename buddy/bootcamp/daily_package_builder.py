@@ -197,7 +197,7 @@ def build(out,registry,day,workflow_url,progress_path):
         packages.append(package)
     index=["<!doctype html><html lang='en'><meta charset='utf-8'><title>Buddy Daily Bootcamp</title>",
       "<style>body{font:16px system-ui;background:#101827;color:#e7edf5;margin:2rem}a{color:#9cc7ff}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:1rem}.card{background:#1c2b40;padding:1rem;border-radius:12px}img{width:100%;border-radius:8px}button{padding:.65rem 1rem;border:0;border-radius:8px;background:#9cc7ff;color:#102033;font-weight:700}</style>",
-      f"<h1>Buddy Daily Bootcamp Packages</h1><p>{day} · 120 targets · 1,200 new exercises · G0–G6</p>",
+      f"<h1>Buddy Daily Bootcamp Packages</h1><p>{day} · 120 targets · 1,200 new exercises · 120 image-distillation tasks · 120 learning maps · G0–G6</p>",
       "<p>Buttons open the trusted workflow controls. Select the exact model and package inputs. A click is not an execution receipt.</p><div class='grid'>"]
     for p in packages:
         m=p["model"]; img=p["image"]
@@ -218,7 +218,11 @@ def build(out,registry,day,workflow_url,progress_path):
         "image":p["image"]} for p in packages]}
     (out/"catalog.json").write_text(json.dumps(summary,indent=2,sort_keys=True)+"\n",encoding="utf-8")
     lines=["# Buddy Daily Bootcamp Catalog","",f"- Date: {day}","- Independent targets: 120 (65 MasterBots + 55 domain models)",
-      "- New exercises: 1,200 (10 per target)","- Mastery levels: G0–G6","- Execution: NOT RUN by package generator",
+      "- New exercises: 1,200 (10 per target)","- Image-distillation exercises: 120 (one per target)",
+      "- Learning-map images: 120 SVGs (teaching aids, not training data)","- Mastery levels: G0–G6",
+      "- Mission/curriculum source coverage is counted in catalog.json; missing source profiles remain explicit gaps.",
+      "- Rights review: REQUIRED before source material is used for shared training.",
+      "- Execution: NOT RUN by package generator",
       "- Model weight updates: NOT CLAIMED","- Rights: REVIEW_REQUIRED by default","","## Exercise distribution",""]
     lines += [f"- {lv}: {n}" for lv,n in sorted(counts.items())]
     lines += ["","## Run controls","","Open index.html for one run-control button per target. The link opens the trusted workflow; select exact model/package inputs.",
