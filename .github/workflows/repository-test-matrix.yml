@@ -19,8 +19,6 @@ on:
       - ".github/agents/**"
       - "package.json"
       - ".github/workflows/repository-test-matrix.yml"
-      - "training_college/**"
-      - "requirements-training-college.txt"
   pull_request:
     paths:
       - "server/**"
@@ -48,8 +46,6 @@ on:
       - "pyproject.toml"
       - "Dockerfile"
       - "docker-compose.yml"
-      - "training_college/**"
-      - "requirements-training-college.txt"
   schedule:
     - cron: "17 11 * * *"
 
