@@ -32,6 +32,7 @@ import { batchProcessWithSSE } from "./provider_integrations/batch";
 import { registerAudioRoutes } from "./provider_integrations/audio";
 import { registerImageRoutes } from "./provider_integrations/image";
 import { getAuthenticatedOAuthIdentity, isSameOriginRequest, registerOAuthLoginRoutes } from "./oauth-login";
+import { fetchGovernedEvidence, forwardGovernedExecution } from "./governed-runtime-bridge";
 import { getPersonaStudioProfile, getPersonaStudioSystemPrompt, savePersonaStudioProfile } from "./persona-studio";
 import {
   connectionPlanRequestSchema,
@@ -5908,6 +5909,32 @@ Return ONLY valid JSON with this exact shape:
       .slice(0, 5)
       .map(b => ({ id: b.id, slug: b.slug, displayName: b.displayName, division: b.division, category: b.category, description: b.description, tier: b.tier }));
     res.json({ context, matchedCategory: bestCategory, recommendations: recommended });
+  });
+
+  // ===== GOVERNED BUDDY RUNTIME =====
+  const governedExecutionRequestSchema = z.object({
+    objective: z.string().min(1).max(4000),
+    inputs: z.record(z.unknown()),
+    approval_record: z.record(z.unknown()).optional(),
+  }).strict();
+
+  app.post("/api/buddy/governed-execution", conversationApiRateLimit, async (req, res) => {
+    if (!isSameOriginRequest(req)) {
+      return res.status(403).json({ status: "BLOCKED", reason: "same_origin_request_required" });
+    }
+    const parsed = governedExecutionRequestSchema.safeParse(req.body);
+    if (!parsed.success) {
+      return res.status(400).json({ status: "BLOCKED", reason: "governed_execution_request_invalid" });
+    }
+    const result = await forwardGovernedExecution(req, parsed.data as Record<string, unknown>);
+    res.setHeader("Cache-Control", "no-store");
+    return res.status(result.status).json(result.body);
+  });
+
+  app.get("/api/buddy/governed-evidence", conversationApiRateLimit, async (req, res) => {
+    const result = await fetchGovernedEvidence(req);
+    res.setHeader("Cache-Control", "no-store");
+    return res.status(result.status).json(result.body);
   });
 
   // Register media provider routes after core policies are installed.
