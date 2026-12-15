@@ -411,7 +411,7 @@ def _verify_reviewer_attestation(
             isinstance(value, str)
             and (
                 re.fullmatch(
-                    r"https://github\\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/actions/runs/\\d+",
+                    r"https://github\.com/[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+/actions/runs/\d+",
                     value,
                 )
                 or re.fullmatch(r"sha256:[0-9a-f]{64}", value)
