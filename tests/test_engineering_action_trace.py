@@ -5,6 +5,7 @@ import unittest
 
 from buddy.learning.engineering_action_trace import (
     EngineeringActionTrace,
+    build_failure_recovery_examples,
     build_training_examples,
     export_training_examples,
     list_traces,
@@ -95,6 +96,31 @@ class EngineeringActionTraceTests(unittest.TestCase):
         self.assertTrue(record_trace(self.event(event_id="trace:no-rights:0001", source_rights_verified=False), self.database))
         self.assertTrue(record_trace(self.event(event_id="trace:no-approval:0001", permission_approved=False), self.database))
         self.assertEqual(build_training_examples(self.database), [])
+
+    def test_failure_is_paired_only_with_verified_reviewed_recovery(self):
+        failed = self.event(
+            event_id="trace:failed:0001",
+            status="FAILED",
+            split="excluded",
+            reviewer_label="incorrect",
+            recovery_event_id="trace:recovered:0001",
+            permission_approved=False,
+            source_rights_verified=False,
+            privacy_reviewed=True,
+        )
+        recovered = self.event(
+            event_id="trace:recovered:0001",
+            action_type="add_numpy_dependency",
+            outcome_summary="NumPy dependency installed and exact-head CI passed.",
+        )
+        record_trace(failed, self.database)
+        record_trace(recovered, self.database)
+        pairs = build_failure_recovery_examples(self.database)
+        self.assertEqual(len(pairs), 1)
+        self.assertEqual(pairs[0]["failure_event_id"], "trace:failed:0001")
+        self.assertEqual(pairs[0]["corrective_event_id"], "trace:recovered:0001")
+        self.assertNotIn("opaque-thread-001", json.dumps(pairs))
+        self.assertEqual(len(build_training_examples(self.database)), 1)
 
     def test_gmail_mutations_and_raw_message_summaries_are_rejected(self):
         with self.assertRaisesRegex(ValueError, "read-only"):
