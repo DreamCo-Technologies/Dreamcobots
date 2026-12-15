@@ -616,9 +616,14 @@
     const app = String(params.get('app') || '').trim();
     const rawUrl = String(params.get('url') || '').trim();
     const methodId = String(params.get('method') || '').trim();
+    const action = String(params.get('action') || '').trim();
     if (onboarding === 'all') {
       activatePanel('signup-panel');
       byId('resource-search').focus();
+    }
+    if (action === 'store-secret') {
+      openSecretIntake();
+      return;
     }
     if (!app && !rawUrl && !methodId) return;
     if (app) byId('connection-app').value = app.slice(0, 80);
