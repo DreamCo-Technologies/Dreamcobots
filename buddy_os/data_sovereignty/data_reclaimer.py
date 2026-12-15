@@ -29,11 +29,9 @@ class DataSource:
 
 
 class SourceAdapter(Protocol):
-    def describe(self) -> DataSource:
-        raise NotImplementedError
+    def describe(self) -> DataSource: ...
 
-    def request_export(self, categories: tuple[str, ...]) -> dict:
-        raise NotImplementedError
+    def request_export(self, categories: tuple[str, ...]) -> dict: ...
 
 
 class DataSourceRegistry:
