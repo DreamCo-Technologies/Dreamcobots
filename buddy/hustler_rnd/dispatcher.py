@@ -58,13 +58,14 @@ class BuddyHustlerAgentDispatcher:
     async def dispatch_revenue(self, opportunities: list[Opportunity]) -> dict[str, Any]:
         if not isinstance(opportunities, list) or len(opportunities) > 100:
             raise ValueError("opportunities must be a list of at most 100 items")
-        if any(item.mode != Mode.AUTONOMOUS_REVENUE for item in opportunities):
-            raise ValueError("opportunity mode does not match revenue dispatch")
+        if any(not isinstance(item, Opportunity) or item.mode != Mode.AUTONOMOUS_REVENUE for item in opportunities):
+            raise ValueError("every opportunity must be a revenue-mode Opportunity")
         return await asyncio.to_thread(self._dispatch_revenue_sync, opportunities)
 
     def _dispatch_revenue_sync(self, opportunities: list[Opportunity]) -> dict[str, Any]:
         rows = []
         for item in opportunities:
+            item.validate()
             if item.category.strip().lower() in {"commerce", "ecommerce", "e-commerce", "shopping", "product_arbitrage"}:
                 rows.append(self._stage_commerce(item))
                 continue
@@ -92,7 +93,11 @@ class BuddyHustlerAgentDispatcher:
             spec = self.builder.build_spec(item)
             rows.append({"opportunity_id": item.opportunity_id, "watchtower_plan": plan_data,
                          "receipt_id": receipt_id, "builder_spec": spec})
-        complete = bool(rows) and all(row["watchtower_plan"]["status"] == "review_required" for row in rows)
+        complete = bool(rows) and all(
+            row.get("watchtower_plan", {}).get("status") == "review_required"
+            or row.get("shopping_record", {}).get("status") == "LOCAL_DRAFT_NOT_PUBLISHED"
+            for row in rows
+        )
         return {"mode": Mode.AUTONOMOUS_REVENUE.value,
                 "status": "STAGED_FOR_REVIEW" if complete else "STAGED_WITH_EVIDENCE_GAPS",
                 "canonical_router": "stages/09_watchtower/hustle_router.py",
@@ -129,8 +134,8 @@ class BuddyHustlerAgentDispatcher:
     async def dispatch_commerce(self, opportunities: list[Opportunity]) -> dict[str, Any]:
         if not isinstance(opportunities, list) or len(opportunities) > 100:
             raise ValueError("opportunities must be a list of at most 100 items")
-        if any(item.mode != Mode.AUTONOMOUS_REVENUE for item in opportunities):
-            raise ValueError("opportunity mode does not match commerce dispatch")
+        if any(not isinstance(item, Opportunity) or item.mode != Mode.AUTONOMOUS_REVENUE for item in opportunities):
+            raise ValueError("every opportunity must be a revenue-mode Opportunity")
         return await asyncio.to_thread(self._dispatch_commerce_sync, opportunities)
 
     def _dispatch_commerce_sync(self, opportunities: list[Opportunity]) -> dict[str, Any]:
@@ -145,8 +150,8 @@ class BuddyHustlerAgentDispatcher:
     async def dispatch_rd(self, opportunities: list[Opportunity]) -> dict[str, Any]:
         if not isinstance(opportunities, list) or len(opportunities) > 100:
             raise ValueError("opportunities must be a list of at most 100 items")
-        if any(item.mode != Mode.RND_INVENTION for item in opportunities):
-            raise ValueError("opportunity mode does not match R&D dispatch")
+        if any(not isinstance(item, Opportunity) or item.mode != Mode.RND_INVENTION for item in opportunities):
+            raise ValueError("every opportunity must be an R&D-mode Opportunity")
         return await asyncio.to_thread(self._dispatch_rd_sync, opportunities)
 
     def _dispatch_rd_sync(self, opportunities: list[Opportunity]) -> dict[str, Any]:
