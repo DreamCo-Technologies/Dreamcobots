@@ -92,7 +92,7 @@ class RDSynthesizer:
         }
         response = complete_json(provider, model, [
             {"role": "system", "content": "You are a cautious research synthesis assistant. Evidence boundaries are mandatory."},
-            {"role": "user", "content": json.dumps(prompt, ensure_ascii=False)}
+            {"role": "user", "content": json.dumps(prompt, ensure_ascii=False, allow_nan=False)}
         ], paid_approval_id=paid_approval_id)
         result = response["result"]
         ids = result.get("evidence_record_ids")
