@@ -273,8 +273,8 @@ def load_recipe(path: Path, training_target_kind: str | None = None, training_ta
                 or tokenizer.get("division_owned") is not True
                 or tokenizer.get("fit_split") != "train"):
             raise ValueError("recipe v2 tokenizer must match the native 12-token byte fallback and be division-owned")
-        if tokenizer.get("algorithm") != "DreamCo native byte-fallback tokenizer":
-            raise ValueError("recipe v2 must use the canonical native byte-fallback tokenizer")
+        if tokenizer.get("algorithm") != "DreamCo native byte-level BPE tokenizer with full UTF-8 byte fallback":
+            raise ValueError("recipe v2 must use the canonical native byte-level BPE tokenizer")
         if not recipe.get("model_id") or recipe.get("run_name") != recipe.get("model_id") or not recipe.get("model_version"):
             raise ValueError("recipe v2 requires a canonical model ID, matching run_name, and version")
         if (contract.get("full_parameter_target") != 45038208
