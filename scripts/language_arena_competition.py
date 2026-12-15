@@ -183,12 +183,14 @@ class LanguageArenaEngine:
             for line in proc.stderr.splitlines():
                 if line.startswith("DREAMCO_RSS_KB:"):
                     try:
-                        rss_bytes = int(line.split(":", 1)[1].strip()) * 1024
+                        rss_kb = int(line.split(":", 1)[1].strip())
+                        if rss_kb > 0:
+                            rss_bytes = rss_kb * 1024
                     except ValueError:
                         pass
                 elif "maximum resident set size" in line.lower():
                     digits = "".join(ch for ch in line.split(":", 1)[-1] if ch.isdigit())
-                    if digits:
+                    if digits and int(digits) > 0:
                         rss_bytes = int(digits)
                 else:
                     stderr_lines.append(line)
