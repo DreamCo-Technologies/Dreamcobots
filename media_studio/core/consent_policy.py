@@ -346,6 +346,11 @@ class ConsentPolicyStore:
     def _authorize_in_transaction(
         self, db: sqlite3.Connection, *, tenant_id: str, authenticated_requester_id: str,
         asset_id: str, purpose: str, operation: str, require_commercial: bool = False,
+        channel: str | None = None, territory: str | None = None,
+        asset_sha256: str | None = None, asset_name: str | None = None,
+        required_transformations: Iterable[str] = (),
+        synthetic_disclosure_provided: bool = False, attribution_included: bool = False,
+        sublicense: bool = False, required_tier: str | None = None,
     ) -> tuple[dict | None, Exception | None]:
         """Authorize and audit using the caller's serialized write transaction."""
         row = db.execute(
@@ -381,8 +386,36 @@ class ConsentPolicyStore:
         if authenticated_requester_id not in json.loads(row["permitted_user_ids"]): reasons.append("requester not permitted")
         if purpose not in json.loads(row["allowed_purposes"]): reasons.append("purpose not permitted")
         if operation not in json.loads(row["allowed_operations"]): reasons.append("operation not permitted")
-        if (require_commercial or purpose == "commercials") and not row["commercial_permitted"]:
+        if (require_commercial or purpose in {"commercials", "commercial_broadcast", "theatrical_film"}) and not row["commercial_permitted"]:
             reasons.append("commercial use not permitted")
+        if channel is not None and channel not in json.loads(row["allowed_channels"]):
+            reasons.append("channel not permitted")
+        if territory is not None and territory not in json.loads(row["allowed_territories"]):
+            reasons.append("territory not permitted")
+        requested_transformations = set(required_transformations)
+        if not requested_transformations <= set(json.loads(row["allowed_transformations"])):
+            reasons.append("transformation not permitted")
+        if row["synthetic_disclosure_required"] and not synthetic_disclosure_provided:
+            reasons.append("synthetic-media disclosure missing")
+        if row["attribution_required"] and not attribution_included:
+            reasons.append("required attribution missing")
+        if sublicense and not row["allow_sublicensing"]:
+            reasons.append("sublicensing not permitted")
+        if required_tier is not None:
+            tier_rank = {"synthetic_original": 1, "peer_shared": 1, "creator_monetized": 2,
+                         "commercial_broadcast": 3, "theatrical_film": 4}
+            if tier_rank.get(row["tier"], 0) < tier_rank.get(required_tier, 99):
+                reasons.append("license tier insufficient")
+        if asset_sha256 is not None:
+            if not asset_name or not hmac.compare_digest(str(row["asset_sha256"]), asset_sha256.lower()):
+                reasons.append("asset SHA-256 does not match signed consent")
+            else:
+                stored = db.execute(
+                    "SELECT plaintext_sha256 FROM media_identity_assets WHERE tenant_id=? AND asset_id=? AND asset_name=?",
+                    (tenant_id, asset_id, asset_name),
+                ).fetchone()
+                if stored is None or not hmac.compare_digest(stored["plaintext_sha256"], asset_sha256.lower()):
+                    reasons.append("stored identity asset version does not match signed consent")
         if reasons:
             self._audit(db, tenant_id, authenticated_requester_id, "AUTHORIZATION_CHECK",
                         asset_id, "DENY", ";".join(reasons))
@@ -762,6 +795,11 @@ class ConsentPolicyStore:
     def authorize(
         self, *, tenant_id: str, authenticated_requester_id: str, asset_id: str,
         purpose: str, operation: str, require_commercial: bool = False,
+        channel: str | None = None, territory: str | None = None,
+        asset_sha256: str | None = None, asset_name: str | None = None,
+        required_transformations: Iterable[str] = (),
+        synthetic_disclosure_provided: bool = False, attribution_included: bool = False,
+        sublicense: bool = False, required_tier: str | None = None,
     ) -> dict:
         result = None
         error = None
@@ -771,7 +809,12 @@ class ConsentPolicyStore:
                 result, error = self._authorize_in_transaction(
                     db, tenant_id=tenant_id, authenticated_requester_id=authenticated_requester_id,
                     asset_id=asset_id, purpose=purpose, operation=operation,
-                    require_commercial=require_commercial,
+                    require_commercial=require_commercial, channel=channel, territory=territory,
+                    asset_sha256=asset_sha256, asset_name=asset_name,
+                    required_transformations=required_transformations,
+                    synthetic_disclosure_provided=synthetic_disclosure_provided,
+                    attribution_included=attribution_included, sublicense=sublicense,
+                    required_tier=required_tier,
                 )
                 db.execute("COMMIT")
             except Exception:
