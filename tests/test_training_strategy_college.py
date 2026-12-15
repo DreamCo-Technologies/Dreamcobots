@@ -129,6 +129,21 @@ class TrainingStrategyCollegeTests(unittest.TestCase):
         self.assertEqual(COLLEGES[2]["strategies"]["dora"], "planned")
         self.assertEqual(COLLEGES[4]["strategies"]["white_box_logit_kl_distillation"], "planned")
 
+    def test_failure_registry_ids_and_statuses_are_consistent(self):
+        registry = Path(__file__).resolve().parents[1] / "docs" / "engineering" / "FAILURE_REGISTRY.md"
+        content = registry.read_text(encoding="utf-8")
+        rows = [line for line in content.splitlines() if line.startswith("| DC-FIX-")]
+        identifiers = [line.split("|")[1].strip() for line in rows]
+        self.assertEqual(len(identifiers), len(set(identifiers)))
+        self.assertEqual(identifiers, [f"DC-FIX-{index:06d}" for index in range(1, len(identifiers) + 1)])
+        allowed = {
+            "DISCOVERED", "INVESTIGATING", "ROOT_CAUSE_CONFIRMED", "REPAIR_IN_PROGRESS",
+            "REPAIR_IMPLEMENTED", "REPOSITORY_TESTED", "SANDBOX_TESTED",
+            "INTEGRATION_TESTED", "INDEPENDENTLY_VERIFIED", "CLOSED",
+        }
+        for line in rows:
+            self.assertIn(line.split("|")[-2].strip(), allowed)
+
     def test_runtime_status_is_explicit_and_evidence_scoped(self):
         self.assertEqual(
             set(RUNTIME_IMPLEMENTATION_STATUS["higher_order_markov_ngram"]),
