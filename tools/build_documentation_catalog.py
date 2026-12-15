@@ -3,8 +3,9 @@
 
 The existing repository browser remains the full-file inventory. This catalog
 adds a four-state workflow to every tracked Markdown file. A document is only
-"tested" when an override cites the exact current commit, a completed GitHub
-Actions run, and existing test paths. Filenames never count as test evidence.
+"tested" when an override cites a verified commit, a completed GitHub Actions
+run, and existing test paths that have not changed since verification. Filenames
+never count as test evidence.
 """
 from __future__ import annotations
 
@@ -116,7 +117,7 @@ def build_catalog(paths: list[str], overrides: dict[str, Any], current_commit: s
         "scope": "All Git-tracked Markdown files; full repository path inventory remains in repository-browser.json.",
         "classification_policy": {
             "statuses": list(STATUSES),
-            "tested_requires": ["exact current commit SHA", "GitHub Actions run URL", "existing tracked tests/ paths"],
+            "tested_requires": ["verified commit SHA with unchanged document/test paths", "GitHub Actions run URL", "existing tracked tests/ paths"],
             "path_rules_are_triage_only": True,
             "file_presence_is_not_implementation_or_test_evidence": True,
             "unknown_or_unverified_documents_default_to": "needs_testing",
