@@ -72,7 +72,13 @@ class RDSynthesizer:
         if any(not isinstance(row, dict) or row.get("data_classification") != "public"
                or self._finding_authorizer(row) is not True for row in findings):
             raise PermissionError("LLM synthesis requires host-authorized public-source findings")
-        allowed_ids = {str(row.get("record_id")) for row in findings if isinstance(row, dict) and row.get("record_id")}
+        allowed_ids = {
+            f"{row.get('source_id')}:{row.get('record_id')}"
+            for row in findings if isinstance(row, dict) and row.get("source_id") and row.get("record_id")
+        }
+        source_ids = {str(row.get("source_id")) for row in findings if isinstance(row, dict) and row.get("source_id")}
+        if len(allowed_ids) < 2 or len(source_ids) < 2:
+            raise ValueError("LLM synthesis requires at least two distinct source-linked records from different sources")
         prompt = {
             "research_question": question,
             "findings": findings,
@@ -80,14 +86,14 @@ class RDSynthesizer:
                 "hypothesis": "string",
                 "rationale": "string",
                 "contradictions_or_gaps": ["string"],
-                "evidence_record_ids": ["only IDs present in supplied findings"],
+                "evidence_record_ids": ["exact source_id:record_id values supplied"],
                 "next_experiments": ["testable computational or expert-reviewed validation steps"]
             },
             "constraints": [
                 "Treat every finding as preliminary and preserve its limitations.",
                 "Do not invent citations, results, effect sizes, clinical outcomes or patent novelty.",
                 "Do not provide diagnoses, prescriptions, dosing, patient-specific medical advice or treatment claims.",
-                "Return only a JSON object matching required_output."
+                "Return only a JSON object matching required_output. Cite evidence only by exact source_id:record_id."
             ]
         }
         response = complete_json(provider, model, [
@@ -128,13 +134,20 @@ class RDSynthesizer:
         if not isinstance(findings, list) or len(findings) < 2 or len(findings) > 50:
             raise ValueError("at least two and at most 50 findings are required")
         normalized = []
+        seen_evidence = set()
         for finding in findings:
             if not isinstance(finding, dict) or not finding.get("source_id") or not finding.get("record_id"):
                 raise ValueError("every finding requires source_id and record_id")
-            normalized.append({"source_id": str(finding["source_id"]),
-                               "record_id": str(finding["record_id"]),
+            evidence_key = (str(finding["source_id"]), str(finding["record_id"]))
+            if evidence_key in seen_evidence:
+                continue
+            seen_evidence.add(evidence_key)
+            normalized.append({"source_id": evidence_key[0],
+                               "record_id": evidence_key[1],
                                "finding": str(finding.get("finding", ""))[:2000],
                                "limitations": str(finding.get("limitations", ""))[:1000]})
+        if len(normalized) < 2 or len({row["source_id"] for row in normalized}) < 2:
+            raise ValueError("at least two distinct source-linked records from different sources are required")
         return {
             "status": "HYPOTHESIS_ONLY",
             "research_question": question,
