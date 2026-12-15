@@ -92,10 +92,8 @@ jobs:
           python buddy/learning/registered_runner.py \
             --events buddy/learning/workflow_benchmark_events.json \
             --out artifacts/continuous-learning-evidence.json
-      - name: Emit independent 120-target four-stream daily distillation rollup
+      - name: Emit PR-safe four-stream schema rollup without production signing secret
         continue-on-error: true
-        env:
-          BUDDY_DISTILLATION_EVIDENCE_HMAC_KEY: ${{ secrets.BUDDY_DISTILLATION_EVIDENCE_HMAC_KEY }}
         run: |
           python buddy/learning/daily_distillation_measurements.py \
             --registry config/model-fleet-120-registry.json \
