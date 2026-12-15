@@ -216,7 +216,18 @@ def scan_repository(meta:dict[str,Any],max_pages:int=MAX_PAGES,workflow_days:int
       "coverage_status":"COMPLETE" if complete else "INCOMPLETE","open_issue_count":len(issue_rows),"open_pr_count":len(pr_rows),
       "failed_workflow_run_count":len(failed),"pending_workflow_run_count":len(pending),"successful_workflow_run_count":len(success),
       "sandbox_status":"NOT_VERIFIED_BY_INVENTORY","integration_status":"NOT_VERIFIED_BY_INVENTORY",
-      "production_status":"NOT_VERIFIED_BY_INVENTORY","issues":issue_rows,"pull_requests":pr_rows,"workflow_runs":run_rows}
+      "production_status":"NOT_VERIFIED_BY_INVENTORY",
+      "status_board":{
+        "working_observation":"GREEN_WORKFLOW_RUNS_OBSERVED" if success else "NO_GREEN_WORKFLOW_RUN_OBSERVED",
+        "failing_observation":"FAILED_WORKFLOW_RUNS_OBSERVED" if failed else "NO_FAILURE_OBSERVED_IN_30_DAY_WINDOW",
+        "missing_foundations":tree["missing_basics"],
+        "needs_testing":"CURRENT_EXACT_SHA_TEST_RECEIPTS_NOT_FETCHED",
+        "sandboxed":"NOT_VERIFIED_BY_INVENTORY",
+        "integration_tested":"NOT_VERIFIED_BY_INVENTORY",
+        "live_verified":"NOT_VERIFIED_BY_INVENTORY",
+        "production_ready":"NOT_VERIFIED_BY_INVENTORY"
+      },
+      "issues":issue_rows,"pull_requests":pr_rows,"workflow_runs":run_rows}
 
 def build_portfolio(org:str,max_pages:int=MAX_PAGES,workflow_days:int=DEFAULT_WORKFLOW_DAYS)->dict[str,Any]:
     repos,repo_cov=api_pages(f"orgs/{org}/repos?type=all&sort=updated",max_pages)
@@ -324,7 +335,10 @@ def render_markdown(report:dict[str,Any])->str:
       "## Portfolio summary","","| Measure | Count |","|---|---:|",
       f"| Repositories | {s['repository_count']} |",f"| Open issues | {s['open_issue_count']} |",
       f"| Open pull requests | {s['open_pull_request_count']} |",f"| Recent workflow runs | {s['recent_workflow_run_count']} |",
-      f"| Failed workflow runs | {s['failed_workflow_run_count']} |",f"| Pending workflow runs | {s['pending_workflow_run_count']} |",
+      f"| Failed workflow runs | {s['failed_workflow_run_count']} |",
+      f"| Workflow failure rate | {s['workflow_failure_rate']} (n={s['workflow_rate_denominator']}) |",
+      f"| Workflow success rate | {s['workflow_success_rate']} (n={s['workflow_rate_denominator']}) |",
+      f"| Pending workflow runs | {s['pending_workflow_run_count']} |",
       f"| Repositories missing test files | {s['repositories_missing_test_files']} |",
       f"| Repositories missing CI workflows | {s['repositories_missing_ci_workflows']} |",
       f"| Canonical model targets | {s.get('central_model_targets', 'unknown')} |",
@@ -346,10 +360,12 @@ def render_markdown(report:dict[str,Any])->str:
       f"- Runtime connection receipts: {connections.get('evidence_record_count','unknown')}; sandbox-verified: {connections.get('sandbox_verified_count','unknown')}; runtime-verified: {connections.get('runtime_verified_count','unknown')}.",
       f"- 24-hour sandbox soak: {soak.get('status','unknown')} (history file present: {soak.get('history_file_present','unknown')}).",
       f"- [120-model registry]({model.get('registry_source_url','https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/config/model-fleet-120-registry.json')}) · [runtime connection evidence]({connections.get('source_url','https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/config/runtime-connection-evidence.json')}) · [production ledger]({production.get('source_url','https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/config/generated/production-evidence-ledger.json')}).",
-      "","## Repository status","","| Repository | Language | Issues | PRs | Failed runs | Tests | Workflows | Sandbox | Integration | Production |",
-      "|---|---|---:|---:|---:|---:|---:|---|---|---|"]
+      "","## Repository status","","| Repository | Language | Issues | PRs | Green runs | Failed runs | Missing foundations | Needs testing | Sandbox | Integration | Live | Production |",
+      "|---|---|---:|---:|---:|---:|---|---|---|---|---|---|"]
     for r in report["repositories"]:
-        lines.append(f"| [{r['repository']}]({r['html_url']}) | {r['language'] or '—'} | {r['open_issue_count']} | {r['open_pr_count']} | {r['failed_workflow_run_count']} | {r['tree']['test_file_count']} | {r['tree']['workflow_file_count']} | NOT VERIFIED | NOT VERIFIED | NOT VERIFIED |")
+        board=r["status_board"]
+        missing_text=", ".join(board["missing_foundations"]) or "none observed"
+        lines.append(f"| [{r['repository']}]({r['html_url']}) | {r['language'] or '—'} | {r['open_issue_count']} | {r['open_pr_count']} | {r['successful_workflow_run_count']} | {r['failed_workflow_run_count']} | {missing_text} | {board['needs_testing']} | {board['sandboxed']} | {board['integration_tested']} | {board['live_verified']} | {board['production_ready']} |")
     lines.extend(["","## Open issues requiring triage",""])
     for x in sorted((x for r in report["repositories"] for x in r["issues"]),key=lambda x:(SEVERITY_ORDER.get(x["severity"],99),x["repository"],x["number"])):
         lines.append(f"- [{x['repository']} #{x['number']}: {x['title']}]({x['url']}) — {x['failure_family']} / {x['severity']} / {x['priority']} / {x['triage_state']}")
