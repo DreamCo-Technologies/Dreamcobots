@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import copy
 import hashlib
+import importlib.metadata
 import json
 import math
 import platform
@@ -716,6 +717,16 @@ def _train_local_stage_impl(stage: str, recipe: dict[str, Any], manifest: dict[s
     }
     loss_curve_path.write_text(json.dumps(loss_curve_payload, indent=2) + "\n", encoding="utf-8")
     loss_curve_sha256 = hashlib.sha256(loss_curve_path.read_bytes()).hexdigest()
+    training_code_sha256 = {
+        "local_scratch_trainer.py": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+        "train_weights.py": hashlib.sha256(Path(__file__).with_name("train_weights.py").read_bytes()).hexdigest(),
+        "guardrails.py": hashlib.sha256(Path(__file__).with_name("guardrails.py").read_bytes()).hexdigest(),
+    }
+    runtime_versions = {
+        "python": platform.python_version(),
+        "torch": str(torch.__version__),
+        "cryptography": importlib.metadata.version("cryptography"),
+    }
     hardware = {
         "device": device,
         "device_name": torch.cuda.get_device_name(0) if device == "cuda" else (platform.processor() or platform.machine()),
@@ -777,6 +788,8 @@ def _train_local_stage_impl(stage: str, recipe: dict[str, Any], manifest: dict[s
         "actual_cost_usd": None,
         "estimated_gpu_hours": manifest.get("_estimated_gpu_hours"),
         "hardware": hardware,
+        "training_code_sha256": training_code_sha256,
+        "runtime_versions": runtime_versions,
         "optimizer_state_path": str(optimizer_path),
         "optimizer_state_sha256": optimizer_state_sha256,
         "seed": seed,
