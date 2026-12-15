@@ -82,10 +82,10 @@ def load_targets(path):
             mission=missions.get(name,{}) or mapped_mission
             domain_profile=profile.get("domainProfile",{}) if isinstance(profile.get("domainProfile"),dict) else {}
             mission_text=(row.get("mission") or profile.get("mission") or domain_curriculum.get("purpose") or domain_profile.get("purpose") or mission.get("mission") or "")
-            focus=(row.get("focus_areas") or mission.get("focus_areas") or domain_curriculum.get("focus_areas") or domain_profile.get("focusAreas") or [])
-            serves=(row.get("serves") or mission.get("serves") or domain_curriculum.get("serves") or domain_profile.get("serves") or [])
-            outcome=(row.get("outcome") or mission.get("outcome") or domain_curriculum.get("outcome") or domain_profile.get("outcome") or "")
-            boundary=(row.get("authority_boundary") or mission.get("authority_boundary") or domain_curriculum.get("boundary") or domain_profile.get("boundary") or "")
+            focus=(row.get("focus_areas") or domain_curriculum.get("focus_areas") or mission.get("focus_areas") or domain_profile.get("focusAreas") or [])
+            serves=(row.get("serves") or domain_curriculum.get("serves") or mission.get("serves") or domain_profile.get("serves") or [])
+            outcome=(row.get("outcome") or domain_curriculum.get("outcome") or mission.get("outcome") or domain_profile.get("outcome") or "")
+            boundary=(row.get("authority_boundary") or domain_curriculum.get("boundary") or mission.get("authority_boundary") or domain_profile.get("boundary") or "")
             mission_refs=[]
             if mission_path.is_file() and (name in missions or mapped_mission):
                 mission_refs.append("config/masterbot-65-mission-contracts.json")
