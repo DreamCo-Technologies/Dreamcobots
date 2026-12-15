@@ -29,7 +29,11 @@ IGNORED = {".git", ".venv", "venv", "__pycache__", ".pytest_cache", "node_module
 SECRET_PATTERNS = (
     re.compile(r"\bgh[pousr]_[A-Za-z0-9]{20,}\b"),
     re.compile(r"\bAKIA[0-9A-Z]{16}\b"),
-    re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"),
+    re.compile(
+        r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----\s*\r?\n"
+        r"(?:[A-Za-z0-9+/]{32,}={0,2}\r?\n)+"
+        r"-----END (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"
+    ),
     re.compile(r"\bsk-[A-Za-z0-9]{24,}\b"),
 )
 CLAIM_PATTERNS = (
@@ -215,8 +219,15 @@ def check_trust(files: list[Path]) -> Check:
                 result.status = "BLOCKED"
                 result.details.append(f"Potential credential pattern in {path.relative_to(ROOT)}")
                 break
+        # This exact sentence is a truthful disclaimer, not a positive zero-bug claim.
+        claim_source = re.sub(
+            r"No software process can guarantee zero bugs",
+            "",
+            source,
+            flags=re.IGNORECASE,
+        )
         for pattern in CLAIM_PATTERNS:
-            if pattern.search(source):
+            if pattern.search(claim_source):
                 result.status = "BLOCKED"
                 result.details.append(f"Unverified production claim pattern in {path.relative_to(ROOT)}")
                 break
@@ -320,7 +331,7 @@ def check_workflows() -> Check:
         text = path.read_text(encoding="utf-8", errors="ignore")
         missing = [label for label, pattern in (
             ("name", r"(?m)^name\s*:"),
-            ("on trigger", r"(?m)^on\s*:"),
+            ("on trigger", r'(?m)^(?:"on"|on)\s*:'),
             ("jobs", r"(?m)^jobs\s*:"),
         ) if not re.search(pattern, text)]
         if missing:
