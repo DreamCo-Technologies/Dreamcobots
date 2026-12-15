@@ -5,6 +5,7 @@ on:
       - "buddy/datasets/ingestion_worker.py"
       - "buddy/datasets/clean_room_rights.py"
       - "tests/test_clean_room_rights.py"
+      - "schemas/clean-room-source-rights.schema.json"
       - "tests/test_buddy_dataset_ingestion_worker.py"
       - "docs/DREAMCO_GOVERNED_DATASET_INGESTION.md"
       - ".github/workflows/dreamco-dataset-ingestion-contract.yml"
@@ -12,6 +13,9 @@ on:
     branches: [main]
     paths:
       - "buddy/datasets/ingestion_worker.py"
+      - "buddy/datasets/clean_room_rights.py"
+      - "tests/test_clean_room_rights.py"
+      - "schemas/clean-room-source-rights.schema.json"
       - "tests/test_buddy_dataset_ingestion_worker.py"
       - "docs/DREAMCO_GOVERNED_DATASET_INGESTION.md"
 permissions:
