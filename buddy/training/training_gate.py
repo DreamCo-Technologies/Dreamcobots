@@ -73,7 +73,10 @@ def _safe_file(root: Path, value: str) -> Path:
     return resolved
 
 
-def _verify_ed25519(payload_path: Path, signature_path: Path, public_key_path: Path) -> dict[str, Any]:
+def _verify_ed25519(
+    payload_path: Path, signature_path: Path, public_key_path: Path,
+    expected_public_key_sha256: str,
+) -> dict[str, Any]:
     try:
         from cryptography.hazmat.primitives.asymmetric.ed25519 import Ed25519PublicKey
         from cryptography.hazmat.primitives.serialization import load_pem_public_key
@@ -81,6 +84,10 @@ def _verify_ed25519(payload_path: Path, signature_path: Path, public_key_path: P
         raise RuntimeError("cryptography is required for Ed25519 training authorization") from exc
 
     payload = _read_json(payload_path)
+    if not re.fullmatch(r"[0-9a-f]{64}", expected_public_key_sha256):
+        raise PermissionError("trusted public-key SHA-256 fingerprint must be pinned outside the workspace")
+    if sha256_file(public_key_path) != expected_public_key_sha256:
+        raise PermissionError("trusted public-key fingerprint does not match the externally pinned value")
     key = load_pem_public_key(public_key_path.read_bytes())
     if not isinstance(key, Ed25519PublicKey):
         raise PermissionError("trusted training authorization key must be Ed25519")
@@ -126,8 +133,19 @@ def _jsonl_ngrams(path: Path, n: int = 13) -> set[tuple[str, ...]]:
 class TrainingReadinessGate:
     """Verifies dataset rights, isolated holdout, signed ticket, compute lease and worker."""
 
-    def __init__(self, workspace_root: str | Path = "."):
+    def __init__(
+        self, workspace_root: str | Path = ".",
+        *, trusted_key_sha256: dict[str, str] | None = None,
+    ):
         self.root = Path(workspace_root).resolve()
+        self.trusted_key_sha256 = dict(trusted_key_sha256 or {})
+
+    def _verify(self, role: str, paths: dict[str, Path], payload_name: str,
+                signature_name: str, public_key_name: str) -> dict[str, Any]:
+        return _verify_ed25519(
+            paths[payload_name], paths[signature_name], paths[public_key_name],
+            self.trusted_key_sha256.get(role, ""),
+        )
 
     def _paths(self, config: dict[str, Any]) -> dict[str, Path]:
         paths = config.get("paths")
@@ -147,8 +165,8 @@ class TrainingReadinessGate:
         return {name: _safe_file(self.root, str(value)) for name, value in paths.items()}
 
     def _dataset(self, target_id: str, paths: dict[str, Path]) -> tuple[dict[str, Any], str]:
-        manifest = _verify_ed25519(
-            paths["dataset_manifest"], paths["dataset_signature"], paths["dataset_public_key"]
+        manifest = self._verify(
+            "dataset", paths, "dataset_manifest", "dataset_signature", "dataset_public_key"
         )
         if manifest.get("schema") != "dreamco.training_authorized_datasets.v1":
             raise PermissionError("unsupported authorized-dataset manifest schema")
@@ -186,7 +204,9 @@ class TrainingReadinessGate:
         self, target_id: str, dataset_sha: str, holdout_sha: str,
         paths: dict[str, Path], source_commit_sha: str,
     ) -> dict[str, Any]:
-        ticket = _verify_ed25519(paths["ticket"], paths["ticket_signature"], paths["ticket_public_key"])
+        ticket = self._verify(
+            "ticket", paths, "ticket", "ticket_signature", "ticket_public_key"
+        )
         now = int(time.time())
         issued, expires = ticket.get("issued_at"), ticket.get("expires_at")
         if ticket.get("schema") != "dreamco.training_ticket.v1":
@@ -213,8 +233,8 @@ class TrainingReadinessGate:
         self, target_id: str, paths: dict[str, Path],
         estimated_cost_usd: float, estimated_gpu_hours: float,
     ) -> dict[str, Any]:
-        lease = _verify_ed25519(
-            paths["compute_lease"], paths["compute_signature"], paths["compute_public_key"]
+        lease = self._verify(
+            "compute", paths, "compute_lease", "compute_signature", "compute_public_key"
         )
         if lease.get("schema") != "dreamco.compute_lease.v1" or lease.get("authorized") is not True:
             raise PermissionError("compute lease is missing or not authorized")
@@ -233,12 +253,12 @@ class TrainingReadinessGate:
         return lease
 
     def _worker(self, paths: dict[str, Path]) -> dict[str, Any]:
-        policy = _verify_ed25519(
-            paths["worker_policy"], paths["worker_policy_signature"],
-            paths["worker_policy_public_key"],
+        policy = self._verify(
+            "worker_policy", paths, "worker_policy", "worker_policy_signature",
+            "worker_policy_public_key",
         )
-        attestation = _verify_ed25519(
-            paths["worker_attestation"], paths["worker_signature"], paths["worker_public_key"]
+        attestation = self._verify(
+            "worker", paths, "worker_attestation", "worker_signature", "worker_public_key"
         )
         if policy.get("schema") != "dreamco.training_worker_policy.v1":
             raise PermissionError("unsupported trusted worker policy schema")
