@@ -61,7 +61,8 @@ def load_targets(path):
     domain_registry=json.loads(domain_path.read_text(encoding="utf-8"))
     domains=domain_registry.get("domains")
     crosswalk_ref=domain_registry.get("crosswalk","config/generated/masterbot-55-domain-crosswalk.json")
-    if not isinstance(domains,list) or len(master)!=65 or len(domains)!=55 or root.get("canonical_model_count")!=120:
+    if (not isinstance(domains,list) or len(master)!=65 or len(domains)!=55
+        or root.get("canonical_model_count")!=120 or domain_registry.get("canonical_count")!=55):
         raise ValueError("expected canonical 65 MasterBots plus 55 domain models")
     out=[]
     for kind,rows in (("masterbot",master),("domain",domains)):
@@ -69,6 +70,10 @@ def load_targets(path):
             name=row.get("masterbot_name") if kind=="masterbot" else row.get("domain_name")
             mid=row.get("model_id")
             if not isinstance(name,str) or not isinstance(mid,str): raise ValueError("invalid target identity")
+            if row.get("parameter_count_target") != 45038208:
+                raise ValueError(f"{mid}: target parameter count must be exactly 45,038,208")
+            if row.get("shared_trainable_weights") is not False or row.get("adapter_only_qualifies") is not False:
+                raise ValueError(f"{mid}: independent full-weight model requirements are not satisfied")
             division_file=division_root/(slug(name)+".json")
             profile={}
             if division_file.is_file():
