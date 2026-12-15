@@ -148,13 +148,15 @@ class TrainerStrategy(ABC):
         """Write a candidate checkpoint and return its non-sensitive manifest."""
 
 
-def _validate_record_splits(train_records: Sequence[Mapping[str, Any]], holdout_records: Sequence[Mapping[str, Any]]) -> None:
+def _validate_record_splits(train_records: Sequence[Mapping[str, Any]], holdout_records: Sequence[Mapping[str, Any]], data_binding: VerifiedDataSplitBinding) -> None:
     if not train_records or not holdout_records:
         raise TrainingContractError("non-empty train and private holdout records are required")
 
-    def ids(records: Sequence[Mapping[str, Any]], label: str) -> set[str]:
+    def ids(records: Sequence[Mapping[str, Any]], label: str, dataset_id: str, split_id: str) -> set[str]:
         values: list[str] = []
         for row in records:
+            if row.get("dataset_id") != dataset_id or row.get("split_id") != split_id:
+                raise TrainingContractError(f"{label} loader returned a record outside its verified dataset split")
             value = row.get("record_id")
             if not isinstance(value, str) or not value.strip():
                 raise TrainingContractError(f"every {label} record requires a stable record_id")
@@ -163,7 +165,7 @@ def _validate_record_splits(train_records: Sequence[Mapping[str, Any]], holdout_
             raise TrainingContractError(f"{label} record_ids must be unique")
         return set(values)
 
-    if ids(train_records, "train") & ids(holdout_records, "private holdout"):
+    if ids(train_records, "train", data_binding.training.dataset_id, data_binding.training.split_id) & ids(holdout_records, "private holdout", data_binding.private_holdout.dataset_id, data_binding.private_holdout.split_id):
         raise TrainingContractError("train/private holdout record leakage detected")
 
 
@@ -191,10 +193,10 @@ def certify_strategy(*, candidate: TrainerStrategy, baseline: TrainerStrategy,
         raise TrainingContractError("division_target, suite_id, and split_id are required")
     if isinstance(min_improvement, bool) or not math.isfinite(min_improvement) or min_improvement < 0:
         raise TrainingContractError("min_improvement must be a finite non-negative number")
-    _validate_record_splits(train_records, holdout_records)
     if not isinstance(data_binding, VerifiedDataSplitBinding):
         raise TrainingContractError("a verified training/private-holdout data binding is required")
     data_binding.validate(split_id)
+    _validate_record_splits(train_records, holdout_records, data_binding)
     started = time.monotonic()
     baseline_stats = baseline.train_step(baseline.prepare_data(train_records))
     candidate_stats = candidate.train_step(candidate.prepare_data(train_records))
