@@ -159,3 +159,28 @@ def assess_clean_room_bundle(sources: list[dict[str, Any]], intended_uses: Itera
             "The signed dataset manifest and all five training-readiness prerequisites remain mandatory."
         ),
     }
+
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Evaluate clean-room rights for a versioned source manifest.")
+    parser.add_argument("manifest", help="JSON object containing a sources array")
+    parser.add_argument("--use", action="append", required=True, choices=REQUIRED_PERMISSIONS,
+                        help="intended operation; repeat for each required permission")
+    args = parser.parse_args(argv)
+    try:
+        payload = json.loads(Path(args.manifest).read_text(encoding="utf-8"))
+        if not isinstance(payload, dict) or not isinstance(payload.get("sources"), list):
+            raise ValueError("manifest must be a JSON object with a sources array")
+        result = assess_clean_room_bundle(payload["sources"], args.use)
+        result["manifest_id"] = payload.get("manifest_id")
+        result["manifest_version"] = payload.get("version")
+        print(json.dumps(result, indent=2, sort_keys=True))
+        return 0 if result["eligible"] else 1
+    except (OSError, UnicodeError, json.JSONDecodeError, ValueError) as exc:
+        print(json.dumps({"status": "BLOCKED", "eligible": False, "error": str(exc)}), file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
