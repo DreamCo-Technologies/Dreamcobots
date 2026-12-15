@@ -10,8 +10,11 @@ from media_studio.rights.signing import LocalHmacSigner
 
 
 class EvidenceLedger:
-    def record_receipt(self, domain, receipt):
-        assert domain == "specialist_runtime"
+    def record_media_provenance_receipt(self, receipt, *, signature_verifier):
+        from media_studio.rights.signing import canonical_payload_digest
+        payload = {key: value for key, value in receipt.items()
+                   if key not in {"provenance_signature", "evidence_receipt_id"}}
+        assert signature_verifier(canonical_payload_digest(payload), receipt["provenance_signature"])
         return "evidence-1"
 
 
