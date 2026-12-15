@@ -70,10 +70,15 @@ class BuddyHustlerAgentDispatcher:
         self._collaboration_consent_verifier = collaboration_consent_verifier
         self._collaboration_agreement_verifier = collaboration_agreement_verifier
 
-    def create_collaboration_plan(self, **kwargs: Any) -> dict[str, Any]:
+    def create_collaboration_plan(
+        self, *, opportunity_id: str, owner_id: str, tasks: list[dict[str, Any]],
+        collaborators: list[dict[str, Any]] | None = None,
+        revenue_share_bps: dict[str, int] | None = None,
+    ) -> dict[str, Any]:
         """Prepare a Buddy-first team plan; collaborator verification is host-injected."""
         return _create_collaboration_plan(
-            **kwargs,
+            opportunity_id=opportunity_id, owner_id=owner_id, tasks=tasks,
+            collaborators=collaborators, revenue_share_bps=revenue_share_bps,
             participant_verifier=self._collaboration_participant_verifier,
             scope_verifier=self._collaboration_scope_verifier,
         )
