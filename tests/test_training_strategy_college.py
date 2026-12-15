@@ -42,6 +42,16 @@ class BetterCandidate(TrainerStrategy):
         return {"format": "test"}
 
 
+class WrongSuiteCandidate(BetterCandidate):
+    def evaluate(self, holdout_records, *, suite_id, split_id):
+        return MetricResult("perplexity", 1.0, "minimize", suite_id + "-other", split_id, 4)
+
+
+class NoOpExportCandidate(BetterCandidate):
+    def export_checkpoint(self, destination: Path):
+        return {"format": "test", "written": False}
+
+
 def canonical_catalog():
     divisions = []
     for kind, prefix, count in (("masterbot", "masterbot", 65), ("domain", "domain", 55)):
@@ -132,12 +142,48 @@ class TrainingStrategyCollegeTests(unittest.TestCase):
                     checkpoint_path=Path(directory) / "candidate.json",
                     evidence_ledger=Path(directory) / "evidence.jsonl")
 
+    def test_certification_rejects_metrics_from_another_requested_suite(self):
+        train = [{"record_id": "t1", "text": "red blue red"}]
+        holdout = [{"record_id": "h1", "text": "red blue green"}]
+        with tempfile.TemporaryDirectory() as directory:
+            with self.assertRaisesRegex(TrainingContractError, "requested evaluation suite_id and split_id"):
+                certify_strategy(candidate=WrongSuiteCandidate(), baseline=NGramMarkovStrategy(),
+                    train_records=train, holdout_records=holdout, data_binding=verified_binding(),
+                    division_target="masterbot:001", suite_id="requested-suite", split_id="sealed-holdout-v1",
+                    checkpoint_path=Path(directory) / "candidate.json",
+                    evidence_ledger=Path(directory) / "evidence.jsonl")
+
+    def test_existing_checkpoint_cannot_satisfy_a_no_op_export(self):
+        train = [{"record_id": "t1", "text": "red blue red"}]
+        holdout = [{"record_id": "h1", "text": "red blue green"}]
+        with tempfile.TemporaryDirectory() as directory:
+            checkpoint = Path(directory) / "candidate.json"
+            checkpoint.write_text("old-checkpoint", encoding="utf-8")
+            with self.assertRaisesRegex(TrainingContractError, "fresh staged checkpoint"):
+                certify_strategy(candidate=NoOpExportCandidate(), baseline=NGramMarkovStrategy(),
+                    train_records=train, holdout_records=holdout, data_binding=verified_binding(),
+                    division_target="masterbot:001", suite_id="language-v1", split_id="sealed-holdout-v1",
+                    checkpoint_path=checkpoint, evidence_ledger=Path(directory) / "evidence.jsonl")
+            self.assertEqual(checkpoint.read_text(encoding="utf-8"), "old-checkpoint")
+
+    def test_checkpoint_and_evidence_ledger_must_not_alias(self):
+        train = [{"record_id": "t1", "text": "red blue red"}]
+        holdout = [{"record_id": "h1", "text": "red blue green"}]
+        with tempfile.TemporaryDirectory() as directory:
+            shared = Path(directory) / "shared.json"
+            with self.assertRaisesRegex(TrainingContractError, "must resolve to different files"):
+                certify_strategy(candidate=BetterCandidate(), baseline=NGramMarkovStrategy(),
+                    train_records=train, holdout_records=holdout, data_binding=verified_binding(),
+                    division_target="masterbot:001", suite_id="language-v1", split_id="sealed-holdout-v1",
+                    checkpoint_path=shared, evidence_ledger=shared)
+            self.assertFalse(shared.exists())
+
     def test_certification_writes_auditable_candidate_evidence(self):
         train = [{"record_id": "t1", "text": "red blue red"}, {"record_id": "t2", "text": "red blue green"}]
         holdout = [{"record_id": "h1", "text": "red blue green"}]
         with tempfile.TemporaryDirectory() as directory:
             evidence = certify_strategy(candidate=BetterCandidate(), baseline=NGramMarkovStrategy(),
-                train_records=train, holdout_records=holdout, division_target="masterbot:001",
+                train_records=train, holdout_records=holdout, data_binding=verified_binding(), division_target="masterbot:001",
                 suite_id="language-v1", split_id="sealed-holdout-v1",
                 checkpoint_path=Path(directory) / "candidate.json",
                 evidence_ledger=Path(directory) / "evidence.jsonl")
