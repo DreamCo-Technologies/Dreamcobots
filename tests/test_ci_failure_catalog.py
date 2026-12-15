@@ -49,6 +49,20 @@ class CIFailureCatalogTests(unittest.TestCase):
         self.assertTrue(policy["requires_exact_repaired_sha"])
         self.assertTrue(policy["requires_post_merge_verification"])
 
+    def test_candidate_repairs_do_not_claim_pending_checks_as_passed(self):
+        repairs = self.catalog["candidate_repairs"]
+        dreamco = repairs["DreamCo-Technologies/Dreamcobots#19526"]
+        frontier = repairs["ireanjordan24/Dreamcobots-frontier-trust#7"]
+        self.assertEqual(dreamco["checks"]["success"], 0)
+        self.assertEqual(frontier["checks"]["success"], 0)
+        self.assertEqual(dreamco["verification"], "pending_exact_head_checks")
+        self.assertEqual(frontier["verification"], "pending_exact_head_checks")
+
+    def test_older_frontier_pr_is_not_closed_without_supersession_verification(self):
+        older = self.catalog["candidate_repairs"]["ireanjordan24/Dreamcobots-frontier-trust#6"]
+        self.assertEqual(older["state"], "candidate_superseded_not_closed")
+        self.assertEqual(older["superseded_by_candidate_pr"], 7)
+
 
 if __name__ == "__main__":
     unittest.main()
