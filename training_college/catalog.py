@@ -103,6 +103,8 @@ CLASSICAL_METHODS = (
     ("active_inference", "Active Inference", "college_6_continual"),
 )
 
+RUNTIMES = ("python", "c", "rust", "swift")
+
 COLLEGES = (
     {"college_id": "college_0_statistical", "name": "Classical & Statistical Baselines", "focus": "Count models, graphical models, linear/kernel methods, trees, retrieval, clustering and compression", "strategies": {
         "first_order_markov_chain": "planned",
@@ -261,6 +263,25 @@ COLLEGES = (
 )
 
 
+RUNTIME_IMPLEMENTATION_STATUS = {
+    strategy_id: {runtime: "planned" for runtime in RUNTIMES}
+    for strategy_id, _name, _college_id in CLASSICAL_METHODS
+}
+for _college in COLLEGES:
+    for _strategy_id in _college["strategies"]:
+        RUNTIME_IMPLEMENTATION_STATUS.setdefault(
+            _strategy_id, {runtime: "planned" for runtime in RUNTIMES}
+        )
+
+# Python contains the central reference implementation; its current-main
+# certification PR is still under exact-head CI. Swift has a native baseline
+# whose Swift Platform CI passed on commit 9e24be960b315eaa865511ff52e42231f87c41e3.
+RUNTIME_IMPLEMENTATION_STATUS["higher_order_markov_ngram"].update({
+    "python": "implemented_unverified",
+    "swift": "verified",
+})
+
+
 def validate_catalog() -> list[str]:
     errors: list[str] = []
     if len(COLLEGES) != 7:
@@ -271,6 +292,7 @@ def validate_catalog() -> list[str]:
     if len(expected) != len(CLASSICAL_METHODS):
         errors.append("classical method IDs must be unique")
     seen: dict[str, str] = {}
+    valid_runtime_statuses = {"planned", "implemented_unverified", "verified"}
     valid_statuses = {"implemented", "planned"}
     for index, college in enumerate(COLLEGES):
         college_id = college.get("college_id", "")
@@ -290,4 +312,13 @@ def validate_catalog() -> list[str]:
     missing = set(expected) - set(seen)
     if missing:
         errors.append("classical methods are not assigned to a college: " + ", ".join(sorted(missing)))
+    missing_runtime_rows = set(seen) | {
+        strategy_id for college in COLLEGES for strategy_id in college.get("strategies", {})
+    }
+    for strategy_id in missing_runtime_rows:
+        runtime_status = RUNTIME_IMPLEMENTATION_STATUS.get(strategy_id)
+        if runtime_status is None or set(runtime_status) != set(RUNTIMES):
+            errors.append(f"{strategy_id} must declare status for Python, C, Rust, and Swift")
+        elif any(status not in valid_runtime_statuses for status in runtime_status.values()):
+            errors.append(f"{strategy_id} has an invalid per-runtime implementation status")
     return errors
