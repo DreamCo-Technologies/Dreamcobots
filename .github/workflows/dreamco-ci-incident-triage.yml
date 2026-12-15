@@ -143,7 +143,7 @@ jobs:
               "",
               `Jobs inspected: ${jobs.jobs.length}`,
               `Failed jobs, steps, and redacted annotation locations: ${JSON.stringify(failedJobs, null, 2)}`
-            ].join("\\n");
+            ].join("\n");
             const body = [
               marker,
               "# Canonical DreamCo CI root-cause incident",
@@ -169,7 +169,7 @@ jobs:
               "## Automation boundary",
               "",
               "This workflow catalogs and triages evidence only. It does not check out or execute PR code, expose raw logs in issue content, commit patches, merge PRs, change secrets, spend money, or deploy production. Buddy/GPT may propose a patch in a separate review branch after inspecting the evidence; a human must approve consequential changes."
-            ].join("\\n");
+            ].join("\n");
             const { data: existing } = await github.rest.search.issuesAndPullRequests({
               q: `repo:${context.repo.owner}/${context.repo.repo} is:issue is:open in:title "${fingerprint}"`,
               per_page: 20
