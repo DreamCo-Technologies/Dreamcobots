@@ -208,6 +208,14 @@ class DoRAAFTTests(unittest.TestCase):
         self.assertFalse(mask[11, 0])
         self.assertEqual(batch["position_ids"].tolist(), [[0, 1, 2, 3, 4, 5, 0, 1, 2, 3, 4, 5]])
 
+    def test_packed_training_fails_closed_when_model_backend_lacks_position_ids(self):
+        trainer = strategy(bind=False)
+        trainer.collator = AFTBatchCollator(tokenizer_sha256=TOKENIZER_SHA, pad_token_id=0, packed_sequences=True)
+        trainer.bind_verified_data_binding(make_binding())
+        batch = trainer.prepare_data([record("p1"), record("p2", dataset_id="train-v1", split_id="train-split-v1")])
+        with self.assertRaisesRegex(TrainingContractError, "packed AFT requires a model backend"):
+            trainer.train_step(batch)
+
     def test_train_and_holdout_evaluation_use_assistant_token_perplexity(self):
         trainer = strategy()
         batch = trainer.prepare_data([record()])
