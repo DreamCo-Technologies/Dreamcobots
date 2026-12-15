@@ -53,7 +53,7 @@ jobs:
           python -m json.tool buddy/bootcamp/learning_execution_contract.json > /dev/null
           python -m json.tool config/buddy-portfolio-scan-policy.json > /dev/null
           python -m py_compile tools/dreamco_portfolio_scan.py tools/dreamco_portfolio_source_scan.py tools/buddy_connector_capability_audit.py
-          python -m py_compile buddy/bootcamp/portfolio_repair_intake.py buddy/bootcamp/daily_package_builder.py tools/dreamco_division_mastery_orchestrator.py tools/render_buddy_training_readiness.py
+          python -m py_compile buddy/bootcamp/portfolio_repair_intake.py buddy/bootcamp/daily_package_builder.py buddy/bootcamp/daily_learning_cycle.py tools/dreamco_division_mastery_orchestrator.py tools/render_buddy_training_readiness.py
       - name: Run focused daily pipeline tests
         id: focused_tests
         continue-on-error: true
@@ -66,6 +66,7 @@ jobs:
             tests/test_buddy_portfolio_repair_intake.py \
             tests/test_buddy_connector_capability_audit.py \
             tests/test_buddy_daily_package_builder.py \
+            tests/test_buddy_daily_learning_cycle.py \
             tests/test_render_buddy_training_readiness.py
       - name: Authenticate read-only organization inventory
         id: github_auth
@@ -163,10 +164,10 @@ jobs:
         continue-on-error: true
         run: |
           python -m py_compile buddy/bootcamp/daily_learning_cycle.py
-          python buddy/bootcamp/daily_learning_cycle.py \\
-            --portfolio reports/dreamco-portfolio-scan.json \\
-            --catalog artifacts/buddy-daily-bootcamp/catalog.json \\
-            --out-json artifacts/buddy-daily-learning-cycle.json \\
+          python buddy/bootcamp/daily_learning_cycle.py \
+            --portfolio reports/dreamco-portfolio-scan.json \
+            --catalog artifacts/buddy-daily-bootcamp/catalog.json \
+            --out-json artifacts/buddy-daily-learning-cycle.json \
             --out-markdown reports/BUDDY_DAILY_LEARNING_CYCLE.md
       - name: Build only the selected daily Bootcamp package
         id: package_builder_selected
