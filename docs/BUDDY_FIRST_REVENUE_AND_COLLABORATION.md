@@ -12,7 +12,7 @@ Buddy should complete as much legitimate, safe, authorized work as it can before
 
 ## Revenue collaboration contract
 
-The module buddy/hustler_rnd/collaboration.py implements deterministic Buddy-first task assignment, collaborator expertise/scope matching, same-digest participant acceptance and accounting-only net distribution.
+The module `buddy/hustler_rnd/collaboration.py` implements deterministic Buddy-first task assignment, collaborator expertise/scope matching and accounting-only net distribution. Collaborator data scopes require a trusted host authorization callback, and plan activation requires a trusted participant identity/signature verifier for every participant's acceptance of the exact same plan digest. Both integrations fail closed by default.
 
 - Collaborators are not added simply to make a team look larger. A task must need their expertise or capacity.
 - Revenue shares are integer basis points and must total exactly 10,000 (100%). They are proposals until all human participants accept the same immutable plan digest.
