@@ -401,7 +401,7 @@ class FleetRuntimeBindings:
                 "steps": 1, "cost_usd": 0.0, "provider_calls": 0,
                 "network_access": "disabled",
             }
-            if len(canonical_json(output)) > int(capability["budget"]["maxOutputBytes"]):
+            if len(canonical_json(output)) > int(capability["budget"]["max_output_bytes"]):
                 raise ExecutionBlocked("execution_budget_output_bytes_exceeded")
             return output
 
