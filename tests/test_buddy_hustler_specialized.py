@@ -1,0 +1,62 @@
+from __future__ import annotations
+
+import unittest
+import os
+from unittest.mock import patch
+
+from buddy.hustler_rnd.commerce_pipeline import CommercePipeline
+from buddy.hustler_rnd.collectors import CollectorError, DailyQuotaBudget, ResearchCollectors
+import tempfile
+from pathlib import Path
+from buddy.hustler_rnd.risk_gate import RiskGate
+from buddy.hustler_rnd.triz_inventor import TRIZInventor
+from buddy.hustler_rnd.agents import RDSynthesizer
+
+
+class SpecializedEngineTests(unittest.TestCase):
+    def test_triz_outputs_queries_without_claiming_novelty(self):
+        result = TRIZInventor().frame("Reduce battery charging time", improving="charging speed",
+                                     worsening="thermal load", principles=["segmentation", "feedback"])
+        self.assertEqual(result["status"], "INVENTION_FRAMING_ONLY")
+        self.assertFalse(result["novelty_established"])
+        self.assertEqual(len(result["prior_art_queries"]), 3)
+
+    def test_commerce_draft_is_local_and_publication_is_blocked_by_default(self):
+        pipeline = CommercePipeline()
+        draft = pipeline.build_product_page_draft(
+            product_name="Invoice helper", customer_problem="Manual reconciliation",
+            differentiator="Auditable matching", price_hypothesis="$19/month",
+            evidence_refs=["customer-interview-01"])
+        self.assertEqual(draft["status"], "LOCAL_DRAFT_NOT_PUBLISHED")
+        result = pipeline.request_storefront_publication(draft)
+        self.assertFalse(result["allowed"])
+        self.assertFalse(result["shopify_api_write_performed"])
+
+    def test_youtube_daily_quota_is_persisted_and_fail_closed(self):
+        with tempfile.TemporaryDirectory() as temp:
+            budget = DailyQuotaBudget(Path(temp) / "quota.sqlite3", 2)
+            self.assertEqual(budget.reserve(), 1)
+            self.assertEqual(budget.reserve(), 2)
+            restarted = DailyQuotaBudget(Path(temp) / "quota.sqlite3", 2)
+            with self.assertRaises(CollectorError):
+                restarted.reserve()
+
+    def test_research_collectors_require_trusted_source_authorization(self):
+        with tempfile.TemporaryDirectory() as temp:
+            with patch.dict(os.environ, {"YOUTUBE_QUOTA_DB": str(Path(temp) / "quota.sqlite3")}):
+                collector = ResearchCollectors(source_authorizer=lambda source_id, authorization: False)
+                with self.assertRaises(CollectorError):
+                    collector.pubmed_search("gene expression", authorization=None)
+                allowed = ResearchCollectors(source_authorizer=lambda source_id, authorization: source_id == "pubmed" and authorization == "host-verified")
+                with self.assertRaises(CollectorError):
+                    allowed.pubmed_search("gene expression", authorization="unverified")
+
+    def test_rd_hypothesis_needs_multiple_evidence_records(self):
+        with self.assertRaises(ValueError):
+            RDSynthesizer().synthesize("Research question", [
+                {"source_id": "pubmed", "record_id": "1"}
+            ])
+
+
+if __name__ == "__main__":
+    unittest.main()
