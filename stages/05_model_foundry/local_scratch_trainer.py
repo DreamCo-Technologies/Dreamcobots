@@ -708,7 +708,7 @@ def _train_local_stage_impl(stage: str, recipe: dict[str, Any], manifest: dict[s
         "validation_loss": validation_loss,
         "training_loss_points": len(training_losses),
     }
-    loss_curve_path.write_text(json.dumps(loss_curve_payload, indent=2) + "\\n", encoding="utf-8")
+    loss_curve_path.write_text(json.dumps(loss_curve_payload, indent=2) + "\n", encoding="utf-8")
     loss_curve_sha256 = hashlib.sha256(loss_curve_path.read_bytes()).hexdigest()
     hardware = {
         "device": device,
