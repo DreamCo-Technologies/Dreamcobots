@@ -4,7 +4,7 @@
 
 This is an initial evidence-backed snapshot, not a claim that every historical failure has been read or fixed.
 
-- Gmail: the connected search returned an initial page of up to 50 unread GitHub notification threads. Subsequent targeted Gmail queries were rate-limited with HTTP 429. The owner reports more than 200 unread GitHub notifications; full inbox pagination and historical reconciliation remain incomplete.
+- Gmail: paginated the unread inbox query for both repository names through 9 pages (450 unread thread summaries). A next-page token remained, and the 10th-page request was rate-limited with HTTP 429. This is a lower bound, not the total unread count; the owner reports more than 200, and the scan found at least 450 matching unread threads. Full inbox pagination and historical reconciliation remain incomplete.
 - DreamCo-Technologies/Dreamcobots Actions API: the first recent-runs page returned 100 of 40,000 reported runs. Six failure/cancelled/startup-failure statuses appeared on that page. This is not a complete historical scan.
 - ireanjordan24/Dreamcobots-frontier-trust Actions API: the first recent-runs page returned 100 of 5,016 reported runs. Thirty-six failed/cancelled statuses appeared on that page; repeated failure-watch events are not necessarily 36 independent root causes.
 - GitHub issue tracking is enabled on Dreamcobots and disabled on frontier-trust. The latter must preserve artifacts and summaries without trying to create or close issues.
