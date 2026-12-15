@@ -173,6 +173,15 @@ class DailyDistillationMeasurementsTest(unittest.TestCase):
         report = self.report([event])
         self.assertEqual(report["models"][0]["measurements"][CATEGORIES[3]]["status"], "blocked")
 
+    def test_pr_safe_rollup_blocks_signed_events_without_trusted_hmac_key(self):
+        event = self.event("no-key", "masterbot-001", CATEGORIES[0], {
+            "model_id":"masterbot-001","source_ref":"approved-source","rights_status":"APPROVED",
+            "teach_back":"complete","assessment":{"evaluator_id":"independent","passed":True}
+        })
+        report = build_report(self.registry, [event], None, self.evidence)
+        self.assertEqual(report["models"][0]["measurements"][CATEGORIES[0]]["status"], "blocked")
+        self.assertEqual(report["models"][0]["measurements"][CATEGORIES[0]]["reason"], "trusted_hmac_key_unavailable")
+
     def test_invalid_attestation_never_passes(self):
         event = self.event("study-2", "masterbot-001", CATEGORIES[0], {
             "model_id": "masterbot-001", "lesson_id": "lesson-2",
