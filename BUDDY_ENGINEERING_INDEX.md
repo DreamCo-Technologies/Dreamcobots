@@ -49,7 +49,7 @@
 - 120 independent model identities, artifact path presence, training receipt path presence, production ledger and runtime connection evidence.
 - A 120-target training-readiness report that shows each target's data, rights, compute, runtime, ticket, test, benchmark, checkpoint, and holdout blockers. This is a plan, not execution.
 - Per-model and fleet-level study, coding exercise, actual full-weight update, and image-distillation measurements. These are four separate categories.
-- 120 category-specific daily Bootcamp packages, 1,200 new exercises (one image-distillation task per target), G0–G6 progression, 120 learning-map images, and package run controls.
+- 120 category-specific daily Bootcamp packages, 1,200 new exercises (one image-distillation task per target), G0–G6 progression, 120 learning-map images, SHA-256 package/image fingerprints, and package run controls.
 - Evidence completeness, blocked stages, denominators, and truth boundaries.
 
 ## Current implementation boundaries — do not overclaim
