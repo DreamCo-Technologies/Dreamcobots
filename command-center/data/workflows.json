@@ -374,7 +374,7 @@
       ],
       "execution_status": "not_checked_by_offline_generator",
       "id": "branch-health-daily",
-      "name": "Daily branch health and conflict team",
+      "name": "Daily branch health inventory",
       "source_refs": [
         ".github/workflows/branch-health-daily.yml"
       ],
@@ -593,6 +593,18 @@
       "name": "Buddy Bot Manifest Refresh",
       "source_refs": [
         ".github/workflows/buddy-bot-manifest-refresh.yml"
+      ],
+      "status": "implemented"
+    },
+    {
+      "evidence_refs": [
+        ".github/workflows/buddy-bounded-transient-actions-retry.yml"
+      ],
+      "execution_status": "not_checked_by_offline_generator",
+      "id": "buddy-bounded-transient-actions-retry",
+      "name": "Buddy Bounded Transient Actions Retry",
+      "source_refs": [
+        ".github/workflows/buddy-bounded-transient-actions-retry.yml"
       ],
       "status": "implemented"
     },
@@ -845,6 +857,42 @@
       "name": "Buddy Gap Closure - 24h Research Loop",
       "source_refs": [
         ".github/workflows/buddy-gap-closure-24h.yml"
+      ],
+      "status": "implemented"
+    },
+    {
+      "evidence_refs": [
+        ".github/workflows/buddy-github-cpu-training-proof.yml"
+      ],
+      "execution_status": "not_checked_by_offline_generator",
+      "id": "buddy-github-cpu-training-proof",
+      "name": "Buddy GitHub CPU Training Proof",
+      "source_refs": [
+        ".github/workflows/buddy-github-cpu-training-proof.yml"
+      ],
+      "status": "implemented"
+    },
+    {
+      "evidence_refs": [
+        ".github/workflows/buddy-hourly-fleet-reconciliation.yml"
+      ],
+      "execution_status": "not_checked_by_offline_generator",
+      "id": "buddy-hourly-fleet-reconciliation",
+      "name": "Buddy Hourly Fleet Reconciliation",
+      "source_refs": [
+        ".github/workflows/buddy-hourly-fleet-reconciliation.yml"
+      ],
+      "status": "implemented"
+    },
+    {
+      "evidence_refs": [
+        ".github/workflows/buddy-hourly-safe-pr-refresh.yml"
+      ],
+      "execution_status": "not_checked_by_offline_generator",
+      "id": "buddy-hourly-safe-pr-refresh",
+      "name": "Buddy Hourly Safe PR Branch Refresh",
+      "source_refs": [
+        ".github/workflows/buddy-hourly-safe-pr-refresh.yml"
       ],
       "status": "implemented"
     },
@@ -1258,6 +1306,18 @@
     },
     {
       "evidence_refs": [
+        ".github/workflows/buddy-trusted-daily-distillation.yml"
+      ],
+      "execution_status": "not_checked_by_offline_generator",
+      "id": "buddy-trusted-daily-distillation",
+      "name": "Buddy Trusted Daily Distillation Rollup",
+      "source_refs": [
+        ".github/workflows/buddy-trusted-daily-distillation.yml"
+      ],
+      "status": "implemented"
+    },
+    {
+      "evidence_refs": [
         ".github/workflows/buddy-universal-assistance.yml"
       ],
       "execution_status": "not_checked_by_offline_generator",
@@ -1414,6 +1474,18 @@
     },
     {
       "evidence_refs": [
+        ".github/workflows/community-sharing-contract.yml"
+      ],
+      "execution_status": "not_checked_by_offline_generator",
+      "id": "community-sharing-contract",
+      "name": "Community Sharing Contract",
+      "source_refs": [
+        ".github/workflows/community-sharing-contract.yml"
+      ],
+      "status": "implemented"
+    },
+    {
+      "evidence_refs": [
         ".github/workflows/compile-md-bots.yml"
       ],
       "execution_status": "not_checked_by_offline_generator",
@@ -1442,7 +1514,7 @@
       ],
       "execution_status": "not_checked_by_offline_generator",
       "id": "continuous-learning-runner",
-      "name": "Buddy Continuous Learning Runner",
+      "name": "Buddy Continuous Learning Runner and Four-Stream Evidence Check",
       "source_refs": [
         ".github/workflows/continuous-learning-runner.yml"
       ],
@@ -2594,7 +2666,7 @@
       ],
       "execution_status": "not_checked_by_offline_generator",
       "id": "issue-catalog",
-      "name": "DreamCo Complete Issue Catalog",
+      "name": "DreamCo Public Issue Catalog and Private Coverage",
       "source_refs": [
         ".github/workflows/issue-catalog.yml"
       ],
@@ -3502,9 +3574,9 @@
     }
   ],
   "schema": "dreamco.command_center.workflows.v1",
-  "source_sha256": "cf87083e60b0bb4a173ff0775f651893318f567b564f30a060d9c293e6618f9b",
+  "source_sha256": "883b7887436c872aecc4867e828fc5af766a82bfa7ae5cd50ad5ef5a83e959cb",
   "summary": {
     "live_runs_checked": 0,
-    "workflow_definitions": 291
+    "workflow_definitions": 297
   }
 }
