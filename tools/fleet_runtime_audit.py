@@ -428,6 +428,7 @@ def python_checks(folder: str, timeout: int, skip_tests: bool) -> dict[str, Any]
 
 
 def parse_pytest(res: dict[str, Any]) -> dict[str, Any]:
+    """Return test counts and exact failing node IDs for actionable folder-level evidence."""
     if res["timeout"]:
         return {"ran": True, "timeout": True, "passed": 0, "failed": 0, "errors": 0}
     tail = (res["out"] + "\n" + res["err"]).strip().splitlines()
