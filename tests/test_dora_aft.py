@@ -131,7 +131,7 @@ class DoRAAFTTests(unittest.TestCase):
 
     def test_training_requires_verified_data_binding_and_exact_training_split(self):
         unbound = strategy(bind=False)
-        with self.assertRaisesRegex(TrainingContractError, "verified dataset binding"):
+        with self.assertRaisesRegex(TrainingContractError, "verified dataset and record-set bindings"):
             unbound.train_step(unbound.prepare_data([record()]))
         wrong = strategy()
         wrong_row = record("wrong", dataset_id="other-training", split_id="other-split")
