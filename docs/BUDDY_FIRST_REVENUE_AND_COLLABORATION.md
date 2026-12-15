@@ -1,32 +1,36 @@
 # Buddy-first revenue operations and collaborative work
 
-## Product promise
+## Product direction
 
-Buddy should complete as much legitimate, safe, authorized work as it can before asking the user to do anything. It researches, plans, drafts, builds, tests in an authorized sandbox, prepares delivery packets, monitors permitted metrics and repairs failures. It does not claim revenue until receipts, refunds, fees, costs and cash settlement are evidenced.
+Buddy should prepare as much legitimate, safe and authorized work as possible before asking a person to act. The Hustler & R&D extension currently stages opportunity plans, local product-page drafts, research hypotheses and collaboration proposals. It does not itself deploy products, execute customer work, monitor markets continuously or claim realized revenue.
+
+Revenue is recognized only when receipts, refunds, fees, costs and cash settlement are evidenced in the canonical Watchtower records.
 
 ## Three operating arrangements
 
-1. **Buddy-led:** Buddy performs research, product design, software work, content drafts, analysis, bookkeeping preparation and follow-up preparation. The owner is involved only at genuine human gates such as identity proof, legal signatures, account authorization, physical work, regulated judgment, negotiations and final publication or purchase approval.
-2. **Owner + Buddy:** Buddy does the preparation and repeatable work; the user contributes the tasks that require their authority, expertise, relationships, physical presence or decisions. Buddy must show the exact reason a human is needed and minimize the user's time.
-3. **Multi-user collaboration:** Buddy can propose a team when a project needs additional expertise, capacity, capital or access. It assigns only the necessary work, keeps each user's data private by default, and stages an exact work plan, scope, ownership and revenue-share proposal for every participant to accept.
+1. **Buddy-led preparation:** Buddy researches, scores opportunities, prepares product and software specifications, drafts content and organizes evidence. Actual purchases, account access, public release, legal signatures and other human gates remain separate.
+2. **Owner + Buddy:** Buddy prepares repeatable work; the owner supplies authority, expertise, relationships, physical presence or decisions where genuinely required. A plan must state why a human is needed.
+3. **Multi-user collaboration proposal:** Buddy may propose a collaborator only when a defined task requires expertise not available in the current plan. It stages an exact work plan, approved data scopes and optional revenue-share proposal for participant review. It does not invite people, share files or activate a team automatically.
 
 ## Revenue collaboration contract
 
-The module `buddy/hustler_rnd/collaboration.py` implements deterministic Buddy-first task assignment, collaborator expertise/scope matching and accounting-only net distribution. Collaborator data scopes require a trusted host authorization callback, and plan activation requires a trusted participant identity/signature verifier for every participant's acceptance of the exact same plan digest. Both integrations fail closed by default.
+The module `buddy/hustler_rnd/collaboration.py` implements deterministic Buddy-first task assignment, collaborator expertise matching, scope checks and accounting-only net distribution.
 
-- Collaborators are not added simply to make a team look larger. A task must need their expertise or capacity.
-- Revenue shares are integer basis points and must total exactly 10,000 (100%). They are proposals until all human participants accept the same immutable plan digest.
+- Collaborator data scopes require a trusted host authorization callback. The default denies access.
+- Plan activation requires a trusted participant identity/signature verifier for every participant's acceptance of the exact plan digest. The default denies activation.
+- Every collaborator must be assigned at least one task requiring their expertise. Unused collaborators are rejected.
+- Revenue shares are integer basis points and must total exactly 10,000 (100%). They remain proposals until every human participant accepts the same plan digest.
 - Refunds, platform fees and explicitly approved expenses are deducted before calculating proposed distributions. A negative net result is recorded as an unrecovered loss, not a payout.
-- Buddy never signs contracts, moves money, creates legal partnerships, promises income or decides tax treatment. Written agreements, tax/legal review and actual payment execution remain separate human-authorized steps.
-- Cross-user data access is denied by default. A collaborator receives only explicitly approved data scopes. A revenue split does not grant access to another user's files, credentials, customers or private Buddy memory.
+- The module never signs contracts, moves money, creates legal partnerships, promises income or decides tax treatment. Actual payment execution, written agreements and tax/legal review remain separate human-authorized steps.
+- Cross-user data access is denied by default. A collaborator receives no other user's files, credentials, customers or private Buddy memory through this module.
 
 ## Operating loop
 
-Discover demand → validate source and rights → estimate costs and downside → select Buddy-led/owner-assisted/team mode → allocate tasks → build a sandbox deliverable → test and verify → owner/participant approval → customer delivery → reconcile receipts/refunds/costs → calculate proposed shares → human-authorized payout → monitor and improve.
+Discover demand → verify source authorization and rights → estimate costs and downside → select Buddy-led or owner-assisted work → allocate only necessary tasks → stage a sandbox deliverable → test and verify → obtain owner/participant approval → deliver through separately authorized systems → reconcile receipts/refunds/costs → calculate proposed shares → separately authorize any payout.
 
-## Metrics
+## Metrics and reporting requirements
 
-Command Center should report opportunities discovered, evidence-complete opportunities, validated unit economics, staged builds, accepted collaboration plans, active human tasks, hours requested from the owner, verified revenue receipts, refunds, fees, approved costs, net distributable revenue and paid-out receipts separately. Forecasts and unsigned proposals must never be displayed as realized income.
+The canonical Watchtower feed should keep opportunities discovered, evidence-complete opportunities, validated unit economics, staged builds, accepted collaboration plans, active human tasks, owner time requested, verified revenue receipts, refunds, fees, approved costs, net distributable revenue and paid-out receipts as separate measures. Forecasts and unsigned proposals must never be displayed as realized income. The collaboration metrics are reporting requirements; a complete Command Center view is not claimed by this extension.
 
 ## Boundaries
 
