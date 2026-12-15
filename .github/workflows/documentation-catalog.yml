@@ -7,6 +7,7 @@ on:
   workflow_dispatch:
 
 permissions:
+  actions: read
   contents: read
 
 jobs:
@@ -21,7 +22,11 @@ jobs:
         with:
           python-version: "3.13"
       - name: Test classification and evidence rules
-        run: python3 -m unittest tests.test_documentation_catalog
+        run: python3 -m unittest tests.test_documentation_catalog tests.test_documentation_evidence
+      - name: Verify registered successful Actions evidence
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: python3 tools/verify_documentation_evidence.py
       - name: Verify all tracked Markdown files are catalogued
         run: python3 tools/build_documentation_catalog.py --check
       - name: Validate generated catalog JSON
