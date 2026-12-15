@@ -53,7 +53,7 @@ jobs:
           python -m json.tool buddy/bootcamp/learning_execution_contract.json > /dev/null
           python -m json.tool config/buddy-portfolio-scan-policy.json > /dev/null
           python -m py_compile tools/dreamco_portfolio_scan.py tools/dreamco_portfolio_source_scan.py
-          python -m py_compile buddy/bootcamp/portfolio_repair_intake.py buddy/bootcamp/daily_package_builder.py
+          python -m py_compile buddy/bootcamp/portfolio_repair_intake.py buddy/bootcamp/daily_package_builder.py tools/dreamco_division_mastery_orchestrator.py tools/render_buddy_training_readiness.py
       - name: Run focused daily pipeline tests
         id: focused_tests
         continue-on-error: true
@@ -64,7 +64,8 @@ jobs:
             tests/test_dreamco_portfolio_scan.py \
             tests/test_dreamco_portfolio_source_scan.py \
             tests/test_buddy_portfolio_repair_intake.py \
-            tests/test_buddy_daily_package_builder.py
+            tests/test_buddy_daily_package_builder.py \
+            tests/test_render_buddy_training_readiness.py
       - name: Authenticate read-only organization inventory
         id: github_auth
         continue-on-error: true
@@ -102,6 +103,11 @@ jobs:
           python buddy/bootcamp/portfolio_repair_intake.py \
             --queue reports/buddy-portfolio-bootcamp-queue.json \
             --out reports/buddy-portfolio-learning-requests.json
+      - name: Build existing 65-MasterBot plus 55-domain capability and training plan
+        id: training_plan
+        continue-on-error: true
+        run: |
+          python tools/dreamco_division_mastery_orchestrator.py
       - name: Run trusted signed-evidence verifier
         id: distillation_rollup
         continue-on-error: true
@@ -115,6 +121,15 @@ jobs:
             --events buddy/learning/daily_distillation_events.json \
             --evidence-root artifacts/daily-distillation-evidence \
             --out artifacts/daily-distillation-report.json
+      - name: Render per-target training readiness and blockers for all 120 models
+        id: training_readiness_report
+        continue-on-error: true
+        run: |
+          python tools/render_buddy_training_readiness.py \
+            --queue artifacts/division-mastery/division-mastery-queue.json \
+            --distillation-report artifacts/daily-distillation-report.json \
+            --out-json reports/buddy-120-training-readiness.json \
+            --out-markdown reports/BUDDY_120_TRAINING_READINESS.md
       - name: Build 120 independent daily Bootcamp packages and learning images
         id: package_builder
         continue-on-error: true
@@ -152,7 +167,7 @@ jobs:
       - name: Publish daily repository, Bootcamp, and four-stream distillation summary
         if: always()
         run: |
-          for report in reports/DREAMCO_PORTFOLIO_HEALTH.md reports/DREAMCO_PORTFOLIO_SOURCE_FINDINGS.md artifacts/buddy-daily-bootcamp/BUDDY_DAILY_BOOTCAMP.md; do
+          for report in reports/DREAMCO_PORTFOLIO_HEALTH.md reports/DREAMCO_PORTFOLIO_SOURCE_FINDINGS.md reports/BUDDY_120_TRAINING_READINESS.md artifacts/buddy-daily-bootcamp/BUDDY_DAILY_BOOTCAMP.md; do
             if [ -f "$report" ]; then cat "$report" >> "$GITHUB_STEP_SUMMARY"; printf '\n\n---\n\n' >> "$GITHUB_STEP_SUMMARY"; fi
           done
           if [ -f artifacts/daily-distillation-report.json ]; then
@@ -191,6 +206,8 @@ jobs:
           SOURCE_SCAN_OUTCOME: ${{ steps.source_scan.outcome }}
           BOOTCAMP_INTAKE_OUTCOME: ${{ steps.bootcamp_intake.outcome }}
           DISTILLATION_OUTCOME: ${{ steps.distillation_rollup.outcome }}
+          TRAINING_PLAN_OUTCOME: ${{ steps.training_plan.outcome }}
+          TRAINING_READINESS_OUTCOME: ${{ steps.training_readiness_report.outcome }}
           PACKAGE_BUILDER_OUTCOME: ${{ steps.package_builder.outcome }}
           PACKAGE_RUN_OUTCOME: ${{ steps.package_run_request.outcome }}
           RUN_MODE: ${{ inputs.run_mode }}
@@ -202,8 +219,10 @@ jobs:
           printf '%s\n' "- Source scan: **$SOURCE_SCAN_OUTCOME**" >> "$GITHUB_STEP_SUMMARY"
           printf '%s\n' "- Bootcamp intake: **$BOOTCAMP_INTAKE_OUTCOME**" >> "$GITHUB_STEP_SUMMARY"
           printf '%s\n' "- Distillation rollup: **$DISTILLATION_OUTCOME**" >> "$GITHUB_STEP_SUMMARY"
+          printf '%s\n' "- 120-target training plan: **$TRAINING_PLAN_OUTCOME**" >> "$GITHUB_STEP_SUMMARY"
+          printf '%s\n' "- 120-target training readiness report: **$TRAINING_READINESS_OUTCOME**" >> "$GITHUB_STEP_SUMMARY"
           printf '%s\n' "- Daily package builder: **$PACKAGE_BUILDER_OUTCOME**" >> "$GITHUB_STEP_SUMMARY"
-          if [ "$VALIDATION_OUTCOME" != "success" ] || [ "$TEST_OUTCOME" != "success" ] || [ "$AUTH_OUTCOME" != "success" ] || [ "$METADATA_SCAN_OUTCOME" != "success" ] || [ "$SOURCE_SCAN_OUTCOME" != "success" ] || [ "$BOOTCAMP_INTAKE_OUTCOME" != "success" ] || [ "$DISTILLATION_OUTCOME" != "success" ] || [ "$PACKAGE_BUILDER_OUTCOME" != "success" ] || { [ "$RUN_MODE" = "prepare_package_run" ] && [ "$PACKAGE_RUN_OUTCOME" != "success" ]; }; then
+          if [ "$VALIDATION_OUTCOME" != "success" ] || [ "$TEST_OUTCOME" != "success" ] || [ "$AUTH_OUTCOME" != "success" ] || [ "$METADATA_SCAN_OUTCOME" != "success" ] || [ "$SOURCE_SCAN_OUTCOME" != "success" ] || [ "$BOOTCAMP_INTAKE_OUTCOME" != "success" ] || [ "$DISTILLATION_OUTCOME" != "success" ] || [ "$TRAINING_PLAN_OUTCOME" != "success" ] || [ "$TRAINING_READINESS_OUTCOME" != "success" ] || [ "$PACKAGE_BUILDER_OUTCOME" != "success" ] || { [ "$RUN_MODE" = "prepare_package_run" ] && [ "$PACKAGE_RUN_OUTCOME" != "success" ]; }; then
             echo "Daily pipeline incomplete. Review preserved artifacts; missing access or evidence is a blocker."
             exit 1
           fi
