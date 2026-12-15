@@ -32,7 +32,7 @@ class TrainingReadinessGateTests(unittest.TestCase):
         self.train.write_text(json.dumps({"prompt": " ".join(f"trainingword{i}" for i in range(20)), "completion": "independent training response"}) + "\n", encoding="utf-8")
         self.holdout.write_text(json.dumps({"prompt": " ".join(f"holdoutword{i}" for i in range(20)), "completion": "private evaluation response"}) + "\n", encoding="utf-8")
 
-        self.keys = {name: Ed25519PrivateKey.generate() for name in ("dataset", "ticket", "compute", "worker", "policy")}
+        self.keys = {name: Ed25519PrivateKey.generate() for name in ("dataset", "ticket", "compute", "worker", "worker_policy")}
         self.paths = {}
         self.key_hashes = {}
         for name, key in self.keys.items():
@@ -89,7 +89,7 @@ class TrainingReadinessGateTests(unittest.TestCase):
             "max_attestation_age_seconds": 3600,
             "approved_runtime_sha256": runtime_hashes,
         }
-        self._signed("policy", "worker_policy", "worker_policy_signature", policy)
+        self._signed("worker_policy", "worker_policy", "worker_policy_signature", policy)
 
         attestation = {
             "schema": "dreamco.training_worker_attestation.v1",
