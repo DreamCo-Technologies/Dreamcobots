@@ -74,7 +74,7 @@ class MarkdownLinkRepairTests(unittest.TestCase):
         self.assertEqual(result.status, "PASS")
 
     def test_complete_private_key_pem_material_remains_blocked(self):
-        source = self.root / "private.txt"
+        source = self.root / "private.md"
         source.write_text(
             "-----BEGIN PRIVATE KEY-----\n"
             "MIIEvgIBADANBgkqhkiG9w0BAQEFAASC"
