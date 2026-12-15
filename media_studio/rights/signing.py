@@ -17,6 +17,9 @@ from typing import Protocol, runtime_checkable
 @runtime_checkable
 class SignerProtocol(Protocol):
     key_id: str
+    key_version: str
+    algorithm: str
+    signing_context: str
 
     def sign_digest(self, digest: bytes) -> str: ...
     def verify_digest(self, digest: bytes, signature_b64: str) -> bool: ...
@@ -26,6 +29,9 @@ class LocalHmacSigner:
     """Deterministic local/test signer. Never use for production certification."""
 
     key_id = "local-test-only"
+    key_version = "local-test-only"
+    algorithm = "HMAC-SHA256-TEST-ONLY"
+    signing_context = "dreamco.local-test-only"
 
     def __init__(self, secret: bytes):
         if not isinstance(secret, bytes) or len(secret) < 32:
@@ -58,7 +64,9 @@ class AwsKmsSigner:
     """
 
     def __init__(self, kms_client, key_id: str | None = None,
-                 signing_algorithm: str = "ECDSA_SHA_256"):
+                 signing_algorithm: str = "ECDSA_SHA_256",
+                 key_version: str | None = None,
+                 signing_context: str = "dreamco.media-rights.v1"):
         self.key_id = (key_id or os.environ.get("BUDDY_KMS_KEY_ID", "")).strip()
         if not self.key_id:
             raise RuntimeError("FAIL-CLOSED: BUDDY_KMS_KEY_ID is required.")
@@ -68,6 +76,11 @@ class AwsKmsSigner:
             raise ValueError("Unsupported KMS signing algorithm.")
         self.kms_client = kms_client
         self.signing_algorithm = signing_algorithm
+        self.algorithm = signing_algorithm
+        self.key_version = (key_version or self.key_id).strip()
+        self.signing_context = signing_context
+        if not self.key_version or not self.signing_context:
+            raise RuntimeError("FAIL-CLOSED: KMS key version and signing context are required.")
 
     def sign_digest(self, digest: bytes) -> str:
         if not isinstance(digest, bytes) or len(digest) != 32:
@@ -105,10 +118,16 @@ class AwsKmsSigner:
 class CallbackKmsSigner:
     """GCP KMS/HSM bridge using deployment-supplied sign and verify operations."""
 
-    def __init__(self, key_id: str, sign_digest, verify_digest):
+    def __init__(self, key_id: str, sign_digest, verify_digest, *,
+                 key_version: str | None = None,
+                 algorithm: str = "ECDSA-SHA256",
+                 signing_context: str = "dreamco.media-rights.v1"):
         if not key_id or not callable(sign_digest) or not callable(verify_digest):
             raise RuntimeError("FAIL-CLOSED: KMS/HSM key ID and sign/verify callbacks are required.")
         self.key_id = key_id
+        self.key_version = key_version or key_id
+        self.algorithm = algorithm
+        self.signing_context = signing_context
         self._sign = sign_digest
         self._verify = verify_digest
 
