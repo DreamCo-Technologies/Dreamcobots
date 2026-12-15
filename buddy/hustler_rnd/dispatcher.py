@@ -59,7 +59,7 @@ class BuddyHustlerAgentDispatcher:
         if not isinstance(self.ledger, ledger_type):
             raise TypeError("ledger must be the canonical Watchtower OpportunityLedger")
         self.revenue_router = router_type()
-        self.scout = ScoutAgent()
+        self.scout = ScoutAgent(rights_verifier=rights_verifier)
         self.builder = BuilderAgent()
         self.rd = RDSynthesizer()
         self.risk_gate = risk_gate or RiskGate()
@@ -124,7 +124,7 @@ class BuddyHustlerAgentDispatcher:
                 continue
             self.scout.score(item)
             controls = dict(item.controls)
-            commercial_rights_ok = bool(item.evidence) and all(
+            commercial_rights_ok = item.status == WorkStatus.READY_FOR_REVIEW and bool(item.evidence) and all(
                 ref.rights_status in {"VERIFIED", "APPROVED_FOR_COMMERCIAL_USE"}
                 for ref in item.evidence
             )
@@ -168,7 +168,7 @@ class BuddyHustlerAgentDispatcher:
                 "status": "BLOCKED_BY_RISK_GATE", "external_side_effects": False},
                 "risk_review": risk_review}
         self.scout.score(item)
-        rights_ok = bool(item.evidence) and all(
+        rights_ok = item.status == WorkStatus.READY_FOR_REVIEW and bool(item.evidence) and all(
             ref.rights_status in {"VERIFIED", "APPROVED_FOR_COMMERCIAL_USE"}
             for ref in item.evidence
         )
@@ -237,7 +237,7 @@ class BuddyHustlerAgentDispatcher:
                             for row in item.findings if isinstance(row, dict)}
             finding_sources = {source_id for source_id, _ in finding_keys}
             evidence_keys = {(row.source_id, row.record_id) for row in item.evidence}
-            if len(finding_keys) < 2 or len(finding_sources) < 2 or not finding_keys.issubset(evidence_keys):
+            if item.status != WorkStatus.READY_FOR_REVIEW or len(finding_keys) < 2 or len(finding_sources) < 2 or not finding_keys.issubset(evidence_keys):
                 hypothesis = {"status": "NEEDS_EVIDENCE",
                               "reason": "two_findings_with_matching_source_evidence_refs_required",
                               "clinical_or_product_claim_authorized": False,
