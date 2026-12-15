@@ -11,7 +11,7 @@ from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 OVERRIDES = ROOT / "config" / "documentation-status-overrides.json"
-RUN_URL = re.compile(r"https://github\\.com/([^/]+)/([^/]+)/actions/runs/([0-9]+)$")
+RUN_URL = re.compile(r"https://github[.]com/([^/]+)/([^/]+)/actions/runs/([0-9]+)$")
 
 
 def verify_run_record(record: dict[str, Any], run: dict[str, Any], repository: str) -> None:
