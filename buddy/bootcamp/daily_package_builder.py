@@ -141,8 +141,18 @@ def svg(target,day):
     boxes="".join(f'<rect x="{70+i*155}" y="300" width="130" height="90" rx="14" fill="#263b59" stroke="#8db8ee" stroke-width="2"/><text x="{135+i*155}" y="355" fill="#fff" font-size="26" font-weight="700">{lv}</text>' for i,lv in enumerate(LEVELS))
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" role="img" aria-labelledby="t d"><title id="t">{name} Bootcamp learning map</title><desc id="d">Seven mastery levels G0 to G6 for {name}.</desc><rect width="1200" height="675" rx="28" fill="#101827"/><text x="72" y="112" fill="#fff" font-size="42" font-family="Arial">{name}</text><text x="72" y="162" fill="#b9c8dc" font-size="22" font-family="Arial">DAILY BOOTCAMP • {day} • {target["model_class"].upper()}</text><text x="72" y="230" fill="#fff" font-size="27" font-family="Arial">Observe → Explain → Build → Test → Repair → Transfer → Verify</text><g font-family="Arial" text-anchor="middle">{boxes}</g><path d="M135 410 H1065" stroke="#8db8ee" stroke-width="4"/><text x="72" y="488" fill="#d9e5f3" font-size="22" font-family="Arial">10 new exercises • category-specific • evidence-gated mastery</text><text x="72" y="550" fill="#a9b8ca" font-size="17" font-family="monospace">{mid}</text><text x="72" y="610" fill="#f4c97a" font-size="18" font-family="Arial">Generation is not execution; mastery requires independent receipts.</text></svg>'''
 
-def build(out,registry,day,workflow_url,progress_path):
-    targets=load_targets(registry); out.mkdir(parents=True,exist_ok=True)
+def build(out,registry,day,workflow_url,progress_path,selected_model_id=None,selected_package_id=None):
+    targets=load_targets(registry)
+    if bool(selected_model_id) != bool(selected_package_id):
+        raise ValueError("selected_model_id and selected_package_id must be supplied together")
+    if selected_model_id:
+        targets=[row for row in targets if row["model_id"]==selected_model_id]
+        if len(targets)!=1:
+            raise ValueError("selected model ID is not one of the 120 canonical targets")
+        expected=f"{day}-{targets[0]['model_class']}-{targets[0]['slug']}"
+        if selected_package_id!=expected:
+            raise ValueError("selected package ID does not match the selected model and daily package date")
+    out.mkdir(parents=True,exist_ok=True)
     packages=[]; counts=Counter()
     for target in targets:
         pid=f"{day}-{target['model_class']}-{target['slug']}"
@@ -214,29 +224,30 @@ def build(out,registry,day,workflow_url,progress_path):
         packages.append(package)
     index=["<!doctype html><html lang='en'><meta charset='utf-8'><title>Buddy Daily Bootcamp</title>",
       "<style>body{font:16px system-ui;background:#101827;color:#e7edf5;margin:2rem}a{color:#9cc7ff}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:1rem}.card{background:#1c2b40;padding:1rem;border-radius:12px}img{width:100%;border-radius:8px}button{padding:.65rem 1rem;border:0;border-radius:8px;background:#9cc7ff;color:#102033;font-weight:700}</style>",
-      f"<h1>Buddy Daily Bootcamp Packages</h1><p>{day} · 120 targets · 1,200 new exercises · 120 image-distillation tasks · 120 learning maps · G0–G6</p>",
+      f"<h1>Buddy Daily Bootcamp Packages</h1><p>{day} · {len(packages)} targets · {len(packages)*10} new exercises · {len(packages)} image-distillation tasks · {len(packages)} learning maps · G0–G6</p>",
       "<p>Buttons open the trusted workflow controls. Select the exact model and package inputs. A click is not an execution receipt.</p><div class='grid'>"]
     for p in packages:
         m=p["model"]; img=p["image"]
         index.append(f"<article class='card'><img loading='lazy' src='{img}' alt='{html.escape(m['name'])} learning map'><h2>{html.escape(m['name'])}</h2><p>{m['model_class']} · 10 exercises · G0–G6</p><p><code>{html.escape(m['model_id'])}</code></p><a href='{html.escape(workflow_url,quote=True)}' target='_blank' rel='noopener'><button type='button'>Run package controls</button></a> <a href='{html.escape(workflow_url,quote=True)}' target='_blank' rel='noopener'><button type='button'>Rebuild daily packages</button></a><p>Execution: not run · mastery evidence pending</p><a href='{img.rsplit("/",1)[0]}/package.json'>Package manifest</a></article>")
     index.append("</div></html>")
     (out/"index.html").write_text("\n".join(index)+"\n",encoding="utf-8")
-    summary={"schema":"dreamco.buddy.daily_bootcamp_catalog.v1","date":day,"target_count":120,"package_count":120,
-      "exercise_count":1200,"exercise_count_per_target":10,"image_exercise_count":120,"levels":list(LEVELS),"exercise_counts_by_level":dict(sorted(counts.items())),
+    summary={"schema":"dreamco.buddy.daily_bootcamp_catalog.v1","date":day,"target_count":len(packages),"package_count":len(packages),
+      "exercise_count":len(packages)*10,"exercise_count_per_target":10,"image_exercise_count":len(packages),"levels":list(LEVELS),"exercise_counts_by_level":dict(sorted(counts.items())),
       "scenario_library_count":len(SCENARIOS),"daily_scenario_rotation":"stable target/day-derived scenario assignment; prompts differ by model and date",
       "targets_with_source_linked_mission_context":sum(bool(p["model"]["mission"] and p["model"]["mission_source_refs"]) for p in packages),
       "targets_needing_curriculum_enrichment":sum(p["model"]["curriculum_source_status"]=="REGISTRY_ONLY_NEEDS_ENRICHMENT" for p in packages),
       "targets_requiring_mapped_domain_owner_review":sum(p["model"]["curriculum_source_status"]=="MAPPED_MASTERBOT_CONTEXT_REVIEW_REQUIRED" for p in packages),
       "curriculum_source_status_counts":dict(sorted(Counter(p["model"]["curriculum_source_status"] for p in packages).items())),
-      "masterbot_package_count":65,"domain_package_count":55,"execution_started":False,"mastery_claimed":False,
+      "masterbot_package_count":sum(p["model"]["model_class"]=="masterbot" for p in packages),
+      "domain_package_count":sum(p["model"]["model_class"]=="domain" for p in packages),"execution_started":False,"mastery_claimed":False,
       "rights_review_required":True,"training_eligible_by_default":False,
       "packages":[{"package_id":p["package_id"],"model_id":p["model"]["model_id"],"model_name":p["model"]["name"],
         "model_class":p["model"]["model_class"],"manifest":f"{p['model']['model_class']}/{p['model']['slug']}/package.json",
         "manifest_sha256":p["_manifest_sha256"],"exercise_set_sha256":p["exercise_set_sha256"],
         "learning_map_sha256":p["learning_map_sha256"],"image":p["image"]} for p in packages]}
     (out/"catalog.json").write_text(json.dumps(summary,indent=2,sort_keys=True)+"\n",encoding="utf-8")
-    lines=["# Buddy Daily Bootcamp Catalog","",f"- Date: {day}","- Independent targets: 120 (65 MasterBots + 55 domain models)",
-      "- New exercises: 1,200 (10 per target)","- Image-distillation exercises: 120 (one per target)",
+    lines=["# Buddy Daily Bootcamp Catalog","",f"- Date: {day}",f"- Independent targets: {len(packages)} (MasterBots {summary['masterbot_package_count']}; domain models {summary['domain_package_count']})",
+      f"- New exercises: {len(packages)*10} (10 per target)",f"- Image-distillation exercises: {len(packages)} (one per target)",
       "- Learning-map images: 120 SVGs (teaching aids, not training data)","- Mastery levels: G0–G6",
       "- Mission/curriculum source coverage is counted in catalog.json; missing source profiles remain explicit gaps.",
       "- Rights review: REQUIRED before source material is used for shared training.",
@@ -256,7 +267,9 @@ def main():
     ap.add_argument("--out",type=Path,default=Path("artifacts/buddy-daily-bootcamp"))
     ap.add_argument("--workflow-url",default="https://github.com/DreamCo-Technologies/Dreamcobots/actions/workflows/buddy-trusted-daily-distillation.yml")
     ap.add_argument("--progress",type=Path,default=Path("buddy/bootcamp/mastery_progress.json"))
-    a=ap.parse_args(); result=build(a.out,a.registry,a.day,a.workflow_url,a.progress)
+    ap.add_argument("--model-id",default=None)
+    ap.add_argument("--package-id",default=None)
+    a=ap.parse_args(); result=build(a.out,a.registry,a.day,a.workflow_url,a.progress,a.model_id,a.package_id)
     print(json.dumps({k:result[k] for k in ("date","target_count","package_count","exercise_count","exercise_counts_by_level")},indent=2))
     return 0
 if __name__=="__main__": raise SystemExit(main())
