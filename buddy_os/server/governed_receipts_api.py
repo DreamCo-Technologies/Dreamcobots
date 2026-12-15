@@ -41,6 +41,7 @@ def read_governed_receipts(
     """Return receipts and a fail-closed health verdict; never infer health from absence."""
     safe_limit = max(1, min(int(limit), 100))
     current_time = now or datetime.now(timezone.utc)
+    effective_ttl = ttl_seconds if isinstance(ttl_seconds, int) and 0 <= ttl_seconds <= 86400 else 0
     sha_configured = bool(re.fullmatch(r"[0-9a-f]{40}", expected_main_sha or ""))
     key_configured = isinstance(receipt_key, bytes) and len(receipt_key) >= 32
     db = Path(db_path)
@@ -87,7 +88,7 @@ def read_governed_receipts(
             age_seconds = (current_time - created).total_seconds() if created else None
             fresh = (
                 age_seconds is not None and age_seconds >= 0
-                and 0 < ttl_seconds <= 86400 and age_seconds <= ttl_seconds
+                and 0 < effective_ttl <= 86400 and age_seconds <= effective_ttl
             )
             commit_matches = sha_configured and receipt.get("commit_sha") == expected_main_sha
             verified = (
@@ -153,7 +154,7 @@ def read_governed_receipts(
             "fresh_verified_receipt_for_current_main": fresh_verified,
         },
         "evidence": evidence,
-        "freshness_ttl_seconds": ttl_seconds,
+        "freshness_ttl_seconds": effective_ttl,
         "receipt_count": len(receipts),
         "receipts": receipts,
         "green_badge_allowed": bool(health_status == "HEALTHY" and sha_configured and key_configured),
