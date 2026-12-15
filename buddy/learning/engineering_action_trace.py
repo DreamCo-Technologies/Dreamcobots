@@ -290,6 +290,52 @@ def build_training_examples(database: str | Path | None = None, repository: str 
     return examples
 
 
+
+def build_failure_recovery_examples(database: str | Path | None = None,
+                                    repository: str | None = None) -> list[dict[str, Any]]:
+    """Pair a reviewed failure with its independently verified corrective action."""
+    events = list_traces(database, repository)
+    by_id = {event["event_id"]: event for event in events}
+    pairs = []
+    for failed in events:
+        if failed["status"] != "FAILED" or failed["reviewer_label"] != "incorrect":
+            continue
+        recovery = by_id.get(failed.get("recovery_event_id", ""))
+        if not recovery or not (
+            recovery["status"] == "VERIFIED"
+            and recovery["repository"] == failed["repository"]
+            and recovery["split"] == "train"
+            and recovery["permission_approved"]
+            and recovery["source_rights_verified"]
+            and recovery["privacy_reviewed"]
+            and recovery["independent_holdout_id"]
+            and recovery["reviewer_label"] == "correct"
+        ):
+            continue
+
+        def public_step(event: dict[str, Any]) -> dict[str, Any]:
+            return {
+                "action_type": event["action_type"],
+                "tool_name": event["tool_name"],
+                "input_summary": event["input_summary"],
+                "outcome_summary": event["outcome_summary"],
+                "status": event["status"],
+                "commit_sha": event["commit_sha"],
+                "files": event["file_refs"],
+                "workflow_ref": event["workflow_ref"],
+                "gmail_tool_category": event["gmail_ref"].get("action", ""),
+            }
+
+        pairs.append({
+            "schema": "dreamco.buddy.engineering_action_recovery.v1",
+            "failure_event_id": failed["event_id"],
+            "corrective_event_id": recovery["event_id"],
+            "failed_step": public_step(failed),
+            "verified_recovery": public_step(recovery),
+            "recovery_evidence_sha256": recovery["trace_sha256"],
+        })
+    return pairs
+
 def export_training_examples(output: str | Path, database: str | Path | None = None,
                              repository: str | None = None) -> int:
     examples = build_training_examples(database, repository)
