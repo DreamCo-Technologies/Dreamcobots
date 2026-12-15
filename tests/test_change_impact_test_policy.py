@@ -57,8 +57,11 @@ class ChangeImpactTestPolicyTests(unittest.TestCase):
                 if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
             }
             self.assertIn(test_name, defined)
-        self.assertIn("MEDIA_STUDIO_ROOT", bridge_source)
-        self.assertIn("sys.path.insert", bridge_source)
+        # The bridge is intentionally import-safe: it delegates to colocated
+        # pytest modules only when a focused contract function is invoked.
+        self.assertIn("importlib.import_module", bridge_source)
+        self.assertIn("tempfile.TemporaryDirectory", bridge_source)
+        self.assertIn("needs_voice_fixture=True", bridge_source)
 
     def test_focused_mappings_reference_owned_sources_and_changed_test_paths(self):
         mappings = self.policy["focused_test_mappings"]
