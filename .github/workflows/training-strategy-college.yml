@@ -13,6 +13,7 @@ on:
     branches: [main]
     paths:
       - "training_college/**"
+      - "requirements-training-college.txt"
       - "tests/test_dora_aft.py"
       - "tests/test_training_strategy_college.py"
       - "docs/TRAINING_STRATEGY_COLLEGE.md"
@@ -33,7 +34,7 @@ jobs:
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: "3.13"
-      - name: Install pinned CPU PyTorch and NumPy for DoRA/AFT contracts
+      - name: Install pinned CPU PyTorch for NumPy-free DoRA/AFT contracts
         run: python -m pip install -r requirements-training-college.txt
       - name: Compile strategy framework
         run: python -m compileall -q training_college
