@@ -25,6 +25,8 @@ try:
 except ImportError:
     from run_ticket import verify_run_ticket
 
+from buddy.training.training_gate import TrainingReadinessGate
+
 
 
 
@@ -711,6 +713,9 @@ def main():
     parser.add_argument("--backbone-id", required=True)
     parser.add_argument("--backbone-revision", required=True)
     parser.add_argument("--max-token-budget", type=int, required=True)
+    parser.add_argument("--readiness-config", type=Path, help="Signed five-prerequisite readiness artifact map; mandatory for optimizer execution")
+    parser.add_argument("--estimated-cost-usd", type=float, default=0.0)
+    parser.add_argument("--estimated-gpu-hours", type=float, default=0.0)
     args = parser.parse_args()
 
     recipe = load_recipe(args.recipe)
@@ -744,6 +749,23 @@ def main():
         expected_backbone_revision=args.backbone_revision,
         expected_commit_sha=args.expected_commit_sha, max_token_budget=args.max_token_budget,
     )
+    readiness_result = None
+    if args.readiness_config is not None:
+        readiness_result = TrainingReadinessGate(Path(__file__).resolve().parents[2]).evaluate(
+            args.model_id, args.readiness_config,
+            source_commit_sha=args.expected_commit_sha,
+            estimated_cost_usd=args.estimated_cost_usd,
+            estimated_gpu_hours=args.estimated_gpu_hours,
+        )
+        if args.execute and not readiness_result.unlocked:
+            raise PermissionError(
+                f"TRAINING BLOCKED for {args.model_id}: {readiness_result.blocking_reasons}"
+            )
+    if args.execute:
+        if args.readiness_config is None:
+            raise PermissionError("optimizer execution requires --readiness-config and all five readiness checks")
+        if args.estimated_cost_usd <= 0 or args.estimated_gpu_hours <= 0:
+            raise PermissionError("optimizer execution requires positive estimated cost and GPU-hour limits")
     manifest["_recipe_sha256"] = hashlib.sha256(args.recipe.read_bytes()).hexdigest()
     manifest["_tokenizer_sha256"] = tokenizer_digest(args.tokenizer)
     manifest["_shard_manifest_sha256"] = (
@@ -812,7 +834,10 @@ def main():
             "excluded_splits": ["validation", "holdout"],
             "weight_updates_started": False,
             "backend": backend,
-            "next_step": "Review the signed dataset and recipe, then pass --execute, --authorize-weight-updates and an approval reference.",
+            "training_readiness": readiness_result.to_dict() if readiness_result is not None else {
+                "unlocked": False, "detail": "Five-prerequisite readiness config not supplied"
+            },
+            "next_step": "Review the signed dataset, recipe and five-prerequisite readiness report; optimizer execution remains blocked until all checks pass.",
         }
         print(json.dumps(summary, sort_keys=True))
         return
