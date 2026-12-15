@@ -38,6 +38,12 @@ def test_all_declared_cryptography_install_paths_exclude_vulnerable_versions():
     assert all("-r requirements-buddy-learning.txt" in command for command in install_commands)
     assert all("-r requirements-buddy-os.txt" in command for command in install_commands)
     dependency_files = [
+        "requirements-ci-tools.txt",
+        "requirements-media.txt",
+        "media_studio/pyproject.toml",
+        ".github/workflows/media-voice-studio-phase2.yml",
+        ".github/workflows/cap11-media-studio-phase1.yml",
+        ".github/workflows/media-creator-pipeline.yml",
         "requirements-tools.txt",
         "requirements-foundry.txt",
         "requirements-buddy-learning.txt",
