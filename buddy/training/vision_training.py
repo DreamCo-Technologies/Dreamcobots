@@ -83,6 +83,9 @@ def train_image_classifier(
         raise VisionTrainingError("epochs must be an integer from 1 to 100")
     if not isinstance(device, str) or not device.strip():
         raise VisionTrainingError("an authorized device string is required")
+    authorized_devices = gate_result.get("authorized_devices")
+    if not isinstance(authorized_devices, list) or device not in authorized_devices:
+        raise VisionTrainingError("requested device is not present in the compute authorization")
     if model is None or optimizer is None or criterion is None or train_loader is None or private_holdout_loader is None:
         raise VisionTrainingError("model, optimizer, criterion, and both data loaders are required")
     parameters = list(model.parameters())
@@ -136,6 +139,10 @@ def train_image_classifier(
         "status": "TRAINED_UNRELEASED",
         "dataset_id": dataset_manifest.get("dataset_id"),
         "dataset_version": dataset_manifest.get("dataset_version"),
+        "dataset_manifest_sha256": dataset_manifest.get("manifest_sha256"),
+        "model_id": dataset_manifest.get("model_id"),
+        "worker_identity": gate_result.get("worker_identity"),
+        "compute_authorization_id": gate_result.get("compute_authorization_id"),
         "training_ticket_ref": gate_result.get("training_ticket_ref"),
         "epochs": epochs,
         "train_loss_by_epoch": train_losses,
