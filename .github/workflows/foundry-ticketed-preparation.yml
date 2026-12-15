@@ -249,6 +249,32 @@ jobs:
             --expected-commit-sha "$GITHUB_SHA" --model-id "$MODEL_ID" \
             --division-id "$DIVISION_ID" --backbone-id "$BACKBONE_ID" \
             --backbone-revision "$BACKBONE_REVISION" --max-token-budget "$MAX_TOKEN_BUDGET"
+      - name: Verify learned BPE vocabulary, private holdout, and artifact digest
+        run: |
+          python - <<'PY'
+          import json
+          from pathlib import Path
+          from stages.05_model_foundry.local_byte_tokenizer import LocalByteTokenizer
+          root = Path("$ARTIFACT_DIR/tokenizer")
+          manifest = json.loads((root / "foundry-tokenizer-manifest.json").read_text(encoding="utf-8"))
+          tokenizer = LocalByteTokenizer.from_pretrained(root)
+          holdout = manifest.get("holdout_evaluation", {})
+          assert manifest.get("tokenizer_learned_from_corpus") is True
+          assert manifest.get("learned_token_count") == 244
+          assert manifest.get("training_corpus_records", 0) > 0
+          assert holdout.get("complete") is True
+          assert holdout.get("holdout_used_for_training") is False
+          assert holdout.get("unknown_token_count") == 0
+          assert len(tokenizer) == 512 and len(tokenizer.merges) == 244
+          print(json.dumps({
+              "status": "CORPUS_TRAINED_BYTE_BPE_VERIFIED",
+              "vocab_size": len(tokenizer),
+              "learned_merges": len(tokenizer.merges),
+              "training_records": manifest["training_corpus_records"],
+              "holdout_evaluation": holdout,
+              "tokenizer_sha256": manifest["tokenizer_sha256"],
+          }, sort_keys=True))
+          PY
       - name: Pack train and validation shards under a separate ticket
         run: |
           RECIPE_FILE="$RUNNER_TEMP/dreamco-foundry/recipe.yaml"
