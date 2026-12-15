@@ -153,6 +153,10 @@ def build(out,registry,day,workflow_url,progress_path):
             stage_index=LEVELS.index(level)
             stage=target.get("curriculum_stages",[])
             stage=stage[stage_index] if len(stage)>stage_index and isinstance(stage[stage_index],dict) else {}
+            if stage.get("goal"):
+                prompt += f" Canonical curriculum goal for {level}: {stage['goal']}."
+            if stage.get("practice"):
+                prompt += f" Guided practice: {stage['practice']}."
             source_refs=[f"https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/{target['source_registry']}",
                 "https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md"]+
                 [f"https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/{path}" for path in target.get("mission_source_refs",[])]
