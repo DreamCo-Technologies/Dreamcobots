@@ -59,11 +59,13 @@ def test_engine_persists_run_and_review_queue(tmp_path):
     assert result.passed_tests
     with sqlite3.connect(db) as conn:
         row = conn.execute(
-            "SELECT passed_tests, source_sha256, test_input_sha256, source_commit FROM language_arena_runs"
+            "SELECT passed_tests, source_sha256, test_input_sha256, source_commit, peak_rss_bytes_value, peak_rss_status FROM language_arena_runs"
         ).fetchone()
     assert row[0] == 1
     assert len(row[1]) == 64 and len(row[2]) == 64
     assert row[3] == "a" * 40
+    assert row[5] in {"MEASURED", "UNAVAILABLE"}
+    assert (row[4] is None) == (row[5] == "UNAVAILABLE")
 
 
 def test_winner_is_marked_review_pending(tmp_path):
@@ -204,6 +206,8 @@ def test_leaderboard_projection_contains_only_latest_evidence(tmp_path):
     assert contender["status"] == "pass"
     assert contender["source_commit"] == "d" * 40
     assert len(contender["test_input_sha256"]) == 64
+    assert contender["peak_rss_status"] in {"MEASURED", "UNAVAILABLE"}
+    assert (contender["peak_rss_bytes"] is None) == (contender["peak_rss_status"] == "UNAVAILABLE")
     assert "stdout" not in contender
 
 
@@ -242,7 +246,8 @@ def test_legacy_evidence_database_migrates_without_relabeling_old_hashes(tmp_pat
     with sqlite3.connect(db) as conn:
         row = conn.execute("""
             SELECT toolchain_available, peak_rss_bytes, source_sha256,
-                   evidence_sha256, test_input_sha256, environment, source_commit
+                   evidence_sha256, test_input_sha256, environment, source_commit,
+                   peak_rss_bytes_value, peak_rss_status
             FROM language_arena_runs WHERE challenge_id='OLD-001'
         """).fetchone()
     assert row[0] == 1
@@ -252,6 +257,44 @@ def test_legacy_evidence_database_migrates_without_relabeling_old_hashes(tmp_pat
     assert row[4] == ""
     assert row[5] == "legacy_unverified"
     assert row[6] == ""
+    assert row[7] == 128 * 1024
+    assert row[8] == "MEASURED"
+
+
+def test_unavailable_rss_is_null_and_explicitly_unavailable(tmp_path, monkeypatch):
+    db = tmp_path / "no-rss.db"
+    engine = LanguageArenaEngine(str(db), str(tmp_path / "review.jsonl"))
+    output = json.dumps({"magic": "DC", "division_id": 18, "status": 1, "payload_len": 256})
+
+    def no_rss_measurement(command, cwd, stdin_data, timeout, sandbox=None):
+        return 0, output, "", 1.0, None
+
+    monkeypatch.setattr(
+        LanguageArenaEngine,
+        "_measure_command",
+        staticmethod(no_rss_measurement),
+    )
+    result = engine.evaluate_submission(
+        "RSS-001",
+        "reverse_engineering",
+        "python",
+        SUBMISSIONS["python"],
+        TEST_HEX,
+        validate_packet_json,
+        "e" * 40,
+        sandbox_required=False,
+    )
+    assert result.passed_tests
+    assert result.peak_rss_bytes is None
+    with sqlite3.connect(db) as conn:
+        row = conn.execute(
+            "SELECT peak_rss_bytes, peak_rss_bytes_value, peak_rss_status "
+            "FROM language_arena_runs WHERE challenge_id='RSS-001'"
+        ).fetchone()
+    assert row == (0, None, "UNAVAILABLE")
+    contender = build_leaderboard(db)["challenges"][0]["contenders"][0]
+    assert contender["peak_rss_bytes"] is None
+    assert contender["peak_rss_status"] == "UNAVAILABLE"
 
 
 def test_arena_cli_requires_real_specialist_checkouts():
