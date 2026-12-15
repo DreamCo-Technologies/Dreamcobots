@@ -76,11 +76,16 @@ def build_cycle(portfolio: dict[str, Any], catalog: dict[str, Any], *,
     packages = catalog.get("packages")
     if not isinstance(repositories, list) or not isinstance(packages, list):
         raise ValueError("portfolio repositories and Bootcamp packages must be arrays")
-    if len(packages) != 120:
-        raise ValueError("daily cycle requires exactly 120 independent model packages")
+    if (len(packages) != 120 or catalog.get("target_count") != 120
+            or catalog.get("masterbot_package_count") != 65
+            or catalog.get("domain_package_count") != 55):
+        raise ValueError("daily cycle requires exactly 65 MasterBot and 55 domain packages")
     model_ids = [row.get("model_id") for row in packages if isinstance(row, dict)]
-    if len(model_ids) != 120 or len(set(model_ids)) != 120:
-        raise ValueError("daily package model IDs must be 120 unique identities")
+    model_classes = [row.get("model_class") for row in packages if isinstance(row, dict)]
+    if (len(model_ids) != 120 or len(set(model_ids)) != 120
+            or model_classes.count("masterbot") != 65
+            or model_classes.count("domain") != 55):
+        raise ValueError("daily package identities must contain 65 MasterBots and 55 separate domain models")
 
     tasks: list[dict[str, Any]] = []
     model_rubric = {
@@ -114,14 +119,32 @@ def build_cycle(portfolio: dict[str, Any], catalog: dict[str, Any], *,
         for kind, objective in (
             ("study", "Study one authorized lesson, produce a teach-back, and pass an independent knowledge check."),
             ("coding", "Attempt one bounded sandbox coding exercise, run tests, and preserve the artifact and failure evidence."),
+            ("full_weight_training", "Attempt an explicitly authorized full-weight training run for this target; do not substitute adapters, plans, or package generation for changed model weights."),
             ("image_distillation", "Complete one rights-cleared visual understanding exercise; generated learning-map SVGs are not training evidence."),
             ("benchmark", "Run the target-specific benchmark and an unseen transfer challenge without holdout leakage."),
             ("grade_and_remediate", "Receive an independent rubric grade, explain errors, and create the next remediation task."),
         ):
-            tasks.append(_task(run_day, "model", model_id, kind, objective,
-                               [package_ref, "config/model-fleet-120-registry.json",
-                                "config/domain-55-training-registry.json"],
-                               model_rubric))
+            item = _task(run_day, "model", model_id, kind, objective,
+                         [package_ref, "config/model-fleet-120-registry.json",
+                          "config/domain-55-training-registry.json"], model_rubric)
+            if kind == "full_weight_training":
+                item["approval_requirements"] = [
+                    "rights_cleared_training_dataset_and_license",
+                    "separate_private_holdout_and_no_leakage",
+                    "signed_per_target_run_ticket",
+                    "explicit_compute_budget_and_worker_authorization",
+                    "full_weight_training_runtime_verified",
+                ]
+                item["required_receipts"].extend([
+                    "exact_trainable_parameter_count_45038208",
+                    "optimizer_steps_greater_than_zero",
+                    "measured_weight_tensor_delta",
+                    "checkpoint_sha256_and_reload",
+                    "independent_holdout_and_regression_evaluation",
+                    "dataset_manifest_and_split_hashes",
+                ])
+                item["status"] = "BLOCKED_PENDING_PER_TARGET_TRAINING_AUTHORIZATION"
+            tasks.append(item)
 
     repo_seen: set[str] = set()
     for row in repositories:
