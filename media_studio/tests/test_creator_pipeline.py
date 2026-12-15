@@ -87,6 +87,8 @@ def request(*, commercial=True, assets=None):
         duration_seconds=30,
         aspect_ratio="16:9",
         commercial_intent=commercial,
+        synthetic_disclosure_text="AI-generated narration; voice use is explicitly consented.",
+        attribution_text="Voice identity used with the owner's explicit consent.",
     )
 
 
@@ -143,6 +145,8 @@ def test_idempotency_reuses_same_job_but_rejects_different_request(tmp_path):
         production_type="commercial", title="Changed", brief="Changed brief",
         model_ids=("approved-video-model",), assets=(AssetBinding("voice-1", "voice"),),
         duration_seconds=30, commercial_intent=True,
+        synthetic_disclosure_text="AI-generated narration; voice use is explicitly consented.",
+        attribution_text="Voice identity used with the owner's explicit consent.",
     )
     with pytest.raises(CreatorStateError, match="different request"):
         service.submit(
