@@ -43,6 +43,7 @@ def tracked_paths(root: Path = ROOT) -> list[str]:
 
 def classify_path(path: str) -> tuple[str, str]:
     parts = [part.lower() for part in Path(path).parts]
+    stem = Path(path).stem.lower()
     stem_tokens = {
         token for token in re.split(r"[^a-z0-9]+", Path(path).stem.lower()) if token
     }
