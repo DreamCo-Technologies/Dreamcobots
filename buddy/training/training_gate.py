@@ -361,8 +361,16 @@ class TrainingReadinessGate:
 
         dataset_sha = holdout_sha = ""
         try:
-            _, dataset_sha = self._dataset(target_id, paths)
-            checks["authorized_datasets"] = {"passed": True, "sha256": dataset_sha}
+            dataset_entry, dataset_sha = self._dataset(target_id, paths)
+            checks["authorized_datasets"] = {
+                "passed": True,
+                "sha256": dataset_sha,
+                "manifest_sha256": sha256_file(paths["dataset_manifest"]),
+                "path": paths["training_data"].relative_to(self.root).as_posix(),
+                "dataset_id": dataset_entry.get("dataset_id"),
+                "dataset_version": dataset_entry.get("dataset_version"),
+                "model_id": dataset_entry.get("model_id"),
+            }
         except Exception as exc:
             checks["authorized_datasets"] = {"passed": False, "detail": str(exc)}
             blockers.append(f"Authorized datasets: {exc}")
@@ -370,7 +378,12 @@ class TrainingReadinessGate:
         if checks["authorized_datasets"]["passed"]:
             try:
                 holdout_sha, overlap = self._holdout(target_id, paths)
-                checks["private_holdouts"] = {"passed": True, "sha256": holdout_sha, "13gram_overlap": overlap}
+                checks["private_holdouts"] = {
+                    "passed": True,
+                    "sha256": holdout_sha,
+                    "path": paths["private_holdout"].relative_to(self.root).as_posix(),
+                    "13gram_overlap": overlap,
+                }
             except Exception as exc:
                 checks["private_holdouts"] = {"passed": False, "detail": str(exc)}
                 blockers.append(f"Private holdouts: {exc}")

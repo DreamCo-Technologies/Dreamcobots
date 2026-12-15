@@ -3,6 +3,22 @@ name: Release Supply Chain Evidence
 on:
   pull_request:
     paths:
+      - "buddy/**"
+      - "buddy_os/**"
+      - "schemas/**"
+      - "contracts/**"
+      - "scripts/master_preflight_repair.py"
+      - "tests/test_model_hub*.py"
+      - ".github/workflows/code-trust-gate.yml"
+      - ".github/workflows/master-preflight-gate.yml"
+      - "buddy/**"
+      - "buddy_os/**"
+      - "schemas/**"
+      - "contracts/**"
+      - "scripts/master_preflight_repair.py"
+      - "tests/test_model_hub*.py"
+      - ".github/workflows/code-trust-gate.yml"
+      - ".github/workflows/master-preflight-gate.yml"
       - "tools/validate_capability_release.py"
       - "tools/verify_capability_release_attestation.py"
       - "tests/test_verify_capability_release_attestation.py"

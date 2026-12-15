@@ -1,0 +1,64 @@
+name: Master Preflight and Root Cause Gate
+
+on:
+  pull_request:
+    branches: [main]
+    types: [opened, synchronize, reopened, ready_for_review]
+  push:
+    branches: ["**"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: master-preflight-${{ github.run_id }}
+  cancel-in-progress: false
+
+jobs:
+  preflight:
+    name: Root cause checks and safe repair verification
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out exact source revision
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Regenerate deterministic catalogs and Command Center snapshots
+        run: |
+          python3 tools/build_canonical_120_division_catalog.py
+          python3 tools/generate_120_target_training_recipes.py --write
+          python3 tools/generate_command_center_data.py
+          python3 tools/build_command_center_data_observability.py
+          python3 tools/build_documentation_catalog.py
+      - name: Test preflight, link-repair, and documentation classification
+        run: |
+          python3 -m unittest tests.test_master_preflight_repair tests.test_documentation_catalog -v
+      - name: Run changed-file preflight without mutating the checkout
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+          HEAD_SHA: ${{ github.sha }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if [[ -n "\${BASE_SHA:-}" && "$BASE_SHA" != "0000000000000000000000000000000000000000" ]]; then
+            python3 scripts/master_preflight_repair.py --check --changed-only --base "$BASE_SHA" --head "$HEAD_SHA" \
+              --receipt artifacts/telemetry/preflight_repair_receipt.json
+          else
+            python3 scripts/master_preflight_repair.py --check \
+              --receipt artifacts/telemetry/preflight_repair_receipt.json
+          fi
+      - name: Upload sanitized preflight receipt
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: master-preflight-${{ github.run_id }}
+          path: artifacts/telemetry/preflight_repair_receipt.json
+          if-no-files-found: warn
+          retention-days: 30
