@@ -50,6 +50,12 @@ candidate for minimized metrics, and candidate minus baseline for maximized
 metrics. A candidate that does not strictly exceed the configured minimum
 improvement is rejected.
 
+The data-binding type validates receipt identities, loader split IDs, data-plane
+roles, and independently supplied verification flags; it does not itself
+cryptographically verify receipt signatures. Production adapters must construct
+it only after the repository’s signed-manifest and provenance verifier has
+validated the referenced receipts.
+
 The gate only marks a candidate ELIGIBLE_FOR_SEPARATE_REVIEW. It does not
 promote a production checkpoint, grant mastery, or authorize training.
 Existing dataset-rights verification, signed run tickets, compute
