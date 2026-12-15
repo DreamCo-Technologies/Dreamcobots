@@ -32,6 +32,7 @@ EVIDENCE_TAXONOMY = [
 ]
 GENERATED_NAMES = [
     "repository-inventory.json",
+    "bootcamp-readiness.json",
     "repository-browser.json",
     "legacy-bots.json",
     "project-coverage.json",
@@ -425,6 +426,100 @@ def build_repository_browser() -> dict[str, Any]:
 
 
 
+def build_bootcamp_readiness() -> dict[str, Any]:
+    """Project curriculum and canonical division evidence without implying training."""
+    sys.path.insert(0, str(ROOT))
+    from scripts.build_dreamco_curriculum import SOURCE as CURRICULUM_SOURCE, build as build_curriculum
+    from scripts.build_bootcamp_learning_maps import build as build_learning_maps
+
+    blueprint = read_json(CURRICULUM_SOURCE)
+    compiled = build_curriculum(blueprint)
+    catalog = read_json(ROOT / "config" / "generated" / "canonical-120-division-catalog.json")
+    rows = catalog.get("divisions", [])
+    model_statuses = Counter(str(row.get("model_status", "unknown")) for row in rows)
+    learning_maps = build_learning_maps()
+
+    # The canonical catalog builder rejects TRAINED inventory claims until actual
+    # training evidence exists. Keep this count evidence-driven and fail closed.
+    trained = sum(
+        count for status, count in model_statuses.items()
+        if status in {"TRAINED", "TRAINED_VERIFIED", "PRODUCTION_READY"}
+    )
+    vision_training = ROOT / "buddy" / "training" / "vision_training.py"
+    vision_evaluator = ROOT / "buddy" / "evaluation" / "vision_evaluator.py"
+    image_ingestion = ROOT / "buddy" / "datasets" / "image_distillation.py"
+    training_gate = ROOT / "buddy" / "training" / "training_gate.py"
+    vision_source = vision_training.read_text(encoding="utf-8") if vision_training.is_file() else ""
+    foundry_source_path = ROOT / "stages" / "05_model_foundry" / "train_weights.py"
+    foundry_source = foundry_source_path.read_text(encoding="utf-8") if foundry_source_path.is_file() else ""
+    vision_gate_present = training_gate.is_file() and "TrainingReadinessGate" in vision_source
+    foundry_authorization_present = (
+        "verify_signed_manifest" in foundry_source and "require_model_authorization" in foundry_source
+    )
+
+    return {
+        "schema": "dreamco.command_center.bootcamp_readiness.v1",
+        "summary": {
+            "independent_training_targets": len(rows),
+            "masterbot_targets": sum(1 for row in rows if row.get("division_type") == "masterbot"),
+            "domain_model_targets": sum(1 for row in rows if row.get("division_type") == "domain"),
+            "colleges": len(blueprint.get("colleges", [])),
+            "levels": len(blueprint.get("levels", [])),
+            "course_blueprints": compiled["summary"]["course_count"],
+            "original_lesson_drafts": compiled["summary"]["lesson_count"],
+            "trained_full_weight_models": trained,
+            "published_courses": 0,
+            "division_learning_map_suggestions": learning_maps["summary"]["mapped_suggestions"],
+            "division_learning_map_unmapped": learning_maps["summary"]["unmapped"],
+            "owner_approved_division_maps": learning_maps["summary"]["owner_approved_mappings"],
+            "rights_approved_course_assets": 0,
+            "originality_reviewed_course_assets": 0,
+            "vision_ingestion_module_present": image_ingestion.is_file(),
+            "vision_training_module_present": vision_training.is_file(),
+            "vision_evaluator_module_present": vision_evaluator.is_file(),
+            "vision_training_gate_present": vision_gate_present,
+            "foundry_signed_training_authorization_present": foundry_authorization_present,
+            "model_status_counts": dict(sorted(model_statuses.items())),
+        },
+        "percentages": {
+            "division_catalog_coverage": round(len(rows) / 120 * 100, 2) if rows else 0.0,
+            "college_blueprint_coverage": round(len(blueprint.get("colleges", [])) / 7 * 100, 2),
+            "G0_G6_blueprint_coverage": round(len(blueprint.get("levels", [])) / 7 * 100, 2),
+            "course_blueprint_coverage": round(compiled["summary"]["course_count"] / 49 * 100, 2),
+            "published_course_approval": 0.0,
+            "division_map_owner_approval": 0.0,
+            "curriculum_rights_approval": 0.0,
+            "originality_review_completion": 0.0,
+            "course_test_execution": 0.0,
+            "full_weight_model_training": round(trained / 120 * 100, 2),
+            "vision_model_training": 0.0,
+            "production_verified_training_targets": 0.0,
+        },
+        "truth": {
+            "curriculum_generated_but_not_published": True,
+            "generated_lessons_are_not_mastery": True,
+            "model_status_is_read_from_canonical_120_catalog": True,
+            "training_jobs_started_by_generator": False,
+            "private_weights_or_dataset_rows_exposed": False,
+            "production_ready": False,
+        },
+        "blockers": [
+            "Rights review, originality review, signed provenance, and publication approval are separate gates.",
+            "The five-prerequisite training readiness gate and signed dataset authorization remain required before model training.",
+            "A model specification or lesson draft is not evidence of trained weights, mastery, or production deployment.",
+        ],
+        "evidence_refs": [
+            "config/dreamco-proprietary-education-curriculum.json",
+            "config/generated/canonical-120-division-catalog.json",
+            "scripts/build_dreamco_curriculum.py",
+            "scripts/build_bootcamp_learning_maps.py",
+            "buddy/datasets/image_distillation.py",
+            "buddy/training/training_gate.py",
+            "stages/05_model_foundry/train_weights.py",
+        ],
+    }
+
+
 def build_bundle() -> dict[str, dict[str, Any]]:
     files = repository_files()
     registry = read_json(REGISTRY)
@@ -435,6 +530,7 @@ def build_bundle() -> dict[str, dict[str, Any]]:
     legacy = build_legacy_portfolios(ROOT, registry)
     payloads = {
         "repository-inventory.json": build_repository_inventory(files),
+        "bootcamp-readiness.json": build_bootcamp_readiness(),
         "repository-browser.json": build_repository_browser(),
         "legacy-bots.json": legacy,
         "project-coverage.json": read_json(ROOT / "config/project-feature-coverage.json"),

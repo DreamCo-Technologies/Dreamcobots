@@ -960,6 +960,15 @@
         "tests/test_backend_probes.py"
       ],
       "reason": "Loopback-only model backend probes, bounded local HTTP behavior, and explicit no-remote-fallback guarantees."
+    },
+    {
+      "sources": [
+        "buddy/training/vision_training.py"
+      ],
+      "tests": [
+        "tests/test_vision_training.py"
+      ],
+      "reason": "Vision training must bind distinct train and locked private-holdout dataset instances to independently verified split hashes and canonical readiness-gate evidence."
     }
   ],
   "evidence_rules": {
