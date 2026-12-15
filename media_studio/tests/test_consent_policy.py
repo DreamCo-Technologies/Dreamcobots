@@ -107,7 +107,7 @@ def test_owner_and_permitted_requester_can_use_only_scoped_operations(store):
     with pytest.raises(ConsentPolicyError, match="operation not permitted"):
         store.authorize(
             tenant_id="tenant-a", authenticated_requester_id="owner-a", asset_id="voice-1",
-            purpose="movies", operation="train",
+            purpose="movies", operation="train", synthetic_disclosure_provided=True, attribution_included=True,
         )
 
 
@@ -141,7 +141,7 @@ def test_expiration_and_revocation_fail_closed(store):
     with pytest.raises(ConsentPolicyError, match="revoked"):
         store.authorize(
             tenant_id="tenant-a", authenticated_requester_id="owner-a", asset_id="voice-1",
-            purpose="movies", operation="generate",
+            purpose="movies", operation="generate", synthetic_disclosure_provided=True, attribution_included=True,
         )
 
 
@@ -230,6 +230,7 @@ def test_commercial_purpose_requires_commercial_permission_without_optional_flag
     token = store.create_invite(
         tenant_id="tenant-a", inviter_id="owner-a", requested_purposes=["commercials"],
         requested_operations=["generate"], commercial_requested=True,
+        requested_channels=["buddy_feed"], requested_territories=["US"],
     )
     store.accept_invite(
         token, authenticated_subject_id="friend-b", modality="voice", asset_id="voice-1",
@@ -268,6 +269,7 @@ def test_encrypted_asset_round_trip_with_delimiter_characters(store):
     assert store.load_encrypted_asset(
         tenant_id="tenant:one", authenticated_requester_id="owner-a", asset_id=asset_id,
         asset_name="voice:sample.bin", purpose="movies",
+        synthetic_disclosure_provided=True, attribution_included=True,
     ) == b"identity payload"
 
 
