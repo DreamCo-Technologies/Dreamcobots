@@ -78,5 +78,5 @@ def test_markdown_report_contains_per_target_blockers_and_source_hashes(tmp_path
     markdown=render_markdown(report)
     assert "Master64" in markdown
     assert "Domain54" in markdown
-    assert "No per-target signed training run ticket" in markdown
+    assert "Per-target signed training run ticket is missing" in markdown
     assert "registry: abc" in markdown
