@@ -2,7 +2,7 @@
 from __future__ import annotations
 from dataclasses import dataclass
 import math
-from typing import Any, Generic, Iterable, TypeVar
+from typing import Generic, Iterable, TypeVar
 T = TypeVar("T")
 
 @dataclass(frozen=True, slots=True)
