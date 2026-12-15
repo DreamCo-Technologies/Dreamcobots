@@ -132,7 +132,15 @@ def main():
     )
     tokenizer_json = args.tokenizer / "tokenizer.json"
     tokenizer_schema = json.loads(tokenizer_json.read_text(encoding="utf-8")).get("schema") if tokenizer_json.is_file() else None
-    if tokenizer_schema == "dreamco.local_byte_tokenizer.v2":
+    tokenizer_manifest_path = args.tokenizer / "foundry-tokenizer-manifest.json"
+    tokenizer_manifest = json.loads(tokenizer_manifest_path.read_text(encoding="utf-8")) if tokenizer_manifest_path.is_file() else {}
+    if tokenizer_manifest.get("backend") == "dreamco_local_bpe":
+        try:
+            from .local_bpe_tokenizer import LocalBPETokenizer
+        except ImportError:
+            from local_bpe_tokenizer import LocalBPETokenizer
+        tokenizer = LocalBPETokenizer.from_pretrained(args.tokenizer)
+    elif tokenizer_schema == "dreamco.local_byte_tokenizer.v2":
         try:
             from .local_byte_tokenizer import LocalByteTokenizer
         except ImportError:
