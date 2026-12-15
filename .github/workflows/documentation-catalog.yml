@@ -1,0 +1,30 @@
+name: Repository Documentation Catalog
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  documentation-catalog:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Test classification and evidence rules
+        run: python3 -m unittest tests.test_documentation_catalog
+      - name: Verify all tracked Markdown files are catalogued
+        run: python3 tools/build_documentation_catalog.py --check
+      - name: Validate generated catalog JSON
+        run: |
+          python3 -m json.tool command-center/data/documentation-status.json >/dev/null
+          python3 -m json.tool website/data/command-center/documentation-status.json >/dev/null
