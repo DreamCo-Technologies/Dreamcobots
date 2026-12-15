@@ -105,6 +105,16 @@
       "classification": "workflow_approval_required_no_jobs",
       "candidate_pr": 7,
       "status": "newer_exact_head_checks_now_running"
+    },
+    {
+      "repository": "ireanjordan24/Dreamcobots-frontier-trust",
+      "workflow": "Multiple PR workflows",
+      "head_sha": "446da4e9356a9b33387b5b9bf4a238077fc960ae",
+      "conclusion": "action_required",
+      "jobs_returned": 0,
+      "classification": "workflow_approval_required_no_jobs",
+      "candidate_pr": 7,
+      "status": "previous_head_blocked_owner_approval_required"
     }
   ],
   "resolution_policy": {
@@ -959,11 +969,11 @@
   },
   "candidate_repairs": {
     "DreamCo-Technologies/Dreamcobots#19526": {
-      "head_sha": "1a2583f4fbbfd26ff4ae173749523abcb4c3d541",
+      "head_sha": "302ff8ae0b16842ca3265ccc88155ab042a4064b",
       "state": "open_draft",
       "checks": {
-        "queued": 20,
-        "skipped": 6,
+        "queued": 2,
+        "skipped": 0,
         "success": 0,
         "failure": 0
       },
@@ -978,13 +988,14 @@
       "verification": "pending_exact_head_checks"
     },
     "ireanjordan24/Dreamcobots-frontier-trust#7": {
-      "head_sha": "c59607d5271b877759394755c11c441b5f058684",
+      "head_sha": "8815425c157a09b6420eddd5330db1da6bfeb6bb",
       "state": "open_draft",
       "checks": {
-        "in_progress": 3,
-        "queued": 10,
+        "queued": 0,
+        "in_progress": 0,
         "success": 0,
-        "failure": 0
+        "failure": 0,
+        "action_required_on_previous_head": 20
       },
       "changes": [
         "regenerate fleet E2E evidence before strict check",
@@ -994,7 +1005,8 @@
         "omit raw job logs from uploaded artifacts",
         "add regression tests"
       ],
-      "verification": "pending_exact_head_checks"
+      "verification": "blocked_latest_head_has_no_checks_and_previous_head_runs_require_approval",
+      "mergeable": false
     },
     "ireanjordan24/Dreamcobots-frontier-trust#6": {
       "head_sha": "560a214de1a75a7701ce9dc588d827b57ca035cf",
