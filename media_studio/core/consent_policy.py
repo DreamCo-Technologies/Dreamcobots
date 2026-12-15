@@ -228,6 +228,10 @@ class ConsentPolicyStore:
                 "tier": "TEXT NOT NULL DEFAULT 'peer_shared'",
                 "royalty_bps": "INTEGER NOT NULL DEFAULT 0",
                 "price_cents": "INTEGER NOT NULL DEFAULT 0",
+                "signing_key_id": "TEXT NOT NULL DEFAULT 'legacy-hmac'",
+                "signing_key_version": "TEXT NOT NULL DEFAULT 'legacy'",
+                "signing_algorithm": "TEXT NOT NULL DEFAULT 'HMAC-SHA256'",
+                "signing_context": "TEXT NOT NULL DEFAULT 'legacy'",
             }
             for column, definition in invite_migrations.items():
                 if column not in invite_columns:
