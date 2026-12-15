@@ -48,6 +48,8 @@ class TestBuddyTransientFailureClassifier(unittest.TestCase):
         self.assertIn("run_attempt == 1", workflow)
         self.assertIn("workflow_dispatch:", workflow)
         self.assertIn('".github/workflows/buddy-bounded-transient-actions-retry.yml"', workflow)
+        self.assertIn("github.event.pull_request.head.sha", workflow)
+        self.assertIn("persist-credentials: false", workflow)
         self.assertIn("paths:", workflow)
 
 
