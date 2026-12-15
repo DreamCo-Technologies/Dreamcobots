@@ -2,32 +2,41 @@
   "schema": "dreamco.ci_failure_catalog.v1",
   "snapshot_date": "2026-12-15",
   "coverage": {
-    "gmail": {
-      "initial_unread_threads_returned": 50,
-      "subsequent_queries_rate_limited": true,
-      "historical_reconciliation_complete": false,
-      "reported_unread_threads_minimum": 201,
-      "paginated_unread_thread_summaries": 450,
-      "pages_completed": 9,
-      "next_page_token_present": true,
-      "rate_limited_after_page": 9
-    },
-    "DreamCo-Technologies/Dreamcobots": {
-      "actions_total_count": 40000,
-      "recent_runs_page_size": 100,
-      "failure_or_cancelled_or_startup_failure_on_page": 6,
-      "historical_reconciliation_complete": false
-    },
-    "ireanjordan24/Dreamcobots-frontier-trust": {
-      "actions_total_count": 5016,
-      "recent_runs_page_size": 100,
-      "failure_or_cancelled_on_page": 36,
-      "historical_reconciliation_complete": false,
-      "github_issues_enabled": false
-    },
+    "org_repositories_accessible": 19,
+    "org_repositories_inventoried": [
+      "DreamCo-Technologies/Dreamcobots",
+      "DreamCo-Technologies/Ai-bots",
+      "DreamCo-Technologies/Dreamco",
+      "DreamCo-Technologies/demo-repository",
+      "DreamCo-Technologies/DreamCo-Command-Center",
+      "DreamCo-Technologies/dreamco-game-simulation",
+      "DreamCo-Technologies/dreamco-rust-runtime",
+      "DreamCo-Technologies/dreamco-cpp-inference",
+      "DreamCo-Technologies/dreamco-c-embedded",
+      "DreamCo-Technologies/dreamco-swift-platform",
+      "DreamCo-Technologies/dreamco-kotlin-android",
+      "DreamCo-Technologies/dreamco-go-cloud",
+      "DreamCo-Technologies/dreamco-data-science",
+      "DreamCo-Technologies/dreamco-robotics",
+      "DreamCo-Technologies/dreamco-gpu-compute",
+      "DreamCo-Technologies/dreamco-devops-infrastructure",
+      "DreamCo-Technologies/dreamco-security-engineering",
+      "DreamCo-Technologies/dreamco-industrial-automation",
+      "DreamCo-Technologies/dreamco-language-labs"
+    ],
     "pull_requests": {
       "DreamCo-Technologies/Dreamcobots": {
-        "open_count": 78,
+        "open_count": 79,
+        "search_page_size": 100,
+        "complete_for_current_search": true
+      },
+      "DreamCo-Technologies/DreamCo-Command-Center": {
+        "open_count": 1,
+        "search_page_size": 100,
+        "complete_for_current_search": true
+      },
+      "DreamCo-Technologies/dreamco-rust-runtime": {
+        "open_count": 1,
         "search_page_size": 100,
         "complete_for_current_search": true
       },
@@ -48,6 +57,47 @@
         "github_issues_enabled": false,
         "complete_for_historical_inventory": false
       }
+    },
+    "gmail": {
+      "queries": [
+        "after:2026/12/14 {DreamCo Dreamcobots Buddy} {github GitHub Actions workflow failure failed pull request}",
+        "after:2026/12/14 \"Dreamcobots-frontier-trust\"",
+        "after:2026/12/14 from:(notifications@github.com) {DreamCo Dreamcobots}"
+      ],
+      "initial_threads_returned": 50,
+      "estimated_matching_threads_minimum": 201,
+      "pages_completed": 1,
+      "next_page_token_present": true,
+      "rate_limited_after_first_page": true,
+      "http_429_observed": true,
+      "full_threads_read": 0,
+      "relevant_threads_correlated_to_github": 0,
+      "approved_labels_existing": 7,
+      "labels_applied": 0,
+      "complete": false,
+      "note": "No message bodies or private email content were read or stored. Gmail coverage is partial."
+    },
+    "DreamCo-Technologies/Dreamcobots": {
+      "actions_workflow": "Buddy Bounded Transient Actions Retry",
+      "actions_total_count_for_2026_12_15": 2500,
+      "recent_runs_page_size": 100,
+      "recent_page_status_counts": {
+        "queued": 60,
+        "pending": 13,
+        "startup_failure": 2,
+        "cancelled": 25
+      },
+      "historical_reconciliation_complete": false,
+      "retry_fanout_candidate_fix_pr": 19526
+    },
+    "other_org_repositories": {
+      "repositories_scanned": 18,
+      "recent_runs_per_repository_sampled": 50,
+      "legacy_buddy_repository_intake_failure_runs": 141,
+      "other_historical_failure_runs": 6,
+      "latest_visible_default_branch_workflows_successful": 18,
+      "historical_reconciliation_complete": false,
+      "note": "Legacy no-job failures are historical samples; current replacement intake workflows passed on the latest visible default-branch runs."
     }
   },
   "incidents": [
@@ -1001,51 +1051,42 @@
   },
   "candidate_repairs": {
     "DreamCo-Technologies/Dreamcobots#19526": {
-      "head_sha": null,
+      "head_sha": "346d0cbe31366b1fe8b19c121b75db88df22732c",
       "state": "open_draft",
       "checks": {
-        "queued": 20,
-        "skipped": 6,
-        "success": 0,
-        "failure": 0
+        "queued": 15,
+        "pending": 12,
+        "startup_failure": 1,
+        "success": 0
       },
+      "mergeable": true,
       "changes": [
         "PR gate manual-dispatch isolation",
-        "workflow_run incident upsert",
-        "redacted check annotation locations",
-        "safe formatter",
-        "trusted-main-only write dispatch",
-        "complete 80-PR inventory and regression tests"
+        "workflow_run incident upsert with zero-job startup-failure classification",
+        "safe formatter limited to changed Python files on same-repository PRs",
+        "transient retry trigger list aligned to the 18-name safe allowlist",
+        "removed no-op runner job for successful workflow_run events",
+        "added workflow path filters",
+        "validates retry classifier from exact same-repository PR head with read-only token"
       ],
-      "verification": "pending_exact_head_checks_on_final_catalog_commit",
-      "head_sha_policy": "Self-referential catalog: resolve the live PR #19526 head SHA from GitHub at review time; do not pin this PR's own SHA inside its branch.",
-      "last_observed_checks_before_final_catalog_commit": {
-        "queued": 20,
-        "skipped": 6,
-        "success": 0,
-        "failure": 0
-      }
+      "verification": "pending_exact_head_checks; latest DreamCo PR Review and MR Issue Gate run 49592506769 is startup_failure with zero jobs"
     },
     "ireanjordan24/Dreamcobots-frontier-trust#7": {
       "head_sha": "8815425c157a09b6420eddd5330db1da6bfeb6bb",
       "state": "open_draft",
       "checks": {
-        "queued": 0,
-        "in_progress": 0,
+        "action_required": 20,
         "success": 0,
-        "failure": 0,
-        "action_required_on_previous_head": 20
+        "failure": 0
       },
+      "mergeable": true,
       "changes": [
         "regenerate fleet E2E evidence before strict check",
         "skip issue API operations when repository issues are disabled",
         "capture startup_failure with zero jobs",
-        "never auto-close root-cause issues on unrelated workflow success",
-        "omit raw job logs from uploaded artifacts",
-        "add regression tests"
+        "never auto-close root-cause issues on unrelated workflow success"
       ],
-      "verification": "no_checks_on_latest_head_previous_head_required_owner_workflow_approval",
-      "mergeable": true
+      "verification": "blocked_owner_workflow_approval; no test has run on current head"
     },
     "ireanjordan24/Dreamcobots-frontier-trust#6": {
       "head_sha": "560a214de1a75a7701ce9dc588d827b57ca035cf",
@@ -1076,22 +1117,25 @@
       "verification": "pending_exact_head_checks_and_base_branch_reconciliation"
     },
     "DreamCo-Technologies/Dreamcobots#19523": {
-      "head_sha": "529723a5d681f17d0a70406d028730775e7670d2",
+      "head_sha": "45eeeec1a9420cef4c65477fca950ee76ccec10a",
       "state": "open_draft",
       "checks": {
-        "success": 1,
-        "skipped": 5,
-        "queued": 26,
-        "failure": 0
+        "queued": 20,
+        "pending": 13,
+        "cancelled": 2,
+        "startup_failure": 1,
+        "success": 0
       },
+      "mergeable": true,
       "changes": [
         "privacy-minimized engineering action trace ledger",
-        "fresh 100-question examination per repository test cycle",
-        "92/100 objective threshold",
-        "independent practical reviewer gate",
-        "supervised autonomy only after qualification"
+        "100-question examination structure",
+        "exact repository/branch/commit/run-bound exam cycle API",
+        "mandatory isolated execution, exact-head CI, regression, security/privacy, and branch/PR practical gates",
+        "evidence references required for all five practical gates",
+        "92/100 threshold and independent reviewer field"
       ],
-      "verification": "pending_exact_head_checks_and_runtime_integration"
+      "verification": "pending_exact_head_checks; no question artifact or Buddy answer runner; reviewer identity is not externally attested"
     },
     "DreamCo-Technologies/Dreamcobots#19489": {
       "head_sha": "3f85b2a040acab5d1e090be01c2ee6a2c6ab1817",
@@ -1117,6 +1161,28 @@
       },
       "review_findings": "Earlier P1 workflow-control and stem findings were reported addressed in later commits; dependency-review vulnerability and exact-head failing checks still require reconciliation.",
       "verification": "unresolved_failing_required_checks_and_dependency_review"
+    },
+    "DreamCo-Technologies/Dreamcobots#19528": {
+      "head_sha": "16111bdde3c369147d8011939ae93a289693a5fe",
+      "state": "open_draft",
+      "checks": {
+        "queued": 23,
+        "pending": 18,
+        "cancelled": 2,
+        "startup_failure": 1,
+        "success": 0
+      },
+      "mergeable": true,
+      "changes": [
+        "120 independent target registry: 65 MasterBots plus 55 separate domain models",
+        "45 primary, 10 collaborator, and 20 shared-platform crosswalk links",
+        "signed dataset-backed byte-BPE tokenizer training with separate holdout",
+        "tokenizer algorithm/version, normalization, corpus lineage, code/runtime versions, file hashes, deterministic seed policy, and rollback metadata",
+        "checkpoint tokenizer SHA-256 binding and retokenization invalidation",
+        "division-scoped SFT and DPO data reads",
+        "full-weight receipts for changed parameter count, loss curve, hardware, optimizer, code hashes, runtime versions, and cost estimates"
+      ],
+      "verification": "pending_exact_head_checks; no tokenizer artifact or real full-weight training run"
     }
   },
   "open_issues": {
@@ -2361,5 +2427,120 @@
       }
     ],
     "ireanjordan24/Dreamcobots-frontier-trust": []
+  },
+  "previous_coverage": {
+    "gmail": {
+      "initial_unread_threads_returned": 50,
+      "subsequent_queries_rate_limited": true,
+      "historical_reconciliation_complete": false,
+      "reported_unread_threads_minimum": 201,
+      "paginated_unread_thread_summaries": 450,
+      "pages_completed": 9,
+      "next_page_token_present": true,
+      "rate_limited_after_page": 9
+    },
+    "DreamCo-Technologies/Dreamcobots": {
+      "actions_total_count": 40000,
+      "recent_runs_page_size": 100,
+      "failure_or_cancelled_or_startup_failure_on_page": 6,
+      "historical_reconciliation_complete": false
+    },
+    "ireanjordan24/Dreamcobots-frontier-trust": {
+      "actions_total_count": 5016,
+      "recent_runs_page_size": 100,
+      "failure_or_cancelled_on_page": 36,
+      "historical_reconciliation_complete": false,
+      "github_issues_enabled": false
+    },
+    "pull_requests": {
+      "DreamCo-Technologies/Dreamcobots": {
+        "open_count": 78,
+        "search_page_size": 100,
+        "complete_for_current_search": true
+      },
+      "ireanjordan24/Dreamcobots-frontier-trust": {
+        "open_count": 2,
+        "search_page_size": 100,
+        "complete_for_current_search": true
+      }
+    },
+    "issues": {
+      "DreamCo-Technologies/Dreamcobots": {
+        "returned": 100,
+        "search_page_size": 100,
+        "complete_for_historical_inventory": false
+      },
+      "ireanjordan24/Dreamcobots-frontier-trust": {
+        "returned": 0,
+        "github_issues_enabled": false,
+        "complete_for_historical_inventory": false
+      }
+    },
+    "note": "Prior catalog snapshot preserved for history; not treated as the latest audit."
+  },
+  "latest_audit": {
+    "date": "2026-12-15",
+    "repository_test_cycles": {
+      "DreamCo-Technologies/Dreamcobots#19523": {
+        "branch": "feat/buddy-engineering-action-learning-ledger-20261215",
+        "head_sha": "45eeeec1a9420cef4c65477fca950ee76ccec10a",
+        "workflow_run_id": 49589641155,
+        "exam_status": "BLOCKED_MODULE_PRESENT_BUT_NO_QUESTION_ARTIFACT_OR_BUDDY_ANSWER_RUNNER"
+      },
+      "DreamCo-Technologies/Dreamcobots#19528": {
+        "branch": "feat/native-byte-bpe-tokenizer-training-20261215",
+        "head_sha": "16111bdde3c369147d8011939ae93a289693a5fe",
+        "workflow_run_id": 49592166846,
+        "exam_status": "BLOCKED_EXAM_MODULE_NOT_PRESENT_ON_TESTED_BRANCH"
+      },
+      "DreamCo-Technologies/Dreamcobots#19526": {
+        "branch": "fix/pr-review-gate-manual-health-dispatch-20261215",
+        "head_sha": "346d0cbe31366b1fe8b19c121b75db88df22732c",
+        "workflow_run_id": 49592515818,
+        "exam_status": "BLOCKED_EXAM_MODULE_NOT_PRESENT_ON_TESTED_BRANCH"
+      },
+      "ireanjordan24/Dreamcobots-frontier-trust#7": {
+        "branch": "fix/frontier-trust-ci-regressions-20261215",
+        "head_sha": "8815425c157a09b6420eddd5330db1da6bfeb6bb",
+        "workflow_run_id": 49585634656,
+        "exam_status": "BLOCKED_EXAM_MODULE_NOT_PRESENT_ON_TESTED_BRANCH"
+      }
+    },
+    "buddy_report_grading": {
+      "reports_submitted": 0,
+      "claims_scored": 0,
+      "rolling_sample_required": 100,
+      "daily_reports_required": 10,
+      "score": "NOT_YET_MEASURABLE",
+      "qualification": "REPORT_ONLY"
+    },
+    "training_targets": {
+      "branch": "feat/native-byte-bpe-tokenizer-training-20261215",
+      "registry_sha256_git_blob": "c14eecf4aadca056a93de1be9367b06719daaa5e",
+      "masterbots": 65,
+      "domain_models": 55,
+      "total": 120,
+      "statuses": {
+        "SPECIFIED_NOT_TRAINED": 120
+      },
+      "crosswalk": {
+        "primary": 45,
+        "collaborator": 10,
+        "shared_platform": 20,
+        "unresolved": 0
+      },
+      "owner_approval_signature": "not_present",
+      "note": "120-target registry and crosswalk exist on draft PR #19528, not on main. No tokenizer artifact or full-weight training receipt exists."
+    },
+    "trace_coverage": {
+      "structured_events_persisted_this_run": 0,
+      "gmail_threads_correlated": 0,
+      "tests_executed_locally": 0,
+      "updated_head_ci_runs_completed": 0,
+      "training_examples_accepted": 0,
+      "training_examples_rejected": 0,
+      "verified_failure_recovery_pairs_observed": 1,
+      "note": "One Language Labs test failure/recovery pair was independently observed in GitHub logs, but no event was persisted to Buddy's durable ledger."
+    }
   }
 }
