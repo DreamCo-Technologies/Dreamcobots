@@ -14,7 +14,7 @@ import math
 import re
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Any, Mapping, Sequence
+from typing import Any, Callable, Mapping, Sequence
 
 import torch
 from torch import Tensor, nn
@@ -390,7 +390,7 @@ class DoRAAFTStrategy(TrainerStrategy):
     def __init__(self, *, model: nn.Module, tokenizer_sha256: str, base_model_id: str,
                  base_model_revision: str, target_modules: Sequence[str], rank: int = 8,
                  alpha: float = 16.0, dropout: float = 0.0, pad_token_id: int = 0,
-                 learning_rate: float = 1e-4, optimizer: torch.optim.Optimizer | None = None,
+                 learning_rate: float = 1e-4, optimizer_factory: Callable[[Sequence[nn.Parameter]], torch.optim.Optimizer] | None = None,
                  scheduler: Any | None = None, packed_sequences: bool = False):
         if not isinstance(model, nn.Module):
             raise TrainingContractError("a verified torch.nn.Module base model is required")
@@ -419,7 +419,10 @@ class DoRAAFTStrategy(TrainerStrategy):
         self.adapter_parameters = [parameter for parameter in model.parameters() if parameter.requires_grad]
         if not self.adapter_parameters:
             raise TrainingContractError("DoRA injection created no trainable adapter parameters")
-        self.optimizer = optimizer or torch.optim.AdamW(self.adapter_parameters, lr=float(learning_rate))
+        if optimizer_factory is not None and not callable(optimizer_factory):
+            raise TrainingContractError("optimizer_factory must be callable")
+        self.optimizer = optimizer_factory(self.adapter_parameters) if optimizer_factory else torch.optim.AdamW(self.adapter_parameters, lr=float(learning_rate))
+        self.config["optimizer_type"] = type(self.optimizer).__module__ + "." + type(self.optimizer).__qualname__
         optimizer_parameters = [parameter for group in self.optimizer.param_groups for parameter in group["params"]]
         if len({id(x) for x in optimizer_parameters}) != len(optimizer_parameters):
             raise TrainingContractError("optimizer contains duplicate DoRA adapter parameters")
