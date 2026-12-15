@@ -12,12 +12,14 @@ Daily sequence:
 1. Validate the 65-MasterBot and 55-domain registries, learning contracts, event inbox, and scanner schemas.
 2. Run focused unit and contract tests.
 3. Discover the current DreamCo-Technologies organization repository inventory; do not hardcode a repository count.
-4. Inventory every accessible repository's issues, PRs, exact PR base/head SHAs, Actions outcomes, recursive tree, tests, docs, workflows, manifests, and evidence candidates.
+4. Inventory every accessible repository's open issues, open PRs with exact base/head SHAs, recently merged PRs with merge SHAs for review-only learning, Actions outcomes, recursive tree, tests, docs, workflows, manifests, and evidence candidates.
 5. Read canonical Dreamcobots model, production, and runtime evidence manifests.
 6. Read-only shallow-clone and static-scan tracked source text. Never execute untrusted repository code in this scan.
 7. Categorize source-linked findings and prepare Bootcamp diagnosis/repair requests through the existing Bootcamp learning bridge.
-8. Build a daily package for every one of the 120 independent training targets.
-9. Verify the four independent daily distillation measurement streams.
+8. Run the existing division mastery orchestrator to inventory 65 MasterBot lanes plus 55 domain profiles and current training/runtime blockers. This is a readiness plan, not training execution.
+9. Join signed daily measurements and artifact/rights/runtime prerequisites into the 120-target Markdown and JSON training-readiness report.
+10. Build a daily package for every one of the 120 independent training targets.
+11. Verify the four independent daily distillation measurement streams.
 12. Publish the combined Markdown summary and retain JSON, Markdown, package manifests, learning images, training-readiness inventory, and evidence artifacts for 90 days.
 
 The workflow preserves partial artifacts when a stage fails, then fails the overall run closed. Missing access, missing receipts, skipped files, and incomplete pagination are blockers, not healthy/zero values.
