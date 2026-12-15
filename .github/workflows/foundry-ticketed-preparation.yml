@@ -241,7 +241,7 @@ jobs:
           unshare --net -- python stages/05_model_foundry/train_tokenizer.py \
             --manifest "$MANIFEST" --signature "$RUNNER_TEMP/dreamco-foundry/source.sig" \
             --public-key "$RUNNER_TEMP/dreamco-foundry/policy-public.pem" \
-            --output "$ARTIFACT_DIR/tokenizer" --mode "$MODE" --backend local_byte --vocab-size "$VOCAB" \
+            --output "$ARTIFACT_DIR/tokenizer" --mode "$MODE" --backend local_bpe --vocab-size "$VOCAB" \
             "${TOKENIZER_ARGS[@]}" \
             --run-ticket "$RUNNER_TEMP/dreamco-foundry/tokenizer-ticket.json" \
             --run-ticket-signature "$RUNNER_TEMP/dreamco-foundry/tokenizer-ticket.sig" \
