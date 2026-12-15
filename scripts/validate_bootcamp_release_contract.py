@@ -67,6 +67,11 @@ def validate_release(
         errors.append("ownership manifest must contain candidate asset records")
         records = []
     asset_ids: set[str] = set()
+    expected_assets: dict[str, str] = {}
+    for course in curriculum.get("courses", []):
+        expected_assets[str(course.get("course_id", ""))] = str(course.get("course_sha256", ""))
+        for lesson in course.get("lessons", []):
+            expected_assets[str(lesson.get("lesson_id", ""))] = str(lesson.get("content_sha256", ""))
     for index, record in enumerate(records):
         if not isinstance(record, dict):
             errors.append(f"ownership record {index} must be an object")
@@ -80,6 +85,8 @@ def validate_release(
             asset_ids.add(asset_id)
         if not isinstance(record.get("asset_sha256"), str) or not SHA256.fullmatch(record["asset_sha256"]):
             errors.append(f"ownership record {asset_id or index} has an invalid SHA-256")
+        if asset_id in expected_assets and record.get("asset_sha256") != expected_assets[asset_id]:
+            errors.append(f"ownership asset {asset_id} hash does not match compiled curriculum")
         if record.get("ownership_status") != "CANDIDATE":
             errors.append(f"ownership record {asset_id or index} must remain CANDIDATE until independent review")
         if record.get("signed_provenance_receipt") is not None:
@@ -96,8 +103,10 @@ def validate_release(
         errors.append("candidate manifest must not claim training eligibility")
 
     expected_assets = sum(1 + len(course.get("lessons", [])) for course in curriculum.get("courses", []))
-    if len(records) != expected_assets:
-        errors.append(f"ownership manifest must cover every course and lesson asset ({expected_assets}); found {len(records)}")
+    if len(records) != len(expected_assets):
+        errors.append(f"ownership manifest must cover every course and lesson asset ({len(expected_assets)}); found {len(records)}")
+    if asset_ids != set(expected_assets):
+        errors.append("ownership manifest asset identities do not exactly match compiled course and lesson assets")
 
     source_levels = [row.get("id") for row in source.get("levels", [])]
     if source_levels != [f"G{i}" for i in range(7)]:
@@ -118,11 +127,11 @@ def main() -> int:
     source = json.loads(args.source.read_text(encoding="utf-8"))
     divisions = json.loads(args.divisions.read_text(encoding="utf-8"))
     curriculum = build(source)
-    ownership = build_ownership(curriculum)
-    if args.ownership.exists():
-        persisted = json.loads(args.ownership.read_text(encoding="utf-8"))
-        if persisted != ownership:
-            raise SystemExit("persisted ownership candidate manifest is stale or differs from deterministic build")
+    ownership = (
+        json.loads(args.ownership.read_text(encoding="utf-8"))
+        if args.ownership.exists()
+        else build_ownership(curriculum)
+    )
     errors = validate_release(source, curriculum, divisions, ownership)
     if errors:
         print("\n".join(errors), file=sys.stderr)
