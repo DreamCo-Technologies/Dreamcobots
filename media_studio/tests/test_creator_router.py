@@ -32,9 +32,24 @@ class Renderer:
     def __init__(self, output_path):
         self.output_path = output_path
 
-    def render_media(self, media_type, prompt, asset_ids):
-        return {"output_path": str(self.output_path), "media_uri": "vault://render/1",
-                "duration_sec": 8.0}
+    def render_media(self, media_type, prompt, asset_ids, job_id):
+        return {
+            "output_path": str(self.output_path),
+            "media_uri": "vault://render/1",
+            "duration_sec": 8.0,
+            "renderer_id": "test-renderer",
+            "model_id": "test-model",
+            "runtime_metrics": {"latency_ms": 12.0, "peak_memory_bytes": 1048576, "duration_sec": 8.0},
+        }
+
+
+class Moderation:
+    def review_output(self, *, render_output, title, prompt, attribution_text, synthetic_disclosure_text, principal):
+        return {
+            "approved": True,
+            "disclosure_verified": bool(synthetic_disclosure_text.strip() and attribution_text.strip()),
+            "receipt_id": "moderation-test-1",
+        }
 
 
 def make_client(tmp_path, monkeypatch):
@@ -59,6 +74,8 @@ def make_client(tmp_path, monkeypatch):
         renderer_dependency=lambda: Renderer(output),
         creator_studio_dependency=lambda: studio,
         provenance_emitter_dependency=lambda: emitter,
+        moderation_dependency=lambda: Moderation(),
+        commit_sha_dependency=lambda: "a" * 40,
     )
     return TestClient(app), posts
 
@@ -68,6 +85,8 @@ def payload():
         "media_type": "movie", "title": "Creator short", "prompt": "A safe original scene",
         "asset_uses": [], "purpose": "creator_video", "channel": "buddy_feed",
         "territory": "US", "monetize_on_feed": False,
+        "attribution_text": "Creator's original work and approved voice use.",
+        "synthetic_disclosure_text": "This media includes AI-generated elements.",
     }
 
 
