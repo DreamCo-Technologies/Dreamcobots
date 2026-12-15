@@ -203,6 +203,11 @@ def _digest(value: str) -> str:
     return hashlib.sha256(value.encode("utf-8")).hexdigest()
 
 
+def default_database_path() -> Path:
+    """Keep exam records and answer keys in the private local DreamCo evidence store."""
+    return Path.home() / ".dreamco" / "engineering_action_traces.sqlite3"
+
+
 def create_exam(cycle_id: str, database: str | Path | None = None) -> Exam:
     """Create exactly 100 fresh scenario variants for one unique repository test cycle."""
     if not isinstance(cycle_id, str) or not cycle_id.strip() or len(cycle_id) > 180:
@@ -238,8 +243,7 @@ def create_exam(cycle_id: str, database: str | Path | None = None) -> Exam:
     if len(questions) != QUESTION_COUNT or len(answer_key) != QUESTION_COUNT:
         raise RuntimeError("exam catalog must produce exactly 100 unique questions")
     exam = Exam(cycle_id=cycle_id, questions=tuple(questions), _answer_key=answer_key)
-    if database is not None:
-        _persist_exam(exam, database)
+    _persist_exam(exam, database or default_database_path())
     return exam
 
 
@@ -254,27 +258,55 @@ def _connect(database: str | Path) -> sqlite3.Connection:
             created_at TEXT NOT NULL,
             question_set_sha256 TEXT NOT NULL,
             question_count INTEGER NOT NULL,
+            questions_json TEXT NOT NULL DEFAULT '[]',
+            answer_key_json TEXT NOT NULL DEFAULT '{}',
             score INTEGER,
             qualified INTEGER NOT NULL DEFAULT 0,
             result_json TEXT
         )
     """)
+    columns = {row[1] for row in connection.execute("PRAGMA table_info(buddy_engineering_exams)")}
+    if "questions_json" not in columns:
+        connection.execute("ALTER TABLE buddy_engineering_exams ADD COLUMN questions_json TEXT NOT NULL DEFAULT '[]'")
+    if "answer_key_json" not in columns:
+        connection.execute("ALTER TABLE buddy_engineering_exams ADD COLUMN answer_key_json TEXT NOT NULL DEFAULT '{}'")
     return connection
 
 
 def _persist_exam(exam: Exam, database: str | Path) -> None:
     question_payload = json.dumps(exam.questions, sort_keys=True, separators=(",", ":"))
+    answer_payload = json.dumps(dict(exam._answer_key), sort_keys=True, separators=(",", ":"))
     connection = _connect(database)
     try:
         with connection:
             connection.execute(
-                "INSERT INTO buddy_engineering_exams(cycle_id, created_at, question_set_sha256, question_count) VALUES (?, ?, ?, ?)",
-                (exam.cycle_id, datetime.now(timezone.utc).isoformat(), _digest(question_payload), len(exam.questions)),
+                "INSERT INTO buddy_engineering_exams(cycle_id, created_at, question_set_sha256, question_count, questions_json, answer_key_json) VALUES (?, ?, ?, ?, ?, ?)",
+                (exam.cycle_id, datetime.now(timezone.utc).isoformat(), _digest(question_payload), len(exam.questions), question_payload, answer_payload),
             )
     except sqlite3.IntegrityError as exc:
         raise ValueError("this repository test cycle already has an examination; use a new cycle_id") from exc
     finally:
         connection.close()
+
+
+def load_exam(cycle_id: str, database: str | Path | None = None) -> Exam:
+    """Load a persisted examination and its private answer key for instructor grading."""
+    target = database or default_database_path()
+    connection = _connect(target)
+    try:
+        row = connection.execute(
+            "SELECT questions_json, answer_key_json FROM buddy_engineering_exams WHERE cycle_id=?",
+            (cycle_id,),
+        ).fetchone()
+    finally:
+        connection.close()
+    if not row:
+        raise ValueError("no persisted examination exists for this cycle_id")
+    questions = tuple(json.loads(row[0]))
+    answer_key = json.loads(row[1])
+    if len(questions) != QUESTION_COUNT or len(answer_key) != QUESTION_COUNT:
+        raise ValueError("persisted examination is incomplete or uses an unsupported schema")
+    return Exam(cycle_id=cycle_id, questions=questions, _answer_key=answer_key)
 
 
 def grade_exam(
@@ -287,8 +319,12 @@ def grade_exam(
     database: str | Path | None = None,
 ) -> dict[str, Any]:
     """Grade 100 objective answers; qualification also requires independent practical review."""
+    if not isinstance(exam, Exam):
+        raise ValueError("exam must be a persisted or generated Exam")
     if not isinstance(answers, Mapping) or not isinstance(practical_checks, Mapping):
         raise ValueError("answers and practical_checks must be mappings")
+    if not isinstance(independent_reviewer, str) or not isinstance(candidate_id, str):
+        raise ValueError("reviewer and candidate identifiers must be strings")
     if set(answers) != set(exam._answer_key):
         raise ValueError("answers must contain exactly one response for every question")
     if any(value not in {"A", "B", "C", "D"} for value in answers.values()):
@@ -315,16 +351,15 @@ def grade_exam(
         "autonomy_level": "supervised_engineering" if qualified else "instructor_led_remediation",
         "failed_question_ids": [qid for qid, key in exam._answer_key.items() if answers[qid] != key],
     }
-    if database is not None:
-        connection = _connect(database)
-        try:
-            with connection:
-                cursor = connection.execute(
-                    "UPDATE buddy_engineering_exams SET score=?, qualified=?, result_json=? WHERE cycle_id=? AND score IS NULL",
-                    (score, int(qualified), json.dumps(result, sort_keys=True), exam.cycle_id),
-                )
-                if cursor.rowcount != 1:
-                    raise ValueError("exam was not persisted or has already been graded")
-        finally:
-            connection.close()
+    connection = _connect(database or default_database_path())
+    try:
+        with connection:
+            cursor = connection.execute(
+                "UPDATE buddy_engineering_exams SET score=?, qualified=?, result_json=? WHERE cycle_id=? AND score IS NULL",
+                (score, int(qualified), json.dumps(result, sort_keys=True), exam.cycle_id),
+            )
+            if cursor.rowcount != 1:
+                raise ValueError("exam was not persisted or has already been graded")
+    finally:
+        connection.close()
     return result
