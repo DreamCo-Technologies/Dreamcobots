@@ -247,6 +247,17 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
                     None, None, Path(temp) / "checkpoint",
                 )
 
+    def test_native_trainer_accepts_v3_domain_recipe_but_blocks_without_target_scoped_data(self):
+        bundle = ROOT / "config" / "generated" / "training-recipes-120.json"
+        recipe = weights_module.load_recipe(bundle, "domain_model", "commandcore")
+        self.assertEqual(recipe["schema"], "dreamco.foundry.recipe.v3")
+        with tempfile.TemporaryDirectory() as temp:
+            with self.assertRaisesRegex(ValueError, "requires signed training dataset provenance"):
+                module.train_local_stage(
+                    "pretrain", recipe, {"datasets": []}, Path(temp) / "tokenizer",
+                    None, None, Path(temp) / "checkpoint",
+                )
+
     def test_local_pretraining_smoke_writes_native_checkpoint_without_hf(self):
         tokenizer_module = importlib.util.spec_from_file_location("dreamco_local_tokenizer_smoke", STAGE_DIR / "local_byte_tokenizer.py")
         tokenizer_module_obj = importlib.util.module_from_spec(tokenizer_module)
