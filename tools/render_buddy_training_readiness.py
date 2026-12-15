@@ -93,7 +93,7 @@ def build_report(root:Path, queue_path:Path, fleet_path:Path, domain_path:Path, 
             if not compute_approval:
                 blockers.append("Explicit per-target compute approval is missing.")
             ready=not blockers
-            weight_verified=(daily_status["full_weight_update_completed"]=="passed" and present["weights"] and present["training_receipt"])
+            weight_verified=(daily_status["full_weight_update_completed"]=="passed" and present["weights"] and present["training_receipt"] and model_status=="TRAINED_VERIFIED" and training_status in {"TRAINED_VERIFIED","COMPLETED"})
             records.append({
                 "model_id":model_id,"name":name,"model_class":kind,
                 "parameter_count_target":row.get("parameter_count_target"),
@@ -142,10 +142,13 @@ def render_markdown(report:dict)->str:
       f"- Independent model targets: {report['target_count']} (MasterBots {report['masterbot_count']}; domain models {report['domain_count']})",
       f"- Ready for separate ticketed execution: {report['ready_for_ticketed_execution']}/120",
       f"- Blocked preconditions: {report['blocked_preconditions']}/120",
-      f"- Weights trained and verified by this inventory: {report['weights_trained_verified']}/120",
+      f"- Weights trained and verified by signed daily evidence plus artifacts: {report['weights_trained_verified']}/120",
       "- Automatic training: disabled; this report does not authorize compute or execution.",
-      "","## Per-target status","","| Model ID | Target | Class | Model status | Training status | Readiness | Weights | Tokenizer | Training receipt | Holdout | Dataset rights | Runtime | Benchmark | Mastery |",
-      "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
+      "","## Daily measurement status counts",""]
+    for category,counts in report["daily_measurement_status_counts"].items():
+        lines.append(f"- {category}: " + ", ".join(f"{status}={count}" for status,count in sorted(counts.items())))
+    lines.extend(["","## Per-target status","","| Model ID | Target | Class | Model status | Training status | Readiness | Study | Coding | Weight update | Image | Weights file | Tokenizer file | Training receipt | Holdout | Dataset rights | Runtime | Benchmark | Mastery |",
+      "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in report["records"]:
         a=r["artifact_presence"]
         m=r["daily_measurement_status"]
