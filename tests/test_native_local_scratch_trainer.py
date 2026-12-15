@@ -305,10 +305,25 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
             self.assertEqual(evaluator.checkpoint_digest(result), evidence["checkpoint_sha256"])
             self.assertEqual(hashlib.sha256((result / "model.safetensors").read_bytes()).hexdigest(), evidence["weights_sha256"])
 
-    def test_exact_45m_cpu_one_step_training_is_offline_and_updates_weights(self):
+    def test_exact_45m_cpu_one_step_training_uses_learned_bpe_and_updates_weights(self):
         from local_byte_tokenizer import LocalByteTokenizer
+        from buddy.learning.byte_bpe_trainer import train_byte_bpe
         self.torch.set_num_threads(2)
-        tokenizer = LocalByteTokenizer(512)
+        terms = [
+            "dreamco", "buddy", "assistant", "repository", "curriculum",
+            "workflow", "tokenizer", "model", "training", "verified",
+            "sandbox", "python", "rust", "swift", "numpy", "evidence",
+            "division", "benchmark", "checkpoint", "holdout", "optimizer",
+            "dataset", "manifest", "consent", "evaluation",
+        ]
+        rows = []
+        for index in range(500):
+            a, b = terms[index % len(terms)], terms[(index * 7 + 3) % len(terms)]
+            d, e = terms[(index * 11 + 5) % len(terms)], terms[(index * 13 + 9) % len(terms)]
+            rows.append(f"{a} {b} {d} {e} {a} {b} {index:04d}".encode("utf-8"))
+        trained = train_byte_bpe(rows + rows, vocab_size=500)
+        self.assertEqual(trained["vocab_size"], 500)
+        tokenizer = LocalByteTokenizer(512, merges=trained["merges"])
         with tempfile.TemporaryDirectory() as tmp:
             root = Path(tmp)
             tokenizer_path = root / "tokenizer"
