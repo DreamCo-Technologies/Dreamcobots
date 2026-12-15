@@ -95,6 +95,7 @@ def make_recipe(
             "algorithm": "DreamCo native byte-level BPE tokenizer with full UTF-8 byte fallback",
             "vocab_size": 512,
             "learned_merges": 244,
+            "requires_corpus_learned_tokenizer": True,
             "tokenizer_fit_method": "deterministic_byte_level_bpe_train_split_only",
             "division_owned": True,
             "fit_split": "train",
