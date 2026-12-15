@@ -42,8 +42,8 @@
 - Open issues, PRs, exact base/head SHAs, Actions outcomes, source trees, missing foundations, and source-linked findings.
 - Status categories: working, failing, missing, needs testing, sandboxed, integration-tested, live-verified, production-ready.
 - 120 independent model identities, artifact path presence, training receipt path presence, production ledger and runtime connection evidence.
-- Per-model and fleet-level study, coding exercise, and actual full-weight update measurements. These are separate categories.
-- 120 category-specific daily Bootcamp packages, 1,200 new exercises, G0–G6 progression, 120 learning-map images, and package run controls.
+- Per-model and fleet-level study, coding exercise, actual full-weight update, and image-distillation measurements. These are four separate categories.
+- 120 category-specific daily Bootcamp packages, 1,200 new exercises (one image-distillation task per target), G0–G6 progression, 120 learning-map images, and package run controls.
 - Evidence completeness, blocked stages, denominators, and truth boundaries.
 
 ## Current implementation boundaries — do not overclaim
