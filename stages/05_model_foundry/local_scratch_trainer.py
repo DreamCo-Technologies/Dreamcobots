@@ -10,6 +10,7 @@ import copy
 import hashlib
 import json
 import math
+import platform
 from pathlib import Path
 from typing import Any
 
@@ -435,6 +436,19 @@ def _tokenizer_artifact_digest(directory: Path) -> str:
     return digest.hexdigest()
 
 
+def _model_parameter_hashes(model: Any) -> dict[str, str]:
+    """Hash each independently named parameter to count actual changed tensors."""
+    result = {}
+    for name, parameter in sorted(model.named_parameters()):
+        value = parameter.detach().cpu().contiguous()
+        digest = hashlib.sha256()
+        digest.update(str(value.dtype).encode("ascii"))
+        digest.update(str(tuple(value.shape)).encode("ascii"))
+        digest.update(value.reshape(-1).view(__import__("torch").uint8).numpy().tobytes())
+        result[name] = digest.hexdigest()
+    return result
+
+
 def _model_state_sha256(model: Any) -> str:
     import torch
     digest = hashlib.sha256()
@@ -543,7 +557,9 @@ def _train_local_stage_impl(stage: str, recipe: dict[str, Any], manifest: dict[s
         model.load_state_dict(load_file(str(state_path), device="cpu"), strict=True)
 
     before_weights_sha256 = _model_state_sha256(model)
+    before_parameter_hashes = _model_parameter_hashes(model)
     training_losses: list[float] = []
+    assistant_and_tool_target_tokens = None
     device = "mps" if hasattr(torch.backends, "mps") and torch.backends.mps.is_available() else ("cuda" if torch.cuda.is_available() else "cpu")
     model.to(device)
     stage_cfg = recipe.get(stage, {})
@@ -573,6 +589,10 @@ def _train_local_stage_impl(stage: str, recipe: dict[str, Any], manifest: dict[s
             validation_dataset = _packed_dataset(validation_paths, int(recipe["packing"]["sequence_length"]))
     elif stage == "sft":
         dataset = _sft_dataset(manifest, tokenizer, int(stage_cfg.get("max_seq_length", 2048)), recipe.get("division_id"))
+        assistant_and_tool_target_tokens = sum(
+            int((dataset[index]["labels"] != -100).sum().item())
+            for index in range(len(dataset))
+        )
     elif stage == "dpo":
         pairs = _dpo_pairs(manifest, tokenizer, int(stage_cfg.get("max_seq_length", 2048)), recipe.get("division_id"))
         reference = copy.deepcopy(model).to(device).eval()
@@ -656,6 +676,13 @@ def _train_local_stage_impl(stage: str, recipe: dict[str, Any], manifest: dict[s
         validation_loss = sum(losses) / len(losses) if losses else None
 
     after_weights_sha256 = _model_state_sha256(model)
+    after_parameter_hashes = _model_parameter_hashes(model)
+    changed_parameter_names = sorted(
+        name for name, digest in before_parameter_hashes.items()
+        if after_parameter_hashes.get(name) != digest
+    )
+    parameter_sizes = {name: parameter.numel() for name, parameter in model.named_parameters()}
+    changed_parameter_count = sum(parameter_sizes[name] for name in changed_parameter_names)
     if step <= 0:
         raise ValueError("native scratch stage completed without a positive optimizer-step count")
     if before_weights_sha256 == after_weights_sha256:
@@ -673,6 +700,23 @@ def _train_local_stage_impl(stage: str, recipe: dict[str, Any], manifest: dict[s
     optimizer_path = output / "optimizer_state.pt"
     torch.save(optimizer_state, optimizer_path)
     optimizer_state_sha256 = hashlib.sha256(optimizer_path.read_bytes()).hexdigest()
+    loss_curve_path = output / "loss_curve.json"
+    loss_curve_payload = {
+        "schema": "dreamco.foundry.loss_curve.v1",
+        "stage": stage,
+        "training_loss_per_batch": training_losses,
+        "validation_loss": validation_loss,
+        "training_loss_points": len(training_losses),
+    }
+    loss_curve_path.write_text(json.dumps(loss_curve_payload, indent=2) + "\\n", encoding="utf-8")
+    loss_curve_sha256 = hashlib.sha256(loss_curve_path.read_bytes()).hexdigest()
+    hardware = {
+        "device": device,
+        "device_name": torch.cuda.get_device_name(0) if device == "cuda" else (platform.processor() or platform.machine()),
+        "platform": platform.platform(),
+        "torch_version": str(torch.__version__),
+        "cuda_version": str(torch.version.cuda) if torch.version.cuda else None,
+    }
     _write_status(output, recipe, stage, "saving_artifacts", step, maximum_steps or max(step, 1))
     save_file({key: value.detach().cpu().contiguous() for key, value in model.state_dict().items()}, str(output / "model.safetensors"))
     (output / "config.json").write_text(json.dumps(config, indent=2) + "\n", encoding="utf-8")
@@ -710,6 +754,23 @@ def _train_local_stage_impl(stage: str, recipe: dict[str, Any], manifest: dict[s
         "after_weights_sha256": after_weights_sha256,
         "optimizer_steps": int(step),
         "training_loss": sum(training_losses) / len(training_losses),
+        "training_loss_points": len(training_losses),
+        "loss_curve_path": str(loss_curve_path),
+        "loss_curve_sha256": loss_curve_sha256,
+        "changed_parameter_count": changed_parameter_count,
+        "changed_parameter_names": changed_parameter_names,
+        "assistant_only_token_metrics": {
+            "assistant_and_tool_target_tokens": assistant_and_tool_target_tokens,
+            "non_assistant_tokens_masked": stage == "sft",
+            "loss_scope": "assistant_and_tool_only" if stage == "sft" else "all_training_tokens",
+        },
+        "optimizer": "AdamW",
+        "scheduler": "none",
+        "learning_rate": learning_rate,
+        "estimated_cost_usd": manifest.get("_estimated_cost_usd"),
+        "actual_cost_usd": None,
+        "estimated_gpu_hours": manifest.get("_estimated_gpu_hours"),
+        "hardware": hardware,
         "optimizer_state_path": str(optimizer_path),
         "optimizer_state_sha256": optimizer_state_sha256,
         "seed": seed,
