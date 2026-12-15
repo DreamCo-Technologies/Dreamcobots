@@ -15,6 +15,9 @@
 
 ## Read these first
 
+1. Next-chat handoff and exact continuation order: BUDDY_NEXT_CHAT_HANDOFF.md
+2. This engineering index: BUDDY_ENGINEERING_INDEX.md
+
 | Area | Canonical files |
 |---|---|
 | Daily operating model | docs/BUDDY_DAILY_RUN_OPERATING_MODEL.md |
@@ -30,6 +33,8 @@
 | Bootcamp training-unit schema | config/buddy-bootcamp-curriculum-v1.json |
 | Bootcamp execution bridge | buddy/bootcamp/live_learning_bridge.py |
 | Daily 120-package builder | buddy/bootcamp/daily_package_builder.py |
+| Daily per-repository + 120-model lesson/coding/image/benchmark/grading queue | buddy/bootcamp/daily_learning_cycle.py |
+| Daily cycle contract tests | tests/test_buddy_daily_learning_cycle.py |
 | 120-target training readiness plan | tools/dreamco_division_mastery_orchestrator.py, tools/render_buddy_training_readiness.py |
 | Mastery progress schema/state | buddy/bootcamp/mastery_progress.json |
 | Portfolio scanner | tools/dreamco_portfolio_scan.py |
@@ -58,12 +63,14 @@
 - A 120-target training-readiness report that shows each target's data, rights, compute, runtime, ticket, test, benchmark, checkpoint, and holdout blockers. This is a plan, not execution.
 - Per-model and fleet-level study, coding exercise, actual full-weight update, and image-distillation measurements. These are four separate categories.
 - 120 category-specific daily Bootcamp packages, 1,200 new exercises (one image-distillation task per target), G0–G6 progression, 120 learning-map images, SHA-256 package/image fingerprints, and package run controls.
+- A daily learning-cycle queue with five tasks per model target and five tasks per accessible repository: study/teach-back, coding, image exercise, benchmark/transfer, and independent grading/remediation. The queue is a work plan, not proof of execution.
 - Evidence completeness, blocked stages, denominators, and truth boundaries.
 
 ## Current implementation boundaries — do not overclaim
 
 - The portfolio and source scanners are read-only. Static markers are triage candidates, not confirmed defects; no untrusted source code is executed during inventory.
 - The daily package builder generates exercises and images; generation does not mean an exercise ran.
+- The daily learning-cycle builder prepares five auditable task requests per target/repository. Until an authorized isolated FleetExecutor returns signed receipts, task attempts, grades, and mastery awards remain zero.
 - Package run controls open the trusted workflow and can prepare a selected-package request. Until the authorized sandbox/FleetExecutor binding is connected, selected requests remain blocked and no execution is claimed.
 - The mastery ledger is empty unless verified runtime receipts update it. No mastery is fabricated.
 - The daily distillation event inbox is empty until study, sandbox coding, full-weight training, and vision-capable image-distillation services emit trusted signed receipts.
@@ -89,4 +96,5 @@
 - Daily workflow integration remains on the original distillation workflow; the connector capability audit reads checked-in metadata only and never inspects private user content.
 - Buddy App & Data Center / Creator Studio issue #19472: https://github.com/DreamCo-Technologies/Dreamcobots/issues/19472
 - Draft implementation PR #19473: https://github.com/DreamCo-Technologies/Dreamcobots/pull/19473
+- Copy-ready next-chat handoff: BUDDY_NEXT_CHAT_HANDOFF.md
 - Creator release flags remain false until exact-head CI, authenticated host mounting, provider/KMS/payment integrations, and legal/security evidence are verified.
