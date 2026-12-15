@@ -52,12 +52,31 @@ def verify_one(model: dict[str, Any], scope: str) -> dict[str, Any]:
         raise ValueError(f"measured parameter count {parameter_count} != {TARGET_PARAMETERS}")
 
     tokenizer_data = json.loads(tokenizer.read_text(encoding="utf-8"))
-    if (tokenizer_data.get("schema") != "dreamco.local_byte_tokenizer.v2"
-            or tokenizer_data.get("vocab_size") != 512
-            or tokenizer_data.get("byte_offset") != 12
-            or len(tokenizer_data.get("special_tokens", {})) != 12
-            or len(tokenizer_data.get("reserved_tokens", {})) != 244):
-        raise ValueError("tokenizer does not satisfy the complete 512-token v2 contract")
+    schema = tokenizer_data.get("schema")
+    if schema == "dreamco.local_byte_tokenizer.v2":
+        valid_tokenizer = (
+            tokenizer_data.get("vocab_size") == 512
+            and tokenizer_data.get("byte_offset") == 12
+            and len(tokenizer_data.get("special_tokens", {})) == 12
+            and len(tokenizer_data.get("reserved_tokens", {})) == 244
+        )
+    elif schema == "dreamco.local_byte_tokenizer.v3":
+        learned = tokenizer_data.get("learned_tokens", {})
+        learned_ids = set(learned.values()) if isinstance(learned, dict) else set()
+        valid_tokenizer = (
+            tokenizer_data.get("vocab_size") == 512
+            and tokenizer_data.get("byte_offset") == 12
+            and len(tokenizer_data.get("special_tokens", {})) == 12
+            and len(tokenizer_data.get("merges", [])) == 244
+            and len(learned) == 244
+            and learned_ids == set(range(268, 512))
+            and tokenizer_data.get("tokenizer_learned_from_corpus") is True
+            and tokenizer_data.get("byte_fallback") is True
+        )
+    else:
+        valid_tokenizer = False
+    if not valid_tokenizer:
+        raise ValueError("tokenizer does not satisfy the complete 512-token byte-fallback/BPE contract")
 
     evidence = json.loads(receipt.read_text(encoding="utf-8"))
     if not isinstance(evidence, dict) or evidence.get("model_id") != model_id:
