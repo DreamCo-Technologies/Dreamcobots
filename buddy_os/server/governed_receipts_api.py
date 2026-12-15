@@ -70,21 +70,24 @@ def read_governed_receipts(
     receipts = []
     for row in rows:
         try:
-            receipt = json.loads(row["receipt_json"])
+            parsed = json.loads(row["receipt_json"])
+            receipt = parsed if isinstance(parsed, dict) else {}
+            row_bindings_match = all(receipt.get(field) == row.get(field) for field in (
+                "run_id", "commit_sha", "capability_id", "inputs_hash", "outputs_hash",
+                "verification_hash", "status", "latency_ms", "exit_status",
+                "receipt_sha256", "receipt_signature", "created_at",
+            ))
             integrity_valid = (
-                isinstance(receipt, dict)
-                and receipt.get("receipt_sha256") == row["receipt_sha256"]
-                and receipt.get("receipt_signature") == row["receipt_signature"]
-                and receipt.get("commit_sha") == row["commit_sha"]
-                and receipt.get("run_id") == row["run_id"]
+                isinstance(parsed, dict)
+                and row_bindings_match
                 and key_configured
                 and verify_execution_receipt(receipt, receipt_key)
             )
-            created = _parse_timestamp(receipt.get("created_at")) if isinstance(receipt, dict) else None
+            created = _parse_timestamp(receipt.get("created_at"))
             age_seconds = (current_time - created).total_seconds() if created else None
             fresh = (
                 age_seconds is not None and age_seconds >= 0
-                and ttl_seconds > 0 and age_seconds <= ttl_seconds
+                and 0 < ttl_seconds <= 86400 and age_seconds <= ttl_seconds
             )
             commit_matches = sha_configured and receipt.get("commit_sha") == expected_main_sha
             verified = (
@@ -120,6 +123,16 @@ def read_governed_receipts(
             })
 
     fresh_verified = any(item["certified_for_current_main"] for item in receipts)
+    evidence = [
+        {
+            "check_name": "governed_execution_receipt",
+            "run_id": item["run_id"],
+            "commit_sha": item["commit_sha"],
+            "conclusion": "success",
+            "url": f"https://github.com/{REPOSITORY}/commit/{item['commit_sha']}",
+        }
+        for item in receipts if item["certified_for_current_main"]
+    ]
     if fresh_verified:
         health_status = "HEALTHY"
     elif not rows or not table_available:
@@ -139,6 +152,7 @@ def read_governed_receipts(
             "receipt_table_available": table_available,
             "fresh_verified_receipt_for_current_main": fresh_verified,
         },
+        "evidence": evidence,
         "freshness_ttl_seconds": ttl_seconds,
         "receipt_count": len(receipts),
         "receipts": receipts,
