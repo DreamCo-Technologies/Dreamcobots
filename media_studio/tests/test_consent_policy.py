@@ -14,12 +14,12 @@ from media_studio.core.consent_policy import (
 )
 
 
-@pytest.fixture
 @pytest.fixture(autouse=True)
 def local_test_signing_mode(monkeypatch):
     monkeypatch.setenv("BUDDY_SIGNING_MODE", "local_test")
 
 
+@pytest.fixture
 def store(tmp_path):
     verifier = lambda subject, attestation, context: attestation == f"consent:{subject}:{context['asset_id']}"
     live = lambda subject, attestation, context: attestation == f"live:{subject}:{context['asset_id']}"
