@@ -6,7 +6,7 @@ Every tracked Markdown file appears in the Command Center documentation catalog.
 
 - **plan** — a proposal, roadmap, design, strategy or future-state document that is not evidence of implementation.
 - **needs_work** — a draft, TODO, backlog, WIP, incomplete or explicitly unverified document.
-- **tested** — only when config/documentation-status-overrides.json records the exact current Git commit, a GitHub Actions run URL and existing tracked tests/ paths. Stale evidence automatically fails the catalog.
+- **tested** — only when config/documentation-status-overrides.json records a verified Git commit, a completed successful GitHub Actions run whose head SHA matches that commit, and existing tracked tests/ paths that have not changed since verification. Stale evidence automatically fails the catalog.
 - **needs_testing** — the conservative default when no current verification record exists.
 
 Path-based rules are triage hints, not authoritative content judgments. Owner-reviewed overrides can correct a path-based classification. Do not claim a document is tested merely because it mentions tests, contains a checklist, or links to code.
