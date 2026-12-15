@@ -252,6 +252,7 @@ class BuddyHustlerAgentDispatcher:
         rows = []
         for item in opportunities:
             item.validate()
+            paid_call_attempted = False
             is_paid = provider in {"openai", "anthropic"}
             action = {
                 "action_type": "paid_api" if is_paid else "local_analysis",
@@ -266,7 +267,7 @@ class BuddyHustlerAgentDispatcher:
                               "reason": risk_review["reason"],
                               "clinical_or_product_claim_authorized": False,
                               "patentability_or_novelty_established": False}
-            elif is_paid and not isinstance(paid_approval_ids.get(item.opportunity_id), str):
+            elif is_paid and (not isinstance(paid_approval_ids.get(item.opportunity_id), str) or not paid_approval_ids[item.opportunity_id].strip()):
                 hypothesis = {"status": "BLOCKED_BY_RISK_GATE",
                               "reason": "paid_provider_approval_id_required",
                               "clinical_or_product_claim_authorized": False,
@@ -283,6 +284,7 @@ class BuddyHustlerAgentDispatcher:
                                   "clinical_or_product_claim_authorized": False,
                                   "patentability_or_novelty_established": False}
                 else:
+                    paid_call_attempted = is_paid
                     try:
                         hypothesis = self.rd.synthesize_with_llm(
                             item.problem, item.findings, provider=provider, model=model,
@@ -302,20 +304,21 @@ class BuddyHustlerAgentDispatcher:
                 "opportunity_id": item.opportunity_id, "title": item.title,
                 "hypothesis_record": hypothesis, "source_evidence": [asdict(ref) for ref in item.evidence],
                 "provider": provider, "model": model, "risk_review": risk_review,
-                "external_side_effects": False,
+                "external_side_effects": paid_call_attempted,
             })
             item.status = (WorkStatus.READY_FOR_REVIEW if hypothesis.get("status") == "HYPOTHESIS_ONLY"
                            else WorkStatus.NEEDS_EVIDENCE)
             rows.append({"opportunity_id": item.opportunity_id, "hypothesis": hypothesis,
                          "receipt_id": receipt_id, "risk_review": risk_review,
-                         "builder_spec": self.builder.build_spec(item)})
+                         "builder_spec": self.builder.build_spec(item),
+                         "external_side_effects": paid_call_attempted})
         ready = bool(rows) and all(row["hypothesis"].get("status") == "HYPOTHESIS_ONLY" for row in rows)
         return {"mode": Mode.RND_INVENTION.value,
                 "status": "HYPOTHESES_STAGED_FOR_REVIEW" if ready else "STAGED_WITH_EVIDENCE_GAPS",
                 "canonical_ledger": "stages/09_watchtower/opportunity_engine.py",
                 "opportunity_count": len(rows), "results": rows,
-                "external_side_effects": False, "clinical_claims_authorized": False,
-                "patentability_established": False}
+                "external_side_effects": any(row["external_side_effects"] for row in rows),
+                "clinical_claims_authorized": False, "patentability_established": False}
 
     def _dispatch_rd_sync(self, opportunities: list[Opportunity]) -> dict[str, Any]:
         rows = []
