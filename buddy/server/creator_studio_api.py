@@ -6,6 +6,7 @@ not expose a customer-triggered synchronous render endpoint.
 """
 from __future__ import annotations
 
+import os
 from typing import Callable
 
 from fastapi import APIRouter, Depends, Header, HTTPException, status
@@ -153,6 +154,8 @@ def create_creator_studio_router(
         principal: AuthenticatedPrincipal = Depends(principal_dependency),
         pipeline: CreatorPipeline = Depends(pipeline_dependency),
     ):
+        if payload.commercial_intent and os.environ.get("COMMERCIAL_LICENSING_ENABLED", "false").strip().lower() != "true":
+            raise HTTPException(status_code=503, detail="Commercial creator jobs are disabled pending legal/security release gates.")
         try:
             request = CreatorProductionRequest(
                 production_type=payload.production_type,
