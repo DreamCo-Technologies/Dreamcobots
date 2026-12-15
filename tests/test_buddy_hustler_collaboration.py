@@ -33,7 +33,8 @@ class CollaborationPlanTests(unittest.TestCase):
 
     def test_joint_plan_requires_exact_shares_and_every_participant_acceptance(self):
         plan = create_collaboration_plan(opportunity_id="opp-3", owner_id="owner-1",
-            collaborators=[{"participant_id": "partner-1"}], tasks=[{"title": "Build a customer portal"}],
+            collaborators=[{"participant_id": "partner-1", "expertise": ["design"]}],
+            tasks=[{"title": "Review the customer portal design", "automation_safe": False, "required_expertise": "design"}],
             revenue_share_bps={"owner-1": 7000, "partner-1": 3000})
         acceptances = {
             "owner-1": {"participant_id": "owner-1", "digest": plan["plan_digest"]},
