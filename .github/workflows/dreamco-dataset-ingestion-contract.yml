@@ -3,6 +3,9 @@ on:
   pull_request:
     paths:
       - "buddy/datasets/ingestion_worker.py"
+      - "buddy/datasets/clean_room_rights.py"
+      - "tests/test_clean_room_rights.py"
+      - "schemas/clean-room-source-rights.schema.json"
       - "tests/test_buddy_dataset_ingestion_worker.py"
       - "docs/DREAMCO_GOVERNED_DATASET_INGESTION.md"
       - ".github/workflows/dreamco-dataset-ingestion-contract.yml"
@@ -10,6 +13,9 @@ on:
     branches: [main]
     paths:
       - "buddy/datasets/ingestion_worker.py"
+      - "buddy/datasets/clean_room_rights.py"
+      - "tests/test_clean_room_rights.py"
+      - "schemas/clean-room-source-rights.schema.json"
       - "tests/test_buddy_dataset_ingestion_worker.py"
       - "docs/DREAMCO_GOVERNED_DATASET_INGESTION.md"
 permissions:
@@ -25,3 +31,5 @@ jobs:
           python-version: "3.11"
       - name: Run ingestion worker tests
         run: python -m unittest discover -s tests -p 'test_buddy_dataset_ingestion_worker.py' -v
+      - name: Run clean-room rights tests
+        run: python -m unittest tests.test_clean_room_rights -v
