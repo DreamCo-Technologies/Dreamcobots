@@ -76,4 +76,4 @@ jobs:
           STRIPE_SECRET_KEY: ""
           STRIPE_LIVE_SECRET_KEY: ""
           STRIPE_WEBHOOK_SECRET: ""
-        run: npx tsx --test tests/observability.test.ts tests/runtime-status.test.ts
+        run: npx tsx --test tests/observability.test.ts tests/runtime-status.test.ts tests/stripe-readiness-ci.test.ts
