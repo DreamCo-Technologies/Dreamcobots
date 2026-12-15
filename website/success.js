@@ -3,9 +3,9 @@
 
   const program = window.BUDDY_SUCCESS_PROGRAM || { summary: {}, questionnaire: [], divisions: [], resource_inventory: { resources: [] }, model_program: { sources: [] }, weighted_ontology: { presets: {}, dimensions: [] }, daily_benchmark_operations: {}, open_ai_alliance_watch: { activeProjectWatch: [], benchmarkDimensions: [], memberDirectory: {} } };
   const byId = (id) => document.getElementById(id);
-  const profileKey = 'buddy-success-profile-v1';
-  const trackerKey = 'buddy-growth-tracker-v1';
-  const ontologyKey = 'buddy-weighted-ontology-v1';
+  const profileStorageName = 'buddy-success-profile-v1';
+  const trackerStorageName = 'buddy-growth-tracker-v1';
+  const ontologyStorageName = 'buddy-weighted-ontology-v1';
   const money = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'USD', maximumFractionDigits: 2 });
   let selectedPreset = 'balanced';
 
@@ -47,7 +47,7 @@
   }
 
   function renderQuestionnaire() {
-    const saved = safeParse(profileKey, { answers: {} });
+    const saved = safeParse(profileStorageName, { answers: {} });
     const target = byId('success-questionnaire');
     let section = '';
     program.questionnaire.forEach((question) => {
@@ -86,25 +86,25 @@
     }
     const profile = {
       schema: 'dreamco.buddy_success_profile.v1',
-      profileId: safeParse(profileKey, {}).profileId || `profile-${crypto.randomUUID()}`,
+      profileId: safeParse(profileStorageName, {}).profileId || `profile-${crypto.randomUUID()}`,
       answers,
       shareWithBots: byId('profile-share').checked,
       savedAt: new Date().toISOString(),
       storage: 'this_browser_only',
     };
-    localStorage.setItem(profileKey, JSON.stringify(profile));
+    localStorage.setItem(profileStorageName, JSON.stringify(profile));
     byId('profile-status').textContent = profile.shareWithBots
       ? 'Saved locally. Buddy may include a short non-sensitive summary when routing specialists.'
       : 'Saved locally. Sharing with specialist routes is off.';
   }
 
   function growthRecords() {
-    const rows = safeParse(trackerKey, []);
+    const rows = safeParse(trackerStorageName, []);
     return Array.isArray(rows) ? rows : [];
   }
 
   function saveGrowthRecords(rows) {
-    localStorage.setItem(trackerKey, JSON.stringify(rows.slice(-500)));
+    localStorage.setItem(trackerStorageName, JSON.stringify(rows.slice(-500)));
     renderGrowthRecords();
   }
 
@@ -191,7 +191,7 @@
       const button = document.createElement('button'); button.type = 'button'; button.dataset.ontologyPreset = name;
       button.textContent = name.replaceAll('_', ' '); button.addEventListener('click', () => applyPreset(name)); presets.append(button);
     });
-    const saved = safeParse(ontologyKey, null);
+    const saved = safeParse(ontologyStorageName, null);
     const weights = saved?.weights || program.weighted_ontology.presets.balanced;
     selectedPreset = saved?.mode || 'balanced';
     const target = byId('ontology-weights');
@@ -215,7 +215,7 @@
       byId('ontology-status').textContent = 'Weights must total 100; evidence and safety must each be at least 10.';
       return;
     }
-    localStorage.setItem(ontologyKey, JSON.stringify({ schema: 'dreamco.buddy_weighted_ontology.v1', mode: selectedPreset, weights, savedAt: new Date().toISOString() }));
+    localStorage.setItem(ontologyStorageName, JSON.stringify({ schema: 'dreamco.buddy_weighted_ontology.v1', mode: selectedPreset, weights, savedAt: new Date().toISOString() }));
     byId('ontology-status').textContent = 'Weights saved on this device.';
   }
 
@@ -339,7 +339,7 @@
   }
 
   byId('success-profile-form').addEventListener('submit', saveProfile);
-  byId('profile-clear').addEventListener('click', () => { localStorage.removeItem(profileKey); location.reload(); });
+  byId('profile-clear').addEventListener('click', () => { localStorage.removeItem(profileStorageName); location.reload(); });
   byId('growth-record-form').addEventListener('submit', addGrowthRecord);
   byId('tracker-export').addEventListener('click', () => downloadJson('buddy-growth-tracker.json', growthRecords()));
   byId('ontology-form').addEventListener('submit', saveOntology);
