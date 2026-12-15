@@ -1051,7 +1051,7 @@
   },
   "candidate_repairs": {
     "DreamCo-Technologies/Dreamcobots#19526": {
-      "head_sha": "346d0cbe31366b1fe8b19c121b75db88df22732c",
+      "head_sha": null,
       "state": "open_draft",
       "checks": {
         "queued": 15,
@@ -1069,7 +1069,9 @@
         "added workflow path filters",
         "validates retry classifier from exact same-repository PR head with read-only token"
       ],
-      "verification": "pending_exact_head_checks; latest DreamCo PR Review and MR Issue Gate run 49592506769 is startup_failure with zero jobs"
+      "verification": "catalog update advanced this PR branch; rerun and inspect all checks on the resulting live head",
+      "last_observed_pre_catalog_head_sha": "346d0cbe31366b1fe8b19c121b75db88df22732c",
+      "head_sha_policy": "Resolve the live PR #19526 head SHA from GitHub at review time; catalog commits on this same PR branch advance its head."
     },
     "ireanjordan24/Dreamcobots-frontier-trust#7": {
       "head_sha": "8815425c157a09b6420eddd5330db1da6bfeb6bb",
