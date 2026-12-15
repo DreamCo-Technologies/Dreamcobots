@@ -92,6 +92,11 @@ class CommandCenterDataTests(unittest.TestCase):
                     self.assertNotIn("stdout", contender)
                     self.assertNotIn("stderr", contender)
                     self.assertEqual(len(contender["source_sha256"]), 64)
+                    self.assertIn(contender["peak_rss_status"], {"MEASURED", "UNAVAILABLE"})
+                    self.assertEqual(
+                        contender["peak_rss_bytes"] is None,
+                        contender["peak_rss_status"] == "UNAVAILABLE",
+                    )
 
     def test_command_center_arena_tab_uses_existing_benchmark_bundle(self):
         source = (ROOT / "website" / "command-center" / "app.js").read_text(encoding="utf-8")
