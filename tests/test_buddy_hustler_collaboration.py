@@ -1,6 +1,10 @@
 from __future__ import annotations
 import unittest
+import tempfile
+from pathlib import Path
 from buddy.hustler_rnd.collaboration import activate_collaboration_plan, calculate_net_distribution, create_collaboration_plan
+from buddy.hustler_rnd.dispatcher import BuddyHustlerAgentDispatcher, _watchtower_types
+OpportunityLedger = _watchtower_types()[1]
 
 def _acceptances(plan):
     return [{"participant_id": person["participant_id"], "plan_digest": plan["plan_digest"], "signature": "test-signed"}
@@ -67,6 +71,38 @@ class CollaborationPlanTests(unittest.TestCase):
         with self.assertRaises(PermissionError):
             activate_collaboration_plan(plan, receipts, consent_verifier=_consent_verifier,
                 agreement_reference="signed-agreement-1", agreement_verifier=_agreement_verifier)
+
+    def test_dispatcher_requires_host_verifiers_to_activate_team_collaboration(self):
+        with tempfile.TemporaryDirectory() as temp:
+            ledger = OpportunityLedger(Path(temp) / "watchtower.db")
+            unconfigured = BuddyHustlerAgentDispatcher(ledger)
+            plan = unconfigured.create_collaboration_plan(
+                opportunity_id="opp-dispatch", owner_id="owner-1",
+                collaborators=[{"participant_id": "partner-1"}],
+                tasks=[{"title": "Prepare a joint service"}],
+                revenue_share_bps={"owner-1": 6000, "partner-1": 4000},
+            )
+            with self.assertRaises(PermissionError):
+                unconfigured.activate_collaboration_plan(
+                    plan, _acceptances(plan), agreement_reference="signed-agreement-1",
+                )
+            configured = BuddyHustlerAgentDispatcher(
+                ledger,
+                collaboration_participant_verifier=lambda row: row["participant_id"] == "partner-1",
+                collaboration_consent_verifier=_consent_verifier,
+                collaboration_agreement_verifier=_agreement_verifier,
+            )
+            verified_plan = configured.create_collaboration_plan(
+                opportunity_id="opp-dispatch-2", owner_id="owner-1",
+                collaborators=[{"participant_id": "partner-1"}],
+                tasks=[{"title": "Prepare a joint service"}],
+                revenue_share_bps={"owner-1": 6000, "partner-1": 4000},
+            )
+            active = configured.activate_collaboration_plan(
+                verified_plan, _acceptances(verified_plan), agreement_reference="signed-agreement-1",
+            )
+            self.assertEqual(active["status"], "ACTIVE_WITHIN_APPROVED_SCOPE")
+            self.assertFalse(active["payment_execution"])
 
     def test_distribution_accounts_for_refunds_and_costs_without_paying(self):
         result = calculate_net_distribution(gross_receipts_cents=10000, refunds_cents=1000,
