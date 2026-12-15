@@ -14,6 +14,8 @@ class DreamCoAutomationWorkflowTests(unittest.TestCase):
         self.assertIn("dreamco-ci-run:", text)
         self.assertIn("fingerprintInput", text)
         self.assertIn("createComment", text)
+        self.assertIn("listComments", text)
+        self.assertIn("github.paginate", text)
         self.assertIn("is:open in:title", text)
         self.assertIn("getWorkflowRun", text)
         self.assertIn("listJobsForWorkflowRun", text)
