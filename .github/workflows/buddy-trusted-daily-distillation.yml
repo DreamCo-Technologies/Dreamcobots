@@ -52,7 +52,7 @@ jobs:
           python -m json.tool buddy/learning/daily_distillation_events.json > /dev/null
           python -m json.tool buddy/bootcamp/learning_execution_contract.json > /dev/null
           python -m json.tool config/buddy-portfolio-scan-policy.json > /dev/null
-          python -m py_compile tools/dreamco_portfolio_scan.py tools/dreamco_portfolio_source_scan.py
+          python -m py_compile tools/dreamco_portfolio_scan.py tools/dreamco_portfolio_source_scan.py tools/buddy_connector_capability_audit.py
           python -m py_compile buddy/bootcamp/portfolio_repair_intake.py buddy/bootcamp/daily_package_builder.py tools/dreamco_division_mastery_orchestrator.py tools/render_buddy_training_readiness.py
       - name: Run focused daily pipeline tests
         id: focused_tests
@@ -64,6 +64,7 @@ jobs:
             tests/test_dreamco_portfolio_scan.py \
             tests/test_dreamco_portfolio_source_scan.py \
             tests/test_buddy_portfolio_repair_intake.py \
+            tests/test_buddy_connector_capability_audit.py \
             tests/test_buddy_daily_package_builder.py \
             tests/test_render_buddy_training_readiness.py
       - name: Authenticate read-only organization inventory
@@ -107,6 +108,15 @@ jobs:
           python buddy/bootcamp/portfolio_repair_intake.py \
             --queue reports/buddy-portfolio-bootcamp-queue.json \
             --out reports/buddy-portfolio-learning-requests.json
+      - name: Audit connector and data-portability capability without reading user data
+        id: connector_capability_audit
+        if: github.event_name != 'workflow_dispatch' || inputs.run_mode != 'prepare_package_run'
+        continue-on-error: true
+        run: |
+          python tools/buddy_connector_capability_audit.py \
+            --root . \
+            --out-json reports/buddy-connector-capability-audit.json \
+            --out-markdown reports/BUDDY_CONNECTOR_CAPABILITY_AUDIT.md
       - name: Build existing 65-MasterBot plus 55-domain capability and training plan
         id: training_plan
         if: github.event_name != 'workflow_dispatch' || inputs.run_mode != 'prepare_package_run'
@@ -190,7 +200,7 @@ jobs:
       - name: Publish daily repository, Bootcamp, and four-stream distillation summary
         if: always()
         run: |
-          for report in reports/DREAMCO_PORTFOLIO_HEALTH.md reports/DREAMCO_PORTFOLIO_SOURCE_FINDINGS.md reports/BUDDY_120_TRAINING_READINESS.md artifacts/buddy-daily-bootcamp/BUDDY_DAILY_BOOTCAMP.md; do
+          for report in reports/DREAMCO_PORTFOLIO_HEALTH.md reports/DREAMCO_PORTFOLIO_SOURCE_FINDINGS.md reports/BUDDY_CONNECTOR_CAPABILITY_AUDIT.md reports/BUDDY_120_TRAINING_READINESS.md artifacts/buddy-daily-bootcamp/BUDDY_DAILY_BOOTCAMP.md; do
             if [ -f "$report" ]; then cat "$report" >> "$GITHUB_STEP_SUMMARY"; printf '\n\n---\n\n' >> "$GITHUB_STEP_SUMMARY"; fi
           done
           if [ -f artifacts/daily-distillation-report.json ]; then
@@ -220,6 +230,8 @@ jobs:
             reports/DREAMCO_PORTFOLIO_SOURCE_FINDINGS.md
             reports/buddy-portfolio-bootcamp-queue.json
             reports/buddy-portfolio-learning-requests.json
+            reports/buddy-connector-capability-audit.json
+            reports/BUDDY_CONNECTOR_CAPABILITY_AUDIT.md
           if-no-files-found: warn
           retention-days: 90
       - name: Fail closed when any daily stage is incomplete
@@ -230,6 +242,7 @@ jobs:
           AUTH_OUTCOME: ${{ steps.github_auth.outcome }}
           METADATA_SCAN_OUTCOME: ${{ steps.metadata_scan.outcome }}
           SOURCE_SCAN_OUTCOME: ${{ steps.source_scan.outcome }}
+          CONNECTOR_AUDIT_OUTCOME: ${{ steps.connector_capability_audit.outcome }}
           BOOTCAMP_INTAKE_OUTCOME: ${{ steps.bootcamp_intake.outcome }}
           DISTILLATION_OUTCOME: ${{ steps.distillation_rollup.outcome }}
           TRAINING_PLAN_OUTCOME: ${{ steps.training_plan.outcome }}
@@ -244,6 +257,7 @@ jobs:
           printf '%s\n' "- GitHub read access: **$AUTH_OUTCOME**" >> "$GITHUB_STEP_SUMMARY"
           printf '%s\n' "- Repository inventory: **$METADATA_SCAN_OUTCOME**" >> "$GITHUB_STEP_SUMMARY"
           printf '%s\n' "- Source scan: **$SOURCE_SCAN_OUTCOME**" >> "$GITHUB_STEP_SUMMARY"
+          printf '%s\n' "- Connector capability audit (no user data): **$CONNECTOR_AUDIT_OUTCOME**" >> "$GITHUB_STEP_SUMMARY"
           printf '%s\n' "- Bootcamp intake: **$BOOTCAMP_INTAKE_OUTCOME**" >> "$GITHUB_STEP_SUMMARY"
           printf '%s\n' "- Distillation rollup: **$DISTILLATION_OUTCOME**" >> "$GITHUB_STEP_SUMMARY"
           printf '%s\n' "- 120-target training plan: **$TRAINING_PLAN_OUTCOME**" >> "$GITHUB_STEP_SUMMARY"
@@ -263,7 +277,7 @@ jobs:
               exit 1
             fi
           else
-            if [ "$AUTH_OUTCOME" != "success" ] || [ "$METADATA_SCAN_OUTCOME" != "success" ] || [ "$SOURCE_SCAN_OUTCOME" != "success" ] || [ "$BOOTCAMP_INTAKE_OUTCOME" != "success" ] || [ "$DISTILLATION_OUTCOME" != "success" ] || [ "$TRAINING_PLAN_OUTCOME" != "success" ] || [ "$TRAINING_READINESS_OUTCOME" != "success" ] || [ "$PACKAGE_BUILDER_FULL_OUTCOME" != "success" ]; then
+            if [ "$AUTH_OUTCOME" != "success" ] || [ "$METADATA_SCAN_OUTCOME" != "success" ] || [ "$SOURCE_SCAN_OUTCOME" != "success" ] || [ "$BOOTCAMP_INTAKE_OUTCOME" != "success" ] || [ "$CONNECTOR_AUDIT_OUTCOME" != "success" ] || [ "$DISTILLATION_OUTCOME" != "success" ] || [ "$TRAINING_PLAN_OUTCOME" != "success" ] || [ "$TRAINING_READINESS_OUTCOME" != "success" ] || [ "$PACKAGE_BUILDER_FULL_OUTCOME" != "success" ]; then
               echo "Daily pipeline incomplete. Review preserved artifacts; missing access or evidence is a blocker."
               exit 1
             fi
