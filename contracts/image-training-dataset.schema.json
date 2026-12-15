@@ -9,6 +9,8 @@
     "dataset_status",
     "signature_status",
     "signed_provenance_receipt",
+    "provenance_signature_base64",
+    "provenance_public_key_pem",
     "training_permission",
     "privacy_review",
     "private_holdout_locked",
@@ -34,6 +36,14 @@
       "type": "string",
       "minLength": 1
     },
+    "provenance_signature_base64": {
+      "type": "string",
+      "minLength": 1
+    },
+    "provenance_public_key_pem": {
+      "type": "string",
+      "minLength": 1
+    },
     "training_permission": {
       "const": true
     },
@@ -51,6 +61,7 @@
         "required": [
           "asset_id",
           "asset_manifest_path",
+          "asset_manifest_sha256",
           "group_id",
           "split"
         ],
@@ -60,6 +71,10 @@
           },
           "asset_manifest_path": {
             "type": "string"
+          },
+          "asset_manifest_sha256": {
+            "type": "string",
+            "pattern": "^[a-f0-9]{64}$"
           },
           "group_id": {
             "type": "string"
