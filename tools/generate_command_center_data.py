@@ -33,6 +33,7 @@ EVIDENCE_TAXONOMY = [
 GENERATED_NAMES = [
     "repository-inventory.json",
     "repository-browser.json",
+    "documentation-status.json",
     "legacy-bots.json",
     "project-coverage.json",
     "bots.json",
@@ -432,10 +433,12 @@ def build_bundle() -> dict[str, dict[str, Any]]:
     sys.path.insert(0, str(ROOT))
     from tools.normalize_legacy_portfolios import build_legacy_portfolios
     from tools.build_command_center_data_observability import build as build_data_observability
+    from tools.build_documentation_catalog import build_from_repo as build_documentation_catalog
     legacy = build_legacy_portfolios(ROOT, registry)
     payloads = {
         "repository-inventory.json": build_repository_inventory(files),
         "repository-browser.json": build_repository_browser(),
+        "documentation-status.json": build_documentation_catalog(),
         "legacy-bots.json": legacy,
         "project-coverage.json": read_json(ROOT / "config/project-feature-coverage.json"),
         "bots.json": bots,
