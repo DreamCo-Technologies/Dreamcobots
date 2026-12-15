@@ -438,9 +438,9 @@ def parse_pytest(res: dict[str, Any]) -> dict[str, Any]:
     if not counts or res["code"] == 5:
         return {"ran": False, "reason": "no tests collected"}
     failing_examples = [
-        re.sub(r"\\x1b\\[[0-9;]*m", "", line).strip()
+        re.sub(r"\x1b\[[0-9;]*m", "", line).strip()
         for line in tail
-        if re.match(r"^\\s*(FAILED|ERROR)\\s+", re.sub(r"\\x1b\\[[0-9;]*m", "", line))
+        if re.match(r"^\s*(FAILED|ERROR)\s+", re.sub(r"\x1b\[[0-9;]*m", "", line))
     ]
     return {"ran": True, "passed": counts.get("passed", 0), "failed": counts.get("failed", 0),
             "errors": counts.get("errors", counts.get("error", 0)), "skipped": counts.get("skipped", 0),
