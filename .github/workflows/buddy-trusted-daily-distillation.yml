@@ -149,12 +149,22 @@ jobs:
           Path("artifacts/buddy-daily-bootcamp/run-request.json").write_text(json.dumps(request,indent=2)+"\n")
           print(json.dumps(request,indent=2))
           PY
-      - name: Publish daily repository and Bootcamp summary
+      - name: Publish daily repository, Bootcamp, and four-stream distillation summary
         if: always()
         run: |
           for report in reports/DREAMCO_PORTFOLIO_HEALTH.md reports/DREAMCO_PORTFOLIO_SOURCE_FINDINGS.md artifacts/buddy-daily-bootcamp/BUDDY_DAILY_BOOTCAMP.md; do
             if [ -f "$report" ]; then cat "$report" >> "$GITHUB_STEP_SUMMARY"; printf '\n\n---\n\n' >> "$GITHUB_STEP_SUMMARY"; fi
           done
+          if [ -f artifacts/daily-distillation-report.json ]; then
+            python - <<'PY' >> "$GITHUB_STEP_SUMMARY"
+          import json
+          from pathlib import Path
+          report=json.loads(Path("artifacts/daily-distillation-report.json").read_text())
+          print("## Four independent daily distillation streams")
+          for category,counts in report["fleet"].items():
+              print(f"- {category}: passed {counts['passed_targets']}/{counts['denominator']}; failed {counts['failed_targets']}; blocked {counts['blocked_targets']}; unknown {counts['unknown_targets']}")
+          PY
+          fi
       - name: Upload trusted daily distillation, scan, and Bootcamp reports
         if: always()
         uses: actions/upload-artifact@v4
@@ -182,6 +192,8 @@ jobs:
           BOOTCAMP_INTAKE_OUTCOME: ${{ steps.bootcamp_intake.outcome }}
           DISTILLATION_OUTCOME: ${{ steps.distillation_rollup.outcome }}
           PACKAGE_BUILDER_OUTCOME: ${{ steps.package_builder.outcome }}
+          PACKAGE_RUN_OUTCOME: ${{ steps.package_run_request.outcome }}
+          RUN_MODE: ${{ inputs.run_mode }}
           PACKAGE_RUN_OUTCOME: ${{ steps.package_run_request.outcome }}
           RUN_MODE: ${{ inputs.run_mode }}
         run: |
