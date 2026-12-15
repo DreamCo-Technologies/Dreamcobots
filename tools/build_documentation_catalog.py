@@ -50,7 +50,7 @@ def classify_path(path: str) -> tuple[str, str]:
     return "needs_testing", "no verified test evidence is registered for this document"
 
 
-def validate_override(path: str, record: dict[str, Any], all_paths: set[str], current_commit: str) -> dict[str, Any]:
+def validate_override(path: str, record: dict[str, Any], all_paths: set[str], current_commit: str, changed_paths: set[str] | None = None) -> dict[str, Any]:
     if path not in all_paths or not path.lower().endswith(".md"):
         raise ValueError(f"documentation override must reference a tracked Markdown file: {path}")
     status = record.get("status")
@@ -62,20 +62,23 @@ def validate_override(path: str, record: dict[str, Any], all_paths: set[str], cu
         commit = record.get("verified_commit")
         run_url = record.get("workflow_run_url")
         test_paths = record.get("test_paths")
-        if commit != current_commit or not isinstance(commit, str) or not re.fullmatch(r"[0-9a-f]{40}", commit):
-            raise ValueError(f"tested status for {path} requires the exact current 40-character commit SHA")
+        if not isinstance(commit, str) or not re.fullmatch(r"[0-9a-f]{40}", commit):
+            raise ValueError(f"tested status for {path} requires a 40-character verified commit SHA")
         if not isinstance(run_url, str) or not re.fullmatch(r"https://github\.com/[^/]+/[^/]+/actions/runs/[0-9]+", run_url):
             raise ValueError(f"tested status for {path} requires a GitHub Actions run URL")
         if not isinstance(test_paths, list) or not test_paths or any(item not in all_paths for item in test_paths):
             raise ValueError(f"tested status for {path} requires existing tracked test_paths")
         if any(not item.startswith("tests/") for item in test_paths):
             raise ValueError(f"tested status for {path} may reference only tracked tests/ paths")
+        changed = changed_paths or set()
+        if path in changed or any(item in changed for item in test_paths):
+            raise ValueError(f"tested status for {path} is stale because its document or test path changed after verification")
         result["verification"] = {"verified_commit": commit, "workflow_run_url": run_url,
                                  "test_paths": sorted(set(test_paths))}
     return result
 
 
-def build_catalog(paths: list[str], overrides: dict[str, Any], current_commit: str) -> dict[str, Any]:
+def build_catalog(paths: list[str], overrides: dict[str, Any], current_commit: str, changed_since_verification: dict[str, set[str]] | None = None) -> dict[str, Any]:
     all_paths = set(paths)
     raw_overrides = overrides.get("overrides", [])
     if not isinstance(raw_overrides, list):
@@ -92,7 +95,9 @@ def build_catalog(paths: list[str], overrides: dict[str, Any], current_commit: s
     items = []
     for path in markdown:
         if path in override_map:
-            classification = validate_override(path, override_map[path], all_paths, current_commit)
+            verified_commit = str(override_map[path].get("verified_commit", ""))
+            changed = (changed_since_verification or {}).get(verified_commit, set())
+            classification = validate_override(path, override_map[path], all_paths, current_commit, changed)
         else:
             status, reason = classify_path(path)
             classification = {"status": status, "reason": reason, "basis": "conservative_path_rule"}
@@ -147,7 +152,20 @@ def main(argv: list[str] | None = None) -> int:
     if not isinstance(overrides, dict) or overrides.get("schema") != "dreamco.documentation_status_overrides.v1":
         raise ValueError("invalid documentation status override registry")
     head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, check=True, capture_output=True, text=True).stdout.strip()
-    payload = canonical(build_catalog(paths, overrides, head))
+    changed_since_verification: dict[str, set[str]] = {}
+    for item in overrides.get("overrides", []):
+        if isinstance(item, dict) and item.get("status") == "tested":
+            verified_commit = item.get("verified_commit")
+            if not isinstance(verified_commit, str) or not re.fullmatch(r"[0-9a-f]{40}", verified_commit):
+                raise ValueError("tested status requires a valid verified_commit")
+            ancestor = subprocess.run(["git", "merge-base", "--is-ancestor", verified_commit, head],
+                                      cwd=ROOT, check=False, capture_output=True)
+            if ancestor.returncode != 0:
+                raise ValueError(f"verified commit is not an ancestor of HEAD: {verified_commit}")
+            diff = subprocess.run(["git", "diff", "--name-only", f"{verified_commit}..{head}"],
+                                  cwd=ROOT, check=True, capture_output=True, text=True)
+            changed_since_verification[verified_commit] = set(diff.stdout.splitlines())
+    payload = canonical(build_catalog(paths, overrides, head, changed_since_verification))
     stale = []
     for output in OUTPUTS:
         if args.check:
