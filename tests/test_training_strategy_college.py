@@ -13,7 +13,7 @@ def verified_binding():
     training = VerifiedDatasetSplit(
         dataset_id="training-dataset-v1", manifest_sha256="1" * 64,
         split_id="train-split-v1", loader_split_id="train-split-v1",
-        data_plane="licensed_training", rights_verified=True, provenance_verified=True,
+        data_plane="licensed_training", license_id="PUBLIC-DOMAIN", rights_verified=True, provenance_verified=True,
         split_hash_verified=True, rights_receipt_sha256="2" * 64,
         provenance_receipt_sha256="3" * 64, split_receipt_sha256="4" * 64,
         holdout=False, training_approved=True,
@@ -21,7 +21,7 @@ def verified_binding():
     holdout = VerifiedDatasetSplit(
         dataset_id="private-holdout-v1", manifest_sha256="5" * 64,
         split_id="sealed-holdout-v1", loader_split_id="sealed-holdout-v1",
-        data_plane="evaluation_only_holdout", rights_verified=True, provenance_verified=True,
+        data_plane="evaluation_only_holdout", license_id="PUBLIC-DOMAIN", rights_verified=True, provenance_verified=True,
         split_hash_verified=True, rights_receipt_sha256="6" * 64,
         provenance_receipt_sha256="7" * 64, split_receipt_sha256="8" * 64,
         holdout=True, training_approved=False,
@@ -47,7 +47,7 @@ def binding_for(target_id):
     training = VerifiedDatasetSplit(
         dataset_id=f"training-{target_id}", manifest_sha256="1" * 64,
         split_id=f"train-{target_id}", loader_split_id=f"train-{target_id}",
-        data_plane="licensed_training", rights_verified=True, provenance_verified=True,
+        data_plane="licensed_training", license_id="PUBLIC-DOMAIN", rights_verified=True, provenance_verified=True,
         split_hash_verified=True, rights_receipt_sha256="2" * 64,
         provenance_receipt_sha256="3" * 64, split_receipt_sha256="4" * 64,
         holdout=False, training_approved=True,
@@ -55,7 +55,7 @@ def binding_for(target_id):
     holdout = VerifiedDatasetSplit(
         dataset_id=f"holdout-{target_id}", manifest_sha256="5" * 64,
         split_id=f"sealed-{target_id}", loader_split_id=f"sealed-{target_id}",
-        data_plane="evaluation_only_holdout", rights_verified=True, provenance_verified=True,
+        data_plane="evaluation_only_holdout", license_id="PUBLIC-DOMAIN", rights_verified=True, provenance_verified=True,
         split_hash_verified=True, rights_receipt_sha256="6" * 64,
         provenance_receipt_sha256="7" * 64, split_receipt_sha256="8" * 64,
         holdout=True, training_approved=False,
@@ -168,12 +168,25 @@ class TrainingStrategyCollegeTests(unittest.TestCase):
         self.assertEqual(result.direction, "minimize")
         self.assertTrue(result.value >= 1.0)
 
+    def test_clean_room_policy_rejects_share_alike_and_noncommercial_licenses(self):
+        binding = verified_binding()
+        invalid_training = VerifiedDatasetSplit(
+            dataset_id="training-dataset-v1", manifest_sha256="1" * 64,
+            split_id="train-split-v1", loader_split_id="train-split-v1",
+            data_plane="licensed_training", license_id="CC-BY-SA-4.0",
+            rights_verified=True, provenance_verified=True, split_hash_verified=True,
+            rights_receipt_sha256="2" * 64, provenance_receipt_sha256="3" * 64,
+            split_receipt_sha256="4" * 64, holdout=False, training_approved=True,
+        )
+        with self.assertRaisesRegex(TrainingContractError, "license is not approved"):
+            invalid_training.validate("training")
+
     def test_private_holdout_requires_verified_separate_evaluation_only_binding(self):
         binding = verified_binding()
         invalid_holdout = VerifiedDatasetSplit(
             dataset_id="private-holdout-v1", manifest_sha256="5" * 64,
             split_id="sealed-holdout-v1", loader_split_id="different-loader-split",
-            data_plane="evaluation_only_holdout", rights_verified=True, provenance_verified=True,
+            data_plane="evaluation_only_holdout", license_id="PUBLIC-DOMAIN", rights_verified=True, provenance_verified=True,
             split_hash_verified=True, rights_receipt_sha256="6" * 64,
             provenance_receipt_sha256="7" * 64, split_receipt_sha256="8" * 64,
             holdout=True, training_approved=False,
