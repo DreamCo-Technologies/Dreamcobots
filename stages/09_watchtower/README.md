@@ -107,3 +107,9 @@ These endpoints read curated repository catalogs only. They do not store persona
 ## Global jurisdiction discovery seed
 
 `global_jurisdiction_seed.py` fetches the fixed official UN Statistics Division M49 overview page over bounded HTTPS, refuses redirects and non-HTML/external-host responses, parses the country-or-area table, and normalizes stable M49/ISO discovery records. It preserves country-or-area names and statistical region fields, but keeps row kind unclassified unless the source explicitly provides that classification. It never infers sovereignty, recognition, government portals, legal authority, program eligibility or service coverage. Population of the current full M49 table and country-by-country official portal discovery remain separate implementation steps.
+
+## Buddy Hustler & R&D extension
+
+The optional specialist-agent extension is in `buddy/hustler_rnd/`. It reuses the canonical Stage 09 revenue router, shopping/hustle/inventor-support lanes, SQLite `OpportunityLedger`, and read-only Command Center snapshot. It does not add a second scheduler or evidence store.
+
+Read-only source adapters require host-verified per-source authorization and bounded quotas. The scheduler hook remains pending. No revenue, provider connection, clinical result, patentability, live storefront publication, or training run is inferred from a plan or catalog entry.

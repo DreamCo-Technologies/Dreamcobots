@@ -1,0 +1,221 @@
+{
+  "schema": "dreamco.buddy.hustler_rnd_curriculum.v1",
+  "status": "curriculum_and_source_discovery_contract",
+  "operating_modes": [
+    {
+      "id": "autonomous_revenue",
+      "label": "Autonomous Revenue Engines",
+      "default_execution": "research_and_stage_only",
+      "execution_arrangements": [
+        {
+          "id": "buddy_led",
+          "label": "Buddy-led",
+          "rule": "Buddy performs all safe, authorized preparation, creation, analysis and follow-through before requesting human action."
+        },
+        {
+          "id": "owner_assisted",
+          "label": "Owner + Buddy",
+          "rule": "Ask the owner only for declared human gates requiring their authority, expertise, relationships, physical presence or judgment."
+        },
+        {
+          "id": "multi_user_collaboration",
+          "label": "Multi-user collaboration",
+          "rule": "Invite verified collaborators only for missing expertise or capacity; require host-verified identity, scoped consent, signed plan acceptance and a verified written agreement."
+        }
+      ]
+    },
+    {
+      "id": "rnd_invention",
+      "label": "R&D and Invention Pipelines",
+      "default_execution": "research_and_hypothesis_only"
+    }
+  ],
+  "curriculum_modules": [
+    {
+      "domain": "Autonomous Cashflow & Micro-SaaS",
+      "ingestion_sources": [
+        "Product Hunt & IndieHackers Launches",
+        "GitHub Trending Repositories",
+        "Stripe / SaaS Pricing Benchmarks",
+        "App Store & Chrome Web Store Reviews (1-star pain points)"
+      ],
+      "training_outputs": [
+        "Clone-and-improve MVP specs",
+        "Automated API wrapper micro-tools",
+        "B2B cold outreach sequences",
+        "Pricing & churn-reduction playbooks"
+      ]
+    },
+    {
+      "domain": "High-Velocity Arbitrage & E-Commerce",
+      "ingestion_sources": [
+        "TikTok Creative Center & Viral Product Feeds",
+        "Google Trends Breakout Queries",
+        "Amazon Best Sellers & Movers/Shakers",
+        "Wholesale Supplier & AliExpress/CJdropshipping APIs"
+      ],
+      "training_outputs": [
+        "High-converting Shopify product pages",
+        "Ad hook scripts & UGC briefs",
+        "Automated price-gap alerts",
+        "Upsell & bundle funnel logic"
+      ]
+    },
+    {
+      "domain": "Algorithmic Content & Attention Capture",
+      "ingestion_sources": [
+        "YouTube Data API (Outlier Videos)",
+        "Reddit Rising Threads & Niche Subreddits",
+        "X/Twitter Viral Thread Structures",
+        "Affiliate Network Top-Converting Offers"
+      ],
+      "training_outputs": [
+        "Faceless video scripts & retention hooks",
+        "Programmatic SEO affiliate sites",
+        "Automated newsletter digests",
+        "High-CTR thumbnail concepts"
+      ]
+    },
+    {
+      "domain": "Scientific Discovery, Cures & Biotech R&D",
+      "ingestion_sources": [
+        "PubMed & bioRxiv / medRxiv Preprints",
+        "AlphaFold Protein Structure Database",
+        "ChEMBL & PubChem Molecular Libraries",
+        "ClinicalTrials.gov & FDA Approval Logs"
+      ],
+      "training_outputs": [
+        "Drug-repurposing hypotheses",
+        "Protein-ligand binding candidates",
+        "Unexplored biomarker correlations",
+        "Automated literature meta-analyses"
+      ]
+    },
+    {
+      "domain": "Inventions, Materials & Patentable IP",
+      "ingestion_sources": [
+        "USPTO & WIPO PATENTSCOPE Databases",
+        "Materials Project (Open-Source Crystal/Battery Data)",
+        "ArXiv Condensed Matter & Engineering (cond-mat, physics.app-ph)",
+        "TRIZ Contradiction Matrix Principles"
+      ],
+      "training_outputs": [
+        "Prior-art gap analyses",
+        "Novel mechanical/chemical combinations",
+        "Provisional patent claim drafts",
+        "Simulation & CAD test parameters"
+      ]
+    },
+    {
+      "domain": "Buddy-First Human Collaboration & Team Revenue",
+      "ingestion_sources": [
+        "User-consented capability profiles",
+        "Owner-approved project and task evidence",
+        "Verified collaborator expertise and availability",
+        "Customer-approved work requirements and delivery acceptance"
+      ],
+      "training_outputs": [
+        "Buddy-first task decomposition and human-gate explanations",
+        "Owner time-minimization plans",
+        "Expertise and capacity-based collaborator matching",
+        "Scope-limited team work packages",
+        "Revenue-share proposals with refunds, fees and approved costs accounted for"
+      ]
+    }
+  ],
+  "agent_roles": [
+    {
+      "id": "scout",
+      "responsibility": "Find demand signals, research gaps and evidence-backed opportunities."
+    },
+    {
+      "id": "builder",
+      "responsibility": "Create sandbox prototypes and staged commercial/research deliverables; no autonomous publication."
+    },
+    {
+      "id": "rd_synthesizer",
+      "responsibility": "Cross-reference research and generate explicitly unverified hypotheses."
+    },
+    {
+      "id": "risk_compliance_gatekeeper",
+      "responsibility": "Enforce rights, privacy, rate limits, approvals, scientific validation and legal boundaries."
+    },
+    {
+      "id": "collaboration_orchestrator",
+      "responsibility": "Assign safe work to Buddy first, minimize required owner time, match only verified collaborators, enforce per-user data scopes, and stage consent-bound revenue-sharing proposals."
+    }
+  ],
+  "policy": {
+    "no_unapproved_capital_movement": true,
+    "no_unapproved_live_brokerage_execution": true,
+    "no_autonomous_patent_or_legal_filing": true,
+    "no_medical_diagnosis_or_treatment_claims": true,
+    "wet_lab_and_simulation_validation_required": true,
+    "source_rights_review_before_reuse_or_training": true,
+    "no_scraping_or_api_terms_bypass": true,
+    "rate_limits_and_daily_quotas_required": true,
+    "paid_provider_calls_require_existing_approval_gate": true,
+    "all_external_side_effects_staged_for_owner_approval": true,
+    "buddy_first_execution_required": true,
+    "minimize_user_work_and_explain_every_human_gate": true,
+    "collaborators_require_host_verified_identity_and_expertise": true,
+    "cross_user_data_access_denied_by_default": true,
+    "multi_user_revenue_shares_require_signed_participant_acceptance": true,
+    "written_agreement_requires_trusted_verification": true,
+    "no_automatic_payouts": true
+  },
+  "source_status": {
+    "pubmed_eutils": "adapter_implemented_source_and_rights_verifier_required",
+    "chembl_web_services": "adapter_implemented_source_and_rights_verifier_required",
+    "youtube_data_api": "adapter_implemented_source_and_rights_verifier_required",
+    "product_hunt": "metadata_contract_only",
+    "indie_hackers": "metadata_contract_only",
+    "github_trending": "metadata_contract_only",
+    "stripe_benchmarks": "metadata_contract_only",
+    "app_store_reviews": "metadata_contract_only",
+    "chrome_web_store_reviews": "metadata_contract_only",
+    "tiktok_creative_center": "metadata_contract_only",
+    "google_trends": "metadata_contract_only_official_api_not_assumed",
+    "amazon_best_sellers": "metadata_contract_only",
+    "wholesale_supplier_apis": "metadata_contract_only",
+    "reddit": "metadata_contract_only",
+    "x_twitter": "metadata_contract_only",
+    "affiliate_networks": "metadata_contract_only",
+    "alphafold": "metadata_contract_only",
+    "pubchem": "metadata_contract_only",
+    "clinicaltrials_gov": "metadata_contract_only",
+    "fda": "metadata_contract_only",
+    "usp_to": "metadata_contract_only",
+    "wipo_patentscope": "metadata_contract_only",
+    "materials_project": "metadata_contract_only",
+    "arxiv": "metadata_contract_only",
+    "triz": "internal_methodology",
+    "ncbi_gene_eutils": "adapter_implemented_source_and_rights_verifier_required"
+  },
+  "completion_rules": {
+    "discovery_is_not_revenue": true,
+    "hypothesis_is_not_a_validated_cure_or_invention": true,
+    "prior_art_search_is_not_a_patentability_opinion": true,
+    "staged_assets_are_not_published_or_deployed": true,
+    "source_discovery_is_not_training_authorization": true,
+    "estimated_revenue_is_not_realized_revenue": true,
+    "only_reconciled_receipts_count_as_revenue": true
+  },
+  "canonical_integration": {
+    "opportunity_engine": "stages/09_watchtower",
+    "revenue_router": "stages/09_watchtower/hustle_router.py",
+    "evidence_ledger": "stages/09_watchtower/opportunity_engine.py",
+    "agent_dispatcher": "buddy/hustler_rnd/dispatcher.py",
+    "scheduling_owner": "existing_watchtower_scheduler_hook_pending",
+    "second_scheduler": false,
+    "second_evidence_ledger": false,
+    "lanes": {
+      "revenue": "hustles",
+      "commerce": "shopping",
+      "research_and_invention": "inventor_support"
+    },
+    "collaboration_engine": "buddy/hustler_rnd/collaboration.py",
+    "rights_verifier": "host_injection_required_default_deny",
+    "finding_authorizer": "host_injection_required_default_deny"
+  }
+}

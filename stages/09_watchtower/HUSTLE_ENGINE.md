@@ -40,3 +40,16 @@ Run the focused offline tests:
 ```bash
 python -m unittest discover -s tests -p 'test_buddy_hustle_router.py' -v
 ```
+
+## Buddy Hustler & R&D specialist extension
+
+The specialized extension lives in `buddy/hustler_rnd/` and adds two modes without replacing this router:
+
+- **Autonomous Revenue Engines:** micro-SaaS, B2B workflow, content and commerce discovery. Revenue plans are delegated to this existing `BuddyHustleRouter`; the extension does not create a second hustle planner.
+- **R&D & Invention Pipelines:** source-linked literature synthesis, genomics discovery, TRIZ-inspired invention framing, simulation planning and prior-art query preparation. Hypotheses remain unvalidated until independent computational, expert and (where applicable) wet-lab testing.
+
+The Scout, Builder, R&D Synthesizer and Risk/Compliance Gatekeeper are specialist agents. The async dispatcher records commercial plans in the existing `OpportunityLedger` `hustles` lane and research artifacts in its `inventor_support` lane. The existing Watchtower scheduler and Command Center feed remain the canonical integration points. The scheduler hook is still pending; no continuous polling is implied.
+
+Read-only PubMed E-utilities, NCBI Gene, ChEMBL and YouTube Data API collectors require a trusted host-injected per-source authorization callback. API terms, quota, source provenance and reuse rights remain separate checks. Other named sources are catalog-only until their official APIs and terms are verified.
+
+No bank/brokerage transactions, purchases, customer outreach, storefront publication, patent filings, clinical actions, lab operations or dataset training are enabled. A local product-page draft or R&D hypothesis is not a deployed product, revenue result, cure, validated invention or patentability opinion.

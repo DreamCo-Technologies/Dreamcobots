@@ -99,3 +99,16 @@ Buddy can prepare a document checklist, opportunity comparison, business capabil
 The civic source catalog is a curated starter set, not an exhaustive claim. Buddy uses USA.gov's Benefit Finder and state social-services directory, 211 local referral routes, American Job Centers/CareerOneStop and WIOA guidance, SAM.gov and APEX contracting support, Grants.gov, SBA, Treasury CDFI Fund, USDA Rural Development and Wisconsin Economic Development Corporation funding/counseling, CFPB/AnnualCreditReport credit education, USPTO inventor resources and SBIR/STTR. Wisconsin examples include ACCESS benefits, WIOA training, eSupplier and VendorNet.
 
 The read-only feed includes ten guided playbooks: federal benefit discovery, federal contracting registration, federal grant registration, credit improvement, Wisconsin benefit access, 211 community referrals, American Job Center/WIOA support, Wisconsin vendor registration, business launch foundations and inventor commercialization. Funding strategy candidates are unranked and conditional on user-supplied business needs; no eligibility or approval is determined.
+
+## Buddy Hustler & R&D specialist extension
+
+The specialist agent package at `buddy/hustler_rnd/` extends the existing Watchtower lanes and does not add a second scheduler, orchestrator, or evidence ledger:
+
+- Revenue plans delegate to `stages/09_watchtower/hustle_router.py` and are recorded in the existing `hustles` lane.
+- Commerce and price-gap discovery reuse the existing `shopping` lane.
+- Biomedical, genomics, TRIZ and prior-art research records reuse the existing `inventor_support` lane.
+- The shared SQLite store remains `stages/09_watchtower/opportunity_engine.py`; the existing Command Center snapshot remains `opportunity_feed.py`.
+
+The extension supplies Scout, Builder, R&D Synthesizer and Risk/Compliance Gatekeeper agents, read-only PubMed/NCBI Gene/ChEMBL/YouTube collectors, structured LLM synthesis through existing approved provider adapters, and TRIZ-inspired query preparation. Live source calls require trusted per-source authorization. The Watchtower scheduler hook is still pending and scheduled execution remains disabled.
+
+Capital movement, brokerage execution, purchases, paid calls, outbound messages, storefront writes, legal filings, clinical/lab actions and training remain approval-gated or disabled. Scientific hypotheses, prior-art searches and revenue projections are not verified outcomes.
