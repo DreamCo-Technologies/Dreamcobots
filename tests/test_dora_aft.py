@@ -78,7 +78,7 @@ def make_binding(training_dataset="train-v1", training_split="train-split-v1", h
     return VerifiedDataSplitBinding(training=training, private_holdout=holdout)
 
 
-def strategy(seed=17, tokenizer_sha=TOKENIZER_SHA, revision="rev-001", bind=True):
+def strategy(seed=17, tokenizer_sha=TOKENIZER_SHA, revision="aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", bind=True):
     torch.manual_seed(seed)
     model = TinyCausalLM()
     trainer = DoRAAFTStrategy(
@@ -285,7 +285,7 @@ class DoRAAFTTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             checkpoint = Path(directory) / "dora.pt"
             manifest = trainer.export_checkpoint(checkpoint)
-            wrong_revision = strategy(revision="rev-002")
+            wrong_revision = strategy(revision="bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb")
             with self.assertRaisesRegex(TrainingContractError, "base_model_revision"):
                 wrong_revision.load_checkpoint(checkpoint, expected_sha256=manifest["sha256"])
             wrong_tokenizer = strategy(tokenizer_sha="c" * 64)
