@@ -44,8 +44,9 @@ class CollaborationPlanTests(unittest.TestCase):
             activate_collaboration_plan(plan, acceptances)
         active = activate_collaboration_plan(
             plan, acceptances,
-            acceptance_verifier=lambda participant_id, digest, record:
-                record.get("participant_id") == participant_id and record.get("digest") == digest,
+            acceptance_verifier=lambda participant_id, digest, record, plan_record:
+                record.get("participant_id") == participant_id and record.get("digest") == digest
+                and plan_record.get("owner_id") == "owner-1",
         )
         self.assertEqual(active["status"], "ACTIVE_WITHIN_APPROVED_SCOPE")
         self.assertFalse(active["payment_execution"])
@@ -67,7 +68,7 @@ class CollaborationPlanTests(unittest.TestCase):
     def test_reserved_buddy_id_cannot_be_used_as_human_owner(self):
         with self.assertRaises(ValueError):
             create_collaboration_plan(
-                opportunity_id="opp-reserved", owner_id="buddy",
+                opportunity_id="opp-reserved", owner_id="Buddy",
                 tasks=[{"title": "Research customer demand"}],
             )
 
@@ -87,6 +88,9 @@ class CollaborationPlanTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             calculate_net_distribution(gross_receipts_cents=-1, refunds_cents=0, platform_fees_cents=0,
                 approved_expenses_cents=0, revenue_share_bps={"owner": 10000})
+        with self.assertRaises(ValueError):
+            calculate_net_distribution(gross_receipts_cents=100, refunds_cents=0, platform_fees_cents=0,
+                approved_expenses_cents=0, revenue_share_bps={"buddy": 10000})
 
 if __name__ == "__main__":
     unittest.main()
