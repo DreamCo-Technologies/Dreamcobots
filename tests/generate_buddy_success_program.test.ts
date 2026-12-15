@@ -38,9 +38,10 @@ test("normal product and implementation source files remain in inventory", () =>
 
 test("generated and transient build folders do not enter the public resource inventory", () => {
   for (const name of [
-    ".git", ".cache", ".next", ".venv", "attached_assets", "build", "coverage",
-    "dist", "logs", "node_modules", "out", "playwright-report", "reports",
-    "target", "test-results", "tmp",
+    ".git", ".cache", ".next", ".pytest_cache", ".tox", "__pycache__", ".venv",
+    "attached_assets", "build", "compiled_bots", "coverage", "dist", "fixtures",
+    "logs", "node_modules", "out", "playwright-report", "reports", "systems",
+    "target", "test-results", "testdata", "tests", "tmp",
   ]) {
     assert.equal(isResourceInventoryDirectory(name), false, name);
   }
