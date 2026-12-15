@@ -37,17 +37,14 @@ class ChangeImpactTestPolicyTests(unittest.TestCase):
     def test_media_studio_evidence_bridge_imports_colocated_contracts(self):
         bridge_path = ROOT / "tests" / "test_media_studio_consent_pipeline.py"
         bridge_source = bridge_path.read_text(encoding="utf-8")
-        bridge_tree = ast.parse(bridge_source)
-        imports = {
-            alias.name
-            for node in ast.walk(bridge_tree)
-            if isinstance(node, ast.ImportFrom)
-            for alias in node.names
-        }
-        self.assertIn("test_creator_pipeline", imports)
-        self.assertIn("test_creator_renderers", imports)
-        self.assertIn("test_voice_studio", imports)
-        self.assertIn("pytest", imports) if "pytest" in imports else None
+        # The bridge deliberately imports pytest modules lazily by string so
+        # importing this policy test does not require optional media dependencies.
+        for module_name in (
+            "media_studio.tests.test_creator_pipeline",
+            "media_studio.tests.test_creator_renderers",
+            "media_studio.tests.test_voice_studio",
+        ):
+            self.assertIn(module_name, bridge_source)
         expected = {
             "test_enroll_and_synthesize_uses_encrypted_reference_and_returns_verified_metadata": ROOT / "media_studio/tests/test_voice_studio.py",
             "test_submit_execute_persists_artifacts_and_provenance_manifest": ROOT / "media_studio/tests/test_creator_pipeline.py",
