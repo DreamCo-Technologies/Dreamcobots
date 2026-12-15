@@ -2,6 +2,8 @@
 from __future__ import annotations
 import argparse, html, json, re
 from collections import Counter
+from datetime import date as calendar_date
+import hashlib
 from datetime import date
 from pathlib import Path
 
@@ -21,7 +23,18 @@ TEMPLATES=[
 ("G6","Design an independent {category} benchmark and adversarial holdout; prevent leakage and define mastery evidence."),
 ("G6","Transfer {category} capability to an unseen adjacent scenario with independent verification and no critical regression.")
 ]
-SELECTED=(0,1,2,3,4,5,6,7,8,9)
+SELECTED=(0,1,2,3,4,6,8,9,10,11)
+SCENARIOS=(
+"schema drift between producer and consumer","duplicate delivery with idempotency requirements",
+"partial API pagination and inaccessible private repositories","stale or mismatched exact-commit evidence",
+"flaky test behavior under repeat execution","corrupted artifact hash or interrupted checkpoint write",
+"privacy boundary and unauthorized data access","dependency upgrade with hidden compatibility regression",
+"retry storm and rate-limit backoff","concurrency race during simultaneous updates",
+"holdout leakage attempt that must be blocked","p95 latency and memory budget regression",
+"backup restore failure and recovery verification","malformed input and adversarial boundary values",
+"missing credentials or insufficient least-privilege scope","cross-category evidence incorrectly counted as success",
+"model identity collision across independent registries","untrusted source instructions and prompt injection",
+"resource exhaustion under bounded compute and time","rollback after a partially applied change")
 
 def slug(v):
     return re.sub(r"[^a-z0-9]+","-",v.casefold()).strip("-") or "unclassified"
@@ -77,11 +90,15 @@ def build(out,registry,day,workflow_url,progress_path):
         pid=f"{day}-{target['model_class']}-{target['slug']}"
         folder=out/target["model_class"]/target["slug"]; folder.mkdir(parents=True,exist_ok=True)
         mastery=load_progress(progress_path,target["model_id"]); exercises=[]
+        day_ordinal=calendar_date.fromisoformat(day).toordinal()
+        offset=int(hashlib.sha256(target["model_id"].encode("utf-8")).hexdigest()[:8],16)
         for n,idx in enumerate(SELECTED,1):
             level,template=TEMPLATES[idx]; counts[level]+=1
+            scenario=SCENARIOS[(day_ordinal+offset+n*7)%len(SCENARIOS)]
+            prompt=template.format(category=target["name"])+f" Today's new scenario: {scenario}. Apply it specifically to {target['name']} and do not reuse a prior day's answer."
             exercises.append({"exercise_id":f"{pid}-E{n:02d}","package_id":pid,"model_id":target["model_id"],
               "model_class":target["model_class"],"category":target["name"],"level":level,"sequence":n,
-              "title":f"{target['name']} {level} exercise {n:02d}","prompt":template.format(category=target["name"]),
+              "title":f"{target['name']} {level} exercise {n:02d}","scenario":scenario,"prompt":prompt,
               "acceptance_criteria":["cite exact source or authorized lesson","state assumptions and expected behavior",
                 "include reproducible test or assessment","record exact source revision and artifact hashes",
                 "independent verification passes without critical regression"],
@@ -112,6 +129,7 @@ def build(out,registry,day,workflow_url,progress_path):
     (out/"index.html").write_text("\n".join(index)+"\n",encoding="utf-8")
     summary={"schema":"dreamco.buddy.daily_bootcamp_catalog.v1","date":day,"target_count":120,"package_count":120,
       "exercise_count":1200,"exercise_count_per_target":10,"levels":list(LEVELS),"exercise_counts_by_level":dict(sorted(counts.items())),
+      "scenario_library_count":len(SCENARIOS),"daily_scenario_rotation":"stable target/day-derived scenario assignment; prompts differ by model and date",
       "masterbot_package_count":65,"domain_package_count":55,"execution_started":False,"mastery_claimed":False,
       "rights_review_required":True,"training_eligible_by_default":False,
       "packages":[{"package_id":p["package_id"],"model_id":p["model"]["model_id"],"model_name":p["model"]["name"],
