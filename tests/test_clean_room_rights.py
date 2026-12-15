@@ -76,6 +76,21 @@ class CleanRoomRightsTests(unittest.TestCase):
         self.assertIn("verbatim_third_party_source_cannot_enter_clean_room_training_corpus",
                       result["failures"])
 
+    def test_reference_only_and_unknown_ownership_cannot_train(self):
+        for ownership in ("third_party_reference_only", "unknown_do_not_publish"):
+            source = valid_source()
+            source["ownership_class"] = ownership
+            result = assess_clean_room_source(source, ["train_models"])
+            self.assertFalse(result["eligible"], ownership)
+            self.assertIn("ownership_class_not_eligible_for_model_training", result["failures"])
+
+    def test_share_alike_obligation_blocks_proprietary_training(self):
+        source = valid_source()
+        source["share_alike_required"] = True
+        result = assess_clean_room_source(source, ["train_models", "commercial_use"])
+        self.assertFalse(result["eligible"])
+        self.assertIn("share_alike_obligation_not_approved_for_proprietary_pipeline", result["failures"])
+
     def test_missing_privacy_or_consent_review_blocks(self):
         source = valid_source()
         source["privacy_review"] = "PENDING"
