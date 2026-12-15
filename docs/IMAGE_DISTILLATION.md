@@ -66,3 +66,15 @@ TRAINING_APPROVED. It does not yet provide a durable duplicate index, annotation
 service, dataset-signing workflow, vision trainer, independent evaluator, or production
 deployment. Those require separate implementation and evidence. The tests use tiny
 synthetic fixtures only; no private or copyrighted training corpus is committed.
+
+
+## DreamCo vision-training vertical slice
+
+The current repository adds a bounded supervised image-classification worker:
+
+- `buddy/training/vision_training.py` invokes the canonical `TrainingReadinessGate` inside the worker using externally pinned public-key fingerprints, exact source commit, signed dataset/ticket/compute/worker artifacts, and the canonical private holdout. It binds the gate-verified train and holdout hashes to the dataset manifest; callers cannot pass a boolean or caller-constructed gate result to authorize execution. The current worker is CPU-only. Accelerator execution remains blocked until the canonical signed worker policy exposes and verifies an explicit device allowlist.
+- `buddy/evaluation/vision_evaluator.py` performs a no-gradient private-holdout evaluation.
+- `scripts/build_image_training_corpus.py` builds a metadata index only after a separate signed dataset approval, item-level rights, commercial-use permission, privacy review, and group-preserving split validation.
+- `scripts/evaluate_image_distillation.py` verifies the actual checkpoint hash and evaluation receipt.
+
+This is not yet an implemented detector, segmentation model, OCR system, video model, audio model, or general multimodal model. Those remain separate task-specific training and evaluation projects. The new worker has not been run on a real approved image dataset in this PR, so no vision weights, metrics, or trained status are claimed. All generated checkpoints remain unreleased until the independent model-release gate approves them.
