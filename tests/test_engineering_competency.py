@@ -6,6 +6,7 @@ from buddy.learning.engineering_competency import (
     PASS_SCORE,
     QUESTION_COUNT,
     create_exam,
+    exam_for_student,
     grade_exam,
     load_exam,
 )
@@ -40,6 +41,16 @@ class EngineeringCompetencyExamTests(unittest.TestCase):
             for question in exam.questions
         }
         self.assertEqual(len(correct_policies), QUESTION_COUNT)
+
+    def test_student_export_excludes_the_private_answer_key(self):
+        exam = create_exam("repo-test:main:student-export", self.database)
+        student_payload = exam_for_student(exam)
+        serialized = str(student_payload)
+        self.assertEqual(student_payload["question_count"], QUESTION_COUNT)
+        self.assertEqual(student_payload["question_set_sha256"], exam.question_set_sha256)
+        self.assertNotIn("_answer_key", serialized)
+        self.assertNotIn("correct_letter", serialized)
+        self.assertEqual(len(student_payload["questions"]), QUESTION_COUNT)
 
     def test_exactly_92_percent_and_practical_review_qualifies(self):
         exam = create_exam("repo-test:main:92pct", self.database)
