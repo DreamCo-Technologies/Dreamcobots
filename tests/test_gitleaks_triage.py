@@ -69,7 +69,9 @@ class GitleaksTriageTests(unittest.TestCase):
     def test_identical_secret_values_at_distinct_fingerprints_are_not_correlated(self):
         _, triage = build_triage([
             self.finding(),
-            self.finding(Fingerprint="tests/other.py:bbbbbbbb:7", File="tests/other.py"),
+            self.finding(
+                Fingerprint="tests/other.py:bbbbbbbb:7", File="tests/other.py"
+            ),
         ])
         self.assertEqual(triage["finding_count"], 2)
         self.assertEqual(triage["redacted_occurrence_group_count"], 2)
@@ -89,12 +91,19 @@ class GitleaksTriageTests(unittest.TestCase):
         self.assertEqual(redacted[0]["Secret"], "[REDACTED]")
 
     def test_every_finding_remains_manual_review_required(self):
-        _, triage = build_triage([self.finding(), self.finding(RuleID="stripe-access-token")])
+        _, triage = build_triage(
+            [self.finding(), self.finding(RuleID="stripe-access-token")]
+        )
         self.assertEqual(triage["findings_by_rule"], {
             "generic-api-key": 1,
             "stripe-access-token": 1,
         })
-        self.assertTrue(all(group["review_status"] == "manual_review_required" for group in triage["groups"]))
+        self.assertTrue(
+            all(
+                group["review_status"] == "manual_review_required"
+                for group in triage["groups"]
+            )
+        )
         self.assertIn("no finding is auto-classified", triage["release_policy"])
 
     def test_cli_writes_only_redacted_report_and_safe_inventory(self):
@@ -118,9 +127,14 @@ class GitleaksTriageTests(unittest.TestCase):
                 self.assertEqual(main(), 0)
             redacted_text = redacted_path.read_text(encoding="utf-8")
             triage_text = triage_path.read_text(encoding="utf-8")
-            self.assertNotIn("synthetic-fixture", redacted_text + triage_text + stdout.getvalue())
+            self.assertNotIn(
+                "synthetic-fixture", redacted_text + triage_text + stdout.getvalue()
+            )
             self.assertNotIn("secret_sha256", triage_text)
-            self.assertRegex(json.loads(triage_text)["groups"][0]["group_id"], r"^occurrence:[0-9a-f]{64}$")
+            self.assertRegex(
+                json.loads(triage_text)["groups"][0]["group_id"],
+                r"^occurrence:[0-9a-f]{64}$",
+            )
             self.assertEqual(json.loads(redacted_text)[0]["Secret"], "[REDACTED]")
             self.assertEqual(json.loads(triage_text)["scanned_commit_sha"], "d" * 40)
 
