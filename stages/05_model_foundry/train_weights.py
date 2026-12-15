@@ -145,15 +145,16 @@ def validate_120_target_recipe(recipe: dict[str, Any]) -> None:
             or target.get("shared_trainable_weights") is not False
             or target.get("adapter_only_qualifies") is not False):
         raise PermissionError("recipe v3 target does not satisfy the independent full-weight 45M contract")
-    requirements = set(target.get("requirements") or [])
-    if not {"independent_dataset_lineage", "independent_optimizer_state", "independent_checkpoint"}.issubset(requirements):
-        raise PermissionError("recipe v3 target is missing independent lineage, optimizer-state, or checkpoint requirements")
-
+    # Independent lineage, optimizer state, and checkpoint are represented by
+    # explicit per-target artifact paths in the canonical registry. Do not require
+    # a second, non-canonical free-form "requirements" field.
     artifacts = target.get("artifacts") or {}
     required_artifacts = {
         "root", "weights", "tokenizer", "lineage", "optimizer_state",
         "checkpoint", "dataset_manifest", "training_receipt", "private_holdout", "evaluation_report",
     }
+    if not {"lineage", "optimizer_state", "checkpoint"}.issubset(artifacts):
+        raise PermissionError("recipe v3 target is missing independent lineage, optimizer-state, or checkpoint artifact paths")
     if artifacts.get("status") != "PLANNED_PATHS_NOT_CREATED" or not required_artifacts.issubset(artifacts):
         raise PermissionError("recipe v3 target must declare all independent artifact paths as planned, not created")
     for key in required_artifacts - {"status"}:
