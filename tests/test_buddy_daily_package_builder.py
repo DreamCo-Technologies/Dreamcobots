@@ -1,4 +1,5 @@
 import json
+import hashlib
 from pathlib import Path
 from buddy.bootcamp.daily_package_builder import build, LEVELS
 
@@ -26,6 +27,10 @@ def test_daily_builder_creates_120_independent_packages_and_1200_exercises(tmp_p
     images = list(out.glob("**/learning-map.svg"))
     assert len(manifests) == 120
     assert len(images) == 120
+    catalog = json.loads((out / "catalog.json").read_text(encoding="utf-8"))
+    for entry in catalog["packages"]:
+        manifest = out / entry["manifest"]
+        assert hashlib.sha256(manifest.read_bytes()).hexdigest() == entry["manifest_sha256"]
     for path in manifests:
         package = json.loads(path.read_text(encoding="utf-8"))
         assert package["exercise_count"] == 10
@@ -40,6 +45,8 @@ def test_daily_builder_creates_120_independent_packages_and_1200_exercises(tmp_p
         assert package["run_control"]["execution_started"] is False
         assert package["training_execution"]["automatic_training"] is False
         assert package["training_execution"]["status"] == "NOT_AUTHORIZED"
+        assert len(package["exercise_set_sha256"]) == 64
+        assert len(package["learning_map_sha256"]) == 64
         assert all(not exercise["training_eligible"] for exercise in package["exercises"])
 
 
