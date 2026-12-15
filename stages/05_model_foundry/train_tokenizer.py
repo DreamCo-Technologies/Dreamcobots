@@ -1,6 +1,7 @@
 """Build a tokenizer from signed, commercially cleared train records.
 
-The default scratch backend is DreamCo's local byte tokenizer and has no
+The default scratch backend learns deterministic byte-level BPE merges from
+the signed train split while retaining complete UTF-8 byte fallback. It has no
 Hugging Face or remote-service dependency. Hugging Face interoperability is
 an explicit optional backend.
 """
@@ -10,7 +11,12 @@ import argparse
 import hashlib
 import json
 import re
+import sys
 from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[2]
+if str(ROOT) not in sys.path:
+    sys.path.insert(0, str(ROOT))
 
 try:
     from .guardrails import iter_authorized_records, require_model_authorization, verify_signed_manifest, require_network_namespace_isolation
@@ -24,9 +30,10 @@ except ImportError:
 SPECIAL_TOKENS = LOCAL_SPECIAL_TOKENS
 
 def corpus(manifest, division_id=None, split="train"):
-    """Yield first-seen unique normalized train text to avoid redundant tokenizer work."""
+    """Yield deduplicated normalized text from exactly the requested data split."""
     seen = set()
-    for row in iter_authorized_records(manifest, categories={"study_guides", "verified_trajectories", "general_replay"}, splits={split}, division_id=division_id):
+    categories = {"holdout_benchmarks"} if split == "holdout" else {"study_guides", "verified_trajectories", "general_replay"}
+    for row in iter_authorized_records(manifest, categories=categories, splits={split}, division_id=division_id):
         fields = [row.get("title", ""), row.get("core_concepts", ""),
                   row.get("worked_examples", ""), row.get("content", "")]
         objectives = row.get("learning_objectives", [])
