@@ -74,14 +74,14 @@ class GovernedAgentSpineTests(unittest.TestCase):
         self.assertEqual(len(result["outputs_hash"]), 64)
         self.assertEqual(len(result["receipt_sha256"]), 64)
         self.assertEqual(len(result["receipt_signature"]), 64)
-        self.assertEqual(self.rows("governed_execution_receipts"), 1)
+        self.assertEqual(self.rows("execution_receipts"), 1)
         self.assertEqual(self.rows("governed_execution_state"), 1)
 
     def test_policy_denial_is_recorded_and_never_executes(self):
         result = self.engine(policy=False).run("blocked objective", {})
         self.assertEqual(result["status"], "BLOCKED")
         self.assertEqual(self.calls, 0)
-        self.assertEqual(self.rows("governed_execution_receipts"), 1)
+        self.assertEqual(self.rows("execution_receipts"), 1)
         self.assertEqual(self.rows("governed_execution_state"), 0)
 
     def test_network_enabled_capability_is_rejected_before_execution(self):
@@ -94,7 +94,7 @@ class GovernedAgentSpineTests(unittest.TestCase):
     def test_failed_deterministic_verification_does_not_commit_state(self):
         result = self.engine(verifier=False).run("test", {})
         self.assertEqual(result["status"], "FAILED")
-        self.assertEqual(self.rows("governed_execution_receipts"), 1)
+        self.assertEqual(self.rows("execution_receipts"), 1)
         self.assertEqual(self.rows("governed_execution_state"), 0)
 
     def test_receipt_verification_detects_tampering(self):
@@ -123,7 +123,7 @@ class GovernedAgentSpineTests(unittest.TestCase):
         self.assertEqual(result["status"], "FAILED")
         self.assertEqual(result["failure_code"], "sandbox_output_not_json_serializable")
         self.assertEqual(result["outputs"], {})
-        self.assertEqual(self.rows("governed_execution_receipts"), 1)
+        self.assertEqual(self.rows("execution_receipts"), 1)
         self.assertEqual(self.rows("governed_execution_state"), 0)
 
     def test_empty_verifier_checks_fail_closed(self):
