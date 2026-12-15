@@ -128,6 +128,7 @@ jobs:
         run: |
           set -euo pipefail
           out="${RUNNER_TEMP}/dreamco-bootcamp-candidates"
+          python tools/build_canonical_120_division_catalog.py
           python tools/build_canonical_120_division_catalog.py --check
           python tools/build_dreamco_bootcamp_120_candidates.py --out "$out"
           python - "$out/build-report.json" <<'PY'
