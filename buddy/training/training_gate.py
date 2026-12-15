@@ -201,9 +201,12 @@ class TrainingReadinessGate:
             raise PermissionError("training dataset path does not match the signed manifest")
         return entry, actual
 
-    def _holdout(self, paths: dict[str, Path]) -> tuple[str, float]:
+    def _holdout(self, target_id: str, paths: dict[str, Path]) -> tuple[str, float]:
         holdout = paths["private_holdout"]
-        if holdout.stat().st_size == 0 or holdout == paths["training_data"]:
+        expected = (self.root / "data" / "private_holdouts" / f"{target_id}.jsonl").resolve()
+        if holdout != expected:
+            raise PermissionError("private holdout must use the isolated canonical data/private_holdouts/<target>.jsonl location")
+        if holdout.stat().st_size == 0 or holdout == paths["training_data"] or holdout in paths["training_data"].parents:
             raise PermissionError("private holdout must be a non-empty, separate file")
         train_grams = _jsonl_ngrams(paths["training_data"])
         holdout_grams = _jsonl_ngrams(holdout)
@@ -347,7 +350,7 @@ class TrainingReadinessGate:
 
         if checks["authorized_datasets"]["passed"]:
             try:
-                holdout_sha, overlap = self._holdout(paths)
+                holdout_sha, overlap = self._holdout(target_id, paths)
                 checks["private_holdouts"] = {"passed": True, "sha256": holdout_sha, "13gram_overlap": overlap}
             except Exception as exc:
                 checks["private_holdouts"] = {"passed": False, "detail": str(exc)}
