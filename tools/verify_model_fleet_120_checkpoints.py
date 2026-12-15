@@ -77,6 +77,15 @@ def verify_one(model: dict[str, Any], scope: str) -> dict[str, Any]:
         valid_tokenizer = False
     if not valid_tokenizer:
         raise ValueError("tokenizer does not satisfy the complete 512-token byte-fallback/BPE contract")
+    if schema == "dreamco.local_byte_tokenizer.v3":
+        import sys
+        native_path = str(ROOT / "stages" / "05_model_foundry")
+        if native_path not in sys.path:
+            sys.path.insert(0, native_path)
+        from local_byte_tokenizer import LocalByteTokenizer
+        loaded_tokenizer = LocalByteTokenizer.from_pretrained(tokenizer.parent)
+        if len(loaded_tokenizer) != 512 or len(loaded_tokenizer.merges) != 244:
+            raise ValueError("native byte-BPE tokenizer merge sequence failed runtime validation")
 
     evidence = json.loads(receipt.read_text(encoding="utf-8"))
     if not isinstance(evidence, dict) or evidence.get("model_id") != model_id:
