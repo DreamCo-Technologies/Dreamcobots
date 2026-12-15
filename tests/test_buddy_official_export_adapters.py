@@ -15,8 +15,8 @@ def test_official_export_portals_are_user_action_handoffs_only():
     registry.register(SpotifyOAuthApiClient(lambda token: object()))
     sources = {item.source_id: item for item in registry.discover()}
     assert sources["google_takeout"].export_url == "https://takeout.google.com/"
-    assert sources["meta_download"].capabilities == ("official_export_portal", "user_download_upload")
-    assert sources["spotify_oauth_api"].capabilities == ("oauth_scoped_read",)
+    assert sources["meta_download"].capabilities == ("official_export_portal", "user_download_upload", "export_request")
+    assert sources["spotify_oauth_api"].capabilities == ("oauth_scoped_read", "export_request")
     request = registry.request_export("spotify_privacy_export", ["spotify_listening_history"])
     assert request["status"] == "USER_ACTION_REQUIRED"
     assert request["training_allowed"] is False
