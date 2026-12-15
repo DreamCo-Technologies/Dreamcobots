@@ -122,8 +122,8 @@ class TrainingStrategyCollegeTests(unittest.TestCase):
             VerifiedDataSplitBinding(binding.training, invalid_holdout).validate("sealed-holdout-v1")
 
     def test_certification_rejects_split_leakage(self):
-        train = [{"record_id": "same", "text": "a b"}]
-        holdout = [{"record_id": "same", "text": "a b"}]
+        train = [{"record_id": "same", "dataset_id": "training-dataset-v1", "split_id": "train-split-v1", "text": "a b"}]
+        holdout = [{"record_id": "same", "dataset_id": "private-holdout-v1", "split_id": "sealed-holdout-v1", "text": "a b"}]
         with tempfile.TemporaryDirectory() as directory:
             with self.assertRaisesRegex(TrainingContractError, "leakage"):
                 certify_strategy(candidate=BetterCandidate(), baseline=NGramMarkovStrategy(),
@@ -133,8 +133,8 @@ class TrainingStrategyCollegeTests(unittest.TestCase):
                     evidence_ledger=Path(directory) / "evidence.jsonl")
 
     def test_certification_writes_auditable_candidate_evidence(self):
-        train = [{"record_id": "t1", "text": "red blue red"}, {"record_id": "t2", "text": "red blue green"}]
-        holdout = [{"record_id": "h1", "text": "red blue green"}]
+        train = [{"record_id": "t1", "dataset_id": "training-dataset-v1", "split_id": "train-split-v1", "text": "red blue red"}, {"record_id": "t2", "dataset_id": "training-dataset-v1", "split_id": "train-split-v1", "text": "red blue green"}]
+        holdout = [{"record_id": "h1", "dataset_id": "private-holdout-v1", "split_id": "sealed-holdout-v1", "text": "red blue green"}]
         with tempfile.TemporaryDirectory() as directory:
             evidence = certify_strategy(candidate=BetterCandidate(), baseline=NGramMarkovStrategy(),
                 train_records=train, holdout_records=holdout, division_target="masterbot:001",
