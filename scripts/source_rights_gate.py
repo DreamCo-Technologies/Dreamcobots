@@ -34,6 +34,11 @@ def evaluate(manifest: dict[str, Any]) -> dict[str, Any]:
             errors.append(f"{prefix}_commercial_permission_missing")
         if not record.get("source_rights_refs"):
             errors.append(f"{prefix}_source_rights_refs_missing")
+        license_id = record.get("license_id")
+        if license_id not in ALLOWED_LICENSES:
+            errors.append(f"{prefix}_license_not_allowlisted")
+        if license_id == "DREAMCO_INTERNAL_OWNED" and record.get("ownership_verified") is not True:
+            errors.append(f"{prefix}_dreamco_ownership_not_verified")
         if not record.get("content_sha256") or len(str(record.get("content_sha256"))) != 64:
             errors.append(f"{prefix}_content_hash_invalid")
     return {
