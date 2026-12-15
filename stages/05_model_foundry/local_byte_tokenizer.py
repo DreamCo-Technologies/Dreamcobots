@@ -98,7 +98,16 @@ class LocalByteTokenizer:
         }, indent=2) + "\n", encoding="utf-8")
 
     @classmethod
-    def from_pretrained(cls, directory: Path) -> "LocalByteTokenizer":
+    def from_pretrained(cls, directory: Path):
+        manifest_path = directory / "foundry-tokenizer-manifest.json"
+        if manifest_path.is_file():
+            manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+            if manifest.get("backend") == "dreamco_local_bpe":
+                try:
+                    from .local_bpe_tokenizer import LocalBPETokenizer
+                except ImportError:
+                    from local_bpe_tokenizer import LocalBPETokenizer
+                return LocalBPETokenizer.from_pretrained(directory)
         path = directory / "tokenizer.json"
         payload = json.loads(path.read_text(encoding="utf-8"))
         if payload.get("schema") != SCHEMA:
