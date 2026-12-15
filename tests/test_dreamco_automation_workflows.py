@@ -28,6 +28,7 @@ class DreamCoAutomationWorkflowTests(unittest.TestCase):
         text = FORMATTER.read_text(encoding="utf-8")
         self.assertIn("pull_request:", text)
         self.assertIn("workflow_dispatch:", text)
+        self.assertIn("github.ref == 'refs/heads/main'", text)
         self.assertIn("head.repo?.full_name", text)
         self.assertIn('pr.head.ref === "main"', text)
         self.assertIn('ruff check "${files[@]}"', text)
