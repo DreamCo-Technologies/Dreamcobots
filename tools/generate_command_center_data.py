@@ -431,11 +431,13 @@ def build_bootcamp_readiness() -> dict[str, Any]:
     """Project real curriculum and canonical division records without implying training."""
     sys.path.insert(0, str(ROOT))
     from scripts.build_dreamco_curriculum import SOURCE as CURRICULUM_SOURCE, build as build_curriculum
+    from scripts.build_bootcamp_learning_maps import build as build_learning_maps
     blueprint = read_json(CURRICULUM_SOURCE)
     compiled = build_curriculum(blueprint)
     divisions = read_json(ROOT / "config" / "generated" / "canonical-120-division-catalog.json")
     rows = divisions.get("divisions", [])
     model_statuses = Counter(str(row.get("model_status", "unknown")) for row in rows)
+    learning_maps = build_learning_maps()
     trained = sum(count for status, count in model_statuses.items()
                   if status in {"TRAINED", "TRAINED_VERIFIED", "PRODUCTION_READY"})
     vision_training = ROOT / "buddy" / "training" / "vision_training.py"
@@ -453,6 +455,12 @@ def build_bootcamp_readiness() -> dict[str, Any]:
             "original_lesson_drafts": compiled["summary"]["lesson_count"],
             "trained_full_weight_models": trained,
             "published_courses": 0,
+            "division_learning_map_suggestions": learning_maps["summary"]["mapped_suggestions"],
+            "division_learning_map_unmapped": learning_maps["summary"]["unmapped"],
+            "owner_approved_division_maps": learning_maps["summary"]["owner_approved_mappings"],
+            "rights_approved_course_assets": 0,
+            "originality_reviewed_course_assets": 0,
+            "five_prerequisite_gate_integration": "DEPENDENCY_PR_19474_PENDING",
             "vision_ingestion_module_present": image_ingestion.exists(),
             "vision_training_module_present": vision_training.exists(),
             "vision_evaluator_module_present": vision_evaluator.exists(),
@@ -464,6 +472,10 @@ def build_bootcamp_readiness() -> dict[str, Any]:
             "G0_G6_blueprint_coverage": round(len(blueprint.get("levels", [])) / 7 * 100, 2),
             "course_blueprint_coverage": round(compiled["summary"]["course_count"] / 49 * 100, 2),
             "published_course_approval": 0.0,
+            "division_map_owner_approval": 0.0,
+            "curriculum_rights_approval": 0.0,
+            "originality_review_completion": 0.0,
+            "course_test_execution": 0.0,
             "full_weight_model_training": round(trained / 120 * 100, 2),
             "vision_model_training": 0.0,
             "production_verified_training_targets": 0.0
