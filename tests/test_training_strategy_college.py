@@ -124,6 +124,19 @@ class TrainingStrategyCollegeTests(unittest.TestCase):
         self.assertEqual(COLLEGES[2]["strategies"]["dora"], "planned")
         self.assertEqual(COLLEGES[4]["strategies"]["white_box_logit_kl_distillation"], "planned")
 
+    def test_bakeoff_runner_rejects_reused_strategy_instances(self):
+        targets = canonical_catalog()["divisions"][:2]
+        shared_candidate = BetterCandidate()
+        with tempfile.TemporaryDirectory() as directory:
+            with self.assertRaisesRegex(TrainingContractError, "fresh, independent"):
+                run_bakeoffs(
+                    targets=targets, data_loader=FixtureLoader(),
+                    candidate_factory=lambda target: shared_candidate,
+                    baseline_factory=lambda target: NGramMarkovStrategy(),
+                    checkpoint_root=Path(directory) / "checkpoints",
+                    evidence_ledger=Path(directory) / "evidence.jsonl",
+                )
+
     def test_bakeoff_runner_rejects_mixed_benchmark_suites(self):
         targets = canonical_catalog()["divisions"][:2]
         with tempfile.TemporaryDirectory() as directory:
