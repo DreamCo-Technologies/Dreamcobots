@@ -951,6 +951,15 @@
         "tests/conversation-owner-isolation.integration.test.ts"
       ],
       "reason": "Real-estate buyer buybox owner isolation and privacy-safe proof-reference validation."
+    },
+    {
+      "sources": [
+        "buddy/models/backend_probes.py"
+      ],
+      "tests": [
+        "tests/test_backend_probes.py"
+      ],
+      "reason": "Loopback-only model backend probes, bounded local HTTP behavior, and explicit no-remote-fallback guarantees."
     }
   ],
   "evidence_rules": {
