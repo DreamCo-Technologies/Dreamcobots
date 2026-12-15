@@ -15,6 +15,11 @@ from media_studio.core.consent_policy import (
 
 
 @pytest.fixture
+@pytest.fixture(autouse=True)
+def local_test_signing_mode(monkeypatch):
+    monkeypatch.setenv("BUDDY_SIGNING_MODE", "local_test")
+
+
 def store(tmp_path):
     verifier = lambda subject, attestation, context: attestation == f"consent:{subject}:{context['asset_id']}"
     live = lambda subject, attestation, context: attestation == f"live:{subject}:{context['asset_id']}"
@@ -344,3 +349,45 @@ def test_persona_self_consent_is_scoped_and_revocable(store):
             tenant_id="tenant-a", authenticated_requester_id="owner-a",
             asset_id="self-persona-voice", purpose="persona", operation="generate",
         )
+
+
+def test_consent_policy_store_requires_kms_signer_outside_local_test_mode(tmp_path, monkeypatch):
+    monkeypatch.delenv("BUDDY_SIGNING_MODE", raising=False)
+    with pytest.raises(RuntimeError, match="KMS/HSM signer"):
+        ConsentPolicyStore(tmp_path / "production.db", b"x" * 32)
+
+
+def test_consent_policy_store_persists_and_verifies_kms_signature_metadata(tmp_path):
+    import hashlib
+    from media_studio.rights.signing import AwsKmsSigner
+
+    class FakeKms:
+        def __init__(self):
+            self.signatures = {}
+        def sign(self, **kwargs):
+            signature = hashlib.sha256(kwargs["KeyId"].encode() + kwargs["Message"]).digest()
+            self.signatures[signature] = (kwargs["KeyId"], kwargs["Message"])
+            return {"Signature": signature}
+        def verify(self, **kwargs):
+            return {"SignatureValid": self.signatures.get(kwargs["Signature"]) == (kwargs["KeyId"], kwargs["Message"])}
+
+    signer = AwsKmsSigner(FakeKms(), "arn:aws:kms:us-east-1:123456789012:key/rights-key",
+                          key_version="key-version-7", signing_context="dreamco.consent.test.v1")
+    policy = ConsentPolicyStore(
+        tmp_path / "kms.db", b"k" * 32, consent_verifier=lambda *args: True,
+        liveness_verifier=lambda *args: True, signer=signer,
+    )
+    consent_id = policy.create_self_consent(
+        tenant_id="tenant-a", authenticated_subject_id="owner-a", asset_id="asset-a",
+        modality="voice", allowed_purposes=["social"], allowed_operations=["generate"],
+        commercial_permitted=False, consent_attestation="verified-consent",
+    )
+    row = policy.authorize(
+        tenant_id="tenant-a", authenticated_requester_id="owner-a", asset_id="asset-a",
+        purpose="social", operation="generate",
+    )
+    assert row["consent_id"] == consent_id
+    assert row["record_key_id"] == signer.key_id
+    assert row["record_key_version"] == "key-version-7"
+    assert row["record_signature_algorithm"] == "ECDSA_SHA_256"
+    assert row["record_signing_context"] == "dreamco.consent.test.v1"
