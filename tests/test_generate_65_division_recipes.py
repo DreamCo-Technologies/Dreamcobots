@@ -53,7 +53,7 @@ def fixture_policy():
             "parameter_count_method": "native_model_factory_tensor_count_verified_by_unit_tests; per_lane_checkpoint_tensor_count_pending"
         },
         "tokenizer": {
-            "implementation": "DreamCo native byte-fallback tokenizer",
+            "implementation": "DreamCo native byte-level BPE tokenizer with full UTF-8 byte fallback",
             "vocab_size": 512,
             "special_tokens": ["<|pad|>", "<|bos|>", "<|eos|>", "<|unk|>", "<|system|>", "<|user|>", "<|assistant|>", "<|tool_call|>", "<|division_id|>", "<|sandbox_stdout|>", "<|teach_back|>", "<|rubric_pass|>"]
         },
