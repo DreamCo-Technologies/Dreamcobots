@@ -24,6 +24,14 @@ class HustlerRndTests(unittest.TestCase):
             demand_score=0.8, feasibility_score=0.7, novelty_score=0.4,
         )
 
+    def test_curriculum_defines_buddy_first_owner_and_team_revenue_modes(self):
+        curriculum = __import__("json").loads(Path("config/buddy_hustler_curriculum.json").read_text(encoding="utf-8"))
+        arrangements = {row["id"] for row in curriculum["operating_modes"][0]["execution_arrangements"]}
+        self.assertEqual(arrangements, {"buddy_led", "owner_assisted", "multi_user_collaboration"})
+        self.assertTrue(curriculum["policy"]["buddy_first_execution_required"])
+        self.assertTrue(curriculum["policy"]["cross_user_data_access_denied_by_default"])
+        self.assertTrue(curriculum["policy"]["no_automatic_payouts"])
+
     def test_scout_requires_rights_verified_evidence(self):
         item = ScoutAgent().score(self.opportunity(rights="REVIEW_REQUIRED"))
         self.assertEqual(item.status, WorkStatus.NEEDS_EVIDENCE)
@@ -96,6 +104,7 @@ class HustlerRndTests(unittest.TestCase):
             item = self.opportunity()
             result = __import__("asyncio").run(dispatcher.dispatch_revenue([item]))
             self.assertEqual(result["status"], "STAGED_WITH_EVIDENCE_GAPS")
+            self.assertTrue(result["results"][0]["risk_review"]["allowed"])
             self.assertEqual(result["canonical_ledger"], "stages/09_watchtower/opportunity_engine.py")
             self.assertFalse(result["external_side_effects"])
             receipts = ledger.list_receipts("hustles")
