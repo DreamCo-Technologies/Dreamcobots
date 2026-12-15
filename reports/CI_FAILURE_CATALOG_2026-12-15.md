@@ -110,3 +110,53 @@ No API-provider key, new paid model call, or paid coding action has been configu
 ## Definition of resolved
 
 A failure is resolved only when its root cause is reproduced, a minimal fix and regression test are committed to an isolated PR, the exact repaired SHA passes focused and dependent required checks, the owner reviews/merges it, and post-merge verification succeeds. Cancelled, skipped, action_required, missing, or startup-failure-with-zero-jobs evidence is never green.
+
+
+## Latest daily audit — December 15, 2026
+
+This section is the latest live snapshot and supersedes earlier PR heads, check counts, and inbox coverage figures above. Historical entries are retained rather than silently rewritten.
+
+### Coverage and limitations
+
+- Dynamically inventoried 19 accessible `DreamCo-Technologies` repositories.
+- Open PR search returned 79 for `DreamCo-Technologies/Dreamcobots`, 1 for `DreamCo-Command-Center`, and 1 for `dreamco-rust-runtime`. Frontier Trust has 2 open PRs. The main repository issue search returned 100 results; that is not a complete historical issue inventory.
+- Gmail query `after:2026/12/14 {DreamCo Dreamcobots Buddy} {github GitHub Actions workflow failure failed pull request}` returned 50 threads on its first page with an estimate of at least 201 matches and a next-page token. Follow-up repository/sender queries encountered HTTP 429. No full message threads were read, no Gmail thread was correlated to a live GitHub run, and no labels were applied. The seven approved labels already exist. Gmail coverage is incomplete.
+- No raw email bodies, secrets, credentials, unrelated messages, or personal data were copied into repository files or training corpora.
+
+### Current CI failure clusters
+
+- `DreamCo PR Review and MR Issue Gate` remains a live startup failure. On PR #19526 exact head `346d0cbe31366b1fe8b19c121b75db88df22732c`, run `49592506769` concluded `startup_failure`; the Jobs API returned zero jobs. This is not a unit-test failure. The manual-dispatch isolation repair is present in the PR branch, but the separate pull_request_target startup failure remains unexplained and unresolved.
+- `Buddy Bounded Transient Actions Retry` reports 2,500 workflow runs for December 15. The first 100-run page contained 60 queued, 13 pending, 2 startup failures, and 25 cancelled runs. The trigger list previously included workflows outside the classifier allowlist and ran an explicit no-op job for successful workflow_run events. PR #19526 now proposes matching workflow_run triggers to the 18-name safe allowlist, removing the no-op runner job, adding path filters, and testing the exact same-repository PR head with read-only permissions. These changes are unverified until CI completes.
+- Across the first 50 recent default-branch run records for each of the other 18 organization repositories, 141 historical failures belonged to the legacy `buddy-repository-intake.yml` workflow. Six additional historical failures were observed: three Rust Runtime CI failures, one old Command Center Pages Link Check failure, and two Language Labs CI failures. The sampled legacy runs had zero jobs; the replacement `Buddy Specialist Repository Intake` and latest visible language-specific default-branch workflows succeeded on all 18 repositories. These are classified as historical/superseded, not as a complete historical reconciliation.
+- Frontier Trust run `49585754015` on `748bdef97b482282ee1d3891918bce03dac11945` confirms Actions Failure Watch attempts issue operations while GitHub Issues are disabled. PR #7 proposes the correct guard, but its latest head `8815425c157a09b6420eddd5330db1da6bfeb6bb` has 20 checks in `action_required`; no test result is verified on that head.
+- Command Center PR #1 is non-draft but has a base conflict and a failing zero-job workflow check. Rust Runtime PR #1 remains Draft with no exact-head checks.
+
+### Current candidate PR heads
+
+| PR | Exact head | Latest check state | Review state |
+|---|---|---|---|
+| #19523 — Buddy action-learning ledger | `45eeeec1a9420cef4c65477fca950ee76ccec10a` | 20 queued, 13 pending, 2 cancelled, 1 startup failure | Draft; mergeable |
+| #19526 — CI incident triage / safe formatter | `346d0cbe31366b1fe8b19c121b75db88df22732c` | 15 queued, 12 pending, 1 startup failure | Draft; mergeable |
+| #19528 — tokenizer / native foundry | `16111bdde3c369147d8011939ae93a289693a5fe` | 23 queued, 18 pending, 2 cancelled, 1 startup failure | Draft; mergeable |
+| #19524 — post-merge CI contracts | `2d3826c740d8651fa5a9cfb7f6a2c3781adda6ff` | 6 queued, 16 pending, 2 cancelled | Draft; mergeable |
+| Frontier Trust #7 | `8815425c157a09b6420eddd5330db1da6bfeb6bb` | 20 action-required | Draft; owner approval needed |
+| #19477 — proprietary Bootcamp | `3e59ae18f08ab01c91e42076d3efa767e8ce1b1a` | prior exact-head checks incomplete | Draft; base conflict |
+
+PRs #19488 and #19489 are now closed. Their earlier failing-check snapshots remain historical and must not be presented as current open-PR blockers.
+
+### Canonical 120-target and training evidence
+
+The 120-target registry is currently present on draft PR #19528, not on `main`: 65 independent MasterBot records plus 55 separate domain-model records. All 120 are `SPECIFIED_NOT_TRAINED`. The crosswalk records 45 primary mappings, 10 collaborator mappings, 20 shared-platform services, and zero unresolved mappings. The owner-approval record is GitHub-identity-attested but has no cryptographic signature.
+
+PR #19528 now proposes signed byte-BPE tokenizer provenance, separate train/holdout lineage, deterministic algorithm and normalization metadata, code/runtime versions, artifact hashes, rollback metadata, tokenizer-hash checkpoint binding, division-scoped SFT/DPO reads, and fuller full-weight training receipts. No tokenizer artifact, full-weight optimizer run, immutable trained checkpoint, or independent holdout receipt has been produced. No target may be called trained.
+
+### Buddy examination, grading, and trace coverage
+
+- The examination implementation exists only on PR #19523, not on `main`, PR #19526, PR #19528, or Frontier Trust.
+- The PR #19523 branch now binds exams to repository, branch, full commit SHA, and run ID, and requires five evidence-backed practical gates. However, no 100-question artifact has been generated for the current test cycle, no Buddy answer run exists, and reviewer identity is not externally attested. All affected test-cycle exams remain BLOCKED.
+- No Buddy daily report was submitted for independent grading. Rolling report score is NOT YET MEASURABLE: 0 claims scored out of the required 100, across 0 of 10 required daily reports. Buddy remains report-only.
+- Trace coverage for this audit: 0 structured events persisted; 0 Gmail threads correlated; 0 local tests executed; 0 updated-head CI runs completed; 0 training examples accepted or rejected. One Language Labs test failure/recovery pair was observed in GitHub logs, but it has not been written to Buddy's durable ledger. Historical trace coverage is incomplete.
+
+### Safety and next actions
+
+All code changes in this audit were made only on existing review branches #19523, #19526, and #19528. No main-branch push, merge, production dispatch/deployment, secret change, permission broadening, data deletion, paid compute, or API-provider spend occurred. Continue to treat startup failures, queued/pending checks, cancelled checks, action-required checks, and unverified training as unresolved or blocked.
