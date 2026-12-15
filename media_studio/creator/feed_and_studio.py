@@ -1,82 +1,95 @@
-"""Creator feed and rights-aware monetization primitives.
-
-This service is framework-agnostic so the existing DreamCo API can own routing,
-authentication, persistence, moderation, and payment-provider integration.
-"""
+"""Creator feed persistence primitive backed by injected canonical services."""
 from __future__ import annotations
 
+import os
 from dataclasses import dataclass
 from datetime import datetime, timezone
-import os
-from typing import Callable, Iterable
+from typing import Callable
 
 
 @dataclass(frozen=True)
 class CreatorPost:
     post_id: str
+    tenant_id: str
     creator_buddy_uid: str
     media_type: str
     media_uri: str
     media_sha256: str
     caption: str
-    asset_ids: tuple[str, ...]
-    rights_certificate_hashes: tuple[str, ...]
+    attribution_text: str
+    synthetic_disclosure_text: str
     created_at: str
-    monetization_enabled: bool
 
 
 class CreatorStudio:
-    def __init__(self, authorize_asset: Callable[..., dict],
-                 persist_post: Callable[[CreatorPost], None]):
+    """Rights-gated post writer; moderation and durable feed store are injected by the host."""
+
+    def __init__(self, authorize_asset: Callable[..., dict], persist_post: Callable[[CreatorPost], None]):
+        if authorize_asset is None or persist_post is None:
+            raise RuntimeError("FAIL-CLOSED: rights authorization and durable feed persistence are required.")
         self.authorize_asset = authorize_asset
         self.persist_post = persist_post
 
-    def publish_post(self, *, post_id: str, creator_buddy_uid: str,
-                     media_type: str, media_uri: str, media_sha256: str,
-                     caption: str, asset_uses: Iterable[dict],
-                     purpose: str, channel: str, territory: str,
-                     monetization_enabled: bool = False) -> CreatorPost:
+    def publish_post(
+        self,
+        *,
+        post_id: str,
+        tenant_id: str,
+        creator_buddy_uid: str,
+        media_type: str,
+        media_uri: str,
+        media_sha256: str,
+        caption: str,
+        asset_uses: list[dict],
+        purpose: str,
+        channel: str,
+        territory: str,
+        monetization_enabled: bool = False,
+        attribution_text: str = "",
+        synthetic_disclosure_text: str = "",
+    ) -> CreatorPost:
         if os.environ.get("PUBLIC_CREATOR_ONBOARDING", "false").strip().lower() != "true":
             raise PermissionError("BLOCKED: PUBLIC_CREATOR_ONBOARDING is false.")
         if monetization_enabled and os.environ.get("COMMERCIAL_LICENSING_ENABLED", "false").strip().lower() != "true":
             raise PermissionError("BLOCKED: COMMERCIAL_LICENSING_ENABLED is false.")
-        if not all((post_id, creator_buddy_uid, media_type, media_uri, media_sha256)):
-            raise ValueError("Post identity and rendered media provenance are required.")
+        if not all((post_id, tenant_id, creator_buddy_uid, media_type, media_uri, media_sha256)):
+            raise ValueError("Tenant, post identity, creator, and rendered media provenance are required.")
         if len(media_sha256) != 64:
-            raise ValueError("Rendered media SHA-256 is required.")
-        certificates = []
-        asset_ids = []
+            raise ValueError("media_sha256 must be a SHA-256 hex digest.")
         for use in asset_uses:
             decision = self.authorize_asset(
+                tenant_id=tenant_id,
                 requester_buddy_uid=creator_buddy_uid,
                 asset_id=use["asset_id"],
                 required_tier=use["required_tier"],
-                purpose=purpose, channel=channel, territory=territory,
-                asset_sha256=use["asset_sha256"])
-            if not decision.get("authorized") or not decision.get("certificate_hash", "SELF_OWNED"):
-                raise PermissionError("BLOCKED: media asset lacks verifiable rights authorization.")
-            asset_ids.append(use["asset_id"])
-            if decision.get("certificate_hash"):
-                certificates.append(decision["certificate_hash"])
-        post = CreatorPost(post_id, creator_buddy_uid, media_type, media_uri,
-                           media_sha256, caption, tuple(asset_ids), tuple(certificates),
-                           datetime.now(timezone.utc).isoformat(), monetization_enabled)
+                purpose=purpose,
+                operation="publish",
+                channel=channel,
+                territory=territory,
+                asset_sha256=use["asset_sha256"],
+                asset_name=use["asset_name"],
+                required_transformations=use.get("required_transformations", ()),
+                synthetic_disclosure_provided=bool(synthetic_disclosure_text),
+                attribution_included=bool(attribution_text),
+                sublicense=bool(use.get("sublicense", False)),
+            )
+            if not decision.get("authorized") or not decision.get("rights_decision_id"):
+                raise PermissionError("BLOCKED: a canonical signed rights decision is required for every asset.")
+            if decision.get("attribution_required") and not attribution_text:
+                raise PermissionError("BLOCKED: required rights-owner attribution is missing.")
+            if decision.get("synthetic_disclosure_required") and not synthetic_disclosure_text:
+                raise PermissionError("BLOCKED: required synthetic-media disclosure is missing.")
+        post = CreatorPost(
+            post_id=post_id,
+            tenant_id=tenant_id,
+            creator_buddy_uid=creator_buddy_uid,
+            media_type=media_type,
+            media_uri=media_uri,
+            media_sha256=media_sha256,
+            caption=caption,
+            attribution_text=attribution_text,
+            synthetic_disclosure_text=synthetic_disclosure_text,
+            created_at=datetime.now(timezone.utc).isoformat(),
+        )
         self.persist_post(post)
         return post
-
-
-def split_revenue(gross_cents: int, royalty_bps: Iterable[int]) -> dict:
-    """Deterministic split; platform/processor fees must be modeled separately."""
-    rates = list(royalty_bps)
-    if gross_cents < 0 or any(rate < 0 or rate > 10000 for rate in rates):
-        raise ValueError("Invalid gross amount or royalty basis points.")
-    total_bps = sum(rates)
-    if total_bps > 10000:
-        raise ValueError("Combined royalties cannot exceed 100% of gross.")
-    # Integer cents: floor each share, assign rounding remainder to creator.
-    shares = [gross_cents * rate // 10000 for rate in rates]
-    royalties = sum(shares)
-    return {"gross_cents": gross_cents, "royalty_shares_cents": shares,
-            "creator_cents": gross_cents - royalties,
-            "platform_fees_cents": None,
-            "note": "Provider fees, taxes, refunds, chargebacks and payout settlement require the canonical commercial ledger."}
