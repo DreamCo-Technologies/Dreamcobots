@@ -4,7 +4,7 @@ import sqlite3
 
 import pytest
 
-from media_studio.rights.signing import AwsKmsSigner, LocalHmacSigner, canonical_payload_digest
+from media_studio.rights.signing import AwsKmsSigner, CallbackKmsSigner, LocalHmacSigner, canonical_payload_digest
 from media_studio.rights.consent_ledger import MutualConsentVault
 from media_studio.rights.identity_adapter import ProductionIdentityAdapter
 
@@ -81,3 +81,18 @@ def test_consent_vault_rejects_implicit_local_hmac_in_production_mode(monkeypatc
             identity_verifier=lambda uid: True,
             asset_rights_verifier=lambda *args: True,
         )
+
+
+def test_callback_kms_adapter_supports_gcp_or_hsm_signing():
+    signatures = {}
+    def sign(key_id, digest):
+        value = hashlib.sha256(key_id.encode() + digest).digest()
+        signatures[value] = (key_id, digest)
+        return value
+    def verify(key_id, digest, signature):
+        return signatures.get(signature) == (key_id, digest)
+    signer = CallbackKmsSigner("projects/dreamco/keys/rights/versions/1", sign, verify)
+    digest = canonical_payload_digest({"consent": "accepted"})
+    signature = signer.sign_digest(digest)
+    assert signer.verify_digest(digest, signature)
+    assert not signer.verify_digest(hashlib.sha256(b"changed").digest(), signature)
