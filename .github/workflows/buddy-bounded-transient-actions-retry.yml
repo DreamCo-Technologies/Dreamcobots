@@ -33,7 +33,7 @@ permissions:
   contents: read
 
 concurrency:
-  group: buddy-transient-rerun-\${{ github.event.workflow_run.id || github.run_id }}
+  group: buddy-transient-rerun-${{ github.event.workflow_run.id || github.run_id }}
   cancel-in-progress: false
 
 jobs:
@@ -61,7 +61,7 @@ jobs:
 
   classify-and-rerun-once:
     if: >-
-      \${{
+      ${{
         github.event_name == 'workflow_run' &&
         github.event.workflow_run.conclusion == 'failure' &&
         github.event.workflow_run.run_attempt == 1 &&
@@ -88,29 +88,29 @@ jobs:
         run: python3 -m unittest tests.test_buddy_transient_failure_classifier -v
       - name: Retry only known transient failures, once per run
         env:
-          GH_TOKEN: \${{ github.token }}
-          GITHUB_REPOSITORY: \${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
           python3 -m py_compile tools/buddy_transient_failure_classifier.py
           python3 tools/buddy_transient_failure_classifier.py \
             --repo "$GITHUB_REPOSITORY" \
-            --run-id "\${{ github.event.workflow_run.id }}" \
-            --run-attempt "\${{ github.event.workflow_run.run_attempt }}" \
-            --workflow-name "\${{ github.event.workflow_run.name }}" \
-            --event "\${{ github.event.workflow_run.event }}" \
+            --run-id "${{ github.event.workflow_run.id }}" \
+            --run-attempt "${{ github.event.workflow_run.run_attempt }}" \
+            --workflow-name "${{ github.event.workflow_run.name }}" \
+            --event "${{ github.event.workflow_run.event }}" \
             --output reports/actions-transient-retry.json
       - name: Upload sanitized retry decision
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: actions-transient-retry-\${{ github.event.workflow_run.id }}
+          name: actions-transient-retry-${{ github.event.workflow_run.id }}
           path: reports/actions-transient-retry.json
           if-no-files-found: warn
           retention-days: 30
 
   skip-retry-with-explicit-reason:
     if: >-
-      \${{
+      ${{
         github.event_name == 'workflow_run' &&
         (
           github.event.workflow_run.conclusion != 'failure' ||
@@ -126,9 +126,9 @@ jobs:
     steps:
       - name: Record why no retry was attempted
         env:
-          CONCLUSION: \${{ github.event.workflow_run.conclusion }}
-          ATTEMPT: \${{ github.event.workflow_run.run_attempt }}
-          WORKFLOW_NAME: \${{ github.event.workflow_run.name }}
+          CONCLUSION: ${{ github.event.workflow_run.conclusion }}
+          ATTEMPT: ${{ github.event.workflow_run.run_attempt }}
+          WORKFLOW_NAME: ${{ github.event.workflow_run.name }}
         run: |
           echo "No retry requested: conclusion=$CONCLUSION attempt=$ATTEMPT workflow=$WORKFLOW_NAME"
 
@@ -152,22 +152,22 @@ jobs:
           python-version: "3.13"
       - name: Inspect a specific existing run
         env:
-          GH_TOKEN: \${{ github.token }}
-          GITHUB_REPOSITORY: \${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
         run: |
           python3 -m unittest tests.test_buddy_transient_failure_classifier -v
           python3 tools/buddy_transient_failure_classifier.py \
             --repo "$GITHUB_REPOSITORY" \
-            --run-id "\${{ inputs.run_id }}" \
-            --run-attempt "\${{ inputs.run_attempt }}" \
-            --workflow-name "\${{ inputs.workflow_name }}" \
-            --event "\${{ inputs.event }}" \
+            --run-id "${{ inputs.run_id }}" \
+            --run-attempt "${{ inputs.run_attempt }}" \
+            --workflow-name "${{ inputs.workflow_name }}" \
+            --event "${{ inputs.event }}" \
             --output reports/actions-transient-retry-manual.json
       - name: Upload sanitized manual decision
         if: always()
         uses: actions/upload-artifact@v7
         with:
-          name: actions-transient-retry-manual-\${{ inputs.run_id }}
+          name: actions-transient-retry-manual-${{ inputs.run_id }}
           path: reports/actions-transient-retry-manual.json
           if-no-files-found: warn
           retention-days: 30

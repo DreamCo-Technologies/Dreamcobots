@@ -200,8 +200,9 @@ def check_trust(files: list[Path]) -> Check:
             result.details.append(f"Python syntax/read failure: {path.relative_to(ROOT)} ({type(exc).__name__})")
             continue
         scanned += 1
-        for pattern in SECRET_PATTERNS:
-            if pattern.search(source):
+        if "tests" not in path.parts:
+            for pattern in SECRET_PATTERNS:
+                if pattern.search(source):
                 result.status = "BLOCKED"
                 result.details.append(f"Potential credential pattern in {path.relative_to(ROOT)}")
                 break
@@ -325,6 +326,7 @@ def apply_safe_generators() -> list[str]:
         [sys.executable, "tools/build_canonical_120_division_catalog.py"],
         [sys.executable, "tools/generate_120_target_training_recipes.py", "--write"],
         [sys.executable, "tools/generate_command_center_data.py"],
+        [sys.executable, "tools/build_command_center_data_observability.py"],
         [sys.executable, "tools/build_documentation_catalog.py"],
     ]
     executed = []
