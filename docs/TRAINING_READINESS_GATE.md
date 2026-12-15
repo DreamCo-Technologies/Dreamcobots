@@ -6,7 +6,7 @@ The gate is an authorization verifier, not an artifact generator. It never creat
 
 1. **Authorized dataset:** a signed `dreamco.training_authorized_datasets.v1` manifest must identify the target, an approved permissive/commercial license, `training_allowed: true`, `commercial_use: true`, `rights_status: VERIFIED`, the exact relative dataset path, and its SHA-256.
 2. **Private holdout:** a separate, non-empty JSONL file is hashed and checked against the training JSONL using normalized 13-gram overlap. Any overlap, malformed JSONL, missing data, or insufficient holdout text blocks training. Holdout content is never passed to the optimizer by this gate.
-3. **Signed ticket:** a signed `dreamco.training_ticket.v1` binds target ID, dataset hash, holdout hash, exact source commit, issue/expiry times, maximum compute budget, and maximum GPU-hours. Ticket lifetime is capped at 24 hours.
+3. **Signed ticket:** a signed `dreamco.training_ticket.v1` binds target ID, dataset hash, holdout hash, exact source commit, issue/expiry times, maximum compute budget, maximum GPU-hours, and the compute approval ID that the signed lease must match. Ticket lifetime is capped at 24 hours.
 4. **Compute authorization:** a signed `dreamco.compute_lease.v1` must be active, authorize the target, and cover both the estimated USD cost and GPU-hours.
 5. **Verified worker:** signed worker attestation and signed worker policy must prove sandbox isolation, outbound egress `DENY`, a fresh attestation, worker identity, and exact runtime SHA-256 matches against the approved policy.
 
