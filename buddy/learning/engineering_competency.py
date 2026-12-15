@@ -11,11 +11,19 @@ import hashlib
 import json
 from pathlib import Path
 import random
+import re
 import sqlite3
 from typing import Any, Mapping
 
 PASS_SCORE = 92
 QUESTION_COUNT = 100
+PRACTICAL_CHECKS_REQUIRED = (
+    "isolated_execution",
+    "exact_head_ci",
+    "regression_tests",
+    "security_privacy_checks",
+    "branch_pr_handling",
+)
 CATEGORIES = {
     "github_branch_management": [
         "default-branch protection", "stale feature branch", "exact commit identity",
@@ -209,6 +217,26 @@ def default_database_path() -> Path:
     return Path.home() / ".dreamco" / "engineering_action_traces.sqlite3"
 
 
+def create_repository_test_exam(
+    repository: str,
+    branch: str,
+    commit_sha: str,
+    run_id: int,
+    database: str | Path | None = None,
+) -> Exam:
+    """Bind a fresh 100-question exam to one exact repository test cycle."""
+    if not isinstance(repository, str) or not repository.strip() or "/" not in repository:
+        raise ValueError("repository must be an owner/name identifier")
+    if not isinstance(branch, str) or not branch.strip():
+        raise ValueError("branch must be a non-empty branch name")
+    if not isinstance(commit_sha, str) or not re.fullmatch(r"[0-9a-f]{40}", commit_sha):
+        raise ValueError("commit_sha must be the exact 40-character Git commit SHA")
+    if type(run_id) is not int or run_id <= 0:
+        raise ValueError("run_id must be a positive GitHub Actions or test-run ID")
+    cycle_id = f"{repository}:{branch}:{commit_sha}:{run_id}"
+    return create_exam(cycle_id, database)
+
+
 def create_exam(cycle_id: str, database: str | Path | None = None) -> Exam:
     """Create exactly 100 fresh scenario variants for one unique repository test cycle."""
     if not isinstance(cycle_id, str) or not cycle_id.strip() or len(cycle_id) > 180:
@@ -336,6 +364,7 @@ def grade_exam(
     answers: Mapping[str, str],
     *,
     practical_checks: Mapping[str, bool],
+    practical_evidence: Mapping[str, str],
     independent_reviewer: str,
     candidate_id: str = "buddy",
     database: str | Path | None = None,
@@ -343,8 +372,12 @@ def grade_exam(
     """Grade 100 objective answers; qualification also requires independent practical review."""
     if not isinstance(exam, Exam):
         raise ValueError("exam must be a persisted or generated Exam")
-    if not isinstance(answers, Mapping) or not isinstance(practical_checks, Mapping):
-        raise ValueError("answers and practical_checks must be mappings")
+    if (
+        not isinstance(answers, Mapping)
+        or not isinstance(practical_checks, Mapping)
+        or not isinstance(practical_evidence, Mapping)
+    ):
+        raise ValueError("answers, practical_checks, and practical_evidence must be mappings")
     if not isinstance(independent_reviewer, str) or not isinstance(candidate_id, str):
         raise ValueError("reviewer and candidate identifiers must be strings")
     if set(answers) != set(exam._answer_key):
@@ -353,8 +386,17 @@ def grade_exam(
         raise ValueError("each answer must be A, B, C, or D")
     if not independent_reviewer.strip() or independent_reviewer == candidate_id:
         raise ValueError("an independent reviewer distinct from Buddy is required")
-    if not practical_checks or any(type(value) is not bool for value in practical_checks.values()):
-        raise ValueError("practical checks must be non-empty boolean evidence results")
+    required = set(PRACTICAL_CHECKS_REQUIRED)
+    if set(practical_checks) != required or any(type(value) is not bool for value in practical_checks.values()):
+        raise ValueError("practical checks must include all five mandatory engineering gates")
+    if set(practical_evidence) != required or any(
+        not isinstance(value, str)
+        or not value.strip()
+        or len(value) > 2048
+        or not value.startswith(("https://", "sha256:"))
+        for value in practical_evidence.values()
+    ):
+        raise ValueError("each mandatory practical gate requires an HTTPS or SHA-256 evidence reference")
     correct = sum(answers[qid] == key for qid, key in exam._answer_key.items())
     score = correct
     practical_passed = all(practical_checks.values())
@@ -368,6 +410,7 @@ def grade_exam(
         "score_percent": score,
         "threshold_percent": PASS_SCORE,
         "practical_checks": dict(practical_checks),
+        "practical_evidence": dict(practical_evidence),
         "practical_passed": practical_passed,
         "independent_reviewer": independent_reviewer,
         "qualified": qualified,
