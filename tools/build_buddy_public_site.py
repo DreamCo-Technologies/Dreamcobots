@@ -126,7 +126,7 @@ def build_public_map() -> dict[str, Any]:
             "name": "DreamCo-Technologies/Dreamcobots",
             "default_branch": "main",
             "public_site_source": "website/",
-            "deployment": "GitHub Pages",
+            "deployment": "not_deployed",
         },
         "summary": {
             "registered_bots": int(registry_summary.get("profiles", 0)),
@@ -156,7 +156,7 @@ def build_public_map() -> dict[str, Any]:
             system_status(
                 "ready",
                 "Public website",
-                "Static Buddy, Studio, dashboard, division, and catalog pages pass deployment preflight.",
+                "Static Buddy, Studio, dashboard, division, and catalog assets pass repository preflight; deployment remains disabled.",
                 "website/",
             ),
             system_status(
