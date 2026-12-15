@@ -170,6 +170,11 @@ class FolderVerdictTests(unittest.TestCase):
             "code_folders": [{
                 "folder": "tools", "verdict": "partial", "code_files": 4,
                 "deferred_tests": ["tests/test_run_prospectus.py", "tests/test_file_prospectus.py"],
+                "tests": {
+                    "ran": True, "passed": 10, "failed": 2, "errors": 0,
+                    "summary": "2 failed, 10 passed",
+                    "failure_examples": ["FAILED tests/test_example.py::test_one", "FAILED tests/test_example.py::test_two"],
+                },
             }],
             "bot_folders": [],
             "links": {
@@ -181,6 +186,8 @@ class FolderVerdictTests(unittest.TestCase):
         self.assertIn("deferred tests not run", report)
         self.assertIn("tests/test_run_prospectus.py", report)
         self.assertIn("tests/test_file_prospectus.py", report)
+        self.assertIn("pytest failures:", report)
+        self.assertIn("tests/test_example.py::test_one", report)
 
     def test_verdicts(self):
         v = audit.verdict
@@ -194,8 +201,21 @@ class FolderVerdictTests(unittest.TestCase):
         self.assertEqual(v({"code_files": 4, "tests": {"ran": False, "reason": "no tests collected"}}), "untested")
 
     def test_parse_pytest(self):
-        res = {"code": 1, "out": "== 1 failed, 107 passed in 2.65s ==", "err": "", "timeout": False}
-        self.assertEqual(audit.parse_pytest(res)["failed"], 1)
+        res = {
+            "code": 1,
+            "out": (
+                "FAILED tests/test_buddy_example.py::test_repair - AssertionError: mismatch\\n"
+                "ERROR tests/test_buddy_os_example.py::test_import - ImportError: missing dependency\\n"
+                "== 1 failed, 107 passed, 1 error in 2.65s =="
+            ),
+            "err": "",
+            "timeout": False,
+        }
+        parsed = audit.parse_pytest(res)
+        self.assertEqual(parsed["failed"], 1)
+        self.assertEqual(parsed["errors"], 1)
+        self.assertEqual(len(parsed["failure_examples"]), 2)
+        self.assertIn("test_repair", parsed["failure_examples"][0])
         self.assertFalse(audit.parse_pytest({"code": 5, "out": "no tests ran in 0.00s", "err": "", "timeout": False})["ran"])
         self.assertTrue(audit.parse_pytest({"code": None, "out": "", "err": "timeout", "timeout": True})["timeout"])
 

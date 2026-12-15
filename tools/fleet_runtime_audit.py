@@ -410,7 +410,7 @@ def python_checks(folder: str, timeout: int, skip_tests: bool) -> dict[str, Any]
         result["deferred_tests"] = deferred
     result["test_files"] = tests
     if tests and not skip_tests:
-        res = run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "--no-header", "-rN",
+        res = run([sys.executable, "-m", "pytest", "-q", "-p", "no:cacheprovider", "--no-header", "-r", "fE", "--tb=short",
                    "--continue-on-collection-errors", *tests],
                   timeout=timeout)
         result["tests"] = parse_pytest(res)
@@ -437,9 +437,13 @@ def parse_pytest(res: dict[str, Any]) -> dict[str, Any]:
         return {"ran": False, "reason": "pytest not installed"}
     if not counts or res["code"] == 5:
         return {"ran": False, "reason": "no tests collected"}
+    failure_examples = [
+        line.strip()[:500] for line in tail
+        if re.match(r"^(?:FAILED|ERROR)\s+tests?/", line.strip())
+    ][:15]
     return {"ran": True, "passed": counts.get("passed", 0), "failed": counts.get("failed", 0),
             "errors": counts.get("errors", counts.get("error", 0)), "skipped": counts.get("skipped", 0),
-            "summary": summary.strip("= ").strip()[:200]}
+            "summary": summary.strip("= ").strip()[:200], "failure_examples": failure_examples}
 
 
 def tsc_check(timeout: int) -> dict[str, Any]:
@@ -700,6 +704,8 @@ def render_report(status: dict[str, Any], rows: list[dict[str, Any]]) -> str:
             details.append("imports: " + "; ".join(f"{k} ({v})" for k, v in list(f["import_probe"]["failures"].items())[:5]))
         if (f.get("tests") or {}).get("summary") and (f["tests"].get("failed") or f["tests"].get("errors")):
             details.append("pytest: " + f["tests"]["summary"])
+        if (f.get("tests") or {}).get("failure_examples"):
+            details.append("pytest failures: " + "; ".join(f["tests"]["failure_examples"][:8]))
         if (f.get("node_tests") or {}).get("failing_examples"):
             details.append("node: " + "; ".join(f["node_tests"]["failing_examples"][:5]))
         if (f.get("typecheck") or {}).get("samples"):
