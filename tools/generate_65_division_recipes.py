@@ -132,6 +132,7 @@ def build_recipes(registry: dict[str, Any], policy: dict[str, Any]) -> list[dict
                 "algorithm": policy["tokenizer"]["implementation"],
                 "vocab_size": policy["tokenizer"]["vocab_size"],
                 "learned_merges": policy["tokenizer"]["learned_merges"],
+                "requires_corpus_learned_tokenizer": policy["tokenizer"]["requires_corpus_learned_tokenizer"],
                 "tokenizer_fit_method": policy["tokenizer"]["fit_method"],
                 "division_owned": True,
                 "fit_split": "train",
