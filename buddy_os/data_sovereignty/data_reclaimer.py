@@ -10,6 +10,7 @@ from __future__ import annotations
 import hashlib
 import io
 import json
+import stat
 import zipfile
 from dataclasses import asdict, dataclass
 from datetime import datetime, timezone
@@ -82,8 +83,11 @@ def _safe_zip_members(archive: zipfile.ZipFile, max_members: int,
     safe = []
     for item in members:
         path = PurePosixPath(item.filename)
-        if path.is_absolute() or ".." in path.parts or item.filename.startswith(("/", "\\")):
+        if path.is_absolute() or ".." in path.parts or "\\" in item.filename or item.filename.startswith("/"):
             raise ValueError("Archive contains an unsafe path.")
+        mode = (item.external_attr >> 16) & 0o170000
+        if mode == stat.S_IFLNK:
+            raise ValueError("Archive contains a symbolic link.")
         if item.is_dir():
             continue
         total += item.file_size
@@ -91,6 +95,13 @@ def _safe_zip_members(archive: zipfile.ZipFile, max_members: int,
             raise ValueError("Archive exceeds the configured uncompressed size limit.")
         safe.append(item)
     return safe
+
+
+def _sha256_stream(stream: BinaryIO) -> str:
+    digest = hashlib.sha256()
+    for chunk in iter(lambda: stream.read(1024 * 1024), b""):
+        digest.update(chunk)
+    return digest.hexdigest()
 
 
 def ingest_provider_archive(
@@ -121,7 +132,7 @@ def ingest_provider_archive(
                     metadata = {
                         "source_app": source_id,
                         "archive_sha256": digest,
-                        "member_sha256": hashlib.sha256(stream.read()).hexdigest(),
+                        "member_sha256": _sha256_stream(stream),
                         "training_allowed": False,
                         "imported_at": datetime.now(timezone.utc).isoformat(),
                         "rights_status": "UNREVIEWED",
