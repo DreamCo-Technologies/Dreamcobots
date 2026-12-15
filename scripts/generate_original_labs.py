@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Generate practical labs and independent sandbox contracts."""
-from scripts.bootcamp_content_export import ROOT, compiled, export
+from bootcamp_content_export import ROOT, compiled, export
 
 if __name__ == "__main__":
     rows = [{"course_id": c["course_id"], "college": c["college"], "level": c["level"], **c["practical_exercise"]} for c in compiled()["courses"]]
