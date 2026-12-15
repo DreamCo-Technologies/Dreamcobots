@@ -68,9 +68,11 @@ A guide enters internal search and the course queue only after it is approved an
 
 - Each exam is keyed to a unique repository test-cycle ID; duplicate cycle IDs are rejected. The question set and private answer key are stored in `~/.dreamco/engineering_action_traces.sqlite3` outside the repository; `load_exam()` reloads the instructor-side grading record. Only the question set is presented to Buddy.
 - Buddy must answer all 100 questions. The minimum objective score is 92/100.
-- An independent reviewer must grade practical evidence, including isolated repair, exact-head verification, regression coverage, and security checks. A quiz score alone cannot qualify Buddy.
-- Self-review is rejected. A failed practical check blocks qualification even at 100/100.
-- Results record correct/incorrect counts, failed question IDs, practical evidence results, reviewer identity, and qualification state.
+- Qualification requires an Ed25519-signed reviewer attestation from an identity listed in `config/buddy-engineering-reviewers.json`; the policy is default-deny and ships with no trusted reviewers.
+- The signed attestation binds the reviewer, candidate, exact exam cycle, question-set SHA-256, all five practical check results, and their evidence references. Evidence references must be GitHub Actions run URLs or full SHA-256 digests.
+- Self-review, untrusted reviewers, unsigned evidence, altered evidence references, and failed practical checks are rejected even at 100/100.
+- Results record correct/incorrect counts, failed question IDs, practical evidence results, reviewer identity, review timestamp, attestation digest, and qualification state.
+- An administrator must add a trusted reviewer's public Ed25519 key through a reviewed policy change; the corresponding private key must remain outside the repository and must never be committed.
 - Passing grants supervised engineering autonomy only. Merge, deployment, paid compute, and model-training authorization remain separate human-controlled gates.
 - The exam is a competency assessment; it does not itself train model weights or establish model mastery.
 
