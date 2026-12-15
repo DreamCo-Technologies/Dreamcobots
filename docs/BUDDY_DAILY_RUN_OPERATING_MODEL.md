@@ -35,6 +35,10 @@ Canonical sources:
 - config/model-fleet-120-registry.json
 - config/domain-55-training-registry.json
 - config/generated/masterbot-55-domain-crosswalk.json
+- config/masterbot-65-mission-contracts.json
+- config/buddy-division-masterbot-learning-paths.json
+- config/buddy-bootcamp-curriculum-v1.json
+- config/divisions/ (canonical domain mission/profile files when present)
 - docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md
 
 ## Daily Bootcamp packages
@@ -48,7 +52,9 @@ buddy/bootcamp/daily_package_builder.py builds:
 - One HTML catalog with one run-control button per package.
 - A Markdown catalog and JSON index with denominators and category-level counts.
 
-Each package includes the target ID, category, source registry links, level, exercise prompt, acceptance criteria, evidence requirements, rights state, execution state, mastery state, and run-control metadata.
+Each package includes the target ID, category mission/focus areas, source registry and learning-path links, G0–G6 level mapped to the canonical seven-stage learning path, exercise prompt, objective, lesson, practice, sandbox task, transfer task, rubric, benchmark, provenance, acceptance criteria, evidence requirements, rights state, execution state, mastery state, and run-control metadata.
+
+MasterBot exercise context comes from the canonical 65 mission contracts; domain exercise context comes from the 55 ordered division learning paths, explicit crosswalk mapping, or an identified division profile. Missing mission coverage is counted as a curriculum gap, not silently invented. Each exercise conforms to the required training_unit fields in config/buddy-bootcamp-curriculum-v1.json.
 
 The generated packages are workflow artifacts; the builder does not write generated daily files into the source tree. The canonical generator, schemas, policy, and index documentation are tracked in Git. Each daily run uploads generated packages and images as a 90-day artifact.
 
