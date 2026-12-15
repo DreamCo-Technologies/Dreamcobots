@@ -243,6 +243,22 @@ class TrainingStrategyCollegeTests(unittest.TestCase):
                     checkpoint_path=Path(directory) / "candidate.json",
                     evidence_ledger=Path(directory) / "evidence.jsonl")
 
+    def test_negative_improvement_threshold_is_rejected(self):
+        with tempfile.TemporaryDirectory() as directory:
+            with self.assertRaisesRegex(TrainingContractError, "non-negative"):
+                certify_strategy(
+                    candidate=BetterCandidate(), baseline=NGramMarkovStrategy(),
+                    train_records=[{"record_id": "t1", "dataset_id": "training-dataset-v1",
+                                    "split_id": "train-split-v1", "text": "red blue red"}],
+                    holdout_records=[{"record_id": "h1", "dataset_id": "private-holdout-v1",
+                                      "split_id": "sealed-holdout-v1", "text": "red blue green"}],
+                    data_binding=verified_binding(), division_target="masterbot-001",
+                    suite_id="language-v1", split_id="sealed-holdout-v1",
+                    checkpoint_path=Path(directory) / "candidate.json",
+                    evidence_ledger=Path(directory) / "evidence.jsonl",
+                    min_improvement=-0.1,
+                )
+
     def test_non_improving_candidate_is_rejected_without_promotion(self):
         train = [
             {"record_id": "t1", "dataset_id": "training-dataset-v1", "split_id": "train-split-v1", "text": "red blue red"},
