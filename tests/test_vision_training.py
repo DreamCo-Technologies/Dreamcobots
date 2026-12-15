@@ -5,6 +5,7 @@ from buddy.training.vision_training import (
     VisionTrainingError,
     _validate_gate,
     _validate_manifest,
+    _validate_loader_binding,
     _validate_device,
     train_image_classifier,
 )
@@ -13,6 +14,7 @@ from buddy.training.vision_training import (
 def manifest():
     return {
         "division_id": "MB-001",
+        "manifest_sha256": "d" * 64,
         "dataset_status": "APPROVED",
         "signature_status": "VERIFIED",
         "training_permission": True,
@@ -28,8 +30,14 @@ def manifest():
 
 def gate_for(dataset, *, failed=None):
     checks = {
-        "authorized_datasets": {"passed": True, "sha256": dataset["split_sha256s"]["train"]},
-        "private_holdouts": {"passed": True, "sha256": dataset["split_sha256s"]["private_holdout"]},
+        "authorized_datasets": {
+            "passed": True, "sha256": dataset["split_sha256s"]["train"],
+            "manifest_sha256": dataset["manifest_sha256"], "path": "data/train.jsonl",
+        },
+        "private_holdouts": {
+            "passed": True, "sha256": dataset["split_sha256s"]["private_holdout"],
+            "path": "data/private_holdouts/MB-001.json",
+        },
         "signed_training_ticket": {"passed": True},
         "compute_authorization": {"passed": True},
         "verified_training_worker": {"passed": True},
@@ -85,6 +93,51 @@ class VisionTrainingGateTests(unittest.TestCase):
                 estimated_gpu_hours=0.0,
                 checkpoint_path="not-created.pt"
             )
+
+    def test_training_loader_must_bind_to_verified_train_split_bytes(self):
+        import hashlib
+        import tempfile
+        from types import SimpleNamespace
+        from pathlib import Path
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "train.jsonl"
+            source.write_text('{"text":"approved training row"}\\n', encoding="utf-8")
+            digest = hashlib.sha256(source.read_bytes()).hexdigest()
+            binding = {
+                "split_name": "train", "target_id": "MB-001", "sha256": digest,
+                "source_path": "train.jsonl", "manifest_sha256": "d" * 64,
+            }
+            loader = SimpleNamespace(dataset=SimpleNamespace(dreamco_split_binding=binding))
+            _validate_loader_binding(
+                loader, split_name="train", expected_sha256=digest,
+                expected_path="train.jsonl", expected_manifest_sha256="d" * 64,
+                target_id="MB-001", workspace_root=root,
+            )
+
+    def test_loader_cannot_substitute_validation_or_holdout_for_train(self):
+        import hashlib
+        import tempfile
+        from types import SimpleNamespace
+        from pathlib import Path
+
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            source = root / "train.jsonl"
+            source.write_text('{"text":"approved training row"}\\n', encoding="utf-8")
+            digest = hashlib.sha256(source.read_bytes()).hexdigest()
+            binding = {
+                "split_name": "private_holdout", "target_id": "MB-001", "sha256": digest,
+                "source_path": "train.jsonl", "manifest_sha256": "d" * 64,
+            }
+            loader = SimpleNamespace(dataset=SimpleNamespace(dreamco_split_binding=binding))
+            with self.assertRaisesRegex(VisionTrainingError, "not bound to the gate-verified"):
+                _validate_loader_binding(
+                    loader, split_name="train", expected_sha256=digest,
+                    expected_path="train.jsonl", expected_manifest_sha256="d" * 64,
+                    target_id="MB-001", workspace_root=root,
+                )
 
     def test_accelerator_device_is_blocked_until_signed_device_allowlist_exists(self):
         data = manifest()
