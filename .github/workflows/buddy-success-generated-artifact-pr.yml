@@ -2,9 +2,6 @@ name: Prepare Buddy Success generated artifact branch
 
 on:
   workflow_dispatch:
-  push:
-    branches:
-      - fix/canonical-fleet-boundary-in-success-program-20261215
 
 permissions:
   contents: read
@@ -56,7 +53,7 @@ jobs:
           retention-days: 14
 
   publish-generated-branch:
-    if: github.ref == 'refs/heads/main' || github.ref == 'refs/heads/fix/canonical-fleet-boundary-in-success-program-20261215'
+    if: github.ref == 'refs/heads/main'
     needs: generate
     runs-on: ubuntu-latest
     timeout-minutes: 5
