@@ -38,6 +38,8 @@ def invite(store, **kwargs):
         requested_purposes=["movies", "music"],
         requested_operations=["enroll", "generate", "export"],
         commercial_requested=True,
+        requested_channels=["buddy_feed"],
+        requested_territories=["US"],
         **kwargs,
     )
 
@@ -94,11 +96,13 @@ def test_owner_and_permitted_requester_can_use_only_scoped_operations(store):
     assert store.load_encrypted_asset(
         tenant_id="tenant-a", authenticated_requester_id="owner-a", asset_id="voice-1",
         asset_name="speaker.bin", purpose="movies",
+        synthetic_disclosure_provided=True, attribution_included=True,
     ) == b"private embedding"
     with pytest.raises(ConsentPolicyError, match="purpose not permitted"):
         store.load_encrypted_asset(
             tenant_id="tenant-a", authenticated_requester_id="owner-a", asset_id="voice-1",
             asset_name="speaker.bin", purpose="music",
+            synthetic_disclosure_provided=True, attribution_included=True,
         )
     with pytest.raises(ConsentPolicyError, match="operation not permitted"):
         store.authorize(
@@ -118,6 +122,7 @@ def test_tenant_isolation_and_ciphertext_authentication(store, tmp_path):
         store.load_encrypted_asset(
             tenant_id="tenant-b", authenticated_requester_id="owner-a", asset_id="voice-1",
             asset_name="sample.bin", purpose="movies",
+            synthetic_disclosure_provided=True, attribution_included=True,
         )
     with sqlite3.connect(tmp_path / "consent.db") as db:
         ciphertext = db.execute("SELECT ciphertext FROM media_identity_assets").fetchone()[0]
@@ -381,13 +386,86 @@ def test_consent_policy_store_persists_and_verifies_kms_signature_metadata(tmp_p
         tenant_id="tenant-a", authenticated_subject_id="owner-a", asset_id="asset-a",
         modality="voice", allowed_purposes=["social"], allowed_operations=["generate"],
         commercial_permitted=False, consent_attestation="verified-consent",
+        attribution_required=True, synthetic_disclosure_required=True,
     )
     row = policy.authorize(
         tenant_id="tenant-a", authenticated_requester_id="owner-a", asset_id="asset-a",
         purpose="social", operation="generate",
+        synthetic_disclosure_provided=True, attribution_included=True,
     )
     assert row["consent_id"] == consent_id
     assert row["record_key_id"] == signer.key_id
     assert row["record_key_version"] == "key-version-7"
     assert row["record_signature_algorithm"] == "ECDSA_SHA_256"
     assert row["record_signing_context"] == "dreamco.consent.test.v1"
+
+
+def test_asset_specific_kms_invite_enforces_exact_channel_territory_transformations_and_hash(store):
+    digest = hashlib.sha256(b"voice asset bytes").hexdigest()
+    token = store.create_invite(
+        tenant_id="tenant-a", inviter_id="creator-a",
+        intended_subject_id="owner-b", asset_id="voice-asset-1", requested_modality="voice",
+        requested_purposes=["creator_video"], requested_operations=["enroll", "generate", "publish"],
+        commercial_requested=True, requested_channels=["buddy_feed"],
+        requested_territories=["US"], allowed_transformations=["trim", "normalize"],
+        attribution_required=True, allow_sublicensing=False,
+        synthetic_disclosure_required=True, tier="creator_monetized",
+        royalty_bps=1500, price_cents=500,
+    )
+    consent_id = store.accept_invite(
+        token, authenticated_subject_id="owner-b", modality="voice",
+        asset_id="voice-asset-1", asset_sha256=digest, asset_name="voice.bin",
+        approved_purposes=["creator_video"], approved_operations=["enroll", "generate", "publish"],
+        commercial_approved=True, consent_attestation="consent:owner-b:voice-asset-1",
+        liveness_attestation="live:owner-b:voice-asset-1",
+    )
+    assert consent_id.startswith("cns_")
+    store.store_encrypted_asset(
+        tenant_id="tenant-a", authenticated_owner_id="owner-b", asset_id="voice-asset-1",
+        asset_name="voice.bin", plaintext=b"voice asset bytes", purpose="creator_video",
+    )
+    allowed = store.authorize(
+        tenant_id="tenant-a", authenticated_requester_id="creator-a", asset_id="voice-asset-1",
+        purpose="creator_video", operation="generate", require_commercial=True,
+        channel="buddy_feed", territory="US", asset_sha256=digest, asset_name="voice.bin",
+        required_transformations=["trim"], synthetic_disclosure_provided=True,
+        attribution_included=True, required_tier="creator_monetized",
+    )
+    assert allowed["consent_id"] == consent_id
+    assert allowed["record_key_id"] == store.signer.key_id
+    with pytest.raises(ConsentPolicyError, match="channel not permitted"):
+        store.authorize(
+            tenant_id="tenant-a", authenticated_requester_id="creator-a", asset_id="voice-asset-1",
+            purpose="creator_video", operation="generate", channel="public_website",
+            territory="US", asset_sha256=digest, asset_name="voice.bin",
+            synthetic_disclosure_provided=True, attribution_included=True,
+        )
+    with pytest.raises(ConsentPolicyError, match="territory not permitted"):
+        store.authorize(
+            tenant_id="tenant-a", authenticated_requester_id="creator-a", asset_id="voice-asset-1",
+            purpose="creator_video", operation="generate", channel="buddy_feed",
+            territory="CA", asset_sha256=digest, asset_name="voice.bin",
+            synthetic_disclosure_provided=True, attribution_included=True,
+        )
+    with pytest.raises(ConsentPolicyError, match="transformation not permitted"):
+        store.authorize(
+            tenant_id="tenant-a", authenticated_requester_id="creator-a", asset_id="voice-asset-1",
+            purpose="creator_video", operation="generate", channel="buddy_feed",
+            territory="US", asset_sha256=digest, asset_name="voice.bin",
+            required_transformations=["voice_clone"], synthetic_disclosure_provided=True,
+            attribution_included=True,
+        )
+    with pytest.raises(ConsentPolicyError, match="asset SHA-256"):
+        store.authorize(
+            tenant_id="tenant-a", authenticated_requester_id="creator-a", asset_id="voice-asset-1",
+            purpose="creator_video", operation="generate", channel="buddy_feed",
+            territory="US", asset_sha256="0" * 64, asset_name="voice.bin",
+            synthetic_disclosure_provided=True, attribution_included=True,
+        )
+    with pytest.raises(ConsentPolicyError, match="synthetic-media disclosure"):
+        store.authorize(
+            tenant_id="tenant-a", authenticated_requester_id="creator-a", asset_id="voice-asset-1",
+            purpose="creator_video", operation="generate", channel="buddy_feed",
+            territory="US", asset_sha256=digest, asset_name="voice.bin",
+            synthetic_disclosure_provided=False, attribution_included=True,
+        )
