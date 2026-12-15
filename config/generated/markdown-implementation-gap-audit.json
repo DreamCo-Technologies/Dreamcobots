@@ -1,25 +1,25 @@
 {
   "schema": "dreamco.buddy.markdown_implementation_gap_audit.v1",
-  "generated_at": "2026-12-13T18:08:05Z",
+  "generated_at": "2026-12-15T03:58:35Z",
   "inventory_mode": "all_tracked_markdown_files",
-  "document_count": 1959,
-  "actionable_claim_lines": 14487,
-  "documents_with_count_claims": 176,
-  "numeric_inventory_claim_count": 534,
+  "document_count": 1985,
+  "actionable_claim_lines": 14736,
+  "documents_with_count_claims": 183,
+  "numeric_inventory_claim_count": 545,
   "gap_status_counts": {
-    "broken_path_references": 109,
+    "broken_path_references": 110,
     "implementation_and_test_paths_referenced_not_verified": 16,
-    "implementation_reference_missing": 1638,
-    "reference_only": 87,
-    "test_reference_missing": 109
+    "implementation_reference_missing": 1655,
+    "reference_only": 88,
+    "test_reference_missing": 116
   },
-  "documents_with_missing_paths": 109,
+  "documents_with_missing_paths": 110,
   "documents_with_path_templates": 27,
   "path_template_reference_count": 47,
   "documents_with_external_paths": 7,
   "external_path_reference_count": 111,
-  "documents_without_implementation_references": 1808,
-  "documents_without_test_references": 124,
+  "documents_without_implementation_references": 1826,
+  "documents_without_test_references": 132,
   "documents": [
     {
       "path": ".agents/memory/MEMORY.md",
@@ -780,6 +780,98 @@
       "execution_verified": false
     },
     {
+      "path": "BUDDY.md",
+      "title": "BUDDY.md — DreamCo Repository Engineering Contract",
+      "sha256": "f85d71795d453d45b16419645a9309eeba0e281a5adccedb4fed7821d8bfe780",
+      "actionable_claim_lines": 5,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "implementation_reference_missing",
+      "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
+      "execution_verified": false
+    },
+    {
+      "path": "BUDDY_ENGINEERING_INDEX.md",
+      "title": "DreamCo / Buddy Engineering Index",
+      "sha256": "7cd1248be6607e909975e2e2afd794d19d38a982cb4f5834d67df08cf8a2c8d0",
+      "actionable_claim_lines": 3,
+      "numeric_inventory_claims": [
+        {
+          "line": 28,
+          "match": "55 model",
+          "excerpt": "| 65 + 55 model registries | config/model-fleet-120-registry.json, config/domain-55-training-registry.json |",
+          "review_required": true
+        },
+        {
+          "line": 65,
+          "match": "120 category",
+          "excerpt": "- 120 category-specific daily Bootcamp packages, 1,200 new exercises (one image-distillation task per target), G0–G6 progression, 120 learning-map images, SHA-256 package/image fingerprints, and package run controls.",
+          "review_required": true
+        }
+      ],
+      "count_claim_review_required": true,
+      "referenced_paths": [],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "implementation_reference_missing",
+      "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
+      "execution_verified": false
+    },
+    {
+      "path": "BUDDY_NEXT_CHAT_HANDOFF.md",
+      "title": "DreamCo / Buddy — Next Chat Handoff",
+      "sha256": "901b836914ee322caa27081db65280375adca8701ba632baaa50ac88c6ce2e76",
+      "actionable_claim_lines": 25,
+      "numeric_inventory_claims": [
+        {
+          "line": 25,
+          "match": "65 divisions",
+          "excerpt": "- Preserve 65 divisions plus 55 separate domain targets and the approved mapping/crosswalk.",
+          "review_required": true
+        },
+        {
+          "line": 52,
+          "match": "120 models",
+          "excerpt": "- Six work items for each of 120 models: study/teach-back, coding exercise, full-weight training request, image-distillation exercise, benchmark/transfer challenge, and independent grade/remediation.",
+          "review_required": true
+        },
+        {
+          "line": 97,
+          "match": "600 model",
+          "excerpt": "4. Run the daily package builder plus cycle builder against a representative complete 120-model registry and portfolio fixture. Verify exactly 600 model tasks plus five tasks per accessible repository, deterministic task IDs, 120 unique target identities, and zero false attempts/",
+          "review_required": true
+        }
+      ],
+      "count_claim_review_required": true,
+      "referenced_paths": [],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "implementation_reference_missing",
+      "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
+      "execution_verified": false
+    },
+    {
       "path": "CONSOLIDATION.md",
       "title": "DreamCo Automation Consolidation",
       "sha256": "cc6ab69476ce2814483050eed1daf007b0c35b151c564b6b0317e930610b6e9f",
@@ -888,7 +980,7 @@
     {
       "path": "README.md",
       "title": "DreamCo Empire OS - Bot Registry",
-      "sha256": "b985d11b090bfdb5953a99fa6834b2bd36e0da098b8a67af1731d66786ba1fd9",
+      "sha256": "69cdfb304e691ca237c74c9904e7f2cea064e4eff5e1d044f460afbd3831a632",
       "actionable_claim_lines": 10,
       "numeric_inventory_claims": [
         {
@@ -1109,6 +1201,26 @@
       "documentation_paths": [],
       "gap_status": "test_reference_missing",
       "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
+      "execution_verified": false
+    },
+    {
+      "path": "THIRD_PARTY_NOTICES.md",
+      "title": "Third-Party Notices",
+      "sha256": "6ddb08e828a5dddd1190cba350a8d5d09ac56dd55378ad3cd24622540c719dde",
+      "actionable_claim_lines": 1,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "implementation_reference_missing",
+      "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
       "execution_verified": false
     },
     {
@@ -23737,8 +23849,8 @@
     {
       "path": "buddy/bootcamp/README.md",
       "title": "Buddy Mastery Bootcamp",
-      "sha256": "ad1c32e1edd0f055faef50d4d861e2e1d0a281103935a84fbfc3b4cdf8565f2a",
-      "actionable_claim_lines": 19,
+      "sha256": "f09c8f586bd5fe15915265c2c663a154760bb02628b116aae2cfd59eae18c881",
+      "actionable_claim_lines": 20,
       "numeric_inventory_claims": [
         {
           "line": 34,
@@ -24363,10 +24475,17 @@
     {
       "path": "buddy/learning/continuous_learning_policy.md",
       "title": "Buddy Continuous Learning Policy",
-      "sha256": "92fe82f8a134a83939141acdd362ac42798cf2b805ffacc2d5814bd02635693c",
-      "actionable_claim_lines": 3,
-      "numeric_inventory_claims": [],
-      "count_claim_review_required": false,
+      "sha256": "15d021a4eead43191e229fb1a39e4e1043ce365a65f69bfc6a5ce74c3cfcf862",
+      "actionable_claim_lines": 8,
+      "numeric_inventory_claims": [
+        {
+          "line": 30,
+          "match": "120 model",
+          "excerpt": "Each category has its own status, numerator, denominator, evidence references, and blockers. A successful result in one category MUST NOT increment or imply success in any other category. Missing evidence is `unknown` or `blocked`, never a pass. Daily rollups must report all four",
+          "review_required": true
+        }
+      ],
+      "count_claim_review_required": true,
       "referenced_paths": [],
       "missing_paths": [],
       "path_templates": [],
@@ -25701,7 +25820,7 @@
     {
       "path": "docs/AI_COLLEGE_FOUR_TIER_EXECUTION.md",
       "title": "AI College four-tier execution contract",
-      "sha256": "bebf09a837bf1f4ae5293614292aa386bd3e033d593e7a6fb971123c9f19d8e1",
+      "sha256": "90032e12f204fc50b491102ca6573d4e08ae51f89dded382e70e3e810ade818e",
       "actionable_claim_lines": 9,
       "numeric_inventory_claims": [
         {
@@ -26389,8 +26508,8 @@
     {
       "path": "docs/BUDDY_25M_CPU_LLM_STUDY_GUIDE.md",
       "title": "Buddy 25M-Class CPU-First LLM Engineering — Study Guide",
-      "sha256": "6e3f80640c636be17cde7b7c17e2c71c691b6f9632e65b946ecda06fb88f6df4",
-      "actionable_claim_lines": 12,
+      "sha256": "486f95c27b5d9aa5f3aee84ffa482aaa0944e8f6a8f30dafec27de46c25dffc9",
+      "actionable_claim_lines": 11,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
       "referenced_paths": [
@@ -26415,7 +26534,7 @@
     {
       "path": "docs/BUDDY_55_DIVISION_SPECIALIST_COURSES.md",
       "title": "55 division specialist course drafts",
-      "sha256": "2257dc486d7492372c159cdc18578955ccd45e2e467b8516762859659a22533c",
+      "sha256": "842cb03fc8fd4a032286b71de3ffc72808e677073e6491c937664c79cf8c1eb2",
       "actionable_claim_lines": 1,
       "numeric_inventory_claims": [
         {
@@ -26987,7 +27106,7 @@
     {
       "path": "docs/BUDDY_BOOTCAMP_65_DIVISION_CURRICULUM.md",
       "title": "Buddy Bootcamp: 55 canonical domains and 65 MasterBot learning lanes",
-      "sha256": "fc7b83569ba48537bea5d29e4050632c37400d4bc6cffb615ded1cb7c473cce7",
+      "sha256": "038bdd1fd0671e07072760450f46e31b499c1655cccfd5bb15fcda976784adc2",
       "actionable_claim_lines": 2,
       "numeric_inventory_claims": [
         {
@@ -27329,6 +27448,48 @@
       "execution_verified": false
     },
     {
+      "path": "docs/BUDDY_CONTINUOUS_LEARNING_ENGINE.md",
+      "title": "Buddy Continuous Learning Engine",
+      "sha256": "c18fd0e5e9acd1410aeb2ce831a4f87e41ffb568fd7e2575b78612bb6ce35fb4",
+      "actionable_claim_lines": 6,
+      "numeric_inventory_claims": [
+        {
+          "line": 36,
+          "match": "120 model",
+          "excerpt": "The initial curriculum config defines AI & Model Training, Code & Software, Business & Finance, Content & Growth, and E-Commerce & Operations. These are capability domains, not replacements for the canonical 120 model targets or the seven-college/G0-G6 Bootcamp structure. Map eac",
+          "review_required": true
+        }
+      ],
+      "count_claim_review_required": true,
+      "referenced_paths": [
+        "buddy/bootcamp/daily_learning_cycle.py",
+        "buddy/bootcamp/daily_package_builder.py",
+        "buddy/bootcamp/live_learning_bridge.py",
+        "buddy/learning/continuous_ingestion.py",
+        "buddy/learning/continuous_learning_controller.py",
+        "buddy/training/training_gate.py",
+        "foundry/local_rag.py"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "buddy/bootcamp/daily_learning_cycle.py",
+        "buddy/bootcamp/daily_package_builder.py",
+        "buddy/bootcamp/live_learning_bridge.py",
+        "buddy/learning/continuous_ingestion.py",
+        "buddy/learning/continuous_learning_controller.py",
+        "buddy/training/training_gate.py"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
+      "execution_verified": false
+    },
+    {
       "path": "docs/BUDDY_CONTINUOUS_LEARNING_OPERATING_MODEL.md",
       "title": "Buddy Always-On, All-Division Learning",
       "sha256": "112a6f43b901f938b34b7f92e115a1be32afd49d3b9e1f24a959676be18d8a77",
@@ -27421,6 +27582,58 @@
       "test_paths": [
         "tests/conversation-owner-rls.integration.test.mjs"
       ],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "implementation_reference_missing",
+      "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/BUDDY_DAILY_DISTILLATION_MEASUREMENT_RUNBOOK.md",
+      "title": "Buddy daily distillation measurement runbook",
+      "sha256": "0a4ffa1c71ea68661d1518a7386685b3556f3eaff994f7261595d063a95dcf28",
+      "actionable_claim_lines": 9,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        ".github/workflows/buddy-trusted-daily-distillation.yml",
+        "buddy/learning/daily_distillation_events.json",
+        "config/domain-55-training-registry.json",
+        "config/model-fleet-120-registry.json"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "buddy/learning/daily_distillation_events.json"
+      ],
+      "test_paths": [],
+      "workflow_paths": [
+        ".github/workflows/buddy-trusted-daily-distillation.yml"
+      ],
+      "configuration_paths": [
+        "config/domain-55-training-registry.json",
+        "config/model-fleet-120-registry.json"
+      ],
+      "documentation_paths": [],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/BUDDY_DAILY_RUN_OPERATING_MODEL.md",
+      "title": "Buddy Daily Distillation, Repository Intelligence, and Bootcamp Operating Model",
+      "sha256": "66a02888698d3c77fcd9bb180b0f9180da63bb4dcd4e757b4518fddac5a3133f",
+      "actionable_claim_lines": 20,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [],
+      "test_paths": [],
       "workflow_paths": [],
       "configuration_paths": [],
       "documentation_paths": [],
@@ -27629,8 +27842,8 @@
     {
       "path": "docs/BUDDY_DIVISION_MASTERBOT_LEARNING_PATHS.md",
       "title": "Ordered learning paths for all canonical divisions and MasterBot lanes",
-      "sha256": "b4b09e09c1c029c75b16ac29ba492645655ee77883b694c713179f9de75d9d65",
-      "actionable_claim_lines": 1,
+      "sha256": "57b3e56ecd6d762a8f70824c5ae0d9ebc2fb4452f9219837ac4dbea1700b8a68",
+      "actionable_claim_lines": 0,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
       "referenced_paths": [
@@ -27648,7 +27861,7 @@
         "config/schemas/masterbot-65-mission-contracts.schema.json"
       ],
       "documentation_paths": [],
-      "gap_status": "implementation_reference_missing",
+      "gap_status": "reference_only",
       "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
       "execution_verified": false
     },
@@ -27744,6 +27957,30 @@
       "execution_verified": false
     },
     {
+      "path": "docs/BUDDY_END_TO_END_BUILD_WORKSPACE.md",
+      "title": "Buddy end-to-end build workspace",
+      "sha256": "d575b08eccd420c46a0675b23e2d2bb8972b21073baad9372eb286074da9c92f",
+      "actionable_claim_lines": 14,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        "buddy_os/builders/vibe_engine.py"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "buddy_os/builders/vibe_engine.py"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
+      "execution_verified": false
+    },
+    {
       "path": "docs/BUDDY_F0_EVIDENCE_PACKET.md",
       "title": "Buddy F0 Evidence Packet (methodology stub)",
       "sha256": "e78022cd873f7f67d3b1df2159e954b428187c4972af53bb8cf9205fa7aea21f",
@@ -27828,6 +28065,30 @@
       "external_paths": [],
       "implementation_paths": [
         "tools/buddy_failure_learning.py"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/BUDDY_FIRST_REVENUE_AND_COLLABORATION.md",
+      "title": "Buddy-first revenue operations and collaborative work",
+      "sha256": "10e97b4210daed5a95bc9183974e4ca849801f388b77804cb3796a67d9568cd5",
+      "actionable_claim_lines": 6,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        "buddy/hustler_rnd/collaboration.py"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "buddy/hustler_rnd/collaboration.py"
       ],
       "test_paths": [],
       "workflow_paths": [],
@@ -28039,6 +28300,26 @@
       "execution_verified": false
     },
     {
+      "path": "docs/BUDDY_GITHUB_CPU_TRAINING_PROOF.md",
+      "title": "Buddy GitHub CPU Training Proof and Production Training Path",
+      "sha256": "03999086e5c176bd88d4978a09b09afb53a5389cd85f8a543edae75e6467282a",
+      "actionable_claim_lines": 8,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "implementation_reference_missing",
+      "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
+      "execution_verified": false
+    },
+    {
       "path": "docs/BUDDY_GITHUB_TRANSITION_CONTRACT.md",
       "title": "Buddy GitHub Transition Contract",
       "sha256": "a09d52c5223b6603ff00b734a3a257b6e8e5104a7692099bf0b11ad56af59955",
@@ -28121,10 +28402,17 @@
     {
       "path": "docs/BUDDY_GPT_STYLE_MODEL_BOOTCAMP.md",
       "title": "Buddy Bootcamp: GPT-Style Model Engineering Track",
-      "sha256": "7b68ba0a130702910e792e82a650b64ab1a67c8972c07dd40e9f74a2192afcdc",
-      "actionable_claim_lines": 20,
-      "numeric_inventory_claims": [],
-      "count_claim_review_required": false,
+      "sha256": "eea3708bb33ebbabc35e633b4ab9704a22e1d45e7b766bdac72e68faa7d7709c",
+      "actionable_claim_lines": 21,
+      "numeric_inventory_claims": [
+        {
+          "line": 121,
+          "match": "120 model",
+          "excerpt": "This is a training-engine smoke proof only. It does not complete the 45M GPT-style course, train any canonical MasterBot/domain model, certify Bootcamp mastery, or create a commercial asset. The canonical 120 model program still requires the signed, per-division Foundry data/tick",
+          "review_required": true
+        }
+      ],
+      "count_claim_review_required": true,
       "referenced_paths": [
         "buddy/bootcamp/buddy_bootcamp.yaml",
         "buddy/gpt_baseline/tiny_gpt.py",
@@ -28135,6 +28423,7 @@
         "config/buddy-tiny-gpt-baseline.json",
         "tests/test_buddy_gpt_baseline.py",
         "tools/bootcamp_lesson_planner.py",
+        "tools/run_buddy_github_training_proof.py",
         "tools/run_buddy_gpt_baseline.py"
       ],
       "missing_paths": [],
@@ -28145,6 +28434,7 @@
         "buddy/gpt_baseline/tiny_gpt.py",
         "buddy/learning/study_methods.py",
         "tools/bootcamp_lesson_planner.py",
+        "tools/run_buddy_github_training_proof.py",
         "tools/run_buddy_gpt_baseline.py"
       ],
       "test_paths": [
@@ -28277,6 +28567,43 @@
       "documentation_paths": [],
       "gap_status": "implementation_reference_missing",
       "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/BUDDY_HUSTLER_RND_DISCOVERY.md",
+      "title": "Buddy Hustler & R&D Discovery",
+      "sha256": "2956c94ae06893469292f032066270c7e00859fa27e8f184eb150fd8f6a5b675",
+      "actionable_claim_lines": 2,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        "buddy/hustler_rnd/agents.py",
+        "buddy/hustler_rnd/collectors.py",
+        "buddy/hustler_rnd/dispatcher.py",
+        "buddy/hustler_rnd/llm_client.py",
+        "buddy/hustler_rnd/risk_gate.py",
+        "config/buddy_hustler_curriculum.json",
+        "stages/09_watchtower/hustle_router.py",
+        "stages/09_watchtower/opportunity_engine.py"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "buddy/hustler_rnd/agents.py",
+        "buddy/hustler_rnd/collectors.py",
+        "buddy/hustler_rnd/dispatcher.py",
+        "buddy/hustler_rnd/llm_client.py",
+        "buddy/hustler_rnd/risk_gate.py"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [
+        "config/buddy_hustler_curriculum.json"
+      ],
+      "documentation_paths": [],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
       "execution_verified": false
     },
     {
@@ -28838,6 +29165,32 @@
       "configuration_paths": [
         "config/divisions/dreamloans.json"
       ],
+      "documentation_paths": [],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/BUDDY_PROVIDER_AND_MODEL_ONBOARDING.md",
+      "title": "Simple provider, secret and model onboarding",
+      "sha256": "447be65f2e472162346147ba8a210bd950932fb372b50f0bc7267a8de7677b1d",
+      "actionable_claim_lines": 7,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        "website/connections.html",
+        "website/models.html"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "website/connections.html",
+        "website/models.html"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
       "documentation_paths": [],
       "gap_status": "test_reference_missing",
       "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
@@ -30217,6 +30570,26 @@
       "execution_verified": false
     },
     {
+      "path": "docs/CLEAN_ROOM_IP_AND_COMMERCIAL_RIGHTS_STANDARD.md",
+      "title": "DreamCo Clean-Room IP, Curriculum Rights, and Commercial Release Standard",
+      "sha256": "e56b766df44c994801b41f89f3b7d70e59e3d9407d8d03c138bd6d8c48982cc8",
+      "actionable_claim_lines": 9,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "implementation_reference_missing",
+      "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
+      "execution_verified": false
+    },
+    {
       "path": "docs/CODERABBIT_PARITY_MATRIX.md",
       "title": "DreamCo PR Review vs CodeRabbit Parity Matrix",
       "sha256": "1d251e2baa48dd657c6eed8054c91f76f85043883294eaaf80f45ce212cf2db4",
@@ -30241,6 +30614,26 @@
       "title": "DreamCodeLab: Coding Capability Benchmark Lab",
       "sha256": "acea9a4599fa74090dc655082b39f8096f99a4e8d4f695e826967840f95de6fc",
       "actionable_claim_lines": 5,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "implementation_reference_missing",
+      "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/COMMUNITY_DATA_SHARING_AND_DEVICE_UPDATES.md",
+      "title": "Buddy community sharing and dependable updates",
+      "sha256": "e8d01d84bee77226ae6fc877cea7a86b47842e35123ba52321ae8df0b13f4108",
+      "actionable_claim_lines": 9,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
       "referenced_paths": [],
@@ -32583,7 +32976,7 @@
     {
       "path": "docs/FULL_SYSTEM_CERTIFICATION_AND_HOLDOUT_VALIDATION.md",
       "title": "Full System Certification and holdout validation",
-      "sha256": "e88665763bdb43e3b61ccb3d37c7330f01eadc766fdfdf550de51d5ebb25659e",
+      "sha256": "cf401681ddbcb6cec42b4fb6433d52e94ca796b39a81cd5cf99113fab78dd826",
       "actionable_claim_lines": 7,
       "numeric_inventory_claims": [
         {
@@ -32999,6 +33392,26 @@
       "execution_verified": false
     },
     {
+      "path": "docs/IMAGE_DISTILLATION.md",
+      "title": "Buddy Image Distillation",
+      "sha256": "8308758641e52ca6a1d40b12e88c39d3a3485e32d236c825cee8f7ed68bc6b13",
+      "actionable_claim_lines": 6,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "implementation_reference_missing",
+      "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
+      "execution_verified": false
+    },
+    {
       "path": "docs/IP_AUDIT_AND_GIT_HOOKS.md",
       "title": "Running the offline Bootcamp IP audit",
       "sha256": "e39dc79590d2dc265d8d72b78a9391eee02f9af1f6f70fa5f48150c1c23ad6cf",
@@ -33046,8 +33459,8 @@
     {
       "path": "docs/ISSUE_CATALOG.md",
       "title": "DreamCo GitHub issue catalog",
-      "sha256": "5658399d3b622a7932c89fb9f1f97b30d2626e6d4ff5fb7e59622ba99f3f17cf",
-      "actionable_claim_lines": 2,
+      "sha256": "e9050d2dfdfe8c9b29c58f8ddf63eba703881c30a82f429e8ada1de85d1bf01d",
+      "actionable_claim_lines": 3,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
       "referenced_paths": [],
@@ -33214,6 +33627,26 @@
       "execution_verified": false
     },
     {
+      "path": "docs/LOCAL_MODEL_WEIGHT_DISTRIBUTION.md",
+      "title": "DreamCo Local Model Weights and Hardware-Aware Distribution",
+      "sha256": "88f42e04d6c35fb5c95255843635deb44f10dfbdb3aa533563480d50e78b16bc",
+      "actionable_claim_lines": 6,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "implementation_reference_missing",
+      "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
+      "execution_verified": false
+    },
+    {
       "path": "docs/MARKDOWN_REQUIREMENTS_AUDIT.md",
       "title": "Markdown requirements audit",
       "sha256": "af65859736fad9bab2c7de19ea5e7a0cccf0d526eeb5909a6b6360eb6515c6ed",
@@ -33352,29 +33785,33 @@
     },
     {
       "path": "docs/MASTERBOT_45_DOMAIN_CROSSWALK.md",
-      "title": "Verified MasterBot-to-Domain Crosswalk",
-      "sha256": "02a5b9aa81635d3bac940e020412cc37284d365449fd131b91c2b5ccbbcf95d7",
-      "actionable_claim_lines": 0,
-      "numeric_inventory_claims": [],
-      "count_claim_review_required": false,
+      "title": "Owner-approved 55-domain / 65-MasterBot crosswalk",
+      "sha256": "2feda5314a97d82bfbac9551aaf8ca3f95bce06534694b851a4b56b36c2547a3",
+      "actionable_claim_lines": 2,
+      "numeric_inventory_claims": [
+        {
+          "line": 38,
+          "match": "120 model",
+          "excerpt": "- Each of the 120 model targets still requires its own lawful data lineage,",
+          "review_required": true
+        }
+      ],
+      "count_claim_review_required": true,
       "referenced_paths": [
-        "config/masterbot-65-registry.json",
-        "shared/division-production-contract.ts"
+        "config/generated/masterbot-55-domain-crosswalk.json"
       ],
       "missing_paths": [],
       "path_templates": [],
       "external_paths": [],
-      "implementation_paths": [
-        "shared/division-production-contract.ts"
-      ],
+      "implementation_paths": [],
       "test_paths": [],
       "workflow_paths": [],
       "configuration_paths": [
-        "config/masterbot-65-registry.json"
+        "config/generated/masterbot-55-domain-crosswalk.json"
       ],
       "documentation_paths": [],
-      "gap_status": "test_reference_missing",
-      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
+      "gap_status": "implementation_reference_missing",
+      "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
       "execution_verified": false
     },
     {
@@ -34445,6 +34882,26 @@
       "execution_verified": false
     },
     {
+      "path": "docs/REPOSITORY_DOCUMENTATION_STATUS_STANDARD.md",
+      "title": "Repository documentation status standard",
+      "sha256": "9947c36765ce48f144987bfaa78fde27646f2795b6ee663d67e4cdbb27badf99",
+      "actionable_claim_lines": 1,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "implementation_reference_missing",
+      "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
+      "execution_verified": false
+    },
+    {
       "path": "docs/REPOSITORY_GOVERNANCE.md",
       "title": "Repository Governance",
       "sha256": "36ae4f41563db9ea02d2995666e2dbd480831842222275809888608d32ec9990",
@@ -35098,6 +35555,26 @@
       "documentation_paths": [],
       "gap_status": "broken_path_references",
       "next_action": "Repair or explicitly supersede the missing repository path references.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/TRAINING_READINESS_GATE.md",
+      "title": "Buddy five-prerequisite Training Readiness Gate",
+      "sha256": "0976e84790badd71f30c9360570e23930094f3272cf072bbe6167f7e6cde064e",
+      "actionable_claim_lines": 9,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "implementation_reference_missing",
+      "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
       "execution_verified": false
     },
     {
@@ -36513,29 +36990,29 @@
     {
       "path": "docs/bootcamp/FREECODECAMP_DREAMCO_ALIGNMENT_PLAN.md",
       "title": "DreamCo x freeCodeCamp: division, video, repository, and engineering alignment",
-      "sha256": "6907db31cbd4da1a8e96be496074b86827bf309390f8cbe777ebe1324b820d70",
+      "sha256": "29e8c12ab3dae8c3b81a2a232d747aad8a1b89267ca4b6f028ba1aaf092652ec",
       "actionable_claim_lines": 30,
       "numeric_inventory_claims": [
         {
-          "line": 22,
+          "line": 24,
           "match": "22 categories",
           "excerpt": "| Video subject taxonomy | 22 categories | Supports multi-label routing across domains |",
           "review_required": true
         },
         {
-          "line": 84,
+          "line": 86,
           "match": "22-category",
           "excerpt": "Use the existing 22-category taxonomy and the 55 curated domain-category profiles as the first routing layer. Use the video title and public description only as discovery metadata. Do not treat title matching as proof that a video teaches every skill in a target division.",
           "review_required": true
         },
         {
-          "line": 99,
+          "line": 101,
           "match": "22 categories",
           "excerpt": "The existing `config/freecodecamp-division-category-profiles.json` is the authoritative first-pass mapping from each domain to the relevant categories. The 22 categories are:",
           "review_required": true
         },
         {
-          "line": 224,
+          "line": 226,
           "match": "198 workflows",
           "excerpt": "- [#18631 — Actions runtime health](https://github.com/DreamCo-Technologies/Dreamcobots/issues/18631): 198 workflows were statically valid in the recorded report, but runtime status was unknown for all 198.",
           "review_required": true
@@ -36543,7 +37020,8 @@
       ],
       "count_claim_review_required": true,
       "referenced_paths": [
-        "config/freecodecamp-division-category-profiles.json"
+        "config/freecodecamp-division-category-profiles.json",
+        "config/generated/masterbot-55-domain-crosswalk.json"
       ],
       "missing_paths": [],
       "path_templates": [],
@@ -36552,7 +37030,8 @@
       "test_paths": [],
       "workflow_paths": [],
       "configuration_paths": [
-        "config/freecodecamp-division-category-profiles.json"
+        "config/freecodecamp-division-category-profiles.json",
+        "config/generated/masterbot-55-domain-crosswalk.json"
       ],
       "documentation_paths": [],
       "gap_status": "implementation_reference_missing",
@@ -37219,6 +37698,58 @@
       "execution_verified": false
     },
     {
+      "path": "docs/engineering/BUDDY_AGENTIC_WORKBENCH_REVIEW_ENGINE_2026-12-14.md",
+      "title": "Buddy Agentic Workbench and Review Engine — 2026-12-14",
+      "sha256": "f7a6b0d5ea18a82fa49e193608e41ce6c6d4235f3dac275b40cac6a028dc98af",
+      "actionable_claim_lines": 7,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "implementation_reference_missing",
+      "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/engineering/BUDDY_AUTONOMOUS_ENGINEERING_FLEET_RECOVERY_ADOPTION_2026-12-14.md",
+      "title": "Buddy Autonomous Engineering and Fleet Recovery Adoption",
+      "sha256": "478ab63d00405908f18c7d6fab413c336ea815df213c928ebcb3a82e0048e735",
+      "actionable_claim_lines": 27,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        ".github/workflows/promote-safe-repair-pr.yml",
+        "config/model-fleet-120-registry.json",
+        "tools/buddy_safe_repair.py",
+        "tools/pr_recovery_engine.py"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "tools/buddy_safe_repair.py",
+        "tools/pr_recovery_engine.py"
+      ],
+      "test_paths": [],
+      "workflow_paths": [
+        ".github/workflows/promote-safe-repair-pr.yml"
+      ],
+      "configuration_paths": [
+        "config/model-fleet-120-registry.json"
+      ],
+      "documentation_paths": [],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
+      "execution_verified": false
+    },
+    {
       "path": "docs/engineering/BUDDY_CHAT_RUNTIME_P0_FINDINGS.md",
       "title": "Buddy conversation runtime: verified security and reliability findings",
       "sha256": "61d080cd7cc6b31bad7770e8d4aaf8103b768ea1a2e1cb21674552a0eabb1110",
@@ -37258,6 +37789,26 @@
       "execution_verified": false
     },
     {
+      "path": "docs/engineering/BUDDY_CREATOR_RELEASE_GATES.md",
+      "title": "Buddy Creator Studio and Commercial Release Gates",
+      "sha256": "9cff274caf44c43f464c3e1af14970e05b13ac02b37e6f7e1657b2c7f3fbd63e",
+      "actionable_claim_lines": 6,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "implementation_reference_missing",
+      "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
+      "execution_verified": false
+    },
+    {
       "path": "docs/engineering/BUDDY_DAILY_CAPABILITY_AUDIT.md",
       "title": "Buddy Daily Capability Audit",
       "sha256": "d30bc236ec7161b35afadb63a6e686e1fadc53905c0060ac7cffc9ddce7e0ffb",
@@ -37275,6 +37826,57 @@
       "documentation_paths": [],
       "gap_status": "implementation_reference_missing",
       "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/engineering/BUDDY_DATA_SOVEREIGNTY_AND_CREATOR_ECONOMY.md",
+      "title": "Buddy Data Sovereignty and Creator Economy",
+      "sha256": "5a3f4ed963094a5de298ddee81a551255d2fa77185b9c25c7c04b8d08053cbe9",
+      "actionable_claim_lines": 12,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "implementation_reference_missing",
+      "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/engineering/BUILDER_BOT_FAILURE_TAXONOMY_2026-12-14.md",
+      "title": "DreamCo Builder-Bot and Failure Taxonomy",
+      "sha256": "40fcbfefc6a21b6a0d2d0c9b8f10c924749c3531865d04d8eec9525b90dd2922",
+      "actionable_claim_lines": 11,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        "buddy_os/debugging/failure_taxonomy.yaml",
+        "buddy_os/registry/bot_registry.yaml",
+        "schemas/builder_bot_record.schema.json",
+        "tools/branch_conflict_team.py",
+        "tools/buddy_hourly_reconciliation.py"
+      ],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "buddy_os/debugging/failure_taxonomy.yaml",
+        "buddy_os/registry/bot_registry.yaml",
+        "tools/branch_conflict_team.py",
+        "tools/buddy_hourly_reconciliation.py"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "test_reference_missing",
+      "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
       "execution_verified": false
     },
     {
@@ -37368,6 +37970,39 @@
       "documentation_paths": [],
       "gap_status": "test_reference_missing",
       "next_action": "Add focused tests and acceptance evidence for the referenced implementation.",
+      "execution_verified": false
+    },
+    {
+      "path": "docs/engineering/DREAMCO_DAILY_PORTFOLIO_SCAN_AND_BOOTCAMP.md",
+      "title": "DreamCo daily portfolio intelligence and Buddy Bootcamp",
+      "sha256": "919d72320d80e6e40b7b7401edb29aac7bd4451bb133fff6a45d39609f5cb6b1",
+      "actionable_claim_lines": 20,
+      "numeric_inventory_claims": [
+        {
+          "line": 79,
+          "match": "120 model",
+          "excerpt": "- All 120 model targets are individually listed with registry status, parameter target, artifact path presence, training receipt path presence, holdout path presence, and sandbox receipt state.",
+          "review_required": true
+        },
+        {
+          "line": 115,
+          "match": "120 category",
+          "excerpt": "- 120 category-specific SVG learning maps.",
+          "review_required": true
+        }
+      ],
+      "count_claim_review_required": true,
+      "referenced_paths": [],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "implementation_reference_missing",
+      "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
       "execution_verified": false
     },
     {
@@ -38967,6 +39602,36 @@
       "documentation_paths": [],
       "gap_status": "reference_only",
       "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
+      "execution_verified": false
+    },
+    {
+      "path": "evidence/ledger/FOUR_DOMAIN_GATE.md",
+      "title": "Artifact emitter and local verification",
+      "sha256": "deeddc3daaf81590e52599b0c892735b87c310ca7c7af56fc64f96ad6bb6db88",
+      "actionable_claim_lines": 6,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [
+        "buddy/evidence/emitter.py",
+        "scripts/collect_domain_evidence.py"
+      ],
+      "missing_paths": [
+        "buddy/connectors/sync_runner.py",
+        "buddy/runtime/sandbox_runner.py",
+        "command_center/routes/evidence.py",
+        "scripts/train_student.py"
+      ],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [
+        "buddy/evidence/emitter.py"
+      ],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "broken_path_references",
+      "next_action": "Repair or explicitly supersede the missing repository path references.",
       "execution_verified": false
     },
     {
@@ -41359,7 +42024,7 @@
     {
       "path": "reports/BUDDY_SUCCESS_PROGRAM.md",
       "title": "Buddy Success Program",
-      "sha256": "bef3252b47daad47c95bf7463e52cef1fd9add17a99aad2c1def02bb438ddc75",
+      "sha256": "834172a6265bbd5e39e930fcd0ccdca5a738c8982f909462899018a6a37ca213",
       "actionable_claim_lines": 2,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -42256,7 +42921,7 @@
     {
       "path": "reports/FLEET_RUNTIME_AUDIT.md",
       "title": "Fleet Runtime Truth Audit",
-      "sha256": "ae94043919f541e2eb07b9f24d67c78f1ecd8a32494d912031fd5cda09772b97",
+      "sha256": "438d123024ae674e25c9bdb0b90243c8c1c3bd068b326d6649b7a52adf870e33",
       "actionable_claim_lines": 4,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
@@ -42295,6 +42960,26 @@
       "title": "Free actions Buddy can use",
       "sha256": "f632c0be8b4e2f086b4816f0f76e53ddd968a4ea88fdfe739d2e251e2cfabecf",
       "actionable_claim_lines": 1,
+      "numeric_inventory_claims": [],
+      "count_claim_review_required": false,
+      "referenced_paths": [],
+      "missing_paths": [],
+      "path_templates": [],
+      "external_paths": [],
+      "implementation_paths": [],
+      "test_paths": [],
+      "workflow_paths": [],
+      "configuration_paths": [],
+      "documentation_paths": [],
+      "gap_status": "implementation_reference_missing",
+      "next_action": "Find or build the implementation, or record why the requirement is intentionally documentation-only.",
+      "execution_verified": false
+    },
+    {
+      "path": "reports/GENERATED_ARTIFACT_REFRESH_REVIEW_2026-12-14.md",
+      "title": "Generated Buddy Artifact Refresh — 2026-12-14",
+      "sha256": "ca9cefa93328239904697e9ceb50e17cd78c1cdfe0c17cffaf0d9e27a44eed04",
+      "actionable_claim_lines": 4,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
       "referenced_paths": [],
@@ -43279,8 +43964,8 @@
     {
       "path": "stages/09_watchtower/HUSTLE_ENGINE.md",
       "title": "Buddy Autonomous Hustle & Opportunity Engine",
-      "sha256": "a6955e4be311a7946f1949976b3b95f368035fe4331ff41720c0761eb29ac7ee",
-      "actionable_claim_lines": 5,
+      "sha256": "cd6a058580b81487de2ab60fe513cdd18192a0b0e75f904de0eb313605a81627",
+      "actionable_claim_lines": 6,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
       "referenced_paths": [
@@ -43301,12 +43986,14 @@
     {
       "path": "stages/09_watchtower/OPPORTUNITY_ENGINE.md",
       "title": "Universal Watchtower — Opportunity & Value Engine",
-      "sha256": "4193e95e38842179b2270697cd5addfa79fb06195b8852900932cb6579269bb5",
+      "sha256": "57011faaecc015c9ae9ad6bfc49876599ab8398465e404fba235b7dcb2dc8701",
       "actionable_claim_lines": 14,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
       "referenced_paths": [
-        "config/watchtower/opportunity-providers.json"
+        "config/watchtower/opportunity-providers.json",
+        "stages/09_watchtower/hustle_router.py",
+        "stages/09_watchtower/opportunity_engine.py"
       ],
       "missing_paths": [],
       "path_templates": [],
@@ -43325,8 +44012,8 @@
     {
       "path": "stages/09_watchtower/README.md",
       "title": "Universal Watchtower — Stage 09",
-      "sha256": "9d0676ad0215522248813b6ede0bf29fb91ab15041adc212d11b3f7e7e4d03d5",
-      "actionable_claim_lines": 5,
+      "sha256": "f8a90521d4b541197c65a4df4d65412ec8ac9f7a8ead3f3d52df09580f17e8f4",
+      "actionable_claim_lines": 6,
       "numeric_inventory_claims": [],
       "count_claim_review_required": false,
       "referenced_paths": [
