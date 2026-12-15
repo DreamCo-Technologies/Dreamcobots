@@ -316,6 +316,13 @@ class DoRAAFTTests(unittest.TestCase):
             wrong_tokenizer = strategy(tokenizer_sha="c" * 64)
             with self.assertRaisesRegex(TrainingContractError, "tokenizer_sha256"):
                 wrong_tokenizer.load_checkpoint(checkpoint, expected_sha256=manifest["sha256"])
+            wrong_record_set = strategy(bind=False)
+            wrong_record_set.bind_verified_data_binding(
+                make_binding(), training_record_ids=("other-training-record",),
+                holdout_record_ids=("h1",),
+            )
+            with self.assertRaisesRegex(TrainingContractError, "verified record-set binding mismatch"):
+                wrong_record_set.load_checkpoint(checkpoint, expected_sha256=manifest["sha256"])
             wrong_binding = strategy(bind=False)
             wrong_binding.bind_verified_data_binding(make_binding("other-train", "other-train-split", "holdout-v1", "sealed-holdout-v1"), training_record_ids=("r1",), holdout_record_ids=("h1",))
             with self.assertRaisesRegex(TrainingContractError, "dataset binding mismatch"):
