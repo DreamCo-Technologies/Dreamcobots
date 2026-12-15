@@ -49,29 +49,29 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      # Public specialist repositories are pinned to immutable reviewed PR commits.
+      # Specialist PR commits are pinned immutably and executed only in the network-disabled sandbox below.
       - uses: actions/checkout@v4
         with:
           repository: DreamCo-Technologies/dreamco-language-labs
-          ref: fc59fdbddbd63684f3c2d11f0b3b2a5fb466a41b
+          ref: ad2e1e22b0e3cff46caa65a1e707a591c79dfdf5
           path: specialist-repos/python
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
           repository: DreamCo-Technologies/dreamco-c-embedded
-          ref: 4c10257945c4317850324823f5006d36347c6e23
+          ref: 19230f6116b6a71703ccd7f74f0f28046a549630
           path: specialist-repos/c
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
           repository: DreamCo-Technologies/dreamco-rust-runtime
-          ref: a0e92a2c4562c753a2e7c5c337cbee8f86fcdecb
+          ref: 5370458b32164150130bacc27cbe5220b44d94d7
           path: specialist-repos/rust
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
           repository: DreamCo-Technologies/dreamco-swift-platform
-          ref: 3e062a5c3d81fa2af4e5732b06fe60c3703830ef
+          ref: 73e21c9771ab812d362981e1fe84d46af8831f84
           path: specialist-repos/swift
           persist-credentials: false
       - uses: actions/setup-python@v5
