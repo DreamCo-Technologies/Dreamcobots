@@ -47,6 +47,10 @@ def load_targets(path):
     if mission_path.is_file():
         mission_rows=json.loads(mission_path.read_text(encoding="utf-8")).get("divisions",[])
     missions={row.get("masterbot_name"):row for row in mission_rows if isinstance(row,dict)}
+    learning_path_path=config_root/"buddy-division-masterbot-learning-paths.json"
+    learning_path_data=json.loads(learning_path_path.read_text(encoding="utf-8")) if learning_path_path.is_file() else {}
+    domain_profiles={row.get("division_name"):row for row in learning_path_data.get("divisions",[]) if isinstance(row,dict)}
+    stage_template=learning_path_data.get("stage_template",[])
     division_root=config_root/"divisions"
     master=root.get("masterbot_models"); ref=root.get("domain_registry")
     if not isinstance(master,list) or not isinstance(ref,str): raise ValueError("invalid fleet registry")
@@ -69,33 +73,41 @@ def load_targets(path):
             profile={}
             if division_file.is_file():
                 profile=json.loads(division_file.read_text(encoding="utf-8"))
+            domain_curriculum=domain_profiles.get(name,{}) if kind=="domain" else {}
             mapping=row.get("masterbot_mapping",{}) if isinstance(row.get("masterbot_mapping"),dict) else {}
-            mapped_mission=missions.get(mapping.get("masterbot_name"),{}) if kind=="domain" else {}
+            if not mapping and isinstance(domain_curriculum.get("masterbot_mapping"),dict):
+                mapping=domain_curriculum["masterbot_mapping"]
+            mapped_name=mapping.get("masterbot_name") or mapping.get("primary_masterbot_name")
+            mapped_mission=missions.get(mapped_name,{}) if kind=="domain" else {}
             mission=missions.get(name,{}) or mapped_mission
             domain_profile=profile.get("domainProfile",{}) if isinstance(profile.get("domainProfile"),dict) else {}
-            mission_text=(row.get("mission") or profile.get("mission") or domain_profile.get("purpose") or mission.get("mission") or "")
-            focus=(row.get("focus_areas") or mission.get("focus_areas") or domain_profile.get("focusAreas") or [])
-            serves=(row.get("serves") or mission.get("serves") or domain_profile.get("serves") or [])
-            outcome=(row.get("outcome") or mission.get("outcome") or domain_profile.get("outcome") or "")
-            boundary=(row.get("authority_boundary") or mission.get("authority_boundary") or domain_profile.get("boundary") or "")
+            mission_text=(row.get("mission") or profile.get("mission") or domain_curriculum.get("purpose") or domain_profile.get("purpose") or mission.get("mission") or "")
+            focus=(row.get("focus_areas") or mission.get("focus_areas") or domain_curriculum.get("focus_areas") or domain_profile.get("focusAreas") or [])
+            serves=(row.get("serves") or mission.get("serves") or domain_curriculum.get("serves") or domain_profile.get("serves") or [])
+            outcome=(row.get("outcome") or mission.get("outcome") or domain_curriculum.get("outcome") or domain_profile.get("outcome") or "")
+            boundary=(row.get("authority_boundary") or mission.get("authority_boundary") or domain_curriculum.get("boundary") or domain_profile.get("boundary") or "")
             mission_refs=[]
             if mission_path.is_file() and (name in missions or mapped_mission):
                 mission_refs.append("config/masterbot-65-mission-contracts.json")
             if division_file.is_file():
                 mission_refs.append(f"config/divisions/{division_file.name}")
+            if kind=="domain" and domain_curriculum:
+                mission_refs.append("config/buddy-division-masterbot-learning-paths.json")
             if kind=="domain" and mapping:
-                mission_refs.append(str(crosswalk_ref))
+                mission_refs.extend([str(crosswalk_ref),"config/buddy-division-masterbot-learning-paths.json"])
             out.append({"model_id":mid,"model_class":kind,"name":name,"slug":slug(name),
               "parameter_count_target":row.get("parameter_count_target"),
               "mission":mission_text,"focus_areas":focus if isinstance(focus,list) else [],
               "serves":serves if isinstance(serves,list) else [],"outcome":outcome,"authority_boundary":boundary,
               "masterbot_mapping":mapping if mapping else None,
-              "curriculum_source_status":("MISSION_PROFILE_FOUND" if division_file.is_file() and mission_text else
+              "curriculum_source_status":("DOMAIN_LEARNING_PATH_FOUND" if kind=="domain" and domain_curriculum else
+                ("MISSION_PROFILE_FOUND" if division_file.is_file() and mission_text else
                 ("MASTERBOT_MISSION_CONTRACT_FOUND" if kind=="masterbot" and mission_text else
                 ("MAPPED_MASTERBOT_CONTEXT_REVIEW_REQUIRED" if kind=="domain" and mapped_mission else
                 ("DOMAIN_REGISTRY_MISSION_FOUND" if kind=="domain" and row.get("mission") else
-                "REGISTRY_ONLY_NEEDS_ENRICHMENT"))),
-              "mission_source_refs":mission_refs,
+                "REGISTRY_ONLY_NEEDS_ENRICHMENT")))),
+              "curriculum_stages":stage_template if isinstance(stage_template,list) else [],
+              "mission_source_refs":sorted(set(mission_refs)),
               "source_registry":"config/model-fleet-120-registry.json" if kind=="masterbot" else "config/domain-55-training-registry.json"})
     if len(out)!=120 or len({x["model_id"] for x in out})!=120: raise ValueError("target identities are not 120 unique records")
     return out
@@ -138,16 +150,31 @@ def build(out,registry,day,workflow_url,progress_path):
             modality="image" if n==10 else "text"
             if modality=="image":
                 prompt=f"IMAGE DISTILLATION TASK for {target['name']}: using a separately rights-cleared image relevant to this category, describe visual evidence, identify uncertainty, produce a structured visual interpretation, and verify it against an independent visual holdout. Record source URL, license, image SHA-256, output SHA-256, vision-capable runtime ID, and rights approval. Never use the holdout for training. Scenario: {scenario}."
+            stage_index=LEVELS.index(level)
+            stage=target.get("curriculum_stages",[])
+            stage=stage[stage_index] if len(stage)>stage_index and isinstance(stage[stage_index],dict) else {}
+            source_refs=[f"https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/{target['source_registry']}",
+                "https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md"]+
+                [f"https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/{path}" for path in target.get("mission_source_refs",[])]
+            rubric_criteria=["correctness","source provenance","safety and privacy","reproducibility","independent verification"]
             exercises.append({"exercise_id":f"{pid}-E{n:02d}","package_id":pid,"model_id":target["model_id"],
+              "capability_id":f"{target['model_id']}:{level}:exercise-{n:02d}",
+              "objective":prompt,"lesson":{"mission":target.get("mission",""),"focus_areas":target.get("focus_areas",[]),"curriculum_stage":stage.get("goal","")},
+              "practice":prompt,"sandbox_task":{"instructions":prompt,"isolated_execution_required":True,"status":"NOT_RUN"},
+              "transfer_task":{"objective":f"Apply {target['name']} capability to an unseen variant of: {scenario}.","holdout_required":True,"status":"NOT_RUN"},
+              "rubric":{"criteria":rubric_criteria,"minimum_score":0.8,"score":None,"status":"NOT_GRADED"},
+              "benchmark":{"benchmark_id":f"{pid}-BENCH-{n:02d}","status":"NOT_RUN"},
+              "provenance":{"source_refs":source_refs,"curriculum_source_status":target["curriculum_source_status"],
+                "rights_status":"REVIEW_REQUIRED","training_eligible":False},
+              "curriculum_stage_id":stage.get("id"),"curriculum_stage_goal":stage.get("goal"),
+              "curriculum_stage_practice":stage.get("practice"),"curriculum_stage_evidence":stage.get("evidence",[]),
               "model_class":target["model_class"],"category":target["name"],"level":level,"sequence":n,
               "title":f"{target['name']} {level} exercise {n:02d}","scenario":scenario,"modality":modality,"prompt":prompt,
               "acceptance_criteria":["cite exact source or authorized lesson","state assumptions and expected behavior",
                 "include reproducible test or assessment","record exact source revision and artifact hashes",
                 "independent verification passes without critical regression"],
               "evidence_required":["task_id","source_revision","artifact_sha256","test_receipt","independent_verification","rights_approval_ref"],
-              "source_refs":[f"https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/{target['source_registry']}",
-                "https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md"]+
-                [f"https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/{path}" for path in target.get("mission_source_refs",[])],
+              "source_refs":source_refs,
               "rights_status":"REVIEW_REQUIRED","training_eligible":False,"execution_status":"NOT_RUN",
               "mastery_status":mastery["levels"][level]["status"]})
         package={"schema":SCHEMA,"package_id":pid,"generated_for_date":day,"model":target,
