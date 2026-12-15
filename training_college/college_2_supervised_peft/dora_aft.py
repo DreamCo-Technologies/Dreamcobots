@@ -467,7 +467,12 @@ class DoRAAFTStrategy(TrainerStrategy):
         model_inputs = {"input_ids": input_ids, "attention_mask": mask}
         if batch.get("packed_sequences"):
             model_inputs["position_ids"] = batch["position_ids"].to(device)
-        output = self.model(**model_inputs)
+        try:
+            output = self.model(**model_inputs)
+        except TypeError as exc:
+            if batch.get("packed_sequences"):
+                raise TrainingContractError("packed AFT requires a model backend that accepts position_ids and 4D block-diagonal attention_mask") from exc
+            raise TrainingContractError("causal model backend must accept input_ids and attention_mask") from exc
         logits = output.logits if hasattr(output, "logits") else output["logits"] if isinstance(output, Mapping) else output
         if not isinstance(logits, Tensor) or logits.ndim != 3:
             raise TrainingContractError("causal model must return logits shaped [batch, sequence, vocabulary]")
