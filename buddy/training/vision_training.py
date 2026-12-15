@@ -1,8 +1,7 @@
-"""Fail-closed PyTorch image classifier training adapter.
+"""Fail-closed PyTorch image classifier worker bound to Buddy's canonical gate.
 
-This module is a worker-side implementation, not a training authorization service.
-The caller must supply the canonical five-prerequisite gate result, a rights-approved
-dataset manifest, a verified worker identity, and an explicitly authorized checkpoint path.
+This worker evaluates the signed five-prerequisite gate itself. Callers cannot
+supply a boolean or hand-built authorization object to start training.
 """
 from __future__ import annotations
 
@@ -13,7 +12,11 @@ import tempfile
 from pathlib import Path
 from typing import Any, Mapping
 
-from buddy.training.training_gate import (\n    GateResult,\n    TrainingReadinessGate,\n    trusted_key_fingerprints_from_env,\n)
+from buddy.training.training_gate import (
+    GateResult,
+    TrainingReadinessGate,
+    trusted_key_fingerprints_from_env,
+)
 
 _REQUIRED_GATES = (
     "authorized_datasets",
@@ -45,18 +48,23 @@ def _validate_manifest(manifest: Mapping[str, Any]) -> None:
         raise VisionTrainingError("dataset training permission is not approved")
     if manifest.get("commercial_use_permission") is not True:
         raise VisionTrainingError("commercial-use permission is not approved")
+    if not isinstance(manifest.get("division_id"), str) or not manifest["division_id"].strip():
+        raise VisionTrainingError("dataset manifest must bind a canonical division_id")
     splits = manifest.get("split_sha256s")
-    if not isinstance(splits, dict) or set(("train", "validation", "private_holdout")) - set(splits):
+    required = ("train", "validation", "private_holdout")
+    if not isinstance(splits, Mapping) or any(name not in splits for name in required):
         raise VisionTrainingError("train, validation, and private_holdout hashes are required")
-    hashes = [splits[key] for key in ("train", "validation", "private_holdout")]
-    if any(not isinstance(value, str) or not re.fullmatch(r"[0-9a-f]{64}", value) for value in hashes) or len(set(hashes)) != 3:
+    hashes = [splits[name] for name in required]
+    if any(not isinstance(value, str) or not re.fullmatch(r"[0-9a-f]{64}", value) for value in hashes):
+        raise VisionTrainingError("all dataset splits require valid lowercase SHA-256 hashes")
+    if len(set(hashes)) != 3:
         raise VisionTrainingError("all dataset splits require distinct SHA-256 hashes")
     if manifest.get("private_holdout_locked") is not True:
         raise VisionTrainingError("private holdout must be locked from training and tuning")
 
 
 def _validate_gate(gate_result: GateResult, dataset_manifest: Mapping[str, Any]) -> None:
-    """Accept only the canonical gate's result type and bind it to this dataset's splits."""
+    """Validate the canonical gate result and bind it to this exact dataset target/splits."""
     if not isinstance(gate_result, GateResult) or gate_result.unlocked is not True:
         raise VisionTrainingError("canonical TrainingReadinessGate did not authorize execution")
     checks = gate_result.checks
@@ -66,9 +74,7 @@ def _validate_gate(gate_result: GateResult, dataset_manifest: Mapping[str, Any])
     ]
     if missing:
         raise VisionTrainingError("five-prerequisite gate failed: " + ", ".join(missing))
-    split_hashes = dataset_manifest.get("split_sha256s")
-    if not isinstance(split_hashes, Mapping):
-        raise VisionTrainingError("dataset manifest must bind train, validation, and private_holdout hashes")
+    split_hashes = dataset_manifest["split_sha256s"]
     if checks["authorized_datasets"].get("sha256") != split_hashes.get("train"):
         raise VisionTrainingError("canonical gate training-data hash does not match the dataset manifest")
     if checks["private_holdouts"].get("sha256") != split_hashes.get("private_holdout"):
@@ -78,7 +84,12 @@ def _validate_gate(gate_result: GateResult, dataset_manifest: Mapping[str, Any])
 
 
 def _validate_device(device: str) -> None:
-    _validate_device(device)
+    if not isinstance(device, str) or not device.strip():
+        raise VisionTrainingError("an authorized device string is required")
+    if device != "cpu":
+        raise VisionTrainingError(
+            "vision worker currently accepts CPU only; accelerator execution requires a signed device allowlist in the canonical worker policy"
+        )
 
 
 def train_image_classifier(
@@ -98,18 +109,24 @@ def train_image_classifier(
     epochs: int = 1,
     device: str = "cpu",
 ) -> dict[str, Any]:
-    """Train all model parameters and evaluate once on a locked private holdout."""
+    """Train full model parameters only after this worker verifies all five prerequisites."""
     _validate_manifest(dataset_manifest)
-    gate_result = TrainingReadinessGate(\n        workspace_root,\n        trusted_key_sha256=trusted_key_fingerprints_from_env(),\n    ).evaluate(\n        str(dataset_manifest.get("division_id", "")),\n        readiness_config_path,\n        source_commit_sha=source_commit_sha,\n        estimated_cost_usd=estimated_cost_usd,\n        estimated_gpu_hours=estimated_gpu_hours,\n    )\n    _validate_gate(gate_result, dataset_manifest)\n    if train_loader is private_holdout_loader:
+    gate_result = TrainingReadinessGate(
+        workspace_root,
+        trusted_key_sha256=trusted_key_fingerprints_from_env(),
+    ).evaluate(
+        dataset_manifest["division_id"],
+        readiness_config_path,
+        source_commit_sha=source_commit_sha,
+        estimated_cost_usd=estimated_cost_usd,
+        estimated_gpu_hours=estimated_gpu_hours,
+    )
+    _validate_gate(gate_result, dataset_manifest)
+    _validate_device(device)
+    if train_loader is private_holdout_loader:
         raise VisionTrainingError("training and private holdout loaders must be distinct")
     if isinstance(epochs, bool) or not isinstance(epochs, int) or not 1 <= epochs <= 100:
         raise VisionTrainingError("epochs must be an integer from 1 to 100")
-    if not isinstance(device, str) or not device.strip():
-        raise VisionTrainingError("an authorized device string is required")
-    if device != "cpu":
-        raise VisionTrainingError(
-            "vision worker currently accepts CPU only; accelerator execution requires a signed device allowlist in the canonical worker policy"
-        )
     if model is None or optimizer is None or criterion is None or train_loader is None or private_holdout_loader is None:
         raise VisionTrainingError("model, optimizer, criterion, and both data loaders are required")
     parameters = list(model.parameters())
@@ -121,7 +138,7 @@ def train_image_classifier(
         raise VisionTrainingError("PyTorch is required by the authorized vision worker") from exc
 
     model.to(device)
-    train_losses = []
+    train_losses: list[float] = []
     for _ in range(epochs):
         model.train()
         total_loss = 0.0
@@ -143,13 +160,15 @@ def train_image_classifier(
             raise VisionTrainingError("training loader produced no batches")
         train_losses.append(total_loss / batches)
 
-    # The private holdout is used once, after all optimization has completed.
+    # The evaluator receives the holdout only after optimization is complete.
     from buddy.evaluation.vision_evaluator import evaluate_classifier
     evaluation = evaluate_classifier(model, private_holdout_loader, device=device, criterion=criterion)
 
     destination = Path(checkpoint_path)
     destination.parent.mkdir(parents=True, exist_ok=True)
-    fd, temporary_name = tempfile.mkstemp(prefix=destination.name + ".", suffix=".tmp", dir=destination.parent)
+    fd, temporary_name = tempfile.mkstemp(
+        prefix=destination.name + ".", suffix=".tmp", dir=destination.parent
+    )
     os.close(fd)
     temporary = Path(temporary_name)
     try:
@@ -164,6 +183,7 @@ def train_image_classifier(
         "dataset_id": dataset_manifest.get("dataset_id"),
         "dataset_version": dataset_manifest.get("dataset_version"),
         "dataset_manifest_sha256": dataset_manifest.get("manifest_sha256"),
+        "division_id": gate_result.target_id,
         "model_id": dataset_manifest.get("model_id"),
         "worker_identity": gate_result.checks["verified_training_worker"].get("worker_id"),
         "compute_authorization_id": gate_result.checks["compute_authorization"].get("approval_id"),
@@ -176,5 +196,7 @@ def train_image_classifier(
         "full_weight_training": True,
         "release_approved": False,
         "production_ready": False,
-        "note": "A separate signed evaluation, security review, and release approval are required."
+        "note": "A separate signed evaluation, security review, and release approval are required.",
     }
+
+
