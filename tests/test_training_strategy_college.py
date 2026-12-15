@@ -3,9 +3,29 @@ import tempfile
 import unittest
 from pathlib import Path
 from training_college.catalog import COLLEGES, validate_catalog
-from training_college.core import MetricResult, TrainerStrategy, TrainingContractError, certify_strategy
+from training_college.core import (MetricResult, TrainerStrategy, TrainingContractError, VerifiedDatasetSplit, VerifiedDataSplitBinding, certify_strategy)
 from training_college.college_0_statistical.ngram_markov import NGramMarkovStrategy
 from training_college.targets import validate_canonical_catalog
+
+
+def verified_binding():
+    training = VerifiedDatasetSplit(
+        dataset_id="training-dataset-v1", manifest_sha256="1" * 64,
+        split_id="train-split-v1", loader_split_id="train-split-v1",
+        data_plane="licensed_training", rights_verified=True, provenance_verified=True,
+        split_hash_verified=True, rights_receipt_sha256="2" * 64,
+        provenance_receipt_sha256="3" * 64, split_receipt_sha256="4" * 64,
+        holdout=False, training_approved=True,
+    )
+    holdout = VerifiedDatasetSplit(
+        dataset_id="private-holdout-v1", manifest_sha256="5" * 64,
+        split_id="sealed-holdout-v1", loader_split_id="sealed-holdout-v1",
+        data_plane="evaluation_only_holdout", rights_verified=True, provenance_verified=True,
+        split_hash_verified=True, rights_receipt_sha256="6" * 64,
+        provenance_receipt_sha256="7" * 64, split_receipt_sha256="8" * 64,
+        holdout=True, training_approved=False,
+    )
+    return VerifiedDataSplitBinding(training=training, private_holdout=holdout)
 
 
 class BetterCandidate(TrainerStrategy):
@@ -88,13 +108,26 @@ class TrainingStrategyCollegeTests(unittest.TestCase):
         self.assertEqual(result.direction, "minimize")
         self.assertTrue(result.value >= 1.0)
 
+    def test_private_holdout_requires_verified_separate_evaluation_only_binding(self):
+        binding = verified_binding()
+        invalid_holdout = VerifiedDatasetSplit(
+            dataset_id="private-holdout-v1", manifest_sha256="5" * 64,
+            split_id="sealed-holdout-v1", loader_split_id="different-loader-split",
+            data_plane="evaluation_only_holdout", rights_verified=True, provenance_verified=True,
+            split_hash_verified=True, rights_receipt_sha256="6" * 64,
+            provenance_receipt_sha256="7" * 64, split_receipt_sha256="8" * 64,
+            holdout=True, training_approved=False,
+        )
+        with self.assertRaisesRegex(TrainingContractError, "exact immutable split ID"):
+            VerifiedDataSplitBinding(binding.training, invalid_holdout).validate("sealed-holdout-v1")
+
     def test_certification_rejects_split_leakage(self):
         train = [{"record_id": "same", "text": "a b"}]
         holdout = [{"record_id": "same", "text": "a b"}]
         with tempfile.TemporaryDirectory() as directory:
             with self.assertRaisesRegex(TrainingContractError, "leakage"):
                 certify_strategy(candidate=BetterCandidate(), baseline=NGramMarkovStrategy(),
-                    train_records=train, holdout_records=holdout, division_target="masterbot:001",
+                    train_records=train, holdout_records=holdout, data_binding=verified_binding(), division_target="masterbot:001",
                     suite_id="language-v1", split_id="sealed-holdout-v1",
                     checkpoint_path=Path(directory) / "candidate.json",
                     evidence_ledger=Path(directory) / "evidence.jsonl")
