@@ -22,11 +22,10 @@ The four specialist PRs are open and unmerged. The central Arena PR pins their
 exact immutable commits for sandbox-only verification; these pins do not imply
 that the specialist PRs have been merged or approved for training. The Linux comparison job installs Python, Clang, Rust, and Swift on one
 Ubuntu 22.04 runner so all four implementations execute on the same host. A
-separate macOS 15 job runs the same pinned source snapshots with native Apple
-toolchains and records the host architecture. Treat results as an Apple Silicon
-profile only when the recorded architecture is `arm64`; otherwise label it
-macOS x86_64. Never compare Linux and macOS measurements as if they came from
-the same environment.
+separate macOS 15 job performs read-only toolchain inventory only; it does not
+execute specialist submissions or produce native performance measurements.
+Any future native macOS benchmark requires a separate reviewed workflow and
+its own environment identity.
 
 ## Verified snapshot: 2026-12-15
 
@@ -101,13 +100,13 @@ identity, and CI archives the base image ID, final image inspection, and
 installed package inventory so results from different sandbox images are not
 silently combined.
 
-The macOS native profile runs only the pinned, reviewed specialist-repository
-fixtures; it is a native performance profile, not the untrusted-code sandbox.
-Temporary directories alone do not sandbox malicious code. The engine defaults to `sandbox_required=True`; without a configured immutable
-sandbox image, an untrusted submission fails closed with `SANDBOX_REQUIRED`.
-Only the pinned specialist-fixture scripts explicitly identify their inputs as
-reviewed repository code. The Docker boundary is defense-in-depth, not a guarantee
-against kernel/container-runtime vulnerabilities. For hostile multi-tenant
+The current specialist PR commits are untrusted code until separately reviewed.
+They are executed only inside the network-disabled, resource-limited Docker
+sandbox; the macOS inventory job never executes them. Temporary directories
+alone do not sandbox malicious code. The engine defaults to
+`sandbox_required=True`; without a configured immutable sandbox image, an
+untrusted submission fails closed with `SANDBOX_REQUIRED`. The Docker boundary
+is defense-in-depth, not a guarantee against kernel/container-runtime vulnerabilities. For hostile multi-tenant
 execution, a stronger isolation boundary such as gVisor or microVMs may be
 required.
 
