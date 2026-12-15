@@ -212,8 +212,29 @@ f0 = {
    {"gap":"Name collision: edu-mastery-scorecards defines F0-F4 as course evidence-card floors (EVIDENCE_CARD_SPEC.md:12-19; 0.00/0.70/0.80/0.80/0.80). These are not frontier tiers. Owners must either rename one side or confirm they are unrelated. The bridge refuses frontier_f_tier packets.","owner":"Grok-Buddy-F0-Scorecard + Grok-Edu-Mastery-Scorecards + human owner"},
    GP_GAP]
 }
-out = HERE
-for p, d in [("bootcamp/BC-universal-1000-smoke.packet.json", bc), ("school_college/SC-example.packet.json", sc), ("frontier/F0.packet.json", f0)]:
-    (out/p).write_text(json.dumps(d, indent=2, ensure_ascii=False) + "\n"); print("wrote", p)
-print(f"sources: {SRC_MODE} ({SRC})")
-for w in WARN: print("WARNING:", w)
+def main(argv=None):
+    import argparse
+
+    parser = argparse.ArgumentParser(description="Generate course packets from pinned repository evidence.")
+    parser.add_argument("--output-dir", type=Path, default=HERE,
+                        help="write packets here (tests should use a temporary directory)")
+    args = parser.parse_args(argv)
+    out = args.output_dir
+    out.mkdir(parents=True, exist_ok=True)
+    for relative_path, packet in [
+        ("bootcamp/BC-universal-1000-smoke.packet.json", bc),
+        ("school_college/SC-example.packet.json", sc),
+        ("frontier/F0.packet.json", f0),
+    ]:
+        destination = out / relative_path
+        destination.parent.mkdir(parents=True, exist_ok=True)
+        destination.write_text(json.dumps(packet, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+        print("wrote", destination)
+    print(f"sources: {SRC_MODE} ({SRC})")
+    for warning in WARN:
+        print("WARNING:", warning)
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

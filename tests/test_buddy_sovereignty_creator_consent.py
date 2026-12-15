@@ -67,7 +67,8 @@ def test_export_manifest_blocks_cross_owner_and_requires_hash():
     assert export_manifest("alice", [{"owner_id": "alice", "sha256": "a" * 64}])["training_allowed"] is False
 
 
-def test_workflow_observer_requires_opt_in_and_proposes_repeated_workflow():
+def test_workflow_observer_requires_opt_in_and_proposes_repeated_workflow(monkeypatch):
+    monkeypatch.setenv("BUDDY_WORKFLOW_MEMORY_MODE", "local_test")
     analyzer = AppWorkflowAnalyzer()
     event = WorkflowEvent("alice", "app-x", "export_csv", ("report",), "csv",
                           "2026-01-01T00:00:00Z", "evt-1")

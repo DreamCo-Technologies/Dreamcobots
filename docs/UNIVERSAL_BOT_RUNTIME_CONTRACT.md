@@ -46,7 +46,7 @@ verified → canary → production; missing evidence = blocked).
 |-------|----------|
 | `SPEC_ONLY` | Profile text exists but no shared engine could be mapped honestly (`engine: unmapped`). |
 | `IMPLEMENTED` | Valid manifest + mapped engine + the generic offline smoke task runs through the shared runtime (status `ok`, evidence record produced). Proves wiring only. |
-| `TESTED` | IMPLEMENTED + a reviewed bot-specific smoke fixture passes (engine in the fixture matches the manifest) + engine unit tests exist. Proves deterministic offline behaviour for that bot, not model quality. |
+| `TESTED` | IMPLEMENTED + a reviewed, bot-specific hand-written smoke fixture passes (engine in the fixture matches the manifest) + engine unit tests pass. Generated fixtures derived from capability descriptions are adapter/contract smoke tests only and never promote a bot to TESTED. Proves deterministic offline behaviour for that bot, not model quality. |
 | `CONNECTED` | TESTED + Pages route + committed evidence record whose required connections (live model for drafting bots; any `required_apis`) report `status: ok`. |
 | `VERIFIED` | CONNECTED + evidence carries `test_reference`, `security_result`, `build_result`, `runtime_result` and ≥1 measured benchmark. |
 | `PRODUCTION` | VERIFIED + `approval_reference`, `deployment_reference`, `health_result`, `observability_reference`. |
@@ -73,8 +73,7 @@ Existing profile fields such as `production_ready` are reported as *claims*
 Bots map to an engine by deterministic keyword scoring over name, slug,
 category, description and capabilities (`tools/generate_bot_manifests.py`).
 Weak signal → `unmapped` (SPEC_ONLY), never forced. Low-confidence mappings are
-flagged; the fixture review that lifts a bot to TESTED is where a human
-confirms the mapping.
+flagged; only a reviewed hand-written bot-specific fixture may lift a bot to TESTED; generated fixtures are never independent task evidence.
 
 ## Execution path
 
