@@ -117,3 +117,21 @@ def test_domain_model_keeps_identity_while_using_mapped_mission_as_reviewable_co
     assert domain["model"]["mission"] == "Operate the approved platform safely."
     assert domain["curriculum_source_status"] == "MAPPED_MASTERBOT_CONTEXT_REVIEW_REQUIRED"
     assert any("crosswalk.json" in ref for ref in domain["exercises"][0]["source_refs"])
+
+
+def test_exercises_embed_ordered_g0_g6_learning_path_objectives(tmp_path):
+    registry = make_registry(tmp_path)
+    stages = [{"order":i+1,"id":f"stage-{i}","goal":f"Goal for level {i}",
+        "practice":f"Practice for level {i}","evidence":[f"evidence-{i}"]} for i in range(7)]
+    learning = {"stage_template":stages,"divisions":[{"division_name":"Domain0",
+        "purpose":"Operate domain zero safely.","focus_areas":["domain zero operations"]}]}
+    (tmp_path / "buddy-division-masterbot-learning-paths.json").write_text(json.dumps(learning), encoding="utf-8")
+    out = tmp_path / "out"
+    build(out, registry, "2026-12-14", "https://github.com/example/actions", tmp_path / "no-progress.json")
+    package = json.loads((out / "domain" / "domain0" / "package.json").read_text(encoding="utf-8"))
+    levels = {exercise["level"]:exercise for exercise in package["exercises"]}
+    for level_index, level in enumerate(LEVELS):
+        exercise = levels[level]
+        assert exercise["curriculum_stage_id"] == f"stage-{level_index}"
+        assert f"Goal for level {level_index}" in exercise["prompt"]
+        assert f"Practice for level {level_index}" in exercise["prompt"]
