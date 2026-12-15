@@ -1,4 +1,5 @@
 import unittest
+from pathlib import Path
 
 from tools.buddy_transient_failure_classifier import classify_log, is_safe_rerun_target
 
@@ -30,6 +31,15 @@ class TestBuddyTransientFailureClassifier(unittest.TestCase):
         self.assertTrue(is_safe_rerun_target("Daily branch health inventory", "schedule"))
         self.assertFalse(is_safe_rerun_target("Production Deployment", "push"))
         self.assertFalse(is_safe_rerun_target("Repository Test Matrix", "issue_comment"))
+
+
+    def test_retry_workflow_has_explicit_noop_and_manual_inspection_paths(self):
+        workflow = Path(".github/workflows/buddy-bounded-transient-actions-retry.yml").read_text(encoding="utf-8")
+        self.assertIn("skip-retry-with-explicit-reason:", workflow)
+        self.assertIn("manual-run-inspection:", workflow)
+        self.assertIn("run_attempt == 1", workflow)
+        self.assertIn("workflow_dispatch:", workflow)
+        self.assertIn("types: [completed]", workflow)
 
 
 if __name__ == "__main__":
