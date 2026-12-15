@@ -115,7 +115,7 @@ The package builder preserves the independent 65 MasterBot + 55 domain-model pop
 - 120 category-specific SVG learning maps.
 - One image-distillation exercise per target (120 total).
 - One HTML catalog with per-package run controls and rebuild controls.
-- One JSON catalog and one Markdown report with counts, denominators, and curriculum-source coverage.
+- One JSON catalog and one Markdown report with counts, denominators, curriculum-source coverage, package manifest SHA-256, exercise-set SHA-256, and learning-map SHA-256.
 
 MasterBot exercises use config/masterbot-65-mission-contracts.json. Domain exercises use config/buddy-division-masterbot-learning-paths.json, the approved crosswalk, and division profiles when present. Each exercise maps to the seven-stage learning path and satisfies config/buddy-bootcamp-curriculum-v1.json required training-unit fields: capability ID, objective, lesson, practice, sandbox task, transfer task, rubric, benchmark, and provenance.
 
