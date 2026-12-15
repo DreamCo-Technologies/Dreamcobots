@@ -43,6 +43,8 @@ jobs:
       - name: Install focused test runner
         run: python -m pip install --disable-pip-version-check "pytest>=8,<10"
       - name: Validate canonical registries and event inbox
+        id: validation
+        continue-on-error: true
         run: |
           set -euo pipefail
           python -m json.tool config/model-fleet-120-registry.json > /dev/null
@@ -53,6 +55,8 @@ jobs:
           python -m py_compile tools/dreamco_portfolio_scan.py tools/dreamco_portfolio_source_scan.py
           python -m py_compile buddy/bootcamp/portfolio_repair_intake.py buddy/bootcamp/daily_package_builder.py
       - name: Run focused daily pipeline tests
+        id: focused_tests
+        continue-on-error: true
         run: |
           python -m pytest -q \
             buddy/learning/daily_distillation_measurements_test.py \
@@ -62,6 +66,8 @@ jobs:
             tests/test_buddy_portfolio_repair_intake.py \
             tests/test_buddy_daily_package_builder.py
       - name: Authenticate read-only organization inventory
+        id: github_auth
+        continue-on-error: true
         env:
           GH_TOKEN: ${{ secrets.DREAMCO_PORTFOLIO_READ_TOKEN || github.token }}
         run: gh auth status
@@ -168,18 +174,26 @@ jobs:
       - name: Fail closed when any daily stage is incomplete
         if: always()
         env:
+          VALIDATION_OUTCOME: ${{ steps.validation.outcome }}
+          TEST_OUTCOME: ${{ steps.focused_tests.outcome }}
+          AUTH_OUTCOME: ${{ steps.github_auth.outcome }}
           METADATA_SCAN_OUTCOME: ${{ steps.metadata_scan.outcome }}
           SOURCE_SCAN_OUTCOME: ${{ steps.source_scan.outcome }}
           BOOTCAMP_INTAKE_OUTCOME: ${{ steps.bootcamp_intake.outcome }}
           DISTILLATION_OUTCOME: ${{ steps.distillation_rollup.outcome }}
           PACKAGE_BUILDER_OUTCOME: ${{ steps.package_builder.outcome }}
+          PACKAGE_RUN_OUTCOME: ${{ steps.package_run_request.outcome }}
+          RUN_MODE: ${{ inputs.run_mode }}
         run: |
+          printf '%s\n' "- Validation: **$VALIDATION_OUTCOME**" >> "$GITHUB_STEP_SUMMARY"
+          printf '%s\n' "- Focused tests: **$TEST_OUTCOME**" >> "$GITHUB_STEP_SUMMARY"
+          printf '%s\n' "- GitHub read access: **$AUTH_OUTCOME**" >> "$GITHUB_STEP_SUMMARY"
           printf '%s\n' "- Repository inventory: **$METADATA_SCAN_OUTCOME**" >> "$GITHUB_STEP_SUMMARY"
           printf '%s\n' "- Source scan: **$SOURCE_SCAN_OUTCOME**" >> "$GITHUB_STEP_SUMMARY"
           printf '%s\n' "- Bootcamp intake: **$BOOTCAMP_INTAKE_OUTCOME**" >> "$GITHUB_STEP_SUMMARY"
           printf '%s\n' "- Distillation rollup: **$DISTILLATION_OUTCOME**" >> "$GITHUB_STEP_SUMMARY"
           printf '%s\n' "- Daily package builder: **$PACKAGE_BUILDER_OUTCOME**" >> "$GITHUB_STEP_SUMMARY"
-          if [ "$METADATA_SCAN_OUTCOME" != "success" ] || [ "$SOURCE_SCAN_OUTCOME" != "success" ] || [ "$BOOTCAMP_INTAKE_OUTCOME" != "success" ] || [ "$DISTILLATION_OUTCOME" != "success" ] || [ "$PACKAGE_BUILDER_OUTCOME" != "success" ]; then
+          if [ "$VALIDATION_OUTCOME" != "success" ] || [ "$TEST_OUTCOME" != "success" ] || [ "$AUTH_OUTCOME" != "success" ] || [ "$METADATA_SCAN_OUTCOME" != "success" ] || [ "$SOURCE_SCAN_OUTCOME" != "success" ] || [ "$BOOTCAMP_INTAKE_OUTCOME" != "success" ] || [ "$DISTILLATION_OUTCOME" != "success" ] || [ "$PACKAGE_BUILDER_OUTCOME" != "success" ] || { [ "$RUN_MODE" = "prepare_package_run" ] && [ "$PACKAGE_RUN_OUTCOME" != "success" ]; }; then
             echo "Daily pipeline incomplete. Review preserved artifacts; missing access or evidence is a blocker."
             exit 1
           fi
