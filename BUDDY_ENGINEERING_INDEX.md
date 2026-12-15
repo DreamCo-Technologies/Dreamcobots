@@ -1,0 +1,75 @@
+# DreamCo / Buddy Engineering Index
+
+**Purpose:** Canonical entry point for ChatGPT, Google, developers, reviewers, and future Buddy agents helping with DreamCo. Read this before proposing code changes. Repository source files and exact commit history remain authoritative.
+
+## Current source of truth
+
+- Central repository: DreamCo-Technologies/Dreamcobots
+- Organization: DreamCo-Technologies
+- Canonical training population: 120 independent targets = 65 MasterBots + 55 separate domain models.
+- Per-model full-weight target: 45,038,208 parameters.
+- Daily Bootcamp output target: 120 packages, 10 new exercises per package, 1,200 exercises, G0–G6, 120 SVG learning maps.
+- Daily workflow: .github/workflows/buddy-trusted-daily-distillation.yml
+- Existing continuous learning workflow: .github/workflows/continuous-learning-runner.yml (preserve it; daily pipeline extends it, never replaces it).
+
+## Read these first
+
+| Area | Canonical files |
+|---|---|
+| Daily operating model | docs/BUDDY_DAILY_RUN_OPERATING_MODEL.md |
+| Daily distillation policy | buddy/learning/continuous_learning_policy.md |
+| Three independent measurement contract | config/buddy-daily-distillation-measurement-contract.json |
+| Signed event verifier and 120-target rollup | buddy/learning/daily_distillation_measurements.py |
+| Event inbox | buddy/learning/daily_distillation_events.json |
+| 65 + 55 model registries | config/model-fleet-120-registry.json, config/domain-55-training-registry.json |
+| 45,038,208-parameter architecture | docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md |
+| Bootcamp task router | buddy/bootcamp/task_learning_router.py |
+| Bootcamp execution bridge | buddy/bootcamp/live_learning_bridge.py |
+| Daily 120-package builder | buddy/bootcamp/daily_package_builder.py |
+| Mastery progress schema/state | buddy/bootcamp/mastery_progress.json |
+| Portfolio scanner | tools/dreamco_portfolio_scan.py |
+| Source-link scanner | tools/dreamco_portfolio_source_scan.py |
+| Failure taxonomy | buddy_os/debugging/failure_taxonomy.yaml |
+| Existing reconciliation | tools/buddy_hourly_reconciliation.py |
+| Existing safe generated-artifact repair | tools/buddy_safe_repair.py |
+| Portfolio Bootcamp intake | buddy/bootcamp/portfolio_repair_intake.py |
+| Production evidence ledger | config/generated/production-evidence-ledger.json |
+| Runtime connection evidence | config/runtime-connection-evidence.json |
+
+## What the daily run reports
+
+- Repository inventory and coverage: accessible, inaccessible, incomplete, archived, and discovered.
+- Open issues, PRs, exact base/head SHAs, Actions outcomes, source trees, missing foundations, and source-linked findings.
+- Status categories: working, failing, missing, needs testing, sandboxed, integration-tested, live-verified, production-ready.
+- 120 independent model identities, artifact path presence, training receipt path presence, production ledger and runtime connection evidence.
+- Per-model and fleet-level study, coding exercise, and actual full-weight update measurements. These are separate categories.
+- 120 category-specific daily Bootcamp packages, 1,200 new exercises, G0–G6 progression, 120 learning-map images, and package run controls.
+- Evidence completeness, blocked stages, denominators, and truth boundaries.
+
+## Current implementation boundaries — do not overclaim
+
+- The portfolio and source scanners are read-only. Static markers are triage candidates, not confirmed defects; no untrusted source code is executed during inventory.
+- The daily package builder generates exercises and images; generation does not mean an exercise ran.
+- Package run controls open the trusted workflow and can prepare a selected-package request. Until the authorized sandbox/FleetExecutor binding is connected, selected requests remain blocked and no execution is claimed.
+- The mastery ledger is empty unless verified runtime receipts update it. No mastery is fabricated.
+- The daily distillation event inbox is empty until study, sandbox coding, and full-weight training services emit trusted signed receipts.
+- A model registry row or an artifact path does not prove actual weights, training, checkpoint reload, or evaluation.
+- A complete GitHub inventory depends on a read-only token with access to all intended private repositories. Missing access is a blocker.
+- No automatic source-code edits, merge, deployment, paid compute, credential change, or training is authorized by the scanner.
+
+## How to help efficiently
+
+1. Inspect the current default branch, organization repository inventory, open PRs, and exact commit SHAs before editing.
+2. Search this index and the existing runtime before adding new systems. Reuse existing contracts, taxonomies, evidence ledgers, and FleetExecutor paths.
+3. Every finding must include repository, file/line or issue/run/PR link, exact SHA where applicable, severity, category, evidence, and owner/next action.
+4. Separate confirmed defect, test gap, missing capability, external dependency/credential blocker, rights blocker, and unknown.
+5. Make the smallest durable change; add focused and regression tests; run checks on the exact final head.
+6. Keep sandbox, integration, live, and production states separate. Attach immutable receipts.
+7. Track every metric with unit, numerator, denominator, window, source, and missing-data policy.
+8. Do not train on private data, secrets, holdouts, or unapproved source material. training_eligible=false until rights and privacy gates pass.
+
+## Tracking and review links
+
+- Portfolio closure ledger: https://github.com/DreamCo-Technologies/Dreamcobots/issues/19454
+- Original daily distillation evidence PR: https://github.com/DreamCo-Technologies/Dreamcobots/pull/19470
+- New daily workflow integration is being delivered on the original distillation branch, not as a replacement daily job.
