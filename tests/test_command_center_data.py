@@ -128,6 +128,32 @@ class CommandCenterDataTests(unittest.TestCase):
         self.assertEqual(areas["original-bots"]["kind"], "legacy_preserved")
         self.assertEqual(areas["buddy_os"]["kind"], "runtime")
 
+    def test_documentation_catalog_reports_all_markdown_files_and_percentages(self):
+        catalog = self.payloads["documentation-catalog.json"]
+        self.assertEqual(catalog["schema"], "dreamco.command_center.documentation_catalog.v1")
+        self.assertGreater(catalog["summary"]["markdown_files"], 0)
+        self.assertEqual(catalog["summary"]["classified_files"], catalog["summary"]["markdown_files"])
+        self.assertAlmostEqual(sum(catalog["summary"]["percentages"].values()), 100.0, places=1)
+        for row in catalog["files"]:
+            self.assertIn(row["status"], {"plan_only", "needs_work", "tested", "needs_testing", "catalogued"})
+            if row["status"] == "tested":
+                self.assertTrue(row["verified_commit_sha"])
+                self.assertTrue(row["evidence_refs"])
+
+    def test_bootcamp_readiness_separates_structure_from_training(self):
+        payload = self.payloads["bootcamp-readiness.json"]
+        self.assertEqual(payload["schema"], "dreamco.command_center.bootcamp_readiness.v1")
+        self.assertEqual(payload["summary"]["independent_training_targets"], 120)
+        self.assertEqual(payload["summary"]["masterbot_targets"], 65)
+        self.assertEqual(payload["summary"]["domain_model_targets"], 55)
+        self.assertEqual(payload["summary"]["colleges"], 7)
+        self.assertEqual(payload["summary"]["levels"], 7)
+        self.assertEqual(payload["summary"]["course_blueprints"], 49)
+        self.assertEqual(payload["summary"]["original_lesson_drafts"], 147)
+        self.assertEqual(payload["summary"]["trained_full_weight_models"], 0)
+        self.assertEqual(payload["percentages"]["full_weight_model_training"], 0.0)
+        self.assertFalse(payload["truth"]["production_ready"])
+
     def test_data_observability_tracks_sources_without_exposing_rows(self):
         payload = self.payloads["data-observability.json"]
         self.assertEqual(payload["schema"], "dreamco.command_center.data_observability.v1")
