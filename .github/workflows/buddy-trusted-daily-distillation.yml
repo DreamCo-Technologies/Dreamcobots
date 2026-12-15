@@ -3,15 +3,36 @@ name: Buddy Trusted Daily Distillation Rollup
 on:
   schedule:
     - cron: "17 3 * * *"
+  workflow_dispatch:
+    inputs:
+      run_mode:
+        description: "Build all packages or prepare a selected package run request"
+        required: true
+        type: choice
+        options:
+          - build_daily_packages
+          - prepare_package_run
+        default: build_daily_packages
+      model_id:
+        description: "Canonical model ID for a selected package"
+        required: false
+        type: string
+      package_id:
+        description: "Exact daily package ID"
+        required: false
+        type: string
 
 permissions:
   contents: read
+  actions: read
+  issues: read
+  pull-requests: read
 
 jobs:
   trusted-daily-rollup:
     if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v7
         with:
@@ -19,12 +40,65 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.12"
+      - name: Install focused test runner
+        run: python -m pip install --disable-pip-version-check "pytest>=8,<10"
       - name: Validate canonical registries and event inbox
         run: |
+          set -euo pipefail
           python -m json.tool config/model-fleet-120-registry.json > /dev/null
           python -m json.tool config/domain-55-training-registry.json > /dev/null
           python -m json.tool buddy/learning/daily_distillation_events.json > /dev/null
+          python -m json.tool buddy/bootcamp/learning_execution_contract.json > /dev/null
+          python -m json.tool config/buddy-portfolio-scan-policy.json > /dev/null
+          python -m py_compile tools/dreamco_portfolio_scan.py tools/dreamco_portfolio_source_scan.py
+          python -m py_compile buddy/bootcamp/portfolio_repair_intake.py buddy/bootcamp/daily_package_builder.py
+      - name: Run focused daily pipeline tests
+        run: |
+          python -m pytest -q \
+            buddy/learning/daily_distillation_measurements_test.py \
+            buddy/bootcamp/live_learning_bridge_test.py \
+            tests/test_dreamco_portfolio_scan.py \
+            tests/test_dreamco_portfolio_source_scan.py \
+            tests/test_buddy_portfolio_repair_intake.py \
+            tests/test_buddy_daily_package_builder.py
+      - name: Authenticate read-only organization inventory
+        env:
+          GH_TOKEN: ${{ secrets.DREAMCO_PORTFOLIO_READ_TOKEN || github.token }}
+        run: gh auth status
+      - name: Scan every accessible DreamCo repository
+        id: metadata_scan
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.DREAMCO_PORTFOLIO_READ_TOKEN || github.token }}
+        run: |
+          set -euo pipefail
+          python tools/dreamco_portfolio_scan.py --org DreamCo-Technologies --max-pages 20 --workflow-days 30 \
+            --out-json reports/dreamco-portfolio-scan.json \
+            --out-markdown reports/DREAMCO_PORTFOLIO_HEALTH.md \
+            --out-learning-queue reports/buddy-portfolio-bootcamp-queue.json
+      - name: Scan source files and attach exact source links
+        id: source_scan
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.DREAMCO_PORTFOLIO_READ_TOKEN || github.token }}
+        run: |
+          set -euo pipefail
+          python tools/dreamco_portfolio_source_scan.py \
+            --portfolio-report reports/dreamco-portfolio-scan.json \
+            --queue reports/buddy-portfolio-bootcamp-queue.json \
+            --out reports/dreamco-portfolio-source-scan.json \
+            --out-markdown reports/DREAMCO_PORTFOLIO_SOURCE_FINDINGS.md \
+            --out-queue reports/buddy-portfolio-bootcamp-queue.json
+      - name: Prepare source-linked repair requests for Buddy Bootcamp
+        id: bootcamp_intake
+        continue-on-error: true
+        run: |
+          python buddy/bootcamp/portfolio_repair_intake.py \
+            --queue reports/buddy-portfolio-bootcamp-queue.json \
+            --out reports/buddy-portfolio-learning-requests.json
       - name: Run trusted signed-evidence verifier
+        id: distillation_rollup
+        continue-on-error: true
         env:
           BUDDY_DISTILLATION_EVIDENCE_HMAC_KEY: ${{ secrets.BUDDY_DISTILLATION_EVIDENCE_HMAC_KEY }}
         run: |
@@ -35,10 +109,77 @@ jobs:
             --events buddy/learning/daily_distillation_events.json \
             --evidence-root artifacts/daily-distillation-evidence \
             --out artifacts/daily-distillation-report.json
-      - name: Upload trusted daily distillation report
-        uses: actions/upload-artifact@v7
+      - name: Build 120 independent daily Bootcamp packages and learning images
+        id: package_builder
+        continue-on-error: true
+        run: |
+          python buddy/bootcamp/daily_package_builder.py \
+            --registry config/model-fleet-120-registry.json \
+            --out artifacts/buddy-daily-bootcamp \
+            --workflow-url https://github.com/DreamCo-Technologies/Dreamcobots/actions/workflows/buddy-trusted-daily-distillation.yml \
+            --progress buddy/bootcamp/mastery_progress.json
+      - name: Prepare selected package run request
+        id: package_run_request
+        if: github.event_name == 'workflow_dispatch' && inputs.run_mode == 'prepare_package_run'
+        continue-on-error: true
+        env:
+          SELECTED_MODEL_ID: ${{ inputs.model_id }}
+          SELECTED_PACKAGE_ID: ${{ inputs.package_id }}
+        run: |
+          python - <<'PY'
+          import json, os
+          from pathlib import Path
+          catalog = json.loads(Path("artifacts/buddy-daily-bootcamp/catalog.json").read_text())
+          model_id = os.environ["SELECTED_MODEL_ID"].strip()
+          package_id = os.environ["SELECTED_PACKAGE_ID"].strip()
+          matches = [p for p in catalog["packages"] if p["model_id"] == model_id and p["package_id"] == package_id]
+          if not model_id or not package_id or len(matches) != 1:
+              raise SystemExit("Selected model/package pair is missing or not unique.")
+          request = {"schema":"dreamco.buddy.package_run_request.v1","model_id":model_id,
+            "package_id":package_id,"status":"BLOCKED_SANDBOX_RUNTIME_NOT_CONNECTED",
+            "execution_started":False,"training_started":False,"weights_updated":False,
+            "reason":"No authorized sandbox execution binding is connected to this workflow yet.",
+            "approval_required":True}
+          Path("artifacts/buddy-daily-bootcamp/run-request.json").write_text(json.dumps(request,indent=2)+"\\n")
+          print(json.dumps(request,indent=2))
+          PY
+      - name: Publish daily repository and Bootcamp summary
+        if: always()
+        run: |
+          for report in reports/DREAMCO_PORTFOLIO_HEALTH.md reports/DREAMCO_PORTFOLIO_SOURCE_FINDINGS.md artifacts/buddy-daily-bootcamp/BUDDY_DAILY_BOOTCAMP.md; do
+            if [ -f "$report" ]; then cat "$report" >> "$GITHUB_STEP_SUMMARY"; printf '\\n\\n---\\n\\n' >> "$GITHUB_STEP_SUMMARY"; fi
+          done
+      - name: Upload trusted daily distillation, scan, and Bootcamp reports
+        if: always()
+        uses: actions/upload-artifact@v4
         with:
-          name: buddy-trusted-daily-distillation-report
-          path: artifacts/daily-distillation-report.json
-          if-no-files-found: error
+          name: buddy-trusted-daily-distillation-${{ github.run_id }}
+          path: |
+            artifacts/daily-distillation-report.json
+            artifacts/buddy-daily-bootcamp/
+            reports/dreamco-portfolio-scan.json
+            reports/DREAMCO_PORTFOLIO_HEALTH.md
+            reports/dreamco-portfolio-source-scan.json
+            reports/DREAMCO_PORTFOLIO_SOURCE_FINDINGS.md
+            reports/buddy-portfolio-bootcamp-queue.json
+            reports/buddy-portfolio-learning-requests.json
+          if-no-files-found: warn
           retention-days: 90
+      - name: Fail closed when any daily stage is incomplete
+        if: always()
+        env:
+          METADATA_SCAN_OUTCOME: ${{ steps.metadata_scan.outcome }}
+          SOURCE_SCAN_OUTCOME: ${{ steps.source_scan.outcome }}
+          BOOTCAMP_INTAKE_OUTCOME: ${{ steps.bootcamp_intake.outcome }}
+          DISTILLATION_OUTCOME: ${{ steps.distillation_rollup.outcome }}
+          PACKAGE_BUILDER_OUTCOME: ${{ steps.package_builder.outcome }}
+        run: |
+          printf '%s\\n' "- Repository inventory: **$METADATA_SCAN_OUTCOME**" >> "$GITHUB_STEP_SUMMARY"
+          printf '%s\\n' "- Source scan: **$SOURCE_SCAN_OUTCOME**" >> "$GITHUB_STEP_SUMMARY"
+          printf '%s\\n' "- Bootcamp intake: **$BOOTCAMP_INTAKE_OUTCOME**" >> "$GITHUB_STEP_SUMMARY"
+          printf '%s\\n' "- Distillation rollup: **$DISTILLATION_OUTCOME**" >> "$GITHUB_STEP_SUMMARY"
+          printf '%s\\n' "- Daily package builder: **$PACKAGE_BUILDER_OUTCOME**" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$METADATA_SCAN_OUTCOME" != "success" ] || [ "$SOURCE_SCAN_OUTCOME" != "success" ] || [ "$BOOTCAMP_INTAKE_OUTCOME" != "success" ] || [ "$DISTILLATION_OUTCOME" != "success" ] || [ "$PACKAGE_BUILDER_OUTCOME" != "success" ]; then
+            echo "Daily pipeline incomplete. Review preserved artifacts; missing access or evidence is a blocker."
+            exit 1
+          fi
