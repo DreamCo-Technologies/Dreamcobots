@@ -24,7 +24,8 @@ class MoneyOSEscrowLedgerProtocol(Protocol):
     def get_transaction(self, tx_id: str) -> dict | None: ...
     def freeze_transaction(self, tx_id: str, status: str, event_id: str) -> dict: ...
     def mark_refunded(self, tx_id: str, processor_refund_id: str, event_id: str) -> None: ...
-    def claim_webhook_event(self, event_id: str, event_type: str) -> bool: ...
+    def webhook_event_processed(self, event_id: str) -> bool: ...
+    def mark_webhook_event_processed(self, event_id: str, event_type: str) -> None: ...
     def find_transaction_by_processor_id(self, processor_tx_id: str) -> dict | None: ...
     def list_matured_pending_payouts(self, current_time: float) -> list[dict]: ...
     def mark_payout_paid(self, payout_id: str, processor_payout_id: str) -> None: ...
@@ -87,8 +88,10 @@ class CommercialEscrowCoordinator:
             return reserved
         processor_tx_id = self.gateway.capture_payment(payer_uid, gross_cents, idempotency_key)
         if not processor_tx_id:
-            self.ledger.mark_payment_failed(tx_id, "payment gateway returned no transaction ID")
-            raise RuntimeError("Payment capture returned no processor transaction ID.")
+            self.ledger.mark_reconciliation_required(
+                tx_id, "payment capture response did not include a processor transaction ID; settlement state is unknown"
+            )
+            raise RuntimeError("PAYMENT_RECONCILIATION_REQUIRED: capture result has no processor transaction ID.")
         try:
             return self.ledger.mark_escrow_captured(tx_id, processor_tx_id)
         except Exception as exc:
@@ -114,7 +117,7 @@ class CommercialEscrowCoordinator:
         tx = self.ledger.find_transaction_by_processor_id(processor_tx_id)
         if not tx:
             raise KeyError("Verified webhook references an unknown processor transaction.")
-        if not self.ledger.claim_webhook_event(event_id, event_type):
+        if self.ledger.webhook_event_processed(event_id):
             return {"status": "DUPLICATE_IGNORED", "event_id": event_id}
         tx_id = tx["tx_id"]
         refund = event_type == "charge.refunded"
@@ -132,6 +135,7 @@ class CommercialEscrowCoordinator:
             self.ledger.mark_refunded(tx_id, refund_id, event_id)
         if license_id:
             self.license_status_updater(license_id, "REVOKED" if refund else "FROZEN_DISPUTE")
+        self.ledger.mark_webhook_event_processed(event_id, event_type)
         return {"tx_id": tx_id, "status": status, "event_id": event_id}
 
     def release_matured_payouts(self, current_time: float) -> list[dict]:
