@@ -11,10 +11,15 @@ from dataclasses import asdict
 from importlib.util import module_from_spec, spec_from_file_location
 from pathlib import Path
 import sys
-from typing import Any
+from typing import Any, Callable
 
 from .agents import BuilderAgent, RDSynthesizer, RiskComplianceGatekeeper, ScoutAgent
 from .commerce_pipeline import CommercePipeline
+from .collaboration import (
+    activate_collaboration_plan as _activate_collaboration_plan,
+    calculate_net_distribution as _calculate_net_distribution,
+    create_collaboration_plan as _create_collaboration_plan,
+)
 from .contracts import Mode, Opportunity, WorkStatus
 from .risk_gate import RiskGate
 
@@ -42,7 +47,13 @@ def _watchtower_types():
 class BuddyHustlerAgentDispatcher:
     """Dispatch specialist agents through the canonical Watchtower lanes and ledger."""
 
-    def __init__(self, ledger=None, risk_gate: RiskGate | None = None):
+    def __init__(
+        self, ledger=None, risk_gate: RiskGate | None = None, *,
+        collaboration_participant_verifier: Callable[[dict[str, Any]], bool] | None = None,
+        collaboration_scope_verifier: Callable[[str, str], bool] | None = None,
+        collaboration_consent_verifier: Callable[[dict[str, Any], str, str], bool] | None = None,
+        collaboration_agreement_verifier: Callable[[str, str, list[str]], bool] | None = None,
+    ):
         router_type, ledger_type = _watchtower_types()
         self.ledger = ledger or ledger_type()
         if not isinstance(self.ledger, ledger_type):
@@ -54,6 +65,33 @@ class BuddyHustlerAgentDispatcher:
         self.risk_gate = risk_gate or RiskGate()
         self.commerce = CommercePipeline(risk_gate=self.risk_gate)
         self.gatekeeper = RiskComplianceGatekeeper(self.risk_gate)
+        self._collaboration_participant_verifier = collaboration_participant_verifier
+        self._collaboration_scope_verifier = collaboration_scope_verifier
+        self._collaboration_consent_verifier = collaboration_consent_verifier
+        self._collaboration_agreement_verifier = collaboration_agreement_verifier
+
+    def create_collaboration_plan(self, **kwargs: Any) -> dict[str, Any]:
+        """Prepare a Buddy-first team plan; collaborator verification is host-injected."""
+        return _create_collaboration_plan(
+            **kwargs,
+            participant_verifier=self._collaboration_participant_verifier,
+            scope_verifier=self._collaboration_scope_verifier,
+        )
+
+    def activate_collaboration_plan(self, plan: dict[str, Any], acceptances: list[dict[str, Any]],
+                                    *, agreement_reference: str) -> dict[str, Any]:
+        """Require host-verifiable participant signatures and written agreement evidence."""
+        return _activate_collaboration_plan(
+            plan, acceptances,
+            consent_verifier=self._collaboration_consent_verifier,
+            agreement_reference=agreement_reference,
+            agreement_verifier=self._collaboration_agreement_verifier,
+        )
+
+    @staticmethod
+    def calculate_collaboration_distribution(**kwargs: Any) -> dict[str, Any]:
+        """Return accounting-only revenue split arithmetic; no payout is possible here."""
+        return _calculate_net_distribution(**kwargs)
 
     async def dispatch_revenue(self, opportunities: list[Opportunity]) -> dict[str, Any]:
         if not isinstance(opportunities, list) or len(opportunities) > 100:
