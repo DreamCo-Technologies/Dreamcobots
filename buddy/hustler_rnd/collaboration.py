@@ -161,6 +161,13 @@ def activate_collaboration_plan(plan: dict[str, Any], acceptances: dict[str, Any
         raise ValueError("collaboration participant role is invalid")
     if candidate.get("data_sharing") != "DENY_BY_DEFAULT" or candidate.get("payment_execution") is not False or candidate.get("external_side_effects") is not False:
         raise ValueError("collaboration plan contains an unauthorized data or payment side effect")
+    if candidate.get("status") != "DRAFT_AWAITING_HUMAN_AGREEMENT":
+        raise ValueError("only an unactivated draft collaboration plan can be activated")
+    if candidate.get("revenue_share_bps") is None:
+        raise PermissionError("revenue shares must be agreed before a joint revenue plan can activate")
+    shares = _basis_points(candidate.get("revenue_share_bps"), participant_ids)
+    if any(row.get("revenue_share_bps") != shares[row["participant_id"]] for row in participants):
+        raise ValueError("participant revenue shares do not match the plan allocation")
     if not isinstance(acceptances, dict) or set(acceptances) != participant_ids:
         raise PermissionError("every participant must explicitly accept the plan")
     if acceptance_verifier is None:
@@ -172,11 +179,6 @@ def activate_collaboration_plan(plan: dict[str, Any], acceptances: dict[str, Any
             verified = False
         if not verified:
             raise PermissionError("participant acceptance verification failed")
-    if candidate.get("revenue_share_bps") is None:
-        raise PermissionError("revenue shares must be agreed before a joint revenue plan can activate")
-    shares = _basis_points(candidate.get("revenue_share_bps"), participant_ids)
-    if any(row.get("revenue_share_bps") != shares[row["participant_id"]] for row in participants):
-        raise ValueError("participant revenue shares do not match the plan allocation")
     candidate.update(status="ACTIVE_WITHIN_APPROVED_SCOPE", participant_acceptances=sorted(participant_ids),
                      plan_digest=expected, payment_execution=False, external_side_effects=False)
     return candidate
