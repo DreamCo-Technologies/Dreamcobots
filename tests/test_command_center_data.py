@@ -141,6 +141,31 @@ class CommandCenterDataTests(unittest.TestCase):
         self.assertFalse(payload["privacy"]["credentials_exposed"])
         self.assertIn("training_job_manifests", payload["summary"])
 
+    def test_documentation_and_bootcamp_readiness_are_generated(self):
+        documentation = self.payloads["documentation-catalog.json"]
+        bootcamp = self.payloads["bootcamp-readiness.json"]
+        self.assertEqual(documentation["schema"], "dreamco.repository_documentation_catalog.v1")
+        self.assertGreater(documentation["summary"]["markdown_files"], 0)
+        self.assertEqual(
+            documentation["summary"]["classified_files"],
+            documentation["summary"]["markdown_files"],
+        )
+        self.assertEqual(bootcamp["schema"], "dreamco.command_center.bootcamp_readiness.v1")
+        summary = bootcamp["summary"]
+        self.assertEqual(summary["independent_training_targets"], 120)
+        self.assertEqual(summary["masterbot_targets"], 65)
+        self.assertEqual(summary["domain_model_targets"], 55)
+        self.assertEqual(summary["colleges"], 7)
+        self.assertEqual(summary["levels"], 7)
+        self.assertEqual(bootcamp["percentages"]["division_catalog_coverage"], 100.0)
+        self.assertEqual(bootcamp["percentages"]["college_blueprint_coverage"], 100.0)
+        self.assertEqual(bootcamp["percentages"]["G0_G6_blueprint_coverage"], 100.0)
+        self.assertEqual(summary["trained_full_weight_models"], 0)
+        self.assertEqual(bootcamp["percentages"]["full_weight_model_training"], 0.0)
+        self.assertFalse(bootcamp["truth"]["training_jobs_started_by_generator"])
+        self.assertFalse(bootcamp["truth"]["private_weights_or_dataset_rows_exposed"])
+        self.assertFalse(bootcamp["truth"]["production_ready"])
+
     def test_public_and_canonical_outputs_match(self):
         with tempfile.TemporaryDirectory() as temporary:
             old_command, old_website = MODULE.COMMAND_DATA, MODULE.WEBSITE_DATA
