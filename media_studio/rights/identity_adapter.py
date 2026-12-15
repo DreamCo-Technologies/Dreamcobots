@@ -37,7 +37,11 @@ class ProductionIdentityAdapter:
 
     def require_commercial_account(self, buddy_uid: str) -> dict:
         account = self.get_verified_account(buddy_uid)
-        if not self(buddy_uid):
+        if not account or not (
+            account.get("account_status") == "ACTIVE"
+            and account.get("kyc_verified") is True
+            and account.get("liveness_passed") is True
+        ):
             raise PermissionError("BLOCKED: Buddy identity, KYC, liveness, or account status is not verified.")
         if account.get("kyc_level") not in {"commercial", "enterprise", "star_verified"}:
             raise PermissionError("BLOCKED: commercial KYC clearance is required.")
