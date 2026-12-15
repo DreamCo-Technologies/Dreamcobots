@@ -16,15 +16,26 @@ def test_buddyvault_export_verify_restore_round_trip():
     ])
     verified = codec.verify_bundle(bundle, expected_owner_id="alice")
     assert verified["verified"] is True
-    restored = []
-    result = codec.restore_bundle(
-        bundle, target_owner_id="alice",
-        atomic_restore_writer=lambda owner, object_id, data, metadata:
-            restored.append((owner, object_id, data, metadata)),
-    )
+    class AtomicWriter:
+        def __init__(self):
+            self.items = []
+            self.committed = False
+        def begin(self, owner):
+            self.owner = owner
+        def write(self, owner, object_id, data, metadata):
+            self.items.append((owner, object_id, data, metadata))
+        def commit(self):
+            self.committed = True
+        def rollback(self):
+            self.items.clear()
+            self.committed = False
+
+    writer = AtomicWriter()
+    result = codec.restore_bundle(bundle, target_owner_id="alice", atomic_restore_writer=writer)
     assert result["restored"] == 2
-    assert restored[0][2] == b"private photo bytes"
-    assert restored[1][3]["training_allowed"] is False
+    assert writer.committed is True
+    assert writer.items[0][2] == b"private photo bytes"
+    assert writer.items[1][3]["training_allowed"] is False
 
 
 def test_buddyvault_rejects_cross_owner_and_tampering():
@@ -54,6 +65,8 @@ def test_buddyvault_requires_256_bit_owner_key_and_atomic_writer():
     bundle = codec.export_bundle("alice", [])
     with pytest.raises(RuntimeError):
         codec.restore_bundle(bundle, target_owner_id="alice", atomic_restore_writer=None)
+    with pytest.raises(RuntimeError):
+        codec.restore_bundle(bundle, target_owner_id="alice", atomic_restore_writer=lambda *args: None)
 
 
 def test_provider_archive_writer_encrypts_before_canonical_vault_storage():
