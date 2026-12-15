@@ -63,15 +63,56 @@ class BotStateTests(unittest.TestCase):
         self.assertEqual(counts["VERIFIED"], 0)
         self.assertEqual(counts["CONNECTED"], 0)
 
-    def test_tested_requires_fixture(self):
-        fixtures = set(load_fixtures()["fixtures"])
+    def test_tested_requires_hand_written_bot_specific_fixture(self):
+        fixtures = load_fixtures()["fixtures"]
+        expected = {
+            r["slug"] for r in self.rows
+            if r["fixture_origin"] not in (None, "generated")
+            and r["pieces"]["smoke_test"] is True
+        }
         tested = {r["slug"] for r in self.rows if r["state"] == "TESTED"}
-        self.assertEqual(tested, fixtures)
+        self.assertEqual(tested, expected)
+        self.assertTrue(all(fixtures[slug].get("origin") != "generated" for slug in tested))
+
+    def test_generated_fixture_never_promotes_bot_to_tested(self):
+        generated = {slug for slug, fixture in load_fixtures()["fixtures"].items() if fixture.get("origin") == "generated"}
+        self.assertTrue(generated)
+        self.assertFalse({r["slug"] for r in self.rows if r["state"] == "TESTED"} & generated)
 
     def test_unmapped_is_spec_only(self):
         for r in self.rows:
             if r["engine"] == "unmapped":
                 self.assertEqual(r["state"], "SPEC_ONLY", r["slug"])
+
+    def test_generated_fixture_does_not_promote_division_to_tested(self):
+        from tempfile import TemporaryDirectory
+        from pathlib import Path
+        import json
+        with TemporaryDirectory() as tmp:
+            divisions_path = Path(tmp) / "divisions.json"
+            divisions_path.write_text(json.dumps({"divisions": [{
+                "name": "GeneratedOnly",
+                "bots": 1,
+                "smoke_bots": ["generated-bot"],
+                "run_policy": {"allowed": 1},
+                "triggerable": True,
+                "blocked_reason": None,
+                "sources": [],
+                "engines": ["workflow"],
+            }]}))
+            rows = [{
+                "division": "GeneratedOnly",
+                "fixture_origin": "generated",
+                "pieces": {"smoke_test": False},
+            }]
+            with mock.patch.object(audit, "DIVISIONS_PATH", divisions_path), \
+                 mock.patch.object(audit, "FleetExecutor"), \
+                 mock.patch.object(audit, "load_fixtures", return_value={"fixtures": {}}), \
+                 mock.patch("buddy.fleet_runtime.divisions.division_smoke", return_value={
+                     "ran": 1, "passed": True, "results": [],
+                 }):
+                result = audit.audit_divisions(rows, unit_ok=True)
+        self.assertEqual(result[0]["state"], "IMPLEMENTED")
 
     def test_unit_test_failure_caps_at_implemented(self):
         rows = audit.audit_bots(unit_ok=False)["rows"]
