@@ -90,7 +90,7 @@ def load_targets(path):
               "mission":mission_text,"focus_areas":focus if isinstance(focus,list) else [],
               "serves":serves if isinstance(serves,list) else [],"outcome":outcome,"authority_boundary":boundary,
               "masterbot_mapping":mapping if mapping else None,
-              "curriculum_source_status":("MISSION_PROFILE_FOUND" if division_file.is_file() else
+              "curriculum_source_status":("MISSION_PROFILE_FOUND" if division_file.is_file() and mission_text else
                 ("MASTERBOT_MISSION_CONTRACT_FOUND" if kind=="masterbot" and mission_text else
                 ("MAPPED_MASTERBOT_CONTEXT_REVIEW_REQUIRED" if kind=="domain" and mapped_mission else
                 ("DOMAIN_REGISTRY_MISSION_FOUND" if kind=="domain" and row.get("mission") else
@@ -176,8 +176,10 @@ def build(out,registry,day,workflow_url,progress_path):
     summary={"schema":"dreamco.buddy.daily_bootcamp_catalog.v1","date":day,"target_count":120,"package_count":120,
       "exercise_count":1200,"exercise_count_per_target":10,"image_exercise_count":120,"levels":list(LEVELS),"exercise_counts_by_level":dict(sorted(counts.items())),
       "scenario_library_count":len(SCENARIOS),"daily_scenario_rotation":"stable target/day-derived scenario assignment; prompts differ by model and date",
-      "targets_with_mission_profiles":sum(p["model"]["curriculum_source_status"]=="MISSION_PROFILE_FOUND" for p in packages),
-      "targets_needing_curriculum_enrichment":sum(p["model"]["curriculum_source_status"]!="MISSION_PROFILE_FOUND" for p in packages),
+      "targets_with_source_linked_mission_context":sum(bool(p["model"]["mission"] and p["model"]["mission_source_refs"]) for p in packages),
+      "targets_needing_curriculum_enrichment":sum(p["model"]["curriculum_source_status"]=="REGISTRY_ONLY_NEEDS_ENRICHMENT" for p in packages),
+      "targets_requiring_mapped_domain_owner_review":sum(p["model"]["curriculum_source_status"]=="MAPPED_MASTERBOT_CONTEXT_REVIEW_REQUIRED" for p in packages),
+      "curriculum_source_status_counts":dict(sorted(Counter(p["model"]["curriculum_source_status"] for p in packages).items())),
       "masterbot_package_count":65,"domain_package_count":55,"execution_started":False,"mastery_claimed":False,
       "rights_review_required":True,"training_eligible_by_default":False,
       "packages":[{"package_id":p["package_id"],"model_id":p["model"]["model_id"],"model_name":p["model"]["name"],
