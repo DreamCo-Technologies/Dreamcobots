@@ -134,6 +134,8 @@ That last count does not prove the required 120 independent training targets (65
 
 No new capability in this audit has been promoted to `SANDBOX_VERIFIED`; sandbox plans and code presence are not sandbox execution receipts. No capability has been promoted to `PRODUCTION_READY`.
 
+The current main-branch catalog snapshot contains **1,978 tracked Markdown files**: 1,945 `needs_testing` (98.3%), 32 `plan` (1.6%), 1 `needs_work` (0.1%), and **0 `tested`**. `config/documentation-status-overrides.json` currently has no overrides. Zero `tested` means no document currently meets the catalog's exact-commit + successful-run + tracked-test evidence rule; it does not prove every described feature is broken. The existing Command Center Docs tab reads this catalog, but its filter currently exposes only these four document-triage states.
+
 The current documentation catalog generator remains a conservative four-state document classifier. The ten-stage lifecycle in this guide is the capability/release evidence model; it must not be represented as a completed per-document semantic review. The cross-organization 2,149-file inventory is a dated path snapshot, not proof that every file has been read, reconciled or tested.
 
 Links:
