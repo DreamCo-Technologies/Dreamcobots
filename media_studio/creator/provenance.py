@@ -10,7 +10,7 @@ from media_studio.rights.signing import SignerProtocol, canonical_payload_digest
 
 
 class EvidenceLedgerProtocol(Protocol):
-    def record_receipt(self, domain: str, receipt: dict) -> str: ...
+    def record_media_provenance_receipt(self, receipt: dict, *, signature_verifier) -> str: ...
 
 
 class MediaProvenanceReceiptEmitter:
@@ -54,8 +54,8 @@ class MediaProvenanceReceiptEmitter:
         }
         signature = self.signer.sign_digest(canonical_payload_digest(payload))
         receipt = {**payload, "provenance_signature": signature}
-        evidence_id = self.evidence_ledger.record_receipt(
-            domain="specialist_runtime", receipt=receipt
+        evidence_id = self.evidence_ledger.record_media_provenance_receipt(
+            receipt, signature_verifier=self.signer.verify_digest
         )
         if not evidence_id:
             raise RuntimeError("BuddyEvidenceLedger did not return a durable receipt ID.")
