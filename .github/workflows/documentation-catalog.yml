@@ -27,6 +27,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: python3 tools/verify_documentation_evidence.py
+      - name: Regenerate both Markdown status snapshots
+        run: python3 tools/build_documentation_catalog.py
       - name: Verify all tracked Markdown files are catalogued
         run: python3 tools/build_documentation_catalog.py --check
       - name: Validate generated catalog JSON
