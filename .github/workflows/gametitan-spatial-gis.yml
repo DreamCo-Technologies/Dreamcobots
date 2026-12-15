@@ -57,3 +57,23 @@ jobs:
           GAMETITAN_OSM_LIVE: "1"
           GAMETITAN_OSM_USER_AGENT: "DreamCo-GameTitan-CI/1.0 (https://github.com/DreamCo-Technologies/Dreamcobots)"
         run: python -m unittest tests.test_gametitan_osm_live -v
+
+  stripe-readiness-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with: {persist-credentials: false}
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Verify readiness fails closed without Stripe secrets
+        env:
+          DATABASE_URL: ""
+          STRIPE_SECRET_KEY: ""
+          STRIPE_LIVE_SECRET_KEY: ""
+          STRIPE_WEBHOOK_SECRET: ""
+        run: npx tsx --test tests/observability.test.ts tests/runtime-status.test.ts
