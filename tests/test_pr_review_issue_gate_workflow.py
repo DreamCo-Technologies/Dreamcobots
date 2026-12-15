@@ -10,13 +10,17 @@ def test_pr_review_job_runs_for_pull_request_events_not_pull_request_target():
     text = WORKFLOW.read_text(encoding="utf-8")
     assert "  pull_request:" in text
     assert "pull_request_target:" not in text
-    job = text.split("  review-and-triage:", 1)[1].split("\n  manual-auditor-health:", 1)[0]
+    job = text.split("  review-and-triage:", 1)[1].split(
+        "\n  manual-auditor-health:", 1
+    )[0]
     assert "if: github.event_name == 'pull_request'" in job
 
 
 def test_pr_review_job_uses_trusted_default_branch_and_never_checks_out_pr_head():
     text = WORKFLOW.read_text(encoding="utf-8")
-    job = text.split("  review-and-triage:", 1)[1].split("\n  manual-auditor-health:", 1)[0]
+    job = text.split("  review-and-triage:", 1)[1].split(
+        "\n  manual-auditor-health:", 1
+    )[0]
     assert "ref: ${{ github.event.repository.default_branch }}" in job
     assert "persist-credentials: false" in job
     assert "gh pr diff" in job
@@ -25,9 +29,14 @@ def test_pr_review_job_uses_trusted_default_branch_and_never_checks_out_pr_head(
 
 def test_write_operations_are_limited_to_same_repository_prs():
     text = WORKFLOW.read_text(encoding="utf-8")
-    step = text.split("      - name: Update PR audit comment and deduplicated remediation issue", 1)[1]
+    step = text.split(
+        "      - name: Update PR audit comment and deduplicated remediation issue", 1
+    )[1]
     step = step.split("      - name: Enforce fail-closed result", 1)[0]
-    assert "if: github.event.pull_request.head.repo.full_name == github.repository" in step
+    assert (
+        "if: github.event.pull_request.head.repo.full_name == github.repository"
+        in step
+    )
 
 
 def test_all_external_actions_are_pinned_to_full_commit_shas():
