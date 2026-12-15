@@ -15,6 +15,7 @@ on:
       - "tests/test_master_frontier_engine.py"
       - "tests/test_governed_agent_contracts.py"
       - "tests/test_governed_receipts_api.py"
+      - "tests/test_workflow_inventory.py"
       - "schemas/**"
       - "tools/validate_governed_agent_contracts.py"
       - "requirements-ci-tools.txt"
@@ -32,6 +33,7 @@ on:
       - "schemas/**"
       - "tests/test_master_frontier_engine.py"
       - "tests/test_governed_agent_contracts.py"
+      - "tests/test_workflow_inventory.py"
       - "requirements-ci-tools.txt"
   workflow_dispatch:
 
@@ -50,7 +52,7 @@ jobs:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
           fetch-depth: 0
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: "3.12"
       - name: Install Ed25519 approval verifier
@@ -59,6 +61,10 @@ jobs:
         run: python -m unittest tests.test_master_frontier_engine tests.test_governed_agent_contracts tests.test_governed_receipts_api -v
       - name: Validate canonical governed-agent schemas
         run: python tools/validate_governed_agent_contracts.py
+      - name: Test workflow inventory
+        run: python -m unittest tests.test_workflow_inventory -v
+      - name: Generate read-only GitHub Actions inventory
+        run: python tools/workflow_inventory.py --report artifacts/workflow-inventory.json
       - name: Repository-wide inventory
         run: python tools/implementation_quality_gate.py --all --report artifacts/implementation-quality/repository.json
       - name: Gate changed production code
@@ -67,5 +73,7 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: implementation-quality-evidence
-          path: artifacts/implementation-quality/
+          path: |
+            artifacts/implementation-quality/
+            artifacts/workflow-inventory.json
           if-no-files-found: error

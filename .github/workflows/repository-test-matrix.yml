@@ -17,6 +17,30 @@ on:
       - "package.json"
       - ".github/workflows/repository-test-matrix.yml"
   pull_request:
+    paths:
+      - "server/**"
+      - "shared/**"
+      - "client/**"
+      - "website/**"
+      - "tools/**"
+      - "tests/**"
+      - "config/**"
+      - "App_bots/**"
+      - ".github/agents/**"
+      - ".github/workflows/**"
+      - "buddy/**"
+      - "buddy_os/**"
+      - "media_studio/**"
+      - "dreamco_platform/**"
+      - "schemas/**"
+      - "command-center/**"
+      - "scripts/**"
+      - "package.json"
+      - "package-lock.json"
+      - "requirements*.txt"
+      - "pyproject.toml"
+      - "Dockerfile"
+      - "docker-compose.yml"
   schedule:
     - cron: "17 11 * * *"
 
@@ -49,14 +73,14 @@ jobs:
       BUDDY_RLS_TEST_ADMIN_DATABASE_URL: postgresql://postgres:postgres@localhost:5432/dreamco_test
       BUDDY_RLS_TEST_DATABASE_URL: postgresql://buddy_app:buddy_app@localhost:5432/dreamco_test
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
-      - uses: actions/setup-node@v7
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce
         with:
           node-version: 22
           cache: npm
-      - uses: actions/setup-python@v7
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
         with:
           python-version: "3.13"
       - name: Install declared Buddy OS and learning test dependencies
@@ -169,7 +193,7 @@ jobs:
           echo "Generated registry changes remain in the workflow artifact; CI does not push to PR branches."
       - name: Save debugging evidence
         if: always()
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: repository-test-${{ github.run_id }}
           path: |
@@ -213,10 +237,10 @@ jobs:
       BUDDY_APP_DATABASE_URL: postgres://buddy_app:buddy_app@localhost:5432/dreamco_test
       NODE_ENV: test
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
           persist-credentials: false
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 22
           cache: npm

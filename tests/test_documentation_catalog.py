@@ -9,6 +9,9 @@ class DocumentationCatalogTests(unittest.TestCase):
     def test_plan_paths_are_triaged_as_plans(self):
         self.assertEqual(classify_path("docs/plans/launch-plan.md")[0], "plan")
         self.assertEqual(classify_path("docs/PRODUCT_ROADMAP.md")[0], "plan")
+        self.assertEqual(classify_path("docs/product-roadmap.md")[0], "plan")
+        self.assertEqual(classify_path("docs/roadmap-product.md")[0], "plan")
+        self.assertEqual(classify_path("docs/strategy.md")[0], "plan")
 
     def test_draft_and_backlog_paths_need_work(self):
         self.assertEqual(classify_path("docs/drafts/feature.md")[0], "needs_work")

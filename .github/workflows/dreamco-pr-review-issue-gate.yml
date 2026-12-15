@@ -1,6 +1,6 @@
 name: DreamCo PR Review and MR Issue Gate
 
-on:
+"on":
   pull_request_target:
     types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
@@ -60,6 +60,7 @@ jobs:
           exit 0
 
       - name: Update PR audit comment and deduplicated remediation issue
+        if: github.event.pull_request.head.repo.full_name == github.repository
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.pull_request.number }}
