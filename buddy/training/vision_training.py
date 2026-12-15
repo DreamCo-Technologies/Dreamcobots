@@ -10,12 +10,14 @@ import hashlib
 import os
 import tempfile
 from pathlib import Path
-from typing import Any, Callable, Mapping
+from typing import Any, Mapping
+
+from buddy.training.training_gate import GateResult
 
 _REQUIRED_GATES = (
     "authorized_datasets",
     "private_holdouts",
-    "signed_training_tickets",
+    "signed_training_ticket",
     "compute_authorization",
     "verified_training_worker",
 )
@@ -52,13 +54,26 @@ def _validate_manifest(manifest: Mapping[str, Any]) -> None:
         raise VisionTrainingError("private holdout must be locked from training and tuning")
 
 
-def _validate_gate(gate_result: Mapping[str, Any]) -> None:
-    checks = gate_result.get("prerequisites")
-    if gate_result.get("ready") is not True or not isinstance(checks, Mapping):
-        raise VisionTrainingError("canonical training readiness gate did not authorize execution")
-    missing = [name for name in _REQUIRED_GATES if checks.get(name) is not True]
+def _validate_gate(gate_result: GateResult, dataset_manifest: Mapping[str, Any]) -> None:
+    """Accept only the canonical gate's result type and bind it to this dataset's splits."""
+    if not isinstance(gate_result, GateResult) or gate_result.unlocked is not True:
+        raise VisionTrainingError("canonical TrainingReadinessGate did not authorize execution")
+    checks = gate_result.checks
+    missing = [
+        name for name in _REQUIRED_GATES
+        if not isinstance(checks.get(name), Mapping) or checks[name].get("passed") is not True
+    ]
     if missing:
         raise VisionTrainingError("five-prerequisite gate failed: " + ", ".join(missing))
+    split_hashes = dataset_manifest.get("split_sha256s")
+    if not isinstance(split_hashes, Mapping):
+        raise VisionTrainingError("dataset manifest must bind train, validation, and private_holdout hashes")
+    if checks["authorized_datasets"].get("sha256") != split_hashes.get("train"):
+        raise VisionTrainingError("canonical gate training-data hash does not match the dataset manifest")
+    if checks["private_holdouts"].get("sha256") != split_hashes.get("private_holdout"):
+        raise VisionTrainingError("canonical gate private-holdout hash does not match the dataset manifest")
+    if dataset_manifest.get("division_id") != gate_result.target_id:
+        raise VisionTrainingError("canonical gate target does not match the dataset division_id")
 
 
 def train_image_classifier(
@@ -69,23 +84,24 @@ def train_image_classifier(
     optimizer: Any,
     criterion: Any,
     dataset_manifest: Mapping[str, Any],
-    gate_result: Mapping[str, Any],
+    gate_result: GateResult,
     checkpoint_path: str | Path,
     epochs: int = 1,
     device: str = "cpu",
 ) -> dict[str, Any]:
     """Train all model parameters and evaluate once on a locked private holdout."""
     _validate_manifest(dataset_manifest)
-    _validate_gate(gate_result)
+    _validate_gate(gate_result, dataset_manifest)
     if train_loader is private_holdout_loader:
         raise VisionTrainingError("training and private holdout loaders must be distinct")
     if isinstance(epochs, bool) or not isinstance(epochs, int) or not 1 <= epochs <= 100:
         raise VisionTrainingError("epochs must be an integer from 1 to 100")
     if not isinstance(device, str) or not device.strip():
         raise VisionTrainingError("an authorized device string is required")
-    authorized_devices = gate_result.get("authorized_devices")
-    if not isinstance(authorized_devices, list) or device not in authorized_devices:
-        raise VisionTrainingError("requested device is not present in the compute authorization")
+    if device != "cpu":
+        raise VisionTrainingError(
+            "vision worker currently accepts CPU only; accelerator execution requires a signed device allowlist in the canonical worker policy"
+        )
     if model is None or optimizer is None or criterion is None or train_loader is None or private_holdout_loader is None:
         raise VisionTrainingError("model, optimizer, criterion, and both data loaders are required")
     parameters = list(model.parameters())
