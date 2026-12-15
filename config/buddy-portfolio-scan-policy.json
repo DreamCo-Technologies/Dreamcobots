@@ -1,0 +1,184 @@
+{
+  "schema": "dreamco.buddy.portfolio_scan_policy.v1",
+  "version": "1.0.0",
+  "canonical_repository": "DreamCo-Technologies/Dreamcobots",
+  "organization": "DreamCo-Technologies",
+  "discovery": "live_paginated_github_organization_repository_inventory",
+  "cadence": {
+    "workflow": ".github/workflows/dreamco-daily-portfolio-scan.yml",
+    "schedule_utc": "03:17 daily",
+    "workflow_history_days": 30
+  },
+  "sources": [
+    {
+      "id": "organization_repositories",
+      "api": "GET /orgs/{org}/repos",
+      "purpose": "discover every accessible repository",
+      "required": true
+    },
+    {
+      "id": "open_issues",
+      "api": "GET /repos/{owner}/{repo}/issues?state=open",
+      "purpose": "track reported gaps and incidents",
+      "required": true
+    },
+    {
+      "id": "open_pull_requests",
+      "api": "GET /repos/{owner}/{repo}/pulls?state=open",
+      "purpose": "track proposed changes and exact head/base SHAs",
+      "required": true
+    },
+    {
+      "id": "workflow_runs",
+      "api": "GET /repos/{owner}/{repo}/actions/runs",
+      "purpose": "track failed, cancelled, pending, and successful CI observations",
+      "required": true
+    },
+    {
+      "id": "git_tree",
+      "api": "GET /repos/{owner}/{repo}/git/trees/{default_branch}?recursive=1",
+      "purpose": "inventory source, tests, workflows, documentation, manifests, and evidence path candidates",
+      "required": true
+    },
+    {
+      "id": "canonical_120_model_fleet",
+      "path": "config/model-fleet-120-registry.json",
+      "purpose": "count independent MasterBot targets and inspect per-target model artifact declarations",
+      "required": true
+    },
+    {
+      "id": "canonical_55_domain_fleet",
+      "path": "config/domain-55-training-registry.json",
+      "purpose": "preserve the separate 55-domain model identities",
+      "required": true
+    },
+    {
+      "id": "production_evidence_ledger",
+      "path": "config/generated/production-evidence-ledger.json",
+      "purpose": "read current production-ready, trained-weight, and 24-hour soak evidence states",
+      "required": true
+    },
+    {
+      "id": "runtime_connection_evidence",
+      "path": "config/runtime-connection-evidence.json",
+      "purpose": "count signed sandbox_verified and runtime_verified connection receipts",
+      "required": true
+    },
+    {
+      "id": "dependabot_alerts",
+      "api": "GET /repos/{owner}/{repo}/dependabot/alerts",
+      "purpose": "identify vulnerable dependencies and remediation versions",
+      "required": true
+    },
+    {
+      "id": "code_scanning_alerts",
+      "api": "GET /repos/{owner}/{repo}/code-scanning/alerts",
+      "purpose": "identify source security findings",
+      "required": true
+    },
+    {
+      "id": "secret_scanning_alerts",
+      "api": "GET /repos/{owner}/{repo}/secret-scanning/alerts",
+      "purpose": "identify exposed-secret alerts without retrieving secret values",
+      "required": true
+    },
+    {
+      "id": "specialist_repository_registry",
+      "path": "config/specialist-repository-registry.json",
+      "purpose": "inventory the 14 engineering/language-platform repositories separately from the non-standalone Media Studio catalog record",
+      "required": true
+    },
+    {
+      "id": "required_assistant_repository_registry",
+      "path": "config/completion/chat-requirements-registry.json",
+      "purpose": "compare the 14 independent Buddy assistant repository requirements against actual accessible organization repositories",
+      "required": true
+    },
+    {
+      "id": "specialist_repository_catalog",
+      "path": "config/specialist-repository-catalog.json",
+      "purpose": "cross-check the engineering repository catalog against the specialist registry",
+      "required": true
+    }
+  ],
+  "categories": [
+    "build",
+    "runtime",
+    "integration",
+    "data",
+    "workflow",
+    "security",
+    "quality",
+    "architecture",
+    "product",
+    "branch_management",
+    "bot_agent",
+    "evidence",
+    "traceability",
+    "external_blocker"
+  ],
+  "severity": [
+    "sev0",
+    "sev1",
+    "sev2",
+    "sev3",
+    "sev4",
+    "UNCLASSIFIED"
+  ],
+  "lifecycle": [
+    "catalogued",
+    "designed",
+    "implemented",
+    "repository_tested",
+    "sandbox_tested",
+    "integration_tested",
+    "live_verified",
+    "production_ready"
+  ],
+  "evidence_states": [
+    "not_found",
+    "declared_only",
+    "repository_tested",
+    "sandbox_receipt_verified",
+    "integration_receipt_verified",
+    "live_receipt_verified",
+    "production_certified",
+    "model_weights_present",
+    "training_receipt_present",
+    "sandbox_connection_verified",
+    "runtime_connection_verified",
+    "24h_sandbox_soak_verified",
+    "engineering_specialist_repository_present",
+    "independent_assistant_repository_present",
+    "specialist_registry_consistency"
+  ],
+  "automation": {
+    "read_only_discovery": true,
+    "execute_untrusted_repository_code": false,
+    "auto_mutate_source": false,
+    "auto_merge": false,
+    "auto_deploy": false,
+    "auto_close_issues": false,
+    "auto_delete_branches_or_artifacts": false,
+    "safe_generated_artifact_repair": "delegate_to_existing_stage_06_allowlist_only",
+    "code_repairs": "Buddy may prepare isolated repair candidates and PRs only through a separately approved, least-privilege, sandboxed repair lane; human review and owner merge remain required"
+  },
+  "bootcamp": {
+    "queue": "reports/buddy-portfolio-bootcamp-queue.json",
+    "source_link_required": true,
+    "baseline_and_reproduction_required": true,
+    "focused_and_regression_tests_required": true,
+    "independent_verification_and_teach_back_required": true,
+    "training_eligible_by_default": false,
+    "rights_status_default": "REVIEW_REQUIRED"
+  },
+  "truth_rules": [
+    "repository existence is not implementation proof",
+    "file presence is not execution proof",
+    "historical green workflow is not current exact-head proof",
+    "test files existing is not test execution proof",
+    "workflow definitions are not sandbox or integration receipts",
+    "incomplete API pagination or permission errors are blockers, not zero counts",
+    "no status may advance without evidence bound to repository, commit SHA, run ID, and source URL"
+  ]
+}

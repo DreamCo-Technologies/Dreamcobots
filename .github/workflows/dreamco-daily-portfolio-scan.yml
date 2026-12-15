@@ -1,0 +1,114 @@
+name: DreamCo Daily Portfolio Scan and Buddy Bootcamp Intake
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: read
+  issues: read
+  pull-requests: read
+  security-events: read
+
+concurrency:
+  group: dreamco-daily-portfolio-scan
+  cancel-in-progress: false
+
+jobs:
+  portfolio-scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - name: Checkout trusted Dreamcobots source
+        uses: actions/checkout@v4
+        with:
+          ref: main
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install focused test runner
+        run: python -m pip install --disable-pip-version-check "pytest>=8,<10"
+      - name: Test portfolio scanner and source-link contracts
+        run: python -m pytest -q tests/test_dreamco_portfolio_scan.py
+      - name: Authenticate read-only portfolio scan
+        env:
+          GH_TOKEN: ${{ secrets.DREAMCO_PORTFOLIO_READ_TOKEN || github.token }}
+        run: gh auth status
+      - name: Scan every accessible organization repository
+        id: metadata_scan
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.DREAMCO_PORTFOLIO_READ_TOKEN || github.token }}
+        run: |
+          set -euo pipefail
+          python tools/dreamco_portfolio_scan.py \
+            --org DreamCo-Technologies \
+            --max-pages 20 \
+            --workflow-days 30 \
+            --out-json reports/dreamco-portfolio-scan.json \
+            --out-markdown reports/DREAMCO_PORTFOLIO_HEALTH.md \
+            --out-learning-queue reports/buddy-portfolio-bootcamp-queue.json
+      - name: Static-scan source files in every discovered repository
+        id: source_scan
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ secrets.DREAMCO_PORTFOLIO_READ_TOKEN || github.token }}
+        run: |
+          python -m py_compile tools/dreamco_portfolio_source_scan.py
+          python tools/dreamco_portfolio_source_scan.py \
+            --portfolio-report reports/dreamco-portfolio-scan.json \
+            --queue reports/buddy-portfolio-bootcamp-queue.json \
+            --out reports/dreamco-portfolio-source-scan.json \
+            --out-markdown reports/DREAMCO_PORTFOLIO_SOURCE_FINDINGS.md \
+            --out-queue reports/buddy-portfolio-bootcamp-queue.json
+      - name: Prepare Buddy Bootcamp learning requests from source-linked findings
+        id: bootcamp_intake
+        continue-on-error: true
+        run: |
+          python -m py_compile buddy/bootcamp/portfolio_repair_intake.py
+          python buddy/bootcamp/portfolio_repair_intake.py \
+            --queue reports/buddy-portfolio-bootcamp-queue.json \
+            --out reports/buddy-portfolio-learning-requests.json
+      - name: Publish portfolio summary
+        if: always()
+        run: |
+          if [ -f reports/DREAMCO_PORTFOLIO_HEALTH.md ]; then
+            cat reports/DREAMCO_PORTFOLIO_HEALTH.md >> "$GITHUB_STEP_SUMMARY"
+            if [ -f reports/DREAMCO_PORTFOLIO_SOURCE_FINDINGS.md ]; then
+              cat reports/DREAMCO_PORTFOLIO_SOURCE_FINDINGS.md >> "$GITHUB_STEP_SUMMARY"
+            fi
+          else
+            echo "Portfolio scan did not produce a complete report. Inspect job logs; missing access is a blocker, not an empty inventory." >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Preserve scan, source links, and Buddy learning queue
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: dreamco-daily-portfolio-scan-${{ github.run_id }}
+          path: |
+            reports/dreamco-portfolio-scan.json
+            reports/DREAMCO_PORTFOLIO_HEALTH.md
+            reports/dreamco-portfolio-source-scan.json
+            reports/DREAMCO_PORTFOLIO_SOURCE_FINDINGS.md
+            reports/buddy-portfolio-bootcamp-queue.json
+            reports/buddy-portfolio-learning-requests.json
+          if-no-files-found: warn
+          retention-days: 90
+      - name: Fail the run if any inventory or evidence stage was incomplete
+        if: always()
+        env:
+          METADATA_SCAN_OUTCOME: ${{ steps.metadata_scan.outcome }}
+          SOURCE_SCAN_OUTCOME: ${{ steps.source_scan.outcome }}
+          BOOTCAMP_INTAKE_OUTCOME: ${{ steps.bootcamp_intake.outcome }}
+        run: |
+          printf '%s\n' "- Metadata inventory: **$METADATA_SCAN_OUTCOME**" >> "$GITHUB_STEP_SUMMARY"
+          printf '%s\n' "- Static source scan: **$SOURCE_SCAN_OUTCOME**" >> "$GITHUB_STEP_SUMMARY"
+          printf '%s\n' "- Bootcamp intake: **$BOOTCAMP_INTAKE_OUTCOME**" >> "$GITHUB_STEP_SUMMARY"
+          if [ "$METADATA_SCAN_OUTCOME" != "success" ] || [ "$SOURCE_SCAN_OUTCOME" != "success" ] || [ "$BOOTCAMP_INTAKE_OUTCOME" != "success" ]; then
+            echo "Portfolio scan is incomplete. Review blocked repositories, API pagination, source scan, and Bootcamp intake artifacts."
+            exit 1
+          fi

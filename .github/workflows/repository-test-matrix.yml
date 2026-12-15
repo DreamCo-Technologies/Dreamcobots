@@ -124,6 +124,13 @@ jobs:
         run: python3 -m pytest -q tests/test_builder_bot_taxonomy_index.py
       - name: Test hourly issue taxonomy, pagination, and PR traceability
         run: python3 -m pytest -q tests/test_buddy_hourly_reconciliation.py
+      - name: Test daily portfolio scanner, security coverage, and specialist repository reconciliation
+        run: |
+          python3 -m py_compile tools/dreamco_portfolio_scan.py tools/dreamco_portfolio_source_scan.py buddy/bootcamp/portfolio_repair_intake.py
+          python3 -m pytest -q \
+            tests/test_dreamco_portfolio_scan.py \
+            tests/test_dreamco_portfolio_source_scan.py \
+            tests/test_buddy_portfolio_repair_intake.py
       - name: Test unified Actions Issues and builder-agent incident orchestration
         run: python3 -m pytest -q tests/test_buddy_repair_orchestrator.py
       - name: Test bounded transient Actions failure classifier
