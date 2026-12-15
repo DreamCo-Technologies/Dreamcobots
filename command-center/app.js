@@ -79,7 +79,7 @@ async function renderGovernance(app) {
   </div>`).join("");
 
   app.innerHTML = `<div class="grid">
-    <div class="card"><h2>Governed runtime</h2><p class="${green ? "ok" : "warn"}">${safe(label)}</p><p>${green ? "A fresh signed receipt is pinned to the configured current main commit." : "Not certified. Missing or stale evidence must never appear green."}</p></div>
+    <div class="card"><h2>Governed evidence channel</h2><p class="${green ? "ok" : "warn"}">${safe(label)}</p><p>${green ? "A fresh signed receipt is pinned to the configured current main commit. This verifies the evidence channel only, not every capability or deployment." : "Not certified. Missing or stale evidence must never appear green."}</p></div>
     <div class="card"><h2>Current main</h2><p><code>${safe(report.commit_sha || "not configured")}</code></p><p>Evidence TTL: ${safe(report.freshness_ttl_seconds ?? "unknown")} seconds</p></div>
     <div class="card"><h2>Receipt evidence</h2><p>${safe(report.receipt_count ?? receipts.length)} receipts returned</p><p>HMAC key configured: ${report.checks?.receipt_hmac_key_configured === true ? "yes" : "no"}</p><p>Evidence database: ${report.checks?.receipt_table_available === true ? "available" : "unavailable"}</p></div>
   </div>
