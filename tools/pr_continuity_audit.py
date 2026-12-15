@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import subprocess
 from datetime import datetime, timezone
 from pathlib import Path
@@ -83,6 +84,62 @@ def classify_preservation(
     return "CLOSED_UNMERGED_WORK_NOT_FOUND"
 
 
+def git_diff_changed_files(base_sha: str, head_sha: str, repo_root: Path | None = None) -> list[str]:
+    """Return the complete changed-path list from two locally available commits."""
+    if not re.fullmatch(r"[0-9a-f]{40}", base_sha) or not re.fullmatch(r"[0-9a-f]{40}", head_sha):
+        raise RuntimeError("PR base/head SHA is missing or malformed")
+    proc = subprocess.run(
+        ["git", "diff", "--name-only", "--no-renames", f"{base_sha}...{head_sha}"],
+        cwd=repo_root, capture_output=True, text=True, check=False, timeout=60,
+    )
+    if proc.returncode:
+        raise RuntimeError(f"local PR diff failed: {proc.stderr[-800:]}")
+    return sorted({line.strip() for line in proc.stdout.splitlines() if line.strip()})
+
+
+def git_fetch_pr_commits(number: int, base_sha: str, head_sha: str) -> None:
+    """Fetch GitHub's stable pull/<number>/head ref and ensure it matches the API snapshot."""
+    if type(number) is not int or number <= 0:
+        raise RuntimeError("PR number is invalid")
+    if not re.fullmatch(r"[0-9a-f]{40}", base_sha) or not re.fullmatch(r"[0-9a-f]{40}", head_sha):
+        raise RuntimeError("PR base/head SHA is missing or malformed")
+    head_fetch = subprocess.run(
+        ["git", "fetch", "--no-tags", "origin", f"refs/pull/{number}/head"],
+        text=True, capture_output=True, check=False, timeout=90,
+    )
+    if head_fetch.returncode:
+        raise RuntimeError(f"could not fetch pull/{number}/head: {head_fetch.stderr[-800:]}")
+    fetched = subprocess.run(["git", "rev-parse", "FETCH_HEAD"], text=True, capture_output=True, check=False, timeout=15)
+    if fetched.returncode or fetched.stdout.strip() != head_sha:
+        raise RuntimeError("PR head changed during audit or fetched head does not match the API snapshot")
+    base_check = subprocess.run(["git", "cat-file", "-e", f"{base_sha}^{{commit}}"], capture_output=True, text=True, check=False, timeout=15)
+    if base_check.returncode:
+        base_fetch = subprocess.run(["git", "fetch", "--no-tags", "origin", base_sha], text=True, capture_output=True, check=False, timeout=90)
+        if base_fetch.returncode:
+            raise RuntimeError(f"could not fetch PR base commit: {base_fetch.stderr[-800:]}")
+
+
+def pull_request_changed_files(repo: str, number: int, base_sha: str, head_sha: str, max_pages: int = MAX_PAGES):
+    """Prefer GitHub's files API; fall back to a commit-pinned local diff on API errors such as HTTP 422."""
+    api_error = None
+    try:
+        files, coverage = gh_pages(f"repos/{repo}/pulls/{number}/files", max_pages)
+        if coverage["complete"]:
+            return files, coverage, "github_api", None
+        api_error = "GitHub files API pagination reached its configured cap"
+    except Exception as exc:
+        api_error = f"GitHub files API unavailable: {type(exc).__name__}: {str(exc)[:500]}"
+    try:
+        git_fetch_pr_commits(number, base_sha, head_sha)
+        paths = git_diff_changed_files(base_sha, head_sha)
+        files = [{"filename": path} for path in paths]
+        coverage = {"pages_read": 0, "items_returned": len(files), "complete": True, "method": "git_diff_fallback"}
+        return files, coverage, "git_diff_fallback", api_error
+    except Exception as exc:
+        fallback_error = f"Git diff fallback unavailable: {type(exc).__name__}: {str(exc)[:500]}"
+        coverage = {"pages_read": 0, "items_returned": 0, "complete": False, "method": "unavailable"}
+        return [], coverage, "unavailable", f"{api_error}; {fallback_error}"
+
 def audit(repo: str, base_ref: str = "origin/main", max_pages: int = MAX_PAGES) -> dict[str, Any]:
     pulls, pr_coverage = gh_pages(f"repos/{repo}/pulls?state=all&sort=updated&direction=desc", max_pages)
     records: list[dict[str, Any]] = []
@@ -107,7 +164,9 @@ def audit(repo: str, base_ref: str = "origin/main", max_pages: int = MAX_PAGES) 
             head_reachable,
             merge_reachable,
         )
-        files, file_coverage = gh_pages(f"repos/{repo}/pulls/{number}/files", max_pages)
+        files, file_coverage, file_scan_method, file_scan_error = pull_request_changed_files(
+            repo, number, base.get("sha", ""), head_sha, max_pages
+        )
         if not file_coverage["complete"]:
             incomplete_file_prs.append(number)
         records.append({
@@ -124,6 +183,8 @@ def audit(repo: str, base_ref: str = "origin/main", max_pages: int = MAX_PAGES) 
             "base_sha": base.get("sha"),
             "changed_files": sorted({item.get("filename", "") for item in files if item.get("filename")}),
             "file_scan_complete": file_coverage["complete"],
+            "file_scan_method": file_scan_method,
+            "file_scan_error": file_scan_error,
             "head_reachable_in_main": head_reachable,
             "merge_commit_reachable_in_main": merge_reachable,
             "same_repository_head_branch_exists": branch_exists if same_repository else None,
