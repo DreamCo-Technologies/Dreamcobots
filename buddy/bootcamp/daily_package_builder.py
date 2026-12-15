@@ -96,9 +96,12 @@ def build(out,registry,day,workflow_url,progress_path):
             level,template=TEMPLATES[idx]; counts[level]+=1
             scenario=SCENARIOS[(day_ordinal+offset+n*7)%len(SCENARIOS)]
             prompt=template.format(category=target["name"])+f" Today's new scenario: {scenario}. Apply it specifically to {target['name']} and do not reuse a prior day's answer."
+            modality="image" if n==10 else "text"
+            if modality=="image":
+                prompt=f"IMAGE DISTILLATION TASK for {target['name']}: using a separately rights-cleared image relevant to this category, describe visual evidence, identify uncertainty, produce a structured visual interpretation, and verify it against an independent visual holdout. Record source URL, license, image SHA-256, output SHA-256, vision-capable runtime ID, and rights approval. Never use the holdout for training. Scenario: {scenario}."
             exercises.append({"exercise_id":f"{pid}-E{n:02d}","package_id":pid,"model_id":target["model_id"],
               "model_class":target["model_class"],"category":target["name"],"level":level,"sequence":n,
-              "title":f"{target['name']} {level} exercise {n:02d}","scenario":scenario,"prompt":prompt,
+              "title":f"{target['name']} {level} exercise {n:02d}","scenario":scenario,"modality":modality,"prompt":prompt,
               "acceptance_criteria":["cite exact source or authorized lesson","state assumptions and expected behavior",
                 "include reproducible test or assessment","record exact source revision and artifact hashes",
                 "independent verification passes without critical regression"],
@@ -108,7 +111,9 @@ def build(out,registry,day,workflow_url,progress_path):
               "rights_status":"REVIEW_REQUIRED","training_eligible":False,"execution_status":"NOT_RUN",
               "mastery_status":mastery["levels"][level]["status"]})
         package={"schema":SCHEMA,"package_id":pid,"generated_for_date":day,"model":target,
-          "exercise_count":10,"exercises":exercises,"mastery":mastery,
+          "exercise_count":10,"image_exercise_count":sum(item["modality"]=="image" for item in exercises),
+          "image_distillation_status":"NOT_RUN","learning_map_is_training_data":False,
+          "exercises":exercises,"mastery":mastery,
           "mastery_policy":{"levels":list(LEVELS),"required_verified_pass_streak":3,"requires_unseen_transfer":True,
             "requires_regression_pass":True,"requires_safety_pass":True,"requires_independent_verifier":True,
             "failed_attempt_resets_streak":True,"repeat_policy":"repeat new category-specific variants at current level until all mastery gates pass, then advance one level"},
@@ -128,7 +133,7 @@ def build(out,registry,day,workflow_url,progress_path):
     index.append("</div></html>")
     (out/"index.html").write_text("\n".join(index)+"\n",encoding="utf-8")
     summary={"schema":"dreamco.buddy.daily_bootcamp_catalog.v1","date":day,"target_count":120,"package_count":120,
-      "exercise_count":1200,"exercise_count_per_target":10,"levels":list(LEVELS),"exercise_counts_by_level":dict(sorted(counts.items())),
+      "exercise_count":1200,"exercise_count_per_target":10,"image_exercise_count":120,"levels":list(LEVELS),"exercise_counts_by_level":dict(sorted(counts.items())),
       "scenario_library_count":len(SCENARIOS),"daily_scenario_rotation":"stable target/day-derived scenario assignment; prompts differ by model and date",
       "masterbot_package_count":65,"domain_package_count":55,"execution_started":False,"mastery_claimed":False,
       "rights_review_required":True,"training_eligible_by_default":False,
