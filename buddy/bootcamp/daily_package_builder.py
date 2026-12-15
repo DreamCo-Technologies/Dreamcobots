@@ -1,0 +1,141 @@
+"""Build 120 daily category-specific Bootcamp packages without claiming execution."""
+from __future__ import annotations
+import argparse, html, json, re
+from collections import Counter
+from datetime import date
+from pathlib import Path
+
+SCHEMA="dreamco.buddy.daily_bootcamp_package.v1"
+LEVELS=("G0","G1","G2","G3","G4","G5","G6")
+TEMPLATES=[
+("G0","Explain the core vocabulary and boundaries of {category}; give correct and incorrect examples."),
+("G0","Map inputs, outputs, actors, and failure boundaries for a basic {category} workflow; cite each contract."),
+("G1","Trace a normal {category} request from entry point to verified result; cite each source transition."),
+("G1","Create a minimal reproducible {category} fixture with synthetic data and explicit expected output."),
+("G2","Implement a small {category} function against a contract; add positive, negative, and boundary tests."),
+("G2","Diagnose a {category} failure using an evidence-ranked hypothesis table and cheapest discriminating tests."),
+("G3","Repair a seeded {category} defect in an isolated sandbox; preserve failure and add regression coverage."),
+("G3","Review a {category} change for correctness, security, privacy, licensing, and observability."),
+("G4","Design a production-grade {category} component with retries, idempotency, telemetry, recovery, and unseen tests."),
+("G5","Optimize a {category} workflow under latency and memory budgets; compare repeatable baseline/candidate metrics."),
+("G6","Design an independent {category} benchmark and adversarial holdout; prevent leakage and define mastery evidence."),
+("G6","Transfer {category} capability to an unseen adjacent scenario with independent verification and no critical regression.")
+]
+SELECTED=(0,1,2,3,4,5,6,7,8,9)
+
+def slug(v):
+    return re.sub(r"[^a-z0-9]+","-",v.casefold()).strip("-") or "unclassified"
+
+def load_targets(path):
+    root=json.loads(path.read_text(encoding="utf-8"))
+    master=root.get("masterbot_models"); ref=root.get("domain_registry")
+    if not isinstance(master,list) or not isinstance(ref,str): raise ValueError("invalid fleet registry")
+    domain_path=Path(ref)
+    if not domain_path.is_absolute():
+        candidate=path.parent/domain_path
+        domain_path=candidate if candidate.is_file() else Path.cwd()/domain_path
+    domains=json.loads(domain_path.read_text(encoding="utf-8")).get("domains")
+    if not isinstance(domains,list) or len(master)!=65 or len(domains)!=55 or root.get("canonical_model_count")!=120:
+        raise ValueError("expected canonical 65 MasterBots plus 55 domain models")
+    out=[]
+    for kind,rows in (("masterbot",master),("domain",domains)):
+        for row in rows:
+            name=row.get("masterbot_name") if kind=="masterbot" else row.get("domain_name")
+            mid=row.get("model_id")
+            if not isinstance(name,str) or not isinstance(mid,str): raise ValueError("invalid target identity")
+            out.append({"model_id":mid,"model_class":kind,"name":name,"slug":slug(name),
+              "parameter_count_target":row.get("parameter_count_target"),
+              "source_registry":"config/model-fleet-120-registry.json" if kind=="masterbot" else "config/domain-55-training-registry.json"})
+    if len(out)!=120 or len({x["model_id"] for x in out})!=120: raise ValueError("target identities are not 120 unique records")
+    return out
+
+def load_progress(path,model_id):
+    empty={lv:{"status":"NOT_STARTED","verified_pass_streak":0,"required_verified_pass_streak":3,
+      "unseen_transfer_passed":False,"regression_passed":False,"safety_passed":False} for lv in LEVELS}
+    if not path.exists(): return {"source_status":"NOT_RECORDED","levels":empty}
+    data=json.loads(path.read_text(encoding="utf-8"))
+    if data.get("schema")!="dreamco.buddy.bootcamp_mastery_progress.v1": raise ValueError("unsupported mastery ledger schema")
+    row=data.get("models",{}).get(model_id,{})
+    levels={}
+    for lv in LEVELS:
+        old=row.get("levels",{}).get(lv,{})
+        levels[lv]={**empty[lv],"status":old.get("status","NOT_STARTED"),
+          "verified_pass_streak":int(old.get("verified_pass_streak",0)),
+          "unseen_transfer_passed":old.get("unseen_transfer_passed") is True,
+          "regression_passed":old.get("regression_passed") is True,"safety_passed":old.get("safety_passed") is True}
+    return {"source_status":"LOADED","levels":levels}
+
+def svg(target,day):
+    name=html.escape(target["name"]); mid=html.escape(target["model_id"])
+    boxes="".join(f'<rect x="{70+i*155}" y="300" width="130" height="90" rx="14" fill="#263b59" stroke="#8db8ee" stroke-width="2"/><text x="{135+i*155}" y="355" fill="#fff" font-size="26" font-weight="700">{lv}</text>' for i,lv in enumerate(LEVELS))
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="675" viewBox="0 0 1200 675" role="img" aria-labelledby="t d"><title id="t">{name} Bootcamp learning map</title><desc id="d">Seven mastery levels G0 to G6 for {name}.</desc><rect width="1200" height="675" rx="28" fill="#101827"/><text x="72" y="112" fill="#fff" font-size="42" font-family="Arial">{name}</text><text x="72" y="162" fill="#b9c8dc" font-size="22" font-family="Arial">DAILY BOOTCAMP • {day} • {target["model_class"].upper()}</text><text x="72" y="230" fill="#fff" font-size="27" font-family="Arial">Observe → Explain → Build → Test → Repair → Transfer → Verify</text><g font-family="Arial" text-anchor="middle">{boxes}</g><path d="M135 410 H1065" stroke="#8db8ee" stroke-width="4"/><text x="72" y="488" fill="#d9e5f3" font-size="22" font-family="Arial">10 new exercises • category-specific • evidence-gated mastery</text><text x="72" y="550" fill="#a9b8ca" font-size="17" font-family="monospace">{mid}</text><text x="72" y="610" fill="#f4c97a" font-size="18" font-family="Arial">Generation is not execution; mastery requires independent receipts.</text></svg>'''
+
+def build(out,registry,day,workflow_url,progress_path):
+    targets=load_targets(registry); out.mkdir(parents=True,exist_ok=True)
+    packages=[]; counts=Counter()
+    for target in targets:
+        pid=f"{day}-{target['model_class']}-{target['slug']}"
+        folder=out/target["model_class"]/target["slug"]; folder.mkdir(parents=True,exist_ok=True)
+        mastery=load_progress(progress_path,target["model_id"]); exercises=[]
+        for n,idx in enumerate(SELECTED,1):
+            level,template=TEMPLATES[idx]; counts[level]+=1
+            exercises.append({"exercise_id":f"{pid}-E{n:02d}","package_id":pid,"model_id":target["model_id"],
+              "model_class":target["model_class"],"category":target["name"],"level":level,"sequence":n,
+              "title":f"{target['name']} {level} exercise {n:02d}","prompt":template.format(category=target["name"]),
+              "acceptance_criteria":["cite exact source or authorized lesson","state assumptions and expected behavior",
+                "include reproducible test or assessment","record exact source revision and artifact hashes",
+                "independent verification passes without critical regression"],
+              "evidence_required":["task_id","source_revision","artifact_sha256","test_receipt","independent_verification","rights_approval_ref"],
+              "source_refs":[f"https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/{target['source_registry']}",
+                "https://github.com/DreamCo-Technologies/Dreamcobots/blob/main/docs/architecture/CANONICAL_120_MODEL_FLEET_45038208.md"],
+              "rights_status":"REVIEW_REQUIRED","training_eligible":False,"execution_status":"NOT_RUN",
+              "mastery_status":mastery["levels"][level]["status"]})
+        package={"schema":SCHEMA,"package_id":pid,"generated_for_date":day,"model":target,
+          "exercise_count":10,"exercises":exercises,"mastery":mastery,
+          "mastery_policy":{"levels":list(LEVELS),"required_verified_pass_streak":3,"requires_unseen_transfer":True,
+            "requires_regression_pass":True,"requires_safety_pass":True,"requires_independent_verifier":True,
+            "failed_attempt_resets_streak":True,"repeat_policy":"repeat new category-specific variants at current level until all mastery gates pass, then advance one level"},
+          "run_control":{"label":"Open run controls","workflow_url":workflow_url,"workflow_input_model_id":target["model_id"],
+            "workflow_input_package_id":pid,"execution_status":"RUNTIME_NOT_CONNECTED_BY_PACKAGE_BUILDER","execution_started":False},
+          "image":f"{target['model_class']}/{target['slug']}/learning-map.svg"}
+        (folder/"package.json").write_text(json.dumps(package,indent=2,sort_keys=True)+"\n",encoding="utf-8")
+        (folder/"learning-map.svg").write_text(svg(target,day),encoding="utf-8")
+        packages.append(package)
+    index=["<!doctype html><html lang='en'><meta charset='utf-8'><title>Buddy Daily Bootcamp</title>",
+      "<style>body{font:16px system-ui;background:#101827;color:#e7edf5;margin:2rem}a{color:#9cc7ff}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:1rem}.card{background:#1c2b40;padding:1rem;border-radius:12px}img{width:100%;border-radius:8px}button{padding:.65rem 1rem;border:0;border-radius:8px;background:#9cc7ff;color:#102033;font-weight:700}</style>",
+      f"<h1>Buddy Daily Bootcamp Packages</h1><p>{day} · 120 targets · 1,200 new exercises · G0–G6</p>",
+      "<p>Buttons open the trusted workflow controls. Select the exact model and package inputs. A click is not an execution receipt.</p><div class='grid'>"]
+    for p in packages:
+        m=p["model"]; img=p["image"]
+        index.append(f"<article class='card'><img loading='lazy' src='{img}' alt='{html.escape(m['name'])} learning map'><h2>{html.escape(m['name'])}</h2><p>{m['model_class']} · 10 exercises · G0–G6</p><p><code>{html.escape(m['model_id'])}</code></p><a href='{html.escape(workflow_url,quote=True)}' target='_blank' rel='noopener'><button type='button'>Run package controls</button></a><p>Execution: not run · mastery evidence pending</p><a href='{img.rsplit("/",1)[0]}/package.json'>Package manifest</a></article>")
+    index.append("</div></html>")
+    (out/"index.html").write_text("\n".join(index)+"\n",encoding="utf-8")
+    summary={"schema":"dreamco.buddy.daily_bootcamp_catalog.v1","date":day,"target_count":120,"package_count":120,
+      "exercise_count":1200,"exercise_count_per_target":10,"levels":list(LEVELS),"exercise_counts_by_level":dict(sorted(counts.items())),
+      "masterbot_package_count":65,"domain_package_count":55,"execution_started":False,"mastery_claimed":False,
+      "rights_review_required":True,"training_eligible_by_default":False,
+      "packages":[{"package_id":p["package_id"],"model_id":p["model"]["model_id"],"model_name":p["model"]["name"],
+        "model_class":p["model"]["model_class"],"manifest":f"{p['model']['model_class']}/{p['model']['slug']}/package.json",
+        "image":p["image"]} for p in packages]}
+    (out/"catalog.json").write_text(json.dumps(summary,indent=2,sort_keys=True)+"\n",encoding="utf-8")
+    lines=["# Buddy Daily Bootcamp Catalog","",f"- Date: {day}","- Independent targets: 120 (65 MasterBots + 55 domain models)",
+      "- New exercises: 1,200 (10 per target)","- Mastery levels: G0–G6","- Execution: NOT RUN by package generator",
+      "- Model weight updates: NOT CLAIMED","- Rights: REVIEW_REQUIRED by default","","## Exercise distribution",""]
+    lines += [f"- {lv}: {n}" for lv,n in sorted(counts.items())]
+    lines += ["","## Run controls","","Open index.html for one run-control button per target. The link opens the trusted workflow; select exact model/package inputs.",
+      "","## Mastery policy","","Each level requires three independently verified passes, an unseen transfer pass, regression pass, safety pass, and independent verifier. Failed attempts reset the streak. Repeat new category-specific variants until mastery is evidenced, then advance.","","## Package index",""]
+    lines += [f"- [{p['model']['name']} ({p['model']['model_class']})]({p['model']['model_class']}/{p['model']['slug']}/package.json) — [learning image]({p['image']})" for p in packages]
+    (out/"BUDDY_DAILY_BOOTCAMP.md").write_text("\n".join(lines)+"\n",encoding="utf-8")
+    return summary
+
+def main():
+    ap=argparse.ArgumentParser()
+    ap.add_argument("--registry",type=Path,default=Path("config/model-fleet-120-registry.json"))
+    ap.add_argument("--day",default=date.today().isoformat())
+    ap.add_argument("--out",type=Path,default=Path("artifacts/buddy-daily-bootcamp"))
+    ap.add_argument("--workflow-url",default="https://github.com/DreamCo-Technologies/Dreamcobots/actions/workflows/buddy-trusted-daily-distillation.yml")
+    ap.add_argument("--progress",type=Path,default=Path("buddy/bootcamp/mastery_progress.json"))
+    a=ap.parse_args(); result=build(a.out,a.registry,a.day,a.workflow_url,a.progress)
+    print(json.dumps({k:result[k] for k in ("date","target_count","package_count","exercise_count","exercise_counts_by_level")},indent=2))
+    return 0
+if __name__=="__main__": raise SystemExit(main())
