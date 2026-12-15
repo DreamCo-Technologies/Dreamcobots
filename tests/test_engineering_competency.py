@@ -1,0 +1,95 @@
+import tempfile
+import unittest
+from pathlib import Path
+
+from buddy.learning.engineering_competency import (
+    PASS_SCORE,
+    QUESTION_COUNT,
+    create_exam,
+    grade_exam,
+)
+
+
+class EngineeringCompetencyExamTests(unittest.TestCase):
+    def setUp(self):
+        self.temp = tempfile.TemporaryDirectory()
+        self.database = Path(self.temp.name) / "traces.sqlite3"
+
+    def tearDown(self):
+        self.temp.cleanup()
+
+    def perfect_answers(self, exam, wrong=0):
+        answers = dict(exam._answer_key)
+        for question_id in list(answers)[:wrong]:
+            answers[question_id] = next(letter for letter in "ABCD" if letter != answers[question_id])
+        return answers
+
+    def test_every_cycle_has_100_unique_questions_and_new_ids(self):
+        first = create_exam("repo-test:main:abc123")
+        second = create_exam("repo-test:main:def456")
+        self.assertEqual(len(first.questions), QUESTION_COUNT)
+        self.assertEqual(len({q["question_id"] for q in first.questions}), QUESTION_COUNT)
+        self.assertNotEqual({q["question_id"] for q in first.questions}, {q["question_id"] for q in second.questions})
+        self.assertTrue(all(set(q["options"]) == set("ABCD") for q in first.questions))
+
+    def test_exactly_92_percent_and_practical_review_qualifies(self):
+        exam = create_exam("repo-test:main:92pct", self.database)
+        result = grade_exam(
+            exam,
+            self.perfect_answers(exam, wrong=QUESTION_COUNT - PASS_SCORE),
+            practical_checks={"isolated_repair": True, "exact_head_ci": True, "security_review": True},
+            independent_reviewer="instructor-gpt6",
+            database=self.database,
+        )
+        self.assertEqual(result["score_percent"], 92)
+        self.assertTrue(result["qualified"])
+        self.assertEqual(result["autonomy_level"], "supervised_engineering")
+
+    def test_perfect_quiz_cannot_override_failed_practical_gate(self):
+        exam = create_exam("repo-test:main:practical-fail", self.database)
+        result = grade_exam(
+            exam,
+            self.perfect_answers(exam),
+            practical_checks={"isolated_repair": True, "exact_head_ci": False},
+            independent_reviewer="instructor-gpt6",
+            database=self.database,
+        )
+        self.assertEqual(result["score_percent"], 100)
+        self.assertFalse(result["qualified"])
+        self.assertEqual(result["autonomy_level"], "instructor_led_remediation")
+
+    def test_below_92_requires_remediation(self):
+        exam = create_exam("repo-test:main:91pct")
+        result = grade_exam(
+            exam,
+            self.perfect_answers(exam, wrong=9),
+            practical_checks={"repair": True},
+            independent_reviewer="instructor-gpt6",
+        )
+        self.assertEqual(result["score_percent"], 91)
+        self.assertFalse(result["qualified"])
+
+    def test_self_review_is_rejected(self):
+        exam = create_exam("repo-test:main:self-review")
+        with self.assertRaisesRegex(ValueError, "independent reviewer"):
+            grade_exam(exam, self.perfect_answers(exam), practical_checks={"repair": True},
+                       independent_reviewer="buddy", candidate_id="buddy")
+
+    def test_missing_or_extra_answers_are_rejected(self):
+        exam = create_exam("repo-test:main:incomplete")
+        with self.assertRaisesRegex(ValueError, "exactly one response"):
+            grade_exam(exam, {}, practical_checks={"repair": True}, independent_reviewer="instructor")
+
+    def test_duplicate_cycle_cannot_be_persisted_or_graded_twice(self):
+        exam = create_exam("repo-test:main:unique-cycle", self.database)
+        with self.assertRaisesRegex(ValueError, "already has an examination"):
+            create_exam("repo-test:main:unique-cycle", self.database)
+        grade_exam(exam, self.perfect_answers(exam), practical_checks={"repair": True},
+                   independent_reviewer="instructor", database=self.database)
+        with self.assertRaisesRegex(ValueError, "already been graded"):
+            grade_exam(exam, self.perfect_answers(exam), practical_checks={"repair": True},
+                       independent_reviewer="instructor", database=self.database)
+
+
+if __name__ == "__main__":
+    unittest.main()
