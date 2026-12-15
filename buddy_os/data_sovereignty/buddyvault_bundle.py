@@ -12,6 +12,9 @@ import hashlib
 import io
 import json
 import re
+import os
+import io
+from pathlib import PurePosixPath
 import uuid
 import zipfile
 from typing import Callable, Iterable
@@ -160,3 +163,77 @@ class BuddyVaultBundleCodec:
                 restored += 1
         return {"restored": restored, "owner_id": target_owner_id,
                 "manifest_sha256": verification["manifest_sha256"]}
+
+
+class BuddyVaultArchiveWriter:
+    """Encrypt each authorized provider-export member before canonical-vault storage."""
+
+    def __init__(self, *, key_provider: Callable[[str], bytes], encrypted_vault_writer: Callable,
+                 max_object_bytes: int = 256_000_000, key_id_provider: Callable[[str], str] | None = None):
+        if key_provider is None or encrypted_vault_writer is None:
+            raise RuntimeError("FAIL-CLOSED: owner-scoped key provider and canonical encrypted-vault writer are required.")
+        if max_object_bytes < 1:
+            raise ValueError("max_object_bytes must be positive.")
+        self.key_provider = key_provider
+        self.encrypted_vault_writer = encrypted_vault_writer
+        self.max_object_bytes = max_object_bytes
+        self.key_id_provider = key_id_provider
+
+    @staticmethod
+    def _object_aad(owner_id: str, source_id: str, relative_path: str) -> bytes:
+        return f"dreamco.buddyvault.object.v1:{owner_id}:{source_id}:{relative_path}".encode("utf-8")
+
+    def __call__(self, owner_id: str, source_id: str, relative_path: str,
+                 plaintext_stream, metadata: dict) -> None:
+        path = PurePosixPath(relative_path)
+        if not owner_id or not source_id or path.is_absolute() or ".." in path.parts or "\\" in relative_path:
+            raise PermissionError("BLOCKED: unsafe owner, source, or archive object path.")
+        plaintext = plaintext_stream.read(self.max_object_bytes + 1)
+        if len(plaintext) > self.max_object_bytes:
+            raise ValueError("Provider export object exceeds the configured size limit.")
+        key = self.key_provider(owner_id)
+        if not isinstance(key, bytes) or len(key) != 32:
+            raise RuntimeError("FAIL-CLOSED: owner-scoped vault key must be 256 bits.")
+        nonce = os.urandom(12)
+        aad = self._object_aad(owner_id, source_id, relative_path)
+        ciphertext = AESGCM(key).encrypt(nonce, plaintext, aad)
+        envelope = _MAGIC + nonce + ciphertext
+        encryption_metadata = {
+            "algorithm": "AES-256-GCM",
+            "nonce_b64": base64.b64encode(nonce).decode("ascii"),
+            "plaintext_sha256": hashlib.sha256(plaintext).hexdigest(),
+            "ciphertext_sha256": hashlib.sha256(ciphertext).hexdigest(),
+            "aad_sha256": hashlib.sha256(aad).hexdigest(),
+            "key_id": self.key_id_provider(owner_id) if self.key_id_provider else "owner-scoped-key-provider",
+        }
+        safe_metadata = dict(metadata)
+        safe_metadata["training_allowed"] = False
+        safe_metadata["encryption"] = encryption_metadata
+        self.encrypted_vault_writer(
+            owner_id, source_id, relative_path, io.BytesIO(envelope), safe_metadata
+        )
+
+    def decrypt_object(self, owner_id: str, source_id: str, relative_path: str,
+                       encrypted_envelope: bytes, metadata: dict) -> bytes:
+        encryption = metadata.get("encryption", {})
+        if encryption.get("algorithm") != "AES-256-GCM":
+            raise BuddyVaultIntegrityError("Unsupported or missing vault object encryption metadata.")
+        if not encrypted_envelope.startswith(_MAGIC) or len(encrypted_envelope) < len(_MAGIC) + 12 + 16:
+            raise BuddyVaultIntegrityError("Invalid encrypted vault object envelope.")
+        nonce = encrypted_envelope[len(_MAGIC):len(_MAGIC) + 12]
+        ciphertext = encrypted_envelope[len(_MAGIC) + 12:]
+        aad = self._object_aad(owner_id, source_id, relative_path)
+        if hashlib.sha256(aad).hexdigest() != encryption.get("aad_sha256"):
+            raise BuddyVaultIntegrityError("Vault object owner/path binding mismatch.")
+        if hashlib.sha256(ciphertext).hexdigest() != encryption.get("ciphertext_sha256"):
+            raise BuddyVaultIntegrityError("Vault object ciphertext checksum mismatch.")
+        key = self.key_provider(owner_id)
+        if not isinstance(key, bytes) or len(key) != 32:
+            raise RuntimeError("FAIL-CLOSED: owner-scoped vault key must be 256 bits.")
+        try:
+            plaintext = AESGCM(key).decrypt(nonce, ciphertext, aad)
+        except Exception as exc:
+            raise BuddyVaultIntegrityError("Vault object authentication failed.") from exc
+        if hashlib.sha256(plaintext).hexdigest() != encryption.get("plaintext_sha256"):
+            raise BuddyVaultIntegrityError("Vault object plaintext checksum mismatch.")
+        return plaintext
