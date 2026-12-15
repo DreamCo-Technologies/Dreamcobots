@@ -83,7 +83,55 @@ def validate_instance(contract_id: str, instance: Any, root: Path = ROOT) -> lis
         raise ContractRegistryError(f"unknown_contract:{contract_id}")
     schema = _load_json(registry[contract_id])
     validator = Draft202012Validator(schema, format_checker=FormatChecker())
-    return [error.message for error in sorted(validator.iter_errors(instance), key=lambda item: list(item.path))]
+    errors = sorted(validator.iter_errors(instance), key=lambda item: list(item.path))
+    return [
+        f"{'.'.join(str(part) for part in error.absolute_path) or '
+
+
+def validate_registry(root: Path = ROOT) -> dict[str, Any]:
+    registry = load_registry(root)
+    return {
+        "schema": "dreamco.governed_agent_contract_validation.v1",
+        "registry": REGISTRY,
+        "contract_count": len(registry),
+        "contract_ids": sorted(registry),
+        "gate_passed": True,
+        "truth_boundary": "This validates the locked schemas and supplied instances; registration adapters must call validate_instance before accepting runtime manifests.",
+    }
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--repo-root", type=Path, default=ROOT)
+    parser.add_argument("--contract")
+    parser.add_argument("--instance", type=Path)
+    args = parser.parse_args(argv)
+    try:
+        if bool(args.contract) != bool(args.instance):
+            raise ContractRegistryError("--contract and --instance must be supplied together")
+        if args.contract:
+            instance = _load_json(args.instance)
+            errors = validate_instance(args.contract, instance, args.repo_root.resolve())
+            result = {
+                "contract": args.contract,
+                "instance": str(args.instance),
+                "gate_passed": not errors,
+                "errors": errors,
+            }
+        else:
+            result = validate_registry(args.repo_root.resolve())
+        print(json.dumps(result, indent=2, sort_keys=True))
+        return 0 if result["gate_passed"] else 1
+    except ContractRegistryError as exc:
+        print(json.dumps({"gate_passed": False, "error": str(exc)}, indent=2), file=sys.stderr)
+        return 2
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+}: {error.message}"
+        for error in errors
+    ]
 
 
 def validate_registry(root: Path = ROOT) -> dict[str, Any]:
