@@ -117,7 +117,7 @@ def build_catalog(paths: list[str], overrides: dict[str, Any], current_commit: s
         "scope": "All Git-tracked Markdown files; full repository path inventory remains in repository-browser.json.",
         "classification_policy": {
             "statuses": list(STATUSES),
-            "tested_requires": ["verified commit SHA with unchanged document/test paths", "GitHub Actions run URL", "existing tracked tests/ paths"],
+            "tested_requires": ["verified commit SHA with unchanged document/test paths", "completed successful GitHub Actions run whose head SHA matches verified_commit", "existing tracked tests/ paths"],
             "path_rules_are_triage_only": True,
             "file_presence_is_not_implementation_or_test_evidence": True,
             "unknown_or_unverified_documents_default_to": "needs_testing",
