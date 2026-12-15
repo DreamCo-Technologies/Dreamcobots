@@ -90,7 +90,11 @@
         "Evaluation, safety, and multimodal systems"
       ],
       "capstone": "Design a reproducible model experiment with a pinned dataset manifest, independent holdout, evaluation report, and rollback plan.",
-      "code": true
+      "code": true,
+      "teaching_method": "Use a baseline-first experimental method: define the task and data split, select a simple reference model, isolate one architectural or training change, pin the random seed and configuration, then compare on the same held-out evaluation protocol.",
+      "example_context": "A small tabular classifier can be evaluated with a majority-class baseline, a linear model, and a compact neural network. Compare confusion matrices and calibration rather than treating a single accuracy value as a complete quality measure.",
+      "practice_method": "Change one model or data-processing decision at a time, preserve the baseline, run the same fixed evaluation suite, and explain whether the result is statistically and operationally meaningful.",
+      "solution_standard": "A sound answer reports the baseline, data lineage, training configuration, split boundaries, metrics, uncertainty, compute cost, and limitations. It does not confuse a successful training loop with a useful or safe model."
     },
     {
       "id": "software-computer-engineering",
@@ -110,7 +114,11 @@
         "Testing, debugging, and embedded engineering"
       ],
       "capstone": "Build and operate a tested full-stack application with an API, persistent data, accessibility checks, observability, and deployment evidence.",
-      "code": true
+      "code": true,
+      "teaching_method": "Use contract-first engineering: define observable inputs, outputs, invariants, error behavior, and acceptance tests before implementation. Keep modules small and verify behavior at unit, integration, and system boundaries.",
+      "example_context": "A service endpoint can be specified with a request schema, response schema, authorization rule, success case, malformed-input case, and dependency-failure case before the handler is implemented.",
+      "practice_method": "Implement a small component against a written interface, add positive and negative tests, run a formatter and static checks, then refactor without changing the contract.",
+      "solution_standard": "A sound answer includes executable source, tests that cover expected and rejected inputs, reproducible setup instructions, dependency constraints, security assumptions, and evidence from the exact tested commit."
     },
     {
       "id": "robotics-autonomous-systems",
@@ -130,7 +138,11 @@
         "Simulation, hardware integration, and safety"
       ],
       "capstone": "Build a simulated autonomous robot task with perception, navigation, safety constraints, reproducible tests, and a hardware-readiness review.",
-      "code": true
+      "code": true,
+      "teaching_method": "Use a safety-first systems method: define frames and units, identify sensing and actuation limits, simulate the nominal path, inject faults and obstacles, then verify bounded behavior and emergency-stop response before considering hardware.",
+      "example_context": "A mobile robot moving toward a waypoint can be modeled with a coordinate frame, measured pose, velocity limit, obstacle distance, and stop condition. Simulated sensor noise can expose unsafe assumptions before hardware is connected.",
+      "practice_method": "Build or analyze a simulation, test nominal and edge-case sensor readings, verify speed and stop constraints, and record the simulation seed and environment configuration.",
+      "solution_standard": "A sound answer states coordinate frames, units, control bounds, sensor assumptions, hazard cases, simulation results, and the limits of simulation. It never treats a simulated pass as hardware safety certification."
     },
     {
       "id": "cybersecurity-infrastructure",
@@ -150,7 +162,11 @@
         "Privacy, monitoring, and incident response"
       ],
       "capstone": "Threat-model and harden a sandbox service, demonstrate attack prevention in authorized tests, and produce an incident-response record.",
-      "code": true
+      "code": true,
+      "teaching_method": "Use threat-model-driven engineering: identify assets, actors, trust boundaries, entry points, privileges, and abuse cases; choose controls; then test both allowed and denied behavior.",
+      "example_context": "A service that stores customer documents can be mapped into browser, API, identity provider, storage, and administrator trust zones. Each data flow receives an authentication, authorization, encryption, logging, and retention decision.",
+      "practice_method": "Create a threat model, implement least-privilege controls, test unauthorized access and malformed input in an isolated environment, and document detection and recovery steps.",
+      "solution_standard": "A sound answer ties each material threat to a control and a reproducible test, records residual risk, avoids exposing secrets, and distinguishes a local test from a production security assessment."
     },
     {
       "id": "business-entrepreneurship-commercial",
@@ -170,7 +186,11 @@
         "Contracts, governance, and commercial execution"
       ],
       "capstone": "Validate a customer problem, produce a priced offer, test acquisition with approved spending, and report actual conversion and unit economics.",
-      "code": false
+      "code": false,
+      "teaching_method": "Use evidence-led commercial validation: identify a narrowly defined customer segment, observe a costly recurring problem, test willingness to pay, calculate contribution margin, and run the smallest ethical experiment that can disconfirm the idea.",
+      "example_context": "A local service business with missed appointment follow-ups can estimate the cost of missed bookings, interview operators, test a reminder workflow with consent, and compare paid conversion and support cost against the baseline.",
+      "practice_method": "Write a customer problem statement, collect traceable demand evidence, model price and variable cost, draft an offer, and define a human-approved experiment with a spending cap.",
+      "solution_standard": "A sound answer separates market facts from assumptions, shows unit economics and downside risk, documents customer consent and acquisition cost, and never reports forecast revenue as money earned."
     },
     {
       "id": "science-mathematics-research",
@@ -190,7 +210,11 @@
         "Applied engineering and reproducibility"
       ],
       "capstone": "Produce a reproducible research study with a preregistered question, sourced evidence, analysis, limitations, and independent review.",
-      "code": true
+      "code": true,
+      "teaching_method": "Use reproducible scientific reasoning: state a falsifiable question, define variables and controls, identify data provenance, preselect an analysis, quantify uncertainty, and distinguish correlation from causal evidence.",
+      "example_context": "A study of two measured variables should first inspect sampling, missingness, confounders, measurement error, and the analysis plan. A correlation plot can motivate a hypothesis but cannot by itself establish a causal mechanism.",
+      "practice_method": "Create a reproducible notebook or analysis script, record data hashes and transformations, compare a baseline and sensitivity analysis, and report uncertainty and limitations.",
+      "solution_standard": "A sound answer preserves data lineage, states assumptions, reports methods and uncertainty, includes reproducible calculations, and avoids clinical or scientific claims that exceed the evidence."
     },
     {
       "id": "human-development-professional-applied",
@@ -210,7 +234,11 @@
         "Professional ethics and applied workplace skills"
       ],
       "capstone": "Lead a team project, deliver a documented decision brief, teach back a core skill, and incorporate reviewer feedback.",
-      "code": false
+      "code": false,
+      "teaching_method": "Use audience-centered practice: identify the audience and desired outcome, make reasoning visible, choose an accessible format, invite feedback, and revise based on observable comprehension and task performance.",
+      "example_context": "A technical process can be taught to a new teammate by defining the outcome, demonstrating each step, showing a common error, asking the learner to perform the task, and checking whether they can explain the reasoning.",
+      "practice_method": "Produce a short explanation or work product, ask a reviewer to use it without extra coaching, collect feedback on clarity and accessibility, and revise the artifact.",
+      "solution_standard": "A sound answer is accurate, respectful, accessible, actionable, and adapted to the audience. It records feedback and demonstrates that the learner can transfer the skill to a new situation."
     }
   ],
   "content_policy": {
