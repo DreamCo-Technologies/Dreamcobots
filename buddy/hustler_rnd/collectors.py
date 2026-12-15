@@ -188,8 +188,9 @@ class ResearchCollectors:
                 value = "".join(node.itertext()).strip()
                 if value:
                     abstract_parts.append((label + ": " if label else "") + value)
+            abstract = "\\n".join(abstract_parts)[:12000]
             records.append({"source_id": "pubmed", "record_id": pmid, "title": title[:1000],
-                            "abstract": "\\n".join(abstract_parts)[:12000],
+                            "abstract": abstract, "finding": (title + "\\n" + abstract)[:3000],
                             "data_classification": "public", "rights_status": "REVIEW_REQUIRED",
                             "training_eligible": False})
         return {"source_id": "pubmed", "records": records,
