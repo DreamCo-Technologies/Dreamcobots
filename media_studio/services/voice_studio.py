@@ -142,14 +142,20 @@ class VoiceStudio:
         reference_audio: bytes,
         purpose: str,
         asset_name: str = "reference.wav",
+        synthetic_disclosure_text: str = "",
+        attribution_text: str = "",
     ) -> AudioQualityReport:
+        report = inspect_pcm_wav(reference_audio)
+        asset_sha256 = hashlib.sha256(reference_audio).hexdigest()
         consent = self.consent_store.authorize(
             tenant_id=tenant_id, authenticated_requester_id=authenticated_owner_id,
             asset_id=voice_asset_id, purpose=purpose, operation="enroll",
+            asset_sha256=asset_sha256, asset_name=asset_name,
+            synthetic_disclosure_provided=bool(synthetic_disclosure_text.strip()),
+            attribution_included=bool(attribution_text.strip()),
         )
         if consent["modality"] != "voice" or consent["owner_id"] != authenticated_owner_id:
             raise ConsentPolicyError("voice enrollment requires the authorized identity owner")
-        report = inspect_pcm_wav(reference_audio)
         self.consent_store.store_encrypted_asset(
             tenant_id=tenant_id, authenticated_owner_id=authenticated_owner_id,
             asset_id=voice_asset_id, asset_name=asset_name,
@@ -167,6 +173,8 @@ class VoiceStudio:
         purpose: str,
         require_commercial: bool = False,
         asset_name: str = "reference.wav",
+        synthetic_disclosure_text: str = "",
+        attribution_text: str = "",
     ) -> GeneratedSpeech:
         if not isinstance(text, str) or not text.strip() or len(text) > 12000:
             raise ValueError("text must contain 1 to 12000 characters")
@@ -174,6 +182,8 @@ class VoiceStudio:
             tenant_id=tenant_id, authenticated_requester_id=authenticated_requester_id,
             asset_id=voice_asset_id, purpose=purpose, operation="generate",
             require_commercial=require_commercial,
+            synthetic_disclosure_provided=bool(synthetic_disclosure_text.strip()),
+            attribution_included=bool(attribution_text.strip()),
         )
         if consent["modality"] != "voice":
             raise ConsentPolicyError("selected identity asset is not a voice asset")
@@ -181,6 +191,8 @@ class VoiceStudio:
             tenant_id=tenant_id, authenticated_requester_id=authenticated_requester_id,
             asset_id=voice_asset_id, asset_name=asset_name, purpose=purpose,
             operation="generate",
+            synthetic_disclosure_provided=bool(synthetic_disclosure_text.strip()),
+            attribution_included=bool(attribution_text.strip()),
         )
         inspect_pcm_wav(reference)
         output = self.engine.synthesize(text=text, reference_audio=reference)
@@ -190,6 +202,8 @@ class VoiceStudio:
             tenant_id=tenant_id, authenticated_requester_id=authenticated_requester_id,
             asset_id=voice_asset_id, purpose=purpose, operation="generate",
             require_commercial=require_commercial,
+            synthetic_disclosure_provided=bool(synthetic_disclosure_text.strip()),
+            attribution_included=bool(attribution_text.strip()),
         )
         sample_rate, channels, duration = inspect_generated_wav(output)
         return GeneratedSpeech(
