@@ -1,3 +1,4 @@
+import importlib.util
 import json
 import unittest
 from pathlib import Path
@@ -32,6 +33,18 @@ class ChangeImpactTestPolicyTests(unittest.TestCase):
         self.assertIn("no relevant verification evidence", blockers)
         self.assertIn("domain-relevant stronger evidence", blockers)
         self.assertIn("shared-core change lacks dependent-system regression evidence", blockers)
+
+    def test_media_studio_evidence_bridge_imports_colocated_contracts(self):
+        path = ROOT / "tests" / "test_media_studio_consent_pipeline.py"
+        spec = importlib.util.spec_from_file_location("test_media_studio_consent_pipeline", path)
+        self.assertIsNotNone(spec)
+        self.assertIsNotNone(spec.loader)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        self.assertTrue(callable(module.test_enroll_and_synthesize_uses_encrypted_reference_and_returns_verified_metadata))
+        self.assertTrue(callable(module.test_submit_execute_persists_artifacts_and_provenance_manifest))
+        self.assertTrue(callable(module.test_moss_voiceover_renderer_runs_through_voice_studio_and_creator_pipeline))
+        self.assertTrue(hasattr(module, "consent_store"))
 
     def test_focused_mappings_reference_owned_sources_and_changed_test_paths(self):
         mappings = self.policy["focused_test_mappings"]
