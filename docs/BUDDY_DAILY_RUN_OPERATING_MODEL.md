@@ -2,7 +2,7 @@
 
 ## Non-destructive integration rule
 
-This is an extension of the existing Buddy continuous-learning and daily distillation process. It does not replace the hourly continuous-learning runner, existing learning controller, registered evidence runner, three independent daily measurements, model registries, or evidence ledger. New repository intelligence and Bootcamp stages are inserted into the trusted daily checkpoint.
+This is an extension of the existing Buddy continuous-learning and daily distillation process. It does not replace the hourly continuous-learning runner, existing learning controller, registered evidence runner, four independent daily measurements, model registries, or evidence ledger. New repository intelligence and Bootcamp stages are inserted into the trusted daily checkpoint.
 
 ## Daily orchestration
 
@@ -17,7 +17,7 @@ Daily sequence:
 6. Read-only shallow-clone and static-scan tracked source text. Never execute untrusted repository code in this scan.
 7. Categorize source-linked findings and prepare Bootcamp diagnosis/repair requests through the existing Bootcamp learning bridge.
 8. Build a daily package for every one of the 120 independent training targets.
-9. Verify the three independent daily distillation measurement streams.
+9. Verify the four independent daily distillation measurement streams.
 10. Publish the combined Markdown summary and retain JSON, Markdown, package manifests, learning images, and evidence artifacts for 90 days.
 
 The workflow preserves partial artifacts when a stage fails, then fails the overall run closed. Missing access, missing receipts, skipped files, and incomplete pagination are blockers, not healthy/zero values.
@@ -70,7 +70,7 @@ A package is not mastered because it was generated, opened, studied once, or pas
 
 A failed attempt resets the streak. Buddy repeats new category-specific variants at the current level until every gate is met, then advances to the next level. The progress ledger begins empty; no mastery is fabricated. The runtime receipt producer still needs to update buddy/bootcamp/mastery_progress.json from verified outcomes.
 
-## Three independent daily distillation measurements
+## Four independent daily distillation measurements
 
 The daily report preserves four separate rows, statuses, evidence, blockers, numerators, and denominators for all 120 targets:
 1. study_learning_completed: authorized study source, rights, teach-back, and independent assessment.
