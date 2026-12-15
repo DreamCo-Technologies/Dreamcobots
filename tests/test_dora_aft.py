@@ -380,5 +380,16 @@ class DoRAAFTTests(unittest.TestCase):
                 PEFTDoRABackend.wrap(TinyCausalLM(), target_modules=("proj",), rank=2, alpha=4.0)
 
 
+    def test_tensor_fingerprint_does_not_require_numpy(self):
+        tensor = torch.tensor([[1.0, -2.0], [3.5, 4.25]], dtype=torch.float32)
+        # CPU-only PyTorch builds may not expose NumPy. Fingerprinting must
+        # remain deterministic without calling Tensor.numpy().
+        with patch.object(torch.Tensor, "numpy", side_effect=RuntimeError("NumPy is not available")):
+            first = _tensor_sha256(tensor)
+            second = _tensor_sha256(tensor.clone())
+        self.assertEqual(first, second)
+        self.assertEqual(len(first), 64)
+
+
 if __name__ == "__main__":
     unittest.main()
