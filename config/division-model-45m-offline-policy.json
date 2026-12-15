@@ -60,7 +60,7 @@
     "algorithm": "deterministic_byte_level_bpe_with_byte_fallback",
     "vocab_size": 512,
     "learned_merges": 244,
-    "tokenizer_learned_from_corpus": true,
+    "requires_corpus_learned_tokenizer": true,
     "fit_method": "train_split_only",
     "fit_split": "train_only",
     "external_tokenizer_downloads": false,
