@@ -1,6 +1,7 @@
 import hashlib
 import io
 import json
+import os
 import sqlite3
 import time
 import zipfile
@@ -90,9 +91,20 @@ def test_workflow_observer_requires_opt_in_and_proposes_repeated_workflow():
         analyzer.propose_workflows("alice", "app-x")
 
 
+@pytest.fixture(autouse=True)
+def enable_creator_contract_flags(monkeypatch):
+    monkeypatch.setenv("PUBLIC_CREATOR_ONBOARDING", "true")
+    monkeypatch.setenv("COMMERCIAL_LICENSING_ENABLED", "true")
+
+
 def make_vault():
     connection = sqlite3.connect(":memory:")
-    return MutualConsentVault(connection, b"x" * 32, lambda uid: uid in {"alice", "bob"}, lambda owner, digest, provenance, synthetic: provenance.get("rights") == "verified" or provenance.get("rights") == "self_attested")
+    return MutualConsentVault(
+        connection, b"x" * 32,
+        lambda uid: uid in {"alice", "bob"},
+        lambda owner, digest, provenance, synthetic: provenance.get("rights") in {"verified", "self_attested"},
+        commercial_identity_verifier=lambda uid: uid in {"alice", "bob"},
+    )
 
 
 def make_asset(vault):
