@@ -25,7 +25,7 @@ class DivisionModelRegistryTests(unittest.TestCase):
   self.assertTrue(all(x["tokenizer"]["division_owned"] is True for x in payload["divisions"]))
   self.assertTrue(all(x["tokenizer"]["vocab_size"] == 512 for x in payload["divisions"]))
   self.assertTrue(all(x["tokenizer"]["learned_merges"] == 244 for x in payload["divisions"]))
-  self.assertTrue(all(x["tokenizer"]["tokenizer_learned_from_corpus"] is True for x in payload["divisions"]))
+  self.assertTrue(all(x["tokenizer"]["requires_corpus_learned_tokenizer"] is True for x in payload["divisions"]))
   self.assertTrue(all(x["tokenizer"]["fit_split"] == "train" for x in payload["divisions"]))
   self.assertTrue(all(x["adapter_only_qualifies"] is False for x in payload["divisions"]))
   self.assertTrue(all(x["parameter_count_tolerance"] == 0 for x in payload["divisions"]))
