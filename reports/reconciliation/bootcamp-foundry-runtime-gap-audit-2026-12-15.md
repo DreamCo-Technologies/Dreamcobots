@@ -29,7 +29,7 @@ Existing components found on the inspected main baseline:
 ## Command Center evidence truth
 
 - Owner-scoped Command Center records are backed by authenticated OAuth identity and owner-scoped database access.
-- The governed engine emits HMAC-signed execution receipts tied to a commit SHA, but its ledger is not yet consumed by the Command Center as a signature-verified, expiry-checked, current-main-SHA evidence source.
+- The governed engine emits HMAC-signed execution receipts tied to a commit SHA, but code search found no Command Center consumer that verifies these receipt signatures, expiry/freshness and exact current-main SHA. This is a gap finding, not a claim that no unrelated evidence source exists.
 - Therefore a green status must remain unavailable until the display path independently verifies receipt integrity, trusted signer/key identity, exact current `main` SHA, evidence type, expiry/freshness, and the relevant verifier checks. A queued workflow or static status file is not sufficient.
 
 ## Bootcamp and 120-target Foundry
@@ -44,12 +44,12 @@ Existing components found on the inspected main baseline:
 - Domain curriculum manifest and `data/dreamco_training/division_curricula/`: 55 domain curricula (330 lessons, 275 exercises, 110 projects, 220 assessments declared in the manifest).
 - `masterbots/` contains 65 identity folders. The sampled `masterbots/dream-finance/` folder contains a README and manifest, not a separate curriculum tree; a full per-folder curriculum audit remains required.
 - The declared `artifacts/model-fleet/masterbots/` and `artifacts/model-fleet/domains/` roots are absent on main. The repository has a separate `artifacts/division-model-fleet/division-model-fleet.json` summary, not 120 per-target weights/tokenizers/checkpoints/optimizer states/receipts.
-- The five-prerequisite gate implementation and documentation exist. No per-target readiness config directory or `data/clean_room/120_targets/` authorization data path was found in this audit. No signed dataset, private holdout, ticket, compute lease, or worker attestation was proven for any target.
+- The five-prerequisite gate implementation and documentation exist. The `config/training-readiness/` and `data/clean_room/120_targets/` paths were not found on main. This audit does not inspect protected CI secrets or claim they are absent. No signed dataset, private holdout, ticket, compute lease, or worker attestation was proven for any target.
 
 ### Existing recovery candidates
 
 - PR #19477 contains a seven-college, G0–G6 DreamCo-authored curriculum blueprint and image-distillation additions. Its head is 80 commits ahead and 326 behind current main (diverged); no workflow runs were returned for its exact head. It must be transplanted selectively, not merged wholesale.
-- PR #19437 contains a 120-target catalog, 120 training recipes, a native local scratch trainer, generator/tests and a dedicated recipe workflow. Its head is 15 commits ahead and 656 behind current main (diverged). Its exact-head Actions inventory contains successful recipe/preflight checks but also failures in Code Trust Gate, Repository Test Matrix, Full System Certification and generated Buddy Success refresh. Its recipes explicitly say `RECIPE_ONLY_NOT_TRAINED`, and artifact roots are `PLANNED_PATHS_NOT_CREATED`. This is reusable implementation evidence, not proof of weights or training.
+- PR #19437 contains a 120-target catalog, 120 training recipes, a native local scratch trainer, generator/tests and a dedicated recipe workflow. Its head is 15 commits ahead and 656 behind current main (diverged). Its exact-head Actions inventory has 29 completed runs: 25 successes and 4 failures (Code Trust Gate, Repository Test Matrix, Full System Certification and generated Buddy Success refresh). The successful recipe/preflight checks are historical evidence for that old PR head only. Its recipes explicitly say `RECIPE_ONLY_NOT_TRAINED`, and artifact roots are `PLANNED_PATHS_NOT_CREATED`. This is reusable implementation evidence, not proof of weights or training.
 - Both PRs need fresh-main recovery branches, overlap review, and exact-head CI before any merge consideration.
 
 ## Repository reconciliation snapshot
@@ -64,3 +64,8 @@ PR #19480's companion JSON records all 1,127 branch refs (including each head SH
 4. Required checks must pass on the exact current PR head; stale green runs do not count.
 5. Do not mark a capability green until live, signed, unexpired evidence matches current main and the configured trusted runtime.
 6. No training, production deployment, merge, branch deletion, or paid compute was performed by this audit.
+
+
+## Exact-head CI snapshot for governed-agent PR
+
+At `2026-12-15T04:30:52.003Z`, PR #19478 head was `fe84ac21d047ecaa2b11eba8c0e03b0502cc18be` (base `ef7c00255abc531d626d8ebe3fb0cb7e37b63f6e`). Its 24 associated workflow runs were: 8 queued, 15 pending, 1 cancelled, 0 completed successes, and 0 completed failures. No exact-head green result is available yet.
