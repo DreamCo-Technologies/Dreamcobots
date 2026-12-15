@@ -78,7 +78,7 @@ class MarkdownLinkRepairTests(unittest.TestCase):
         source = self.root / "private.md"
         begin = "-----BEGIN " + "PRIVATE KEY-----"
         end = "-----END " + "PRIVATE KEY-----"
-        body = "synthetic-test-key-material-" + "A" * 80
+        body = "A" * 80  # base64-shaped test payload, not a real private key
         source.write_text("\n".join((begin, body, end, "")), encoding="utf-8")
         with patch.object(preflight, "ROOT", self.root):
             result = preflight.check_trust([source])
