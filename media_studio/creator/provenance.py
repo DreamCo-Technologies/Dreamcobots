@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import hashlib
+import os
 from pathlib import Path
 from typing import Protocol
 
@@ -17,6 +18,8 @@ class MediaProvenanceReceiptEmitter:
                  media_root: str | Path):
         if signer is None or evidence_ledger is None:
             raise RuntimeError("FAIL-CLOSED: KMS signer and BuddyEvidenceLedger are required.")
+        if getattr(signer, "key_id", "") == "local-test-only" and os.environ.get("BUDDY_SIGNING_MODE", "kms").strip().lower() != "local_test":
+            raise RuntimeError("FAIL-CLOSED: production provenance receipts require KMS/HSM signing.")
         self.signer = signer
         self.evidence_ledger = evidence_ledger
         self.media_root = Path(media_root).resolve()
