@@ -1,0 +1,56 @@
+import io
+import zipfile
+
+import pytest
+
+from buddy_os.data_sovereignty.buddyvault_bundle import BuddyVaultBundleCodec, BuddyVaultIntegrityError
+
+
+def test_buddyvault_export_verify_restore_round_trip():
+    codec = BuddyVaultBundleCodec(lambda owner: b"k" * 32)
+    bundle = codec.export_bundle("alice", [
+        {"object_id": "photo_1", "data": b"private photo bytes",
+         "metadata": {"source_app": "camera", "training_allowed": False}},
+        {"object_id": "doc_2", "data": b"private document",
+         "metadata": {"source_app": "drive", "training_allowed": False}},
+    ])
+    verified = codec.verify_bundle(bundle, expected_owner_id="alice")
+    assert verified["verified"] is True
+    restored = []
+    result = codec.restore_bundle(
+        bundle, target_owner_id="alice",
+        atomic_restore_writer=lambda owner, object_id, data, metadata:
+            restored.append((owner, object_id, data, metadata)),
+    )
+    assert result["restored"] == 2
+    assert restored[0][2] == b"private photo bytes"
+    assert restored[1][3]["training_allowed"] is False
+
+
+def test_buddyvault_rejects_cross_owner_and_tampering():
+    codec = BuddyVaultBundleCodec(lambda owner: b"k" * 32)
+    bundle = codec.export_bundle("alice", [
+        {"object_id": "object1", "data": b"secret", "metadata": {}}
+    ])
+    with pytest.raises(BuddyVaultIntegrityError):
+        codec.verify_bundle(bundle, expected_owner_id="bob")
+
+    source = io.BytesIO(bundle)
+    output = io.BytesIO()
+    with zipfile.ZipFile(source) as incoming, zipfile.ZipFile(output, "w") as outgoing:
+        for name in incoming.namelist():
+            value = incoming.read(name)
+            if name.startswith("objects/"):
+                value = value[:-1] + bytes([value[-1] ^ 1])
+            outgoing.writestr(name, value)
+    with pytest.raises(BuddyVaultIntegrityError):
+        codec.verify_bundle(output.getvalue(), expected_owner_id="alice")
+
+
+def test_buddyvault_requires_256_bit_owner_key_and_atomic_writer():
+    with pytest.raises(RuntimeError):
+        BuddyVaultBundleCodec(lambda owner: b"short").export_bundle("alice", [])
+    codec = BuddyVaultBundleCodec(lambda owner: b"k" * 32)
+    bundle = codec.export_bundle("alice", [])
+    with pytest.raises(RuntimeError):
+        codec.restore_bundle(bundle, target_owner_id="alice", atomic_restore_writer=None)
