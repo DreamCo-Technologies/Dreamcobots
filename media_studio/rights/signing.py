@@ -102,6 +102,34 @@ class AwsKmsSigner:
         return bool(response.get("SignatureValid", False))
 
 
+class CallbackKmsSigner:
+    """GCP KMS/HSM bridge using deployment-supplied sign and verify operations."""
+
+    def __init__(self, key_id: str, sign_digest, verify_digest):
+        if not key_id or not callable(sign_digest) or not callable(verify_digest):
+            raise RuntimeError("FAIL-CLOSED: KMS/HSM key ID and sign/verify callbacks are required.")
+        self.key_id = key_id
+        self._sign = sign_digest
+        self._verify = verify_digest
+
+    def sign_digest(self, digest: bytes) -> str:
+        if not isinstance(digest, bytes) or len(digest) != 32:
+            raise ValueError("KMS/HSM signer input must be a 32-byte SHA-256 digest.")
+        signature = self._sign(self.key_id, digest)
+        if not isinstance(signature, bytes) or not signature:
+            raise RuntimeError("KMS/HSM returned no signature.")
+        return base64.b64encode(signature).decode("ascii")
+
+    def verify_digest(self, digest: bytes, signature_b64: str) -> bool:
+        if not isinstance(digest, bytes) or len(digest) != 32:
+            return False
+        try:
+            signature = base64.b64decode(signature_b64.encode("ascii"), validate=True)
+        except (ValueError, UnicodeError):
+            return False
+        return bool(signature) and bool(self._verify(self.key_id, digest, signature))
+
+
 def canonical_payload_digest(payload: dict) -> bytes:
     canonical = json.dumps(
         payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False
