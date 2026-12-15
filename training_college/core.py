@@ -212,6 +212,9 @@ def certify_strategy(*, candidate: TrainerStrategy, baseline: TrainerStrategy,
     candidate_metric = candidate.evaluate(holdout_records, suite_id=suite_id, split_id=split_id)
     if not isinstance(baseline_metric, MetricResult) or not isinstance(candidate_metric, MetricResult):
         raise TrainingContractError("evaluate must return a MetricResult")
+    for metric in (baseline_metric, candidate_metric):
+        if metric.suite_id != suite_id or metric.split_id != split_id or metric.split_role != "private_holdout":
+            raise TrainingContractError("evaluators must score the requested benchmark suite and exact private holdout split")
     improvement = candidate_metric.improvement_over(baseline_metric)
     destination = Path(checkpoint_path)
     destination.parent.mkdir(parents=True, exist_ok=True)
