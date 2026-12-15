@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import base64
 import json
+import os
 import tempfile
 import time
 import unittest
@@ -17,6 +18,12 @@ class TrainingReadinessGateTests(unittest.TestCase):
     def setUp(self):
         self.temp = tempfile.TemporaryDirectory()
         self.root = Path(self.temp.name)
+        self.env_keys = (
+            "BUDDY_TRAINING_WORKER_ID",
+            "BUDDY_TRAINING_ATTESTATION_ID",
+            "BUDDY_TRAINING_RUNTIME_SHA256",
+        )
+        self.old_env = {name: os.environ.get(name) for name in self.env_keys}
         self.commit = "a" * 40
         self.train = self.root / "data/train.jsonl"
         self.holdout = self.root / "data/private_holdouts/target-a.jsonl"
@@ -87,6 +94,7 @@ class TrainingReadinessGateTests(unittest.TestCase):
         attestation = {
             "schema": "dreamco.training_worker_attestation.v1",
             "worker_id": "worker-test-01",
+            "attestation_id": "attestation-test-01",
             "sandbox_isolated": True,
             "outbound_egress": "DENY",
             "runtime_sha256": runtime_hashes,
@@ -94,6 +102,9 @@ class TrainingReadinessGateTests(unittest.TestCase):
             "expires_at": now + 1800,
         }
         self._signed("worker", "worker_attestation", "worker_signature", attestation)
+        os.environ["BUDDY_TRAINING_WORKER_ID"] = attestation["worker_id"]
+        os.environ["BUDDY_TRAINING_ATTESTATION_ID"] = attestation["attestation_id"]
+        os.environ["BUDDY_TRAINING_RUNTIME_SHA256"] = json.dumps(runtime_hashes, sort_keys=True)
 
         self.paths.update({
             "training_data": "data/train.jsonl",
@@ -103,6 +114,11 @@ class TrainingReadinessGateTests(unittest.TestCase):
         (self.root / "training-readiness.json").write_text(json.dumps(config), encoding="utf-8")
 
     def tearDown(self):
+        for name, value in self.old_env.items():
+            if value is None:
+                os.environ.pop(name, None)
+            else:
+                os.environ[name] = value
         self.temp.cleanup()
 
     def _signed(self, key_name, payload_name, signature_name, payload):
@@ -127,6 +143,10 @@ class TrainingReadinessGateTests(unittest.TestCase):
 
     def _rewrite_signed(self, key_name, payload_name, signature_name, payload):
         self._signed(key_name, payload_name, signature_name, payload)
+        if key_name == "worker":
+            os.environ["BUDDY_TRAINING_WORKER_ID"] = payload["worker_id"]
+            os.environ["BUDDY_TRAINING_ATTESTATION_ID"] = payload["attestation_id"]
+            os.environ["BUDDY_TRAINING_RUNTIME_SHA256"] = json.dumps(payload["runtime_sha256"], sort_keys=True)
         config_path = self.root / "training-readiness.json"
         config_path.write_text(json.dumps({"schema": "dreamco.training_readiness_config.v1", "paths": self.paths}), encoding="utf-8")
 
