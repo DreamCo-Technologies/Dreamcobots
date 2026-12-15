@@ -24,8 +24,8 @@ def build(manifest_path: Path, root: Path = ROOT) -> dict[str, Any]:
     source = json.loads(manifest_path.read_text(encoding="utf-8"))
     if source.get("dataset_status") != "APPROVED" or source.get("signature_status") != "VERIFIED":
         raise ValueError("signed, approved dataset provenance is required")
-    if source.get("training_permission") is not True or source.get("privacy_review") != "PASSED":
-        raise ValueError("training permission and privacy review must both pass")
+    if source.get("training_permission") is not True or source.get("commercial_use_permission") is not True or source.get("privacy_review") != "PASSED":
+        raise ValueError("training permission, commercial-use permission, and privacy review must all pass")
     if source.get("private_holdout_locked") is not True:
         raise ValueError("private holdout must be locked")
     assets = source.get("assets")
@@ -61,7 +61,11 @@ def build(manifest_path: Path, root: Path = ROOT) -> dict[str, Any]:
             raise ValueError(f"{asset_id}: asset manifest identity mismatch")
         if asset_manifest.get("training_eligibility") != "DATASET_REVIEW_REQUIRED":
             raise ValueError(f"{asset_id}: only review-required ingested assets are accepted at this staging step")
-        image_path = asset_manifest_path.parent / str(asset_manifest.get("canonical_file", ""))
+        image_path = (asset_manifest_path.parent / str(asset_manifest.get("canonical_file", ""))).resolve()
+        if root.resolve() not in image_path.parents:
+            raise ValueError(f"{asset_id}: canonical image path escapes the repository")
+        if asset_manifest.get("commercial_use_allowed") is not True:
+            raise ValueError(f"{asset_id}: commercial-use permission is not approved")
         if not image_path.is_file() or digest(image_path) != asset_manifest.get("canonical_sha256"):
             raise ValueError(f"{asset_id}: canonical image hash mismatch")
         if asset_manifest.get("privacy_review") != "PASSED" or asset_manifest.get("ai_training_allowed") is not True:
