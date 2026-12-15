@@ -446,20 +446,14 @@
   {
    "id": "branch_health_scan",
    "family": "workflow",
-   "title": "Daily branch health and conflict team",
+   "title": "Daily branch health inventory",
    "workflow": "branch-health-daily.yml",
-   "risk_tier": "writes_code",
-   "requires_owner_approval": true,
-   "triggerable": false,
-   "inputs": {
-    "resolve": {
-     "type": "boolean",
-     "default": true
-    }
-   },
+   "risk_tier": "read_only",
+   "requires_owner_approval": false,
+   "triggerable": true,
+   "inputs": {},
    "generated": true,
-   "notes": "pushes to main; writes_code jobs must be PR-only",
-   "blocked_reason": "pushes to main; writes_code jobs must be PR-only",
+   "notes": "Generated from .github/workflows/branch-health-daily.yml.",
    "covered_by_curated_job": "branch_health_scan"
   },
   {
@@ -696,6 +690,19 @@
    "title": "Buddy Bot Manifest Refresh",
    "workflow": "buddy-bot-manifest-refresh.yml",
    "risk_tier": "writes_code",
+   "requires_owner_approval": true,
+   "triggerable": false,
+   "inputs": {},
+   "generated": true,
+   "notes": "no workflow_dispatch trigger; add one to run it from Buddy",
+   "blocked_reason": "no workflow_dispatch trigger; add one to run it from Buddy"
+  },
+  {
+   "id": "wf_buddy_bounded_transient_actions_retry",
+   "family": "workflow",
+   "title": "Buddy Bounded Transient Actions Retry",
+   "workflow": "buddy-bounded-transient-actions-retry.yml",
+   "risk_tier": "writes_reports",
    "requires_owner_approval": true,
    "triggerable": false,
    "inputs": {},
@@ -948,6 +955,42 @@
    "generated": true,
    "notes": "Generated from .github/workflows/buddy-gap-closure-24h.yml.",
    "covered_by_curated_job": "gap_closure_research"
+  },
+  {
+   "id": "wf_buddy_github_cpu_training_proof",
+   "family": "workflow",
+   "title": "Buddy GitHub CPU Training Proof",
+   "workflow": "buddy-github-cpu-training-proof.yml",
+   "risk_tier": "read_only",
+   "requires_owner_approval": false,
+   "triggerable": true,
+   "inputs": {},
+   "generated": true,
+   "notes": "Generated from .github/workflows/buddy-github-cpu-training-proof.yml."
+  },
+  {
+   "id": "wf_buddy_hourly_fleet_reconciliation",
+   "family": "workflow",
+   "title": "Buddy Hourly Fleet Reconciliation",
+   "workflow": "buddy-hourly-fleet-reconciliation.yml",
+   "risk_tier": "read_only",
+   "requires_owner_approval": false,
+   "triggerable": true,
+   "inputs": {},
+   "generated": true,
+   "notes": "Generated from .github/workflows/buddy-hourly-fleet-reconciliation.yml."
+  },
+  {
+   "id": "wf_buddy_hourly_safe_pr_refresh",
+   "family": "workflow",
+   "title": "Buddy Hourly Safe PR Branch Refresh",
+   "workflow": "buddy-hourly-safe-pr-refresh.yml",
+   "risk_tier": "writes_reports",
+   "requires_owner_approval": true,
+   "triggerable": true,
+   "inputs": {},
+   "generated": true,
+   "notes": "Generated from .github/workflows/buddy-hourly-safe-pr-refresh.yml."
   },
   {
    "id": "hub_learning_packages",
@@ -1372,6 +1415,27 @@
    "notes": "Generated from .github/workflows/buddy-training-taxonomy.yml."
   },
   {
+   "id": "wf_buddy_trusted_daily_distillation",
+   "family": "workflow",
+   "title": "Buddy Trusted Daily Distillation Rollup",
+   "workflow": "buddy-trusted-daily-distillation.yml",
+   "risk_tier": "read_only",
+   "requires_owner_approval": false,
+   "triggerable": true,
+   "inputs": {
+    "run_mode": {
+     "type": "choice",
+     "options": [
+      "build_daily_packages",
+      "prepare_package_run"
+     ],
+     "default": "build_daily_packages"
+    }
+   },
+   "generated": true,
+   "notes": "Generated from .github/workflows/buddy-trusted-daily-distillation.yml."
+  },
+  {
    "id": "wf_buddy_universal_assistance",
    "family": "workflow",
    "title": "Buddy Universal Assistance Catalog",
@@ -1532,6 +1596,18 @@
    "notes": "Generated from .github/workflows/committed-tree-prepush-validation.yml."
   },
   {
+   "id": "wf_community_sharing_contract",
+   "family": "workflow",
+   "title": "Community Sharing Contract",
+   "workflow": "community-sharing-contract.yml",
+   "risk_tier": "read_only",
+   "requires_owner_approval": false,
+   "triggerable": true,
+   "inputs": {},
+   "generated": true,
+   "notes": "Generated from .github/workflows/community-sharing-contract.yml."
+  },
+  {
    "id": "wf_compile_md_bots",
    "family": "workflow",
    "title": "Compile Markdown Bots",
@@ -1558,7 +1634,7 @@
   {
    "id": "wf_continuous_learning_runner",
    "family": "workflow",
-   "title": "Buddy Continuous Learning Runner",
+   "title": "Buddy Continuous Learning Runner and Four-Stream Evidence Check",
    "workflow": "continuous-learning-runner.yml",
    "risk_tier": "read_only",
    "requires_owner_approval": false,
@@ -2894,7 +2970,7 @@
   {
    "id": "wf_issue_catalog",
    "family": "workflow",
-   "title": "DreamCo Complete Issue Catalog",
+   "title": "DreamCo Public Issue Catalog and Private Coverage",
    "workflow": "issue-catalog.yml",
    "risk_tier": "writes_code",
    "requires_owner_approval": true,
