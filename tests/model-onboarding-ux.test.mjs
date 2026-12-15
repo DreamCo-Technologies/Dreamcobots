@@ -20,5 +20,5 @@ test("Connections Center opens secret intake from a simple URL action", () => {
 });
 
 test("Provider onboarding documentation is linked from the connection center", () => {
-  assert.match(connectionPage, /BUDDY_PROVIDER_AND_MODEL_ONBOARDING\.md/);
+  assert.match(connectionPage, /\.\.\/docs\/BUDDY_PROVIDER_AND_MODEL_ONBOARDING\.md/);
 });
