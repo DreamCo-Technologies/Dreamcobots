@@ -7,6 +7,7 @@ from unittest.mock import patch
 
 from buddy.hustler_rnd.commerce_pipeline import CommercePipeline
 from buddy.hustler_rnd.collectors import CollectorError, DailyQuotaBudget, ResearchCollectors
+from buddy.hustler_rnd.llm_client import LLMClientError, complete_json
 import tempfile
 from pathlib import Path
 from buddy.hustler_rnd.triz_inventor import TRIZInventor
@@ -108,6 +109,15 @@ class SpecializedEngineTests(unittest.TestCase):
                 self.assertEqual(chembl["records"][0]["record_id"], "7")
                 self.assertIn("IC50", chembl["records"][0]["finding"])
                 self.assertEqual(chembl["records"][0]["data_classification"], "public")
+
+    def test_llm_facade_rejects_remote_ollama_and_nonpublic_data(self):
+        messages = [{"role": "user", "content": "{\"question\":\"test\"}"}]
+        with patch.dict(os.environ, {"BUDDY_OLLAMA_ALLOWED_MODELS": "local-test",
+                                     "OLLAMA_BASE_URL": "https://provider.example"}):
+            with self.assertRaises(LLMClientError):
+                complete_json("ollama", "local-test", messages)
+        with self.assertRaises(LLMClientError):
+            complete_json("ollama", "local-test", messages, data_classification="internal")
 
     def test_rd_hypothesis_needs_multiple_evidence_records(self):
         with self.assertRaises(ValueError):
