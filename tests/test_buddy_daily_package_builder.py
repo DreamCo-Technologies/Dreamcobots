@@ -30,6 +30,8 @@ def test_daily_builder_creates_120_independent_packages_and_1200_exercises(tmp_p
         package = json.loads(path.read_text(encoding="utf-8"))
         assert package["exercise_count"] == 10
         assert len(package["exercises"]) == 10
+        assert {exercise["level"] for exercise in package["exercises"]} == set(LEVELS)
+        assert len({exercise["prompt"] for exercise in package["exercises"]}) == 10
         assert package["run_control"]["execution_started"] is False
         assert all(not exercise["training_eligible"] for exercise in package["exercises"])
 
@@ -54,3 +56,14 @@ def test_mastery_state_is_not_claimed_without_signed_progress(tmp_path):
     package = json.loads(next(out.glob("**/package.json")).read_text(encoding="utf-8"))
     assert package["mastery"]["source_status"] == "NOT_RECORDED"
     assert all(item["status"] == "NOT_STARTED" for item in package["mastery"]["levels"].values())
+
+
+def test_daily_scenarios_change_with_day_for_same_target(tmp_path):
+    registry = make_registry(tmp_path)
+    first = tmp_path / "first"
+    second = tmp_path / "second"
+    build(first, registry, "2026-12-14", "https://github.com/example/actions", tmp_path / "no-progress.json")
+    build(second, registry, "2026-12-15", "https://github.com/example/actions", tmp_path / "no-progress.json")
+    a = json.loads(next(first.glob("**/package.json")).read_text(encoding="utf-8"))
+    b = json.loads(next(second.glob("**/package.json")).read_text(encoding="utf-8"))
+    assert [x["scenario"] for x in a["exercises"]] != [x["scenario"] for x in b["exercises"]]
