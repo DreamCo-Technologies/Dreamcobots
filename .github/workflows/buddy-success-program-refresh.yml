@@ -40,6 +40,8 @@ jobs:
         run: npm run test:governed
       - name: Regenerate canonical bot fleet catalog before inventory snapshot
         run: npx tsx tools/generate_bot_fleet_catalog.ts
+      - name: Regenerate canonical fleet quality evidence before governed tests
+        run: npx tsx tools/generate_buddy_fleet_quality_program.ts
       - name: Generate current Buddy Success artifacts
         run: npx tsx tools/generate_buddy_success_program.ts
       - name: Verify generated outputs are committed to the reviewed branch
