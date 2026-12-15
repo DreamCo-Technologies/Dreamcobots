@@ -121,6 +121,7 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
                 "dataset_id": f"{category}-{index}", "division_id": division_id,
                 "category": category, "license_tier": "DREAMCO_ORIGINAL",
                 "commercial_use": True, "policy_decision_id": f"POL-{category}-{index}",
+                "approved_by": "DreamCo Owner",
                 "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
                 "_resolved_path": str(path),
             })
