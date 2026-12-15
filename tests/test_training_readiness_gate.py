@@ -27,11 +27,13 @@ class TrainingReadinessGateTests(unittest.TestCase):
 
         self.keys = {name: Ed25519PrivateKey.generate() for name in ("dataset", "ticket", "compute", "worker", "policy")}
         self.paths = {}
+        self.key_hashes = {}
         for name, key in self.keys.items():
             pub = self.root / f"keys/{name}.pub.pem"
             pub.parent.mkdir(parents=True, exist_ok=True)
             pub.write_bytes(key.public_key().public_bytes(Encoding.PEM, PublicFormat.SubjectPublicKeyInfo))
             self.paths[f"{name}_public_key"] = str(pub.relative_to(self.root))
+            self.key_hashes[name] = sha256_file(pub)
 
         dataset = {
             "schema": "dreamco.training_authorized_datasets.v1",
@@ -115,7 +117,7 @@ class TrainingReadinessGateTests(unittest.TestCase):
         self.paths[signature_name] = str(signature_path.relative_to(self.root))
 
     def _evaluate(self):
-        return TrainingReadinessGate(self.root).evaluate(
+        return TrainingReadinessGate(self.root, trusted_key_sha256=self.key_hashes).evaluate(
             "target-a", "training-readiness.json",
             source_commit_sha=self.commit,
             estimated_cost_usd=2.0,
