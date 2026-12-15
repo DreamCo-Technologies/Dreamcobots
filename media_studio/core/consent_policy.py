@@ -504,7 +504,10 @@ class ConsentPolicyStore:
         self, token: str, *, authenticated_subject_id: str, modality: str, asset_id: str,
         approved_purposes: Iterable[str], approved_operations: Iterable[str],
         commercial_approved: bool, consent_attestation: str, liveness_attestation: str,
-        ttl_seconds: int | None = None,
+        ttl_seconds: int | None = None, asset_sha256: str = "", asset_name: str = "",
+        approved_channels: Iterable[str] | None = None,
+        approved_territories: Iterable[str] | None = None,
+        approved_transformations: Iterable[str] | None = None,
     ) -> str:
         if not authenticated_subject_id or not asset_id or modality not in MODALITIES:
             raise ConsentPolicyError("authenticated subject, asset ID, and valid modality are required")
@@ -532,25 +535,81 @@ class ConsentPolicyStore:
                     raise ConsentPolicyError("invite nonce mismatch")
                 requested_purposes = json.loads(invite["requested_purposes"])
                 requested_operations = json.loads(invite["requested_operations"])
+                requested_channels = json.loads(invite["requested_channels"])
+                requested_territories = json.loads(invite["requested_territories"])
+                requested_transformations = json.loads(invite["allowed_transformations"])
+                signing = {
+                    "signing_key_id": invite["signing_key_id"],
+                    "signing_key_version": invite["signing_key_version"],
+                    "signing_algorithm": invite["signing_algorithm"],
+                    "signing_context": invite["signing_context"],
+                }
                 signed_fields = {
                     "invite_id": invite_id, "nonce": nonce_text, "tenant_id": invite["tenant_id"],
                     "inviter_id": invite["inviter_id"], "purposes": requested_purposes,
                     "operations": requested_operations, "commercial": bool(invite["commercial_requested"]),
-                    "expires_at": invite["expires_at"],
+                    "expires_at": invite["expires_at"], "asset_id": invite["asset_id"],
+                    "intended_subject_id": invite["intended_subject_id"],
+                    "requested_modality": invite["requested_modality"],
+                    "channels": requested_channels, "territories": requested_territories,
+                    "transformations": requested_transformations,
+                    "attribution_required": bool(invite["attribution_required"]),
+                    "allow_sublicensing": bool(invite["allow_sublicensing"]),
+                    "synthetic_disclosure_required": bool(invite["synthetic_disclosure_required"]),
+                    "tier": invite["tier"], "royalty_bps": invite["royalty_bps"],
+                    "price_cents": invite["price_cents"], **signing,
                 }
-                expected_sig = hmac.new(self._invite_key, _canonical(signed_fields), hashlib.sha256).digest()
-                if not hmac.compare_digest(expected_sig, signature):
-                    raise ConsentPolicyError("invite signature is invalid")
+                signature_valid = False
+                if signing["signing_key_id"] == self.signer.key_id and signing["signing_key_version"] == self.signer.key_version and signing["signing_algorithm"] == self.signer.algorithm and signing["signing_context"] == self.signer.signing_context:
+                    signature_valid = self.signer.verify_digest(
+                        canonical_payload_digest(signed_fields), base64.b64encode(signature).decode("ascii")
+                    )
+                if not signature_valid and signing["signing_key_id"] == "legacy-hmac" and not invite["asset_id"] and not requested_channels and not requested_territories:
+                    legacy_fields = {
+                        "invite_id": invite_id, "nonce": nonce_text, "tenant_id": invite["tenant_id"],
+                        "inviter_id": invite["inviter_id"], "purposes": requested_purposes,
+                        "operations": requested_operations, "commercial": bool(invite["commercial_requested"]),
+                        "expires_at": invite["expires_at"],
+                    }
+                    legacy_expected = hmac.new(self._invite_key, _canonical(legacy_fields), hashlib.sha256).digest()
+                    signature_valid = hmac.compare_digest(legacy_expected, signature)
+                if not signature_valid:
+                    raise ConsentPolicyError("invite signature or signing-key metadata is invalid")
+                if invite["intended_subject_id"] and invite["intended_subject_id"] != authenticated_subject_id:
+                    raise ConsentPolicyError("invite is bound to a different identity owner")
+                if invite["asset_id"] and invite["asset_id"] != asset_id:
+                    raise ConsentPolicyError("invite is bound to a different asset")
+                if invite["requested_modality"] and invite["requested_modality"] != modality:
+                    raise ConsentPolicyError("invite is bound to a different biometric modality")
                 if not purposes or not set(purposes) <= set(requested_purposes):
                     raise ConsentPolicyError("approved purposes exceed the invite request")
                 if not operations or not set(operations) <= set(requested_operations):
                     raise ConsentPolicyError("approved operations exceed the invite request")
+                channels = sorted(set(approved_channels if approved_channels is not None else requested_channels))
+                territories = sorted(set(approved_territories if approved_territories is not None else requested_territories))
+                transformations = sorted(set(approved_transformations if approved_transformations is not None else requested_transformations))
+                if requested_channels and (not channels or not set(channels) <= set(requested_channels)):
+                    raise ConsentPolicyError("approved channels exceed the invite request")
+                if requested_territories and (not territories or not set(territories) <= set(requested_territories)):
+                    raise ConsentPolicyError("approved territories exceed the invite request")
+                if not set(transformations) <= set(requested_transformations):
+                    raise ConsentPolicyError("approved transformations exceed the invite request")
                 if commercial_approved and not invite["commercial_requested"]:
                     raise ConsentPolicyError("commercial permission was not requested")
+                if (invite["tier"] in {"creator_monetized", "commercial_broadcast", "theatrical_film"} or invite["price_cents"] > 0) and not commercial_approved:
+                    raise ConsentPolicyError("commercial license terms must be explicitly accepted")
+                if invite["asset_id"] and (
+                    not re.fullmatch(r"[0-9a-fA-F]{64}", asset_sha256)
+                    or not asset_name or "/" in asset_name or "\\" in asset_name
+                ):
+                    raise ConsentPolicyError("asset-specific acceptance requires its SHA-256 and a safe asset name")
                 context = {
                     "tenant_id": invite["tenant_id"], "asset_id": asset_id, "modality": modality,
                     "purposes": purposes, "operations": operations,
                     "commercial": bool(commercial_approved), "invite_id": invite_id,
+                    "channels": channels, "territories": territories,
+                    "transformations": transformations, "tier": invite["tier"],
+                    "royalty_bps": invite["royalty_bps"], "price_cents": invite["price_cents"],
                 }
                 if not self._consent_verifier(authenticated_subject_id, consent_attestation, context):
                     raise ConsentPolicyError("identity-bound consent attestation failed verification")
@@ -561,31 +620,44 @@ class ConsentPolicyStore:
                 if ttl_seconds is not None and not 60 <= ttl_seconds <= 365 * 86400:
                     raise ValueError("consent TTL must be between 60 seconds and one year")
                 consent_id = "cns_" + uuid.uuid4().hex
-                permitted = [invite["inviter_id"], authenticated_subject_id]
+                permitted = sorted({invite["inviter_id"], authenticated_subject_id})
                 consent_body = {
                     "consent_id": consent_id, "tenant_id": invite["tenant_id"], "asset_id": asset_id,
                     "modality": modality, "owner_id": authenticated_subject_id,
-                    "permitted_user_ids": sorted(set(permitted)), "purposes": purposes,
-                    "operations": operations, "commercial": bool(commercial_approved),
-                    "created_at": now, "expires_at": expires_at,
+                    "permitted_user_ids": permitted, "purposes": purposes, "operations": operations,
+                    "commercial": bool(commercial_approved), "created_at": now, "expires_at": expires_at,
                     "attestation_sha256": hashlib.sha256(consent_attestation.encode()).hexdigest(),
                     "revoked_at": None, "deleted_at": None,
-                    **self._signing_metadata(),
+                    "allowed_channels": channels, "allowed_territories": territories,
+                    "allowed_transformations": transformations,
+                    "attribution_required": bool(invite["attribution_required"]),
+                    "allow_sublicensing": bool(invite["allow_sublicensing"]),
+                    "synthetic_disclosure_required": bool(invite["synthetic_disclosure_required"]),
+                    "asset_sha256": asset_sha256.lower(), "asset_name": asset_name,
+                    "tier": invite["tier"], "royalty_bps": invite["royalty_bps"],
+                    "price_cents": invite["price_cents"], **self._signing_metadata(),
                 }
-                record_hmac = self.signer.sign_digest(canonical_payload_digest(consent_body))
+                record_signature = self.signer.sign_digest(canonical_payload_digest(consent_body))
                 db.execute(
                     """INSERT INTO media_consents
                     (consent_id,tenant_id,asset_id,modality,owner_id,permitted_user_ids,
                      allowed_purposes,allowed_operations,commercial_permitted,created_at,expires_at,
                      revoked_at,deleted_at,attestation_sha256,record_hmac,record_key_id,
-                     record_key_version,record_signature_algorithm,record_signing_context)
-                    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                     record_key_version,record_signature_algorithm,record_signing_context,
+                     allowed_channels,allowed_territories,allowed_transformations,attribution_required,
+                     allow_sublicensing,synthetic_disclosure_required,asset_sha256,asset_name,tier,
+                     royalty_bps,price_cents)
+                    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
                     (consent_id, invite["tenant_id"], asset_id, modality, authenticated_subject_id,
-                     json.dumps(sorted(set(permitted))), json.dumps(purposes), json.dumps(operations),
+                     json.dumps(permitted), json.dumps(purposes), json.dumps(operations),
                      int(commercial_approved), now, expires_at, None, None,
-                     consent_body["attestation_sha256"], record_hmac,
+                     consent_body["attestation_sha256"], record_signature,
                      consent_body["record_key_id"], consent_body["record_key_version"],
-                     consent_body["record_signature_algorithm"], consent_body["record_signing_context"]),
+                     consent_body["record_signature_algorithm"], consent_body["record_signing_context"],
+                     json.dumps(channels), json.dumps(territories), json.dumps(transformations),
+                     int(invite["attribution_required"]), int(invite["allow_sublicensing"]),
+                     int(invite["synthetic_disclosure_required"]), asset_sha256.lower(), asset_name,
+                     invite["tier"], invite["royalty_bps"], invite["price_cents"]),
                 )
                 changed = db.execute(
                     "UPDATE media_invites SET consumed_at=?, consumed_by=? WHERE invite_id=? AND consumed_at IS NULL",
