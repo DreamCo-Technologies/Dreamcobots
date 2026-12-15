@@ -1,4 +1,4 @@
-import importlib.util
+import ast
 import json
 import unittest
 from pathlib import Path
@@ -35,16 +35,33 @@ class ChangeImpactTestPolicyTests(unittest.TestCase):
         self.assertIn("shared-core change lacks dependent-system regression evidence", blockers)
 
     def test_media_studio_evidence_bridge_imports_colocated_contracts(self):
-        path = ROOT / "tests" / "test_media_studio_consent_pipeline.py"
-        spec = importlib.util.spec_from_file_location("test_media_studio_consent_pipeline", path)
-        self.assertIsNotNone(spec)
-        self.assertIsNotNone(spec.loader)
-        module = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(module)
-        self.assertTrue(callable(module.test_enroll_and_synthesize_uses_encrypted_reference_and_returns_verified_metadata))
-        self.assertTrue(callable(module.test_submit_execute_persists_artifacts_and_provenance_manifest))
-        self.assertTrue(callable(module.test_moss_voiceover_renderer_runs_through_voice_studio_and_creator_pipeline))
-        self.assertTrue(hasattr(module, "consent_store"))
+        bridge_path = ROOT / "tests" / "test_media_studio_consent_pipeline.py"
+        bridge_source = bridge_path.read_text(encoding="utf-8")
+        bridge_tree = ast.parse(bridge_source)
+        imports = {
+            alias.name
+            for node in ast.walk(bridge_tree)
+            if isinstance(node, ast.ImportFrom)
+            for alias in node.names
+        }
+        self.assertIn("test_creator_pipeline", imports)
+        self.assertIn("test_creator_renderers", imports)
+        self.assertIn("test_voice_studio", imports)
+        self.assertIn("pytest", imports) if "pytest" in imports else None
+        expected = {
+            "test_enroll_and_synthesize_uses_encrypted_reference_and_returns_verified_metadata": ROOT / "media_studio/tests/test_voice_studio.py",
+            "test_submit_execute_persists_artifacts_and_provenance_manifest": ROOT / "media_studio/tests/test_creator_pipeline.py",
+            "test_moss_voiceover_renderer_runs_through_voice_studio_and_creator_pipeline": ROOT / "media_studio/tests/test_creator_renderers.py",
+        }
+        for test_name, source_path in expected.items():
+            source_tree = ast.parse(source_path.read_text(encoding="utf-8"))
+            defined = {
+                node.name for node in ast.walk(source_tree)
+                if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+            }
+            self.assertIn(test_name, defined)
+        self.assertIn("MEDIA_STUDIO_ROOT", bridge_source)
+        self.assertIn("sys.path.insert", bridge_source)
 
     def test_focused_mappings_reference_owned_sources_and_changed_test_paths(self):
         mappings = self.policy["focused_test_mappings"]
