@@ -12,7 +12,11 @@ on:
       - "scripts/run_vc_vector_demo.py"
       - "scripts/validate_language_arena_catalog.py"
       - "scripts/arena_reference_challenges.py"
+      - "scripts/run_vc_log_demo.py"
+      - "scripts/language_arena_competition.py"
+      - "docker/arena-sandbox/Dockerfile"
       - "tests/test_arena_reference_challenges.py"
+      - "tests/test_run_vc_log_demo.py"
       - "scripts/generate_language_arena_leaderboard.py"
       - "config/language_arena/challenges.json"
       - "tests/test_language_arena_competition.py"
@@ -35,7 +39,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m pip install --upgrade pip pytest
-      - run: python -m pytest -q tests/test_language_arena_competition.py tests/test_arena_sandbox.py tests/test_arena_reference_challenges.py tests/test_command_center_data.py
+      - run: python -m pytest -q tests/test_language_arena_competition.py tests/test_arena_sandbox.py tests/test_arena_reference_challenges.py tests/test_run_vc_log_demo.py tests/test_command_center_data.py
       - run: node --test tests/command-center-arena-tab.test.mjs
       - run: node --check website/command-center/app.js
 
@@ -51,25 +55,25 @@ jobs:
       - uses: actions/checkout@v4
         with:
           repository: DreamCo-Technologies/dreamco-language-labs
-          ref: 85dc21e42690bc9b26be13a8aec76b8c9804a6c8
+          ref: fc59fdbddbd63684f3c2d11f0b3b2a5fb466a41b
           path: specialist-repos/python
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
           repository: DreamCo-Technologies/dreamco-c-embedded
-          ref: 18ca4d9eab0c5aa6fbe28ca9d83f803b39400b8b
+          ref: 4c10257945c4317850324823f5006d36347c6e23
           path: specialist-repos/c
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
           repository: DreamCo-Technologies/dreamco-rust-runtime
-          ref: eb06126e02ca62c015d1a9a33ebea2eb15bbe03e
+          ref: a0e92a2c4562c753a2e7c5c337cbee8f86fcdecb
           path: specialist-repos/rust
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
           repository: DreamCo-Technologies/dreamco-swift-platform
-          ref: 6b059f628438d48d408ff0afd5fa7d1a7487199a
+          ref: 3e062a5c3d81fa2af4e5732b06fe60c3703830ef
           path: specialist-repos/swift
           persist-credentials: false
       - uses: actions/setup-python@v5
@@ -102,6 +106,7 @@ jobs:
         run: |
           python3 scripts/run_re_arena_demo.py --submission-root specialist-repos
           python3 scripts/run_vc_vector_demo.py --submission-root specialist-repos
+          python3 scripts/run_vc_log_demo.py --submission-root specialist-repos
       - name: Generate Command Center leaderboard projection
         if: always()
         run: python3 scripts/generate_language_arena_leaderboard.py
