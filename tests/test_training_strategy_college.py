@@ -103,6 +103,19 @@ class WorseCandidate(BetterCandidate):
         return MetricResult("perplexity", 1000.0, "minimize", suite_id, split_id, 4)
 
 
+class MismatchedSuiteLoader(FixtureLoader):
+    def __init__(self):
+        self.calls = 0
+
+    def load(self, target):
+        batch = super().load(target)
+        self.calls += 1
+        if self.calls == 2:
+            return TrainingDataBatch(batch.train_records, batch.holdout_records, batch.data_binding,
+                                     "different-suite", batch.split_id)
+        return batch
+
+
 class TrainingStrategyCollegeTests(unittest.TestCase):
     def test_catalog_has_seven_colleges_and_explicit_status(self):
         self.assertEqual(len(COLLEGES), 7)
@@ -110,6 +123,18 @@ class TrainingStrategyCollegeTests(unittest.TestCase):
         self.assertEqual(COLLEGES[0]["strategies"]["higher_order_markov_ngram"], "implemented")
         self.assertEqual(COLLEGES[2]["strategies"]["dora"], "planned")
         self.assertEqual(COLLEGES[4]["strategies"]["white_box_logit_kl_distillation"], "planned")
+
+    def test_bakeoff_runner_rejects_mixed_benchmark_suites(self):
+        targets = canonical_catalog()["divisions"][:2]
+        with tempfile.TemporaryDirectory() as directory:
+            with self.assertRaisesRegex(TrainingContractError, "same benchmark suite"):
+                run_bakeoffs(
+                    targets=targets, data_loader=MismatchedSuiteLoader(),
+                    candidate_factory=lambda target: BetterCandidate(),
+                    baseline_factory=lambda target: NGramMarkovStrategy(),
+                    checkpoint_root=Path(directory) / "checkpoints",
+                    evidence_ledger=Path(directory) / "evidence.jsonl",
+                )
 
     def test_bakeoff_runner_executes_all_120_targets_independently(self):
         targets = canonical_catalog()["divisions"]
