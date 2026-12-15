@@ -78,7 +78,7 @@ def make_binding(training_dataset="train-v1", training_split="train-split-v1", h
     return VerifiedDataSplitBinding(training=training, private_holdout=holdout)
 
 
-def strategy(seed=17, tokenizer_sha=TOKENIZER_SHA, revision="aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", bind=True):
+def strategy(seed=17, tokenizer_sha=TOKENIZER_SHA, revision="aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", bind=True, scheduler_factory=None):
     torch.manual_seed(seed)
     model = TinyCausalLM()
     trainer = DoRAAFTStrategy(
@@ -90,6 +90,7 @@ def strategy(seed=17, tokenizer_sha=TOKENIZER_SHA, revision="aaaaaaaaaaaaaaaaaaa
         rank=2,
         alpha=4.0,
         learning_rate=0.02,
+        scheduler_factory=scheduler_factory,
     )
     if bind:
         trainer.bind_verified_data_binding(make_binding())
@@ -258,8 +259,8 @@ class DoRAAFTTests(unittest.TestCase):
             self.assertTrue((root / "evidence.jsonl").is_file())
 
     def test_checkpoint_restore_recovers_adapter_optimizer_and_step_count(self):
-        trainer = strategy()
-        trainer.scheduler = torch.optim.lr_scheduler.StepLR(trainer.optimizer, step_size=1, gamma=0.5)
+        scheduler_factory = lambda optimizer: torch.optim.lr_scheduler.StepLR(optimizer, step_size=1, gamma=0.5)
+        trainer = strategy(scheduler_factory=scheduler_factory)
         trainer.train_step(trainer.prepare_data([record()]))
         expected = {name: {key: value.clone() for key, value in state.items()} for name, state in __import__(
             "training_college.college_2_supervised_peft.dora_aft", fromlist=["adapter_state_dict"]
@@ -267,8 +268,7 @@ class DoRAAFTTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             checkpoint = Path(directory) / "dora_adapter.pt"
             manifest = trainer.export_checkpoint(checkpoint)
-            restored = strategy()
-            restored.scheduler = torch.optim.lr_scheduler.StepLR(restored.optimizer, step_size=1, gamma=0.5)
+            restored = strategy(scheduler_factory=scheduler_factory)
             restored.load_checkpoint(checkpoint, expected_sha256=manifest["sha256"])
             self.assertEqual(restored.scheduler.state_dict(), trainer.scheduler.state_dict())
             self.assertEqual(restored.step_count, 1)
