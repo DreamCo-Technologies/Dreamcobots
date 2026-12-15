@@ -200,6 +200,9 @@ class AFTBatchCollator:
         allowed = same_segment & causal & active.unsqueeze(0) & active.unsqueeze(1)
         batch = self._tensors([ids], [attention], [labels], [segments], records)
         batch["causal_attention_mask"] = allowed.unsqueeze(0).unsqueeze(0)
+        batch["position_ids"] = torch.tensor([[
+            position for row in records for position in range(len(row.input_ids))
+        ]], dtype=torch.long)
         batch["packed_sequences"] = True
         if int((batch["labels"] != -100).sum().item()) <= 0:
             raise TrainingContractError("packed AFT batch has no assistant targets")
@@ -212,6 +215,7 @@ class AFTBatchCollator:
             "attention_mask": torch.tensor(attention_rows, dtype=torch.long),
             "labels": torch.tensor(label_rows, dtype=torch.long),
             "segment_ids": torch.tensor(segment_rows, dtype=torch.long),
+            "position_ids": torch.arange(len(input_rows[0]), dtype=torch.long).repeat(len(input_rows), 1),
             "record_ids": tuple(row.record_id for row in records),
             "dataset_ids": tuple(row.dataset_id for row in records),
             "split_ids": tuple(row.split_id for row in records),
@@ -460,7 +464,10 @@ class DoRAAFTStrategy(TrainerStrategy):
         mask = batch.get("causal_attention_mask", batch["attention_mask"]).to(device)
         input_ids = batch["input_ids"].to(device)
         labels = batch["labels"].to(device)
-        output = self.model(input_ids=input_ids, attention_mask=mask)
+        model_inputs = {"input_ids": input_ids, "attention_mask": mask}
+        if batch.get("packed_sequences"):
+            model_inputs["position_ids"] = batch["position_ids"].to(device)
+        output = self.model(**model_inputs)
         logits = output.logits if hasattr(output, "logits") else output["logits"] if isinstance(output, Mapping) else output
         if not isinstance(logits, Tensor) or logits.ndim != 3:
             raise TrainingContractError("causal model must return logits shaped [batch, sequence, vocabulary]")
