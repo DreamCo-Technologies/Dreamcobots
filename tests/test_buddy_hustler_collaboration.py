@@ -16,17 +16,36 @@ class CollaborationPlanTests(unittest.TestCase):
         plan = create_collaboration_plan(opportunity_id="opp-2", owner_id="owner-1",
             collaborators=[{"participant_id": "designer-1", "expertise": ["design"], "approved_data_scopes": ["public_brand_brief"]}],
             tasks=[{"title": "Review visual design", "automation_safe": False, "required_expertise": "design",
-                    "required_data_scopes": ["public_brand_brief"]}])
+                    "required_data_scopes": ["public_brand_brief"]}],
+            scope_authorizer=lambda participant_id, scope: participant_id == "designer-1" and scope == "public_brand_brief")
         self.assertEqual(plan["tasks"][0]["actor"], "collaborator")
         self.assertEqual(plan["tasks"][0]["assigned_to"], "designer-1")
+
+    def test_collaborator_data_scopes_require_trusted_host_authorization(self):
+        with self.assertRaises(PermissionError):
+            create_collaboration_plan(
+                opportunity_id="opp-scope", owner_id="owner-1",
+                collaborators=[{"participant_id": "partner-1", "expertise": ["design"],
+                                "approved_data_scopes": ["private_customer_records"]}],
+                tasks=[{"title": "Review customer workflow", "automation_safe": False,
+                        "required_expertise": "design", "required_data_scopes": ["private_customer_records"]}],
+            )
 
     def test_joint_plan_requires_exact_shares_and_every_participant_acceptance(self):
         plan = create_collaboration_plan(opportunity_id="opp-3", owner_id="owner-1",
             collaborators=[{"participant_id": "partner-1"}], tasks=[{"title": "Build a customer portal"}],
             revenue_share_bps={"owner-1": 7000, "partner-1": 3000})
+        acceptances = {
+            "owner-1": {"participant_id": "owner-1", "digest": plan["plan_digest"]},
+            "partner-1": {"participant_id": "partner-1", "digest": plan["plan_digest"]},
+        }
         with self.assertRaises(PermissionError):
-            activate_collaboration_plan(plan, {"owner-1": plan["plan_digest"]})
-        active = activate_collaboration_plan(plan, {"owner-1": plan["plan_digest"], "partner-1": plan["plan_digest"]})
+            activate_collaboration_plan(plan, acceptances)
+        active = activate_collaboration_plan(
+            plan, acceptances,
+            acceptance_verifier=lambda participant_id, digest, record:
+                record.get("participant_id") == participant_id and record.get("digest") == digest,
+        )
         self.assertEqual(active["status"], "ACTIVE_WITHIN_APPROVED_SCOPE")
         self.assertFalse(active["payment_execution"])
 
