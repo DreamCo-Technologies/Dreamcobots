@@ -218,7 +218,7 @@ def _packed_dataset(shard_paths: list[Path], sequence_length: int):
     return PackedDataset()
 
 
-def _sft_dataset(manifest: dict[str, Any], tokenizer: LocalByteTokenizer, max_length: int):
+def _sft_dataset(manifest: dict[str, Any], tokenizer: LocalByteTokenizer, max_length: int, division_id: str):
     torch, _, _, _ = _torch_components()
     from torch.utils.data import Dataset
     try:
@@ -228,7 +228,10 @@ def _sft_dataset(manifest: dict[str, Any], tokenizer: LocalByteTokenizer, max_le
 
     role_tokens = {"system": "<|system|>", "user": "<|user|>", "assistant": "<|assistant|>", "tool": "<|tool_call|>"}
     rows = []
-    for row in iter_authorized_records(manifest, categories={"study_guides", "verified_trajectories"}, splits={"train"}):
+    for row in iter_authorized_records(
+        manifest, categories={"study_guides", "verified_trajectories"},
+        splits={"train"}, division_id=division_id,
+    ):
         if isinstance(row.get("messages"), list):
             messages = row["messages"]
         else:
@@ -276,7 +279,7 @@ def _sft_dataset(manifest: dict[str, Any], tokenizer: LocalByteTokenizer, max_le
     return SFTDataset()
 
 
-def _dpo_pairs(manifest: dict[str, Any], tokenizer: LocalByteTokenizer, max_length: int):
+def _dpo_pairs(manifest: dict[str, Any], tokenizer: LocalByteTokenizer, max_length: int, division_id: str):
     try:
         from .guardrails import iter_authorized_records
     except ImportError:
@@ -285,7 +288,10 @@ def _dpo_pairs(manifest: dict[str, Any], tokenizer: LocalByteTokenizer, max_leng
     required = ("prompt", "chosen", "rejected", "sandbox_run_id", "rejected_sandbox_run_id",
                 "grader_version", "test_suite_sha256", "rubric_sha256",
                 "grader_attestation_sha256", "rejected_grader_attestation_sha256")
-    for row in iter_authorized_records(manifest, categories={"verified_preferences"}, splits={"train"}):
+    for row in iter_authorized_records(
+        manifest, categories={"verified_preferences"}, splits={"train"},
+        division_id=division_id,
+    ):
         if not all(isinstance(row.get(key), str) and row[key].strip() for key in required):
             continue
         if row.get("chosen_status") != "LAB_PASSED" or row.get("teach_back_verified") is not True or row.get("rejected_status") != "LAB_FAILED":
@@ -423,7 +429,7 @@ def _tokenizer_artifact_digest(directory: Path) -> str:
     digest = hashlib.sha256()
     for item in files:
         digest.update(item.relative_to(directory).as_posix().encode("utf-8"))
-        digest.update(b"\\0")
+        digest.update(b"\0")
         digest.update(item.read_bytes())
         digest.update(b"\\0")
     return digest.hexdigest()
@@ -566,9 +572,9 @@ def _train_local_stage_impl(stage: str, recipe: dict[str, Any], manifest: dict[s
         if validation_paths:
             validation_dataset = _packed_dataset(validation_paths, int(recipe["packing"]["sequence_length"]))
     elif stage == "sft":
-        dataset = _sft_dataset(manifest, tokenizer, int(stage_cfg.get("max_seq_length", 2048)))
+        dataset = _sft_dataset(manifest, tokenizer, int(stage_cfg.get("max_seq_length", 2048)), recipe.get("division_id"))
     elif stage == "dpo":
-        pairs = _dpo_pairs(manifest, tokenizer, int(stage_cfg.get("max_seq_length", 2048)))
+        pairs = _dpo_pairs(manifest, tokenizer, int(stage_cfg.get("max_seq_length", 2048)), recipe.get("division_id"))
         reference = copy.deepcopy(model).to(device).eval()
         for parameter in reference.parameters():
             parameter.requires_grad_(False)
