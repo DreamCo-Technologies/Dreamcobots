@@ -1,4 +1,4 @@
-const tabs = ["Dashboard", "Data", "Docs", "Arena", "Buddy", "Bots", "Deals", "Capabilities", "Memory", "Schedule", "Vibe", "Governance", "Legal"];
+const tabs = ["Dashboard", "Data", "Docs", "Bootcamp", "Arena", "Buddy", "Bots", "Deals", "Capabilities", "Memory", "Schedule", "Vibe", "Governance", "Legal"];
 let current = "Dashboard";
 
 async function api(path, opts) {
@@ -124,6 +124,34 @@ async function render() {
     </div>
     <div class="card"><h2>Data sources</h2><p>Adapter presence is not proof of a live connection.</p><div class="grid">${(data.sources || []).map(x => `<div class="card"><strong>${safe(x.kind)}</strong><p>${safe(x.files)} repository files</p><p>${safe(x.status)}</p></div>`).join("")}</div></div>
     <div class="card"><h2>Governance and coverage</h2><p>Raw dataset rows, credentials and private cards are excluded from this public snapshot.</p><p>Training requests, model artifacts and benchmark outcomes are reported separately.</p><ul>${(data.observability_gaps || []).map(x => `<li>${safe(x)}</li>`).join("")}</ul></div>`;
+  }
+  if (current === "Bootcamp") {
+    try {
+      const response = await fetch("data/command-center/bootcamp-readiness.json", { cache: "no-store" });
+      if (!response.ok) throw new Error("Bootcamp readiness snapshot unavailable");
+      const data = await response.json();
+      const s = data.summary || {};
+      const p = data.percentages || {};
+      const safe = (value) => String(value ?? "").replace(/[&<>"']/g, (char) => ({"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;","'":"&#39;"}[char]));
+      const metrics = [
+        ["120 independent targets", s.independent_training_targets, p.division_catalog_coverage],
+        ["65 MasterBots", s.masterbot_targets, null],
+        ["55 domain models", s.domain_model_targets, null],
+        ["Seven colleges", s.colleges, p.college_blueprint_coverage],
+        ["G0-G6 levels", s.levels, p.G0_G6_blueprint_coverage],
+        ["Course blueprints", s.course_blueprints, p.course_blueprint_coverage],
+        ["Original lesson drafts", s.original_lesson_drafts, null],
+        ["Full-weight models trained", s.trained_full_weight_models, p.full_weight_model_training],
+        ["Courses published", s.published_courses, p.published_course_approval],
+        ["Division map suggestions", s.division_learning_map_suggestions, p.division_map_owner_approval],
+        ["Rights-approved assets", s.rights_approved_course_assets, p.curriculum_rights_approval],
+        ["Originality review", s.originality_reviewed_course_assets, p.originality_review_completion],
+        ["Course test execution", 0, p.course_test_execution]
+      ];
+      app.innerHTML = `<div class="card"><h2>Buddy Bootcamp · evidence snapshot</h2><p>Structural curriculum coverage is separate from approved course publication, actual model training, and production verification. Drafts never count as mastery or trained weights.</p></div><div class="grid">${metrics.map(([label, value, percent]) => `<div class="card"><h3>${safe(label)}</h3><strong>${safe(value ?? 0)}</strong>${percent === null ? "" : `<p>${safe(percent)}% structural or verified progress</p>`}</div>`).join("")}</div><div class="card"><h2>Image and multimodal training</h2><p>Rights-governed image intake module: ${s.vision_ingestion_module_present ? "present" : "missing"}</p><p>Vision training runtime: ${s.vision_training_module_present ? "present" : "not implemented"}</p><p>Vision evaluator: ${s.vision_evaluator_module_present ? "present" : "not implemented"}</p><p>Vision training gate present: ${s.vision_training_gate_present ? "yes" : "no"}</p><p>Foundry signed training authorization present: ${s.foundry_signed_training_authorization_present ? "yes" : "no"}</p><p>Verified image-model training: ${safe(p.vision_model_training ?? 0)}%</p></div><div class="card"><h2>Model status counts</h2><pre>${safe(JSON.stringify(s.model_status_counts || {}, null, 2))}</pre><p class="warn">Model specifications and planned checkpoint paths are not proof of actual weight files. No production-ready claim is made by this snapshot.</p></div><div class="card"><h2>Remaining approval gates</h2><ul>${(data.blockers || []).map(x => `<li>${safe(x)}</li>`).join("")}</ul></div>`;
+    } catch (error) {
+      app.innerHTML = `<div class="card"><h2>Buddy Bootcamp</h2><p class="warn">${String(error.message || error)}</p></div>`;
+    }
   }
   if (current === "Arena") {
     let data;
