@@ -28,7 +28,7 @@ class DocumentationCatalogTests(unittest.TestCase):
         result = build_catalog(paths, override, commit)
         item = result["items"][0]
         self.assertEqual(item["status"], "tested")
-        self.assertEqual(result["summary"]["status_counts"]["tested"]["percent"], 100.0)
+        self.assertEqual(result["summary"]["status_counts"]["tested"]["percent_tenths"], 1000)
 
     def test_stale_or_missing_test_evidence_cannot_claim_tested(self):
         paths = ["docs/architecture.md", "tests/test_architecture.py"]
@@ -44,7 +44,7 @@ class DocumentationCatalogTests(unittest.TestCase):
         self.assertEqual(payload["summary"]["markdown_file_count"], 2)
         self.assertEqual(payload["summary"]["classified_markdown_count"], 2)
         self.assertEqual(sum(row["count"] for row in payload["summary"]["status_counts"].values()), 2)
-        self.assertTrue(all(0 <= row["percent"] <= 100 for row in payload["summary"]["status_counts"].values()))
+        self.assertTrue(all(0 <= row["percent_tenths"] <= 1000 for row in payload["summary"]["status_counts"].values()))
 
 
 if __name__ == "__main__":
