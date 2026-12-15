@@ -82,6 +82,9 @@ def test_bootcamp_queue_links_source_and_requires_rights_review():
     assert task["source_url"] == "https://github.com/DreamCo/demo/issues/12"
     assert task["training_eligible"] is False
     assert task["rights_status"] == "REVIEW_REQUIRED"
+    rendered=render_markdown(report)
+    assert "Recently merged changes for Buddy to study" in rendered
+    assert "merge is a lesson candidate" in rendered
     assert "independent_verification" in task["required_cycle"]
 
 
