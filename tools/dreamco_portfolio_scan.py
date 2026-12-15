@@ -173,11 +173,25 @@ def scan_repository(meta:dict[str,Any],max_pages:int=MAX_PAGES,workflow_days:int
     if "/" not in repo: raise ValueError("Repository record has no full_name")
     branch=str(meta.get("default_branch") or "main")
     pulls,pc=api_pages(f"repos/{repo}/pulls?state=open&sort=updated&direction=desc",max_pages)
+    closed_pulls,mc=api_pages(f"repos/{repo}/pulls?state=closed&sort=updated&direction=desc",max_pages)
     raw_issues,ic=api_pages(f"repos/{repo}/issues?state=open&sort=updated&direction=desc",max_pages)
     end=datetime.now(timezone.utc).date(); start=end-timedelta(days=workflow_days)
     date_range=f"{start.isoformat()}..{end.isoformat()}"
     runs,rc=api_pages(f"repos/{repo}/actions/runs?created={date_range}",max_pages,"workflow_runs")
     tree=tree_summary(repo,branch)
+    merged_pr_rows=[]
+    for pr in closed_pulls:
+        merged_at=str(pr.get("merged_at") or "")
+        if not merged_at or merged_at[:10] < start.isoformat():
+            continue
+        head=pr.get("head") or {}; base=pr.get("base") or {}
+        merged_pr_rows.append({"repository":repo,"number":int(pr.get("number",0)),
+          "title":pr.get("title",""),"url":pr.get("html_url",""),
+          "merged_at":merged_at,"merge_commit_sha":pr.get("merge_commit_sha"),
+          "base_branch":base.get("ref"),"base_sha":base.get("sha"),
+          "head_branch":head.get("ref"),"head_sha":head.get("sha"),
+          "changed_files":pr.get("changed_files"),
+          "source_type":"merged_pull_request_candidate_not_verified_fix"})
     issue_rows=[]
     for issue in raw_issues:
         if "pull_request" in issue: continue
@@ -206,15 +220,17 @@ def scan_repository(meta:dict[str,Any],max_pages:int=MAX_PAGES,workflow_days:int
     failed=[x for x in run_rows if x["conclusion"] in {"failure","timed_out","action_required"}]
     pending=[x for x in run_rows if x["status"]!="completed"]
     success=[x for x in run_rows if x["conclusion"]=="success"]
-    coverage={"open_pull_requests":pc,"open_issues":ic,"workflow_runs":{**rc,"created_range":date_range,"window_days":workflow_days},
+    coverage={"open_pull_requests":pc,"recently_merged_pull_requests":{**mc,"merged_since":start.isoformat()},
+      "open_issues":ic,"workflow_runs":{**rc,"created_range":date_range,"window_days":workflow_days},
       "repository_tree":{"complete":tree["tree_complete"],"tracked_files":tree["tracked_file_count"]}}
-    complete=all([pc["complete"],ic["complete"],rc["complete"],tree["tree_complete"]])
+    complete=all([pc["complete"],mc["complete"],ic["complete"],rc["complete"],tree["tree_complete"]])
     return {"repository":repo,"visibility":meta.get("visibility","unknown"),"archived":bool(meta.get("archived",False)),
       "default_branch":branch,"html_url":meta.get("html_url") or f"https://github.com/{repo}",
       "description":meta.get("description") or "","language":meta.get("language"),"updated_at":meta.get("updated_at"),
       "pushed_at":meta.get("pushed_at"),"size_kb":meta.get("size"),"tree":tree,"coverage":coverage,
       "coverage_status":"COMPLETE" if complete else "INCOMPLETE","open_issue_count":len(issue_rows),"open_pr_count":len(pr_rows),
       "failed_workflow_run_count":len(failed),"pending_workflow_run_count":len(pending),"successful_workflow_run_count":len(success),
+      "recently_merged_pull_request_count":len(merged_pr_rows),"recently_merged_pull_requests":merged_pr_rows,
       "sandbox_status":"NOT_VERIFIED_BY_INVENTORY","integration_status":"NOT_VERIFIED_BY_INVENTORY",
       "production_status":"NOT_VERIFIED_BY_INVENTORY",
       "status_board":{
@@ -238,6 +254,7 @@ def build_portfolio(org:str,max_pages:int=MAX_PAGES,workflow_days:int=DEFAULT_WO
             inaccessible.append({"repository":str(meta.get("full_name") or "unknown"),"reason":str(exc)[:500],
               "source":meta.get("html_url") or "","status":"BLOCKED_INCOMPLETE_INVENTORY"})
     issues=[x for r in records for x in r["issues"]]; pulls=[x for r in records for x in r["pull_requests"]]
+    merged_prs=[x for r in records for x in r.get("recently_merged_pull_requests",[])]
     runs=[x for r in records for x in r["workflow_runs"]]
     completed=[x for x in runs if x["status"]=="completed"]
     completed_with_conclusion=[x for x in completed if x["conclusion"] is not None]
@@ -264,6 +281,16 @@ def build_portfolio(org:str,max_pages:int=MAX_PAGES,workflow_days:int=DEFAULT_WO
           "training_eligible":False,"rights_status":"REVIEW_REQUIRED","status":"queued_for_buddy_bootcamp_triage"})
     for row in issues:
         add_learning_task("repository_failure_diagnosis",row["repository"],row["url"],row["title"],row["failure_family"],row["severity"],f"issue-{row['number']}")
+    for row in merged_prs:
+        task={"task_type":"merged_change_learning_candidate","repository":row["repository"],
+          "source_url":row["url"],"source_title":row["title"],"failure_family":"verified_fix_replay_candidate",
+          "severity":"info","learning_objective":"Inspect the merged diff and exact merge commit, reproduce the original behavior, rerun focused and regression tests, and extract a reusable lesson only after independent verification.",
+          "required_cycle":["inspect_merged_diff","verify_merge_commit","reproduce_behavior","run_focused_tests","run_regression_tests","independent_verification","teach_back","record_lesson"],
+          "training_eligible":False,"rights_status":"REVIEW_REQUIRED","status":"queued_for_buddy_bootcamp_triage",
+          "merge_commit_sha":row.get("merge_commit_sha"),"merged_at":row["merged_at"],
+          "source_type":row["source_type"],"merge_is_not_proof_of_success":True}
+        task["task_id"]="portfolio-"+re.sub(r"[^a-z0-9]+","-",f"{row['repository']}-merged-pr-{row['number']}".lower()).strip("-")
+        queue.append(task)
     for model in central_evidence.get("model_fleet",{}).get("targets",[]):
         if model.get("model_status")!="TRAINED_VERIFIED" or not model.get("all_required_artifacts_present"):
             add_learning_task("model_target_readiness_diagnosis","DreamCo-Technologies/Dreamcobots",
@@ -289,6 +316,7 @@ def build_portfolio(org:str,max_pages:int=MAX_PAGES,workflow_days:int=DEFAULT_WO
       "coverage":{"organization_repositories":repo_cov,"repositories_discovered":len(repos),"repositories_scanned":len(records),
         "repositories_inaccessible_or_failed":len(inaccessible),"complete":complete,"inaccessible":inaccessible,"workflow_window_days":workflow_days},
       "summary":{"repository_count":len(records),"open_issue_count":len(issues),"open_pull_request_count":len(pulls),
+        "recently_merged_pull_request_count":len(merged_prs),
         "recent_workflow_run_count":len(runs),"completed_workflow_run_count":len(completed),
         "completed_runs_with_conclusion":len(completed_with_conclusion),
         "failed_workflow_run_count":len(failures),
@@ -318,7 +346,7 @@ def build_portfolio(org:str,max_pages:int=MAX_PAGES,workflow_days:int=DEFAULT_WO
         "issues_by_severity":dict(sorted(severity.items(),key=lambda p:SEVERITY_ORDER.get(p[0],99))),
         "failed_runs_by_repository":dict(sorted(fail_repos.items())),
         "missing_basics_by_category":dict(sorted(missing.items()))},
-      "repositories":records,"central_evidence":central_evidence,"bootcamp_learning_queue":queue,
+      "repositories":records,"central_evidence":central_evidence,"recently_merged_pull_requests":merged_prs,"bootcamp_learning_queue":queue,
       "measurement_contract":{"unit_of_analysis":"repository for inventory metrics; individual issue, pull request, and workflow run for operational observations",
         "workflow_rate_denominator":"completed workflow runs with a non-null conclusion inside the configured date window",
         "test_presence_denominator":"repositories successfully scanned; test-file presence is not test pass rate",
@@ -334,7 +362,8 @@ def render_markdown(report:dict[str,Any])->str:
       "- Scope: read-only repository metadata, open issues/PRs, recent Actions outcomes, and Git-tree structure.","",
       "## Portfolio summary","","| Measure | Count |","|---|---:|",
       f"| Repositories | {s['repository_count']} |",f"| Open issues | {s['open_issue_count']} |",
-      f"| Open pull requests | {s['open_pull_request_count']} |",f"| Recent workflow runs | {s['recent_workflow_run_count']} |",
+      f"| Open pull requests | {s['open_pull_request_count']} |",
+      f"| Recently merged PRs (learning candidates) | {s['recently_merged_pull_request_count']} |",f"| Recent workflow runs | {s['recent_workflow_run_count']} |",
       f"| Failed workflow runs | {s['failed_workflow_run_count']} |",
       f"| Workflow failure rate | {s['workflow_failure_rate']} (n={s['workflow_rate_denominator']}) |",
       f"| Workflow success rate | {s['workflow_success_rate']} (n={s['workflow_rate_denominator']}) |",
