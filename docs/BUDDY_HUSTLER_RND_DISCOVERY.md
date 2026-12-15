@@ -38,6 +38,17 @@ Other sources in the curriculum remain metadata contracts until their official A
 - Patent drafts and prior-art analyses are research artifacts only; qualified counsel must review them before any filing.
 - Revenue estimates are hypotheses until measured sales, refunds, costs, CAC, retention and cash receipts are reconciled.
 
+## Dispatch a local batch
+
+From the repository root, provide a JSON array of opportunity records. The CLI only stages records in the canonical Watchtower ledger; it does not poll sources or perform external writes.
+
+```bash
+python -m buddy.hustler_rnd.main_orchestrator --mode autonomous_revenue --input ./opportunities.json
+python -m buddy.hustler_rnd.main_orchestrator --mode rnd_invention --input ./research-opportunities.json
+```
+
+Use `category: "commerce"` (or `ecommerce`, `shopping`, `product_arbitrage`) to route a revenue opportunity into the Watchtower `shopping` lane. Other revenue categories use the existing `hustles` router. R&D records use `inventor_support`.
+
 ## Run tests
 
 ```bash
