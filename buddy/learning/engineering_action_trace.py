@@ -19,8 +19,9 @@ _SCHEMA_VERSION = "dreamco.engineering_action_trace.v1"
 _ALLOWED_STATUSES = {"PROPOSED", "UNVERIFIED", "FAILED", "BLOCKED", "VERIFIED"}
 _ALLOWED_GMAIL_ACTIONS = {"search_threads", "get_thread"}
 _SENSITIVE_KEY = re.compile(
-    r"(?:password|passwd|secret|credential|token|authorization|cookie|private.?key|"
-    r"api.?key|plaintext.?body|html.?body|message.?body|email.?body|attachment|raw.?email|"
+    r"(?:password|passwd|secret|credential|authorization|cookie|private.?key|"
+    r"api.?key|(?:^|[_-])token(?:$|[_-])|plaintext.?body|html.?body|message.?body|email.?body|attachment|raw.?email|"
+    r"chain.?of.?thought|reasoning|prompt|instruction|"
     r"^body$|^content$|^query$)", re.IGNORECASE
 )
 _EMAIL = re.compile(r"(?<![\w.+-])[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}(?![\w.-])")
@@ -121,6 +122,8 @@ def _validate_event(event: EngineeringActionTrace) -> dict[str, Any]:
 
     gmail = dict(event.gmail_ref)
     if gmail:
+        if len(event.outcome_summary) > 240:
+            raise ValueError("Gmail outcome_summary must be a short classification, not message content")
         action = gmail.get("action", "")
         if action not in _ALLOWED_GMAIL_ACTIONS:
             raise ValueError("Gmail traces are restricted to read-only search_threads/get_thread")
