@@ -4,7 +4,11 @@ import tempfile
 import unittest
 from pathlib import Path
 
+from unittest.mock import patch
+
+from scripts import master_preflight_repair as preflight
 from scripts.master_preflight_repair import rewrite_markdown_links
+from tools.build_buddy_public_site import is_archival_repository_reconciliation_snapshot
 
 
 class MarkdownLinkRepairTests(unittest.TestCase):
@@ -44,6 +48,66 @@ class MarkdownLinkRepairTests(unittest.TestCase):
         self.assertEqual(updated, text)
         self.assertEqual(repairs, [])
         self.assertEqual(unresolved, [])
+
+    def test_truthful_zero_bug_boundary_is_not_flagged_as_a_claim(self):
+        source = self.root / "policy.json"
+        source.write_text(
+            '{"truth_boundary":"No software process can guarantee zero bugs."}',
+            encoding="utf-8",
+        )
+        with patch.object(preflight, "ROOT", self.root):
+            result = preflight.check_trust([source])
+        self.assertEqual(result.status, "PASS")
+
+    def test_positive_zero_bug_claim_remains_blocked(self):
+        source = self.root / "claim.md"
+        source.write_text("Our product guarantees zero bugs.", encoding="utf-8")
+        with patch.object(preflight, "ROOT", self.root):
+            result = preflight.check_trust([source])
+        self.assertEqual(result.status, "BLOCKED")
+
+    def test_private_key_marker_without_key_material_is_not_a_secret(self):
+        source = self.root / "marker.py"
+        source.write_text('SECRET_MARKER = "-----BEGIN PRIVATE KEY-----"\n', encoding="utf-8")
+        with patch.object(preflight, "ROOT", self.root):
+            result = preflight.check_trust([source])
+        self.assertEqual(result.status, "PASS")
+
+    def test_complete_private_key_pem_material_remains_blocked(self):
+        source = self.root / "private.pem"
+        source.write_text(
+            "-----BEGIN PRIVATE KEY-----\n"
+            "MIIEvgIBADANBgkqhkiG9w0BAQEFAASC"
+            "B7gwggW0AgEAAoIBAQDUMMYMATERIAL0123456789ABCD\n"
+            "-----END PRIVATE KEY-----\n",
+            encoding="utf-8",
+        )
+        with patch.object(preflight, "ROOT", self.root):
+            result = preflight.check_trust([source])
+        self.assertEqual(result.status, "BLOCKED")
+
+    def test_quoted_on_key_is_recognized_as_a_workflow_trigger(self):
+        workflows = self.root / ".github" / "workflows"
+        workflows.mkdir(parents=True)
+        (workflows / "valid.yml").write_text(
+            'name: Valid workflow\n"on":\n  workflow_dispatch:\njobs:\n  check:\n    runs-on: ubuntu-latest\n',
+            encoding="utf-8",
+        )
+        with patch.object(preflight, "ROOT", self.root):
+            result = preflight.check_workflows()
+        self.assertEqual(result.status, "PASS")
+        self.assertFalse(any("missing on trigger" in item for item in result.details))
+
+    def test_only_dated_internal_reconciliation_snapshots_are_exempt(self):
+        self.assertTrue(is_archival_repository_reconciliation_snapshot(
+            "reports/reconciliation/repository-reconciliation-2026-12-15.json"
+        ))
+        self.assertFalse(is_archival_repository_reconciliation_snapshot(
+            "reports/reconciliation/current.json"
+        ))
+        self.assertFalse(is_archival_repository_reconciliation_snapshot(
+            "website/data/repository-reconciliation-2026-12-15.json"
+        ))
 
 
 if __name__ == "__main__":
