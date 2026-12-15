@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 from datetime import datetime, timezone
+import os
 from typing import Callable, Iterable
 
 
@@ -35,6 +36,10 @@ class CreatorStudio:
                      caption: str, asset_uses: Iterable[dict],
                      purpose: str, channel: str, territory: str,
                      monetization_enabled: bool = False) -> CreatorPost:
+        if os.environ.get("PUBLIC_CREATOR_ONBOARDING", "false").strip().lower() != "true":
+            raise PermissionError("BLOCKED: PUBLIC_CREATOR_ONBOARDING is false.")
+        if monetization_enabled and os.environ.get("COMMERCIAL_LICENSING_ENABLED", "false").strip().lower() != "true":
+            raise PermissionError("BLOCKED: COMMERCIAL_LICENSING_ENABLED is false.")
         if not all((post_id, creator_buddy_uid, media_type, media_uri, media_sha256)):
             raise ValueError("Post identity and rendered media provenance are required.")
         if len(media_sha256) != 64:
