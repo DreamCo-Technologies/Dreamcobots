@@ -428,6 +428,8 @@ class DoRAAFTStrategy(TrainerStrategy):
         self.last_eval_loss: float | None = None
         self.verified_data_binding: dict[str, Any] | None = None
         self.data_binding_sha256: str | None = None
+        self.verified_record_ids: dict[str, frozenset[str]] | None = None
+        self.record_binding_sha256: str | None = None
         self.base_fingerprint = frozen_base_fingerprint(model)
         self.base_versions = {"parameter:" + name: parameter._version for name, parameter in model.named_parameters() if not parameter.requires_grad}
         self.base_versions.update({"buffer:" + name: buffer._version for name, buffer in model.named_buffers()})
@@ -448,25 +450,56 @@ class DoRAAFTStrategy(TrainerStrategy):
         if {id(x) for x in optimizer_parameters} != {id(x) for x in self.adapter_parameters}:
             raise TrainingContractError("optimizer must contain exactly the DoRA adapter parameters and no frozen base parameters")
 
-    def bind_verified_data_binding(self, binding: VerifiedDataSplitBinding) -> None:
+    def bind_verified_data_binding(
+        self, binding: VerifiedDataSplitBinding, *,
+        training_record_ids: Sequence[str], holdout_record_ids: Sequence[str],
+    ) -> None:
         if not isinstance(binding, VerifiedDataSplitBinding):
             raise TrainingContractError("DoRA/AFT requires a verified training/private-holdout data binding")
         binding.validate(binding.private_holdout.split_id)
         if self.step_count:
             raise TrainingContractError("cannot change dataset binding after DoRA training has started")
+
+        def normalize_record_ids(values: Sequence[str], label: str) -> frozenset[str]:
+            if isinstance(values, (str, bytes)) or not values:
+                raise TrainingContractError(f"verified {label} record IDs must be a non-empty sequence")
+            normalized = tuple(values)
+            if any(not isinstance(value, str) or not value.strip() for value in normalized):
+                raise TrainingContractError(f"verified {label} record IDs must be non-empty strings")
+            if len(normalized) != len(set(normalized)):
+                raise TrainingContractError(f"verified {label} record IDs must be unique")
+            return frozenset(normalized)
+
+        train_ids = normalize_record_ids(training_record_ids, "training")
+        holdout_ids = normalize_record_ids(holdout_record_ids, "private holdout")
+        if train_ids & holdout_ids:
+            raise TrainingContractError("verified training and private-holdout record IDs must be disjoint")
         payload = asdict(binding)
         digest = hashlib.sha256(json.dumps(payload, sort_keys=True).encode("utf-8")).hexdigest()
+        record_identity = {
+            "training_record_ids_sha256": hashlib.sha256(json.dumps(sorted(train_ids), separators=(",", ":")).encode("utf-8")).hexdigest(),
+            "private_holdout_record_ids_sha256": hashlib.sha256(json.dumps(sorted(holdout_ids), separators=(",", ":")).encode("utf-8")).hexdigest(),
+        }
+        record_digest = hashlib.sha256(json.dumps(record_identity, sort_keys=True).encode("utf-8")).hexdigest()
         if self.data_binding_sha256 is not None and self.data_binding_sha256 != digest:
             raise TrainingContractError("DoRA dataset binding cannot be replaced after it has been set")
+        if self.record_binding_sha256 is not None and self.record_binding_sha256 != record_digest:
+            raise TrainingContractError("DoRA verified record-set binding cannot be replaced after it has been set")
         self.verified_data_binding = payload
         self.data_binding_sha256 = digest
+        self.verified_record_ids = {"training": train_ids, "private_holdout": holdout_ids}
+        self.record_binding_sha256 = record_digest
 
     def _assert_batch_binding(self, batch: Mapping[str, Any], role: str) -> None:
-        if self.verified_data_binding is None:
-            raise TrainingContractError("verified dataset binding must be attached before DoRA training or evaluation")
-        expected = self.verified_data_binding["training" if role == "training" else "private_holdout"]
+        if self.verified_data_binding is None or self.verified_record_ids is None or self.record_binding_sha256 is None:
+            raise TrainingContractError("verified dataset and record-set bindings must be attached before DoRA training or evaluation")
+        key = "training" if role == "training" else "private_holdout"
+        expected = self.verified_data_binding[key]
         if set(batch["dataset_ids"]) != {expected["dataset_id"]} or set(batch["split_ids"]) != {expected["split_id"]}:
             raise TrainingContractError(f"DoRA {role} loader is not bound to its verified dataset split")
+        batch_record_ids = batch.get("record_ids")
+        if not isinstance(batch_record_ids, (tuple, list)) or not batch_record_ids or not set(batch_record_ids).issubset(self.verified_record_ids[key]):
+            raise TrainingContractError(f"DoRA {role} loader contains record IDs outside its verified record-set receipt")
 
     def prepare_data(self, raw_records: Sequence[Mapping[str, Any]]) -> dict[str, Any]:
         return self.collator(raw_records)
@@ -571,6 +604,7 @@ class DoRAAFTStrategy(TrainerStrategy):
             "tokenizer_sha256": self.config["tokenizer_sha256"],
             "verified_data_binding": self.verified_data_binding,
             "data_binding_sha256": self.data_binding_sha256,
+            "record_binding_sha256": self.record_binding_sha256,
             "step_count": self.step_count,
             "adapter_state": adapter_state_dict(self.model),
             "optimizer_state": self.optimizer.state_dict(),
@@ -609,6 +643,8 @@ class DoRAAFTStrategy(TrainerStrategy):
             raise TrainingContractError("DoRA checkpoint configuration mismatch")
         if payload.get("verified_data_binding") != self.verified_data_binding or payload.get("data_binding_sha256") != self.data_binding_sha256:
             raise TrainingContractError("DoRA checkpoint dataset binding mismatch")
+        if payload.get("record_binding_sha256") != self.record_binding_sha256:
+            raise TrainingContractError("DoRA checkpoint verified record-set binding mismatch")
         step_count = payload.get("step_count")
         if isinstance(step_count, bool) or not isinstance(step_count, int) or step_count < 0:
             raise TrainingContractError("invalid checkpoint optimizer step count")
@@ -655,6 +691,8 @@ class DoRAAFTStrategy(TrainerStrategy):
             raise TrainingContractError("adapter base model identity mismatch")
         if payload.get("base_fingerprint") != self.base_fingerprint or payload.get("tokenizer_sha256") != self.config["tokenizer_sha256"]:
             raise TrainingContractError("adapter base or tokenizer fingerprint mismatch")
+        if payload.get("record_binding_sha256") != self.record_binding_sha256:
+            raise TrainingContractError("adapter verified record-set binding mismatch")
         if payload.get("config") != self.config:
             raise TrainingContractError("adapter configuration mismatch")
         load_adapter_state_dict(self.model, payload["adapter_state"])
