@@ -54,6 +54,14 @@ The incident triage workflow also records check-run annotation count and redacte
 
 Draft/review-skipped is not an approval. A green Cloudflare deployment status is not a GitHub required-check pass. A mergeable flag is not a merge authorization.
 
+## Additional Frontier Trust reconciliation
+
+- PR #7 current head: `c59607d5271b877759394755c11c441b5f058684`. Its current checks were observed as 3 in progress and 10 queued; this is not a pass.
+- PR #7 now handles `startup_failure` with zero jobs, records branch and exact SHA, and keeps the incident open for human verification.
+- PR #7 no longer downloads raw job logs into workflow artifacts and no longer auto-closes root-cause issues after an unrelated successful run.
+- PR #6 current head `560a214de1a75a7701ce9dc588d827b57ca035cf` has an older check set with 22 failures and 16 successes. PR #7 includes the same Markdown compiler/unittest CLI changes plus an additional numeric-slug class-name fix. PR #6 is therefore a **candidate duplicate/superseded PR**, not safe to close until PR #7's exact-head checks pass and the full change overlap is reviewed.
+- GitHub Issues are disabled in Frontier Trust. The failure watcher must preserve reports/artifacts and skip issue create/close operations there; enabling Issues is an owner-level repository setting, not something this workflow should bypass.
+
 ## Candidate fixes added in review branches
 
 ### DreamCo-Technologies/Dreamcobots — PR #19526
@@ -67,7 +75,7 @@ Draft/review-skipped is not an approval. A green Cloudflare deployment status is
 - Core Health now runs `node --import tsx tools/run_bot_fleet_e2e.ts` before `npm run buddy:fleet:e2e` strict check.
 - Actions Failure Watch skips issue upsert and close jobs when `github.event.repository.has_issues` is false, while preserving artifact/report capture.
 - `tests/test_ci_failure_workflow_guards.py` checks these workflow contracts.
-- The latest observed PR checks were `action_required` with no jobs; this requires repository/Actions approval and is not a pass.
+- An earlier PR #7 check wave was `action_required` with zero jobs (workflow approval was required). After subsequent commits, the current head `c59607d5271b877759394755c11c441b5f058684` has 13 checks: 3 in progress and 10 queued at the latest observation. No required check has yet been verified successful on this head.
 
 ## Automation boundary
 
