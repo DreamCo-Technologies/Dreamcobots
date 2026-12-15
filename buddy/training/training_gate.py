@@ -301,7 +301,8 @@ class TrainingReadinessGate:
             raise PermissionError("worker policy attestation age must be an integer from 1 to 86400 seconds")
         if (isinstance(issued, bool) or not isinstance(issued, int)
                 or isinstance(expires, bool) or not isinstance(expires, int)
-                or issued > now + 60 or expires <= now or now - issued > max_age):
+                or issued > now + 60 or expires <= now or expires <= issued
+                or now - issued > max_age):
             raise PermissionError("worker attestation is expired or stale")
         if attestation.get("sandbox_isolated") is not True:
             raise PermissionError("worker sandbox isolation is not verified")
@@ -309,10 +310,15 @@ class TrainingReadinessGate:
             raise PermissionError("worker outbound egress must be denied during training")
         expected = policy.get("approved_runtime_sha256")
         actual = attestation.get("runtime_sha256")
-        if not isinstance(expected, dict) or not expected or actual != expected:
+        if (not isinstance(expected, dict) or not expected
+                or any(not isinstance(name, str) or not name.strip()
+                       or not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest)
+                       for name, digest in expected.items())
+                or actual != expected):
             raise PermissionError("worker runtime hashes do not match the signed approved runtime policy")
-        if not attestation.get("worker_id"):
-            raise PermissionError("worker attestation is missing worker identity")
+        worker_id = attestation.get("worker_id")
+        if not isinstance(worker_id, str) or not re.fullmatch(r"[A-Za-z0-9._:-]{3,120}", worker_id):
+            raise PermissionError("worker attestation is missing a valid worker identity")
         return attestation
 
     def evaluate(
