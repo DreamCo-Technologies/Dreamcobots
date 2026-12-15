@@ -448,7 +448,7 @@ def build_bootcamp_readiness() -> dict[str, Any]:
     vision_training = ROOT / "buddy" / "training" / "vision_training.py"
     vision_evaluator = ROOT / "buddy" / "evaluation" / "vision_evaluator.py"
     image_ingestion = ROOT / "buddy" / "datasets" / "image_distillation.py"
-    training_gate = ROOT / "buddy" / "certification" / "training_gate.py"
+    training_gate = ROOT / "buddy" / "training" / "training_gate.py"
     vision_source = vision_training.read_text(encoding="utf-8") if vision_training.is_file() else ""
     foundry_source_path = ROOT / "stages" / "05_model_foundry" / "train_weights.py"
     foundry_source = foundry_source_path.read_text(encoding="utf-8") if foundry_source_path.is_file() else ""
@@ -514,7 +514,7 @@ def build_bootcamp_readiness() -> dict[str, Any]:
             "scripts/build_dreamco_curriculum.py",
             "scripts/build_bootcamp_learning_maps.py",
             "buddy/datasets/image_distillation.py",
-            "buddy/certification/training_gate.py",
+            "buddy/training/training_gate.py",
             "stages/05_model_foundry/train_weights.py",
         ],
     }
