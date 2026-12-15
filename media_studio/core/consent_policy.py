@@ -440,14 +440,22 @@ class ConsentPolicyStore:
                     "created_at": now, "expires_at": expires_at,
                     "attestation_sha256": hashlib.sha256(consent_attestation.encode()).hexdigest(),
                     "revoked_at": None, "deleted_at": None,
+                    **self._signing_metadata(),
                 }
-                record_hmac = hmac.new(self._audit_key, _canonical(consent_body), hashlib.sha256).hexdigest()
+                record_hmac = self.signer.sign_digest(canonical_payload_digest(consent_body))
                 db.execute(
-                    """INSERT INTO media_consents VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                    """INSERT INTO media_consents
+                    (consent_id,tenant_id,asset_id,modality,owner_id,permitted_user_ids,
+                     allowed_purposes,allowed_operations,commercial_permitted,created_at,expires_at,
+                     revoked_at,deleted_at,attestation_sha256,record_hmac,record_key_id,
+                     record_key_version,record_signature_algorithm,record_signing_context)
+                    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
                     (consent_id, invite["tenant_id"], asset_id, modality, authenticated_subject_id,
                      json.dumps(sorted(set(permitted))), json.dumps(purposes), json.dumps(operations),
                      int(commercial_approved), now, expires_at, None, None,
-                     consent_body["attestation_sha256"], record_hmac),
+                     consent_body["attestation_sha256"], record_hmac,
+                     consent_body["record_key_id"], consent_body["record_key_version"],
+                     consent_body["record_signature_algorithm"], consent_body["record_signing_context"]),
                 )
                 changed = db.execute(
                     "UPDATE media_invites SET consumed_at=?, consumed_by=? WHERE invite_id=? AND consumed_at IS NULL",
@@ -487,16 +495,24 @@ class ConsentPolicyStore:
                 "permitted_user_ids": [authenticated_subject_id], "created_at": now,
                 "expires_at": expires,
                 "attestation_sha256": hashlib.sha256(consent_attestation.encode()).hexdigest(),
-                "revoked_at": None, "deleted_at": None}
-        sig = hmac.new(self._audit_key, _canonical(body), hashlib.sha256).hexdigest()
+                "revoked_at": None, "deleted_at": None,
+                **self._signing_metadata()}
+        sig = self.signer.sign_digest(canonical_payload_digest(body))
         with self._connect() as db:
             db.execute("BEGIN IMMEDIATE")
             try:
                 db.execute(
-                    "INSERT INTO media_consents VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
+                    """INSERT INTO media_consents
+                    (consent_id,tenant_id,asset_id,modality,owner_id,permitted_user_ids,
+                     allowed_purposes,allowed_operations,commercial_permitted,created_at,expires_at,
+                     revoked_at,deleted_at,attestation_sha256,record_hmac,record_key_id,
+                     record_key_version,record_signature_algorithm,record_signing_context)
+                    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
                     (consent_id, tenant_id, asset_id, modality, authenticated_subject_id,
                      json.dumps([authenticated_subject_id]), json.dumps(purposes), json.dumps(operations),
-                     int(commercial_permitted), now, expires, None, None, body["attestation_sha256"], sig),
+                     int(commercial_permitted), now, expires, None, None, body["attestation_sha256"], sig,
+                     body["record_key_id"], body["record_key_version"],
+                     body["record_signature_algorithm"], body["record_signing_context"]),
                 )
                 self._audit(db, tenant_id, authenticated_subject_id, "SELF_CONSENT_GRANTED", asset_id, "ALLOW")
                 db.execute("COMMIT")
