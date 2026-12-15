@@ -10,6 +10,7 @@ import csv
 import io
 import json
 import re
+from datetime import datetime
 import sqlite3
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
@@ -29,10 +30,25 @@ def normalize_event_lines(lines: list[str]) -> dict[str, Any]:
             event_type = str(row.get("event_type", "")).strip().lower()
             if not event_id or not timestamp or not event_type:
                 raise ValueError("event_id, timestamp and event_type are required")
+            if not re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{6}Z", timestamp):
+                raise ValueError("timestamp must use UTC YYYY-MM-DDTHH:MM:SS.ffffffZ")
+            try:
+                datetime.strptime(timestamp, "%Y-%m-%dT%H:%M:%S.%fZ")
+            except ValueError as exc:
+                raise ValueError("timestamp is not a valid UTC calendar time") from exc
             normalized = {str(k).strip(): v for k, v in row.items() if str(k).strip()}
             normalized.update({"event_id": event_id, "timestamp": timestamp, "event_type": event_type})
             previous = accepted.get(event_id)
-            if previous is None or timestamp > previous["timestamp"]:
+            canonical = json.dumps(normalized, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+            previous_canonical = (
+                json.dumps(previous, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+                if previous is not None else ""
+            )
+            # Newest timestamp wins; equal timestamps use a content-based tie-break,
+            # so input ordering cannot change the deduplicated result.
+            if previous is None or timestamp > previous["timestamp"] or (
+                timestamp == previous["timestamp"] and canonical > previous_canonical
+            ):
                 accepted[event_id] = normalized
         except (json.JSONDecodeError, ValueError, TypeError) as exc:
             malformed.append({"line": line_number, "error": str(exc)})
