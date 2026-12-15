@@ -115,7 +115,7 @@ def build_catalog() -> dict[str, Any]:
             "verified_commit_sha": verified_sha
         })
     register_bytes = REGISTER.read_bytes() if REGISTER.exists() else b"{}"
-    source_hash.update(b"status-register\\0" + register_bytes)
+    source_hash.update(b"status-register\0" + register_bytes)
     total = len(rows)
     percentages = {name: round((counts[name] / total * 100), 2) if total else 0.0 for name in CATEGORIES}
     return {
