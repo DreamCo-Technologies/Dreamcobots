@@ -22,6 +22,8 @@ from typing import Callable, Iterable
 
 from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
+from media_studio.rights.signing import LocalHmacSigner, SignerProtocol, canonical_payload_digest
+
 PURPOSES = frozenset({"movies", "commercials", "music", "social", "persona"})
 OPERATIONS = frozenset({"enroll", "generate", "train", "share", "export"})
 MODALITIES = frozenset({"voice", "likeness", "character"})
@@ -65,6 +67,7 @@ class ConsentPolicyStore:
         consent_verifier: Callable[[str, str, dict], bool] | None = None,
         liveness_verifier: Callable[[str, str, dict], bool] | None = None,
         clock: Callable[[], float] = time.time,
+        signer: SignerProtocol | None = None,
     ) -> None:
         if not isinstance(master_key, bytes) or len(master_key) != 32:
             raise ValueError("master_key must be exactly 32 random bytes; no fallback key is permitted")
@@ -75,6 +78,11 @@ class ConsentPolicyStore:
         self._enc_key = hmac.new(master_key, b"dreamco-media-identity-encryption-v1", hashlib.sha256).digest()
         self._invite_key = hmac.new(master_key, b"dreamco-media-invite-signing-v1", hashlib.sha256).digest()
         self._audit_key = hmac.new(master_key, b"dreamco-media-audit-signing-v1", hashlib.sha256).digest()
+        if signer is None:
+            if os.environ.get("BUDDY_SIGNING_MODE", "kms").strip().lower() != "local_test":
+                raise RuntimeError("FAIL-CLOSED: production ConsentPolicyStore requires an injected KMS/HSM signer.")
+            signer = LocalHmacSigner(master_key)
+        self.signer = signer
         self._consent_verifier = consent_verifier
         self._liveness_verifier = liveness_verifier
         self._clock = clock
@@ -127,6 +135,10 @@ class ConsentPolicyStore:
               deleted_at REAL,
               attestation_sha256 TEXT NOT NULL,
               record_hmac TEXT NOT NULL,
+              record_key_id TEXT NOT NULL DEFAULT 'legacy-hmac',
+              record_key_version TEXT NOT NULL DEFAULT 'legacy',
+              record_signature_algorithm TEXT NOT NULL DEFAULT 'HMAC-SHA256',
+              record_signing_context TEXT NOT NULL DEFAULT 'legacy',
               UNIQUE(tenant_id, asset_id)
             );
             CREATE TABLE IF NOT EXISTS media_identity_assets (
@@ -153,6 +165,16 @@ class ConsentPolicyStore:
               entry_hash TEXT NOT NULL
             );
             """)
+            columns = {row[1] for row in db.execute("PRAGMA table_info(media_consents)")}
+            migrations = {
+                "record_key_id": "TEXT NOT NULL DEFAULT 'legacy-hmac'",
+                "record_key_version": "TEXT NOT NULL DEFAULT 'legacy'",
+                "record_signature_algorithm": "TEXT NOT NULL DEFAULT 'HMAC-SHA256'",
+                "record_signing_context": "TEXT NOT NULL DEFAULT 'legacy'",
+            }
+            for column, definition in migrations.items():
+                if column not in columns:
+                    db.execute(f"ALTER TABLE media_consents ADD COLUMN {column} {definition}")
 
     def _audit(self, db: sqlite3.Connection, tenant_id: str, actor_id: str,
                event: str, asset_id: str, outcome: str, detail: str = "") -> None:
@@ -184,6 +206,10 @@ class ConsentPolicyStore:
             "commercial": bool(row["commercial_permitted"]), "created_at": row["created_at"],
             "expires_at": row["expires_at"], "attestation_sha256": row["attestation_sha256"],
             "revoked_at": row["revoked_at"], "deleted_at": row["deleted_at"],
+            "record_key_id": row["record_key_id"],
+            "record_key_version": row["record_key_version"],
+            "record_signature_algorithm": row["record_signature_algorithm"],
+            "record_signing_context": row["record_signing_context"],
         }
 
     @staticmethod
@@ -192,6 +218,10 @@ class ConsentPolicyStore:
         payload = ConsentPolicyStore._consent_record_payload(row)
         payload.pop("revoked_at")
         payload.pop("deleted_at")
+        payload.pop("record_key_id")
+        payload.pop("record_key_version")
+        payload.pop("record_signature_algorithm")
+        payload.pop("record_signing_context")
         return payload
 
     def _refresh_consent_record_hmac(self, db: sqlite3.Connection, tenant_id: str, asset_id: str) -> None:
@@ -200,10 +230,38 @@ class ConsentPolicyStore:
         ).fetchone()
         if row is None:
             raise KeyError(asset_id)
-        digest = hmac.new(self._audit_key, _canonical(self._consent_record_payload(row)), hashlib.sha256).hexdigest()
+        metadata = self._signing_metadata()
+        db.execute(
+            """UPDATE media_consents SET record_key_id=?, record_key_version=?,
+               record_signature_algorithm=?, record_signing_context=?
+               WHERE tenant_id=? AND asset_id=?""",
+            (metadata["record_key_id"], metadata["record_key_version"],
+             metadata["record_signature_algorithm"], metadata["record_signing_context"],
+             tenant_id, asset_id),
+        )
+        row = db.execute(
+            "SELECT * FROM media_consents WHERE tenant_id=? AND asset_id=?", (tenant_id, asset_id)
+        ).fetchone()
+        signature = self.signer.sign_digest(canonical_payload_digest(self._consent_record_payload(row)))
         db.execute(
             "UPDATE media_consents SET record_hmac=? WHERE tenant_id=? AND asset_id=?",
-            (digest, tenant_id, asset_id),
+            (signature, tenant_id, asset_id),
+        )
+
+    def _signing_metadata(self) -> dict:
+        return {
+            "record_key_id": self.signer.key_id,
+            "record_key_version": self.signer.key_version,
+            "record_signature_algorithm": self.signer.algorithm,
+            "record_signing_context": self.signer.signing_context,
+        }
+
+    def _verify_consent_record(self, row: sqlite3.Row, payload: dict) -> bool:
+        metadata = self._signing_metadata()
+        if any(row[key] != value for key, value in metadata.items()):
+            return False
+        return self.signer.verify_digest(
+            canonical_payload_digest(payload), row["record_hmac"]
         )
 
     def _authorize_in_transaction(
@@ -219,17 +277,18 @@ class ConsentPolicyStore:
             return None, ConsentPolicyError("no consent exists for this identity asset")
 
         payload = self._consent_record_payload(row)
-        expected = hmac.new(self._audit_key, _canonical(payload), hashlib.sha256).hexdigest()
-        if not hmac.compare_digest(expected, row["record_hmac"]):
+        if not self._verify_consent_record(row, payload):
             legacy = self._legacy_consent_record_payload(row)
             legacy_expected = hmac.new(self._audit_key, _canonical(legacy), hashlib.sha256).hexdigest()
             if row["revoked_at"] is None and row["deleted_at"] is None and hmac.compare_digest(
                 legacy_expected, row["record_hmac"]
             ):
-                db.execute(
-                    "UPDATE media_consents SET record_hmac=? WHERE tenant_id=? AND asset_id=?",
-                    (expected, tenant_id, asset_id),
-                )
+                self._refresh_consent_record_hmac(db, tenant_id, asset_id)
+                row = db.execute(
+                    "SELECT * FROM media_consents WHERE tenant_id=? AND asset_id=?", (tenant_id, asset_id)
+                ).fetchone()
+                if row is None or not self._verify_consent_record(row, self._consent_record_payload(row)):
+                    return None, ConsentIntegrityError("legacy consent migration failed signature verification")
             else:
                 self._audit(db, tenant_id, authenticated_requester_id, "AUTHORIZATION_CHECK",
                             asset_id, "DENY", "consent record integrity failure")
