@@ -46,12 +46,25 @@ def test_dataset_holdout_near_duplicate_is_blocked(tmp_path):
     with pytest.raises(GateBlocked):
         item.ingest_dataset("DIV-001","train.jsonl","holdout.jsonl","MIT")
 
-def test_curriculum_requires_120_unique_targets_and_eight_waves(tmp_path):
+def test_curriculum_requires_120_exact_target_dataset_receipts(tmp_path):
     item=engine(tmp_path)
-    item.record("dataset_ingestion","global","PASSED",hashlib.sha256(b"dataset").hexdigest(),{})
-    (tmp_path/"registry.json").write_text(json.dumps({"divisions":[{"division_id":f"DIV-{i:03}","wave":(i%8)+1} for i in range(120)]}),encoding="utf-8")
+    divisions=[{"division_id":f"DIV-{i:03}","wave":(i%8)+1} for i in range(120)]
+    registry={"divisions":divisions}
+    (tmp_path/"registry.json").write_text(json.dumps(registry),encoding="utf-8")
+    canonical=tmp_path/"config"/"generated"
+    canonical.mkdir(parents=True)
+    (canonical/"canonical-120-division-catalog.json").write_text(json.dumps(registry),encoding="utf-8")
+    digest=hashlib.sha256(b"dataset").hexdigest()
+    item.record("dataset_ingestion","global","PASSED",digest,{})
+    with pytest.raises(GateBlocked):
+        item.compile_curriculum("registry.json")
+    for row in divisions:
+        item.record("dataset_ingestion",row["division_id"],"PASSED",digest,{})
     receipt=item.compile_curriculum("registry.json")
     assert receipt.status == "PASSED"
+    snapshot=item.status()["stages"]["dataset_ingestion"]
+    assert snapshot["status"] == "PASSED"
+    assert snapshot["completed_entities"] == 120
     (tmp_path/"bad.json").write_text(json.dumps({"divisions":[]}),encoding="utf-8")
     with pytest.raises(GateBlocked):
         item.compile_curriculum("bad.json")
@@ -61,7 +74,10 @@ def test_secret_scan_blocks_and_success_is_signed(tmp_path):
     (tmp_path/"repo.py").write_text('TOKEN = "ghp_123456789012345678901234567890123456"\n',encoding="utf-8")
     # Inspection is deliberately a prerequisite; no manually fabricated trust stage.
     item.record("dataset_ingestion","global","PASSED",hashlib.sha256(b"dataset").hexdigest(),{})
-    (tmp_path/"registry.json").write_text(json.dumps({"divisions":[{"division_id":f"D{i}","wave":i%8+1} for i in range(120)]}),encoding="utf-8")
+    divisions=[{"division_id":f"D{i}","wave":i%8+1} for i in range(120)]
+    (tmp_path/"registry.json").write_text(json.dumps({"divisions":divisions}),encoding="utf-8")
+    for row in divisions:
+        item.record("dataset_ingestion",row["division_id"],"PASSED",hashlib.sha256(row["division_id"].encode()).hexdigest(),{})
     item.compile_curriculum("registry.json")
     # repo inspection may pass for this small fixture.
     item.record("repo_quality_installer","global","PASSED",hashlib.sha256(b"inspection").hexdigest(),{})

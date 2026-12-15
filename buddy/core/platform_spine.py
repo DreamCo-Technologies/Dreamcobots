@@ -187,6 +187,40 @@ class BuddyPlatformEngine:
                 if not rows or not self.verify_receipt(rows[0]):
                     raise GateBlocked(f"Blocked: latest {stage} receipt is missing, failed, expired, or invalid for {entity_id} at {self.commit_sha}.")
 
+    def require_entity(self, stage: str, entity_id: str) -> None:
+        """Require the latest PASSED receipt for this exact target; global receipts cannot substitute."""
+        self._require_identity()
+        with self._connect() as conn:
+            row = conn.execute(
+                """SELECT * FROM stage_receipts
+                   WHERE stage=? AND entity_id=? AND commit_sha=?
+                   ORDER BY created_at DESC, id DESC LIMIT 1""",
+                (stage, entity_id, self.commit_sha),
+            ).fetchone()
+        if row is None or row["status"] != "PASSED" or not self.verify_receipt(row):
+            raise GateBlocked(
+                f"Blocked: exact-target {stage} receipt is missing, failed, expired, or invalid "
+                f"for {entity_id} at {self.commit_sha}."
+            )
+
+    def require_all_entities(self, stage: str, entity_ids: Iterable[str]) -> None:
+        entities = list(entity_ids)
+        if len(entities) != 120 or len(set(entities)) != 120:
+            raise GateBlocked(f"{stage} requires exactly 120 distinct target identities.")
+        for entity_id in entities:
+            self.require_entity(stage, entity_id)
+
+    def expected_division_ids(self) -> list[str]:
+        path = self.repo_root / "config" / "generated" / "canonical-120-division-catalog.json"
+        if not path.is_file():
+            return []
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+            ids = [row.get("division_id") for row in payload.get("divisions", [])]
+            return ids if len(ids) == 120 and len(set(ids)) == 120 and all(isinstance(x, str) and x for x in ids) else []
+        except (OSError, ValueError, TypeError, json.JSONDecodeError):
+            return []
+
     def _safe_path(self, value: str | Path) -> Path:
         candidate = (self.repo_root / value).resolve()
         if candidate != self.repo_root and self.repo_root not in candidate.parents:
@@ -221,13 +255,13 @@ class BuddyPlatformEngine:
                             "holdout_rows":len(holdout_lines),"near_duplicate_threshold":near_duplicate_threshold})
 
     def compile_curriculum(self, registry_file: str) -> StageReceipt:
-        self.require(("dataset_ingestion",), "global")
         path = self._safe_path(registry_file)
         registry = json.loads(path.read_text(encoding="utf-8"))
         divisions = registry.get("divisions", [])
         ids = [item.get("division_id") or item.get("id") for item in divisions]
         if len(divisions) != 120 or len(set(ids)) != 120 or any(not x for x in ids):
             raise GateBlocked("Curriculum must contain 120 uniquely identified targets.")
+        self.require_all_entities("dataset_ingestion", ids)
         kinds = [item.get("division_type") for item in divisions]
         if all(kinds) and (kinds.count("masterbot") != 65 or kinds.count("domain") != 55):
             raise GateBlocked("Catalog must preserve 65 independent MasterBots and 55 independent domain models.")
@@ -351,7 +385,8 @@ class BuddyPlatformEngine:
                        base_model: str, artifact_file: str, artifact_uri: str,
                        eval_pass_rate: float, readiness_config: str, estimated_cost_usd: float,
                        estimated_gpu_hours: float, min_pass_rate: float = 0.85) -> StageReceipt:
-        self.require(("dataset_ingestion","curriculum_compiler","repo_quality_installer"),division_id)
+        self.require_entity("dataset_ingestion", division_id)
+        self.require(("curriculum_compiler","repo_quality_installer"), division_id)
         readiness = self.evaluate_training_readiness(division_id, readiness_config,
                                                      estimated_cost_usd, estimated_gpu_hours)
         if not readiness.get("unlocked"):
@@ -398,7 +433,8 @@ class BuddyPlatformEngine:
     def probe_provider_runtime(self, model_id: str, division_id: str, principal_id: str,
                                prompt: str, approval_file: str) -> dict[str, Any]:
         """Verify a one-use Ed25519 approval, then run local-only Ollama inference."""
-        self.require(("model_registration","security_code_trust"),division_id)
+        self.require_entity("model_registration", division_id)
+        self.require(("security_code_trust",), division_id)
         approval_path = self._safe_path(approval_file)
         approval = json.loads(approval_path.read_text(encoding="utf-8"))
         key_config = json.loads(os.getenv("BUDDY_PLATFORM_APPROVAL_KEYS_JSON","{}"))
@@ -448,7 +484,9 @@ class BuddyPlatformEngine:
         if len(models) != 120 or len({row["division_id"] for row in models}) != 120:
             raise GateBlocked(f"Full certification requires 120 distinct registered targets; found {len(models)}.")
         for row in models:
-            self.require(("dataset_ingestion","model_registration","provider_runtime"),row["division_id"])
+            self.require_entity("dataset_ingestion", row["division_id"])
+            self.require_entity("model_registration", row["division_id"])
+            self.require_entity("provider_runtime", row["division_id"])
         digest = hashlib.sha256(canonical_json({"commit":self.commit_sha,"models":120,
             "stages":list(STAGES[:-1])})).hexdigest()
         return self.record("full_system_certification","global","PASSED",digest,
@@ -456,6 +494,7 @@ class BuddyPlatformEngine:
 
     def status(self) -> dict[str, Any]:
         self._require_identity()
+        expected_ids = self.expected_division_ids()
         with self._connect() as conn:
             receipts = conn.execute(
                 "SELECT * FROM stage_receipts WHERE commit_sha=? ORDER BY created_at DESC, id DESC LIMIT 1000",
@@ -464,26 +503,47 @@ class BuddyPlatformEngine:
             models = conn.execute(
                 "SELECT COUNT(*) total FROM model_registry WHERE commit_sha=?", (self.commit_sha,)
             ).fetchone()["total"]
-        latest: dict[str, sqlite3.Row] = {}
+        latest: dict[tuple[str, str], sqlite3.Row] = {}
         for row in receipts:
-            latest.setdefault(row["stage"], row)
-        stages = {}
+            latest.setdefault((row["stage"], row["entity_id"]), row)
+        per_target_stages = {"dataset_ingestion", "model_registration", "provider_runtime"}
+        stages: dict[str, Any] = {}
         for stage in STAGES:
-            row = latest.get(stage)
-            stages[stage] = {
-                "status": "PASSED" if row is not None and self.verify_receipt(row) else "BLOCKED",
-                "latest_receipt": row["id"] if row is not None else None,
-                "latest_attempt_status": row["status"] if row is not None else None,
-                "receipt_fresh": bool(row is not None and self.verify_receipt(row)),
-            }
+            if stage in per_target_stages:
+                rows = [latest.get((stage, entity_id)) for entity_id in expected_ids]
+                passed_ids = [
+                    entity_id for entity_id, row in zip(expected_ids, rows)
+                    if row is not None and row["status"] == "PASSED" and self.verify_receipt(row)
+                ]
+                failed_ids = [entity_id for entity_id in expected_ids if entity_id not in set(passed_ids)]
+                stages[stage] = {
+                    "status": "PASSED" if len(expected_ids) == 120 and len(passed_ids) == 120 else "BLOCKED",
+                    "completed_entities": len(passed_ids),
+                    "expected_entities": 120,
+                    "failed_or_missing_entities": failed_ids,
+                    "receipt_fresh": len(expected_ids) == 120 and len(passed_ids) == 120,
+                }
+            else:
+                row = latest.get((stage, "global"))
+                valid = bool(row is not None and row["status"] == "PASSED" and self.verify_receipt(row))
+                stages[stage] = {
+                    "status": "PASSED" if valid else "BLOCKED",
+                    "latest_receipt": row["id"] if row is not None else None,
+                    "latest_attempt_status": row["status"] if row is not None else None,
+                    "receipt_fresh": valid,
+                }
         return {
             "commit_sha": self.commit_sha,
             "models_registered": models,
+            "expected_model_targets": 120,
             "stages": stages,
             "receipts": [
                 {"id": row["id"], "stage": row["stage"], "entity_id": row["entity_id"],
                  "status": row["status"], "created_at": row["created_at"]}
                 for row in receipts
             ],
-            "truth_boundary": "Stage status reflects the latest receipt, not any historical success.",
+            "truth_boundary": (
+                "Dataset ingestion, model registration, and provider runtime pass only when "
+                "all 120 exact-target receipts are current, signed, and PASSED."
+            ),
         }
