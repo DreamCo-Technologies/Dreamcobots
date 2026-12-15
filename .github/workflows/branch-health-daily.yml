@@ -10,10 +10,6 @@ name: Daily branch health inventory
         type: boolean
         required: false
         default: false
-  schedule:
-    - cron: "0 11 * * *"
-  workflow_dispatch:
-
 permissions:
   contents: read
   pull-requests: read
