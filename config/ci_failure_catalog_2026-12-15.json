@@ -989,11 +989,11 @@
   },
   "candidate_repairs": {
     "DreamCo-Technologies/Dreamcobots#19526": {
-      "head_sha": "302ff8ae0b16842ca3265ccc88155ab042a4064b",
+      "head_sha": "23adbc5239a8a04d45124a0a513613c2db2b98b7",
       "state": "open_draft",
       "checks": {
-        "queued": 2,
-        "skipped": 0,
+        "queued": 20,
+        "skipped": 6,
         "success": 0,
         "failure": 0
       },
@@ -1025,8 +1025,8 @@
         "omit raw job logs from uploaded artifacts",
         "add regression tests"
       ],
-      "verification": "blocked_latest_head_has_no_checks_and_previous_head_runs_require_approval",
-      "mergeable": false
+      "verification": "no_checks_on_latest_head_previous_head_required_owner_workflow_approval",
+      "mergeable": true
     },
     "ireanjordan24/Dreamcobots-frontier-trust#6": {
       "head_sha": "560a214de1a75a7701ce9dc588d827b57ca035cf",
