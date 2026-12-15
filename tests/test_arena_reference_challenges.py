@@ -120,11 +120,11 @@ def test_log_normalization_requires_canonical_valid_utc_timestamps():
     assert len(result["malformed"]) == 3
 
 
-def test_log_duplicate_ties_preserve_first_occurrence_like_all_language_submissions():
+def test_log_duplicate_ties_are_independent_of_input_order():
     first = '{"event_id":"same","timestamp":"2026-01-01T00:00:00.000000Z","event_type":"create","payload":"alpha"}'
     second = '{"event_id":"same","timestamp":"2026-01-01T00:00:00.000000Z","event_type":"update","payload":"beta"}'
     forward = arena.normalize_event_lines([first, second])
     reverse = arena.normalize_event_lines([second, first])
-    assert forward["records"][0]["event_type"] == "create"
-    assert reverse["records"][0]["event_type"] == "update"
+    assert forward == reverse
+    assert forward["records"][0]["event_type"] == "update"
     assert forward["duplicate_ids_resolved"] == reverse["duplicate_ids_resolved"] == 1
