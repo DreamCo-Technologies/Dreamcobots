@@ -73,6 +73,8 @@ class ConsentPolicyRightsAdapter:
         terms = self.policy_store.preview_invite(invite_token)
         if terms["tenant_id"] != tenant_id or terms["intended_subject_id"] != asset_owner_buddy_uid:
             raise ConsentPolicyError("Invite tenant or intended asset owner does not match authenticated session.")
+        if terms["commercial"]:
+            self.identity_adapter.require_commercial_account(asset_owner_buddy_uid)
         consent_id = self.policy_store.accept_invite(
             invite_token,
             authenticated_subject_id=asset_owner_buddy_uid,
@@ -124,6 +126,10 @@ class ConsentPolicyRightsAdapter:
             sublicense=sublicense,
             required_tier=required_tier,
         )
+        if commercial:
+            self.identity_adapter.require_commercial_account(record["owner_id"])
+        elif not self.identity_adapter(record["owner_id"]):
+            raise ConsentPolicyError("Asset owner's Buddy identity is not active and verified.")
         return {
             "authorized": True,
             "mode": "CANONICAL_CONSENT_POLICY_STORE",
