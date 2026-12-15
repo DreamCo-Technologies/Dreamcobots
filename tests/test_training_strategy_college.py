@@ -126,7 +126,8 @@ class TrainingStrategyCollegeTests(unittest.TestCase):
         self.assertEqual(len(COLLEGES), 7)
         self.assertEqual(validate_catalog(), [])
         self.assertEqual(COLLEGES[0]["strategies"]["higher_order_markov_ngram"], "implemented")
-        self.assertEqual(COLLEGES[2]["strategies"]["dora"], "planned")
+        self.assertEqual(COLLEGES[2]["strategies"]["dora"], "implemented")
+        self.assertEqual(COLLEGES[2]["strategies"]["assistant_only_label_masking"], "implemented")
         self.assertEqual(COLLEGES[4]["strategies"]["white_box_logit_kl_distillation"], "planned")
 
     def test_failure_registry_ids_and_statuses_are_consistent(self):
@@ -149,6 +150,9 @@ class TrainingStrategyCollegeTests(unittest.TestCase):
             set(RUNTIME_IMPLEMENTATION_STATUS["higher_order_markov_ngram"]),
             {"python", "c", "rust", "swift"},
         )
+        self.assertEqual(RUNTIME_IMPLEMENTATION_STATUS["dora"]["python"], "implemented_unverified")
+        self.assertEqual(RUNTIME_IMPLEMENTATION_STATUS["dora"]["c"], "planned")
+        self.assertEqual(RUNTIME_IMPLEMENTATION_STATUS["assistant_only_label_masking"]["python"], "implemented_unverified")
         self.assertEqual(
             RUNTIME_IMPLEMENTATION_STATUS["higher_order_markov_ngram"],
             {

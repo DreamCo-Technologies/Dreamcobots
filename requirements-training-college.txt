@@ -1,0 +1,4 @@
+# CPU-safe, reproducible training-college dependencies.
+# PyPI remains the primary index; the official PyTorch CPU index is supplemental.
+--extra-index-url https://download.pytorch.org/whl/cpu
+torch==2.10.0+cpu
