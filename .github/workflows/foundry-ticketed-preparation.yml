@@ -253,9 +253,12 @@ jobs:
         run: |
           python - <<'PY'
           import json
+          import os
+          import sys
           from pathlib import Path
-          from stages.05_model_foundry.local_byte_tokenizer import LocalByteTokenizer
-          root = Path("$ARTIFACT_DIR/tokenizer")
+          sys.path.insert(0, str(Path.cwd() / "stages" / "05_model_foundry"))
+          from local_byte_tokenizer import LocalByteTokenizer
+          root = Path(os.environ["ARTIFACT_DIR"]) / "tokenizer"
           manifest = json.loads((root / "foundry-tokenizer-manifest.json").read_text(encoding="utf-8"))
           tokenizer = LocalByteTokenizer.from_pretrained(root)
           holdout = manifest.get("holdout_evaluation", {})
