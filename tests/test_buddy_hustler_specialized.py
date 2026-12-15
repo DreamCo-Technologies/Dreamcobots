@@ -135,6 +135,27 @@ class SpecializedEngineTests(unittest.TestCase):
         self.assertEqual(args[1], [{"role": "user", "content": "return JSON"}])
         self.assertEqual(kwargs["system"], "system instructions")
 
+    def test_rd_hypothesis_requires_distinct_sources_and_llm_uses_composite_ids(self):
+        synthesizer = RDSynthesizer()
+        with self.assertRaises(ValueError):
+            synthesizer.synthesize("Question", [
+                {"source_id": "pubmed", "record_id": "1"},
+                {"source_id": "pubmed", "record_id": "2"},
+            ])
+        findings = [
+            {"source_id": "pubmed", "record_id": "1", "data_classification": "public", "finding": "PubMed result"},
+            {"source_id": "chembl", "record_id": "2", "data_classification": "public", "finding": "ChEMBL result"},
+        ]
+        response = {"result": {"hypothesis": "Hypothesis", "rationale": "Preliminary rationale",
+                               "contradictions_or_gaps": ["Gap"], "evidence_record_ids": ["pubmed:1", "chembl:2"],
+                               "next_experiments": ["Independent replication"]},
+                    "provider": "ollama", "model": "local-test"}
+        authorized = RDSynthesizer(finding_authorizer=lambda row: True)
+        with patch("buddy.hustler_rnd.llm_client.complete_json", return_value=response):
+            result = authorized.synthesize_with_llm("Question", findings, provider="ollama", model="local-test")
+        self.assertEqual(result["evidence_record_ids"], ["pubmed:1", "chembl:2"])
+        self.assertFalse(result["clinical_or_product_claim_authorized"])
+
     def test_rd_hypothesis_needs_multiple_evidence_records(self):
         with self.assertRaises(ValueError):
             RDSynthesizer().synthesize("Research question", [
