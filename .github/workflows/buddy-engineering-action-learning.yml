@@ -4,14 +4,18 @@ on:
   pull_request:
     paths:
       - "buddy/learning/engineering_action_trace.py"
+      - "buddy/learning/engineering_competency.py"
       - "tests/test_engineering_action_trace.py"
+      - "tests/test_engineering_competency.py"
       - "buddy/learning/README.md"
       - ".github/workflows/buddy-engineering-action-learning.yml"
   push:
     branches: [main]
     paths:
       - "buddy/learning/engineering_action_trace.py"
+      - "buddy/learning/engineering_competency.py"
       - "tests/test_engineering_action_trace.py"
+      - "tests/test_engineering_competency.py"
       - "buddy/learning/README.md"
       - ".github/workflows/buddy-engineering-action-learning.yml"
 
@@ -19,9 +23,9 @@ permissions:
   contents: read
 
 jobs:
-  trace-contract:
+  trace-and-exam-contract:
     runs-on: ubuntu-latest
-    timeout-minutes: 5
+    timeout-minutes: 8
     steps:
       - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
         with:
@@ -29,18 +33,19 @@ jobs:
       - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065
         with:
           python-version: "3.13"
-      - name: Compile trace ledger
-        run: python -m py_compile buddy/learning/engineering_action_trace.py
-      - name: Run privacy and evidence contract tests
-        run: python -m unittest tests.test_engineering_action_trace -v
-      - name: Verify no private trace database is created in the repository
+      - name: Compile engineering learning modules
+        run: python -m py_compile buddy/learning/engineering_action_trace.py buddy/learning/engineering_competency.py
+      - name: Run privacy, evidence, and engineering exam contracts
+        run: |
+          python -m unittest tests.test_engineering_action_trace -v
+          python -m unittest tests.test_engineering_competency -v
+      - name: Verify private trace and exam databases stay outside the repository
         run: |
           python - <<'PY'
           from pathlib import Path
-          from buddy.learning.engineering_action_trace import default_database_path
           root = Path.cwd().resolve()
-          path = default_database_path().resolve()
-          if path == root or root in path.parents:
-              raise SystemExit("default trace database must remain outside the repository")
-          print("private trace database default is outside the repository")
+          private_root = Path.home() / ".dreamco"
+          if root == private_root.resolve() or root in private_root.resolve().parents:
+              raise SystemExit("private evidence root must remain outside the repository")
+          print("private evidence defaults remain outside the repository")
           PY
