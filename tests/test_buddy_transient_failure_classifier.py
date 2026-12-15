@@ -43,7 +43,8 @@ class TestBuddyTransientFailureClassifier(unittest.TestCase):
         }
         self.assertEqual(actual, SAFE_RERUN_WORKFLOWS)
         self.assertEqual(len(actual), len(SAFE_RERUN_WORKFLOWS))
-        self.assertNotIn("skip-retry-with-explicit-reason:", workflow)
+        self.assertIn("skip-retry-with-explicit-reason:", workflow)
+        self.assertIn("No retry requested:", workflow)
         self.assertIn("manual-run-inspection:", workflow)
         self.assertIn("run_attempt == 1", workflow)
         self.assertIn("workflow_dispatch:", workflow)
