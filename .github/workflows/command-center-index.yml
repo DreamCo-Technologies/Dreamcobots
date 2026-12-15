@@ -16,6 +16,10 @@ on:
       - "config/documentation-status-overrides.json"
       - "tests/test_documentation_catalog.py"
       - "tests/command-center-docs-vibe.test.mjs"
+      - "tests/model-onboarding-ux.test.mjs"
+      - "website/models.html"
+      - "website/connections.html"
+      - "website/connections.js"
       - "docs/REPOSITORY_DOCUMENTATION_STATUS_STANDARD.md"
       - "tests/test_command_center_data.py"
       - "tests/test_command_center_data_observability.py"
@@ -66,7 +70,7 @@ jobs:
         run: |
           node --check command-center/app.js
           node --check website/command-center/app.js
-          node --test tests/command-center-page.test.mjs tests/command-center-docs-vibe.test.mjs
+          node --test tests/command-center-page.test.mjs tests/command-center-docs-vibe.test.mjs tests/model-onboarding-ux.test.mjs tests/connection-secret-intake-page.test.mjs
       - name: Upload generated data observability snapshots
         uses: actions/upload-artifact@v7
         with:
