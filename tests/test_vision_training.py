@@ -146,8 +146,9 @@ class VisionTrainingGateTests(unittest.TestCase):
 
         data = manifest()
         shared_dataset = object()
+        shared_loader = SimpleNamespace(dataset=shared_dataset)
         loaders = [
-            (SimpleNamespace(dataset=shared_dataset), SimpleNamespace(dataset=shared_dataset)),
+            (shared_loader, shared_loader),
             (SimpleNamespace(dataset=shared_dataset), SimpleNamespace(dataset=shared_dataset)),
         ]
         gate = gate_for(data)
