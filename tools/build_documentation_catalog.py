@@ -43,7 +43,7 @@ def tracked_paths(root: Path = ROOT) -> list[str]:
 
 def classify_path(path: str) -> tuple[str, str]:
     parts = [part.lower() for part in Path(path).parts]
-    stem = Path(path).stem.lower()
+    stem = Path(path).stem.lower().replace("_", "-")
     if any(part in PLAN_PARTS for part in parts[:-1]) or any(stem.startswith(word) or f"-{word}" in stem for word in PLAN_STEMS):
         return "plan", "path identifies a plan, proposal, roadmap, blueprint, or strategy; review classification"
     if any(part in WORK_PARTS for part in parts) or any(token in stem for token in ("incomplete", "unverified", "needs-work", "needs_work", "wip", "todo", "draft")):
