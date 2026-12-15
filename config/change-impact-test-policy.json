@@ -978,6 +978,16 @@
         "tests/test_governed_agent_contracts.py"
       ],
       "reason": "Governed-agent schema validation must report precise failing property paths while enforcing strict field constraints."
+    },
+    {
+      "sources": [
+        "buddy/learning/daily_distillation_measurements.py",
+        "buddy/learning/daily_distillation_measurements_test.py"
+      ],
+      "tests": [
+        "buddy/learning/daily_distillation_measurements_test.py"
+      ],
+      "reason": "Daily distillation event validation and 120-target measurement accounting regression coverage."
     }
   ],
   "evidence_rules": {
