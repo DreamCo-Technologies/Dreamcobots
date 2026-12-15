@@ -2,7 +2,7 @@ from __future__ import annotations
 import tempfile
 import unittest
 from pathlib import Path
-from training_college.catalog import CLASSICAL_METHODS, COLLEGES, validate_catalog
+from training_college.catalog import CLASSICAL_METHODS, COLLEGES, RUNTIME_IMPLEMENTATION_STATUS, validate_catalog
 from training_college.core import (MetricResult, TrainerStrategy, TrainingContractError, VerifiedDatasetSplit, VerifiedDataSplitBinding, certify_strategy)
 from training_college.college_0_statistical.ngram_markov import NGramMarkovStrategy
 from training_college.targets import validate_canonical_catalog
@@ -128,6 +128,24 @@ class TrainingStrategyCollegeTests(unittest.TestCase):
         self.assertEqual(COLLEGES[0]["strategies"]["higher_order_markov_ngram"], "implemented")
         self.assertEqual(COLLEGES[2]["strategies"]["dora"], "planned")
         self.assertEqual(COLLEGES[4]["strategies"]["white_box_logit_kl_distillation"], "planned")
+
+    def test_runtime_status_is_explicit_and_evidence_scoped(self):
+        self.assertEqual(
+            set(RUNTIME_IMPLEMENTATION_STATUS["higher_order_markov_ngram"]),
+            {"python", "c", "rust", "swift"},
+        )
+        self.assertEqual(
+            RUNTIME_IMPLEMENTATION_STATUS["higher_order_markov_ngram"],
+            {
+                "python": "implemented_unverified",
+                "c": "planned",
+                "rust": "planned",
+                "swift": "verified",
+            },
+        )
+        for strategy_id, statuses in RUNTIME_IMPLEMENTATION_STATUS.items():
+            self.assertEqual(set(statuses), {"python", "c", "rust", "swift"})
+            self.assertTrue(all(status in {"planned", "implemented_unverified", "verified"} for status in statuses.values()))
 
     def test_classical_catalog_contains_100_methods_and_valid_assignments(self):
         self.assertEqual(len(CLASSICAL_METHODS), 100)
