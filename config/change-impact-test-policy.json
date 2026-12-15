@@ -960,6 +960,15 @@
         "tests/test_backend_probes.py"
       ],
       "reason": "Loopback-only model backend probes, bounded local HTTP behavior, and explicit no-remote-fallback guarantees."
+    },
+    {
+      "sources": [
+        "tools/validate_governed_agent_contracts.py"
+      ],
+      "tests": [
+        "tests/test_governed_agent_contracts.py"
+      ],
+      "reason": "Schema validation errors preserve property paths so malformed approval and execution evidence identify the invalid field."
     }
   ],
   "evidence_rules": {
