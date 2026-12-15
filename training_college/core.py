@@ -194,7 +194,7 @@ def certify_strategy(*, candidate: TrainerStrategy, baseline: TrainerStrategy,
     overwritten or conflated.
     """
     import time
-    if not isinstance(division_target, str) or not re.fullmatch(r"(masterbot:\\d{3}|domain_model:[a-z0-9][a-z0-9-]*)", division_target):
+    if not isinstance(division_target, str) or not re.fullmatch(r"(masterbot:\d{3}|domain_model:[a-z0-9][a-z0-9-]*)", division_target):
         raise TrainingContractError("division_target must identify one canonical MasterBot or domain model")
     if not suite_id or not split_id:
         raise TrainingContractError("suite_id and split_id are required")
@@ -272,5 +272,5 @@ def certify_strategy(*, candidate: TrainerStrategy, baseline: TrainerStrategy,
         data_binding_sha256=hashlib.sha256(json.dumps(asdict(data_binding), sort_keys=True).encode("utf-8")).hexdigest(),
     )
     with ledger.open("a", encoding="utf-8") as stream:
-        stream.write(json.dumps(asdict(evidence), sort_keys=True) + "\\n")
+        stream.write(json.dumps(asdict(evidence), sort_keys=True) + "\n")
     return evidence
