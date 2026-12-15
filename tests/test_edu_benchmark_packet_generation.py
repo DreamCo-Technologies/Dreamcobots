@@ -36,9 +36,17 @@ class PacketGenerationIsolationTests(unittest.TestCase):
                 self.assertIsInstance(json.loads(packet.read_text(encoding="utf-8")), dict)
 
     def test_module_import_has_no_packet_generation_side_effect(self):
-        source = MODULE_PATH.read_text(encoding="utf-8")
-        self.assertIn('if __name__ == "__main__":', source)
-        self.assertNotIn('out = HERE\nfor p, d in', source)
+        tracked = [
+            MODULE.HERE / "bootcamp" / "BC-universal-1000-smoke.packet.json",
+            MODULE.HERE / "school_college" / "SC-example.packet.json",
+            MODULE.HERE / "frontier" / "F0.packet.json",
+        ]
+        before = {path: hashlib.sha256(path.read_bytes()).hexdigest() for path in tracked}
+        spec = importlib.util.spec_from_file_location("dreamco_edu_gen_packets_reimport", MODULE_PATH)
+        module = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(module)
+        after = {path: hashlib.sha256(path.read_bytes()).hexdigest() for path in tracked}
+        self.assertEqual(after, before)
 
 
 if __name__ == "__main__":
