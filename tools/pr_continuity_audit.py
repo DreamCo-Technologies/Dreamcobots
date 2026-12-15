@@ -62,6 +62,70 @@ def local_branch_exists(branch: str) -> bool:
     return proc.returncode == 0
 
 
+def git_changed_files(base_sha: str, head_sha: str) -> list[str] | None:
+    """Return an exact local three-dot diff when both PR commits are present."""
+    if not base_sha or not head_sha:
+        return None
+    for sha in (base_sha, head_sha):
+        check = subprocess.run(
+            ["git", "cat-file", "-e", f"{sha}^{{commit}}"],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if check.returncode != 0:
+            return None
+    diff = subprocess.run(
+        ["git", "diff", "--name-only", f"{base_sha}...{head_sha}"],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if diff.returncode != 0:
+        return None
+    return sorted({line.strip() for line in diff.stdout.splitlines() if line.strip()})
+
+
+def changed_files_for_pr(
+    repo: str,
+    pr: dict[str, Any],
+    max_pages: int = MAX_PAGES,
+) -> tuple[list[str], dict[str, Any]]:
+    """Prefer exact local git data; use the API for fork or unavailable refs."""
+    head = pr.get("head") or {}
+    base = pr.get("base") or {}
+    head_repo = (head.get("repo") or {}).get("full_name")
+    if head_repo == repo:
+        local_files = git_changed_files(base.get("sha", ""), head.get("sha", ""))
+        if local_files is not None:
+            return local_files, {
+                "pages_read": 0,
+                "items_returned": len(local_files),
+                "complete": True,
+                "source": "local_git_diff",
+            }
+
+    try:
+        api_files, coverage = gh_pages(
+            f"repos/{repo}/pulls/{int(pr['number'])}/files",
+            max_pages,
+        )
+        coverage = {**coverage, "source": "github_api"}
+        return sorted({item.get("filename", "") for item in api_files if item.get("filename")}), coverage
+    except RuntimeError as exc:
+        # GitHub occasionally returns 422 when it cannot generate a PR diff.
+        # Preserve the audit and mark only that PR's file coverage incomplete.
+        if "HTTP 422" not in str(exc):
+            raise
+        return [], {
+            "pages_read": 0,
+            "items_returned": 0,
+            "complete": False,
+            "source": "github_api_unavailable",
+            "error_code": "github_diff_422",
+        }
+
+
 def classify_preservation(
     state: str,
     merged: bool,
@@ -107,7 +171,7 @@ def audit(repo: str, base_ref: str = "origin/main", max_pages: int = MAX_PAGES) 
             head_reachable,
             merge_reachable,
         )
-        files, file_coverage = gh_pages(f"repos/{repo}/pulls/{number}/files", max_pages)
+        files, file_coverage = changed_files_for_pr(repo, pr, max_pages)
         if not file_coverage["complete"]:
             incomplete_file_prs.append(number)
         records.append({
@@ -122,8 +186,10 @@ def audit(repo: str, base_ref: str = "origin/main", max_pages: int = MAX_PAGES) 
             "head_repository": head_repo,
             "base_branch": base.get("ref"),
             "base_sha": base.get("sha"),
-            "changed_files": sorted({item.get("filename", "") for item in files if item.get("filename")}),
+            "changed_files": files,
             "file_scan_complete": file_coverage["complete"],
+            "changed_file_source": file_coverage.get("source", "unknown"),
+            "file_scan_error": file_coverage.get("error_code"),
             "head_reachable_in_main": head_reachable,
             "merge_commit_reachable_in_main": merge_reachable,
             "same_repository_head_branch_exists": branch_exists if same_repository else None,
