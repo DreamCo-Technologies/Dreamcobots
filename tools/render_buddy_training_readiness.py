@@ -17,7 +17,7 @@ def _present(root:Path, path:str)->bool:
     try: return candidate.is_file() and candidate.stat().st_size>0
     except OSError: return False
 
-def build_report(root:Path, queue_path:Path, fleet_path:Path, domain_path:Path)->dict:
+def build_report(root:Path, queue_path:Path, fleet_path:Path, domain_path:Path, distillation_path:Path|None=None)->dict:
     queue=json.loads(queue_path.read_text(encoding="utf-8"))
     fleet=json.loads(fleet_path.read_text(encoding="utf-8"))
     domains=json.loads(domain_path.read_text(encoding="utf-8"))
@@ -29,6 +29,10 @@ def build_report(root:Path, queue_path:Path, fleet_path:Path, domain_path:Path)-
         raise ValueError("Mastery orchestrator output is missing or has an unsupported schema.")
     master_caps={str(lane.get("division_name")):lane.get("capability_evidence",{}) for lane in queue.get("lanes",[])}
     domain_caps={str(row.get("domain_name")):row for row in queue.get("domain_capability_evidence",[])}
+    measurement_by_id={}
+    if distillation_path and distillation_path.is_file():
+        daily=json.loads(distillation_path.read_text(encoding="utf-8"))
+        measurement_by_id={str(row.get("model_id")):row.get("measurements",{}) for row in daily.get("models",[])}
     records=[]
     for kind,rows,caps in (("masterbot",master_rows,master_caps),("domain",domain_rows,domain_caps)):
         for row in rows:
@@ -68,7 +72,7 @@ def build_report(root:Path, queue_path:Path, fleet_path:Path, domain_path:Path)-
                 blockers.append("Rights-cleared dataset training approval not verified.")
             if runtime.get("training_execution_enabled") is not True and kind=="masterbot":
                 blockers.append("Runtime does not authorize training execution.")
-            if kind=="domain" and "verified" not in runtime_status:
+            if kind=="domain" and ("not_verified" in runtime_status or not runtime_status.endswith("verified")):
                 blockers.append("Domain runtime route is not verified.")
             if license_status!="VERIFIED": blockers.append("Base-model license is not verified.")
             if runner_status not in {"registered","verified","implemented"}:
@@ -77,14 +81,26 @@ def build_report(root:Path, queue_path:Path, fleet_path:Path, domain_path:Path)-
                 blockers.append("Domain-specific test path/result is not verified.")
             if benchmark_status not in {"passed","verified","completed"}:
                 blockers.append("Independent benchmark/holdout result is not verified.")
-            blockers.append("No per-target signed run ticket and compute approval are bound by this read-only readiness inventory.")
+            measurements=measurement_by_id.get(str(model_id),{})
+            daily_status={category:measurements.get(category,{}).get("status","UNKNOWN_REPORT_NOT_AVAILABLE" if not distillation_path or not distillation_path.is_file() else "UNKNOWN_NO_MODEL_ROW") for category in
+                ("study_learning_completed","coding_exercise_completed","full_weight_update_completed","image_distillation_completed")}
+            if daily_status["full_weight_update_completed"]!="passed":
+                blockers.append("No signed full-weight update pass is recorded for this target in the current daily distillation report.")
+            ticket_path=str(row.get("run_ticket_path") or "")
+            compute_approval=str(row.get("compute_approval_id") or "")
+            if not ticket_path or not _present(root,ticket_path):
+                blockers.append("Per-target signed training run ticket is missing.")
+            if not compute_approval:
+                blockers.append("Explicit per-target compute approval is missing.")
             ready=not blockers
+            weight_verified=(daily_status["full_weight_update_completed"]=="passed" and present["weights"] and present["training_receipt"])
             records.append({
                 "model_id":model_id,"name":name,"model_class":kind,
                 "parameter_count_target":row.get("parameter_count_target"),
                 "model_status":model_status,"training_status":training_status,
                 "training_readiness":"READY_FOR_SEPARATE_TICKETED_EXECUTION" if ready else "BLOCKED_PRECONDITIONS",
-                "execution_authorized":False,"weights_trained_verified":False,
+                "execution_authorized":False,"weights_trained_verified":weight_verified,
+                "daily_measurement_status":daily_status,
                 "artifact_paths":paths,"artifact_presence":present,
                 "dataset_training_approved":resource.get("dataset_training_approved") is True,
                 "resource_readiness":resource.get("readiness_status","UNKNOWN"),
@@ -111,6 +127,8 @@ def build_report(root:Path, queue_path:Path, fleet_path:Path, domain_path:Path)-
       "ready_for_ticketed_execution":statuses["READY_FOR_SEPARATE_TICKETED_EXECUTION"],
       "blocked_preconditions":statuses["BLOCKED_PRECONDITIONS"],
       "weights_trained_verified":sum(r["weights_trained_verified"] for r in records),
+      "daily_measurement_status_counts":{category:dict(Counter(r["daily_measurement_status"][category] for r in records)) for category in
+        ("study_learning_completed","coding_exercise_completed","full_weight_update_completed","image_distillation_completed")},
       "execution_authorized":False,"automatic_training":False,
       "mastery_orchestrator_summary":queue.get("capability_evidence_summary",{}),
       "source_hashes":queue.get("capability_evidence_source_hashes",{}),
@@ -130,7 +148,8 @@ def render_markdown(report:dict)->str:
       "|---|---|---|---|---|---|---|---|---|---|---|---|---|---|"]
     for r in report["records"]:
         a=r["artifact_presence"]
-        lines.append(f"| {r['model_id']} | {r['name']} | {r['model_class']} | {r['model_status']} | {r['training_status']} | {r['training_readiness']} | {a['weights']} | {a['tokenizer']} | {a['training_receipt']} | {a['private_holdout']} | {r['dataset_training_approved']} | {r['runtime_status']} | {r['benchmark_status']} | {r['mastery_status']} |")
+        m=r["daily_measurement_status"]
+        lines.append(f"| {r['model_id']} | {r['name']} | {r['model_class']} | {r['model_status']} | {r['training_status']} | {r['training_readiness']} | {m['study_learning_completed']} | {m['coding_exercise_completed']} | {m['full_weight_update_completed']} | {m['image_distillation_completed']} | {a['weights']} | {a['tokenizer']} | {a['training_receipt']} | {a['private_holdout']} | {r['dataset_training_approved']} | {r['runtime_status']} | {r['benchmark_status']} | {r['mastery_status']} |")
     lines.extend(["","## Blockers by target",""])
     for r in report["records"]:
         lines.append(f"### {r['name']} ({r['model_id']})")
@@ -147,10 +166,11 @@ def main():
     p.add_argument("--queue",type=Path,default=Path("artifacts/division-mastery/division-mastery-queue.json"))
     p.add_argument("--fleet",type=Path,default=Path("config/model-fleet-120-registry.json"))
     p.add_argument("--domains",type=Path,default=Path("config/domain-55-training-registry.json"))
+    p.add_argument("--distillation-report",type=Path,default=Path("artifacts/daily-distillation-report.json"))
     p.add_argument("--out-json",type=Path,default=Path("reports/buddy-120-training-readiness.json"))
     p.add_argument("--out-markdown",type=Path,default=Path("reports/BUDDY_120_TRAINING_READINESS.md"))
     a=p.parse_args()
-    report=build_report(Path.cwd(),a.queue,a.fleet,a.domains)
+    report=build_report(Path.cwd(),a.queue,a.fleet,a.domains,a.distillation_report)
     a.out_json.parent.mkdir(parents=True,exist_ok=True)
     a.out_json.write_text(json.dumps(report,indent=2,sort_keys=True)+"\n",encoding="utf-8")
     a.out_markdown.parent.mkdir(parents=True,exist_ok=True)
