@@ -26,6 +26,42 @@ def load_json(path: Path) -> dict[str, Any]:
     return value
 
 
+
+def validate_independent_model_row(row: dict[str, Any], label: str, target_parameters: int,
+                                   model_ids: set[str], artifact_roots: set[str]) -> None:
+    model_id = row.get("model_id")
+    if not isinstance(model_id, str) or not model_id.strip() or model_id in model_ids:
+        raise ValueError(f"{label}: model_id must be non-empty and unique across all 120 targets")
+    model_ids.add(model_id)
+    if row.get("model_status") != "SPECIFIED_NOT_TRAINED":
+        raise ValueError(f"{label}: inventory must not claim that weights have been trained")
+    if row.get("parameter_count_target") != target_parameters or row.get("parameter_count_tolerance") != 0:
+        raise ValueError(f"{label}: model must use the exact canonical parameter target")
+    if row.get("training_scope") != "all_model_parameters_full_weight":
+        raise ValueError(f"{label}: full-weight training is required")
+    if row.get("independent_initialization") is not True:
+        raise ValueError(f"{label}: independent initialization is required")
+    if row.get("shared_trainable_weights") is not False or row.get("adapter_only_qualifies") is not False:
+        raise ValueError(f"{label}: shared trainable weights and adapter-only substitutes are prohibited")
+    artifacts = row.get("artifacts")
+    required = {"root", "weights", "tokenizer", "lineage", "optimizer_state", "checkpoint",
+                "dataset_manifest", "training_receipt", "private_holdout", "evaluation_report"}
+    if not isinstance(artifacts, dict) or artifacts.get("status") != "PLANNED_PATHS_NOT_CREATED":
+        raise ValueError(f"{label}: independent artifact manifest must remain planned, not created")
+    if not required.issubset(artifacts):
+        raise ValueError(f"{label}: incomplete independent artifact manifest")
+    root = artifacts.get("root")
+    if not isinstance(root, str) or not root.strip() or root in artifact_roots:
+        raise ValueError(f"{label}: artifact root must be unique across all 120 targets")
+    if Path(root).is_absolute() or ".." in Path(root).parts:
+        raise ValueError(f"{label}: artifact root must be a safe repository-relative path")
+    artifact_roots.add(root)
+    for key in required - {"root"}:
+        value = artifacts.get(key)
+        if not isinstance(value, str) or not value.strip() or Path(value).is_absolute() or ".." in Path(value).parts:
+            raise ValueError(f"{label}: {key} artifact path must be safe and repository-relative")
+
+
 def build_catalog(masterbot_doc: dict[str, Any], domain_doc: dict[str, Any],
                   crosswalk: dict[str, Any]) -> dict[str, Any]:
     masterbots = masterbot_doc.get("masterbot_models")
@@ -61,6 +97,31 @@ def build_catalog(masterbot_doc: dict[str, Any], domain_doc: dict[str, Any],
         if counts.get(key) != expected:
             raise ValueError(f"crosswalk {key} must equal {expected}; found {counts.get(key)!r}")
 
+    independence = masterbot_doc.get("independence") or {}
+    required_flags = (
+        "full_weight_per_model", "independent_initialization", "independent_tokenizer_artifact",
+        "independent_dataset_lineage", "independent_optimizer_state", "independent_checkpoint",
+        "independent_holdout",
+    )
+    if any(independence.get(flag) is not True for flag in required_flags):
+        raise ValueError("120-model fleet must enable every independent full-weight training and artifact flag")
+    if independence.get("shared_trainable_weights_allowed") is not False:
+        raise ValueError("shared trainable model weights must remain prohibited")
+    if domain_doc.get("independent_models") is not True:
+        raise ValueError("55-domain registry must declare independent model identities")
+    target_parameters = masterbot_doc.get("parameter_count_target")
+    if target_parameters != 45038208:
+        raise ValueError("120-model fleet must use the canonical 45,038,208-parameter target")
+
+    model_ids_seen: set[str] = set()
+    artifact_roots_seen: set[str] = set()
+    for row in masterbots:
+        validate_independent_model_row(row, f"MasterBot {row.get('masterbot_id')}",
+                                       target_parameters, model_ids_seen, artifact_roots_seen)
+    for row in domains:
+        validate_independent_model_row(row, f"Domain {row.get('domain_id')}",
+                                       target_parameters, model_ids_seen, artifact_roots_seen)
+
     domain_link_by_id = {row.get("domain_id"): row for row in domain_links}
     masterbot_link_by_id = {str(row.get("masterbot_id")): row for row in masterbot_links}
     if sum(row.get("mapping_status") == "approved_exact_name_match" for row in domain_links) != 45:
@@ -73,6 +134,17 @@ def build_catalog(masterbot_doc: dict[str, Any], domain_doc: dict[str, Any],
         raise ValueError("crosswalk contains a division mapping that still requires review")
     if len(domain_link_by_id) != 55 or len(masterbot_link_by_id) != 65:
         raise ValueError("crosswalk identities must be unique")
+    if {int(value) for value in masterbot_link_by_id if value.isdigit()} != set(range(1, 66)):
+        raise ValueError("crosswalk MasterBot IDs must cover exactly 1..65")
+    primary_links = [row for row in domain_links if row.get("mapping_status") == "approved_exact_name_match"]
+    collaborator_links = [row for row in domain_links if row.get("mapping_status") == "approved_collaborator_mapping"]
+    if len(primary_links) != 45 or {row.get("masterbot_id") for row in primary_links} != set(range(1, 46)):
+        raise ValueError("the 45 primary domain links must map uniquely to MasterBots 1..45")
+    if len(collaborator_links) != 10:
+        raise ValueError("the crosswalk must retain exactly 10 collaborator domain links")
+    shared_ids = {row.get("masterbot_id") for row in masterbot_links if row.get("shared_platform_service") is True}
+    if shared_ids != set(range(46, 66)):
+        raise ValueError("MasterBots 46..65 must remain the 20 independent shared-platform services")
 
     divisions: list[dict[str, Any]] = []
     for row in masterbots:

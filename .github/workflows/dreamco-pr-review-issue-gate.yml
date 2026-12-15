@@ -3,6 +3,7 @@ name: DreamCo PR Review and MR Issue Gate
 on:
   pull_request_target:
     types: [opened, synchronize, reopened, ready_for_review]
+  workflow_dispatch:
 
 permissions:
   contents: read
@@ -28,7 +29,7 @@ jobs:
           fetch-depth: 1
 
       - name: Set up Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: "3.11"
 
@@ -132,3 +133,26 @@ jobs:
           path: artifacts/pr-audit/
           if-no-files-found: error
           retention-days: 30
+
+  manual-auditor-health:
+    if: github.event_name == 'workflow_dispatch'
+    name: Manual PR auditor startup check
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+    steps:
+      - name: Check out trusted default branch
+        uses: actions/checkout@v7
+        with:
+          ref: main
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Set up Python
+        uses: actions/setup-python@v7
+        with:
+          python-version: "3.13"
+      - name: Validate auditor import and syntax
+        run: |
+          python3 -m py_compile scripts/dreamco_pr_and_issue_auditor.py
+          python3 -c "import scripts.dreamco_pr_and_issue_auditor"

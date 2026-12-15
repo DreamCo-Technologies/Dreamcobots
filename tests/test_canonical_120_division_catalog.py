@@ -28,6 +28,19 @@ class Canonical120DivisionCatalogTests(unittest.TestCase):
         self.assertTrue(all(row["division_id"].startswith("masterbot-") for row in rows if row["division_type"] == "masterbot"))
         self.assertTrue(all(row["division_id"].startswith("domain-") for row in rows if row["division_type"] == "domain"))
 
+    def test_builder_rejects_non_independent_or_falsely_trained_rows(self):
+        masterbots = load_json(MASTERBOTS)
+        domains = load_json(DOMAINS)
+        crosswalk = load_json(CROSSWALK)
+        masterbots["masterbot_models"][0]["shared_trainable_weights"] = True
+        with self.assertRaisesRegex(ValueError, "shared trainable"):
+            build_catalog(masterbots, domains, crosswalk)
+
+        masterbots = load_json(MASTERBOTS)
+        masterbots["masterbot_models"][0]["model_status"] = "TRAINED"
+        with self.assertRaisesRegex(ValueError, "must not claim"):
+            build_catalog(masterbots, domains, crosswalk)
+
     def test_approved_crosswalk_counts_are_preserved(self):
         self.assertEqual({
             "masterbot_divisions": 65,
