@@ -6,6 +6,7 @@ from training_college.catalog import COLLEGES, validate_catalog
 from training_college.core import (MetricResult, TrainerStrategy, TrainingContractError, VerifiedDatasetSplit, VerifiedDataSplitBinding, certify_strategy)
 from training_college.college_0_statistical.ngram_markov import NGramMarkovStrategy
 from training_college.targets import validate_canonical_catalog
+from training_college.bakeoff import TrainingDataBatch, run_bakeoffs
 
 
 def verified_binding():
@@ -42,6 +43,41 @@ class BetterCandidate(TrainerStrategy):
         return {"format": "test"}
 
 
+def binding_for(target_id):
+    training = VerifiedDatasetSplit(
+        dataset_id=f"training-{target_id}", manifest_sha256="1" * 64,
+        split_id=f"train-{target_id}", loader_split_id=f"train-{target_id}",
+        data_plane="licensed_training", rights_verified=True, provenance_verified=True,
+        split_hash_verified=True, rights_receipt_sha256="2" * 64,
+        provenance_receipt_sha256="3" * 64, split_receipt_sha256="4" * 64,
+        holdout=False, training_approved=True,
+    )
+    holdout = VerifiedDatasetSplit(
+        dataset_id=f"holdout-{target_id}", manifest_sha256="5" * 64,
+        split_id=f"sealed-{target_id}", loader_split_id=f"sealed-{target_id}",
+        data_plane="evaluation_only_holdout", rights_verified=True, provenance_verified=True,
+        split_hash_verified=True, rights_receipt_sha256="6" * 64,
+        provenance_receipt_sha256="7" * 64, split_receipt_sha256="8" * 64,
+        holdout=True, training_approved=False,
+    )
+    return VerifiedDataSplitBinding(training=training, private_holdout=holdout)
+
+
+class FixtureLoader:
+    def load(self, target):
+        target_id = target["division_id"]
+        binding = binding_for(target_id)
+        train = [
+            {"record_id": f"{target_id}-train-1", "dataset_id": binding.training.dataset_id,
+             "split_id": binding.training.split_id, "text": "red blue red"},
+            {"record_id": f"{target_id}-train-2", "dataset_id": binding.training.dataset_id,
+             "split_id": binding.training.split_id, "text": "red blue green"},
+        ]
+        holdout = [{"record_id": f"{target_id}-holdout-1", "dataset_id": binding.private_holdout.dataset_id,
+                    "split_id": binding.private_holdout.split_id, "text": "red blue green"}]
+        return TrainingDataBatch(train, holdout, binding, "language-v1", binding.private_holdout.split_id)
+
+
 def canonical_catalog():
     divisions = []
     for kind, prefix, count in (("masterbot", "masterbot", 65), ("domain", "domain", 55)):
@@ -74,6 +110,21 @@ class TrainingStrategyCollegeTests(unittest.TestCase):
         self.assertEqual(COLLEGES[0]["strategies"]["higher_order_markov_ngram"], "implemented")
         self.assertEqual(COLLEGES[2]["strategies"]["dora"], "planned")
         self.assertEqual(COLLEGES[4]["strategies"]["white_box_logit_kl_distillation"], "planned")
+
+    def test_bakeoff_runner_executes_all_120_targets_independently(self):
+        targets = canonical_catalog()["divisions"]
+        with tempfile.TemporaryDirectory() as directory:
+            ledger = Path(directory) / "evidence.jsonl"
+            evidence = run_bakeoffs(
+                targets=targets, data_loader=FixtureLoader(),
+                candidate_factory=lambda target: BetterCandidate(),
+                baseline_factory=lambda target: NGramMarkovStrategy(),
+                checkpoint_root=Path(directory) / "checkpoints",
+                evidence_ledger=ledger,
+            )
+            self.assertEqual(len(evidence), 120)
+            self.assertEqual(len({row.division_target for row in evidence}), 120)
+            self.assertEqual(len(ledger.read_text(encoding="utf-8").splitlines()), 120)
 
     def test_canonical_target_binding_preserves_65_plus_55_independent_identities(self):
         targets = validate_canonical_catalog(canonical_catalog())
