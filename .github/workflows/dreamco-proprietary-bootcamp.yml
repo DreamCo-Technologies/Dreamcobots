@@ -29,11 +29,13 @@ on:
       - "contracts/dataset-provenance.schema.json"
       - "config/dreamco-dataset-factory.json"
       - "scripts/source_rights_gate.py"
+      - "scripts/provenance_signature_verifier.py"
       - "scripts/cleanroom_blueprint_extractor.py"
       - "scripts/originality_similarity_checker.py"
       - "scripts/build_curriculum_ownership_manifest.py"
       - "scripts/validate_training_corpus_rights.py"
       - "tests/test_cleanroom_ownership_pipeline.py"
+      - "tests/test_image_training_corpus.py"
       - "scripts/build_image_training_corpus.py"
       - "scripts/evaluate_image_distillation.py"
       - "docs/IMAGE_DISTILLATION.md"
@@ -78,14 +80,14 @@ jobs:
           python3 scripts/build_bootcamp_learning_maps.py
       - name: Run Bootcamp and documentation contract tests
         run: |
-          python3 -m unittest tests.test_proprietary_bootcamp tests.test_bootcamp_release_contract tests.test_cleanroom_ownership_pipeline tests.test_documentation_catalog tests.test_vision_training tests.test_command_center_data
+          python3 -m unittest tests.test_proprietary_bootcamp tests.test_bootcamp_release_contract tests.test_cleanroom_ownership_pipeline tests.test_image_training_corpus tests.test_documentation_catalog tests.test_vision_training tests.test_command_center_data
       - name: Generate repository-wide Command Center snapshots
         run: |
           python3 tools/generate_command_center_data.py
           python3 tools/generate_command_center_data.py --check
       - name: Validate Python and schema syntax
         run: |
-          python3 -m compileall -q buddy/training/vision_training.py buddy/evaluation/vision_evaluator.py scripts/build_dreamco_curriculum.py scripts/validate_bootcamp_release_contract.py scripts/build_documentation_catalog.py scripts/source_rights_gate.py scripts/cleanroom_blueprint_extractor.py scripts/originality_similarity_checker.py scripts/build_curriculum_ownership_manifest.py scripts/build_image_training_corpus.py scripts/evaluate_image_distillation.py
+          python3 -m compileall -q buddy/training/vision_training.py buddy/evaluation/vision_evaluator.py scripts/provenance_signature_verifier.py scripts/build_dreamco_curriculum.py scripts/validate_bootcamp_release_contract.py scripts/build_documentation_catalog.py scripts/source_rights_gate.py scripts/cleanroom_blueprint_extractor.py scripts/originality_similarity_checker.py scripts/build_curriculum_ownership_manifest.py scripts/build_image_training_corpus.py scripts/evaluate_image_distillation.py
           python3 -m json.tool contracts/curriculum-ownership.schema.json >/dev/null
           python3 -m json.tool contracts/dataset-provenance.schema.json >/dev/null
           python3 -m json.tool contracts/image-training-dataset.schema.json >/dev/null
