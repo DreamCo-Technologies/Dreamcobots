@@ -3,7 +3,9 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import os
 import re
+import tempfile
 from abc import ABC, abstractmethod
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -204,12 +206,27 @@ def certify_strategy(*, candidate: TrainerStrategy, baseline: TrainerStrategy,
     candidate_metric = candidate.evaluate(holdout_records, suite_id=suite_id, split_id=split_id)
     if not isinstance(baseline_metric, MetricResult) or not isinstance(candidate_metric, MetricResult):
         raise TrainingContractError("evaluate must return a MetricResult")
+    for label, metric in (("baseline", baseline_metric), ("candidate", candidate_metric)):
+        if metric.suite_id != suite_id or metric.split_id != split_id:
+            raise TrainingContractError(
+                f"{label} metric does not match the requested evaluation suite_id and split_id"
+            )
     improvement = candidate_metric.improvement_over(baseline_metric)
     destination = Path(checkpoint_path)
+    ledger = Path(evidence_ledger)
+    if destination.resolve() == ledger.resolve():
+        raise TrainingContractError("checkpoint_path and evidence_ledger must resolve to different files")
+    if destination.exists() and ledger.exists() and os.path.samefile(destination, ledger):
+        raise TrainingContractError("checkpoint_path and evidence_ledger must not alias the same file")
     destination.parent.mkdir(parents=True, exist_ok=True)
-    candidate.export_checkpoint(destination)
-    if not destination.is_file():
-        raise TrainingContractError("export_checkpoint must create the requested candidate checkpoint file")
+    # Export into a unique, empty staging directory. A pre-existing destination
+    # can never satisfy the requirement that this certification created a checkpoint.
+    with tempfile.TemporaryDirectory(prefix=".training-checkpoint-", dir=destination.parent) as staging_dir:
+        staged_checkpoint = Path(staging_dir) / destination.name
+        candidate.export_checkpoint(staged_checkpoint)
+        if not staged_checkpoint.is_file():
+            raise TrainingContractError("export_checkpoint must create a fresh staged checkpoint file")
+        os.replace(staged_checkpoint, destination)
     tokens_processed = int(candidate_stats.get("tokens_processed", 0))
     if tokens_processed < 0:
         raise TrainingContractError("tokens_processed cannot be negative")
@@ -233,7 +250,6 @@ def certify_strategy(*, candidate: TrainerStrategy, baseline: TrainerStrategy,
         data_binding=asdict(data_binding),
         data_binding_sha256=hashlib.sha256(json.dumps(asdict(data_binding), sort_keys=True).encode("utf-8")).hexdigest(),
     )
-    ledger = Path(evidence_ledger)
     ledger.parent.mkdir(parents=True, exist_ok=True)
     with ledger.open("a", encoding="utf-8") as stream:
         stream.write(json.dumps(asdict(evidence), sort_keys=True) + "\n")
