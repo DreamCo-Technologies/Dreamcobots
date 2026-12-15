@@ -84,10 +84,14 @@ def assess_clean_room_source(source: dict[str, Any], intended_uses: Iterable[str
         elif permission in uses and value is not True:
             failures.append(f"permission_{permission}_not_granted")
 
-    if source.get("attribution_required") not in (True, False):
+    if not isinstance(source.get("attribution_required"), bool):
         failures.append("attribution_required_must_be_explicit_boolean")
-    if source.get("share_alike_required") not in (True, False):
+    if not isinstance(source.get("share_alike_required"), bool):
         failures.append("share_alike_required_must_be_explicit_boolean")
+    if source.get("share_alike_required") is True:
+        failures.append("share_alike_obligation_not_approved_for_proprietary_pipeline")
+    if "train_models" in uses and source.get("ownership_class") in {"third_party_reference_only", "unknown_do_not_publish"}:
+        failures.append("ownership_class_not_eligible_for_model_training")
     if source.get("attribution_required") is True and not _nonempty(source.get("attribution_text")):
         failures.append("required_attribution_text_missing")
 
