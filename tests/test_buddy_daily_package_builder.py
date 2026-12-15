@@ -104,7 +104,7 @@ def test_packages_use_canonical_masterbot_missions_and_domain_profiles(tmp_path)
     assert "telemetry" in master["model"]["focus_areas"]
     assert domain["model"]["mission"] == "Study domain-specific agricultural systems."
     assert "soil" in domain["model"]["focus_areas"]
-    assert master["curriculum_source_status"] == "MISSION_PROFILE_FOUND"
+    assert master["curriculum_source_status"] == "MASTERBOT_MISSION_CONTRACT_FOUND"
     assert domain["curriculum_source_status"] == "MISSION_PROFILE_FOUND"
 
 
