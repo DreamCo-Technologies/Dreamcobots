@@ -56,61 +56,34 @@ class SQLiteEvidenceLedger:
     def _initialize(self) -> None:
         with closing(self._connect()) as conn:
             conn.executescript("""
-                CREATE TABLE IF NOT EXISTS execution_receipts (
-                    receipt_sha256 TEXT PRIMARY KEY,
-                    task_id TEXT NOT NULL,
-                    division_id TEXT,
-                    division_name TEXT,
-                    status TEXT NOT NULL,
-                    quality_score REAL,
-                    latency_ms REAL NOT NULL,
-                    target_repo TEXT,
-                    timestamp_utc TEXT NOT NULL,
+                CREATE TABLE IF NOT EXISTS governed_execution_receipts (
+                    run_id TEXT PRIMARY KEY,
+                    commit_sha TEXT NOT NULL,
+                    capability_id TEXT NOT NULL,
+                    inputs_hash TEXT NOT NULL,
+                    outputs_hash TEXT NOT NULL,
+                    verification_hash TEXT NOT NULL,
+                    status TEXT NOT NULL CHECK(status IN ('VERIFIED','BLOCKED','FAILED')),
+                    latency_ms REAL NOT NULL CHECK(latency_ms >= 0),
+                    exit_status INTEGER NOT NULL,
+                    receipt_sha256 TEXT NOT NULL UNIQUE,
+                    receipt_signature TEXT NOT NULL,
                     receipt_json TEXT NOT NULL,
-                    run_id TEXT,
-                    commit_sha TEXT,
-                    capability_id TEXT,
-                    inputs_hash TEXT,
-                    outputs_hash TEXT,
-                    verification_hash TEXT,
-                    exit_status INTEGER,
-                    receipt_signature TEXT
+                    created_at TEXT NOT NULL
                 );
                 CREATE TABLE IF NOT EXISTS governed_approval_nonces (
                     nonce TEXT PRIMARY KEY,
                     approval_id TEXT NOT NULL UNIQUE,
                     consumed_at TEXT NOT NULL
                 );
-            """)
-            existing = {row[1] for row in conn.execute("PRAGMA table_info(execution_receipts)")}
-            required_columns = {
-                "run_id": "TEXT",
-                "commit_sha": "TEXT",
-                "capability_id": "TEXT",
-                "inputs_hash": "TEXT",
-                "outputs_hash": "TEXT",
-                "verification_hash": "TEXT",
-                "exit_status": "INTEGER",
-                "receipt_signature": "TEXT",
-            }
-            for column, sql_type in required_columns.items():
-                if column not in existing:
-                    conn.execute(f"ALTER TABLE execution_receipts ADD COLUMN {column} {sql_type}")
-            conn.execute(
-                "CREATE UNIQUE INDEX IF NOT EXISTS idx_execution_receipts_run_id "
-                "ON execution_receipts(run_id) WHERE run_id IS NOT NULL"
-            )
-            conn.executescript("""
                 CREATE TABLE IF NOT EXISTS governed_execution_state (
-                    run_id TEXT PRIMARY KEY,
-                    receipt_sha256 TEXT NOT NULL UNIQUE
-                        REFERENCES execution_receipts(receipt_sha256),
+                    run_id TEXT PRIMARY KEY REFERENCES governed_execution_receipts(run_id),
                     capability_id TEXT NOT NULL,
                     state_sha256 TEXT NOT NULL,
                     state_json TEXT NOT NULL,
                     committed_at TEXT NOT NULL
                 );
-            """)
+            )")
 
     def consume_approval_nonce(self, nonce: str, approval_id: str) -> None:
         if not nonce or not approval_id:
@@ -131,18 +104,16 @@ class SQLiteEvidenceLedger:
         with closing(self._connect()) as conn:
             conn.execute("BEGIN IMMEDIATE")
             conn.execute("""
-                INSERT INTO execution_receipts (
-                    receipt_sha256, task_id, division_id, division_name, status, quality_score,
-                    latency_ms, target_repo, timestamp_utc, receipt_json, run_id, commit_sha,
-                    capability_id, inputs_hash, outputs_hash, verification_hash, exit_status,
-                    receipt_signature
-                ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+                INSERT INTO governed_execution_receipts (
+                    run_id, commit_sha, capability_id, inputs_hash, outputs_hash, verification_hash,
+                    status, latency_ms, exit_status, receipt_sha256, receipt_signature, receipt_json, created_at
+                ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)
             """, (
-                receipt["receipt_sha256"], receipt["run_id"], None, None, receipt["status"], None,
-                receipt["latency_ms"], "DreamCo-Technologies/Dreamcobots", receipt["created_at"],
-                json.dumps(receipt, sort_keys=True), receipt["run_id"], receipt["commit_sha"],
-                receipt["capability_id"], receipt["inputs_hash"], receipt["outputs_hash"],
-                receipt["verification_hash"], receipt["exit_status"], receipt["receipt_signature"],
+                receipt["run_id"], receipt["commit_sha"], receipt["capability_id"],
+                receipt["inputs_hash"], receipt["outputs_hash"], receipt["verification_hash"],
+                receipt["status"], receipt["latency_ms"], receipt["exit_status"],
+                receipt["receipt_sha256"], receipt["receipt_signature"],
+                json.dumps(receipt, sort_keys=True), receipt["created_at"],
             ))
             if state is not None:
                 state_json = json.dumps(state, sort_keys=True, allow_nan=False)
