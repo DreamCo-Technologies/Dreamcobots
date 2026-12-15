@@ -23,6 +23,11 @@ class BioGenomicsAgent:
     def search_gene_records(self, query: str, *, limit: int = 10, authorization=None) -> dict[str, Any]:
         return (self.collectors or ResearchCollectors()).ncbi_gene_search(query, limit=limit, authorization=authorization)
 
+    def fetch_gene_summaries(self, record_ids: list[str], *, authorization=None) -> dict[str, Any]:
+        return (self.collectors or ResearchCollectors()).ncbi_gene_summaries(
+            record_ids, authorization=authorization
+        )
+
     def search_compound_records(self, query: str, *, limit: int = 10, authorization=None) -> dict[str, Any]:
         return (self.collectors or ResearchCollectors()).chembl_molecule_search(query, limit=limit, authorization=authorization)
 
