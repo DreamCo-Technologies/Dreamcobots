@@ -412,33 +412,85 @@ class ConsentPolicyStore:
         self, *, tenant_id: str, inviter_id: str,
         requested_purposes: Iterable[str], requested_operations: Iterable[str] = ("enroll", "generate"),
         commercial_requested: bool = False, ttl_seconds: int = 86400,
+        asset_id: str = "", intended_subject_id: str = "", requested_modality: str = "",
+        requested_channels: Iterable[str] = (), requested_territories: Iterable[str] = (),
+        allowed_transformations: Iterable[str] = (), attribution_required: bool = True,
+        allow_sublicensing: bool = False, synthetic_disclosure_required: bool = True,
+        tier: str = "peer_shared", royalty_bps: int = 0, price_cents: int = 0,
     ) -> str:
         purposes = sorted(set(requested_purposes))
         operations = sorted(set(requested_operations))
+        channels = sorted(set(requested_channels))
+        territories = sorted(set(requested_territories))
+        transformations = sorted(set(allowed_transformations))
+        tiers = {"synthetic_original", "peer_shared", "creator_monetized",
+                 "commercial_broadcast", "theatrical_film"}
         if not tenant_id or not inviter_id or not purposes or not set(purposes) <= PURPOSES:
             raise ValueError("tenant, inviter, and valid requested purposes are required")
         if not operations or not set(operations) <= OPERATIONS:
             raise ValueError("requested operations are invalid")
         if not 60 <= ttl_seconds <= 7 * 86400:
             raise ValueError("invite TTL must be between 60 seconds and 7 days")
+        if tier not in tiers or not 0 <= royalty_bps <= 9000 or price_cents < 0:
+            raise ValueError("license tier, royalty, or price is invalid")
+        if requested_modality and requested_modality not in MODALITIES:
+            raise ValueError("requested modality is invalid")
+        if asset_id and not requested_modality:
+            raise ValueError("asset-specific invitations require an explicit modality")
+        is_commercial = tier in {"creator_monetized", "commercial_broadcast", "theatrical_film"} or price_cents > 0
+        if is_commercial and not commercial_requested:
+            raise ConsentPolicyError("commercial tier or price requires an explicit commercial request")
+        if (commercial_requested or asset_id) and (not channels or not territories):
+            raise ConsentPolicyError("asset and commercial invitations require explicit channels and territories")
+        if any(not isinstance(value, str) or not value or len(value) > 64 for value in channels + territories + transformations):
+            raise ValueError("scope values must be non-empty strings of at most 64 characters")
         invite_id = "inv_" + uuid.uuid4().hex
         nonce = secrets.token_bytes(32)
         expires = self._clock() + ttl_seconds
+        signing = {
+            "signing_key_id": self.signer.key_id,
+            "signing_key_version": self.signer.key_version,
+            "signing_algorithm": self.signer.algorithm,
+            "signing_context": self.signer.signing_context,
+        }
         signed_fields = {
             "invite_id": invite_id, "nonce": _b64(nonce), "tenant_id": tenant_id,
             "inviter_id": inviter_id, "purposes": purposes, "operations": operations,
             "commercial": bool(commercial_requested), "expires_at": expires,
+            "asset_id": asset_id, "intended_subject_id": intended_subject_id,
+            "requested_modality": requested_modality, "channels": channels,
+            "territories": territories, "transformations": transformations,
+            "attribution_required": bool(attribution_required),
+            "allow_sublicensing": bool(allow_sublicensing),
+            "synthetic_disclosure_required": bool(synthetic_disclosure_required),
+            "tier": tier, "royalty_bps": royalty_bps, "price_cents": price_cents,
+            **signing,
         }
-        signature = hmac.new(self._invite_key, _canonical(signed_fields), hashlib.sha256).digest()
-        token = ".".join((invite_id, _b64(nonce), _b64(signature)))
+        signature_bytes = base64.b64decode(
+            self.signer.sign_digest(canonical_payload_digest(signed_fields)), validate=True
+        )
+        token = ".".join((invite_id, _b64(nonce), _b64(signature_bytes)))
+        columns = (
+            "invite_id,nonce_sha256,tenant_id,inviter_id,requested_purposes,requested_operations,"
+            "commercial_requested,expires_at,consumed_at,consumed_by,requested_channels,"
+            "requested_territories,allowed_transformations,attribution_required,allow_sublicensing,"
+            "synthetic_disclosure_required,asset_id,intended_subject_id,requested_modality,tier,"
+            "royalty_bps,price_cents,signing_key_id,signing_key_version,signing_algorithm,signing_context"
+        )
+        placeholders = ",".join("?" for _ in range(26))
+        values = (
+            invite_id, hashlib.sha256(nonce).hexdigest(), tenant_id, inviter_id,
+            json.dumps(purposes), json.dumps(operations), int(commercial_requested), expires,
+            None, None, json.dumps(channels), json.dumps(territories), json.dumps(transformations),
+            int(attribution_required), int(allow_sublicensing), int(synthetic_disclosure_required),
+            asset_id, intended_subject_id, requested_modality, tier, royalty_bps, price_cents,
+            signing["signing_key_id"], signing["signing_key_version"],
+            signing["signing_algorithm"], signing["signing_context"],
+        )
         with self._connect() as db:
             db.execute("BEGIN IMMEDIATE")
             try:
-                db.execute(
-                    "INSERT INTO media_invites VALUES (?,?,?,?,?,?,?,?,NULL,NULL)",
-                    (invite_id, hashlib.sha256(nonce).hexdigest(), tenant_id, inviter_id,
-                     json.dumps(purposes), json.dumps(operations), int(commercial_requested), expires),
-                )
+                db.execute(f"INSERT INTO media_invites ({columns}) VALUES ({placeholders})", values)
                 self._audit(db, tenant_id, inviter_id, "INVITE_CREATED", invite_id, "PENDING")
                 db.execute("COMMIT")
             except Exception:
