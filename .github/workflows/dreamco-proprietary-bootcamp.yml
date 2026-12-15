@@ -61,6 +61,8 @@ jobs:
       - uses: actions/setup-python@v7
         with:
           python-version: "3.13"
+      - name: Install the cryptographic provenance verifier dependency
+        run: python3 -m pip install --disable-pip-version-check "cryptography>=44,<47"
       - name: Validate the canonical 120-target contract
         run: python3 scripts/validate_120_division_education_contract.py
       - name: Compile and validate seven-college G0-G6 curriculum
