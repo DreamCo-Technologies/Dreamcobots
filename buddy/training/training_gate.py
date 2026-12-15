@@ -9,6 +9,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
+import os
 import re
 import time
 import unicodedata
@@ -22,6 +23,18 @@ ALLOWED_LICENSES = {
 }
 MAX_TICKET_TTL_SECONDS = 24 * 60 * 60
 MAX_WORKER_ATTESTATION_AGE_SECONDS = 60 * 60
+
+
+def trusted_key_fingerprints_from_env() -> dict[str, str]:
+    """Load trust-anchor fingerprints from protected runtime environment variables."""
+    names = {
+        "dataset": "BUDDY_TRAINING_DATASET_PUBLIC_KEY_SHA256",
+        "ticket": "BUDDY_TRAINING_TICKET_PUBLIC_KEY_SHA256",
+        "compute": "BUDDY_TRAINING_COMPUTE_PUBLIC_KEY_SHA256",
+        "worker": "BUDDY_TRAINING_WORKER_PUBLIC_KEY_SHA256",
+        "worker_policy": "BUDDY_TRAINING_WORKER_POLICY_PUBLIC_KEY_SHA256",
+    }
+    return {role: os.environ.get(name, "") for role, name in names.items()}
 
 
 @dataclass(frozen=True)
