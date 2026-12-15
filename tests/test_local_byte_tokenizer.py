@@ -41,10 +41,11 @@ class LocalByteTokenizerTests(unittest.TestCase):
 
     def test_scratch_tokenizer_defaults_to_native_backend(self):
         trainer = (MODULE.parents[0] / "train_tokenizer.py").read_text(encoding="utf-8")
-        self.assertIn('choices=["local_byte", "huggingface"], default="local_byte"', trainer)
+        self.assertIn('choices=["local_bpe", "local_byte", "huggingface"], default="local_bpe"', trainer)
         self.assertIn('default=512', trainer)
         self.assertIn("require_network_namespace_isolation", trainer)
-        self.assertIn('"huggingface_dependency": False', trainer)
+        self.assertIn('"tokenizer_learned_from_corpus": True', trainer)
+        self.assertIn('"backend": "dreamco_local_bpe"', trainer)
 
     def test_packer_loads_native_artifact_before_optional_transformers(self):
         packer = (MODULE.parents[0] / "pack_tokens.py").read_text(encoding="utf-8")
