@@ -2,7 +2,7 @@ from __future__ import annotations
 import tempfile
 import unittest
 from pathlib import Path
-from training_college.catalog import COLLEGES, validate_catalog
+from training_college.catalog import CLASSICAL_METHODS, COLLEGES, RUNTIME_IMPLEMENTATION_STATUS, validate_catalog
 from training_college.core import (MetricResult, TrainerStrategy, TrainingContractError, VerifiedDatasetSplit, VerifiedDataSplitBinding, certify_strategy)
 from training_college.college_0_statistical.ngram_markov import NGramMarkovStrategy
 from training_college.targets import validate_canonical_catalog
@@ -128,6 +128,43 @@ class TrainingStrategyCollegeTests(unittest.TestCase):
         self.assertEqual(COLLEGES[0]["strategies"]["higher_order_markov_ngram"], "implemented")
         self.assertEqual(COLLEGES[2]["strategies"]["dora"], "planned")
         self.assertEqual(COLLEGES[4]["strategies"]["white_box_logit_kl_distillation"], "planned")
+
+    def test_failure_registry_ids_and_statuses_are_consistent(self):
+        registry = Path(__file__).resolve().parents[1] / "docs" / "engineering" / "FAILURE_REGISTRY.md"
+        content = registry.read_text(encoding="utf-8")
+        rows = [line for line in content.splitlines() if line.startswith("| DC-FIX-")]
+        identifiers = [line.split("|")[1].strip() for line in rows]
+        self.assertEqual(len(identifiers), len(set(identifiers)))
+        self.assertEqual(identifiers, [f"DC-FIX-{index:06d}" for index in range(1, len(identifiers) + 1)])
+        allowed = {
+            "DISCOVERED", "INVESTIGATING", "ROOT_CAUSE_CONFIRMED", "REPAIR_IN_PROGRESS",
+            "REPAIR_IMPLEMENTED", "REPOSITORY_TESTED", "SANDBOX_TESTED",
+            "INTEGRATION_TESTED", "INDEPENDENTLY_VERIFIED", "CLOSED",
+        }
+        for line in rows:
+            self.assertIn(line.split("|")[-2].strip(), allowed)
+
+    def test_runtime_status_is_explicit_and_evidence_scoped(self):
+        self.assertEqual(
+            set(RUNTIME_IMPLEMENTATION_STATUS["higher_order_markov_ngram"]),
+            {"python", "c", "rust", "swift"},
+        )
+        self.assertEqual(
+            RUNTIME_IMPLEMENTATION_STATUS["higher_order_markov_ngram"],
+            {
+                "python": "implemented_unverified",
+                "c": "verified",
+                "rust": "verified",
+                "swift": "verified",
+            },
+        )
+        for strategy_id, statuses in RUNTIME_IMPLEMENTATION_STATUS.items():
+            self.assertEqual(set(statuses), {"python", "c", "rust", "swift"})
+            self.assertTrue(all(status in {"planned", "implemented_unverified", "verified"} for status in statuses.values()))
+
+    def test_classical_catalog_contains_100_methods_and_valid_assignments(self):
+        self.assertEqual(len(CLASSICAL_METHODS), 100)
+        self.assertEqual(validate_catalog(), [])
 
     def test_bakeoff_runner_rejects_reused_strategy_instances(self):
         targets = canonical_catalog()["divisions"][:2]
@@ -309,6 +346,43 @@ class TrainingStrategyCollegeTests(unittest.TestCase):
             self.assertEqual(evidence.promotion_status, "ELIGIBLE_FOR_SEPARATE_REVIEW")
             self.assertTrue(evidence.checkpoint_sha256)
             self.assertEqual(len((Path(directory) / "evidence.jsonl").read_text().splitlines()), 1)
+
+    def test_certification_rejects_checkpoint_ledger_path_collision(self):
+        train = [{"record_id": "t1", "dataset_id": "training-dataset-v1", "split_id": "train-split-v1", "text": "red blue red"}]
+        holdout = [{"record_id": "h1", "dataset_id": "private-holdout-v1", "split_id": "sealed-holdout-v1", "text": "red blue green"}]
+        with tempfile.TemporaryDirectory() as directory:
+            same_path = Path(directory) / "evidence.jsonl"
+            with self.assertRaisesRegex(TrainingContractError, "different files"):
+                certify_strategy(candidate=BetterCandidate(), baseline=NGramMarkovStrategy(),
+                    train_records=train, holdout_records=holdout, data_binding=verified_binding(),
+                    division_target="masterbot-001", suite_id="language-v1", split_id="sealed-holdout-v1",
+                    checkpoint_path=same_path, evidence_ledger=same_path)
+
+    def test_certification_rejects_preexisting_checkpoint_destination(self):
+        train = [{"record_id": "t1", "dataset_id": "training-dataset-v1", "split_id": "train-split-v1", "text": "red blue red"}]
+        holdout = [{"record_id": "h1", "dataset_id": "private-holdout-v1", "split_id": "sealed-holdout-v1", "text": "red blue green"}]
+        with tempfile.TemporaryDirectory() as directory:
+            destination = Path(directory) / "candidate.json"
+            destination.write_text("stale-checkpoint", encoding="utf-8")
+            with self.assertRaisesRegex(TrainingContractError, "already exists"):
+                certify_strategy(candidate=BetterCandidate(), baseline=NGramMarkovStrategy(),
+                    train_records=train, holdout_records=holdout, data_binding=verified_binding(),
+                    division_target="masterbot-001", suite_id="language-v1", split_id="sealed-holdout-v1",
+                    checkpoint_path=destination, evidence_ledger=Path(directory) / "evidence.jsonl")
+
+    def test_certification_rejects_noop_checkpoint_export(self):
+        class NoopCandidate(BetterCandidate):
+            def export_checkpoint(self, destination: Path):
+                return {"format": "no-op"}
+        train = [{"record_id": "t1", "dataset_id": "training-dataset-v1", "split_id": "train-split-v1", "text": "red blue red"}]
+        holdout = [{"record_id": "h1", "dataset_id": "private-holdout-v1", "split_id": "sealed-holdout-v1", "text": "red blue green"}]
+        with tempfile.TemporaryDirectory() as directory:
+            with self.assertRaisesRegex(TrainingContractError, "fresh, non-empty regular staging file"):
+                certify_strategy(candidate=NoopCandidate(), baseline=NGramMarkovStrategy(),
+                    train_records=train, holdout_records=holdout, data_binding=verified_binding(),
+                    division_target="masterbot-001", suite_id="language-v1", split_id="sealed-holdout-v1",
+                    checkpoint_path=Path(directory) / "candidate.json",
+                    evidence_ledger=Path(directory) / "evidence.jsonl")
 
 
 if __name__ == "__main__":

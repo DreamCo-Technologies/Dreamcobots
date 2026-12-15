@@ -3,7 +3,9 @@ from __future__ import annotations
 import hashlib
 import json
 import math
+import os
 import re
+import uuid
 from abc import ABC, abstractmethod
 from dataclasses import asdict, dataclass
 from pathlib import Path
@@ -31,8 +33,8 @@ class MetricResult:
             raise TrainingContractError("direction must be 'minimize' or 'maximize'")
         if self.split_role != "private_holdout":
             raise TrainingContractError("certification metrics must come from a private_holdout split")
-        if isinstance(self.value, bool) or not math.isfinite(float(self.value)):
-            raise TrainingContractError("metric value must be a finite number")
+        if isinstance(self.value, bool) or not isinstance(self.value, (int, float)) or not math.isfinite(float(self.value)):
+            raise TrainingContractError("metric value must be a finite numeric value")
         if isinstance(self.sample_count, bool) or not isinstance(self.sample_count, int) or self.sample_count <= 0:
             raise TrainingContractError("sample_count must be a positive integer")
 
@@ -197,7 +199,7 @@ def certify_strategy(*, candidate: TrainerStrategy, baseline: TrainerStrategy,
         raise TrainingContractError("canonical division_target, suite_id, and split_id are required")
     if baseline.college_id != "college_0_statistical":
         raise TrainingContractError("certification baseline must be a College 0 statistical strategy")
-    if isinstance(min_improvement, bool) or not math.isfinite(min_improvement) or min_improvement < 0:
+    if isinstance(min_improvement, bool) or not isinstance(min_improvement, (int, float)) or not math.isfinite(float(min_improvement)) or min_improvement < 0:
         raise TrainingContractError("min_improvement must be a finite non-negative number")
     if not isinstance(data_binding, VerifiedDataSplitBinding):
         raise TrainingContractError("a verified training/private-holdout data binding is required")
@@ -217,13 +219,33 @@ def certify_strategy(*, candidate: TrainerStrategy, baseline: TrainerStrategy,
             raise TrainingContractError("evaluators must score the requested benchmark suite and exact private holdout split")
     improvement = candidate_metric.improvement_over(baseline_metric)
     destination = Path(checkpoint_path)
+    ledger = Path(evidence_ledger)
+    if destination.resolve(strict=False) == ledger.resolve(strict=False):
+        raise TrainingContractError("checkpoint_path and evidence_ledger must resolve to different files")
     destination.parent.mkdir(parents=True, exist_ok=True)
-    candidate.export_checkpoint(destination)
-    if not destination.is_file():
-        raise TrainingContractError("export_checkpoint must create the requested candidate checkpoint file")
-    tokens_processed = int(candidate_stats.get("tokens_processed", 0))
-    if tokens_processed < 0:
-        raise TrainingContractError("tokens_processed cannot be negative")
+    ledger.parent.mkdir(parents=True, exist_ok=True)
+    if destination.exists() or destination.is_symlink():
+        raise TrainingContractError("candidate checkpoint destination already exists; refusing to overwrite it")
+
+    tokens_value = candidate_stats.get("tokens_processed", 0)
+    if (isinstance(tokens_value, bool) or not isinstance(tokens_value, (int, float))
+            or not math.isfinite(float(tokens_value)) or int(tokens_value) != tokens_value or tokens_value < 0):
+        raise TrainingContractError("tokens_processed must be a finite non-negative integer")
+    tokens_processed = int(tokens_value)
+
+    staging = destination.with_name(f".{destination.name}.{uuid.uuid4().hex}.staging")
+    try:
+        candidate.export_checkpoint(staging)
+        if not staging.is_file() or staging.is_symlink() or staging.stat().st_size <= 0:
+            raise TrainingContractError("export_checkpoint must create a fresh, non-empty regular staging file")
+        try:
+            os.link(staging, destination)
+        except FileExistsError as exc:
+            raise TrainingContractError("candidate checkpoint destination already exists; refusing to overwrite it") from exc
+        staging.unlink()
+    finally:
+        if staging.exists():
+            staging.unlink()
     passed = improvement > min_improvement
     evidence = TrainingEvidence(
         schema="dreamco.training_evidence.v1",
@@ -244,8 +266,6 @@ def certify_strategy(*, candidate: TrainerStrategy, baseline: TrainerStrategy,
         data_binding=asdict(data_binding),
         data_binding_sha256=hashlib.sha256(json.dumps(asdict(data_binding), sort_keys=True).encode("utf-8")).hexdigest(),
     )
-    ledger = Path(evidence_ledger)
-    ledger.parent.mkdir(parents=True, exist_ok=True)
     with ledger.open("a", encoding="utf-8") as stream:
         stream.write(json.dumps(asdict(evidence), sort_keys=True) + "\n")
     return evidence
