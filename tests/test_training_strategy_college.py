@@ -5,6 +5,7 @@ from pathlib import Path
 from training_college.catalog import COLLEGES, validate_catalog
 from training_college.core import MetricResult, TrainerStrategy, TrainingContractError, certify_strategy
 from training_college.college_0_statistical.ngram_markov import NGramMarkovStrategy
+from training_college.targets import validate_canonical_catalog
 
 
 class BetterCandidate(TrainerStrategy):
@@ -21,6 +22,22 @@ class BetterCandidate(TrainerStrategy):
         return {"format": "test"}
 
 
+def canonical_catalog():
+    divisions = []
+    for kind, prefix, count in (("masterbot", "masterbot", 65), ("domain", "domain", 55)):
+        for index in range(1, count + 1):
+            divisions.append({
+                "division_id": f"{prefix}-{index:03d}", "division_type": kind,
+                "division_name": f"{kind.title()} {index}", "model_id": f"{prefix}-model-{index:03d}",
+                "model_status": "SPECIFIED_NOT_TRAINED", "parameter_count_target": 45038208,
+                "training_scope": "all_model_parameters_full_weight", "independent_initialization": True,
+                "shared_trainable_weights": False, "adapter_only_qualifies": False,
+                "artifacts": {"status": "PLANNED_PATHS_NOT_CREATED", "root": f"artifacts/models/{prefix}-{index:03d}"}
+            })
+    return {"schema": "dreamco.canonical_120_division_catalog.v1",
+            "canonical_division_count": 120, "divisions": divisions}
+
+
 class TrainingStrategyCollegeTests(unittest.TestCase):
     def test_catalog_has_seven_colleges_and_explicit_status(self):
         self.assertEqual(len(COLLEGES), 7)
@@ -28,6 +45,24 @@ class TrainingStrategyCollegeTests(unittest.TestCase):
         self.assertEqual(COLLEGES[0]["strategies"]["higher_order_markov_ngram"], "implemented")
         self.assertEqual(COLLEGES[2]["strategies"]["dora"], "planned")
         self.assertEqual(COLLEGES[4]["strategies"]["white_box_logit_kl_distillation"], "planned")
+
+    def test_canonical_target_binding_preserves_65_plus_55_independent_identities(self):
+        targets = validate_canonical_catalog(canonical_catalog())
+        self.assertEqual(len(targets), 120)
+        self.assertEqual(sum(row["division_type"] == "masterbot" for row in targets), 65)
+        self.assertEqual(sum(row["division_type"] == "domain" for row in targets), 55)
+
+    def test_canonical_target_binding_rejects_shared_weights(self):
+        catalog = canonical_catalog()
+        catalog["divisions"][0]["shared_trainable_weights"] = True
+        with self.assertRaisesRegex(TrainingContractError, "shared or adapter-only"):
+            validate_canonical_catalog(catalog)
+
+    def test_canonical_target_binding_rejects_wrong_parameter_target(self):
+        catalog = canonical_catalog()
+        catalog["divisions"][0]["parameter_count_target"] = 45000000
+        with self.assertRaisesRegex(TrainingContractError, "45,038,208"):
+            validate_canonical_catalog(catalog)
 
     def test_metric_direction_is_normalized(self):
         baseline = MetricResult("accuracy", 0.70, "maximize", "suite-a", "holdout-a", 100)
