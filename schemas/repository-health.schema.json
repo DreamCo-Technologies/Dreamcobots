@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:dreamco:schemas:repository-health:v1",
+  "title": "DreamCo Exact-Commit Repository Health",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "repository", "commit_sha", "generated_at", "status", "checks", "evidence"],
+  "properties": {
+    "schema": {"const": "dreamco.repository_health.v1"},
+    "repository": {"type": "string", "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"},
+    "commit_sha": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "generated_at": {"type": "string", "format": "date-time"},
+    "status": {"enum": ["HEALTHY", "DEGRADED", "BLOCKED", "UNKNOWN"]},
+    "checks": {"type": "object", "additionalProperties": {"type": "boolean"}},
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["check_name", "run_id", "commit_sha", "conclusion", "url"],
+        "properties": {
+          "check_name": {"type": "string", "minLength": 1},
+          "run_id": {"type": "integer", "minimum": 1},
+          "commit_sha": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+          "conclusion": {"enum": ["success", "failure", "cancelled", "skipped", "neutral"]},
+          "url": {"type": "string", "format": "uri"}
+        }
+      }
+    }
+  }
+}
