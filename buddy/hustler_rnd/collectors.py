@@ -195,6 +195,40 @@ class ResearchCollectors:
         return {"source_id": "pubmed", "records": records,
                 "rights_status": "REVIEW_REQUIRED", "training_eligible": False}
 
+    def ncbi_gene_summaries(self, record_ids: list[str], *, authorization: Any = None) -> dict[str, Any]:
+        self._require_source_authorization("ncbi_gene", authorization)
+        if not os.environ.get("NCBI_EMAIL", "").strip():
+            raise CollectorError("NCBI_EMAIL_required_by_policy")
+        if not isinstance(record_ids, list) or not 1 <= len(record_ids) <= 20:
+            raise ValueError("record_ids must contain 1 to 20 NCBI Gene IDs")
+        if any(not isinstance(value, str) or not value.isdigit() for value in record_ids):
+            raise ValueError("NCBI Gene record IDs must be numeric strings")
+        self._ncbi_rate.wait()
+        params = {"db": "gene", "id": ",".join(record_ids), "retmode": "json",
+                  "tool": "dreamco_buddy_hustler_rnd", "email": os.environ["NCBI_EMAIL"].strip()}
+        if os.environ.get("NCBI_API_KEY"):
+            params["api_key"] = os.environ["NCBI_API_KEY"].strip()
+        payload = self._get_json("https://eutils.ncbi.nlm.nih.gov/entrez/eutils/esummary.fcgi?" + urlencode(params))
+        result = payload.get("result", {})
+        uids = result.get("uids", [])
+        if not isinstance(uids, list):
+            raise CollectorError("ncbi_gene_summary_missing_uids")
+        records = []
+        for uid in uids:
+            row = result.get(str(uid), {})
+            if not isinstance(row, dict):
+                continue
+            symbol = str(row.get("name") or "")
+            description = str(row.get("description") or "")
+            organism = str((row.get("organism") or {}).get("scientificname") or "")
+            finding = f"Gene record {uid}: {symbol}; {description}; organism: {organism}".strip()
+            records.append({"source_id": "ncbi_gene", "record_id": str(uid),
+                            "data_classification": "public", "rights_status": "REVIEW_REQUIRED",
+                            "finding": finding[:3000], "gene_symbol": symbol,
+                            "description": description[:1000], "organism": organism[:500]})
+        return {"source_id": "ncbi_gene", "records": records,
+                "rights_status": "REVIEW_REQUIRED", "training_eligible": False}
+
     def chembl_molecule_search(self, query: str, *, limit: int = 10, authorization: Any = None) -> dict[str, Any]:
         self._require_source_authorization("chembl", authorization)
         if not isinstance(query, str) or not query.strip() or len(query) > 200:
@@ -208,8 +242,13 @@ class ResearchCollectors:
         if not isinstance(molecules, list):
             raise CollectorError("chembl_response_missing_molecules")
         return {"source_id": "chembl", "query": query,
-                "records": [{"molecule_chembl_id": m.get("molecule_chembl_id"),
-                             "pref_name": m.get("pref_name")} for m in molecules if isinstance(m, dict)],
+                "records": [{"source_id": "chembl",
+                             "record_id": str(m.get("molecule_chembl_id") or ""),
+                             "data_classification": "public", "rights_status": "REVIEW_REQUIRED",
+                             "finding": f"ChEMBL molecule {m.get('molecule_chembl_id')}: {m.get('pref_name') or 'preferred name not supplied'}",
+                             "molecule_chembl_id": m.get("molecule_chembl_id"),
+                             "pref_name": m.get("pref_name")}
+                            for m in molecules if isinstance(m, dict) and m.get("molecule_chembl_id")],
                 "rights_status": "REVIEW_REQUIRED", "training_eligible": False}
 
     def chembl_activity_search(self, target_chembl_id: str, *, limit: int = 10,
@@ -226,14 +265,16 @@ class ResearchCollectors:
         if not isinstance(activities, list):
             raise CollectorError("chembl_response_missing_activities")
         return {"source_id": "chembl", "target_chembl_id": target_chembl_id,
-                "records": [{"record_id": str(row.get("activity_id") or ""),
+                "records": [{"source_id": "chembl", "record_id": str(row.get("activity_id") or ""),
+                             "data_classification": "public", "rights_status": "REVIEW_REQUIRED",
+                             "finding": f"Assay activity {row.get('activity_id')} for molecule {row.get('molecule_chembl_id')} against target {target_chembl_id}: {row.get('standard_type')} {row.get('standard_value')} {row.get('standard_units')}; pChEMBL {row.get('pchembl_value')}.",
                              "molecule_chembl_id": row.get("molecule_chembl_id"),
                              "assay_chembl_id": row.get("assay_chembl_id"),
                              "standard_type": row.get("standard_type"),
                              "standard_value": row.get("standard_value"),
                              "standard_units": row.get("standard_units"),
                              "pchembl_value": row.get("pchembl_value")}
-                            for row in activities if isinstance(row, dict)],
+                            for row in activities if isinstance(row, dict) and row.get("activity_id")],
                 "interpretation": "assay records are context-specific observations, not clinical efficacy or validated binding claims",
                 "rights_status": "REVIEW_REQUIRED", "training_eligible": False}
 
