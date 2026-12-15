@@ -44,11 +44,42 @@ class LocalByteTokenizerTests(unittest.TestCase):
         self.assertIn('choices=["local_byte", "huggingface"], default="local_byte"', trainer)
         self.assertIn('default=512', trainer)
         self.assertIn("require_network_namespace_isolation", trainer)
-        self.assertIn('"huggingface_dependency": False', trainer)
+        self.assertIn('"tokenizer_learned_from_corpus": True', trainer)
+        self.assertIn('"backend": "dreamco_local_byte"', trainer)
+
+    def test_corpus_trained_bpe_merges_preserve_utf8_and_round_trip(self):
+        from buddy.learning.byte_bpe_trainer import train_byte_bpe
+        terms = ["dreamco", "buddy", "assistant", "repository", "tokenizer", "training", "numpy", "verified"]
+        rows = [f"{terms[index % len(terms)]} {terms[(index * 3 + 1) % len(terms)]} {index:04d}".encode("utf-8") for index in range(120)]
+        learned = train_byte_bpe(rows + rows, vocab_size=300)
+        self.assertEqual(learned["vocab_size"], 300)
+        self.assertEqual(len(learned["merges"]), 44)
+        tokenizer = LocalByteTokenizer(312, merges=learned["merges"])
+        sample = "DreamCo Buddy — tokenizer 🚀"
+        encoded = tokenizer.encode(sample)
+        self.assertLess(len(encoded), len(sample.encode("utf-8")))
+        self.assertEqual(tokenizer.decode(encoded), sample)
+        self.assertEqual(tokenizer.decode(tokenizer.encode(sample, add_special_tokens=True), skip_special_tokens=True), sample)
+
+    def test_corpus_trained_bpe_artifact_saves_and_reloads_exact_ids(self):
+        from buddy.learning.byte_bpe_trainer import train_byte_bpe
+        rows = [("dreamco buddy assistant training workflow " + str(index)).encode("utf-8") for index in range(100)]
+        learned = train_byte_bpe(rows + rows, vocab_size=300)
+        tokenizer = LocalByteTokenizer(312, merges=learned["merges"])
+        with tempfile.TemporaryDirectory() as tmp:
+            tokenizer.save_pretrained(Path(tmp))
+            payload = __import__("json").loads((Path(tmp) / "tokenizer.json").read_text(encoding="utf-8"))
+            self.assertEqual(payload["schema"], "dreamco.local_byte_tokenizer.v3")
+            self.assertTrue(payload["tokenizer_learned_from_corpus"])
+            loaded = LocalByteTokenizer.from_pretrained(Path(tmp))
+            text = "DreamCo's learned byte-BPE tokenizer"
+            self.assertEqual(loaded.encode(text), tokenizer.encode(text))
+            self.assertEqual(loaded.decode(loaded.encode(text)), text)
+            self.assertEqual(len(loaded), 312)
 
     def test_packer_loads_native_artifact_before_optional_transformers(self):
         packer = (MODULE.parents[0] / "pack_tokens.py").read_text(encoding="utf-8")
-        self.assertIn('tokenizer_schema == "dreamco.local_byte_tokenizer.v2"', packer)
+        self.assertIn('tokenizer_schema in {"dreamco.local_byte_tokenizer.v2", "dreamco.local_byte_tokenizer.v3"}', packer)
         self.assertIn("from transformers import AutoTokenizer", packer)
         self.assertIn("LocalByteTokenizer.from_pretrained(args.tokenizer)", packer)
 
