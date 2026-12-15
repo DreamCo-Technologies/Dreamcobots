@@ -10,6 +10,7 @@
 - Per-model full-weight target: 45,038,208 parameters.
 - Daily Bootcamp output target: 120 packages, 10 new exercises per package, 1,200 exercises, G0–G6, 120 SVG learning maps.
 - Daily workflow: .github/workflows/buddy-trusted-daily-distillation.yml
+- [Daily run history and generated package/report artifacts](https://github.com/DreamCo-Technologies/Dreamcobots/actions/workflows/buddy-trusted-daily-distillation.yml)
 - Existing continuous learning workflow: .github/workflows/continuous-learning-runner.yml (preserve it; daily pipeline extends it, never replaces it).
 
 ## Read these first
