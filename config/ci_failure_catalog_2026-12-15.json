@@ -1037,6 +1037,24 @@
       },
       "superseded_by_candidate_pr": 7,
       "reason": "PR #7 includes the same Markdown compiler and unittest CLI changes plus the numeric-slug class-name correction; confirm all required checks on PR #7 before deciding whether PR #6 can be closed."
+    },
+    "DreamCo-Technologies/Dreamcobots#19477": {
+      "head_sha": "3e59ae18f08ab01c91e42076d3efa767e8ce1b1a",
+      "state": "open_draft",
+      "checks": {
+        "queued": 1,
+        "success": 0,
+        "failure": 0
+      },
+      "mergeable": false,
+      "changes": [
+        "Ed25519 signature verification against externally pinned dataset public-key fingerprint",
+        "asset-manifest SHA-256 binding in signed dataset manifest",
+        "per-asset license allowlisting and rights evidence",
+        "vision worker cryptographic manifest verification",
+        "forgery, tampering, and asset-license regression tests"
+      ],
+      "verification": "pending_exact_head_checks_and_base_branch_reconciliation"
     }
   }
 }
