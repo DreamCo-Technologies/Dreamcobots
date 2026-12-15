@@ -138,21 +138,16 @@ def build_catalog(paths: list[str], overrides: dict[str, Any], current_commit: s
     }
 
 
-def canonical(payload: dict[str, Any]) -> str:
-    return json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
-
-
-def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Generate the repository Markdown status catalog.")
-    parser.add_argument("--check", action="store_true", help="fail when either committed catalog is stale")
-    args = parser.parse_args(argv)
+def build_from_repo() -> dict[str, Any]:
+    """Build the current catalog from Git-tracked paths and registered test receipts."""
     paths = tracked_paths()
     if not OVERRIDES.is_file():
         raise FileNotFoundError(f"missing status override registry: {OVERRIDES}")
     overrides = json.loads(OVERRIDES.read_text(encoding="utf-8"))
     if not isinstance(overrides, dict) or overrides.get("schema") != "dreamco.documentation_status_overrides.v1":
         raise ValueError("invalid documentation status override registry")
-    head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, check=True, capture_output=True, text=True).stdout.strip()
+    head = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, check=True,
+                          capture_output=True, text=True).stdout.strip()
     changed_since_verification: dict[str, set[str]] = {}
     for item in overrides.get("overrides", []):
         if isinstance(item, dict) and item.get("status") == "tested":
@@ -166,7 +161,18 @@ def main(argv: list[str] | None = None) -> int:
             diff = subprocess.run(["git", "diff", "--name-only", f"{verified_commit}..{head}"],
                                   cwd=ROOT, check=True, capture_output=True, text=True)
             changed_since_verification[verified_commit] = set(diff.stdout.splitlines())
-    payload = canonical(build_catalog(paths, overrides, head, changed_since_verification))
+    return build_catalog(paths, overrides, head, changed_since_verification)
+
+
+def canonical(payload: dict[str, Any]) -> str:
+    return json.dumps(payload, indent=2, sort_keys=True, ensure_ascii=False) + "\n"
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(description="Generate the repository Markdown status catalog.")
+    parser.add_argument("--check", action="store_true", help="fail when either committed catalog is stale")
+    args = parser.parse_args(argv)
+    payload = canonical(build_from_repo())
     stale = []
     for output in OUTPUTS:
         if args.check:
