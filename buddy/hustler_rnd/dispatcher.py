@@ -14,6 +14,7 @@ import sys
 from typing import Any
 
 from .agents import BuilderAgent, RDSynthesizer, RiskComplianceGatekeeper, ScoutAgent
+from .commerce_pipeline import CommercePipeline
 from .contracts import Mode, Opportunity, WorkStatus
 from .risk_gate import RiskGate
 
@@ -50,7 +51,9 @@ class BuddyHustlerAgentDispatcher:
         self.scout = ScoutAgent()
         self.builder = BuilderAgent()
         self.rd = RDSynthesizer()
-        self.gatekeeper = RiskComplianceGatekeeper(risk_gate or RiskGate())
+        self.risk_gate = risk_gate or RiskGate()
+        self.commerce = CommercePipeline(risk_gate=self.risk_gate)
+        self.gatekeeper = RiskComplianceGatekeeper(self.risk_gate)
 
     async def dispatch_revenue(self, opportunities: list[Opportunity]) -> dict[str, Any]:
         if not isinstance(opportunities, list) or len(opportunities) > 100:
@@ -62,6 +65,9 @@ class BuddyHustlerAgentDispatcher:
     def _dispatch_revenue_sync(self, opportunities: list[Opportunity]) -> dict[str, Any]:
         rows = []
         for item in opportunities:
+            if item.category.strip().lower() in {"commerce", "ecommerce", "e-commerce", "shopping", "product_arbitrage"}:
+                rows.append(self._stage_commerce(item))
+                continue
             self.scout.score(item)
             controls = dict(item.controls)
             commercial_rights_ok = bool(item.evidence) and all(
@@ -93,6 +99,48 @@ class BuddyHustlerAgentDispatcher:
                 "canonical_ledger": "stages/09_watchtower/opportunity_engine.py",
                 "opportunity_count": len(rows), "results": rows,
                 "external_side_effects": False, "spending_enabled": False}
+
+    def _stage_commerce(self, item: Opportunity) -> dict[str, Any]:
+        self.scout.score(item)
+        rights_ok = bool(item.evidence) and all(
+            ref.rights_status in {"VERIFIED", "APPROVED_FOR_COMMERCIAL_USE"}
+            for ref in item.evidence
+        )
+        if not rights_ok:
+            staged = {"status": "NEEDS_EVIDENCE",
+                      "reason": "commercial_source_rights_and_evidence_required",
+                      "opportunity_id": item.opportunity_id,
+                      "external_side_effects": False}
+        else:
+            draft = self.commerce.build_product_page_draft(
+                product_name=item.title,
+                customer_problem=item.problem,
+                differentiator=item.proposed_value,
+                price_hypothesis=str(item.economics.get("price_hypothesis", "PRICE_NOT_VALIDATED")),
+                evidence_refs=[ref.url for ref in item.evidence],
+            )
+            staged = {"status": "LOCAL_DRAFT_NOT_PUBLISHED",
+                      "opportunity_id": item.opportunity_id, "product_page_draft": draft,
+                      "external_side_effects": False}
+        receipt_id = self.ledger.record_receipt("shopping", staged)
+        return {"opportunity_id": item.opportunity_id, "shopping_record": staged,
+                "receipt_id": receipt_id, "builder_spec": self.builder.build_spec(item)}
+
+    async def dispatch_commerce(self, opportunities: list[Opportunity]) -> dict[str, Any]:
+        if not isinstance(opportunities, list) or len(opportunities) > 100:
+            raise ValueError("opportunities must be a list of at most 100 items")
+        if any(item.mode != Mode.AUTONOMOUS_REVENUE for item in opportunities):
+            raise ValueError("opportunity mode does not match commerce dispatch")
+        return await asyncio.to_thread(self._dispatch_commerce_sync, opportunities)
+
+    def _dispatch_commerce_sync(self, opportunities: list[Opportunity]) -> dict[str, Any]:
+        rows = [self._stage_commerce(item) for item in opportunities]
+        ready = bool(rows) and all(row["shopping_record"]["status"] == "LOCAL_DRAFT_NOT_PUBLISHED" for row in rows)
+        return {"mode": Mode.AUTONOMOUS_REVENUE.value,
+                "status": "LOCAL_DRAFTS_STAGED" if ready else "STAGED_WITH_EVIDENCE_GAPS",
+                "canonical_ledger": "stages/09_watchtower/opportunity_engine.py",
+                "lane": "shopping", "opportunity_count": len(rows), "results": rows,
+                "external_side_effects": False, "shopify_api_write_performed": False}
 
     async def dispatch_rd(self, opportunities: list[Opportunity]) -> dict[str, Any]:
         if not isinstance(opportunities, list) or len(opportunities) > 100:
