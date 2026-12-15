@@ -6,7 +6,7 @@ import asyncio
 import json
 from pathlib import Path
 
-from .contracts import EvidenceRef, Mode, Opportunity, WorkStatus
+from .contracts import EvidenceRef, Mode, Opportunity
 from .dispatcher import BuddyHustlerAgentDispatcher, _watchtower_types
 
 
