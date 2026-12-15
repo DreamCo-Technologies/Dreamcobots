@@ -58,6 +58,15 @@ def canonical_catalog():
             "canonical_division_count": 120, "divisions": divisions}
 
 
+class WorseCandidate(BetterCandidate):
+    def __init__(self):
+        super().__init__()
+        self.strategy_id = "test.worse_candidate"
+
+    def evaluate(self, holdout_records, *, suite_id, split_id):
+        return MetricResult("perplexity", 1000.0, "minimize", suite_id, split_id, 4)
+
+
 class TrainingStrategyCollegeTests(unittest.TestCase):
     def test_catalog_has_seven_colleges_and_explicit_status(self):
         self.assertEqual(len(COLLEGES), 7)
@@ -131,6 +140,23 @@ class TrainingStrategyCollegeTests(unittest.TestCase):
                     suite_id="language-v1", split_id="sealed-holdout-v1",
                     checkpoint_path=Path(directory) / "candidate.json",
                     evidence_ledger=Path(directory) / "evidence.jsonl")
+
+    def test_non_improving_candidate_is_rejected_without_promotion(self):
+        train = [
+            {"record_id": "t1", "dataset_id": "training-dataset-v1", "split_id": "train-split-v1", "text": "red blue red"},
+            {"record_id": "t2", "dataset_id": "training-dataset-v1", "split_id": "train-split-v1", "text": "red blue green"},
+        ]
+        holdout = [{"record_id": "h1", "dataset_id": "private-holdout-v1", "split_id": "sealed-holdout-v1", "text": "red blue green"}]
+        with tempfile.TemporaryDirectory() as directory:
+            evidence = certify_strategy(
+                candidate=WorseCandidate(), baseline=NGramMarkovStrategy(),
+                train_records=train, holdout_records=holdout, data_binding=verified_binding(),
+                division_target="masterbot-001", suite_id="language-v1", split_id="sealed-holdout-v1",
+                checkpoint_path=Path(directory) / "worse-candidate.json",
+                evidence_ledger=Path(directory) / "evidence.jsonl",
+            )
+            self.assertFalse(evidence.passed_gate)
+            self.assertEqual(evidence.promotion_status, "REJECTED")
 
     def test_certification_writes_auditable_candidate_evidence(self):
         train = [{"record_id": "t1", "dataset_id": "training-dataset-v1", "split_id": "train-split-v1", "text": "red blue red"}, {"record_id": "t2", "dataset_id": "training-dataset-v1", "split_id": "train-split-v1", "text": "red blue green"}]
