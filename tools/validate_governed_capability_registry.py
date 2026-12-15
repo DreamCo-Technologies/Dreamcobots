@@ -6,7 +6,7 @@ import json
 import sys
 from pathlib import Path
 
-from jsonschema import Draft7Validator, ValidationError
+from jsonschema.validators import validator_for
 
 from buddy.fleet_runtime.engines import ENGINE_FUNCS
 
@@ -19,7 +19,8 @@ RECORD_SCHEMA_PATH = ROOT / "config/capability-registry-schema.json"
 def validate() -> list[str]:
     registry = json.loads(REGISTRY_PATH.read_text(encoding="utf-8"))
     schema = json.loads(RECORD_SCHEMA_PATH.read_text(encoding="utf-8"))
-    Draft7Validator.check_schema(schema)
+    Validator = validator_for(schema)
+    Validator.check_schema(schema)
     errors: list[str] = []
     if registry.get("schema") != "dreamco.governed_capability_registry.v1":
         errors.append("unsupported_registry_schema")
@@ -34,7 +35,7 @@ def validate() -> list[str]:
             errors.append(f"duplicate_or_missing_capability_id:{index}")
             continue
         seen.add(capability_id)
-        for error in Draft7Validator(schema).iter_errors(record):
+        for error in Validator(schema).iter_errors(record):
             errors.append(f"{capability_id}:schema:{error.json_path}:{error.message}")
         contract = record.get("contract", {})
         mode = contract.get("executionMode")
