@@ -40,6 +40,7 @@ def run_bakeoffs(
         raise TrainingContractError("at least one canonical target is required")
     seen: set[str] = set()
     results: list[TrainingEvidence] = []
+    reference_suite_id: str | None = None
     root = Path(checkpoint_root)
     for target in targets:
         division_id = target.get("division_id")
@@ -51,6 +52,10 @@ def run_bakeoffs(
         batch = data_loader.load(target)
         if not isinstance(batch, TrainingDataBatch):
             raise TrainingContractError(f"{division_id}: dataset loader must return TrainingDataBatch")
+        if reference_suite_id is None:
+            reference_suite_id = batch.suite_id
+        elif batch.suite_id != reference_suite_id:
+            raise TrainingContractError("all canonical targets must use the same benchmark suite")
         candidate = candidate_factory(target)
         baseline = baseline_factory(target)
         if not isinstance(candidate, TrainerStrategy) or not isinstance(baseline, TrainerStrategy):
