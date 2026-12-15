@@ -4,8 +4,8 @@ from buddy.bootcamp.daily_package_builder import build, LEVELS
 
 
 def make_registry(root: Path):
-    domains = [{"domain_id": f"d{i}", "domain_name": f"Domain{i}", "model_id": f"domain/{i}", "parameter_count_target": 45038208} for i in range(55)]
-    master = [{"masterbot_id": i, "masterbot_name": f"Master{i}", "model_id": f"master/{i}", "parameter_count_target": 45038208} for i in range(65)]
+    domains = [{"domain_id": f"d{i}", "domain_name": f"Domain{i}", "model_id": f"domain/{i}", "parameter_count_target": 45038208, "shared_trainable_weights": False, "adapter_only_qualifies": False} for i in range(55)]
+    master = [{"masterbot_id": i, "masterbot_name": f"Master{i}", "model_id": f"master/{i}", "parameter_count_target": 45038208, "shared_trainable_weights": False, "adapter_only_qualifies": False} for i in range(65)]
     (root / "domain.json").write_text(json.dumps({"domains": domains}), encoding="utf-8")
     (root / "fleet.json").write_text(json.dumps({"canonical_model_count": 120, "masterbot_models": master, "domain_registry": "domain.json"}), encoding="utf-8")
     return root / "fleet.json"
