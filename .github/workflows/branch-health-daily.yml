@@ -4,6 +4,12 @@ on:
   schedule:
     - cron: "0 11 * * *"
   workflow_dispatch:
+    inputs:
+      resolve:
+        description: "Report-only inventory; conflict resolution is disabled for this workflow."
+        required: false
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -28,13 +34,21 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      - name: Enforce report-only branch health mode
+        env:
+          RESOLVE: ${{ inputs.resolve }}
+        run: |
+          if [[ "${RESOLVE:-false}" == "true" ]]; then
+            echo "Branch conflict resolution is disabled in this report-only workflow." >&2
+            exit 1
+          fi
       - name: Fetch branch refs for read-only inventory
         run: git fetch --no-tags origin "+refs/heads/*:refs/remotes/origin/*"
 
       - name: Scan every branch without mutating GitHub
         env:
           GITHUB_TOKEN: ${{ github.token }}
-          BRANCH_HEALTH_UPSERT_ISSUE: "0"
+          BRANCH_HEALTH_UPSERT_ISSUE: ${{ inputs.resolve && '1' || '0' }}
         run: python3 tools/branch_health_daily.py
 
       - name: Test PR work-preservation classification

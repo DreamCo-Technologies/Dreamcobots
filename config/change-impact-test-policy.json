@@ -960,6 +960,33 @@
         "tests/test_backend_probes.py"
       ],
       "reason": "Loopback-only model backend probes, bounded local HTTP behavior, and explicit no-remote-fallback guarantees."
+    },
+    {
+      "sources": [
+        "tools/validate_governed_agent_contracts.py"
+      ],
+      "tests": [
+        "tests/test_governed_agent_contracts.py"
+      ],
+      "reason": "Schema validation errors preserve property paths so malformed approval and execution evidence identify the invalid field."
+    },
+    {
+      "sources": [
+        "media_studio/services/voice_studio.py"
+      ],
+      "tests": [
+        "tests/test_media_studio_consent_pipeline.py"
+      ],
+      "reason": "Voice enrollment validates the signed consent hash before encrypted storage; post-storage synthesis verifies the stored plaintext hash against the same signed digest."
+    },
+    {
+      "sources": [
+        "media_studio/services/creator_pipeline.py"
+      ],
+      "tests": [
+        "tests/test_media_studio_consent_pipeline.py"
+      ],
+      "reason": "Pre-render and post-render consent authorization must preserve the same synthetic-disclosure and attribution evidence supplied with the production request."
     }
   ],
   "evidence_rules": {

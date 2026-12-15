@@ -428,6 +428,7 @@ def python_checks(folder: str, timeout: int, skip_tests: bool) -> dict[str, Any]
 
 
 def parse_pytest(res: dict[str, Any]) -> dict[str, Any]:
+    """Return test counts and exact failing node IDs for actionable folder-level evidence."""
     if res["timeout"]:
         return {"ran": True, "timeout": True, "passed": 0, "failed": 0, "errors": 0}
     tail = (res["out"] + "\n" + res["err"]).strip().splitlines()
@@ -437,9 +438,15 @@ def parse_pytest(res: dict[str, Any]) -> dict[str, Any]:
         return {"ran": False, "reason": "pytest not installed"}
     if not counts or res["code"] == 5:
         return {"ran": False, "reason": "no tests collected"}
+    failing_examples = [
+        re.sub(r"\x1b\[[0-9;]*m", "", line).strip()
+        for line in tail
+        if re.match(r"^\s*(FAILED|ERROR)\s+", re.sub(r"\x1b\[[0-9;]*m", "", line))
+    ]
     return {"ran": True, "passed": counts.get("passed", 0), "failed": counts.get("failed", 0),
             "errors": counts.get("errors", counts.get("error", 0)), "skipped": counts.get("skipped", 0),
-            "summary": summary.strip("= ").strip()[:200]}
+            "summary": summary.strip("= ").strip()[:200],
+            "failing_examples": failing_examples[:15]}
 
 
 def tsc_check(timeout: int) -> dict[str, Any]:
@@ -700,6 +707,8 @@ def render_report(status: dict[str, Any], rows: list[dict[str, Any]]) -> str:
             details.append("imports: " + "; ".join(f"{k} ({v})" for k, v in list(f["import_probe"]["failures"].items())[:5]))
         if (f.get("tests") or {}).get("summary") and (f["tests"].get("failed") or f["tests"].get("errors")):
             details.append("pytest: " + f["tests"]["summary"])
+            if f["tests"].get("failing_examples"):
+                details.append("pytest failures: " + "; ".join(f["tests"]["failing_examples"][:5]))
         if (f.get("node_tests") or {}).get("failing_examples"):
             details.append("node: " + "; ".join(f["node_tests"]["failing_examples"][:5]))
         if (f.get("typecheck") or {}).get("samples"):

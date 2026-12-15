@@ -87,6 +87,8 @@ def request(*, commercial=True, assets=None):
         duration_seconds=30,
         aspect_ratio="16:9",
         commercial_intent=commercial,
+        synthetic_disclosure_text="AI-generated narration; voice use is explicitly consented.",
+        attribution_text="Voice identity used with the owner's explicit consent.",
     )
 
 
@@ -105,6 +107,14 @@ def test_submit_execute_persists_artifacts_and_provenance_manifest(tmp_path):
     store = build_store(tmp_path)
     grant(store)
     service = pipeline(tmp_path, store)
+    authorization_evidence = []
+    original_authorize_assets = service._authorize_assets
+
+    def record_authorization_evidence(**kwargs):
+        authorization_evidence.append((kwargs["synthetic_disclosure_provided"], kwargs["attribution_included"]))
+        return original_authorize_assets(**kwargs)
+
+    service._authorize_assets = record_authorization_evidence
     job = service.submit(
         tenant_id="tenant-1", authenticated_owner_id="creator-1",
         idempotency_key="youtube-launch-001", request=request(),
@@ -114,6 +124,7 @@ def test_submit_execute_persists_artifacts_and_provenance_manifest(tmp_path):
         tenant_id="tenant-1", authenticated_owner_id="creator-1", job_id=job["job_id"],
     )
     assert result["status"] == "SUCCEEDED"
+    assert authorization_evidence == [(True, True), (True, True), (True, True)]
     manifest_path = tmp_path / "artifacts" / result["result"]["manifest_relative_path"]
     manifest = json.loads(manifest_path.read_text())
     assert manifest["request_sha256"] == job["request_sha256"]
@@ -143,6 +154,8 @@ def test_idempotency_reuses_same_job_but_rejects_different_request(tmp_path):
         production_type="commercial", title="Changed", brief="Changed brief",
         model_ids=("approved-video-model",), assets=(AssetBinding("voice-1", "voice"),),
         duration_seconds=30, commercial_intent=True,
+        synthetic_disclosure_text="AI-generated narration; voice use is explicitly consented.",
+        attribution_text="Voice identity used with the owner's explicit consent.",
     )
     with pytest.raises(CreatorStateError, match="different request"):
         service.submit(

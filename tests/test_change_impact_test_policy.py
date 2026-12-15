@@ -1,3 +1,4 @@
+import ast
 import json
 import unittest
 from pathlib import Path
@@ -33,6 +34,35 @@ class ChangeImpactTestPolicyTests(unittest.TestCase):
         self.assertIn("domain-relevant stronger evidence", blockers)
         self.assertIn("shared-core change lacks dependent-system regression evidence", blockers)
 
+    def test_media_studio_evidence_bridge_imports_colocated_contracts(self):
+        bridge_path = ROOT / "tests" / "test_media_studio_consent_pipeline.py"
+        bridge_source = bridge_path.read_text(encoding="utf-8")
+        # The bridge deliberately imports pytest modules lazily by string so
+        # importing this policy test does not require optional media dependencies.
+        for module_name in (
+            "media_studio.tests.test_creator_pipeline",
+            "media_studio.tests.test_creator_renderers",
+            "media_studio.tests.test_voice_studio",
+        ):
+            self.assertIn(module_name, bridge_source)
+        expected = {
+            "test_enroll_and_synthesize_uses_encrypted_reference_and_returns_verified_metadata": ROOT / "media_studio/tests/test_voice_studio.py",
+            "test_submit_execute_persists_artifacts_and_provenance_manifest": ROOT / "media_studio/tests/test_creator_pipeline.py",
+            "test_moss_voiceover_renderer_runs_through_voice_studio_and_creator_pipeline": ROOT / "media_studio/tests/test_creator_renderers.py",
+        }
+        for test_name, source_path in expected.items():
+            source_tree = ast.parse(source_path.read_text(encoding="utf-8"))
+            defined = {
+                node.name for node in ast.walk(source_tree)
+                if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef))
+            }
+            self.assertIn(test_name, defined)
+        # The bridge is intentionally import-safe: it delegates to colocated
+        # pytest modules only when a focused contract function is invoked.
+        self.assertIn("importlib.import_module", bridge_source)
+        self.assertIn("tempfile.TemporaryDirectory", bridge_source)
+        self.assertIn("needs_voice_fixture=True", bridge_source)
+
     def test_focused_mappings_reference_owned_sources_and_changed_test_paths(self):
         mappings = self.policy["focused_test_mappings"]
         self.assertGreaterEqual(len(mappings), 2)
@@ -61,6 +91,8 @@ class ChangeImpactTestPolicyTests(unittest.TestCase):
         self.assertIn("tests/lead-engine-storage-contract.test.mjs", by_source["shared/schema.ts"])
         self.assertIn("tests/conversation-owner-isolation.integration.test.ts", by_source["server/real-estate-buyer-storage.ts"])
         self.assertIn("tests/command-center-page.test.mjs", by_source["website/buddy-command-center.js"])
+        for source in ("media_studio/services/voice_studio.py", "media_studio/services/creator_pipeline.py"):
+            self.assertEqual({"tests/test_media_studio_consent_pipeline.py"}, by_source[source])
         for source in ("website/nav.js", "website/desk-chrome.js"):
             self.assertIn("tests/shared-repository-controls.test.mjs", by_source[source])
 

@@ -86,6 +86,8 @@ class CreatorProductionRequest:
     music_genre: str = ""
     target_platform: str = "youtube"
     script_text: str = ""
+    synthetic_disclosure_text: str = ""
+    attribution_text: str = ""
 
 
 @dataclass(frozen=True)
@@ -193,6 +195,8 @@ class CreatorPipeline:
             "music_genre": request.music_genre,
             "target_platform": request.target_platform,
             "script_text": request.script_text,
+            "synthetic_disclosure_text": request.synthetic_disclosure_text,
+            "attribution_text": request.attribution_text,
         }
 
     def _validate(self, request: CreatorProductionRequest) -> dict[str, Any]:
@@ -220,6 +224,10 @@ class CreatorPipeline:
             raise CreatorRequestError("target_platform is unsupported")
         if not isinstance(request.script_text, str) or len(request.script_text) > 12000:
             raise CreatorRequestError("script_text must be a string of at most 12000 characters")
+        if not isinstance(request.synthetic_disclosure_text, str) or len(request.synthetic_disclosure_text) > 2000:
+            raise CreatorRequestError("synthetic_disclosure_text must be a string of at most 2000 characters")
+        if not isinstance(request.attribution_text, str) or len(request.attribution_text) > 2000:
+            raise CreatorRequestError("attribution_text must be a string of at most 2000 characters")
         purpose = "commercials" if request.commercial_intent else PURPOSE_BY_TYPE[request.production_type]
         if not isinstance(request.model_ids, (tuple, list)) or not 1 <= len(request.model_ids) <= 8:
             raise CreatorRequestError("one to eight model_ids are required")
@@ -288,9 +296,19 @@ class CreatorPipeline:
             })
         return verified
 
+    @staticmethod
+    def _authorization_evidence(
+        *, synthetic_disclosure_text: str, attribution_text: str,
+    ) -> tuple[bool, bool]:
+        """Normalize disclosure and attribution evidence for every consent check."""
+        if not isinstance(synthetic_disclosure_text, str) or not isinstance(attribution_text, str):
+            raise CreatorRequestError("synthetic disclosure and attribution evidence must be strings")
+        return bool(synthetic_disclosure_text.strip()), bool(attribution_text.strip())
+
     def _authorize_assets(
         self, *, tenant_id: str, owner_id: str, assets: list[dict[str, str]],
-        purpose: str, commercial: bool,
+        purpose: str, commercial: bool, synthetic_disclosure_provided: bool,
+        attribution_included: bool,
     ) -> list[dict[str, Any]]:
         verified: list[dict[str, Any]] = []
         for asset in assets:
@@ -304,6 +322,8 @@ class CreatorPipeline:
                         purpose=purpose,
                         operation="generate",
                         require_commercial=commercial,
+                        synthetic_disclosure_provided=synthetic_disclosure_provided,
+                        attribution_included=attribution_included,
                     )
                 except Exception as exc:
                     raise CreatorAuthorizationError(
@@ -379,10 +399,16 @@ class CreatorPipeline:
         payload, purpose = validated["payload"], validated["purpose"]
         self._ensure_renderer_supports(request.production_type)
         self._verify_models(request.model_ids, request.commercial_intent)
+        disclosure_provided, attribution_included = self._authorization_evidence(
+            synthetic_disclosure_text=request.synthetic_disclosure_text,
+            attribution_text=request.attribution_text,
+        )
         self._authorize_assets(
             tenant_id=tenant_id, owner_id=authenticated_owner_id,
             assets=payload["assets"], purpose=purpose,
             commercial=request.commercial_intent,
+            synthetic_disclosure_provided=disclosure_provided,
+            attribution_included=attribution_included,
         )
         canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
         digest = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
@@ -594,10 +620,16 @@ class CreatorPipeline:
             payload = json.loads(row["request_json"])
             self._ensure_renderer_supports(payload["production_type"])
             purpose = "commercials" if payload["commercial_intent"] else PURPOSE_BY_TYPE[payload["production_type"]]
+            disclosure_provided, attribution_included = self._authorization_evidence(
+                synthetic_disclosure_text=payload["synthetic_disclosure_text"],
+                attribution_text=payload["attribution_text"],
+            )
             models_before = self._verify_models(tuple(payload["model_ids"]), payload["commercial_intent"])
             asset_authorizations_before = self._authorize_assets(
                 tenant_id=tenant_id, owner_id=authenticated_owner_id, assets=payload["assets"],
                 purpose=purpose, commercial=payload["commercial_intent"],
+                synthetic_disclosure_provided=disclosure_provided,
+                attribution_included=attribution_included,
             )
             rendered = []
             total_artifact_bytes = 0
@@ -621,6 +653,8 @@ class CreatorPipeline:
             asset_authorizations_after = self._authorize_assets(
                 tenant_id=tenant_id, owner_id=authenticated_owner_id, assets=payload["assets"],
                 purpose=purpose, commercial=payload["commercial_intent"],
+                synthetic_disclosure_provided=bool(payload["synthetic_disclosure_text"].strip()),
+                attribution_included=bool(payload["attribution_text"].strip()),
             )
             models_after = self._verify_models(tuple(payload["model_ids"]), payload["commercial_intent"])
             directory = self._artifact_directory(tenant_id, job_id)

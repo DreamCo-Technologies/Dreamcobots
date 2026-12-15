@@ -196,6 +196,8 @@ class FolderVerdictTests(unittest.TestCase):
     def test_parse_pytest(self):
         res = {"code": 1, "out": "== 1 failed, 107 passed in 2.65s ==", "err": "", "timeout": False}
         self.assertEqual(audit.parse_pytest(res)["failed"], 1)
+        detailed = audit.parse_pytest({"code": 1, "out": "FAILED tests/test_example.py::test_contract - AssertionError\nERROR tests/test_other.py::test_import", "err": "", "timeout": False})
+        self.assertEqual(detailed["failing_examples"], ["FAILED tests/test_example.py::test_contract - AssertionError", "ERROR tests/test_other.py::test_import"])
         self.assertFalse(audit.parse_pytest({"code": 5, "out": "no tests ran in 0.00s", "err": "", "timeout": False})["ran"])
         self.assertTrue(audit.parse_pytest({"code": None, "out": "", "err": "timeout", "timeout": True})["timeout"])
 
