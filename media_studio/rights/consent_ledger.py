@@ -70,19 +70,25 @@ class ConsentPolicyRightsAdapter:
     ) -> dict:
         if not self.identity_adapter(asset_owner_buddy_uid):
             raise ConsentPolicyError("Asset owner's Buddy identity is not active and verified.")
+        terms = self.policy_store.preview_invite(invite_token)
+        if terms["tenant_id"] != tenant_id or terms["intended_subject_id"] != asset_owner_buddy_uid:
+            raise ConsentPolicyError("Invite tenant or intended asset owner does not match authenticated session.")
         consent_id = self.policy_store.accept_invite(
             invite_token,
             authenticated_subject_id=asset_owner_buddy_uid,
-            modality="voice",  # The invite's signed modality is verified by ConsentPolicyStore.
-            asset_id=self._invite_asset_id(invite_token),
-            approved_purposes=self._invite_purposes(invite_token),
-            approved_operations=self._invite_operations(invite_token),
-            commercial_approved=self._invite_commercial(invite_token),
+            modality=terms["modality"],
+            asset_id=terms["asset_id"],
+            approved_purposes=terms["purposes"],
+            approved_operations=terms["operations"],
+            commercial_approved=terms["commercial"],
             consent_attestation=consent_attestation,
             liveness_attestation=liveness_attestation,
             ttl_seconds=consent_ttl_seconds,
             asset_sha256=asset_sha256,
             asset_name=asset_name,
+            approved_channels=terms["channels"],
+            approved_territories=terms["territories"],
+            approved_transformations=terms["transformations"],
         )
         return {"consent_id": consent_id, "status": "ACTIVE",
                 "tenant_id": tenant_id, "asset_owner_buddy_uid": asset_owner_buddy_uid}
@@ -145,14 +151,3 @@ class ConsentPolicyRightsAdapter:
             asset_id=asset_id,
         )
 
-    def _invite_asset_id(self, token: str) -> str:
-        return self.policy_store.preview_invite(token)["asset_id"]
-
-    def _invite_purposes(self, token: str) -> list[str]:
-        return self.policy_store.preview_invite(token)["purposes"]
-
-    def _invite_operations(self, token: str) -> list[str]:
-        return self.policy_store.preview_invite(token)["operations"]
-
-    def _invite_commercial(self, token: str) -> bool:
-        return bool(self.policy_store.preview_invite(token)["commercial"])
