@@ -20,9 +20,9 @@ A feature is implemented in a runtime only when native source, tests, exact-comm
 | `demo-repository` | Demonstration/reference environment | Discovered; audit pending |
 | `DreamCo-Command-Center` | Operational dashboard and command-center environment | Discovered; audit pending |
 | `dreamco-game-simulation` | Simulation and agent-environment testing | Discovered; audit pending |
-| `dreamco-rust-runtime` | Native Rust runtime | Discovered; CI observed; training-strategy baseline pending |
+| `dreamco-rust-runtime` | Native Rust runtime | Native n-gram baseline PR #16 open; exact-head CI pending |
 | `dreamco-cpp-inference` | Native C++ inference environment | Discovered; audit pending |
-| `dreamco-c-embedded` | Native C / embedded environment | Discovered; CI observed; training-strategy baseline pending |
+| `dreamco-c-embedded` | Native C / embedded environment | Native n-gram baseline PR #15 open; exact-head CI pending |
 | `dreamco-swift-platform` | Native Swift / Apple-platform environment | Discovered; Swift training-strategy PR CI passed; PR not merged |
 | `dreamco-kotlin-android` | Native Kotlin / Android environment | Discovered; audit pending |
 | `dreamco-go-cloud` | Native Go / cloud-service environment | Discovered; audit pending |
@@ -63,8 +63,8 @@ This is an access/inventory discrepancy, not proof that the repositories were de
 |---|---|---|
 | Python | Central higher-order n-gram Markov reference exists; certification hardening is in central PR review | Implemented, exact-head verification pending |
 | Swift | Native `TrainingStrategy` contract and n-gram Markov baseline; Swift Platform CI passed on exact PR commit `9e24be960b315eaa865511ff52e42231f87c41e3` | Verified on unmerged PR |
-| C | C/embedded repository and Arena environment exist; no native n-gram training strategy verified yet | Planned |
-| Rust | Rust runtime and Arena environment exist; no native n-gram training strategy verified yet | Planned |
+| C | Native function-table training strategy and n-gram baseline proposed in PR #15 | Implemented, exact-head verification pending |
+| Rust | Native trait-based training strategy and n-gram baseline proposed in PR #16 | Implemented, exact-head verification pending |
 | C++ | Separate inference repository exists; no Training Strategy College adapter verified yet | Planned |
 | Kotlin | Android repository exists; no Training Strategy College adapter verified yet | Planned |
 | Go | Cloud repository exists; no Training Strategy College adapter verified yet | Planned |
