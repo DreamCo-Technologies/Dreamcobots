@@ -61,6 +61,8 @@ class ChangeImpactTestPolicyTests(unittest.TestCase):
         self.assertIn("tests/lead-engine-storage-contract.test.mjs", by_source["shared/schema.ts"])
         self.assertIn("tests/conversation-owner-isolation.integration.test.ts", by_source["server/real-estate-buyer-storage.ts"])
         self.assertIn("tests/command-center-page.test.mjs", by_source["website/buddy-command-center.js"])
+        for source in ("media_studio/services/voice_studio.py", "media_studio/services/creator_pipeline.py"):
+            self.assertEqual({"tests/test_media_studio_consent_pipeline.py"}, by_source[source])
         for source in ("website/nav.js", "website/desk-chrome.js"):
             self.assertIn("tests/shared-repository-controls.test.mjs", by_source[source])
 
