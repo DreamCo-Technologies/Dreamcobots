@@ -63,6 +63,9 @@ class WatchtowerAuthorizationBridge:
         if unknown:
             raise ValueError("selected_provider_ids contains an unknown provider")
         self.selected_provider_ids = frozenset(chosen)
+        self._approval_verifier_configured = approval_verifier is not None
+        self._rights_verifier_configured = rights_verifier is not None
+        self._finding_authorizer_configured = finding_authorizer is not None
         self._approval_verifier = approval_verifier or (lambda source_id, approval: False)
         self._rights_verifier = rights_verifier or (lambda evidence_ref, mode: False)
         self._finding_authorizer = finding_authorizer or (lambda finding: False)
@@ -116,9 +119,9 @@ class WatchtowerAuthorizationBridge:
                 provider_id for provider_id, choice in self._providers.items()
                 if choice.enabled and provider_id in self.selected_provider_ids
             ),
-            "source_approval_verifier_configured": self._approval_verifier is not None,
-            "rights_verifier_configured": self._rights_verifier is not None,
-            "finding_authorizer_configured": self._finding_authorizer is not None,
+            "source_approval_verifier_configured": self._approval_verifier_configured,
+            "rights_verifier_configured": self._rights_verifier_configured,
+            "finding_authorizer_configured": self._finding_authorizer_configured,
             "network_requests_performed": False,
         }
 
