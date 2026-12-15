@@ -1,0 +1,240 @@
+{
+  "schema": "dreamco.proprietary_education_blueprint.v1",
+  "version": "1.0.0",
+  "owner": "DreamCo Technologies",
+  "title": "DreamCo Buddy Bootcamp — Proprietary Education Framework",
+  "levels": [
+    {
+      "id": "G0",
+      "name": "Orientation and foundational diagnostics",
+      "outcome": "Demonstrate safe tool use, baseline knowledge, and a personal learning plan.",
+      "mastery": {
+        "minimum_score": 0.8,
+        "requires_unseen_task": true
+      }
+    },
+    {
+      "id": "G1",
+      "name": "Core knowledge and fundamental concepts",
+      "outcome": "Explain core principles and solve foundational exercises independently.",
+      "mastery": {
+        "minimum_score": 0.85,
+        "requires_unseen_task": true
+      }
+    },
+    {
+      "id": "G2",
+      "name": "Practical technical competence",
+      "outcome": "Complete guided practical work and pass reproducible task tests.",
+      "mastery": {
+        "minimum_score": 0.85,
+        "requires_unseen_task": true
+      }
+    },
+    {
+      "id": "G3",
+      "name": "Advanced AI, software, and robotics",
+      "outcome": "Integrate multiple components and reason about system-level trade-offs.",
+      "mastery": {
+        "minimum_score": 0.88,
+        "requires_unseen_task": true
+      }
+    },
+    {
+      "id": "G4",
+      "name": "Systems engineering and professional development",
+      "outcome": "Design, verify, secure, document, and operate complete systems.",
+      "mastery": {
+        "minimum_score": 0.9,
+        "requires_unseen_task": true
+      }
+    },
+    {
+      "id": "G5",
+      "name": "Independent specialization and research",
+      "outcome": "Conduct source-grounded independent work and defend a reproducible result.",
+      "mastery": {
+        "minimum_score": 0.9,
+        "requires_human_review": true,
+        "requires_unseen_task": true
+      }
+    },
+    {
+      "id": "G6",
+      "name": "Mastery demonstration and independent verification",
+      "outcome": "Pass an independently reviewed capstone and demonstrate transfer and retention.",
+      "mastery": {
+        "minimum_score": 0.95,
+        "requires_human_review": true,
+        "requires_unseen_task": true,
+        "requires_delayed_retention": true
+      }
+    }
+  ],
+  "colleges": [
+    {
+      "id": "ai-machine-learning",
+      "name": "College of AI and Machine Learning",
+      "description": "Original instruction in machine learning foundations, model architecture, training, evaluation, multimodal systems, and safe autonomous agents.",
+      "competencies": [
+        "Explain statistical learning and neural computation.",
+        "Implement and evaluate model architectures with reproducible experiments.",
+        "Distinguish inference, fine-tuning, distillation, and full-weight training.",
+        "Assess robustness, privacy, safety, and model limitations."
+      ],
+      "modules": [
+        "Learning systems and data foundations",
+        "Neural networks and optimization",
+        "Transformers and language models",
+        "Training, fine-tuning, and distillation",
+        "Evaluation, safety, and multimodal systems"
+      ],
+      "capstone": "Design a reproducible model experiment with a pinned dataset manifest, independent holdout, evaluation report, and rollback plan.",
+      "code": true
+    },
+    {
+      "id": "software-computer-engineering",
+      "name": "College of Software and Computer Engineering",
+      "description": "Original instruction in programming, algorithms, APIs, databases, user interfaces, systems, compilers, testing, and embedded engineering.",
+      "competencies": [
+        "Decompose requirements into testable software contracts.",
+        "Implement reliable programs and APIs in appropriate languages.",
+        "Design data systems and distributed components.",
+        "Debug, secure, profile, and maintain software."
+      ],
+      "modules": [
+        "Programming and computational thinking",
+        "Algorithms and data structures",
+        "APIs, interfaces, and databases",
+        "Distributed systems and operating environments",
+        "Testing, debugging, and embedded engineering"
+      ],
+      "capstone": "Build and operate a tested full-stack application with an API, persistent data, accessibility checks, observability, and deployment evidence.",
+      "code": true
+    },
+    {
+      "id": "robotics-autonomous-systems",
+      "name": "College of Robotics and Autonomous Systems",
+      "description": "Original instruction in robotics, perception, sensors, actuators, motion, simulation, control, navigation, and safety.",
+      "competencies": [
+        "Model robot coordinate frames and sensor data.",
+        "Implement feedback control and motion planning in simulation.",
+        "Evaluate perception and navigation under defined conditions.",
+        "Apply hardware safety interlocks and emergency-stop design."
+      ],
+      "modules": [
+        "Robotics mathematics and coordinate frames",
+        "Sensors, actuators, and embedded control",
+        "Perception and computer vision",
+        "Motion planning and autonomous navigation",
+        "Simulation, hardware integration, and safety"
+      ],
+      "capstone": "Build a simulated autonomous robot task with perception, navigation, safety constraints, reproducible tests, and a hardware-readiness review.",
+      "code": true
+    },
+    {
+      "id": "cybersecurity-infrastructure",
+      "name": "College of Cybersecurity and Infrastructure",
+      "description": "Original instruction in secure software, networks, identity, cryptography, cloud operations, privacy, and incident response.",
+      "competencies": [
+        "Identify threats and map trust boundaries.",
+        "Implement least-privilege identity and secure secret handling.",
+        "Test applications and infrastructure against defined threats.",
+        "Respond to incidents with auditable evidence."
+      ],
+      "modules": [
+        "Networking and security foundations",
+        "Identity, authentication, and cryptography",
+        "Application security and threat modeling",
+        "Cloud infrastructure and automation",
+        "Privacy, monitoring, and incident response"
+      ],
+      "capstone": "Threat-model and harden a sandbox service, demonstrate attack prevention in authorized tests, and produce an incident-response record.",
+      "code": true
+    },
+    {
+      "id": "business-entrepreneurship-commercial",
+      "name": "College of Business, Entrepreneurship and Commercial Operations",
+      "description": "Original instruction in business formation, customer discovery, accounting, product, sales, marketing, operations, contracts, and analytics.",
+      "competencies": [
+        "Validate customer problems using evidence and interviews.",
+        "Model unit economics, pricing, cash flow, and risk.",
+        "Build and test a repeatable customer acquisition process.",
+        "Operate ethically with transparent commercial and legal approvals."
+      ],
+      "modules": [
+        "Customer discovery and business fundamentals",
+        "Accounting, finance, and unit economics",
+        "Product strategy, marketing, and sales",
+        "Operations, service, and analytics",
+        "Contracts, governance, and commercial execution"
+      ],
+      "capstone": "Validate a customer problem, produce a priced offer, test acquisition with approved spending, and report actual conversion and unit economics.",
+      "code": false
+    },
+    {
+      "id": "science-mathematics-research",
+      "name": "College of Science, Mathematics and Research",
+      "description": "Original instruction in mathematics, statistics, physics, chemistry, biology, scientific computing, experimental design, and research methods.",
+      "competencies": [
+        "Use quantitative methods and uncertainty correctly.",
+        "Design reproducible analyses and experiments.",
+        "Evaluate scientific claims against source quality and limitations.",
+        "Communicate results without overstating causal or clinical conclusions."
+      ],
+      "modules": [
+        "Mathematics, probability, and statistics",
+        "Physics, chemistry, and biological systems",
+        "Scientific computing and data analysis",
+        "Research methods and experimental design",
+        "Applied engineering and reproducibility"
+      ],
+      "capstone": "Produce a reproducible research study with a preregistered question, sourced evidence, analysis, limitations, and independent review.",
+      "code": true
+    },
+    {
+      "id": "human-development-professional-applied",
+      "name": "College of Human Development, Professional and Applied Skills",
+      "description": "Original instruction in communication, writing, critical thinking, leadership, collaboration, teaching, ethics, and workplace skills.",
+      "competencies": [
+        "Communicate complex ideas for a defined audience.",
+        "Evaluate arguments and make reasoned decisions.",
+        "Lead collaborative work with clear roles and accountability.",
+        "Teach and demonstrate a practical skill with feedback."
+      ],
+      "modules": [
+        "Communication, writing, and presentation",
+        "Critical thinking and problem solving",
+        "Leadership and collaborative practice",
+        "Education, coaching, and workforce development",
+        "Professional ethics and applied workplace skills"
+      ],
+      "capstone": "Lead a team project, deliver a documented decision brief, teach back a core skill, and incorporate reviewer feedback.",
+      "code": false
+    }
+  ],
+  "content_policy": {
+    "authorship": "DreamCo-authored explanations, examples, exercises, assessments, rubrics, and projects.",
+    "external_sources": "Use external sources for facts only under the applicable rights and provenance review; do not copy distinctive prose, code, transcripts, or lesson structures.",
+    "training_rights": "Course publication and model-training permission are separate approvals.",
+    "privacy": "No private student or customer data may enter shared model training without a separate explicit authorization."
+  },
+  "lifecycle": [
+    "CATALOGUED",
+    "DESIGNED",
+    "IMPLEMENTED",
+    "REPOSITORY_TESTED",
+    "SANDBOX_TESTED",
+    "INTEGRATION_TESTED",
+    "LIVE_VERIFIED",
+    "PRODUCTION_READY"
+  ],
+  "mastery_policy": {
+    "reading_alone_never_mastery": true,
+    "requires_exercise": true,
+    "requires_automated_assessment": true,
+    "requires_unseen_transfer": true,
+    "requires_delayed_retention_for_G6": true,
+    "human_review_for_G5_G6": true
+  }
+}
