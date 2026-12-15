@@ -104,63 +104,93 @@ jobs:
               };
             }));
             const startup = run.conclusion === "startup_failure" && jobs.jobs.length === 0;
+            const firstJob = failedJobs[0]?.name || (startup ? "workflow-initialization" : "unknown-job");
+            const firstStep = failedJobs[0]?.steps?.[0]?.name || (startup ? "no-jobs" : "unknown-step");
+            const classification = startup ? "workflow_startup_failure_no_jobs" :
+              failedJobs.length ? "job_or_step_failure" : "failed_without_job_metadata";
+            const fingerprintInput = [
+              run.workflow_id || run.name,
+              run.name,
+              firstJob,
+              firstStep,
+              classification
+            ].join("|").toLowerCase();
+            const fingerprint = require("crypto").createHash("sha256")
+              .update(fingerprintInput).digest("hex").slice(0, 16);
             const marker = `<!-- dreamco-ci-run:${run.id} -->`;
-            const title = `[CI-INCIDENT] run ${run.id}: ${run.name} (${run.conclusion})`;
+            const title = `[CI-ROOT-CAUSE] ${run.name}: ${firstJob} / ${firstStep} [${fingerprint}]`;
             const summary = startup
               ? "GitHub reported startup_failure and returned zero jobs. Treat this as a workflow initialization/configuration failure; do not infer a test failure."
               : failedJobs.length
                 ? "One or more jobs/steps failed. Reproduce the smallest failing contract before proposing a patch."
                 : "The run failed without a failed job in the available job metadata. Preserve as an unresolved evidence gap.";
-            const body = [
+            const occurrence = [
               marker,
-              "## Canonical CI incident",
+              "## CI failure occurrence",
               "",
               `- Repository: ${context.repo.owner}/${context.repo.repo}`,
-              `- Workflow: **${run.name}**`,
+              `- Workflow: **${run.name}** (workflow ID ${run.workflow_id})`,
               `- Run: [#${run.run_number}](${run.html_url}) (ID ${run.id})`,
               `- Conclusion: **${run.conclusion}**`,
               `- Event: ${run.event}`,
               `- Branch: \`${run.head_branch}\``,
               `- Exact commit: \`${run.head_sha}\``,
               `- Created: ${run.created_at}`,
-              "",
-              "### Evidence",
+              `- Classification: **${classification}**`,
+              `- Failure fingerprint: \`${fingerprint}\``,
               "",
               summary,
               "",
               `Jobs inspected: ${jobs.jobs.length}`,
-              `Failed jobs, steps, and redacted annotation locations: ${JSON.stringify(failedJobs, null, 2)}`,
+              `Failed jobs, steps, and redacted annotation locations: ${JSON.stringify(failedJobs, null, 2)}`
+            ].join("\\n");
+            const body = [
+              marker,
+              "# Canonical DreamCo CI root-cause incident",
               "",
-              "### Required repair protocol",
+              `- Failure fingerprint: \`${fingerprint}\``,
+              `- Workflow: **${run.name}** (ID ${run.workflow_id})`,
+              `- First failing job: **${firstJob}**`,
+              `- First failing step: **${firstStep}**`,
+              `- Classification: **${classification}**`,
+              "",
+              "This issue groups repeated occurrences with the same workflow/job/step fingerprint. Each unique run ID is retained as a separate occurrence comment.",
+              "",
+              occurrence,
+              "",
+              "## Required repair protocol",
               "",
               "1. Inspect the linked run's logs and identify the first actionable failure.",
-              "2. Correlate duplicate alerts by workflow, failed job/step, branch, and exact commit; do not open duplicate incidents for this run.",
-              "3. Reproduce on an isolated branch from the current source-of-truth mainline.",
-              "4. Make the smallest correction and add a regression test. Never disable or weaken a required gate to make CI green.",
-              "5. Rerun the affected tests and all dependent required checks on the exact repaired commit.",
-              "6. Attach PR, commit SHA, run IDs, and independent verification. Keep the incident open until post-merge verification is complete.",
+              "2. Reproduce the smallest failing contract on an isolated branch from the current source-of-truth mainline.",
+              "3. Make the smallest correction and add a regression test. Never disable or weaken a required gate to make CI green.",
+              "4. Rerun the affected tests and all dependent required checks on the exact repaired commit.",
+              "5. Attach PR, commit SHA, run IDs, and independent verification. Keep the incident open until post-merge verification is complete.",
               "",
-              "### Automation boundary",
+              "## Automation boundary",
               "",
               "This workflow catalogs and triages evidence only. It does not check out or execute PR code, expose raw logs in issue content, commit patches, merge PRs, change secrets, spend money, or deploy production. Buddy/GPT may propose a patch in a separate review branch after inspecting the evidence; a human must approve consequential changes."
-            ].join("\n");
+            ].join("\\n");
             const { data: existing } = await github.rest.search.issuesAndPullRequests({
-              q: `repo:${context.repo.owner}/${context.repo.repo} is:issue in:title "run ${run.id}"`,
+              q: `repo:${context.repo.owner}/${context.repo.repo} is:issue is:open in:title "${fingerprint}"`,
               per_page: 20
             });
-            const incident = existing.items.find(item => !item.pull_request && item.title === title);
+            const incident = existing.items.find(item => !item.pull_request && item.title.includes(fingerprint));
             if (incident) {
-              await github.rest.issues.update({
-                owner: context.repo.owner, repo: context.repo.repo,
-                issue_number: incident.number, body
-              });
-              core.info(`Updated existing incident #${incident.number}`);
+              if (!incident.body?.includes(marker)) {
+                await github.rest.issues.createComment({
+                  owner: context.repo.owner, repo: context.repo.repo,
+                  issue_number: incident.number, body: occurrence
+                });
+                core.info(`Added run ${run.id} to existing root-cause incident #${incident.number}`);
+              } else {
+                core.info(`Run ${run.id} is already recorded in incident #${incident.number}`);
+              }
               core.setOutput("incident_number", incident.number);
             } else {
               const { data: created } = await github.rest.issues.create({
                 owner: context.repo.owner, repo: context.repo.repo, title, body
               });
-              core.info(`Created incident #${created.number}`);
+              core.info(`Created root-cause incident #${created.number} for fingerprint ${fingerprint}`);
               core.setOutput("incident_number", created.number);
             }
             core.summary.addHeading("DreamCo CI incident captured")
