@@ -76,6 +76,8 @@ class MossVoiceoverRenderer:
             text=script_text,
             purpose=purpose,
             require_commercial=commercial,
+            synthetic_disclosure_text=request.get("synthetic_disclosure_text", ""),
+            attribution_text=request.get("attribution_text", ""),
         )
         if speech.model_id != engine_model_id or not isinstance(speech.audio, bytes) or not speech.audio:
             raise CreatorAuthorizationError("voice engine returned an unexpected model or invalid audio artifact")
@@ -88,6 +90,8 @@ class MossVoiceoverRenderer:
             "voice_asset_id": voice_asset["asset_id"],
             "purpose": purpose,
             "commercial_intent": commercial,
+            "synthetic_disclosure_included": bool(request.get("synthetic_disclosure_text", "").strip()),
+            "attribution_included": bool(request.get("attribution_text", "").strip()),
         }
         return (
             RenderedArtifact("voiceover.wav", "audio/wav", speech.audio),
