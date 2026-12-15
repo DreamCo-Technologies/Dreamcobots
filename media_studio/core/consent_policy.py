@@ -267,6 +267,15 @@ class ConsentPolicyStore:
             "record_key_version": row["record_key_version"],
             "record_signature_algorithm": row["record_signature_algorithm"],
             "record_signing_context": row["record_signing_context"],
+            "allowed_channels": json.loads(row["allowed_channels"]),
+            "allowed_territories": json.loads(row["allowed_territories"]),
+            "allowed_transformations": json.loads(row["allowed_transformations"]),
+            "attribution_required": bool(row["attribution_required"]),
+            "allow_sublicensing": bool(row["allow_sublicensing"]),
+            "synthetic_disclosure_required": bool(row["synthetic_disclosure_required"]),
+            "asset_sha256": row["asset_sha256"], "asset_name": row["asset_name"],
+            "tier": row["tier"], "royalty_bps": row["royalty_bps"],
+            "price_cents": row["price_cents"],
         }
 
     @staticmethod
@@ -279,6 +288,12 @@ class ConsentPolicyStore:
         payload.pop("record_key_version")
         payload.pop("record_signature_algorithm")
         payload.pop("record_signing_context")
+        for key in (
+            "allowed_channels", "allowed_territories", "allowed_transformations",
+            "attribution_required", "allow_sublicensing", "synthetic_disclosure_required",
+            "asset_sha256", "asset_name", "tier", "royalty_bps", "price_cents",
+        ):
+            payload.pop(key)
         return payload
 
     def _refresh_consent_record_hmac(self, db: sqlite3.Connection, tenant_id: str, asset_id: str) -> None:
