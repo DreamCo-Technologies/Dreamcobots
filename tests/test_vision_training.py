@@ -70,6 +70,15 @@ def gate_for(dataset, *, failed=None):
 
 
 class VisionTrainingGateTests(unittest.TestCase):
+    def setUp(self):
+        self.env_patch = patch.dict(os.environ, {
+            "BUDDY_TRAINING_DATASET_PUBLIC_KEY_SHA256": _KEY_FINGERPRINT
+        })
+        self.env_patch.start()
+
+    def tearDown(self):
+        self.env_patch.stop()
+
     def test_unapproved_dataset_is_blocked_before_framework_import(self):
         with self.assertRaisesRegex(VisionTrainingError, "dataset must be approved"):
             _validate_manifest({"dataset_status": "DATASET_REVIEW_REQUIRED"})
