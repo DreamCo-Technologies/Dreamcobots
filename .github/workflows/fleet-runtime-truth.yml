@@ -1,7 +1,8 @@
 name: Fleet runtime truth
 
-# Permanent fleet truth gate. On PRs it fails only on regressions against the
-# committed baseline (config/bots/fleet-runtime-baseline.json): a bot dropping
+# Permanent fleet truth gate. GitHub Pages deployment remains deferred; Pages
+# size budget is advisory, while the Command Center is the authoritative status
+# surface. On PRs it fails only on regressions against the committed baseline (config/bots/fleet-runtime-baseline.json): a bot dropping
 # state, a new broken internal Pages link, manifest drift, or failing runtime
 # tests. Pre-existing debt (SPEC_ONLY bots, failing folder tests) is reported,
 # not blocking. Daily runs and targeted PRs execute the full folder audit; the
@@ -143,7 +144,8 @@ jobs:
           python3 tools/refresh_buddy_technology_radar.py --project
           python3 tools/refresh_buddy_technology_radar.py --check
           python3 -m unittest tests.test_buddy_technology_radar
-      - name: Pages size budget (config/buddy-deployment-cost-policy.json)
+      - name: Pages size budget (advisory while GitHub Pages deployment is deferred)
+        continue-on-error: true
         run: python3 tools/check_deployment_cost_policy.py
       - name: Pages feature audit (advertised features must be wired; no new stub/broken pages)
         run: python3 tools/audit_pages_features.py --check --check-regressions

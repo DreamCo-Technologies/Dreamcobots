@@ -142,3 +142,15 @@ def test_buddy_success_generated_artifact_branch_workflow_is_manual_and_review_o
     assert "python tools/build_division_huggingface_taxonomy_map.py" in workflow_text
     assert "config/generated/buddy-bootcamp-curriculum.json" in workflow_text
     assert "config/generated/division-huggingface-taxonomy-map.json" in workflow_text
+
+
+def test_pages_size_budget_is_advisory_until_pages_deployment_is_reenabled():
+    workflow = yaml.safe_load(
+        (ROOT / ".github/workflows/fleet-runtime-truth.yml").read_text(encoding="utf-8")
+    )
+    step = next(
+        item for item in workflow["jobs"]["gate"]["steps"]
+        if "Pages size budget" in item.get("name", "")
+    )
+    assert step.get("continue-on-error") is True
+    assert "Pages deployment is deferred" in step["name"]
