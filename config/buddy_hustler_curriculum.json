@@ -5,7 +5,24 @@
     {
       "id": "autonomous_revenue",
       "label": "Autonomous Revenue Engines",
-      "default_execution": "research_and_stage_only"
+      "default_execution": "research_and_stage_only",
+      "execution_arrangements": [
+        {
+          "id": "buddy_led",
+          "label": "Buddy-led",
+          "rule": "Buddy performs all safe, authorized preparation, creation, analysis and follow-through before requesting human action."
+        },
+        {
+          "id": "owner_assisted",
+          "label": "Owner + Buddy",
+          "rule": "Ask the owner only for declared human gates requiring their authority, expertise, relationships, physical presence or judgment."
+        },
+        {
+          "id": "multi_user_collaboration",
+          "label": "Multi-user collaboration",
+          "rule": "Invite verified collaborators only for missing expertise or capacity; require host-verified identity, scoped consent, signed plan acceptance and a verified written agreement."
+        }
+      ]
     },
     {
       "id": "rnd_invention",
@@ -88,6 +105,22 @@
         "Provisional patent claim drafts",
         "Simulation & CAD test parameters"
       ]
+    },
+    {
+      "domain": "Buddy-First Human Collaboration & Team Revenue",
+      "ingestion_sources": [
+        "User-consented capability profiles",
+        "Owner-approved project and task evidence",
+        "Verified collaborator expertise and availability",
+        "Customer-approved work requirements and delivery acceptance"
+      ],
+      "training_outputs": [
+        "Buddy-first task decomposition and human-gate explanations",
+        "Owner time-minimization plans",
+        "Expertise and capacity-based collaborator matching",
+        "Scope-limited team work packages",
+        "Revenue-share proposals with refunds, fees and approved costs accounted for"
+      ]
     }
   ],
   "agent_roles": [
@@ -106,6 +139,10 @@
     {
       "id": "risk_compliance_gatekeeper",
       "responsibility": "Enforce rights, privacy, rate limits, approvals, scientific validation and legal boundaries."
+    },
+    {
+      "id": "collaboration_orchestrator",
+      "responsibility": "Assign safe work to Buddy first, minimize required owner time, match only verified collaborators, enforce per-user data scopes, and stage consent-bound revenue-sharing proposals."
     }
   ],
   "policy": {
@@ -118,7 +155,14 @@
     "no_scraping_or_api_terms_bypass": true,
     "rate_limits_and_daily_quotas_required": true,
     "paid_provider_calls_require_existing_approval_gate": true,
-    "all_external_side_effects_staged_for_owner_approval": true
+    "all_external_side_effects_staged_for_owner_approval": true,
+    "buddy_first_execution_required": true,
+    "minimize_user_work_and_explain_every_human_gate": true,
+    "collaborators_require_host_verified_identity_and_expertise": true,
+    "cross_user_data_access_denied_by_default": true,
+    "multi_user_revenue_shares_require_signed_participant_acceptance": true,
+    "written_agreement_requires_trusted_verification": true,
+    "no_automatic_payouts": true
   },
   "source_status": {
     "pubmed_eutils": "adapter_implemented_host_authorization_required",
@@ -153,7 +197,9 @@
     "hypothesis_is_not_a_validated_cure_or_invention": true,
     "prior_art_search_is_not_a_patentability_opinion": true,
     "staged_assets_are_not_published_or_deployed": true,
-    "source_discovery_is_not_training_authorization": true
+    "source_discovery_is_not_training_authorization": true,
+    "estimated_revenue_is_not_realized_revenue": true,
+    "only_reconciled_receipts_count_as_revenue": true
   },
   "canonical_integration": {
     "opportunity_engine": "stages/09_watchtower",
@@ -167,6 +213,7 @@
       "revenue": "hustles",
       "commerce": "shopping",
       "research_and_invention": "inventor_support"
-    }
+    },
+    "collaboration_engine": "buddy/hustler_rnd/collaboration.py"
   }
 }
