@@ -1,6 +1,6 @@
 {
   "schema": "dreamco.opportunity_provider_catalog.v1",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "policy": {
     "selection_is_not_consent": true,
     "selection_is_not_connection": true,
@@ -43,7 +43,110 @@
     "job_application_automation_enabled": false,
     "freebie_redemption_automation_enabled": false
   },
-  "providers": [],
+  "providers": [
+    {
+      "provider_id": "pubmed",
+      "lane": "inventor_support",
+      "adapter_type": "official_api",
+      "enabled": false,
+      "status": "discovered",
+      "credential_ref": null,
+      "adapter_status": "implemented_unverified",
+      "base_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/",
+      "configuration_requirements": [
+        "NCBI_EMAIL"
+      ],
+      "authorization_required": true,
+      "rights_review_required": true,
+      "commercial_use_enabled": false,
+      "training_use_enabled": false,
+      "network_enabled": false,
+      "adapter_capabilities": [
+        "fetch",
+        "normalize",
+        "provenance"
+      ],
+      "missing_capabilities": [
+        "health_check"
+      ]
+    },
+    {
+      "provider_id": "ncbi_gene",
+      "lane": "inventor_support",
+      "adapter_type": "official_api",
+      "enabled": false,
+      "status": "discovered",
+      "credential_ref": null,
+      "adapter_status": "implemented_unverified",
+      "base_url": "https://eutils.ncbi.nlm.nih.gov/entrez/eutils/",
+      "configuration_requirements": [
+        "NCBI_EMAIL"
+      ],
+      "authorization_required": true,
+      "rights_review_required": true,
+      "commercial_use_enabled": false,
+      "training_use_enabled": false,
+      "network_enabled": false,
+      "adapter_capabilities": [
+        "fetch",
+        "normalize",
+        "provenance"
+      ],
+      "missing_capabilities": [
+        "health_check"
+      ]
+    },
+    {
+      "provider_id": "chembl",
+      "lane": "inventor_support",
+      "adapter_type": "official_api",
+      "enabled": false,
+      "status": "discovered",
+      "credential_ref": null,
+      "adapter_status": "implemented_unverified",
+      "base_url": "https://www.ebi.ac.uk/chembl/api/data/",
+      "configuration_requirements": [],
+      "authorization_required": true,
+      "rights_review_required": true,
+      "commercial_use_enabled": false,
+      "training_use_enabled": false,
+      "network_enabled": false,
+      "adapter_capabilities": [
+        "fetch",
+        "normalize",
+        "provenance"
+      ],
+      "missing_capabilities": [
+        "health_check"
+      ]
+    },
+    {
+      "provider_id": "youtube",
+      "lane": "hustles",
+      "adapter_type": "official_api",
+      "enabled": false,
+      "status": "discovered",
+      "credential_ref": null,
+      "adapter_status": "implemented_unverified",
+      "base_url": "https://www.googleapis.com/youtube/v3/",
+      "configuration_requirements": [
+        "YOUTUBE_API_KEY"
+      ],
+      "authorization_required": true,
+      "rights_review_required": true,
+      "commercial_use_enabled": false,
+      "training_use_enabled": false,
+      "network_enabled": false,
+      "adapter_capabilities": [
+        "fetch",
+        "normalize",
+        "provenance"
+      ],
+      "missing_capabilities": [
+        "health_check"
+      ]
+    }
+  ],
   "user_selection": {
     "mode": "per_user_per_lane",
     "selected_provider_ids": [],
