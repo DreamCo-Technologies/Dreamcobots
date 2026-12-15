@@ -104,9 +104,10 @@ class EngineeringActionTraceTests(unittest.TestCase):
             split="excluded",
             reviewer_label="incorrect",
             recovery_event_id="trace:recovered:0001",
-            permission_approved=False,
-            source_rights_verified=False,
+            permission_approved=True,
+            source_rights_verified=True,
             privacy_reviewed=True,
+            independent_holdout_id="eng-trace-holdout-2026-12",
         )
         recovered = self.event(
             event_id="trace:recovered:0001",
@@ -122,6 +123,25 @@ class EngineeringActionTraceTests(unittest.TestCase):
         self.assertEqual(pairs[0]["corrective_event_id"], "trace:recovered:0001")
         self.assertNotIn("opaque-thread-001", json.dumps(pairs))
         self.assertEqual(len(build_training_examples(self.database)), 1)
+
+    def test_failure_recovery_export_requires_approved_failure_context(self):
+        failed = self.event(
+            event_id="trace:unapproved-failure:0001",
+            status="FAILED",
+            split="excluded",
+            reviewer_label="incorrect",
+            recovery_event_id="trace:verified-recovery:0001",
+            permission_approved=False,
+            source_rights_verified=False,
+            privacy_reviewed=True,
+        )
+        recovered = self.event(
+            event_id="trace:verified-recovery:0001",
+            gmail_ref={},
+        )
+        record_trace(failed, self.database)
+        record_trace(recovered, self.database)
+        self.assertEqual(build_failure_recovery_examples(self.database), [])
 
     def test_gmail_mutations_and_raw_message_summaries_are_rejected(self):
         with self.assertRaisesRegex(ValueError, "read-only"):
