@@ -3,7 +3,7 @@ from __future__ import annotations
 from copy import deepcopy
 from hashlib import sha256
 import json
-from typing import Any
+from typing import Any, Callable
 
 HUMAN_REQUIRED_REASONS = frozenset({
     "identity_or_ownership_verification", "legal_signature_or_filing",
@@ -25,7 +25,7 @@ def _text(value: Any, field: str, limit: int = 500) -> str:
     return value.strip()
 
 def _basis_points(shares: dict[str, int], participant_ids: set[str]) -> dict[str, int]:
-    if not isinstance(shares, dict) or set(shares) != participant_ids:
+    if not participant_ids or not isinstance(shares, dict) or set(shares) != participant_ids:
         raise ValueError("revenue shares must name every human participant exactly once")
     result = {}
     for participant_id, value in shares.items():
@@ -38,10 +38,13 @@ def _basis_points(shares: dict[str, int], participant_ids: set[str]) -> dict[str
 
 def create_collaboration_plan(*, opportunity_id: str, owner_id: str, tasks: list[dict[str, Any]],
                               collaborators: list[dict[str, Any]] | None = None,
-                              revenue_share_bps: dict[str, int] | None = None) -> dict[str, Any]:
+                              revenue_share_bps: dict[str, int] | None = None,
+                              scope_authorizer: Callable[[str, str], bool] | None = None) -> dict[str, Any]:
     """Assign safe work to Buddy first; reserve only genuinely human tasks for people."""
     opportunity_id = _text(opportunity_id, "opportunity_id", 128)
     owner_id = _text(owner_id, "owner_id", 128)
+    if owner_id == "buddy":
+        raise ValueError("owner_id cannot use the reserved buddy participant ID")
     if not isinstance(tasks, list) or not tasks or len(tasks) > 100:
         raise ValueError("tasks must contain 1 to 100 work items")
     collaborators = collaborators or []
@@ -61,23 +64,32 @@ def create_collaboration_plan(*, opportunity_id: str, owner_id: str, tasks: list
             raise ValueError("collaborator expertise must be a list of non-empty strings")
         if not isinstance(scopes, list) or any(not isinstance(x, str) or not x.strip() for x in scopes):
             raise ValueError("approved_data_scopes must be a list of non-empty strings")
+        normalized_scopes = sorted(set(x.strip() for x in scopes))
+        if normalized_scopes and (scope_authorizer is None or any(
+            scope_authorizer(participant_id, scope) is not True for scope in normalized_scopes
+        )):
+            raise PermissionError("collaborator data scopes require trusted host authorization")
         people.append({"participant_id": participant_id, "role": "collaborator",
                        "expertise": sorted(set(x.strip().lower() for x in expertise)),
-                       "data_scopes": sorted(set(scopes))})
+                       "data_scopes": normalized_scopes})
     shares = _basis_points(revenue_share_bps, seen) if revenue_share_bps is not None else None
     for person in people:
         person["revenue_share_bps"] = shares[person["participant_id"]] if shares is not None else None
     allocated = []
+    task_ids = set()
     for index, source in enumerate(tasks):
         if not isinstance(source, dict):
             raise ValueError("each work item must be an object")
         task_id = _text(source.get("task_id", f"task-{index + 1}"), "task_id", 128)
+        if task_id in task_ids:
+            raise ValueError("task IDs must be unique")
+        task_ids.add(task_id)
         title = _text(source.get("title"), "task title", 500)
         automation_safe = source.get("automation_safe", True)
         if not isinstance(automation_safe, bool):
             raise ValueError("automation_safe must be boolean")
         reason = source.get("human_required_reason")
-        if reason is not None and reason not in HUMAN_REQUIRED_REASONS:
+        if reason is not None and (not isinstance(reason, str) or reason not in HUMAN_REQUIRED_REASONS):
             raise ValueError("human_required_reason is not an approved reason")
         required_expertise = source.get("required_expertise")
         if required_expertise is not None:
@@ -117,7 +129,8 @@ def create_collaboration_plan(*, opportunity_id: str, owner_id: str, tasks: list
     body["plan_digest"] = _digest(body)
     return body
 
-def activate_collaboration_plan(plan: dict[str, Any], acceptances: dict[str, str]) -> dict[str, Any]:
+def activate_collaboration_plan(plan: dict[str, Any], acceptances: dict[str, Any], *,
+                                acceptance_verifier: Callable[[str, str, Any], bool] | None = None) -> dict[str, Any]:
     """Activate only when every human participant accepts the exact same plan digest."""
     if not isinstance(plan, dict) or plan.get("schema") != "dreamco.revenue_collaboration_plan.v1":
         raise ValueError("a valid collaboration plan is required")
@@ -128,8 +141,15 @@ def activate_collaboration_plan(plan: dict[str, Any], acceptances: dict[str, str
     participant_ids = {row["participant_id"] for row in candidate["participants"]}
     if not isinstance(acceptances, dict) or set(acceptances) != participant_ids:
         raise PermissionError("every participant must explicitly accept the plan")
-    if any(value != expected for value in acceptances.values()):
-        raise PermissionError("participant acceptance must match the exact plan digest")
+    if acceptance_verifier is None:
+        raise PermissionError("trusted participant identity and signature verification is required")
+    for participant_id, acceptance in acceptances.items():
+        try:
+            verified = acceptance_verifier(participant_id, expected, acceptance) is True
+        except Exception:
+            verified = False
+        if not verified:
+            raise PermissionError("participant acceptance verification failed")
     if candidate["revenue_share_bps"] is None:
         raise PermissionError("revenue shares must be agreed before a joint revenue plan can activate")
     if sum(candidate["revenue_share_bps"].values()) != 10_000:
@@ -147,6 +167,8 @@ def calculate_net_distribution(*, gross_receipts_cents: int, refunds_cents: int,
     for name, value in amounts.items():
         if isinstance(value, bool) or not isinstance(value, int) or value < 0:
             raise ValueError(f"{name} must be a non-negative integer number of cents")
+    if not isinstance(revenue_share_bps, dict):
+        raise ValueError("revenue_share_bps must be an object")
     shares = _basis_points(revenue_share_bps, set(revenue_share_bps))
     net = gross_receipts_cents - refunds_cents - platform_fees_cents - approved_expenses_cents
     distributable = max(0, net)
