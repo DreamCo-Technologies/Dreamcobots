@@ -89,7 +89,7 @@ The catalog is intentionally conservative. A test file mentioned in prose does n
 
 The Command Center data generator now produces `documentation-catalog.json` and `bootcamp-readiness.json` into both canonical and website data directories. The new Docs and Bootcamp tabs display counts and percentages. Percentages distinguish structural coverage from rights approval, publication, trained weights, and production verification.
 
-## Builder experience and Replit parity
+## Builder experience and hosted build workspace parity
 
 Existing Buddy Vibe components include:
 
@@ -100,7 +100,7 @@ Existing Buddy Vibe components include:
 - `server/model-source-connection-policy.ts`: provider source catalog, setup paths, credential-reference checks, and live-probe truth contract.
 - `client/src/pages/ConnectionsPage.tsx`: governed connection planning; raw credentials are not entered into this UI.
 
-Important gap: the existing Vibe engine explicitly labels outputs `SCAFFOLDED_NOT_EXTERNALLY_VERIFIED` and does not execute generated project code. A complete Replit-like product still requires an isolated build/test worker, live preview environment, authenticated project workspace, dependency/environment setup wizard, deployment adapters, build logs, rollback, persistent project state, and user-facing lifecycle controls. Those must be built on the existing Vibe engine and GitHub publisher, not by creating a competing builder.
+Important gap: the existing Vibe engine explicitly labels outputs `SCAFFOLDED_NOT_EXTERNALLY_VERIFIED` and does not execute generated project code. A complete hosted build workspace still requires an isolated build/test worker, live preview environment, authenticated project workspace, dependency/environment setup wizard, deployment adapters, build logs, rollback, persistent project state, and user-facing lifecycle controls. Those must be built on the existing Vibe engine and GitHub publisher, not by creating a competing builder.
 
 Important secret UX gap: the current Connections page stores a vault/environment reference rather than accepting raw credentials. This is safer, but not yet a guided secret manager. The intended user flow is: choose provider/model → see exact permissions and cost → securely add or connect a secret through the existing vault/KMS → validate without revealing the secret → run an exact-model probe → save a versioned provider profile → select it per project. Secret values must never be stored in browser state, project files, Git, logs, or public Command Center data.
 
