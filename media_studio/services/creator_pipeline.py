@@ -296,6 +296,15 @@ class CreatorPipeline:
             })
         return verified
 
+    @staticmethod
+    def _authorization_evidence(
+        *, synthetic_disclosure_text: str, attribution_text: str,
+    ) -> tuple[bool, bool]:
+        """Normalize disclosure and attribution evidence for every consent check."""
+        if not isinstance(synthetic_disclosure_text, str) or not isinstance(attribution_text, str):
+            raise CreatorRequestError("synthetic disclosure and attribution evidence must be strings")
+        return bool(synthetic_disclosure_text.strip()), bool(attribution_text.strip())
+
     def _authorize_assets(
         self, *, tenant_id: str, owner_id: str, assets: list[dict[str, str]],
         purpose: str, commercial: bool, synthetic_disclosure_provided: bool,
@@ -390,12 +399,16 @@ class CreatorPipeline:
         payload, purpose = validated["payload"], validated["purpose"]
         self._ensure_renderer_supports(request.production_type)
         self._verify_models(request.model_ids, request.commercial_intent)
+        disclosure_provided, attribution_included = self._authorization_evidence(
+            synthetic_disclosure_text=request.synthetic_disclosure_text,
+            attribution_text=request.attribution_text,
+        )
         self._authorize_assets(
             tenant_id=tenant_id, owner_id=authenticated_owner_id,
             assets=payload["assets"], purpose=purpose,
             commercial=request.commercial_intent,
-            synthetic_disclosure_provided=bool(request.synthetic_disclosure_text.strip()),
-            attribution_included=bool(request.attribution_text.strip()),
+            synthetic_disclosure_provided=disclosure_provided,
+            attribution_included=attribution_included,
         )
         canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
         digest = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
@@ -607,12 +620,16 @@ class CreatorPipeline:
             payload = json.loads(row["request_json"])
             self._ensure_renderer_supports(payload["production_type"])
             purpose = "commercials" if payload["commercial_intent"] else PURPOSE_BY_TYPE[payload["production_type"]]
+            disclosure_provided, attribution_included = self._authorization_evidence(
+                synthetic_disclosure_text=payload["synthetic_disclosure_text"],
+                attribution_text=payload["attribution_text"],
+            )
             models_before = self._verify_models(tuple(payload["model_ids"]), payload["commercial_intent"])
             asset_authorizations_before = self._authorize_assets(
                 tenant_id=tenant_id, owner_id=authenticated_owner_id, assets=payload["assets"],
                 purpose=purpose, commercial=payload["commercial_intent"],
-                synthetic_disclosure_provided=bool(payload["synthetic_disclosure_text"].strip()),
-                attribution_included=bool(payload["attribution_text"].strip()),
+                synthetic_disclosure_provided=disclosure_provided,
+                attribution_included=attribution_included,
             )
             rendered = []
             total_artifact_bytes = 0
