@@ -36,6 +36,10 @@ def test_daily_builder_creates_120_independent_packages_and_1200_exercises(tmp_p
         assert package["exercise_count"] == 10
         assert len(package["exercises"]) == 10
         assert package["image_exercise_count"] == 1
+        assert all(
+            any("CANONICAL_120_MODEL_FLEET_45038208.md" in ref for ref in exercise["source_refs"])
+            for exercise in package["exercises"]
+        )
         assert sum(item["modality"] == "image" for item in package["exercises"]) == 1
         assert package["learning_map_is_training_data"] is False
         assert {exercise["level"] for exercise in package["exercises"]} == set(LEVELS)
