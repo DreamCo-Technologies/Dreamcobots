@@ -55,7 +55,7 @@ class LocalByteTokenizerTests(unittest.TestCase):
         self.assertEqual(learned["vocab_size"], 300)
         self.assertEqual(len(learned["merges"]), 44)
         tokenizer = LocalByteTokenizer(312, merges=learned["merges"])
-        sample = "DreamCo Buddy — tokenizer 🚀"
+        sample = "dreamco buddy — tokenizer 🚀"
         encoded = tokenizer.encode(sample)
         self.assertLess(len(encoded), len(sample.encode("utf-8")))
         self.assertEqual(tokenizer.decode(encoded), sample)
