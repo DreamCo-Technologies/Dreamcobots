@@ -68,7 +68,8 @@ class MarkdownLinkRepairTests(unittest.TestCase):
 
     def test_private_key_marker_without_key_material_is_not_a_secret(self):
         source = self.root / "marker.py"
-        source.write_text('SECRET_MARKER = "-----BEGIN PRIVATE KEY-----"\n', encoding="utf-8")
+        begin = "-----BEGIN " + "PRIVATE KEY-----"
+        source.write_text(f'SECRET_MARKER = "{begin}"\n', encoding="utf-8")
         with patch.object(preflight, "ROOT", self.root):
             result = preflight.check_trust([source])
         self.assertEqual(result.status, "PASS")
