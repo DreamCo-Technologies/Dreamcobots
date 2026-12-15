@@ -1,6 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "$id": "https://dreamco.example/contracts/image-training-dataset.schema.json",
+  "$id": "urn:dreamco:contracts:image-training-dataset:v1",
   "title": "DreamCo Image Training Dataset Manifest",
   "type": "object",
   "required": [
@@ -12,7 +12,8 @@
     "training_permission",
     "privacy_review",
     "private_holdout_locked",
-    "assets"
+    "assets",
+    "commercial_use_permission"
   ],
   "properties": {
     "dataset_id": {
@@ -89,6 +90,9 @@
           }
         }
       }
+    },
+    "commercial_use_permission": {
+      "const": true
     }
   },
   "additionalProperties": false
