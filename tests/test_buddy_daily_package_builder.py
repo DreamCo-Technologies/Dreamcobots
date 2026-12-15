@@ -91,3 +91,27 @@ def test_packages_use_canonical_masterbot_missions_and_domain_profiles(tmp_path)
     assert "soil" in domain["model"]["focus_areas"]
     assert master["curriculum_source_status"] == "MISSION_PROFILE_FOUND"
     assert domain["curriculum_source_status"] == "MISSION_PROFILE_FOUND"
+
+
+def test_domain_model_keeps_identity_while_using_mapped_mission_as_reviewable_context(tmp_path):
+    registry = make_registry(tmp_path)
+    domain_path = tmp_path / "domain.json"
+    domain_data = json.loads(domain_path.read_text(encoding="utf-8"))
+    domain_data["crosswalk"] = "crosswalk.json"
+    domain_data["domains"][0]["masterbot_mapping"] = {
+        "masterbot_id": 0, "masterbot_name": "Master0", "relationship": "primary"
+    }
+    domain_path.write_text(json.dumps(domain_data), encoding="utf-8")
+    (tmp_path / "masterbot-65-mission-contracts.json").write_text(json.dumps({
+        "divisions":[{"masterbot_name":"Master0","mission":"Operate the approved platform safely.",
+          "focus_areas":["platform reliability"]}]
+    }), encoding="utf-8")
+    out = tmp_path / "out"
+    build(out, registry, "2026-12-14", "https://github.com/example/actions", tmp_path / "no-progress.json")
+    domain = json.loads((out / "domain" / "domain0" / "package.json").read_text(encoding="utf-8"))
+    master = json.loads((out / "masterbot" / "master0" / "package.json").read_text(encoding="utf-8"))
+    assert domain["model"]["model_id"] == "domain/0"
+    assert master["model"]["model_id"] == "master/0"
+    assert domain["model"]["mission"] == "Operate the approved platform safely."
+    assert domain["curriculum_source_status"] == "MAPPED_MASTERBOT_CONTEXT_REVIEW_REQUIRED"
+    assert any("crosswalk.json" in ref for ref in domain["exercises"][0]["source_refs"])
