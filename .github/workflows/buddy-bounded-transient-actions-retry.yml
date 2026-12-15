@@ -2,6 +2,25 @@ name: Buddy Bounded Transient Actions Retry
 
 on:
   workflow_run:
+    workflows:
+      - "Repository Test Matrix"
+      - "Code Trust Gate"
+      - "CodeQL Security Scan"
+      - "Dependency Review"
+      - "DreamCo PR Quality Gate"
+      - "DreamCo PR Review Guardian"
+      - "DreamCo PR Review Manifest"
+      - "DreamCo Global Reconciliation"
+      - "DreamCo Production Closure Audit"
+      - "DreamCo Production Readiness Master List"
+      - "Five-Minute Repository Health Audit"
+      - "Buddy Markdown Implementation Gap Audit"
+      - "Buddy Daily Capability Audit"
+      - "Buddy DreamCo Repository Learning"
+      - "Markdown Capability Compiler"
+      - "Actions Health"
+      - "Buddy Hourly Fleet Reconciliation"
+      - "Daily branch health inventory"
     types: [completed]
 
 permissions:
