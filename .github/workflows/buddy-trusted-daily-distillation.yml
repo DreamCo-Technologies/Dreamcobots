@@ -294,7 +294,7 @@ jobs:
               exit 1
             fi
           else
-            if [ "$AUTH_OUTCOME" != "success" ] || [ "$METADATA_SCAN_OUTCOME" != "success" ] || [ "$SOURCE_SCAN_OUTCOME" != "success" ] || [ "$BOOTCAMP_INTAKE_OUTCOME" != "success" ] || [ "$CONNECTOR_AUDIT_OUTCOME" != "success" ] || [ "$DISTILLATION_OUTCOME" != "success" ] || [ "$TRAINING_PLAN_OUTCOME" != "success" ] || [ "$TRAINING_READINESS_OUTCOME" != "success" ] || [ "$PACKAGE_BUILDER_FULL_OUTCOME" != "success" ]; then
+            if [ "$AUTH_OUTCOME" != "success" ] || [ "$METADATA_SCAN_OUTCOME" != "success" ] || [ "$SOURCE_SCAN_OUTCOME" != "success" ] || [ "$BOOTCAMP_INTAKE_OUTCOME" != "success" ] || [ "$CONNECTOR_AUDIT_OUTCOME" != "success" ] || [ "$DISTILLATION_OUTCOME" != "success" ] || [ "$TRAINING_PLAN_OUTCOME" != "success" ] || [ "$TRAINING_READINESS_OUTCOME" != "success" ] || [ "$PACKAGE_BUILDER_FULL_OUTCOME" != "success" ] || [ "$DAILY_LEARNING_CYCLE_OUTCOME" != "success" ]; then
               echo "Daily pipeline incomplete. Review preserved artifacts; missing access or evidence is a blocker."
               exit 1
             fi
