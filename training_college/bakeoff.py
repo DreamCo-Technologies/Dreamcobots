@@ -41,6 +41,8 @@ def run_bakeoffs(
     seen: set[str] = set()
     results: list[TrainingEvidence] = []
     reference_suite_id: str | None = None
+    strategy_instance_ids: set[int] = set()
+    strategy_instances: list[TrainerStrategy] = []
     root = Path(checkpoint_root)
     for target in targets:
         division_id = target.get("division_id")
@@ -60,6 +62,10 @@ def run_bakeoffs(
         baseline = baseline_factory(target)
         if not isinstance(candidate, TrainerStrategy) or not isinstance(baseline, TrainerStrategy):
             raise TrainingContractError(f"{division_id}: strategy factories must return TrainerStrategy instances")
+        if candidate is baseline or id(candidate) in strategy_instance_ids or id(baseline) in strategy_instance_ids:
+            raise TrainingContractError(f"{division_id}: each target requires fresh, independent candidate and baseline strategy instances")
+        strategy_instance_ids.update((id(candidate), id(baseline)))
+        strategy_instances.extend((candidate, baseline))
         if not re.fullmatch(r"[a-z0-9_.-]+", candidate.strategy_id):
             raise TrainingContractError(f"{division_id}: candidate strategy_id is not a safe artifact name")
         destination = root / division_id / f"{candidate.strategy_id}.candidate.json"
