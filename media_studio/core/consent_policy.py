@@ -24,9 +24,11 @@ from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 
 from media_studio.rights.signing import LocalHmacSigner, SignerProtocol, canonical_payload_digest
 
-PURPOSES = frozenset({"movies", "commercials", "music", "social", "persona"})
-OPERATIONS = frozenset({"enroll", "generate", "train", "share", "export"})
-MODALITIES = frozenset({"voice", "likeness", "character"})
+PURPOSES = frozenset({"movies", "commercials", "music", "social", "persona",
+                      "creator_video", "creator_music", "theatrical_film", "commercial_broadcast"})
+OPERATIONS = frozenset({"enroll", "generate", "train", "share", "export",
+                        "publish", "transform", "broadcast", "monetize", "sublicense", "renew"})
+MODALITIES = frozenset({"voice", "likeness", "character", "combined"})
 
 
 class ConsentPolicyError(PermissionError):
