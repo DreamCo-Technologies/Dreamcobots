@@ -124,6 +124,14 @@ def validate_division(directory: Path, division_key: str) -> dict[str, Any]:
                 or tokenizer_data.get("tokenizer_learned_from_corpus") is not True
                 or tokenizer_data.get("byte_fallback") is not True):
             raise ValueError("DreamCo local byte-BPE tokenizer does not satisfy the complete learned 512-token v3 contract")
+        import sys
+        native_path = str(ROOT / "stages" / "05_model_foundry")
+        if native_path not in sys.path:
+            sys.path.insert(0, native_path)
+        from local_byte_tokenizer import LocalByteTokenizer
+        loaded_tokenizer = LocalByteTokenizer.from_pretrained(tokenizer.parent)
+        if len(loaded_tokenizer) != 512 or len(loaded_tokenizer.merges) != 244:
+            raise ValueError("native byte-BPE tokenizer merge sequence failed runtime validation")
     else:
         if not isinstance(tokenizer_data.get("model"), dict):
             raise ValueError("tokenizer.json is not a supported tokenizer artifact")
