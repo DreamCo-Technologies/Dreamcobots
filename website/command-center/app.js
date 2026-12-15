@@ -155,7 +155,7 @@ async function render() {
             <p>Score: ${item.score == null ? "Unavailable" : safe(item.score)}</p>
             <p>Challenge Elo: ${item.elo_rating == null ? "Not rated" : safe(item.elo_rating)}</p>
             <p>Execution: ${safe(item.exec_ms)} ms</p>
-            <p>Peak RSS: ${item.peak_rss_bytes == null ? "Unavailable" : safe(item.peak_rss_bytes) + " bytes"}</p>
+            <p>Peak RSS: ${item.peak_rss_status === "MEASURED" && item.peak_rss_bytes != null ? safe(item.peak_rss_bytes) + " bytes" : "Unavailable"}</p>
             <p>Artifact: ${safe(item.artifact_bytes)} bytes</p>
             <p>Source: ${safe(item.owner_repo)}</p>
             <p>Commit: <code>${safe(item.source_commit)}</code></p>

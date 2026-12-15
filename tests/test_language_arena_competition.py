@@ -59,11 +59,13 @@ def test_engine_persists_run_and_review_queue(tmp_path):
     assert result.passed_tests
     with sqlite3.connect(db) as conn:
         row = conn.execute(
-            "SELECT passed_tests, source_sha256, test_input_sha256, source_commit FROM language_arena_runs"
+            "SELECT passed_tests, source_sha256, test_input_sha256, source_commit, peak_rss_bytes_value, peak_rss_status FROM language_arena_runs"
         ).fetchone()
     assert row[0] == 1
     assert len(row[1]) == 64 and len(row[2]) == 64
     assert row[3] == "a" * 40
+    assert row[5] in {"MEASURED", "UNAVAILABLE"}
+    assert (row[4] is None) == (row[5] == "UNAVAILABLE")
 
 
 def test_winner_is_marked_review_pending(tmp_path):
@@ -131,16 +133,20 @@ def test_ten_challenge_catalog_is_valid_and_truthful():
     payload = json.loads(CATALOG.read_text(encoding="utf-8"))
     assert validate_catalog(payload) == []
     assert len(payload["challenges"]) == 10
-    assert sum(item["status"] == "implemented" for item in payload["challenges"]) == 2
+    assert sum(item["status"] == "implemented" for item in payload["challenges"]) == 3
     references = [item for item in payload["challenges"] if item.get("reference_status") == "python_reference_available_not_four_language_complete"]
-    assert len(references) == 8
+    assert len(references) == 7
     assert all(item["status"] == "spec_only" and item["four_language_execution_status"] == "NOT_IMPLEMENTED" for item in references)
 
 
 def test_catalog_rejects_claiming_spec_only_challenge_is_implemented():
     payload = json.loads(CATALOG.read_text(encoding="utf-8"))
-    payload["challenges"][0]["status"] = "implemented"
-    assert any("only RE-BIN-001 and VC-INDEX-001" in error for error in validate_catalog(payload))
+    spec_only = next(item for item in payload["challenges"] if item["status"] == "spec_only")
+    spec_only["status"] = "implemented"
+    assert any(
+        "only RE-BIN-001, VC-INDEX-001, and sandbox-verified VC-LOG-001" in error
+        for error in validate_catalog(payload)
+    )
 
 
 def test_language_owners_match_independent_specialist_repositories():
@@ -200,6 +206,8 @@ def test_leaderboard_projection_contains_only_latest_evidence(tmp_path):
     assert contender["status"] == "pass"
     assert contender["source_commit"] == "d" * 40
     assert len(contender["test_input_sha256"]) == 64
+    assert contender["peak_rss_status"] in {"MEASURED", "UNAVAILABLE"}
+    assert (contender["peak_rss_bytes"] is None) == (contender["peak_rss_status"] == "UNAVAILABLE")
     assert "stdout" not in contender
 
 
@@ -234,11 +242,21 @@ def test_legacy_evidence_database_migrates_without_relabeling_old_hashes(tmp_pat
                       'python','DreamCo-Technologies/dreamco-language-labs',
                       1,1,2,3,128,100,80,'legacy-composite-hash',NULL)
         """)
+        conn.execute("""
+            INSERT INTO language_arena_runs (
+                recorded_at, challenge_id, track, language, owner_repo,
+                compiled, passed_tests, compile_ms, exec_ms, peak_rss_kb,
+                artifact_bytes, score, evidence_sha256, error
+            ) VALUES ('2026-01-01T00:00:00Z','OLD-ZERO','reverse_engineering',
+                      'rust','DreamCo-Technologies/dreamco-rust-runtime',
+                      1,1,2,3,0,100,80,'legacy-zero-rss',NULL)
+        """)
     LanguageArenaEngine(str(db), str(tmp_path / "review.jsonl"))
     with sqlite3.connect(db) as conn:
         row = conn.execute("""
             SELECT toolchain_available, peak_rss_bytes, source_sha256,
-                   evidence_sha256, test_input_sha256, environment, source_commit
+                   evidence_sha256, test_input_sha256, environment, source_commit,
+                   peak_rss_bytes_value, peak_rss_status
             FROM language_arena_runs WHERE challenge_id='OLD-001'
         """).fetchone()
     assert row[0] == 1
@@ -248,6 +266,50 @@ def test_legacy_evidence_database_migrates_without_relabeling_old_hashes(tmp_pat
     assert row[4] == ""
     assert row[5] == "legacy_unverified"
     assert row[6] == ""
+    assert row[7] == 128 * 1024
+    assert row[8] == "MEASURED"
+    with sqlite3.connect(db) as conn:
+        zero_row = conn.execute("""
+            SELECT peak_rss_bytes_value, peak_rss_status
+            FROM language_arena_runs WHERE challenge_id='OLD-ZERO'
+        """).fetchone()
+    assert zero_row == (None, "UNAVAILABLE")
+
+
+def test_unavailable_rss_is_null_and_explicitly_unavailable(tmp_path, monkeypatch):
+    db = tmp_path / "no-rss.db"
+    engine = LanguageArenaEngine(str(db), str(tmp_path / "review.jsonl"))
+    output = json.dumps({"magic": "DC", "division_id": 18, "status": 1, "payload_len": 256})
+
+    def no_rss_measurement(command, cwd, stdin_data, timeout, sandbox=None):
+        return 0, output, "", 1.0, None
+
+    monkeypatch.setattr(
+        LanguageArenaEngine,
+        "_measure_command",
+        staticmethod(no_rss_measurement),
+    )
+    result = engine.evaluate_submission(
+        "RSS-001",
+        "reverse_engineering",
+        "python",
+        SUBMISSIONS["python"],
+        TEST_HEX,
+        validate_packet_json,
+        "e" * 40,
+        sandbox_required=False,
+    )
+    assert result.passed_tests
+    assert result.peak_rss_bytes is None
+    with sqlite3.connect(db) as conn:
+        row = conn.execute(
+            "SELECT peak_rss_bytes, peak_rss_bytes_value, peak_rss_status "
+            "FROM language_arena_runs WHERE challenge_id='RSS-001'"
+        ).fetchone()
+    assert row == (0, None, "UNAVAILABLE")
+    contender = build_leaderboard(db)["challenges"][0]["contenders"][0]
+    assert contender["peak_rss_bytes"] is None
+    assert contender["peak_rss_status"] == "UNAVAILABLE"
 
 
 def test_arena_cli_requires_real_specialist_checkouts():

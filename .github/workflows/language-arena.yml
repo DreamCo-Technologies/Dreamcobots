@@ -12,12 +12,17 @@ on:
       - "scripts/run_vc_vector_demo.py"
       - "scripts/validate_language_arena_catalog.py"
       - "scripts/arena_reference_challenges.py"
+      - "scripts/run_vc_log_demo.py"
       - "tests/test_arena_reference_challenges.py"
+      - "tests/test_run_vc_log_demo.py"
       - "scripts/generate_language_arena_leaderboard.py"
       - "config/language_arena/challenges.json"
       - "tests/test_language_arena_competition.py"
       - "tests/test_arena_sandbox.py"
       - "tests/test_command_center_data.py"
+      - "tests/command-center-arena-tab.test.mjs"
+      - "website/command-center/app.js"
+      - "tools/generate_command_center_data.py"
   schedule:
     - cron: "0 3 * * *"
 
@@ -35,7 +40,7 @@ jobs:
         with:
           python-version: "3.12"
       - run: python -m pip install --upgrade pip pytest
-      - run: python -m pytest -q tests/test_language_arena_competition.py tests/test_arena_sandbox.py tests/test_arena_reference_challenges.py tests/test_command_center_data.py
+      - run: python -m pytest -q tests/test_language_arena_competition.py tests/test_arena_sandbox.py tests/test_arena_reference_challenges.py tests/test_run_vc_log_demo.py tests/test_command_center_data.py
       - run: node --test tests/command-center-arena-tab.test.mjs
       - run: node --check website/command-center/app.js
 
@@ -47,29 +52,29 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      # Public specialist repositories are pinned to immutable reviewed PR commits.
+      # Specialist PR commits are pinned immutably and executed only in the network-disabled sandbox below.
       - uses: actions/checkout@v4
         with:
           repository: DreamCo-Technologies/dreamco-language-labs
-          ref: 85dc21e42690bc9b26be13a8aec76b8c9804a6c8
+          ref: ad2e1e22b0e3cff46caa65a1e707a591c79dfdf5
           path: specialist-repos/python
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
           repository: DreamCo-Technologies/dreamco-c-embedded
-          ref: 18ca4d9eab0c5aa6fbe28ca9d83f803b39400b8b
+          ref: 19230f6116b6a71703ccd7f74f0f28046a549630
           path: specialist-repos/c
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
           repository: DreamCo-Technologies/dreamco-rust-runtime
-          ref: eb06126e02ca62c015d1a9a33ebea2eb15bbe03e
+          ref: 5370458b32164150130bacc27cbe5220b44d94d7
           path: specialist-repos/rust
           persist-credentials: false
       - uses: actions/checkout@v4
         with:
           repository: DreamCo-Technologies/dreamco-swift-platform
-          ref: 6b059f628438d48d408ff0afd5fa7d1a7487199a
+          ref: 73e21c9771ab812d362981e1fe84d46af8831f84
           path: specialist-repos/swift
           persist-credentials: false
       - uses: actions/setup-python@v5
@@ -102,6 +107,7 @@ jobs:
         run: |
           python3 scripts/run_re_arena_demo.py --submission-root specialist-repos
           python3 scripts/run_vc_vector_demo.py --submission-root specialist-repos
+          python3 scripts/run_vc_log_demo.py --submission-root specialist-repos
       - name: Generate Command Center leaderboard projection
         if: always()
         run: python3 scripts/generate_language_arena_leaderboard.py

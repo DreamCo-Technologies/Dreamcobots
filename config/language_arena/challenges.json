@@ -6,30 +6,47 @@
     "compare_only_matching_environment": true,
     "missing_metrics_are_null_not_zero": true,
     "training_requires_separate_provenance_approval": true,
-    "untrusted_code_execution_enabled": false
+    "untrusted_code_execution_enabled": false,
+    "sandboxed_execution_only": true
   },
   "challenges": [
     {
       "id": "VC-LOG-001",
       "track": "vibe_coding",
       "title": "High-speed log and spec parser",
-      "status": "spec_only",
+      "status": "implemented",
       "objective": "Normalize noisy business/event lines into validated, deduplicated JSON records.",
-      "input_contract": "UTF-8 line stream with timestamps, event IDs, optional fields, malformed rows and duplicate IDs.",
+      "input_contract": "UTF-8 JSON-lines stream; timestamps must be real UTC calendar values in exact YYYY-MM-DDTHH:MM:SS.ffffffZ form; records may include optional fields, malformed rows and duplicate IDs.",
       "output_contract": "Canonical JSON array sorted by event timestamp and stable event ID; malformed rows reported separately.",
       "correctness_dimensions": [
         "field normalization",
         "schema validation",
         "duplicate resolution",
         "malformed input handling",
-        "stable ordering"
+        "stable ordering",
+        "canonical UTC timestamp validation",
+        "input-order-independent duplicate tie-breaking"
       ],
       "scale": "100000 mixed records",
-      "reference_status": "python_reference_available_not_four_language_complete",
+      "reference_status": "four_language_sandbox_verified_fixture_scale_pending",
       "reference_runner": "scripts/arena_reference_challenges.py",
       "reference_function": "normalize_event_lines",
-      "four_language_execution_status": "NOT_IMPLEMENTED",
-      "untrusted_execution_status": "DISABLED"
+      "four_language_execution_status": "SANDBOX_VERIFIED",
+      "untrusted_execution_status": "SANDBOX_VERIFIED",
+      "scale_verification_status": "PENDING",
+      "verified_scale": "full fixture plus forward/reversed duplicate tie probes",
+      "verification_evidence": {
+        "central_repository_commit": "157b304ccb9de66205bcdf89f3b485a66068e605",
+        "workflow_run_id": 49491096952,
+        "workflow_name": "DreamCo Four-Language Arena",
+        "all_language_cases_passed": true,
+        "specialist_commits": {
+          "python": "ad2e1e22b0e3cff46caa65a1e707a591c79dfdf5",
+          "c": "19230f6116b6a71703ccd7f74f0f28046a549630",
+          "rust": "5370458b32164150130bacc27cbe5220b44d94d7",
+          "swift": "73e21c9771ab812d362981e1fe84d46af8831f84"
+        }
+      }
     },
     {
       "id": "VC-INDEX-001",

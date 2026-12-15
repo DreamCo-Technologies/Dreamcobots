@@ -21,7 +21,9 @@ def validate_catalog(payload: dict) -> list[str]:
         if policy.get(key) is not True:
             errors.append(f"required policy must be true: {key}")
     if policy.get("untrusted_code_execution_enabled") is not False:
-        errors.append("untrusted code execution must remain disabled")
+        errors.append("untrusted code execution must remain disabled outside the sandbox")
+    if policy.get("sandboxed_execution_only") is not True:
+        errors.append("untrusted code must run only inside the isolated sandbox")
     challenges = payload.get("challenges")
     if not isinstance(challenges, list) or len(challenges) != 10:
         errors.append("catalog must contain exactly ten challenge records")
@@ -41,12 +43,38 @@ def validate_catalog(payload: dict) -> list[str]:
         if item.get("status") not in {"implemented", "spec_only"}:
             errors.append(f"{item.get('id', '<unknown>')} has invalid status")
     implemented = [item.get("id") for item in challenges if item.get("status") == "implemented"]
-    if set(implemented) != {"RE-BIN-001", "VC-INDEX-001"}:
-        errors.append("only RE-BIN-001 and VC-INDEX-001 may be marked implemented until other runners exist")
+    if set(implemented) != {"RE-BIN-001", "VC-INDEX-001", "VC-LOG-001"}:
+        errors.append("only RE-BIN-001, VC-INDEX-001, and sandbox-verified VC-LOG-001 may be marked implemented")
     if "VC-LOG-001" not in ids or "VC-INDEX-001" not in ids or "RE-AST-001" not in ids:
         errors.append("required initial benchmark families are missing")
-    reference_ids = {"VC-LOG-001", "RE-AST-001", "VC-JSON-001", "VC-LEX-001", "VC-SQL-001", "RE-SCHEMA-001", "VC-CONC-001", "RE-CSV-001"}
+    reference_ids = {"RE-AST-001", "VC-JSON-001", "VC-LEX-001", "VC-SQL-001", "RE-SCHEMA-001", "VC-CONC-001", "RE-CSV-001"}
     reference_rows = {item.get("id"): item for item in challenges if isinstance(item, dict)}
+    vclog = reference_rows.get("VC-LOG-001", {})
+    if vclog.get("status") != "implemented":
+        errors.append("VC-LOG-001 must be implemented only after its four-language sandbox run")
+    if vclog.get("reference_status") != "four_language_sandbox_verified_fixture_scale_pending":
+        errors.append("VC-LOG-001 must distinguish fixture verification from pending 100000-record scale")
+    if vclog.get("four_language_execution_status") != "SANDBOX_VERIFIED":
+        errors.append("VC-LOG-001 requires four-language sandbox evidence")
+    if vclog.get("untrusted_execution_status") != "SANDBOX_VERIFIED":
+        errors.append("VC-LOG-001 untrusted submissions must be verified inside the sandbox")
+    if vclog.get("scale_verification_status") != "PENDING":
+        errors.append("VC-LOG-001 100000-record scale status must remain pending")
+    evidence = vclog.get("verification_evidence", {})
+    expected_specialists = {
+        "python": "ad2e1e22b0e3cff46caa65a1e707a591c79dfdf5",
+        "c": "19230f6116b6a71703ccd7f74f0f28046a549630",
+        "rust": "5370458b32164150130bacc27cbe5220b44d94d7",
+        "swift": "73e21c9771ab812d362981e1fe84d46af8831f84",
+    }
+    if evidence.get("central_repository_commit") != "157b304ccb9de66205bcdf89f3b485a66068e605":
+        errors.append("VC-LOG-001 central evidence commit does not match the verified run")
+    if evidence.get("workflow_run_id") != 49491096952 or evidence.get("workflow_name") != "DreamCo Four-Language Arena":
+        errors.append("VC-LOG-001 workflow evidence identity is missing or incorrect")
+    if evidence.get("all_language_cases_passed") is not True:
+        errors.append("VC-LOG-001 must record all language cases passing")
+    if evidence.get("specialist_commits") != expected_specialists:
+        errors.append("VC-LOG-001 specialist revisions do not match the sandboxed PR commits")
     for challenge_id in reference_ids:
         item = reference_rows.get(challenge_id, {})
         if item.get("status") != "spec_only":
@@ -68,8 +96,8 @@ def main() -> int:
     if errors:
         raise SystemExit("\n".join(errors))
     print(json.dumps({"ok": True, "challenge_count": 10,
-                      "implemented_count": 2, "spec_only_count": 8,
-                      "python_reference_kernel_count": 8}, sort_keys=True))
+                      "implemented_count": 3, "spec_only_count": 7,
+                      "python_reference_kernel_count": 7}, sort_keys=True))
     return 0
 
 

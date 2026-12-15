@@ -25,3 +25,10 @@ python scripts/validate_language_arena_catalog.py
 ```
 
 The SQLite FTS reference test skips explicitly if the local SQLite build lacks FTS5. Missing RSS measurements remain unavailable, not zero. The reference kernels are not training-approved data; any arena winner still requires separate provenance, licensing, privacy, clean-room, and training approval.
+
+
+## VC-LOG-001 timestamp and duplicate rules
+
+The Python reference now matches the Swift-side bounded timestamp rule: every accepted timestamp must be a real UTC calendar time in exact `YYYY-MM-DDTHH:MM:SS.ffffffZ` form. Offsets, missing fractional seconds, variable precision, and impossible calendar dates are rejected as malformed input. This fixed-width UTC representation makes timestamp string ordering chronological.
+
+For duplicate event IDs, the greatest timestamp wins. If two records for the same ID have the same timestamp, each runtime serializes the normalized record as canonical JSON with sorted keys and compact separators, then selects the lexicographically greatest canonical serialization. This makes the winner independent of input order across Python, C, Rust, and Swift. The output ordering remains timestamp then event ID.
