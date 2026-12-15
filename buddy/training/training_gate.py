@@ -238,20 +238,28 @@ class TrainingReadinessGate:
             raise PermissionError("training ticket is expired or has an invalid lifetime")
         budget = ticket.get("max_compute_budget_usd")
         gpu_hours = ticket.get("max_gpu_hours")
-        if (isinstance(budget, bool) or not isinstance(budget, (int, float)) or budget <= 0
-                or isinstance(gpu_hours, bool) or not isinstance(gpu_hours, (int, float)) or gpu_hours <= 0):
-            raise PermissionError("training ticket requires positive compute-budget and GPU-hour caps")
+        if (isinstance(budget, bool) or not isinstance(budget, (int, float))
+                or not math.isfinite(float(budget)) or budget <= 0
+                or isinstance(gpu_hours, bool) or not isinstance(gpu_hours, (int, float))
+                or not math.isfinite(float(gpu_hours)) or gpu_hours <= 0):
+            raise PermissionError("training ticket requires positive finite compute-budget and GPU-hour caps")
+        approval_id = ticket.get("compute_approval_id")
+        if not isinstance(approval_id, str) or not approval_id.strip():
+            raise PermissionError("training ticket must bind an explicit compute_approval_id")
         return ticket
 
     def _compute(
         self, target_id: str, paths: dict[str, Path],
         estimated_cost_usd: float, estimated_gpu_hours: float,
+        expected_approval_id: str,
     ) -> dict[str, Any]:
         lease = self._verify(
             "compute", paths, "compute_lease", "compute_signature", "compute_public_key"
         )
         if lease.get("schema") != "dreamco.compute_lease.v1" or lease.get("authorized") is not True:
             raise PermissionError("compute lease is missing or not authorized")
+        if lease.get("approval_id") != expected_approval_id:
+            raise PermissionError("compute lease approval ID does not match the signed training ticket")
         allowed_targets = lease.get("allowed_targets")
         if not isinstance(allowed_targets, list) or any(not isinstance(item, str) for item in allowed_targets):
             raise PermissionError("compute lease allowed_targets must be a list of target IDs")
@@ -368,7 +376,11 @@ class TrainingReadinessGate:
             blockers.append("Signed training ticket: skipped because dataset/holdout checks failed")
 
         try:
-            lease = self._compute(target_id, paths, float(estimated_cost_usd), float(estimated_gpu_hours))
+            ticket = _read_json(paths["ticket"])
+            lease = self._compute(
+                target_id, paths, float(estimated_cost_usd), float(estimated_gpu_hours),
+                str(ticket.get("compute_approval_id", "")),
+            )
             checks["compute_authorization"] = {
                 "passed": True, "approval_id": lease.get("approval_id"),
                 "remaining_budget_usd": lease.get("remaining_budget_usd"),
