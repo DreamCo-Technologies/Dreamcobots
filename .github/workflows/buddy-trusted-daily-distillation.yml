@@ -194,8 +194,6 @@ jobs:
           PACKAGE_BUILDER_OUTCOME: ${{ steps.package_builder.outcome }}
           PACKAGE_RUN_OUTCOME: ${{ steps.package_run_request.outcome }}
           RUN_MODE: ${{ inputs.run_mode }}
-          PACKAGE_RUN_OUTCOME: ${{ steps.package_run_request.outcome }}
-          RUN_MODE: ${{ inputs.run_mode }}
         run: |
           printf '%s\n' "- Validation: **$VALIDATION_OUTCOME**" >> "$GITHUB_STEP_SUMMARY"
           printf '%s\n' "- Focused tests: **$TEST_OUTCOME**" >> "$GITHUB_STEP_SUMMARY"
