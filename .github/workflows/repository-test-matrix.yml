@@ -31,6 +31,8 @@ on:
       - ".github/agents/**"
       - ".github/workflows/**"
       - "buddy/**"
+      - "training_college/**"
+      - "docs/TRAINING_STRATEGY_COLLEGE.md"
       - "buddy_os/**"
       - "media_studio/**"
       - "dreamco_platform/**"
@@ -298,3 +300,59 @@ jobs:
           SQL
       - name: Verify real PostgreSQL owner isolation and legacy quarantine
         run: npm run test:conversation-owner-integration
+
+  detect-training-college-changes:
+    runs-on: ubuntu-latest
+    outputs:
+      changed: ${{ steps.filter.outputs.changed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Detect DoRA/AFT contract changes
+        id: filter
+        shell: bash
+        run: |
+          if [[ "$GITHUB_EVENT_NAME" == "workflow_dispatch" ]]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [[ "$GITHUB_EVENT_NAME" == "pull_request" ]]; then
+            base="${{ github.event.pull_request.base.sha }}"
+            head="${{ github.event.pull_request.head.sha }}"
+          else
+            base="${{ github.event.before }}"
+            head="$GITHUB_SHA"
+          fi
+          if [[ -z "$base" || "$base" == "0000000000000000000000000000000000000000" ]]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if git diff --name-only "$base" "$head" | grep -Eq '^(training_college/|requirements-training-college\.txt$|tests/test_dora_aft\.py$|tests/test_training_strategy_college\.py$|docs/TRAINING_STRATEGY_COLLEGE\.md$|\.github/workflows/training-strategy-college\.yml$)'; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  training-college-contract:
+    needs: detect-training-college-changes
+    if: needs.detect-training-college-changes.outputs.changed == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0
+        with:
+          python-version: "3.13"
+      - name: Install pinned CPU PyTorch
+        run: python -m pip install -r requirements-training-college.txt
+      - name: Compile training college
+        run: python -m compileall -q training_college
+      - name: Run DoRA/AFT and College 0 contract tests
+        run: python -m unittest tests.test_training_strategy_college tests.test_dora_aft -v
+
