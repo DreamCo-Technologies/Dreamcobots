@@ -101,7 +101,7 @@ def build_catalog(paths: list[str], overrides: dict[str, Any], current_commit: s
     counts = Counter(item["status"] for item in items)
     total = len(items)
     status_summary = {
-        status: {"count": counts.get(status, 0), "percent": round(counts.get(status, 0) * 100 / total, 1) if total else 0.0}
+        status: {"count": counts.get(status, 0), "percent_tenths": round(counts.get(status, 0) * 1000 / total) if total else 0}
         for status in STATUSES
     }
     top_level = Counter(path.split("/", 1)[0] if "/" in path else "(root)" for path in paths)
@@ -121,7 +121,7 @@ def build_catalog(paths: list[str], overrides: dict[str, Any], current_commit: s
             "markdown_file_count": total,
             "status_counts": status_summary,
             "classified_markdown_count": sum(counts.values()),
-            "classification_coverage_percent": round(sum(counts.values()) * 100 / total, 1) if total else 100.0,
+            "classification_coverage_percent_tenths": round(sum(counts.values()) * 1000 / total) if total else 1000,
             "verified_tested_documents": counts.get("tested", 0),
             "top_level_areas": len(top_level),
         },
