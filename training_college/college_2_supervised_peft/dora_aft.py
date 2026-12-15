@@ -395,7 +395,7 @@ class DoRAAFTStrategy(TrainerStrategy):
                  base_model_revision: str, target_modules: Sequence[str], rank: int = 8,
                  alpha: float = 16.0, dropout: float = 0.0, pad_token_id: int = 0,
                  learning_rate: float = 1e-4, optimizer_factory: Callable[[Sequence[nn.Parameter]], torch.optim.Optimizer] | None = None,
-                 scheduler: Any | None = None, packed_sequences: bool = False):
+                 scheduler_factory: Callable[[torch.optim.Optimizer], Any] | None = None, packed_sequences: bool = False):
         if not isinstance(model, nn.Module):
             raise TrainingContractError("a verified torch.nn.Module base model is required")
         if not isinstance(base_model_id, str) or not base_model_id.strip():
@@ -414,7 +414,6 @@ class DoRAAFTStrategy(TrainerStrategy):
         self.model = model
         self.target_layer_names = inject_dora_layers(model, target_modules=target_modules, rank=rank, alpha=alpha, dropout=dropout)
         self.collator = AFTBatchCollator(tokenizer_sha256=tokenizer_sha256, pad_token_id=pad_token_id, packed_sequences=packed_sequences)
-        self.scheduler = scheduler
         self.step_count = 0
         self.last_eval_loss: float | None = None
         self.verified_data_binding: dict[str, Any] | None = None
@@ -429,6 +428,10 @@ class DoRAAFTStrategy(TrainerStrategy):
             raise TrainingContractError("optimizer_factory must be callable")
         self.optimizer = optimizer_factory(self.adapter_parameters) if optimizer_factory else torch.optim.AdamW(self.adapter_parameters, lr=float(learning_rate))
         self.config["optimizer_type"] = type(self.optimizer).__module__ + "." + type(self.optimizer).__qualname__
+        if scheduler_factory is not None and not callable(scheduler_factory):
+            raise TrainingContractError("scheduler_factory must be callable")
+        self.scheduler = scheduler_factory(self.optimizer) if scheduler_factory else None
+        self.config["scheduler_type"] = (type(self.scheduler).__module__ + "." + type(self.scheduler).__qualname__) if self.scheduler else None
         optimizer_parameters = [parameter for group in self.optimizer.param_groups for parameter in group["params"]]
         if len({id(x) for x in optimizer_parameters}) != len(optimizer_parameters):
             raise TrainingContractError("optimizer contains duplicate DoRA adapter parameters")
