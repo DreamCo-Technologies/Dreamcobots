@@ -55,9 +55,9 @@ def validate_vc_log_output(output: str, expected: dict[str, Any]) -> bool:
 
 TIE_PROBE_FORWARD = (
     '{"event_id":"same","timestamp":"2026-01-01T00:00:00.000000Z","event_type":"create","payload":"alpha"}\n'
-    '{"event_id":"same","timestamp":"2026-01-01T00:00:00.000000Z","event_type":"update","payload":"beta"}\\n'
+    '{"event_id":"same","timestamp":"2026-01-01T00:00:00.000000Z","event_type":"update","payload":"beta"}\n'
 )
-TIE_PROBE_REVERSE = "\\n".join(reversed(TIE_PROBE_FORWARD.splitlines())) + "\\n"
+TIE_PROBE_REVERSE = "\n".join(reversed(TIE_PROBE_FORWARD.splitlines())) + "\n"
 TIE_PROBE_EXPECTED = {
     "records": [
         {
