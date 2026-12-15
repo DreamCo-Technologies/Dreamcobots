@@ -969,6 +969,15 @@
         "tests/test_master_preflight_repair.py"
       ],
       "reason": "The public-site builder's dated internal reconciliation-snapshot exception is directly covered by boundary tests."
+    },
+    {
+      "sources": [
+        "tools/validate_governed_agent_contracts.py"
+      ],
+      "tests": [
+        "tests/test_governed_agent_contracts.py"
+      ],
+      "reason": "Field-path validation diagnostics are covered by the governed-agent contract schema regression tests."
     }
   ],
   "evidence_rules": {
