@@ -611,6 +611,8 @@ class CreatorPipeline:
             asset_authorizations_before = self._authorize_assets(
                 tenant_id=tenant_id, owner_id=authenticated_owner_id, assets=payload["assets"],
                 purpose=purpose, commercial=payload["commercial_intent"],
+                synthetic_disclosure_provided=bool(payload["synthetic_disclosure_text"].strip()),
+                attribution_included=bool(payload["attribution_text"].strip()),
             )
             rendered = []
             total_artifact_bytes = 0
@@ -634,6 +636,8 @@ class CreatorPipeline:
             asset_authorizations_after = self._authorize_assets(
                 tenant_id=tenant_id, owner_id=authenticated_owner_id, assets=payload["assets"],
                 purpose=purpose, commercial=payload["commercial_intent"],
+                synthetic_disclosure_provided=bool(payload["synthetic_disclosure_text"].strip()),
+                attribution_included=bool(payload["attribution_text"].strip()),
             )
             models_after = self._verify_models(tuple(payload["model_ids"]), payload["commercial_intent"])
             directory = self._artifact_directory(tenant_id, job_id)
