@@ -12,7 +12,7 @@ Purpose: Resume this exact engineering session without repeating broad discovery
 - Earlier daily distillation evidence PR: https://github.com/DreamCo-Technologies/Dreamcobots/pull/19470
 - Portfolio closure ledger: https://github.com/DreamCo-Technologies/Dreamcobots/issues/19454
 
-Start by fetching PR #19473 and its exact current head SHA, changed filenames, reviews, review threads, and workflow runs. The latest PR refresh during this session observed head 0436d211cdb0c68a1b271691289a238e863a51f6; subsequent handoff edits advance it. Refresh again before any status claim. Never reuse an earlier SHA as proof of current CI. PR #19473 was found marked ready-for-review despite the owner's review instruction and was explicitly converted back to draft. Keep it draft.
+Start by fetching PR #19473 and its exact current head SHA, changed filenames, reviews, review threads, and workflow runs. The latest PR refresh during this session observed head ce444c0245de616799eaa538a4869a6a555d1b81. PR #19473 is open, draft=true, and mergeable=true. Its exact-head workflow runs were still queued/pending at the latest refresh; no passing result is established. Refresh again before any status claim. Never reuse an earlier SHA as proof of current CI. PR #19473 was found marked ready-for-review despite the owner's review instruction and was explicitly converted back to draft. Keep it draft.
 
 ## Canonical architecture — preserve exactly
 
