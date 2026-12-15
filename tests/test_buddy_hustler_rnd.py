@@ -97,6 +97,23 @@ class HustlerRndTests(unittest.TestCase):
                 "Research question", findings, provider="ollama", model="local-test"
             )
 
+    def test_opportunity_rejects_duplicate_or_credential_bearing_evidence(self):
+        item = self.opportunity()
+        item.evidence.append(item.evidence[0])
+        with self.assertRaises(ValueError):
+            item.validate()
+        item = self.opportunity()
+        item.evidence = [EvidenceRef("pubmed", "1", "https://pubmed.ncbi.nlm.nih.gov/1/?api_key=secret",
+                                     "2026-12-14T00:00:00Z", "a" * 64, "VERIFIED")]
+        with self.assertRaises(ValueError):
+            item.validate()
+
+    def test_opportunity_rejects_nonfinite_economic_inputs(self):
+        item = self.opportunity()
+        item.economics = {"price": float("nan")}
+        with self.assertRaises(ValueError):
+            item.validate()
+
     def test_dispatcher_records_revenue_plan_in_canonical_watchtower_ledger(self):
         with tempfile.TemporaryDirectory() as temp:
             ledger = OpportunityLedger(Path(temp) / "watchtower.db")
