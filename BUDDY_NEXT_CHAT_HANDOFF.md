@@ -1,0 +1,113 @@
+# DreamCo / Buddy — Next Chat Handoff
+
+Purpose: Resume this exact engineering session without repeating broad discovery. Read this file first, then BUDDY_ENGINEERING_INDEX.md. GitHub's current branch, PR, and checks are authoritative if they differ from this snapshot.
+
+## Canonical project identity
+
+- Organization: DreamCo-Technologies
+- Central source of truth: DreamCo-Technologies/Dreamcobots
+- Active implementation branch: feat/buddy-sovereignty-creator-consent
+- Active pull request: https://github.com/DreamCo-Technologies/Dreamcobots/pull/19473
+- Related issue / legal and security gates: https://github.com/DreamCo-Technologies/Dreamcobots/issues/19472
+- Earlier daily distillation evidence PR: https://github.com/DreamCo-Technologies/Dreamcobots/pull/19470
+- Portfolio closure ledger: https://github.com/DreamCo-Technologies/Dreamcobots/issues/19454
+
+Start by fetching PR #19473 and its exact current head SHA, changed filenames, reviews, review threads, and workflow runs. The latest head observed before the handoff and index edits was 7e29e5f7d509135e3c83d8f2f9a57c735c4ef3a3. Subsequent commits may advance it. Never reuse an earlier SHA as proof of current CI.
+
+## Canonical architecture — preserve exactly
+
+- 120 independent training targets total.
+- 65 independent fully trainable MasterBot model records.
+- 55 separate domain-model records; do not merge/collapse these into the 65.
+- Every target has its own identity, curriculum, data lineage, artifacts, training/evaluation receipts, checkpoint, holdout, and mastery state.
+- Full-weight target: exactly 45,038,208 parameters per model.
+- Four daily measurement streams remain separate: study/learning, coding exercise, actual full-weight update, and image distillation.
+- Preserve 65 divisions plus 55 separate domain targets and the approved mapping/crosswalk.
+- Mastery levels G0–G6. Mastery requires repeated independently verified passes, unseen transfer, regression and safety passes, and fresh evidence.
+- No private customer/tenant data enters shared model training without explicit scoped opt-in. Rights, licensing, privacy, and provenance gates remain fail-closed.
+
+## What this session added or corrected
+
+All changes are on the active branch and intended for PR #19473.
+
+### Creator rights, KMS, portability, commerce and provenance
+
+- Tightened production provenance signing so a local-test signer cannot be used unless BUDDY_SIGNING_MODE=local_test; added explicit test configuration.
+- Added a callback KMS/HSM signer adapter for deployment-supplied signing and verification operations, suitable for GCP KMS/HSM integration.
+- Added callback KMS/HSM contract coverage.
+- Fixed commercial identity verification so it uses the already-fetched account record rather than invoking the identity provider twice.
+- Added explicit tests that creator onboarding and commercial licensing remain blocked when their release flags are disabled.
+- Registered the Spotify OAuth adapter in provider-directory contract coverage.
+- Extended the canonical Buddy telemetry evidence ledger with signed media provenance receipt persistence and creator-scoped retrieval. Receipts are signature-verified, SHA-256 fingerprinted, replay conflicts rejected, and do not masquerade as the four-domain production certification evidence.
+- Updated the media provenance emitter and tests to use the canonical evidence-ledger receipt contract.
+- Added authenticated Creator Studio router tests and configured Media Studio CI to install its API dependencies.
+
+### Daily Bootcamp learning and grading queue
+
+New files:
+- buddy/bootcamp/daily_learning_cycle.py
+- tests/test_buddy_daily_learning_cycle.py
+
+The daily cycle builder combines the live portfolio inventory with the 120-target daily package catalog. It prepares:
+- Five work items for each of 120 models: study/teach-back, coding exercise, image-distillation exercise, benchmark/transfer challenge, and independent grade/remediation.
+- Five work items for every accessible repository: architecture/contract review, safe test attempt, failure diagnosis, teach-back, and independent grade.
+- Rubrics with a minimum score of 85/100, critical-failure stops, and mastery requirements for three independent passes, unseen transfer, regression, safety, and fresh evidence.
+- Explicit inaccessible-repository blockers and execution truth boundaries.
+
+Integrated into .github/workflows/buddy-trusted-daily-distillation.yml; the workflow compiles the cycle builder, generates the queue and Markdown report after portfolio scan and 120-package generation, uploads the outputs, and requires cycle generation in the final fail-closed daily gate. Added the new contract test to the hourly continuous-learning workflow.
+
+Critical limitation: this creates a durable daily task queue; it does not itself execute repository code, launch model training, grade live attempts, update weights, or award mastery. The queue reports zero attempts, zero grades, and zero mastery until signed receipts arrive from the authorized isolated FleetExecutor / training runtime.
+
+## Existing daily and hourly operating infrastructure
+
+Read:
+1. BUDDY_ENGINEERING_INDEX.md
+2. docs/BUDDY_DAILY_RUN_OPERATING_MODEL.md
+3. buddy/learning/continuous_learning_policy.md
+4. buddy/learning/daily_distillation_measurements.py
+5. buddy/bootcamp/daily_package_builder.py
+6. buddy/bootcamp/daily_learning_cycle.py
+7. buddy/bootcamp/live_learning_bridge.py
+8. buddy/bootcamp/task_learning_router.py
+9. tools/dreamco_portfolio_scan.py
+10. tools/dreamco_portfolio_source_scan.py
+11. tools/dreamco_division_mastery_orchestrator.py
+12. tools/render_buddy_training_readiness.py
+
+Workflows:
+- .github/workflows/buddy-trusted-daily-distillation.yml — daily at 03:17 UTC; inventories accessible repositories, scans sources, prepares Bootcamp intake, validates the 120 targets, builds 120 packages / 1,200 exercises / 120 learning-map SVGs, produces training-readiness and daily learning-cycle reports, and preserves artifacts. It fails closed on incomplete required stages.
+- .github/workflows/continuous-learning-runner.yml — hourly at minute 17; validates the learning controller, registered runner, four-stream measurement contract, tests, and evidence schemas. It does not currently perform continuous model-weight training.
+
+## Release and safety gates — do not weaken
+
+Keep both flags false:
+- PUBLIC_CREATOR_ONBOARDING=false
+- COMMERCIAL_LICENSING_ENABLED=false
+
+Do not enable public onboarding or commercial sales until PR #19472's exact-head required CI, KMS/identity and vault rotation drills, payment dispute/refund webhook verification, legal review, biometric consent and publicity rights, and security approval are independently recorded.
+
+Do not merge, deploy, change credentials, enable paid compute, or mutate production based solely on a green-looking PR label. Preserve the existing deployment-isolation safety hold until review-branch pushes are proven unable to trigger production deployments.
+
+## Immediate next actions — perform in this order
+
+1. Fetch PR #19473 current metadata, exact head/base SHAs, changed filenames, reviews, review threads, and all checks for the current exact head. Refresh this handoff's SHA/status.
+2. Run the new Bootcamp cycle tests and relevant existing suites on the exact PR head. Inspect failures; do not assume YAML or Python changes passed.
+3. Validate workflow YAML syntax, shell continuation lines, job permissions, artifact paths, step outcome handling, and schedule behavior. Confirm the daily learning-cycle step is included in both the report and fail-closed condition.
+4. Run the daily package builder plus cycle builder against a representative complete 120-model registry and portfolio fixture. Verify exactly 600 model tasks plus five tasks per accessible repository, deterministic task IDs, 120 unique target identities, and zero false attempts/grades/mastery.
+5. Audit the whole PR for API/schema compatibility, imports, SQLite migrations, signing canonicalization, receipt idempotency, KMS key identity, transaction atomicity, refund-webhook idempotency, and route authentication/tenant ownership. Specifically verify that the creator router is actually mounted by the existing production app and that the correct auth principal is used.
+6. Confirm official provider adapters use documented OAuth/data-export flows only; no scraping or cross-tenant data access.
+7. Reconcile findings with issue #19472 and existing PR #19473; prefer fixing this branch over opening duplicate PRs.
+8. Check whether a real, authorized FleetExecutor is available. If not, explicitly record the missing binding and design the smallest secure integration: signed per-task ticket, repository-pinned source revision, isolated disposable sandbox, allowlisted tools, CPU/memory/time/network limits, no production credentials, artifact hashes, test output, grader identity, provenance receipt, and cleanup.
+9. Complete per-target training runtime integration for all 120 targets, including rights-cleared datasets, separate private holdouts, exact full-weight model configuration, GPU worker authorization, checkpoint save/reload, loss/metric evidence, and independent evaluation. Never substitute package generation or LoRA-only training for the full-weight-update measurement.
+10. Only after exact-head checks and independent evidence are green should reviewers consider moving PR #19473 out of draft. Preserve the merge/deploy safety hold until production isolation is proven.
+
+## Efficient continuation rules
+
+- Do not repeat a broad repository search before reading the engineering index and current PR artifacts.
+- Discover the live repository inventory each run; never hardcode a repository count.
+- Use exact current SHA values for every check and claim.
+- Reuse existing registries, evidence ledger, continuous-learning controller, FleetExecutor, scanners, task router, and daily workflows; do not create parallel duplicate systems.
+- Every finding needs repository, source path/line or issue/run/PR, exact SHA where applicable, evidence, severity, category, and next action.
+- Distinguish queued, attempted, passed, failed, blocked, graded, mastered, sandbox-verified, integration-tested, live-verified, and production-ready.
+- Preserve partial artifacts on failure, but fail the overall gate closed.
+- Continue creating lessons, exercises, benchmarks, remediation tasks, and teach-back rubrics. Only the authorized runtime can record actual attempts and model training.
