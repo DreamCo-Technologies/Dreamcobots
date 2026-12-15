@@ -96,6 +96,7 @@ def test_markdown_report_exposes_sources_and_unverified_sandbox_status():
     assert "Needs testing" in rendered
     assert "Live" in rendered
     assert "Workflow failure rate" in rendered
+    assert "All 120 canonical model targets" in rendered
 
 
 def _contents(payload):
