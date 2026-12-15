@@ -20,3 +20,10 @@ def test_manual_auditor_health_job_only_runs_for_workflow_dispatch():
 def test_concurrency_group_is_unique_for_manual_dispatch():
     text = WORKFLOW.read_text(encoding="utf-8")
     assert "github.event.pull_request.number || github.run_id" in text
+
+
+def test_unconditional_trigger_diagnostic_prevents_zero_job_runs():
+    text = WORKFLOW.read_text(encoding="utf-8")
+    job = text.split("  workflow-trigger-diagnostic:", 1)[1]
+    assert "runs-on: ubuntu-latest" in job
+    assert "Record the event that started this workflow" in job
