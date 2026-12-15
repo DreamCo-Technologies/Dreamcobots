@@ -29,7 +29,7 @@ Every stage has an explicit state, percentage, timestamp, evidence reference and
 
 ## Production gaps that must remain visible
 
-The current Vibe API is a starter-scaffold-and-export service, not full Replit parity. A production release still needs an authenticated project workspace, durable project history, safe file editing, an isolated runner, test orchestration, preview hosting, deployment adapters, logs, monitoring, rollback and owner-scoped secrets. These are not to be marked complete merely because the scaffold ZIP works.
+The current Vibe API is a starter-scaffold-and-export service, not full hosted build workspace parity. A production release still needs an authenticated project workspace, durable project history, safe file editing, an isolated runner, test orchestration, preview hosting, deployment adapters, logs, monitoring, rollback and owner-scoped secrets. These are not to be marked complete merely because the scaffold ZIP works.
 
 ## User experience rules
 
