@@ -151,7 +151,12 @@ class CommandCenterDataTests(unittest.TestCase):
         self.assertEqual(payload["summary"]["course_blueprints"], 49)
         self.assertEqual(payload["summary"]["original_lesson_drafts"], 147)
         self.assertEqual(payload["summary"]["trained_full_weight_models"], 0)
+        self.assertEqual(payload["summary"]["owner_approved_division_maps"], 0)
+        self.assertEqual(payload["summary"]["rights_approved_course_assets"], 0)
+        self.assertEqual(payload["summary"]["originality_reviewed_course_assets"], 0)
         self.assertEqual(payload["percentages"]["full_weight_model_training"], 0.0)
+        self.assertEqual(payload["percentages"]["division_map_owner_approval"], 0.0)
+        self.assertEqual(payload["percentages"]["curriculum_rights_approval"], 0.0)
         self.assertFalse(payload["truth"]["production_ready"])
 
     def test_data_observability_tracks_sources_without_exposing_rows(self):
