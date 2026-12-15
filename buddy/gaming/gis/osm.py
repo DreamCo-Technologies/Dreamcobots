@@ -1,8 +1,10 @@
 """Bounded read-only OpenStreetMap Overpass client with safe caching."""
 from __future__ import annotations
-import hashlib, json, os, time
+import hashlib
+import json
+import os
+import time
 from pathlib import Path
-from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
