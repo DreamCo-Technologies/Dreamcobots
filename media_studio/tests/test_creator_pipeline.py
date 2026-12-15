@@ -7,6 +7,7 @@ import stat
 import pytest
 
 from media_studio.core.consent_policy import ConsentPolicyStore
+from media_studio.rights.signing import LocalHmacSigner
 from services.creator_pipeline import (
     AssetBinding,
     CreatorAuthorizationError,
@@ -59,6 +60,7 @@ def build_store(tmp_path):
     return ConsentPolicyStore(
         tmp_path / "consent.db", b"c" * 32,
         consent_verifier=lambda subject, attestation, context: attestation == "creator confirms authorized voice use",
+        signer=LocalHmacSigner(b"c" * 32),
     )
 
 

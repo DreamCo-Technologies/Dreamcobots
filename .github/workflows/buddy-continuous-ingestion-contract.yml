@@ -1,0 +1,41 @@
+name: Buddy Continuous Ingestion Contract
+
+on:
+  pull_request:
+    paths:
+      - "buddy/learning/continuous_ingestion.py"
+      - "config/buddy-continuous-curriculum.json"
+      - "config/buddy-feed-sources.json"
+      - "tests/test_buddy_continuous_ingestion.py"
+      - ".github/workflows/buddy-continuous-ingestion-contract.yml"
+  push:
+    branches: [main]
+    paths:
+      - "buddy/learning/continuous_ingestion.py"
+      - "config/buddy-continuous-curriculum.json"
+      - "config/buddy-feed-sources.json"
+      - "tests/test_buddy_continuous_ingestion.py"
+      - ".github/workflows/buddy-continuous-ingestion-contract.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  ingestion-contract:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Validate curriculum and source registry
+        run: |
+          python -m json.tool config/buddy-continuous-curriculum.json > /dev/null
+          python -m json.tool config/buddy-feed-sources.json > /dev/null
+      - name: Compile and test discovery-only ingestion
+        run: |
+          python -m py_compile buddy/learning/continuous_ingestion.py
+          python -m unittest discover -s tests -p "test_buddy_continuous_ingestion.py" -v

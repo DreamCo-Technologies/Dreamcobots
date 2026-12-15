@@ -1,0 +1,42 @@
+{
+  "schema": "dreamco.buddy.continuous_curriculum.v1",
+  "version": 1,
+  "policy": {
+    "discovery_is_not_training_authorization": true,
+    "default_training_eligible": false,
+    "default_rights_status": "REVIEW_REQUIRED",
+    "raw_source_code_execution": false,
+    "private_user_data_shared_training": false,
+    "model_weight_updates_require": "buddy.training.training_gate"
+  },
+  "curriculum_modules": [
+    {
+      "domain": "AI & Model Training",
+      "ingestion_sources": ["Hugging Face API", "arXiv cs.AI", "arXiv cs.LG", "arXiv cs.CL", "arXiv cs.CV", "PyTorch releases", "GitHub releases", "Papers With Code"],
+      "training_outputs": ["Architecture knowledge cards", "Quantization evaluations", "Prompting and tool-use exercises", "Full-weight and adapter training recipes", "Benchmark and regression tasks"]
+    },
+    {
+      "domain": "Code & Software",
+      "ingestion_sources": ["GitHub repository metadata and releases", "Stack Overflow public API", "Package changelogs", "Official open-source documentation"],
+      "training_outputs": ["Contract-backed code exercises", "Debugging patterns", "CI/CD workflow exercises", "API integration examples", "Security and dependency reviews"]
+    },
+    {
+      "domain": "Business & Finance",
+      "ingestion_sources": ["SEC EDGAR", "FRED", "Licensed market-data APIs", "Official economic calendars"],
+      "training_outputs": ["Filing extraction exercises", "Macroeconomic indicator explanations", "Risk and pricing models", "Financial audit controls"],
+      "constraints": ["Respect provider terms and rate limits", "No personalized investment recommendations from unverified data", "No execution of trades"]
+    },
+    {
+      "domain": "Content & Growth",
+      "ingestion_sources": ["YouTube Data API", "Google Trends where permitted", "Reddit API where permitted", "Authorized marketing analytics exports"],
+      "training_outputs": ["Content topic clusters", "SEO mapping exercises", "Creative testing plans", "Campaign measurement templates"],
+      "constraints": ["Use authorized APIs and exports", "Do not bypass platform access controls", "Do not infer private user attributes"]
+    },
+    {
+      "domain": "E-Commerce & Operations",
+      "ingestion_sources": ["Shopify APIs with owner authorization", "Supplier catalogs with redistribution rights", "Public product feeds", "Permitted competitor price endpoints"],
+      "training_outputs": ["Product evaluation criteria", "Pricing analysis exercises", "Listing content drafts", "Inventory and fulfillment alert rules"],
+      "constraints": ["No credential sharing", "No scraping that violates access restrictions or terms", "No automated purchasing"]
+    }
+  ]
+}

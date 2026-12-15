@@ -141,3 +141,28 @@ All exercise/repair material defaults to training_eligible=false and rights_stat
 ## Source map for external engineering help
 
 Start with BUDDY_ENGINEERING_INDEX.md. It lists canonical architecture, workflows, registries, learning runtime, evidence, data policy, current known gaps, and issue/PR links. Use the exact source files and commit SHAs before recommending changes. Prefer existing runtime contracts and avoid creating duplicate scanners, taxonomies, ledgers, or Bootcamp execution paths.
+
+
+## Daily per-repository and 120-target learning cycle
+
+The trusted daily workflow now runs buddy/bootcamp/daily_learning_cycle.py after the organization portfolio scan and 120-package catalog are built. It consumes the current repository inventory and the exact daily package catalog; it does not hardcode the repository count.
+
+Each of the 120 independent model targets receives six distinct daily work requests:
+1. Study one authorized lesson and complete teach-back/knowledge checks.
+2. Complete one bounded coding exercise in an isolated sandbox.
+3. Attempt a full-weight training run only after per-target rights, dataset, holdout, license, signed ticket, compute, and protected-worker approvals.
+4. Complete one rights-cleared image-distillation exercise with visual provenance and independent evaluation.
+5. Run a target-specific benchmark and unseen transfer challenge.
+6. Receive independent grading, explain missed rubric dimensions, and create remediation work.
+
+Each accessible repository receives five daily work requests: architecture/contract review, safe focused test attempt, current failure diagnosis, source-linked teach-back, and independent grade. Inaccessible repositories remain explicit blockers. Repository test attempts must use the approved sandbox; the portfolio source scanner remains read-only and never executes repository code.
+
+The daily cycle writes:
+- artifacts/buddy-daily-learning-cycle.json
+- reports/BUDDY_DAILY_LEARNING_CYCLE.md
+
+The machine-readable queue records stable daily task IDs, model/repository identity, source references, task-specific rubrics, required receipts, execution status, grading requirements, and blocked repositories. Model grading rubric minimum is 85/100, with critical-failure stops. Mastery requires three independent verified passes, unseen transfer, regression and safety passes, and fresh signed evidence.
+
+The full-weight training task is separately blocked until every required authorization is present. It requires exact 45,038,208 trainable parameters, optimizer steps greater than zero, measured weight-tensor delta, checkpoint hash and reload, dataset/split manifests, and independent holdout/regression evaluation. A generated recipe, daily package, task request, LoRA-only update, or successful test does not count as a full-weight update.
+
+**Execution truth boundary:** this cycle builder prepares work; it does not execute tasks, start training, grade runtime attempts, update weights, or award mastery. Until the signed isolated FleetExecutor and protected training worker are connected, the queue must report zero attempts, zero grades, zero passes, and zero mastery awards. The existing hourly continuous-learning workflow remains a CI/evidence checkpoint; it is not proof of an always-running model-training worker.
