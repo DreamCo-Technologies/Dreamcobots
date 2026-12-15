@@ -55,6 +55,8 @@ def fixture_policy():
         "tokenizer": {
             "implementation": "DreamCo native byte-level BPE tokenizer with full UTF-8 byte fallback",
             "vocab_size": 512,
+            "learned_merges": 244,
+            "tokenizer_fit_method": "deterministic_byte_level_bpe_train_split_only",
             "special_tokens": ["<|pad|>", "<|bos|>", "<|eos|>", "<|unk|>", "<|system|>", "<|user|>", "<|assistant|>", "<|tool_call|>", "<|division_id|>", "<|sandbox_stdout|>", "<|teach_back|>", "<|rubric_pass|>"]
         },
         "native_runtime": {
