@@ -422,8 +422,17 @@ class FleetRuntimeBindings:
             )
             if contains_secret_material(result):
                 raise ExecutionBlocked("sandbox_secret_exposure_blocked")
+            evidence_key = os.environ.get("BUDDY_SANDBOX_EVIDENCE_HMAC_KEY", "").encode()
+            if len(evidence_key) < 32 or result.get("attestation_status") != "hmac_signed":
+                raise ExecutionBlocked("sandbox_attestation_signature_unavailable")
+            signature = result.get("hmac_sha256")
+            unsigned = {key: value for key, value in result.items() if key != "hmac_sha256"}
+            expected = hmac.new(evidence_key, canonical_json(unsigned), hashlib.sha256).hexdigest()
+            if not isinstance(signature, str) or not hmac.compare_digest(expected, signature):
+                raise ExecutionBlocked("sandbox_attestation_signature_invalid")
             return {
                 **result,
+                "attestation_verified": True,
                 "usage": {
                     "steps": 1, "cost_usd": 0.0, "provider_calls": 0,
                     "network_access": "disabled",
@@ -455,7 +464,11 @@ class FleetRuntimeBindings:
             }
         elif mode == "sandbox":
             checks = {
-                "sandbox_exit_zero": outputs.get("exit_code") == 0,
+                "sandbox_exit_zero": outputs.get("exit_code") == 0 and outputs.get("execution_status") == "passed",
+                "sandbox_attestation_verified": outputs.get("attestation_verified") is True,
+                "network_disabled": isinstance(outputs.get("command_policy"), Mapping) and outputs["command_policy"].get("network") == "none",
+                "read_only_candidate": isinstance(outputs.get("command_policy"), Mapping) and outputs["command_policy"].get("filesystem") == "read_only_candidate",
+                "capabilities_dropped": isinstance(outputs.get("command_policy"), Mapping) and outputs["command_policy"].get("capabilities") == "all_dropped",
                 "candidate_digest_present": bool(re.fullmatch(r"[0-9a-f]{64}", str(outputs.get("candidate_sha256", "")))),
                 "stdout_digest_present": bool(re.fullmatch(r"[0-9a-f]{64}", str(outputs.get("stdout_sha256", "")))),
                 "stderr_digest_present": bool(re.fullmatch(r"[0-9a-f]{64}", str(outputs.get("stderr_sha256", "")))),
