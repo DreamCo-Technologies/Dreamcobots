@@ -119,7 +119,9 @@ class NativeLocalScratchTrainerTests(unittest.TestCase):
             path.write_text(json.dumps(row) + "\n", encoding="utf-8")
             datasets.append({
                 "dataset_id": f"{category}-{index}", "division_id": division_id,
-                "category": category, "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
+                "category": category, "license_tier": "DREAMCO_ORIGINAL",
+                "commercial_use": True, "policy_decision_id": f"POL-{category}-{index}",
+                "sha256": hashlib.sha256(path.read_bytes()).hexdigest(),
                 "_resolved_path": str(path),
             })
         return {"datasets": datasets}
