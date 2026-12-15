@@ -184,7 +184,7 @@ class FolderVerdictTests(unittest.TestCase):
 
     def test_verdicts(self):
         v = audit.verdict
-        self.assertEqual(v({"code_files": 0}), "placeholder")
+        self.assertEqual(v({"code_files": 0}), "empty_no_code")
         self.assertEqual(v({"code_files": 4}), "untested")
         self.assertEqual(v({"code_files": 4, "tests": {"ran": True, "passed": 5, "failed": 0}}), "working")
         self.assertEqual(v({"code_files": 4, "tests": {"ran": True, "passed": 5, "failed": 1}}), "partial")
