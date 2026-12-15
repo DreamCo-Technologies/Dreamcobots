@@ -19,6 +19,10 @@ class LLMClientError(RuntimeError):
 def complete_json(provider: str, model: str, messages: list[dict[str, str]], *,
                   paid_approval_id: str = "", max_tokens: int = 1200,
                   timeout_seconds: int = 30, data_classification: str = "public") -> dict[str, Any]:
+    if isinstance(max_tokens, bool) or not isinstance(max_tokens, int) or not 1 <= max_tokens <= 8192:
+        raise LLMClientError("max_tokens_out_of_range")
+    if isinstance(timeout_seconds, bool) or not isinstance(timeout_seconds, int) or not 1 <= timeout_seconds <= 120:
+        raise LLMClientError("timeout_out_of_range")
     if not isinstance(messages, list) or not messages or len(messages) > 100:
         raise LLMClientError("messages_must_contain_1_to_100_items")
     if any(not isinstance(item, dict) or item.get("role") not in {"system", "user", "assistant"}
