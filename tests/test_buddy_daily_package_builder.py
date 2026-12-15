@@ -164,3 +164,10 @@ def test_selected_package_build_is_bounded_to_one_model_and_validates_identity(t
         assert "does not match" in str(exc)
     else:
         raise AssertionError("mismatched model/package pair must fail closed")
+    try:
+        build(tmp_path / "empty", registry, "2026-12-14", "https://github.com/example/actions",
+            tmp_path / "no-progress.json", "", "")
+    except ValueError as exc:
+        assert "non-empty" in str(exc)
+    else:
+        raise AssertionError("empty selected-package inputs must not trigger a full rebuild")
