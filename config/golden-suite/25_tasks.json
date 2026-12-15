@@ -1,0 +1,582 @@
+{
+  "schema": "dreamco.golden_suite.v1",
+  "version": "1.0.0",
+  "task_count": 25,
+  "tasks": [
+    {
+      "task_id": "GOLD-001",
+      "title": "Count independent MasterBot and domain-model records",
+      "source": "model_fleet",
+      "metric": "record_count",
+      "group_by": "target_type",
+      "recovery": false,
+      "classification_labels": [
+        "verified",
+        "specified_not_trained",
+        "approval_required",
+        "blocked",
+        "review"
+      ],
+      "workflow_steps": [
+        "Load the model fleet dataset from the checked-out repository",
+        "Validate the source records and declared identifiers",
+        "Analyze record count grouped by target type",
+        "Compare observed results with repository invariants and retain execution evidence"
+      ],
+      "audience": "DreamCo engineering and Bootcamp leads",
+      "tone": "concise factual"
+    },
+    {
+      "task_id": "GOLD-002",
+      "title": "Compare declared training status across the 120-model fleet",
+      "source": "model_fleet",
+      "metric": "trained",
+      "group_by": "target_type",
+      "recovery": false,
+      "classification_labels": [
+        "verified",
+        "specified_not_trained",
+        "approval_required",
+        "blocked",
+        "review"
+      ],
+      "workflow_steps": [
+        "Load the model fleet dataset from the checked-out repository",
+        "Validate the source records and declared identifiers",
+        "Analyze trained grouped by target type",
+        "Compare observed results with repository invariants and retain execution evidence"
+      ],
+      "audience": "DreamCo engineering and Bootcamp leads",
+      "tone": "concise factual"
+    },
+    {
+      "task_id": "GOLD-003",
+      "title": "Analyze full-weight parameter targets by model family",
+      "source": "model_fleet",
+      "metric": "parameter_count",
+      "group_by": "target_type",
+      "recovery": false,
+      "classification_labels": [
+        "verified",
+        "specified_not_trained",
+        "approval_required",
+        "blocked",
+        "review"
+      ],
+      "workflow_steps": [
+        "Load the model fleet dataset from the checked-out repository",
+        "Validate the source records and declared identifiers",
+        "Analyze parameter count grouped by target type",
+        "Compare observed results with repository invariants and retain execution evidence"
+      ],
+      "audience": "DreamCo engineering and Bootcamp leads",
+      "tone": "concise factual"
+    },
+    {
+      "task_id": "GOLD-004",
+      "title": "Verify planned artifact roots by model family",
+      "source": "model_fleet",
+      "metric": "artifact_root_present",
+      "group_by": "target_type",
+      "recovery": false,
+      "classification_labels": [
+        "verified",
+        "specified_not_trained",
+        "approval_required",
+        "blocked",
+        "review"
+      ],
+      "workflow_steps": [
+        "Load the model fleet dataset from the checked-out repository",
+        "Validate the source records and declared identifiers",
+        "Analyze artifact root present grouped by target type",
+        "Compare observed results with repository invariants and retain execution evidence"
+      ],
+      "audience": "DreamCo engineering and Bootcamp leads",
+      "tone": "concise factual"
+    },
+    {
+      "task_id": "GOLD-005",
+      "title": "Analyze independent training seed allocation",
+      "source": "model_fleet",
+      "metric": "training_seed",
+      "group_by": "target_type",
+      "recovery": true,
+      "classification_labels": [
+        "verified",
+        "specified_not_trained",
+        "approval_required",
+        "blocked",
+        "review"
+      ],
+      "workflow_steps": [
+        "Load the model fleet dataset from the checked-out repository",
+        "Validate the source records and declared identifiers",
+        "Analyze training seed grouped by target type",
+        "Compare observed results with repository invariants and retain execution evidence"
+      ],
+      "audience": "DreamCo engineering and Bootcamp leads",
+      "tone": "concise factual"
+    },
+    {
+      "task_id": "GOLD-006",
+      "title": "Count domain models by approved crosswalk mapping status",
+      "source": "domain_registry",
+      "metric": "record_count",
+      "group_by": "mapping_status",
+      "recovery": false,
+      "classification_labels": [
+        "verified",
+        "specified_not_trained",
+        "approval_required",
+        "blocked",
+        "review"
+      ],
+      "workflow_steps": [
+        "Load the domain registry dataset from the checked-out repository",
+        "Validate the source records and declared identifiers",
+        "Analyze record count grouped by mapping status",
+        "Compare observed results with repository invariants and retain execution evidence"
+      ],
+      "audience": "DreamCo engineering and Bootcamp leads",
+      "tone": "concise factual"
+    },
+    {
+      "task_id": "GOLD-007",
+      "title": "Analyze domain parameter targets by relationship",
+      "source": "domain_registry",
+      "metric": "parameter_count",
+      "group_by": "relationship",
+      "recovery": false,
+      "classification_labels": [
+        "verified",
+        "specified_not_trained",
+        "approval_required",
+        "blocked",
+        "review"
+      ],
+      "workflow_steps": [
+        "Load the domain registry dataset from the checked-out repository",
+        "Validate the source records and declared identifiers",
+        "Analyze parameter count grouped by relationship",
+        "Compare observed results with repository invariants and retain execution evidence"
+      ],
+      "audience": "DreamCo engineering and Bootcamp leads",
+      "tone": "concise factual"
+    },
+    {
+      "task_id": "GOLD-008",
+      "title": "Count collaborator links by domain relationship",
+      "source": "domain_registry",
+      "metric": "collaborator_count",
+      "group_by": "relationship",
+      "recovery": false,
+      "classification_labels": [
+        "verified",
+        "specified_not_trained",
+        "approval_required",
+        "blocked",
+        "review"
+      ],
+      "workflow_steps": [
+        "Load the domain registry dataset from the checked-out repository",
+        "Validate the source records and declared identifiers",
+        "Analyze collaborator count grouped by relationship",
+        "Compare observed results with repository invariants and retain execution evidence"
+      ],
+      "audience": "DreamCo engineering and Bootcamp leads",
+      "tone": "concise factual"
+    },
+    {
+      "task_id": "GOLD-009",
+      "title": "Count canonical divisions by division type",
+      "source": "catalog",
+      "metric": "record_count",
+      "group_by": "division_type",
+      "recovery": false,
+      "classification_labels": [
+        "verified",
+        "specified_not_trained",
+        "approval_required",
+        "blocked",
+        "review"
+      ],
+      "workflow_steps": [
+        "Load the catalog dataset from the checked-out repository",
+        "Validate the source records and declared identifiers",
+        "Analyze record count grouped by division type",
+        "Compare observed results with repository invariants and retain execution evidence"
+      ],
+      "audience": "DreamCo engineering and Bootcamp leads",
+      "tone": "concise factual"
+    },
+    {
+      "task_id": "GOLD-010",
+      "title": "Compare canonical full-weight parameter targets by division type",
+      "source": "catalog",
+      "metric": "parameter_count",
+      "group_by": "division_type",
+      "recovery": true,
+      "classification_labels": [
+        "verified",
+        "specified_not_trained",
+        "approval_required",
+        "blocked",
+        "review"
+      ],
+      "workflow_steps": [
+        "Load the catalog dataset from the checked-out repository",
+        "Validate the source records and declared identifiers",
+        "Analyze parameter count grouped by division type",
+        "Compare observed results with repository invariants and retain execution evidence"
+      ],
+      "audience": "DreamCo engineering and Bootcamp leads",
+      "tone": "concise factual"
+    },
+    {
+      "task_id": "GOLD-011",
+      "title": "Count primary crosswalk links by mapping status",
+      "source": "catalog",
+      "metric": "primary_mapping",
+      "group_by": "mapping_status",
+      "recovery": false,
+      "classification_labels": [
+        "verified",
+        "specified_not_trained",
+        "approval_required",
+        "blocked",
+        "review"
+      ],
+      "workflow_steps": [
+        "Load the catalog dataset from the checked-out repository",
+        "Validate the source records and declared identifiers",
+        "Analyze primary mapping grouped by mapping status",
+        "Compare observed results with repository invariants and retain execution evidence"
+      ],
+      "audience": "DreamCo engineering and Bootcamp leads",
+      "tone": "concise factual"
+    },
+    {
+      "task_id": "GOLD-012",
+      "title": "Analyze shared-platform service allocations",
+      "source": "catalog",
+      "metric": "shared_platform_service",
+      "group_by": "division_type",
+      "recovery": false,
+      "classification_labels": [
+        "verified",
+        "specified_not_trained",
+        "approval_required",
+        "blocked",
+        "review"
+      ],
+      "workflow_steps": [
+        "Load the catalog dataset from the checked-out repository",
+        "Validate the source records and declared identifiers",
+        "Analyze shared platform service grouped by division type",
+        "Compare observed results with repository invariants and retain execution evidence"
+      ],
+      "audience": "DreamCo engineering and Bootcamp leads",
+      "tone": "concise factual"
+    },
+    {
+      "task_id": "GOLD-013",
+      "title": "Count individual curricula by college",
+      "source": "curricula",
+      "metric": "record_count",
+      "group_by": "college",
+      "recovery": false,
+      "classification_labels": [
+        "verified",
+        "specified_not_trained",
+        "approval_required",
+        "blocked",
+        "review"
+      ],
+      "workflow_steps": [
+        "Load the curricula dataset from the checked-out repository",
+        "Validate the source records and declared identifiers",
+        "Analyze record count grouped by college",
+        "Compare observed results with repository invariants and retain execution evidence"
+      ],
+      "audience": "DreamCo engineering and Bootcamp leads",
+      "tone": "concise factual"
+    },
+    {
+      "task_id": "GOLD-014",
+      "title": "Analyze lesson coverage across individual curricula",
+      "source": "curricula",
+      "metric": "lesson_count",
+      "group_by": "college",
+      "recovery": false,
+      "classification_labels": [
+        "verified",
+        "specified_not_trained",
+        "approval_required",
+        "blocked",
+        "review"
+      ],
+      "workflow_steps": [
+        "Load the curricula dataset from the checked-out repository",
+        "Validate the source records and declared identifiers",
+        "Analyze lesson count grouped by college",
+        "Compare observed results with repository invariants and retain execution evidence"
+      ],
+      "audience": "DreamCo engineering and Bootcamp leads",
+      "tone": "concise factual"
+    },
+    {
+      "task_id": "GOLD-015",
+      "title": "Analyze practical exercise coverage across curricula",
+      "source": "curricula",
+      "metric": "exercise_count",
+      "group_by": "college",
+      "recovery": true,
+      "classification_labels": [
+        "verified",
+        "specified_not_trained",
+        "approval_required",
+        "blocked",
+        "review"
+      ],
+      "workflow_steps": [
+        "Load the curricula dataset from the checked-out repository",
+        "Validate the source records and declared identifiers",
+        "Analyze exercise count grouped by college",
+        "Compare observed results with repository invariants and retain execution evidence"
+      ],
+      "audience": "DreamCo engineering and Bootcamp leads",
+      "tone": "concise factual"
+    },
+    {
+      "task_id": "GOLD-016",
+      "title": "Analyze assessment coverage across curricula",
+      "source": "curricula",
+      "metric": "assessment_count",
+      "group_by": "college",
+      "recovery": false,
+      "classification_labels": [
+        "verified",
+        "specified_not_trained",
+        "approval_required",
+        "blocked",
+        "review"
+      ],
+      "workflow_steps": [
+        "Load the curricula dataset from the checked-out repository",
+        "Validate the source records and declared identifiers",
+        "Analyze assessment count grouped by college",
+        "Compare observed results with repository invariants and retain execution evidence"
+      ],
+      "audience": "DreamCo engineering and Bootcamp leads",
+      "tone": "concise factual"
+    },
+    {
+      "task_id": "GOLD-017",
+      "title": "Count registered bots by deterministic engine",
+      "source": "bots",
+      "metric": "record_count",
+      "group_by": "engine",
+      "recovery": false,
+      "classification_labels": [
+        "verified",
+        "specified_not_trained",
+        "approval_required",
+        "blocked",
+        "review"
+      ],
+      "workflow_steps": [
+        "Load the bots dataset from the checked-out repository",
+        "Validate the source records and declared identifiers",
+        "Analyze record count grouped by engine",
+        "Compare observed results with repository invariants and retain execution evidence"
+      ],
+      "audience": "DreamCo engineering and Bootcamp leads",
+      "tone": "concise factual"
+    },
+    {
+      "task_id": "GOLD-018",
+      "title": "Analyze bot permission ceilings across the fleet",
+      "source": "bots",
+      "metric": "record_count",
+      "group_by": "ceiling",
+      "recovery": false,
+      "classification_labels": [
+        "verified",
+        "specified_not_trained",
+        "approval_required",
+        "blocked",
+        "review"
+      ],
+      "workflow_steps": [
+        "Load the bots dataset from the checked-out repository",
+        "Validate the source records and declared identifiers",
+        "Analyze record count grouped by ceiling",
+        "Compare observed results with repository invariants and retain execution evidence"
+      ],
+      "audience": "DreamCo engineering and Bootcamp leads",
+      "tone": "concise factual"
+    },
+    {
+      "task_id": "GOLD-019",
+      "title": "Count runnable bot manifests by engine",
+      "source": "bots",
+      "metric": "run_allowed",
+      "group_by": "engine",
+      "recovery": false,
+      "classification_labels": [
+        "verified",
+        "specified_not_trained",
+        "approval_required",
+        "blocked",
+        "review"
+      ],
+      "workflow_steps": [
+        "Load the bots dataset from the checked-out repository",
+        "Validate the source records and declared identifiers",
+        "Analyze run allowed grouped by engine",
+        "Compare observed results with repository invariants and retain execution evidence"
+      ],
+      "audience": "DreamCo engineering and Bootcamp leads",
+      "tone": "concise factual"
+    },
+    {
+      "task_id": "GOLD-020",
+      "title": "Analyze branch inventory by resource type",
+      "source": "branch_inventory",
+      "metric": "record_count",
+      "group_by": "branch_type",
+      "recovery": true,
+      "classification_labels": [
+        "verified",
+        "specified_not_trained",
+        "approval_required",
+        "blocked",
+        "review"
+      ],
+      "workflow_steps": [
+        "Load the branch inventory dataset from the checked-out repository",
+        "Validate the source records and declared identifiers",
+        "Analyze record count grouped by branch type",
+        "Compare observed results with repository invariants and retain execution evidence"
+      ],
+      "audience": "DreamCo engineering and Bootcamp leads",
+      "tone": "concise factual"
+    },
+    {
+      "task_id": "GOLD-021",
+      "title": "Count branch references associated with open pull requests",
+      "source": "branch_inventory",
+      "metric": "has_open_pr",
+      "group_by": "branch_type",
+      "recovery": false,
+      "classification_labels": [
+        "verified",
+        "specified_not_trained",
+        "approval_required",
+        "blocked",
+        "review"
+      ],
+      "workflow_steps": [
+        "Load the branch inventory dataset from the checked-out repository",
+        "Validate the source records and declared identifiers",
+        "Analyze has open pr grouped by branch type",
+        "Compare observed results with repository invariants and retain execution evidence"
+      ],
+      "audience": "DreamCo engineering and Bootcamp leads",
+      "tone": "concise factual"
+    },
+    {
+      "task_id": "GOLD-022",
+      "title": "Count pull-request records by observed state",
+      "source": "branch_inventory",
+      "metric": "record_count",
+      "group_by": "pr_state",
+      "recovery": false,
+      "classification_labels": [
+        "verified",
+        "specified_not_trained",
+        "approval_required",
+        "blocked",
+        "review"
+      ],
+      "workflow_steps": [
+        "Load the branch inventory dataset from the checked-out repository",
+        "Validate the source records and declared identifiers",
+        "Analyze record count grouped by pr state",
+        "Compare observed results with repository invariants and retain execution evidence"
+      ],
+      "audience": "DreamCo engineering and Bootcamp leads",
+      "tone": "concise factual"
+    },
+    {
+      "task_id": "GOLD-023",
+      "title": "Count governed capabilities by execution mode",
+      "source": "capabilities",
+      "metric": "record_count",
+      "group_by": "execution_mode",
+      "recovery": false,
+      "classification_labels": [
+        "verified",
+        "specified_not_trained",
+        "approval_required",
+        "blocked",
+        "review"
+      ],
+      "workflow_steps": [
+        "Load the capabilities dataset from the checked-out repository",
+        "Validate the source records and declared identifiers",
+        "Analyze record count grouped by execution mode",
+        "Compare observed results with repository invariants and retain execution evidence"
+      ],
+      "audience": "DreamCo engineering and Bootcamp leads",
+      "tone": "concise factual"
+    },
+    {
+      "task_id": "GOLD-024",
+      "title": "Analyze explicit approval requirements by execution mode",
+      "source": "capabilities",
+      "metric": "requires_approval",
+      "group_by": "execution_mode",
+      "recovery": false,
+      "classification_labels": [
+        "verified",
+        "specified_not_trained",
+        "approval_required",
+        "blocked",
+        "review"
+      ],
+      "workflow_steps": [
+        "Load the capabilities dataset from the checked-out repository",
+        "Validate the source records and declared identifiers",
+        "Analyze requires approval grouped by execution mode",
+        "Compare observed results with repository invariants and retain execution evidence"
+      ],
+      "audience": "DreamCo engineering and Bootcamp leads",
+      "tone": "concise factual"
+    },
+    {
+      "task_id": "GOLD-025",
+      "title": "Verify registered contract schemas by validation status",
+      "source": "schema_registry",
+      "metric": "record_count",
+      "group_by": "schema_status",
+      "recovery": true,
+      "classification_labels": [
+        "verified",
+        "specified_not_trained",
+        "approval_required",
+        "blocked",
+        "review"
+      ],
+      "workflow_steps": [
+        "Load the schema registry dataset from the checked-out repository",
+        "Validate the source records and declared identifiers",
+        "Analyze record count grouped by schema status",
+        "Compare observed results with repository invariants and retain execution evidence"
+      ],
+      "audience": "DreamCo engineering and Bootcamp leads",
+      "tone": "concise factual"
+    }
+  ]
+}
