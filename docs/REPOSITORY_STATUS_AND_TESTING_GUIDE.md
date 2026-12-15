@@ -126,10 +126,13 @@ That last count does not prove the required 120 independent training targets (65
 - PR #19517: current branch head now uses NumPy-free CPU tensor-byte hashing and includes a regression test. The earlier failing run is tied to an older head; the Training Strategy College Contract has a fresh run queued on the current head.
 - PR #19518: native foundry assertion corrected; exact-head workflow evidence must still be checked.
 - PR #19520: adds `jsonschema` to Fleet Runtime Truth jobs. The prior folder audit also reported 15 failures in `buddy` and 1 in `buddy_os`; those failures remain unresolved until per-test artifact traces and fresh exact-head results are inspected.
+- PR #19515 Fleet Runtime Truth also exposed three real failures in `tests/test_dreamco_investigation_profiles.py`: `BuddyOpenSourceLab` lacked the tested `investigation_plan` API. PR #19527 implements the governed, non-executing plan contract with authorization, scope, budget, immutable revision, credential-free URL, and no-secret/no-network gates. Merge/rebase prerequisites still apply before the fleet audit can be considered clean.
 - PR #19521: removes credential-shaped literals from current security fixtures; historical findings remain blocked on manual review.
 - PR #19524: current-main CI contract and focused-test repairs.
 - PR #19525: PR continuity audit HTTP 422 fallback.
 - PR #19526: PR auditor manual health dispatch correction.
+
+No new capability in this audit has been promoted to `SANDBOX_VERIFIED`; sandbox plans and code presence are not sandbox execution receipts. No capability has been promoted to `PRODUCTION_READY`.
 
 The current documentation catalog generator remains a conservative four-state document classifier. The ten-stage lifecycle in this guide is the capability/release evidence model; it must not be represented as a completed per-document semantic review. The cross-organization 2,149-file inventory is a dated path snapshot, not proof that every file has been read, reconciled or tested.
 
@@ -138,6 +141,7 @@ Links:
 - [PR #19524 — mainline CI contract repairs](https://github.com/DreamCo-Technologies/Dreamcobots/pull/19524)
 - [PR #19525 — PR continuity audit fallback](https://github.com/DreamCo-Technologies/Dreamcobots/pull/19525)
 - [PR #19526 — PR auditor dispatch correction](https://github.com/DreamCo-Technologies/Dreamcobots/pull/19526)
+- [PR #19527 — governed investigation planning](https://github.com/DreamCo-Technologies/Dreamcobots/pull/19527)
 - [Main Full System Certification run](https://github.com/DreamCo-Technologies/Dreamcobots/actions/runs/49555959941)
 - [Daily branch health run](https://github.com/DreamCo-Technologies/Dreamcobots/actions/runs/49496975215)
 - [Release Supply Chain Evidence run](https://github.com/DreamCo-Technologies/Dreamcobots/actions/runs/49555959759)
