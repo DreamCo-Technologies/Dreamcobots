@@ -94,7 +94,7 @@ def strategy(seed=17, tokenizer_sha=TOKENIZER_SHA, revision="aaaaaaaaaaaaaaaaaaa
         scheduler_factory=scheduler_factory,
     )
     if bind:
-        trainer.bind_verified_data_binding(make_binding())
+        trainer.bind_verified_data_binding(make_binding(), training_record_ids=("r1",), holdout_record_ids=("h1",))
     return trainer
 
 
@@ -135,6 +135,15 @@ class DoRAAFTTests(unittest.TestCase):
         wrong_row = record("wrong", dataset_id="other-training", split_id="other-split")
         with self.assertRaisesRegex(TrainingContractError, "not bound to its verified dataset split"):
             wrong.train_step(wrong.prepare_data([wrong_row]))
+
+    def test_batches_reject_record_ids_outside_verified_split_receipts(self):
+        trainer = strategy()
+        forged_train = trainer.prepare_data([record("not-in-verified-training-set")])
+        with self.assertRaisesRegex(TrainingContractError, "outside its verified record-set receipt"):
+            trainer.train_step(forged_train)
+        forged_holdout = [record("not-in-verified-holdout-set", dataset_id="holdout-v1", split_id="sealed-holdout-v1")]
+        with self.assertRaisesRegex(TrainingContractError, "outside its verified record-set receipt"):
+            trainer.evaluate(forged_holdout, suite_id="dora-aft-v1", split_id="sealed-holdout-v1")
 
     def test_checkpoint_export_requires_verified_data_binding(self):
         unbound = strategy(bind=False)
@@ -228,7 +237,7 @@ class DoRAAFTTests(unittest.TestCase):
     def test_packed_training_fails_closed_when_model_backend_lacks_position_ids(self):
         trainer = strategy(bind=False)
         trainer.collator = AFTBatchCollator(tokenizer_sha256=TOKENIZER_SHA, pad_token_id=0, packed_sequences=True)
-        trainer.bind_verified_data_binding(make_binding())
+        trainer.bind_verified_data_binding(make_binding(), training_record_ids=("p1", "p2"), holdout_record_ids=("h1",))
         batch = trainer.prepare_data([record("p1"), record("p2", dataset_id="train-v1", split_id="train-split-v1")])
         with self.assertRaisesRegex(TrainingContractError, "packed AFT requires a model backend"):
             trainer.train_step(batch)
@@ -308,7 +317,7 @@ class DoRAAFTTests(unittest.TestCase):
             with self.assertRaisesRegex(TrainingContractError, "tokenizer_sha256"):
                 wrong_tokenizer.load_checkpoint(checkpoint, expected_sha256=manifest["sha256"])
             wrong_binding = strategy(bind=False)
-            wrong_binding.bind_verified_data_binding(make_binding("other-train", "other-train-split", "holdout-v1", "sealed-holdout-v1"))
+            wrong_binding.bind_verified_data_binding(make_binding("other-train", "other-train-split", "holdout-v1", "sealed-holdout-v1"), training_record_ids=("r1",), holdout_record_ids=("h1",))
             with self.assertRaisesRegex(TrainingContractError, "dataset binding mismatch"):
                 wrong_binding.load_checkpoint(checkpoint, expected_sha256=manifest["sha256"])
             with self.assertRaisesRegex(TrainingContractError, "SHA-256 mismatch"):
