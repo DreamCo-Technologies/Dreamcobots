@@ -165,9 +165,9 @@
     "no_automatic_payouts": true
   },
   "source_status": {
-    "pubmed_eutils": "adapter_implemented_host_authorization_required",
-    "chembl_web_services": "adapter_implemented_host_authorization_required",
-    "youtube_data_api": "adapter_implemented_host_authorization_and_daily_quota_required",
+    "pubmed_eutils": "adapter_implemented_source_and_rights_verifier_required",
+    "chembl_web_services": "adapter_implemented_source_and_rights_verifier_required",
+    "youtube_data_api": "adapter_implemented_source_and_rights_verifier_required",
     "product_hunt": "metadata_contract_only",
     "indie_hackers": "metadata_contract_only",
     "github_trending": "metadata_contract_only",
@@ -190,7 +190,7 @@
     "materials_project": "metadata_contract_only",
     "arxiv": "metadata_contract_only",
     "triz": "internal_methodology",
-    "ncbi_gene_eutils": "adapter_implemented_host_authorization_required"
+    "ncbi_gene_eutils": "adapter_implemented_source_and_rights_verifier_required"
   },
   "completion_rules": {
     "discovery_is_not_revenue": true,
@@ -214,6 +214,8 @@
       "commerce": "shopping",
       "research_and_invention": "inventor_support"
     },
-    "collaboration_engine": "buddy/hustler_rnd/collaboration.py"
+    "collaboration_engine": "buddy/hustler_rnd/collaboration.py",
+    "rights_verifier": "host_injection_required_default_deny",
+    "finding_authorizer": "host_injection_required_default_deny"
   }
 }
