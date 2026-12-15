@@ -105,7 +105,7 @@ def load_targets(path):
                 ("MASTERBOT_MISSION_CONTRACT_FOUND" if kind=="masterbot" and mission_text else
                 ("MAPPED_MASTERBOT_CONTEXT_REVIEW_REQUIRED" if kind=="domain" and mapped_mission else
                 ("DOMAIN_REGISTRY_MISSION_FOUND" if kind=="domain" and row.get("mission") else
-                "REGISTRY_ONLY_NEEDS_ENRICHMENT")))),
+                "REGISTRY_ONLY_NEEDS_ENRICHMENT"))))),
               "curriculum_stages":stage_template if isinstance(stage_template,list) else [],
               "mission_source_refs":sorted(set(mission_refs)),
               "source_registry":"config/model-fleet-120-registry.json" if kind=="masterbot" else "config/domain-55-training-registry.json"})
@@ -149,7 +149,7 @@ def build(out,registry,day,workflow_url,progress_path):
             prompt=template.format(category=target["name"])+f" Category mission context: {context or 'mission source not yet linked; keep the exercise generic and create a curriculum-gap finding'}. Today's new scenario: {scenario}. Apply it specifically to {target['name']} and do not reuse a prior day's answer."
             modality="image" if n==10 else "text"
             if modality=="image":
-                prompt=f"IMAGE DISTILLATION TASK for {target['name']}: using a separately rights-cleared image relevant to this category, describe visual evidence, identify uncertainty, produce a structured visual interpretation, and verify it against an independent visual holdout. Record source URL, license, image SHA-256, output SHA-256, vision-capable runtime ID, and rights approval. Never use the holdout for training. Scenario: {scenario}."
+                prompt=f"IMAGE DISTILLATION TASK for {target['name']} (mission context: {context or 'category mission source pending'}): using a separately rights-cleared image relevant to this category, describe visual evidence, identify uncertainty, produce a structured visual interpretation, and verify it against an independent visual holdout. Record source URL, license, image SHA-256, output SHA-256, vision-capable runtime ID, and rights approval. Never use the holdout for training. Scenario: {scenario}."
             stage_index=LEVELS.index(level)
             stage=target.get("curriculum_stages",[])
             stage=stage[stage_index] if len(stage)>stage_index and isinstance(stage[stage_index],dict) else {}
