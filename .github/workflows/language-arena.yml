@@ -20,6 +20,9 @@ on:
       - "tests/test_language_arena_competition.py"
       - "tests/test_arena_sandbox.py"
       - "tests/test_command_center_data.py"
+      - "tests/command-center-arena-tab.test.mjs"
+      - "website/command-center/app.js"
+      - "tools/generate_command_center_data.py"
   schedule:
     - cron: "0 3 * * *"
 
