@@ -160,8 +160,9 @@ class BuddyHustlerAgentDispatcher:
             self.scout.score(item)
             finding_keys = {(str(row.get("source_id")), str(row.get("record_id")))
                             for row in item.findings if isinstance(row, dict)}
+            finding_sources = {source_id for source_id, _ in finding_keys}
             evidence_keys = {(row.source_id, row.record_id) for row in item.evidence}
-            if len(item.findings) < 2 or not finding_keys or not finding_keys.issubset(evidence_keys):
+            if len(finding_keys) < 2 or len(finding_sources) < 2 or not finding_keys.issubset(evidence_keys):
                 hypothesis = {"status": "NEEDS_EVIDENCE",
                               "reason": "two_findings_with_matching_source_evidence_refs_required",
                               "clinical_or_product_claim_authorized": False,
