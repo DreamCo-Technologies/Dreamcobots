@@ -1,0 +1,99 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:dreamco:contracts:image-training-dataset:v1",
+  "title": "DreamCo Image Training Dataset Manifest",
+  "type": "object",
+  "required": [
+    "dataset_id",
+    "dataset_version",
+    "dataset_status",
+    "signature_status",
+    "signed_provenance_receipt",
+    "training_permission",
+    "privacy_review",
+    "private_holdout_locked",
+    "assets",
+    "commercial_use_permission"
+  ],
+  "properties": {
+    "dataset_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "dataset_version": {
+      "type": "string",
+      "minLength": 1
+    },
+    "dataset_status": {
+      "const": "APPROVED"
+    },
+    "signature_status": {
+      "const": "VERIFIED"
+    },
+    "signed_provenance_receipt": {
+      "type": "string",
+      "minLength": 1
+    },
+    "training_permission": {
+      "const": true
+    },
+    "privacy_review": {
+      "const": "PASSED"
+    },
+    "private_holdout_locked": {
+      "const": true
+    },
+    "assets": {
+      "type": "array",
+      "minItems": 3,
+      "items": {
+        "type": "object",
+        "required": [
+          "asset_id",
+          "asset_manifest_path",
+          "group_id",
+          "split"
+        ],
+        "properties": {
+          "asset_id": {
+            "type": "string"
+          },
+          "asset_manifest_path": {
+            "type": "string"
+          },
+          "group_id": {
+            "type": "string"
+          },
+          "split": {
+            "enum": [
+              "TRAIN",
+              "VALIDATION",
+              "LOCKED_HOLDOUT"
+            ]
+          },
+          "label": {
+            "type": [
+              "string",
+              "number"
+            ]
+          },
+          "task_type": {
+            "enum": [
+              "image_classification",
+              "object_detection",
+              "segmentation",
+              "ocr",
+              "visual_question_answering",
+              "document_understanding",
+              "diagram_interpretation"
+            ]
+          }
+        }
+      }
+    },
+    "commercial_use_permission": {
+      "const": true
+    }
+  },
+  "additionalProperties": false
+}
