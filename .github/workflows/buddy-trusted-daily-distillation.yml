@@ -187,7 +187,10 @@ jobs:
           name: buddy-trusted-daily-distillation-${{ github.run_id }}
           path: |
             artifacts/daily-distillation-report.json
+            artifacts/division-mastery/
             artifacts/buddy-daily-bootcamp/
+            reports/buddy-120-training-readiness.json
+            reports/BUDDY_120_TRAINING_READINESS.md
             reports/dreamco-portfolio-scan.json
             reports/DREAMCO_PORTFOLIO_HEALTH.md
             reports/dreamco-portfolio-source-scan.json
