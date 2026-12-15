@@ -246,6 +246,7 @@ class FleetRuntimeBindings:
         self.candidate_root = Path(candidate_root) if candidate_root else self.root / "artifacts/capability-candidates"
         self.approval_gate = approval_gate
         self.session_broker = session_broker
+        self._manifest_cache: dict[str, dict[str, Any]] = {}
         self._engine_by_capability = {
             row["contract"].get("engine"): row
             for row in records
@@ -280,7 +281,10 @@ class FleetRuntimeBindings:
                 continue
             if compact.get("ceiling") not in {"sandbox", "plan_only"}:
                 continue
-            manifest = self.fleet.manifest(slug)
+            manifest = self._manifest_cache.get(slug)
+            if manifest is None:
+                manifest = self.fleet.manifest(slug)
+                self._manifest_cache[slug] = manifest
             if manifest.get("run_policy") != "allowed" or manifest.get("enabled") is False:
                 continue
             if manifest.get("engine") != engine_name:
