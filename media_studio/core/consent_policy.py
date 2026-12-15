@@ -713,9 +713,11 @@ class ConsentPolicyStore:
         consent_id = "cns_" + uuid.uuid4().hex
         expires = now + ttl_seconds if ttl_seconds is not None else None
         body = {
-            "consent_id": consent_id, **context, "owner_id": authenticated_subject_id,
-            "permitted_user_ids": [authenticated_subject_id], "created_at": now,
-            "expires_at": expires,
+            "consent_id": consent_id, "tenant_id": tenant_id, "asset_id": asset_id,
+            "modality": modality, "owner_id": authenticated_subject_id,
+            "permitted_user_ids": [authenticated_subject_id], "purposes": purposes,
+            "operations": operations, "commercial": bool(commercial_permitted),
+            "created_at": now, "expires_at": expires,
             "attestation_sha256": hashlib.sha256(consent_attestation.encode()).hexdigest(),
             "revoked_at": None, "deleted_at": None,
             "allowed_channels": channels, "allowed_territories": territories,
