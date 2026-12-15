@@ -3,38 +3,6 @@ name: Dependency Review
 on:
   pull_request:
     branches: [main]
-    paths:
-      - "**/package.json"
-      - "**/package-lock.json"
-      - "**/npm-shrinkwrap.json"
-      - "**/yarn.lock"
-      - "**/pnpm-lock.yaml"
-      - "**/bun.lockb"
-      - "**/bun.lock"
-      - "**/uv.lock"
-      - "**/requirements*.txt"
-      - "**/pyproject.toml"
-      - "**/poetry.lock"
-      - "**/Pipfile"
-      - "**/Pipfile.lock"
-      - "**/Cargo.toml"
-      - "**/Cargo.lock"
-      - "**/go.mod"
-      - "**/go.sum"
-      - "**/Gemfile"
-      - "**/Gemfile.lock"
-      - "**/composer.json"
-      - "**/composer.lock"
-      - "**/pom.xml"
-      - "**/build.gradle"
-      - "**/build.gradle.kts"
-      - "**/gradle.lockfile"
-      - "**/*.csproj"
-      - "**/*.fsproj"
-      - "**/*.vbproj"
-      - "**/*.sln"
-      - "**/*.nuspec"
-      - ".github/workflows/**"
 
 permissions:
   contents: read
