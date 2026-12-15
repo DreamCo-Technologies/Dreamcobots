@@ -1,7 +1,7 @@
 import unittest
 from pathlib import Path
 
-from tools.buddy_transient_failure_classifier import classify_log, is_safe_rerun_target
+from tools.buddy_transient_failure_classifier import SAFE_RERUN_WORKFLOWS, classify_log, is_safe_rerun_target
 
 
 class TestBuddyTransientFailureClassifier(unittest.TestCase):
@@ -33,13 +33,25 @@ class TestBuddyTransientFailureClassifier(unittest.TestCase):
         self.assertFalse(is_safe_rerun_target("Repository Test Matrix", "issue_comment"))
 
 
-    def test_retry_workflow_has_explicit_noop_and_manual_inspection_paths(self):
+    def test_retry_workflow_triggers_match_the_safe_rerun_allowlist(self):
         workflow = Path(".github/workflows/buddy-bounded-transient-actions-retry.yml").read_text(encoding="utf-8")
+        trigger_block = workflow.split("  workflow_run:\n", 1)[1].split("    types:", 1)[0]
+        actual = {
+            line.strip()[3:-1]
+            for line in trigger_block.splitlines()
+            if line.strip().startswith('- "') and line.strip().endswith('"')
+        }
+        self.assertEqual(actual, SAFE_RERUN_WORKFLOWS)
+        self.assertEqual(len(actual), len(SAFE_RERUN_WORKFLOWS))
         self.assertIn("skip-retry-with-explicit-reason:", workflow)
+        self.assertIn("No retry requested:", workflow)
         self.assertIn("manual-run-inspection:", workflow)
         self.assertIn("run_attempt == 1", workflow)
         self.assertIn("workflow_dispatch:", workflow)
-        self.assertIn("types: [completed]", workflow)
+        self.assertIn('".github/workflows/buddy-bounded-transient-actions-retry.yml"', workflow)
+        self.assertIn("github.event.pull_request.head.sha", workflow)
+        self.assertIn("persist-credentials: false", workflow)
+        self.assertIn("paths:", workflow)
 
 
 if __name__ == "__main__":
