@@ -978,6 +978,15 @@
         "tests/test_governed_agent_contracts.py"
       ],
       "reason": "Governed-agent schema validation must report precise failing property paths while enforcing strict field constraints."
+    },
+    {
+      "sources": [
+        "tools/pr_continuity_audit.py"
+      ],
+      "tests": [
+        "tests/test_pr_continuity_audit.py"
+      ],
+      "reason": "PR preservation inventory must recover changed-file evidence after GitHub diff API failures without overstating incomplete scans."
     }
   ],
   "evidence_rules": {
