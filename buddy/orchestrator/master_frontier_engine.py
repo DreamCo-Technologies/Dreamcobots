@@ -329,7 +329,7 @@ class MasterFrontierEngine:
             )
             policy_requires_approval = (
                 isinstance(policy_result, Mapping)
-                and policy_result.get("decision") == "approval_required"
+                and (policy_result.get("decision") == "approval_required" or policy_result.get("reason") == "approval_required")
             )
             if not policy_allowed and not policy_requires_approval:
                 raise ExecutionBlocked("intent_policy_denied")
