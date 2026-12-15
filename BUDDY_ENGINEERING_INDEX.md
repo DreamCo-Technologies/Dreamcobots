@@ -44,7 +44,7 @@
 ## What the daily run reports
 
 - Repository inventory and coverage: accessible, inaccessible, incomplete, archived, and discovered.
-- Open issues, PRs, exact base/head SHAs, Actions outcomes, source trees, missing foundations, and source-linked findings.
+- Open issues, PRs, exact base/head SHAs, recently merged PRs as review-only lesson candidates, Actions outcomes, source trees, missing foundations, and source-linked findings.
 - Status categories: working, failing, missing, needs testing, sandboxed, integration-tested, live-verified, production-ready.
 - 120 independent model identities, artifact path presence, training receipt path presence, production ledger and runtime connection evidence.
 - A 120-target training-readiness report that shows each target's data, rights, compute, runtime, ticket, test, benchmark, checkpoint, and holdout blockers. This is a plan, not execution.
@@ -61,7 +61,7 @@
 - The daily distillation event inbox is empty until study, sandbox coding, full-weight training, and vision-capable image-distillation services emit trusted signed receipts.
 - A model registry row or an artifact path does not prove actual weights, training, checkpoint reload, or evaluation.
 - A complete GitHub inventory depends on a read-only token with access to all intended private repositories. Missing access is a blocker.
-- No automatic source-code edits, merge, deployment, paid compute, credential change, or training is authorized by the scanner.
+- The new scanner grants no additional write authority. Existing allowlisted safe generated-artifact repairs remain governed by their existing workflow; arbitrary source fixes still require sandbox, review, and evidence. No automatic merge, deployment, paid compute, credential change, or training is authorized by this scanner.
 
 ## How to help efficiently
 
