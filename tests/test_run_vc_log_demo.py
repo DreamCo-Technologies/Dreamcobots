@@ -4,7 +4,13 @@ import json
 
 import pytest
 
-from scripts.run_vc_log_demo import load_vc_log_contract, validate_vc_log_output
+from scripts.run_vc_log_demo import (
+    TIE_PROBE_EXPECTED,
+    TIE_PROBE_FORWARD,
+    TIE_PROBE_REVERSE,
+    load_vc_log_contract,
+    validate_vc_log_output,
+)
 
 
 LANGUAGES = ("python", "c", "rust", "swift")
@@ -48,3 +54,10 @@ def test_vc_log_output_validator_requires_exact_json_contract():
     assert validate_vc_log_output(json.dumps(expected), expected)
     assert not validate_vc_log_output('{"records":[]}', expected)
     assert not validate_vc_log_output("not json", expected)
+
+
+def test_vc_log_tie_probe_uses_same_expected_result_in_both_orders():
+    assert TIE_PROBE_FORWARD != TIE_PROBE_REVERSE
+    assert TIE_PROBE_FORWARD.splitlines() == list(reversed(TIE_PROBE_REVERSE.splitlines()))
+    assert TIE_PROBE_EXPECTED["records"][0]["event_type"] == "update"
+    assert TIE_PROBE_EXPECTED["duplicate_ids_resolved"] == 1
