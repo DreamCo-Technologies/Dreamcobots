@@ -32,6 +32,11 @@ SECRET_PATTERNS = (
     re.compile(r"-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----"),
     re.compile(r"\bsk-[A-Za-z0-9]{24,}\b"),
 )
+CLAIM_PATTERNS = (
+    re.compile(r"\b100%\s+(?:production[- ]ready|autonomous|verified|complete)\b", re.I),
+    re.compile(r"\bzero\s+bugs?\b", re.I),
+    re.compile(r"\bfully\s+trained\s+all\s+120\b", re.I),
+)
 INLINE_LINK = re.compile(r"(!?\[[^\]]*\]\()([^\s)]+)([^)]*\))")
 REFERENCE_LINK = re.compile(r"(?m)^(\s*\[[^\]]+\]:\s*)(\S+)(.*)$")
 EXTERNAL_SCHEMES = {"http", "https", "mailto", "data", "tel", "ftp"}
@@ -188,25 +193,37 @@ def rewrite_markdown_links(text: str, markdown_file: Path, root: Path,
 
 def check_trust(files: list[Path]) -> Check:
     result = Check("RC-1", "Trust, claim, syntax, and code-trust checks")
-    scanned = 0
+    parsed_python = 0
+    scanned_text = 0
     for path in files:
-        if path.suffix.lower() != ".py":
+        if path.suffix.lower() not in {".py", ".md", ".json", ".yaml", ".yml", ".toml", ".sh", ".js", ".ts"}:
             continue
         try:
             source = path.read_text(encoding="utf-8")
-            ast.parse(source, filename=str(path))
+            if path.suffix.lower() == ".py":
+                ast.parse(source, filename=str(path))
+                parsed_python += 1
         except (OSError, UnicodeDecodeError, SyntaxError) as exc:
             result.status = "BLOCKED"
-            result.details.append(f"Python syntax/read failure: {path.relative_to(ROOT)} ({type(exc).__name__})")
+            result.details.append(f"Source syntax/read failure: {path.relative_to(ROOT)} ({type(exc).__name__})")
             continue
-        scanned += 1
-        if "tests" not in path.parts:
-            for pattern in SECRET_PATTERNS:
-                if pattern.search(source):
+        scanned_text += 1
+        if "tests" in path.parts:
+            continue
+        for pattern in SECRET_PATTERNS:
+            if pattern.search(source):
                 result.status = "BLOCKED"
                 result.details.append(f"Potential credential pattern in {path.relative_to(ROOT)}")
                 break
-    result.details.append(f"Python files parsed: {scanned}; secret values are never included in this report.")
+        for pattern in CLAIM_PATTERNS:
+            if pattern.search(source):
+                result.status = "BLOCKED"
+                result.details.append(f"Unverified production claim pattern in {path.relative_to(ROOT)}")
+                break
+    result.details.append(
+        f"Python files parsed: {parsed_python}; text files inspected: {scanned_text}; "
+        "secret values are never included in this report."
+    )
     return result
 
 

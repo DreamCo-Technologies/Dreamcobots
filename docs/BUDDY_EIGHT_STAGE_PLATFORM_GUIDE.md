@@ -158,3 +158,12 @@ A successful preflight is not a production certificate. Full production certific
 still requires exact-head CI, all five model-specific training prerequisites, real
 training/evaluation evidence, and live environment tests for install, inference,
 upgrade, rollback, offline use, and publication.
+
+
+### Per-target gate behavior
+
+Dataset ingestion writes one signed receipt for each canonical division ID. The curriculum
+compiler refuses to run until all 120 exact IDs have their own current PASSED dataset
+receipts; a global receipt cannot stand in for a model-specific dataset. Model registration
+and provider runtime use the same exact-target rule. The status endpoint reports completed
+and expected target counts, so one successful model cannot make the whole fleet appear green.
