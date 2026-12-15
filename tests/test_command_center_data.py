@@ -154,6 +154,8 @@ class CommandCenterDataTests(unittest.TestCase):
         self.assertEqual(bootcamp["percentages"]["college_blueprint_coverage"], 100.0)
         self.assertEqual(bootcamp["percentages"]["G0_G6_blueprint_coverage"], 100.0)
         self.assertEqual(summary["trained_full_weight_models"], 0)
+        self.assertTrue(summary["vision_training_gate_present"])
+        self.assertTrue(summary["foundry_signed_training_authorization_present"])
         self.assertEqual(bootcamp["percentages"]["full_weight_model_training"], 0.0)
         self.assertFalse(bootcamp["truth"]["training_jobs_started_by_generator"])
         self.assertFalse(bootcamp["truth"]["private_weights_or_dataset_rows_exposed"])
