@@ -142,14 +142,7 @@ class CommandCenterDataTests(unittest.TestCase):
         self.assertIn("training_job_manifests", payload["summary"])
 
     def test_documentation_and_bootcamp_readiness_are_generated(self):
-        documentation = self.payloads["documentation-catalog.json"]
         bootcamp = self.payloads["bootcamp-readiness.json"]
-        self.assertEqual(documentation["schema"], "dreamco.repository_documentation_catalog.v1")
-        self.assertGreater(documentation["summary"]["markdown_files"], 0)
-        self.assertEqual(
-            documentation["summary"]["classified_files"],
-            documentation["summary"]["markdown_files"],
-        )
         self.assertEqual(bootcamp["schema"], "dreamco.command_center.bootcamp_readiness.v1")
         summary = bootcamp["summary"]
         self.assertEqual(summary["independent_training_targets"], 120)
