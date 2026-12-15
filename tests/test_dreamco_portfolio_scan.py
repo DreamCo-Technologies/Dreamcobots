@@ -1,4 +1,5 @@
 from unittest.mock import patch
+from datetime import datetime, timezone
 
 from tools.dreamco_portfolio_scan import _central_evidence_summary, build_portfolio, render_markdown, scan_repository
 
@@ -64,7 +65,8 @@ def test_portfolio_retains_inaccessible_repositories_and_never_calls_them_comple
     assert report["coverage"]["complete"] is False
     assert report["coverage"]["inaccessible"][0]["status"] == "BLOCKED_INCOMPLETE_INVENTORY"
     assert report["summary"]["workflow_failure_rate"] is None
-    assert report["measurement_contract"]["workflow_rate_denominator"] == 0
+    assert report["summary"]["workflow_rate_denominator"] == 0
+    assert "completed workflow runs with a non-null conclusion" in report["measurement_contract"]["workflow_rate_denominator"]
 
 
 def test_bootcamp_queue_links_source_and_requires_rights_review():
@@ -122,6 +124,7 @@ def test_canonical_model_and_sandbox_evidence_are_counted_from_source_manifests(
     domains = [{
         "model_id": f"domain-{i:03d}", "domain_name": f"Domain {i}",
         "model_status": "SPECIFIED_NOT_TRAINED", "parameter_count_target": 45038208,
+        "training_scope": "all_model_parameters_full_weight", "shared_trainable_weights": False, "adapter_only_qualifies": False,
         "artifacts": {"root": f"artifacts/models/domain-{i:03d}",
                       "weights": "weights/model.safetensors", "tokenizer": "tokenizer/tokenizer.json",
                       "training_receipt": "training/training_receipt.json",
