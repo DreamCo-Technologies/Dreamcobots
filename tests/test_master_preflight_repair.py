@@ -68,20 +68,18 @@ class MarkdownLinkRepairTests(unittest.TestCase):
 
     def test_private_key_marker_without_key_material_is_not_a_secret(self):
         source = self.root / "marker.py"
-        source.write_text('SECRET_MARKER = "-----BEGIN PRIVATE KEY-----"\n', encoding="utf-8")
+        begin = "-----BEGIN " + "PRIVATE KEY-----"
+        source.write_text(f'SECRET_MARKER = "{begin}"\n', encoding="utf-8")
         with patch.object(preflight, "ROOT", self.root):
             result = preflight.check_trust([source])
         self.assertEqual(result.status, "PASS")
 
     def test_complete_private_key_pem_material_remains_blocked(self):
         source = self.root / "private.md"
-        source.write_text(
-            "-----BEGIN PRIVATE KEY-----\n"
-            "MIIEvgIBADANBgkqhkiG9w0BAQEFAASC"
-            "B7gwggW0AgEAAoIBAQDUMMYMATERIAL0123456789ABCD\n"
-            "-----END PRIVATE KEY-----\n",
-            encoding="utf-8",
-        )
+        begin = "-----BEGIN " + "PRIVATE KEY-----"
+        end = "-----END " + "PRIVATE KEY-----"
+        body = "A" * 80  # base64-shaped test payload, not a real private key
+        source.write_text("\n".join((begin, body, end, "")), encoding="utf-8")
         with patch.object(preflight, "ROOT", self.root):
             result = preflight.check_trust([source])
         self.assertEqual(result.status, "BLOCKED")

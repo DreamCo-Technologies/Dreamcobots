@@ -17,6 +17,8 @@ import {
 } from "../server/token-transfer";
 import type { PlatformConnection } from "../shared/schema";
 
+const stripeFixtureToken = "sk_live_" + "A".repeat(24);
+
 test("connection plans store references rather than credential values", () => {
   const parsed = connectionPlanRequestSchema.parse({
     platform: "custom-api",
@@ -63,7 +65,7 @@ test("token-shaped values and credential-bearing URLs are rejected", () => {
     authMethod: "api_key",
     requestedScopes: [],
     secretProvider: "managed_vault",
-    secretReference: "sk_live_1234567890123456",
+    secretReference: stripeFixtureToken,
   });
   assert.equal(token.success, false);
 
@@ -136,7 +138,7 @@ test("token handoff accepts references only and blocks cross-app audiences", () 
     destinationAudience: "https://app.example.com",
     reason: "Move the approved token into managed storage.",
     explicitUserApproval: true,
-    token: "sk_live_1234567890123456",
+    token: stripeFixtureToken,
   });
   assert.equal(rawToken.success, false);
 
@@ -159,7 +161,7 @@ test("token handoff accepts references only and blocks cross-app audiences", () 
     destination: { provider: "managed_vault", locator: "clients/client-app/api-token" },
     sourceAudience: "https://app.example.com",
     destinationAudience: "https://app.example.com",
-    reason: "Move sk_live_1234567890123456 into storage.",
+    reason: `Move ${stripeFixtureToken} into storage.`,
     explicitUserApproval: true,
   });
   assert.equal(tokenInReason.success, false);
