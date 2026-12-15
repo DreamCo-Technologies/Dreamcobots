@@ -39,8 +39,6 @@ def architecture() -> dict[str, Any]:
         "parameter_count_method": "formula_plus_runtime_tensor_count",
         "parameter_count_formula": "vocab_size*hidden_size + layers*(4*hidden_size^2 + 3*hidden_size*intermediate_size + norms_per_layer*hidden_size) + (final_norm ? hidden_size : 0)",
         "vocab_size": 512,
-            "learned_merges": 244,
-            "tokenizer_fit_method": "deterministic_byte_level_bpe_train_split_only",
         "hidden_size": 384,
         "layers": 19,
         "attention_heads": 8,
