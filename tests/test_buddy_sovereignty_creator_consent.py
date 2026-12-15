@@ -192,3 +192,27 @@ def test_revenue_split_rejects_over_allocation_and_is_deterministic():
     assert result["creator_cents"] == 8000
     with pytest.raises(ValueError):
         split_revenue(10000, [7000, 4000])
+
+
+def test_commercial_license_offer_is_blocked_when_release_flag_is_disabled(monkeypatch):
+    vault = make_vault()
+    monkeypatch.delenv("COMMERCIAL_LICENSING_ENABLED", raising=False)
+    asset = make_asset(vault)
+    with pytest.raises(PermissionError, match="COMMERCIAL_LICENSING_ENABLED"):
+        vault.send_or_sell_license(
+            asset_id=asset, owner_buddy_uid="alice", grantee_buddy_uid="bob",
+            terms=make_terms(),
+        )
+
+
+def test_public_creator_feed_is_blocked_when_onboarding_flag_is_disabled(monkeypatch):
+    vault = make_vault()
+    studio = CreatorStudio(vault.assert_generation_authorized, lambda post: None)
+    monkeypatch.delenv("PUBLIC_CREATOR_ONBOARDING", raising=False)
+    with pytest.raises(PermissionError, match="PUBLIC_CREATOR_ONBOARDING"):
+        studio.publish_post(
+            post_id="post-blocked", creator_buddy_uid="alice",
+            media_type="video", media_uri="vault://render/blocked",
+            media_sha256="a" * 64, caption="blocked", asset_uses=[],
+            purpose="creator_video", channel="buddy_feed", territory="US",
+        )
