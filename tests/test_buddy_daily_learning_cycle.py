@@ -7,16 +7,18 @@ from buddy.bootcamp.daily_learning_cycle import build_cycle
 
 def make_inputs():
     packages = [
-        {"model_id": f"model/{i}", "package_id": f"pkg-{i}", "manifest": f"masterbot/{i}/package.json"}
+        {"model_id": f"model/{i}", "model_class": "masterbot", "package_id": f"pkg-{i}", "manifest": f"masterbot/{i}/package.json"}
         for i in range(65)
     ] + [
-        {"model_id": f"domain/{i}", "package_id": f"domain-pkg-{i}", "manifest": f"domain/{i}/package.json"}
+        {"model_id": f"domain/{i}", "model_class": "domain", "package_id": f"domain-pkg-{i}", "manifest": f"domain/{i}/package.json"}
         for i in range(55)
     ]
     catalog = {
         "schema": "dreamco.buddy.daily_bootcamp_catalog.v1",
         "date": "2026-12-14",
         "target_count": 120,
+        "masterbot_package_count": 65,
+        "domain_package_count": 55,
         "packages": packages,
     }
     portfolio = {
@@ -38,22 +40,26 @@ def test_daily_cycle_creates_work_for_all_120_models_and_each_repository():
     result = build_cycle(portfolio, catalog, day="2026-12-14")
     assert result["counts"]["model_targets"] == 120
     assert result["counts"]["repository_targets"] == 2
-    assert result["counts"]["tasks_total"] == 120 * 5 + 2 * 5
+    assert result["counts"]["tasks_total"] == 120 * 6 + 2 * 5
     model_tasks = [x for x in result["tasks"] if x["scope"] == "model"]
     repo_tasks = [x for x in result["tasks"] if x["scope"] == "repository"]
-    assert len(model_tasks) == 600
+    assert len(model_tasks) == 720
     assert len(repo_tasks) == 10
     assert {x["identity"] for x in model_tasks} == {x["model_id"] for x in catalog["packages"]}
     assert result["counts"]["tasks_attempted"] == 0
     assert result["counts"]["tasks_graded"] == 0
     assert result["counts"]["mastery_awards"] == 0
     assert result["execution"]["execution_started"] is False
+    training = [x for x in model_tasks if x["task_kind"] == "full_weight_training"]
+    assert len(training) == 120
+    assert all(x["status"] == "BLOCKED_PENDING_PER_TARGET_TRAINING_AUTHORIZATION" for x in training)
+    assert all("measured_weight_tensor_delta" in x["required_receipts"] for x in training)
 
 
 def test_daily_cycle_fails_closed_on_missing_model_package():
     portfolio, catalog = make_inputs()
     catalog["packages"].pop()
-    with pytest.raises(ValueError, match="exactly 120"):
+    with pytest.raises(ValueError, match="65 MasterBot and 55 domain"):
         build_cycle(portfolio, catalog, day="2026-12-14")
 
 
