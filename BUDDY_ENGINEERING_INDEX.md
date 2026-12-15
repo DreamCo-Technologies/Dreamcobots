@@ -18,7 +18,7 @@
 |---|---|
 | Daily operating model | docs/BUDDY_DAILY_RUN_OPERATING_MODEL.md |
 | Daily distillation policy | buddy/learning/continuous_learning_policy.md |
-| Three independent measurement contract | config/buddy-daily-distillation-measurement-contract.json |
+| Four independent measurement contract | config/buddy-daily-distillation-measurement-contract.json |
 | Signed event verifier and 120-target rollup | buddy/learning/daily_distillation_measurements.py |
 | Event inbox | buddy/learning/daily_distillation_events.json |
 | 65 + 55 model registries | config/model-fleet-120-registry.json, config/domain-55-training-registry.json |
