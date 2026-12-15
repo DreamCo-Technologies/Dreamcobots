@@ -107,12 +107,14 @@ def build_triage(
         safe = {key: item[key] for key in _FINDING_FIELDS if key in item}
         safe["Secret"] = "[REDACTED]"
         safe["Match"] = "[REDACTED]"
+        safe["TriageGroupId"] = identity
         redacted_findings.append(safe)
 
     groups = []
     for identity, group in sorted(by_identity.items(), key=lambda pair: pair[0]):
         groups.append({
             "identity": group["identity"],
+            "group_id": identity,
             "occurrences": group["occurrences"],
             "rule_ids": sorted(group["rule_ids"]),
             "files": sorted(group["files"]),
