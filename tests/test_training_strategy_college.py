@@ -127,7 +127,7 @@ class TrainingStrategyCollegeTests(unittest.TestCase):
         with tempfile.TemporaryDirectory() as directory:
             with self.assertRaisesRegex(TrainingContractError, "leakage"):
                 certify_strategy(candidate=BetterCandidate(), baseline=NGramMarkovStrategy(),
-                    train_records=train, holdout_records=holdout, data_binding=verified_binding(), division_target="masterbot:001",
+                    train_records=train, holdout_records=holdout, data_binding=verified_binding(), division_target="masterbot-001",
                     suite_id="language-v1", split_id="sealed-holdout-v1",
                     checkpoint_path=Path(directory) / "candidate.json",
                     evidence_ledger=Path(directory) / "evidence.jsonl")
@@ -137,7 +137,7 @@ class TrainingStrategyCollegeTests(unittest.TestCase):
         holdout = [{"record_id": "h1", "dataset_id": "private-holdout-v1", "split_id": "sealed-holdout-v1", "text": "red blue green"}]
         with tempfile.TemporaryDirectory() as directory:
             evidence = certify_strategy(candidate=BetterCandidate(), baseline=NGramMarkovStrategy(),
-                train_records=train, holdout_records=holdout, data_binding=verified_binding(), division_target="masterbot:001",
+                train_records=train, holdout_records=holdout, data_binding=verified_binding(), division_target="masterbot-001",
                 suite_id="language-v1", split_id="sealed-holdout-v1",
                 checkpoint_path=Path(directory) / "candidate.json",
                 evidence_ledger=Path(directory) / "evidence.jsonl")
