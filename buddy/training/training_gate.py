@@ -9,6 +9,7 @@ from __future__ import annotations
 import base64
 import hashlib
 import json
+import math
 import os
 import re
 import time
@@ -251,17 +252,21 @@ class TrainingReadinessGate:
         )
         if lease.get("schema") != "dreamco.compute_lease.v1" or lease.get("authorized") is not True:
             raise PermissionError("compute lease is missing or not authorized")
-        if target_id not in lease.get("allowed_targets", []):
+        allowed_targets = lease.get("allowed_targets")
+        if not isinstance(allowed_targets, list) or any(not isinstance(item, str) for item in allowed_targets):
+            raise PermissionError("compute lease allowed_targets must be a list of target IDs")
+        if target_id not in allowed_targets:
             raise PermissionError("target is not included in the signed compute lease")
-        if lease.get("expires_at", 0) <= int(time.time()):
+        expires = lease.get("expires_at")
+        if isinstance(expires, bool) or not isinstance(expires, int) or expires <= int(time.time()):
             raise PermissionError("compute lease has expired")
         remaining = lease.get("remaining_budget_usd")
         gpu_remaining = lease.get("remaining_gpu_hours")
         if (isinstance(remaining, bool) or not isinstance(remaining, (int, float))
-                or remaining < estimated_cost_usd):
+                or not math.isfinite(float(remaining)) or remaining < estimated_cost_usd):
             raise PermissionError("remaining compute budget is below the estimated run cost")
         if (isinstance(gpu_remaining, bool) or not isinstance(gpu_remaining, (int, float))
-                or gpu_remaining < estimated_gpu_hours):
+                or not math.isfinite(float(gpu_remaining)) or gpu_remaining < estimated_gpu_hours):
             raise PermissionError("remaining GPU-hours are below the estimated run requirement")
         return lease
 
@@ -281,6 +286,8 @@ class TrainingReadinessGate:
         issued = attestation.get("attested_at")
         expires = attestation.get("expires_at")
         max_age = policy.get("max_attestation_age_seconds", MAX_WORKER_ATTESTATION_AGE_SECONDS)
+        if (isinstance(max_age, bool) or not isinstance(max_age, int) or not 1 <= max_age <= 86400):
+            raise PermissionError("worker policy attestation age must be an integer from 1 to 86400 seconds")
         if (isinstance(issued, bool) or not isinstance(issued, int)
                 or isinstance(expires, bool) or not isinstance(expires, int)
                 or issued > now + 60 or expires <= now or now - issued > max_age):
@@ -309,13 +316,15 @@ class TrainingReadinessGate:
         if not re.fullmatch(r"[0-9a-f]{40}", source_commit_sha):
             return GateResult(target_id, False, {}, ["Expected source commit must be a full lowercase Git SHA"])
         if (isinstance(estimated_cost_usd, bool) or not isinstance(estimated_cost_usd, (int, float))
-                or estimated_cost_usd < 0
+                or not math.isfinite(float(estimated_cost_usd)) or estimated_cost_usd < 0
                 or isinstance(estimated_gpu_hours, bool) or not isinstance(estimated_gpu_hours, (int, float))
-                or estimated_gpu_hours < 0):
+                or not math.isfinite(float(estimated_gpu_hours)) or estimated_gpu_hours < 0):
             return GateResult(target_id, False, {}, ["Estimated compute requirements are invalid"])
 
         try:
             config = _read_json(_safe_file(self.root, str(config_path)))
+            if config.get("schema") != "dreamco.training_readiness_config.v1":
+                raise PermissionError("unsupported training-readiness config schema")
             paths = self._paths(config)
         except Exception as exc:
             return GateResult(target_id, False, {"configuration": {"passed": False, "detail": str(exc)}}, [f"Configuration: {exc}"])
