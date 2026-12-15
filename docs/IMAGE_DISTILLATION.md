@@ -72,7 +72,7 @@ synthetic fixtures only; no private or copyrighted training corpus is committed.
 
 The current repository adds a bounded supervised image-classification worker:
 
-- `buddy/training/vision_training.py` runs full-parameter training only after the injected canonical five-prerequisite gate passes: authorized datasets, private holdouts, signed training tickets, compute authorization, and a verified training worker. The requested device must also be present in the gate's authorized-device list.
+- `buddy/training/vision_training.py` invokes the canonical `TrainingReadinessGate` inside the worker using externally pinned public-key fingerprints, exact source commit, signed dataset/ticket/compute/worker artifacts, and the canonical private holdout. It binds the gate-verified train and holdout hashes to the dataset manifest; callers cannot pass a boolean or caller-constructed gate result to authorize execution. The current worker is CPU-only. Accelerator execution remains blocked until the canonical signed worker policy exposes and verifies an explicit device allowlist.
 - `buddy/evaluation/vision_evaluator.py` performs a no-gradient private-holdout evaluation.
 - `scripts/build_image_training_corpus.py` builds a metadata index only after a separate signed dataset approval, item-level rights, commercial-use permission, privacy review, and group-preserving split validation.
 - `scripts/evaluate_image_distillation.py` verifies the actual checkpoint hash and evaluation receipt.
