@@ -24,6 +24,8 @@ class DivisionModelRegistryTests(unittest.TestCase):
   self.assertTrue(all(x["tokenizer"]["strategy"] == "division_owned_native_byte_fallback" for x in payload["divisions"]))
   self.assertTrue(all(x["tokenizer"]["division_owned"] is True for x in payload["divisions"]))
   self.assertTrue(all(x["tokenizer"]["vocab_size"] == 512 for x in payload["divisions"]))
+  self.assertTrue(all(x["tokenizer"]["learned_merges"] == 244 for x in payload["divisions"]))
+  self.assertTrue(all(x["tokenizer"]["tokenizer_learned_from_corpus"] is True for x in payload["divisions"]))
   self.assertTrue(all(x["tokenizer"]["fit_split"] == "train" for x in payload["divisions"]))
   self.assertTrue(all(x["adapter_only_qualifies"] is False for x in payload["divisions"]))
   self.assertTrue(all(x["parameter_count_tolerance"] == 0 for x in payload["divisions"]))
@@ -72,7 +74,7 @@ class DivisionModelRegistryTests(unittest.TestCase):
  def test_validator_rejects_shared_tokenizer_runtime(self):
   payload=load_division_model_registry()
   payload["divisions"][0]["tokenizer"]["shared_tokenizer_runtime"]=True
-  with self.assertRaisesRegex(ValueError,"division requires its own native byte-fallback tokenizer"):
+  with self.assertRaisesRegex(ValueError,"division requires its own native byte-level BPE tokenizer"):
    validate_division_model_registry(payload)
  def test_validator_rejects_adapter_only_model_contract(self):
   payload=load_division_model_registry()
