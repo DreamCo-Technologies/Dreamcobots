@@ -1,0 +1,54 @@
+import hashlib
+import time
+
+import pytest
+
+from buddy.telemetry.evidence_ledger import BuddyEvidenceLedger
+from media_studio.rights.signing import LocalHmacSigner, canonical_payload_digest
+
+
+def test_buddy_evidence_ledger_persists_only_verified_signed_media_receipts(tmp_path):
+    ledger = BuddyEvidenceLedger(tmp_path / "buddy_evidence.db")
+    signer = LocalHmacSigner(b"x" * 32)
+    payload = {
+        "receipt_id": "prov-1",
+        "creator_buddy_uid": "creator-a",
+        "media_type": "movie",
+        "title": "Original short",
+        "output_sha256": hashlib.sha256(b"render").hexdigest(),
+        "duration_sec": 10.0,
+        "clearances": [],
+        "kms_key_id": signer.key_id,
+    }
+    receipt = {**payload, "provenance_signature": signer.sign_digest(canonical_payload_digest(payload))}
+    receipt_id = ledger.record_media_provenance_receipt(
+        receipt, signature_verifier=signer.verify_digest
+    )
+    assert len(receipt_id) == 64
+    assert ledger.fetch_media_provenance_receipts("creator-a")[0]["receipt_id"] == "prov-1"
+    assert ledger.record_media_provenance_receipt(
+        receipt, signature_verifier=signer.verify_digest
+    ) == receipt_id
+
+
+def test_buddy_evidence_ledger_rejects_invalid_or_replayed_media_receipts(tmp_path):
+    ledger = BuddyEvidenceLedger(tmp_path / "buddy_evidence.db")
+    signer = LocalHmacSigner(b"x" * 32)
+    payload = {
+        "receipt_id": "prov-1", "creator_buddy_uid": "creator-a",
+        "media_type": "music", "title": "Track",
+        "output_sha256": hashlib.sha256(b"audio").hexdigest(),
+        "duration_sec": 5.0, "clearances": [], "kms_key_id": signer.key_id,
+    }
+    receipt = {**payload, "provenance_signature": signer.sign_digest(canonical_payload_digest(payload))}
+    with pytest.raises(ValueError, match="signature"):
+        ledger.record_media_provenance_receipt(
+            {**receipt, "title": "tampered"}, signature_verifier=signer.verify_digest
+        )
+    ledger.record_media_provenance_receipt(receipt, signature_verifier=signer.verify_digest)
+    changed = {**payload, "title": "different"}
+    changed_receipt = {**changed, "provenance_signature": signer.sign_digest(canonical_payload_digest(changed))}
+    with pytest.raises(ValueError, match="replayed"):
+        ledger.record_media_provenance_receipt(
+            changed_receipt, signature_verifier=signer.verify_digest
+        )
