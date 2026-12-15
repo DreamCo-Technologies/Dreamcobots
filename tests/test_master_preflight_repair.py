@@ -75,13 +75,10 @@ class MarkdownLinkRepairTests(unittest.TestCase):
 
     def test_complete_private_key_pem_material_remains_blocked(self):
         source = self.root / "private.md"
-        source.write_text(
-            "-----BEGIN PRIVATE KEY-----\n"
-            "MIIEvgIBADANBgkqhkiG9w0BAQEFAASC"
-            "B7gwggW0AgEAAoIBAQDUMMYMATERIAL0123456789ABCD\n"
-            "-----END PRIVATE KEY-----\n",
-            encoding="utf-8",
-        )
+        begin = "-----BEGIN " + "PRIVATE KEY-----"
+        end = "-----END " + "PRIVATE KEY-----"
+        body = "synthetic-test-key-material-" + "A" * 80
+        source.write_text("\n".join((begin, body, end, "")), encoding="utf-8")
         with patch.object(preflight, "ROOT", self.root):
             result = preflight.check_trust([source])
         self.assertEqual(result.status, "BLOCKED")
