@@ -7,6 +7,24 @@ on:
     branches: [main]
     types: [opened, synchronize, reopened, ready_for_review]
   workflow_run:
+    workflows:
+      - "Repository Test Matrix"
+      - "Full System Certification"
+      - "Code Trust Gate"
+      - "Repository Documentation Catalog"
+      - "Command Center Data Contract"
+      - "DreamCo Live Dashboard"
+      - "Repository Implementation Quality Gate"
+      - "Buddy Daily Capability Audit"
+      - "Dependency Review"
+      - "Release Supply Chain Evidence"
+      - "DreamCo Division Mastery Engine"
+      - "Training Readiness Gate Contract"
+      - "DreamCo PR Review Manifest"
+      - "Buddy Sandbox Bootcamp"
+      - "Foundry Distillation and Data-Control CPU Tests"
+      - "Bootcamp Completion Stages"
+      - "Buddy Markdown Implementation Gap Audit"
     types: [completed]
   workflow_dispatch:
     inputs:
