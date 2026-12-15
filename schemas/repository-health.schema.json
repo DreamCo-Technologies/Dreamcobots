@@ -1,0 +1,56 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:dreamco:schemas:repository-health:v1",
+  "title": "DreamCo Exact-Commit Repository Health",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "repository", "commit_sha", "generated_at", "status", "checks", "evidence"],
+  "properties": {
+    "schema": {"const": "dreamco.repository_health.v1"},
+    "repository": {"type": "string", "pattern": "^[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+$"},
+    "commit_sha": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "generated_at": {"type": "string", "format": "date-time"},
+    "status": {"enum": ["HEALTHY", "DEGRADED", "BLOCKED", "UNKNOWN"]},
+    "checks": {"type": "object", "additionalProperties": {"type": "boolean"}},
+    "freshness_ttl_seconds": {"type": "integer", "minimum": 0, "maximum": 86400},
+    "receipt_count": {"type": "integer", "minimum": 0},
+    "green_badge_allowed": {"type": "boolean"},
+    "receipts": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["run_id", "capability_id", "commit_sha", "status", "signature_valid", "fresh", "current_main_match", "certified_for_current_main", "age_seconds"],
+        "properties": {
+          "run_id": {"type": "string"},
+          "capability_id": {"type": ["string", "null"]},
+          "commit_sha": {"type": ["string", "null"]},
+          "status": {"type": "string"},
+          "latency_ms": {"type": "number", "minimum": 0},
+          "exit_status": {"type": "integer"},
+          "receipt_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+          "signature_valid": {"type": "boolean"},
+          "fresh": {"type": "boolean"},
+          "current_main_match": {"type": "boolean"},
+          "certified_for_current_main": {"type": "boolean"},
+          "age_seconds": {"type": ["number", "null"]}
+        }
+      }
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["check_name", "run_id", "commit_sha", "conclusion", "url"],
+        "properties": {
+          "check_name": {"type": "string", "minLength": 1},
+          "run_id": {"type": ["string", "integer"], "minLength": 1},
+          "commit_sha": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+          "conclusion": {"enum": ["success", "failure", "cancelled", "skipped", "neutral"]},
+          "url": {"type": "string", "format": "uri"}
+        }
+      }
+    }
+  }
+}

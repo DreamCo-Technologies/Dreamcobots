@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:dreamco:schemas:execution-evidence:v1",
+  "title": "DreamCo Governed Execution Evidence",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema", "run_id", "commit_sha", "principal_id", "capability_id", "inputs_hash", "outputs_hash", "verification_hash", "latency_ms", "exit_status", "status", "failure_code", "created_at", "signature_algorithm", "receipt_sha256", "receipt_signature"],
+  "properties": {
+    "schema": {"const": "dreamco.execution_evidence.v1"},
+    "run_id": {"type": "string", "format": "uuid"},
+    "commit_sha": {"type": "string", "pattern": "^[0-9a-f]{40}$"},
+    "principal_id": {"type": "string", "minLength": 1},
+    "capability_id": {"type": "string", "minLength": 1},
+    "inputs_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "outputs_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "verification_hash": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "latency_ms": {"type": "number", "minimum": 0},
+    "exit_status": {"type": "integer"},
+    "status": {"enum": ["VERIFIED", "BLOCKED", "FAILED"]},
+    "failure_code": {"type": ["string", "null"]},
+    "created_at": {"type": "string", "format": "date-time"},
+    "signature_algorithm": {"const": "HMAC-SHA256"},
+    "receipt_sha256": {"type": "string", "pattern": "^[0-9a-f]{64}$"},
+    "receipt_signature": {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+  }
+}
