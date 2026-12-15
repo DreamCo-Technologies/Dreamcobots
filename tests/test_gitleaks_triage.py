@@ -50,6 +50,8 @@ class GitleaksTriageTests(unittest.TestCase):
             self.assertEqual(triage["secret_values_redacted_count"], 2)
             group = triage["groups"][0]
             self.assertEqual(group["identity"], "redacted_occurrence_only")
+            self.assertRegex(group["group_id"], r"^occurrence:[0-9a-f]{64}$")
+            self.assertEqual(redacted[0]["TriageGroupId"], group["group_id"])
             self.assertNotIn("secret_sha256", group)
             self.assertEqual(group["occurrences"], 2)
             self.assertEqual(group["current_file_presence"], "present")
@@ -71,6 +73,7 @@ class GitleaksTriageTests(unittest.TestCase):
         ])
         self.assertEqual(triage["finding_count"], 2)
         self.assertEqual(triage["redacted_occurrence_group_count"], 2)
+        self.assertEqual(len({group["group_id"] for group in triage["groups"]}), 2)
         self.assertTrue(all("secret_sha256" not in group for group in triage["groups"]))
 
     def test_redacted_input_does_not_claim_secret_identity(self):
@@ -79,6 +82,8 @@ class GitleaksTriageTests(unittest.TestCase):
         ])
         self.assertEqual(triage["redacted_occurrence_group_count"], 1)
         self.assertEqual(triage["groups"][0]["identity"], "redacted_occurrence_only")
+        self.assertRegex(triage["groups"][0]["group_id"], r"^occurrence:[0-9a-f]{64}$")
+        self.assertEqual(redacted[0]["TriageGroupId"], triage["groups"][0]["group_id"])
         self.assertEqual(triage["secret_values_redacted_count"], 0)
         self.assertNotIn("secret_sha256", triage["groups"][0])
         self.assertEqual(redacted[0]["Secret"], "[REDACTED]")
@@ -115,6 +120,7 @@ class GitleaksTriageTests(unittest.TestCase):
             triage_text = triage_path.read_text(encoding="utf-8")
             self.assertNotIn("synthetic-fixture", redacted_text + triage_text + stdout.getvalue())
             self.assertNotIn("secret_sha256", triage_text)
+            self.assertRegex(json.loads(triage_text)["groups"][0]["group_id"], r"^occurrence:[0-9a-f]{64}$")
             self.assertEqual(json.loads(redacted_text)[0]["Secret"], "[REDACTED]")
             self.assertEqual(json.loads(triage_text)["scanned_commit_sha"], "d" * 40)
 
