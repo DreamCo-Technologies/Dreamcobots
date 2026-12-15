@@ -12,6 +12,7 @@ on:
       - "buddy/learning/workflow_benchmark_readiness.py"
       - "buddy/learning/workflow_benchmark_readiness_test.py"
       - "buddy/bootcamp/**"
+      - "tests/test_buddy_daily_learning_cycle.py"
       - "tools/dreamco_portfolio_scan.py"
       - "tools/dreamco_portfolio_source_scan.py"
       - "tools/render_buddy_training_readiness.py"
@@ -67,6 +68,7 @@ jobs:
             tests/test_dreamco_portfolio_source_scan.py \
             tests/test_buddy_portfolio_repair_intake.py \
             tests/test_buddy_daily_package_builder.py \
+            tests/test_buddy_daily_learning_cycle.py \
             tests/test_render_buddy_training_readiness.py
       - name: Validate learning controller, Bootcamp bridge, and daily measurements
         run: |
