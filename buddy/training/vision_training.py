@@ -12,7 +12,7 @@ import tempfile
 from pathlib import Path
 from typing import Any, Mapping
 
-from buddy.training.training_gate import GateResult
+from buddy.training.training_gate import (\n    GateResult,\n    TrainingReadinessGate,\n    trusted_key_fingerprints_from_env,\n)
 
 _REQUIRED_GATES = (
     "authorized_datasets",
@@ -84,15 +84,18 @@ def train_image_classifier(
     optimizer: Any,
     criterion: Any,
     dataset_manifest: Mapping[str, Any],
-    gate_result: GateResult,
+    readiness_config_path: str | Path,
+    source_commit_sha: str,
+    estimated_cost_usd: float,
+    estimated_gpu_hours: float,
     checkpoint_path: str | Path,
+    workspace_root: str | Path = ".",
     epochs: int = 1,
     device: str = "cpu",
 ) -> dict[str, Any]:
     """Train all model parameters and evaluate once on a locked private holdout."""
     _validate_manifest(dataset_manifest)
-    _validate_gate(gate_result, dataset_manifest)
-    if train_loader is private_holdout_loader:
+    gate_result = TrainingReadinessGate(\n        workspace_root,\n        trusted_key_sha256=trusted_key_fingerprints_from_env(),\n    ).evaluate(\n        str(dataset_manifest.get("division_id", "")),\n        readiness_config_path,\n        source_commit_sha=source_commit_sha,\n        estimated_cost_usd=estimated_cost_usd,\n        estimated_gpu_hours=estimated_gpu_hours,\n    )\n    _validate_gate(gate_result, dataset_manifest)\n    if train_loader is private_holdout_loader:
         raise VisionTrainingError("training and private holdout loaders must be distinct")
     if isinstance(epochs, bool) or not isinstance(epochs, int) or not 1 <= epochs <= 100:
         raise VisionTrainingError("epochs must be an integer from 1 to 100")
