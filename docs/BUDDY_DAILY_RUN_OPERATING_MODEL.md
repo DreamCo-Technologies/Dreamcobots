@@ -41,7 +41,7 @@ Canonical sources:
 
 buddy/bootcamp/daily_package_builder.py builds:
 - 120 independent package manifests (65 MasterBot + 55 domain).
-- 10 new category-specific exercise prompts per target per daily package: 1,200 exercises per day.
+- 10 new category-specific exercise prompts per target per daily package: 1,200 exercises per day, including one image-distillation exercise per target.
 - Seven mastery levels G0–G6 represented in every target package.
 - A 20-scenario rotating challenge library so prompts vary by model and date.
 - One category-specific learning-map SVG per target (120 images).
@@ -72,7 +72,7 @@ A failed attempt resets the streak. Buddy repeats new category-specific variants
 
 ## Three independent daily distillation measurements
 
-The daily report preserves separate rows, statuses, evidence, blockers, numerators, and denominators for all 120 targets:
+The daily report preserves four separate rows, statuses, evidence, blockers, numerators, and denominators for all 120 targets:
 1. study_learning_completed: authorized study source, rights, teach-back, and independent assessment.
 2. coding_exercise_completed: real isolated sandbox execution, immutable artifact, passing tests, rubric, and independent verification.
 3. full_weight_update_completed: actual full-weight training of exactly 45,038,208 parameters, positive optimizer steps, changed tensor digests, checkpoint reload, and independent holdout/regression/safety evidence.
