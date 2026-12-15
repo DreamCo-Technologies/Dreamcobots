@@ -1,0 +1,283 @@
+"""Privacy-safe, evidence-linked engineering action traces for Buddy.
+
+The ledger records observable tool/action facts and outcomes, never hidden
+reasoning, credentials, raw Gmail bodies, or unrelated private content.
+"""
+from __future__ import annotations
+
+from dataclasses import dataclass, field
+from datetime import datetime, timezone
+import hashlib
+import json
+import os
+from pathlib import Path
+import re
+import sqlite3
+from typing import Any, Mapping
+
+_SCHEMA_VERSION = "dreamco.engineering_action_trace.v1"
+_ALLOWED_STATUSES = {"PROPOSED", "UNVERIFIED", "FAILED", "BLOCKED", "VERIFIED"}
+_ALLOWED_GMAIL_ACTIONS = {"search_threads", "get_thread"}
+_SENSITIVE_KEY = re.compile(
+    r"(?:password|passwd|secret|credential|token|authorization|cookie|private.?key|"
+    r"api.?key|plaintext.?body|html.?body|message.?body|email.?body|attachment|raw.?email|"
+    r"^body$|^content$|^query$)", re.IGNORECASE
+)
+_EMAIL = re.compile(r"(?<![\w.+-])[\w.+-]+@[\w.-]+\.[A-Za-z]{2,}(?![\w.-])")
+_BEARER = re.compile(r"(?i)\bBearer\s+[A-Za-z0-9._~+/=-]+")
+_TOKEN = re.compile(r"\b(?:gh[pousr]_[A-Za-z0-9]{20,}|sk-[A-Za-z0-9_-]{20,})\b")
+_PEM = re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----.*?-----END [A-Z ]*PRIVATE KEY-----", re.DOTALL)
+_SHA = re.compile(r"^[0-9a-f]{40}$")
+
+
+def _scrub_text(value: str, limit: int = 1000) -> str:
+    value = _EMAIL.sub("[REDACTED_EMAIL]", value)
+    value = _BEARER.sub("Bearer [REDACTED]", value)
+    value = _TOKEN.sub("[REDACTED_TOKEN]", value)
+    value = _PEM.sub("[REDACTED_PRIVATE_KEY]", value)
+    value = re.sub(r"(?i)([?&](?:token|key|password|secret)=)[^&\s]+", r"\1[REDACTED]", value)
+    return value[:limit]
+
+
+def sanitize_mapping(value: Mapping[str, Any]) -> dict[str, Any]:
+    """Copy a JSON-like mapping while dropping sensitive fields recursively."""
+    if not isinstance(value, Mapping):
+        raise ValueError("sanitized inputs must be a mapping")
+
+    def clean(item: Any, depth: int = 0) -> Any:
+        if depth > 8:
+            return "[DEPTH_LIMIT]"
+        if item is None or isinstance(item, (bool, int, float)):
+            return item
+        if isinstance(item, str):
+            return _scrub_text(item, 512)
+        if isinstance(item, Mapping):
+            result = {}
+            for key, child in item.items():
+                if not isinstance(key, str):
+                    continue
+                if _SENSITIVE_KEY.search(key):
+                    continue
+                result[key[:80]] = clean(child, depth + 1)
+            return result
+        if isinstance(item, (list, tuple)):
+            return [clean(child, depth + 1) for child in item[:100]]
+        return "[UNSUPPORTED_VALUE]"
+
+    return clean(value)
+
+
+@dataclass(frozen=True)
+class EngineeringActionTrace:
+    event_id: str
+    occurred_at: str
+    repository: str
+    branch: str
+    commit_sha: str
+    action_type: str
+    tool_name: str
+    input_summary: Mapping[str, Any]
+    outcome_summary: str
+    status: str
+    file_refs: tuple[Mapping[str, str], ...] = ()
+    curriculum_refs: tuple[str, ...] = ()
+    workflow_ref: Mapping[str, str] = field(default_factory=dict)
+    gmail_ref: Mapping[str, str] = field(default_factory=dict)
+    evidence_refs: tuple[str, ...] = ()
+    split: str = "excluded"
+    permission_approved: bool = False
+    source_rights_verified: bool = False
+    privacy_reviewed: bool = False
+    independent_holdout_id: str = ""
+    reviewer_label: str = "unknown"
+
+
+def _validate_event(event: EngineeringActionTrace) -> dict[str, Any]:
+    if not isinstance(event, EngineeringActionTrace):
+        raise ValueError("event must be an EngineeringActionTrace")
+    for value, label in ((event.event_id, "event_id"), (event.repository, "repository"),
+                         (event.branch, "branch"), (event.action_type, "action_type"),
+                         (event.tool_name, "tool_name"), (event.outcome_summary, "outcome_summary")):
+        if not isinstance(value, str) or not value.strip():
+            raise ValueError(f"{label} is required")
+    if not re.fullmatch(r"[A-Za-z0-9_.:/-]{8,200}", event.event_id):
+        raise ValueError("event_id must be a stable, non-sensitive identifier")
+    if not re.fullmatch(r"[A-Za-z0-9_.-]+/[A-Za-z0-9_.-]+", event.repository):
+        raise ValueError("repository must be owner/name")
+    if event.commit_sha and not _SHA.fullmatch(event.commit_sha):
+        raise ValueError("commit_sha must be empty or a full lowercase 40-character SHA")
+    if event.status not in _ALLOWED_STATUSES:
+        raise ValueError("status must be one of " + ", ".join(sorted(_ALLOWED_STATUSES)))
+    try:
+        timestamp = datetime.fromisoformat(event.occurred_at.replace("Z", "+00:00"))
+    except (TypeError, ValueError) as exc:
+        raise ValueError("occurred_at must be an ISO-8601 timestamp") from exc
+    if timestamp.tzinfo is None:
+        raise ValueError("occurred_at must include a timezone")
+    if event.split not in {"train", "holdout", "excluded"}:
+        raise ValueError("split must be train, holdout, or excluded")
+    if event.reviewer_label not in {"correct", "incorrect", "unknown"}:
+        raise ValueError("reviewer_label must be correct, incorrect, or unknown")
+
+    gmail = dict(event.gmail_ref)
+    if gmail:
+        action = gmail.get("action", "")
+        if action not in _ALLOWED_GMAIL_ACTIONS:
+            raise ValueError("Gmail traces are restricted to read-only search_threads/get_thread")
+        if not gmail.get("classification"):
+            raise ValueError("Gmail trace requires a minimized classification")
+        # Gmail thread IDs are private evidence pointers; they are never exported to training.
+        gmail = {
+            "action": action,
+            "classification": _scrub_text(str(gmail["classification"]), 120),
+            "thread_id": _scrub_text(str(gmail.get("thread_id", "")), 120),
+        }
+
+    files = []
+    for ref in event.file_refs:
+        if not isinstance(ref, Mapping):
+            raise ValueError("file_refs entries must be mappings")
+        path = ref.get("path", "")
+        digest = ref.get("sha256", "")
+        operation = ref.get("operation", "read")
+        if not isinstance(path, str) or not path or path.startswith("/") or ".." in Path(path).parts:
+            raise ValueError("file reference path must be repository-relative")
+        if not isinstance(digest, str) or not re.fullmatch(r"[0-9a-f]{64}", digest):
+            raise ValueError("file reference sha256 must be a full lowercase digest")
+        if operation not in {"read", "created", "updated", "deleted"}:
+            raise ValueError("unsupported file reference operation")
+        files.append({"path": _scrub_text(path, 240), "sha256": digest, "operation": operation})
+
+    payload = {
+        "schema": _SCHEMA_VERSION,
+        "event_id": event.event_id,
+        "occurred_at": timestamp.astimezone(timezone.utc).isoformat(),
+        "repository": event.repository,
+        "branch": _scrub_text(event.branch, 160),
+        "commit_sha": event.commit_sha,
+        "action_type": _scrub_text(event.action_type, 80),
+        "tool_name": _scrub_text(event.tool_name, 120),
+        "input_summary": sanitize_mapping(event.input_summary),
+        "outcome_summary": _scrub_text(event.outcome_summary),
+        "status": event.status,
+        "file_refs": files,
+        "curriculum_refs": [_scrub_text(str(x), 160) for x in event.curriculum_refs[:100]],
+        "workflow_ref": sanitize_mapping(event.workflow_ref),
+        "gmail_ref": gmail,
+        "evidence_refs": [_scrub_text(str(x), 500) for x in event.evidence_refs[:100]],
+        "split": event.split,
+        "permission_approved": bool(event.permission_approved),
+        "source_rights_verified": bool(event.source_rights_verified),
+        "privacy_reviewed": bool(event.privacy_reviewed),
+        "independent_holdout_id": _scrub_text(event.independent_holdout_id, 160),
+        "reviewer_label": event.reviewer_label,
+    }
+    canonical = json.dumps(payload, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
+    payload["trace_sha256"] = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
+    return payload
+
+
+def _connect(database: str | Path) -> sqlite3.Connection:
+    path = Path(database).expanduser()
+    path.parent.mkdir(parents=True, exist_ok=True)
+    connection = sqlite3.connect(path, timeout=10)
+    connection.execute("PRAGMA journal_mode=WAL")
+    connection.execute("""
+        CREATE TABLE IF NOT EXISTS engineering_action_traces (
+            event_id TEXT PRIMARY KEY,
+            occurred_at TEXT NOT NULL,
+            repository TEXT NOT NULL,
+            status TEXT NOT NULL,
+            trace_json TEXT NOT NULL,
+            trace_sha256 TEXT NOT NULL
+        )
+    """)
+    connection.execute("CREATE INDEX IF NOT EXISTS idx_action_trace_repo_time ON engineering_action_traces(repository, occurred_at)")
+    return connection
+
+
+def default_database_path() -> Path:
+    """Keep private operational traces outside the repository by default."""
+    return Path.home() / ".dreamco" / "engineering_action_traces.sqlite3"
+
+
+def record_trace(event: EngineeringActionTrace, database: str | Path | None = None) -> bool:
+    """Insert one immutable trace. Returns False for an already-recorded event ID."""
+    payload = _validate_event(event)
+    target = database or default_database_path()
+    with _connect(target) as connection:
+        cursor = connection.execute(
+            "INSERT OR IGNORE INTO engineering_action_traces(event_id, occurred_at, repository, status, trace_json, trace_sha256) VALUES (?, ?, ?, ?, ?, ?)",
+            (payload["event_id"], payload["occurred_at"], payload["repository"], payload["status"],
+             json.dumps(payload, sort_keys=True, ensure_ascii=False), payload["trace_sha256"]),
+        )
+        return cursor.rowcount == 1
+
+
+def list_traces(database: str | Path | None = None, repository: str | None = None) -> list[dict[str, Any]]:
+    target = database or default_database_path()
+    if not Path(target).expanduser().exists():
+        return []
+    with _connect(target) as connection:
+        if repository:
+            rows = connection.execute(
+                "SELECT trace_json FROM engineering_action_traces WHERE repository = ? ORDER BY occurred_at, event_id",
+                (repository,),
+            ).fetchall()
+        else:
+            rows = connection.execute(
+                "SELECT trace_json FROM engineering_action_traces ORDER BY occurred_at, event_id"
+            ).fetchall()
+    return [json.loads(row[0]) for row in rows]
+
+
+def build_training_examples(database: str | Path | None = None, repository: str | None = None) -> list[dict[str, Any]]:
+    """Export only independently reviewed, permissioned, privacy-safe train-split traces."""
+    examples = []
+    for event in list_traces(database, repository):
+        if not (
+            event["status"] == "VERIFIED"
+            and event["split"] == "train"
+            and event["permission_approved"]
+            and event["source_rights_verified"]
+            and event["privacy_reviewed"]
+            and event["independent_holdout_id"]
+            and event["reviewer_label"] == "correct"
+        ):
+            continue
+        gmail_action = event["gmail_ref"].get("action", "")
+        examples.append({
+            "schema": "dreamco.buddy.engineering_action_example.v1",
+            "example_id": event["event_id"],
+            "task": {
+                "action_type": event["action_type"],
+                "tool_name": event["tool_name"],
+                "input_summary": event["input_summary"],
+            },
+            "observed_result": event["outcome_summary"],
+            "repository": event["repository"],
+            "branch": event["branch"],
+            "commit_sha": event["commit_sha"],
+            "files": event["file_refs"],
+            "curriculum_refs": event["curriculum_refs"],
+            "workflow_ref": event["workflow_ref"],
+            "gmail_tool_category": gmail_action,
+            "evidence_refs": event["evidence_refs"],
+            "trace_sha256": event["trace_sha256"],
+        })
+    return examples
+
+
+def export_training_examples(output: str | Path, database: str | Path | None = None,
+                             repository: str | None = None) -> int:
+    examples = build_training_examples(database, repository)
+    destination = Path(output)
+    destination.parent.mkdir(parents=True, exist_ok=True)
+    temporary = destination.with_suffix(destination.suffix + ".tmp")
+    temporary.write_text(json.dumps({
+        "schema": "dreamco.buddy.engineering_action_dataset.v1",
+        "example_count": len(examples),
+        "examples": examples,
+    }, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
+    os.replace(temporary, destination)
+    return len(examples)
