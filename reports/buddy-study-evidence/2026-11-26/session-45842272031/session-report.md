@@ -57,7 +57,7 @@ The active-recall assessment used fixed first-party reference-answer fixtures. I
 
 ## Division status
 
-All 55 domain divisions completed the shared-foundation activity. The full per-division status, lesson IDs, focus areas, and individual output hashes are in [division-hashes.json](./division-hashes.json). The input/output hashes, source provenance, assessment scores, test results, failures, and blocker details are in [session-index.json](./session-index.json).
+All 55 domain divisions completed the shared-foundation activity. The full per-division status, lesson IDs, focus areas, and individual output hashes are in [division-hashes.json](division-hashes.json). The input/output hashes, source provenance, assessment scores, test results, failures, and blocker details are in [session-index.json](session-index.json).
 
 No division mastery was awarded. All 55 specialist mappings remain pending owner review: 45 are proposed exact-name matches and 10 are unresolved. No specialist owner was assigned.
 

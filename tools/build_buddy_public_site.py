@@ -287,6 +287,17 @@ def is_archival_inventory_snapshot(relative: str) -> bool:
     """
     return bool(re.fullmatch(r"reports/repository-markdown-inventory-\d{4}-\d{2}-\d{2}\.json", relative))
 
+def is_archival_repository_reconciliation_snapshot(relative: str) -> bool:
+    """Return True for dated internal reconciliation snapshots.
+
+    These snapshots preserve historical branch names and repository metadata;
+    they are not public product copy or assets deployed from website/.
+    """
+    return bool(re.fullmatch(
+        r"reports/reconciliation/repository-reconciliation-\d{4}-\d{2}-\d{2}\.json",
+        relative,
+    ))
+
 
 def validate_site() -> dict[str, Any]:
     errors: list[str] = []
@@ -640,6 +651,9 @@ def validate_site() -> dict[str, Any]:
             continue
         # Dated full-repository inventory snapshots preserve factual source names for audit.
         if is_archival_inventory_snapshot(relative):
+            continue
+        # Internal reconciliation snapshots retain historical repository/branch names.
+        if is_archival_repository_reconciliation_snapshot(relative):
             continue
         # The dated repository problem catalog is an internal audit snapshot; its issue titles
         # must remain historically accurate and are not copied into public-site branding.
