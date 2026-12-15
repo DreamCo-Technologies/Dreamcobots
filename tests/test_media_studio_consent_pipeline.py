@@ -8,6 +8,12 @@ from __future__ import annotations
 import importlib
 import tempfile
 from pathlib import Path
+from typing import TYPE_CHECKING
+
+if TYPE_CHECKING:
+    from media_studio.tests import test_creator_pipeline as _creator_pipeline
+    from media_studio.tests import test_creator_renderers as _creator_renderers
+    from media_studio.tests import test_voice_studio as _voice_studio
 
 # The policy contract checks that the consent fixture is represented here. The
 # executable pytest fixture remains in media_studio/tests/test_voice_studio.py.
