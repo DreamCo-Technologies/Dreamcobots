@@ -15,7 +15,9 @@ PROMPT = (
     "Normalize UTF-8 JSON Lines into canonical deduplicated event records. "
     "Validate required ASCII strings and canonical UTC microsecond timestamps, "
     "reject non-scalar optional values, enforce input bounds, retain malformed "
-    "line/error codes, and sort by timestamp then event ID."
+    "line/error codes, resolve equal-timestamp duplicates using the lexicographically "
+    "greatest canonical JSON record independent of input order, and sort by timestamp "
+    "then event ID."
 )
 
 
@@ -51,6 +53,25 @@ def validate_vc_log_output(output: str, expected: dict[str, Any]) -> bool:
     return value == expected
 
 
+TIE_PROBE_FORWARD = (
+    '{"event_id":"same","timestamp":"2026-01-01T00:00:00.000000Z","event_type":"create","payload":"alpha"}\\n'
+    '{"event_id":"same","timestamp":"2026-01-01T00:00:00.000000Z","event_type":"update","payload":"beta"}\\n'
+)
+TIE_PROBE_REVERSE = "\\n".join(reversed(TIE_PROBE_FORWARD.splitlines())) + "\\n"
+TIE_PROBE_EXPECTED = {
+    "records": [
+        {
+            "event_id": "same",
+            "event_type": "update",
+            "payload": "beta",
+            "timestamp": "2026-01-01T00:00:00.000000Z",
+        }
+    ],
+    "malformed": [],
+    "duplicate_ids_resolved": 1,
+}
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--submission-root", type=Path, required=True)
@@ -60,26 +81,33 @@ def main() -> int:
     submissions = load_challenge_submissions(args.submission_root, CHALLENGE_ID, expected)
     source_commits = load_specialist_commits(args.submission_root)
     engine = LanguageArenaEngine()
-    results = engine.run_competition(
-        CHALLENGE_ID,
-        "vibe_coding",
-        PROMPT,
-        submissions,
-        fixture,
-        lambda output: validate_vc_log_output(output, expected),
-        source_commits,
-        sandbox_required=True,
+    cases = (
+        ("fixture", fixture, expected),
+        ("tie-forward", TIE_PROBE_FORWARD, TIE_PROBE_EXPECTED),
+        ("tie-reverse", TIE_PROBE_REVERSE, TIE_PROBE_EXPECTED),
     )
-
-    for result in sorted(results, key=lambda item: item.language):
-        status = "PASS" if result.passed_tests else "FAIL"
-        print(
-            f"{result.language.upper():6} {status:4} "
-            f"compiled={result.compiled} exec_ms={result.exec_ms:.3f} "
-            f"rss_bytes={result.peak_rss_bytes or 'unavailable'} "
-            f"commit={result.source_commit} error={result.error or '-'}"
+    results = []
+    for case_id, case_input, case_expected in cases:
+        case_results = engine.run_competition(
+            CHALLENGE_ID,
+            "vibe_coding",
+            f"{PROMPT} Probe: {case_id}.",
+            submissions,
+            case_input,
+            lambda output, target=case_expected: validate_vc_log_output(output, target),
+            source_commits,
+            sandbox_required=True,
         )
-    return 0 if len(results) == 4 and all(item.passed_tests for item in results) else 1
+        for result in sorted(case_results, key=lambda item: item.language):
+            status = "PASS" if result.passed_tests else "FAIL"
+            print(
+                f"{case_id:12} {result.language.upper():6} {status:4} "
+                f"compiled={result.compiled} exec_ms={result.exec_ms:.3f} "
+                f"rss_bytes={result.peak_rss_bytes or 'unavailable'} "
+                f"commit={result.source_commit} error={result.error or '-'}"
+            )
+        results.extend(case_results)
+    return 0 if len(results) == 12 and all(item.passed_tests for item in results) else 1
 
 
 if __name__ == "__main__":
