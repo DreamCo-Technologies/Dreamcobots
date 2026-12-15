@@ -51,7 +51,8 @@ jobs:
           black --check --diff "${files[@]}"
 
   format-fix:
-    if: github.event_name == 'workflow_dispatch'
+    # The write-capable workflow must execute only from the trusted default branch.
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
