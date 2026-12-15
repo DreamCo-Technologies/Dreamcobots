@@ -131,7 +131,8 @@ jobs:
             website/data/command-center/benchmarks.json
 
   macos-toolchain-inventory:
-    # GitHub-hosted macOS has no configured isolated execution boundary here.
+    # Manual inventory only: the Linux network-disabled sandbox is the required PR gate.
+    if: github.event_name == 'workflow_dispatch'
     # Inventory native compilers only; never execute specialist submissions on the host.
     runs-on: macos-15
     timeout-minutes: 10
