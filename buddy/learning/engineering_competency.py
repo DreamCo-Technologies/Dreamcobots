@@ -196,6 +196,7 @@ SCENARIOS = (
 class Exam:
     cycle_id: str
     questions: tuple[dict[str, Any], ...]
+    question_set_sha256: str
     _answer_key: Mapping[str, str]
 
 
@@ -242,7 +243,9 @@ def create_exam(cycle_id: str, database: str | Path | None = None) -> Exam:
     rng.shuffle(questions)
     if len(questions) != QUESTION_COUNT or len(answer_key) != QUESTION_COUNT:
         raise RuntimeError("exam catalog must produce exactly 100 unique questions")
-    exam = Exam(cycle_id=cycle_id, questions=tuple(questions), _answer_key=answer_key)
+    question_payload = json.dumps(questions, sort_keys=True, separators=(",", ":"))
+    exam = Exam(cycle_id=cycle_id, questions=tuple(questions),
+                question_set_sha256=_digest(question_payload), _answer_key=answer_key)
     _persist_exam(exam, database or default_database_path())
     return exam
 
@@ -281,7 +284,7 @@ def _persist_exam(exam: Exam, database: str | Path) -> None:
         with connection:
             connection.execute(
                 "INSERT INTO buddy_engineering_exams(cycle_id, created_at, question_set_sha256, question_count, questions_json, answer_key_json) VALUES (?, ?, ?, ?, ?, ?)",
-                (exam.cycle_id, datetime.now(timezone.utc).isoformat(), _digest(question_payload), len(exam.questions), question_payload, answer_payload),
+                (exam.cycle_id, datetime.now(timezone.utc).isoformat(), exam.question_set_sha256, len(exam.questions), question_payload, answer_payload),
             )
     except sqlite3.IntegrityError as exc:
         raise ValueError("this repository test cycle already has an examination; use a new cycle_id") from exc
@@ -295,7 +298,7 @@ def load_exam(cycle_id: str, database: str | Path | None = None) -> Exam:
     connection = _connect(target)
     try:
         row = connection.execute(
-            "SELECT questions_json, answer_key_json FROM buddy_engineering_exams WHERE cycle_id=?",
+            "SELECT questions_json, answer_key_json, question_set_sha256 FROM buddy_engineering_exams WHERE cycle_id=?",
             (cycle_id,),
         ).fetchone()
     finally:
@@ -304,9 +307,28 @@ def load_exam(cycle_id: str, database: str | Path | None = None) -> Exam:
         raise ValueError("no persisted examination exists for this cycle_id")
     questions = tuple(json.loads(row[0]))
     answer_key = json.loads(row[1])
+    question_set_sha256 = row[2]
+    actual_hash = _digest(json.dumps(questions, sort_keys=True, separators=(",", ":")))
+    question_ids = {question.get("question_id") for question in questions}
     if len(questions) != QUESTION_COUNT or len(answer_key) != QUESTION_COUNT:
         raise ValueError("persisted examination is incomplete or uses an unsupported schema")
-    return Exam(cycle_id=cycle_id, questions=questions, _answer_key=answer_key)
+    if actual_hash != question_set_sha256 or question_ids != set(answer_key):
+        raise ValueError("persisted examination hash or answer-key binding is invalid")
+    return Exam(cycle_id=cycle_id, questions=questions,
+                question_set_sha256=question_set_sha256, _answer_key=answer_key)
+
+
+def exam_for_student(exam: Exam) -> dict[str, Any]:
+    """Return only the public question set; never include the instructor answer key."""
+    if not isinstance(exam, Exam):
+        raise ValueError("exam must be an Exam")
+    return {
+        "schema": "dreamco.buddy.engineering_exam.v1",
+        "cycle_id": exam.cycle_id,
+        "question_set_sha256": exam.question_set_sha256,
+        "question_count": len(exam.questions),
+        "questions": list(exam.questions),
+    }
 
 
 def grade_exam(
@@ -339,6 +361,7 @@ def grade_exam(
     qualified = score >= PASS_SCORE and practical_passed
     result = {
         "cycle_id": exam.cycle_id,
+        "question_set_sha256": exam.question_set_sha256,
         "question_count": QUESTION_COUNT,
         "correct": correct,
         "incorrect": QUESTION_COUNT - correct,
