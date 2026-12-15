@@ -677,30 +677,57 @@ class ConsentPolicyStore:
         self, *, tenant_id: str, authenticated_subject_id: str, asset_id: str, modality: str,
         allowed_purposes: Iterable[str], allowed_operations: Iterable[str],
         commercial_permitted: bool, consent_attestation: str, ttl_seconds: int | None = None,
+        allowed_channels: Iterable[str] = (), allowed_territories: Iterable[str] = (),
+        allowed_transformations: Iterable[str] = (), attribution_required: bool = True,
+        allow_sublicensing: bool = False, synthetic_disclosure_required: bool = True,
+        asset_sha256: str = "", asset_name: str = "", tier: str = "peer_shared",
+        royalty_bps: int = 0, price_cents: int = 0,
     ) -> str:
         if not self._consent_verifier or not consent_attestation:
             raise ConsentPolicyError("trusted consent verifier and signed consent attestation are required")
         purposes, operations = sorted(set(allowed_purposes)), sorted(set(allowed_operations))
+        channels, territories = sorted(set(allowed_channels)), sorted(set(allowed_territories))
+        transformations = sorted(set(allowed_transformations))
         if modality not in MODALITIES or not tenant_id or not authenticated_subject_id or not asset_id:
             raise ValueError("valid tenant, authenticated subject, asset ID, and modality are required")
         if not purposes or not set(purposes) <= PURPOSES or not operations or not set(operations) <= OPERATIONS:
             raise ValueError("invalid purpose or operation scope")
+        if bool(channels) != bool(territories):
+            raise ValueError("channel and territory restrictions must be supplied together")
+        if asset_sha256 and (not re.fullmatch(r"[0-9a-fA-F]{64}", asset_sha256) or not asset_name):
+            raise ValueError("asset hash requires a valid SHA-256 and asset name")
+        if not 0 <= royalty_bps <= 9000 or price_cents < 0:
+            raise ValueError("royalty or price is invalid")
+        if tier in {"creator_monetized", "commercial_broadcast", "theatrical_film"} or price_cents > 0:
+            if not commercial_permitted or not channels or not territories:
+                raise ConsentPolicyError("commercial consent requires explicit commercial permission, channels, and territories")
         if ttl_seconds is not None and not 60 <= ttl_seconds <= 365 * 86400:
             raise ValueError("consent TTL must be between 60 seconds and one year")
         context = {"tenant_id": tenant_id, "asset_id": asset_id, "modality": modality,
-                   "purposes": purposes, "operations": operations, "commercial": bool(commercial_permitted)}
+                   "purposes": purposes, "operations": operations, "commercial": bool(commercial_permitted),
+                   "channels": channels, "territories": territories, "transformations": transformations,
+                   "tier": tier, "royalty_bps": royalty_bps, "price_cents": price_cents}
         if not self._consent_verifier(authenticated_subject_id, consent_attestation, context):
             raise ConsentPolicyError("identity-bound consent attestation failed verification")
         now = self._clock()
         consent_id = "cns_" + uuid.uuid4().hex
         expires = now + ttl_seconds if ttl_seconds is not None else None
-        body = {"consent_id": consent_id, **context, "owner_id": authenticated_subject_id,
-                "permitted_user_ids": [authenticated_subject_id], "created_at": now,
-                "expires_at": expires,
-                "attestation_sha256": hashlib.sha256(consent_attestation.encode()).hexdigest(),
-                "revoked_at": None, "deleted_at": None,
-                **self._signing_metadata()}
-        sig = self.signer.sign_digest(canonical_payload_digest(body))
+        body = {
+            "consent_id": consent_id, **context, "owner_id": authenticated_subject_id,
+            "permitted_user_ids": [authenticated_subject_id], "created_at": now,
+            "expires_at": expires,
+            "attestation_sha256": hashlib.sha256(consent_attestation.encode()).hexdigest(),
+            "revoked_at": None, "deleted_at": None,
+            "allowed_channels": channels, "allowed_territories": territories,
+            "allowed_transformations": transformations,
+            "attribution_required": bool(attribution_required),
+            "allow_sublicensing": bool(allow_sublicensing),
+            "synthetic_disclosure_required": bool(synthetic_disclosure_required),
+            "asset_sha256": asset_sha256.lower(), "asset_name": asset_name,
+            "tier": tier, "royalty_bps": royalty_bps, "price_cents": price_cents,
+            **self._signing_metadata(),
+        }
+        signature = self.signer.sign_digest(canonical_payload_digest(body))
         with self._connect() as db:
             db.execute("BEGIN IMMEDIATE")
             try:
@@ -709,13 +736,19 @@ class ConsentPolicyStore:
                     (consent_id,tenant_id,asset_id,modality,owner_id,permitted_user_ids,
                      allowed_purposes,allowed_operations,commercial_permitted,created_at,expires_at,
                      revoked_at,deleted_at,attestation_sha256,record_hmac,record_key_id,
-                     record_key_version,record_signature_algorithm,record_signing_context)
-                    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                     record_key_version,record_signature_algorithm,record_signing_context,
+                     allowed_channels,allowed_territories,allowed_transformations,attribution_required,
+                     allow_sublicensing,synthetic_disclosure_required,asset_sha256,asset_name,tier,
+                     royalty_bps,price_cents)
+                    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
                     (consent_id, tenant_id, asset_id, modality, authenticated_subject_id,
                      json.dumps([authenticated_subject_id]), json.dumps(purposes), json.dumps(operations),
-                     int(commercial_permitted), now, expires, None, None, body["attestation_sha256"], sig,
+                     int(commercial_permitted), now, expires, None, None, body["attestation_sha256"], signature,
                      body["record_key_id"], body["record_key_version"],
-                     body["record_signature_algorithm"], body["record_signing_context"]),
+                     body["record_signature_algorithm"], body["record_signing_context"],
+                     json.dumps(channels), json.dumps(territories), json.dumps(transformations),
+                     int(attribution_required), int(allow_sublicensing), int(synthetic_disclosure_required),
+                     asset_sha256.lower(), asset_name, tier, royalty_bps, price_cents),
                 )
                 self._audit(db, tenant_id, authenticated_subject_id, "SELF_CONSENT_GRANTED", asset_id, "ALLOW")
                 db.execute("COMMIT")
