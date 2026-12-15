@@ -235,9 +235,9 @@ class DoRALinear(nn.Module):
             raise TrainingContractError("DoRA rank must be positive and no larger than the layer's minimum dimension")
         if isinstance(alpha, bool) or not isinstance(alpha, (int, float)) or not math.isfinite(float(alpha)) or alpha <= 0:
             raise TrainingContractError("DoRA alpha must be finite and positive")
-        if isinstance(dropout, bool) or not math.isfinite(dropout) or not 0.0 <= dropout < 1.0:
+        if isinstance(dropout, bool) or not isinstance(dropout, (int, float)) or not math.isfinite(float(dropout)) or not 0.0 <= dropout < 1.0:
             raise TrainingContractError("DoRA dropout must be in [0, 1)")
-        if eps <= 0 or not math.isfinite(eps):
+        if isinstance(eps, bool) or not isinstance(eps, (int, float)) or eps <= 0 or not math.isfinite(float(eps)):
             raise TrainingContractError("DoRA eps must be finite and positive")
         self.base_layer = base_layer
         for parameter in self.base_layer.parameters():
@@ -398,10 +398,12 @@ class DoRAAFTStrategy(TrainerStrategy):
                  scheduler: Any | None = None, packed_sequences: bool = False):
         if not isinstance(model, nn.Module):
             raise TrainingContractError("a verified torch.nn.Module base model is required")
-        if not isinstance(base_model_id, str) or not base_model_id.strip() or not isinstance(base_model_revision, str) or not base_model_revision.strip():
-            raise TrainingContractError("base_model_id and immutable base_model_revision are required")
+        if not isinstance(base_model_id, str) or not base_model_id.strip():
+            raise TrainingContractError("base_model_id is required")
+        if not isinstance(base_model_revision, str) or not re.fullmatch(r"(?:[0-9a-f]{40}|[0-9a-f]{64})", base_model_revision):
+            raise TrainingContractError("base_model_revision must be an immutable full commit SHA-1 or SHA-256")
         _require_sha256(tokenizer_sha256, "tokenizer_sha256")
-        if isinstance(learning_rate, bool) or not math.isfinite(learning_rate) or learning_rate <= 0:
+        if isinstance(learning_rate, bool) or not isinstance(learning_rate, (int, float)) or not math.isfinite(float(learning_rate)) or learning_rate <= 0:
             raise TrainingContractError("learning_rate must be finite and positive")
         super().__init__("dora_aft", "college_2_supervised_peft", {
             "rank": rank, "alpha": float(alpha), "dropout": float(dropout),
