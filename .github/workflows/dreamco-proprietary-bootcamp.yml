@@ -23,6 +23,15 @@ on:
       - "buddy/training/**"
       - "buddy/evaluation/**"
       - "contracts/image-training-dataset.schema.json"
+      - "contracts/curriculum-ownership.schema.json"
+      - "contracts/dataset-provenance.schema.json"
+      - "config/dreamco-dataset-factory.json"
+      - "scripts/source_rights_gate.py"
+      - "scripts/cleanroom_blueprint_extractor.py"
+      - "scripts/originality_similarity_checker.py"
+      - "scripts/build_curriculum_ownership_manifest.py"
+      - "scripts/validate_training_corpus_rights.py"
+      - "tests/test_cleanroom_ownership_pipeline.py"
       - "scripts/build_image_training_corpus.py"
       - "scripts/evaluate_image_distillation.py"
       - "docs/IMAGE_DISTILLATION.md"
@@ -56,6 +65,7 @@ jobs:
           python3 scripts/build_dreamco_curriculum.py --check
           python3 scripts/validate_curriculum_completeness.py
           python3 scripts/validate_original_content.py
+          python3 scripts/build_curriculum_ownership_manifest.py
       - name: Generate separate original content artifacts
         run: |
           python3 scripts/generate_original_lessons.py
@@ -65,7 +75,7 @@ jobs:
           python3 scripts/build_bootcamp_learning_maps.py
       - name: Run Bootcamp and documentation contract tests
         run: |
-          python3 -m unittest tests.test_proprietary_bootcamp tests.test_documentation_catalog tests.test_vision_training tests.test_command_center_data
+          python3 -m unittest tests.test_proprietary_bootcamp tests.test_cleanroom_ownership_pipeline tests.test_documentation_catalog tests.test_vision_training tests.test_command_center_data
       - name: Generate repository-wide Command Center snapshots
         run: |
           python3 tools/generate_command_center_data.py
