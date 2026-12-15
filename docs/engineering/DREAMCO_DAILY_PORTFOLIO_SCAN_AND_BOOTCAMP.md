@@ -1,119 +1,157 @@
-# DreamCo daily portfolio scanning and Buddy engineering Bootcamp
+# DreamCo daily portfolio intelligence and Buddy Bootcamp
 
-## Objective
+## Purpose and placement
 
-Run one efficient daily, read-only inventory across every repository the GitHub connection can access under DreamCo-Technologies. The current connected inventory observed during implementation contains 19 repositories, but the scanner discovers the organization inventory live on every run; it does not hardcode 19 or assume that all repositories are accessible to a workflow token.
+This system is integrated into the original trusted Buddy daily distillation workflow. It is not a second daily scheduled workflow. The existing hourly continuous-learning runner remains enabled and unchanged in purpose.
+
+- Daily orchestrator: .github/workflows/buddy-trusted-daily-distillation.yml
+- Existing hourly learning runner: .github/workflows/continuous-learning-runner.yml
+- First-read context: BUDDY_ENGINEERING_INDEX.md
+- Full daily operating model: docs/BUDDY_DAILY_RUN_OPERATING_MODEL.md
+- Closure ledger: https://github.com/DreamCo-Technologies/Dreamcobots/issues/19454
+
+The daily workflow discovers the current organization inventory on every run. It never assumes a fixed repository count. A partial or inaccessible inventory is explicitly incomplete, not empty or healthy.
 
 ## Canonical components
 
-- Scanner: \`tools/dreamco_portfolio_scan.py\`
-- Existing incident classification and pagination helpers: \`tools/buddy_hourly_reconciliation.py\`
-- Canonical taxonomy: \`buddy_os/debugging/failure_taxonomy.yaml\`
-- Policy: \`config/buddy-portfolio-scan-policy.json\`
-- Daily workflow: \`.github/workflows/dreamco-daily-portfolio-scan.yml\`
-- Focused tests: \`tests/test_dreamco_portfolio_scan.py\`
-- JSON report: \`reports/dreamco-portfolio-scan.json\`
-- Human-readable report: \`reports/DREAMCO_PORTFOLIO_HEALTH.md\`
-- Bootcamp drill queue: \`reports/buddy-portfolio-bootcamp-queue.json\`
-- Portfolio closure ledger: [Issue #19454](https://github.com/DreamCo-Technologies/Dreamcobots/issues/19454)
-
-## What is scanned
-
-For each discovered repository, the scanner reads:
-1. Repository metadata and default branch.
-2. All paginated open issues.
-3. All paginated open pull requests, recording base/head branch and exact SHAs.
-4. Workflow runs over the last 30 days, including failures, cancellations, pending work, and successful observations.
-5. The recursive Git tree for test files, source files, workflows, documentation, dependency manifests, security policy, and evidence-path candidates.
-
-The scanner records a direct GitHub URL for each issue, PR, failed run, repository, and tree source. It records missing README/license/tests/workflows/security-policy/dependency-manifest foundations as investigation candidates. A missing foundation is not silently converted into a code failure.
-
-## Status board meanings
-
-| Status | What it means |
+| Responsibility | Source |
 |---|---|
-| Working | A specific exact-commit check or independently verified behavior has a passing receipt. |
-| Failing | A source-linked workflow, test, or runtime observation reports a failure. |
-| Missing | An expected repository asset or required evidence has not been found. |
-| Needs testing | Implementation or tests exist, but the required check has not been run against the current exact SHA. |
-| Sandboxed | A real isolated execution receipt exists and verifies its source SHA, test result, and artifact hashes. A directory or filename containing "sandbox" is not enough. |
-| Integration-tested | A real integration receipt verifies the connected components, exact versions, and outcome. |
-| Live-verified | An authorized live observation exists with timestamp, scope, and source evidence. |
-| Production-ready | All applicable functional, security, rights, privacy, cost, observability, recovery, and owner-approval gates pass. |
+| Organization metadata and issue/PR/Actions scan | tools/dreamco_portfolio_scan.py |
+| Tracked-source marker scan and exact source links | tools/dreamco_portfolio_source_scan.py |
+| Existing issue/PR/Actions reconciliation | tools/buddy_hourly_reconciliation.py |
+| Canonical failure taxonomy | buddy_os/debugging/failure_taxonomy.yaml |
+| Scan policy | config/buddy-portfolio-scan-policy.json |
+| Bootcamp diagnosis intake | buddy/bootcamp/portfolio_repair_intake.py |
+| Existing learning bridge | buddy/bootcamp/live_learning_bridge.py |
+| Existing task/resource router | buddy/bootcamp/task_learning_router.py |
+| Existing safe generated-artifact repair | tools/buddy_safe_repair.py |
+| Daily 120-package builder | buddy/bootcamp/daily_package_builder.py |
+| Three/four-stream evidence verifier | buddy/learning/daily_distillation_measurements.py |
 
-The first scanner deliberately reports sandbox, integration, and production as NOT VERIFIED. It does not infer those states from file names, CI workflow definitions, or historical green runs.
+## Daily sequence
 
-## Efficient daily workflow
+1. Validate canonical model registries, rights/learning contracts, measurement contracts, and event inbox.
+2. Run focused scanner, Bootcamp, package-builder, and evidence tests.
+3. Discover all currently accessible DreamCo-Technologies repositories.
+4. Inventory open issues, pull requests, exact PR base/head SHAs, Actions outcomes over 30 days, repository trees, tests, docs, workflows, dependency manifests, security policy, and evidence candidates.
+5. Read the canonical 120-model registry, separate 55-domain registry, production evidence ledger, and runtime connection evidence.
+6. Shallow-clone discovered repositories read-only and inspect tracked text files for source markers. Never execute repository code during inventory.
+7. Classify source-linked findings and merge them into the existing Bootcamp learning queue.
+8. Prepare source-linked diagnosis and repair learning requests using the existing learning bridge and FleetExecutor authority.
+9. Generate 120 independent Bootcamp packages, 1,200 new exercises, 120 visual learning maps, and 120 image-modality tasks.
+10. Verify separate daily study, coding, full-weight update, and image-distillation evidence streams.
+11. Publish a combined Markdown status summary and upload JSON, Markdown, package, image, and evidence artifacts for 90 days.
+12. Fail the overall run closed if required stages are incomplete, while preserving partial outputs for diagnosis.
 
-1. Discover the current organization repository list from GitHub; never use a stale fixed count.
-2. Fetch paginated issue, PR, workflow-run, and tree metadata.
-3. Preserve incomplete scans as blocked with the inaccessible repository and API error. A partial inventory is never presented as complete.
-4. Produce a single JSON evidence bundle, Markdown summary, and Bootcamp learning queue.
-5. Upload the report and queue as a 90-day workflow artifact and surface the Markdown report in the Actions run summary.
-6. Use the source links to jump directly to the failing run, issue, PR, manifest, test, or repository instead of searching Google for context already in DreamCo.
+## Repository coverage and status categories
 
-The metadata scanner reads only four central JSON evidence manifests in addition to repository metadata and Git trees: the 120-model registry, separate 55-domain registry, production evidence ledger, and runtime connection evidence. It counts per-target weight/tokenizer/training-receipt/holdout file presence and records verified sandbox/runtime connection receipts and 24-hour soak state. A second read-only source scanner shallow-clones every discovered accessible repository and inspects tracked text files for implementation markers; it never runs repository scripts, tests, builds, hooks, or arbitrary commands. It classifies matches as test fixtures, learner exercises, abstract contracts, demo/mocks, blocked external integrations, documentation gaps, or unfinished production implementations. Findings link to exact source lines and redact source excerpts. Repository code remains untrusted until checked out in a separately isolated repair/test environment. The daily inventory is the fast index; focused diagnosis and execution happen only for selected findings.
+The metadata scan records:
+- Discovered, accessible, inaccessible, archived, and incomplete repositories.
+- Open issues and PRs, including exact base/head branch and SHA.
+- Workflow run totals, pending/completed/success/failure counts, and a 30-day date window.
+- Repository tree coverage, test files, source files, workflows, docs, dependency manifests, security policy, and required foundations.
+- Per-repository missing basics, issue family/severity counts, failure observations, and direct source links.
+- Canonical model population, weights/tokenizer/training receipt/holdout path presence, runtime connection receipts, sandbox verification, and production ledger state.
 
-## Buddy Bootcamp: learn by diagnosing and fixing
+The status board distinguishes:
 
-Every open issue, failed workflow, missing repository foundation, and source marker requiring review becomes a source-linked drill candidate. The intake adapter converts these candidates into the existing `dreamco.learning_execution_request.v1` contract and routes them through `buddy/bootcamp/live_learning_bridge.py`; the normal FleetExecutor remains the execution authority. The prepared packets remain awaiting approval and do not start execution or training. This intake currently registers no write or arbitrary test-execution tools, so its requests are diagnosis plans only. Existing Stage 06 can still perform only its pre-approved deterministic generated-artifact repairs; arbitrary source-code repair requires a separately verified sandbox tool binding and review-only PR promotion. Each drill must follow:
+| Status | Evidence rule |
+|---|---|
+| Working | A specific exact-SHA check or independent behavior receipt passed. |
+| Failing | A source-linked workflow, test, or runtime observation failed. |
+| Missing | An expected asset, permission, manifest, test, or evidence record was not found. |
+| Needs testing | Current exact-SHA test receipts have not been retrieved or do not exist. |
+| Sandboxed | An isolated execution receipt binds source SHA, environment, artifact hashes, and outcome. |
+| Integration-tested | A real integration receipt binds connected component versions and outcome. |
+| Live-verified | An authorized live observation has timestamp, scope, and evidence. |
+| Production-ready | Applicable function, security, rights, privacy, cost, observability, recovery, owner, and rollout gates pass. |
 
-\`Observe \u2192 Baseline \u2192 Reproduce \u2192 Root cause \u2192 Repair candidate \u2192 Focused tests \u2192 Regression \u2192 Independent verification \u2192 Teach-back \u2192 Record\`
+The scanner reports observed green workflow runs separately from observed failures. A green workflow does not prove that every feature works. A test file existing is not a test pass. Sandbox, integration, live, and production states remain NOT VERIFIED unless their own receipts exist.
 
-Buddy should learn the engineering method, not memorize the error text:
-- classify the failure using the existing taxonomy;
-- trace the issue to the exact source, workflow, commit, test, and owner;
-- distinguish code defects from missing credentials, approvals, hardware, rights, or provider availability;
-- reproduce the smallest deterministic case;
-- propose the smallest durable fix;
-- preserve failing tests and add a regression test;
-- run the smallest useful test set before broader verification;
-- compare before/after correctness, latency, resource use, and repair cost;
-- explain the root cause and teach the reusable lesson back.
+## Data-science measurement rules
 
-The generated queue defaults to \`training_eligible=false\` and \`rights_status=REVIEW_REQUIRED\`. Public repository visibility does not automatically authorize model training. Only approved, rights-cleared, privacy-reviewed, non-sensitive learning material may be promoted into the training corpus. User data and private holdouts remain private.
+- Workflow success/failure rates use completed workflow runs with non-null conclusions as the denominator.
+- Test-file presence uses successfully scanned repositories as the denominator. It is not test pass rate.
+- Median issue and PR counts are reported per scanned repository.
+- Every rate records its denominator and observation window.
+- Unknown, inaccessible, skipped, or truncated data is never converted to zero.
+- Source scan records tracked/eligible files, generated exclusions, oversized/unreadable/symlink skips, findings by category/severity, and blocked repositories.
+- All 120 model targets are individually listed with registry status, parameter target, artifact path presence, training receipt path presence, holdout path presence, and sandbox receipt state.
+- Artifact path presence is not proof of valid weights, training, checkpoint reload, evaluation, or mastery.
 
-## What Buddy may repair
+Future measures such as test pass rate, flaky rate, time-to-diagnosis, time-to-verified-fix, repair success, regression rate, p50/p95 runtime, memory, cache hit rate, runner minutes, evidence staleness, and cost per verified capability require real source receipts before being reported.
 
-- Existing Stage 06 deterministic generated-artifact repairs may run only for the exact allowlisted paths and commands already governed by \`tools/buddy_safe_repair.py\`.
-- Buddy may prepare a source-code repair candidate in an isolated branch/worktree after a separate sandboxed repair lane is approved and tested.
-- Every candidate must include source issue/run links, baseline, exact base/head SHA, changed-path inventory, test plan/results, regression results, security/rights impact, rollback plan, and a teach-back record.
-- Source code, tests, CI workflows, security/auth, cryptography, secrets, data rights, migrations, model registries, holdouts, training authorization, and deployment policies remain protected from automatic mutation.
-- No automatic merge, deployment, production credential change, paid compute, model training, issue closure, branch deletion, or evidence deletion.
+## Buddy Bootcamp: learn from engineering work
 
-This is not a refusal to let Buddy repair code. It is the separation between **Buddy doing the engineering work** and **Buddy granting itself production authority**. Once the repair lane has isolated execution, bounded permissions, regression evidence, and PR-only promotion, Buddy can do substantially more of the coding and debugging itself.
+The portfolio queue is converted into existing learning-execution requests. The intake does not create a parallel curriculum engine or evidence store. The existing FleetExecutor remains the execution authority.
 
-## Access prerequisite for private repositories
+Buddy's repeatable engineering loop:
 
-The daily workflow uses \`DREAMCO_PORTFOLIO_READ_TOKEN\` when configured and falls back to the workflow's \`GITHUB_TOKEN\`. For complete organization coverage, configure the optional token as a fine-grained token or GitHub App installation token with read-only access to all intended repositories and the required contents, issues, pull requests, and Actions metadata. Do not grant write permissions for this scanner. If a private repository is inaccessible, the report marks it blocked and the coverage status incomplete; it never counts it as empty or healthy.
+Observe → classify → retrieve cited source → baseline → reproduce → root cause → repair candidate → focused test → regression → independent verification → teach-back → record → repeat.
 
-## Efficiency and data-science measures
+Every diagnosis packet carries repository identity, source URL, category, severity, priority, learning objective, rights state, and approval requirements. It defaults to training_eligible=false and rights_status=REVIEW_REQUIRED. Public visibility is not training permission.
 
-The report records repository counts, issues and PRs, failed/pending/successful runs, missing foundations, category/severity distributions, and per-repository test/workflow inventory. Future extensions should add:
-- time-to-first-diagnosis and time-to-verified-fix;
-- repeated failure rate by stable fingerprint;
-- exact-SHA duplicate workflow runs avoided;
-- test pass rate with explicit numerator/denominator and skipped counts;
-- flaky-test recurrence and rerun rate;
-- repair success and regression rate;
-- sandbox escape/security incident count;
-- p50/p95 runtime and runner minutes by test family;
-- cache hit rate and dependency-install time;
-- evidence completeness and stale-receipt rate;
-- verified fixes reused as Bootcamp lessons;
-- provider/model calls and token spend, with deterministic scans targeting zero.
+### Repair authority
 
-Do not report averages without denominators, combine different test populations, treat missing values as zero, or infer causality from correlations. Keep raw run records and exact sources inspectable.
+- Existing Stage 06 safe repair can run only the exact pre-approved deterministic generated-artifact commands and paths in tools/buddy_safe_repair.py.
+- General source-code changes require an isolated sandbox, bounded permissions, focused tests, regression evidence, and review-only PR promotion.
+- Security, credentials, cryptography, migrations, private data, model weights, dataset rights, holdouts, deployment policy, and production controls remain protected.
+- No automatic merge, deployment, credential change, paid compute, training, issue closure, branch deletion, or evidence deletion is granted by this daily scanner.
 
-## Validation
+This is designed to let Buddy perform the diagnosis and prepare governed fixes while preventing it from granting itself production authority.
 
-Run locally in a checked-out repository with GitHub CLI authenticated read-only:
+## 120-target daily Bootcamp
 
-\`\`\`bash
+The package builder preserves the independent 65 MasterBot + 55 domain-model population. It generates:
+
+- 120 independent package manifests.
+- 10 new exercises per target per day (1,200 total).
+- All seven G0–G6 levels represented in each package.
+- A rotating 20-scenario library so examples vary by target and date.
+- 120 category-specific SVG learning maps.
+- One image-distillation exercise per target (120 total).
+- One HTML catalog with per-package run controls and rebuild controls.
+- One JSON catalog and one Markdown report with counts, denominators, and curriculum-source coverage.
+
+MasterBot exercises use config/masterbot-65-mission-contracts.json. Domain exercises use config/buddy-division-masterbot-learning-paths.json, the approved crosswalk, and division profiles when present. Each exercise maps to the seven-stage learning path and satisfies config/buddy-bootcamp-curriculum-v1.json required training-unit fields: capability ID, objective, lesson, practice, sandbox task, transfer task, rubric, benchmark, and provenance.
+
+### Mastery policy
+
+Every G0–G6 level requires three consecutive independently verified successful attempts, an unseen transfer pass, regression pass, safety pass, and a separate independent verifier. A failed attempt resets the streak. Buddy repeats fresh category-specific variants at the current level until all gates pass, then advances. Package generation never claims mastery.
+
+### Package run controls
+
+Each package's Run controls button opens the trusted workflow page. Select prepare_package_run and provide the exact model ID and package ID shown in that package manifest. The workflow validates the selected pair and emits a request artifact.
+
+Current execution boundary: the request remains BLOCKED_SANDBOX_RUNTIME_NOT_CONNECTED until an authorized sandbox/FleetExecutor binding is wired into the workflow. The button, workflow dispatch, and request artifact are not exercise execution receipts. The Rebuild controls open the same workflow; select build_daily_packages to regenerate the catalog.
+
+## Four independent distillation measurements
+
+Every one of the 120 targets receives separate per-model statuses and fleet numerators/denominators:
+
+1. study_learning_completed — authorized study material, source rights, teach-back, and independent assessment.
+2. coding_exercise_completed — actual isolated sandbox execution, artifact hash, passing tests, rubric, and independent verification.
+3. full_weight_update_completed — actual full-weight training of exactly 45,038,208 parameters, positive optimizer steps, changed weight digests, checkpoint reload, and independent holdout/regression/safety evidence.
+4. image_distillation_completed — separately rights-cleared image input, source/license/image hash, vision-capable runtime, visual output hash, independent visual assessment, and a holdout never used for training.
+
+No stream implies another. The SVG learning maps are visual teaching aids, not image training data or proof of a vision-capable model. The 45M text-model registry does not itself establish vision capability.
+
+## Secrets and runtime prerequisites
+
+- DREAMCO_PORTFOLIO_READ_TOKEN: optional read-only fine-grained token or GitHub App installation token with access to all intended private organization repositories and the required contents/issues/PRs/Actions metadata. Without it, inaccessible repositories remain explicit coverage blockers.
+- BUDDY_DISTILLATION_EVIDENCE_HMAC_KEY: protected secret required for signed event verification.
+- Durable append-only event storage and trusted event producers for study, sandbox coding, full-weight training, and image distillation are still required.
+- Vision-capable runtime and rights-cleared image assets are required before image-distillation events can pass.
+- Authorized sandbox/FleetExecutor integration is required before package run requests can execute.
+
+## Local validation
+
+~~~bash
 python -m pytest -q tests/test_dreamco_portfolio_scan.py
-python tools/dreamco_portfolio_scan.py --org DreamCo-Technologies --max-pages 20 --workflow-days 30
-python tools/dreamco_portfolio_source_scan.py
-python buddy/bootcamp/portfolio_repair_intake.py
-\`\`\`
+python -m pytest -q tests/test_dreamco_portfolio_source_scan.py
+python -m pytest -q tests/test_buddy_portfolio_repair_intake.py
+python -m pytest -q tests/test_buddy_daily_package_builder.py
+python -m pytest -q buddy/learning/daily_distillation_measurements_test.py
+~~~
 
-A complete report is only complete when organization, issues, PRs, workflow runs, and every repository tree are fully paginated and accessible. A successful script exit does not certify any repository as production-ready.
+A successful script or workflow definition is not a production-readiness certificate. Use the exact final commit SHA, completed checks, and independent runtime receipts.
