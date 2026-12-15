@@ -36,11 +36,11 @@ class FakeLedger:
     def mark_refunded(self, tx_id, processor_refund_id, event_id):
         self.tx[tx_id].update(status="REFUNDED", processor_refund_id=processor_refund_id)
 
-    def claim_webhook_event(self, event_id, event_type):
-        if event_id in self.webhooks:
-            return False
+    def webhook_event_processed(self, event_id):
+        return event_id in self.webhooks
+
+    def mark_webhook_event_processed(self, event_id, event_type):
         self.webhooks.add(event_id)
-        return True
 
     def find_transaction_by_processor_id(self, processor_tx_id):
         return next((tx for tx in self.tx.values() if tx.get("processor_tx_id") == processor_tx_id), None)
