@@ -309,6 +309,10 @@ class TrainingReadinessGate:
         if checks["authorized_datasets"]["passed"] and checks["private_holdouts"]["passed"]:
             try:
                 ticket = self._ticket(target_id, dataset_sha, holdout_sha, paths, source_commit_sha)
+                if float(ticket["max_compute_budget_usd"]) < float(estimated_cost_usd):
+                    raise PermissionError("estimated run cost exceeds the signed training-ticket budget cap")
+                if float(ticket["max_gpu_hours"]) < float(estimated_gpu_hours):
+                    raise PermissionError("estimated GPU-hours exceed the signed training-ticket cap")
                 checks["signed_training_ticket"] = {
                     "passed": True, "expires_at": ticket["expires_at"],
                     "max_compute_budget_usd": ticket["max_compute_budget_usd"],
