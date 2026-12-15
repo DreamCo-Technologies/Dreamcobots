@@ -140,14 +140,14 @@ jobs:
             "execution_started":False,"training_started":False,"weights_updated":False,
             "reason":"No authorized sandbox execution binding is connected to this workflow yet.",
             "approval_required":True}
-          Path("artifacts/buddy-daily-bootcamp/run-request.json").write_text(json.dumps(request,indent=2)+"\\n")
+          Path("artifacts/buddy-daily-bootcamp/run-request.json").write_text(json.dumps(request,indent=2)+"\n")
           print(json.dumps(request,indent=2))
           PY
       - name: Publish daily repository and Bootcamp summary
         if: always()
         run: |
           for report in reports/DREAMCO_PORTFOLIO_HEALTH.md reports/DREAMCO_PORTFOLIO_SOURCE_FINDINGS.md artifacts/buddy-daily-bootcamp/BUDDY_DAILY_BOOTCAMP.md; do
-            if [ -f "$report" ]; then cat "$report" >> "$GITHUB_STEP_SUMMARY"; printf '\\n\\n---\\n\\n' >> "$GITHUB_STEP_SUMMARY"; fi
+            if [ -f "$report" ]; then cat "$report" >> "$GITHUB_STEP_SUMMARY"; printf '\n\n---\n\n' >> "$GITHUB_STEP_SUMMARY"; fi
           done
       - name: Upload trusted daily distillation, scan, and Bootcamp reports
         if: always()
@@ -174,11 +174,11 @@ jobs:
           DISTILLATION_OUTCOME: ${{ steps.distillation_rollup.outcome }}
           PACKAGE_BUILDER_OUTCOME: ${{ steps.package_builder.outcome }}
         run: |
-          printf '%s\\n' "- Repository inventory: **$METADATA_SCAN_OUTCOME**" >> "$GITHUB_STEP_SUMMARY"
-          printf '%s\\n' "- Source scan: **$SOURCE_SCAN_OUTCOME**" >> "$GITHUB_STEP_SUMMARY"
-          printf '%s\\n' "- Bootcamp intake: **$BOOTCAMP_INTAKE_OUTCOME**" >> "$GITHUB_STEP_SUMMARY"
-          printf '%s\\n' "- Distillation rollup: **$DISTILLATION_OUTCOME**" >> "$GITHUB_STEP_SUMMARY"
-          printf '%s\\n' "- Daily package builder: **$PACKAGE_BUILDER_OUTCOME**" >> "$GITHUB_STEP_SUMMARY"
+          printf '%s\n' "- Repository inventory: **$METADATA_SCAN_OUTCOME**" >> "$GITHUB_STEP_SUMMARY"
+          printf '%s\n' "- Source scan: **$SOURCE_SCAN_OUTCOME**" >> "$GITHUB_STEP_SUMMARY"
+          printf '%s\n' "- Bootcamp intake: **$BOOTCAMP_INTAKE_OUTCOME**" >> "$GITHUB_STEP_SUMMARY"
+          printf '%s\n' "- Distillation rollup: **$DISTILLATION_OUTCOME**" >> "$GITHUB_STEP_SUMMARY"
+          printf '%s\n' "- Daily package builder: **$PACKAGE_BUILDER_OUTCOME**" >> "$GITHUB_STEP_SUMMARY"
           if [ "$METADATA_SCAN_OUTCOME" != "success" ] || [ "$SOURCE_SCAN_OUTCOME" != "success" ] || [ "$BOOTCAMP_INTAKE_OUTCOME" != "success" ] || [ "$DISTILLATION_OUTCOME" != "success" ] || [ "$PACKAGE_BUILDER_OUTCOME" != "success" ]; then
             echo "Daily pipeline incomplete. Review preserved artifacts; missing access or evidence is a blocker."
             exit 1
