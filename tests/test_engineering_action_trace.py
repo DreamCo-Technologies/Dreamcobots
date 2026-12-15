@@ -32,7 +32,7 @@ class EngineeringActionTraceTests(unittest.TestCase):
             "action_type": "inspect_workflow_failure",
             "tool_name": "mcp__GitHub__fetch_workflow_job_logs",
             "input_summary": {"workflow": "Training Strategy College Contract", "job_id": 123},
-            "outcome_summary": "Found missing NumPy dependency in CPU training environment.",
+            "outcome_summary": "github_ci_failure",
             "status": "VERIFIED",
             "file_refs": ({"path": "training_college/core.py", "sha256": "b" * 64, "operation": "read"},),
             "curriculum_refs": ("curriculum_dora_aft",),
@@ -112,6 +112,7 @@ class EngineeringActionTraceTests(unittest.TestCase):
             event_id="trace:recovered:0001",
             action_type="add_numpy_dependency",
             outcome_summary="NumPy dependency installed and exact-head CI passed.",
+            gmail_ref={},
         )
         record_trace(failed, self.database)
         record_trace(recovered, self.database)
