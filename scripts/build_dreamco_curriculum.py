@@ -41,30 +41,28 @@ def _lesson(college: dict[str, Any], level: dict[str, Any], module: str, index: 
         f"explain the governing concepts, apply a repeatable method, and justify the result "
         "using observable evidence."
     )
+    teaching_method = college["teaching_method"]
     explanation = (
         f"This lesson studies {module.lower()} as an applied discipline within {name}. "
         f"At {level['id']}, the learner must {level['outcome'].lower()} "
-        "Start by stating the system boundary, inputs, outputs, assumptions, and constraints. "
-        "Then choose a method that can be checked independently; record intermediate decisions "
-        "so another learner can reproduce the result. Separate measured observations from "
-        "interpretations, and state what evidence would change the conclusion."
+        f"{teaching_method} The learner must record assumptions, decisions, and evidence "
+        "so another person can reproduce the reasoning. Separate observed results from "
+        "interpretations and identify evidence that could change the conclusion."
     )
     example = (
-        f"Worked example: take a small, explicitly bounded {module.lower()} problem. "
-        "Write down the initial conditions, identify two plausible approaches, choose one "
-        "against the stated constraints, and record the expected result before execution. "
-        "After execution, compare the observation with the expectation and explain any difference."
+        f"Worked example in {module.lower()}: {college['example_context']} "
+        "Identify the initial conditions and constraints, write down the expected result, "
+        "execute or reason through the method, then compare observations with the expectation."
     )
     exercise = (
-        f"Complete a new {module.lower()} task using the same method on different input data. "
-        "Submit the problem statement, assumptions, working, result, and a short explanation "
-        "of one failure mode that your method does not cover."
+        f"Applied exercise in {module.lower()}: {college['practice_method']} "
+        "Submit the problem statement, assumptions, working artifact, verification evidence, "
+        "and a short explanation of one failure mode or unresolved limitation."
     )
     solution = (
-        "A satisfactory solution makes assumptions explicit, follows a reproducible sequence, "
-        "checks the result against an independent criterion, and identifies limitations. "
-        "The answer key is a rubric rather than a single memorized output so unseen valid "
-        "solutions can be evaluated fairly."
+        f"DreamCo answer-key standard for {name}: {college['solution_standard']} "
+        "The rubric accepts multiple valid approaches when they satisfy the stated constraints "
+        "and independent tests; it does not require string-matching a reference answer."
     )
     return {
         "lesson_id": lesson_id,
