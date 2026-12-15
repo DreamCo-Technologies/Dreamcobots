@@ -17,13 +17,15 @@ Buddy should learn continuously throughout the day, not only during the daily re
 
 `observe -> normalize -> fingerprint -> retrieve -> attempt -> verify -> compare -> learn -> regression-test -> measure -> repeat`
 
-## Three independent daily learning measurements
+## Four independent daily learning measurements
 
 Every daily distillation cycle MUST report three separate outcomes. They are related but never interchangeable:
 
 1. **Study/learning completed:** Buddy consumed an authorized lesson or source, produced a teach-back or knowledge-check response, and recorded source provenance plus assessment evidence. This measures learning activity and demonstrated understanding; it does not prove practical coding ability or a model-weight update.
 2. **Coding exercise completed:** Buddy independently executed a scoped coding task in an isolated sandbox, produced a reviewable artifact, ran the required tests, and recorded the task ID, source revision, artifact hash, test results, rubric score, and independent/repeat verification where required. This measures practical capability; it does not prove any model weights changed.
 3. **45M model weights actually updated:** A specific canonical model among the 120 independent targets completed an authorized full-weight training run. Evidence must bind the model ID, exact 45,038,208 instantiated trainable-parameter count, run ID, rights-cleared dataset manifest and split hashes, code/dependency revision, seed/hardware/budget, optimizer configuration, optimizer steps greater than zero, measured loss/metrics, full-weight checkpoint hash, checkpoint reload, and independent holdout/regression evaluation. The run must demonstrate a real weight-tensor change; adapter-only updates, a recipe, a plan, a synthetic fixture, or a successful coding exercise do not qualify.
+
+4. **Image distillation completed:** a rights-cleared image asset was processed by a vision-capable runtime, with source/license/hash provenance, structured visual output, and independent visual holdout assessment. The package's generated SVG learning map is a teaching aid, not proof of image-model training.
 
 Each category has its own status, numerator, denominator, evidence references, and blockers. A successful result in one category MUST NOT increment or imply success in either of the other categories. Missing evidence is `unknown` or `blocked`, never a pass. Daily rollups must report all three separately for each of the 120 model identities and at fleet level.
 
@@ -45,4 +47,4 @@ Do not learn from secrets, private client data without authorization, untrusted 
 
 ## Daily boundary
 
-The daily repository scan is the full-system checkpoint. Continuous learning runs between checkpoints; the daily scan evaluates cumulative changes, detects regressions, and resets the next day's baseline. The daily report must include separate study, coding-exercise, and actual-weight-update ledgers; it must never collapse them into one generic "learning" or "distillation" count.
+The daily repository scan is the full-system checkpoint. Continuous learning runs between checkpoints; the daily scan evaluates cumulative changes, detects regressions, and resets the next day's baseline. The daily report must include separate study, coding-exercise, actual-weight-update, and image-distillation ledgers; it must never collapse them into one generic "learning" or "distillation" count.
