@@ -89,7 +89,7 @@ Buddy's repeatable engineering loop:
 
 Observe → classify → retrieve cited source → baseline → reproduce → root cause → repair candidate → focused test → regression → independent verification → teach-back → record → repeat.
 
-Every diagnosis packet carries repository identity, source URL, category, severity, priority, learning objective, rights state, and approval requirements. It defaults to training_eligible=false and rights_status=REVIEW_REQUIRED. Public visibility is not training permission.
+Every diagnosis packet carries repository identity, source URL, category, severity, priority, learning objective, rights state, and approval requirements. Recently merged PRs become review-only lesson candidates: Buddy must inspect the exact diff/merge SHA, reproduce the behavior, and independently rerun focused and regression tests. A merge is not treated as proof that a fix is correct. It defaults to training_eligible=false and rights_status=REVIEW_REQUIRED. Public visibility is not training permission.
 
 ### Repair authority
 
