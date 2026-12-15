@@ -15,6 +15,8 @@ import uuid
 from dataclasses import dataclass
 from typing import Callable, Literal
 
+from .signing import LocalHmacSigner, SignerProtocol, canonical_payload_digest
+
 AssetType = Literal["voice", "likeness", "combined"]
 LicenseTier = Literal["synthetic_original", "peer_shared", "creator_monetized",
                       "commercial_broadcast", "theatrical_film"]
@@ -46,20 +48,29 @@ class LicenseRecord:
     grantee_buddy_uid: str
     status: str
     signature: str
+    signing_key_id: str = "local-test-only"
 
 
 class MutualConsentVault:
     """Use the existing Dream Brain connection and authenticated identity verifier."""
 
-    def __init__(self, connection: sqlite3.Connection, signing_key: bytes,
-                 identity_verifier: Callable[[str], bool],
-                 asset_rights_verifier: Callable[[str, str, dict, bool], bool]):
-        if not signing_key or len(signing_key) < 32:
-            raise ValueError("A 256-bit-or-stronger signing key is required.")
+    def __init__(self, connection: sqlite3.Connection, signing_key: bytes | None = None,
+                 identity_verifier: Callable[[str], bool] | None = None,
+                 asset_rights_verifier: Callable[[str, str, dict, bool], bool] | None = None,
+                 *, signer: SignerProtocol | None = None):
+        if signer is None:
+            if not signing_key or len(signing_key) < 32:
+                raise ValueError("A 256-bit local test key or an injected KMS signer is required.")
+            signer = LocalHmacSigner(signing_key)
+        elif signing_key is not None:
+            raise ValueError("Provide either signer or signing_key, not both.")
+        if identity_verifier is None or asset_rights_verifier is None:
+            raise ValueError("Authenticated identity and independent asset-rights verifiers are required.")
         self.conn = connection
         self.conn.row_factory = sqlite3.Row
         self.conn.execute("PRAGMA foreign_keys = ON")
-        self.signing_key = signing_key
+        self.signer = signer
+        self.signing_key = signing_key  # local-test compatibility; never populated for KMS mode
         self.identity_verifier = identity_verifier
         self.asset_rights_verifier = asset_rights_verifier
         self._init_schema()
@@ -95,7 +106,8 @@ class MutualConsentVault:
             status TEXT NOT NULL CHECK(status IN ('PENDING_ACCEPTANCE','ACTIVE','REJECTED','REVOKED','EXPIRED')),
             created_at REAL NOT NULL,
             accepted_at REAL,
-            signature TEXT NOT NULL
+            signature TEXT NOT NULL,
+            signing_key_id TEXT NOT NULL
         );
         CREATE TABLE IF NOT EXISTS buddy_rights_audit (
             event_id TEXT PRIMARY KEY,
@@ -117,7 +129,12 @@ class MutualConsentVault:
         return json.dumps(payload, sort_keys=True, separators=(",", ":")).encode()
 
     def _sign(self, payload: dict) -> str:
-        return hmac.new(self.signing_key, self._canonical(payload), hashlib.sha256).hexdigest()
+        return self.signer.sign_digest(canonical_payload_digest(payload))
+
+    def _verify_signature(self, payload: dict, signature: str) -> bool:
+        if payload.get("signing_key_id") != self.signer.key_id:
+            return False
+        return self.signer.verify_digest(canonical_payload_digest(payload), signature)
 
     def _audit(self, asset_id: str, actor: str, event_type: str,
                license_id: str | None = None, details: dict | None = None) -> None:
@@ -179,6 +196,7 @@ class MutualConsentVault:
             "allow_sublicensing": terms.allow_sublicensing,
             "transformations": sorted(set(terms.allowed_transformations)),
             "synthetic_disclosure_required": terms.synthetic_disclosure_required,
+            "signing_key_id": self.signer.key_id,
             "created_at": now,
         }
         signature = self._sign(payload)
@@ -187,18 +205,18 @@ class MutualConsentVault:
                 (license_id,asset_id,owner_buddy_uid,grantee_buddy_uid,tier,purposes_json,
                  channels_json,territory,expires_at,royalty_bps,price_cents,attribution_required,
                  allow_sublicensing,transformations_json,synthetic_disclosure_required,status,
-                 created_at,accepted_at,signature)
-                VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
+                 created_at,accepted_at,signature,signing_key_id)
+                VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)""",
                 (license_id, asset_id, owner_buddy_uid, grantee_buddy_uid, terms.tier,
                  json.dumps(payload["purposes"]), json.dumps(payload["channels"]), terms.territory,
                  terms.expires_at, terms.royalty_bps, terms.price_cents,
                  int(terms.attribution_required), int(terms.allow_sublicensing),
                  json.dumps(payload["transformations"]), int(terms.synthetic_disclosure_required),
-                 "PENDING_ACCEPTANCE", now, None, signature))
+                 "PENDING_ACCEPTANCE", now, None, signature, self.signer.key_id))
             self._audit(asset_id, owner_buddy_uid, "LICENSE_OFFERED", license_id,
                         {"tier": terms.tier, "grantee": grantee_buddy_uid})
         return LicenseRecord(license_id, asset_id, owner_buddy_uid, grantee_buddy_uid,
-                             "PENDING_ACCEPTANCE", signature)
+                             "PENDING_ACCEPTANCE", signature, self.signer.key_id)
 
     def _license_payload(self, row: sqlite3.Row) -> dict:
         asset = self.conn.execute("SELECT asset_sha256 FROM buddy_rights_assets WHERE asset_id=?",
@@ -214,6 +232,7 @@ class MutualConsentVault:
             "allow_sublicensing": bool(row["allow_sublicensing"]),
             "transformations": json.loads(row["transformations_json"]),
             "synthetic_disclosure_required": bool(row["synthetic_disclosure_required"]),
+            "signing_key_id": row["signing_key_id"],
             "created_at": row["created_at"],
         }
 
@@ -228,7 +247,7 @@ class MutualConsentVault:
         if row["expires_at"] <= time.time():
             raise PermissionError("BLOCKED: offer expired.")
         payload = self._license_payload(row)
-        if not hmac.compare_digest(row["signature"], self._sign(payload)):
+        if not self._verify_signature(payload, row["signature"]):
             raise PermissionError("BLOCKED: license signature or terms were altered.")
         with self.conn:
             cur = self.conn.execute("""UPDATE buddy_asset_licenses SET status='ACTIVE',accepted_at=?
@@ -278,7 +297,7 @@ class MutualConsentVault:
             (asset_id, requester_buddy_uid)).fetchall()
         for row in rows:
             payload = self._license_payload(row)
-            if not hmac.compare_digest(row["signature"], self._sign(payload)):
+            if not self._verify_signature(payload, row["signature"]):
                 continue
             if row["expires_at"] <= time.time():
                 continue
