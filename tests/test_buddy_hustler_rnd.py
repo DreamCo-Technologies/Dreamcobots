@@ -129,6 +129,15 @@ class HustlerRndTests(unittest.TestCase):
             self.assertEqual(len(receipts), 1)
             self.assertEqual(receipts[0]["payload"]["payload"]["opportunity_id"], item.opportunity_id)
 
+    def test_commerce_dispatch_defaults_to_evidence_gap_without_host_rights_verifier(self):
+        with tempfile.TemporaryDirectory() as temp:
+            dispatcher = BuddyHustlerAgentDispatcher(OpportunityLedger(Path(temp) / "watchtower.db"))
+            item = self.opportunity()
+            item.category = "commerce"
+            result = __import__("asyncio").run(dispatcher.dispatch_commerce([item]))
+            self.assertEqual(result["status"], "STAGED_WITH_EVIDENCE_GAPS")
+            self.assertEqual(result["results"][0]["shopping_record"]["status"], "NEEDS_EVIDENCE")
+
     def test_commerce_dispatch_stages_local_product_draft_in_watchtower_shopping_lane(self):
         with tempfile.TemporaryDirectory() as temp:
             ledger = OpportunityLedger(Path(temp) / "watchtower.db")
