@@ -1,0 +1,127 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "urn:dreamco:contracts:curriculum-ownership:v1",
+  "title": "DreamCo Curriculum Ownership Evidence",
+  "type": "object",
+  "required": [
+    "schema",
+    "asset_id",
+    "asset_sha256",
+    "authorship_class",
+    "creator",
+    "contributor_rights",
+    "ownership_status",
+    "source_refs",
+    "created_at"
+  ],
+  "properties": {
+    "schema": {
+      "const": "dreamco.curriculum_ownership.v1"
+    },
+    "asset_id": {
+      "type": "string",
+      "minLength": 1
+    },
+    "asset_sha256": {
+      "type": "string",
+      "pattern": "^[a-f0-9]{64}$"
+    },
+    "authorship_class": {
+      "enum": [
+        "DREAMCO_ORIGINAL",
+        "PUBLIC_DOMAIN_FACTS",
+        "PERMISSIVE_LICENSE",
+        "ATTRIBUTION_REQUIRED",
+        "UNVERIFIED_EXTERNAL",
+        "PROHIBITED"
+      ]
+    },
+    "creator": {
+      "type": "string",
+      "minLength": 1
+    },
+    "contributor_rights": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "contributor_id",
+          "assignment_status"
+        ],
+        "properties": {
+          "contributor_id": {
+            "type": "string"
+          },
+          "assignment_status": {
+            "enum": [
+              "VERIFIED",
+              "PENDING",
+              "NOT_ASSIGNED"
+            ]
+          },
+          "agreement_ref": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    "ownership_status": {
+      "enum": [
+        "CANDIDATE",
+        "RIGHTS_REVIEW_PENDING",
+        "VERIFIED",
+        "REJECTED"
+      ]
+    },
+    "source_refs": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "license_id": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "attribution_text": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "rights_evidence_ref": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "signed_provenance_receipt": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "signature_verification_ref": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "human_reviewer": {
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "created_at": {
+      "type": "string",
+      "format": "date-time"
+    }
+  },
+  "additionalProperties": false
+}
