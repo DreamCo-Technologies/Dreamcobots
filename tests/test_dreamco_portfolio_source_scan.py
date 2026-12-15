@@ -70,6 +70,8 @@ def test_static_findings_become_source_linked_bootcamp_tasks_without_training_ri
 def test_source_scan_markdown_links_each_finding_and_states_limits():
     scan = {
         "repositories_scanned": 1, "repositories_discovered": 1, "coverage_complete": True,
+        "file_scan_totals": {"tracked_files":4,"eligible_text_files":3,"files_scanned":3,
+            "generated_files_excluded":1,"oversized_files_skipped":0,"unreadable_files_skipped":0},
         "summary": {"finding_count": 1, "high_unfinished_production_count": 1,
                     "demo_or_mock_count": 0, "informational_fixture_count": 0},
         "findings": [{"repository": "DreamCo/demo", "path": "src/app.py", "line": 3,
