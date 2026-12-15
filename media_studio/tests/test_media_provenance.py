@@ -15,7 +15,8 @@ class EvidenceLedger:
         return f"evidence-{len(self.receipts)}"
 
 
-def test_provenance_receipt_hashes_actual_render_bytes_and_signs(tmp_path):
+def test_provenance_receipt_hashes_actual_render_bytes_and_signs(tmp_path, monkeypatch):
+    monkeypatch.setenv('BUDDY_SIGNING_MODE', 'local_test')
     output = tmp_path / "render.mp4"
     output.write_bytes(b"actual rendered bytes")
     ledger = EvidenceLedger()
@@ -33,7 +34,8 @@ def test_provenance_receipt_hashes_actual_render_bytes_and_signs(tmp_path):
     assert ledger.receipts[0][0] == "specialist_runtime"
 
 
-def test_provenance_receipt_rejects_outside_root_and_hash_mismatch(tmp_path):
+def test_provenance_receipt_rejects_outside_root_and_hash_mismatch(tmp_path, monkeypatch):
+    monkeypatch.setenv('BUDDY_SIGNING_MODE', 'local_test')
     root = tmp_path / "media"
     root.mkdir()
     outside = tmp_path / "outside.mp4"
