@@ -85,7 +85,7 @@ def validate_release(
             asset_ids.add(asset_id)
         if not isinstance(record.get("asset_sha256"), str) or not SHA256.fullmatch(record["asset_sha256"]):
             errors.append(f"ownership record {asset_id or index} has an invalid SHA-256")
-        if asset_id in expected_asset_hashes and record.get("asset_sha256") != expected_asset_hashes[asset_id]:
+        if isinstance(asset_id, str) and asset_id in expected_asset_hashes and record.get("asset_sha256") != expected_asset_hashes[asset_id]:
             errors.append(f"ownership asset {asset_id} hash does not match compiled curriculum")
         if record.get("ownership_status") != "CANDIDATE":
             errors.append(f"ownership record {asset_id or index} must remain CANDIDATE until independent review")
