@@ -51,7 +51,7 @@ class DailyDistillationMeasurementsTest(unittest.TestCase):
             "evidence_path": evidence_path.name,
             "evidence_sha256": hashlib.sha256(evidence_path.read_bytes()).hexdigest(),
         }
-        if category == CATEGORIES[2]:
+        if category in {CATEGORIES[2], CATEGORIES[3]}:
             event["model_class"] = evidence.get("model_class")
         event["attestation_hmac_sha256"] = hmac.new(
             self.key, canonical(event), hashlib.sha256
@@ -133,10 +133,45 @@ class DailyDistillationMeasurementsTest(unittest.TestCase):
         ]
         report = self.report(events)
         row = report["models"][0]["measurements"]
-        self.assertEqual([row[category]["status"] for category in CATEGORIES], ["passed"] * 3)
-        for category in CATEGORIES:
+        self.assertEqual([row[category]["status"] for category in CATEGORIES[:3]], ["passed"] * 3)
+        self.assertEqual(row[CATEGORIES[3]]["status"], "unknown")
+        for category in CATEGORIES[:3]:
             self.assertEqual(report["fleet"][category]["passed_targets"], 1)
             self.assertEqual(report["fleet"][category]["denominator"], 120)
+        self.assertEqual(report["fleet"][CATEGORIES[3]]["unknown_targets"], 120)
+
+    def test_image_distillation_requires_rights_visual_runtime_and_independent_holdout(self):
+        image = self.evidence / "source-image.png"
+        image.write_bytes(b"rights-cleared test image bytes")
+        visual_output = self.evidence / "visual-output.json"
+        visual_output.write_text(json.dumps({"caption": "synthetic chart with rising trend"}), encoding="utf-8")
+        evidence = {
+            "model_id": "masterbot-001", "model_class": "masterbot", "task_id": "image-task-1",
+            "image_asset_path": image.name,
+            "image_asset_sha256": hashlib.sha256(image.read_bytes()).hexdigest(),
+            "image_source_url": "https://example.org/rights-cleared-image",
+            "image_license": "CC-BY-4.0", "rights_approval_ref": "image-rights-1",
+            "rights_status": "APPROVED_FOR_IMAGE_DISTILLATION",
+            "visual_output_path": visual_output.name,
+            "visual_output_sha256": hashlib.sha256(visual_output.read_bytes()).hexdigest(),
+            "visual_runtime": {"vision_capable": True, "runtime_id": "vision-runtime-1"},
+            "assessment": {"evaluator_id": "visual-eval-1", "passed": True,
+                "independent_holdout": True, "holdout_used_for_training": False},
+        }
+        event = self.event("image-1", "masterbot-001", CATEGORIES[3], evidence)
+        report = self.report([event])
+        row = report["models"][0]["measurements"]
+        self.assertEqual(row[CATEGORIES[3]]["status"], "passed")
+        self.assertEqual(row[CATEGORIES[0]]["status"], "unknown")
+        self.assertEqual(row[CATEGORIES[1]]["status"], "unknown")
+        self.assertEqual(row[CATEGORIES[2]]["status"], "unknown")
+        self.assertEqual(report["fleet"][CATEGORIES[3]]["passed_targets"], 1)
+
+    def test_image_distillation_without_vision_runtime_or_rights_is_blocked(self):
+        evidence = {"model_id":"masterbot-001","model_class":"masterbot","task_id":"image-task-2"}
+        event = self.event("image-2", "masterbot-001", CATEGORIES[3], evidence)
+        report = self.report([event])
+        self.assertEqual(report["models"][0]["measurements"][CATEGORIES[3]]["status"], "blocked")
 
     def test_invalid_attestation_never_passes(self):
         event = self.event("study-2", "masterbot-001", CATEGORIES[0], {
