@@ -1,0 +1,45 @@
+{
+  "schema": "dreamco.training_college.curriculum.v1",
+  "curriculum_id": "curriculum_dora_aft",
+  "college_id": "college_2_supervised_peft",
+  "strategy_id": "dora",
+  "companion_capability": "assistant_only_label_masking",
+  "status": "implemented_unverified",
+  "implementation": "training_college/college_2_supervised_peft/dora_aft.py",
+  "tests": "tests/test_dora_aft.py",
+  "base_contract": "training_college.core.TrainerStrategy",
+  "baseline": {
+    "strategy_id": "college0.ngram_markov",
+    "metric": "perplexity",
+    "direction": "minimize",
+    "promotion_rule": "candidate improvement_over_baseline > 0"
+  },
+  "model_tiers": [
+    {"parameters": 45038208, "tier": "45M"},
+    {"parameters": 350000000, "tier": "350M"},
+    {"parameters": 1000000000, "tier": "1B"}
+  ],
+  "objectives": [
+    "Implement DoRA as trainable magnitude plus normalized low-rank direction while freezing base weights.",
+    "Generate labels only from exact assistant role spans; mask all system, user, assistant-header, tool, and padding positions with -100.",
+    "Keep attention masks independent from label masks and support block-diagonal causal masks for packed sequences.",
+    "Bind training and private holdout records to independently verified dataset manifests, rights, provenance, split receipts, and tokenizer SHA-256.",
+    "Measure real adapter parameter updates and verify frozen base parameters and buffers remain unchanged.",
+    "Checkpoint adapter, optimizer, scheduler, model identity, immutable revision, tokenizer fingerprint, and verified dataset binding.",
+    "Restore only when checkpoint SHA-256, base identity, tokenizer, configuration, tensor names, and tensor shapes match.",
+    "Load, unload, and merge adapters with numerical parity verification.",
+    "Evaluate assistant-target perplexity on the exact private holdout and compare against the College 0 Markov baseline."
+  ],
+  "graduation_gates": [
+    "All unit, numerical, role-span, padding, packed-sequence, checkpoint, restore, and adapter lifecycle tests pass.",
+    "At least one real optimizer step changes adapter parameters.",
+    "Frozen base parameter and buffer fingerprints remain identical.",
+    "Training and holdout data bindings are distinct, verified, and enforced by the strategy.",
+    "Candidate perplexity is strictly better than the comparable Markov baseline before separate promotion review."
+  ],
+  "non_claims": [
+    "A passing unit test does not prove any canonical 120-target model has been trained.",
+    "A DoRA adapter does not count as an independent full-weight MasterBot or domain model.",
+    "No model download, production deployment, or real 45M/350M/1B training run is performed by this curriculum."
+  ]
+}
