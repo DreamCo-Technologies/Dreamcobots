@@ -11,11 +11,12 @@ permissions:
   issues: write
 
 concurrency:
-  group: dreamco-pr-trust-${{ github.event.pull_request.number }}
+  group: dreamco-pr-trust-${{ github.event.pull_request.number || github.run_id }}
   cancel-in-progress: true
 
 jobs:
   review-and-triage:
+    if: github.event_name == 'pull_request_target'
     name: PR Trust and MR Issue Gate
     runs-on: ubuntu-latest
     timeout-minutes: 8
