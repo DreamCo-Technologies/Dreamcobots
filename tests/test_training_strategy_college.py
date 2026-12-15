@@ -94,6 +94,11 @@ def canonical_catalog():
             "canonical_division_count": 120, "divisions": divisions}
 
 
+class WrongSplitCandidate(BetterCandidate):
+    def evaluate(self, holdout_records, *, suite_id, split_id):
+        return MetricResult("perplexity", 1.0, "minimize", suite_id, "wrong-private-split", 4)
+
+
 class WorseCandidate(BetterCandidate):
     def __init__(self):
         super().__init__()
@@ -242,6 +247,21 @@ class TrainingStrategyCollegeTests(unittest.TestCase):
                     suite_id="language-v1", split_id="sealed-holdout-v1",
                     checkpoint_path=Path(directory) / "candidate.json",
                     evidence_ledger=Path(directory) / "evidence.jsonl")
+
+    def test_candidate_cannot_claim_a_different_private_holdout_split(self):
+        train = [{"record_id": "t1", "dataset_id": "training-dataset-v1",
+                  "split_id": "train-split-v1", "text": "red blue red"}]
+        holdout = [{"record_id": "h1", "dataset_id": "private-holdout-v1",
+                    "split_id": "sealed-holdout-v1", "text": "red blue green"}]
+        with tempfile.TemporaryDirectory() as directory:
+            with self.assertRaisesRegex(TrainingContractError, "exact private holdout split"):
+                certify_strategy(
+                    candidate=WrongSplitCandidate(), baseline=NGramMarkovStrategy(),
+                    train_records=train, holdout_records=holdout, data_binding=verified_binding(),
+                    division_target="masterbot-001", suite_id="language-v1", split_id="sealed-holdout-v1",
+                    checkpoint_path=Path(directory) / "wrong-split.json",
+                    evidence_ledger=Path(directory) / "evidence.jsonl",
+                )
 
     def test_negative_improvement_threshold_is_rejected(self):
         with tempfile.TemporaryDirectory() as directory:
