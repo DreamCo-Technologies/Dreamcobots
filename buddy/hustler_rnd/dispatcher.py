@@ -66,8 +66,18 @@ class BuddyHustlerAgentDispatcher:
         rows = []
         for item in opportunities:
             item.validate()
+            risk_review = self.gatekeeper.review({
+                "action_type": "pricing_analysis", "opportunity_id": item.opportunity_id,
+                "external_side_effects": False,
+            })
+            if not risk_review["allowed"]:
+                rows.append({"opportunity_id": item.opportunity_id, "status": "BLOCKED_BY_RISK_GATE",
+                             "risk_review": risk_review, "external_side_effects": False})
+                continue
             if item.category.strip().lower() in {"commerce", "ecommerce", "e-commerce", "shopping", "product_arbitrage"}:
-                rows.append(self._stage_commerce(item))
+                commerce_result = self._stage_commerce(item)
+                commerce_result["risk_review"] = risk_review
+                rows.append(commerce_result)
                 continue
             self.scout.score(item)
             controls = dict(item.controls)
@@ -92,7 +102,7 @@ class BuddyHustlerAgentDispatcher:
                            else WorkStatus.NEEDS_EVIDENCE)
             spec = self.builder.build_spec(item)
             rows.append({"opportunity_id": item.opportunity_id, "watchtower_plan": plan_data,
-                         "receipt_id": receipt_id, "builder_spec": spec})
+                         "receipt_id": receipt_id, "builder_spec": spec, "risk_review": risk_review})
         complete = bool(rows) and all(
             row.get("watchtower_plan", {}).get("status") == "review_required"
             or row.get("shopping_record", {}).get("status") == "LOCAL_DRAFT_NOT_PUBLISHED"
@@ -106,6 +116,14 @@ class BuddyHustlerAgentDispatcher:
                 "external_side_effects": False, "spending_enabled": False}
 
     def _stage_commerce(self, item: Opportunity) -> dict[str, Any]:
+        risk_review = self.gatekeeper.review({
+            "action_type": "product_page_draft", "opportunity_id": item.opportunity_id,
+            "external_side_effects": False,
+        })
+        if not risk_review["allowed"]:
+            return {"opportunity_id": item.opportunity_id, "shopping_record": {
+                "status": "BLOCKED_BY_RISK_GATE", "external_side_effects": False},
+                "risk_review": risk_review}
         self.scout.score(item)
         rights_ok = bool(item.evidence) and all(
             ref.rights_status in {"VERIFIED", "APPROVED_FOR_COMMERCIAL_USE"}
@@ -129,7 +147,8 @@ class BuddyHustlerAgentDispatcher:
                       "external_side_effects": False}
         receipt_id = self.ledger.record_receipt("shopping", staged)
         return {"opportunity_id": item.opportunity_id, "shopping_record": staged,
-                "receipt_id": receipt_id, "builder_spec": self.builder.build_spec(item)}
+                "receipt_id": receipt_id, "builder_spec": self.builder.build_spec(item),
+                "risk_review": risk_review}
 
     async def dispatch_commerce(self, opportunities: list[Opportunity]) -> dict[str, Any]:
         if not isinstance(opportunities, list) or len(opportunities) > 100:
@@ -157,6 +176,19 @@ class BuddyHustlerAgentDispatcher:
     def _dispatch_rd_sync(self, opportunities: list[Opportunity]) -> dict[str, Any]:
         rows = []
         for item in opportunities:
+            risk_review = self.gatekeeper.review({
+                "action_type": "research_query", "opportunity_id": item.opportunity_id,
+                "external_side_effects": False,
+            })
+            if not risk_review["allowed"]:
+                hypothesis = {"status": "BLOCKED_BY_RISK_GATE", "clinical_or_product_claim_authorized": False,
+                              "patentability_or_novelty_established": False}
+                receipt_id = self.ledger.record_receipt("inventor_support", {
+                    "opportunity_id": item.opportunity_id, "title": item.title, "hypothesis_record": hypothesis,
+                })
+                rows.append({"opportunity_id": item.opportunity_id, "hypothesis": hypothesis,
+                             "receipt_id": receipt_id, "risk_review": risk_review})
+                continue
             self.scout.score(item)
             finding_keys = {(str(row.get("source_id")), str(row.get("record_id")))
                             for row in item.findings if isinstance(row, dict)}
@@ -179,7 +211,7 @@ class BuddyHustlerAgentDispatcher:
                 item.status = WorkStatus.NEEDS_EVIDENCE
             spec = self.builder.build_spec(item)
             rows.append({"opportunity_id": item.opportunity_id, "hypothesis": hypothesis,
-                         "receipt_id": receipt_id, "builder_spec": spec})
+                         "receipt_id": receipt_id, "builder_spec": spec, "risk_review": risk_review})
         ready = bool(rows) and all(row["hypothesis"]["status"] == "HYPOTHESIS_ONLY" for row in rows)
         return {"mode": Mode.RND_INVENTION.value,
                 "status": "HYPOTHESES_STAGED_FOR_REVIEW" if ready else "STAGED_WITH_EVIDENCE_GAPS",
