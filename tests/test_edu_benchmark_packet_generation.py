@@ -21,9 +21,9 @@ class PacketGenerationIsolationTests(unittest.TestCase):
                 MODULE.HERE / "school_college" / "SC-example.packet.json",
                 MODULE.HERE / "frontier" / "F0.packet.json",
             ]
-            before = {path: hashlib.sha256(path.read_bytes()).hexdigest() for path in tracked}
+            before = {path: hashlib.sha256(path.read_bytes()).hexdigest() if path.exists() else None for path in tracked}
             self.assertEqual(MODULE.main(["--output-dir", str(output)]), 0)
-            after = {path: hashlib.sha256(path.read_bytes()).hexdigest() for path in tracked}
+            after = {path: hashlib.sha256(path.read_bytes()).hexdigest() if path.exists() else None for path in tracked}
             self.assertEqual(after, before)
             expected = [
                 "bootcamp/BC-universal-1000-smoke.packet.json",
