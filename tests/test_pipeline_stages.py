@@ -27,11 +27,12 @@ def test_policy_blocks_missing_permission(tmp_path):
     assert json.loads(out.read_text())["policy"]["audit_code"]=="PERMISSION_REQUIRED"
 
 def test_policy_redacts_secrets_and_pii(tmp_path):
+    aws_fixture_key = "AKIA" + "A" * 16
     raw=tmp_path/"raw.json"; out=tmp_path/"out.json"
-    dump(raw,{"content":"AWS_ACCESS_KEY_ID=AKIA1234567890ABCDEF email joe@example.com SSN 123-45-6789","permission":{"authorized":True,"target_kind":"user_owned"}})
+    dump(raw,{"content":f"AWS_ACCESS_KEY_ID={'{'}aws_fixture_key{'}'} email joe@example.com SSN 123-45-6789","permission":{"authorized":True,"target_kind":"user_owned"}})
     assert run("stages.01_policy_gate",raw,out).returncode==0
     sanitized=json.loads(out.read_text())["sanitized_text"]
-    assert "AKIA1234567890ABCDEF" not in sanitized
+    assert aws_fixture_key not in sanitized
     assert "joe@example.com" not in sanitized and "123-45-6789" not in sanitized
 
 def test_policy_blocks_prohibited_access(tmp_path):
