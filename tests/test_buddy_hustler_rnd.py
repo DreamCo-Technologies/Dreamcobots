@@ -134,6 +134,21 @@ class HustlerRndTests(unittest.TestCase):
             self.assertEqual(result["status"], "STAGED_WITH_EVIDENCE_GAPS")
             self.assertEqual(result["results"][0]["hypothesis"]["status"], "NEEDS_EVIDENCE")
 
+    def test_rd_dispatch_rejects_two_records_from_the_same_source(self):
+        with tempfile.TemporaryDirectory() as temp:
+            dispatcher = BuddyHustlerAgentDispatcher(OpportunityLedger(Path(temp) / "watchtower.db"))
+            item = self.opportunity(Mode.RND_INVENTION)
+            item.evidence = [
+                EvidenceRef("pubmed", "1", "https://pubmed.ncbi.nlm.nih.gov/1/", "2026-12-14T00:00:00Z", "a" * 64),
+                EvidenceRef("pubmed", "2", "https://pubmed.ncbi.nlm.nih.gov/2/", "2026-12-14T00:00:00Z", "b" * 64),
+            ]
+            item.findings = [
+                {"source_id": "pubmed", "record_id": "1", "finding": "Finding A"},
+                {"source_id": "pubmed", "record_id": "2", "finding": "Finding B"},
+            ]
+            result = __import__("asyncio").run(dispatcher.dispatch_rd([item]))
+            self.assertEqual(result["results"][0]["hypothesis"]["status"], "NEEDS_EVIDENCE")
+
     def test_rd_dispatch_stages_hypothesis_only_with_matching_sources(self):
         with tempfile.TemporaryDirectory() as temp:
             dispatcher = BuddyHustlerAgentDispatcher(OpportunityLedger(Path(temp) / "watchtower.db"))
