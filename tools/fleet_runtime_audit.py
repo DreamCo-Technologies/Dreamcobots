@@ -749,9 +749,17 @@ def render_report(status: dict[str, Any], rows: list[dict[str, Any]]) -> str:
     lines += ["", f"## Spec-only bots ({len(spec)})", "", ", ".join(f"`{r['slug']}`" for r in spec), ""]
     tested = [r for r in rows if STATE_RANK[r["state"]] >= STATE_RANK["TESTED"]]
     hand = [r for r in tested if r.get("fixture_origin") == "hand-written"]
-    lines += [f"## Bots at TESTED or above ({len(tested)})", "",
-              f"{len(tested) - len(hand)} via generated fixtures (`fixture_generated`), {len(hand)} via hand-written fixtures: "
-              + ", ".join(f"`{r['slug']}`" for r in hand), ""]
+    generated_fixture_passes = [
+        r for r in rows
+        if r.get("fixture_origin") == "generated" and "fixture_failed" not in r.get("blocked_reasons", [])
+    ]
+    lines += [
+        f"## Bots at TESTED or above ({len(tested)})", "",
+        f"{len(hand)} backed by reviewed hand-written bot-specific fixtures: "
+        + ", ".join(f"`{r['slug']}`" for r in hand), "",
+        f"Generated fixture adapter smokes passed ({len(generated_fixture_passes)}): not counted as bot-specific TESTED evidence.",
+        "",
+    ]
     policy: dict[str, list[str]] = {}
     for r in rows:
         policy.setdefault(r.get("run_policy", "spec_only"), []).append(r["slug"])
