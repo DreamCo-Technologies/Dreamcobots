@@ -215,8 +215,12 @@ DIVISIONS_PATH = ROOT / "config" / "bots" / "division-manifests.generated.json"
 
 
 def audit_divisions(rows: list[dict[str, Any]], unit_ok: bool | None) -> list[dict[str, Any]]:
-    """Per-division state: SPEC_ONLY (no runnable source), BLOCKED (division smoke fails),
-    IMPLEMENTED (smoke passes, engine unit tests not green) or TESTED."""
+    """Per-division state: SPEC_ONLY, BLOCKED, IMPLEMENTED, or TESTED.
+
+    TESTED requires green division/engine smoke plus at least one passing
+    hand-written bot-specific fixture in that division. Generated fixtures
+    alone are adapter checks and cannot promote a division.
+    """
     from buddy.fleet_runtime.divisions import division_smoke
 
     if not DIVISIONS_PATH.exists():
