@@ -31,4 +31,4 @@ The SQLite FTS reference test skips explicitly if the local SQLite build lacks F
 
 The Python reference now matches the Swift-side bounded timestamp rule: every accepted timestamp must be a real UTC calendar time in exact `YYYY-MM-DDTHH:MM:SS.ffffffZ` form. Offsets, missing fractional seconds, variable precision, and impossible calendar dates are rejected as malformed input. This fixed-width UTC representation makes timestamp string ordering chronological.
 
-For duplicate event IDs, the greatest timestamp wins. If two records for the same ID have the same timestamp, the lexicographically greatest canonical JSON representation (sorted keys, compact separators, UTF-8 content) wins. This tie-break is independent of input order. The output ordering remains timestamp then event ID.
+For duplicate event IDs, the greatest timestamp wins. If two records for the same ID have the same timestamp, the first occurrence wins. This matches the existing Python, C, Rust, and Swift submissions; input order is therefore part of the fixed challenge input. The output ordering remains timestamp then event ID.
