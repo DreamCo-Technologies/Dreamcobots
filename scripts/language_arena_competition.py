@@ -132,6 +132,14 @@ class LanguageArenaEngine:
                     SET peak_rss_bytes_value = CASE WHEN peak_rss_bytes > 0 THEN peak_rss_bytes ELSE NULL END,
                         peak_rss_status = CASE WHEN peak_rss_bytes > 0 THEN 'MEASURED' ELSE 'UNAVAILABLE' END
                 """)
+            elif "peak_rss_status" not in original_columns:
+                conn.execute("""
+                    UPDATE language_arena_runs
+                    SET peak_rss_status = CASE
+                        WHEN peak_rss_bytes_value IS NULL THEN 'UNAVAILABLE'
+                        ELSE 'MEASURED'
+                    END
+                """)
             if "toolchain_available" not in original_columns:
                 conn.execute("UPDATE language_arena_runs SET toolchain_available = 1 WHERE compiled = 1")
             conn.execute("""CREATE TABLE IF NOT EXISTS language_arena_elo (
