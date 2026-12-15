@@ -534,6 +534,75 @@ class ConsentPolicyStore:
                 raise
         return token
 
+    def preview_invite(self, token: str) -> dict:
+        """Verify a signed invite and return its exact terms without consuming it."""
+        try:
+            invite_id, nonce_text, signature_text = token.split(".")
+            nonce, signature = _unb64(nonce_text), _unb64(signature_text)
+        except Exception as exc:
+            raise ConsentPolicyError("invalid invite token") from exc
+        with self._connect() as db:
+            invite = db.execute("SELECT * FROM media_invites WHERE invite_id=?", (invite_id,)).fetchone()
+        if invite is None or invite["consumed_at"] is not None or invite["expires_at"] <= self._clock():
+            raise ConsentPolicyError("invite is unknown, consumed, or expired")
+        if not hmac.compare_digest(hashlib.sha256(nonce).hexdigest(), invite["nonce_sha256"]):
+            raise ConsentPolicyError("invite nonce mismatch")
+        channels = json.loads(invite["requested_channels"])
+        territories = json.loads(invite["requested_territories"])
+        transformations = json.loads(invite["allowed_transformations"])
+        signing = {
+            "signing_key_id": invite["signing_key_id"],
+            "signing_key_version": invite["signing_key_version"],
+            "signing_algorithm": invite["signing_algorithm"],
+            "signing_context": invite["signing_context"],
+        }
+        signed_fields = {
+            "invite_id": invite_id, "nonce": nonce_text, "tenant_id": invite["tenant_id"],
+            "inviter_id": invite["inviter_id"], "purposes": json.loads(invite["requested_purposes"]),
+            "operations": json.loads(invite["requested_operations"]),
+            "commercial": bool(invite["commercial_requested"]), "expires_at": invite["expires_at"],
+            "asset_id": invite["asset_id"], "intended_subject_id": invite["intended_subject_id"],
+            "requested_modality": invite["requested_modality"], "channels": channels,
+            "territories": territories, "transformations": transformations,
+            "attribution_required": bool(invite["attribution_required"]),
+            "allow_sublicensing": bool(invite["allow_sublicensing"]),
+            "synthetic_disclosure_required": bool(invite["synthetic_disclosure_required"]),
+            "tier": invite["tier"], "royalty_bps": invite["royalty_bps"],
+            "price_cents": invite["price_cents"], **signing,
+        }
+        signature_valid = False
+        if signing["signing_key_id"] == self.signer.key_id and signing["signing_key_version"] == self.signer.key_version and signing["signing_algorithm"] == self.signer.algorithm and signing["signing_context"] == self.signer.signing_context:
+            signature_valid = self.signer.verify_digest(
+                canonical_payload_digest(signed_fields), base64.b64encode(signature).decode("ascii")
+            )
+        if not signature_valid and signing["signing_key_id"] == "legacy-hmac" and not invite["asset_id"] and not channels and not territories:
+            legacy_fields = {
+                "invite_id": invite_id, "nonce": nonce_text, "tenant_id": invite["tenant_id"],
+                "inviter_id": invite["inviter_id"], "purposes": json.loads(invite["requested_purposes"]),
+                "operations": json.loads(invite["requested_operations"]),
+                "commercial": bool(invite["commercial_requested"]), "expires_at": invite["expires_at"],
+            }
+            legacy_expected = hmac.new(self._invite_key, _canonical(legacy_fields), hashlib.sha256).digest()
+            signature_valid = hmac.compare_digest(legacy_expected, signature)
+        if not signature_valid:
+            raise ConsentPolicyError("invite signature or signing-key metadata is invalid")
+        return {
+            "invite_id": invite_id, "tenant_id": invite["tenant_id"],
+            "inviter_id": invite["inviter_id"], "intended_subject_id": invite["intended_subject_id"],
+            "asset_id": invite["asset_id"], "modality": invite["requested_modality"],
+            "purposes": json.loads(invite["requested_purposes"]),
+            "operations": json.loads(invite["requested_operations"]),
+            "commercial": bool(invite["commercial_requested"]),
+            "channels": channels, "territories": territories,
+            "transformations": transformations,
+            "attribution_required": bool(invite["attribution_required"]),
+            "allow_sublicensing": bool(invite["allow_sublicensing"]),
+            "synthetic_disclosure_required": bool(invite["synthetic_disclosure_required"]),
+            "tier": invite["tier"], "royalty_bps": invite["royalty_bps"],
+            "price_cents": invite["price_cents"], "expires_at": invite["expires_at"],
+            **signing,
+        }
+
     def accept_invite(
         self, token: str, *, authenticated_subject_id: str, modality: str, asset_id: str,
         approved_purposes: Iterable[str], approved_operations: Iterable[str],
