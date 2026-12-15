@@ -175,7 +175,7 @@ class TrainingStrategyCollegeTests(unittest.TestCase):
                     division_target="masterbot:001", suite_id="language-v1", split_id="sealed-holdout-v1",
                     checkpoint_path=same_path, evidence_ledger=same_path)
 
-    def test_certification_rejects_noop_checkpoint_export_even_if_destination_exists(self):
+    def test_certification_rejects_preexisting_checkpoint_destination(self):
         class NoopCandidate(BetterCandidate):
             def export_checkpoint(self, destination: Path):
                 return {"format": "no-op"}
@@ -189,6 +189,31 @@ class TrainingStrategyCollegeTests(unittest.TestCase):
                     train_records=train, holdout_records=holdout, data_binding=verified_binding(),
                     division_target="masterbot:001", suite_id="language-v1", split_id="sealed-holdout-v1",
                     checkpoint_path=destination, evidence_ledger=Path(directory) / "evidence.jsonl")
+
+    def test_certification_rejects_noop_checkpoint_export(self):
+        class NoopCandidate(BetterCandidate):
+            def export_checkpoint(self, destination: Path):
+                return {"format": "no-op"}
+        train = [{"record_id": "t1", "dataset_id": "training-dataset-v1", "split_id": "train-split-v1", "text": "a b"}]
+        holdout = [{"record_id": "h1", "dataset_id": "private-holdout-v1", "split_id": "sealed-holdout-v1", "text": "a b"}]
+        with tempfile.TemporaryDirectory() as directory:
+            with self.assertRaisesRegex(TrainingContractError, "fresh, non-empty regular staging file"):
+                certify_strategy(candidate=NoopCandidate(), baseline=NGramMarkovStrategy(),
+                    train_records=train, holdout_records=holdout, data_binding=verified_binding(),
+                    division_target="masterbot:001", suite_id="language-v1", split_id="sealed-holdout-v1",
+                    checkpoint_path=Path(directory) / "candidate.json",
+                    evidence_ledger=Path(directory) / "evidence.jsonl")
+
+    def test_certification_rejects_records_not_bound_to_verified_split(self):
+        train = [{"record_id": "t1", "dataset_id": "other-dataset", "split_id": "train-split-v1", "text": "a b"}]
+        holdout = [{"record_id": "h1", "dataset_id": "private-holdout-v1", "split_id": "sealed-holdout-v1", "text": "a b"}]
+        with tempfile.TemporaryDirectory() as directory:
+            with self.assertRaisesRegex(TrainingContractError, "outside its verified dataset split"):
+                certify_strategy(candidate=BetterCandidate(), baseline=NGramMarkovStrategy(),
+                    train_records=train, holdout_records=holdout, data_binding=verified_binding(),
+                    division_target="masterbot:001", suite_id="language-v1", split_id="sealed-holdout-v1",
+                    checkpoint_path=Path(directory) / "candidate.json",
+                    evidence_ledger=Path(directory) / "evidence.jsonl")
 
 
 if __name__ == "__main__":
