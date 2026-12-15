@@ -181,7 +181,7 @@ class DailyDistillationMeasurementsTest(unittest.TestCase):
         self.write_events([event])
         report = build_report(self.registry, self.events, self.evidence, "2026-12-14", None)
         self.assertEqual(report["models"][0]["measurements"][CATEGORIES[0]]["status"], "blocked")
-        self.assertEqual(report["models"][0]["measurements"][CATEGORIES[0]]["reason"], "trusted_hmac_key_unavailable")
+        self.assertIn("trusted_hmac_key_unavailable", report["models"][0]["measurements"][CATEGORIES[0]]["blockers"])
 
     def test_invalid_attestation_never_passes(self):
         event = self.event("study-2", "masterbot-001", CATEGORIES[0], {
