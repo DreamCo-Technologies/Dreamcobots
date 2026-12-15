@@ -6,6 +6,23 @@ import yaml
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def test_fleet_audits_install_repository_ci_tool_dependencies():
+    workflow = yaml.safe_load(
+        (ROOT / ".github/workflows/fleet-runtime-truth.yml").read_text(encoding="utf-8")
+    )
+    requirements = (ROOT / "requirements-ci-tools.txt").read_text(encoding="utf-8")
+    assert "jsonschema>=4.22,<5" in requirements
+    for job_name in ("gate", "full-audit"):
+        steps = workflow["jobs"][job_name]["steps"]
+        install_commands = [
+            str(step.get("run", ""))
+            for step in steps
+            if "pip install" in str(step.get("run", ""))
+        ]
+        assert install_commands, f"{job_name} has no dependency installation step"
+        assert all("-r requirements-ci-tools.txt" in command for command in install_commands)
+
+
 def test_fleet_runtime_full_audit_installs_scipy_from_declared_learning_requirements():
     workflow = yaml.safe_load(
         (ROOT / ".github/workflows/fleet-runtime-truth.yml").read_text(encoding="utf-8")
