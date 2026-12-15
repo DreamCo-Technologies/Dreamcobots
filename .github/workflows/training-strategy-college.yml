@@ -12,6 +12,7 @@ on:
     branches: [main]
     paths:
       - "training_college/**"
+      - "tests/test_dora_aft.py"
       - "tests/test_training_strategy_college.py"
       - "docs/TRAINING_STRATEGY_COLLEGE.md"
       - ".github/workflows/training-strategy-college.yml"
