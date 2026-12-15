@@ -68,6 +68,8 @@ A guide enters internal search and the course queue only after it is approved an
 
 - Each exam is keyed to a unique repository test-cycle ID; duplicate cycle IDs are rejected. The question set and private answer key are stored in `~/.dreamco/engineering_action_traces.sqlite3` outside the repository; `load_exam()` reloads the instructor-side grading record. Only the question set is presented to Buddy.
 - Buddy must answer all 100 questions. The minimum objective score is 92/100.
+- A score of 92–99/100 permits supervised engineering only; it does not count as mastery. Scores below 92 or failed practical checks require targeted remediation followed by a new, cycle-specific examination.
+- Full engineering mastery requires three distinct exam forms, each scored 100/100 with all five practical checks passing and an independent signed reviewer attestation. Reused question-set hashes, duplicate cycles, modified grading results, and unpersisted results are rejected.
 - Qualification requires an Ed25519-signed reviewer attestation from an identity listed in `config/buddy-engineering-reviewers.json`; the policy is default-deny and ships with no trusted reviewers.
 - The signed attestation binds the reviewer, candidate, exact exam cycle, question-set SHA-256, all five practical check results, and their evidence references. Evidence references must be GitHub Actions run URLs or full SHA-256 digests.
 - Self-review, untrusted reviewers, unsigned evidence, altered evidence references, and failed practical checks are rejected even at 100/100.
