@@ -5,6 +5,7 @@ from buddy.training.vision_training import (
     VisionTrainingError,
     _validate_gate,
     _validate_manifest,
+    _validate_device,
     train_image_classifier,
 )
 
@@ -78,19 +79,19 @@ class VisionTrainingGateTests(unittest.TestCase):
             train_image_classifier(
                 model=None, train_loader=None, private_holdout_loader=None,
                 optimizer=None, criterion=None, dataset_manifest=data,
-                gate_result={}, checkpoint_path="not-created.pt"
+                readiness_config_path="missing-readiness.json",
+                source_commit_sha="a" * 40,
+                estimated_cost_usd=0.0,
+                estimated_gpu_hours=0.0,
+                checkpoint_path="not-created.pt"
             )
 
     def test_accelerator_device_is_blocked_until_signed_device_allowlist_exists(self):
         data = manifest()
-        gate = gate_for(data)
         _validate_manifest(data)
         with self.assertRaisesRegex(VisionTrainingError, "CPU only"):
-            train_image_classifier(
-                model=object(), train_loader=object(), private_holdout_loader=object(),
-                optimizer=object(), criterion=object(), dataset_manifest=data,
-                gate_result=gate, checkpoint_path="not-created.pt", device="cuda"
-            )
+            _validate_device("cuda")
+        _validate_device("cpu")
 
 
 if __name__ == "__main__":
