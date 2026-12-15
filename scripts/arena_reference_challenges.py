@@ -18,42 +18,84 @@ from typing import Any
 
 
 def normalize_event_lines(lines: list[str]) -> dict[str, Any]:
+    """Normalize bounded JSONL records using the shared VC-LOG-001 contract."""
     accepted: dict[str, dict[str, Any]] = {}
     malformed: list[dict[str, Any]] = []
+    valid_count = 0
+    max_safe_number = 9_007_199_254_740_991
+
+    def reject_constant(_value: str) -> None:
+        raise ValueError("invalid_json")
+
+    def is_scalar(value: Any) -> bool:
+        if value is None or isinstance(value, (str, bool)):
+            return True
+        if isinstance(value, int):
+            return abs(value) <= max_safe_number
+        return isinstance(value, float) and math.isfinite(value) and abs(value) <= max_safe_number
+
     for line_number, line in enumerate(lines, 1):
+        if len(line.encode("utf-8")) > 65_536:
+            malformed.append({"line": line_number, "error": "line_exceeds_size_limit"})
+            continue
         try:
-            row = json.loads(line)
-            if not isinstance(row, dict):
-                raise ValueError("record must be an object")
-            event_id = str(row.get("event_id", "")).strip()
-            timestamp = str(row.get("timestamp", "")).strip()
-            event_type = str(row.get("event_type", "")).strip().lower()
-            if not event_id or not timestamp or not event_type:
-                raise ValueError("event_id, timestamp and event_type are required")
-            if not re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{6}Z", timestamp):
-                raise ValueError("timestamp must use UTC YYYY-MM-DDTHH:MM:SS.ffffffZ")
-            try:
-                datetime.strptime(timestamp, "%Y-%m-%dT%H:%M:%S.%fZ")
-            except ValueError as exc:
-                raise ValueError("timestamp is not a valid UTC calendar time") from exc
-            normalized = {str(k).strip(): v for k, v in row.items() if str(k).strip()}
-            normalized.update({"event_id": event_id, "timestamp": timestamp, "event_type": event_type})
-            previous = accepted.get(event_id)
-            canonical = json.dumps(normalized, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
-            previous_canonical = (
-                json.dumps(previous, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
-                if previous is not None else ""
-            )
-            # Newest timestamp wins; equal timestamps use a content-based tie-break,
-            # so input ordering cannot change the deduplicated result.
-            if previous is None or timestamp > previous["timestamp"] or (
-                timestamp == previous["timestamp"] and canonical > previous_canonical
-            ):
-                accepted[event_id] = normalized
-        except (json.JSONDecodeError, ValueError, TypeError) as exc:
-            malformed.append({"line": line_number, "error": str(exc)})
+            row = json.loads(line, parse_constant=reject_constant)
+        except (json.JSONDecodeError, ValueError, TypeError):
+            malformed.append({"line": line_number, "error": "invalid_json"})
+            continue
+        if not isinstance(row, dict):
+            malformed.append({"line": line_number, "error": "record_must_be_object"})
+            continue
+
+        normalized: dict[str, Any] = {}
+        for key, value in row.items():
+            clean_key = str(key).strip(" \\t\\r\\n\\v\\f")
+            if clean_key:
+                normalized[clean_key] = value
+        if any(not is_scalar(value) for value in normalized.values()):
+            malformed.append({"line": line_number, "error": "optional_fields_must_be_scalar"})
+            continue
+
+        required = [normalized.get("event_id"), normalized.get("timestamp"), normalized.get("event_type")]
+        if any(
+            not isinstance(value, str)
+            or not value.strip(" \\t\\r\\n\\v\\f")
+            or not value.strip(" \\t\\r\\n\\v\\f").isascii()
+            or any(ord(character) < 0x20 or ord(character) == 0x7f
+                   for character in value.strip(" \\t\\r\\n\\v\\f"))
+            for value in required
+        ):
+            malformed.append({
+                "line": line_number,
+                "error": "required_fields_must_be_nonempty_ascii_strings",
+            })
+            continue
+
+        event_id = required[0].strip(" \\t\\r\\n\\v\\f")
+        timestamp = required[1].strip(" \\t\\r\\n\\v\\f")
+        event_type = required[2].strip(" \\t\\r\\n\\v\\f").lower()
+        if not re.fullmatch(r"\\d{4}-\\d{2}-\\d{2}T\\d{2}:\\d{2}:\\d{2}\\.\\d{6}Z", timestamp):
+            malformed.append({"line": line_number, "error": "timestamp_must_be_canonical_utc_microseconds"})
+            continue
+        try:
+            datetime.strptime(timestamp, "%Y-%m-%dT%H:%M:%S.%fZ")
+        except ValueError:
+            malformed.append({"line": line_number, "error": "timestamp_must_be_canonical_utc_microseconds"})
+            continue
+
+        normalized.update({"event_id": event_id, "timestamp": timestamp, "event_type": event_type})
+        valid_count += 1
+        previous = accepted.get(event_id)
+        # Shared rule: newest timestamp wins; equal timestamps preserve first occurrence.
+        if previous is None or timestamp > previous["timestamp"]:
+            accepted[event_id] = normalized
+
     records = sorted(accepted.values(), key=lambda row: (row["timestamp"], row["event_id"]))
-    return {"records": records, "malformed": malformed, "duplicate_ids_resolved": len(lines) - len(records) - len(malformed)}
+    return {
+        "records": records,
+        "malformed": malformed,
+        "duplicate_ids_resolved": valid_count - len(records),
+    }
 
 
 def extract_python_ast_graph(source: str) -> dict[str, Any]:
