@@ -426,7 +426,7 @@ def _verify_reviewer_attestation(
         policy = json.loads(trust_path.read_text(encoding="utf-8"))
     except (OSError, json.JSONDecodeError) as exc:
         raise PermissionError("trusted engineering reviewer policy is unavailable") from exc
-    if policy.get("schema") != "dreamco.buddy_engineering_reviewers.v1" or policy.get("default") != "DENY":
+    if not isinstance(policy, dict) or policy.get("schema") != "dreamco.buddy_engineering_reviewers.v1" or policy.get("default") != "DENY":
         raise PermissionError("engineering reviewer policy must be the default-deny schema")
     reviewers = policy.get("trusted_reviewers")
     if not isinstance(reviewers, list):
