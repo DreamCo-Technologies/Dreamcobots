@@ -219,11 +219,14 @@ def test_detects_tampered_persona_record(tmp_path):
 
 def test_persona_family_binding_uses_real_cap11_owner_scope_and_revocation(tmp_path):
     from media_studio.core.consent_policy import ConsentPolicyStore
+    from media_studio.rights.signing import LocalHmacSigner
     from buddy.server.persona_studio_api import consent_policy_authorizer
 
+    test_signer = LocalHmacSigner(b"cap11-test-signing-key-32-bytes!!")
     consent_store = ConsentPolicyStore(
         tmp_path / "cap11.sqlite3",
         b"cap11-test-master-key-32-bytes!!",
+        signer=test_signer,
         consent_verifier=lambda subject, attestation, context:
             attestation == f"consent:{subject}:{context['asset_id']}",
         liveness_verifier=lambda subject, attestation, context:
