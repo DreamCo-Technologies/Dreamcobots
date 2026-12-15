@@ -67,22 +67,146 @@ def safetensors_digest(folder: Path) -> str | None:
     return digest.hexdigest()
 
 
-def load_recipe(path: Path) -> dict[str, Any]:
+def validate_120_target_recipe(recipe: dict[str, Any]) -> None:
+    """Bind a native recipe to one of the 65 MasterBots or 55 separate domain models."""
+    root = Path(__file__).resolve().parents[2]
+    fleet_path = root / "config" / "model-fleet-120-registry.json"
+    domain_path = root / "config" / "domain-55-training-registry.json"
+    fleet = json.loads(fleet_path.read_text(encoding="utf-8"))
+    domain_registry = json.loads(domain_path.read_text(encoding="utf-8"))
+    if str(fleet.get("version", "")) != recipe.get("training_target_registry_version"):
+        raise PermissionError("recipe v3 is pinned to a different 120-target model registry version")
+    if str(domain_registry.get("version", "")) != recipe.get("domain_training_registry_version"):
+        raise PermissionError("recipe v3 is pinned to a different 55-domain registry version")
+    if len(fleet.get("masterbot_models", [])) != 65 or len(fleet.get("domain_models", [])) != 55:
+        raise PermissionError("recipe v3 requires the separate 65 MasterBot plus 55 domain-model registry")
+    if domain_registry.get("independent_models") is not True:
+        raise PermissionError("recipe v3 requires 55 independently owned domain models")
+    independence = fleet.get("independence") or {}
+    required_flags = (
+        "full_weight_per_model", "independent_initialization", "independent_tokenizer_artifact",
+        "independent_dataset_lineage", "independent_optimizer_state", "independent_checkpoint",
+        "independent_holdout",
+    )
+    if any(independence.get(flag) is not True for flag in required_flags):
+        raise PermissionError("recipe v3 requires every independent full-weight artifact and training flag")
+    if independence.get("shared_trainable_weights_allowed") is not False:
+        raise PermissionError("recipe v3 prohibits shared trainable backbones")
+    seed_policy = fleet.get("training_seed_policy") or {}
+    if (seed_policy.get("algorithm") != "fixed_disjoint_ranges_v1"
+            or seed_policy.get("masterbot_seed_base") != 42000
+            or seed_policy.get("domain_seed_base") != 52000
+            or seed_policy.get("unique_across_all_120_targets") is not True):
+        raise PermissionError("recipe v3 requires the approved disjoint 120-target seed policy")
+
+    kind = recipe.get("training_target_kind")
+    target_id = recipe.get("training_target_id")
+    if kind not in {"masterbot", "domain_model"} or not isinstance(target_id, str) or not target_id:
+        raise ValueError("recipe v3 must identify a masterbot or domain_model training target")
+
+    if kind == "masterbot":
+        if not re.fullmatch(r"\d{3}", target_id):
+            raise ValueError("MasterBot training_target_id must be a zero-padded three-digit ID")
+        number = int(target_id)
+        target = next((row for row in fleet["masterbot_models"] if row.get("masterbot_id") == number), None)
+        if target is None:
+            raise ValueError("recipe v3 MasterBot target is absent from the canonical 65-model registry")
+        expected_seed = 42000 + number
+        name = target["masterbot_name"]
+    else:
+        target = next((row for row in fleet["domain_models"] if row.get("domain_id") == target_id), None)
+        if target is None:
+            raise ValueError("recipe v3 domain target is absent from the canonical 55-model registry")
+        domain_rows = domain_registry.get("domains", [])
+        domain = next((row for row in domain_rows if row.get("domain_id") == target_id), None)
+        if domain is None:
+            raise ValueError("recipe v3 domain target is absent from the separate domain-training registry")
+        index = next(i for i, row in enumerate(fleet["domain_models"], start=1) if row.get("domain_id") == target_id)
+        expected_seed = 52000 + index
+        name = target["domain_name"]
+        for key in ("model_id", "model_version", "training_seed"):
+            if target.get(key) != domain.get(key):
+                raise PermissionError(f"recipe v3 domain registry mismatch for {key}")
+        if target.get("artifacts", {}).get("root") != domain.get("artifacts", {}).get("root"):
+            raise PermissionError("recipe v3 domain artifact root differs between the two independent registries")
+        if domain.get("masterbot_mapping", {}).get("mapping_status") not in {
+            "approved_exact_name_match", "approved_primary_link", "approved_collaborator_link"
+        }:
+            raise PermissionError("recipe v3 domain target requires an approved crosswalk relationship")
+
+    if target.get("training_seed") != expected_seed or recipe.get("seed") != expected_seed:
+        raise PermissionError("recipe v3 target seed does not match its deterministic independent seed")
+    if target.get("model_status") != "SPECIFIED_NOT_TRAINED" or recipe.get("model_status") != "SPECIFIED_NOT_TRAINED":
+        raise PermissionError("recipe v3 must preserve SPECIFIED_NOT_TRAINED until signed training evidence exists")
+    if (target.get("parameter_count_target") != 45038208
+            or target.get("parameter_count_tolerance") != 0
+            or target.get("training_scope") != "all_model_parameters_full_weight"
+            or target.get("independent_initialization") is not True
+            or target.get("shared_trainable_weights") is not False
+            or target.get("adapter_only_qualifies") is not False):
+        raise PermissionError("recipe v3 target does not satisfy the independent full-weight 45M contract")
+    requirements = set(target.get("requirements") or [])
+    if not {"independent_dataset_lineage", "independent_optimizer_state", "independent_checkpoint"}.issubset(requirements):
+        raise PermissionError("recipe v3 target is missing independent lineage, optimizer-state, or checkpoint requirements")
+
+    artifacts = target.get("artifacts") or {}
+    required_artifacts = {
+        "root", "weights", "tokenizer", "lineage", "optimizer_state",
+        "checkpoint", "dataset_manifest", "training_receipt", "private_holdout", "evaluation_report",
+    }
+    if artifacts.get("status") != "PLANNED_PATHS_NOT_CREATED" or not required_artifacts.issubset(artifacts):
+        raise PermissionError("recipe v3 target must declare all independent artifact paths as planned, not created")
+    for key in required_artifacts - {"status"}:
+        value = artifacts.get(key)
+        if not isinstance(value, str) or not value or Path(value).is_absolute() or ".." in Path(value).parts:
+            raise PermissionError(f"recipe v3 target has an unsafe or missing {key} artifact path")
+
+    division_id = f"{kind}:{target_id}"
+    dataset = recipe.get("dataset") or {}
+    expected_manifest = f"data/clean_room/120_targets/{kind}/{target_id}/authorization_manifest.json"
+    if (recipe.get("training_target_name") != name
+            or recipe.get("division_name") != name
+            or recipe.get("division_id") != division_id
+            or recipe.get("model_id") != target.get("model_id")
+            or recipe.get("run_name") != target.get("model_id")
+            or recipe.get("model_version") != target.get("model_version")
+            or recipe.get("artifact_dir") != artifacts.get("root")
+            or recipe.get("artifacts") != artifacts
+            or dataset.get("manifest_path") != expected_manifest
+            or dataset.get("division_scope") != division_id):
+        raise PermissionError("recipe v3 model, dataset, artifact, or target identity differs from the canonical 120-target registry")
+
+
+def load_recipe(path: Path, training_target_kind: str | None = None, training_target_id: str | None = None) -> dict[str, Any]:
     text = path.read_text(encoding="utf-8")
     if path.suffix.lower() == ".json":
         recipe = json.loads(text)
     else:
         import yaml
         recipe = yaml.safe_load(text)
+    if isinstance(recipe, dict) and recipe.get("schema") == "dreamco.foundry.recipe_bundle.v1":
+        if not training_target_kind or not training_target_id:
+            raise ValueError("120-target recipe bundle requires --training-target-kind and --training-target-id")
+        matches = [
+            item for item in recipe.get("recipes", [])
+            if item.get("training_target_kind") == training_target_kind
+            and item.get("training_target_id") == training_target_id
+        ]
+        if len(matches) != 1:
+            raise ValueError("recipe bundle must contain exactly one matching independent training target")
+        recipe = matches[0]
+    elif training_target_kind or training_target_id:
+        if not isinstance(recipe, dict) or recipe.get("training_target_kind") != training_target_kind or recipe.get("training_target_id") != training_target_id:
+            raise ValueError("explicit training target selector does not match the supplied recipe")
     if not isinstance(recipe, dict) or recipe.get("schema") not in {
-        "dreamco.foundry.recipe.v1", "dreamco.foundry.recipe.v2"
+        "dreamco.foundry.recipe.v1", "dreamco.foundry.recipe.v2", "dreamco.foundry.recipe.v3"
     }:
         raise ValueError("unsupported or missing DreamCo Foundry recipe schema")
     if not recipe.get("artifact_dir"):
         raise ValueError("recipe must declare artifact_dir")
-    if recipe.get("mode") == "scratch" and recipe.get("schema") != "dreamco.foundry.recipe.v2":
+    if recipe.get("mode") == "scratch" and recipe.get("schema") not in {"dreamco.foundry.recipe.v2", "dreamco.foundry.recipe.v3"}:
         raise PermissionError("legacy v1 scratch recipes are blocked; independent division training requires the exact native v2 contract")
-    if recipe.get("schema") == "dreamco.foundry.recipe.v2":
+    if recipe.get("schema") in {"dreamco.foundry.recipe.v2", "dreamco.foundry.recipe.v3"}:
         architecture = recipe.get("architecture") or {}
         runtime = recipe.get("offline_runtime") or {}
         tokenizer = recipe.get("tokenizer") or {}
@@ -168,27 +292,30 @@ def load_recipe(path: Path) -> dict[str, Any]:
         if (packing.get("train_split") != "train" or packing.get("validation_split") != "validation"
                 or packing.get("holdout_split") != "holdout" or packing.get("cross_division_mixing") is not False):
             raise ValueError("recipe v2 must keep division data splits isolated")
-        division_number = recipe.get("division_number")
-        if isinstance(division_number, bool) or not isinstance(division_number, int) or not 1 <= division_number <= 65:
-            raise ValueError("recipe v2 must identify one canonical division number from 1 to 65")
-        registry_path = Path(__file__).resolve().parents[2] / "config" / "masterbot-65-registry.json"
-        registry = json.loads(registry_path.read_text(encoding="utf-8"))
-        division = next((row for row in registry.get("divisions", []) if row.get("id") == division_number), None)
-        if not division:
-            raise ValueError("recipe v2 division number is absent from the canonical 65-division registry")
-        slug = re.sub(r"[^a-z0-9]+", "-", division["name"].lower()).strip("-")
-        expected_division_id = f"DIV-{division_number:02d}-{slug.upper()}"
-        expected_model_id = f"dreamco/masterbot/{slug}-45038208"
-        expected_artifact_dir = f"artifacts/foundry/65_divisions/{expected_division_id}/45m-v1"
-        expected_manifest = "data/clean_room/authorization_manifest.json"
-        if (recipe.get("division_name") != division["name"]
-                or recipe.get("division_id") != expected_division_id
-                or recipe.get("model_id") != expected_model_id
-                or recipe.get("artifact_dir") != expected_artifact_dir
-                or dataset.get("manifest_path") != expected_manifest
-                or dataset.get("division_scope") != expected_division_id
-                or recipe.get("seed") != 42000 + division_number):
-            raise PermissionError("recipe v2 model, artifact, dataset, or seed identity does not match the canonical division registry")
+        if recipe.get("schema") == "dreamco.foundry.recipe.v2":
+            division_number = recipe.get("division_number")
+            if isinstance(division_number, bool) or not isinstance(division_number, int) or not 1 <= division_number <= 65:
+                raise ValueError("recipe v2 must identify one canonical division number from 1 to 65")
+            registry_path = Path(__file__).resolve().parents[2] / "config" / "masterbot-65-registry.json"
+            registry = json.loads(registry_path.read_text(encoding="utf-8"))
+            division = next((row for row in registry.get("divisions", []) if row.get("id") == division_number), None)
+            if not division:
+                raise ValueError("recipe v2 division number is absent from the canonical 65-division registry")
+            slug = re.sub(r"[^a-z0-9]+", "-", division["name"].lower()).strip("-")
+            expected_division_id = f"DIV-{division_number:02d}-{slug.upper()}"
+            expected_model_id = f"dreamco/masterbot/{slug}-45038208"
+            expected_artifact_dir = f"artifacts/foundry/65_divisions/{expected_division_id}/45m-v1"
+            expected_manifest = "data/clean_room/authorization_manifest.json"
+            if (recipe.get("division_name") != division["name"]
+                    or recipe.get("division_id") != expected_division_id
+                    or recipe.get("model_id") != expected_model_id
+                    or recipe.get("artifact_dir") != expected_artifact_dir
+                    or dataset.get("manifest_path") != expected_manifest
+                    or dataset.get("division_scope") != expected_division_id
+                    or recipe.get("seed") != 42000 + division_number):
+                raise PermissionError("recipe v2 model, artifact, dataset, or seed identity does not match the canonical division registry")
+        else:
+            validate_120_target_recipe(recipe)
     return recipe
 
 
@@ -699,6 +826,8 @@ def main():
     parser.add_argument("--signature", type=Path, required=True)
     parser.add_argument("--public-key", type=Path, required=True)
     parser.add_argument("--recipe", type=Path, required=True)
+    parser.add_argument("--training-target-kind", choices=["masterbot", "domain_model"], help="required when --recipe is the generated 120-target recipe bundle")
+    parser.add_argument("--training-target-id", help="zero-padded MasterBot ID or canonical domain_id when selecting from the 120-target bundle")
     parser.add_argument("--tokenizer", type=Path, required=True)
     parser.add_argument("--token-shards", type=Path)
     parser.add_argument("--shard-manifest", type=Path)
@@ -723,18 +852,18 @@ def main():
     parser.add_argument("--estimated-gpu-hours", type=float, default=0.0)
     args = parser.parse_args()
 
-    recipe = load_recipe(args.recipe)
-    if recipe.get("schema") == "dreamco.foundry.recipe.v2":
+    recipe = load_recipe(args.recipe, args.training_target_kind, args.training_target_id)
+    if recipe.get("schema") in {"dreamco.foundry.recipe.v2", "dreamco.foundry.recipe.v3"}:
         expected_manifest = (Path(__file__).resolve().parents[2] / recipe["dataset"]["manifest_path"]).resolve()
         if args.manifest.resolve() != expected_manifest:
             raise PermissionError("native v2 training must use the signed authorization manifest bound by the recipe")
         require_division_tokenizer(args.tokenizer, args.division_id)
     backend = args.backend if args.backend != "auto" else ("local_torch" if recipe.get("mode") == "scratch" else "transformers")
-    if recipe.get("schema") == "dreamco.foundry.recipe.v2" and backend != "local_torch":
+    if recipe.get("schema") in {"dreamco.foundry.recipe.v2", "dreamco.foundry.recipe.v3"} and backend != "local_torch":
         raise PermissionError("recipe v2 may execute only through the native local_torch backend")
     if recipe.get("run_name") != args.model_id:
         raise PermissionError("run-ticket model ID must match the Foundry recipe run_name")
-    if recipe.get("schema") == "dreamco.foundry.recipe.v2" and recipe.get("model_id") != args.model_id:
+    if recipe.get("schema") in {"dreamco.foundry.recipe.v2", "dreamco.foundry.recipe.v3"} and recipe.get("model_id") != args.model_id:
         raise PermissionError("run-ticket model ID must match the recipe's canonical model_id")
     if recipe.get("division_id") != args.division_id:
         raise PermissionError("run-ticket division ID must match the Foundry recipe division_id")
@@ -811,7 +940,7 @@ def main():
             args.shard_manifest, args.shard_signature, args.manifest, args.signature, args.public_key,
             shard_public_key_path=args.shard_public_key,
         )
-        if recipe.get("schema") == "dreamco.foundry.recipe.v2" and shard_payload.get("division_id") != args.division_id:
+        if recipe.get("schema") in {"dreamco.foundry.recipe.v2", "dreamco.foundry.recipe.v3"} and shard_payload.get("division_id") != args.division_id:
             raise PermissionError("signed token-shard manifest division_id does not match the selected lane")
         if shard_payload.get("sequence_length") != int(recipe["packing"]["sequence_length"]):
             raise ValueError("signed token-shard sequence_length does not match the selected training recipe")
@@ -859,7 +988,7 @@ def main():
 
     if backend == "local_torch":
         require_network_namespace_isolation()
-        if recipe.get("schema") == "dreamco.foundry.recipe.v2":
+        if recipe.get("schema") in {"dreamco.foundry.recipe.v2", "dreamco.foundry.recipe.v3"}:
             manifest["_network_isolation_verified"] = True
             recipe["_network_isolation_verified"] = True
         if recipe.get("mode") != "scratch":
